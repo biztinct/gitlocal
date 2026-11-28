@@ -209,3 +209,21 @@ class TestFileGate(HttpCase):
             self.assertEqual(response.status_code,expected)
             if expected == 200:
                 self.assertEqual(response.content,a.raw)
+
+
+@tagged(*TAG)
+class TestJoiningRecordLinks(HttpCase):
+    def test_activity_mail_and_bookmark_open_the_same_joining(self):
+        joining = person(self.env)
+        password = secrets.token_urlsafe(24)
+        recruiter = new_test_user(self.env, login='joining.demo.mail', password=password,
+                                  groups='base.group_user,pb_hiring.group_hiring_user')
+        self.assertFalse(joining.with_user(recruiter).has_access('read'))
+        self.authenticate(recruiter.login, password)
+        expected = f'/odoo/{joining.id}/pb_joining_board'
+        for path in (f'/mail/view?model=pb.joining&res_id={joining.id}',
+                     f'/bizapp/pb.joining/{joining.id}', f'/odoo/pb.joining/{joining.id}'):
+            with self.subTest(path=path):
+                response = self.url_open(path, allow_redirects=False)
+                self.assertEqual(response.status_code, 303)
+                self.assertEqual(response.headers['Location'], expected)

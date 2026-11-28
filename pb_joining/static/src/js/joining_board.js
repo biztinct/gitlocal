@@ -33,6 +33,10 @@ export class PbJoiningBoard extends Component {
             if (!this.state.head.allowed) return;
             if (this.state.head.steps.to_check) this.kit.initial = {filters: {step:["to_check"]}};
             await this.kit.load();
+            const action = this.props.action;
+            if (action?.tag === "pb_joining_board" && action.context?.active_id) {
+                await this.open(action.context.active_id);
+            }
         });
         onWillUnmount(() => { this.epoch++; this.timers.forEach(clearTimeout); });
     }
@@ -98,6 +102,9 @@ export class PbJoiningBoard extends Component {
     askBack(key) { this.state.noteKey=key; this.state.note=""; }
     dismiss() {
         this.epoch++;
+        if (this.props.action?.tag === "pb_joining_board") {
+            this.props.updateActionState({active_id: false});
+        }
         this.timers.forEach(clearTimeout);
         this.timers.clear();
         Object.assign(this.state,{drawer:null,mode:"",msg:"",error:"",noteKey:"",note:"",code:"",clear:{},form:{}});
@@ -107,7 +114,12 @@ export class PbJoiningBoard extends Component {
         const epoch=this.epoch;
         await this.run(async()=>{
             const d=await this.call("get_one",[id]);
-            if (epoch===this.epoch) Object.assign(this.state,{drawer:d,mode:"one"});
+            if (epoch === this.epoch) {
+                Object.assign(this.state, {drawer: d, mode: "one"});
+                if (this.props.action?.tag === "pb_joining_board") {
+                    this.props.updateActionState({active_id: d.id});
+                }
+            }
         });
     }
     review(method,key) {

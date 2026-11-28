@@ -1,9 +1,31 @@
 from odoo import http
+from odoo.addons.mail.controllers.mail import MailController
 from odoo.exceptions import AccessError
 from odoo.http import request, content_disposition
 from werkzeug.exceptions import NotFound
 
 from ..models.http import HEADERS
+
+
+def _open_board(joining_id):
+    # Only the ID crosses the redirect. The board checks the current user's
+    # role and allowed companies before returning any joining details.
+    return request.redirect(f'/odoo/{joining_id}/pb_joining_board')
+
+
+class JoiningMail(MailController):
+    @classmethod
+    def _redirect_to_record(cls, model, res_id, access_token=None, **kwargs):
+        if model == 'pb.joining' and isinstance(res_id, int) and res_id > 0 and request.env.user._is_internal():
+            return _open_board(res_id)
+        return super()._redirect_to_record(model, res_id, access_token=access_token, **kwargs)
+
+
+class JoiningRecord(http.Controller):
+    @http.route(['/bizapp/pb.joining/<int:joining_id>', '/odoo/pb.joining/<int:joining_id>'],
+                type='http', auth='user', methods=['GET'], readonly=True)
+    def record(self, joining_id):
+        return _open_board(joining_id)
 
 
 class JoiningFiles(http.Controller):
