@@ -72,7 +72,7 @@ the pay run" sheet instead. No tax calculation is changed.
 
 UPDATES programme, phases 1-5. Ledger: docs/handovers/updates/UPDATES_LEDGER.md.
 """,
-    'version': '19.0.1.9.0',
+    'version': '19.0.1.10.0',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -124,6 +124,9 @@ UPDATES programme, phases 1-5. Ledger: docs/handovers/updates/UPDATES_LEDGER.md.
             'pb_updates/static/src/scss/updates_desk.scss',
             'pb_updates/static/src/js/updates_review.js',
             'pb_updates/static/src/js/updates_desk.js',
+            'pb_updates/static/src/js/updates_flow.js',
+            'pb_updates/static/src/xml/updates_flow.xml',
+            'pb_updates/static/src/scss/updates_flow.scss',
             'pb_updates/static/src/xml/updates_desk.xml',
             # UPDATES P2d — one line and the D11 choice on the Run Payroll screen.
             'pb_updates/static/src/js/payrun_oneoff.js',

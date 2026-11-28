@@ -285,13 +285,7 @@ class PbUpdatesDesk(models.AbstractModel):
         }
 
     @api.model
-    def download_sheet(self, topic_keys=None, filters=None):
-        """The desk's own export, for the fields of the picked topics."""
-        desk = self._gate()
-        if not desk._may_export():
-            return {'ok': False, 'msg': _(
-                "Downloading a sheet needs permission to export employee "
-                "records. Ask an administrator, or upload a file of your own.")}
+    def _lasting_sheet_layout(self, desk, topic_keys, filters=None, headings_only=False, approximate=False):
         topics, by_id, _data = self._catalogue(desk)
         keys = set(topic_keys or [])
         field_ids = [fid for t in topics if t['key'] in keys
@@ -300,10 +294,27 @@ class PbUpdatesDesk(models.AbstractModel):
             return {'ok': False, 'msg': _(
                 "Pick at least one topic first, so the sheet has columns to "
                 "fill in.")}
-        blank_cells, notes = {}, []
-        if 'component' in keys:
+        blank_cells = {}
+        if 'component' in keys and not approximate:
             field_ids, blank_cells = self._sheet_pay_items(
-                desk, filters or {}, field_ids, by_id)
+                desk, filters or {}, field_ids, by_id, headings_only=headings_only)
+        return {'ok': True, 'field_ids': field_ids, 'blank_cells': blank_cells,
+                'cards': [by_id[fid] for fid in field_ids] if headings_only else []}
+
+    @api.model
+    def download_sheet(self, topic_keys=None, filters=None):
+        """The desk's own export, for the fields of the picked topics."""
+        desk = self._gate()
+        if not desk._may_export():
+            return {'ok': False, 'msg': _(
+                "Downloading a sheet needs permission to export employee "
+                "records. Ask an administrator, or upload a file of your own.")}
+        layout = self._lasting_sheet_layout(desk, topic_keys, filters)
+        if not layout['ok']:
+            return layout
+        field_ids, blank_cells = layout['field_ids'], layout['blank_cells']
+        notes = []
+        if 'component' in (topic_keys or []):
             notes = [
                 _("How to fill in this sheet"),
                 _("Change a value to update it. Leave a cell as it is, or "
@@ -333,7 +344,7 @@ class PbUpdatesDesk(models.AbstractModel):
         return answer
 
     @api.model
-    def _sheet_pay_items(self, desk, filters, field_ids, by_id):
+    def _sheet_pay_items(self, desk, filters, field_ids, by_id, headings_only=False):
         """`(field_ids, blank_cells)` for a sheet that carries pay items.
 
         The columns: every pay item of the pay schemes the people in the
@@ -360,6 +371,8 @@ class PbUpdatesDesk(models.AbstractModel):
         if not in_file:
             keep = set(pay)
         field_ids = [fid for fid in field_ids if fid not in pay or fid in keep]
+        if headings_only:
+            return field_ids, {}
         blank = {}
         for emp_id in people.ids:
             for fid in keep:

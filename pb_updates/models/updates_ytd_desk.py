@@ -332,6 +332,12 @@ class PbUpdatesYtdDesk(models.AbstractModel):
     # Download the sheet
     # =================================================================
     @api.model
+    def _ytd_sheet_cards(self, figures):
+        cards = [{'id': card_id(f['key']), 'label': f['label'], 'fig': f} for f in figures]
+        cards.append({'id': SOURCE_ID, 'label': _("Source"), 'fig': None})
+        return cards
+
+    @api.model
     def download_ytd_sheet(self, covers_to=None, filters=None):
         """People × the company's figures, figures already set filled in and
         shaded, an optional Source column, a "Read me"."""
@@ -370,8 +376,7 @@ class PbUpdatesYtdDesk(models.AbstractModel):
                                      "It is never imported."), product_label(self.env))
             ws.column_dimensions[get_column_letter(idx)].width = max(16, len(head) + 6)
         first = len(IDENTITY_COLS) + 1
-        cards = [{'id': card_id(f['key']), 'label': f['label'], 'fig': f} for f in figures]
-        cards.append({'id': SOURCE_ID, 'label': _("Source"), 'fig': None})
+        cards = self._ytd_sheet_cards(figures)
         for offset, card in enumerate(cards):
             col = first + offset
             cell = ws.cell(row=1, column=col, value=card['label'])

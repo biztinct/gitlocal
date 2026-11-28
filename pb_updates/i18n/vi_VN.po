@@ -9681,3 +9681,517 @@ msgstr "Tệp này đổi chương trình lương của %s người."
 #: code:addons/pb_updates/static/src/js/updates_review.js:0
 msgid "This file changes 1 person's pay scheme."
 msgstr "Tệp này đổi chương trình lương của 1 người."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%(name)s · %(count)s pay items"
+msgstr "%(name)s · %(count)s khoản lương"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%(name)s · %(rows)s rows"
+msgstr "%(name)s · %(rows)s dòng"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%(rows)s rows · %(cols)s columns"
+msgstr "%(rows)s dòng · %(cols)s cột"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s (this month)"
+msgstr "%s (tháng này)"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s need attention"
+msgstr "%s cần kiểm tra"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s of 5"
+msgstr "%s trên 5"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s people, filled with today's values."
+msgstr "%s người, đã điền dữ liệu hiện tại."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s to confirm"
+msgstr "%s cần xác nhận"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "+%s more"
+msgstr "+%s cột nữa"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "A whole intake in one sheet"
+msgstr "Cả đợt tuyển dụng trong một bảng"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Add employee"
+msgstr "Thêm nhân viên"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Add new employees"
+msgstr "Thêm nhân viên mới"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "After upload"
+msgstr "Sau khi tải lên"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "All clear"
+msgstr "Đã kiểm tra xong"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "All matched"
+msgstr "Đã khớp tất cả"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Amounts without a minus sign."
+msgstr "Nhập số tiền không có dấu trừ."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Applying needs the HR or Payroll Officer role"
+msgstr "Cần quyền nhân sự hoặc tiền lương để áp dụng"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Blank cell = no change. Type CLEAR to empty a value."
+msgstr "Ô trống = giữ nguyên. Gõ CLEAR để xóa giá trị."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Bonus or deduction, in one pay month"
+msgstr "Thưởng hoặc khấu trừ trong một tháng lương"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Building…"
+msgstr "Đang tạo…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Change existing people"
+msgstr "Cập nhật nhân viên hiện tại"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Check only"
+msgstr "Chỉ kiểm tra"
+
+#. module: pb_updates
+#. odoo-python
+#: code:addons/pb_updates/models/updates_headings.py:0
+msgid "Choose what to update first."
+msgstr "Hãy chọn nội dung cần cập nhật trước."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Done for you"
+msgstr "Đã tự động khớp"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Download it, fill it in Excel, bring it back."
+msgstr "Tải xuống, điền trong Excel rồi tải lên."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Download, fill, upload"
+msgstr "Tải xuống, điền, tải lên"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Downloaded. Fill it in, then upload it."
+msgstr "Đã tải xuống. Điền xong rồi tải lên."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Drop it here. Excel or CSV, your own layout works too."
+msgstr "Thả tệp Excel hoặc CSV tại đây, kể cả mẫu riêng."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Enter"
+msgstr "Enter"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Existing people"
+msgstr "Nhân viên hiện tại"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Finish"
+msgstr "Hoàn tất"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Headings only. One row per new person."
+msgstr "Chỉ có tiêu đề. Mỗi người mới một dòng."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Job, contract, bank, ongoing pay"
+msgstr "Công việc, hợp đồng, ngân hàng, lương định kỳ"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Keep"
+msgstr "Giữ lại"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Kept as a draft. Continue it any time."
+msgstr "Đã lưu nháp. Có thể tiếp tục bất cứ lúc nào."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Last step"
+msgstr "Bước cuối"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Leave balances"
+msgstr "Số dư nghỉ phép"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Name it and apply"
+msgstr "Đặt tên và áp dụng"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Needed in every row. A wage gives the person a first contract."
+msgstr "Bắt buộc ở mỗi dòng. Điền lương để tạo hợp đồng đầu tiên."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Needs a payroll role"
+msgstr "Cần quyền tiền lương"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/models/updates_headings.py:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Needs permission to add employees"
+msgstr "Cần quyền thêm nhân viên"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Needs permission to export employee records. Your own file still works."
+msgstr "Cần quyền xuất hồ sơ nhân viên. Bạn vẫn dùng được tệp riêng."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Next: match columns"
+msgstr "Tiếp: khớp cột"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Next: review changes"
+msgstr "Tiếp: xem thay đổi"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Next: your sheet"
+msgstr "Tiếp: bảng của bạn"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "No pay scheme has a one-off pay item yet"
+msgstr "Chưa có chế độ lương nào có khoản trả một lần"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Nothing changes while it is read."
+msgstr "Dữ liệu được giữ nguyên trong khi đọc."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Off unless you pick it, so a shared sheet carries no account numbers"
+msgstr "Mặc định tắt để bảng chia sẻ không chứa số tài khoản"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "One sheet does one job."
+msgstr "Mỗi bảng cho một việc."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Opens the Attendance screen"
+msgstr "Mở màn hình Chấm công"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Over 10,000 rows. Only the first 10,000 are used."
+msgstr "Trên 10.000 dòng. Chỉ dùng 10.000 dòng đầu."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Pay and tax from before Payobook"
+msgstr "Lương và thuế trước khi dùng Payobook"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Payobook sheet. Columns matched for you."
+msgstr "Bảng Payobook. Các cột đã tự động khớp."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "People › Updates ›"
+msgstr "Nhân sự › Cập nhật ›"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Pick at least one."
+msgstr "Chọn ít nhất một mục."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Pick one"
+msgstr "Chọn một"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Prepare"
+msgstr "Chuẩn bị"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Reading your file…"
+msgstr "Đang đọc tệp…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Replace"
+msgstr "Thay tệp"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Review the changes"
+msgstr "Xem lại các thay đổi"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Saved as a draft"
+msgstr "Đã lưu nháp"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Sending needs the Payroll Officer role"
+msgstr "Cần quyền chuyên viên tiền lương để gửi"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Sheet options"
+msgstr "Tùy chọn bảng"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Step %s of 5"
+msgstr "Bước %s trên 5"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Steps"
+msgstr "Các bước"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Switch"
+msgstr "Chuyển"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Switch to %s? You will need to choose your file again."
+msgstr "Chuyển sang %s? Bạn sẽ cần chọn lại tệp."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Switch to %s? Your file is kept as a draft."
+msgstr "Chuyển sang %s? Tệp của bạn sẽ được lưu nháp."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "The preview is not available. The download still works."
+msgstr "Chưa có bản xem trước. Bạn vẫn có thể tải bảng xuống."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Topics"
+msgstr "Nội dung"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Upload a file to continue"
+msgstr "Tải tệp lên để tiếp tục"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Upload the filled file"
+msgstr "Tải lên tệp đã điền"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "What are you updating?"
+msgstr "Bạn muốn cập nhật gì?"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "What each person has left on a date"
+msgstr "Số phép còn lại của mỗi người tại một ngày"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "What to update"
+msgstr "Nội dung cập nhật"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "You can read these but not change them"
+msgstr "Bạn có thể xem nhưng không thể thay đổi"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Your draft could not be saved. Try again."
+msgstr "Không thể lưu bản nháp. Hãy thử lại."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Your own layout. Match the columns next."
+msgstr "Tệp theo mẫu riêng. Tiếp theo, hãy khớp cột."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Your sheet"
+msgstr "Bảng của bạn"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Your sheet for new employees"
+msgstr "Bảng dành cho nhân viên mới"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Your sheet will look like this"
+msgstr "Bảng của bạn sẽ có dạng như sau"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Your sheet: %s"
+msgstr "Bảng của bạn: %s"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "about %s columns"
+msgstr "khoảng %s cột"

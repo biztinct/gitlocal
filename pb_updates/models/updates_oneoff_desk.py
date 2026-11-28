@@ -88,18 +88,26 @@ class PbUpdatesOneoffDesk(models.AbstractModel):
     # The catalogue: one-off pay items of the visible pay schemes (U24)
     # =================================================================
     @api.model
-    def _oneoff_catalogue(self, desk, extra_ids=()):
+    def _oneoff_catalogue(self, desk, extra_ids=(), known_items=None, wanted=None):
         """`{'codes': {CODE: card}, 'schemes': {config id: {name, codes,
         cycle, currency}}}` for every active pay scheme this person can see,
         plus any scheme somebody in the file is paid under."""
         Oneoff = self.env['pb.updates.oneoff'].sudo()
         ids = set(desk._configs(0).ids) | {int(i) for i in extra_ids if i}
         configs = self.env['hr.formula.config'].sudo().browse(sorted(ids)).exists()
+        known_items = known_items or {}
+        if wanted:
+            configs.rule_ids.fetch(['code'])
         codes, schemes = {}, {}
         for cfg in configs.sorted(lambda c: ((c.name or '').lower(), c.id)):
             if cfg.state != 'active':
                 continue
-            items = Oneoff._items_of(cfg)
+            if cfg.id in known_items:
+                items = known_items[cfg.id]
+            elif wanted and not any((rule.code or '').strip() in wanted for rule in cfg.rule_ids):
+                continue
+            else:
+                items = Oneoff._items_of(cfg)
             schemes[cfg.id] = {'name': cfg.name or cfg.display_name or '',
                                'codes': set(items), 'cycle': cfg.cycle_type or '',
                                'currency': cfg.currency_id or cfg.company_id.currency_id}
@@ -270,6 +278,37 @@ class PbUpdatesOneoffDesk(models.AbstractModel):
     # Download the sheet
     # =================================================================
     @api.model
+    def _oneoff_preview_cards(self, desk, people, month):
+        roster = self._people_schemes(people.ids, on_date=month)
+        ids = {cid for person in roster.values() for cid in person['ids']}
+        configs = self.env['hr.formula.config'].sudo().browse(sorted(ids)).exists()
+        items = self.env['pb.updates.oneoff'].sudo()
+        known = {cfg.id: items._items_of(cfg) for cfg in configs if cfg.state == 'active'}
+        wanted = {code for offered in known.values() for code in offered}
+        # Keep the catalogue's label and order when multiple schemes share a
+        # code. An empty selection uses its complete fallback, as the file does.
+        catalogue = self._oneoff_catalogue(desk, ids, known_items=known, wanted=wanted)
+        ctx = {'cat': catalogue, 'people': roster, 'items': catalogue['schemes']}
+        return self._oneoff_sheet_cards(ctx)
+
+    @api.model
+    def _oneoff_sheet_cards(self, ctx):
+        cat = ctx['cat']
+        wanted = set()
+        for p in ctx['people'].values():
+            for cid in p['ids']:
+                wanted |= (ctx['items'].get(cid) or {}).get('codes', set())
+        cards = [c for c in cat['codes'].values() if c['code'] in wanted] or \
+            list(cat['codes'].values())
+        cards.sort(key=lambda c: (c['role'] != 'earning', c['label'].lower()))
+        if not cards:
+            return {'ok': False, 'msg': _(
+                "None of your pay schemes has a one-off pay item yet (an amount "
+                "entered for one month, like a bonus). Add one to a pay scheme "
+                "first.")}
+        return {'ok': True, 'cards': cards}
+
+    @api.model
     def download_oneoff_sheet(self, month=None, filters=None):
         """People × the one-off pay items of THEIR schemes for one pay month,
         today's amounts for that month filled in, grey where an item is not
@@ -291,19 +330,10 @@ class PbUpdatesOneoffDesk(models.AbstractModel):
         total = len(people)
         people = people[:MAX_ROWS]
         ctx = self._oneoff_ctx(desk, people.ids, month)
-        cat = ctx['cat']
-        wanted = set()
-        for p in ctx['people'].values():
-            for cid in p['ids']:
-                wanted |= (ctx['items'].get(cid) or {}).get('codes', set())
-        cards = [c for c in cat['codes'].values() if c['code'] in wanted] or \
-            list(cat['codes'].values())
-        cards.sort(key=lambda c: (c['role'] != 'earning', c['label'].lower()))
-        if not cards:
-            return {'ok': False, 'msg': _(
-                "None of your pay schemes has a one-off pay item yet (an amount "
-                "entered for one month, like a bonus). Add one to a pay scheme "
-                "first.")}
+        layout = self._oneoff_sheet_cards(ctx)
+        if not layout['ok']:
+            return layout
+        cards = layout['cards']
         live = self._oneoff_live(people.ids, month)
         Oneoff = self.env['pb.updates.oneoff']
         month_label = Oneoff._month_label(month)

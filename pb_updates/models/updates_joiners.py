@@ -1257,6 +1257,33 @@ class PbUpdatesJoiners(models.AbstractModel):
         return {'schemes': out}
 
     @api.model
+    def _joiner_sheet_layout(self, desk, config_id):
+        cards = desk._cards(0)
+        try:
+            config_id = int(config_id or 0)
+        except (TypeError, ValueError):
+            config_id = 0
+        schemes = self._scheme_items(desk)
+        scheme = schemes.get(config_id) if config_id else None
+        picked = [cards[f] for f in BLANK_COLUMNS if f in cards]
+        if scheme:
+            for code in sorted(scheme['codes']):
+                card = cards.get('c:%s' % code)
+                if card:
+                    picked.append(card)
+        heads = [(_(label), None, 'identity') for _key, label in IDENTITY_COLS]
+        need = {TEAM, START}
+        for card in picked:
+            heads.append((card['label'], card['id'],
+                          'needed' if card['id'] in need else 'field'))
+        heads.append((_("Pay scheme"), SCHEME_TARGET, 'field'))
+        # PSCHEME P2b — only where the company pays a mid-month advance at all.
+        advances = self._company_has_advances()
+        if advances:
+            heads.append((_("Mid-month advance"), ADVANCE_TARGET, 'field'))
+        return picked, scheme, heads, advances
+
+    @api.model
     def download_joiner_sheet(self, config_id=0):
         """Headings only: the identity three, the columns a new employee
         needs, "Pay scheme", and the pay items of the chosen scheme — with a
@@ -1272,19 +1299,7 @@ class PbUpdatesJoiners(models.AbstractModel):
             return {'ok': False, 'msg': _(
                 "Spreadsheets cannot be written on this server yet. Ask an "
                 "administrator to install the spreadsheet library.")}
-        cards = desk._cards(0)
-        try:
-            config_id = int(config_id or 0)
-        except (TypeError, ValueError):
-            config_id = 0
-        schemes = self._scheme_items(desk)
-        scheme = schemes.get(config_id) if config_id else None
-        picked = [cards[f] for f in BLANK_COLUMNS if f in cards]
-        if scheme:
-            for code in sorted(scheme['codes']):
-                card = cards.get('c:%s' % code)
-                if card:
-                    picked.append(card)
+        picked, scheme, heads, advances = self._joiner_sheet_layout(desk, config_id)
         wb = openpyxl.Workbook()
         ws = wb.active
         ws.title = SHEET
@@ -1293,20 +1308,11 @@ class PbUpdatesJoiners(models.AbstractModel):
         head_fill = PatternFill('solid', fgColor='EAF1FB')
         need_fill = PatternFill('solid', fgColor='E4DEF7')
         author = product_label(self.env)
-        heads = [(_(label), None, id_fill) for _key, label in IDENTITY_COLS]
-        need = {TEAM, START}
-        for card in picked:
-            heads.append((card['label'], card['id'],
-                          need_fill if card['id'] in need else head_fill))
-        heads.append((_("Pay scheme"), SCHEME_TARGET, head_fill))
-        # PSCHEME P2b — only where the company pays a mid-month advance at all.
-        advances = self._company_has_advances()
-        if advances:
-            heads.append((_("Mid-month advance"), ADVANCE_TARGET, head_fill))
+        fills = {'identity': id_fill, 'needed': need_fill, 'field': head_fill}
         for idx, (label, cid, fill) in enumerate(heads, start=1):
             cell = ws.cell(row=1, column=idx, value=label)
             cell.font = bold
-            cell.fill = fill
+            cell.fill = fills[fill]
             cell.alignment = Alignment(vertical='center')
             if cid and cid not in (SCHEME_TARGET, ADVANCE_TARGET):
                 cell.comment = Comment(text=ID_COMMENT % cid, author=author)

@@ -7,18 +7,21 @@
        never code words.
        ================================================================= -->
   <t t-name="pb_updates.PbUpdatesDesk">
-    <div class="pbim pbim-page pbu-root" t-att-class="{ 'pbu-root--embedded': props.embedded }">
-      <div class="pbu-wrap">
+    <div t-ref="flowRoot" class="pbim pbim-page pbu-root" t-att-class="{ 'pbu-root--embedded': props.embedded, 'pbu-fl-root': inFlow }">
+      <t t-if="inFlow and !state.loading and !state.error" t-call="pb_updates.Flow"/>
+      <div t-else="" class="pbu-wrap">
 
-        <div t-if="state.loading" class="pbu-card pbu-loading" aria-busy="true">
-          <span class="pbu-spin"/><span>Opening Updates…</span>
+        <div t-if="state.loading" class="pbu-fl-work" aria-busy="true">
+          <div class="pbu-fl-skeleton" role="status" aria-label="Opening Updates…">
+            <i t-foreach="[1,2,3,4,5]" t-as="line" t-key="line"/>
+          </div><div class="pbu-fl-skeleton" aria-hidden="true"><i/><i/><i class="pbu-fl-skeleton-card"/></div>
         </div>
 
         <div t-elif="state.error" class="pbu-card pbu-fail" role="alert">
           <span class="pbu-ib pbu-ib--err"><t t-out="icon('alert', 20)"/></span>
           <div>
             <h2 class="pbu-h2">Updates could not be opened</h2>
-            <p t-esc="state.error"/>
+            <p t-esc="state.error"/><button type="button" class="pbim-btn" t-on-click="loadHome">Try again</button><button type="button" class="pbim-btn ghost" t-on-click="backToUpdates">Back to Updates</button>
           </div>
         </div>
 
@@ -35,20 +38,20 @@
                   <t t-out="icon('info', 14)"/><span t-esc="noWriteNote"/>
                 </p>
               </div>
-              <button type="button" class="pbim-btn primary pbu-btn-lg" t-on-click="newUpdate">
+              <button type="button" class="pbim-btn primary pbu-btn-lg" t-on-click="() => this.newUpdate()">
                 <t t-out="icon('plus', 16)"/> New update
               </button>
             </section>
 
             <div class="pbu-tiles">
-              <button type="button" class="pbu-tile" t-att-class="{ 'is-off': !canExport }" t-on-click="newUpdate">
+              <button type="button" class="pbu-tile" t-att-class="{ 'is-off': !canExport }" t-on-click="() => this.newUpdate()">
                 <span class="pbu-ib pbu-ib--pri"><t t-out="icon('download', 20)"/></span>
                 <span class="pbu-tile-t">Download a ready-to-fill sheet</span>
                 <span class="pbu-tile-d">Your people and their current values are already in it. Change what you need and send it back.</span>
                 <span t-if="canExport" class="pbu-chip pbu-chip--pri">Safest way</span>
                 <span t-else="" class="pbu-tile-off"><t t-out="icon('lock', 13)"/> Needs permission to export employee records</span>
               </button>
-              <button type="button" class="pbu-tile" t-on-click="newUpdate">
+              <button type="button" class="pbu-tile" t-on-click="() => this.newUpdate()">
                 <span class="pbu-ib pbu-ib--ok"><t t-out="icon('upload', 20)"/></span>
                 <span class="pbu-tile-t">Upload your own file</span>
                 <span class="pbu-tile-d">Any layout, any column names. Match the columns once and they are remembered next time.</span>
@@ -376,213 +379,18 @@
           <!-- ================================================ YEAR TO DATE -->
           <t t-elif="state.view === 'ytd' and state.ytd" t-call="pb_updates.YtdView"/>
 
-          <!-- ======================================================= START -->
-          <section t-elif="state.view === 'start'" class="pbu-card pbu-flow">
-            <t t-call="pb_updates.Steps"/>
-            <!-- UPDATES P2d — two kinds of sheet. -->
-            <div class="pbu-kinds" role="radiogroup" aria-label="What kind of update">
-              <button type="button" role="radio" class="pbu-kind-card"
-                      t-att-aria-checked="isLasting ? 'true' : 'false'" t-on-click="() => this.setKind('lasting')">
-                <span class="pbu-ib pbu-ib--pri"><t t-out="icon('layers', 20)"/></span>
-                <span class="pbu-kind-t">
-                  <b>Lasting changes</b>
-                  <span class="pbu-sub">Job details, contracts, bank details and ongoing pay items. They stay until changed again.</span>
-                </span>
-              </button>
-              <button type="button" role="radio" class="pbu-kind-card"
-                      t-att-aria-checked="isOneoff ? 'true' : 'false'" t-att-disabled="!oneoffInfo.available"
-                      t-on-click="() => this.setKind('oneoff')">
-                <span class="pbu-ib pbu-ib--pri"><t t-out="icon('coins', 20)"/></span>
-                <span class="pbu-kind-t">
-                  <b>One-off pay items for a pay month</b>
-                  <span class="pbu-sub">A bonus, a one-time deduction, an overtime amount. Paid once, in that month's pay run.</span>
-                  <span t-if="!oneoffInfo.available" class="pbu-topic-warn"><t t-out="icon('info', 12)"/> None of your pay schemes has a one-off pay item yet.</span>
-                </span>
-              </button>
-              <!-- UPDATES P4 — the third kind. -->
-              <button type="button" role="radio" class="pbu-kind-card"
-                      t-att-aria-checked="isLeave ? 'true' : 'false'" t-att-disabled="!leaveInfo.available"
-                      t-on-click="() => this.setKind('leave')">
-                <span class="pbu-ib pbu-ib--pri"><t t-out="icon('calendarRange', 20)"/></span>
-                <span class="pbu-kind-t">
-                  <b>Leave opening balances</b>
-                  <span class="pbu-sub">How much leave each person still has on a date. Set once per person and leave type.</span>
-                  <span t-if="!leaveInfo.available" class="pbu-topic-warn"><t t-out="icon('info', 12)"/> No leave type keeps a balance yet.</span>
-                  <span t-elif="!mayLeave" class="pbu-topic-warn"><t t-out="icon('lock', 12)"/> You can check a sheet; setting balances needs the HR officer role.</span>
-                </span>
-              </button>
-              <!-- UPDATES P5 — the fourth kind. -->
-              <button type="button" role="radio" class="pbu-kind-card"
-                      t-att-aria-checked="isYtd ? 'true' : 'false'" t-att-disabled="!ytdInfo.available"
-                      t-on-click="() => this.setKind('ytd')">
-                <span class="pbu-ib pbu-ib--pri"><t t-out="icon('history', 20)"/></span>
-                <span class="pbu-kind-t">
-                  <b>Year-to-date figures before Payobook</b>
-                  <span class="pbu-sub">Gross pay, tax and contributions so far this year, from the payroll used before. Set once, replaced or cleared later.</span>
-                  <span t-if="!ytdInfo.available" class="pbu-topic-warn"><t t-out="icon('lock', 12)"/> Seeing pay figures needs a payroll role.</span>
-                  <span t-elif="!ytdInfo.may_send" class="pbu-topic-warn"><t t-out="icon('lock', 12)"/> You can check a sheet; sending it needs the Payroll Officer role.</span>
-                </span>
-              </button>
-            </div>
-            <!-- UPDATES P4 (D17) — attendance and timesheets have their own screen. -->
-            <button t-if="attendance.available" type="button" class="pbu-attend" t-on-click="openAttendance">
-              <span class="pbu-ib pbu-ib--muted sm"><t t-out="icon('clock', 16)"/></span>
-              <span class="pbu-attend-t">
-                <b>Attendance and timesheets</b>
-                <span class="pbu-sub">Loaded on the Attendance screen, with its own checks.</span>
-              </span>
-              <t t-out="icon('arrowRight', 16)"/>
-            </button>
-            <!-- UPDATES P5 — the tax year and the date the figures cover up to. -->
-            <t t-if="isYtd" t-call="pb_updates.YtdStart"/>
-            <!-- UPDATES P4 — the date and the leave types of a leave sheet. -->
-            <div t-if="isLeave" class="pbu-month pbu-leave-date">
-              <label for="pbu-cutover" class="pbu-label">Balances as at</label>
-              <input id="pbu-cutover" type="date" class="pbu-input pbu-date" t-att-value="state.cutover"
-                     t-att-min="leaveInfo.min" t-att-max="leaveInfo.today" t-on-change="onCutover"/>
-              <p class="pbu-sub pbu-month-line"><t t-out="icon('calendarRange', 13)"/><span t-esc="cutoverLine"/></p>
-            </div>
-            <p t-if="isLeave and cutoverError" class="pbu-refuse" role="alert"><t t-out="icon('alert', 15)"/><span t-esc="cutoverError"/></p>
-            <p t-if="state.cutoverNote" class="pbu-inline-note"><t t-out="icon('info', 14)"/><span t-esc="state.cutoverNote"/></p>
-            <div t-if="isLeave" class="pbu-flow-h">
-              <h2 class="pbu-h2">Which leave types?</h2>
-              <p class="pbu-sub">The sheet has a column for each one picked. Only leave types that keep a balance, for people who can have them.</p>
-            </div>
-            <div t-if="isLeave" class="pbu-topics pbu-leave-types" role="group" aria-label="Leave types">
-              <button t-foreach="leaveTypes" t-as="ltype" t-key="ltype.id" type="button"
-                      class="pbu-topic" t-att-aria-pressed="state.leavePicked[ltype.id] ? 'true' : 'false'"
-                      t-on-click="() => this.toggleLeaveType(ltype.id)">
-                <span class="pbu-box"><t t-if="state.leavePicked[ltype.id]" t-out="icon('check', 12)"/></span>
-                <span class="pbu-topic-t">
-                  <b t-esc="ltype.name"/>
-                  <span class="pbu-sub" t-esc="leaveTypeLine(ltype)"/>
-                </span>
-              </button>
-            </div>
-            <div t-if="isLeave and leavePolicyLine" class="pbu-note">
-              <t t-out="icon('shieldCheck', 16)"/>
-              <div t-esc="leavePolicyLine"/>
-            </div>
-            <div t-if="isOneoff" class="pbu-month">
-              <label for="pbu-month" class="pbu-label">Pay month</label>
-              <select id="pbu-month" class="pbu-select pbu-month-pick" t-on-change="onMonth">
-                <option t-foreach="oneoffInfo.months" t-as="o" t-key="o.value" t-att-value="o.value"
-                        t-att-selected="o.value === state.month" t-esc="o.current ? o.label + ' (this month)' : o.label"/>
-              </select>
-              <p class="pbu-sub pbu-month-line"><t t-out="icon('calendar', 13)"/><span t-esc="monthLine"/></p>
-            </div>
-            <p t-if="state.monthNote" class="pbu-inline-note"><t t-out="icon('info', 14)"/><span t-esc="state.monthNote"/></p>
-            <div t-if="isLasting" class="pbu-flow-h">
-              <h2 class="pbu-h2">What do you want to update?</h2>
-              <p class="pbu-sub">Pick the topics. The sheet you download has exactly these columns, filled with today's values.</p>
-            </div>
-            <div t-if="isLasting" class="pbu-topics" role="group">
-              <button t-foreach="state.home.topics" t-as="t" t-key="t.key" type="button"
-                      class="pbu-topic" t-att-aria-pressed="state.picked[t.key] ? 'true' : 'false'"
-                      t-on-click="() => this.toggleTopic(t.key)">
-                <span class="pbu-box"><t t-if="state.picked[t.key]" t-out="icon('check', 12)"/></span>
-                <span class="pbu-topic-t">
-                  <b><t t-esc="t.label"/> <span class="pbu-count-pill" t-esc="grouped(t.count)"/></b>
-                  <span class="pbu-sub" t-esc="topicExamples(t)"/>
-                  <span t-if="t.key === 'bank'" class="pbu-topic-warn">Left out unless you pick it, so a sheet you send around carries no account numbers.</span>
-                  <span t-if="t.locked" class="pbu-topic-warn"><t t-out="icon('lock', 12)"/> You can read these but not change them.</span>
-                </span>
-              </button>
-            </div>
 
-            <!-- UPDATES P3b — a third way in under Lasting changes. -->
-            <div t-if="isLasting and canHire" t-attf-class="pbu-newsheet {{ state.joinerSheet.open ? 'is-open' : '' }}">
-              <button type="button" class="pbu-newsheet-h" t-att-aria-expanded="state.joinerSheet.open ? 'true' : 'false'"
-                      t-on-click="openJoinerSheet">
-                <span class="pbu-ib pbu-ib--pri sm"><t t-out="icon('userPlus', 16)"/></span>
-                <span class="pbu-newsheet-t">
-                  <b>Blank sheet for new employees</b>
-                  <span class="pbu-sub">Headings only: name, team, contract start, wage and the pay items of a pay scheme. Fill one row per new person.</span>
-                </span>
-                <t t-out="icon(state.joinerSheet.open ? 'chevronUp' : 'chevronDown', 15)"/>
-              </button>
-              <div t-if="state.joinerSheet.open" class="pbu-newsheet-b">
-                <label for="pbu-newsheet-scheme" class="pbu-label">Pay items of</label>
-                <div class="pbu-row">
-                  <select id="pbu-newsheet-scheme" class="pbu-select" t-on-change="onJoinerScheme">
-                    <option value="" t-att-selected="!state.joinerSheet.scheme">No pay items</option>
-                    <t t-foreach="state.joinerSheet.schemes || []" t-as="sc" t-key="sc.id">
-                      <option t-att-value="sc.id" t-att-selected="(sc.id + '') === state.joinerSheet.scheme"
-                              t-esc="sc.name + ' · ' + sc.items"/>
-                    </t>
-                  </select>
-                  <button type="button" class="pbim-btn outline" t-att-disabled="state.joinerSheet.busy" t-on-click="downloadJoinerSheet">
-                    <span t-if="state.joinerSheet.busy" class="pbu-spin sm"/>
-                    <t t-else="" t-out="icon('download', 15)"/> Download the blank sheet
-                  </button>
-                </div>
-                <p class="pbu-hint">Each row needs a name, a team that already exists and a contract start date. A wage gives the person a first contract.</p>
-                <p t-if="state.joinerSheet.msg" t-attf-class="pbu-msg pbu-msg--{{ state.joinerSheet.tone }}" role="status">
-                  <t t-out="icon(state.joinerSheet.tone === 'ok' ? 'checkCircle' : 'alert', 14)"/><span t-esc="state.joinerSheet.msg"/>
-                </p>
-              </div>
-            </div>
+        </div>
+      </div>
+    </div>
+  </t>
 
-            <div class="pbu-split">
-              <div class="pbu-dl">
-                <h3 class="pbu-h3">For whom</h3>
-                <div class="pbu-forwhom"><t t-out="icon('users', 15)"/><span t-esc="peopleLine"/></div>
-                <button type="button" class="pbim-btn outline"
-                        t-att-disabled="state.download.busy or !canExport or !canDownload"
-                        t-on-click="downloadSheet">
-                  <span t-if="state.download.busy" class="pbu-spin sm"/>
-                  <t t-else="" t-out="icon('download', 15)"/>
-                  <t t-if="state.download.busy">Building the sheet…</t>
-                  <t t-else="">Download the sheet</t>
-                </button>
-                <p class="pbu-hint" t-esc="downloadHint"/>
-                <p t-if="state.download.msg" t-attf-class="pbu-msg pbu-msg--{{ state.download.tone }}" role="status">
-                  <t t-out="icon(state.download.tone === 'ok' ? 'checkCircle' : 'alert', 14)"/>
-                  <span t-esc="state.download.msg"/>
-                </p>
-              </div>
-
-              <div class="pbu-drop"
-                   t-att-class="{ 'is-over': state.file.over, 'is-busy': state.file.busy, 'is-err': state.file.error }"
-                   t-on-dragenter="onDragEnter" t-on-dragover="onDragOver"
-                   t-on-dragleave="onDragLeave" t-on-drop="onDrop">
-                <t t-if="state.file.busy">
-                  <span class="pbu-spin lg"/>
-                  <b t-esc="busyLine"/>
-                  <span class="pbu-sub">Nothing is changed while it is read.</span>
-                  <span class="pbu-prog pbu-prog--run"><i/></span>
-                </t>
-                <t t-elif="state.file.error">
-                  <span class="pbu-ib pbu-ib--err"><t t-out="icon('alert', 20)"/></span>
-                  <b>That file cannot be used yet</b>
-                  <span class="pbu-drop-err" role="alert" t-esc="state.file.error"/>
-                  <label class="pbim-btn primary">
-                    <t t-out="icon('upload', 15)"/> Choose another file
-                    <input type="file" accept=".xlsx,.xlsm,.csv" class="pbu-hidden" t-on-change="onPick"/>
-                  </label>
-                </t>
-                <t t-else="">
-                  <span class="pbu-ib pbu-ib--pri"><t t-out="icon('fileSpreadsheet', 22)"/></span>
-                  <b>Drop your filled-in file here</b>
-                  <span class="pbu-sub">Excel or CSV. Your own layout works too.</span>
-                  <label class="pbim-btn primary">
-                    <t t-out="icon('upload', 15)"/> Choose a file
-                    <input type="file" accept=".xlsx,.xlsm,.csv" class="pbu-hidden" t-on-change="onPick"/>
-                  </label>
-                </t>
-                <div t-if="state.file.over and !state.file.busy" class="pbu-drop-over">
-                  <t t-out="icon('download', 18)"/> Drop it to check it
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- ======================================================= MATCH -->
-          <section t-elif="state.view === 'match'" class="pbu-card pbu-flow">
-            <t t-call="pb_updates.Steps"/>
+  <t t-name="pb_updates.FlowLater">
+    <!-- ======================================================= MATCH -->
+          <section t-if="state.view === 'match'" class="pbu-card pbu-flow">
             <t t-call="pb_updates.DraftNotice"/>
             <div class="pbu-flow-h">
-              <h2 class="pbu-h2">Match your columns</h2>
+              <h1 tabindex="-1">Match your columns</h1>
               <p class="pbu-sub"><t t-esc="matchLead"/> <b t-if="matchCheckLine" class="pbu-warn-text" t-esc="matchCheckLine"/></p>
             </div>
             <div t-if="matchSchemes" class="pbu-schemes">
@@ -686,7 +494,7 @@
 
           <!-- ======================================================= REVIEW -->
           <section t-elif="state.view === 'review'" class="pbu-card pbu-flow">
-            <t t-call="pb_updates.Steps"/>
+            <h1 tabindex="-1">Review the changes</h1>
             <t t-call="pb_updates.DraftNotice"/>
             <UpdReview rv="state.rv" canWrite="canWrite"
                        recheck.bind="recheck" lookup.bind="lookup"
@@ -698,9 +506,8 @@
 
           <!-- ======================================================= APPLY -->
           <section t-elif="state.view === 'apply'" class="pbu-card pbu-flow">
-            <t t-call="pb_updates.Steps"/>
             <div class="pbu-flow-h">
-              <h2 class="pbu-h2">Name it and apply it</h2>
+              <h1 tabindex="-1">Name it and apply</h1>
               <p class="pbu-sub">The name is how you will find this update later in Past updates.</p>
             </div>
             <div class="pbu-apply">
@@ -909,7 +716,7 @@
             <span t-attf-class="pbu-done-ic pbu-ib pbu-ib--{{ (state.done.pending or doneOnlyWaitingHires) ? 'info' : state.done.nothing ? 'muted' : doneOnlyLater ? 'pri' : 'ok' }}">
               <t t-out="icon((state.done.pending or doneOnlyWaitingHires) ? 'clock' : state.done.nothing ? 'info' : state.done.kind === 'oneoff' ? 'coins' : state.done.kind === 'leave' ? 'calendarRange' : state.done.kind === 'ytd' ? 'history' : doneOnlyLater ? 'calendarClock' : 'checkCircle', 26)"/>
             </span>
-            <h1 class="pbu-h1" t-esc="doneTitle"/>
+            <h1 class="pbu-h1" tabindex="-1" t-esc="doneTitle"/>
             <p class="pbu-lead" t-esc="doneLine"/>
             <p t-if="doneWhenLine" class="pbu-when-sum"><t t-out="icon(state.done.kind === 'oneoff' ? 'coins' : state.done.kind === 'leave' ? 'calendarRange' : state.done.kind === 'ytd' ? 'history' : 'calendarClock', 14)"/><span t-esc="doneWhenLine"/></p>
             <ul t-if="doneLanes.length" class="pbu-hlanes" aria-label="Each part of this update">
@@ -982,28 +789,6 @@
               </button>
             </div>
           </section>
-        </div>
-      </div>
-    </div>
-  </t>
-
-  <!-- The stepper and Close, shared by every step of the flow. -->
-  <t t-name="pb_updates.Steps">
-    <div class="pbu-steps-bar">
-      <ol class="pbu-steps">
-        <li t-foreach="stepLabels" t-as="s" t-key="s.key" t-attf-class="pbu-step is-{{ stepState(s.key) or 'todo' }}">
-          <span class="pbu-dot">
-            <t t-if="stepState(s.key) === 'done' or stepState(s.key) === 'skip'" t-out="icon('check', 13)"/>
-            <t t-else="" t-esc="s.n"/>
-          </span>
-          <span class="pbu-step-l" t-esc="s.label"/>
-        </li>
-      </ol>
-      <span t-if="draftSavedLine" class="pbu-draftsaved" role="status"><t t-out="icon('save', 12)"/><t t-esc="draftSavedLine"/></span>
-      <button type="button" class="pbim-btn ghost pbim-btn-sm" t-att-disabled="state.apply.busy" t-on-click="close">
-        <t t-out="icon('x', 14)"/> Close
-      </button>
-    </div>
   </t>
 
   <!-- UPDATES P3b — what no longer fits, after a draft was continued. -->

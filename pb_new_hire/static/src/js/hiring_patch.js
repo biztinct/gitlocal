@@ -66,12 +66,14 @@ patch(PbUpdatesDesk.prototype, {
     async loadHome() {
         const out = await super.loadHome(...arguments);
         const ctx = (this.props.action && this.props.action.context) || {};
-        if (ctx.pb_nh_joiners_sheet && !this.pbnhJoinersDone) {
+        if (ctx.pb_nh_joiners_sheet && !this.pbnhJoinersDone && !this.state.error) {
             this.pbnhJoinersDone = true;
             if (this.canHire) {
-                this.newUpdate("lasting");
-                if (!this.state.joinerSheet.open) {
-                    await this.openJoinerSheet();
+                if (this.startJob) {
+                    this.startJob("new", {from: "newhire"});
+                } else {
+                    this.newUpdate("lasting");
+                    if (!this.state.joinerSheet.open) { await this.openJoinerSheet(); }
                 }
             }
         }

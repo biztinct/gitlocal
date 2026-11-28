@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_updates.Flow">
+    <t t-set="steps" t-value="rail"/><t t-set="completed" t-value="railProgress(steps)"/>
+    <header class="pbu-fl-top">
+      <button t-if="!props.embedded" type="button" class="pbu-fl-backchip" t-on-click="exitFlow" t-att-disabled="flowBusy"><t t-out="icon('back',14)"/><t t-if="state.cameFrom === 'newhire'">Add employee</t><t t-else="">Updates</t></button>
+      <span class="pbu-fl-crumb">People › Updates › <b>New update</b></span><span class="pbu-fl-sp"/>
+      <span t-if="state.draftSavedAt and state.view !== 'done'" class="pbu-fl-saved" role="status"><t t-out="icon('check',14)"/> Saved as a draft</span>
+      <span class="pbu-fl-prog"><span t-esc="progressLine(completed)"/><i t-attf-style="--w:{{ completed * 20 }}%"/></span>
+      <button type="button" class="pbu-fl-btn is-ghost" t-on-click="exitFlow" t-att-disabled="flowBusy"><t t-out="icon('x',14)"/> Close</button>
+    </header>
+    <div class="pbu-fl-work">
+      <t t-call="pb_updates.FlowRail"/>
+      <main class="pbu-fl-stage" t-key="state.view">
+        <div t-if="state.view !== 'done'" class="pbu-fl-eyebrow"><t t-esc="stepLine"/></div>
+        <t t-if="state.view === 'job'" t-call="pb_updates.FlowJob"/>
+        <t t-elif="state.view === 'start'" t-call="pb_updates.FlowSheet"/>
+        <t t-else="" t-call="pb_updates.FlowLater"/>
+        <footer t-if="state.view === 'job' or state.view === 'start'" class="pbu-fl-nav">
+          <button t-if="state.view === 'job'" type="button" class="pbu-fl-btn is-ghost" t-on-click="exitFlow"><t t-out="icon('back',15)"/> Cancel</button>
+          <button t-else="" type="button" class="pbu-fl-btn is-ghost" t-att-disabled="flowBusy" t-on-click="() => this.railGo('job')"><t t-out="icon('back',15)"/> Back</button>
+          <span class="pbu-fl-sp"/><span class="pbu-fl-kbd-w" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span>
+          <button t-if="state.view === 'job'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!state.job or state.switchAsk" t-on-click="() => this.railGo('start')">Next: your sheet <t t-if="state.job" t-out="icon('arrowRight',15)"/></button>
+          <button t-else="" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!hasFile" t-on-click="nextFromSheet"><t t-esc="nextSheetLabel"/><t t-if="hasFile" t-out="icon('arrowRight',15)"/></button>
+        </footer>
+      </main>
+    </div>
+  </t>
+  <t t-name="pb_updates.FlowRail">
+    <nav class="pbu-fl-rail" aria-label="Steps">
+      <t t-foreach="steps" t-as="step" t-key="step.key">
+        <h3 t-if="step.group" t-esc="step.group"/>
+        <button type="button" t-attf-class="pbu-fl-stepb is-{{step.tone}}" t-att-disabled="!step.can" t-att-aria-current="step.tone === 'on' ? 'step' : undefined" t-on-click="() => this.railGo(step.key)" t-att-title="step.status">
+          <span class="pbu-fl-dot"><t t-if="step.tone === 'done'" t-out="icon('check',14)"/><t t-elif="step.tone === 'auto'" t-out="icon('wand',14)"/><t t-else="" t-esc="step.n"/></span>
+          <span><b t-esc="step.title"/><small t-esc="step.status"/></span>
+        </button>
+      </t>
+    </nav>
+  </t>
+  <t t-name="pb_updates.JobTiles">
+    <div class="pbu-fl-tiles pbu-fl-block" role="radiogroup" aria-label="What to update" t-on-keydown="tileKeys">
+      <button t-foreach="jobs" t-as="j" t-key="j.key" type="button" role="radio" class="pbu-fl-tile" t-att-aria-checked="state.job === j.key ? 'true' : 'false'" t-att-disabled="!!j.off" t-att-aria-disabled="!!j.off" t-att-tabindex="focusJob === j.key ? 0 : -1" t-on-click="() => this.pickJob(j.key)">
+        <span class="pbu-fl-ib" t-out="icon(j.icon,19)"/>
+        <span><b t-esc="j.title"/><small t-if="j.tip and !j.off" class="pbu-fl-tag is-warn" t-att-title="j.tip" t-att-aria-label="j.tip">Check only</small>
+        <span><t t-if="j.off" t-out="icon(j.key === 'new' or j.key === 'ytd' ? 'lock' : 'info',13)"/> <t t-esc="j.off || j.line"/></span></span>
+      </button>
+      <button t-if="attendance.available" class="pbu-fl-tile is-quiet" type="button" t-on-click="openAttendance">
+        <span class="pbu-fl-ib" t-out="icon('clock',19)"/><span><b>Attendance and timesheets</b><span>Opens the Attendance screen <t t-out="icon('arrowUpRight',12)"/></span></span>
+      </button>
+    </div>
+  </t>
+  <t t-name="pb_updates.FlowJob">
+    <h1 tabindex="-1">What are you updating?</h1><div class="pbu-fl-lead">One sheet does one job.</div>
+    <t t-call="pb_updates.JobTiles"/>
+    <div t-if="state.switchAsk" class="pbu-fl-card pbu-fl-opts pbu-fl-block" role="status">
+      <span t-esc="switchLine"/><button type="button" class="pbu-fl-btn" t-on-click="confirmSwitch" t-att-disabled="state.switching">Switch</button>
+      <button type="button" class="pbu-fl-btn is-ghost" t-on-click="() => this.state.switchAsk = ''">Keep</button>
+    </div>
+  </t>
+  <t t-name="pb_updates.FlowSheet">
+    <h1 tabindex="-1" t-esc="sheetTitle"/><div class="pbu-fl-lead">Download it, fill it in Excel, bring it back.</div>
+    <fieldset class="pbu-fl-card pbu-fl-opts pbu-fl-block" t-att-disabled="flowBusy" aria-label="Sheet options">
+      <label t-if="state.job === 'new'"><span class="pbu-fl-label">Pay items of</span><select class="pbu-fl-sel" t-on-change="onJoinerScheme">
+        <option value="" t-att-selected="!state.joinerSheet.scheme">No pay items</option>
+        <option t-foreach="state.joinerSheet.schemes || []" t-as="scheme" t-key="scheme.id" t-att-value="scheme.id" t-att-selected="scheme.id + '' === state.joinerSheet.scheme" t-esc="schemeOptionLabel(scheme)"/>
+      </select></label>
+      <div t-if="state.job === 'change'"><span class="pbu-fl-label">Topics</span><div class="pbu-fl-chips">
+        <button t-foreach="state.home.topics" t-as="topic" t-key="topic.key" class="pbu-fl-chip" type="button" t-att-aria-pressed="state.picked[topic.key] ? 'true':'false'" t-att-title="topicTip(topic)" t-on-click="() => this.toggleTopic(topic.key)">
+          <span class="pbu-fl-box"><t t-if="state.picked[topic.key]" t-out="icon('check',12)"/></span><t t-esc="topic.label"/> <em t-esc="topic.count"/><t t-if="topic.locked or topic.key === 'bank'" t-out="icon('lock',12)"/>
+        </button></div></div>
+      <label t-if="isOneoff"><span class="pbu-fl-label">Pay month</span><select class="pbu-fl-sel" t-on-change="ev => this.changeReadOption('onMonth',ev)">
+        <option t-foreach="oneoffInfo.months" t-as="opt" t-key="opt.value" t-att-value="opt.value" t-att-selected="opt.value === state.month" t-esc="monthOptionLabel(opt)"/>
+      </select></label>
+      <t t-if="isLeave">
+        <label><span class="pbu-fl-label">Balances as at</span><input type="date" class="pbu-fl-inp" t-att-value="state.cutover" t-att-min="leaveInfo.min" t-att-max="leaveInfo.today" t-on-change="ev => this.changeReadOption('onCutover', ev)"/></label>
+        <div><span class="pbu-fl-label">Leave types</span><div class="pbu-fl-chips">
+          <button t-foreach="leaveTypes" t-as="type" t-key="type.id" type="button" class="pbu-fl-chip" t-att-title="leaveTypeLine(type)" t-att-aria-pressed="state.leavePicked[type.id] ? 'true':'false'" t-on-click="() => this.changeReadOption('toggleLeaveType',type.id)">
+          <span class="pbu-fl-box"><t t-if="state.leavePicked[type.id]" t-out="icon('check',12)"/></span><t t-esc="type.name"/></button>
+        </div></div>
+      </t>
+      <t t-if="isYtd">
+        <label><span class="pbu-fl-label">Figures cover up to</span><input type="date" class="pbu-fl-inp" t-att-value="state.ytdCovers" t-att-min="ytdInfo.min" t-att-max="ytdInfo.max" t-on-change="ev => this.changeReadOption('onYtdCovers',ev)"/></label>
+        <div><span class="pbu-fl-label">Tax year</span><div class="pbu-fl-chips"><button type="button" t-foreach="ytdYears" t-as="yr" t-key="yr" class="pbu-fl-chip" t-att-aria-pressed="yr === ytdYear ? 'true':'false'" t-on-click="() => this.changeReadOption('setYtdYear',yr)" t-esc="ytdYearLabel(ytdInfo,yr)"/></div></div>
+      </t>
+    </fieldset>
+    <div t-if="optionLine" t-att-class="sheetOptionsReady ? 'pbu-fl-one' : 'pbu-fl-error'" role="status"><t t-out="icon(sheetOptionsReady ? 'info' : 'alert',14)"/> <t t-esc="optionLine"/></div>
+    <t t-call="pb_updates.SheetPreview"/>
+    <div class="pbu-fl-two pbu-fl-block">
+      <section class="pbu-fl-get pbu-fl-card">
+        <span class="pbu-fl-ib" t-out="icon('download',19)"/><h3>Download the sheet</h3><span class="pbu-fl-sub" t-esc="sheetWho"/>
+        <button class="pbu-fl-btn" t-att-class="{'is-out': !hasFile}" type="button" t-att-disabled="!sheetOptionsReady or !canExport or state.download.busy or state.joinerSheet.busy or flowBusy" t-on-click="downloadForJob">
+          <t t-if="state.download.busy or state.joinerSheet.busy"><i class="pbu-spin sm"/> Building…</t><t t-else=""><t t-out="icon('download',15)"/> Download</t>
+        </button>
+        <small t-if="!canExport">Needs permission to export employee records. Your own file still works.</small>
+        <small t-elif="state.download.tone === 'ok'" class="pbu-fl-tag is-ok">Downloaded. Fill it in, then upload it.</small>
+        <small t-elif="state.download.msg" t-attf-class="pbu-fl-tag is-{{state.download.tone}}" t-esc="state.download.msg"/>
+      </section>
+      <section t-att-class="{'is-over':state.file.over,'is-has':hasFile,'is-error':state.file.error}" class="pbu-fl-drop" aria-live="polite" t-on-dragenter="onDragEnter" t-on-dragover="onDragOver" t-on-dragleave="onDragLeave" t-on-drop="onDrop">
+        <t t-if="state.file.busy"><i class="pbu-spin"/><h3 t-esc="busyLine"/><span>Nothing changes while it is read.</span><span class="pbu-fl-bar"><i/></span></t>
+        <t t-elif="hasFile"><div class="pbu-fl-filerow"><span class="pbu-fl-ib" t-out="icon('fileSpreadsheet',20)"/><div><b t-esc="state.file.name"/><small t-esc="readCounts"/></div><button type="button" class="pbu-fl-btn is-ghost" t-on-click="chooseFile">Replace</button></div>
+          <span t-if="state.match.originalSheet" class="pbu-fl-tag is-ok">Payobook sheet. Columns matched for you.</span><span t-else="" class="pbu-fl-tag is-info">Your own layout. Match the columns next.</span>
+          <small t-if="state.match.truncated" class="pbu-fl-tag is-warn">Over 10,000 rows. Only the first 10,000 are used.</small></t>
+        <t t-else=""><span class="pbu-fl-ib" t-out="icon(state.file.error ? 'alert' : 'upload',20)"/>
+          <t t-if="state.file.error"><h3>That file cannot be used yet</h3><span role="alert" class="pbu-fl-error" t-esc="state.file.error"/></t>
+          <t t-else=""><h3>Upload the filled file</h3><span class="pbu-fl-sub"><t t-if="state.file.over">Drop it to check it</t><t t-else="">Drop it here. Excel or CSV, your own layout works too.</t></span></t>
+          <button type="button" class="pbu-fl-btn is-pri" t-on-click="chooseFile"><t t-out="icon('upload',15)"/><t t-if="state.file.error">Choose another file</t><t t-else="">Choose a file</t></button></t>
+        <input t-ref="flowFile" type="file" hidden="hidden" accept=".xlsx,.xlsm,.csv" t-on-change="onPick"/>
+      </section>
+    </div>
+  </t>
+  <t t-name="pb_updates.SheetPreview">
+    <section class="pbu-fl-card pbu-fl-pv pbu-fl-block" t-att-aria-busy="state.heads.busy">
+      <header class="pbu-fl-pv-h"><b>Your sheet will look like this</b><span t-if="!state.heads.error and state.heads.total"><t t-esc="columnCount"/> · <t t-esc="sheetWho"/></span></header>
+      <div t-if="state.heads.error" class="pbu-fl-sub" t-esc="state.heads.error"/>
+      <div t-elif="state.heads.total" class="pbu-fl-sheet"><table><thead><tr>
+        <th t-foreach="visibleHeads" t-as="head" t-key="head.label + head_index" t-att-class="{'is-req':head.need}" t-attf-style="animation-delay:{{head_index * 20}}ms" scope="col" t-esc="head.label"/>
+        <th t-if="state.heads.total > visibleHeads.length" class="is-more" t-esc="hiddenHeads"/></tr></thead>
+        <tbody><tr t-foreach="[1,2]" t-as="row" t-key="row"><td t-foreach="visibleHeads" t-as="head" t-key="head_index"><i t-if="state.job !== 'new'" class="pbu-fl-placeholder"/></td><td t-if="state.heads.total > visibleHeads.length"/></tr></tbody></table></div>
+      <div class="pbu-fl-pv-f"><t t-if="state.job === 'new'"><i>*</i> Needed in every row. A wage gives the person a first contract.</t><t t-else="">Blank cell = no change. Type CLEAR to empty a value. <t t-if="isOneoff">Amounts without a minus sign.</t></t></div>
+    </section>
+  </t>
+</templates>

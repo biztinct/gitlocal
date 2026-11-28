@@ -1,0 +1,512 @@
+import { _t } from "@web/core/l10n/translation";
+import { patch } from "@web/core/utils/patch";
+import { goBack } from "@pb_hub/js/hub_nav";
+import { PbUpdatesDesk } from "./updates_desk";
+import { reviewCounts } from "./updates_review";
+
+const STEPS = ["job", "start", "match", "review", "apply"];
+const KIND = { new: "lasting", change: "lasting", oneoff: "oneoff", leave: "leave", ytd: "ytd" };
+const jobOfKind = (kind) => (kind === "lasting" ? "change" : kind);
+
+patch(PbUpdatesDesk.prototype, {
+    get jobs() {
+        return [
+            {
+                key: "new",
+                short: _t("New employees"),
+                title: _t("Add new employees"),
+                line: _t("A whole intake in one sheet"),
+                icon: "userPlus",
+                off: !this.canHire && _t("Needs permission to add employees"),
+            },
+            {
+                key: "change",
+                short: _t("Existing people"),
+                title: _t("Change existing people"),
+                line: _t("Job, contract, bank, ongoing pay"),
+                icon: "users",
+                tip: !this.canWrite && _t("Applying needs the HR or Payroll Officer role"),
+            },
+            {
+                key: "oneoff",
+                short: _t("One-off pay"),
+                title: _t("One-off pay"),
+                line: _t("Bonus or deduction, in one pay month"),
+                icon: "coins",
+                off: !this.oneoffInfo.available && _t("No pay scheme has a one-off pay item yet"),
+            },
+            {
+                key: "leave",
+                short: _t("Leave balances"),
+                title: _t("Leave opening balances"),
+                line: _t("What each person has left on a date"),
+                icon: "calendarRange",
+                off: !this.leaveInfo.available && _t("No leave type keeps a balance yet"),
+                tip: !this.mayLeave && _t("Setting them needs the HR officer role"),
+            },
+            {
+                key: "ytd",
+                short: _t("Year-to-date figures"),
+                title: _t("Year-to-date figures"),
+                line: _t("Pay and tax from before Payobook"),
+                icon: "history",
+                off: !this.ytdInfo.available && _t("Needs a payroll role"),
+                tip: !this.ytdInfo.may_send && _t("Sending needs the Payroll Officer role"),
+            },
+        ];
+    },
+    get chosenJob() {
+        return this.jobs.find((j) => j.key === this.state.job);
+    },
+    get inFlow() {
+        return STEPS.includes(this.state.view) || this.state.view === "done";
+    },
+    get flowBusy() {
+        return this.state.file.busy || this.state.apply.busy || this.state.switching;
+    },
+    get flowStep() {
+        return this.state.view === "done" ? 5 : STEPS.indexOf(this.state.view) + 1;
+    },
+    get focusJob() {
+        return this.state.job || this.jobs.find((job) => !job.off)?.key;
+    },
+    get stepLine() {
+        return _t("Step %s of 5", this.flowStep);
+    },
+    progressLine(count) {
+        return _t("%s of 5", count);
+    },
+    get sheetTitle() {
+        return this.state.job === "new"
+            ? _t("Your sheet for new employees")
+            : _t("Your sheet: %s", (this.chosenJob?.short || "").toLocaleLowerCase());
+    },
+    newUpdate(arg) {
+        if (typeof arg === "string" && (arg === "lasting" || Object.hasOwn(KIND, arg))) {
+            return this.startJob(jobOfKind(arg));
+        }
+        this.resetFlow();
+        Object.assign(this.state, { job: "", cameFrom: "" });
+        this.go("job");
+    },
+    startJob(job, { from = "" } = {}) {
+        if (!this.jobs.some((j) => j.key === job && !j.off)) {
+            return;
+        }
+        this.resetFlow();
+        this.state.cameFrom = from;
+        this.setJob(job);
+        this.go("start");
+    },
+    setJob(job) {
+        if (this.state.job !== job) {
+            this._headSeq++;
+            clearTimeout(this._headTimer);
+            Object.assign(this.state.heads, { list: [], total: 0, people: 0, key: "", error: "" });
+        }
+        this.state.job = job;
+        this.state.joinerSheet.open = job === "new";
+        this.setKind(KIND[job]);
+        if (job === "new") {
+            this.openJoinerSheet();
+        }
+    },
+    async openJoinerSheet() {
+        if (!this.canHire) {
+            return;
+        }
+        this.state.joinerSheet.open = true;
+        if (["job", "start"].includes(this.state.view)) {
+            this.state.job = "new";
+            this.setKind("lasting");
+        }
+        if (this.state.joinerSheet.schemes === null) {
+            this._schemeChoices ||= this.orm
+                .call("pb.updates.desk", "joiner_sheet_schemes", [])
+                .then((res) => res.schemes)
+                .finally(() => {
+                    this._schemeChoices = null;
+                });
+            try {
+                this.state.joinerSheet.schemes = await this._schemeChoices;
+            } catch {
+                /* The blank sheet remains available without a scheme. */
+            }
+        }
+    },
+    pickJob(job) {
+        if (this.flowBusy || this.jobs.find((j) => j.key === job)?.off) {
+            return;
+        }
+        if (this.state.view === "home") {
+            return this.startJob(job);
+        }
+        if (this.state.job === job) {
+            this.state.switchAsk = "";
+            return this.go("start");
+        }
+        if (this.state.match) {
+            this.state.switchAsk = job;
+            return;
+        }
+        this.setJob(job);
+        clearTimeout(this._advance);
+        this._advance = setTimeout(() => {
+            if (this.state.view === "job") {
+                this.go("start");
+            }
+        }, 220);
+    },
+    async confirmSwitch() {
+        const { switchAsk, cameFrom } = this.state;
+        if (!switchAsk || this.state.switching) {
+            return;
+        }
+        this.state.switching = true;
+        try {
+            clearTimeout(this._draftTimer);
+            if (!this.canWrite) {
+                this.startJob(switchAsk, { from: cameFrom });
+                return;
+            }
+            await this._draftFirst;
+            const saved = await this.saveDraft(this.state.rv ? "review" : "match", true);
+            if (!saved) {
+                this.notif.add(_t("Your draft could not be saved. Try again."), { type: "warning" });
+                return;
+            }
+            this.notif.add(_t("Kept as a draft. Continue it any time."), { type: "info" });
+            this.startJob(switchAsk, { from: cameFrom });
+        } finally {
+            this.state.switching = false;
+        }
+    },
+    backToUpdates() {
+        if (this.props.embedded) {
+            this.resetFlow();
+            this.go("home");
+            return this.loadHome();
+        }
+        return this.action.doAction("pb_updates.action_pb_updates_desk", {
+            stackPosition: "replaceCurrentAction",
+        });
+    },
+    async exitFlow() {
+        if (this.flowBusy) {
+            return;
+        }
+        const studio = this.state.cameFrom === "newhire";
+        clearTimeout(this._advance);
+        await this._draftFirst;
+        await this._draftChain;
+        await this.close();
+        if (studio) {
+            await goBack(this.action, { fromStack: true, xmlid: "pb_new_hire.action_new_hire_studio" });
+        }
+    },
+    tileKeys(ev) {
+        if (!["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Home", "End"].includes(ev.key)) {
+            return;
+        }
+        const buttons = [...ev.currentTarget.querySelectorAll('[role="radio"]:not(:disabled)')];
+        const idx = buttons.indexOf(ev.target);
+        const delta = ["ArrowLeft", "ArrowUp"].includes(ev.key) ? -1 : 1;
+        const to =
+            ev.key === "Home"
+                ? 0
+                : ev.key === "End"
+                  ? buttons.length - 1
+                  : (idx + delta + buttons.length) % buttons.length;
+        ev.preventDefault();
+        for (const b of buttons) {
+            b.tabIndex = -1;
+        }
+        buttons[to].tabIndex = 0;
+        buttons[to].focus();
+    },
+    get rail() {
+        const s = this.state,
+            m = s.match,
+            rv = s.rv,
+            done = s.view === "done";
+        const counts = rv && reviewCounts(rv);
+        const canContinue = counts && (counts.changes || counts.newPeople || counts.schemes);
+        const pending = m ? this.matchCounts.guesses : 0;
+        const titles = [
+            _t("What to update"),
+            _t("Your sheet"),
+            _t("Match columns"),
+            _t("Review changes"),
+            _t("Apply"),
+        ];
+        const statuses = [
+            this.chosenJob?.short || _t("Pick one"),
+            s.file.busy
+                ? _t("Reading your file…")
+                : m
+                  ? _t("%(name)s · %(rows)s rows", { name: s.file.name, rows: this.grouped(m.rows) })
+                  : _t("Download, fill, upload"),
+            !m
+                ? _t("After upload")
+                : m.fromSheet
+                  ? _t("Done for you")
+                  : pending
+                    ? _t("%s to confirm", pending)
+                    : _t("All matched"),
+            !rv
+                ? _t("After upload")
+                : counts.attention
+                  ? _t("%s need attention", counts.attention)
+                  : _t("All clear"),
+            done ? _t("Done") : s.apply.busy ? _t("Sending…") : _t("Last step"),
+        ];
+        const completed = [!!s.job, !!m, !!rv, s.view === "apply", false];
+        const allowed = [true, !!s.job, !!m, !!m && !this.matchRefusal, !!canContinue];
+        return STEPS.map((key, i) => ({
+            key,
+            n: i + 1,
+            title: titles[i],
+            status: statuses[i],
+            group: [_t("Prepare"), "", _t("Check"), "", _t("Finish")][i],
+            tone: done
+                ? "done"
+                : s.view === key
+                  ? "on"
+                  : key === "match" && m?.fromSheet
+                    ? "auto"
+                    : completed[i]
+                      ? "done"
+                      : "todo",
+            can: allowed[i] && !done && !this.flowBusy && !s.switching,
+        }));
+    },
+    railProgress(steps) {
+        return steps.filter((s) => ["done", "auto"].includes(s.tone)).length;
+    },
+    railGo(key) {
+        if (!this.rail.find((s) => s.key === key)?.can || this.state.view === key) {
+            return;
+        }
+        clearTimeout(this._advance);
+        this.state.switchAsk = "";
+        if (key === "match" && this.state.match.fromSheet) {
+            return this.changeMatching();
+        }
+        if (key === "review" && !this.state.rv) {
+            return this.continueMatch();
+        }
+        if (key === "apply") {
+            return this.toApply();
+        }
+        this.go(key);
+    },
+    get hasFile() {
+        return !!(this.state.match && !this.state.file.error && !this.state.file.busy);
+    },
+    get optionArgs() {
+        return {
+            job: this.state.job,
+            topic_keys: this.pickedTopics.map((t) => t.key),
+            config_id: Number(this.state.joinerSheet.scheme) || 0,
+            month: this.state.month,
+            cutover: this.isYtd ? this.state.ytdCovers : this.state.cutover,
+            type_ids: this.pickedLeaveTypes.map((t) => t.id),
+        };
+    },
+    refreshHeads() {
+        const args = this.optionArgs,
+            key = JSON.stringify(args),
+            h = this.state.heads;
+        clearTimeout(this._headTimer);
+        const seq = ++this._headSeq;
+        const show = (res) =>
+            Object.assign(h, {
+                key,
+                busy: false,
+                list: res.heads || [],
+                total: res.total || 0,
+                people: res.people || 0,
+                approx: !!res.approx,
+                error: res.ok ? "" : res.msg || _t("The preview is not available. The download still works."),
+            });
+        if (this._headCache.has(key)) {
+            return show(this._headCache.get(key));
+        }
+        if (!this.sheetOptionsReady) {
+            return show({ ok: true });
+        }
+        h.busy = true;
+        this._headTimer = setTimeout(async () => {
+            try {
+                const res = await this.orm.call("pb.updates.desk", "sheet_headings", [], args);
+                if (seq !== this._headSeq) {
+                    return;
+                }
+                if (res.ok) {
+                    this._headCache.set(key, res);
+                    if (this._headCache.size > 8) {
+                        this._headCache.delete(this._headCache.keys().next().value);
+                    }
+                }
+                show(res);
+            } catch {
+                if (seq === this._headSeq) {
+                    show({});
+                }
+            }
+        }, 250);
+    },
+    get visibleHeads() {
+        const all = this.state.heads.list;
+        if (this.state.job === "new" && all.length > 9) {
+            const featured = new Set(all.filter((h) => h.need));
+            const payItem = all.find((h) => h.kind === "pay");
+            if (payItem) {
+                featured.add(payItem);
+            }
+            for (const heading of all) {
+                if (featured.size === 9) {
+                    break;
+                }
+                featured.add(heading);
+            }
+            return all.filter((h) => featured.has(h));
+        }
+        if (this.state.job !== "change") {
+            return all.slice(0, 9);
+        }
+        const byTopic = new Map();
+        return all
+            .filter((h, i) => {
+                if (h.kind === "identity") {
+                    return i < 2;
+                }
+                const n = byTopic.get(h.topic) || 0;
+                byTopic.set(h.topic, n + 1);
+                return n < 2;
+            })
+            .slice(0, 9);
+    },
+    get sheetOptionsReady() {
+        return this.state.job === "new" || this.canDownload;
+    },
+    get sheetWho() {
+        return this.state.job === "new"
+            ? _t("Headings only. One row per new person.")
+            : _t("%s people, filled with today's values.", this.grouped(this.state.heads.people));
+    },
+    get columnCount() {
+        const n = this.grouped(this.state.heads.total);
+        return this.state.heads.approx ? _t("about %s columns", n) : _t("%s columns", n);
+    },
+    get switchLine() {
+        const next = this.jobs.find((j) => j.key === this.state.switchAsk);
+        return this.canWrite
+            ? _t("Switch to %s? Your file is kept as a draft.", next?.title || "")
+            : _t("Switch to %s? You will need to choose your file again.", next?.title || "");
+    },
+    schemeOptionLabel(scheme) {
+        return _t("%(name)s · %(count)s pay items", { name: scheme.name, count: scheme.items });
+    },
+    monthOptionLabel(opt) {
+        return opt.current ? _t("%s (this month)", opt.label) : opt.label;
+    },
+    chooseFile() {
+        this.flowFile.el?.click();
+    },
+    topicTip(topic) {
+        if (topic.key === "bank") {
+            return _t("Off unless you pick it, so a shared sheet carries no account numbers");
+        }
+        return topic.locked ? _t("You can read these but not change them") : this.topicExamples(topic);
+    },
+    get optionLine() {
+        if (this.isLeave) {
+            return (
+                this.cutoverError ||
+                (!this.pickedLeaveTypes.length && _t("Pick at least one.")) ||
+                this.state.cutoverNote ||
+                this.leavePolicyLine
+            );
+        }
+        if (this.isYtd) {
+            return this.ytdCoversError || this.state.ytdCoversNote;
+        }
+        if (this.isOneoff) {
+            return this.state.monthNote;
+        }
+        return this.state.job === "change" && !this.pickedTopics.length ? _t("Pick at least one.") : "";
+    },
+    async changeReadOption(handler, value) {
+        if (this.flowBusy) {
+            return;
+        }
+        this[handler](value);
+        if (!this.state.file.b64) {
+            return;
+        }
+        Object.assign(this.state.file, { busy: true, phase: "read", error: "" });
+        this.state.match = null;
+        this.state.rv = null;
+        await this._readLoaded(!this.state.draftId);
+    },
+    get hiddenHeads() {
+        return _t("+%s more", this.state.heads.total - this.visibleHeads.length);
+    },
+    get readCounts() {
+        const m = this.state.match;
+        return m
+            ? _t("%(rows)s rows · %(cols)s columns", {
+                  rows: this.grouped(m.rows),
+                  cols: this.grouped(m.columns.length),
+              })
+            : "";
+    },
+    get nextSheetLabel() {
+        return !this.hasFile
+            ? _t("Upload a file to continue")
+            : this.state.match.fromSheet
+              ? _t("Next: review changes")
+              : _t("Next: match columns");
+    },
+    async downloadForJob() {
+        if (!this.canExport || !this.sheetOptionsReady) {
+            return;
+        }
+        if (this.state.job !== "new") {
+            return this.downloadSheet();
+        }
+        await this.downloadJoinerSheet();
+        Object.assign(this.state.download, {
+            tone: this.state.joinerSheet.tone,
+            msg: this.state.joinerSheet.msg,
+        });
+    },
+    flowKey(ev) {
+        if (!this.inFlow || this.flowBusy || !this.flowRoot.el?.contains(ev.target)) {
+            return;
+        }
+        if (ev.key === "Escape") {
+            this.state.switchAsk = "";
+            return;
+        }
+        if (ev.key !== "Enter" || !(ev.ctrlKey || ev.metaKey) || ev.target.closest(".pbu-fix,.pbu-finder")) {
+            return;
+        }
+        const next = this.flowRoot.el.querySelector("[data-flow-primary],.pbu-bar button.primary");
+        if (next && !next.disabled) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            next.click();
+        }
+    },
+    nextFromSheet() {
+        if (!this.hasFile) {
+            return;
+        }
+        if (this.state.match.fromSheet) {
+            return this.state.rv ? this.go("review") : this.toReview(true);
+        }
+        this.go("match");
+    },
+});
