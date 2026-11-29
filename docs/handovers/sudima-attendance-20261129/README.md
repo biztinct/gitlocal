@@ -95,7 +95,7 @@ called overdue but enabled client PCs "switched off" because the separate test
 PC was disabled; it now names the overdue-contact condition. Policy-generated
 Saturday overtime was stored correctly but hidden by the generic grid's
 Monday-Friday filter. The policy extension now displays generated overtime on
-its roster day and makes that sealed value read-only, with a correction link
+its roster day and makes that sealed value read-only, with a correction
 instruction. Generic manually entered attendance retains its existing behavior.
 
 Historical reconstruction also includes the 13 older employee profiles which
@@ -112,3 +112,17 @@ No holiday, leave entry, paid hours or deduction was invented for the closure.
 November still has 190 unmatched punches across 15 clock codes; those need
 employee matching in Time clocks. The client PCs' last contacts differ; do not
 describe all of them as currently online simply because they have synced before.
+
+October completed with 14,498 attendance records for 578 people (including
+322 historical records from older profiles); 336 published dates require
+review. Across September–November there are 28,750 calculated attendance
+records before resuming the normal cron. All protected payroll/contract/leave
+table digests stayed unchanged in every apply phase. Every test-laptop punch
+also has an exact client-PC counterpart; it contributes no unique evidence.
+
+Pre-release follow-up tests: 26 policy tests (including Saturday grid display)
+and all five clock setup tests pass. Seventeen of the eighteen legacy Week
+Grid tests pass; the older direct approval test conflicts with the installed
+weekly-timesheet freeze after submission. The identical failure was reproduced
+on the unchanged deployed code. Do not weaken the weekly approval lock to make
+that obsolete direct approval path pass; this release changes no approval flow.
