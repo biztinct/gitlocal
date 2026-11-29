@@ -81,6 +81,24 @@ class TestUpdateFlow(P3bCommon):
             with self.subTest(selection=selection):
                 self.compare('change', topic_keys=selection)
 
+    def test_filtered_downloads_and_previews(self):
+        home = self.service.get_home()
+        scope = {'pbf': {'department': [self.kitchen.id]}}
+        disjoint = {'pbf': {'department': [self.dining.id]}, 'search': self.ann.name}
+        for job, options in [('change', {'topic_keys': ['employee', 'component']}),
+                             ('oneoff', {'month': home['oneoff']['this_month']}),
+                             ('leave', {'cutover': home['leave']['today']}),
+                             ('ytd', {'cutover': home['ytd']['default']})]:
+            with self.subTest(job=job):
+                result, book = self.compare(job, filters=scope, **options)
+                self.assertEqual(result['people'], 1)
+                self.assertEqual(book.active['B2'].value, self.ann.name)
+                empty = self.service.sheet_headings(job, filters=disjoint, **options)
+                self.assertTrue(empty['empty_selection'])
+                self.assertEqual(empty['people'], 0)
+        blank = self.service.sheet_headings('new', filters=scope)
+        self.assertEqual(blank, self.service.sheet_headings('new'))
+
     def test_02_joiner_schemes_and_required_columns(self):
         for config in [0, self.monthly.id]:
             for advance in (True, False):

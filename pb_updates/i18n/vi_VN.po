@@ -10586,3 +10586,63 @@ msgstr "1 người đã nhận lương. Kỳ lương đã chốt. Hãy thêm tru
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "1 person has a permanent annual opening balance under their policy."
 msgstr "Số dư phép năm đầu kỳ của 1 người là vĩnh viễn theo chính sách."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Show filters"
+msgstr "Hiện bộ lọc"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Hide filters"
+msgstr "Ẩn bộ lọc"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Retry filters"
+msgstr "Tải lại bộ lọc"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Loading filters…"
+msgstr "Đang tải bộ lọc…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Filters could not load."
+msgstr "Không tải được bộ lọc."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Counting matching people…"
+msgstr "Đang đếm người phù hợp…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "No matching people. Change or clear the filters."
+msgstr "Không có ai phù hợp. Hãy đổi hoặc xóa bộ lọc."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 person, filled with today's values."
+msgstr "1 người, đã điền giá trị hiện tại."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Search people…"
+msgstr "Tìm nhân viên…"

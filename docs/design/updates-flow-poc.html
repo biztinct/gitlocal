@@ -234,12 +234,18 @@ details.fold[open]>summary .ic.ch{transform:rotate(180deg)}
   .willrow .tag{grid-column:2;justify-self:start}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.scope-columns { display:grid; grid-template-columns:220px minmax(0,1fr); gap:16px; }
+.scope-sheet { min-width:0; }
+.people-filters { align-self:start; margin-top:18px; padding:16px; }
+.people-filters label { display:flex; align-items:center; gap:8px; padding:6px 0; }
+.people-filters small { margin-left:auto; }
+@media(max-width:1050px) { .scope-columns { grid-template-columns:minmax(0,1fr); } }
 </style>
 
 <div class="proto" role="note">
   <b>Prototype</b><span>Arrive from:</span>
   <button type="button" id="entry-home" aria-pressed="true">People › Updates</button>
-  <button type="button" id="entry-many" aria-pressed="false">Add employee › Many at once</button>
+  <button type="button" id="entry-many" aria-pressed="false">Add employee › Bulk import</button>
   <span>Nothing here is saved. Uploads are pretend.</span>
 </div>
 <div id="app"></div>
@@ -287,7 +293,7 @@ const SCHEMES = { "": { l: "No pay items", items: [] },
 const LEAVE = [{ k: "annual", l: "Annual leave" }, { k: "sick", l: "Sick leave" }, { k: "comp", l: "Time in lieu" }];
 
 const S = {
-  step: 1, job: "", entry: "home",
+  step: 1, job: "", entry: "home", showFilters: false, countries: [],
   scheme: "vn", topics: { personal: true, contract: true, bank: false, pay: true },
   month: "2026-12", cutover: "2026-12-01", leave: { annual: true, sick: true, comp: false }, covers: "2026-11-30",
   dl: false, file: null, reading: false, guess: false, extra: "ignore", foldOpen: false,
@@ -413,8 +419,16 @@ function optsRow() {
   return `<div><label class="label" for="o-cov">Figures cover up to</label><input id="o-cov" type="date" class="inp" value="${S.covers}" data-set="covers"></div><div class="one" style="align-self:center">${ic("info")}<span>Tax year 2026</span></div>`;
 }
 
+const countries = [["Indonesia",137],["Vietnam",70],["India",29],["Singapore",2],["Not recorded",4]];
+function sampleFilterPanel() {
+  return `<aside class="card people-filters"><b>Filters</b><h4>Country of Work</h4>${countries.map(([name, count]) =>
+    `<label><input type="checkbox" data-country="${name}" ${S.countries.includes(name) ? "checked" : ""}> ${name}<small>${count}</small></label>`).join("")}</aside>`;
+}
 function stage2() {
   const sc = sheetCols(), j = JOBS[S.job];
+  const population = S.countries.length ? countries.reduce((n,[name,count]) => n + (S.countries.includes(name) ? count : 0), 0) : 242;
+  if (S.job !== "new") sc.who = sc.who.replace("242", population);
+  const showPanel = S.job !== "new" && S.showFilters;
   const ths = sc.cols.map((c) => `<th class="${c.req ? "req" : ""}">${c.l}</th>`).join("") + (sc.more ? `<th class="more">+${sc.more} more</th>` : "");
   const blank = sc.cols.map(() => "<td>&nbsp;</td>").join("") + (sc.more ? '<td class="more"></td>' : "");
   const body = (sc.rows.length ? sc.rows : [[], []]).map((r) => r.length ? `<tr>${sc.cols.map((c, i) => `<td>${r[i] || "…"}</td>`).join("")}${sc.more ? '<td class="more">…</td>' : ""}</tr>` : `<tr>${blank}</tr>`).join("");
@@ -426,6 +440,8 @@ function stage2() {
         <button type="button" class="btn pri" data-act="upload">${ic("upload")} Choose a file</button>
         <button type="button" class="link" style="font-size:12px" data-act="upload-own">Prototype: try a file with my own headings</button></div>`;
   return head(2, S.job === "new" ? "Your sheet for new employees" : `Your sheet: ${j.short.toLowerCase()}`, "Download it, fill it in Excel, bring it back.") + `
+    ${S.job === "new" ? "" : `<div class="block"><button type="button" class="btn out" data-act="people-filters" aria-expanded="${showPanel}">${showPanel ? "Hide filters" : "Show filters"}</button> ${S.countries.join(" · ")}</div>`}
+    <div class="${showPanel ? "scope-columns" : ""}">${showPanel ? sampleFilterPanel() : ""}<div class="scope-sheet">
     <div class="block card opts">${optsRow()}</div>
     <div class="block card pv"><div class="pv-h"><b>Your sheet will look like this</b><span class="num">${sc.count} columns · ${sc.who}</span></div>
       <div class="sheet"><table><thead><tr>${ths}</tr></thead><tbody>${body}</tbody></table></div>
@@ -434,7 +450,7 @@ function stage2() {
       <div class="card get"><span class="ib">${ic("download")}</span><h3>Download the sheet</h3><span class="sub">${sc.who}</span>
         <button type="button" class="btn ${S.file ? "" : "out"}" data-act="download">${ic("download")} Download</button>
         ${S.dl ? `<span class="tag ok">${ic("check")} Downloaded. Fill it in, then upload it.</span>` : ""}</div>
-      ${drop}</div>`;
+      ${drop}</div></div></div>`;
 }
 
 function stage3() {
@@ -562,7 +578,7 @@ function fakeUpload(own) {
     render();
   }, 1300);
 }
-function reset(job) { Object.assign(S, { step: job ? 2 : 1, job: job || "", dl: false, file: null, reading: false, guess: false, fixed: false, fixing: false, filter: "all", addNew: true, nameTouched: false, name: "", when: "today", done: false }); }
+function reset(job) { Object.assign(S, { step: job ? 2 : 1, job: job || "", showFilters: false, countries: [], dl: false, file: null, reading: false, guess: false, fixed: false, fixing: false, filter: "all", addNew: true, nameTouched: false, name: "", when: "today", done: false }); }
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -571,7 +587,7 @@ document.addEventListener("click", (e) => {
     S.entry = b.id === "entry-many" ? "many" : "home";
     document.getElementById("entry-home").setAttribute("aria-pressed", S.entry === "home");
     document.getElementById("entry-many").setAttribute("aria-pressed", S.entry === "many");
-    reset(S.entry === "many" ? "new" : ""); return render(true);
+    reset(""); return render(true);
   }
   if (d.go) { S.step = +d.go; return render(true); }
   if (d.job) { if (S.job !== d.job) { const en = S.entry; reset(d.job); S.entry = en; S.step = 1; } render(); return setTimeout(() => { S.step = 2; render(true); }, 220); }
@@ -581,6 +597,7 @@ document.addEventListener("click", (e) => {
   if (d.when) { S.when = d.when; return render(); }
   if (d.toast) return toast(d.toast);
   switch (d.act) {
+    case "people-filters": S.showFilters = !S.showFilters; return render();
     case "download": S.dl = true; render(); return toast("Downloaded. Fill it in Excel, then upload it here.");
     case "upload": return fakeUpload(false);
     case "upload-own": return fakeUpload(true);
@@ -595,7 +612,13 @@ document.addEventListener("click", (e) => {
     case "restart": reset(""); S.entry = "home"; return render(true);
   }
 });
-document.addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.set; if (k) { S[k] = e.target.value; render(); } });
+document.addEventListener("change", (e) => {
+  const country = e.target.dataset.country;
+  if (country) {
+    S.countries = e.target.checked ? [...S.countries, country] : S.countries.filter(c => c !== country);
+    return render();
+  }
+  const k = e.target.dataset && e.target.dataset.set; if (k) { S[k] = e.target.value; render(); } });
 document.addEventListener("input", (e) => { if (e.target.id === "a-name") { S.name = e.target.value; S.nameTouched = true; const n = nextInfo(); document.querySelector('[data-act="next"]').disabled = !n.ok; } });
 document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); goNext(); } });
 document.addEventListener("dragover", (e) => { const z = document.getElementById("drop"); if (z) { e.preventDefault(); z.classList.add("over"); } });

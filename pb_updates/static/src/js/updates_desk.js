@@ -25,6 +25,7 @@
  * (registered at the bottom of this file, after Records) and as its own client
  * action `pb_updates_desk`.
  */
+import { PbFilterPanel, PbFilterChips } from "@pb_filter_kit/js/filter_components";
 import { Component, useState, onWillStart, onWillUnmount, useRef, useEffect, useExternalListener } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -99,7 +100,7 @@ export function offSchemeLine(n) {
 
 export class PbUpdatesDesk extends Component {
     static template = "pb_updates.PbUpdatesDesk";
-    static components = { UpdReview };
+    static components = { UpdReview, PbFilterPanel, PbFilterChips };
     static props = { "*": true };
 
     setup() {
@@ -109,7 +110,7 @@ export class PbUpdatesDesk extends Component {
         this.action = useService("action");
         this.state = useState({
             view: "home",
-            job: "", cameFrom: "", switchAsk: "", matchFold: null, newOptOut: false,
+            sheetKit: null, job: "", cameFrom: "", switchAsk: "", matchFold: null, newOptOut: false,
             heads: {key: "", busy: false, list: [], total: 0, people: 0, approx: false, error: ""},
             loading: true,
             error: "",
@@ -189,6 +190,7 @@ export class PbUpdatesDesk extends Component {
         this._draftTimer = null;
         onWillStart(() => { this.loadHome(); });
         onWillUnmount(() => {
+            this.state.sheetKit?.destroy();
             clearTimeout(this._advance);
             clearTimeout(this._headTimer);
             this._headSeq++;
@@ -765,7 +767,8 @@ export class PbUpdatesDesk extends Component {
         }
     }
 
-    resetFlow() {
+    resetFlow({ keepSheetFilters = false } = {}) {
+        if (!keepSheetFilters) { this.resetSheetFilters(); }
         this._touchedColumns.clear();
         clearTimeout(this._advance);
         clearTimeout(this._headTimer);
@@ -857,18 +860,19 @@ export class PbUpdatesDesk extends Component {
 
     async downloadSheet() {
         const d = this.state.download;
-        if (d.busy || !this.canExport || !this.canDownload) { return; }
+        if (d.busy || !this.canExport || !this.canDownload || this.sheetScopeBlocked) { return; }
         Object.assign(d, { busy: true, msg: "", tone: "" });
+        const filters = this.sheetScope;
         try {
             const res = this.isYtd
-                ? await this.orm.call(MODEL, "download_ytd_sheet", [], { covers_to: this.state.ytdCovers })
+                ? await this.orm.call(MODEL, "download_ytd_sheet", [], { filters, covers_to: this.state.ytdCovers })
                 : this.isLeave
                 ? await this.orm.call(MODEL, "download_leave_sheet", [], {
-                    cutover: this.state.cutover, type_ids: this.pickedLeaveTypes.map((t) => t.id) })
+                    filters, cutover: this.state.cutover, type_ids: this.pickedLeaveTypes.map((t) => t.id) })
                 : this.isOneoff
-                ? await this.orm.call(MODEL, "download_oneoff_sheet", [], { month: this.state.month })
+                ? await this.orm.call(MODEL, "download_oneoff_sheet", [], { filters, month: this.state.month })
                 : await this.orm.call(MODEL, "download_sheet", [], {
-                    topic_keys: this.pickedTopics.map((t) => t.key) });
+                    filters, topic_keys: this.pickedTopics.map((t) => t.key) });
             if (!res.ok) {
                 Object.assign(d, { msg: res.msg, tone: "err" });
                 return;
@@ -969,7 +973,7 @@ export class PbUpdatesDesk extends Component {
                     return;
                 }
             }
-            this.resetFlow();
+            this.resetFlow({ keepSheetFilters: true });
         }
         Object.assign(f, { name: file.name, b64: "", busy: true, rows: 0, phase: "read", error: "" });
         let b64 = "";

@@ -3511,3 +3511,63 @@ msgstr "Anda dapat membatalkan saldo dari riwayat pembaruan. Saldo yang sudah di
 #: code:addons/pb_updates/static/src/js/updates_desk.js:0
 msgid "nobody else can approve bank details yet"
 msgstr "belum ada orang lain yang dapat menyetujui data bank"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Show filters"
+msgstr "Tampilkan filter"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Hide filters"
+msgstr "Sembunyikan filter"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Retry filters"
+msgstr "Muat ulang filter"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Loading filters…"
+msgstr "Memuat filter…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Filters could not load."
+msgstr "Filter gagal dimuat."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Counting matching people…"
+msgstr "Menghitung orang yang cocok…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "No matching people. Change or clear the filters."
+msgstr "Tidak ada yang cocok. Ubah atau hapus filter."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 person, filled with today's values."
+msgstr "1 orang, dengan data saat ini."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "people"
+msgstr "orang"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Search people…"
+msgstr "Cari karyawan…"

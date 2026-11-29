@@ -2023,8 +2023,8 @@ msgstr "Các tệp ứng viên gửi sẽ được chuyển sang hồ sơ của 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Fill a sheet for a whole intake, in Updates"
-msgstr "Điền một bảng cho cả đợt tuyển, trong Cập nhật"
+msgid "Add or update people from a spreadsheet"
+msgstr "Thêm hoặc cập nhật nhân viên từ bảng tính"
 
 #. module: pb_new_hire
 #. odoo-python
@@ -2674,8 +2674,8 @@ msgstr "Quản lý: %s"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Many at once"
-msgstr "Nhiều người cùng lúc"
+msgid "Bulk import"
+msgstr "Nhập hàng loạt"
 
 #. module: pb_new_hire
 #. odoo-python

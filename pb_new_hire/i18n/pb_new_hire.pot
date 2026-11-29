@@ -1997,7 +1997,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Fill a sheet for a whole intake, in Updates"
+msgid "Add or update people from a spreadsheet"
 msgstr ""
 
 #. module: pb_new_hire
@@ -2648,7 +2648,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Many at once"
+msgid "Bulk import"
 msgstr ""
 
 #. module: pb_new_hire

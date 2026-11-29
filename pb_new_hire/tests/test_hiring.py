@@ -302,8 +302,8 @@ class TestFromHiring(WelcomeCommon):
         Desk = type(self.env['pb.updates.desk'])
         with patch.object(Desk, '_hire_route', lambda self: 'none'):
             off = self.studio().many_at_once()
-        self.assertFalse(off['ok'])
-        self.assertIn('approves new people', off['message'])
+        # Other spreadsheet jobs remain available if new hires have no approver.
+        self.assertTrue(off['ok'])
 
     # ------------------------------------------------------------------ the close itself
     def test_h5b_close_reuses(self):

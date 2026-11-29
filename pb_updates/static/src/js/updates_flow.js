@@ -1,4 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
+import { FilterKit } from "@pb_filter_kit/js/filter_kit";
 import { patch } from "@web/core/utils/patch";
 import { goBack } from "@pb_hub/js/hub_nav";
 import { PbUpdatesDesk } from "./updates_desk";
@@ -8,7 +9,57 @@ const STEPS = ["job", "start", "match", "review", "apply"];
 const KIND = { new: "lasting", change: "lasting", oneoff: "oneoff", leave: "leave", ytd: "ytd" };
 const jobOfKind = (kind) => (kind === "lasting" ? "change" : kind);
 
+// Sheet selections belong to this update. The Records list keeps its own preferences.
+class SheetFilters extends FilterKit {
+    get _prefKey() { return super._prefKey + ":updates"; }
+    _rememberState() { /* A fresh update always starts with everyone in scope. */ }
+
+    refresh(options) {
+        if (!this.seq) {
+            // This panel opens on request and stacks inside its container on mobile.
+            this.ui.narrow = false;
+            this.ui.panel = true;
+            const readiness = this.section("ready");
+            if (readiness) { readiness.pinned = true; }
+        }
+        return super.refresh(options);
+    }
+}
+
 patch(PbUpdatesDesk.prototype, {
+    resetSheetFilters() {
+        this.state.sheetKit?.destroy();
+        this.state.sheetKit = null;
+    },
+    async toggleSheetFilters() {
+        let kit = this.state.sheetKit;
+        if (kit?.loaded && !kit.failed) {
+            kit.togglePanel();
+            return;
+        }
+        this.state.sheetKit = new SheetFilters({
+            orm: this.orm, notification: this.notif, model: "pb.records.desk",
+            noun: _t("people"), initial: { filters: {} },
+        });
+        kit = this.state.sheetKit;
+        await kit.load();
+    },
+    get sheetScope() {
+        const kit = this.state.sheetKit;
+        if (this.state.job === "new" || !kit || !(kit.activeCount || kit.search)) {
+            return undefined;
+        }
+        return { pbf: kit.filters, search: kit.search };
+    },
+    get sheetScopePending() {
+        return !!this.sheetScope && this.state.heads.key !== JSON.stringify(this.optionArgs);
+    },
+    get emptySheetScope() {
+        return !!this.sheetScope && !this.sheetScopePending && this.state.heads.emptySelection;
+    },
+    get sheetScopeBlocked() {
+        return this.sheetScopePending || this.emptySheetScope;
+    },
     get jobs() {
         return [
             {
@@ -102,6 +153,7 @@ patch(PbUpdatesDesk.prototype, {
     },
     setJob(job) {
         if (this.state.job !== job) {
+            this.resetSheetFilters();
             this._headSeq++;
             clearTimeout(this._headTimer);
             Object.assign(this.state.heads, { list: [], total: 0, people: 0, key: "", error: "" });
@@ -314,6 +366,7 @@ patch(PbUpdatesDesk.prototype, {
     get optionArgs() {
         return {
             job: this.state.job,
+            filters: this.sheetScope,
             topic_keys: this.pickedTopics.map((t) => t.key),
             config_id: Number(this.state.joinerSheet.scheme) || 0,
             month: this.state.month,
@@ -335,6 +388,7 @@ patch(PbUpdatesDesk.prototype, {
                 total: res.total || 0,
                 people: res.people || 0,
                 approx: !!res.approx,
+                emptySelection: !!res.empty_selection,
                 error: res.ok ? "" : res.msg || _t("The preview is not available. The download still works."),
             });
         if (this._headCache.has(key)) {
@@ -399,6 +453,9 @@ patch(PbUpdatesDesk.prototype, {
         return this.state.job === "new" || this.canDownload;
     },
     get sheetWho() {
+        if (this.sheetScopePending) { return _t("Counting matching people…"); }
+        if (this.emptySheetScope) { return _t("No matching people. Change or clear the filters."); }
+        if (this.state.heads.people === 1) { return _t("1 person, filled with today's values."); }
         return this.state.job === "new"
             ? _t("Headings only. One row per new person.")
             : _t("%s people, filled with today's values.", this.grouped(this.state.heads.people));
