@@ -20,7 +20,7 @@ plan = json.loads((root / 'posting-plan.json').read_text())
 audit = json.loads((root / 'audit.json').read_text())
 apply = os.environ.get('SUDIMA_POSTING_APPLY') == '1'
 phase = os.environ.get('SUDIMA_POSTING_PHASE', 'sample')
-assert phase in ('sample', 'configure', 'rosters', 'calculate', 'connectors', 'verify')
+assert phase in ('sample', 'configure', 'rosters', 'calculate', 'connectors', 'closure_note', 'verify')
 company = env['res.company'].search([('name', '=', 'Sudima Panels Vietnam')])
 actor = env['res.users'].search([('login', '=', 'ash@biztinct.com')])
 assert len(company) == len(actor) == 1
@@ -37,9 +37,21 @@ people = {e['id']: e for e in audit['employees']}
 eligible = set(plan['existing_current_ids'] + plan['new_week_ids'])
 assert len(eligible) == 574 and len(plan['new_week_ids']) == 70
 assert all(people[i]['source_status'] in ('Worker', 'Manager') for i in eligible)
+scope = os.environ.get('SUDIMA_POSTING_SCOPE', 'current')
+assert scope in ('current', 'historical_existing')
+suffix = ''
+if scope == 'historical_existing':
+    # Former/older profiles with an already accepted week can still have
+    # historical attendance. Never create their current/future rosters here.
+    assert phase in ('rosters', 'calculate')
+    assert os.environ.get('SUDIMA_POSTING_MONTH') in ('2026-09', '2026-10')
+    eligible = {i for i, p in people.items() if p['members']
+                and p['source_status'] not in ('Worker', 'Manager')}
+    assert len(eligible) == 13
+    suffix = '-historical-existing'
 zone = pytz.timezone('Asia/Ho_Chi_Minh')
 today = date(2026, 11, 29)
-receipt = {'phase': phase, 'apply': apply, 'at': str(datetime.utcnow()), 'counts': {}, 'issues': []}
+receipt = {'phase': phase, 'scope': scope, 'apply': apply, 'at': str(datetime.utcnow()), 'counts': {}, 'issues': []}
 
 def protected():
     result = {}
@@ -143,7 +155,7 @@ if phase in ('sample', 'rosters'):
         if apply:
             assert protected()==before
             env.cr.commit()
-            (root/('progress-'+phase+'-'+(first or 'all')+'.json')).write_text(json.dumps(dict(count)))
+            (root/('progress-'+phase+'-'+(first or 'all')+suffix+'.json')).write_text(json.dumps(dict(count)))
         print('PROGRESS',offset+len(batch),len(jobs),dict(count),flush=True)
     receipt['counts']=dict(count)
 
@@ -164,7 +176,7 @@ if phase=='calculate':
         if apply and (n+1)%200==0:
             assert protected()==before
             env.cr.commit()
-            (root/('progress-calculate-'+month+'.json')).write_text(json.dumps(dict(count)))
+            (root/('progress-calculate-'+month+suffix+'.json')).write_text(json.dumps(dict(count)))
             print('PROGRESS',n+1,len(rows),dict(count),flush=True)
     receipt['counts']=dict(count)
 
@@ -175,9 +187,24 @@ if phase=='connectors':
     env.ref('pb_clock.cron_process_connector')._trigger()
     env.ref('pb_attendance_policy.cron_calculate')._trigger()
 
+if phase == 'closure_note':
+    # Owner confirmed the closure during the backfill. Its pay treatment is
+    # still pending: record the fact in the existing editable Notes field only.
+    # Do not change day kind, worked hours, leave balances, or payroll inputs.
+    note = ('Owner confirmed factory closure on 24 November 2026. '
+            'Paid/unpaid/holiday treatment awaits confirmation; retain for HR review.')
+    rows = R.search([('company_id', '=', company.id), ('employee_id', 'in', list(eligible)),
+                     ('date', '=', '2026-11-24'), ('state', '!=', 'cancelled')])
+    changed = 0
+    for row in rows:
+        if note not in (row.note or ''):
+            row.write({'note': ((row.note or '').rstrip() + '\n' + note).strip()})
+            changed += 1
+    receipt['counts'] = {'closure_notes_added': changed, 'rosters': len(rows)}
+
 assert protected()==before, 'Unexpected change to payroll, contracts, allowances or leave'
 receipt['protected_tables_unchanged']=list(before)
 if apply: env.cr.commit()
 else: env.cr.rollback()
-(root/('receipt-'+phase+'-'+os.environ.get('SUDIMA_POSTING_MONTH','all')+('-apply' if apply else '-dry')+'.json')).write_text(json.dumps(receipt,indent=2,default=str))
+(root/('receipt-'+phase+'-'+os.environ.get('SUDIMA_POSTING_MONTH','all')+suffix+('-apply' if apply else '-dry')+'.json')).write_text(json.dumps(receipt,indent=2,default=str))
 print('RECEIPT',json.dumps({k:v for k,v in receipt.items() if k!='issues'},default=str),flush=True)

@@ -137,6 +137,26 @@ class TestPolicy(TransactionCase):
             'check_in':self.start-timedelta(days=2), 'check_out':self.start-timedelta(days=2)+timedelta(hours=9)})
         self.assertEqual(self.env['hr.attendance.weekentry']._att_hours(a), 9)
 
+    def test_working_saturday_overtime_visible_and_not_manually_editable(self):
+        saturday = self.day + timedelta(days=5)
+        self.roster.write({'date': saturday, 'start_datetime': self.start+timedelta(days=5),
+                           'end_datetime': self.start+timedelta(days=5,hours=13), 'pb_day_kind': 'weekday'})
+        for event in self.env['pb.clock.connector.event'].sudo().search([('connector_id', '=', self.connector.id)]):
+            event.punch_local += timedelta(days=5)
+        config = self.env['hr.overtime.config'].create({'name': 'Policy weekday OT',
+            'overtime_type': 'weekday', 'company_id': self.env.company.id, 'rate_multiplier': 1.5})
+        grid = self.env['hr.attendance.weekentry']
+        self.assertFalse(grid._config_applies(config, saturday, set()))
+        self.policy.action_activate(); self.roster.action_publish(); self.roster.action_recalculate()
+        data = grid.get_week_entries(self.day.isoformat(), search=self.employee.name)
+        row = next(r for r in data['rows'] if r['id'] == self.employee.id)
+        cell = row['cells'][saturday.isoformat()]['measures']
+        self.assertEqual(cell['reg']['value'], 8)
+        self.assertEqual(cell['weekday']['value'], 4)
+        self.assertEqual(cell['weekday']['state'], 'draft')
+        self.assertFalse(cell['weekday']['editable'])
+        self.assertIn('recalculate', cell['weekday']['lock_reason'])
+
     def test_overlapping_roster_rejected(self):
         self.roster.copy({'start_datetime':self.start+timedelta(hours=12), 'end_datetime':self.start+timedelta(hours=20)})
         self.assertIn('overlaps', self.roster._policy_calculate()['error'])

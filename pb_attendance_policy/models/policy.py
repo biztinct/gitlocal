@@ -9,6 +9,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.base.models.res_partner import _tz_get
 from odoo.addons.pb_attendance_flow.models.hr_attendance import PB_ATT_CORRECTION_CTX, _CORR_TOKEN
 from odoo.addons.pb_clock.models import clock_code
+from odoo.addons.pb_hr_workforce.models.attendance_weekentry import OT_COLORS
 from ..engine import calculate
 
 _STATE_TOKEN = object()
@@ -596,6 +597,35 @@ class WeekEntry(models.TransientModel):
     def _att_hours(self, a):
         values = a._pb_policy_values()
         return values['normal_hours'] if values else super()._att_hours(a)
+
+    @api.model
+    def get_week_entries(self, week_start_str=False, department_id=False, search=False):
+        data = super().get_week_entries(week_start_str, department_id, search)
+        rows = {row['id']: row for row in data['rows']}
+        # The generic grid offers weekday OT on Mon-Fri by default. A reviewed
+        # roster can make Saturday a working day (or Tuesday a rest day).
+        # Always display its generated OT; do not offer an edit the sealed
+        # policy workflow would reject. Legacy/manual cells stay unchanged.
+        requests = self.env['hr.overtime.request'].sudo().search([
+            ('employee_id', 'in', list(rows)), ('pb_policy_roster_id', '!=', False),
+            ('date', '>=', data['week_start']), ('date', '<=', data['week_end'])])
+        keys = {m['key'] for m in data['measures']}
+        for req in requests:
+            kind = req.overtime_type
+            if kind not in keys:
+                name = req.overtime_config_id.name or dict(req._fields['overtime_type'].selection)[kind]
+                data['measures'].append({'key': kind, 'label': req.rate_display or name,
+                    'name': name, 'rate': req.rate_display or '', 'color': OT_COLORS[kind],
+                    'min': 0, 'max': 24, 'step': .5})
+                data['ot_legend'].append({'type': kind, 'color': OT_COLORS[kind],
+                    'name': name, 'rate': req.rate_display or ''})
+                keys.add(kind)
+            cell = rows[req.employee_id.id]['cells'][req.date.isoformat()]['measures']
+            cell[kind] = {'value': round(req.actual_hours or req.approved_hours or 0., 2),
+                'editable': False, 'state': req.state, 'bonus': round(req.bonus_hours or 0., 2),
+                'approved': round(req.approved_hours or 0., 2), 'request_id': req.id,
+                'lock_reason': _('Calculated from the roster. Use an attendance correction or recalculate the shift.')}
+        return data
 
 
 class Packet(models.Model):
