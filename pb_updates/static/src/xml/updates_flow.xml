@@ -53,9 +53,9 @@
   </t>
   <t t-name="pb_updates.JobTiles">
     <div class="pbu-fl-tiles pbu-fl-block" role="radiogroup" aria-label="What to update" t-on-keydown="tileKeys">
-      <button t-foreach="jobs" t-as="j" t-key="j.key" type="button" role="radio" class="pbu-fl-tile" t-att-aria-checked="inFlow and state.job === j.key ? 'true' : 'false'" t-att-disabled="!!j.off" t-att-aria-disabled="!!j.off" t-att-tabindex="focusJob === j.key ? 0 : -1" t-on-click="() => this.pickJob(j.key)">
+      <button t-foreach="jobs" t-as="j" t-key="j.key" type="button" role="radio" class="pbu-fl-tile" t-att-aria-describedby="j.tip and !j.off ? 'pbu-fl-job-tip-' + j.key : undefined" t-att-aria-checked="inFlow and state.job === j.key ? 'true' : 'false'" t-att-disabled="!!j.off" t-att-aria-disabled="!!j.off" t-att-tabindex="focusJob === j.key ? 0 : -1" t-on-click="() => this.pickJob(j.key)">
         <span class="pbu-fl-ib" t-out="icon(j.icon,19)"/>
-        <span><b t-esc="j.title"/><t t-if="j.key === 'leave' and j.tip and !j.off" t-call="pb_updates.LeaveCheckOnly"/><small t-elif="j.tip and !j.off" class="pbu-fl-tag is-warn" t-att-title="j.tip" t-att-aria-label="j.tip">Check only</small>
+        <span t-if="j.tip and !j.off" hidden="" t-att-id="'pbu-fl-job-tip-' + j.key" t-esc="j.tip"/><span><b t-esc="j.title"/><t t-if="j.key === 'leave' and j.tip and !j.off" t-call="pb_updates.LeaveCheckOnly"/><small t-elif="j.tip and !j.off" class="pbu-fl-tag is-warn" t-att-title="j.tip" t-att-aria-label="j.tip">Check only</small>
         <span><t t-if="j.off" t-out="icon(j.key === 'new' or j.key === 'ytd' ? 'lock' : 'info',13)"/> <t t-esc="j.off || j.line"/></span></span>
       </button>
       <button t-if="attendance.available" class="pbu-fl-tile is-quiet" type="button" t-on-click="openAttendance">
@@ -79,8 +79,8 @@
         <option t-foreach="state.joinerSheet.schemes || []" t-as="scheme" t-key="scheme.id" t-att-value="scheme.id" t-att-selected="scheme.id + '' === state.joinerSheet.scheme" t-esc="schemeOptionLabel(scheme)"/>
       </select></label>
       <div t-if="state.job === 'change'"><span class="pbu-fl-label">Topics</span><div class="pbu-fl-chips">
-        <button t-foreach="state.home.topics" t-as="topic" t-key="topic.key" class="pbu-fl-chip" type="button" t-att-aria-pressed="state.picked[topic.key] ? 'true':'false'" t-att-title="topicTip(topic)" t-on-click="() => this.toggleTopic(topic.key)">
-          <span class="pbu-fl-box"><t t-if="state.picked[topic.key]" t-out="icon('check',12)"/></span><t t-esc="topic.label"/> <em t-esc="topic.count"/><t t-if="topic.locked or topic.key === 'bank'" t-out="icon('lock',12)"/>
+        <button t-foreach="state.home.topics" t-as="topic" t-key="topic.key" class="pbu-fl-chip" type="button" t-att-aria-pressed="state.picked[topic.key] ? 'true':'false'" t-att-title="topicTip(topic)" t-att-aria-describedby="'pbu-fl-topic-tip-' + topic.key" t-on-click="() => this.toggleTopic(topic.key)">
+          <span class="pbu-fl-box"><t t-if="state.picked[topic.key]" t-out="icon('check',12)"/></span><t t-esc="topicLabel(topic)"/> <em t-esc="topic.count"/><span hidden="" t-att-id="'pbu-fl-topic-tip-' + topic.key" t-esc="topicTip(topic)"/><t t-if="topic.locked or topic.key === 'bank'" t-out="icon('lock',12)"/>
         </button></div></div>
       <label t-if="isOneoff"><span class="pbu-fl-label">Pay month</span><select class="pbu-fl-sel" t-on-change="ev => this.changeReadOption('onMonth',ev)">
         <option t-foreach="oneoffInfo.months" t-as="opt" t-key="opt.value" t-att-value="opt.value" t-att-selected="opt.value === state.month" t-esc="monthOptionLabel(opt)"/>
@@ -88,8 +88,8 @@
       <t t-if="isLeave">
         <label><span class="pbu-fl-label">Balances as at</span><input type="date" class="pbu-fl-inp" t-att-value="state.cutover" t-att-min="leaveInfo.min" t-att-max="leaveInfo.today" t-on-change="ev => this.changeReadOption('onCutover', ev)"/></label>
         <div><span class="pbu-fl-label">Leave types</span><div class="pbu-fl-chips">
-          <button t-foreach="leaveTypes" t-as="type" t-key="type.id" type="button" class="pbu-fl-chip" t-att-title="leaveTypeLine(type)" t-att-aria-pressed="state.leavePicked[type.id] ? 'true':'false'" t-on-click="() => this.changeReadOption('toggleLeaveType',type.id)">
-          <span class="pbu-fl-box"><t t-if="state.leavePicked[type.id]" t-out="icon('check',12)"/></span><t t-esc="type.name"/></button>
+          <button t-foreach="leaveTypes" t-as="type" t-key="type.id" type="button" class="pbu-fl-chip" t-att-title="leaveTypeLine(type)" t-att-aria-describedby="'pbu-fl-leave-tip-' + type.id" t-att-aria-pressed="state.leavePicked[type.id] ? 'true':'false'" t-on-click="() => this.changeReadOption('toggleLeaveType',type.id)">
+          <span class="pbu-fl-box"><t t-if="state.leavePicked[type.id]" t-out="icon('check',12)"/></span><t t-esc="type.name"/><span hidden="" t-att-id="'pbu-fl-leave-tip-' + type.id" t-esc="leaveTypeLine(type)"/></button>
         </div></div>
       </t>
       <t t-if="isYtd">
@@ -97,7 +97,7 @@
         <div><span class="pbu-fl-label">Tax year</span><div class="pbu-fl-chips"><button type="button" t-foreach="ytdYears" t-as="yr" t-key="yr" class="pbu-fl-chip" t-att-aria-pressed="yr === ytdYear ? 'true':'false'" t-on-click="() => this.changeReadOption('setYtdYear',yr)" t-esc="ytdYearLabel(ytdInfo,yr)"/></div></div>
       </t>
     </fieldset>
-    <div t-if="optionLine" t-att-class="sheetOptionsReady ? 'pbu-fl-one' : 'pbu-fl-error'" role="status"><t t-out="icon(sheetOptionsReady ? 'info' : 'alert',14)"/> <t t-esc="optionLine"/></div>
+    <div t-if="optionLine" t-att-title="isLeave and optionLine === flowLeavePolicy ? leavePolicyLine : undefined" t-att-class="sheetOptionsReady ? 'pbu-fl-one' : 'pbu-fl-error'" t-att-aria-describedby="isLeave and optionLine === flowLeavePolicy ? 'pbu-fl-policy-tip' : undefined" role="status"><span hidden="" id="pbu-fl-policy-tip" t-if="isLeave and optionLine === flowLeavePolicy" t-esc="leavePolicyLine"/><t t-out="icon(sheetOptionsReady ? 'info' : 'alert',14)"/> <t t-esc="optionLine"/></div>
     <t t-call="pb_updates.SheetPreview"/>
     <div class="pbu-fl-two pbu-fl-block">
       <section class="pbu-fl-get pbu-fl-card">
@@ -259,7 +259,7 @@
             <p t-if="tooManyDates" class="pbu-refuse" role="alert"><t t-out="icon('alert', 15)"/><span t-esc="tooManyDatesLine"/></p>
             <div t-if="paidNote" class="pbu-fl-one is-warn">
               <t t-out="icon('history', 16)"/>
-              <div t-esc="paidNote"/>
+              <div t-att-title="paidNote" aria-describedby="pbu-fl-paid-tip" t-esc="flowPaidNote"/><span hidden="" id="pbu-fl-paid-tip" t-esc="paidNote"/>
             </div>
             <small t-if="state.rv.dated">Rows with their own start date keep it.</small>
             <small t-elif="futureInPlay">Written on the day, by itself.</small>
@@ -278,7 +278,8 @@
       <div><b t-esc="row.label"/><small t-esc="row.line"/>
         <t t-set="fix" t-value="row.fix"/><t t-if="fix" t-call="pb_updates.WayOut"/>
       </div>
-      <span t-attf-class="pbu-fl-tag is-{{row.tone}}" t-att-title="row.detail">
+      <span t-attf-class="pbu-fl-tag is-{{row.tone}}" t-att-title="row.detail" t-att-aria-describedby="row.detail ? 'pbu-fl-lane-tip-' + row.key : undefined">
+        <span t-if="row.detail" hidden="" t-att-id="'pbu-fl-lane-tip-' + row.key" t-esc="row.detail"/>
         <t t-if="row.busy"><span class="pbu-spin sm"/> Checking…</t><t t-else="" t-esc="row.chip"/>
       </span>
     </div>

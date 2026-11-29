@@ -1065,6 +1065,8 @@ msgstr "Lương định kỳ"
 #. module: pb_updates
 #. odoo-python
 #: code:addons/pb_updates/models/updates_desk.py:0
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "Ongoing pay items"
 msgstr "Các khoản lương định kỳ"
 
@@ -1107,6 +1109,8 @@ msgstr "Người"
 #. module: pb_updates
 #. odoo-python
 #: code:addons/pb_updates/models/updates_desk.py:0
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "Personal and job details"
 msgstr "Thông tin cá nhân và công việc"
 
@@ -3453,6 +3457,9 @@ msgstr "Kỳ tính lương phát hiện hai số tiền"
 
 #. module: pb_updates
 #: model:ir.model.fields,field_description:pb_updates.field_pb_updates_oneoff__config_id
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
 msgid "Pay scheme"
 msgstr "Chương trình lương"
 
@@ -3880,12 +3887,16 @@ msgstr "số tiền trong tệp"
 #. module: pb_updates
 #. odoo-python
 #: code:addons/pb_updates/models/updates_oneoff.py:0
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "%s amounts"
 msgstr "%s khoản tiền"
 
 #. module: pb_updates
 #. odoo-python
 #: code:addons/pb_updates/models/updates_oneoff.py:0
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "1 amount"
 msgstr "1 khoản tiền"
 
@@ -7567,6 +7578,8 @@ msgstr ""
 #. module: pb_updates
 #. odoo-python
 #: code:addons/pb_updates/models/updates_ytd_desk.py:0
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "Check"
 msgstr "Kiểm tra"
 
@@ -10543,3 +10556,33 @@ msgstr "Chờ phê duyệt · %s"
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "Nobody can approve this"
 msgstr "Chưa có người phê duyệt"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+msgid "Find it in Past updates as “%s”."
+msgstr "Tìm “%s” trong lịch sử cập nhật."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s already paid. Runs stay closed. Add back pay separately."
+msgstr "%s người đã nhận lương. Kỳ lương đã chốt. Hãy thêm truy lĩnh riêng."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s people have permanent annual opening balances under their policy."
+msgstr "Số dư phép năm đầu kỳ của %s người là vĩnh viễn theo chính sách."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 already paid. Runs stay closed. Add back pay separately."
+msgstr "1 người đã nhận lương. Kỳ lương đã chốt. Hãy thêm truy lĩnh riêng."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 person has a permanent annual opening balance under their policy."
+msgstr "Số dư phép năm đầu kỳ của 1 người là vĩnh viễn theo chính sách."

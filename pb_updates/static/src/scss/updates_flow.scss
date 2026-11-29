@@ -932,7 +932,10 @@
 
     @media (prefers-reduced-motion: reduce) {
         .pbu-fl-work *,
+        .pbu-fl-work *::before,
         .pbu-fl-work *::after,
+        .pbu-fl-top *,
+        .pbu-fl-top *::before,
         .pbu-fl-top *::after {
             animation: none !important;
             transition: none !important;

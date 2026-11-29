@@ -2079,7 +2079,7 @@ export class PbUpdatesDesk extends Component {
         if (this.doneJoiners.length && !d.written && !d.pending && !(d.apply_ids || []).length) {
             return d.joiners_waiting
                 ? _t("Nobody is added until the request is approved. The rest of each row follows by itself once the person exists.")
-                : _t("Saved as “%s”. You will find it under Past updates, with the original file.", d.batch_name || this.state.apply.name);
+                : _t("Find it in Past updates as “%s”.", d.batch_name || this.state.apply.name);
         }
         if (d.kind === "ytd") {
             const what = plural(d.values, _t("1 figure"), _t("%s figures"));
@@ -2121,7 +2121,7 @@ export class PbUpdatesDesk extends Component {
                 ? _t("%(what)s are waiting with %(who)s. Nothing changes until they approve.", { what, who: d.with_whom })
                 : _t("%s are waiting for approval. Nothing changes until it is approved.", what);
         }
-        return _t("Saved as “%s”. You will find it under Past updates, with the original file.", d.batch_name || this.state.apply.name);
+        return _t("Find it in Past updates as “%s”.", d.batch_name || this.state.apply.name);
     }
 
     get doneOffScheme() {

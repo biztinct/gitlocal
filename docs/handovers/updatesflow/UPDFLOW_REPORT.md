@@ -20,6 +20,18 @@ The module suites use the local runtime with separate HTTP ports, the standard a
 
 Observed test starts on the baseline were `pb_updates` 246, `pb_records` 120, `pb_new_hire` 182. The runner reported 0 failed, 0 error(s) of 548 tests when loading database 'updflow_baseline'.
 
+### Suite counts
+
+| Checkpoint | Updates | Records | Add employee | Total | Failures / errors |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Baseline `f5ce56a7e` | 246 | 120 | 182 | 548 | 0 / 0 |
+| P1 `12aa7e8f8` | 260 | 120 | 182 | 562 | 0 / 0 on repeat |
+| P2 `74877f0a5` | 264 | 120 | 182 | 566 | 0 / 0 |
+| P3 `49badd545` | 268 | 120 | 182 | 570 | 0 / 0 |
+| P4 | 270 | 120 | 182 | 572 | 0 / 0 |
+
+Counts are framework test totals. From P1 onwards the small database skips the large-company check. The dedicated database supplies that result. There were no baseline failures.
+
 ## Findings from the original screen
 
 - The Add employee heading requests Manrope, Inter, system-ui and sans-serif, in that order. Chrome rendered Inter in the local studio. The measured width of the heading sample was 259.424 px with both the declared stack and Inter. The other three choices each measured differently.
@@ -60,6 +72,8 @@ The controlled failure walks ran in local Chrome. A delayed headings request cou
 
 All five original downloads were called from the design-pack commit for both Vietnamese and Indonesian. Every preview column matched the original workbook in all ten comparisons. The first three headings were `Employee code`, `Name`, and `Work email` in both languages. The Vietnamese browser showed the same headers as its actual downloaded workbook. The owner confirmed that the translated interface must show the existing workbook labels verbatim.
 
+For the phase suites, each module ran on a separate clone using the same command with `-u "$module" --test-tags "/$module"` and an unused local port. The dedicated latency run used `UPDFLOW_TIMING_FIXTURE=1` and `--test-tags /pb_updates:TestUpdateFlow.test_07_large_preview_latency`. The matching-workbook run set `UPDFLOW_WORKBOOK_BASELINE` to the checked-in signature file.
+
 ### T-07 preview time
 
 The fixture contained 2,027 visible people, including 2,000 synthetic employees. Three calls per job were timed with the ORM data cache invalidated between calls. Times are whole milliseconds.
@@ -73,11 +87,6 @@ The fixture contained 2,027 visible people, including 2,000 synthetic employees.
 | ytd | 10 | 2027 | 88, 72, 86 |
 
 The lasting preview used its approved approximate count. An early one-off preview reached 652 ms while three suites ran in parallel. The final implementation uses the schemes represented in the sheet to skip catalogues that could not contribute a displayed code. Shared labels still follow workbook order. The focused suite and the timing table above used the final implementation.
-
-## Open questions for the owner
-
-- When someone chooses Add new employees, should rows with no match start marked for new-hire approval?
-- Updates has no lesson yet. Would you like one?
 
 ## Phase 2 verification
 
@@ -109,3 +118,50 @@ Phase 2 was pushed at `74877f0a5`. Apply now shows the name, one list of outcome
 - Prototype comparison led to placing the timing summary beside the date buttons, restoring legibility to the disabled completed rail and sizing result badges to 38 px. The complete `applyNow` method matched the original implementation byte for byte.
 
 All three full suites passed at the Phase 3 checkpoint. Updates ran 268 cases, Records ran 120 and Add employee ran 182.
+
+## Phase 4 verification
+
+Phase 3 was pushed at `49badd545`. Both language catalogues parsed with the framework’s PoFileReader. T-23 verified all 202 distinct English terms in the new script and template, their translations, and the markers required to load them in the browser. The Indonesian catalogue also covers the inherited review, date, approval, and confirmation wording used in the flow. T-24 followed the shared templates used by the four working steps and found no text node above 16 words. No text-node exemptions were used. The normal focused run completed with zero failures and errors. It runs 23 cases and skips T-07 on the small company. The numbered T-07 test passed separately with its 2,027-person fixture. Between those runs all 24 numbered cases executed.
+
+### Removed stylesheet rules
+
+Compared the original template names at the design-pack commit with current runtime usages. For each selector listed below, a repository-wide literal search across XML, JavaScript and Python found no remaining caller. All six current Updates XML files were also included in the source scan. Dynamic suffixes and grouped selectors with surviving callers were retained. Both stylesheets compiled after removing 86 rule blocks.
+
+To repeat a check, replace CLASS with the exact class name and run `rg -n --pcre2 '(?<![\w-])CLASS(?![\w-])' -g '*.xml' -g '*.js' -g '*.py' -g '!**/tests/**'`.
+
+- `pbu-apply`, `pbu-apply-off`, `pbu-attend`, `pbu-attend-t`, `pbu-box`, `pbu-count`, `pbu-counts`, `pbu-dl`.
+- `pbu-done-ic`, `pbu-dot`, `pbu-draftsaved`, `pbu-drop`, `pbu-drop-err`, `pbu-drop-over`, `pbu-filters`, `pbu-flow-h`.
+- `pbu-forwhom`, `pbu-hidden`, `pbu-hint`, `pbu-kind`, `pbu-kind-card`, `pbu-kind-t`, `pbu-kinds`, `pbu-lane`.
+- `pbu-lane-ic`, `pbu-lane-n`, `pbu-lane-t`, `pbu-lanecard`, `pbu-lanecard-ic`, `pbu-lanecard-out`, `pbu-lanecard-t`, `pbu-lanecards`.
+- `pbu-lanecards--new`, `pbu-lanecards-h`, `pbu-lanes`, `pbu-leave-card`, `pbu-leave-date`, `pbu-leave-types`, `pbu-month-pick`, `pbu-mt`.
+- `pbu-mt-head`, `pbu-mt-how`, `pbu-n`, `pbu-newchoice`, `pbu-newchoice-ic`, `pbu-newchoice-t`, `pbu-newsheet`, `pbu-newsheet-b`.
+- `pbu-newsheet-h`, `pbu-newsheet-t`, `pbu-prog`, `pbu-samples`, `pbu-split`, `pbu-step`, `pbu-step-l`, `pbu-steps`.
+- `pbu-steps-bar`, `pbu-tile`, `pbu-tile--leave`, `pbu-tile--oneoff`, `pbu-tile-d`, `pbu-tile-off`, `pbu-tile-t`, `pbu-tiles`.
+- `pbu-toolbar`, `pbu-topic`, `pbu-topic-t`, `pbu-topic-warn`, `pbu-topics`.
+
+
+### Browser evidence
+
+| Walk | Result |
+| --- | --- |
+| W14 | All five steps and Done fitted the Updates lens at [1440](shots/hub-1440.png), [1280](shots/hub-1280.png) and [1024](shots/hub-1024.png) pixels. The rail moved to the top at 884 pixels of available desk width. Switching lenses returned to home. Continue reopened Review. |
+| W15 | All six screens fitted the standalone desk at [820](shots/standalone-820.png) and [390](shots/standalone-390.png) pixels. Across the 30 stage and size combinations the page had zero horizontal overflow. The header stayed fixed during scrolling and the footer remained accessible. |
+| W16 | Real [Vietnamese](shots/vi_VN-flow.png) and [Indonesian](shots/id_ID-flow.png) users went through all five steps and Done. Each applied and undid one local DEMO change. Repeated with the browser translation cache cleared. Topic names, lane counts, the column fold and the result link were checked after translation corrections. Workbook and uploaded source column names preserve their spelling. |
+| W17 | A keyboard-only new-employee walk selected a job, uploaded an XLSX through Chrome's file chooser, matched, edited a cell, reviewed and reached Done. Ctrl+Enter ran each available primary action. Inside the fix row it stayed in Review. [Review](shots/compare-step4.png) |
+| W18 | With Chrome's reduced-motion setting on, the flow controls had no running animation or transition. A records viewer could upload a leave sheet, inspect Apply and read the HR officer requirement. The form offered no Apply button. A lasting sheet with every value refused correctly stopped at Review. [Role evidence](shots/roles-disabled.png) |
+
+An additional leave walk cleared all selected types, picked one again, received an actual server refusal on Download and successfully retried. The native console recorded the pre-existing application-manifest icon-size warning throughout. There were no new flow exceptions on the successful walks.
+
+### Design assessment and decisions
+
+- **Word rule (R2), 9/10.** Each step asks one main question. The upload card keeps the design's exact eleven-word file-format helper. Some run-time server refusals can exceed the generic helper budget. Their full text stays visible as required by DESIGN §14. Topic, leave and approval explanations are available on hover and through accessible descriptions. Chrome verified the topic descriptions were readable without adding visible words. No added working-step paragraph or static word-test exemption was needed.
+- **Design quality (R4), 9/10.** Compared all five steps and Done side by side with the prototype. The three required headings, the changing sheet preview, keyboard focus, and the mobile navigation matched their intended jobs. Real field and approval names change line breaks. The enclosing product navigation and studio font metrics differ from the standalone prototype. The existing review grid retains its field captions and lane badges. [Job](shots/compare-step1.png) · [Sheet](shots/compare-step2.png) · [Match](shots/compare-step3.png) · [Review](shots/compare-step4.png) · [Apply](shots/compare-step5.png) · [Done](shots/compare-stepdone.png)
+- The preview reserves space for required headings and a selected scheme item while preserving workbook order. The translated interface uses the workbook's exact headings by owner decision. The five jobs still use the original four server kinds, draft steps, file readers, matching, approvals and Apply paths.
+- The owner asked to keep the design-pack evidence screenshots. These are the only test images retained in the repository.
+- New ledger entries UF24–UF38 cover heading order, export and draft rights, reload behavior, fixture dates, draft persistence, workbook language, layout measurement, match restoration, role changes, legacy drafts, mixed approval lanes and the final accessibility and language checks.
+
+## Open questions for the owner
+
+- When someone chooses Add new employees, should rows with no match start marked for new-hire approval?
+- Updates has no lesson yet. Would you like one?
+- The real sheet and approval names can wrap differently from the prototype. Is there a particular example you would like us to tune?

@@ -12,11 +12,13 @@ from unittest.mock import patch
 
 from lxml import etree
 import openpyxl
+import polib
 from freezegun import freeze_time
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.translate import PoFileReader
 from .test_updates_p3a import csv_b64
 from .test_updates_p3b import HEAD, P3bCommon
 
@@ -111,15 +113,18 @@ class TestUpdateFlow(P3bCommon):
         self.assertEqual(result['heads'][-1]['label'], 'Source')
 
     def test_07_large_preview_latency(self):
-        if self.service.get_home()['people_count'] < 2000:
-            self.skipTest('Requires 2,000 visible DEMO employees')
-        home = self.service.get_home()
+        if not os.environ.get('UPDFLOW_TIMING_FIXTURE'):
+            self.skipTest('Requires the 2,000-person DEMO fixture')
+        admin = self.env.ref('base.user_admin')
+        service = self.service.with_user(admin).with_context(allowed_company_ids=[admin.company_id.id])
+        home = service.get_home()
+        self.assertGreaterEqual(home['people_count'], 2000)
         for job, args in [('new', {}), ('change', {'topic_keys': [t['key'] for t in home['topics']]}),
                           ('oneoff', {'month': home['oneoff']['this_month']}),
                           ('leave', {'cutover': home['leave']['today']}),
                           ('ytd', {'cutover': home['ytd']['default']})]:
             start = time.perf_counter()
-            self.assertTrue(self.service.sheet_headings(job, **args)['ok'])
+            self.assertTrue(service.sheet_headings(job, **args)['ok'])
             self.assertLess(time.perf_counter() - start, .4, job)
 
     def test_08_refusals(self):
@@ -260,6 +265,52 @@ class TestUpdateFlow(P3bCommon):
                      'Which leave types?', 'Pick the topics. The sheet you download',
                      'Headings only: name, team, contract start']:
             self.assertNotIn(line, text)
+
+
+    def test_23_flow_translations(self):
+        template = etree.parse(str(ROOT / 'static/src/xml/updates_flow.xml'))
+        script = (ROOT / 'static/src/js/updates_flow.js').read_text()
+        keys = set(re.findall(r'_t\(\s*"([^"\n]+)"', script))
+        for node in template.iter():
+            if not isinstance(node.tag, str):
+                continue
+            terms = [node.text, node.tail] + [node.get(k) for k in ('label', 'title', 'aria-label', 'placeholder', 'alt')]
+            keys.update(text.strip() for text in terms if text and re.search('[A-Za-z]', text))
+        for language in ('vi_VN', 'id_ID'):
+            path = ROOT / 'i18n' / (language + '.po')
+            po = polib.pofile(str(path))
+            with path.open('rb') as handle:
+                loaded = list(PoFileReader(handle))
+            loaded_js = {row['src'] for row in loaded if row.get('type') == 'code' and row.get('value')}
+            for key in sorted(keys):
+                with self.subTest(language=language, msgid=key):
+                    entry = po.find(key)
+                    self.assertTrue(entry and entry.msgstr.strip())
+                    self.assertIn('module: pb_updates', entry.comment)
+                    self.assertIn('odoo-javascript', entry.comment)
+                    self.assertTrue(any('addons/pb_updates/static/' in source for source, _ in entry.occurrences))
+                    self.assertIn(key, loaded_js)
+
+    def test_24_working_step_word_budgets(self):
+        tree = etree.parse(str(ROOT / 'static/src/xml/updates_flow.xml'))
+        names = {node.get('t-name'): node for node in tree.xpath('//*[@t-name]')}
+        checked = set()
+
+        def check(name):
+            if name in checked or name not in names:
+                return
+            checked.add(name)
+            for node in names[name].iter():
+                if not isinstance(node.tag, str):
+                    continue
+                if not node.xpath('ancestor-or-self::*[@data-long="1"]'):
+                    for value in (node.text, node.tail):
+                        self.assertLessEqual(len((value or '').split()), 16, (name, value))
+                if node.get('t-call'):
+                    check(node.get('t-call'))
+
+        for step in ('FlowJob', 'FlowSheet', 'FlowMatch', 'FlowApply'):
+            check('pb_updates.' + step)
 
 
 @tagged('post_install', '-at_install', 'pb_updates', 'pb_updflow')

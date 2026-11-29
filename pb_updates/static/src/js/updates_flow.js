@@ -422,11 +422,27 @@ patch(PbUpdatesDesk.prototype, {
     chooseFile() {
         this.flowFile.el?.click();
     },
+    topicLabel(topic) {
+        const labels = {
+            employee: _t("Personal and job details"), contract: _t("Contract"),
+            bank: _t("Bank details"), component: _t("Ongoing pay items"),
+        };
+        return labels[topic.key] || topic.label;
+    },
     topicTip(topic) {
         if (topic.key === "bank") {
             return _t("Off unless you pick it, so a shared sheet carries no account numbers");
         }
         return topic.locked ? _t("You can read these but not change them") : this.topicExamples(topic);
+    },
+    get flowLeavePolicy() {
+        const n = this.leaveInfo.policy_people || 0;
+        return n ? plural(n, _t("1 person has a permanent annual opening balance under their policy."),
+                          _t("%s people have permanent annual opening balances under their policy.")) : "";
+    },
+    get flowPaidNote() {
+        return plural(this.state.when.paid, _t("1 already paid. Runs stay closed. Add back pay separately."),
+                      _t("%s already paid. Runs stay closed. Add back pay separately."));
     },
     get optionLine() {
         if (this.isLeave) {
@@ -434,7 +450,7 @@ patch(PbUpdatesDesk.prototype, {
                 this.cutoverError ||
                 (!this.pickedLeaveTypes.length && _t("Pick at least one.")) ||
                 this.state.cutoverNote ||
-                this.leavePolicyLine
+                this.flowLeavePolicy
             );
         }
         if (this.isYtd) {
@@ -521,7 +537,7 @@ patch(PbUpdatesDesk.prototype, {
                     const who = lane.names.length > 3 ? names + " +" + this.grouped(lane.names.length - 3) : names;
                     line = _t("Goes to approval · %s", who);
                 }
-                add(lane.lane, lane.icon, lane.label, this.laneValues(lane),
+                add(lane.lane, lane.icon, this.laneName(lane.lane), this.laneValues(lane),
                     {outcome: lane.outcome, line, detail: lane.line}, lane.fix);
             }
             if (s.lanesBusy && !s.lanes.length && this.applyCounts.changes) {
