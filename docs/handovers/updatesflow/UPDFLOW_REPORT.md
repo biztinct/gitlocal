@@ -43,7 +43,17 @@ The verification entry in `/opt/deploy-notes.md` is
 
 Chrome then ran both published Payobook bundles against the isolated local DEMO database. Clicking Bulk import opened the five-job chooser with nothing preselected. Change existing people opened the department filter. A search with zero matches disabled Download, hiding the panel preserved the search, and Upload remained available.
 
-The signed-in production checks are pending. The Payobook studio and the Rize and Sudima Updates actions all redirected Chrome MCP to their sign-in pages after release. The separate visible test window has the three sign-in tabs ready. No production employee or draft was created by these checks.
+### Signed-in live walkthroughs
+
+The owner signed in to Chrome MCP on Payobook, Rize and Sudima. All three walkthroughs finished with zero browser console errors.
+
+| Site and walk | Observed result |
+| --- | --- |
+| Payobook · Bulk import (W13) | Add employee opened the step 1 chooser with five jobs and none selected. The Add employee link and Close both returned to the studio. Reloading the chooser opened Updates home. |
+| Payobook · existing people | Show filters opened the department section. A search with no matches disabled Download. After Hide filters, Download stayed disabled and Upload remained available. |
+| Payobook · new-employee download (W3) | The blank-sheet job had no employee filters. After selecting a pay scheme, the downloaded XLSX had zero data rows and all 16 headings matched the preview data. Chrome displayed nine in workbook order and marked three as required. All 23 available schemes listed zero pay items. The positive pay-item case was verified on the local DEMO fixture. |
+| Payobook · upload and replace (W5) | The one-row DEMO workbook showed the reading state, went straight to step 4, and marked Match columns “Done for you”. Back on step 2, the green tag confirmed automatic matching. Replace read the workbook again and returned to Review. The screen showed “Saved as a draft”. The walk stopped there. No employee was created and no changes were applied. |
+| Rize and Sudima · inspection | Each site showed five jobs at step 1. Change existing people opened the sheet preview at step 2. Show filters opened the panel with a Department section and Hide filters closed it. The visits created no records and downloaded no workbooks. |
 
 ## Original build and release
 
@@ -239,7 +249,7 @@ The verification entry in `/opt/deploy-notes.md` is
 
 ### Live UI proof
 
-Chrome MCP reached the three live sign-in pages. The existing sign-in was unavailable in the automation profile. The owner was asked to sign in in the visible Chrome test window. W3, W5 and W13 on payobook and the two inspection-only visits on rize and sudima are pending. The live proof has created no employee or draft.
+The original release reached the three sign-in pages. After the owner signed in, the [live walkthroughs](#signed-in-live-walkthroughs) above verified the revised flow on all three sites.
 
 ## Open questions for the owner
 
