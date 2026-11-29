@@ -8,6 +8,43 @@ The panel starts closed. Employee search, country of work, contract status, payr
 
 In Chrome, a department selection reduced the local preview from 30 to 12 people. Each of the four download buttons produced an XLSX with exactly one matching DEMO employee when filtered by a unique work email. A search matching nobody disabled Download and kept Upload available. Inside the People hub, the panel sat between the rail and the sheet at 1440 and 1280 pixels. It stacked above the sheet at 1024, 820 and 390 pixels. All five widths had zero horizontal overflow. The studio return link, headers-only job and revised clickable prototype entry also passed. Vietnamese and Indonesian Chrome users saw the translated studio button, job heading and both filter controls. The focused suite reported zero failures or errors in 25 cases. The large-company latency case uses its separate fixture as described below.
 
+The follow-up implementation is `40ba6b2a0`, merged into `19.1` at `52faaa399`. The small landing change also updates the existing studio access check so people with access to Updates can reach the chooser. The People filter uses the existing export parameters. UF39 records these owner-approved revisions.
+
+| Full suite | Before follow-up | After follow-up | Failures / errors |
+| --- | ---: | ---: | --- |
+| Updates | 270 | 271 | 0 / 0 |
+| Records | 120 | 120 | 0 / 0 |
+| Add employee | 182 | 182 | 0 / 0 |
+| Total | 572 | 573 | 0 / 0 |
+
+The separate preview test on 2,027 visible employees passed after the three suites finished. Change existing people initially took 523 ms with the suites running. Three further measurements on the same fixture, with the data cache cleared before each call, gave the following times in milliseconds.
+
+| Add new employees | Change existing people | One-off pay | Leave opening balances | Year-to-date figures |
+| --- | --- | --- | --- | --- |
+| 168, 150, 150 | 233, 249, 248 | 240, 245, 248 | 240, 253, 246 | 90, 79, 91 |
+
+### Follow-up release
+
+The normal release of `52faaa399` returned `RESULT: OK`. Deployment notes were clear and the server reported zero active users in the previous 15 minutes on payobook, rize and sudima. Both trees matched the commit, and both installed versions matched their manifests on all five databases. Updates moved from `19.0.1.10.0` to `19.0.1.11.0` and Add employee from `19.0.1.9.4` to `19.0.1.9.5`.
+
+Payobook, p0clone, rize and sudima returned HTTP 200. The private template returned HTTP 200 internally and the expected 404 publicly. The five upgrade logs and service log contained zero new errors or tracebacks. Each site served two rebuilt login assets. Chrome also fetched Payobook’s published backend bundle and stylesheet and found the new entry, filter controls and layout.
+
+```text
+02:22:56 version sudima pb_new_hire installed 19.0.1.9.5
+02:22:56 STEP verify took 1s
+RESULT: OK
+```
+
+The verification entry in `/opt/deploy-notes.md` is
+
+```text
+2026-11-29 02:24 UTC | Codex UPDFLOW | NOTE | pb_updates,pb_new_hire | payobook,payobook_template,p0clone,rize,sudima | verified normal release 52faaa399, trees match, versions 19.0.1.11.0 and 19.0.1.9.5 x5, two rebuilt login assets per site plus Payobook backend JS and CSS in Chrome, zero service or upgrade errors | five HTTP 200 (template internal, public 404), run pbrel-20261129-022057-7572
+```
+
+Chrome then ran both published Payobook bundles against the isolated local DEMO database. Clicking Bulk import opened the five-job chooser with nothing preselected. Change existing people opened the department filter. A search with zero matches disabled Download, hiding the panel preserved the search, and Upload remained available.
+
+The signed-in production checks are pending. The Payobook studio and the Rize and Sudima Updates actions all redirected Chrome MCP to their sign-in pages after release. The separate visible test window has the three sign-in tabs ready. No production employee or draft was created by these checks.
+
 ## Original build and release
 
 **Released to all five databases from `19.1` at `9950079ed`. The release script returned OK.** The design-pack commit is `f5ce56a7e`, based on `62368fcdc`. Updates moved from `19.0.1.9.0` to `19.0.1.10.0` and Add employee from `19.0.1.9.3` to `19.0.1.9.4` in the merged code.
