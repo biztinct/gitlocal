@@ -2,7 +2,9 @@
 
 ## Build and release status
 
-The design pack is on branch `updflow` at `f5ce56a7e`, based on `62368fcdc`. The starting versions are `19.0.1.9.0` for Updates and `19.0.1.9.3` for Add employee. Release and live proof are pending.
+**Released to all five databases from `19.1` at `9950079ed`. The release script returned OK.** The design-pack commit is `f5ce56a7e`, based on `62368fcdc`. Updates moved from `19.0.1.9.0` to `19.0.1.10.0` and Add employee from `19.0.1.9.3` to `19.0.1.9.4` in the merged code.
+
+People → Updates → New update opens the five-step flow in the tested build. Add employee → Many at once opens the new-employee sheet directly on step 2. The feature commits are `12aa7e8f8` (job, sheet and entry), `74877f0a5` (matching and review), `49badd545` (apply, done, home and drafts), and `409cf38c0` (translations, accessibility and evidence).
 
 ## Baseline
 
@@ -28,7 +30,7 @@ Observed test starts on the baseline were `pb_updates` 246, `pb_records` 120, `p
 | P1 `12aa7e8f8` | 260 | 120 | 182 | 562 | 0 / 0 on repeat |
 | P2 `74877f0a5` | 264 | 120 | 182 | 566 | 0 / 0 |
 | P3 `49badd545` | 268 | 120 | 182 | 570 | 0 / 0 |
-| P4 | 270 | 120 | 182 | 572 | 0 / 0 |
+| P4 `409cf38c0` | 270 | 120 | 182 | 572 | 0 / 0 |
 
 Counts are framework test totals. From P1 onwards the small database skips the large-company check. The dedicated database supplies that result. There were no baseline failures.
 
@@ -121,7 +123,7 @@ All three full suites passed at the Phase 3 checkpoint. Updates ran 268 cases, R
 
 ## Phase 4 verification
 
-Phase 3 was pushed at `49badd545`. Both language catalogues parsed with the framework’s PoFileReader. T-23 verified all 202 distinct English terms in the new script and template, their translations, and the markers required to load them in the browser. The Indonesian catalogue also covers the inherited review, date, approval, and confirmation wording used in the flow. T-24 followed the shared templates used by the four working steps and found no text node above 16 words. No text-node exemptions were used. The normal focused run completed with zero failures and errors. It runs 23 cases and skips T-07 on the small company. The numbered T-07 test passed separately with its 2,027-person fixture. Between those runs all 24 numbered cases executed.
+Phase 3 was pushed at `49badd545`. Both language catalogues parsed with the framework’s PoFileReader. T-23 verified all 202 distinct English terms in the new script and template, their translations, and the markers required to load them in the browser. The Indonesian catalogue also covers the inherited review, date, approval, and confirmation wording used in the flow. T-24 followed the shared templates used by the four working steps and found no text node above 16 words. No text-node exemptions were used. The normal focused run completed with zero failures and errors. It runs 23 cases and skips T-07 on the small company. The numbered T-07 test passed separately with its 2,027-person fixture. Between those runs all 24 numbered cases executed. A second complete run of Updates on the final templates finished with zero failures and errors in 270 cases.
 
 ### Removed stylesheet rules
 
@@ -160,7 +162,43 @@ An additional leave walk cleared all selected types, picked one again, received 
 - The owner asked to keep the design-pack evidence screenshots. These are the only test images retained in the repository.
 - New ledger entries UF24–UF38 cover heading order, export and draft rights, reload behavior, fixture dates, draft persistence, workbook language, layout measurement, match restoration, role changes, legacy drafts, mixed approval lanes and the final accessibility and language checks.
 
+## Release result
+
+The first server read was the required 40 lines of deployment notes. The original release check passed. An initial manual check wrongly reported an open START because an older DONE entry had fewer columns. The matching DONE was present, the owner received the correction, and no server change took place during that check.
+
+The presence check immediately before launch counted zero users active in the previous 15 minutes on payobook, rize and sudima. The release ran under `WHO="Codex UPDFLOW" tools/release.sh normal pb_updates,pb_new_hire`. It took 120 seconds, including 107 seconds of service downtime. The existing nightlies satisfied the script's backup check.
+
+| Database | Updates | Add employee | HTTP check | Rebuilt login assets |
+| --- | --- | --- | --- | ---: |
+| payobook | 19.0.1.10.0 | 19.0.1.9.4 | 200 | 2 |
+| payobook_template | 19.0.1.10.0 | 19.0.1.9.4 | 200 internal, 404 public as required by the release script | 2 |
+| p0clone | 19.0.1.10.0 | 19.0.1.9.4 | 200 | 2 |
+| rize | 19.0.1.10.0 | 19.0.1.9.4 | 200 | 2 |
+| sudima | 19.0.1.10.0 | 19.0.1.9.4 | 200 | 2 |
+
+Both deployed trees independently matched the merged commit across all file paths and contents. The SHA-256 digests started with `520106509661` for Updates and `1d1112bd0108` for Add employee. All ten installed versions matched their manifests. Each site served the two rebuilt login assets. Verification found zero ERROR, CRITICAL or Traceback lines across the five upgrade logs and the service log from release start. The private template kept its expected public response.
+
+The tail of the release output was
+
+```text
+01:08:07 version sudima pb_new_hire installed 19.0.1.9.4
+01:08:07 STEP verify took 1s
+RESULT: OK
+```
+
+The verification entry in `/opt/deploy-notes.md` is
+
+```text
+2026-11-29 01:08 UTC | Codex UPDFLOW | NOTE | pb_updates,pb_new_hire | payobook,payobook_template,p0clone,rize,sudima | verified normal release 9950079ed: both trees match, installed versions 19.0.1.10.0 and 19.0.1.9.4 x5, two rebuilt assets per site, no new service or upgrade errors | five sites HTTP 200 (template internal, public 404), run pbrel-20261129-010605-83432
+```
+
+### Live UI proof
+
+Chrome MCP reached the three live sign-in pages. The existing sign-in was unavailable in the automation profile. The owner was asked to sign in in the visible Chrome test window. W3, W5 and W13 on payobook and the two inspection-only visits on rize and sudima are pending. The live proof has created no employee or draft.
+
 ## Open questions for the owner
+
+The following are product feedback for a later revision.
 
 - When someone chooses Add new employees, should rows with no match start marked for new-hire approval?
 - Updates has no lesson yet. Would you like one?
