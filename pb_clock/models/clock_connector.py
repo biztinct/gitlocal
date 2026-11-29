@@ -323,6 +323,9 @@ class ConnectorEvent(models.Model):
     punch_id = fields.Many2one('pb.clock.punch', readonly=True)
     resolution_note = fields.Text(tracking=True)
     _row_uniq = models.Constraint('UNIQUE(connector_id, row_hash)', 'This source record is already received.')
+    # Shift calculation searches one person's local-time window repeatedly.
+    # Keep this tenant-scoped lookup indexed as retained history grows.
+    _person_time_idx = models.Index('(company_id, user_code, punch_local)')
 
     @api.depends('punch_local')
     def _compute_local_display(self):
