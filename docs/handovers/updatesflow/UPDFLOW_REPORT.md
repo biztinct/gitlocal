@@ -58,7 +58,7 @@ Updates finished its final full run with zero failures and errors in 260 cases. 
 
 The controlled failure walks ran in local Chrome. A delayed headings request could not replace a newer selection. A failed preview left both file buttons usable. The initial load showed five skeleton rows. After a failed load, Try again took the studio visitor to the new-employee sheet, while Back to Updates opened home. A file with 10,001 data rows showed the 10,000-row limit, and the rail stayed disabled during reading.
 
-All five original downloads were called from the design-pack commit for both Vietnamese and Indonesian. Every preview column matched the original workbook in all ten comparisons. The first three headings were `Employee code`, `Name`, and `Work email` in both languages. The Vietnamese browser showed the same headers as its actual downloaded workbook. The translated interface currently displays those original workbook labels. The owner was asked whether to change the files themselves.
+All five original downloads were called from the design-pack commit for both Vietnamese and Indonesian. Every preview column matched the original workbook in all ten comparisons. The first three headings were `Employee code`, `Name`, and `Work email` in both languages. The Vietnamese browser showed the same headers as its actual downloaded workbook. The owner confirmed that the translated interface must show the existing workbook labels verbatim.
 
 ### T-07 preview time
 
@@ -94,3 +94,18 @@ The Review headline, problem band, filter pills and colours popover surround the
 - T-13 through T-16 passed, including draft round-tripping, the joiner cap, matching an existing employee and the upload metadata. The complete focused set finished with 18 passing cases.
 
 All three full suites passed at the Phase 2 checkpoint. Updates ran 264 cases, Records ran 120 and Add employee ran 182.
+
+## Phase 3 verification
+
+Phase 2 was pushed at `74877f0a5`. Apply now shows the name, one list of outcomes, timing controls, and the relevant undo or approval condition. Done uses the original result, including employees waiting for approval, and disables all five completed rail steps. The five shared job tiles now open the selected sheet directly from home. The job travels with the draft’s existing choices.
+
+- W10 reached Done for all five jobs in the local DEMO company. The lasting change applied to one employee and Undo succeeded. A future date exposed both choices about what waits. The new-hire, one-off, leave and year-to-date jobs returned the company’s pending-approval results. The awaiting-approval states displayed their actual actions. [Apply comparison](shots/compare-step5.png) and [Done comparison](shots/compare-stepdone.png)
+- W11 reopened the same new-employee job at Review and preserved an explicit opt-out. W12 verified all five home shortcuts, their completed first step, and both Switch and Keep with a saved file.
+- Holding an approval lookup in Chrome showed the Checking chip. A controlled send failure kept the name and outcomes, restored the primary action and made the server-safe retry available. The sending state disabled the form and navigation.
+- A local company with a single eligible user produced the real blocked bank-approval outcome. Its rose chip retained the server explanation as a tooltip and offered the setup link returned for this user. [Blocked approval](shots/bank-approval.png)
+- The original personal and pay lanes can split between immediate application and approval. For this case, the short reassurance says only the parts sent for approval wait. It avoids promising that every value waits.
+- T-17 through T-20 checked the template calls and expressions, icon registry, stylesheet selectors and asset order. The complete focused set passed all 22 cases.
+- A draft written without a job key reopened under Change existing people at Match. The notice used the shortened heading. [Earlier-format draft](shots/draft-continued.png)
+- Prototype comparison led to placing the timing summary beside the date buttons, restoring legibility to the disabled completed rail and sizing result badges to 38 px. The complete `applyNow` method matched the original implementation byte for byte.
+
+All three full suites passed at the Phase 3 checkpoint. Updates ran 268 cases, Records ran 120 and Add employee ran 182.

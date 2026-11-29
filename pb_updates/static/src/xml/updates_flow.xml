@@ -17,15 +17,25 @@
         <t t-elif="state.view === 'start'" t-call="pb_updates.FlowSheet"/>
         <t t-elif="state.view === 'match'" t-call="pb_updates.FlowMatch"/>
         <t t-elif="state.view === 'review'" t-call="pb_updates.FlowReview"/>
-        <t t-else="" t-call="pb_updates.FlowLater"/>
-        <footer t-if="flowStep &lt; 5" class="pbu-fl-nav">
+        <t t-elif="state.view === 'apply'" t-call="pb_updates.FlowApply"/>
+        <t t-else="" t-call="pb_updates.FlowDone"/>
+        <footer t-if="state.view !== 'done'" class="pbu-fl-nav">
           <button t-if="state.view === 'job'" type="button" class="pbu-fl-btn is-ghost" t-on-click="exitFlow"><t t-out="icon('back',15)"/> Cancel</button>
           <button t-else="" type="button" class="pbu-fl-btn is-ghost" t-att-disabled="flowBusy" t-on-click="previousFlowStep"><t t-out="icon('back',15)"/> Back</button>
           <span class="pbu-fl-sp"/><span class="pbu-fl-kbd-w" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span>
           <button t-if="state.view === 'job'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!state.job or state.switchAsk" t-on-click="() => this.railGo('start')">Next: your sheet <t t-if="state.job" t-out="icon('arrowRight',15)"/></button>
           <button t-elif="state.view === 'start'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!hasFile" t-on-click="nextFromSheet"><t t-esc="nextSheetLabel"/><t t-if="hasFile" t-out="icon('arrowRight',15)"/></button>
           <button t-elif="state.view === 'match'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="flowBusy or !!matchRefusal" t-att-title="matchRefusal" t-on-click="continueMatch"><t t-if="flowBusy" t-esc="busyLine"/><t t-else="">Show me the changes</t></button>
-          <button t-else="" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!flowCanContinue or flowBusy" t-on-click="toApply" t-esc="flowContinueLabel"/>
+          <button t-elif="state.view === 'review'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!flowCanContinue or flowBusy" t-on-click="toApply" t-esc="flowContinueLabel"/>
+          <t t-if="state.view === 'apply'">
+            <button t-if="isLeave ? mayLeave : isYtd ? ytdInfo.may_send : canWrite" type="button" data-flow-primary="" class="pbu-fl-btn is-pri"
+                    t-att-disabled="state.apply.busy or nameMissing or (!applyCounts.changes and !newCount and !schemeCount) or (isLasting and (whenDateError or tooManyDates)) or (newCount and state.joinerOutlook and state.joinerOutlook.outcome === 'none') or schemeBlocked"
+                    t-on-click="applyNow">
+              <span t-if="state.apply.busy" class="pbu-spin sm on-dark"/>
+              <t t-else="" t-out="icon(applyIcon, 15)"/>
+              <t t-esc="applyLabel"/>
+            </button>
+          </t>
         </footer>
       </main>
     </div>
@@ -43,9 +53,9 @@
   </t>
   <t t-name="pb_updates.JobTiles">
     <div class="pbu-fl-tiles pbu-fl-block" role="radiogroup" aria-label="What to update" t-on-keydown="tileKeys">
-      <button t-foreach="jobs" t-as="j" t-key="j.key" type="button" role="radio" class="pbu-fl-tile" t-att-aria-checked="state.job === j.key ? 'true' : 'false'" t-att-disabled="!!j.off" t-att-aria-disabled="!!j.off" t-att-tabindex="focusJob === j.key ? 0 : -1" t-on-click="() => this.pickJob(j.key)">
+      <button t-foreach="jobs" t-as="j" t-key="j.key" type="button" role="radio" class="pbu-fl-tile" t-att-aria-checked="inFlow and state.job === j.key ? 'true' : 'false'" t-att-disabled="!!j.off" t-att-aria-disabled="!!j.off" t-att-tabindex="focusJob === j.key ? 0 : -1" t-on-click="() => this.pickJob(j.key)">
         <span class="pbu-fl-ib" t-out="icon(j.icon,19)"/>
-        <span><b t-esc="j.title"/><small t-if="j.tip and !j.off" class="pbu-fl-tag is-warn" t-att-title="j.tip" t-att-aria-label="j.tip">Check only</small>
+        <span><b t-esc="j.title"/><t t-if="j.key === 'leave' and j.tip and !j.off" t-call="pb_updates.LeaveCheckOnly"/><small t-elif="j.tip and !j.off" class="pbu-fl-tag is-warn" t-att-title="j.tip" t-att-aria-label="j.tip">Check only</small>
         <span><t t-if="j.off" t-out="icon(j.key === 'new' or j.key === 'ytd' ? 'lock' : 'info',13)"/> <t t-esc="j.off || j.line"/></span></span>
       </button>
       <button t-if="attendance.available" class="pbu-fl-tile is-quiet" type="button" t-on-click="openAttendance">
@@ -194,5 +204,162 @@
                        onChangeMatching.bind="changeMatching"
                        judgeNew.bind="judgeNew" canHire="canHire"
                        bar="false" job="state.job" switchOn.bind="switchNewOn" onChanged.bind="reviewChanged"/>
+  </t>
+  <t t-name="pb_updates.FlowApply">
+    <h1 tabindex="-1">Name it and apply</h1>
+    <div t-att-inert="state.apply.busy ? '' : undefined">
+      <div class="pbu-field pbu-fl-name">
+        <label for="pbu-name" class="pbu-label">Name this update</label>
+        <input id="pbu-name" type="text" class="pbu-input" maxlength="200"
+               t-att-value="state.apply.name" t-on-input="onName" t-on-keydown="ev => this.flowApplyRole and this.onNameKey(ev)"
+               placeholder="For example: November pay changes, Jakarta office"/>
+      </div>
+
+      <section class="pbu-fl-block" aria-labelledby="pbu-fl-outcomes">
+        <h3 id="pbu-fl-outcomes">What will happen</h3>
+        <div class="pbu-fl-one" t-esc="applyCountLine"/>
+        <div class="pbu-fl-card pbu-fl-will" aria-live="polite">
+          <t t-foreach="outcomeRows" t-as="row" t-key="row.key" t-call="pb_updates.WillRow"/>
+        </div>
+        <p t-if="applyOffScheme" class="pbu-fl-one"><t t-out="icon('ban',14)"/><t t-esc="applyOffScheme"/></p>
+      </section>
+      <section class="pbu-fl-block" aria-labelledby="pbu-fl-starts">
+        <h3 id="pbu-fl-starts">When it starts</h3>
+        <div class="pbu-fl-card pbu-fl-when">
+          <t t-if="isLasting">
+            <div class="pbu-when-pick">
+              <div class="pbu-seg pbu-fl-seg" role="radiogroup" aria-label="When it starts">
+                <button type="button" role="radio" t-att-aria-checked="state.when.mode === 'today' ? 'true' : 'false'"
+                        t-on-click="() => this.setWhenMode('today')">Today</button>
+                <button type="button" role="radio" t-att-aria-checked="state.when.mode === 'date' ? 'true' : 'false'"
+                        t-on-click="() => this.setWhenMode('date')"><t t-out="icon('calendar', 13)"/> Pick a date</button>
+              </div>
+              <input t-if="state.when.mode === 'date'" type="date" class="pbu-input pbu-date"
+                     aria-label="Start date" t-att-min="whenBounds.min" t-att-max="whenBounds.max"
+                     t-att-value="state.when.date" t-on-change="onWhenDate"/>
+            </div>
+            <p t-if="whenDateError" class="pbu-refuse" role="alert"><t t-out="icon('alert', 15)"/><span t-esc="whenDateError"/></p>
+            <div t-if="futureInPlay" class="pbu-hold pbu-fl-hold" role="radiogroup" aria-label="What waits for the date">
+              <label t-att-class="{ 'is-on': state.when.scope === 'pay' }">
+                <input type="radio" name="pbu-hold" value="pay" t-att-checked="state.when.scope === 'pay'"
+                       t-on-change="() => this.setScope('pay')"/>
+                <span><b>Pay and contract changes wait; personal details change today</b>
+                  <small>Job titles, phone numbers and bank details go in now.</small></span>
+              </label>
+              <label t-att-class="{ 'is-on': state.when.scope === 'all' }">
+                <input type="radio" name="pbu-hold" value="all" t-att-checked="state.when.scope === 'all'"
+                       t-on-change="() => this.setScope('all')"/>
+                <span><b>Everything waits until that date</b>
+                  <small>Nothing changes before the day.</small></span>
+              </label>
+            </div>
+            <p t-if="whenSummary" class="pbu-when-sum" aria-live="polite">
+              <t t-out="icon(laterCount ? 'calendarClock' : 'check', 14)"/><span t-esc="whenSummary"/>
+            </p>
+            <p t-if="tooManyDates" class="pbu-refuse" role="alert"><t t-out="icon('alert', 15)"/><span t-esc="tooManyDatesLine"/></p>
+            <div t-if="paidNote" class="pbu-fl-one is-warn">
+              <t t-out="icon('history', 16)"/>
+              <div t-esc="paidNote"/>
+            </div>
+            <small t-if="state.rv.dated">Rows with their own start date keep it.</small>
+            <small t-elif="futureInPlay">Written on the day, by itself.</small>
+          </t>
+          <div t-else="" class="pbu-fl-one"><t t-out="icon('calendar',16)"/><t t-esc="applyTimingLine"/></div>
+        </div>
+      </section>
+      <div class="pbu-fl-one pbu-fl-assure"><t t-out="icon(applyHasLimit ? 'info' : 'shieldCheck',16)"/><span t-esc="reassuranceLine"/></div>
+      <p t-if="!flowApplyRole" class="pbu-fl-error"><t t-out="icon('lock',15)"/><span t-esc="applyPermissionLine"/></p>
+      <p t-if="state.apply.error" class="pbu-fl-error" role="alert"><t t-out="icon('alert',15)"/><span t-esc="state.apply.error"/></p>
+    </div>
+  </t>
+  <t t-name="pb_updates.WillRow">
+    <div class="pbu-fl-willrow">
+      <span class="pbu-fl-ib" t-out="icon(row.icon,18)"/>
+      <div><b t-esc="row.label"/><small t-esc="row.line"/>
+        <t t-set="fix" t-value="row.fix"/><t t-if="fix" t-call="pb_updates.WayOut"/>
+      </div>
+      <span t-attf-class="pbu-fl-tag is-{{row.tone}}" t-att-title="row.detail">
+        <t t-if="row.busy"><span class="pbu-spin sm"/> Checking…</t><t t-else="" t-esc="row.chip"/>
+      </span>
+    </div>
+  </t>
+  <t t-name="pb_updates.FlowDone">
+    <section class="pbu-fl-card pbu-fl-done pbu-done">
+      <span t-attf-class="pbu-fl-ring pbu-ib pbu-ib--{{ (state.done.pending or doneOnlyWaitingHires) ? 'info' : state.done.nothing ? 'muted' : doneOnlyLater ? 'pri' : 'ok' }}">
+        <t t-out="icon((state.done.pending or doneOnlyWaitingHires) ? 'clock' : state.done.nothing ? 'info' : doneOnlyLater ? 'calendarClock' : 'check', 28)"/>
+      </span>
+      <h1 class="pbu-h1" tabindex="-1" t-esc="doneTitle"/>
+      <p class="pbu-lead" t-esc="doneLine"/>
+      <p t-if="doneWhenLine" class="pbu-when-sum"><t t-out="icon(state.done.kind === 'oneoff' ? 'coins' : state.done.kind === 'leave' ? 'calendarRange' : state.done.kind === 'ytd' ? 'history' : 'calendarClock', 14)"/><span t-esc="doneWhenLine"/></p>
+      <ul t-if="doneLanes.length" class="pbu-fl-results pbu-hlanes" aria-label="Each part of this update">
+        <li t-foreach="doneLanes" t-as="l" t-key="l.apply_id" t-attf-class="pbu-hlane pbu-hlane--{{ l.lane }}">
+          <span class="pbu-hlane-ic pbu-fl-result-ic"><t t-out="icon(laneIcon(l.lane), 14)"/></span>
+          <div class="pbu-hlane-t">
+            <b t-esc="laneName(l.lane)"/>
+            <span class="pbu-sub" t-esc="doneLaneLine(l)"/>
+            <t t-set="fix" t-value="l.fix"/>
+            <t t-if="l.fix" t-call="pb_updates.WayOut"/>
+          </div>
+          <span t-attf-class="pbu-chip pbu-chip--{{ doneLaneTone(l) }}">
+            <t t-if="l.pending">Waiting</t><t t-elif="l.scheduled">Scheduled</t><t t-else="">Done</t>
+          </span>
+        </li>
+      </ul>
+      <ul t-if="doneJoiners.length" class="pbu-fl-results pbu-hlanes pbu-hjoiners" aria-label="New employees">
+        <li t-foreach="doneJoiners" t-as="j" t-key="j.id" class="pbu-hlane pbu-hlane--new">
+          <span class="pbu-hlane-ic pbu-fl-result-ic"><t t-out="icon('userPlus', 14)"/></span>
+          <div class="pbu-hlane-t">
+            <b t-esc="j.name"/>
+            <span class="pbu-sub"><t t-if="j.team"><t t-esc="j.team"/> · </t><t t-esc="j.line"/></span>
+            <span t-if="j.note and j.state !== 'needs_attention'" class="pbu-sub pbu-warn-text" t-esc="j.note"/>
+          </div>
+          <span t-attf-class="pbu-chip pbu-chip--{{ joinerTone(j) }}" t-esc="j.state_label"/>
+        </li>
+      </ul>
+      <ul t-if="doneSchemes.length" class="pbu-fl-results pbu-hlanes pbu-hschemes" aria-label="Pay schemes">
+        <li t-foreach="doneSchemes" t-as="g" t-key="g_index" class="pbu-hlane pbu-hlane--scheme">
+          <span class="pbu-hlane-ic pbu-fl-result-ic"><t t-out="icon('layers', 14)"/></span>
+          <div class="pbu-hlane-t">
+            <b t-esc="g.scheme"/>
+            <span class="pbu-sub" t-esc="doneSchemeLine(g)"/>
+            <span t-if="g.names" class="pbu-sub" t-esc="g.names"/>
+          </div>
+          <span t-attf-class="pbu-chip pbu-chip--{{ g.pending ? 'info' : 'ok' }}"><t t-if="g.pending">Waiting</t><t t-else="">Done</t></span>
+        </li>
+      </ul>
+      <p t-if="doneNotAddedLine" class="pbu-inline-note"><t t-out="icon('userX', 14)"/><span t-esc="doneNotAddedLine"/></p>
+      <p t-if="doneLaterNote" class="pbu-inline-note"><t t-out="icon('info', 14)"/><span t-esc="doneLaterNote"/></p>
+      <p t-if="doneOffScheme" class="pbu-inline-note"><t t-out="icon('ban', 14)"/><span t-esc="doneOffScheme"/></p>
+      <ol t-if="state.done.pending and state.done.route and state.done.route.length" class="pbu-route">
+        <li t-foreach="state.done.route" t-as="step" t-key="step_index" t-attf-class="is-{{ stepTone(step) }}">
+          <span class="pbu-route-dot"><t t-out="icon(step.status === 'open' ? 'clock' : 'check', 13)"/></span>
+          <div>
+            <b t-esc="step.title"/>
+            <span t-if="step.people.length" class="pbu-sub" t-esc="step.people.join(', ')"/>
+          </div>
+        </li>
+      </ol>
+      <div t-if="refusedRows.length" class="pbu-refused">
+        <h3 class="pbu-h3"><t t-out="icon('alert', 15)"/> These could not be saved, so they stay as they are</h3>
+        <ul>
+          <li t-foreach="refusedRows" t-as="r" t-key="r.key">
+            <b t-esc="r.who"/><span t-if="r.what"> · <t t-esc="r.what"/></span>
+            <span class="pbu-sub" t-esc="r.why"/>
+          </li>
+        </ul>
+      </div>
+      <div class="pbu-row">
+        <button type="button" class="pbu-fl-btn is-pri" data-flow-primary="" t-on-click="close">Back to Updates</button>
+        <!-- UPDATES P5 — straight to the figures just set. -->
+        <button t-if="state.done.kind === 'ytd' and !state.done.nothing" type="button" class="pbu-fl-btn"
+                t-on-click="openYtdView">
+          <t t-out="icon('history', 15)"/> See the year-to-date figures
+        </button>
+        <button t-if="canUndoDone" type="button" class="pbu-fl-btn is-ghost"
+                t-on-click="undoDone">
+          <t t-out="icon('undo', 15)"/> <t t-esc="undoDoneLabel"/>
+        </button>
+      </div>
+    </section>
   </t>
 </templates>

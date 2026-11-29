@@ -164,7 +164,7 @@ export class PbUpdatesDesk extends Component {
             // since it was saved; the blank new-employee sheet; Apply now.
             draftId: 0,
             draftSavedAt: "",
-            draftNotice: [],
+            draftNotice: [], draftContinued: false,
             draftsAll: false,
             opening: 0,
             joinerSheet: { open: false, schemes: null, scheme: "", busy: false, msg: "", tone: "" },
@@ -260,7 +260,7 @@ export class PbUpdatesDesk extends Component {
     get canExport() { return !!this.state.home.can_export; }
 
     get heroBody() {
-        return _t("Change job details, contracts, bank details and ongoing pay items for the whole team from one spreadsheet, any day of the month, add one-off pay items like a bonus to a pay month, set leave opening balances, and load year-to-date figures from before Payobook. You see every change before it happens.");
+        return _t("Download a sheet, change it in Excel, send it back.");
     }
 
     get noWriteNote() {
@@ -549,6 +549,8 @@ export class PbUpdatesDesk extends Component {
     }
 
     draftKind(d) {
+        const job = this.jobs.find(item => item.key === d.choices?.job);
+        if (job) { return job.short; }
         if (d.kind === "ytd") {
             return _t("Year-to-date figures up to %s", dayLabel(d.covers_to) || d.covers_label);
         }
@@ -775,6 +777,7 @@ export class PbUpdatesDesk extends Component {
         this.state.draftId = 0;
         this.state.draftSavedAt = "";
         this.state.draftNotice = [];
+        this.state.draftContinued = false;
         this.state.joinerOutlook = null;
         this.state.monthNote = "";
         this.state.cutoverNote = "";
@@ -2461,6 +2464,7 @@ Object.assign(PbUpdatesDesk.prototype, {
     draftChoices() {
         const rv = this.state.rv;
         const out = {
+            job: this.state.job,
             when: { mode: this.state.when.mode, date: this.state.when.date, scope: this.state.when.scope },
             name: this.state.apply.touched ? this.state.apply.name : "",
         };
@@ -2547,7 +2551,8 @@ Object.assign(PbUpdatesDesk.prototype, {
             }
             this.resetFlow();
             this.setKind(res.kind);
-            this.state.job = res.kind === "lasting" ? "change" : res.kind;
+            await this.restoreDraftJob(res);
+            this.state.draftContinued = true;
             if (res.kind === "oneoff" && res.month) { this.state.month = res.month; }
             if (res.kind === "leave" && res.cutover) { this.state.cutover = res.cutover; }
             if (res.kind === "ytd" && res.covers_to) { this.state.ytdCovers = res.covers_to; }
@@ -2709,7 +2714,7 @@ Object.assign(PbUpdatesDesk.prototype, {
         return notice;
     },
 
-    dismissDraftNotice() { this.state.draftNotice = []; },
+    dismissDraftNotice() { this.state.draftNotice = []; this.state.draftContinued = false; },
 });
 
 registry.category("actions").add("pb_updates_desk", PbUpdatesDesk);

@@ -10345,3 +10345,201 @@ msgstr "1 cột cần bạn kiểm tra."
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "1 needs attention"
 msgstr "1 mục cần kiểm tra"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%(amounts)s · adds %(earn)s · takes %(take)s"
+msgstr "%(amounts)s · cộng %(earn)s · trừ %(take)s"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s left out"
+msgstr "%s bị bỏ qua"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s through the absence policy"
+msgstr "%s theo chính sách nghỉ phép"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Adding a person cannot be undone here. To remove someone, end their employment."
+msgstr "Không thể hoàn tác việc thêm người ở đây. Để cho thôi việc, hãy kết thúc hợp đồng của họ."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Amounts sent for approval wait until approved."
+msgstr "Khoản gửi phê duyệt sẽ chờ đến khi được duyệt."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Applying needs permission to change employee records. Ask for the HR or Payroll Officer role."
+msgstr "Áp dụng cần quyền sửa hồ sơ nhân viên. Hãy xin vai trò nhân sự hoặc tiền lương."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Balances set through the absence policy are permanent."
+msgstr "Số dư đặt theo chính sách nghỉ phép là vĩnh viễn."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Cancel any time before a pay run takes them."
+msgstr "Có thể hủy trước khi kỳ lương ghi nhận các khoản này."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Checking…"
+msgstr "Đang kiểm tra…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Continued from your draft. Checked against today's records."
+msgstr "Đã mở lại bản nháp. Đã kiểm tra với hồ sơ hiện tại."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Covers up to %s."
+msgstr "Tính đến %s."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+msgid "Download a sheet, change it in Excel, send it back."
+msgstr "Tải bảng tính, chỉnh trong Excel rồi gửi lại."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Goes to approval"
+msgstr "Chờ phê duyệt"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Leave already taken or asked for is not touched."
+msgstr "Ngày phép đã nghỉ hoặc đã yêu cầu vẫn được giữ nguyên."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Nothing changes until it is approved."
+msgstr "Chỉ thay đổi sau khi được phê duyệt."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Only the parts sent for approval wait."
+msgstr "Chỉ các phần gửi phê duyệt mới phải chờ."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Opening balances"
+msgstr "Số dư đầu kỳ"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Paid by the first %s pay run, then gone."
+msgstr "Trả trong kỳ lương đầu tiên của %s rồi kết thúc."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Paid once in %s"
+msgstr "Trả một lần trong %s"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Pay scheme changes are changed back on each person's record."
+msgstr "Khôi phục chế độ lương trên hồ sơ từng người."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Policy balances are permanent. Undo other balances unless leave was taken or requested against them."
+msgstr "Số dư theo chính sách là vĩnh viễn. Có thể hoàn tác số dư khác nếu chưa nghỉ hoặc xin nghỉ."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Rows with their own start date keep it."
+msgstr "Các dòng có ngày bắt đầu riêng sẽ giữ ngày đó."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Sending these figures needs the Payroll Officer role."
+msgstr "Cần vai trò chuyên viên tiền lương để gửi các số liệu này."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Setting these balances needs the HR officer role."
+msgstr "Cần vai trò chuyên viên nhân sự để đặt các số dư này."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Undo any time from Past updates, unless a value was changed since."
+msgstr "Hoàn tác trong lịch sử cập nhật nếu giá trị chưa được thay đổi sau đó."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Undo from Past updates unless leave was taken or requested against the balance."
+msgstr "Hoàn tác trong lịch sử cập nhật nếu chưa nghỉ hoặc xin nghỉ từ số dư này."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Undo from Past updates, unless a finished payslip has used a figure."
+msgstr "Hoàn tác trong lịch sử cập nhật nếu phiếu lương đã chốt chưa dùng số liệu này."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "What will happen"
+msgstr "Điều sẽ xảy ra"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Written on the day, by itself."
+msgstr "Tự động ghi nhận vào ngày đó."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "A second person checks"
+msgstr "Người thứ hai kiểm tra"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Applied now"
+msgstr "Áp dụng ngay"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Goes to approval · %s"
+msgstr "Chờ phê duyệt · %s"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Nobody can approve this"
+msgstr "Chưa có người phê duyệt"

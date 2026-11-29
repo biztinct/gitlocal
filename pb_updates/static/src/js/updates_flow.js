@@ -113,6 +113,12 @@ patch(PbUpdatesDesk.prototype, {
             this.openJoinerSheet();
         }
     },
+    async restoreDraftJob(draft) {
+        const saved = draft.choices?.job;
+        this.state.job = KIND[saved] === draft.kind ? saved : jobOfKind(draft.kind);
+        this.state.cameFrom = "";
+        if (this.state.job === "new") { await this.openJoinerSheet(); }
+    },
     async openJoinerSheet() {
         if (!this.canHire) {
             return;
@@ -484,9 +490,114 @@ patch(PbUpdatesDesk.prototype, {
             msg: this.state.joinerSheet.msg,
         });
     },
+    get flowApplyRole() {
+        return this.isLeave ? this.mayLeave : this.isYtd ? this.ytdInfo.may_send : this.canWrite;
+    },
+    get applyPermissionLine() {
+        if (this.isLeave) { return _t("Setting these balances needs the HR officer role."); }
+        if (this.isYtd) { return _t("Sending these figures needs the Payroll Officer role."); }
+        return _t("Applying needs permission to change employee records. Ask for the HR or Payroll Officer role.");
+    },
+    get applyCountLine() {
+        const c = this.applyCounts;
+        return [plural(c.people, _t("1 person"), _t("%s people")),
+                plural(c.changes, _t("1 value"), _t("%s values")),
+                _t("%s left out", this.grouped(c.leftOut))].join(" · ");
+    },
+    get outcomeRows() {
+        const s = this.state;
+        const rows = [];
+        const add = (key, icon, label, line, outlook, fix) => {
+            const tone = { now: "ok", approval: "info", second: "warn", none: "err", nobody: "err" };
+            rows.push({ key, icon, label, line, fix, busy: !outlook, tone: tone[outlook?.outcome] || "info",
+                        detail: outlook?.detail || "", chip: outlook && (outlook.line || _t("Goes to approval")) });
+        };
+        if (this.isLasting) {
+            for (const lane of s.lanes) {
+                const labels = {now: _t("Applied now"), second: _t("A second person checks"), nobody: _t("Nobody can approve this")};
+                let line = labels[lane.outcome] || lane.line;
+                if (lane.outcome === "approval" && lane.names?.length) {
+                    const names = lane.names.slice(0, 3).join(", ");
+                    const who = lane.names.length > 3 ? names + " +" + this.grouped(lane.names.length - 3) : names;
+                    line = _t("Goes to approval · %s", who);
+                }
+                add(lane.lane, lane.icon, lane.label, this.laneValues(lane),
+                    {outcome: lane.outcome, line, detail: lane.line}, lane.fix);
+            }
+            if (s.lanesBusy && !s.lanes.length && this.applyCounts.changes) {
+                add("checking", "clock", _t("Changes"), "", null);
+            }
+            if (this.newCount) {
+                add("new", "userPlus", _t("New employees"), this.joinerCount, s.joinerOutlook);
+            }
+            if (this.schemeCount) {
+                add("scheme", "layers", _t("Pay scheme"), this.schemeCountLine, s.schemeOutlook);
+            }
+        } else if (this.isOneoff) {
+            const totals = this.applyTotals;
+            const amounts = plural(this.applyCounts.changes, _t("1 amount"), _t("%s amounts"));
+            const line = _t("%(amounts)s · adds %(earn)s · takes %(take)s", {
+                amounts, earn: this.money(totals.earn), take: this.money(totals.take),
+            });
+            add("oneoff", "coins", _t("One-off amounts"), line, {outcome: "now", line: _t("Paid once in %s", this.monthLabel)});
+        } else if (this.isLeave && this.leaveApply) {
+            const t = this.leaveApply;
+            const parts = [plural(t.balances, _t("1 balance"), _t("%s balances")), this.leaveTotalLabel];
+            if (t.policy) { parts.push(_t("%s through the absence policy", this.grouped(t.policy))); }
+            add("leave", "calendarRange", _t("Opening balances"), parts.join(" · "), s.leaveOutlook);
+        } else if (this.isYtd && this.ytdApply) {
+            const totals = this.ytdApply.cols.map(col => [col.label, col.total].join(" "));
+            add("ytd", "history", _t("Year-to-date figures"), totals.join(" · "), s.ytdOutlook);
+        }
+        return rows;
+    },
+    get applyTimingLine() {
+        if (this.isOneoff) { return _t("Paid by the first %s pay run, then gone.", this.monthLabel); }
+        if (this.isLeave) { return _t("Leave already taken or asked for is not touched."); }
+        return _t("Covers up to %s.", this.ytdCoversLabel);
+    },
+    get applyHasLimit() {
+        return this.newCount > 0 || this.schemeCount > 0 || !!this.leaveApply?.policy;
+    },
+    get reassuranceLine() {
+        const parts = [];
+        if (this.isOneoff) {
+            parts.push(_t("Cancel any time before a pay run takes them."));
+        } else if (this.isLeave) {
+            const t = this.leaveApply;
+            if (t?.policy && t.plain) {
+                parts.push(_t("Policy balances are permanent. Undo other balances unless leave was taken or requested against them."));
+            } else if (t?.policy) {
+                parts.push(_t("Balances set through the absence policy are permanent."));
+            } else {
+                parts.push(_t("Undo from Past updates unless leave was taken or requested against the balance."));
+            }
+        } else if (this.isYtd) {
+            parts.push(_t("Undo from Past updates, unless a finished payslip has used a figure."));
+        } else {
+            if (this.applyCounts.changes) {
+                parts.push(_t("Undo any time from Past updates, unless a value was changed since."));
+            }
+            if (this.schemeCount) {
+                parts.push(_t("Pay scheme changes are changed back on each person's record."));
+            }
+            if (this.newCount) {
+                parts.push(_t("Adding a person cannot be undone here. To remove someone, end their employment."));
+            }
+        }
+        const outcomes = this.outcomeRows;
+        if (outcomes.some(row => ["info", "warn"].includes(row.tone) && !row.busy)) {
+            parts.push(outcomes.some(row => row.tone === "ok") ? _t("Only the parts sent for approval wait.") : _t("Nothing changes until it is approved."));
+        } else if (this.isOneoff && this.state.home.details_now?.route === "custom") {
+            parts.push(_t("Amounts sent for approval wait until approved."));
+        }
+        return parts.join(" ");
+    },
     previousFlowStep() {
         const view = this.state.view;
-        if (view === "review") {
+        if (view === "apply") {
+            this.go("review");
+        } else if (view === "review") {
             this.go(this.state.match.fromSheet ? "start" : "match");
         } else {
             this.go(view === "match" ? "start" : "job");

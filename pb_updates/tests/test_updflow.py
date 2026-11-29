@@ -1,13 +1,16 @@
 """The workbook is the source of truth for the five job previews."""
+import ast
 import base64
 import hashlib
 import io
 import json
 import os
+import re
 import time
 from pathlib import Path
 from unittest.mock import patch
 
+from lxml import etree
 import openpyxl
 from freezegun import freeze_time
 
@@ -206,6 +209,45 @@ class TestUpdateFlow(P3bCommon):
         self.assertTrue({'from_sheet', 'rows', 'columns', 'truncated'} <= read.keys())
         self.assertEqual(read['rows'], 1)
         self.assertEqual(len(read['columns']), len(HEAD))
+
+    def test_17_flow_templates(self):
+        files = list((ROOT / 'static/src/xml').glob('*.xml'))
+        templates = {name for path in files for name in etree.parse(str(path)).xpath('//@t-name')}
+        flow = etree.parse(str(ROOT / 'static/src/xml/updates_flow.xml'))
+        self.assertFalse(set(flow.xpath('//@t-call')) - templates)
+        reserved = {'lt', 'gt', 'lte', 'gte', 'and', 'or', 'not'}
+        self.assertFalse(reserved.intersection(flow.xpath('//@t-as|//@t-set')))
+        for node in flow.iter():
+            for key, value in node.attrib.items():
+                if key in ('t-esc', 't-out') or key.startswith(('t-att-', 't-attf-')):
+                    self.assertNotRegex(value, r'\b(?:String\(|Number\(|JSON\.|Math\.|Object\.|parseInt\()')
+
+    def test_18_flow_icons(self):
+        registry = (ROOT.parent / 'pb_import_kit/static/src/js/import_icons.js').read_text()
+        review = (ROOT / 'static/src/js/updates_review.js').read_text()
+        local = review.split('const LOCAL_GLYPHS = {', 1)[1].split('};', 1)[0]
+        known = set(re.findall(r"^\s*([a-zA-Z]\w*)\s*:", registry + '\n' + local, re.M))
+        sources = [(ROOT / 'static/src' / name).read_text() for name in ('xml/updates_flow.xml', 'js/updates_flow.js')]
+        source = '\n'.join(sources)
+        used = re.findall(r"""\bicon\(\s*['"]([\w]+)['"]""", source)
+        used += re.findall(r"""\bicon:\s*['"]([\w]+)['"]""", source)
+        self.assertFalse(set(used) - known)
+
+    def test_19_flow_styles(self):
+        css = (ROOT / 'static/src/scss/updates_flow.scss').read_text()
+        # The pre-existing root is the host for the screen and container queries.
+        names = re.findall(r'\.([a-zA-Z][\w-]*)', css.replace('.pbim.pbu-root', ''))
+        self.assertFalse([name for name in names if not name.startswith(('pbu-fl-', 'is-'))])
+        self.assertNotRegex(css, r'(?<![-\w])(?:min|max)\(')
+        self.assertTrue(all('prefers-reduced-motion' in rule for rule in re.findall(r'@media([^{}]+)', css)))
+
+    def test_20_flow_assets(self):
+        bundle = ast.literal_eval((ROOT / '__manifest__.py').read_text())['assets']['web.assets_backend']
+        for asset in ('xml/updates_flow.xml', 'js/updates_flow.js', 'scss/updates_flow.scss'):
+            self.assertEqual(bundle.count('pb_updates/static/src/' + asset), 1)
+        scripts = [bundle.index('pb_updates/static/src/js/' + name + '.js')
+                   for name in ('updates_desk', 'updates_flow', 'updates_ytd')]
+        self.assertEqual(scripts, sorted(scripts))
 
     def test_21_white_label(self):
         for file in ['xml/updates_flow.xml', 'js/updates_flow.js']:

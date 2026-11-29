@@ -1400,3 +1400,364 @@ msgstr "Skema gaji setiap orang ditentukan dengan cara yang sama seperti saat pe
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "1 needs attention"
 msgstr "1 perlu diperiksa"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%(amounts)s · adds %(earn)s · takes %(take)s"
+msgstr "%(amounts)s · tambahan %(earn)s · potongan %(take)s"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s amounts"
+msgstr "%s nominal"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "%s balances"
+msgstr "%s saldo"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s left out"
+msgstr "%s dilewati"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "%s people"
+msgstr "%s orang"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s through the absence policy"
+msgstr "%s melalui kebijakan cuti"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s values"
+msgstr "%s nilai"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 amount"
+msgstr "1 nominal"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "1 balance"
+msgstr "1 saldo"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "1 person"
+msgstr "1 orang"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 value"
+msgstr "1 nilai"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Adding a person cannot be undone here. To remove someone, end their employment."
+msgstr "Penambahan karyawan tidak dapat dibatalkan di sini. Untuk menghapusnya, akhiri hubungan kerjanya."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Amounts sent for approval wait until approved."
+msgstr "Nominal yang diajukan menunggu hingga disetujui."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Applying needs permission to change employee records. Ask for the HR or Payroll Officer role."
+msgstr "Untuk menerapkan, Anda perlu izin mengubah data karyawan. Mintalah peran petugas SDM atau penggajian."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Balances set through the absence policy are permanent."
+msgstr "Saldo yang ditetapkan melalui kebijakan cuti bersifat permanen."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Cancel any time before a pay run takes them."
+msgstr "Batalkan kapan saja sebelum penggajian memprosesnya."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Changes"
+msgstr "Perubahan"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Checking…"
+msgstr "Sedang memeriksa…"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Continued from your draft. Checked against today's records."
+msgstr "Draf Anda dibuka kembali. Sudah diperiksa dengan data hari ini."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Covers up to %s."
+msgstr "Mencakup hingga %s."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+msgid "Download a sheet, change it in Excel, send it back."
+msgstr "Unduh lembar kerja, ubah di Excel, lalu kirim kembali."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Goes to approval"
+msgstr "Dikirim untuk persetujuan"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Leave already taken or asked for is not touched."
+msgstr "Cuti yang sudah diambil atau diajukan tetap sama."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Name this update"
+msgstr "Beri nama pembaruan ini"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Nothing changes until it is approved."
+msgstr "Perubahan berlaku setelah disetujui."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "One-off amounts"
+msgstr "Nominal sekali bayar"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Only the parts sent for approval wait."
+msgstr "Hanya bagian yang diajukan untuk persetujuan yang harus menunggu."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Opening balances"
+msgstr "Saldo awal"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Paid by the first %s pay run, then gone."
+msgstr "Dibayar pada penggajian pertama %s, lalu selesai."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Paid once in %s"
+msgstr "Dibayar sekali pada %s"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Pay scheme changes are changed back on each person's record."
+msgstr "Kembalikan skema gaji pada data masing-masing karyawan."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Policy balances are permanent. Undo other balances unless leave was taken or requested against them."
+msgstr "Saldo kebijakan bersifat permanen. Saldo lain dapat dibatalkan jika belum digunakan atau diajukan untuk cuti."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Rows with their own start date keep it."
+msgstr "Baris dengan tanggal mulai sendiri tetap memakai tanggal tersebut."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Sending these figures needs the Payroll Officer role."
+msgstr "Mengirim angka ini memerlukan peran petugas penggajian."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Setting these balances needs the HR officer role."
+msgstr "Menetapkan saldo ini memerlukan peran petugas SDM."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Undo any time from Past updates, unless a value was changed since."
+msgstr "Batalkan kapan saja dari riwayat pembaruan kecuali nilainya sudah diubah lagi."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Undo from Past updates unless leave was taken or requested against the balance."
+msgstr "Batalkan dari riwayat pembaruan jika saldo belum digunakan atau diajukan untuk cuti."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Undo from Past updates, unless a finished payslip has used a figure."
+msgstr "Batalkan dari riwayat pembaruan kecuali angkanya sudah digunakan dalam slip gaji final."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "What will happen"
+msgstr "Yang akan terjadi"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Written on the day, by itself."
+msgstr "Dicatat otomatis pada tanggal tersebut."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "A second person checks"
+msgstr "Diperiksa oleh orang kedua"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Applied now"
+msgstr "Diterapkan sekarang"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Goes to approval · %s"
+msgstr "Diajukan untuk persetujuan · %s"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Nobody can approve this"
+msgstr "Belum ada yang dapat menyetujui"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Each part of this update"
+msgstr "Setiap bagian pembaruan ini"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Everything waits until that date"
+msgstr "Semuanya menunggu hingga tanggal tersebut"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "For example: November pay changes, Jakarta office"
+msgstr "Contoh: perubahan gaji November, kantor Jakarta"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Job titles, phone numbers and bank details go in now."
+msgstr "Jabatan, nomor telepon, dan data bank langsung diperbarui."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Nothing changes before the day."
+msgstr "Tidak ada perubahan sebelum tanggal tersebut."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Pay and contract changes wait; personal details change today"
+msgstr "Perubahan gaji dan kontrak menunggu, data pribadi berubah hari ini"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Pick a date"
+msgstr "Pilih tanggal"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Scheduled"
+msgstr "Terjadwal"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "See the year-to-date figures"
+msgstr "Lihat angka kumulatif tahun berjalan"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Start date"
+msgstr "Tanggal mulai"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "These could not be saved, so they stay as they are"
+msgstr "Bagian ini gagal disimpan dan tetap seperti semula"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Today"
+msgstr "Hari ini"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Waiting"
+msgstr "Menunggu"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "What waits for the date"
+msgstr "Perubahan yang menunggu tanggal tersebut"
