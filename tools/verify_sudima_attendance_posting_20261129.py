@@ -53,6 +53,24 @@ for a in all_rows.sorted(lambda a: (a.pb_policy_work_day, a.id)):
         'employee_id': a.employee_id.id, 'code': a.employee_id.pb_clock_code,
         'name': a.employee_id.name, 'date': str(a.pb_policy_work_day), 'proof': p})
 out['samples'] = samples
+grid_checks = []
+grid_samples = A.browse([s['attendance_id'] for s in samples])
+grid_samples |= A.search([('pb_policy_roster_id', '!=', False),
+    ('employee_id', '=', 6398), ('pb_policy_work_day', '=', '2026-11-07')])
+for a in grid_samples:
+    grid = env['hr.attendance.weekentry'].with_company(company).get_week_entries(
+        str(a.pb_policy_work_day), a.employee_id.department_id.id, a.employee_id.name)
+    row = next(r for r in grid['rows'] if r['id'] == a.employee_id.id)
+    cell = row['cells'][str(a.pb_policy_work_day)]['measures']
+    assert abs(cell['reg']['value'] - round(a._pb_policy_values()['normal_hours'], 2)) < .000001
+    requests = env['hr.overtime.request'].search([('pb_policy_roster_id', '=', a.pb_policy_roster_id.id)])
+    for req in requests:
+        measure = cell[req.overtime_type]
+        assert measure['request_id'] == req.id
+        assert not measure['editable']
+        assert measure['value'] == round(req.actual_hours or req.approved_hours or 0., 2)
+    grid_checks.append({'attendance_id': a.id, 'overtime_requests': len(requests)})
+out['grid_checks'] = grid_checks
 scheme = env['hr.formula.config'].browse(7844)
 out['payroll_modes'] = {m: scheme._pb_clock_mode(m+'-01',m+'-28') for m in ('2026-09','2026-10','2026-11')}
 assert out['payroll_modes'] == {'2026-09':'before','2026-10':'before','2026-11':'clock'}

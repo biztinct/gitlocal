@@ -20,7 +20,15 @@ are not automatically added to current payroll or future scheduling.
 Configuration script defaults to rollback and has separate resumable phases.
 It uses the same assignment, roster publication/calculation, connector switch
 and formula settings methods/fields available from the existing front end.
-No shared application feature is needed for this configuration.
+The business configuration uses existing UI workflows. The first large backfill
+also exposed a shared processing gap: the old cron attempted the whole backlog
+in one transaction. The released job now saves each result, honours the Odoo
+cron time budget, and resumes the oldest unchecked rows first. Incomplete
+punches do not starve other employees. Only published shifts using an active
+calculation policy enter this job; other tenants' attendance rules are unchanged.
+A company/person/time index speeds retained-punch lookup. Policy roster forms
+show their calculated hours and last automatic check, without the unrelated
+manual-attendance section falsely showing Absent/zero hours.
 
 * Assign the 70 new supported weeks from today using Workforce setup, preserving
   the existing 504 current employees' approved weeks. Historical dates use
@@ -53,3 +61,54 @@ months, existing/new assignments, normal/rest days, one-punch and review cases.
 11 generated attendance records validated their retained calculation proof,
 then the transaction rolled back. Assignment and clock-start settings also
 passed rollback verification, with all eight protected table digests unchanged.
+
+Shared release: `db78b0d6b`, run `/tmp/pbrel-sudima-posting-20261129`, completed
+successfully on `payobook`, `payobook_template`, `p0clone`, `rize`, and `sudima`.
+`pb_clock` is 19.0.1.6.1 and `pb_attendance_policy` is 19.0.1.2.1 on all five.
+All 213 custom-module trees and installed versions match the combined branch;
+the existing Windows installer ZIP, intentionally outside git, was preserved.
+The retired ABM database/hostname were not changed.
+
+Regression coverage: the full 140-test connector/policy run passed all business
+tests. Two pre-existing alert-label tests depended on the real date despite
+fixed November fixtures; their helper now uses the fixture clock while saving
+the labels. All 17 alert tests passed on rerun. The new queue tests cover batch
+limits, resumption, time-budget yield, failed rows, later rows and duplicate
+prevention. All five deployed module upgrades completed without errors; live
+site checks passed (template internally 200, deliberately public 404).
+
+Working-week result: 70 supported new assignments; 91 profiles still unassigned,
+of which 21 are current employees and 70 are older/leaver profiles. Ten of the
+21 have no November punches; eleven have incomplete/unusual day patterns. The
+private HTML review lists codes, names, departments, weekday evidence, median
+first/last times and recommendations. No absence was assumed to be a rest day.
+
+Chrome checks after deployment: Time > Week Grid shows separate normal and OT
+hours in September and November. Selecting a department avoids the existing
+200-person list limit. Clicking a day opens Regular hours and the draft OT
+breakdown. The policy roster form shows the retained calculation detail and no
+longer displays the conflicting legacy Absent section. No OT was submitted or
+approved during testing.
+
+Additional live checks found two presentation gaps. The clock setup summary
+called overdue but enabled client PCs "switched off" because the separate test
+PC was disabled; it now names the overdue-contact condition. Policy-generated
+Saturday overtime was stored correctly but hidden by the generic grid's
+Monday-Friday filter. The policy extension now displays generated overtime on
+its roster day and makes that sealed value read-only, with a correction link
+instruction. Generic manually entered attendance retains its existing behavior.
+
+Historical reconstruction also includes the 13 older employee profiles which
+already had accepted working weeks, only for September/October punch dates.
+It does not create November/future rosters for these people. September yielded
+1,898 attendance records for 86 people. November yielded 12,354 attendance
+records for 574 current employees; 1,419 published dates require review (978
+with no punches, 439 with one punch, and two with no overlap with the shift).
+These are calculation results, not an approval or payroll-ready declaration.
+
+The owner confirmed that the factory was closed on 24 November. All 574 roster
+notes now state that fact and retain paid/unpaid/holiday treatment as pending.
+No holiday, leave entry, paid hours or deduction was invented for the closure.
+November still has 190 unmatched punches across 15 clock codes; those need
+employee matching in Time clocks. The client PCs' last contacts differ; do not
+describe all of them as currently online simply because they have synced before.
