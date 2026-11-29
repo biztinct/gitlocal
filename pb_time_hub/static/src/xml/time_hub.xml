@@ -11,10 +11,10 @@
         <!-- W17: inside Mission Control the shell already carries the title and
              ONE WfContextBar; a second bar here would be a second opinion about
              the same context (W4). The lens tabs and the ribbon stay. -->
-        <div class="pbtimehub-row" t-if="!props.embedded">
-          <h1 class="pbtimehub-title">Time</h1>
+        <div class="pbtimehub-row" t-if="!props.embedded or (state.lens !== 'timeline' and state.lens !== 'grid')">
+          <h1 class="pbtimehub-title" t-if="!props.embedded">Time</h1>
           <WfContextBar className="'pbtimehub-ctx'"
-                        features="{ department: true, week: true, person: true, search: true }"/>
+                        features="{ department: state.lens !== 'timeline' and state.lens !== 'grid', week: state.lens !== 'timeline' and state.lens !== 'grid', person: false, search: state.lens !== 'timeline' and state.lens !== 'grid' }"/>
         </div>
 
         <!-- lens tabs -->
@@ -32,25 +32,16 @@
 
         <!-- exception ribbon (mockup A zone 4): what needs review, above the
              content, and gone entirely when there is nothing to review -->
-        <WfRibbon t-if="ribbon" tone="ribbon.tone" text="ribbon.text"
+        <WfRibbon t-if="ribbon and state.lens !== 'timeline' and state.lens !== 'grid'" tone="ribbon.tone" text="ribbon.text"
                   actionLabel="ribbonActionLabel"
                   onAction="() => this.openRibbonLens()"/>
       </div>
 
       <!-- ============================ lenses ============================= -->
-      <div class="pbtimehub-body" t-att-class="{ 'pbtimehub-body--fill': state.lens === 'grid' }">
+      <div class="pbtimehub-body" >
 
-        <!-- Timeline — the rebuilt Timecards read-model on pbim tones -->
-        <div class="pbtimehub-lensbody" t-if="state.lens === 'timeline'">
-          <TimelineLens t-key="'lens-tl'"
-                        departmentId="wf.departmentId" weekStart="wf.weekStart"
-                        search="wf.search" onPerson="_h.onPerson"/>
-        </div>
-
-        <!-- Week Grid — the Weekly Entry cockpit, embedded (W17) -->
-        <div class="pbtimehub-lensbody pbtimehub-lensbody--grid" t-elif="state.lens === 'grid'">
-          <AttendanceWeekGrid t-key="'lens-grid'" embedded="true"
-                              onPerson="_h.onPerson" onEscalate="_h.onEscalate"/>
+        <div class="pbtimehub-lensbody" t-if="state.lens === 'timeline' or state.lens === 'grid'">
+          <TimeReview view="state.lens" onPerson="_h.onPerson"/>
         </div>
 
         <!-- Exceptions — the Attendance Control board + composer, embedded.

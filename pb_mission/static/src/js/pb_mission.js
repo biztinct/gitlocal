@@ -156,7 +156,7 @@ const LENSES = [
     {
         key: "time", icon: "clock",
         groups: ["hr_attendance.group_hr_attendance_officer"],
-        features: { department: true, week: true, person: false, day: false, search: true },
+        features: { department: false, week: false, person: false, day: false, search: false },
         ownsPersonDrawer: true,
     },
     {

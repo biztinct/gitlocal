@@ -39,6 +39,7 @@ must never depend on, import, or reason about it. Everything here means
 """
 
 from datetime import datetime, timedelta
+from calendar import monthrange
 
 import pytz
 
@@ -186,7 +187,11 @@ class ShiftPlanningGrid(models.TransientModel):
         """
         self._require_officer()
         week_start = fields.Date.from_string(week_start_str)
-        num_days = 14 if int(num_days or 7) == 14 else 7
+        if int(num_days or 7) == 32:
+            week_start = week_start.replace(day=1)
+            num_days = monthrange(week_start.year, week_start.month)[1]
+        else:
+            num_days = 14 if int(num_days or 7) == 14 else 7
         week_end = week_start + timedelta(days=num_days - 1)
         today = fields.Date.context_today(self)
         co_ids = self._pb_company_ids()
@@ -279,8 +284,7 @@ class ShiftPlanningGrid(models.TransientModel):
                     self._pb_shift_card(s, tmap, s.id in conflict_shift_ids))
             calendar = emp.resource_calendar_id
             contracted = (calendar.hours_per_week if calendar else 0.0) or 40.0
-            if num_days == 14:
-                contracted *= 2
+            contracted *= num_days / 7.0
             rows.append({
                 'id': emp.id,
                 'name': emp.name or '',
@@ -459,7 +463,11 @@ class ShiftPlanningGrid(models.TransientModel):
         """
         self._require_officer()
         week_start = fields.Date.from_string(week_start_str)
-        num_days = 14 if int(num_days or 7) == 14 else 7
+        if int(num_days or 7) == 32:
+            week_start = week_start.replace(day=1)
+            num_days = monthrange(week_start.year, week_start.month)[1]
+        else:
+            num_days = 14 if int(num_days or 7) == 14 else 7
         week_end = week_start + timedelta(days=num_days - 1)
 
         domain = [('date', '>=', week_start), ('date', '<=', week_end),

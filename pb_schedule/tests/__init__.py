@@ -5,3 +5,5 @@ from . import test_budget
 from . import test_coverage
 from . import test_warnings
 from . import test_static
+
+from . import test_month

@@ -25,6 +25,7 @@ import { WfPersonWeek } from "@pb_wf_kit/js/wf_person_week";
 import { WfRibbon } from "@pb_wf_kit/js/wf_ribbon";
 import { AttendanceWeekGrid } from "@pb_hr_workforce/js/attendance_weekgrid";
 import { PbAttendanceFlow } from "@pb_attendance_flow/js/pb_attendance_flow";
+import { TimeReview } from "./time_review";
 import { TimelineLens } from "./timeline_lens";
 
 const MODEL = "pb.time.hub";
@@ -46,7 +47,7 @@ export class PbTimeHub extends Component {
     static template = "pb_time_hub.PbTimeHub";
     static components = {
         WfContextBar, WfDrawer, WfPersonWeek, WfRibbon,
-        TimelineLens, AttendanceWeekGrid, PbAttendanceFlow,
+        TimelineLens, TimeReview, AttendanceWeekGrid, PbAttendanceFlow,
     };
     static props = {
         // Also the ARRIVAL channel when the hub is embedded: Mission Control
@@ -135,7 +136,7 @@ export class PbTimeHub extends Component {
     get lenses() {
         return [
             { key: "timeline", label: _t("Timeline"), icon: "activity" },
-            { key: "grid", label: _t("Week Grid"), icon: "table" },
+            { key: "grid", label: _t("Hours grid"), icon: "table" },
             { key: "exceptions", label: _t("Exceptions"), icon: "alert" },
             { key: "import", label: _t("Import"), icon: "upload" },
             ...this.extraLenses.map((l) => ({ key: l.key, label: l.label, icon: l.icon })),

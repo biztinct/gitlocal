@@ -24,7 +24,7 @@
  * host it as a lens without a fork — `embedded` suppresses ONLY the chrome a
  * host would own (its own title row and `<WfContextBar/>`), never a facade call.
  */
-import { Component, useState, onWillStart, onWillUpdateProps, onWillUnmount } from "@odoo/owl";
+import { Component, useState, useRef, onWillStart, onWillUpdateProps, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -69,6 +69,7 @@ export class PbSchedule extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.dateScroll = useRef("dateScroll");
         this.notif = useService("notification");
         this.actionService = useService("action");
 
@@ -77,6 +78,7 @@ export class PbSchedule extends Component {
 
         this.state = useState({
             data: null,
+            dateScroll: 0,
             loading: true,
             // 7 | 14 — a LOCAL view choice that widens the window from the
             // context week; the shared context stays a week (W4).
@@ -146,18 +148,28 @@ export class PbSchedule extends Component {
     _restoreSpan() {
         try {
             const v = parseInt(window.localStorage.getItem(SPAN_KEY), 10);
-            if (v === 14) { return 14; }
+            if ([14, 32].includes(v)) { return v; }
         } catch { /* private mode */ }
         return 7;
     }
 
     setSpan(n) {
-        const v = n === 14 ? 14 : 7;
+        const v = [14, 32].includes(n) ? n : 7;
         if (this.state.span === v) { return; }
         this.state.span = v;
         try { window.localStorage.setItem(SPAN_KEY, String(v)); } catch { /* private mode */ }
         this.load();
     }
+
+    scrollDates(ev) {
+        const el = this.dateScroll.el;
+        if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * Number(ev.target.value) / 100;
+    }
+    onDateScroll() {
+        const el = this.dateScroll.el;
+        if (el) this.state.dateScroll = 100 * el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth);
+    }
+    scrollDateStep(n) { this.dateScroll.el?.scrollBy({left: n * 420, behavior: 'smooth'}); }
 
     // -------------------------------------------------------------- data
     async load(silent = false) {
@@ -750,6 +762,7 @@ export class PbSchedule extends Component {
     }
 
     async publishAll() {
+        if (this.state.span === 32) { this.notif.add(_t("Select Week or Fortnight to publish reviewed shifts."), {type: "info"}); return; }
         if (this.state.publishing || !this.counts.draft) { return; }
         this.state.publishing = true;
         try {
@@ -790,6 +803,7 @@ export class PbSchedule extends Component {
     }
 
     openCopy() {
+        if (this.state.span === 32) { this.notif.add(_t("Select Week or Fortnight to copy shifts."), {type: "info"}); return; }
         this.state.copyOpen = true;
         this.state.copyReport = null;
     }

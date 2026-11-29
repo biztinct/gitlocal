@@ -160,7 +160,7 @@ class TestP2Sidebar(TransactionCase):
             ('pb_schedule', ('static', 'src', 'xml', 'pb_schedule.xml'),
              '>Schedule<', 'My Roster'),
             ('pb_team', ('static', 'src', 'xml', 'pb_team.xml'),
-             'Team Approvals', '>My Team<'),
+             'Team approvals moved into the one Approvals inbox', '>My Team<'),
             ('pb_timeoff', ('static', 'src', 'xml', 'pb_timeoff.xml'),
              'Time Off', '/> Leave</div>'),
             ('pb_hr_workforce', ('static', 'src', 'xml', 'pb_ot_desk.xml'),

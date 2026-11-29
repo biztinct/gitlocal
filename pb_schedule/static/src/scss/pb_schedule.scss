@@ -1046,3 +1046,11 @@ $pbsc-soft: (
 }
 
 @keyframes pbsc-spin { to { transform: rotate(360deg); } }
+
+// Keep the date navigator visible even when the OS hides native scrollbars.
+.pbim.pbsc {min-width:0;max-width:100%;
+  .pbsc-body{min-width:0;}
+  .pbsc-gridwrap{width:100%;max-width:100%;scrollbar-gutter:stable;}
+  .pbsc-date-scroll{display:flex;align-items:center;gap:10px;flex:none;font-size:12px;color:var(--pbim-muted);input{flex:1;min-width:60px;accent-color:var(--pbim-primary);}}
+  .pbsc-month-note{font-size:12px;color:var(--pbim-muted);}
+}

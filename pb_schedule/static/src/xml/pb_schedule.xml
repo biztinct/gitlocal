@@ -28,6 +28,7 @@
                   t-att-class="{ 'is-on': state.span === 14 }"
                   t-att-aria-selected="state.span === 14 ? 'true' : 'false'"
                   t-on-click="() => this.setSpan(14)">Fortnight</button>
+          <button class="pbsc-seg__b" role="tab" t-att-class="{ 'is-on': state.span === 32 }" t-att-aria-selected="state.span === 32 ? 'true' : 'false'" t-on-click="() => this.setSpan(32)">Month</button>
         </div>
 
         <span class="pbsc-counts" t-if="d">
@@ -62,10 +63,10 @@
                 title="Reload the roster" aria-label="Reload the roster">
           <span t-out="ic('refresh', 14)"/>
         </button>
-        <button class="pbsc-btn ghost" t-on-click="() => this.openCopy()">
+        <button class="pbsc-btn ghost" t-if="state.span !== 32" t-on-click="() => this.openCopy()">
           <span t-out="ic('copy', 14)"/><span>Copy week</span>
         </button>
-        <button class="pbsc-btn primary" t-on-click="() => this.publishAll()"
+        <button class="pbsc-btn primary" t-if="state.span !== 32" t-on-click="() => this.publishAll()"
                 t-att-disabled="!counts.draft or state.publishing">
           <span t-out="ic('upload', 14)"/><span>Publish</span>
           <span class="pbsc-badge" t-if="counts.draft" t-esc="counts.draft"/>
@@ -155,7 +156,15 @@
           </div>
 
           <!-- =========================== the grid ====================== -->
-          <div class="pbsc-gridwrap">
+          <div class="pbsc-date-scroll">
+            <button class="pbsc-btn ghost" aria-label="Scroll dates left" t-on-click="() => this.scrollDateStep(-1)"><t t-out="ic('chevronLeft',14)"/></button>
+            <span t-esc="d.week_start"/>
+            <input type="range" min="0" max="100" t-att-value="state.dateScroll" t-on-input="scrollDates" aria-label="Scroll roster dates"/>
+            <span t-esc="d.week_end"/>
+            <button class="pbsc-btn ghost" aria-label="Scroll dates right" t-on-click="() => this.scrollDateStep(1)"><t t-out="ic('chevron',14)"/></button>
+          </div>
+          <div class="pbsc-month-note" t-if="state.span === 32">Monthly overview. Select Week or Fortnight to copy or publish a roster.</div>
+          <div class="pbsc-gridwrap" t-ref="dateScroll" t-on-scroll="onDateScroll" tabindex="0" aria-label="Roster; scroll horizontally for all dates">
             <div class="pbsc-grid" t-att-style="gridStyle">
 
               <!-- header row -->

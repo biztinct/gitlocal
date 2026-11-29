@@ -142,8 +142,8 @@ class TestWorkforceStaticGates(TransactionCase):
         # when there are any, so a capturing group here would hand back bare
         # component names and the 'onPerson' check below would inspect the wrong
         # string entirely (it did, on the first live run — the gate caught it).
-        mounts = re.findall(r'<(?:TimelineLens|AttendanceWeekGrid|PbAttendanceFlow)\b[^>]*?/>',
+        mounts = re.findall(r'<(?:TimeReview|PbAttendanceFlow)\b[^>]*?/>',
                             body, re.S)
-        self.assertGreaterEqual(len(mounts), 4, 'expected four lens mounts')
+        self.assertGreaterEqual(len(mounts), 3, 'expected shared period lens and two attendance flow mounts')
         missing = [m.split()[0].lstrip('<') for m in mounts if 'onPerson' not in m]
         self.assertFalse(missing, 'lens mounts without a person door: %s' % missing)
