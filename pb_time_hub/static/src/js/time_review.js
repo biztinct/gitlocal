@@ -43,6 +43,8 @@ export class TimeReview extends Component {
         onWillUnmount(() => { off(); this._seq++; });
     }
     ic(n,s=15) { return ic(n,s); }
+    dayNumber(day) { return parseInt(day.slice(-2), 10); }
+    get pageEnd() { return Math.min(this.state.offset+100,this.state.data?.count || 0); }
     fmt(n) { return new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n || 0); }
     get measures() { return [{key:'normal',label:'Normal hours'}, {key:'overtime',label:'Recorded OT'},
         {key:'excess',label:'Estimated excess'}, {key:'bonus',label:'Approved bonus'},

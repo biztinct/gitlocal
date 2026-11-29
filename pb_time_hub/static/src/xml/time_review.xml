@@ -30,7 +30,7 @@
         <div class="pbtr-weekday" t-foreach="['Mon','Tue','Wed','Thu','Fri','Sat','Sun']" t-as="d" t-key="d" t-esc="d"/>
         <div t-foreach="blanks" t-as="b" t-key="'blank-'+b" class="pbtr-blank"/>
         <button t-foreach="days" t-as="d" t-key="d.date" class="pbtr-day" t-on-click="() => this.openDay(d.date)">
-          <strong t-esc="Number(d.date.slice(-2))"/><small><t t-esc="d.people"/> people with attendance</small>
+          <strong t-esc="dayNumber(d.date)"/><small><t t-esc="d.people"/> people with attendance</small>
           <span><b t-esc="fmt(d.totals.normal)"/> normal h</span>
           <span class="pbtr-ot"><b t-esc="fmt(d.totals.overtime)"/> recorded OT h</span>
           <span t-if="d.totals.excess" class="pbtr-warning"><b t-esc="fmt(d.totals.excess)"/> estimated excess h</span>
@@ -42,13 +42,13 @@
         <div class="pbtr-gridbar"><label>Show in each day <select class="pbtr-select" t-model="state.measure"><option t-foreach="measures" t-as="m" t-key="m.key" t-att-value="m.key" t-esc="m.label"/></select></label><span>Click a day for all hours and source records</span></div>
         <div class="pbtr-scrolltools"><button class="pbim-btn outline" aria-label="Scroll dates left" t-on-click="() => this.scrollStep(-1)"><t t-out="ic('chevronLeft')"/></button><input type="range" min="0" max="100" t-att-value="state.scroll" t-on-input="scrollTo" aria-label="Scroll through dates"/><button class="pbim-btn outline" aria-label="Scroll dates right" t-on-click="() => this.scrollStep(1)"><t t-out="ic('chevron')"/></button></div>
         <div class="pbtr-scroll" t-ref="scroll" t-on-scroll="onScroll" tabindex="0" aria-label="Employee hours grid; scroll horizontally for all dates">
-          <table class="pbtr-table"><thead><tr><th class="pbtr-person">Employee</th><th t-foreach="days" t-as="d" t-key="d.date"><small t-esc="d.weekday"/><b t-esc="Number(d.date.slice(-2))"/></th><th class="pbtr-total">Period total</th></tr></thead>
+          <table class="pbtr-table"><thead><tr><th class="pbtr-person">Employee</th><th t-foreach="days" t-as="d" t-key="d.date"><small t-esc="d.weekday"/><b t-esc="dayNumber(d.date)"/></th><th class="pbtr-total">Period total</th></tr></thead>
           <tbody><tr t-foreach="rows" t-as="r" t-key="r.id"><th class="pbtr-person"><span class="pbtr-avatar" t-esc="r.name.charAt(0)"/><span><button class="pbtr-name" title="Open employee week" t-on-click="() => props.onPerson(r.id)" t-esc="r.name"/><small><t t-esc="r.code"/> · <t t-esc="r.department"/></small></span></th>
             <td t-foreach="days" t-as="d" t-key="d.date"><button class="pbtr-cell" t-att-class="{'has-issue':this.cell(r,d.date)?.issues.length}" t-att-title="r.name+' · '+d.date" t-on-click="() => this.openCell(r,d.date)"><t t-esc="this.cell(r,d.date) ? fmt(this.cell(r,d.date)[state.measure]) : '—'"/><span t-if="this.cell(r,d.date)?.issues.length" aria-label="Needs review">•</span></button></td>
             <td class="pbtr-total"><b t-esc="fmt(r.totals[state.measure])"/></td></tr></tbody>
           <tfoot><tr><th class="pbtr-person">All matching employees</th><td t-foreach="days" t-as="d" t-key="d.date" t-esc="fmt(d.totals[state.measure])"/><td class="pbtr-total" t-esc="fmt(state.data.totals[state.measure])"/></tr></tfoot></table>
         </div>
-        <div class="pbtr-pagination"><span><t t-esc="state.data.count ? state.offset+1 : 0"/>–<t t-esc="Math.min(state.offset+100,state.data.count)"/> of <t t-esc="state.data.count"/> employees · Totals and export include all matches</span><button class="pbim-btn outline" t-att-disabled="!state.offset" t-on-click="() => this.page(-1)">Previous</button><button class="pbim-btn outline" t-att-disabled="state.offset+100 >= state.data.count" t-on-click="() => this.page(1)">Next</button></div>
+        <div class="pbtr-pagination"><span><t t-esc="state.data.count ? state.offset+1 : 0"/>–<t t-esc="pageEnd"/> of <t t-esc="state.data.count"/> employees · Totals and export include all matches</span><button class="pbim-btn outline" t-att-disabled="!state.offset" t-on-click="() => this.page(-1)">Previous</button><button class="pbim-btn outline" t-att-disabled="state.offset+100 >= state.data.count" t-on-click="() => this.page(1)">Next</button></div>
       </t>
     </t>
   </PbFilterLayout>
