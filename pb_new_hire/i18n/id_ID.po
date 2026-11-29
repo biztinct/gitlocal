@@ -2023,8 +2023,8 @@ msgstr "File yang dikirim kandidat ikut terbawa ke data %s. Dokumen bank menjadi
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Fill a sheet for a whole intake, in Updates"
-msgstr "Isi satu lembar untuk satu angkatan sekaligus, di Pembaruan"
+msgid "Add or update people from a spreadsheet"
+msgstr "Tambah atau perbarui karyawan dari lembar kerja"
 
 #. module: pb_new_hire
 #. odoo-python
@@ -2674,8 +2674,8 @@ msgstr "Atasan: %s"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Many at once"
-msgstr "Banyak sekaligus"
+msgid "Bulk import"
+msgstr "Impor massal"
 
 #. module: pb_new_hire
 #. odoo-python

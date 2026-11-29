@@ -185,7 +185,7 @@
       </button>
       <button t-if="many" type="button" class="pbnh-way" t-on-click="() => this.props.api.manyAtOnce()">
         <span class="pbnh-tile" t-out="icon('fileSpreadsheet', 17)"/>
-        <span><b>Many at once</b><small>Fill a sheet for a whole intake, in Updates</small></span>
+        <span><b>Bulk import</b><small>Add or update people from a spreadsheet</small></span>
       </button>
     </div>
     <div t-if="nh.source === 'hire'" class="pbnh-card pbnh-offers">

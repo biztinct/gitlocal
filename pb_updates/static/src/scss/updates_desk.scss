@@ -1124,3 +1124,6 @@ $pbu-since-kinds: (pay: (#5A4BB0, #EEEBFA), contract: (#3E4784, #EEF0FA), bank: 
     @media (prefers-reduced-motion: reduce) { .pbu-sch-chg, .pbu-sch-sug { animation: none; } }
 }
 @keyframes pbu-sch-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+// A one-use workbook selection has no list URL to share.
+.pbu-fl-filter-panel .pbf-pf { display: none; }

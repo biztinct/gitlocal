@@ -1,8 +1,7 @@
 /** @odoo-module **/
 /**
  * NEWHIRE P4 A.4 — Hiring's "Confirm they joined" opens the New Hire Studio
- * with the signed offer brought across; "Many at once" lands on the Updates
- * desk's new-employee sheet.
+ * with the signed offer brought across; "Bulk import" opens the Updates job chooser.
  *
  * PATCHES, never edits (D10). Every "Confirm they joined" in Hiring — the
  * candidate drawer's joining door, the Next box's `confirm_open` verb and the
@@ -61,21 +60,14 @@ patch(PbHiringBoard.prototype, {
 });
 
 patch(PbUpdatesDesk.prototype, {
-    /** "Many at once" in the studio: start a lasting sheet with the blank
-     *  new-employee sheet already open. */
+    /** The studio entry opens the same job chooser, with a return to the studio. */
     async loadHome() {
         const out = await super.loadHome(...arguments);
-        const ctx = (this.props.action && this.props.action.context) || {};
-        if (ctx.pb_nh_joiners_sheet && !this.pbnhJoinersDone && !this.state.error) {
+        const ctx = this.props.action?.context;
+        if (ctx?.pb_nh_joiners_sheet && !this.pbnhJoinersDone && !this.state.error) {
             this.pbnhJoinersDone = true;
-            if (this.canHire) {
-                if (this.startJob) {
-                    this.startJob("new", {from: "newhire"});
-                } else {
-                    this.newUpdate("lasting");
-                    if (!this.state.joinerSheet.open) { await this.openJoinerSheet(); }
-                }
-            }
+            this.newUpdate();
+            this.state.cameFrom = "newhire";
         }
         return out;
     },

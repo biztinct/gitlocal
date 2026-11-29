@@ -6,7 +6,7 @@
  *
  * P4: three ways to start (POC `vWho`): Type it in, From Hiring (the signed
  * offers waiting to join, each with what the candidate already sent), and
- * Many at once (the Updates desk's new-employee sheet).
+ * Bulk import (the Updates job chooser).
  */
 import { Component, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";

@@ -481,8 +481,7 @@ class PbNewHireHiring(models.AbstractModel):
     # ============================================================ many at once
     @api.model
     def many_at_once(self):
-        """"Many at once" opens the Updates desk on its new-employee sheet,
-        or says why it cannot (H9)."""
+        """Open the Updates job chooser for a studio user with Records access."""
         self._gate()
         if 'pb.updates.desk' not in self.env:
             return {'ok': False, 'message': _("The joiners sheet is not available on this site.")}
@@ -493,9 +492,6 @@ class PbNewHireHiring(models.AbstractModel):
             return {'ok': False, 'message': _(
                 "Updates is not open to you. Ask an administrator for the Updates "
                 "permission in Access.")}
-        refusal = Desk._joiner_refusal(1) if hasattr(Desk, '_joiner_refusal') else ''
-        if refusal:
-            return {'ok': False, 'message': refusal}
         return {'ok': True, 'action': 'pb_updates.action_pb_updates_desk',
                 'context': {'pb_nh_joiners_sheet': True}}
 

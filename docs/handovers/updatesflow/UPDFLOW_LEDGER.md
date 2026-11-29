@@ -29,6 +29,8 @@ Every UPDFLOW document references this file. Append; never rewrite history. IDs 
 The owner had not yet reviewed the prototype when this pack was written. If the owner asks for changes, the architect
 updates the prototype and DESIGN together and adds a line here.
 
+On 29 November the owner changed the studio button to **Bulk import** and its destination to step 1. The four populated sheets gained the People filter panel. The blank new-employee sheet keeps its headers-only download. This ruling supersedes the original studio entry in the build handover.
+
 ## 3. Architect rulings (tell the owner at closeout, in plain words)
 
 | ID | Ruling | Why |
@@ -86,3 +88,4 @@ updates the prototype and DESIGN together and adds a line here.
 | UF36 | An existing catalogue term used by both Python and JavaScript also needs a JavaScript marker and a static source reference. After a catalogue change clear the browser localization cache before repeating a language walk. | T-23, W16 |
 | UF37 | A viewer whose lasting sheet has no permitted values stops at Review. A leave template with an eligible change exercises the separate check-only Apply state and its role explanation. | W18 |
 | UF38 | The small-screen progress bar has a separate width transition. Check it along with the step panels under the system reduced-motion preference. | W14, W18 |
+| UF39 | All four populated downloads already accept the Records filter payload. Pass it to both preview and download. Hiding the panel keeps its selection, while a fresh job clears it. | Bulk import follow-up |

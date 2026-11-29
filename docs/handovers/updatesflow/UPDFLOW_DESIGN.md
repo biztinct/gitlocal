@@ -173,6 +173,12 @@ Errors and notes that today sit under these controls (`cutoverError`, `cutoverNo
 `leavePolicyLine`) appear as ONE line directly under the row: rose with `alert` for an error, muted with `info` for a
 note. With no topic or no leave type picked the line reads `Pick at least one.` and Download is disabled.
 
+### Employee filters
+
+On the four jobs that download employee rows, put **Show filters** below the lead. Opening it places the People filter panel between Prepare and the sheet options. At narrower container widths it stacks above the options. The panel includes employee search, searchable filter sections, counts and removable selections. **Hide filters** keeps the selections in effect. A fresh job starts with everyone in scope.
+
+The preview and download use the same employee selection. Zero matches disables Download and leaves Upload available. Add new employees always downloads a blank sheet and has no people filters.
+
 ### 6.2 Counter
 
 Right of the preview heading, one muted line: `<n> columns · <who>` where `<who>` is
@@ -335,7 +341,7 @@ clock, nothing changed = grey info, scheduled = indigo calendar).
 |---|---|
 | Updates home → `New update` | step 1, nothing chosen |
 | Updates home → a job tile (§13) | step 2, that job chosen (step 1 shows a tick and can be changed) |
-| **Add employee → Many at once** | step 2, job `new`; back chip and Close return to Add employee (F§E) |
+| **Add employee → Bulk import** | Step 1 with all five jobs and no preselection. The back chip and Close return to Add employee. |
 | Updates home → `Continue` a draft | the step the draft was on (today's rule) |
 | Any other door that opens Updates today (F§E) | unchanged (the home) |
 
@@ -471,3 +477,5 @@ surface (the nav's fade into the page is the only one). Scrollbars are left alon
 - The lists on the Updates home (drafts, waiting, coming up, past updates) beyond §13.
 - New kinds of sheet, new columns, templates saved by name, an in-browser spreadsheet editor.
 - Changing who may do what.
+
+The prototype models one Country of Work selection with sample counts. The product uses the live shared filter panel and its full set of available sections.

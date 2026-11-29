@@ -22,7 +22,7 @@ lands on (`/my/welcome`, `controllers/welcome.py`), the row on the My
 Payobook home, reminders inside the one lifecycle job, and what each person
 was asked on the New joiners board (`models/joiners.py`). P4 adds the
 payslip example in the right panel (`models/payslip_example.py`: real records
-in a rolled-back savepoint), step 1's From Hiring and Many at once tiles, the
+in a rolled-back savepoint), step 1's From Hiring and Bulk import tiles, the
 files a candidate sent through Hiring and Hiring's own "Confirm they joined"
 run for the studio's employee (`models/hiring.py`), and Hiring's "Confirm
 they joined" opening this studio (`static/src/js/hiring_patch.js`). P7: the
@@ -46,7 +46,7 @@ Callers that do not send them are untouched.
 The old door (`pb_onboard_wizard` tag) opens this studio wherever this module
 is installed (`static/src/js/takeover.js`).
 """,
-    'version': '19.0.1.9.4',
+    'version': '19.0.1.9.5',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -78,7 +78,7 @@ is installed (`static/src/js/takeover.js`).
         'pb_employee_bank_panel',   # bank on record (Payroll-ready)
         # P3b — the welcome link is the standard sign-up invitation
         'auth_signup',
-        # P4 — From Hiring / "Confirm they joined" and Many at once (both on
+        # P4 — From Hiring / "Confirm they joined" and Bulk import (both on
         # all five live databases, FACTS_ONBOARD §M3)
         'pb_hiring',
         'pb_updates',

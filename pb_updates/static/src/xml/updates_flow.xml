@@ -9,7 +9,7 @@
       <span class="pbu-fl-prog"><span t-esc="progressLine(completed)"/><i t-attf-style="--w:{{ completed * 20 }}%"/></span>
       <button type="button" class="pbu-fl-btn is-ghost" t-on-click="exitFlow" t-att-disabled="flowBusy"><t t-out="icon('x',14)"/> Close</button>
     </header>
-    <div class="pbu-fl-work">
+    <div class="pbu-fl-work" t-att-class="{'is-filterable': state.view === 'start' and state.job !== 'new' and canExport}">
       <t t-call="pb_updates.FlowRail"/>
       <main class="pbu-fl-stage" t-key="state.view">
         <div t-if="state.view !== 'done'" class="pbu-fl-eyebrow"><t t-esc="stepLine"/></div>
@@ -73,6 +73,33 @@
   </t>
   <t t-name="pb_updates.FlowSheet">
     <h1 tabindex="-1" t-esc="sheetTitle"/><div class="pbu-fl-lead">Download it, fill it in Excel, bring it back.</div>
+    <t t-set="kit" t-value="state.sheetKit"/>
+    <div t-if="state.job !== 'new' and canExport" class="pbu-fl-filter-tools pbf">
+      <button type="button" class="pbf-toggle" t-att-class="{'on': kit and kit.ui.panel}"
+              t-att-disabled="flowBusy or (kit and !kit.loaded)" t-att-aria-expanded="kit and kit.ui.panel ? 'true' : 'false'"
+              t-on-click="toggleSheetFilters">
+        <t t-out="icon('filter',15)"/>
+        <t t-if="kit and kit.failed">Retry filters</t><t t-elif="kit and kit.ui.panel">Hide filters</t><t t-else="">Show filters</t>
+        <span t-if="kit and kit.activeCount" class="pbf-badge" t-esc="kit.activeCount"/>
+      </button>
+      <label t-if="kit and kit.loaded and !kit.failed and kit.ui.panel" class="pbf-search">
+        <t t-out="icon('search',15)"/>
+        <input type="search" placeholder="Search people…" aria-label="Search people…" t-att-value="kit.search" t-on-input="ev => kit.setSearch(ev.target.value)"/>
+      </label>
+      <PbFilterChips t-if="kit and (kit.activeCount or kit.search)" kit="kit"/>
+    </div>
+    <div class="pbu-fl-sheet-layout" t-att-class="{'is-open': kit and kit.ui.panel}">
+      <div t-if="kit and kit.ui.panel" class="pbu-fl-filter-panel pbf">
+        <div t-if="kit.failed" role="alert" class="pbu-fl-error">Filters could not load.</div>
+        <PbFilterPanel t-elif="kit.loaded" kit="kit"/>
+        <div t-else="" role="status" class="pbu-fl-sub">Loading filters…</div>
+      </div>
+      <div class="pbu-fl-sheet-content">
+        <t t-call="pb_updates.SheetControls"/>
+      </div>
+    </div>
+  </t>
+  <t t-name="pb_updates.SheetControls">
     <fieldset class="pbu-fl-card pbu-fl-opts pbu-fl-block" t-att-disabled="flowBusy" aria-label="Sheet options">
       <label t-if="state.job === 'new'"><span class="pbu-fl-label">Pay items of</span><select class="pbu-fl-sel" t-on-change="onJoinerScheme">
         <option value="" t-att-selected="!state.joinerSheet.scheme">No pay items</option>
@@ -102,7 +129,7 @@
     <div class="pbu-fl-two pbu-fl-block">
       <section class="pbu-fl-get pbu-fl-card">
         <span class="pbu-fl-ib" t-out="icon('download',19)"/><h3>Download the sheet</h3><span class="pbu-fl-sub" t-esc="sheetWho"/>
-        <button class="pbu-fl-btn" t-att-class="{'is-out': !hasFile}" type="button" t-att-disabled="!sheetOptionsReady or !canExport or state.download.busy or state.joinerSheet.busy or flowBusy" t-on-click="downloadForJob">
+        <button class="pbu-fl-btn" t-att-class="{'is-out': !hasFile}" type="button" t-att-disabled="!sheetOptionsReady or sheetScopeBlocked or !canExport or state.download.busy or state.joinerSheet.busy or flowBusy" t-on-click="downloadForJob">
           <t t-if="state.download.busy or state.joinerSheet.busy"><i class="pbu-spin sm"/> Building…</t><t t-else=""><t t-out="icon('download',15)"/> Download</t>
         </button>
         <small t-if="!canExport">Needs permission to export employee records. Your own file still works.</small>
@@ -125,7 +152,8 @@
   <t t-name="pb_updates.SheetPreview">
     <section class="pbu-fl-card pbu-fl-pv pbu-fl-block" t-att-aria-busy="state.heads.busy">
       <header class="pbu-fl-pv-h"><b>Your sheet will look like this</b><span t-if="!state.heads.error and state.heads.total"><t t-esc="columnCount"/> · <t t-esc="sheetWho"/></span></header>
-      <div t-if="state.heads.error" class="pbu-fl-sub" t-esc="state.heads.error"/>
+      <div t-if="emptySheetScope" class="pbu-fl-sub" role="status" t-esc="sheetWho"/>
+      <div t-elif="state.heads.error" class="pbu-fl-sub" t-esc="state.heads.error"/>
       <div t-elif="state.heads.total" class="pbu-fl-sheet"><table><thead><tr>
         <th t-foreach="visibleHeads" t-as="head" t-key="head.label + head_index" t-att-class="{'is-req':head.need}" t-attf-style="animation-delay:{{head_index * 20}}ms" scope="col" t-esc="head.label"/>
         <th t-if="state.heads.total > visibleHeads.length" class="is-more" t-esc="hiddenHeads"/></tr></thead>

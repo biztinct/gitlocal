@@ -1,6 +1,14 @@
 # People › Updates flow
 
-## Build and release status
+## Bulk import follow-up
+
+Add employee → **Bulk import** opens **What to update** with five choices. Step 2 offers **Show filters** for Change existing people, One-off pay, Leave opening balances and Year-to-date figures. The shared People panel sits between the step rail and the sheet on wide screens. At narrower container widths it stacks above the sheet.
+
+The panel starts closed. Employee search, country of work, contract status, payroll readiness, department and the other available sections use the Records filter service. Hiding the panel preserves the selection and leaves its chips visible. Choosing another job starts a fresh selection. The new-employee workbook stays blank. The chooser checks access to Updates, while the existing new-hire permissions and approval rules still apply when hiring.
+
+In Chrome, a department selection reduced the local preview from 30 to 12 people. Each of the four download buttons produced an XLSX with exactly one matching DEMO employee when filtered by a unique work email. A search matching nobody disabled Download and kept Upload available. Inside the People hub, the panel sat between the rail and the sheet at 1440 and 1280 pixels. It stacked above the sheet at 1024, 820 and 390 pixels. All five widths had zero horizontal overflow. The studio return link, headers-only job and revised clickable prototype entry also passed. Vietnamese and Indonesian Chrome users saw the translated studio button, job heading and both filter controls. The focused suite reported zero failures or errors in 25 cases. The large-company latency case uses its separate fixture as described below.
+
+## Original build and release
 
 **Released to all five databases from `19.1` at `9950079ed`. The release script returned OK.** The design-pack commit is `f5ce56a7e`, based on `62368fcdc`. Updates moved from `19.0.1.9.0` to `19.0.1.10.0` and Add employee from `19.0.1.9.3` to `19.0.1.9.4` in the merged code.
 

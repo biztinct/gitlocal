@@ -10,7 +10,7 @@ class UpdatesSheetHeadings(models.AbstractModel):
 
     @api.model
     def sheet_headings(self, job, topic_keys=None, config_id=0, month=None,
-                       cutover=None, type_ids=None):
+                       cutover=None, type_ids=None, filters=None):
         """Describe the visible workbook columns without exporting employee values."""
         desk = self._gate()
         if job not in ('new', 'change', 'oneoff', 'leave', 'ytd'):
@@ -34,14 +34,16 @@ class UpdatesSheetHeadings(models.AbstractModel):
                      for i, (label, cid, _fill) in enumerate(specs)]
             return {'ok': True, 'heads': heads, 'people': 0, 'total': len(heads)}
 
-        people = desk._matching({}, ctx={})[:MAX_ROWS]
+        people = desk._matching(filters or {}, ctx={})[:MAX_ROWS]
+        if filters and not people:
+            return {'ok': True, 'heads': [], 'total': 0, 'people': 0, 'empty_selection': True}
         heads = [{'label': _(label), 'kind': 'identity', 'need': False}
                  for _key, label in IDENTITY_COLS]
         approximate = False
         if job == 'change':
             approximate = len(people) >= 1000 and 'component' in (topic_keys or [])
             layout = self._lasting_sheet_layout(
-                desk, topic_keys, headings_only=True, approximate=approximate)
+                desk, topic_keys, filters, headings_only=True, approximate=approximate)
             if not layout['ok']:
                 return layout
             cards = layout['cards']
