@@ -913,3 +913,69 @@ msgid ""
 msgstr ""
 "Satu orang sudah memiliki jumlah ini di kontraknya. Jumlah itu tetap "
 "tersimpan. Setiap bulan penggajian akan mengambil jumlahnya dari %s."
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "Basic salary"
+msgstr "Gaji pokok"
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "House rent allowance"
+msgstr "Tunjangan sewa rumah"
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "Conveyance allocation"
+msgstr "Alokasi tunjangan transportasi"
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "Employer PF"
+msgstr "PF dari perusahaan"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "How fixed pay is split"
+msgstr "Rincian paket tetap"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Component"
+msgstr "Komponen"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Annual"
+msgstr "Tahunan"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Monthly equivalent"
+msgstr "Setara per bulan"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "% of fixed pay"
+msgstr "% dari paket tetap"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Total fixed package"
+msgstr "Total paket tetap"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Annual target CTC (fixed + variable)"
+msgstr "Target CTC tahunan (tetap + variabel)"

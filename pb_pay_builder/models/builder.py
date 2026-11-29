@@ -49,7 +49,7 @@ class PayBuilder(models.AbstractModel):
         if not config:
             country = self.env['res.country'].sudo().search([('code', '=', ref.get('country') or '')], limit=1)
             currency = country.currency_id or currency
-        return {'config': config, 'currency': currency, 'base': {}, 'existing': False,
+        return {'home': home, 'config': config, 'currency': currency, 'base': {}, 'existing': False,
                 'day': fields.Date.to_date(ref.get('date_start')) or fields.Date.context_today(self),
                 'name': str(ref.get('name') or '').strip().partition(' ')[0],
                 'can_edit': self.env['hr.contract'].has_access('write'), 'can_open': self._can_open(),
@@ -139,6 +139,33 @@ class PayBuilder(models.AbstractModel):
         pay_period.fill_period_inputs(inputs, unbound - {code for code, _key in wired}, first, last, std)
         return engine, layout, inputs, tentative, head_value, wage
 
+    def _annual_fixed_split(self, results, currency):
+        """Read the India fixed-package lines from the evaluated scheme."""
+        components = [
+            ('INBASICANN', _('Basic salary')),
+            ('INHRAANN', _('House rent allowance')),
+            ('INCONVANN', _('Conveyance allocation')),
+            ('INPFANN', _('Employer PF')),
+        ]
+        fixed = amount(results.get('INANNFIX'))
+        if not fixed or fixed <= 0:
+            return None
+        rows = []
+        for code, label in components:
+            annual = amount(results.get(code))
+            if annual is None or annual < 0:
+                return None
+            rows.append({'code': code, 'label': label, 'annual': annual,
+                         'monthly': currency.round(annual / 12), 'share': annual / fixed * 100})
+        if currency.compare_amounts(sum(row['annual'] for row in rows), fixed):
+            return None
+        target = amount(results.get('INANNCTC'))
+        variable = amount(results.get('INANNVAR'))
+        if target is None or variable is None or currency.compare_amounts(target, fixed + variable):
+            target = None
+        return {'rows': rows, 'annual': fixed, 'monthly': currency.round(fixed / 12),
+                'target': target}
+
     def _answer(self, subject, values, tries=None, open_codes=None):
         started = perf_counter()
         config, currency = subject['config'], subject['currency']
@@ -173,6 +200,8 @@ class PayBuilder(models.AbstractModel):
             return answer
         results = engine.evaluate(inputs)
         errors = engine.diagnose(results)
+        if subject.get('home') == 'studio' and head['code'] == 'INANNFIX' and head['period'] == 'year' and not errors:
+            answer['fixed_split'] = self._annual_fixed_split(results, currency)
         totals = engine.totals(results)
         if not layout['has_net']:
             totals['net'] = None

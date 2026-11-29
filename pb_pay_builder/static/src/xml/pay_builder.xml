@@ -45,6 +45,20 @@
         </div>
       </div>
     </div>
+    <section t-if="props.home === 'studio' and a?.fixed_split and !ui.failure and headValue === head.value and a.scheme.id === props.reference.scheme_id" class="pbpb-package">
+      <t t-set="split" t-value="a.fixed_split"/>
+      <h4 class="pbpb-title">How fixed pay is split</h4>
+      <div class="pbpb-package-bar" aria-hidden="true"><i t-foreach="split.rows" t-as="row" t-key="row.code" t-att-style="'flex-grow:' + row.share"/></div>
+      <table>
+        <thead><tr><th scope="col">Component</th><th scope="col">Annual</th><th scope="col">Monthly equivalent</th></tr></thead>
+        <tbody><tr t-foreach="split.rows" t-as="row" t-key="row.code">
+          <th scope="row"><t t-esc="row.label"/><small t-if="row.code === 'INBASICANN'"> · <t t-esc="Math.round(row.share * 10) / 10"/>% of fixed pay</small></th>
+          <td t-esc="money(row.annual)"/><td t-esc="money(row.monthly)"/>
+        </tr></tbody>
+        <tfoot><tr><th scope="row">Total fixed package</th><td t-esc="money(split.annual)"/><td t-esc="money(split.monthly)"/></tr></tfoot>
+      </table>
+      <p t-if="split.target != null">Annual target CTC (fixed + variable) <strong t-esc="money(split.target)"/></p>
+    </section>
   </section>
   <section class="pbpb-card pbpb-month">
     <header class="pbpb-header"><div><h3 class="pbpb-title">A month's pay, worked out</h3>

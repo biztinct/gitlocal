@@ -150,6 +150,13 @@ export class RecordPanel extends Component {
             lines,
             net: res.net === null || res.net === undefined ? "" : money(res.net, cur),
             sums: bits.join(" · "),
+            fixedPayNote: nh.step === "pay" && !nh.exampleBusy && nh.payAnswer?.fixed_split
+                && res.scheme_id === nh.payAnswer.scheme?.id && res.fixed_pay_note
+                ? _t("Employer PF of %(pf)s goes to the provident fund. Of the %(allocated)s monthly conveyance allocation, this payslip includes %(paid)s.", {
+                    pf: money(res.fixed_pay_note.employer_pf, cur),
+                    allocated: money(res.fixed_pay_note.conveyance_monthly, cur),
+                    paid: money(res.fixed_pay_note.conveyance_paid, cur),
+                }) : "",
             notes: res.notes || [],
         };
     }

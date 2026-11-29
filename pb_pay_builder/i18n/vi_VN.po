@@ -911,3 +911,69 @@ msgid ""
 msgstr ""
 "Một người có khoản này trong hợp đồng. Số tiền vẫn được lưu ở đó. Từ nay "
 "bảng lương sẽ lấy khoản này từ %s mỗi tháng."
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "Basic salary"
+msgstr "Lương cơ bản"
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "House rent allowance"
+msgstr "Phụ cấp tiền nhà"
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "Conveyance allocation"
+msgstr "Phân bổ phụ cấp đi lại"
+
+#. module: pb_pay_builder
+#. odoo-python
+#: code:addons/pb_pay_builder/models/builder.py:0
+msgid "Employer PF"
+msgstr "PF do công ty đóng"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "How fixed pay is split"
+msgstr "Cơ cấu thu nhập cố định"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Component"
+msgstr "Thành phần"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Annual"
+msgstr "Hằng năm"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Monthly equivalent"
+msgstr "Quy đổi theo tháng"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "% of fixed pay"
+msgstr "% thu nhập cố định"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Total fixed package"
+msgstr "Tổng gói thu nhập cố định"
+
+#. module: pb_pay_builder
+#. odoo-javascript
+#: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+msgid "Annual target CTC (fixed + variable)"
+msgstr "Tổng CTC mục tiêu năm (cố định + biến đổi)"

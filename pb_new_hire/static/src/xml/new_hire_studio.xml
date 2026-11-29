@@ -1262,6 +1262,7 @@
           <b class="pbnh-num" t-key="slip.net" t-esc="slip.net"/>
         </div>
         <div class="pbnh-pvo-sum pbnh-num" t-esc="slip.sums"/>
+        <p t-if="slip.fixedPayNote" class="pbnh-pvo-note pbnh-fixed-pay-note" t-esc="slip.fixedPayNote"/>
         <p t-foreach="slip.notes" t-as="note" t-key="note_index" class="pbnh-pvo-note" t-esc="note"/>
       </div>
     </div>

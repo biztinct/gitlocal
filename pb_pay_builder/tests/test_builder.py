@@ -58,6 +58,20 @@ class TestPayBuilder(TransactionCase):
         self.assertFalse(layout['head']['is_wage'])
         self.assertEqual(layout['total_codes']['earn'], 'INGROSS')
 
+    def test_fixed_package_uses_evaluated_lines_and_reconciles(self):
+        currency = self.env.ref('base.INR')
+        split = self.builder._annual_fixed_split
+        values = dict(INANNFIX=600000, INANNVAR=60000, INANNCTC=660000,
+                      INBASICANN=300000, INHRAANN=195000, INCONVANN=69000, INPFANN=36000)
+        result = split(values, currency)
+        self.assertEqual([r['monthly'] for r in result['rows']], [25000, 16250, 5750, 3000])
+        self.assertEqual(result['target'], 660000)
+        revised = split(dict(values, INBASICANN=240000, INCONVANN=129000), currency)
+        self.assertEqual(revised['rows'][0]['share'], 40)
+        self.assertIsNone(split(dict(values, INPFANN=None), currency))
+        self.assertIsNone(split(dict(values, INCONVANN=70000), currency))
+        self.assertIsNone(split(dict(values, INANNCTC=None), currency)['target'])
+
     def test_03_headline_precedence(self):
         cfg = self.schemes['WAGE']
         self.assertTrue(cfg._pbpb_layout()['head']['is_wage'])

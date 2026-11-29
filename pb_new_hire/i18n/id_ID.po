@@ -6555,3 +6555,9 @@ msgstr "Skema gaji dan mata uang berasal dari langkah 2. Masukkan gaji yang dise
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "Type the %s."
 msgstr "Masukkan %s."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/record_panel.js:0
+msgid "Employer PF of %(pf)s goes to the provident fund. Of the %(allocated)s monthly conveyance allocation, this payslip includes %(paid)s."
+msgstr "PF perusahaan sebesar %(pf)s masuk ke dana simpanan. Dari alokasi transportasi bulanan %(allocated)s, slip gaji ini mencakup %(paid)s."

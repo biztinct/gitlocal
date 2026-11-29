@@ -285,6 +285,7 @@ class PbNewHireExample(models.AbstractModel):
             'scheme': config.name or '',
             'scheme_id': config.id,
             'notes': notes,
+            'fixed_pay_note': data.get('fixed_pay_note'),
             'cached': cached,
         }
 
@@ -393,7 +394,15 @@ class PbNewHireExample(models.AbstractModel):
                 kind = 'info'                   # already inside another total
             shown.append({'name': line.name or line.code or '', 'amount': amount, 'band': kind})
         rules = config.rule_ids
+        fixed_pay_note = None
+        if has_net and values and all(code in values for code in ('INANNFIX', 'INCONVANN', 'INCONV', 'INPFER')):
+            split = env['pb.pay.builder']._annual_fixed_split(values, config.currency_id or contract.company_id.currency_id)
+            if split:
+                fixed_pay_note = {'employer_pf': _num(values['INPFER']),
+                                  'conveyance_monthly': _num(values['INCONVANN']) / 12,
+                                  'conveyance_paid': _num(values['INCONV'])}
         return {
+            'fixed_pay_note': fixed_pay_note,
             'lines': shown,
             'gross': totals.get('gross') or 0.0,
             'deductions': totals.get('deductions') or 0.0,

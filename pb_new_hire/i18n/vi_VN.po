@@ -6558,3 +6558,9 @@ msgstr "Chế độ lương và tiền tệ được lấy từ bước 2. Nhậ
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "Type the %s."
 msgstr "Nhập %s."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/record_panel.js:0
+msgid "Employer PF of %(pf)s goes to the provident fund. Of the %(allocated)s monthly conveyance allocation, this payslip includes %(paid)s."
+msgstr "Khoản PF %(pf)s do công ty đóng được chuyển vào quỹ dự phòng. Trong khoản đi lại %(allocated)s phân bổ mỗi tháng, phiếu lương này bao gồm %(paid)s."

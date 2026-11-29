@@ -6523,3 +6523,9 @@ msgstr ""
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "Type the %s."
 msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/record_panel.js:0
+msgid "Employer PF of %(pf)s goes to the provident fund. Of the %(allocated)s monthly conveyance allocation, this payslip includes %(paid)s."
+msgstr ""
