@@ -76,6 +76,13 @@ out['payroll_modes'] = {m: scheme._pb_clock_mode(m+'-01',m+'-28') for m in ('202
 assert out['payroll_modes'] == {'2026-09':'before','2026-10':'before','2026-11':'clock'}
 assert not env['pb.clock.connector'].browse(1).publish_punches
 assert all(env['pb.clock.connector'].browse(plan['live_connectors']).mapped('publish_punches'))
+env.cr.execute("""SELECT count(*) FROM pb_clock_connector_event e WHERE e.connector_id=1
+ AND NOT EXISTS (SELECT 1 FROM pb_clock_connector_event live
+ WHERE live.connector_id=ANY(%s) AND live.company_id=e.company_id
+ AND live.user_code=e.user_code AND live.punch_local=e.punch_local
+ AND live.state IN ('ready','posted','duplicate'))""", [plan['live_connectors']])
+out['test_events_without_client_equivalent'] = env.cr.fetchone()[0]
+assert out['test_events_without_client_equivalent'] == 0
 emps = env['hr.employee'].search([('company_id', '=', company.id)])
 members = env['pb.shift.pattern.member'].search([('employee_id','in',emps.ids),('pattern_id.active','=',True)])
 out['employees'] = len(emps)
