@@ -1181,3 +1181,222 @@ msgstr "Lembar Anda: %s"
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "about %s columns"
 msgstr "sekitar %s kolom"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%(matched)s of %(total)s matched for you."
+msgstr "%(matched)s dari %(total)s kolom sudah dicocokkan."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s matched for you"
+msgstr "%s kolom sudah dicocokkan"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s need you."
+msgstr "%s perlu Anda periksa."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Add rows that match nobody as new employees"
+msgstr "Tambahkan baris tanpa kecocokan sebagai karyawan baru"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank = no change. Days, or hours where the type counts hours. Set once."
+msgstr "Kosong = tetap. Isi hari, atau jam untuk jenis cuti yang dihitung per jam. Tetapkan sekali."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank = no change. No currency or minus sign. Months 0 to 12. CLEAR removes."
+msgstr "Kosong = tetap. Tanpa simbol mata uang atau tanda minus. Isi 0–12 bulan. CLEAR untuk menghapus."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank = no change. No minus signs. CLEAR takes an amount back."
+msgstr "Kosong = tetap. Tanpa tanda minus. CLEAR untuk menarik kembali nominal."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank cell = no change. Type CLEAR to empty a value. Nothing is written until you apply."
+msgstr "Sel kosong = tetap. Ketik CLEAR untuk menghapus nilai. Data tersimpan setelah Anda menerapkan."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+msgid "Chosen by you"
+msgstr "Dipilih oleh Anda"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Click a changed cell to leave it out."
+msgstr "Klik sel yang berubah untuk melewatinya."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Click a red cell to fix it here."
+msgstr "Klik sel merah untuk memperbaikinya di sini."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+msgid "Could not check the new employees. Try again."
+msgstr "Karyawan baru belum dapat diperiksa. Coba lagi."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Don't bring this column in"
+msgstr "Abaikan kolom ini"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Each goes through new-hire approval."
+msgstr "Setiap orang melalui persetujuan karyawan baru."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "Each new person goes through new-hire approval. Existing people, teams and jobs stay on record."
+msgstr "Setiap karyawan baru melalui persetujuan. Karyawan, tim, dan jabatan yang ada tetap tercatat."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Find the right person, or skip the row."
+msgstr "Temukan orang yang tepat atau lewati baris."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Finds the person"
+msgstr "Untuk menemukan karyawan"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Grey = on file today, not touched."
+msgstr "Abu-abu = data yang tercatat, tetap sama."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Looks right"
+msgstr "Sudah cocok"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "No columns were found in this file."
+msgstr "Tidak ada kolom dalam file ini."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "On because you chose Add new employees."
+msgstr "Aktif karena Anda memilih Tambah karyawan baru."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Pay items outside a person's scheme are left out."
+msgstr "Komponen di luar skema gaji karyawan dilewati."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Pay scheme"
+msgstr "Skema gaji"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Pay schemes found:"
+msgstr "Skema gaji yang ditemukan:"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Pay schemes:"
+msgstr "Skema gaji:"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Remembered next time."
+msgstr "Diingat untuk lain kali."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Show me the changes"
+msgstr "Lihat perubahan"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "What the colours mean"
+msgstr "Arti warna"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "When it starts"
+msgstr "Mulai berlaku"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "%s rows"
+msgstr "%s baris"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 column"
+msgstr "1 kolom"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 needs you."
+msgstr "1 perlu Anda periksa."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "1 row"
+msgstr "1 baris"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Each person's pay scheme is worked out for you, the same way a pay run does it."
+msgstr "Skema gaji setiap orang ditentukan dengan cara yang sama seperti saat penggajian."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 needs attention"
+msgstr "1 perlu diperiksa"

@@ -2,7 +2,7 @@ import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { goBack } from "@pb_hub/js/hub_nav";
 import { PbUpdatesDesk } from "./updates_desk";
-import { reviewCounts } from "./updates_review";
+import { reviewCounts, continueLabel, plural } from "./updates_review";
 
 const STEPS = ["job", "start", "match", "review", "apply"];
 const KIND = { new: "lasting", change: "lasting", oneoff: "oneoff", leave: "leave", ytd: "ytd" };
@@ -62,7 +62,9 @@ patch(PbUpdatesDesk.prototype, {
         return STEPS.includes(this.state.view) || this.state.view === "done";
     },
     get flowBusy() {
-        return this.state.file.busy || this.state.apply.busy || this.state.switching;
+        return (
+            this.state.file.busy || this.state.apply.busy || this.state.rv?.judging || this.state.switching
+        );
     },
     get flowStep() {
         return this.state.view === "done" ? 5 : STEPS.indexOf(this.state.view) + 1;
@@ -244,7 +246,7 @@ patch(PbUpdatesDesk.prototype, {
             s.file.busy
                 ? _t("Reading your file…")
                 : m
-                  ? _t("%(name)s · %(rows)s rows", { name: s.file.name, rows: this.grouped(m.rows) })
+                  ? [s.file.name, this.rowCountLabel(m.rows)].join(" · ")
                   : _t("Download, fill, upload"),
             !m
                 ? _t("After upload")
@@ -256,7 +258,7 @@ patch(PbUpdatesDesk.prototype, {
             !rv
                 ? _t("After upload")
                 : counts.attention
-                  ? _t("%s need attention", counts.attention)
+                  ? plural(counts.attention, _t("1 needs attention"), _t("%s need attention"))
                   : _t("All clear"),
             done ? _t("Done") : s.apply.busy ? _t("Sending…") : _t("Last step"),
         ];
@@ -453,14 +455,14 @@ patch(PbUpdatesDesk.prototype, {
     get hiddenHeads() {
         return _t("+%s more", this.state.heads.total - this.visibleHeads.length);
     },
+    rowCountLabel(count) {
+        return plural(count, _t("1 row"), _t("%s rows"));
+    },
     get readCounts() {
         const m = this.state.match;
-        return m
-            ? _t("%(rows)s rows · %(cols)s columns", {
-                  rows: this.grouped(m.rows),
-                  cols: this.grouped(m.columns.length),
-              })
-            : "";
+        if (!m) { return ""; }
+        const cols = m.columns.length;
+        return [this.rowCountLabel(m.rows), plural(cols, _t("1 column"), _t("%s columns"))].join(" · ");
     },
     get nextSheetLabel() {
         return !this.hasFile
@@ -482,6 +484,86 @@ patch(PbUpdatesDesk.prototype, {
             msg: this.state.joinerSheet.msg,
         });
     },
+    previousFlowStep() {
+        const view = this.state.view;
+        if (view === "review") {
+            this.go(this.state.match.fromSheet ? "start" : "match");
+        } else {
+            this.go(view === "match" ? "start" : "job");
+        }
+    },
+    matchProblem(col) {
+        return (
+            col.how === "guess" ||
+            !!this.duplicateOf(col) ||
+            ((!col.target || col.target === "ignore") && !["memory", "you"].includes(col.how))
+        );
+    },
+    get matchNeeds() {
+        const columns = this.state.match.columns;
+        const needs = columns.filter(col => this.matchProblem(col) || this._touchedColumns.has(col.idx));
+        // With no person or value column and no obvious candidate, expose the
+        // editable choices along with the refusal.
+        return !needs.length && this.matchRefusal ? columns : needs;
+    },
+    get matchDone() {
+        const needs = new Set(this.matchNeeds.map(col => col.idx));
+        return this.state.match.columns.filter(col => !needs.has(col.idx));
+    },
+    get matchFoldOpen() {
+        return this.state.matchFold ?? (!this.matchNeeds.length && !this.state.match.originalSheet);
+    },
+    get flowMatchLead() {
+        const cols = this.state.match.columns;
+        return _t("%(matched)s of %(total)s matched for you.", {
+            matched: cols.filter((c) => !this.matchProblem(c) && c.how !== "you").length,
+            total: cols.length,
+        });
+    },
+    get flowNeedLine() {
+        const count = this.state.match.columns.filter((c) => this.matchProblem(c)).length;
+        return count ? plural(count, _t("1 needs you."), _t("%s need you.")) : "";
+    },
+    get matchedFoldLabel() {
+        return _t("%s matched for you", this.matchDone.length);
+    },
+    get flowMatchNote() {
+        if (this.isOneoff) {
+            return (
+                this.oneoffMatchLead +
+                " " +
+                _t("Blank = no change. No minus signs. CLEAR takes an amount back.")
+            );
+        }
+        if (this.isLeave) {
+            return (
+                this.leaveMatchLead +
+                " " +
+                _t("Blank = no change. Days, or hours where the type counts hours. Set once.")
+            );
+        }
+        if (this.isYtd) {
+            return (
+                this.ytdMatchLead +
+                " " +
+                _t("Blank = no change. No currency or minus sign. Months 0 to 12. CLEAR removes.")
+            );
+        }
+        return _t("Blank cell = no change. Type CLEAR to empty a value. Nothing is written until you apply.");
+    },
+    reviewChanged(change) {
+        if (change?.newOff && this.state.job === "new") {
+            this.state.newOptOut = true;
+        }
+        this.queueDraft();
+    },
+    get flowCanContinue() {
+        const c = reviewCounts(this.state.rv);
+        return !!(c.changes || c.newPeople || c.schemes);
+    },
+    get flowContinueLabel() {
+        return continueLabel(reviewCounts(this.state.rv));
+    },
     flowKey(ev) {
         if (!this.inFlow || this.flowBusy || !this.flowRoot.el?.contains(ev.target)) {
             return;
@@ -490,7 +572,7 @@ patch(PbUpdatesDesk.prototype, {
             this.state.switchAsk = "";
             return;
         }
-        if (ev.key !== "Enter" || !(ev.ctrlKey || ev.metaKey) || ev.target.closest(".pbu-fix,.pbu-finder")) {
+        if (ev.key !== "Enter" || !(ev.ctrlKey || ev.metaKey) || ev.target.closest(".pbu-fixbox,.pbu-finder")) {
             return;
         }
         const next = this.flowRoot.el.querySelector("[data-flow-primary],.pbu-bar button.primary");

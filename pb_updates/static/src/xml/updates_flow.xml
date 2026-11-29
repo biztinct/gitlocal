@@ -15,13 +15,17 @@
         <div t-if="state.view !== 'done'" class="pbu-fl-eyebrow"><t t-esc="stepLine"/></div>
         <t t-if="state.view === 'job'" t-call="pb_updates.FlowJob"/>
         <t t-elif="state.view === 'start'" t-call="pb_updates.FlowSheet"/>
+        <t t-elif="state.view === 'match'" t-call="pb_updates.FlowMatch"/>
+        <t t-elif="state.view === 'review'" t-call="pb_updates.FlowReview"/>
         <t t-else="" t-call="pb_updates.FlowLater"/>
-        <footer t-if="state.view === 'job' or state.view === 'start'" class="pbu-fl-nav">
+        <footer t-if="flowStep &lt; 5" class="pbu-fl-nav">
           <button t-if="state.view === 'job'" type="button" class="pbu-fl-btn is-ghost" t-on-click="exitFlow"><t t-out="icon('back',15)"/> Cancel</button>
-          <button t-else="" type="button" class="pbu-fl-btn is-ghost" t-att-disabled="flowBusy" t-on-click="() => this.railGo('job')"><t t-out="icon('back',15)"/> Back</button>
+          <button t-else="" type="button" class="pbu-fl-btn is-ghost" t-att-disabled="flowBusy" t-on-click="previousFlowStep"><t t-out="icon('back',15)"/> Back</button>
           <span class="pbu-fl-sp"/><span class="pbu-fl-kbd-w" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span>
           <button t-if="state.view === 'job'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!state.job or state.switchAsk" t-on-click="() => this.railGo('start')">Next: your sheet <t t-if="state.job" t-out="icon('arrowRight',15)"/></button>
-          <button t-else="" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!hasFile" t-on-click="nextFromSheet"><t t-esc="nextSheetLabel"/><t t-if="hasFile" t-out="icon('arrowRight',15)"/></button>
+          <button t-elif="state.view === 'start'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!hasFile" t-on-click="nextFromSheet"><t t-esc="nextSheetLabel"/><t t-if="hasFile" t-out="icon('arrowRight',15)"/></button>
+          <button t-elif="state.view === 'match'" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="flowBusy or !!matchRefusal" t-att-title="matchRefusal" t-on-click="continueMatch"><t t-if="flowBusy" t-esc="busyLine"/><t t-else="">Show me the changes</t></button>
+          <button t-else="" type="button" data-flow-primary="" class="pbu-fl-btn is-pri" t-att-disabled="!flowCanContinue or flowBusy" t-on-click="toApply" t-esc="flowContinueLabel"/>
         </footer>
       </main>
     </div>
@@ -118,5 +122,77 @@
         <tbody><tr t-foreach="[1,2]" t-as="row" t-key="row"><td t-foreach="visibleHeads" t-as="head" t-key="head_index"><i t-if="state.job !== 'new'" class="pbu-fl-placeholder"/></td><td t-if="state.heads.total > visibleHeads.length"/></tr></tbody></table></div>
       <div class="pbu-fl-pv-f"><t t-if="state.job === 'new'"><i>*</i> Needed in every row. A wage gives the person a first contract.</t><t t-else="">Blank cell = no change. Type CLEAR to empty a value. <t t-if="isOneoff">Amounts without a minus sign.</t></t></div>
     </section>
+  </t>
+  <t t-name="pb_updates.FlowMatch">
+    <h1 tabindex="-1">Match your columns</h1>
+    <p class="pbu-fl-lead"><t t-esc="flowMatchLead"/> <b t-if="matchNeeds.length" class="pbu-fl-warn" t-esc="flowNeedLine"/> Remembered next time.</p>
+    <t t-call="pb_updates.DraftNotice"/>
+    <div t-if="matchSchemes and matchSchemes.chips.length" class="pbu-schemes">
+              <span class="pbu-schemes-l" title="Each person's pay scheme is worked out for you, the same way a pay run does it."><t t-out="icon('layers', 15)"/>Pay schemes found:</span>
+              <span t-if="matchSchemes.chips.length" class="pbu-schemes-chips">
+                <span t-foreach="matchSchemes.chips" t-as="c" t-key="c.key" t-attf-class="pbu-sch pbu-sch--{{ c.tone }} is-static" t-att-title="c.label">
+                  <span class="pbu-sch-l" t-esc="c.label"/><b t-esc="grouped(c.count)"/>
+                </span>
+              </span>
+            </div>
+    <span t-if="state.match.truncated" class="pbu-fl-tag is-warn">Over 10,000 rows. Only the first 10,000 are used.</span>
+    <section t-if="!state.match.columns.length" class="pbu-fl-card pbu-fl-opts">
+      <b>No columns were found in this file.</b>
+      <button type="button" class="pbu-fl-btn" t-on-click="() => this.go('start')">Choose another file</button>
+    </section>
+    <section t-if="matchNeeds.length" class="pbu-fl-card pbu-fl-matches">
+      <div t-foreach="matchNeeds" t-as="col" t-key="col.idx" class="pbu-fl-mrow"><t t-call="pb_updates.MatchRow"/></div>
+    </section>
+    <section t-if="matchDone.length" class="pbu-fl-card pbu-fl-matches">
+      <button type="button" class="pbu-fl-fold" t-att-aria-expanded="matchFoldOpen ? 'true' : 'false'" t-on-click="() => this.state.matchFold = !this.matchFoldOpen">
+        <t t-out="icon('checkCircle',16)"/><span t-esc="matchedFoldLabel"/><t t-out="icon(matchFoldOpen ? 'chevronDown' : 'chevron',15)"/>
+      </button>
+      <t t-if="matchFoldOpen"><div t-foreach="matchDone" t-as="col" t-key="col.idx" class="pbu-fl-mrow"><t t-call="pb_updates.MatchRow"/></div></t>
+    </section>
+    <div class="pbu-fl-one"><t t-out="icon('info',14)"/> <t t-esc="flowMatchNote"/></div>
+    <p t-if="state.matchError or matchRefusal" class="pbu-fl-error" role="alert" t-esc="state.matchError || matchRefusal"/>
+  </t>
+  <t t-name="pb_updates.MatchRow">
+    <div class="pbu-fl-col"><b t-esc="col.head"/><small t-esc="col.samples.slice(0,2).join(' · ')"/></div>
+    <span class="pbu-fl-arr" t-out="icon('arrowRight',15)"/>
+    <div class="pbu-fl-col"><select class="pbu-fl-sel" t-att-aria-label="col.head"
+                              t-on-change="(ev) => this.setTarget(col, ev.target.value)">
+                        <option value="ignore" t-att-selected="!col.target or col.target === 'ignore'">Don't bring this column in</option>
+                        <optgroup t-if="isLasting" label="When it starts">
+                          <option t-att-value="whenOption.value" t-att-selected="col.target === whenOption.value" t-esc="whenOption.label"/>
+                        </optgroup>
+                        <optgroup label="Finds the person">
+                          <t t-foreach="identityOptions" t-as="o" t-key="o.value">
+                            <option t-att-value="o.value" t-att-selected="col.target === o.value" t-esc="o.label"/>
+                          </t>
+                        </optgroup>
+                        <optgroup t-if="isLasting" label="Pay scheme">
+                          <option t-att-value="schemeOption.value" t-att-selected="col.target === schemeOption.value" t-esc="schemeOption.label"/>
+                          <option t-att-value="advanceOption.value" t-att-selected="col.target === advanceOption.value" t-esc="advanceOption.label"/>
+                        </optgroup>
+                        <t t-foreach="goesTo" t-as="g" t-key="g.key">
+                          <optgroup t-att-label="g.label" t-att-disabled="g.divider ? 'disabled' : undefined" t-att-class="g.divider ? 'pbu-divider' : undefined">
+                            <t t-foreach="g.options" t-as="f" t-key="f.id">
+                              <option t-att-value="f.id" t-att-selected="col.target === f.id" t-esc="f.label"/>
+                            </t>
+                          </optgroup>
+                        </t>
+                      </select>
+      <small t-if="kindOf(col).label" t-esc="kindOf(col).label"/>
+    </div>
+    <div class="pbu-fl-how"><t t-set="chip" t-value="chipOf(col)"/>
+      <span t-attf-class="pbu-chip pbu-chip--{{chip.tone}}"><t t-out="icon(chip.icon,13)"/><t t-esc="chip.label"/></span>
+      <button t-if="col.how === 'guess'" type="button" class="pbu-fl-btn is-ghost" t-on-click="() => this.confirmGuess(col)">Looks right</button>
+    </div>
+  </t>
+  <t t-name="pb_updates.FlowReview">
+    <h1 tabindex="-1">Review the changes</h1>
+    <t t-call="pb_updates.DraftNotice"/>
+    <UpdReview rv="state.rv" canWrite="canWrite"
+                       recheck.bind="recheck" lookup.bind="lookup"
+                       onBack.bind="backFromReview" onContinue.bind="toApply"
+                       onChangeMatching.bind="changeMatching"
+                       judgeNew.bind="judgeNew" canHire="canHire"
+                       bar="false" job="state.job" switchOn.bind="switchNewOn" onChanged.bind="reviewChanged"/>
   </t>
 </templates>

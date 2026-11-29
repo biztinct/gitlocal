@@ -109,7 +109,7 @@ export class PbUpdatesDesk extends Component {
         this.action = useService("action");
         this.state = useState({
             view: "home",
-            job: "", cameFrom: "", switchAsk: "", matchFold: false, newOptOut: false,
+            job: "", cameFrom: "", switchAsk: "", matchFold: null, newOptOut: false,
             heads: {key: "", busy: false, list: [], total: 0, people: 0, approx: false, error: ""},
             loading: true,
             error: "",
@@ -174,6 +174,7 @@ export class PbUpdatesDesk extends Component {
         });
         this.flowRoot = useRef("flowRoot");
         this.flowFile = useRef("flowFile");
+        this._touchedColumns = new Set();
         this._headCache = new Map();
         this._headSeq = 0;
         useEffect(() => {
@@ -763,11 +764,12 @@ export class PbUpdatesDesk extends Component {
     }
 
     resetFlow() {
+        this._touchedColumns.clear();
         clearTimeout(this._advance);
         clearTimeout(this._headTimer);
         this._headSeq++;
         this.state.joinerSheet.open = false;
-        Object.assign(this.state, {switchAsk: "", matchFold: false, newOptOut: false});
+        Object.assign(this.state, {switchAsk: "", matchFold: null, newOptOut: false});
         Object.assign(this.state.heads, {key: "", list: [], total: 0, people: 0, busy: false, error: ""});
         if (this._draftTimer) { clearTimeout(this._draftTimer); this._draftTimer = null; }
         this.state.draftId = 0;
@@ -1167,9 +1169,12 @@ export class PbUpdatesDesk extends Component {
     }
 
     setTarget(col, value) {
+        this._touchedColumns.add(col.idx);
+        this.state.match.fromSheet = false;
+        this.state.rv = null;
         const wasIdentity = (col.target || "").startsWith("identity:");
         col.target = value;
-        col.how = value && value !== "ignore" ? "you" : "";
+        col.how = "you";
         this.state.matchError = "";
         this.queueDraft();
         if (wasIdentity || (value || "").startsWith("identity:")) { this.refreshSchemes(); }
@@ -1198,7 +1203,10 @@ export class PbUpdatesDesk extends Component {
         }
     }
 
-    confirmGuess(col) { col.how = "confirmed"; }
+    confirmGuess(col) {
+        col.how = "confirmed";
+        this.queueDraft();
+    }
 
     /** The first column wins a target; a later one pointing at it is a duplicate. */
     duplicateOf(col) {
@@ -1232,6 +1240,9 @@ export class PbUpdatesDesk extends Component {
     chipOf(col) {
         if (this.duplicateOf(col)) {
             return { tone: "warn", icon: "alert", label: _t("Already used by “%s”. Only that one is brought in.", this.duplicateOf(col).head) };
+        }
+        if (col.how === "you") {
+            return {tone: "pri", icon: "check", label: _t("Chosen by you")};
         }
         if (!col.target || col.target === "ignore") {
             return { tone: "muted", icon: "minusCircle", label: col.how === "memory" ? _t("Not brought in, as last time") : _t("Not brought in") };
@@ -1315,6 +1326,10 @@ export class PbUpdatesDesk extends Component {
             this.state.matchError = refusal;
             return;
         }
+        if (this.state.rv) {
+            this.go("review");
+            return;
+        }
         await this.toReview(false);
     }
 
@@ -1385,6 +1400,11 @@ export class PbUpdatesDesk extends Component {
             };
             f.busy = false;
             this.go("review");
+            const rv = this.state.rv;
+            if (this.state.job === "new" && !this._restoring && !this.state.newOptOut && this.canHire
+                    && rv.unmatched.some(row => !row.bound && !row.skipped)) {
+                await this.switchNewOn(rv);
+            }
             this.saveDraft("review", false, { matched: this.matchedMap() });
             return true;
         } catch (e) {
@@ -1403,6 +1423,32 @@ export class PbUpdatesDesk extends Component {
         return this.orm.call(MODEL, "judge_joiners", [], { rows });
     }
 
+    async switchNewOn(rv) {
+        const rows = rv.unmatched.filter(row => !row.bound && !row.skipped);
+        rv.judging = true;
+        rv.newNote = "";
+        try {
+            const answer = await this.judgeNew(rows.map(unmatchedPayload));
+            if (!answer.ok) {
+                rv.newNote = answer.msg;
+                return answer;
+            }
+            const judged = new Map(answer.rows.map(row => [row.row, row]));
+            const ready = [];
+            for (const row of rows) {
+                const result = judged.get(row.row);
+                row.asNew = !!result && !result.block;
+                row.newWhy = result?.block || "";
+                if (row.asNew) { ready.push(newRowFrom(result)); }
+            }
+            Object.assign(rv, {newRows: ready, newOutlook: answer.outlook || null, addNew: true});
+            return answer;
+        } catch (error) {
+            rv.newNote = error.data?.message || _t("Could not check the new employees. Try again.");
+            return {ok: false, msg: rv.newNote};
+        } finally { rv.judging = false; }
+    }
+
     lookup(term) {
         return this.orm.call(MODEL, "lookup_people", [], { term, limit: 8 });
     }
@@ -1417,7 +1463,6 @@ export class PbUpdatesDesk extends Component {
     }
 
     changeMatching() {
-        this.state.match.fromSheet = false;
         this.go("match");
     }
 
@@ -2612,22 +2657,11 @@ Object.assign(PbUpdatesDesk.prototype, {
         const skipped = new Set(choices.skipped || []);
         for (const u of rv.unmatched || []) { if (skipped.has(u.row) && !u.bound) { u.skipped = true; } }
         if (choices.addNew && this.canHire) {
-            const open = (rv.unmatched || []).filter((u) => !u.bound && !u.skipped);
-            const res = await this.judgeNew(open.map(unmatchedPayload));
+            const res = await this.switchNewOn(rv);
             if (res.ok) {
-                const byRow = Object.fromEntries((res.rows || []).map((j) => [j.row, j]));
-                const rows = [];
-                for (const u of open) {
-                    const j = byRow[u.row];
-                    if (!j) { continue; }
-                    if (j.block) { u.newWhy = j.block; } else { u.asNew = true; rows.push(newRowFrom(j)); }
-                }
-                const newSkipped = new Set(choices.newSkipped || []);
-                for (const r of rows) { if (newSkipped.has(r.row)) { r.skipped = true; } }
-                Object.assign(rv, { newRows: rows, addNew: true, newOutlook: res.outlook || null });
-            } else {
-                notice.push(res.msg);
-            }
+                const skipped = new Set(choices.newSkipped || []);
+                for (const row of rv.newRows) { if (skipped.has(row.row)) { row.skipped = true; } }
+            } else { notice.push(res.msg); }
         }
         let lost = 0;
         const fixesByRow = {};

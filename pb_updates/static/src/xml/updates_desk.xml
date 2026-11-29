@@ -386,126 +386,8 @@
   </t>
 
   <t t-name="pb_updates.FlowLater">
-    <!-- ======================================================= MATCH -->
-          <section t-if="state.view === 'match'" class="pbu-card pbu-flow">
-            <t t-call="pb_updates.DraftNotice"/>
-            <div class="pbu-flow-h">
-              <h1 tabindex="-1">Match your columns</h1>
-              <p class="pbu-sub"><t t-esc="matchLead"/> <b t-if="matchCheckLine" class="pbu-warn-text" t-esc="matchCheckLine"/></p>
-            </div>
-            <div t-if="matchSchemes" class="pbu-schemes">
-              <span class="pbu-schemes-l"><t t-out="icon('layers', 15)"/>Each person's pay scheme is worked out for you, the same way a pay run does it.</span>
-              <span t-if="matchSchemes.chips.length" class="pbu-schemes-chips">
-                <span t-foreach="matchSchemes.chips" t-as="c" t-key="c.key" t-attf-class="pbu-sch pbu-sch--{{ c.tone }} is-static" t-att-title="c.label">
-                  <span class="pbu-sch-l" t-esc="c.label"/><b t-esc="grouped(c.count)"/>
-                </span>
-              </span>
-            </div>
-            <div t-if="state.match.truncated" class="pbu-note pbu-note--warn">
-              <t t-out="icon('alert', 16)"/>
-              <div>This file has more than 10,000 rows. Only the first 10,000 are checked and can be applied. Put the rest in a second file.</div>
-            </div>
-            <div class="pbu-scroll">
-              <table class="pbu-mt">
-                <thead>
-                  <tr>
-                    <th>Column in your file</th>
-                    <th>Example</th>
-                    <th>Goes to</th>
-                    <th>What kind of value</th>
-                    <th>How it was matched</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr t-foreach="state.match.columns" t-as="col" t-key="col.idx"
-                      t-att-class="{ 'is-off': !col.target or col.target === 'ignore' }">
-                    <td class="pbu-mt-head"><b t-esc="col.head"/></td>
-                    <td class="pbu-samples">
-                      <t t-foreach="col.samples" t-as="s" t-key="s_index"><span t-esc="s"/></t>
-                      <span t-if="!col.samples.length" class="pbu-faint">Empty column</span>
-                    </td>
-                    <td>
-                      <select class="pbu-select" t-att-aria-label="col.head"
-                              t-on-change="(ev) => this.setTarget(col, ev.target.value)">
-                        <option value="ignore" t-att-selected="!col.target or col.target === 'ignore'">Don't bring this column in</option>
-                        <optgroup t-if="isLasting" label="When it starts">
-                          <option t-att-value="whenOption.value" t-att-selected="col.target === whenOption.value" t-esc="whenOption.label"/>
-                        </optgroup>
-                        <optgroup label="Finds the person">
-                          <t t-foreach="identityOptions" t-as="o" t-key="o.value">
-                            <option t-att-value="o.value" t-att-selected="col.target === o.value" t-esc="o.label"/>
-                          </t>
-                        </optgroup>
-                        <optgroup t-if="isLasting" label="Pay scheme">
-                          <option t-att-value="schemeOption.value" t-att-selected="col.target === schemeOption.value" t-esc="schemeOption.label"/>
-                          <option t-att-value="advanceOption.value" t-att-selected="col.target === advanceOption.value" t-esc="advanceOption.label"/>
-                        </optgroup>
-                        <t t-foreach="goesTo" t-as="g" t-key="g.key">
-                          <optgroup t-att-label="g.label" t-att-disabled="g.divider ? 'disabled' : undefined" t-att-class="g.divider ? 'pbu-divider' : undefined">
-                            <t t-foreach="g.options" t-as="f" t-key="f.id">
-                              <option t-att-value="f.id" t-att-selected="col.target === f.id" t-esc="f.label"/>
-                            </t>
-                          </optgroup>
-                        </t>
-                      </select>
-                    </td>
-                    <td>
-                      <t t-set="k" t-value="kindOf(col)"/>
-                      <span t-if="k.label" t-attf-class="pbu-kind pbu-kind--{{ k.tone }}"><t t-out="icon(k.icon, 14)"/><t t-esc="k.label"/></span>
-                    </td>
-                    <td class="pbu-mt-how">
-                      <t t-set="chip" t-value="chipOf(col)"/>
-                      <span t-attf-class="pbu-chip pbu-chip--{{ chip.tone }}"><t t-out="icon(chip.icon, 13)"/><t t-esc="chip.label"/></span>
-                      <button t-if="col.how === 'guess'" type="button" class="pbim-btn ghost pbim-btn-sm"
-                              t-on-click="() => this.confirmGuess(col)">Looks right</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div t-if="isOneoff" class="pbu-note">
-              <t t-out="icon('coins', 16)"/>
-              <div><b t-esc="oneoffMatchLead"/> <span>A blank cell changes nothing. Type amounts without a minus sign: each pay item already says whether it adds to pay or takes from pay. CLEAR takes back an amount waiting for that month.</span></div>
-            </div>
-            <div t-elif="isYtd" class="pbu-note">
-              <t t-out="icon('history', 16)"/>
-              <div><b t-esc="ytdMatchLead"/> <span>A blank cell changes nothing. Type amounts without a currency or a minus sign; months counted is a whole number from 0 to 12. CLEAR removes a figure that is set. A Source column is kept with the figures.</span></div>
-            </div>
-            <div t-elif="isLeave" class="pbu-note">
-              <t t-out="icon('calendarRange', 16)"/>
-              <div><b t-esc="leaveMatchLead"/> <span>A blank cell changes nothing. Type days, or hours where the leave type is counted in hours. A balance can be set once per person and leave type.</span></div>
-            </div>
-            <div t-else="" class="pbu-note">
-              <t t-out="icon('info', 16)"/>
-              <div><b>A blank cell means "leave it alone".</b> Only cells with something in them can change anything. To empty a value on purpose, type CLEAR in its cell. Nothing is written until you apply, and you can undo it afterwards.</div>
-            </div>
-            <p t-if="state.matchError" class="pbu-refuse" role="alert"><t t-out="icon('alert', 15)"/><span t-esc="state.matchError"/></p>
-            <div class="pbu-bar">
-              <button type="button" class="pbim-btn ghost" t-on-click="() => this.go('start')">
-                <t t-out="icon('back', 15)"/> Back
-              </button>
-              <button type="button" class="pbim-btn primary" t-att-disabled="state.file.busy" t-on-click="continueMatch">
-                <span t-if="state.file.busy" class="pbu-spin sm on-dark"/>
-                <t t-if="state.file.busy" t-esc="busyLine"/>
-                <t t-else="">Show me the changes <t t-out="icon('arrow', 15)"/></t>
-              </button>
-            </div>
-          </section>
-
-          <!-- ======================================================= REVIEW -->
-          <section t-elif="state.view === 'review'" class="pbu-card pbu-flow">
-            <h1 tabindex="-1">Review the changes</h1>
-            <t t-call="pb_updates.DraftNotice"/>
-            <UpdReview rv="state.rv" canWrite="canWrite"
-                       recheck.bind="recheck" lookup.bind="lookup"
-                       onBack.bind="backFromReview" onContinue.bind="toApply"
-                       onChangeMatching.bind="changeMatching"
-                       judgeNew.bind="judgeNew" canHire="canHire"
-                       onChanged="() => this.queueDraft()"/>
-          </section>
-
           <!-- ======================================================= APPLY -->
-          <section t-elif="state.view === 'apply'" class="pbu-card pbu-flow">
+          <section t-if="state.view === 'apply'" class="pbu-card pbu-flow">
             <div class="pbu-flow-h">
               <h1 tabindex="-1">Name it and apply</h1>
               <p class="pbu-sub">The name is how you will find this update later in Past updates.</p>
@@ -808,40 +690,21 @@
        ================================================================= -->
   <t t-name="pb_updates.UpdReview">
     <div class="pbu-review">
-      <div t-if="rv.fromSheet" class="pbu-note pbu-note--ok">
-        <t t-out="icon('checkCircle', 16)"/>
-        <div>
-          This is a Payobook sheet, so every column was matched for you.
-          <button t-if="props.onChangeMatching" type="button" class="pbu-link" t-on-click="props.onChangeMatching">Change the matching</button>
-        </div>
-      </div>
-
       <p t-attf-class="pbu-sum is-{{ heroParts.tone }}" aria-live="polite">
         <t t-esc="heroParts.lead"/> <span class="pbu-sum-tail" t-esc="heroParts.tail"/>
       </p>
-      <p class="pbu-sub">
-        <t t-esc="identityLine"/> <t t-esc="ignoredLine"/>
-      </p>
-      <div t-if="rv.truncated" class="pbu-note pbu-note--warn">
-        <t t-out="icon('alert', 16)"/>
-        <div>This file has more than 10,000 rows. Only the first 10,000 are checked and can be applied. Put the rest in a second file.</div>
-      </div>
-
-      <!-- UPDATES P3b — rows that match nobody can be added as new employees,
-           only when the person switches it on for this file (default off). -->
-      <section t-if="canAddNew" t-attf-class="pbu-newchoice {{ rv.addNew ? 'is-on' : '' }}" aria-live="polite">
-        <span class="pbu-newchoice-ic"><t t-out="icon('userPlus', 20)"/></span>
-        <div class="pbu-newchoice-t">
-          <b t-esc="newChoiceTitle"/>
-          <span class="pbu-sub">Each one gets a first contract and goes through your company's new-hire approval, exactly like Add employee. Nobody who is already here is added twice, and teams or jobs are never created.</span>
-          <span t-if="ui.newError" class="pbu-refuse" role="alert"><t t-out="icon('alert', 14)"/><span t-esc="ui.newError"/></span>
+      <span t-if="rv.truncated" class="pbu-fl-tag is-warn">Over 10,000 rows. Only the first 10,000 are used.</span>
+      <section t-if="canAddNew" class="pbu-fl-new" aria-live="polite">
+        <span class="pbu-fl-ib" t-out="icon('userPlus',18)"/>
+        <div><b t-att-title="newChoiceHelp">Add rows that match nobody as new employees</b>
+          <small t-if="props.job === 'new' and rv.addNew">On because you chose Add new employees.</small>
+          <small t-else="">Each goes through new-hire approval.</small>
+          <small t-if="ui.newError or rv.newNote" class="pbu-fl-error" role="alert" t-esc="ui.newError || rv.newNote"/>
         </div>
-        <span t-if="ui.newBusy" class="pbu-spin sm"/>
-        <button type="button" class="pbu-toggle" role="switch"
-                t-att-aria-checked="rv.addNew ? 'true' : 'false'"
-                t-att-aria-label="newChoiceTitle" t-att-disabled="ui.newBusy"
-                t-on-click="toggleNew"/>
+        <button type="button" class="pbu-toggle" role="switch" t-att-aria-checked="rv.addNew ? 'true' : 'false'"
+                t-att-aria-label="newChoiceTitle" t-att-disabled="ui.newBusy or rv.judging" t-on-click="toggleNew"/>
       </section>
+      <p t-elif="props.job === 'new' and !props.canHire and rv.unmatched.length" class="pbu-fl-error">Needs permission to add employees</p>
 
       <!-- Rows that matched nobody: their own band, above the grid. -->
       <section t-if="openUnmatched.length" class="pbu-band">
@@ -849,9 +712,7 @@
           <span class="pbu-ib pbu-ib--err sm"><t t-out="icon('userX', 15)"/></span>
           <div>
             <b><t t-esc="openUnmatched.length"/> <t t-if="openUnmatched.length === 1">row matches nobody</t><t t-else="">rows match nobody</t></b>
-            <span t-if="canAddNew and rv.addNew" class="pbu-sub">These cannot be added as new employees. Find the right person, or skip the row.</span>
-            <span t-elif="canAddNew" class="pbu-sub">Find the right person, or skip the row. Nobody is created from a file unless you switch on adding new employees above.</span>
-            <span t-else="" class="pbu-sub">Find the right person, or skip the row. Nobody is ever created from a file.</span>
+            <span class="pbu-sub">Find the right person, or skip the row.</span>
           </div>
         </header>
         <ul class="pbu-um">
@@ -906,8 +767,8 @@
         </span>
       </div>
 
-      <div t-if="schemeChips.length" class="pbu-schemes pbu-schemes--strip" role="group" aria-label="Pay schemes in this file">
-        <span class="pbu-schemes-l"><t t-out="icon('layers', 15)"/>Pay schemes in this file</span>
+      <div t-if="schemeChips.length" class="pbu-schemes pbu-schemes--strip" role="group" aria-label="Pay schemes:">
+        <span class="pbu-schemes-l"><t t-out="icon('layers', 15)"/>Pay schemes:</span>
         <span class="pbu-schemes-chips">
           <button t-foreach="schemeChips" t-as="c" t-key="c.key" type="button"
                   t-attf-class="pbu-sch pbu-sch--{{ c.tone }}" t-att-title="c.label"
@@ -918,28 +779,20 @@
         </span>
       </div>
 
-      <!-- UPDATES P3a — the three lanes this file is split into. -->
-      <div t-if="laneStrip.length" class="pbu-lanes" role="group" aria-label="What happens to each kind of value">
-        <div t-foreach="laneStrip" t-as="l" t-key="l.lane" t-attf-class="pbu-lane pbu-lane--{{ l.lane }}">
-          <span class="pbu-lane-ic"><t t-out="icon(l.icon, 15)"/></span>
-          <div class="pbu-lane-t">
-            <b><t t-esc="l.label"/> <span class="pbu-lane-n" t-esc="grouped(l.count)"/></b>
-            <span class="pbu-sub" t-esc="l.hint"/>
-          </div>
-        </div>
-      </div>
-
-      <div class="pbu-toolbar">
-        <div class="pbu-filters" role="group" aria-label="Show">
+      <div class="pbu-fl-toolbar">
+        <div class="pbu-fl-stats" role="group" aria-label="Show">
           <button t-foreach="filters" t-as="f" t-key="f.key" type="button"
-                  t-att-class="{ 'is-quiet': f.quiet, 'is-later': f.when === 'later', 'is-past': f.when === 'past' }"
+                  t-attf-class="pbu-fl-stat is-{{f.key}}" t-att-class="{ 'is-quiet': f.quiet, 'is-later': f.when === 'later', 'is-past': f.when === 'past' }"
                   t-att-aria-pressed="rv.filter === f.key ? 'true' : 'false'"
                   t-on-click="() => this.setFilter(f.key)">
             <t t-if="f.when" t-out="icon(f.when === 'later' ? 'calendarClock' : 'history', 12)"/>
             <t t-esc="f.label"/> <span class="pbu-count-pill" t-esc="grouped(f.count)"/>
           </button>
         </div>
-        <div class="pbu-legend">
+        <div class="pbu-fl-popwrap" t-ref="legend">
+          <button type="button" class="pbu-fl-btn is-ghost" t-att-aria-expanded="ui.legend ? 'true':'false'" t-on-click="() => this.ui.legend = !this.ui.legend"><t t-out="icon('info',15)"/> What the colours mean</button>
+          <aside t-if="ui.legend" class="pbu-fl-pop">
+                    <div class="pbu-legend">
           <span><i class="lg-change"/>Changes</span>
           <span><i class="lg-fix"/>Needs a fix</span>
           <span><i class="lg-left"/>Left out</span>
@@ -947,6 +800,12 @@
           <span t-if="rv.pay_items"><i class="lg-off"/>Not in their pay scheme</span>
           <span t-if="rv.leave and counts.offScheme"><i class="lg-off"/>Not used for this person</span>
           <span><i class="lg-blank"/>Blank in your file</span>
+        </div>
+            <p>Click a red cell to fix it here.</p><p>Click a changed cell to leave it out.</p>
+            <p>Grey = on file today, not touched.</p>
+            <p t-if="rv.pay_items">Pay items outside a person's scheme are left out.</p>
+            <p><t t-esc="identityLine"/> <t t-esc="ignoredLine"/></p>
+          </aside>
         </div>
       </div>
 
@@ -1004,11 +863,11 @@
         <button t-if="moreRows" type="button" class="pbim-btn ghost pbim-btn-sm" t-on-click="showMore" t-esc="moreLabel"/>
         <button t-if="hiddenColumns or rv.allCols" type="button" class="pbu-link" t-on-click="() => this.rv.allCols = !this.rv.allCols" t-esc="columnsToggleLabel"/>
       </div>
-      <p class="pbu-hint">Click a red cell to sort it out here, with no need to go back to Excel. Click a changed cell to leave it out. Grey values are what is on file today and are not touched.<t t-if="rv.pay_items"> Values crossed out with <t t-out="icon('ban', 12)"/> are pay items that are not in that person's pay scheme, so they are skipped.</t></p>
+
 
       <p t-if="attentionNote" class="pbu-inline-note"><t t-out="icon('info', 14)"/><span t-esc="attentionNote"/></p>
       <p t-if="!props.canWrite" class="pbu-refuse"><t t-out="icon('lock', 15)"/><span t-esc="noWriteLine"/></p>
-      <div class="pbu-bar">
+      <div t-if="props.bar !== false" class="pbu-bar">
         <button type="button" class="pbim-btn ghost" t-on-click="props.onBack">
           <t t-out="icon('back', 15)"/> Back
         </button>

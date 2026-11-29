@@ -10195,3 +10195,153 @@ msgstr "Bảng của bạn: %s"
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
 msgid "about %s columns"
 msgstr "khoảng %s cột"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%(matched)s of %(total)s matched for you."
+msgstr "Đã ghép %(matched)s trong số %(total)s cột."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s matched for you"
+msgstr "Đã ghép %s cột"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "%s need you."
+msgstr "Còn %s cột cần bạn kiểm tra."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Add rows that match nobody as new employees"
+msgstr "Thêm các dòng không khớp dưới dạng nhân viên mới"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank = no change. Days, or hours where the type counts hours. Set once."
+msgstr "Để trống = giữ nguyên. Nhập ngày, hoặc giờ nếu loại phép tính theo giờ. Chỉ đặt một lần."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank = no change. No currency or minus sign. Months 0 to 12. CLEAR removes."
+msgstr "Để trống = giữ nguyên. Không nhập ký hiệu tiền tệ hoặc dấu trừ. Nhập 0–12 tháng. CLEAR để xóa."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank = no change. No minus signs. CLEAR takes an amount back."
+msgstr "Để trống = giữ nguyên. Không nhập dấu trừ. CLEAR để rút lại số tiền."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "Blank cell = no change. Type CLEAR to empty a value. Nothing is written until you apply."
+msgstr "Ô trống = giữ nguyên. Gõ CLEAR để xóa giá trị. Chỉ ghi khi bạn áp dụng."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+msgid "Chosen by you"
+msgstr "Bạn đã chọn"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Click a changed cell to leave it out."
+msgstr "Bấm vào ô đã thay đổi để bỏ qua."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Click a red cell to fix it here."
+msgstr "Bấm vào ô đỏ để sửa tại đây."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+msgid "Could not check the new employees. Try again."
+msgstr "Chưa thể kiểm tra nhân viên mới. Hãy thử lại."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Each goes through new-hire approval."
+msgstr "Mỗi người đều qua phê duyệt tuyển mới."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_review.js:0
+msgid "Each new person goes through new-hire approval. Existing people, teams and jobs stay on record."
+msgstr "Mỗi người mới đều qua phê duyệt tuyển dụng. Nhân viên, nhóm và công việc hiện có được giữ nguyên."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Find the right person, or skip the row."
+msgstr "Tìm đúng người hoặc bỏ qua dòng."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Grey = on file today, not touched."
+msgstr "Xám = giá trị hiện có, giữ nguyên."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "No columns were found in this file."
+msgstr "Không tìm thấy cột nào trong tệp này."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "On because you chose Add new employees."
+msgstr "Đã bật vì bạn chọn Thêm nhân viên mới."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Pay items outside a person's scheme are left out."
+msgstr "Khoản lương ngoài chế độ của người đó sẽ được bỏ qua."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Pay schemes found:"
+msgstr "Chế độ lương tìm thấy:"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "Pay schemes:"
+msgstr "Chế độ lương:"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+msgid "Remembered next time."
+msgstr "Sẽ ghi nhớ cho lần sau."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+msgid "What the colours mean"
+msgstr "Ý nghĩa màu sắc"
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 needs you."
+msgstr "1 cột cần bạn kiểm tra."
+
+#. module: pb_updates
+#. odoo-javascript
+#: code:addons/pb_updates/static/src/js/updates_flow.js:0
+msgid "1 needs attention"
+msgstr "1 mục cần kiểm tra"

@@ -14,7 +14,8 @@ from freezegun import freeze_time
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
-from .test_updates_p3b import P3bCommon
+from .test_updates_p3a import csv_b64
+from .test_updates_p3b import HEAD, P3bCommon
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -164,6 +165,47 @@ class TestUpdateFlow(P3bCommon):
             action = self.env['pb.new.hire'].many_at_once()
         self.assertEqual(action['action'], 'pb_updates.action_pb_updates_desk')
         self.assertTrue(action['context']['pb_nh_joiners_sheet'])
+
+    def test_13_job_round_trips_in_draft(self):
+        contents = csv_b64([HEAD, self.row('', 'DEMO New intake')])
+        saved = self.Upd.save_draft(0, 'lasting', None, 'DEMO intake.csv', contents,
+                                    self.jcols(), {'job': 'new'}, 'unknown')
+        self.assertTrue(saved['ok'], saved.get('msg'))
+        restored = self.Upd.open_draft(saved['draft_id'])
+        self.assertEqual(restored['kind'], 'lasting')
+        self.assertEqual(restored['choices']['job'], 'new')
+        self.assertEqual(restored['step'], 'match')
+
+    def test_14_judging_joiners_and_cap(self):
+        rows = [HEAD, self.row('', 'DEMO New intake')]
+        unmatched = self.payload(self.review(rows))
+        answer = self.Upd.judge_joiners(unmatched)
+        self.assertTrue(answer['ok'], answer.get('msg'))
+        self.assertEqual(len(answer['rows']), len(rows) - 1)
+        too_many = self.Upd.judge_joiners([dict(unmatched[0], row=i+2) for i in range(201)])
+        self.assertFalse(too_many['ok'])
+        self.assertIn('200', too_many['msg'])
+
+    def test_15_existing_name_matches_in_blank_sheet(self):
+        downloaded = self.Upd.download_joiner_sheet()
+        book = openpyxl.load_workbook(io.BytesIO(base64.b64decode(downloaded['file_b64'])))
+        book.active.cell(2, 2, self.ann.name)
+        book.active.cell(2, 4, self.kitchen.name)
+        stream = io.BytesIO()
+        book.save(stream)
+        data = base64.b64encode(stream.getvalue()).decode()
+        answer = self.Upd.review(data, 'DEMO existing.xlsx', self.jcols(used={4: 'f:hr.employee:department_id'}))
+        self.assertTrue(answer['ok'], answer.get('msg'))
+        self.assertFalse(answer['unmatched'])
+        self.assertEqual(answer['rows'][0]['emp_id'], self.ann.id)
+
+    def test_16_file_card_metadata(self):
+        data = csv_b64([HEAD, self.row('', 'DEMO New intake')])
+        read = self.Upd.read_columns(data, 'DEMO intake.csv')
+        self.assertTrue(read['ok'], read.get('msg'))
+        self.assertTrue({'from_sheet', 'rows', 'columns', 'truncated'} <= read.keys())
+        self.assertEqual(read['rows'], 1)
+        self.assertEqual(len(read['columns']), len(HEAD))
 
     def test_21_white_label(self):
         for file in ['xml/updates_flow.xml', 'js/updates_flow.js']:

@@ -78,3 +78,19 @@ The lasting preview used its approved approximate count. An early one-off previe
 
 - When someone chooses Add new employees, should rows with no match start marked for new-hire approval?
 - Updates has no lesson yet. Would you like one?
+
+## Phase 2 verification
+
+Phase 1 shipped to the feature branch at `12aa7e8f8`. Match columns now puts guesses, missing destinations, duplicates and manually changed columns above the fold. Confirming a guess queues a draft save. Returning to Review with the same mapping preserves cell fixes and the new-employee choice. Changing a destination triggers a fresh review.
+
+The Review headline, problem band, filter pills and colours popover surround the existing grid. The grid, row template, inline editor and person finder matched their original canonical XML hashes. The desk retained all six original exports and the review module retained all 36.
+
+- W7 verified the guess confirmation, editable folded rows, a duplicate target and the missing-person-column refusal. [Match problems](shots/match-problems.png)
+- W8 verified filter state, dismissal of the colour key by Escape and outside click, focus restoration after a keyboard correction, person search, and Continue with a mixture of valid changes and unresolved rows. [Review comparison](shots/compare-step4.png)
+- W9 verified the automatic new-employee switch, a per-row look-alike refusal and an explicit opt-out across Back and forward. [New-employee switch](shots/new-opt-out.png)
+- Side-by-side inspection exposed an empty pay-scheme label when no schemes were found and a plural row count for a one-row workbook. Both were corrected. The real grid carries the field labels, lane tags and editable cells specified in the design. [Match comparison](shots/compare-step3.png)
+- W9 also removed hiring rights from a disposable user after that user selected Add new employees. Review displayed the real server refusal beneath the switch. The account could still review its custom file. No employee was created.
+- A real template with 201 distinct new people showed the 200-person refusal under the switch and left it off. A custom workbook with only recognised value columns exposed both destinations alongside the missing-person refusal.
+- T-13 through T-16 passed, including draft round-tripping, the joiner cap, matching an existing employee and the upload metadata. The complete focused set finished with 18 passing cases.
+
+All three full suites passed at the Phase 2 checkpoint. Updates ran 264 cases, Records ran 120 and Add employee ran 182.
