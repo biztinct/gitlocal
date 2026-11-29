@@ -46,6 +46,67 @@ class TestPolicy(TransactionCase):
         self.policy.band_ids[0].confirmed = False
         with self.assertRaises(UserError): self.policy.action_activate()
 
+    def test_cron_resumes_after_error_and_does_not_starve_later_shifts(self):
+        self.policy.action_activate()
+        earlier = self.roster.copy({'date': self.day-timedelta(days=1),
+            'start_datetime': self.start-timedelta(days=1),
+            'end_datetime': self.start-timedelta(days=1)+timedelta(hours=13)})
+        later = self.roster.copy({'date': self.day+timedelta(days=1),
+            'start_datetime': self.start+timedelta(days=1),
+            'end_datetime': self.start+timedelta(days=1,hours=13)})
+        fixtures = earlier | self.roster | later
+        fixtures.action_publish()
+        R = type(self.roster)
+        search, process = R.search, R._process_calculation
+        def scoped(rec, domain, *args, **kw):
+            return search(rec, domain+[('id','in',fixtures.ids)], *args, **kw)
+        def fail_one(rec):
+            if rec == earlier:
+                raise UserError('Test record needs correction')
+            return process(rec)
+        with patch.object(R, 'search', scoped), \
+             patch.object(R, '_process_calculation', fail_one), \
+             patch.object(type(self.env['ir.cron']), '_commit_progress', return_value=60) as progress:
+            self.roster._cron_policy_calculate(limit=2)
+            self.assertIn('needs correction', earlier.pb_calculation_status)
+            self.assertTrue(earlier.pb_calculation_checked_at)
+            self.assertTrue(self.roster.pb_attendance_id)
+            self.assertFalse(later.pb_calculation_checked_at)
+            self.assertEqual(sum(c.args == (1,) for c in progress.call_args_list), 2)
+            # The failed row is deferred; the next batch reaches the later day.
+            self.roster._cron_policy_calculate(limit=2)
+            self.assertTrue(later.pb_calculation_checked_at)
+            self.assertFalse(later.pb_attendance_id)  # no invented missing punches
+            first_check = self.roster.pb_calculation_checked_at
+            self.roster._cron_policy_calculate(limit=2)
+            self.assertEqual(self.roster.pb_calculation_checked_at, first_check)
+
+    def test_cron_honours_time_budget_and_revisits_old_checks(self):
+        from odoo.addons.pb_attendance_policy.models.policy import _CALC_TOKEN
+        self.policy.action_activate()
+        later = self.roster.copy({'date': self.day+timedelta(days=1),
+            'start_datetime': self.start+timedelta(days=1),
+            'end_datetime': self.start+timedelta(days=1,hours=13)})
+        fixtures = self.roster | later
+        fixtures.action_publish()
+        R = type(self.roster)
+        search = R.search
+        def scoped(rec, domain, *args, **kw):
+            return search(rec, domain+[('id','in',fixtures.ids)], *args, **kw)
+        with patch.object(R, 'search', scoped), \
+             patch.object(type(self.env['ir.cron']), '_commit_progress', side_effect=[60,0]):
+            self.roster._cron_policy_calculate(limit=2)
+        self.assertTrue(self.roster.pb_attendance_id)
+        self.assertFalse(later.pb_calculation_checked_at)
+        self.roster.with_context(_attendance_calc=_CALC_TOKEN).write({
+            'pb_calculation_checked_at': fields.Datetime.now()-timedelta(minutes=16)})
+        with patch.object(R, 'search', scoped), \
+             patch.object(type(self.env['ir.cron']), '_commit_progress', return_value=60):
+            self.roster._cron_policy_calculate(limit=2)
+        self.assertTrue(later.pb_calculation_checked_at)
+        self.assertGreater(self.roster.pb_calculation_checked_at, fields.Datetime.now()-timedelta(minutes=1))
+        self.assertEqual(self.env['hr.attendance'].search_count([('pb_policy_roster_id','=',self.roster.id)]), 1)
+
     def test_calculation_weekly_handoff_and_no_double_deduction(self):
         self.policy.action_activate(); self.roster.action_publish(); self.roster.action_recalculate()
         a = self.roster.pb_attendance_id

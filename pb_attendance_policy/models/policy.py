@@ -13,7 +13,7 @@ from ..engine import calculate
 
 _STATE_TOKEN = object()
 _CALC_TOKEN = object()
-_CALC_FIELDS = {'pb_calculation_json', 'pb_calculation_status', 'pb_normal_hours', 'pb_overtime_hours', 'pb_deduction_hours', 'pb_worked_hours'}
+_CALC_FIELDS = {'pb_calculation_json', 'pb_calculation_status', 'pb_normal_hours', 'pb_overtime_hours', 'pb_deduction_hours', 'pb_worked_hours', 'pb_calculation_checked_at'}
 
 
 def manager(env):
@@ -205,6 +205,7 @@ class Roster(models.Model):
     pb_evidence = fields.Text(string='Pattern evidence / assumptions')
     pb_calculation_json = fields.Text(readonly=True, copy=False)
     pb_calculation_status = fields.Char(readonly=True, copy=False)
+    pb_calculation_checked_at = fields.Datetime(string='Last calculation check', readonly=True, copy=False, index=True)
     pb_calculation_summary = fields.Html(compute='_calculation_summary', string='Calculation detail')
     pb_normal_hours = fields.Float(string='Payable normal hours', readonly=True, copy=False)
     pb_overtime_hours = fields.Float(string='Payable overtime hours', readonly=True, copy=False)
@@ -470,17 +471,29 @@ class Roster(models.Model):
             raise UserError(_('Return or reopen the weekly timesheet before applying this correction.'))
 
     @api.model
-    def _cron_policy_calculate(self):
+    def _cron_policy_calculate(self, limit=100):
         # Only explicit active policies + published rosters opt into this job.
-        rows = self.search([('state', '=', 'published'), ('pb_policy_id.state', '=', 'active'),
+        # Oldest checks first: a missing punch must not starve later employees.
+        # Commit each result so large first-time backfills survive the cron time
+        # budget and don't hold every employee's attendance lock for the run.
+        now = fields.Datetime.now()
+        domain = [('state', '=', 'published'), ('pb_policy_id.state', '=', 'active'),
             ('end_datetime', '<', fields.Datetime.now()),
-            ('date', '>=', fields.Date.today()-timedelta(days=35))], order='date,id')
+            ('date', '>=', fields.Date.today()-timedelta(days=35)),
+            '|', ('pb_calculation_checked_at', '=', False),
+                 ('pb_calculation_checked_at', '<=', now-timedelta(minutes=15))]
+        rows = self.search(domain, order='pb_calculation_checked_at asc nulls first,date,id', limit=limit)
+        cron = self.env['ir.cron']
+        cron._commit_progress(remaining=self.search_count(domain))
         for row in rows:
             try:
                 with self.env.cr.savepoint():
                     row._process_calculation()
             except Exception as exc:
                 row.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_status': str(exc)[:500]})
+            row.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_checked_at': fields.Datetime.now()})
+            if not cron._commit_progress(1):
+                break
 
 
 class Attendance(models.Model):
