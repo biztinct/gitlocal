@@ -77,6 +77,7 @@ class TestAlerts(AdmsCase):
         # The label is computed lazily and formats old dates differently. Use
         # the same clock as the watch instead of the day the suite is run.
         with patch.object(fields.Datetime, 'now', return_value=WED_10):
+            rows.invalidate_recordset(['detail'])
             self.assertIn('has not called in since', rows.detail)
             self.assertIn('09:44', rows.detail, "the time is the machine's local time")
         self.watch(WED_10 + timedelta(minutes=15))
@@ -101,6 +102,7 @@ class TestAlerts(AdmsCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows.day, fields.Date.to_date('2026-11-18'))
         with patch.object(fields.Datetime, 'now', return_value=at):
+            rows.invalidate_recordset(['detail'])
             self.assertIn('06:30', rows.detail)
         # a punch arrives → resolved
         dev.last_punch_at = at
