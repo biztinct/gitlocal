@@ -2,7 +2,7 @@
 """CLOCK-3 handover §9 cases 1–13 and 19 — the alerts, where they show, the
 two emails, and no brand name in any new string.
 
-Every case passes an explicit `now` to the watcher (no clock patching): the
+Every case passes an explicit `now` to the watcher and its label formatter: the
 fixture company sits in Asia/Ho_Chi_Minh, 18 Nov 2026 is a Wednesday, 21 Nov a
 Saturday. Machine serials are invented (ledger rule 13).
 """
@@ -33,7 +33,8 @@ class TestAlerts(AdmsCase):
 
     # ------------------------------------------------------------ helpers
     def watch(self, now, mail=False):
-        return self.Alert._watch(now=now, company_ids=[self.company.id], mail=mail)
+        with patch.object(fields.Datetime, 'now', return_value=now):
+            return self.Alert._watch(now=now, company_ids=[self.company.id], mail=mail)
 
     def alerts(self, kind=None, state=None):
         dom = [('company_id', '=', self.company.id)]
@@ -74,12 +75,8 @@ class TestAlerts(AdmsCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows.state, 'open')
         self.assertEqual(rows.device_id, dev)
-        # The label is computed lazily and formats old dates differently. Use
-        # the same clock as the watch instead of the day the suite is run.
-        with patch.object(fields.Datetime, 'now', return_value=WED_10):
-            rows.invalidate_recordset(['detail'])
-            self.assertIn('has not called in since', rows.detail)
-            self.assertIn('09:44', rows.detail, "the time is the machine's local time")
+        self.assertIn('has not called in since', rows.detail)
+        self.assertIn('09:44', rows.detail, "the time is the machine's local time")
         self.watch(WED_10 + timedelta(minutes=15))
         self.assertEqual(len(self.alerts('silent')), 1, "one condition = one row")
         dev.last_seen_at = WED_10 + timedelta(minutes=20)
@@ -101,9 +98,7 @@ class TestAlerts(AdmsCase):
         rows = self.alerts('no_punches')
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows.day, fields.Date.to_date('2026-11-18'))
-        with patch.object(fields.Datetime, 'now', return_value=at):
-            rows.invalidate_recordset(['detail'])
-            self.assertIn('06:30', rows.detail)
+        self.assertIn('06:30', rows.detail)
         # a punch arrives → resolved
         dev.last_punch_at = at
         self.watch(at + timedelta(minutes=1))
