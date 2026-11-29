@@ -82,10 +82,12 @@ class TestP6Clocks(GoLiveFixture, TransactionCase):
     def test_02_step_green_only_when_sending_or_confirmed(self):
         now = fields.Datetime.now().replace(microsecond=0)
         held = self._connector('Held PC', state='connected', last_contact=now - timedelta(minutes=5))
-        self._connector('Silent PC', state='connected', last_contact=now - timedelta(days=2))
+        silent = self._connector('Silent PC', state='connected', publish_punches=True,
+                                 last_contact=now - timedelta(days=2))
         step = self._step()
         self.assertNotEqual(step['state'], 'done', 'connected but switched off is never green')
-        self.assertEqual((step['state'], step['text']), ('warn', 'Clock-ins switched off'))
+        self.assertEqual((step['state'], step['text']), ('warn', '1 clock has no recent contact'))
+        self.assertTrue(silent.publish_punches, 'a sleeping PC is not a switched-off connector')
         # one sending clock -> green
         held.sudo().write({'publish_punches': True})
         step = self._step()

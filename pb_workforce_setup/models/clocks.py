@@ -203,6 +203,7 @@ class WorkforceSetupClocks(models.AbstractModel):
         return {
             'sending': sum(1 for r in rows if r['state'] == 'ok'),
             'held': sum(1 for r in rows if r['state'] == 'held'),
+            'quiet': sum(1 for r in rows if r['state'] == 'quiet'),
             'delivering': sum(1 for r in rows if r['state'] in DELIVERING_STATES),
             'later': sum(1 for r in rows if r['state'] in LATER_STATES),
             'stuck': sum(1 for r in rows if r['state'] in ('waiting', 'attention')),
@@ -378,6 +379,9 @@ class WorkforceSetupClocks(models.AbstractModel):
         if stuck:
             return {'state': 'warn', 'text': _("1 clock waiting for IT") if stuck == 1
                     else _("%s clocks waiting for IT", stuck)}
+        if c['quiet']:
+            return {'state': 'warn', 'text': _("1 clock has no recent contact") if c['quiet'] == 1
+                    else _("%s clocks have no recent contact", self._num(c['quiet']))}
         if held:
             return {'state': 'warn', 'text': _("Clock-ins switched off")}
         return {'state': 'todo', 'text': _("Check and confirm")}
