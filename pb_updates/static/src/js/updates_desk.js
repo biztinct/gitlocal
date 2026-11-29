@@ -25,7 +25,7 @@
  * (registered at the bottom of this file, after Records) and as its own client
  * action `pb_updates_desk`.
  */
-import { Component, useState, onWillStart, onWillUnmount } from "@odoo/owl";
+import { Component, useState, onWillStart, onWillUnmount, useRef, useEffect, useExternalListener } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -42,7 +42,6 @@ import {
 } from "@pb_updates/js/updates_review";
 
 const MODEL = "pb.updates.desk";
-const STEPS = ["start", "match", "review", "apply"];
 /** UPDATES P2c — the "Goes to" target of a start-date column. */
 const WHEN = "when:start";
 /** A start date can be at most this many days back or ahead. */
@@ -110,6 +109,8 @@ export class PbUpdatesDesk extends Component {
         this.action = useService("action");
         this.state = useState({
             view: "home",
+            job: "", cameFrom: "", switchAsk: "", matchFold: null, newOptOut: false,
+            heads: {key: "", busy: false, list: [], total: 0, people: 0, approx: false, error: ""},
             loading: true,
             error: "",
             home: { can_write: false, can_export: false, people_count: 0, topics: [], history: [], coming_up: [], today: "",
@@ -163,7 +164,7 @@ export class PbUpdatesDesk extends Component {
             // since it was saved; the blank new-employee sheet; Apply now.
             draftId: 0,
             draftSavedAt: "",
-            draftNotice: [],
+            draftNotice: [], draftContinued: false,
             draftsAll: false,
             opening: 0,
             joinerSheet: { open: false, schemes: null, scheme: "", busy: false, msg: "", tone: "" },
@@ -171,9 +172,26 @@ export class PbUpdatesDesk extends Component {
             schemeOutlook: null,
             applyingNow: 0,
         });
+        this.flowRoot = useRef("flowRoot");
+        this.flowFile = useRef("flowFile");
+        this._touchedColumns = new Set();
+        this._headCache = new Map();
+        this._headSeq = 0;
+        useEffect(() => {
+            if (this.state.view === "start" && this.state.job) { this.refreshHeads(); }
+        }, () => [this.state.view, this.state.view === "start" ? JSON.stringify(this.optionArgs) : ""]);
+        useEffect(() => {
+            if (!this.inFlow || !this.flowRoot.el) { return; }
+            this.flowRoot.el.scrollTop = 0;
+            this.flowRoot.el.querySelector("main h1")?.focus({preventScroll: true});
+        }, () => [this.state.view]);
+        useExternalListener(window, "keydown", ev => this.flowKey(ev), {capture: true});
         this._draftTimer = null;
-        onWillStart(() => this.loadHome());
+        onWillStart(() => { this.loadHome(); });
         onWillUnmount(() => {
+            clearTimeout(this._advance);
+            clearTimeout(this._headTimer);
+            this._headSeq++;
             if (this._draftTimer) {
                 clearTimeout(this._draftTimer);
                 this._draftTimer = null;
@@ -189,6 +207,8 @@ export class PbUpdatesDesk extends Component {
     //  Home
     // =================================================================
     async loadHome() {
+        this.state.loading = true;
+        this.state.error = "";
         try {
             const home = await this.orm.call(MODEL, "get_home", []);
             this.state.home = home;
@@ -240,7 +260,7 @@ export class PbUpdatesDesk extends Component {
     get canExport() { return !!this.state.home.can_export; }
 
     get heroBody() {
-        return _t("Change job details, contracts, bank details and ongoing pay items for the whole team from one spreadsheet, any day of the month, add one-off pay items like a bonus to a pay month, set leave opening balances, and load year-to-date figures from before Payobook. You see every change before it happens.");
+        return _t("Download a sheet, change it in Excel, send it back.");
     }
 
     get noWriteNote() {
@@ -529,6 +549,8 @@ export class PbUpdatesDesk extends Component {
     }
 
     draftKind(d) {
+        const job = this.jobs.find(item => item.key === d.choices?.job);
+        if (job) { return job.short; }
         if (d.kind === "ytd") {
             return _t("Year-to-date figures up to %s", dayLabel(d.covers_to) || d.covers_label);
         }
@@ -610,16 +632,11 @@ export class PbUpdatesDesk extends Component {
     // =================================================================
     go(view) {
         this.state.view = view;
-        const el = document.querySelector(".pbu-root");
+        const el = this.flowRoot.el;
         if (el) { el.scrollTop = 0; }
         if (["match", "review", "apply"].includes(view)) { this.queueDraft(0); }
     }
 
-    newUpdate(kind = "lasting") {
-        this.resetFlow();
-        this.setKind(kind);
-        this.go("start");
-    }
 
     // =================================================================
     //  UPDATES P2d — the kind of sheet and its pay month
@@ -749,10 +766,18 @@ export class PbUpdatesDesk extends Component {
     }
 
     resetFlow() {
+        this._touchedColumns.clear();
+        clearTimeout(this._advance);
+        clearTimeout(this._headTimer);
+        this._headSeq++;
+        this.state.joinerSheet.open = false;
+        Object.assign(this.state, {switchAsk: "", matchFold: null, newOptOut: false});
+        Object.assign(this.state.heads, {key: "", list: [], total: 0, people: 0, busy: false, error: ""});
         if (this._draftTimer) { clearTimeout(this._draftTimer); this._draftTimer = null; }
         this.state.draftId = 0;
         this.state.draftSavedAt = "";
         this.state.draftNotice = [];
+        this.state.draftContinued = false;
         this.state.joinerOutlook = null;
         this.state.monthNote = "";
         this.state.cutoverNote = "";
@@ -779,26 +804,9 @@ export class PbUpdatesDesk extends Component {
         this.resetFlow();
         this.go("home");
         if (saved) {
-            this.notif.add(_t("Kept as a draft. Continue it from the Updates home whenever you like."), { type: "info" });
+            this.notif.add(_t("Kept as a draft. Continue it any time."), { type: "info" });
         }
         await this.loadHistory();
-    }
-
-    stepState(key) {
-        const at = STEPS.indexOf(this.state.view === "done" ? "apply" : this.state.view);
-        const me = STEPS.indexOf(key);
-        if (key === "match" && this.state.rv && this.state.rv.fromSheet && at > me) { return "skip"; }
-        if (me < at || this.state.view === "done") { return "done"; }
-        return me === at ? "on" : "";
-    }
-
-    get stepLabels() {
-        return [
-            { key: "start", n: 1, label: _t("Start") },
-            { key: "match", n: 2, label: _t("Match columns") },
-            { key: "review", n: 3, label: _t("Review changes") },
-            { key: "apply", n: 4, label: _t("Apply") },
-        ];
     }
 
     // =================================================================
@@ -883,18 +891,6 @@ export class PbUpdatesDesk extends Component {
     // ------------------------------------- UPDATES P3b — blank new-employee sheet
     get canHire() { return !!(this.state.home.can_hire && this.canWrite); }
 
-    async openJoinerSheet() {
-        const j = this.state.joinerSheet;
-        j.open = !j.open;
-        if (j.open && j.schemes === null) {
-            try {
-                const res = await this.orm.call(MODEL, "joiner_sheet_schemes", []);
-                j.schemes = res.schemes || [];
-            } catch {
-                j.schemes = [];
-            }
-        }
-    }
 
     onJoinerScheme(ev) { this.state.joinerSheet.scheme = ev.target.value || ""; }
 
@@ -960,6 +956,21 @@ export class PbUpdatesDesk extends Component {
     async takeFile(file) {
         const f = this.state.file;
         if (f.busy) { return; }
+        if (this.state.match || this.state.draftId) {
+            f.busy = true;
+            await this._draftFirst;
+            await this._draftChain;
+            clearTimeout(this._draftTimer);
+            if (this.state.match && this.canWrite) {
+                const saved = await this.saveDraft(this.state.rv ? "review" : "match", true);
+                if (!saved) {
+                    f.busy = false;
+                    this.notif.add(_t("Your draft could not be saved. Try again."), {type:"warning"});
+                    return;
+                }
+            }
+            this.resetFlow();
+        }
         Object.assign(f, { name: file.name, b64: "", busy: true, rows: 0, phase: "read", error: "" });
         let b64 = "";
         try {
@@ -969,6 +980,12 @@ export class PbUpdatesDesk extends Component {
             return;
         }
         f.b64 = b64;
+        return this._readLoaded(true);
+    }
+
+    async _readLoaded(firstSave) {
+        const f = this.state.file;
+        const file = {name: f.name}, b64 = f.b64;
         try {
             // A cheap count first, so the wait can say how big it is.
             const probe = await this.orm.call("pb.records.desk", "import_probe", [], {
@@ -1001,7 +1018,7 @@ export class PbUpdatesDesk extends Component {
             }
             this.state.match = this.buildMatch(res);
             // UPDATES P3b — from here on, this unfinished update is a draft.
-            this.saveDraft("match", true);
+            this.saveDraft("match", firstSave);
             if (res.from_sheet) {
                 // A Payobook sheet: every column already knows where it goes.
                 await this.toReview(true);
@@ -1032,6 +1049,7 @@ export class PbUpdatesDesk extends Component {
             truncated: res.truncated,
             layoutKnown: res.layout_known,
             fromSheet: res.from_sheet,
+            originalSheet: !!res.from_sheet,
             fields: res.fields || [],
             schemes: res.schemes || [],
             noScheme: res.no_scheme || 0,
@@ -1154,9 +1172,12 @@ export class PbUpdatesDesk extends Component {
     }
 
     setTarget(col, value) {
+        this._touchedColumns.add(col.idx);
+        this.state.match.fromSheet = false;
+        this.state.rv = null;
         const wasIdentity = (col.target || "").startsWith("identity:");
         col.target = value;
-        col.how = value && value !== "ignore" ? "you" : "";
+        col.how = "you";
         this.state.matchError = "";
         this.queueDraft();
         if (wasIdentity || (value || "").startsWith("identity:")) { this.refreshSchemes(); }
@@ -1185,7 +1206,10 @@ export class PbUpdatesDesk extends Component {
         }
     }
 
-    confirmGuess(col) { col.how = "confirmed"; }
+    confirmGuess(col) {
+        col.how = "confirmed";
+        this.queueDraft();
+    }
 
     /** The first column wins a target; a later one pointing at it is a duplicate. */
     duplicateOf(col) {
@@ -1219,6 +1243,9 @@ export class PbUpdatesDesk extends Component {
     chipOf(col) {
         if (this.duplicateOf(col)) {
             return { tone: "warn", icon: "alert", label: _t("Already used by “%s”. Only that one is brought in.", this.duplicateOf(col).head) };
+        }
+        if (col.how === "you") {
+            return {tone: "pri", icon: "check", label: _t("Chosen by you")};
         }
         if (!col.target || col.target === "ignore") {
             return { tone: "muted", icon: "minusCircle", label: col.how === "memory" ? _t("Not brought in, as last time") : _t("Not brought in") };
@@ -1302,6 +1329,10 @@ export class PbUpdatesDesk extends Component {
             this.state.matchError = refusal;
             return;
         }
+        if (this.state.rv) {
+            this.go("review");
+            return;
+        }
         await this.toReview(false);
     }
 
@@ -1372,6 +1403,11 @@ export class PbUpdatesDesk extends Component {
             };
             f.busy = false;
             this.go("review");
+            const rv = this.state.rv;
+            if (this.state.job === "new" && !this._restoring && !this.state.newOptOut && this.canHire
+                    && rv.unmatched.some(row => !row.bound && !row.skipped)) {
+                await this.switchNewOn(rv);
+            }
             this.saveDraft("review", false, { matched: this.matchedMap() });
             return true;
         } catch (e) {
@@ -1390,6 +1426,32 @@ export class PbUpdatesDesk extends Component {
         return this.orm.call(MODEL, "judge_joiners", [], { rows });
     }
 
+    async switchNewOn(rv) {
+        const rows = rv.unmatched.filter(row => !row.bound && !row.skipped);
+        rv.judging = true;
+        rv.newNote = "";
+        try {
+            const answer = await this.judgeNew(rows.map(unmatchedPayload));
+            if (!answer.ok) {
+                rv.newNote = answer.msg;
+                return answer;
+            }
+            const judged = new Map(answer.rows.map(row => [row.row, row]));
+            const ready = [];
+            for (const row of rows) {
+                const result = judged.get(row.row);
+                row.asNew = !!result && !result.block;
+                row.newWhy = result?.block || "";
+                if (row.asNew) { ready.push(newRowFrom(result)); }
+            }
+            Object.assign(rv, {newRows: ready, newOutlook: answer.outlook || null, addNew: true});
+            return answer;
+        } catch (error) {
+            rv.newNote = error.data?.message || _t("Could not check the new employees. Try again.");
+            return {ok: false, msg: rv.newNote};
+        } finally { rv.judging = false; }
+    }
+
     lookup(term) {
         return this.orm.call(MODEL, "lookup_people", [], { term, limit: 8 });
     }
@@ -1404,7 +1466,6 @@ export class PbUpdatesDesk extends Component {
     }
 
     changeMatching() {
-        this.state.match.fromSheet = false;
         this.go("match");
     }
 
@@ -2018,7 +2079,7 @@ export class PbUpdatesDesk extends Component {
         if (this.doneJoiners.length && !d.written && !d.pending && !(d.apply_ids || []).length) {
             return d.joiners_waiting
                 ? _t("Nobody is added until the request is approved. The rest of each row follows by itself once the person exists.")
-                : _t("Saved as “%s”. You will find it under Past updates, with the original file.", d.batch_name || this.state.apply.name);
+                : _t("Find it in Past updates as “%s”.", d.batch_name || this.state.apply.name);
         }
         if (d.kind === "ytd") {
             const what = plural(d.values, _t("1 figure"), _t("%s figures"));
@@ -2060,7 +2121,7 @@ export class PbUpdatesDesk extends Component {
                 ? _t("%(what)s are waiting with %(who)s. Nothing changes until they approve.", { what, who: d.with_whom })
                 : _t("%s are waiting for approval. Nothing changes until it is approved.", what);
         }
-        return _t("Saved as “%s”. You will find it under Past updates, with the original file.", d.batch_name || this.state.apply.name);
+        return _t("Find it in Past updates as “%s”.", d.batch_name || this.state.apply.name);
     }
 
     get doneOffScheme() {
@@ -2403,6 +2464,7 @@ Object.assign(PbUpdatesDesk.prototype, {
     draftChoices() {
         const rv = this.state.rv;
         const out = {
+            job: this.state.job,
             when: { mode: this.state.when.mode, date: this.state.when.date, scope: this.state.when.scope },
             name: this.state.apply.touched ? this.state.apply.name : "",
         };
@@ -2441,8 +2503,7 @@ Object.assign(PbUpdatesDesk.prototype, {
         }
         if (first) {
             this._draftFirst = this._saveDraftNow(step, true, extra);
-            try { await this._draftFirst; } finally { this._draftFirst = null; }
-            return;
+            try { return await this._draftFirst; } finally { this._draftFirst = null; }
         }
         // One save at a time: two writes of the same draft at once would
         // only make the database retry one of them.
@@ -2467,10 +2528,12 @@ Object.assign(PbUpdatesDesk.prototype, {
             if (res && res.ok) {
                 this.state.draftId = res.draft_id;
                 this.state.draftSavedAt = res.saved_at || "";
+                return true;
             }
         } catch {
-            // a draft is a convenience, never a gate
+            // Background saves remain silent. Explicit switches can be retried.
         }
+        return false;
     },
 
     /** Continue a draft: read the file again against today's records, put
@@ -2488,6 +2551,8 @@ Object.assign(PbUpdatesDesk.prototype, {
             }
             this.resetFlow();
             this.setKind(res.kind);
+            await this.restoreDraftJob(res);
+            this.state.draftContinued = true;
             if (res.kind === "oneoff" && res.month) { this.state.month = res.month; }
             if (res.kind === "leave" && res.cutover) { this.state.cutover = res.cutover; }
             if (res.kind === "ytd" && res.covers_to) { this.state.ytdCovers = res.covers_to; }
@@ -2597,22 +2662,11 @@ Object.assign(PbUpdatesDesk.prototype, {
         const skipped = new Set(choices.skipped || []);
         for (const u of rv.unmatched || []) { if (skipped.has(u.row) && !u.bound) { u.skipped = true; } }
         if (choices.addNew && this.canHire) {
-            const open = (rv.unmatched || []).filter((u) => !u.bound && !u.skipped);
-            const res = await this.judgeNew(open.map(unmatchedPayload));
+            const res = await this.switchNewOn(rv);
             if (res.ok) {
-                const byRow = Object.fromEntries((res.rows || []).map((j) => [j.row, j]));
-                const rows = [];
-                for (const u of open) {
-                    const j = byRow[u.row];
-                    if (!j) { continue; }
-                    if (j.block) { u.newWhy = j.block; } else { u.asNew = true; rows.push(newRowFrom(j)); }
-                }
-                const newSkipped = new Set(choices.newSkipped || []);
-                for (const r of rows) { if (newSkipped.has(r.row)) { r.skipped = true; } }
-                Object.assign(rv, { newRows: rows, addNew: true, newOutlook: res.outlook || null });
-            } else {
-                notice.push(res.msg);
-            }
+                const skipped = new Set(choices.newSkipped || []);
+                for (const row of rv.newRows) { if (skipped.has(row.row)) { row.skipped = true; } }
+            } else { notice.push(res.msg); }
         }
         let lost = 0;
         const fixesByRow = {};
@@ -2660,7 +2714,7 @@ Object.assign(PbUpdatesDesk.prototype, {
         return notice;
     },
 
-    dismissDraftNotice() { this.state.draftNotice = []; },
+    dismissDraftNotice() { this.state.draftNotice = []; this.state.draftContinued = false; },
 });
 
 registry.category("actions").add("pb_updates_desk", PbUpdatesDesk);

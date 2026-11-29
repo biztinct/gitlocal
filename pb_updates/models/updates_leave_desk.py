@@ -174,6 +174,15 @@ class PbUpdatesLeaveDesk(models.AbstractModel):
             ('effective_to', '>=', on_date)], limit=1)
 
     @api.model
+    def _leave_sheet_country(self, emp, assigned):
+        if assigned and assigned.country_id:
+            return assigned.country_id.code or ''
+        elif 'payroll_country' in emp._fields and emp.payroll_country:
+            return emp.payroll_country
+        else:
+            return emp.company_id.country_id.code or ''
+
+    @api.model
     def _leave_people(self, emp_ids, cutover):
         """`{emp_id: {...}}` — company, country (the Time Off screen's rule:
         absence policy, else payroll country, else the company's), and the
@@ -184,12 +193,7 @@ class PbUpdatesLeaveDesk(models.AbstractModel):
         out = {}
         for emp in emps:
             assigned = emp.pb_leave_policy_id if has_policy else False
-            if assigned and assigned.country_id:
-                country = assigned.country_id.code or ''
-            elif 'payroll_country' in emp._fields and emp.payroll_country:
-                country = emp.payroll_country
-            else:
-                country = emp.company_id.country_id.code or ''
+            country = self._leave_sheet_country(emp, assigned)
             edition = None
             if assigned:
                 key = (assigned.code, emp.company_id.id, assigned.country_id.id)
@@ -266,13 +270,32 @@ class PbUpdatesLeaveDesk(models.AbstractModel):
         return {'openings': openings, 'waiting': waiting, 'covers': covers}
 
     @api.model
+    def _leave_sheet_scope(self, emp_ids, cutover, headings_only=False):
+        if headings_only:
+            employees = self.env['hr.employee'].sudo().browse(emp_ids)
+            wanted = [f for f in ('company_id', 'payroll_country', 'pb_leave_policy_id')
+                      if f in employees._fields]
+            employees.fetch(wanted)
+            people = {}
+            for emp in employees:
+                assigned = emp.pb_leave_policy_id if 'pb_leave_policy_id' in wanted else False
+                country = self._leave_sheet_country(emp, assigned)
+                key = (emp.company_id.id, country, bool(assigned))
+                if key not in people:
+                    people[key] = {'company_id': key[0], 'country': country, 'policy': key[2]}
+        else:
+            people = self._leave_people(emp_ids, cutover)
+        companies = sorted({p['company_id'] for p in people.values()} | set(self.env.companies.ids))
+        types = self._leave_types(companies)
+        return {'people': people, 'types': types}
+
+    @api.model
     def _leave_ctx(self, emp_ids, cutover, type_ids=None, skip_line_ids=(), sender=None):
         """`sender`: the person sending (review, recheck, apply: the user on
         the screen; on approval: the HR officer whose sheet is written), for
         the own-balance rail; None = no such rail."""
-        people = self._leave_people(emp_ids, cutover)
-        companies = sorted({p['company_id'] for p in people.values()} | set(self.env.companies.ids))
-        types = self._leave_types(companies)
+        scope = self._leave_sheet_scope(emp_ids, cutover)
+        people, types = scope['people'], scope['types']
         if type_ids is not None:
             wanted = {int(t) for t in type_ids}
             types = {k: v for k, v in types.items() if k in wanted}
@@ -603,27 +626,7 @@ class PbUpdatesLeaveDesk(models.AbstractModel):
     # Download the sheet
     # =================================================================
     @api.model
-    def download_leave_sheet(self, cutover=None, type_ids=None, filters=None):
-        """People × the leave types picked: "days available" for every type,
-        "carried" and "taken" for an absence policy's annual leave; a balance
-        already set is filled in and grey; a "Read me" sheet."""
-        desk = self._gate()
-        if not desk._may_export():
-            return {'ok': False, 'msg': _(
-                "Downloading a sheet needs permission to export employee "
-                "records. Ask an administrator, or upload a file of your own.")}
-        cutover, refusal = self._leave_cutover(cutover)
-        if refusal:
-            return {'ok': False, 'msg': refusal}
-        import openpyxl
-        from openpyxl.comments import Comment
-        from openpyxl.styles import Alignment, Font, PatternFill
-        from openpyxl.utils import get_column_letter
-
-        people = desk._matching(filters or {}, ctx={})
-        total = len(people)
-        people = people[:MAX_ROWS]
-        ctx = self._leave_ctx(people.ids, cutover)
+    def _leave_sheet_cards(self, ctx, type_ids):
         offered = {}
         for p in ctx['people'].values():
             for t in ctx['types'].values():
@@ -649,6 +652,35 @@ class PbUpdatesLeaveDesk(models.AbstractModel):
                     continue
                 cards.append({'id': card_id(t['id'], part), 'type': t, 'part': part,
                               'label': self._part_label(t['name'], part, t['unit'])})
+        return {'ok': True, 'cards': cards, 'any_policy': any_policy}
+
+    @api.model
+    def download_leave_sheet(self, cutover=None, type_ids=None, filters=None):
+        """People × the leave types picked: "days available" for every type,
+        "carried" and "taken" for an absence policy's annual leave; a balance
+        already set is filled in and grey; a "Read me" sheet."""
+        desk = self._gate()
+        if not desk._may_export():
+            return {'ok': False, 'msg': _(
+                "Downloading a sheet needs permission to export employee "
+                "records. Ask an administrator, or upload a file of your own.")}
+        cutover, refusal = self._leave_cutover(cutover)
+        if refusal:
+            return {'ok': False, 'msg': refusal}
+        import openpyxl
+        from openpyxl.comments import Comment
+        from openpyxl.styles import Alignment, Font, PatternFill
+        from openpyxl.utils import get_column_letter
+
+        people = desk._matching(filters or {}, ctx={})
+        total = len(people)
+        people = people[:MAX_ROWS]
+        ctx = self._leave_ctx(people.ids, cutover)
+        layout = self._leave_sheet_cards(ctx, type_ids)
+        if not layout['ok']:
+            return layout
+        cards = layout['cards']
+        any_policy = layout['any_policy']
         Line = self.env['pb.updates.leave.line']
         when = day_label(self.env, cutover)
 

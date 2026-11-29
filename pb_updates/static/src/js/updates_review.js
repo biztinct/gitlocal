@@ -20,7 +20,7 @@
  * The counting is plain functions over the review object, exported so the
  * sentences and the button label can be asserted without a server.
  */
-import { Component, markup, useState, useRef, onMounted, onWillUnmount } from "@odoo/owl";
+import { Component, markup, useState, useRef, onMounted, onWillUnmount, useExternalListener } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { grouped } from "@pb_records/js/records_review";
@@ -652,6 +652,9 @@ export class UpdReview extends Component {
     static template = "pb_updates.UpdReview";
     static components = { UpdFixRow, UpdPersonFinder };
     static props = {
+        bar: {type: Boolean, optional: true},
+        job: {type: String, optional: true},
+        switchOn: {type: Function, optional: true},
         rv: { type: Object },
         canWrite: { type: Boolean, optional: true },
         // (changes) => Promise<{items, counts}>
@@ -669,12 +672,25 @@ export class UpdReview extends Component {
     };
 
     setup() {
-        this.ui = useState({ finder: -1, flash: "", newBusy: false, newError: "" });
+        this.ui = useState({ finder: -1, flash: "", newBusy: false, newError: "", legend: false });
         // Observe the review object the parent owns: every change made here
         // (a fix, a bound row, a filter) redraws this grid and the parent's
         // counts alike. A new review always mounts a new grid (the parent
         // keys its views), so the object never changes under this one.
+        this.legendRef = useRef("legend");
+        useExternalListener(window, "click", ev => {
+            if (this.ui.legend && !this.legendRef.el?.contains(ev.target)) { this.ui.legend = false; }
+        });
+        useExternalListener(window, "keydown", this.onLegendKey, { capture: true });
         this._rv = useState(this.props.rv);
+    }
+
+    onLegendKey(ev) {
+        if (ev.key === "Escape" && this.ui.legend) {
+            ev.stopPropagation();
+            this.ui.legend = false;
+            this.legendRef.el?.querySelector("button")?.focus();
+        }
     }
 
     icon(name, size) { return icon(name, size); }
@@ -684,7 +700,7 @@ export class UpdReview extends Component {
     get counts() { return reviewCounts(this.rv); }
 
     // ------------------------------------------------------------- the words
-    changed() { if (this.props.onChanged) { this.props.onChanged(); } }
+    changed(change) { if (this.props.onChanged) { this.props.onChanged(change); } }
 
     get heroParts() {
         const c = this.counts;
@@ -938,16 +954,30 @@ export class UpdReview extends Component {
         return plural(add, _t("1 will be added"), _t("%s will be added"));
     }
 
+    get newChoiceHelp() {
+        return _t("Each new person goes through new-hire approval. Existing people, teams and jobs stay on record.");
+    }
+
     async toggleNew() {
         const rv = this.rv;
         if (this.ui.newBusy) { return; }
         this.ui.newError = "";
         if (rv.addNew) {
             rv.addNew = false;
+            rv.newNote = "";
             rv.newRows = [];
             for (const u of rv.unmatched || []) { u.asNew = false; u.newWhy = ""; }
             rv.fix = null;
-            this.changed();
+            this.changed({newOff: true});
+            return;
+        }
+        if (this.props.switchOn) {
+            this.ui.newBusy = true;
+            try {
+                const result = await this.props.switchOn(rv);
+                if (!result.ok) { this.ui.newError = result.msg; }
+                else { this.changed(); }
+            } finally { this.ui.newBusy = false; }
             return;
         }
         const open = (rv.unmatched || []).filter((u) => !u.bound && !u.skipped);
