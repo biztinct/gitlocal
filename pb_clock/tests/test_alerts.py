@@ -74,8 +74,11 @@ class TestAlerts(AdmsCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows.state, 'open')
         self.assertEqual(rows.device_id, dev)
-        self.assertIn('has not called in since', rows.detail)
-        self.assertIn('09:44', rows.detail, "the time is the machine's local time")
+        # The label is computed lazily and formats old dates differently. Use
+        # the same clock as the watch instead of the day the suite is run.
+        with patch.object(fields.Datetime, 'now', return_value=WED_10):
+            self.assertIn('has not called in since', rows.detail)
+            self.assertIn('09:44', rows.detail, "the time is the machine's local time")
         self.watch(WED_10 + timedelta(minutes=15))
         self.assertEqual(len(self.alerts('silent')), 1, "one condition = one row")
         dev.last_seen_at = WED_10 + timedelta(minutes=20)
@@ -97,7 +100,8 @@ class TestAlerts(AdmsCase):
         rows = self.alerts('no_punches')
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows.day, fields.Date.to_date('2026-11-18'))
-        self.assertIn('06:30', rows.detail)
+        with patch.object(fields.Datetime, 'now', return_value=at):
+            self.assertIn('06:30', rows.detail)
         # a punch arrives → resolved
         dev.last_punch_at = at
         self.watch(at + timedelta(minutes=1))
