@@ -582,3 +582,48 @@ class TestRfitBudget(P3Case):
         req._refresh_budget()
         self.assertTrue(req._flag_budget())
         self.assertEqual(len(self._notes(req, 'No manager is recorded above')), 1)
+
+
+# =========================================================================
+#  E — the country's team is told at send-in (test 21)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitHandOff(P3Case):
+
+    def _todos(self, req, user, words):
+        return self.env['mail.activity'].sudo().search_count([
+            ('res_model', '=', 'pb.hiring.requisition'), ('res_id', '=', req.id),
+            ('user_id', '=', user.id), ('summary', 'like', words)])
+
+    def test_21_recruiter_and_lead_are_told_once(self):
+        self.env['pb.hiring.country.rule'].sudo().create({
+            'company_id': self.co.id, 'country_id': self.country.id,
+            'recruiter_id': self.recruiter.id, 'ta_lead_id': self.lead.id})
+        req = self._complete(self._role())
+        self.assertEqual(req.recruiter_id, self.recruiter)
+        req._ask(self.manager)
+        req.with_user(self.boss_user).sudo()._request_send_in(by_employee=self.manager)
+        self.assertEqual(self._todos(req, self.recruiter, 'New hiring request'), 1)
+        self.assertEqual(self._todos(req, self.lead, 'New hiring request'), 1)
+        self.assertTrue(req.handed_on)
+        self.assertFalse(req._hand_to_country_team(), 'a repeated call tells nobody')
+        self.assertEqual(self._todos(req, self.recruiter, 'New hiring request'), 1)
+        self.assertEqual(self._todos(req, self.lead, 'New hiring request'), 1)
+
+        # the recruiter sends it in themselves: only the lead is told
+        mine = self._complete(self._role(title='RFIT Second Role'))
+        self._facade(self.recruiter).act('submit', {'id': mine.id})
+        self.assertEqual(mine.request_state, 'sent_in')
+        self.assertEqual(self._todos(mine, self.recruiter, 'New hiring request'), 0)
+        self.assertEqual(self._todos(mine, self.lead, 'New hiring request'), 1)
+
+        # no rule for the country, nobody on the role
+        sg = self.env.ref('base.sg')
+        orphan = self._complete(self._role(title='RFIT Third Role', country_id=sg.id))
+        orphan.sudo().write({'recruiter_id': False})
+        orphan._ask(self.manager)
+        orphan.with_user(self.boss_user).sudo()._request_send_in(by_employee=self.manager)
+        self.assertFalse(orphan.recruiter_id)
+        self.assertEqual(self._todos(orphan, self.lead, 'Choose a recruiter for RFIT Third Role'), 1)
+        self.assertTrue(self.env['pb.hiring']._row(orphan)['no_recruiter'])
+        self.assertFalse(self.env['pb.hiring']._row(req)['no_recruiter'])

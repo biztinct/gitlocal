@@ -74,5 +74,7 @@ from . import workflow_contract
 from . import stage_add
 # RFIT F1 (RF-D2): sign-offs that never hold an offer.
 from . import signoff_advisory
+# RFIT F1: what the changed rules add to the screens' payloads.
+from . import rules_rfit
 # RFIT F1 (RF-D1): the one lock. LAST, so its `hr.applicant.write` runs first.
 from . import interview_lock

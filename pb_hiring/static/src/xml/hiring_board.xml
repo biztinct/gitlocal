@@ -294,6 +294,8 @@
                   <t t-esc="row.request_label"/><t t-if="row.reminded_ago"> · <t t-esc="row.reminded_ago"/></t>
                 </span>
                 <span t-if="row.is_confidential" class="pbim-badge pbhr-reqchip is-rose"><t t-out="ic('eyeOff',12)"/> Confidential</span>
+                <!-- RFIT F1 (RF-D5): sent in, and no rule named a recruiter -->
+                <span t-if="row.no_recruiter" class="pbim-badge pbhr-reqchip is-amber" title="No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."><t t-out="ic('userX',12)"/> No recruiter yet</span>
                 <span class="pbim-badge pbhr-budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
                   <t t-out="ic(budgetIcon(row.budget_status),13)"/>
                   <t t-if="row.budget_status === 'over' and !row.money_locked">

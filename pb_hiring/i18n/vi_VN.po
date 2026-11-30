@@ -16826,6 +16826,7 @@ msgstr "Vị trí đã có trên trang tuyển dụng và %(n)s %(word)s cho tra
 #. odoo-python
 #: code:addons/pb_hiring/models/posting.py:0
 #: code:addons/pb_hiring/models/requisition.py:0
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "%(n)s %(word)s"
 msgstr "%(n)s %(word)s"
 
@@ -16869,6 +16870,7 @@ msgstr "tin tuyển dụng"
 #. odoo-python
 #: code:addons/pb_hiring/models/posting.py:0
 #: code:addons/pb_hiring/models/requisition.py:0
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "person"
 msgstr "người"
 
@@ -16877,6 +16879,7 @@ msgstr "người"
 #: code:addons/pb_hiring/models/posting.py:0
 #: code:addons/pb_hiring/models/requisition.py:0
 #: code:addons/pb_hiring/models/requisition_approval.py:0
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "people"
 msgstr "người"
 
@@ -21332,3 +21335,51 @@ msgstr "Dự kiến %(asked)s, ngân sách phòng ban còn %(base)s: vượt %(o
 #: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "No manager is recorded above %s, so only the budget people were told."
 msgstr "Không có quản lý nào được ghi nhận phía trên %s, nên chỉ những người theo dõi ngân sách được báo."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "this country"
+msgstr "quốc gia này"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Choose a recruiter for %(role)s — no one is set for %(country)s"
+msgstr "Chọn chuyên viên tuyển dụng cho %(role)s — chưa có ai phụ trách %(country)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "The request was sent in and no hiring rule names a recruiter for %s. Put somebody on the role, and add the country to Hiring set-up so the next one lands on a desk."
+msgstr "Yêu cầu đã được gửi nhưng không có quy tắc tuyển dụng nào chỉ định chuyên viên cho %s. Hãy giao vị trí cho một người, và thêm quốc gia này vào Thiết lập tuyển dụng để lần sau có người nhận ngay."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Sent in with no recruiter for %s. The talent lead was asked to choose one."
+msgstr "Đã gửi khi chưa có chuyên viên tuyển dụng cho %s. Trưởng nhóm tuyển dụng được nhờ chọn một người."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "New hiring request: %(role)s (%(country)s)"
+msgstr "Yêu cầu tuyển dụng mới: %(role)s (%(country)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "%(who)s sent it in. %(n)s to find."
+msgstr "%(who)s đã gửi. Cần tìm %(n)s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "No recruiter yet"
+msgstr "Chưa có chuyên viên tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."
+msgstr "Không có quy tắc tuyển dụng nào chỉ định chuyên viên cho quốc gia này. Trưởng nhóm tuyển dụng có việc cần làm là chọn một người."

@@ -316,6 +316,11 @@ class HiringRequestP3(models.Model):
         ondelete='set null')
     sent_in_by_id = fields.Many2one('res.users', string='Sent in by',
                                     copy=False, ondelete='set null')
+    # RFIT F1 (RF-D5): when this send-in was handed to the country's team.
+    # Cleared by every send-in, so a request sent in again after "not
+    # approved" is handed over again, and a repeated call is not.
+    handed_on = fields.Datetime(string='Handed to the country team on',
+                                copy=False, readonly=True)
     agreed_on = fields.Datetime(string='Agreed on', copy=False)
     not_approved_reason = fields.Text(string='Why it was not approved',
                                       copy=False)
@@ -866,6 +871,7 @@ class HiringRequestP3(models.Model):
             'sent_in_by_id': self.env.uid,
             'requested_by_id': rec.requested_by_id.id or manager.id or False,
             'not_approved_reason': False,
+            'handed_on': False,
         })
         self._refresh_budget(silent=True)
         if self._engine_managed():
@@ -874,9 +880,8 @@ class HiringRequestP3(models.Model):
             self._request_write('sent_in')
             self._after_approval_transition('sent_in')
         # Paperwork, each in its own savepoint.
-        self._leg('the recruiter on send-in', lambda: self._assign_recruiter(
-            tell=True))
-        self._leg('the sent-in email', self._tell_recruiter_sent_in)
+        # RFIT F1 (RF-D5): the country's recruiter and talent lead, once.
+        self._leg('the country hand-off', self._hand_to_country_team)
         self._leg('the budget flag at send-in', self._flag_budget)
         self._log_role(self._send_in_summary(manager))
         return True
@@ -905,6 +910,68 @@ class HiringRequestP3(models.Model):
                  "wanted by %(when)s.", head=head, n=rec.headcount or 1,
                  title=rec.title or '', money=money,
                  when=rec.pb_target_close_date or '')
+
+    def _hand_to_country_team(self):
+        """RFIT F1 (REC-011, RF-D5): one hand-off per send-in.
+
+        The country's rule names the recruiter (written only when the role
+        has none) and the talent lead. Both get a to-do ALWAYS — the recruiter
+        unless they sent it in themselves, the lead even then — and the
+        existing emails go only while hiring emails are on. The legacy
+        "recruiter's manager" stands in only where the rule names no lead.
+        No rule and no recruiter: nobody is written onto the role, and every
+        talent lead gets one to-do to choose somebody.
+        """
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.handed_on:
+            return False
+        rule = self._apply_country_rule()
+        country = (rec.country_id or rec.company_id.country_id).name \
+            or _('this country')
+        sender = self.env.user
+        told = self.env['res.users']
+        mails = flag(self.env, P_NOTIFY_MAIL)
+        if not rec.recruiter_id:
+            summary = _("Choose a recruiter for %(role)s — no one is set for "
+                        "%(country)s", role=rec.title or '', country=country)
+            note = _("The request was sent in and no hiring rule names a "
+                     "recruiter for %s. Put somebody on the role, and add the "
+                     "country to Hiring set-up so the next one lands on a "
+                     "desk.", country)
+            for user in self._talent_leads():
+                if _todo(self, user, summary, note):
+                    told |= user
+            self._log_role(_("Sent in with no recruiter for %s. The talent "
+                             "lead was asked to choose one.", country))
+        else:
+            summary = _("New hiring request: %(role)s (%(country)s)",
+                        role=rec.title or '', country=country)
+            note = _("%(who)s sent it in. %(n)s to find.",
+                     who=sender.name or '',
+                     n=_('%(n)s %(word)s', n=rec.headcount or 1,
+                         word=counted(rec.headcount or 1, _('person'),
+                                      _('people'))))
+            recruiter = rec.recruiter_id
+            if recruiter != sender:
+                _todo(self, recruiter, summary, note)
+                told |= recruiter
+                if mails:
+                    self._leg('the sent-in email', self._tell_recruiter_sent_in)
+            lead = rule.ta_lead_id if rule else self.env['res.users']
+            if not lead:
+                lead = (rule.recruiter_manager_id if rule else False) \
+                    or rec.recruiter_manager_id
+            if lead and lead not in told:
+                _todo(self, lead, summary, note)
+                told |= lead
+                if mails and lead.email:
+                    self._leg('the sent-in email to the lead', lambda: _mail(
+                        self, 'pb_hiring.mail_template_requisition_recruiter_manager',
+                        _email_of(lead)))
+        rec.with_context(tracking_disable=True).write(
+            {'handed_on': fields.Datetime.now()})
+        return told
 
     def _tell_recruiter_sent_in(self):
         self.ensure_one()

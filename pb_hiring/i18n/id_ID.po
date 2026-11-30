@@ -1532,3 +1532,69 @@ msgstr "Diharapkan %(asked)s, sisa anggaran departemen %(base)s: lebih %(over)s.
 #: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "No manager is recorded above %s, so only the budget people were told."
 msgstr "Tidak ada atasan yang tercatat di atas %s, jadi hanya pengawas anggaran yang diberi tahu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "this country"
+msgstr "negara ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Choose a recruiter for %(role)s — no one is set for %(country)s"
+msgstr "Pilih perekrut untuk %(role)s — belum ada yang ditetapkan untuk %(country)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "The request was sent in and no hiring rule names a recruiter for %s. Put somebody on the role, and add the country to Hiring set-up so the next one lands on a desk."
+msgstr "Permintaan sudah dikirim dan tidak ada aturan perekrutan yang menunjuk perekrut untuk %s. Tetapkan seseorang untuk peran ini, dan tambahkan negaranya di Pengaturan rekrutmen agar permintaan berikutnya langsung ada yang menangani."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Sent in with no recruiter for %s. The talent lead was asked to choose one."
+msgstr "Dikirim tanpa perekrut untuk %s. Talent lead diminta memilih satu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "New hiring request: %(role)s (%(country)s)"
+msgstr "Permintaan perekrutan baru: %(role)s (%(country)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "%(who)s sent it in. %(n)s to find."
+msgstr "%(who)s mengirimnya. %(n)s yang dicari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "%(n)s %(word)s"
+msgstr "%(n)s %(word)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "person"
+msgstr "orang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "people"
+msgstr "orang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "No recruiter yet"
+msgstr "Belum ada perekrut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."
+msgstr "Tidak ada aturan perekrutan yang menunjuk perekrut untuk negara ini. Talent lead punya tugas untuk memilih satu."

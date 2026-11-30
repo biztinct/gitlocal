@@ -821,11 +821,15 @@ class PbHiringRequisition(models.Model):
             except Exception:           # noqa: BLE001
                 _logger.warning('pb_hiring: the notice to %s did not go out',
                                 user.login, exc_info=True)
-        if self.recruiter_id:
+        summary = _('Start hiring: %s', self.title)
+        # RFIT F1: never two "Start hiring" to-dos for the same person.
+        if self.recruiter_id and not self.env['mail.activity'].sudo().search_count([
+                ('res_model', '=', self._name), ('res_id', '=', self.id),
+                ('user_id', '=', self.recruiter_id.id), ('summary', '=', summary)]):
             try:
                 self.sudo().activity_schedule(
                     'mail.mail_activity_data_todo',
-                    summary=_('Start hiring: %s', self.title),
+                    summary=summary,
                     note=_("%(who)s needs this role filled. %(count)s to find.",
                            who=self._person(self.requested_by_id).name
                            or self.department_id.name or '',
