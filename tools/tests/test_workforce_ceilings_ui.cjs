@@ -19,7 +19,7 @@ const tick=()=>new Promise(r=>w.setTimeout(r,35));
  const templates=read('pb_workforce_workspace/static/src/ceilings.xml');
  const app=new o.App(built,{templates});app.addTemplates(read('pb_wf_kit/static/src/xml/wf_kit.xml'));await app.mount(w.document.getElementById('app'));
  const button=s=>[...w.document.querySelectorAll('button')].find(b=>b.textContent.trim()===s);
- assert.equal(w.document.querySelectorAll('.pboc-card').length,6);assert(w.document.body.textContent.includes('Using default limits'));
+ assert.equal(w.document.querySelectorAll('.pbwceil-card').length,6);assert(w.document.body.textContent.includes('Using default limits'));
  button('Edit limits').click();await tick();assert(w.document.querySelector('[role="dialog"]'));
  const change=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('input',{bubbles:true}));};
  change(w.document.querySelector('input[type=number]'),'-1');w.document.querySelector('form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();
