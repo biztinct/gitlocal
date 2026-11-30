@@ -67,9 +67,10 @@
                     <button name="action_request_documents" type="object"
                             string="Ask for their papers"
                             invisible="state in ('draft', 'joined', 'declined', 'refused')"/>
+                    <field name="pb_advisory" invisible="1"/>
                     <button name="action_send_to_candidate" type="object"
                             string="Send it to them" class="btn-primary"
-                            invisible="state != 'hr_ok'"/>
+                            invisible="state != 'hr_ok' and not (pb_advisory and state in ('draft', 'submitted', 'manager_ok'))"/>
                     <button name="action_close" type="object"
                             string="They have joined" class="btn-primary"
                             invisible="state != 'signed'"/>

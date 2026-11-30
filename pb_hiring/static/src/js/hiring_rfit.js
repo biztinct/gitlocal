@@ -27,6 +27,7 @@ patch(PbHiringBoard.prototype, {
     setup() {
         super.setup(...arguments);
         this.state.rfLock = null;
+        this.state.rfSendAsk = null;
         useExternalListener(window, "keydown", (ev) => this.rfKey(ev), { capture: true });
     },
 
@@ -158,5 +159,35 @@ patch(PbHiringBoard.prototype, {
         } else {
             await this.act("no_show", { interview_id: interviewId, by: answer });
         }
+    },
+
+    // ------------------------------------- sign-offs that never hold (B)
+    /** Lines stay editable until the offer goes when sign-offs are advisory
+     *  (the sign-off is asked again on the next send). */
+    rfLinesOpen(offer) {
+        if (!offer || offer.money_locked) { return false; }
+        if (offer.state === "draft") { return true; }
+        return !!offer.advisory && ["submitted", "manager_ok", "hr_ok"].includes(offer.state);
+    },
+
+    /** Send asks once — in words — when the sign-off is open or objected. */
+    rfSendOffer(offer) {
+        if (offer && offer.send_question) {
+            this.state.rfSendAsk = { offer_id: offer.id, text: offer.send_question };
+            return;
+        }
+        return this.sendOffer(false);
+    },
+
+    async rfSendConfirmed() {
+        this.state.rfSendAsk = null;
+        await this.sendOffer(true);
+    },
+
+    colEmptyText(col) {
+        if (col.key === "offer" && this.board.signoff_advisory) {
+            return _t("The person you want to make an offer to. Sign-offs are recorded; they never hold the offer.");
+        }
+        return super.colEmptyText(col);
     },
 });

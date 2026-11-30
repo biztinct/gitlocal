@@ -7148,6 +7148,7 @@ msgstr "đã ký, được lưu vào hồ sơ của họ"
 #: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
 #: code:addons/pb_hiring/models/pb_hiring_a3.py:0
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "Not yet"
 msgstr "Chưa"
 
@@ -11760,6 +11761,7 @@ msgstr "Mất ở bước này"
 #. odoo-python
 #: code:addons/pb_hiring/models/analytics_p6.py:0
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
 msgid "Turned down"
 msgstr "Từ chối"
 
@@ -13236,6 +13238,7 @@ msgstr "Trưởng phòng nhân sự"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/facade_p3.py:0
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
 msgid "Sent back"
 msgstr "Đã trả lại"
 
@@ -13779,6 +13782,7 @@ msgstr "Đã chia sẻ trước đây"
 #. odoo-python
 #: code:addons/pb_hiring/models/facade_p4.py:0
 #: code:addons/pb_hiring/models/joining_p6.py:0
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
 msgid "Somebody"
 msgstr "Ai đó"
 
@@ -21091,3 +21095,177 @@ msgstr "Ứng viên phải chờ đến khi buổi phỏng vấn gần nhất c�
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 msgid "Attended, candidate didn't come or interviewer didn't come. The only lock in Hiring."
 msgstr "Đã tham dự, ứng viên không đến hoặc người phỏng vấn không đến. Đây là khoá duy nhất trong Tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "You are not allowed to perform this approval step."
+msgstr "Bạn không được phép thực hiện bước duyệt này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %s agreed as the hiring manager."
+msgstr "Đã ghi nhận ý kiến: %s đồng ý với tư cách quản lý tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %s agreed. The next person on the route is asked now."
+msgstr "Đã ghi nhận ý kiến: %s đồng ý. Người tiếp theo trong quy trình đang được hỏi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent back: %s"
+msgstr "Đã trả lại: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: agreed by %s. The offer had already gone to the candidate."
+msgstr "Đã ghi nhận ý kiến: %s đồng ý. Lời mời đã được gửi cho ứng viên trước đó."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %(who)s objected. %(note)s The offer stays with the candidate."
+msgstr "Đã ghi nhận ý kiến: %(who)s phản đối. %(note)s Lời mời vẫn ở chỗ ứng viên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected to the offer for %(cand)s"
+msgstr "%(who)s phản đối lời mời cho %(cand)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected to the offer for %(cand)s: %(note)s"
+msgstr "%(who)s phản đối lời mời cho %(cand)s: %(note)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "no reason given"
+msgstr "không nêu lý do"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The offer changed after its sign-off, so it is asked again on this version."
+msgstr "Lời mời đã thay đổi sau khi được cho ý kiến, nên ý kiến được hỏi lại trên phiên bản này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent with the sign-off agreed."
+msgstr "Đã gửi, với ý kiến đồng ý."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent while the sign-off is open (%s). It is recorded when it comes; it never takes the offer back."
+msgstr "Đã gửi khi ý kiến còn đang chờ (%s). Ý kiến được ghi lại khi có; nó không bao giờ rút lại lời mời."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "the people who sign it off"
+msgstr "những người cho ý kiến"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: asked about an earlier version"
+msgstr "Ý kiến: được hỏi trên phiên bản trước"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: waiting for %s"
+msgstr "Ý kiến: đang chờ %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed on an earlier version"
+msgstr "Ý kiến: đã đồng ý trên phiên bản trước"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed by %(who)s · %(when)s"
+msgstr "Ý kiến: %(who)s đồng ý · %(when)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed · %s"
+msgstr "Ý kiến: đã đồng ý · %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: objected by %s"
+msgstr "Ý kiến: %s phản đối"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: objected"
+msgstr "Ý kiến: phản đối"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sending it also asks for the sign-off, which is not given yet. Send anyway?"
+msgstr "Gửi đi cũng sẽ xin ý kiến, mà ý kiến chưa có. Vẫn gửi chứ?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The offer changed since the sign-off, so it will be asked again. Send anyway?"
+msgstr "Lời mời đã thay đổi sau khi có ý kiến, nên sẽ hỏi lại. Vẫn gửi chứ?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected: %(note)s. Send anyway?"
+msgstr "%(who)s phản đối: %(note)s. Vẫn gửi chứ?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off is still open (waiting for %s). Send anyway?"
+msgstr "Ý kiến vẫn đang chờ (chờ %s). Vẫn gửi chứ?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The hiring request for this role is not agreed yet (%s). That is recorded; it does not hold the offer."
+msgstr "Yêu cầu tuyển dụng cho vị trí này chưa được đồng ý (%s). Điều đó được ghi lại; nó không giữ lời mời lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+msgid "The person you want to make an offer to. Sign-offs are recorded; they never hold the offer."
+msgstr "Người bạn muốn gửi lời mời. Các ý kiến được ghi lại; chúng không bao giờ giữ lời mời lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Send anyway"
+msgstr "Vẫn gửi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Sign-offs are recorded, they never hold an offer"
+msgstr "Các ý kiến được ghi lại, chúng không bao giờ giữ lời mời lại"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Off: an offer waits until the request and the offer are agreed."
+msgstr "Tắt: lời mời phải chờ đến khi yêu cầu và lời mời được đồng ý."

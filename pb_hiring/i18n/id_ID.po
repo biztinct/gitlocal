@@ -1271,3 +1271,201 @@ msgstr "Kandidat menunggu sampai wawancara terakhirnya punya hasil"
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 msgid "Attended, candidate didn't come or interviewer didn't come. The only lock in Hiring."
 msgstr "Hadir, kandidat tidak datang, atau pewawancara tidak datang. Satu-satunya kunci di Rekrutmen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "You are not allowed to perform this approval step."
+msgstr "Anda tidak diizinkan melakukan langkah persetujuan ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %s agreed as the hiring manager."
+msgstr "Persetujuan dicatat: %s setuju sebagai manajer perekrutan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %s agreed. The next person on the route is asked now."
+msgstr "Persetujuan dicatat: %s setuju. Orang berikutnya dalam alur sekarang diminta."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent back: %s"
+msgstr "Dikembalikan: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent back"
+msgstr "Dikembalikan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Turned down"
+msgstr "Ditolak"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: agreed by %s. The offer had already gone to the candidate."
+msgstr "Persetujuan dicatat: disetujui oleh %s. Penawaran sudah lebih dulu dikirim ke kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %(who)s objected. %(note)s The offer stays with the candidate."
+msgstr "Persetujuan dicatat: %(who)s keberatan. %(note)s Penawaran tetap di tangan kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected to the offer for %(cand)s"
+msgstr "%(who)s keberatan atas penawaran untuk %(cand)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected to the offer for %(cand)s: %(note)s"
+msgstr "%(who)s keberatan atas penawaran untuk %(cand)s: %(note)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "no reason given"
+msgstr "tanpa alasan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The offer changed after its sign-off, so it is asked again on this version."
+msgstr "Penawaran berubah setelah disetujui, jadi persetujuan diminta lagi untuk versi ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent with the sign-off agreed."
+msgstr "Dikirim dengan persetujuan sudah diberikan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent while the sign-off is open (%s). It is recorded when it comes; it never takes the offer back."
+msgstr "Dikirim saat persetujuan masih terbuka (%s). Persetujuan dicatat saat datang; tidak pernah menarik kembali penawaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "the people who sign it off"
+msgstr "orang yang menyetujuinya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: asked about an earlier version"
+msgstr "Persetujuan: diminta untuk versi sebelumnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: waiting for %s"
+msgstr "Persetujuan: menunggu %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed on an earlier version"
+msgstr "Persetujuan: disetujui untuk versi sebelumnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed by %(who)s · %(when)s"
+msgstr "Persetujuan: disetujui oleh %(who)s · %(when)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed · %s"
+msgstr "Persetujuan: disetujui · %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: objected by %s"
+msgstr "Persetujuan: %s keberatan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: objected"
+msgstr "Persetujuan: keberatan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sending it also asks for the sign-off, which is not given yet. Send anyway?"
+msgstr "Mengirimnya juga meminta persetujuan, yang belum diberikan. Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The offer changed since the sign-off, so it will be asked again. Send anyway?"
+msgstr "Penawaran berubah sejak disetujui, jadi persetujuan akan diminta lagi. Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected: %(note)s. Send anyway?"
+msgstr "%(who)s keberatan: %(note)s. Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Somebody"
+msgstr "Seseorang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off is still open (waiting for %s). Send anyway?"
+msgstr "Persetujuan masih terbuka (menunggu %s). Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The hiring request for this role is not agreed yet (%s). That is recorded; it does not hold the offer."
+msgstr "Permintaan perekrutan untuk peran ini belum disetujui (%s). Itu dicatat; tidak menahan penawaran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+msgid "The person you want to make an offer to. Sign-offs are recorded; they never hold the offer."
+msgstr "Orang yang ingin Anda beri penawaran. Persetujuan dicatat; tidak pernah menahan penawaran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Not yet"
+msgstr "Belum"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Send anyway"
+msgstr "Tetap kirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Sign-offs are recorded, they never hold an offer"
+msgstr "Persetujuan dicatat, tidak pernah menahan penawaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Off: an offer waits until the request and the offer are agreed."
+msgstr "Mati: penawaran menunggu sampai permintaan dan penawaran disetujui."

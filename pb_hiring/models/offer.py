@@ -610,7 +610,7 @@ class PbHiringOffer(models.Model):
         why_not = self.requisition_id.sudo()._offer_block_reason()
         if why_not:
             raise UserError(why_not)
-        if self.state not in ('hr_ok', 'sent'):
+        if self.state not in self._pb_send_states():
             raise UserError(_(
                 "An offer goes to the candidate once it has been agreed. "
                 "This one is “%s”.",
@@ -635,6 +635,16 @@ class PbHiringOffer(models.Model):
             "Offer sent to %(who)s%(note)s.", who=self.candidate_name or '',
             note=_(' before every document was in') if not ok else ''))
         return True
+
+    def _pb_line_edit_states(self):
+        """Where the offer's lines may still change. Draft only — unless
+        sign-offs are advisory, when RFIT F1 re-asks on the next send."""
+        return ('draft',)
+
+    def _pb_send_states(self):
+        """The states an offer may be sent to the candidate from. RFIT F1
+        widens this when sign-offs are advisory (RF-D2)."""
+        return ('hr_ok', 'sent')
 
     def _mail(self, xmlid, to, with_pdf=False):
         """One mail, addressed EXPLICITLY (R6)."""

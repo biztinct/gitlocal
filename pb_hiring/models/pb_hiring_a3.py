@@ -337,6 +337,10 @@ class PbHiringA3(models.AbstractModel):
             'ready': True,
             # RECRUIT P3 — the one hard rule, said before it is hit.
             'offer_block_reason': req._offer_block_reason(),
+            # RFIT F1 (RF-D2): when sign-offs are advisory, the request's
+            # state is said as information instead.
+            'offer_signoff_note': req._offer_signoff_note()
+            if offer and offer.pb_advisory else '',
             'applicant_id': applicant.id,
             'candidate': applicant.sudo().partner_name or '',
             'chips': chips,
@@ -559,7 +563,7 @@ class PbHiringA3(models.AbstractModel):
         # asked for. Found live on 2026-09-15 by changing an allowance after
         # the hiring manager had agreed it. Refusing the edit at the door is
         # the same rule said at the moment a person can still act on it.
-        if offer.state != 'draft':
+        if offer.state not in offer._pb_line_edit_states():
             raise UserError(_(
                 "This offer has been sent for sign-off, and the numbers are "
                 "what somebody is agreeing to. Ask whoever it is waiting on "

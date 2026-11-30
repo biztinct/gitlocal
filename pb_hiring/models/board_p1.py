@@ -39,7 +39,8 @@ from odoo.tools import html2plaintext
 
 from .hiring_common import (
     GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_CANDIDATE_MAIL,
-    P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, SCREEN_TAGS, as_id, flag, leg,
+    P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, P_SIGNOFF_ADVISORY, SCREEN_TAGS,
+    as_id, flag, leg,
 )
 from .journey import ALWAYS_ON, FAMILY, HIDDEN_BY_DEFAULT, OUTCOMES
 
@@ -61,6 +62,8 @@ SWITCHES = {
     'line_managers_move': P_LINE_MANAGERS_MOVE,
     # RFIT F1 (RF-D1): the one lock in Hiring.
     'interview_lock': P_INTERVIEW_LOCK,
+    # RFIT F1 (RF-D2): sign-offs are recorded and never hold an offer.
+    'signoff_advisory': P_SIGNOFF_ADVISORY,
 }
 
 
@@ -663,6 +666,8 @@ class PbHiringBoardP1(models.AbstractModel):
             'show_money': self._can_recruit(req),
             'request_agreed': request_agreed,
             'offer_block_reason': req._offer_block_reason(),
+            # RFIT F1 (RF-D2): sign-offs are recorded, they never hold.
+            'signoff_advisory': flag(self.env, P_SIGNOFF_ADVISORY),
             'total': len(cards),
             'capped': len(cards) >= BOARD_CANDIDATES,
             'activity': self._safe(lambda: self._role_activity(req), default=[]),
@@ -1064,7 +1069,8 @@ class PbHiringBoardP1(models.AbstractModel):
             'departments': self._safe(lambda: self._departments(co_ids), default=[]),
             'countries': self.env['res.country'].sudo().search_read([], ['name']),
             'switches': {'candidate_mail': mail_on, 'line_managers_move': lm_on,
-                         'interview_lock': flag(self.env, P_INTERVIEW_LOCK)},
+                         'interview_lock': flag(self.env, P_INTERVIEW_LOCK),
+                         'signoff_advisory': flag(self.env, P_SIGNOFF_ADVISORY)},
             'cards': cards,
         }
 

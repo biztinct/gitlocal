@@ -242,6 +242,7 @@
                 <td>
                   <span class="pbhr-p9-pill" t-att-class="'is-' + stepTone(orow)" t-esc="orow.state_label"/>
                   <span t-if="orow.waiting_mine" class="pbhr-p9-pill is-mine"><t t-out="ic('userCheck',11)"/> waiting on you</span>
+                  <span t-if="orow.advisory and orow.signoff and orow.signoff.label" class="pbhr-rf-signoff" t-att-class="'is-' + orow.signoff.tone" t-esc="orow.signoff.label"/>
                 </td>
                 <td>
                   <span t-if="orow.docreq" class="pbhr-p9-fact" t-att-class="{ 'is-amber': orow.docreq.overdue, 'is-green': orow.docreq.state === 'complete' }">

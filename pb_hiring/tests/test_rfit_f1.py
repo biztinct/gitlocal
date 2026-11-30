@@ -246,3 +246,251 @@ class TestRfitLock(RfitCase):
             [('rule_id', '=', rule.id)], order='id desc', limit=1)
         self.assertIn('has no result yet', run.result)
         self.assertEqual(self.applicant.stage_id.pb_key, 'shortlist')
+
+
+# =========================================================================
+#  B — sign-offs that never hold an offer (tests 11–17)
+# =========================================================================
+class RfitOfferCase(TransactionCase):
+    """A fresh company with the offer route seeded (hiring manager, then the
+    Head of HR seat), so the engine path is the one under test."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        env = cls.env
+        cls.co = env['res.company'].create({'name': 'RFIT Offer Company',
+                                            'email': 'hiring@rfit-offer.example'})
+        Users = env['res.users'].with_context(no_reset_password=True)
+
+        def user(login, groups):
+            return Users.create({
+                'name': login.split('@')[0].replace('.', ' ').title(),
+                'login': login, 'email': login,
+                'company_id': cls.co.id, 'company_ids': [(6, 0, [cls.co.id])],
+                'group_ids': [(6, 0, [env.ref(g).id for g in groups])]})
+        cls.recruiter = user('rfit.offer.rec@example.com',
+                             ['base.group_user', 'pb_hiring.group_hiring_user'])
+        cls.hr = user('rfit.offer.hr@example.com', ['base.group_user'])
+        cls.boss_user = user('rfit.offer.boss@example.com', ['base.group_user'])
+        cls.outsider = user('rfit.offer.out@example.com', ['base.group_user'])
+        Emp = env['hr.employee'].sudo()
+        cls.manager = Emp.create({'name': 'RFIT Hiring Manager', 'company_id': cls.co.id,
+                                  'user_id': cls.boss_user.id,
+                                  'work_email': 'rfit.offer.boss@example.com'})
+        cls.dept = env['hr.department'].sudo().create({'name': 'RFIT Offer Team',
+                                                       'company_id': cls.co.id})
+        role = env['biz.approval.role'].sudo().search([('key', '=', 'hr_lead')], limit=1)
+        Resp = env['biz.approval.responsibility'].sudo().with_context(active_test=False)
+        held = Resp.search([('company_id', '=', cls.co.id), ('role_id', '=', role.id),
+                            ('scope_key', '=', '')])
+        if held:
+            held.write({'user_id': cls.hr.id, 'backup_user_id': False, 'active': True})
+        else:
+            Resp.create({'company_id': cls.co.id, 'role_id': role.id, 'scope_key': '',
+                         'scope_label': cls.co.name, 'user_id': cls.hr.id,
+                         'date_from': fields.Date.today() - timedelta(days=1)})
+        env['pb.hiring.offer']._approval_seed_default(cls.co)
+
+    def setUp(self):
+        super().setUp()
+        ICP = self.env['ir.config_parameter'].sudo()
+        ICP.set_param('pb_hiring.signoff_advisory', '1')
+        ICP.set_param('pb_hiring.offer_mail', '1')
+        ICP.set_param('pb_hiring.docreq_trigger', 'on_accept')
+        ICP.set_param('pb_hiring.interview_lock', '1')
+        self.env['hr.recruitment.stage']._ensure_journey_stages()
+        self.job = self.env['hr.job'].sudo().create({
+            'name': 'RFIT Offer Role', 'company_id': self.co.id,
+            'department_id': self.dept.id})
+        self.req = self.env['pb.hiring.requisition'].sudo().create({
+            'title': 'RFIT Offer Role', 'department_id': self.dept.id,
+            'company_id': self.co.id, 'requested_by_id': self.manager.id,
+            'recruiter_id': self.recruiter.id, 'headcount': 1,
+            'budget_cost': 100.0, 'requirements': 'Able to do the job.',
+            'job_id': self.job.id, 'state': 'open', 'request_state': 'writing',
+            'opened_on': fields.Date.today() - timedelta(days=10)})
+        self.applicant = self.env['hr.applicant'].sudo().create({
+            'partner_name': 'RFIT Offer Candidate',
+            'email_from': 'rfit.offer.candidate@example.com',
+            'job_id': self.job.id, 'company_id': self.co.id,
+            'pb_requisition_id': self.req.id})
+        self.req.sudo().write({'selected_applicant_id': self.applicant.id})
+
+    def _offer(self):
+        bgv = self.env['pb.hiring.bgv'].open_for(self.req.id)
+        bgv.item_ids.sudo().write({'result': 'ok'})
+        bgv.invalidate_recordset(['state', 'pending_count', 'flag_count'])
+        offer = self.env['pb.hiring.offer'].with_company(self.co).draft_for(self.req.id)
+        for name, amount in (('Basic pay', 25000000.0), ('Allowance', 2000000.0)):
+            offer.action_add_line({'name': name, 'kind': 'earning',
+                                   'amount': amount, 'period': 'monthly'})
+        offer.invalidate_recordset(['monthly_total', 'annual_total'])
+        return offer
+
+    def _facade(self, user=None):
+        return self.env['pb.hiring'].with_user(user or self.recruiter).with_company(self.co)
+
+    def _send(self, offer, user=None, force=True):
+        return self._facade(user).act('send_offer', {'offer_id': offer.id, 'force': force})
+
+    def _decide_all(self, offer, action='approve', note='RFIT says so'):
+        """Every open step, decided by whoever holds its seat."""
+        Engine = self.env['biz.approval.engine']
+        for _turn in range(6):
+            request = offer.sudo().approval_request_id
+            if not request or request.state not in ('pending', 'blocked'):
+                return request
+            step = request.step_ids.filtered(lambda s: s.status == 'active').sorted('sequence')[:1]
+            seat = step.seat_ids.filtered(lambda s: s.status == 'open')[:1]
+            self.assertTrue(seat, 'a step with nobody to decide it')
+            Engine.with_user(seat.acting_user_id).with_company(self.co).decide(
+                request.id, step.key, action, note)
+            offer.invalidate_recordset()
+            if action != 'approve':
+                return request
+        return offer.sudo().approval_request_id
+
+    def _todos(self, offer, user):
+        return self.env['mail.activity'].sudo().search([
+            ('res_model', '=', 'pb.hiring.offer'), ('res_id', '=', offer.id),
+            ('user_id', '=', user.id)])
+
+    def tearDown(self):
+        try:
+            self.env['mail.mail'].sudo().search(
+                [('state', '=', 'outgoing')]).write({'state': 'cancel'})
+        except Exception:               # noqa: BLE001
+            pass
+        super().tearDown()
+
+
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitSignoffs(RfitOfferCase):
+
+    def test_11_advisory_off_keeps_the_old_rules(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_hiring.signoff_advisory', '0')
+        offer = self._offer()
+        with self.assertRaises(UserError):
+            offer.action_send_to_candidate()          # request not agreed
+        self.req.sudo().write({'request_state': 'agreed'})
+        with self.assertRaises(UserError):
+            offer.action_send_to_candidate()          # offer not agreed
+        self.assertEqual(offer.state, 'draft')
+        self.assertTrue(self.req._offer_block_reason() == '')
+
+    def test_12_advisory_send_from_draft_asks_and_sends(self):
+        self.assertTrue(self.env['pb.hiring.offer']._fields.get('signoff_state'))
+        offer = self._offer()
+        self.assertEqual(self.req.request_state, 'writing')
+        self._send(offer)
+        self.assertEqual(offer.state, 'sent')
+        self.assertEqual(offer.signoff_state, 'waiting')
+        request = offer.sudo().approval_request_id
+        self.assertTrue(request, 'the sign-off was asked')
+        self.assertIn(request.state, ('pending', 'blocked'))
+        seats = request.step_ids.filtered(lambda s: s.status == 'active').seat_ids
+        self.assertIn(self.boss_user, seats.mapped('acting_user_id'))
+        chip = offer._pb_signoff_chip()
+        self.assertEqual(chip['tone'], 'waiting')
+        self.assertIn(self.boss_user.name, chip['label'])
+
+    def test_13_agreed_after_sending_stays_sent(self):
+        offer = self._offer()
+        self._send(offer)
+        letter = offer.attachment_id
+        request = self._decide_all(offer)
+        self.assertEqual(request.state, 'applied')
+        self.assertEqual(offer.state, 'sent')
+        self.assertEqual(offer.signoff_state, 'agreed')
+        self.assertEqual(offer.signoff_by_id, self.hr)
+        self.assertEqual(offer.attachment_id, letter, 'no second letter')
+        self.assertFalse(self._todos(offer, self.recruiter).filtered(
+            lambda a: (a.summary or '').startswith('Send the offer')))
+
+    def test_14_objected_after_sending_stays_sent(self):
+        offer = self._offer()
+        self._send(offer)
+        request = self._decide_all(offer, action='reject', note='Too high for the band')
+        self.assertEqual(request.state, 'rejected')
+        self.assertEqual(offer.state, 'sent')
+        self.assertEqual(offer.signoff_state, 'objected')
+        self.assertIn('Too high', offer.signoff_note)
+        todo = self._todos(offer, self.recruiter).filtered(
+            lambda a: 'objected' in (a.summary or ''))
+        self.assertTrue(todo)
+        self.assertIn('Too high', todo.note or '')
+
+    def test_15_esign_prepare_and_send_from_submitted(self):
+        import hashlib
+        import json
+        from unittest.mock import Mock, patch
+        from ..services.connection_crypto import encrypt
+        offer = self._offer()
+        offer.action_submit()
+        self.assertEqual(offer.state, 'submitted')
+        Conn = self.env['pb.hiring.connection'].with_company(self.co)
+        conn = Conn._for_company('docusign', self.co) or Conn.create({'provider': 'docusign'})
+        conn.write({'enabled': True, 'check_ok': True,
+                    'settings': {'environment': 'demo', 'client_id': 'client',
+                                 'user_id': 'sender', 'account_id': 'account'},
+                    'credentials': encrypt(self.env, json.dumps({'hmac_key': 'test-hmac'}))})
+        raw = b'%PDF-1.4\nRFIT offer\n%%EOF'
+        attachment = self.env['ir.attachment'].create({
+            'name': 'rfit.pdf', 'raw': raw, 'res_model': offer._name,
+            'res_id': offer.id, 'mimetype': 'application/pdf'})
+        offer.sudo().write({'attachment_id': attachment.id})
+        self.env['ir.config_parameter'].sudo().set_param(
+            'web.base.url', 'https://payobook.example.invalid')
+        with patch.object(type(conn), '_ds_http', side_effect=[
+                Mock(json=lambda: {'envelopes': []}),
+                Mock(json=lambda: {'envelopeId': 'envelope'})]):
+            offer.action_prepare_esign()
+        self.assertEqual(offer.pb_envelope_id, 'envelope')
+        self.assertEqual(offer.pb_sign_hash, hashlib.sha256(raw).hexdigest())
+        doc = {'envelopeId': 'envelope', 'status': 'created',
+               'customFields': {'textCustomFields': [
+                   {'name': 'payobook_reference', 'value': offer._sign_reference()},
+                   {'name': 'payobook_pdf_sha256', 'value': offer.pb_sign_hash}]},
+               'recipients': {'signers': [{
+                   'recipientId': '1', 'email': offer.candidate_email, 'routingOrder': '1',
+                   'status': 'created',
+                   'tabs': {'signHereTabs': [{'documentId': '1', 'optional': 'false'}]}}]},
+               'envelopeDocuments': [{'documentId': '1', 'type': 'content'}]}
+        offer.pb_sign_reviewed = True
+        with patch.object(type(conn), '_ds_http', return_value=Mock(json=lambda: doc)):
+            offer.action_send_esign()
+        self.assertEqual(offer.state, 'sent')
+        self.assertEqual(offer.pb_sign_status, 'pending')
+        self.assertIn(offer.sudo().approval_request_id.state, ('pending', 'blocked'),
+                      'sending never withdraws the sign-off')
+
+    def test_16_changed_after_agreement_reads_earlier_version_and_reasks(self):
+        offer = self._offer()
+        offer.action_submit()
+        self._decide_all(offer)
+        self.assertEqual((offer.state, offer.signoff_state), ('hr_ok', 'agreed'))
+        line = offer.line_ids[:1]
+        self._facade().act('offer_line', {'offer_id': offer.id, 'line_id': line.id,
+                                          'name': line.name, 'amount': 31000000.0})
+        offer.invalidate_recordset()
+        chip = offer._pb_signoff_chip()
+        self.assertTrue(chip['stale'])
+        self.assertEqual(chip['label'], 'Sign-off: agreed on an earlier version')
+        self.assertIn('asked again', offer._pb_send_question())
+        first = offer.sudo().approval_request_id
+        self._send(offer)
+        self.assertEqual(offer.state, 'sent')
+        self.assertEqual(offer.signoff_state, 'waiting')
+        self.assertNotEqual(offer.sudo().approval_request_id, first)
+
+    def test_17_who_may_send_and_the_email_rule_stay(self):
+        offer = self._offer()
+        with self.assertRaises((AccessError, UserError)):
+            self._send(offer, user=self.outsider)
+        self.assertEqual(offer.state, 'draft')
+        self.applicant.sudo().write({'email_from': False})
+        offer.invalidate_recordset()
+        with self.assertRaises(UserError):
+            self._send(offer)
+        self.assertNotEqual(offer.state, 'sent')

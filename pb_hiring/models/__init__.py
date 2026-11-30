@@ -72,5 +72,7 @@ from . import filters_w3   # FILTER W3 — the four Hiring lists on the shared f
 from . import workflow_contract
 # WF2 P3b (D10): a talent lead adds a stage of their own (add-only).
 from . import stage_add
+# RFIT F1 (RF-D2): sign-offs that never hold an offer.
+from . import signoff_advisory
 # RFIT F1 (RF-D1): the one lock. LAST, so its `hr.applicant.write` runs first.
 from . import interview_lock
