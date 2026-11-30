@@ -17,10 +17,6 @@
       <div class="pbwceil-number pbwceil-unlimited" t-else=""><strong>No limit</strong></div>
       <p t-esc="p.help"/>
      </article></div>
-     <section class="pbwceil-explainer"><span class="pbwceil-icon" t-out="ic('sliders',22)"/><div><h2>How hours are split</h2><p>Payobook checks every enabled period. The smallest remaining allowance determines how much overtime fits within the limits.</p>
-      <div class="pbwceil-flow"><span>Recorded overtime</span><t t-out="ic('arrowRight',16)"/><b>Regular overtime</b><span>+</span><b>Bonus hours above the limits</b></div>
-      <p>Submitted and approved regular overtime uses the allowance. Approval recalculates the split. Changing a limit does not rewrite existing approvals or automatically pay bonus hours.</p>
-     </div></section>
      <div class="pbwceil-bottom"><span><t t-out="ic('info',16)"/> A zero limit means that period is not enforced.</span><button class="pbim-btn ghost" t-on-click="load"><t t-out="ic('refresh',16)"/> Refresh</button></div>
     </t>
    </div>

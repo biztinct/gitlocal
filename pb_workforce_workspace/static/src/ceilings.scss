@@ -6,7 +6,7 @@
  h1 {font-size:26px;font-weight:750;letter-spacing:-.6px;margin:8px 0;}
  h2 {font-size:15px;font-weight:700;margin:0 0 6px;}
  p {font-size:13px;line-height:1.6;color:var(--pbim-muted,#64748B);margin:0;}
- .pbwceil-scope,.pbwceil-explainer {display:flex;align-items:flex-start;gap:16px;background:var(--pbim-surface,#fff);border:1px solid var(--pbim-line,#E2E8F0);border-radius:16px;padding:22px;}
+ .pbwceil-scope {display:flex;align-items:flex-start;gap:16px;background:var(--pbim-surface,#fff);border:1px solid var(--pbim-line,#E2E8F0);border-radius:16px;padding:22px;}
  .pbwceil-scope {align-items:center;}
  .pbwceil-scope>div {flex:1;}
  .pbwceil-icon {display:inline-flex;flex:none;border-radius:12px;padding:12px;background:var(--pbim-soft,#EDEAF8);color:var(--pbim-primary,#5A4BB0);}
@@ -20,8 +20,6 @@
  .pbwceil-number>span {font-size:12px;color:var(--pbim-muted,#64748B);}
  .pbwceil-unlimited strong {font-size:26px;color:var(--pbim-muted,#64748B);letter-spacing:-.5px;line-height:1.57;}
  .pbwceil-card p {font-size:12px;}
- .pbwceil-flow {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0;font-size:12px;}
- .pbwceil-flow b {background:var(--pbim-soft,#EDEAF8);color:var(--pbim-primary,#5A4BB0);border-radius:8px;padding:9px 12px;font-weight:600;}
  .pbwceil-bottom {display:flex;justify-content:flex-start;align-items:center;margin-top:18px;gap:16px;font-size:12px;color:var(--pbim-muted,#64748B);}
  .pbwceil-bottom>span {display:flex;align-items:center;gap:8px;}
  .pbwceil-loading {display:flex;gap:12px;justify-content:center;align-items:center;min-height:220px;}
@@ -39,5 +37,5 @@
  .pbwceil-input-unit>span {position:absolute;right:24px;top:12px;color:var(--pbim-muted,#64748B);font-size:12px;font-weight:400;pointer-events:none;}
  .pbwceil-editor-footer {display:flex;justify-content:flex-start;flex-wrap:wrap;gap:10px;border-top:1px solid var(--pbim-line,#E2E8F0);padding-top:20px;padding-bottom:72px;}
  @media(max-width:800px){.pbwceil-grid{grid-template-columns:1fr 1fr}.pbwceil-content{padding:18px}.pbwceil-scope,.pbwceil-heading{flex-wrap:wrap}}
- @media(max-width:480px){.pbwceil-grid,.pbwceil-edit-grid{grid-template-columns:1fr}.pbwceil-explainer>.pbwceil-icon{display:none}}
+ @media(max-width:480px){.pbwceil-grid,.pbwceil-edit-grid{grid-template-columns:1fr}}
 }
