@@ -26,7 +26,7 @@
  .pboc-bottom>span {display:flex;align-items:center;gap:8px;}
  .pboc-loading {display:flex;gap:12px;justify-content:center;align-items:center;min-height:220px;}
  .pboc-error {background:var(--pbim-rose-soft,#FCE7EF);color:var(--pbim-rose,#DC2668);padding:14px;border-radius:10px;margin:12px 0;font-size:13px;}
- .wfdr {width:min(580px,100%);}
+ .wfdr {width:580px;max-width:100%;}
  .pboc-editor {display:flex;flex-direction:column;gap:22px;}
  .pboc-note {border-radius:10px;background:var(--pbim-soft,#EDEAF8);color:var(--pbim-primary,#5A4BB0);padding:14px;font-size:12px;}
  .pboc-field {display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;min-width:0;}
