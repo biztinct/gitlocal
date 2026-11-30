@@ -382,6 +382,7 @@ msgstr "Không có gì để chuyển — họ đã ở đó rồi."
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/interview_lock.py:0
 msgid "The candidate"
 msgstr "Ứng viên"
 
@@ -1589,6 +1590,7 @@ msgstr "Chỉ dành cho bộ phận tuyển dụng"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
 msgid "Close (Esc)"
 msgstr "Đóng (Esc)"
 
@@ -3371,6 +3373,7 @@ msgstr "Đóng yêu cầu"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
 msgid "Close"
 msgstr "Đóng"
 
@@ -3586,6 +3589,7 @@ msgstr "← Quay lại"
 #: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
 msgid "Cancel"
 msgstr "Huỷ"
 
@@ -14126,6 +14130,7 @@ msgstr "Câu hỏi cần dưới 160 ký tự."
 #. odoo-python
 #: code:addons/pb_hiring/models/facade_p5.py:0
 #: code:addons/pb_hiring/models/panel_feedback.py:0
+#: code:addons/pb_hiring/models/interview_lock.py:0
 msgid "Round %s"
 msgstr "Vòng %s"
 
@@ -21002,3 +21007,87 @@ msgid ""
 "When every opening has a signed offer, keep remaining candidates without a live offer On hold as Future-fit. No rejection email is sent."
 msgstr ""
 "Khi mọi vị trí đều đã có thư mời nhận việc được ký, giữ các ứng viên còn lại chưa có thư mời đang hiệu lực ở trạng thái Tạm hoãn với nhãn Phù hợp tương lai. Không gửi email từ chối."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "%(name)s's %(round)s on %(when)s has no result yet. Say how it went, then move them."
+msgstr "Buổi phỏng vấn %(round)s của %(name)s vào %(when)s chưa có kết quả. Hãy cho biết diễn biến, rồi chuyển họ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "Round %(n)s (%(step)s)"
+msgstr "Vòng %(n)s (%(step)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Round %(n)s was on %(when)s. How did it go?"
+msgstr "Vòng %(n)s diễn ra vào %(when)s. Kết quả thế nào?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Attended"
+msgstr "Đã tham dự"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Candidate didn't come"
+msgstr "Ứng viên không đến"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Interviewer didn't come"
+msgstr "Người phỏng vấn không đến"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p5.py:0
+msgid "Nothing moved."
+msgstr "Không có ai được chuyển."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "How did the interview go?"
+msgstr "Buổi phỏng vấn diễn ra thế nào?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Answer and they move on straight away."
+msgstr "Trả lời xong là ứng viên được chuyển ngay."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Press 1, 2 or 3 for the highlighted row. Esc leaves them where they are."
+msgstr "Nhấn 1, 2 hoặc 3 cho dòng đang chọn. Esc để giữ họ ở chỗ cũ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "A candidate waits until their last interview has a result"
+msgstr "Ứng viên phải chờ đến khi buổi phỏng vấn gần nhất có kết quả"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Attended, candidate didn't come or interviewer didn't come. The only lock in Hiring."
+msgstr "Đã tham dự, ứng viên không đến hoặc người phỏng vấn không đến. Đây là khoá duy nhất trong Tuyển dụng."

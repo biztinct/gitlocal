@@ -39,7 +39,7 @@ from odoo.tools import html2plaintext
 
 from .hiring_common import (
     GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_CANDIDATE_MAIL,
-    P_LINE_MANAGERS_MOVE, SCREEN_TAGS, as_id, flag, leg,
+    P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, SCREEN_TAGS, as_id, flag, leg,
 )
 from .journey import ALWAYS_ON, FAMILY, HIDDEN_BY_DEFAULT, OUTCOMES
 
@@ -59,6 +59,8 @@ STANDARD_VI = 'Tiêu chuẩn'
 SWITCHES = {
     'candidate_mail': P_CANDIDATE_MAIL,
     'line_managers_move': P_LINE_MANAGERS_MOVE,
+    # RFIT F1 (RF-D1): the one lock in Hiring.
+    'interview_lock': P_INTERVIEW_LOCK,
 }
 
 
@@ -265,8 +267,10 @@ class PbHiringBoardP1(models.AbstractModel):
         payload: {applicant_ids: [..] | applicant_id, key | stage_id,
                   reason?, hold_until? (update_date accepted), send_email?,
                   undo?}
-        returns: {moved: [{id, from_key, from_stage_id, to_key}], note,
-                  interview_prompt?: {interview_id, applicant_id, name}}
+        returns: {moved: [{id, from_key, from_stage_id, to_key}], note}
+                 or, when an interview still has no result (RFIT F1, RF-D1):
+                 {ok: False, moved: [], locked: [{applicant_id, name,
+                  interview_id, round, when}], message} — and NOBODY moved.
         """
         Stage = self.env['hr.recruitment.stage']
         ids = payload.get('applicant_ids') or (
@@ -285,8 +289,23 @@ class PbHiringBoardP1(models.AbstractModel):
         reason = (payload.get('reason') or '').strip()
         hold = payload.get('hold_until') or payload.get('update_date') or False
         undo = bool(payload.get('undo'))
-        now = fields.Datetime.now()
-        moved, prompt, mailed = [], None, 0
+        # RFIT F1 (RF-D1): THE ONE LOCK, asked BEFORE anybody moves. A bulk
+        # move with one locked candidate moves nobody — a half-moved
+        # selection is a selection nobody can undo in one press — and the
+        # answer names every interview that needs its result.
+        locked, sentences = [], []
+        for app_id in ids:
+            app = self._applicant(app_id, for_move=True)
+            if app.stage_id == stage:
+                continue
+            why = app._pb_lock_reason(stage)
+            if why:
+                sentences.append(why)
+                locked += app._pb_lock_rows(stage)
+        if locked:
+            return {'ok': False, 'moved': [], 'locked': locked,
+                    'message': '\n'.join(sentences)}
+        moved, mailed = [], 0
         for app_id in ids:
             app = self._applicant(app_id, for_move=True)
             was = app.stage_id
@@ -318,13 +337,6 @@ class PbHiringBoardP1(models.AbstractModel):
                        lambda app=app: app._pb_tell_candidate(
                            'pb_hiring.mail_template_candidate_rejected')):
                     mailed += 1
-            if prompt is None and stage.pb_family != 'closed':
-                open_iv = self.env['pb.hiring.interview'].sudo().search([
-                    ('applicant_id', '=', app.id), ('state', '=', 'scheduled'),
-                    ('stop', '<', now)], order='start desc', limit=1)
-                if open_iv:
-                    prompt = {'interview_id': open_iv.id, 'applicant_id': app.id,
-                              'name': app.partner_name or ''}
         if not moved:
             return {'moved': [], 'note': _("Nothing to move — they are already there.")}
         if len(moved) == 1:
@@ -339,10 +351,7 @@ class PbHiringBoardP1(models.AbstractModel):
                              else _("%s not-this-time emails went out", mailed))
         elif payload.get('send_email') and not flag(self.env, P_CANDIDATE_MAIL):
             note += ' · ' + _("candidate emails are switched off, so nothing was sent")
-        res = {'moved': moved, 'note': note}
-        if prompt:
-            res['interview_prompt'] = prompt
-        return res
+        return {'moved': moved, 'note': note}
 
     # --------------------------------------------------------------- a note
     def _act_candidate_note(self, payload):
@@ -833,13 +842,17 @@ class PbHiringBoardP1(models.AbstractModel):
         past_open = ivs.filtered(lambda i: i.state == 'scheduled' and i.stop and i.stop <= now)
         if past_open:
             iv = past_open[0]
-            box = {'text': _("Round %(n)s was on %(when)s. Log how it went.",
+            box = {'text': _("Round %(n)s was on %(when)s. How did it go?",
                              n=iv.round_no or 1, when=iv.start.strftime('%a %d %b'))}
             if can_recruit:
-                box.update({'verb': 'mark_done', 'label': _('It happened'),
+                # RFIT F1: the client's three words (REC-019) — and until one
+                # is pressed the candidate waits where they are.
+                box.update({'verb': 'mark_done', 'label': _('Attended'),
                             'payload': {'interview_id': iv.id},
-                            'secondary': {'verb': 'no_show_open', 'label': _('Nobody came'),
-                                          'payload': {'interview_id': iv.id}}})
+                            'secondary': {'verb': 'no_show', 'label': _("Candidate didn't come"),
+                                          'payload': {'interview_id': iv.id, 'by': 'candidate'}},
+                            'tertiary': {'verb': 'no_show', 'label': _("Interviewer didn't come"),
+                                         'payload': {'interview_id': iv.id, 'by': 'interviewer'}}})
             return box
         late = self.env['pb.hiring.feedback'].sudo().search([
             ('interview_id', 'in', ivs.ids), ('state', '=', 'pending'),
@@ -1050,7 +1063,8 @@ class PbHiringBoardP1(models.AbstractModel):
             'roles_count': len(roles),
             'departments': self._safe(lambda: self._departments(co_ids), default=[]),
             'countries': self.env['res.country'].sudo().search_read([], ['name']),
-            'switches': {'candidate_mail': mail_on, 'line_managers_move': lm_on},
+            'switches': {'candidate_mail': mail_on, 'line_managers_move': lm_on,
+                         'interview_lock': flag(self.env, P_INTERVIEW_LOCK)},
             'cards': cards,
         }
 

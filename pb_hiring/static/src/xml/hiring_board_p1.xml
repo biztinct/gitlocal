@@ -322,6 +322,7 @@
             <div t-if="cand.next.verb" class="pbhr-cd-next-acts">
               <button type="button" class="pbim-btn primary" t-on-click="() =&gt; this.runNextBox(cand.next)" t-esc="cand.next.label"/>
               <button t-if="cand.next.secondary" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.runNextBox(cand.next, 'secondary')" t-esc="cand.next.secondary.label"/>
+              <button t-if="cand.next.tertiary" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.runNextBox(cand.next, 'tertiary')" t-esc="cand.next.tertiary.label"/>
             </div>
           </div>
 

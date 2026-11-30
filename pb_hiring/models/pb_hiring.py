@@ -417,6 +417,9 @@ class PbHiring(models.AbstractModel):
             'decision_label': dict(DEBRIEF_DECISIONS).get(rec.decision, ''),
             'can_debrief': rec.kind in FINAL_KINDS,
             'bucket': bucket,
+            # RFIT F1: over and still "Arranged" — it needs its result.
+            'past_open': bool(rec.state == 'scheduled' and rec.stop
+                              and rec.stop < now),
         }
 
     @api.model

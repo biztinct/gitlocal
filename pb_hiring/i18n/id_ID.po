@@ -823,6 +823,7 @@ msgstr "Menambahkan label “%s”"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/workflow_contract.py:0
+#: code:addons/pb_hiring/models/interview_lock.py:0
 msgid "The candidate"
 msgstr "Kandidat"
 
@@ -968,6 +969,7 @@ msgstr "Tambahkan"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
 msgid "Cancel"
 msgstr "Batal"
 
@@ -1167,3 +1169,105 @@ msgstr "Setahun sekali"
 #: code:addons/pb_hiring/models/hiring_common.py:0
 msgid "One-off"
 msgstr "Sekali saja"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "%(name)s's %(round)s on %(when)s has no result yet. Say how it went, then move them."
+msgstr "Wawancara %(round)s %(name)s pada %(when)s belum ada hasilnya. Catat bagaimana hasilnya, lalu pindahkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "Round %(n)s (%(step)s)"
+msgstr "Putaran %(n)s (%(step)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "Round %s"
+msgstr "Putaran %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Round %(n)s was on %(when)s. How did it go?"
+msgstr "Putaran %(n)s berlangsung pada %(when)s. Bagaimana hasilnya?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Attended"
+msgstr "Hadir"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Candidate didn't come"
+msgstr "Kandidat tidak datang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Interviewer didn't come"
+msgstr "Pewawancara tidak datang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p5.py:0
+msgid "Nothing moved."
+msgstr "Tidak ada yang dipindahkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "How did the interview go?"
+msgstr "Bagaimana hasil wawancaranya?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Answer and they move on straight away."
+msgstr "Jawab, lalu kandidat langsung dipindahkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Close (Esc)"
+msgstr "Tutup (Esc)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Press 1, 2 or 3 for the highlighted row. Esc leaves them where they are."
+msgstr "Tekan 1, 2, atau 3 untuk baris yang disorot. Esc membiarkan mereka di tempatnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "A candidate waits until their last interview has a result"
+msgstr "Kandidat menunggu sampai wawancara terakhirnya punya hasil"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Attended, candidate didn't come or interviewer didn't come. The only lock in Hiring."
+msgstr "Hadir, kandidat tidak datang, atau pewawancara tidak datang. Satu-satunya kunci di Rekrutmen."

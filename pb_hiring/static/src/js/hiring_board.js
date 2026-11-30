@@ -2099,7 +2099,7 @@ export class PbHiringBoard extends Component {
     }
 
     async runNextBox(box, which = "main") {
-        const step = which === "main" ? box : box.secondary;
+        const step = which === "main" ? box : box[which];
         if (!step || !step.verb) { return; }
         const cand = this.state.cand;
         const payload = step.payload || {};

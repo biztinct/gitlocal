@@ -1023,6 +1023,7 @@
       <t t-call="pb_hiring.P5Overlays"/>
       <t t-call="pb_hiring.P6Overlays"/>
       <t t-call="pb_hiring.P7Overlays"/>
+      <t t-call="pb_hiring.RF1Overlays"/>
     </div>
   </t>
   <!-- ====================================================================
@@ -1524,12 +1525,26 @@
                   <button t-if="iv.state === 'scheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.startReschedule(iv)">
                     <t t-out="ic('rotate',13)"/> Move it
                   </button>
-                  <button t-if="iv.state === 'scheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.startNoShow(iv)">
-                    <t t-out="ic('userX',13)"/> Nobody came
-                  </button>
-                  <button t-if="iv.state === 'scheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.markDone(iv)">
-                    <t t-out="ic('checkCheck',13)"/> Done
-                  </button>
+                  <!-- RFIT F1: a past interview is answered in the client's three words -->
+                  <t t-if="iv.state === 'scheduled' and iv.past_open">
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.rfAnswerInterview(iv.id, 'attended')">
+                      <t t-out="ic('checkCheck',13)"/> Attended
+                    </button>
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.rfAnswerInterview(iv.id, 'candidate')">
+                      <t t-out="ic('userX',13)"/> Candidate didn't come
+                    </button>
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.rfAnswerInterview(iv.id, 'interviewer')">
+                      <t t-out="ic('userX',13)"/> Interviewer didn't come
+                    </button>
+                  </t>
+                  <t t-elif="iv.state === 'scheduled'">
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.startNoShow(iv)">
+                      <t t-out="ic('userX',13)"/> Nobody came
+                    </button>
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.markDone(iv)">
+                      <t t-out="ic('checkCheck',13)"/> Done
+                    </button>
+                  </t>
                   <button t-if="iv.can_debrief and iv.state !== 'cancelled' and iv.state !== 'rescheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.startDebrief(iv)">
                     <t t-out="ic('flag',13)"/> Debrief
                   </button>

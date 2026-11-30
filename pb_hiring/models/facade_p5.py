@@ -744,6 +744,10 @@ class PbHiringP5(models.AbstractModel):
             move['reason'] = note or False
             move['send_email'] = bool(payload.get('send_email'))
         res = self._act_journey_stage(move)
+        if res.get('locked'):
+            # RFIT F1 (RF-D1): nobody moved; say which interview needs its
+            # result rather than recording a choice that did not happen.
+            raise UserError(res.get('message') or _("Nothing moved."))
         name = app.partner_name or ''
         if decision == 'choose':
             req.write({'selected_applicant_id': app.id})
