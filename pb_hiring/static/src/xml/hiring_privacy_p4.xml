@@ -85,7 +85,8 @@
     <t t-set="nts" t-value="candNotes"/>
     <div t-if="nts.can_add or nts.rows.length" class="pbhr-cd-sec pbhr-p4-notes">
       <div class="l">Recruiter notes <span class="pbhr-lock"><t t-out="ic('lock',10)"/> <t t-esc="nts.who"/></span></div>
-      <div t-if="!nts.rows.length and nts.can_add" class="pbhr-p4-empty">Nothing written yet. What you write here is never on the timeline: only you and the talent lead read it, unless you share one note.</div>
+      <div t-if="!nts.rows.length and nts.can_add and nts.sharing === false" class="pbhr-p4-empty">Nothing written yet. What you write here is never on the timeline: only you and the talent lead read it.</div>
+      <div t-elif="!nts.rows.length and nts.can_add" class="pbhr-p4-empty">Nothing written yet. What you write here is never on the timeline: only you and the talent lead read it, unless you share one note.</div>
       <div t-foreach="nts.rows" t-as="nt" t-key="nt.id" class="pbhr-p4-note" t-att-class="{ 'is-flash': isFlash('note-' + nt.id) }">
         <div class="pbhr-p4-note-h">
           <b t-esc="nt.author"/> <small t-esc="dayShort(nt.on)"/>

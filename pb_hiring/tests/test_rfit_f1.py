@@ -839,3 +839,43 @@ class TestRfitChaseOrder(RfitCase):
         rows.sudo().write({'urgent_sent_at': fields.Datetime.now() - timedelta(days=1, hours=1)})
         Auto._tell_lead_late_feedback()
         self.assertTrue(all(rows.mapped('lead_told_at')))
+
+
+# =========================================================================
+#  J — the private-note sharing switch (test 27)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitNoteSharing(P3Case):
+
+    def test_27_sharing_off_hides_old_shares_and_refuses_new_ones(self):
+        ICP = self.env['ir.config_parameter'].sudo()
+        ICP.set_param('pb_hiring.note_sharing', '1')
+        req = self._role(requested_by_id=self.manager.id, recruiter_id=self.recruiter.id)
+        req._open_for_candidates()
+        app = self.env['hr.applicant'].sudo().create({
+            'partner_name': 'RFIT Note Candidate', 'email_from': 'rfit.note@example.com',
+            'job_id': req.job_id.id, 'company_id': self.co.id, 'pb_requisition_id': req.id})
+        res = self._facade(self.recruiter).act('note_add', {
+            'applicant_id': app.id, 'body': 'Would move for 30m.',
+            'share_user_ids': [self.boss_user.id]})
+        note = self.env['pb.hiring.note'].sudo().browse(res['id'])
+        self.assertIn(self.boss_user, note.shared_user_ids)
+        seen = self._facade(self.boss_user).get_notes(app.id)['rows']
+        self.assertEqual([r['id'] for r in seen], [note.id], 'shared while sharing is on')
+
+        ICP.set_param('pb_hiring.note_sharing', '0')
+        self.assertFalse(self._facade(self.boss_user).get_notes(app.id)['rows'],
+                         'the shared reader no longer sees it')
+        mine = self._facade(self.recruiter).get_notes(app.id)
+        self.assertEqual([r['id'] for r in mine['rows']], [note.id])
+        self.assertFalse(mine['targets'])
+        self.assertFalse(mine['rows'][0]['can_share'])
+        self.assertEqual(mine['rows'][0]['shared'], [])
+        self.assertTrue(self._facade(self.lead).get_notes(app.id)['rows'])
+        with self.assertRaises(UserError):
+            self._facade(self.recruiter).act('note_share', {
+                'note_id': note.id, 'user_ids': [self.boss_user.id]})
+        self.assertIn(self.boss_user, note.shared_user_ids, 'old shares are kept, not deleted')
+        res2 = self._facade(self.recruiter).act('note_add', {
+            'applicant_id': app.id, 'body': 'Second.', 'share_user_ids': [self.boss_user.id]})
+        self.assertFalse(self.env['pb.hiring.note'].sudo().browse(res2['id']).shared_user_ids)

@@ -168,6 +168,11 @@
             <input type="checkbox" t-att-checked="state.data.switches.signoff_advisory" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('signoff_advisory')"/>
             <span><b>Sign-offs are recorded, they never hold an offer</b><small>Off: an offer waits until the request and the offer are agreed.</small></span>
           </label>
+          <!-- RFIT F1 (RF-D10) -->
+          <label class="pbhr-su-switch">
+            <input type="checkbox" t-att-checked="state.data.switches.note_sharing" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('note_sharing')"/>
+            <span><b>A recruiter's note can be shared with a manager or panellist</b><small>Off: a note is read by the person who wrote it and the talent lead only.</small></span>
+          </label>
           <label class="pbhr-su-switch">
             <input type="checkbox" t-att-checked="state.data.switches.line_managers_move" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('line_managers_move')"/>
             <span><b>Let line managers move candidates on their own roles</b><small>Off: only recruiters and the talent lead move candidates. Line managers still see the board, open anyone and leave notes.</small></span>

@@ -21,7 +21,8 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import html2plaintext
 
 from .hiring_common import (
-    GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, SCREEN_TAGS, as_id, flag, fold, leg,
+    GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_NOTE_SHARING, SCREEN_TAGS, as_id,
+    flag, fold, leg,
 )
 from .privacy_p4 import (
     _ASSIGN_NAME, _CV_NAME, _PORTFOLIO_NAME, BANK_PAGE, BANK_READ_CAP, DEFAULT_PARTS,
@@ -760,7 +761,11 @@ class PbHiringP4(models.AbstractModel):
         me = self.env.user
         lead = me.has_group(GROUP_MANAGER)
         notes = Note.search([('applicant_id', '=', app.id)])
-        return notes.filtered(lambda n: n.author_id == me or lead or me in n.shared_user_ids)
+        # RFIT F1 (RF-D10): with sharing off, old shares are ignored (kept,
+        # never deleted) — the author and the talent lead only.
+        sharing = flag(self.env, P_NOTE_SHARING)
+        return notes.filtered(lambda n: n.author_id == me or lead
+                              or (sharing and me in n.shared_user_ids))
 
     @api.model
     def _notes_payload(self, app):
@@ -770,7 +775,8 @@ class PbHiringP4(models.AbstractModel):
         hiring = self._is_hiring_reader(app.pb_requisition_id)
         req = app.pb_requisition_id
         targets = []
-        if hiring and req:
+        sharing = flag(self.env, P_NOTE_SHARING)
+        if hiring and req and sharing:
             seen = set()
             for user, _e, label in req._pb_manager_targets() + req._pb_panel_targets():
                 if user.id in seen or user.share or _is_hiring_user(user):
@@ -784,13 +790,15 @@ class PbHiringP4(models.AbstractModel):
                 'id': note.id, 'author': note.author_id.name or '',
                 'body': html2plaintext(note.body or '').strip(),
                 'on': str(note.create_date or ''),
-                'shared': [{'id': u.id, 'name': u.name or ''} for u in note.shared_user_ids],
+                'shared': [{'id': u.id, 'name': u.name or ''} for u in note.shared_user_ids]
+                if sharing else [],
                 'mine': mine,
                 'can_edit': mine and hiring,
                 'can_delete': hiring and (mine or lead),
-                'can_share': hiring and (mine or lead),
+                'can_share': bool(sharing and hiring and (mine or lead)),
             })
         return {'rows': rows, 'can_add': bool(hiring), 'targets': targets,
+                'sharing': bool(sharing),
                 'who': _('Only you and the talent lead') if hiring else _('Shared with you')}
 
     @api.model
@@ -823,6 +831,8 @@ class PbHiringP4(models.AbstractModel):
                                 "note instead."))
         users = self.env['res.users'].sudo().browse(
             [as_id(i) for i in payload.get('share_user_ids') or []]).exists()
+        if not flag(self.env, P_NOTE_SHARING):
+            users = self.env['res.users']       # RF-D10: nobody to share with
         note = self.env['pb.hiring.note'].sudo().create({
             'applicant_id': app.id, 'author_id': self.env.uid,
             'body': self._note_html(payload.get('body')),
@@ -844,6 +854,8 @@ class PbHiringP4(models.AbstractModel):
         me = self.env.user
         if note.author_id != me and not me.has_group(GROUP_MANAGER):
             raise AccessError(_("Only the person who wrote a note, or the talent lead, shares it."))
+        if not flag(self.env, P_NOTE_SHARING):
+            raise UserError(_("Notes here are for you and the talent lead only."))
         before = note.shared_user_ids.ids
         users = self.env['res.users'].sudo().browse(
             [as_id(i) for i in payload.get('user_ids') or []]).exists().filtered(

@@ -1721,3 +1721,27 @@ msgstr "Finalis lain sudah dipilih. Simpan orang ini untuk nanti, atau tutup."
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
 msgid "Decide: keep for later or close."
 msgstr "Putuskan: simpan untuk nanti atau tutup."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p4.py:0
+msgid "Notes here are for you and the talent lead only."
+msgstr "Catatan di sini hanya untuk Anda dan talent lead."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "A recruiter's note can be shared with a manager or panellist"
+msgstr "Catatan perekrut dapat dibagikan dengan manajer atau pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Off: a note is read by the person who wrote it and the talent lead only."
+msgstr "Mati: catatan hanya dibaca oleh penulisnya dan talent lead."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
+msgid "Nothing written yet. What you write here is never on the timeline: only you and the talent lead read it."
+msgstr "Belum ada catatan. Yang Anda tulis di sini tidak pernah tampil di linimasa: hanya Anda dan talent lead yang membacanya."

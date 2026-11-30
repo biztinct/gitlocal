@@ -39,8 +39,8 @@ from odoo.tools import html2plaintext
 
 from .hiring_common import (
     GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_CANDIDATE_MAIL,
-    P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, P_SIGNOFF_ADVISORY, SCREEN_TAGS,
-    as_id, flag, leg,
+    P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, P_NOTE_SHARING, P_SIGNOFF_ADVISORY,
+    SCREEN_TAGS, as_id, flag, leg,
 )
 from .journey import ALWAYS_ON, FAMILY, HIDDEN_BY_DEFAULT, OUTCOMES
 
@@ -64,6 +64,8 @@ SWITCHES = {
     'interview_lock': P_INTERVIEW_LOCK,
     # RFIT F1 (RF-D2): sign-offs are recorded and never hold an offer.
     'signoff_advisory': P_SIGNOFF_ADVISORY,
+    # RFIT F1 (RF-D10): may a recruiter's private note be shared.
+    'note_sharing': P_NOTE_SHARING,
 }
 
 
@@ -1070,7 +1072,8 @@ class PbHiringBoardP1(models.AbstractModel):
             'countries': self.env['res.country'].sudo().search_read([], ['name']),
             'switches': {'candidate_mail': mail_on, 'line_managers_move': lm_on,
                          'interview_lock': flag(self.env, P_INTERVIEW_LOCK),
-                         'signoff_advisory': flag(self.env, P_SIGNOFF_ADVISORY)},
+                         'signoff_advisory': flag(self.env, P_SIGNOFF_ADVISORY),
+                         'note_sharing': flag(self.env, P_NOTE_SHARING)},
             'cards': cards,
         }
 

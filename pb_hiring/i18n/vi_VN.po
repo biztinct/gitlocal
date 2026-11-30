@@ -21496,3 +21496,27 @@ msgstr "Một ứng viên vào vòng cuối khác đã được chọn. Giữ ng
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
 msgid "Decide: keep for later or close."
 msgstr "Quyết định: giữ cho sau hoặc đóng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p4.py:0
+msgid "Notes here are for you and the talent lead only."
+msgstr "Ghi chú ở đây chỉ dành cho bạn và trưởng nhóm tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "A recruiter's note can be shared with a manager or panellist"
+msgstr "Ghi chú của chuyên viên tuyển dụng có thể chia sẻ với quản lý hoặc người phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Off: a note is read by the person who wrote it and the talent lead only."
+msgstr "Tắt: ghi chú chỉ người viết và trưởng nhóm tuyển dụng được đọc."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
+msgid "Nothing written yet. What you write here is never on the timeline: only you and the talent lead read it."
+msgstr "Chưa có gì. Những gì bạn viết ở đây không bao giờ hiện trên dòng thời gian: chỉ bạn và trưởng nhóm tuyển dụng đọc được."
