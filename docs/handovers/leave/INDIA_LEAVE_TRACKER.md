@@ -19,3 +19,9 @@ The workbook’s saved values reconcile in all 36 rows for 2026 carry, grant, op
 - The live India edition initially had a 20-day grant, flat eight-day carry and HR-reviewed new-joiner proration. At review there were no India policy opening postings or scheduled January openings. Native allocations outside that posting layer require their own reconciliation.
 - Kinds of leave supports earning schedules, service increases to annual grants, balance ceilings and warning thresholds. Those controls have different effects from a policy’s January carry calculation. Open **Kinds of leave → Leave policies → Annual balance** to configure the policy edition. Leave warnings continue to use the separately configured alert threshold.
 - Rollover requires an approved prior-year balance and resolves prior-year pending leave before posting. A scheduled opening runs carry and grant together and records both native allocations. A missing service date for service-based carry requires HR input.
+
+## Confirmed Rize settings
+
+The owner authorized activation on 1 December 2026. The final balance is earned leave through the last working day, plus carry, less days used. The leaving month counts half through the 15th and a full month from the 16th. The calculation counts service only since joining. The prior edition ends on 30 November. The revision applies to employees assigned to this company and country policy family.
+
+Of the 32 active workbook rows, 26 uniquely matched an employee by workbook ID or work email. Three matched multiple records and three had no match. Of the 26 unique matches, 23 were active in the India family and 23 had a matching service date. Identity, policy eligibility and service dates need reconciliation before posting employee opening balances.
