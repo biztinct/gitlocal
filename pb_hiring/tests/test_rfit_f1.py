@@ -879,3 +879,50 @@ class TestRfitNoteSharing(P3Case):
         res2 = self._facade(self.recruiter).act('note_add', {
             'applicant_id': app.id, 'body': 'Second.', 'share_user_ids': [self.boss_user.id]})
         self.assertFalse(self.env['pb.hiring.note'].sudo().browse(res2['id']).shared_user_ids)
+
+
+# =========================================================================
+#  K — the opening date on any path to open; the migration (test 28)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitOpeningDate(P3Case):
+
+    def _migration(self):
+        import importlib.util
+        from odoo.modules.module import get_module_path
+        path = get_module_path('pb_hiring') + '/migrations/19.0.2.24.0/post-10_rfit_f1.py'
+        spec = importlib.util.spec_from_file_location('pb_hiring_rfit_f1_mig', path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_28_any_path_to_open_stamps_and_the_backfill_is_idempotent(self):
+        today = fields.Date.context_today(self.env.user)
+        # the plain status write (no _on_opened)
+        a = self._role(title='RFIT Open A')
+        self.assertFalse(a.opened_on)
+        a._chain_state_write('open')
+        self.assertEqual(a.opened_on, today)
+        # made already open
+        b = self._role(title='RFIT Open B', state='open')
+        self.assertEqual(b.opened_on, today)
+        # an earlier date is never overwritten
+        c = self._role(title='RFIT Open C')
+        c.sudo().write({'opened_on': today - timedelta(days=9)})
+        c._chain_state_write('open')
+        self.assertEqual(c.opened_on, today - timedelta(days=9))
+
+        # the migration: an open role with no date gets its creation date
+        self.env.cr.execute(
+            "UPDATE pb_hiring_requisition SET opened_on = NULL WHERE id = %s", [a.id])
+        a.invalidate_recordset(['opened_on'])
+        mig = self._migration()
+        self.assertGreaterEqual(mig.backfill_opened_on(self.env.cr), 1)
+        a.invalidate_recordset(['opened_on'])
+        self.assertEqual(a.opened_on, a.create_date.date())
+        self.assertEqual(mig.backfill_opened_on(self.env.cr), 0, 'idempotent')
+        mig.init_signoff_state(self.env.cr)
+        self.assertEqual(mig.init_signoff_state(self.env.cr), 0, 'idempotent')
+        # the whole migrate() runs twice without harm on a database that is not rize
+        mig.migrate(self.env.cr, '19.0.2.23.9')
+        mig.migrate(self.env.cr, '19.0.2.23.9')
