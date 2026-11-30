@@ -31,7 +31,7 @@ const workspaceSections = {
         [_t("Recruitment"), ["*"]]],
     people: [[_t("Jobs and pay"), ["pb_org_structure.action_pb_org_jobs", "pb_pay_scales.action_pb_pay_scales", "pb_pay.action_pb_pay_band"]],
         [_t("Employee lifecycle"), ["*"]]],
-    workforce: [[_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]]],
+    workforce: [[_t("Overtime rules"), ["pb_hr_workforce.action_pb_ot_ceiling"]], [_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]]],
     expenses: [[_t("Travel policy"), ["pb_business_trip.action_pb_trip_policy", "pb_business_trip.action_pb_trip_expense_category"]],
         [_t("Claim rules"), ["*"]]],
     pay: [[_t("Payment and statutory rules"), ["*"]]],
@@ -47,6 +47,9 @@ function actionCard(xmlid, label, sub, icon, groups) {
     return { id: xmlid, xmlid, label, sub, icon, groups: [...groups, system] };
 }
 const shortcuts = {
+    workforce: [
+        actionCard("pb_hr_workforce.action_pb_ot_ceiling", _t("Overtime Ceilings"), _t("Set daily, weekly, fortnightly, monthly and annual overtime limits."), "sliders", ["hr_attendance.group_hr_attendance_manager"]),
+    ],
     people: [
         actionCard("pb_org_structure.action_pb_org_jobs", _t("Job structure"), _t("Maintain jobs and levels."), "briefcase", ["hr.group_hr_user", "pb_hiring.group_hiring_manager"]),
         actionCard("pb_pay_scales.action_pb_pay_scales", _t("Pay scales"), _t("Configure scales and grades."), "layers", [payManager]),

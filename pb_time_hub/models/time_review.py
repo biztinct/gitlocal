@@ -218,24 +218,59 @@ class TimeReview(models.AbstractModel):
                 for r in data['rows'] if day in r['days']]
 
     @api.model
+    def _export_holidays(self, employees, first, last):
+        """Use the same employee/company holiday scope as the payroll reader."""
+        if 'pb.clock.payroll' in self.env:
+            return self.env['pb.clock.payroll']._holidays(employees, first, last)
+        if 'hr.holidays.public' in self.env:
+            return {emp.id: {line.date: line.name for line in
+                    self.env['hr.holidays.public'].sudo().get_holidays_list(
+                        start_dt=first, end_dt=last, employee_id=emp.id)} for emp in employees}
+        return {}
+
+    @api.model
     def export_period(self, start, end, filters=None, search='', sort=None, focus='all'):
         data = self._data(start, end, filters, search, sort, focus)
         stream = io.BytesIO()
         book = xlsxwriter.Workbook(stream, {'in_memory': True, 'strings_to_formulas': False, 'strings_to_urls': False})
-        head = book.add_format({'bold': True, 'bg_color': '#EDEAF8', 'font_color': '#241F52'})
+        head = book.add_format({'bold': True, 'bg_color': '#EDEAF8', 'font_color': '#241F52', 'text_wrap': True})
         number = book.add_format({'num_format': '0.00'})
+        title = book.add_format({'bold': True, 'font_size': 18, 'font_color': '#241F52'})
+        subtitle = book.add_format({'bold': True, 'font_color': '#5A4BB0'})
+        note = book.add_format({'font_color': '#627596', 'text_wrap': True, 'valign': 'top'})
+        period = '%s to %s' % tuple(fields.Date.to_date(d).strftime('%d %b %Y') for d in (start, end))
+        def banner(ws, name, last_col, explanation):
+            ws.hide_gridlines(2)
+            ws.merge_range(0, 0, 0, max(1, last_col), name, title)
+            ws.merge_range(1, 0, 1, max(1, last_col), 'Period: ' + period, subtitle)
+            ws.merge_range(2, 0, 2, max(1, last_col), explanation, note)
+            ws.set_row(0, 28)
+            ws.set_row(2, 32)
+            ws.set_landscape()
+            ws.fit_to_pages(1, 0)
+            ws.set_footer('&CPayobook | ' + period + ' | Page &P of &N')
         def sheet(name, headers, records):
             ws = book.add_worksheet(name)
-            ws.freeze_panes(1, 3)
+            banner(ws, name, len(headers) - 1, 'All matching employees. Hours are decimal hours; pending overtime splits are estimates, not approval or payment.')
+            ws.freeze_panes(5, min(3, len(headers)))
+            ws.repeat_rows(0, 4)
             ws.set_column(0, 0, 18)
             ws.set_column(1, 2, 28)
             ws.set_column(3, len(headers) - 1, 22)
+            ws.set_row(4, 32)
+            if name == 'Definitions':
+                ws.set_column(0, 0, 30)
+                ws.set_column(1, 1, 110)
+            if name == 'Daily detail':
+                ws.set_column(len(headers) - 2, len(headers) - 1, 50)
             for col, value in enumerate(headers):
-                ws.write(0, col, value, head)
-            for index, record in enumerate(records, 1):
+                ws.write(4, col, value, head)
+            for index, record in enumerate(records, 5):
+                if name == 'Definitions':
+                    ws.set_row(index, 36)
                 for col, value in enumerate(record):
-                    ws.write(index, col, value, number if isinstance(value, float) else None)
-            ws.autofilter(0, 0, max(1, len(records)), len(headers) - 1)
+                    ws.write(index, col, value, number if isinstance(value, float) else note if name == 'Definitions' else None)
+            ws.autofilter(4, 0, 4 + len(records), len(headers) - 1)
         ids = ['Employee code', 'Employee', 'Department']
         sheet('Employee summary', ids + list(LABELS) + ['Days needing review'], [
             [r['code'], r['name'], r['department']] + [float(r['totals'][k]) for k in MEASURES] + [r['review']]
@@ -249,12 +284,92 @@ class TimeReview(models.AbstractModel):
                 issues.extend(prefix + [issue] for issue in c['issues'])
         sheet('Daily detail', ids + ['Work date'] + list(LABELS) + ['Review', 'Attendance timestamps (local)'], daily)
         sheet('Exceptions', ids + ['Work date', 'Review item'], issues)
+        employees = self.env['hr.employee'].sudo().browse([r['id'] for r in data['rows']])
+        holidays = self._export_holidays(employees, fields.Date.to_date(start), fields.Date.to_date(end))
+        days = [fields.Date.to_date(d['date']) for d in data['calendar']]
+        holiday_dates = {d for mapping in holidays.values() for d in mapping}
+        formats = {}
+        for shade, color in [('plain', '#FFFFFF'), ('sunday', '#EEF0F5'), ('holiday', '#FFF0C2')]:
+            formats[shade] = book.add_format({'num_format': '0.00', 'bg_color': color, 'border': 1, 'border_color': '#E1E5EF'})
+            formats[shade + '_head'] = book.add_format({'bold': True, 'align': 'center', 'bg_color': color if shade != 'plain' else '#EDEAF8',
+                'font_color': '#241F52', 'border': 1, 'border_color': '#E1E5EF'})
+        total_fmt = book.add_format({'bold': True, 'num_format': '0.00', 'bg_color': '#EDEAF8'})
+        for name, split in [('Daily Regular', False), ('Daily Overtime', True)]:
+            ws = book.add_worksheet(name)
+            width = 2 if split else 1
+            end_col = 3 + len(days) * width
+            banner(ws, name, end_col + width - 1,
+                   ('Regular = OT within limits; Bonus = OT above limits. Pending requests use estimated splits; approved requests use their approved split.' if split else
+                    'Normal working hours from posted attendance, after configured break and lateness rules.'))
+            ws.merge_range(3, 0, 3, end_col + width - 1,
+                'Grey = Sunday; amber = configured holiday (takes priority). Holiday headers apply to at least one included employee; cells follow each employee. Blank = no record.', note)
+            ws.set_row(3, 30)
+            ws.set_column(0, 0, 17)
+            ws.set_column(1, 1, 28)
+            ws.set_column(2, 2, 25)
+            ws.set_column(3, end_col + width - 1, 10)
+            ws.freeze_panes(7, 3)
+            ws.repeat_rows(0, 6)
+            ws.repeat_columns(0, 2)
+            for col, value in enumerate(ids):
+                ws.write(6, col, value, head)
+            for index, day in enumerate(days):
+                col = 3 + index * width
+                shade = 'holiday' if day in holiday_dates else 'sunday' if day.weekday() == 6 else 'plain'
+                fmt = formats[shade + '_head']
+                for line, label in [(4, day.strftime('%d %b')), (5, day.strftime('%a'))]:
+                    if split:
+                        ws.merge_range(line, col, line, col + 1, label, fmt)
+                    else:
+                        ws.write(line, col, label, fmt)
+                for k, label in enumerate(['Regular', 'Bonus'] if split else ['Normal']):
+                    ws.write(6, col + k, label, fmt)
+            if split:
+                ws.merge_range(4, end_col, 5, end_col + 1, 'Period total', head)
+            else:
+                ws.merge_range(4, end_col, 5, end_col, 'Period total', head)
+            for k, label in enumerate(['Regular', 'Bonus'] if split else ['Normal']):
+                ws.write(6, end_col + k, label, head)
+            column_totals = [0.0] * (len(days) * width + width)
+            for rownum, row in enumerate(data['rows'], 7):
+                for col, key in enumerate(['code', 'name', 'department']):
+                    ws.write(rownum, col, row[key])
+                totals = [0.0] * width
+                for index, day in enumerate(days):
+                    cell = row['days'].get(day.isoformat())
+                    shade = 'holiday' if day in holidays.get(row['id'], {}) else 'sunday' if day.weekday() == 6 else 'plain'
+                    values = None
+                    if cell:
+                        if split:
+                            requests = [q for q in cell['requests'] if q['type'] != 'night']
+                            values = [round(sum(q['approved'] if q['state'] == 'approved' else max(0, q['hours'] - q['excess']) for q in requests), 2),
+                                      round(sum(q['bonus'] if q['state'] == 'approved' else q['excess'] for q in requests), 2)]
+                        else:
+                            values = [cell['normal']]
+                    for k in range(width):
+                        col = 3 + index * width + k
+                        if values is None:
+                            ws.write_blank(rownum, col, None, formats[shade])
+                        else:
+                            ws.write_number(rownum, col, values[k], formats[shade])
+                            totals[k] += values[k]
+                            column_totals[index * width + k] += values[k]
+                for k, value in enumerate(totals):
+                    ws.write_number(rownum, end_col + k, round(value, 2), total_fmt)
+                    column_totals[len(days) * width + k] += value
+            footer_row = 7 + len(data['rows'])
+            ws.merge_range(footer_row, 0, footer_row, 2, 'All matching employees', head)
+            for col, value in enumerate(column_totals, 3):
+                ws.write_number(footer_row, col, round(value, 2), total_fmt)
+            ws.autofilter(6, 0, max(6, footer_row - 1), end_col + width - 1)
         sheet('Definitions', ['Field', 'Meaning'], [
             ['Period', f'{start} to {end}'], ['Coverage', f"All {data['count']} matching employees; no screen page limit"],
             ['Normal hours', 'Hours from the existing attendance calculation, including its break and lateness rules.'],
             ['Recorded OT', 'Non-refused OT requests; draft, submitted and approved. Not automatically payable.'],
             ['Estimated excess', 'Pending requests allocated in date/ID order against configured ceilings; approved usage has priority. Read-only estimate, not a payment.'],
             ['Approved bonus', 'Stored bonus split on approved non-night OT only. Payment depends on payroll configuration.'],
+            ['Daily Overtime — Regular / Bonus', 'Regular is within the ceiling; Bonus is above it. Draft/submitted requests use estimates; approved requests use their stored split. Night premium is excluded. Neither column automatically posts pay.'],
+            ['Holiday shading', 'Configured employee/company holidays; header shading indicates a holiday for at least one included employee. Amber takes priority over Sunday grey. No unconfigured closure is inferred.'],
             ['Night premium', 'Overlapping premium hours. Do not add these to worked hours.'],
             ['Review', 'Missing attendance is not proof of absence. Check leave, closures and pending downloads.'],
             ['Manual hours', 'Unrecorded workshop/cash hours are not inferred or included.'],

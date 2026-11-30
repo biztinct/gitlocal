@@ -1,6 +1,8 @@
 import base64
 import io
 import zipfile
+from unittest.mock import patch
+from xml.etree import ElementTree as ET
 from datetime import date, datetime
 
 from odoo.exceptions import AccessError, ValidationError
@@ -47,7 +49,7 @@ class TestTimeReview(TransactionCase):
         export = self.review.export_period('2026-11-01', '2026-11-30', self.filters)
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(export['content']))) as z:
             summary = z.read('xl/worksheets/sheet1.xml').decode()
-            self.assertEqual(summary.count('<row '), 103)
+            self.assertEqual(summary.count('<row '), 106)
             self.assertNotIn('<f>', summary)
             self.assertIn('Definitions', z.read('xl/workbook.xml').decode())
 
@@ -72,3 +74,40 @@ class TestTimeReview(TransactionCase):
         self.assertEqual(len(result['calendar']), 29)
         self.assertEqual(result['totals']['normal'], 0)
         self.assertFalse(result['rows'][0]['days'])
+
+    def test_daily_export_split_period_and_holiday_shading(self):
+        self.ot('2026-11-02', 5)
+        data = self.review._data('2026-11-01', '2026-11-03', self.filters)
+        cell = data['rows'][0]['days']['2026-11-02']
+        cell['requests'].append({'type': 'weekday', 'state': 'approved',
+            'approved': 2, 'bonus': 1, 'hours': 3, 'excess': 0})
+        cell['requests'].append({'type': 'night', 'state': 'draft',
+            'approved': 0, 'bonus': 0, 'hours': 4, 'excess': 0})
+        with patch.object(type(self.review), '_data', return_value=data), patch.object(
+                type(self.review), '_export_holidays', return_value={self.emp.id: {date(2026, 11, 2): 'Test holiday'}}):
+            export = self.review.export_period('2026-11-01', '2026-11-03', self.filters)
+        ns = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(export['content']))) as z:
+            strings = [''.join(n.itertext()) for n in ET.fromstring(z.read('xl/sharedStrings.xml'))]
+            def cells(n):
+                return {c.attrib['r']: c for c in ET.fromstring(z.read('xl/worksheets/sheet%d.xml' % n)).findall('.//m:c', ns)}
+            def value(c):
+                v = c.find('m:v', ns)
+                if v is None: return None
+                return strings[int(v.text)] if c.attrib.get('t') == 's' else float(v.text)
+            for n in range(1, 7):
+                self.assertEqual(value(cells(n)['A2']), 'Period: 01 Nov 2026 to 03 Nov 2026')
+            regular, ot = cells(4), cells(5)
+            self.assertEqual(value(ot['F5']), '02 Nov')
+            self.assertEqual(value(ot['F6']), 'Mon')
+            self.assertEqual(value(ot['F7']), 'Regular')
+            self.assertEqual(value(ot['G7']), 'Bonus')
+            self.assertEqual(value(ot['F8']), 6)  # pending within cap 4 + approved 2
+            self.assertEqual(value(ot['G8']), 2)  # pending excess 1 + approved bonus 1
+            self.assertEqual(value(ot['J8']), 6)
+            self.assertEqual(value(ot['K8']), 2)
+            self.assertIsNone(value(ot['D8']))  # Sunday has no record
+            self.assertNotEqual(regular['D8'].attrib['s'], regular['E8'].attrib['s'])
+            self.assertNotEqual(regular['E8'].attrib['s'], regular['F8'].attrib['s'])
+            self.assertIn('Daily Regular', z.read('xl/workbook.xml').decode())
+            self.assertIn('Daily Overtime', z.read('xl/workbook.xml').decode())
