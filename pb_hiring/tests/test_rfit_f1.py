@@ -488,7 +488,7 @@ class TestRfitSignoffs(RfitOfferCase):
 
     def test_17_who_may_send_and_the_email_rule_stay(self):
         offer = self._offer()
-        with self.assertRaises((AccessError, UserError)):
+        with self.assertRaises(AccessError):
             self._send(offer, user=self.outsider)
         self.assertEqual(offer.state, 'draft')
         self.applicant.sudo().write({'email_from': False})

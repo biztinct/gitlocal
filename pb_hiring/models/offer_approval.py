@@ -98,6 +98,15 @@ class PbHiringOfferApproval(models.Model):
                            'label': _('Which part of the business')},
         }
 
+    def _chain_amount(self):
+        """RFIT F1 (RF5): READ AS THE SYSTEM, for RC54's reason. The money
+        fields carry `groups=pb_hiring.group_hiring_user`, and the engine asks
+        for the amount again when the LAST approver agrees — a Head of HR
+        seat with no hiring group. Read as them, the final apply refused with
+        an access error and the offer sat one rung short of agreed."""
+        self.ensure_one()
+        return super(PbHiringOfferApproval, self.sudo())._chain_amount()
+
     def _chain_revision_values(self):
         """THE NUMBERS ARE WHAT SOMEBODY IS SIGNING FOR, so they are in the
         stamp. Every line, in order, plus the day they start."""

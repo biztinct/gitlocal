@@ -21271,17 +21271,20 @@ msgid "Off: an offer waits until the request and the offer are agreed."
 msgstr "Tắt: lời mời phải chờ đến khi yêu cầu và lời mời được đồng ý."
 
 #. module: pb_hiring
-#: models/requests_p3.py
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "why the role is needed"
 msgstr "vì sao cần vị trí này"
 
 #. module: pb_hiring
-#: models/requests_p3.py
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "where the role is based"
 msgstr "vị trí này làm việc ở đâu"
 
 #. module: pb_hiring
-#: models/requests_p3.py
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "at least one interview round and what it should find out"
 msgstr "ít nhất một vòng phỏng vấn và vòng đó cần tìm hiểu điều gì"
 

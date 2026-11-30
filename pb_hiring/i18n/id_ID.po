@@ -1471,17 +1471,20 @@ msgid "Off: an offer waits until the request and the offer are agreed."
 msgstr "Mati: penawaran menunggu sampai permintaan dan penawaran disetujui."
 
 #. module: pb_hiring
-#: models/requests_p3.py
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "why the role is needed"
 msgstr "mengapa peran ini dibutuhkan"
 
 #. module: pb_hiring
-#: models/requests_p3.py
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "where the role is based"
 msgstr "di mana peran ini berbasis"
 
 #. module: pb_hiring
-#: models/requests_p3.py
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "at least one interview round and what it should find out"
 msgstr "setidaknya satu putaran wawancara dan apa yang ingin diketahui"
 
