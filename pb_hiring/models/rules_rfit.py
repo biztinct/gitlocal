@@ -7,6 +7,9 @@ on it — so the board's row reads "No recruiter yet" in amber.
 G (RF-D6): `referral_line` on the candidate ("Referred by A (credit) · also
 B, 2 Dec") and the talent lead's verb `referral_credit`.
 
+K (RF-D11): a role's opening date is stamped whenever it becomes open, by
+any path (the write and the create), not only by `_on_opened`.
+
 H (RF-D7): choosing one finalist flags every other open finalist on the role
 "Decide: keep for later or close" (`hr.applicant.pb_decide_flag`), cleared by
 any decision, any stage move or the undo. Nothing is rejected automatically.
@@ -45,6 +48,27 @@ class HiringApplicantDecide(models.Model):
                     {'pb_decide_flag': False})
             return res
         return super().write(vals)
+
+
+class HiringRequisitionOpening(models.Model):
+    _inherit = 'pb.hiring.requisition'
+
+    def _pb_stamp_opened(self):
+        missing = self.filtered(lambda r: r.state == 'open' and not r.opened_on)
+        if missing:
+            missing.sudo().write({'opened_on': fields.Date.context_today(self)})
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._pb_stamp_opened()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get('state') == 'open':
+            self._pb_stamp_opened()
+        return res
 
 
 class PbHiringRfitRules(models.AbstractModel):
