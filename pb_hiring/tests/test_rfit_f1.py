@@ -543,3 +543,42 @@ class TestRfitRequestList(P3Case):
         bodies = ' '.join(req.sudo().message_ids.mapped('body'))
         self.assertIn('%s sent the request in for %s' % (self.recruiter.name, self.manager.name),
                       bodies)
+
+
+# =========================================================================
+#  D — over budget tells the budget people and the manager above (test 20)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitBudget(P3Case):
+
+    def _todos(self, req, user):
+        return self.env['mail.activity'].sudo().search([
+            ('res_model', '=', 'pb.hiring.requisition'), ('res_id', '=', req.id),
+            ('user_id', '=', user.id), ('summary', 'like', 'Over budget')])
+
+    def _notes(self, req, words):
+        return [b for b in req.sudo().message_ids.mapped('body') if words in (b or '')]
+
+    def test_20_over_budget_tells_the_manager_above_once_per_figure(self):
+        self.co.sudo().write({'pb_budget_flag_user_ids': [(6, 0, [self.hr.id])]})
+        self.manager.sudo().write({'parent_id': self.head.id})   # head's login: stranger
+        req = self._complete(self._role(requested_by_id=self.manager.id), budget_cost=200.0)
+        req.sudo().write({'budget_confirmed': 100.0})
+        req._refresh_budget()
+        self.assertEqual(req.budget_status, 'over')
+        self.assertIn(self.stranger, req._budget_people())
+        self.assertTrue(req._flag_budget())
+        for user in (self.hr, self.stranger):
+            todo = self._todos(req, user)
+            self.assertEqual(len(todo), 1, user.login)
+            self.assertIn('over by', todo.note)
+            self.assertIn('confirmed', todo.note)
+        self.assertFalse(req._flag_budget(), 'the same figure tells nobody twice')
+        self.assertEqual(len(self._todos(req, self.stranger)), 1)
+        self.assertFalse(self._notes(req, 'No manager is recorded above'))
+        # nobody above the manager: still succeeds, one line on the role
+        self.manager.sudo().write({'parent_id': False})
+        req.sudo().write({'budget_confirmed': 90.0})
+        req._refresh_budget()
+        self.assertTrue(req._flag_budget())
+        self.assertEqual(len(self._notes(req, 'No manager is recorded above')), 1)

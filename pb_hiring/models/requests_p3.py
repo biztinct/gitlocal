@@ -1035,8 +1035,44 @@ class HiringRequestP3(models.Model):
             asked=self._money(asked, cur), conf=self._money(confirmed, cur))
 
     def _budget_people(self):
-        return self.company_id.sudo().pb_budget_flag_user_ids.filtered(
+        """Who over budget tells (RFIT F1, RF-D4): the company's budget
+        people AND the hiring manager's own manager, de-duplicated."""
+        people = self.company_id.sudo().pb_budget_flag_user_ids.filtered(
             lambda u: u.active)
+        return people | self._budget_manager_above()
+
+    def _budget_hiring_manager(self):
+        """The manager the request was asked of, else who it is for."""
+        self.ensure_one()
+        rec = self.sudo()
+        return rec.asked_employee_id or rec.requested_by_id
+
+    def _budget_manager_above(self):
+        """The hiring manager's own manager's login — internal, active and
+        allowed into this company — or nobody."""
+        self.ensure_one()
+        rec = self.sudo()
+        hm = rec._budget_hiring_manager()
+        user = hm.parent_id.user_id if hm else self.env['res.users']
+        if user and user.active and not user.share \
+                and rec.company_id in user.company_ids:
+            return user
+        return self.env['res.users']
+
+    def _budget_figures_line(self):
+        """Expected, the figure it is compared with, and the excess — each
+        with its currency (RFIT F1, D)."""
+        self.ensure_one()
+        rec = self.sudo()
+        cur = rec.budget_currency_id or rec.currency_id
+        values = {'asked': self._money(rec.budget_cost, rec.currency_id),
+                  'base': self._money(rec.budget_remaining, cur),
+                  'over': self._money(rec.budget_over_by, cur)}
+        if rec.budget_confirmed and rec.budget_cost > rec.budget_confirmed:
+            return _("Expected %(asked)s, confirmed %(base)s: over by "
+                     "%(over)s.", **values)
+        return _("Expected %(asked)s, %(base)s left in the department's "
+                 "budget: over by %(over)s.", **values)
 
     def _flag_budget(self):
         """Over budget TELLS the budget-flag people, once per change of the
@@ -1053,8 +1089,17 @@ class HiringRequestP3(models.Model):
             {'budget_flag_sig': sig,
              'budget_flagged_on': fields.Datetime.now()})
         people = self._budget_people()
+        named = rec.company_id.pb_budget_flag_user_ids.filtered(
+            lambda u: u.active)
         summary = _('Over budget: %s', rec.title or '')
-        if not people:
+        figures = self._budget_figures_line()
+        hm = self._budget_hiring_manager()
+        if not self._budget_manager_above():
+            # RF-D4: never raise — say once who could not be told.
+            self._log_role(_(
+                "No manager is recorded above %s, so only the budget people "
+                "were told.", (hm.name if hm else '') or _('the hiring manager')))
+        if not named:
             self._log_role(_(
                 "Over budget. Nobody is set to be told about over-budget "
                 "requests, so the Head of hiring was given a to-do. Name the "
@@ -1066,20 +1111,21 @@ class HiringRequestP3(models.Model):
                 _todo(self, user, summary, _(
                     "%(note)s Nobody is named to be told about over-budget "
                     "requests. Name them in Hiring set-up → Who does what.",
-                    note=rec.budget_note or ''))
-            return True
+                    note=figures))
+            if not people:
+                return True
         for user in people:
             self._leg('the budget email to %s' % user.login,
                       lambda u=user: _mail(
                           self, 'pb_hiring.mail_template_budget_flag',
                           _email_of(u)))
             self._leg('the budget to-do for %s' % user.login,
-                      lambda u=user: _todo(self, u, summary,
-                                           rec.budget_note or ''))
+                      lambda u=user: _todo(self, u, summary, '%s %s' % (
+                          figures, rec.budget_note or '')))
         self._log_role(_("Over budget. %(who)s %(verb)s told. %(note)s",
                          who=', '.join(people.mapped('name')),
                          verb=counted(len(people), _('was'), _('were')),
-                         note=rec.budget_note or ''))
+                         note=figures))
         return True
 
     def _page_budget_note(self):

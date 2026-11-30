@@ -903,6 +903,7 @@ msgstr "Tahap ini sudah berubah. Buka kembali Tahap sebelum mengubahnya."
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "the hiring manager"
 msgstr "atasan perekrut"
 
@@ -1513,3 +1514,21 @@ msgstr "Contoh: harus bisa berbahasa Indonesia, atau tanggal mulai tidak bisa di
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "Anything else we should know:"
 msgstr "Hal lain yang perlu kami ketahui:"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Expected %(asked)s, confirmed %(base)s: over by %(over)s."
+msgstr "Diharapkan %(asked)s, dikonfirmasi %(base)s: lebih %(over)s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Expected %(asked)s, %(base)s left in the department's budget: over by %(over)s."
+msgstr "Diharapkan %(asked)s, sisa anggaran departemen %(base)s: lebih %(over)s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "No manager is recorded above %s, so only the budget people were told."
+msgstr "Tidak ada atasan yang tercatat di atas %s, jadi hanya pengawas anggaran yang diberi tahu."
