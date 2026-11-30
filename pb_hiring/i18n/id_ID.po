@@ -1469,3 +1469,44 @@ msgstr "Persetujuan dicatat, tidak pernah menahan penawaran"
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 msgid "Off: an offer waits until the request and the offer are agreed."
 msgstr "Mati: penawaran menunggu sampai permintaan dan penawaran disetujui."
+
+#. module: pb_hiring
+#: models/requests_p3.py
+msgid "why the role is needed"
+msgstr "mengapa peran ini dibutuhkan"
+
+#. module: pb_hiring
+#: models/requests_p3.py
+msgid "where the role is based"
+msgstr "di mana peran ini berbasis"
+
+#. module: pb_hiring
+#: models/requests_p3.py
+msgid "at least one interview round and what it should find out"
+msgstr "setidaknya satu putaran wawancara dan apa yang ingin diketahui"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "What should each interview round find out?"
+msgstr "Apa yang perlu diketahui di setiap putaran wawancara?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "At least one round. The recruiter arranges them; this says what each one is for."
+msgstr "Setidaknya satu putaran. Perekrut yang mengaturnya; di sini Anda menulis tujuan setiap putaran."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Anything else we should know"
+msgstr "Hal lain yang perlu kami ketahui"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "For example: they must speak Bahasa, or the start date cannot move."
+msgstr "Contoh: harus bisa berbahasa Indonesia, atau tanggal mulai tidak bisa diubah."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Anything else we should know:"
+msgstr "Hal lain yang perlu kami ketahui:"

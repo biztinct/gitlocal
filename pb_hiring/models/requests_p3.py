@@ -682,44 +682,58 @@ class HiringRequestP3(models.Model):
     # =====================================================================
     #  The request page (what the manager fills in)
     # =====================================================================
-    def _page_questions(self):
-        """The nine things a request answers, and whether each is answered."""
+    def _request_checklist(self):
+        """THE ONE LIST a request answers (RFIT F1, REC-009/034).
+
+        The manager's page counts its questions from it and the send-in
+        validator names what is missing from it, so the two cannot drift:
+        `[(key, answered, missing words)]`, where the words are empty when
+        the question is answered or optional (the level).
+        """
         self.ensure_one()
         rec = self.sudo()
-        return [
-            ('role', bool(rec.title and rec.department_id and rec.country_id)),
-            ('why', bool(rec.role_type)),
-            ('headcount', bool(rec.headcount and rec.headcount >= 1)),
-            ('city', bool((rec.location or '').strip())),
-            ('reports_to', bool(rec.reporting_manager_id)),
-            ('level', bool((rec.pb_role_level or '').strip())),
-            ('needs', bool((rec.requirements or '').strip() or rec.pb_jd_file)),
-            ('budget', bool(rec.budget_cost and rec.budget_cost > 0)),
-            ('close_by', bool(rec.pb_target_close_date)),
-        ]
+        out = []
+
+        def add(key, ok, words, required=True):
+            ok = bool(ok)
+            out.append((key, ok, [] if ok or not required else list(words)))
+
+        role = []
+        if not (rec.title or '').strip():
+            role.append(_("the role's name"))
+        if not rec.department_id:
+            role.append(_('the department'))
+        if not rec.country_id:
+            role.append(_('the country'))
+        add('role', not role, role)
+        add('why', rec.role_type, [_('why the role is needed')])
+        add('headcount', rec.headcount and rec.headcount >= 1,
+            [_('how many people')])
+        add('city', (rec.location or '').strip(),
+            [_('where the role is based')])
+        add('reports_to', rec.reporting_manager_id,
+            [_('who they would report to')])
+        add('level', (rec.pb_role_level or '').strip(), [], required=False)
+        add('needs', (rec.requirements or '').strip() or rec.pb_jd_file,
+            [_('what the person needs to be able to do (or a job '
+               'description file)')])
+        add('budget', rec.budget_cost and rec.budget_cost > 0,
+            [_('the expected budget')])
+        add('close_by', rec.pb_target_close_date,
+            [_('the date you want the role filled by')])
+        add('rounds', rec.step_ids,
+            [_('at least one interview round and what it should find out')])
+        return out
+
+    def _page_questions(self):
+        """The questions a request answers, and whether each is answered."""
+        self.ensure_one()
+        return [(key, ok) for key, ok, _words in self._request_checklist()]
 
     def _missing_for_send_in(self):
         self.ensure_one()
-        rec = self.sudo()
-        names = []
-        if not (rec.title or '').strip():
-            names.append(_("the role's name"))
-        if not rec.department_id:
-            names.append(_('the department'))
-        if not rec.country_id:
-            names.append(_('the country'))
-        if not rec.headcount or rec.headcount < 1:
-            names.append(_('how many people'))
-        if not rec.reporting_manager_id:
-            names.append(_('who they would report to'))
-        if not (rec.budget_cost and rec.budget_cost > 0):
-            names.append(_('the expected budget'))
-        if not rec.pb_target_close_date:
-            names.append(_('the date you want the role filled by'))
-        if not ((rec.requirements or '').strip() or rec.pb_jd_file):
-            names.append(_('what the person needs to be able to do (or a '
-                           'job description file)'))
-        return names
+        return [w for _key, _ok, words in self._request_checklist()
+                for w in words]
 
     def _page_save(self, values):
         """Autosave from the manager's page: whitelisted fields only, typed

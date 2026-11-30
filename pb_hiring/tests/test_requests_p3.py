@@ -85,6 +85,10 @@ class P3Case(TransactionCase):
                 'pb_role_level': 'Senior'}
         vals.update(extra)
         req.sudo().write(vals)
+        # RFIT F1 (REC-009/034): a request names at least one interview
+        # round before it can be sent in.
+        if not req.sudo().step_ids:
+            req.sudo()._save_focus({'focus_1': 'Can they run a territory?'})
         return req
 
     def _facade(self, user):

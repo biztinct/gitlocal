@@ -21269,3 +21269,44 @@ msgstr "Các ý kiến được ghi lại, chúng không bao giờ giữ lời m
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 msgid "Off: an offer waits until the request and the offer are agreed."
 msgstr "Tắt: lời mời phải chờ đến khi yêu cầu và lời mời được đồng ý."
+
+#. module: pb_hiring
+#: models/requests_p3.py
+msgid "why the role is needed"
+msgstr "vì sao cần vị trí này"
+
+#. module: pb_hiring
+#: models/requests_p3.py
+msgid "where the role is based"
+msgstr "vị trí này làm việc ở đâu"
+
+#. module: pb_hiring
+#: models/requests_p3.py
+msgid "at least one interview round and what it should find out"
+msgstr "ít nhất một vòng phỏng vấn và vòng đó cần tìm hiểu điều gì"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "What should each interview round find out?"
+msgstr "Mỗi vòng phỏng vấn cần tìm hiểu điều gì?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "At least one round. The recruiter arranges them; this says what each one is for."
+msgstr "Ít nhất một vòng. Chuyên viên tuyển dụng sẽ sắp xếp; ở đây bạn nói mỗi vòng để làm gì."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Anything else we should know"
+msgstr "Còn điều gì chúng tôi nên biết"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "For example: they must speak Bahasa, or the start date cannot move."
+msgstr "Ví dụ: cần nói được tiếng Bahasa, hoặc ngày bắt đầu không thể dời."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Anything else we should know:"
+msgstr "Còn điều gì chúng tôi nên biết:"

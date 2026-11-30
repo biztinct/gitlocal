@@ -15,6 +15,8 @@ from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.pb_hiring.models.interview_lock import lock_skipped
 
+from .test_requests_p3 import P3Case
+
 
 class RfitCase(TransactionCase):
     """One open role, one recruiter, one candidate, a two-person panel."""
@@ -494,3 +496,50 @@ class TestRfitSignoffs(RfitOfferCase):
         with self.assertRaises(UserError):
             self._send(offer)
         self.assertNotEqual(offer.state, 'sent')
+
+
+# =========================================================================
+#  C — the request's one list, and who sent it in for whom (tests 18–19)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitRequestList(P3Case):
+
+    def test_18_send_in_names_location_role_type_and_a_round(self):
+        req = self._complete(self._role(), location=False)
+        req.sudo().step_ids.unlink()
+        req._ask(self.manager)
+        with self.assertRaises(UserError) as err:
+            req.with_user(self.boss_user).sudo()._request_send_in(by_employee=self.manager)
+        text = str(err.exception)
+        self.assertIn('where the role is based', text)
+        self.assertIn('at least one interview round', text)
+        # role type: required on the record, so it is proved on a blank one
+        blank = self.env['pb.hiring.requisition'].new({'title': 'RFIT blank', 'role_type': False})
+        self.assertIn('why the role is needed', blank._missing_for_send_in())
+        # the page and the validator read the same list
+        keys = [k for k, _ok in req._page_questions()]
+        self.assertEqual(keys, [k for k, _ok, _w in req._request_checklist()])
+        self.assertIn('rounds', keys)
+        answers = dict(req._page_questions())
+        self.assertFalse(answers['city'])
+        self.assertFalse(answers['rounds'])
+        # the page's autosave fills both, and then it goes
+        req._page_save({'location': 'Jakarta', 'focus_1': 'Can they sell?',
+                        'remarks': 'Must speak Bahasa.'})
+        self.assertEqual(req.remarks, 'Must speak Bahasa.')
+        self.assertFalse(req._missing_for_send_in())
+        req.with_user(self.boss_user).sudo()._request_send_in(by_employee=self.manager)
+        self.assertEqual(req.request_state, 'sent_in')
+        # the in-app Details payload carries the same list
+        self.assertIn('remarks', self.env['pb.hiring'].get_requisition(req.id))
+
+    def test_19_a_recruiter_sending_in_for_the_manager_is_written_down(self):
+        req = self._complete(self._role(requested_by_id=self.manager.id))
+        req._ask(self.manager)
+        self._facade(self.recruiter).act('submit', {'id': req.id})
+        self.assertEqual(req.request_state, 'sent_in')
+        self.assertEqual(req.sent_in_by_id, self.recruiter)
+        self.assertFalse(req.manager_agreed_by_id)
+        bodies = ' '.join(req.sudo().message_ids.mapped('body'))
+        self.assertIn('%s sent the request in for %s' % (self.recruiter.name, self.manager.name),
+                      bodies)

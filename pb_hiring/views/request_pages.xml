@@ -268,12 +268,14 @@
                 <input id="f_close" class="pbrq-in pbrq-date" type="date" name="pb_target_close_date" t-att-value="rec.pb_target_close_date or ''"/>
               </section>
 
-              <!-- optional: what each interview should focus on -->
-              <details class="pbrq-more">
-                <summary>
-                  <t t-call="pb_hiring.rq_icon"><t t-set="icon" t-value="'message'"/><t t-set="isz" t-value="16"/></t>
-                  What each interview round should focus on <span class="pbrq-opt">optional</span>
-                </summary>
+              <!-- 10. the interview rounds — RFIT F1 (REC-009/034): at least one -->
+              <section class="pbrq-q" id="rounds">
+                <t t-call="pb_hiring.rq_q_head">
+                  <t t-set="qn" t-value="10"/><t t-set="qkey" t-value="'rounds'"/><t t-set="done" t-value="answers.get('rounds')"/>
+                  <t t-set="qfor" t-value="'f_focus_1'"/>
+                  <t t-set="qtitle">What should each interview round find out?</t>
+                  <t t-set="qhelp">At least one round. The recruiter arranges them; this says what each one is for.</t>
+                </t>
                 <div class="pbrq-more-body">
                   <t t-foreach="[1, 2, 3]" t-as="rn">
                     <div class="pbrq-f">
@@ -282,7 +284,13 @@
                     </div>
                   </t>
                 </div>
-              </details>
+              </section>
+
+              <!-- optional: anything else (RFIT F1) -->
+              <section class="pbrq-q" id="remarks">
+                <label class="pbrq-l" for="f_remarks">Anything else we should know <span class="pbrq-opt">optional</span></label>
+                <textarea id="f_remarks" class="pbrq-in pbrq-ta" name="remarks" rows="3" maxlength="2000" placeholder="For example: they must speak Bahasa, or the start date cannot move."><t t-esc="rec.remarks or ''"/></textarea>
+              </section>
 
               <!-- confidential -->
               <label t-attf-class="pbrq-toggle #{rec.is_confidential and 'is-on' or ''}">

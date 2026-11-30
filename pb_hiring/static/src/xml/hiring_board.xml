@@ -1374,6 +1374,8 @@
             </div>
 
             <p t-if="state.drawer.requirements" class="pbhr-req" t-esc="state.drawer.requirements"/>
+            <!-- RFIT F1: what the manager added on the request page -->
+            <p t-if="state.drawer.remarks" class="pbhr-req"><b>Anything else we should know:</b> <t t-esc="state.drawer.remarks"/></p>
 
             <!-- ======================== the stages ======================== -->
             <t t-if="state.drawer.steps.length">
