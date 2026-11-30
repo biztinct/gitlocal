@@ -1689,3 +1689,35 @@ msgstr "%s sekarang memegang kredit rujukan."
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Referral"
 msgstr "Rujukan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "1 other finalist is waiting for your decision"
+msgstr "1 finalis lain menunggu keputusan Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s other finalists are waiting for your decision"
+msgstr "%s finalis lain menunggu keputusan Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Decide"
+msgstr "Putuskan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Another finalist was chosen. Keep this person for later, or close them."
+msgstr "Finalis lain sudah dipilih. Simpan orang ini untuk nanti, atau tutup."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Decide: keep for later or close."
+msgstr "Putuskan: simpan untuk nanti atau tutup."

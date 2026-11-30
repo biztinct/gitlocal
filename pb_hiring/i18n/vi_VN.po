@@ -6554,8 +6554,10 @@ msgid "Not interviewed in this round"
 msgstr "Không phỏng vấn ở vòng này"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: code:addons/pb_hiring/models/rules_rfit.py:0
 msgid "Decide"
 msgstr "Quyết định"
 
@@ -21470,3 +21472,27 @@ msgstr "Ghi công giới thiệu chuyển sang %(to)s (trước là %(was)s) b�
 #: code:addons/pb_hiring/models/rules_rfit.py:0
 msgid "%s has the referral credit now."
 msgstr "%s hiện được ghi công giới thiệu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "1 other finalist is waiting for your decision"
+msgstr "1 ứng viên vào vòng cuối khác đang chờ bạn quyết định"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s other finalists are waiting for your decision"
+msgstr "%s ứng viên vào vòng cuối khác đang chờ bạn quyết định"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Another finalist was chosen. Keep this person for later, or close them."
+msgstr "Một ứng viên vào vòng cuối khác đã được chọn. Giữ người này cho sau, hoặc đóng hồ sơ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Decide: keep for later or close."
+msgstr "Quyết định: giữ cho sau hoặc đóng."

@@ -777,3 +777,38 @@ class TestRfitReferralClaims(P3Case):
         self.assertFalse(first.credit)
         notes = ' '.join(first.applicant_id.message_ids.mapped('body'))
         self.assertIn('Introduced them a month earlier', notes)
+
+
+# =========================================================================
+#  H — finalist flags (test 25)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitFinalists(RfitCase):
+
+    def test_25_choose_flags_the_others_and_every_decision_clears(self):
+        b, c = self._candidate('RFIT Finalist B'), self._candidate('RFIT Finalist C')
+        for app in (self.applicant, b, c):
+            self._put(app, 'discussion_2')
+        facade = self.facade.with_user(self.recruiter)
+        res = facade.act('finalist_decide', {'applicant_id': self.applicant.id,
+                                             'decision': 'choose'})
+        self.assertEqual(res['flagged'], 2)
+        self.assertIn('2 other finalists are waiting for your decision', res['note'])
+        self.assertTrue(b.pb_decide_flag and c.pb_decide_flag)
+        self.assertFalse(self.applicant.pb_decide_flag)
+        cards = {c_['id']: c_ for c_ in facade.get_finalists(self.req.id)['candidates']}
+        self.assertTrue(cards[b.id]['decide'])
+        # undo of the choice clears every flag
+        facade.act('finalist_undo', {'applicant_id': self.applicant.id, 'decision': 'choose',
+                                     'from_key': res['moved'][0]['from_key'],
+                                     'prev_selected_id': res['prev_selected_id']})
+        self.assertFalse(b.pb_decide_flag or c.pb_decide_flag)
+        # choose again; a decision on one clears it for that one only
+        facade.act('finalist_decide', {'applicant_id': self.applicant.id, 'decision': 'choose'})
+        self.assertTrue(b.pb_decide_flag and c.pb_decide_flag)
+        facade.act('finalist_decide', {'applicant_id': b.id, 'decision': 'warm'})
+        self.assertFalse(b.pb_decide_flag)
+        self.assertTrue(c.pb_decide_flag)
+        # any stage move clears it too
+        self._put(c, 'reference')
+        self.assertFalse(c.pb_decide_flag)
