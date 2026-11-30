@@ -345,6 +345,7 @@ class PbLeaveSetup(models.AbstractModel):
             'allowed': True,
             'why': '',
             'can_write': self._can_write(),
+            'manage_policies': self.env.su or self.env.user.has_group('hr_holidays.group_hr_holidays_manager'),
             'total': count([]),
             'other': bool(other),
             'other_count': self._safe(self._other_count),

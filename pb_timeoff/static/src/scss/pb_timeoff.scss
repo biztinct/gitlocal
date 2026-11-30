@@ -245,3 +245,45 @@
         .q-card { flex-wrap: wrap; .acts { margin-left: auto; } }
     }
 }
+
+.pb-policy-form {
+    .pb-policy-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        h1 { margin: 0; font-weight: 700; }
+        i { color: var(--pbim-green, #2e7d4f); font-size: 22px; }
+    }
+    .pb-policy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        align-items: start;
+        gap: 16px;
+        margin-block: 16px;
+        @media (max-width: 600px) { grid-template-columns: 1fr; }
+    }
+    .pb-policy-panel {
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid var(--pbim-line, #dfe5ec);
+        border-radius: 14px;
+        background: var(--o-view-background-color, #fff);
+        h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; }
+        .o_group { margin-bottom: 0; }
+    }
+    .pb-policy-example {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-inline-start: 3px solid #2e7d4f;
+        background: var(--pbim-bg, #f5f6fa);
+        span:first-child { display: block; }
+        .o_field_widget { font-weight: 600; }
+    }
+}
+.pb-policy-cards .pb-policy-card-grant {
+    padding-top: 10px;
+    margin-top: 12px;
+    border-top: 1px solid var(--pbim-line, #dfe5ec);
+    font-weight: 600;
+}

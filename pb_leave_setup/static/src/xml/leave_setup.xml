@@ -38,6 +38,9 @@
               <button class="pbim-btn ghost" t-on-click="refresh" title="Read the list again" aria-label="Read the list again">
                 <t t-out="icon('refresh', 15)"/>
               </button>
+              <button t-if="state.board.manage_policies" class="pbim-btn ghost" t-on-click="openPolicies">
+                <t t-out="icon('bookOpen', 15)"/> <span>Leave policies</span>
+              </button>
               <button t-if="state.canWrite" class="pbim-btn ghost" t-on-click="() => this.openStarter()">
                 <t t-out="icon('sparkles', 15)"/> <span>Ready-made kinds</span>
               </button>

@@ -103,6 +103,45 @@ class TestRizePolicy(TransactionCase):
         second = self._grant(2031)
         self.assertAlmostEqual(carry.allocation_id.number_of_days + second.allocation_id.number_of_days, 28)
 
+    def _service_policy(self):
+        policy = self.policy.copy({'effective_from': '2031-01-01',
+            'joiner_proration': 'half_month', 'carry_basis': 'service', 'opening_cap': 45,
+            'exit_proration': 'half_month'})
+        self.policy.effective_to = '2030-12-31'
+        policy.action_publish()
+        return policy
+
+    def test_service_carry_opening_and_retry(self):
+        self._grant()
+        policy = self._service_policy()
+        self.assertEqual([policy._carry_limit(y) for y in range(6)], [0, 8, 16, 24, 25, 25])
+        args = (self.employee.id, self.annual.id, 2031, 'Reviewed close', '2029-12-31')
+        carry = policy.post_rollover(*args)
+        self.assertEqual((carry.days, carry.lapsed_days, carry.service_start), (16, 4, date(2029, 12, 31)))
+        self.assertEqual(carry, policy.post_rollover(*args))
+        grant = policy.post_annual_credit(self.employee.id, self.annual.id, 2031, args[-1])
+        self.assertEqual(grant.allocation_id.number_of_days + carry.allocation_id.number_of_days, 36)
+
+    def test_service_cutover_caps(self):
+        policy = self._service_policy()
+        def post(available, carry):
+            return policy.post_opening_balance(self.employee.id, self.annual.id,
+                '2031-02-01', available, carry, 0, 'Reviewed tracker', '2028-12-31')
+        with self.assertRaises(ValidationError):
+            post(45, 25)
+        with self.assertRaises(ValidationError):
+            post(46, 24)
+        self.assertEqual(post(44, 24).opening_carried_days, 24)
+
+    def test_joining_and_leaving_cutoff(self):
+        policy = self._service_policy()
+        self.assertEqual(policy._half_months(date(2031, 7, 15), date(2031, 12, 31)), 6)
+        grant = policy.post_annual_credit(self.employee.id, self.annual.id, 2031, '2031-07-16')
+        self.assertAlmostEqual(grant.days, 20 * 5.5 / 12)
+        for end, months in [('2031-09-15', 2), ('2031-09-16', 2.5)]:
+            exit_result = policy.assess_exit(self.employee.id, self.annual.id, end, '2031-07-16', 0)
+            self.assertAlmostEqual(exit_result['earned_days'], 20 * months / 12)
+
     def test_no_duplicate_credit_over_legacy_allocation(self):
         self.env['hr.leave.allocation'].with_company(self.company).create({
             'employee_id': self.employee.id, 'holiday_status_id': self.annual.id,

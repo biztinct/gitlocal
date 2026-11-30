@@ -33,6 +33,7 @@ import re
 from datetime import date, timedelta
 
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 from odoo.addons.pb_records.models.pb_records_io import (
     _norm, XLSX_MIME, IDENTITY_COLS, ID_RE, META_SHEET, MAX_ROWS)
@@ -422,10 +423,19 @@ class PbUpdatesLeaveDesk(models.AbstractModel):
             return refuse(_("That is more than a year of leave (365 days). Check the number."))
         if part == 'avail' and n == 0:
             return refuse(_("A balance of 0 sets nothing. Leave the cell blank."))
-        if part == 'carry' and person['policy'] and n > (person['edition'].carry_cap or 0) + 1e-9:
-            return refuse(_("Under %(who)s's absence policy at most %(cap)s days can be "
-                            "carried from last year.", who=who,
-                            cap=number_text(person['edition'].carry_cap)))
+        if person['policy']:
+            edition = person['edition']
+            if part == 'avail' and edition.opening_cap and n > edition.opening_cap:
+                return refuse(_('Available days exceed the opening balance limit.'))
+            if part == 'carry':
+                try:
+                    start = edition._carry_start(person['_record'])
+                except ValidationError as exc:
+                    return refuse(str(exc))
+                cap = edition._carry_limit(cutover.year - start.year if start else 0)
+                if n > cap:
+                    return refuse(_("Under %(who)s's absence policy at most %(cap)s days can be "
+                                    "carried from last year.", who=who, cap=number_text(cap)))
         out['amount'] = n
         out['new'] = self.env['pb.updates.leave.line']._qty_label(n, unit)
         if opening:

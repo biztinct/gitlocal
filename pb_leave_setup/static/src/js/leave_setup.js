@@ -61,6 +61,7 @@ export class PbLeaveKinds extends Component {
     get searchLabel() { return _t("Find a kind of leave…"); }
 
     setup() {
+        this.action = useService("action");
         this.orm = useService("orm");
         this.notif = useService("notification");
         this.state = useState({
@@ -93,6 +94,10 @@ export class PbLeaveKinds extends Component {
                 await this.openStarter();
             }
         });
+    }
+
+    openPolicies() {
+        return this.action.doAction("pb_timeoff.action_policy_editions");
     }
 
     icon(name, size = 16) { return pbfIcon(name, size); }

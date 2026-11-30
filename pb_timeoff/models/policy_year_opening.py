@@ -111,7 +111,7 @@ class PolicyYearOpening(models.Model):
                     # of allocations is never treated as a zero carry balance.
                     if job.employment_start < start:
                         posting_ids += job.edition_id.post_rollover(job.employee_id.id, job.leave_type_id.id,
-                            job.year, job.review_reference).ids
+                            job.year, job.review_reference, job.employment_start).ids
                     posting_ids += job.edition_id.post_annual_credit(job.employee_id.id, job.leave_type_id.id,
                         job.year, job.employment_start, review_reference=job.review_reference).ids
                     job._stamp({'state': 'done', 'completed_at': fields.Datetime.now(),

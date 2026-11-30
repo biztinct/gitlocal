@@ -83,13 +83,27 @@ class LeavePolicyEdition(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('published', 'Published')], default='draft', required=True)
     rule_ids = fields.One2many('pb.leave.policy.rule', 'edition_id', copy=True)
     full_time_only = fields.Boolean(default=True)
-    annual_days = fields.Float(default=20)
-    carry_cap = fields.Float(default=8)
+    annual_days = fields.Float(string='Annual grant (days)', default=20)
+    carry_basis = fields.Selection([
+        ('fixed', 'Fixed limit'), ('service', 'Per calendar year of service')],
+        string='Carry limit', default='fixed', required=True,
+        help='Service increases at each January opening after the joining year.')
+    opening_cap = fields.Float(string='Opening balance limit (days)',
+        help='Maximum grant plus carry. The full annual grant is reserved first. Enter 0 for no limit.')
+    month_cutoff = fields.Integer(string='Mid-month cutoff', default=15,
+        help='A joiner starting on or before this day earns the whole month. A later start earns half.')
+    exit_proration = fields.Selection([('review', 'Review partial months'), ('half_month', 'Half-month cutoff')],
+        string='Leaving month', default='review', required=True,
+        help='With the cutoff, service through the cutoff earns half a month. Later exits earn the full month. '
+             'Only the portion worked in the joining year counts.')
+    carry_example = fields.Char(compute='_compute_carry_example', string='Maximum carry (days)')
+    carry_cap = fields.Float(string='Carry allowance (days)', default=8,
+        help='The fixed limit or the number of days allowed per calendar year of service.')
     exit_divisor = fields.Float(default=30)
     exit_cashout_cap = fields.Float(default=60)
     joiner_proration = fields.Selection([
         ('review', 'HR review required'), ('daily', 'Calendar-day proportion'),
-        ('monthly', 'Whole calendar months only')], default='review', required=True)
+        ('monthly', 'Whole calendar months only'), ('half_month', 'Half-month cutoff')], default='review', required=True, string='Joining month')
     workflow_mode = fields.Selection([
         ('email_form', 'Manager email and completed leave form'),
         ('portal', 'Policy-owner-approved portal equivalent')], default='email_form', required=True)
@@ -100,6 +114,34 @@ class LeavePolicyEdition(models.Model):
     overtime_annual_limit = fields.Float(default=200)
     overtime_extended_limit_authority = fields.Char(string='Annual-limit exception authority',
         help='Required evidence of eligible industry treatment before using the 300-hour annual limit.')
+
+    def _carry_limit(self, service_years):
+        self.ensure_one()
+        limit = self.carry_cap * (max(0, service_years) if self.carry_basis == 'service' else 1)
+        return min(limit, max(0, self.opening_cap - self.annual_days)) if self.opening_cap else limit
+
+    @api.depends('carry_basis', 'carry_cap', 'annual_days', 'opening_cap')
+    def _compute_carry_example(self):
+        for policy in self:
+            policy.carry_example = _('Years 1–4: %(one)g · %(two)g · %(three)g · %(four)g',
+                one=policy._carry_limit(1), two=policy._carry_limit(2),
+                three=policy._carry_limit(3), four=policy._carry_limit(4))
+
+    def _carry_start(self, employee, employment_start=None):
+        if self.carry_basis == 'service' and not employment_start:
+            for field_name in ('date_of_joining', 'first_contract_date'):
+                if field_name in employee._fields and employee.sudo()[field_name]:
+                    employment_start = employee.sudo()[field_name]
+                    break
+            if not employment_start:
+                raise ValidationError(_('Add the employee’s joining date to calculate the service limit.'))
+        return fields.Date.to_date(employment_start)
+
+    def _half_months(self, start, end, is_exit=False):
+        # Coordinates are months since 1 January, measured in half months.
+        begin = start.month - 1 + (0.5 if start.day > self.month_cutoff else 0)
+        finish = end.month - (0.5 if is_exit and end.day <= self.month_cutoff else 0)
+        return finish - begin
 
     @api.constrains('overtime_policy_enabled', 'overtime_monthly_limit', 'overtime_annual_limit',
                     'overtime_extended_limit_authority')
@@ -116,7 +158,8 @@ class LeavePolicyEdition(models.Model):
     _version_unique = models.Constraint('unique(code, company_id, country_id, effective_from)',
                                        'A policy edition already starts on this date.')
 
-    @api.constrains('effective_from', 'effective_to', 'annual_days', 'carry_cap', 'exit_divisor', 'exit_cashout_cap', 'state')
+    @api.constrains('effective_from', 'effective_to', 'annual_days', 'carry_cap', 'exit_divisor', 'exit_cashout_cap', 'state',
+                    'opening_cap', 'month_cutoff', 'joiner_proration', 'exit_proration')
     def _check_policy(self):
         for row in self:
             if row.effective_to and row.effective_to < row.effective_from:
@@ -124,6 +167,10 @@ class LeavePolicyEdition(models.Model):
             if any(not math.isfinite(v) or v < 0 for v in
                    (row.annual_days, row.carry_cap, row.exit_cashout_cap)) or not math.isfinite(row.exit_divisor) or row.exit_divisor <= 0:
                 raise ValidationError(_('Entitlements and caps must be non-negative; the exit divisor must be positive.'))
+            if not math.isfinite(row.opening_cap) or row.opening_cap < 0 or (row.opening_cap and row.opening_cap < row.annual_days):
+                raise ValidationError(_('The opening balance limit must cover the annual grant. Use 0 for no limit.'))
+            if 'half_month' in (row.joiner_proration, row.exit_proration) and not 1 <= row.month_cutoff <= 27:
+                raise ValidationError(_('Choose a cutoff from 1 to 27 so every month has two parts.'))
             if row.state == 'published':
                 others = self.search([
                     ('id', '!=', row.id), ('code', '=', row.code), ('company_id', '=', row.company_id.id),
@@ -304,6 +351,8 @@ class LeavePolicyEdition(models.Model):
         if employment_start > start:
             if self.joiner_proration == 'daily':
                 days *= ((end - employment_start).days + 1) / ((end - start).days + 1)
+            elif self.joiner_proration == 'half_month':
+                days *= self._half_months(employment_start, end) / 12
             elif self.joiner_proration == 'monthly' and employment_start.day == 1:
                 days *= (13 - employment_start.month) / 12
             elif reviewed_days is None or not review_reference:
@@ -355,11 +404,11 @@ class LeavePolicyEdition(models.Model):
         return self.env['pb.leave.policy.posting'].search([('posting_key', '=', key)], limit=1)
 
     def _create_posting(self, employee, leave_type, year, kind, key, days, start, end,
-                        source_days=0, lapsed_days=0, review_reference=None, source_allocations=None):
+                        source_days=0, lapsed_days=0, review_reference=None, source_allocations=None, service_start=None):
         posting = self.env['pb.leave.policy.posting'].create({
             'edition_id': self.id, 'employee_id': employee.id, 'leave_type_id': leave_type.id,
             'year': year, 'kind': kind, 'posting_key': key, 'days': days,
-            'source_days': source_days, 'lapsed_days': lapsed_days,
+            'source_days': source_days, 'lapsed_days': lapsed_days, 'service_start': service_start,
             'review_reference': review_reference,
             'source_allocation_ids': [(6, 0, (source_allocations or self.env['hr.leave.allocation']).ids)]})
         if days > 0:
@@ -374,7 +423,7 @@ class LeavePolicyEdition(models.Model):
         return posting
 
     def post_opening_balance(self, employee_id, leave_type_id, cutover_date, available_days,
-                             carried_days, taken_year_to_date, review_reference):
+                             carried_days, taken_year_to_date, review_reference, employment_start=None):
         """Explicit reviewed cutover; native allocations remain the only balance."""
         _manager(self.env)
         self.ensure_one()
@@ -384,7 +433,13 @@ class LeavePolicyEdition(models.Model):
         if (not review_reference or not cutover or cutover < self.effective_from
                 or (self.effective_to and cutover > self.effective_to)):
             raise UserError(_('Opening balances require a reviewed reference and an active cutover date.'))
-        if any(not math.isfinite(v) or v < 0 for v in values) or values[1] > self.carry_cap:
+        service_start = self._carry_start(employee, employment_start)
+        if service_start and service_start > cutover:
+            raise ValidationError(_('Service must start on or before the balance date.'))
+        limit = self._carry_limit(cutover.year - service_start.year if service_start else 0)
+        if self.opening_cap and values[0] > self.opening_cap:
+            raise ValidationError(_('Available days exceed the opening balance limit.'))
+        if any(not math.isfinite(v) or v < 0 for v in values) or values[1] > limit:
             raise ValidationError(_('Opening quantities must be non-negative and carried leave within the policy cap.'))
         key = '%s:%s:%s:opening' % (employee.id, leave_type.id, cutover.year)
         existing = self._lock_posting(key)
@@ -396,13 +451,14 @@ class LeavePolicyEdition(models.Model):
                 '|', ('date_to', '=', False), ('date_to', '>=', cutover)]):
             raise UserError(_('Existing allocations overlap cutover. Reconcile their validity before importing an opening balance.'))
         posting = self._create_posting(employee, leave_type, cutover.year, 'opening', key, values[0],
-                                       cutover, date(cutover.year, 12, 31), review_reference=review_reference)
+                                       cutover, date(cutover.year, 12, 31), review_reference=review_reference,
+                                       service_start=service_start)
         # Internal initialization only, never a mutable second balance.
         super(LeavePolicyPosting, posting).write({'opening_carried_days': values[1],
                                                   'opening_taken_days': values[2], 'cutover_date': cutover})
         return posting
 
-    def post_rollover(self, employee_id, leave_type_id, year, review_reference):
+    def post_rollover(self, employee_id, leave_type_id, year, review_reference, employment_start=None):
         """Expire the managed prior cycle and replace its unused balance once.
 
         No arbitrary legacy allocations are changed. The audit posting records
@@ -419,6 +475,10 @@ class LeavePolicyEdition(models.Model):
         existing = self._lock_posting(key)
         if existing:
             return existing
+        if self.env['pb.leave.policy.posting'].search_count([
+                ('employee_id', '=', employee.id), ('leave_type_id', '=', leave_type.id),
+                ('year', '=', int(year)), ('kind', '=', 'opening')]):
+            raise UserError(_('This year already has a reviewed opening balance that includes carry.'))
         pending = self.env['hr.leave'].search_count([
             ('employee_id', '=', employee.id), ('holiday_status_id', '=', leave_type.id),
             ('state', 'in', ('confirm', 'validate1')), ('request_date_from', '<=', prior)])
@@ -438,11 +498,15 @@ class LeavePolicyEdition(models.Model):
         consumed = employee._get_consumed_leaves(leave_type, target_date=prior, ignore_future=True)[0]
         values = consumed.get(employee, {}).get(leave_type, {})
         remaining = sum(max(0, values.get(a, {}).get('remaining_leaves', 0)) for a in allocations)
-        carried = min(self.carry_cap, remaining)
+        service_start = self._carry_start(employee, employment_start)
+        if service_start and service_start > start:
+            raise ValidationError(_('Service must start on or before the January opening.'))
+        limit = self._carry_limit(start.year - service_start.year if service_start else 0)
+        carried = min(limit, remaining)
         return self._create_posting(employee, leave_type, int(year), 'carry', key, carried, start,
                                     date(int(year), 12, 31), source_days=remaining,
                                     lapsed_days=remaining - carried, review_reference=review_reference,
-                                    source_allocations=allocations)
+                                    source_allocations=allocations, service_start=service_start)
 
     def assess_exit(self, employee_id, leave_type_id, exit_date, employment_start, gross_salary,
                     reviewed_months=None, review_reference=None):
@@ -465,7 +529,9 @@ class LeavePolicyEdition(models.Model):
         if not math.isfinite(salary) or salary < 0:
             raise ValidationError(_('Gross monthly salary must be finite and non-negative.'))
         complete_months = start.day == 1 and end.day == calendar.monthrange(end.year, end.month)[1]
-        if complete_months:
+        if self.exit_proration == 'half_month':
+            months = self._half_months(start, end, is_exit=True)
+        elif complete_months:
             months = end.month - start.month + 1
         elif reviewed_months is not None and review_reference:
             months = float(reviewed_months)
@@ -667,6 +733,7 @@ class LeavePolicyPosting(models.Model):
     kind = fields.Selection([('annual', 'Annual credit'), ('carry', 'Carry and excess lapse'), ('opening', 'Reviewed opening balance')], required=True)
     posting_key = fields.Char(required=True, index=True)
     days = fields.Float(readonly=True)
+    service_start = fields.Date(string='Service start used', readonly=True)
     cutover_date = fields.Date(readonly=True)
     opening_carried_days = fields.Float(readonly=True)
     opening_taken_days = fields.Float(readonly=True)
@@ -1149,10 +1216,10 @@ class LeavePolicyOperation(models.TransientModel):
             if (self.on_date.month, self.on_date.day) != (1, 1):
                 raise UserError(_('Rollover date must be 1 January.'))
             posting = policy.post_rollover(self.employee_id.id, self.leave_type_id.id,
-                                           self.on_date.year, self.review_reference)
+                                           self.on_date.year, self.review_reference, self.employment_start)
         elif self.operation == 'opening':
             posting = policy.post_opening_balance(self.employee_id.id, self.leave_type_id.id, self.on_date,
-                self.available_days, self.carried_days, self.taken_year_to_date, self.review_reference)
+                self.available_days, self.carried_days, self.taken_year_to_date, self.review_reference, self.employment_start)
         else:
             import json
             result = policy.assess_exit(self.employee_id.id, self.leave_type_id.id, self.on_date,
