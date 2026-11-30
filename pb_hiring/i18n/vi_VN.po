@@ -21383,3 +21383,15 @@ msgstr "Chưa có chuyên viên tuyển dụng"
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."
 msgstr "Không có quy tắc tuyển dụng nào chỉ định chuyên viên cho quốc gia này. Trưởng nhóm tuyển dụng có việc cần làm là chọn một người."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "A confidential role, or a quiet replacement, is never open to referrals."
+msgstr "Vị trí bảo mật, hoặc vị trí thay thế kín, không bao giờ mở cho giới thiệu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "Referrals open by themselves when the job description is final."
+msgstr "Giới thiệu sẽ tự mở khi bản mô tả công việc là bản cuối."

@@ -175,6 +175,9 @@ class PbHiringJd(models.Model):
             req.write({'advert_stale': True})
         req._log_role(_("Version %s of the advert is final and in use.",
                         self.version or 1))
+        # RFIT F1 (RF-D6): a final advert on an open role opens referrals.
+        self.requisition_id._leg('opening referrals on %s' % req.name,
+                                 self.requisition_id._open_referrals)
         return True
 
     def _jd_manager(self):

@@ -219,6 +219,10 @@ class PbHiringRequisition(models.Model):
         string='Open to referrals', copy=False, tracking=True,
         help='On, every employee can put somebody forward for this role on '
              'their own page.')
+    # RFIT F1 (RF-D6): employees are told once per role, on the first
+    # opening of its referrals.
+    referral_announced_on = fields.Datetime(
+        string='Referrals announced on', copy=False, readonly=True)
     published = fields.Boolean(string='Advertised', copy=False, readonly=True)
     opened_on = fields.Date(string='Opened on', readonly=True, copy=False)
     closed_on = fields.Date(string='Closed on', readonly=True, copy=False)
@@ -842,13 +846,41 @@ class PbHiringRequisition(models.Model):
                                 'raised on %s', self.id, exc_info=True)
         return sent
 
-    def _open_referrals(self):
+    def _pb_has_final_jd(self):
+        """RFIT F1 (RF-D6): is the advert in use a FINAL job description?"""
         self.ensure_one()
-        wanted = (flag(self.env, P_REFERRAL_AUTO)
-                  and self.role_type not in SENSITIVE_TYPES
-                  and not self.is_confidential)
-        if self.referral_open != wanted:
-            self.sudo().write({'referral_open': wanted})
+        jd = self.sudo().jd_current_id
+        return bool(jd and jd.state == 'final')
+
+    def _pb_referral_refusal(self):
+        """Why referrals cannot be switched ON by hand, or ''."""
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.is_confidential or rec.role_type in SENSITIVE_TYPES:
+            return _("A confidential role, or a quiet replacement, is never "
+                     "open to referrals.")
+        if not rec._pb_has_final_jd():
+            return _("Referrals open by themselves when the job description "
+                     "is final.")
+        return ''
+
+    def _open_referrals(self):
+        """RFIT F1 (REC-013, RF-D6): referrals open when the role is open
+        AND its job description is final AND it is not confidential or a
+        quiet replacement — whichever of "open" / "final" comes last opens
+        them. Employees are told on the False→True edge, once per role."""
+        self.ensure_one()
+        rec = self.sudo()
+        wanted = bool(flag(self.env, P_REFERRAL_AUTO)
+                      and rec.role_type not in SENSITIVE_TYPES
+                      and not rec.is_confidential
+                      and rec.state == 'open'
+                      and rec._pb_has_final_jd())
+        if rec.referral_open != wanted:
+            rec.write({'referral_open': wanted})
+            if wanted and hasattr(self, '_announce_referrals'):
+                self._leg('the referral announcement for %s' % self.name,
+                          self._announce_referrals)
         return wanted
 
     # =====================================================================

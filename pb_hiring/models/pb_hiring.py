@@ -689,6 +689,10 @@ class PbHiring(models.AbstractModel):
         req = self._get(payload)
         self._require_recruit(req)
         wanted = not req.referral_open
+        # RFIT F1 (RF-D6): on only for a final advert, never confidential.
+        why = req._pb_referral_refusal() if wanted else ''
+        if why:
+            raise UserError(why)
         req.sudo().write({'referral_open': wanted})
         return {'id': req.id, 'referral_open': wanted,
                 'note': _("Everybody can put somebody forward for this role "

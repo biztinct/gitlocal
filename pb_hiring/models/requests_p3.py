@@ -438,11 +438,10 @@ class HiringRequestP3(models.Model):
                 "This role is %s. Open it again first.",
                 dict(self._fields['state'].selection).get(self.state)))
         self._chain_state_write('open')
+        # RFIT F1 (RF-D6): `_on_opened` opens referrals when the advert is
+        # final, and that is where employees are told (once per role).
         self._on_opened()
         self._log_role(_("Open for candidates."))
-        if self.referral_open:
-            self._leg('the referral announcement for %s' % self.name,
-                      self._announce_referrals)
         return True
 
     def _announce_referrals(self):
@@ -450,8 +449,11 @@ class HiringRequestP3(models.Model):
         who can open the referral page, capped, queued, counted."""
         self.ensure_one()
         if not flag(self.env, P_REFERRAL_ANNOUNCE) or self.is_confidential \
-                or not self.referral_open:
+                or not self.referral_open or self.sudo().referral_announced_on:
             return 0
+        # RFIT F1 (RF-D6): once per role, whatever opens it again later.
+        self.sudo().with_context(tracking_disable=True).write(
+            {'referral_announced_on': fields.Datetime.now()})
         cap = max(1, number(self.env, P_REMINDER_CAP, 400))
         employees = self.env['hr.employee'].sudo().search([
             ('company_id', '=', self.company_id.id),

@@ -627,3 +627,64 @@ class TestRfitHandOff(P3Case):
         self.assertEqual(self._todos(orphan, self.lead, 'Choose a recruiter for RFIT Third Role'), 1)
         self.assertTrue(self.env['pb.hiring']._row(orphan)['no_recruiter'])
         self.assertFalse(self.env['pb.hiring']._row(req)['no_recruiter'])
+
+
+# =========================================================================
+#  F — referrals open on the final job description (test 22)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitReferralsOpen(P3Case):
+
+    def setUp(self):
+        super().setUp()
+        ICP = self.env['ir.config_parameter'].sudo()
+        ICP.set_param('pb_hiring.referral_announce', '1')
+        ICP.set_param('pb_hiring.referral_auto', '1')
+
+    def _final(self, req):
+        jd = self.env['pb.hiring.jd'].sudo().create({
+            'requisition_id': req.id, 'body': '<p>The job, in full.</p>'})
+        jd.action_make_final()
+        return jd
+
+    def _announced(self, req):
+        return self.env['mail.mail'].sudo().search_count(
+            [('subject', 'like', 'Know someone for %s' % req.title)])
+
+    def test_22_referrals_open_once_whichever_comes_last(self):
+        a = self._role(title='RFIT Ref A')
+        a._open_for_candidates()
+        self.assertFalse(a.referral_open, 'open but no final advert yet')
+        self._final(a)
+        self.assertTrue(a.referral_open)
+        self.assertTrue(a.referral_announced_on)
+        told = self._announced(a)
+        self.assertGreater(told, 0)
+        self._final(a)                          # a second final version
+        self.assertEqual(self._announced(a), told, 'announced once')
+
+        b = self._role(title='RFIT Ref B')
+        self._final(b)
+        self.assertFalse(b.referral_open, 'final advert, role not open yet')
+        b._open_for_candidates()
+        self.assertTrue(b.referral_open)
+        self.assertGreater(self._announced(b), 0)
+
+        c = self._role(title='RFIT Ref C', is_confidential=True)
+        c._open_for_candidates()
+        self._final(c)
+        self.assertFalse(c.referral_open, 'confidential: never')
+        self.assertEqual(self._announced(c), 0)
+        with self.assertRaises(UserError):
+            self._facade(self.recruiter).act('toggle_referrals', {'id': c.id})
+
+        self._facade(self.recruiter)._act_set_confidential(
+            {'requisition_id': a.id, 'on': True})
+        self.assertFalse(a.referral_open, 'made confidential later: closed')
+
+        d = self._role(title='RFIT Ref D')
+        d._open_for_candidates()
+        with self.assertRaises(UserError) as err:
+            self._facade(self.recruiter).act('toggle_referrals', {'id': d.id})
+        self.assertIn('job description is final', str(err.exception))
+        self.assertFalse(d.referral_open)

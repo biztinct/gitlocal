@@ -1598,3 +1598,15 @@ msgstr "Belum ada perekrut"
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."
 msgstr "Tidak ada aturan perekrutan yang menunjuk perekrut untuk negara ini. Talent lead punya tugas untuk memilih satu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "A confidential role, or a quiet replacement, is never open to referrals."
+msgstr "Peran rahasia, atau pengganti diam-diam, tidak pernah dibuka untuk rujukan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "Referrals open by themselves when the job description is final."
+msgstr "Rujukan terbuka dengan sendirinya saat deskripsi pekerjaan sudah final."
