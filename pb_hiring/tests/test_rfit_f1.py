@@ -812,3 +812,30 @@ class TestRfitFinalists(RfitCase):
         # any stage move clears it too
         self._put(c, 'reference')
         self.assertFalse(c.pb_decide_flag)
+
+
+# =========================================================================
+#  I — the talent lead hears after the reminder and the delay (test 26)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitChaseOrder(RfitCase):
+
+    def test_26_lead_told_only_after_the_reminder_and_the_delay(self):
+        ICP = self.env['ir.config_parameter'].sudo()
+        ICP.set_param('pb_hiring.lead_late_days', '1')
+        ICP.set_param('pb_hiring.auto_chase', '1')
+        self._put(self.applicant, 'discussion_1')
+        iv = self._schedule()
+        rows = iv.feedback_ids
+        self.assertTrue(rows)
+        Auto = self.env['pb.hiring.automation']
+        rows.sudo().write({'due_at': fields.Datetime.now() - timedelta(days=3),
+                           'urgent_sent_at': False})
+        Auto._tell_lead_late_feedback()
+        self.assertFalse(any(rows.mapped('lead_told_at')), 'no reminder has gone yet')
+        rows.sudo().write({'urgent_sent_at': fields.Datetime.now() - timedelta(hours=2)})
+        Auto._tell_lead_late_feedback()
+        self.assertFalse(any(rows.mapped('lead_told_at')), 'the delay counts from the reminder')
+        rows.sudo().write({'urgent_sent_at': fields.Datetime.now() - timedelta(days=1, hours=1)})
+        Auto._tell_lead_late_feedback()
+        self.assertTrue(all(rows.mapped('lead_told_at')))

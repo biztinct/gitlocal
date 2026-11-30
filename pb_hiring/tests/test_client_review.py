@@ -139,6 +139,10 @@ class TestReviewFeedback(InterviewCase):
             'stage_id': self.env['hr.recruitment.stage']._pb_stage('discussion_1').id})
         feedback = interview.feedback_ids
         feedback.sudo().write({'due_at': fields.Datetime.now() - timedelta(minutes=1)})
+        # RFIT F1 (RF-D9): the lead hears only after the reminder has gone.
+        self.env['pb.hiring.automation']._tell_lead_late_feedback()
+        self.assertFalse(any(feedback.mapped('lead_told_at')))
+        self.env['pb.hiring.automation']._chase_late_feedback()
         self.env['pb.hiring.automation']._tell_lead_late_feedback()
         self.assertTrue(all(feedback.mapped('lead_told_at')))
         stamps = feedback.mapped('lead_told_at')

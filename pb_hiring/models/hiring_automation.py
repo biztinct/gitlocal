@@ -382,6 +382,11 @@ class PbHiringAutomation(models.AbstractModel):
             ('due_at', '<=', now - timedelta(days=days)),
             ('due_at', '>=', now - timedelta(days=stop)),
             ('interview_id.state', 'in', ('scheduled', 'done')),
+            # RFIT F1 (REC-020, RF-D9): the talent lead hears only after a
+            # reminder has actually gone to the panellist, and the delay
+            # counts from that reminder.
+            ('urgent_sent_at', '!=', False),
+            ('urgent_sent_at', '<=', now - timedelta(days=days)),
         ], order='due_at', limit=cap)
         made = 0
         for row in rows:
