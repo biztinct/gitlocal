@@ -62,7 +62,7 @@ export class OvertimeCeilings extends Component {
         if(!this.state.dirty)return true;
         return new Promise(resolve=>this.dialog.add(ConfirmationDialog,{
             body:_t('Your overtime limits have not been saved. Discard these changes?'),
-            confirmLabel:_t('Discard changes'),confirm:()=>resolve(true),cancel:()=>resolve(false),
+            confirmLabel:_t('Discard changes'),confirm:()=>{this.state.dirty=false;resolve(true);},cancel:()=>resolve(false),
         },{onClose:()=>resolve(false)}));
     }
     async close(){if(await this.guard()){this.state.edit=null;this.state.dirty=false;}}
