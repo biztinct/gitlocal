@@ -17,3 +17,7 @@ Ask for genuinely missing targets, credentials or required test paths.
 - **ABM is retired by owner instruction. Do not deploy to, recreate, upgrade or provision `abm` or `abm.payobook.com` unless the owner explicitly requests it.** Preserve its permanent database/filestore archive under `/odoo/archives/abm-20261020` and its retired hostname response.
 - Rize is production. Exempt `rize` database backups from automatic deletion. Nonproduction database backups have seven-day retention, always preserving the latest usable backup. Permanent retirement archives and final backups never expire automatically.
 - Temporary cleanup must preserve active processes, live addon targets, customer workbooks and unknown files. Never blanket-delete `/tmp`.
+
+## Payobook UI standard
+
+All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the deployed result visually in Chrome, including drawers.

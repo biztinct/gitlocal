@@ -20,37 +20,27 @@ import { PbSettingsHub, SETTINGS_CATEGORIES } from '@pb_settings/js/settings_hub
 
 import { WorkspaceSettings, WorkspaceAccess, workspaceCards } from "@pb_settings/js/workspace_settings";
 
-const workforceBack = {xmlid: "pb_mission.action_pb_workforce", label: _t("Workforce"), lensKey: "pb_shell_lens"};
+function workforceBack(lens) { return {xmlid: "pb_mission.action_pb_workforce", label: _t("Workforce"), lensKey: "pb_shell_lens", lens}; }
 registry.category("pb_mission_lens").add("workspace_settings", {
     key: "workspace_settings", icon: "settings", label: _t("Settings"), Component: WorkspaceSettings,
-    props: {workspace: "workforce", label: _t("Workforce"), back: {...workforceBack, lens: "workspace_settings"}},
+    props: {workspace: "workforce", get label(){return _t("Workforce");}, get back(){return workforceBack("workspace_settings");}},
 });
 registry.category("pb_mission_lens").add("workspace_access", {
     key: "workspace_access", icon: "shield", label: _t("Access"), Component: WorkspaceAccess,
-    groups: ["base.group_user"], props: {workspace: "workforce", back: {...workforceBack, lens: "workspace_access"}},
+    groups: ["base.group_user"], props: {workspace: "workforce", get back(){return workforceBack("workspace_access");}},
 });
 
 const MODEL = 'pb.workforce.workspace';
-const GROUPS = [
-    {label:'Overview', keys:['overview','today']},
-    {label:'Roster', keys:['schedule','rosters']},
-    {label:'Shifts & patterns', keys:['shifts','patterns']},
-    {label:'People', keys:['people']},
-    {label:'Rules & calendars', keys:['policies','rates','ceilings','calendars','holidays']},
-    {label:'Timesheets', keys:['time','overtime','close']},
-    {label:'Connections', keys:['connectors']},
-    {label:'More', keys:['timeoff','approvals','field','insights']},
-];
-// When the guided Workforce setup screen (`pb_workforce_setup`) is installed
-// setup has its own home, so the daily menu keeps only daily work (owner
-// ruling R3, WFSETUP P5a). The setup-only lenses stay registered — other
-// screens still link to them — they are just not listed in the tabs or in
-// "More". Without that module the menu above is unchanged.
-const TRIMMED_GROUPS = [
-    {label:'Overview', keys:['overview','today']},
-    {label:'Roster', keys:['schedule','rosters']},
-    {label:'Timesheets', keys:['time','overtime','close']},
-    {label:'More', keys:['timeoff','approvals','field','insights']},
+// Adopted companies use the same seven daily destinations in the standard
+// second-column rail. Setup remains available from Settings and deep links.
+const DAILY_GROUPS = [
+    {label:'Dashboard', icon:'layoutGrid', keys:['overview','today']},
+    {label:'Roster', icon:'calendar', keys:['schedule','rosters']},
+    {label:'Timesheets', icon:'clock', keys:['time','overtime','close']},
+    {label:'Time off', icon:'umbrella', keys:['timeoff']},
+    {label:'Approvals', icon:'checkCircle', keys:['approvals']},
+    {label:'Field', icon:'mapPin', keys:['field']},
+    {label:'Insight', icon:'barChart', keys:['insights']},
 ];
 const SETUP_ONLY = ['shifts','patterns','people','policies','rates','ceilings','calendars','holidays','connectors'];
 const STUDIO_TAG = 'pb_workforce_setup_studio';
@@ -62,7 +52,9 @@ export function setupStudioInstalled(){return registry.category('actions').conta
 export function groupLabel(label){
     const labels={'Overview':_t("Overview"),'Roster':_t("Roster"),'Shifts & patterns':_t("Shifts & patterns"),
         'People':_t("People"),'Rules & calendars':_t("Rules & calendars"),'Timesheets':_t("Timesheets"),
-        'Connections':_t("Connections"),'More':_t("More")};
+        'Connections':_t("Connections"),'More':_t("More"),
+        'Dashboard':_t("Dashboard"),'Time off':_t("Time off"),'Approvals':_t("Approvals"),
+        'Field':_t("Field"),'Insight':_t("Insight")};
     return labels[label]||label;
 }
 export function lensLabels(){return {overview:_t("Factory overview"),today:_t("Today"),schedule:_t("Roster board"),
@@ -279,17 +271,15 @@ patch(PbMission.prototype,{
         return this.lenses.filter(l => !footer.has(l.key));
     },
     get workspaceGroups(){
-        const trimmed=this.workspaceTrimmed;
-        const groups=trimmed?TRIMMED_GROUPS:GROUPS;
-        const hidden=new Set(trimmed?[...SETUP_ONLY,'setup',...(this.reviewRosterShown?[]:['rosters'])]:['setup']);
-        const visible=new Set(this.lenses.map(l=>l.key).filter(k=>!hidden.has(k)));
-        const listed=new Set([...GROUPS,...groups].flatMap(g=>g.keys).concat(['workspace_settings','workspace_access']));
-        return groups.map(g=>({...g,title:groupLabel(g.label),keys:(g.label==='More'?[...g.keys,...this.lenses.filter(l=>!listed.has(l.key)&&!hidden.has(l.key)).map(l=>l.key)]:g.keys).filter(k=>visible.has(k))})).filter(g=>g.keys.length);
+        const visible=new Set(this.lenses.map(l=>l.key));
+        return DAILY_GROUPS.map(g=>({...g,title:groupLabel(g.label),keys:g.keys.filter(k=>visible.has(k))})).filter(g=>g.keys.length);
     },
-    // A lens reached by a deep link that is not in the trimmed menu (the
-    // rotation editor from setup step 2, say) lights no tab.
-    get workspaceGroup(){return this.workspaceGroups.find(g=>g.keys.includes(this.state.lens))||(this.workspaceTrimmed?null:this.workspaceGroups[0]);},
-    get workspaceSubnav(){const labels={...lensLabels(),timeoff:_t("Time off"),approvals:_t("Approvals"),field:_t("Field"),insights:_t("Insights")};return (this.workspaceGroup?.keys||[]).map(key=>({key,label:labels[key]||this.lenses.find(l=>l.key===key)?.label}));},
+    get workspaceGroup(){return this.workspaceGroups.find(g=>g.keys.includes(this.state.lens));},
+    get workspaceSubnav(){
+        const labels=lensLabels();
+        const keys=this.workspaceGroup?.keys||[];
+        return keys.length > 1 ? keys.map(key=>({key,label:labels[key]||this.lenses.find(l=>l.key===key)?.label})) : [];
+    },
     async workspaceNavigate(key){
         if(this.workspaceEnv.guard && !await this.workspaceEnv.guard())return;
         this.workspaceEnv.location=null;this.workspaceEnv.locationName='';this.workspaceEnv.drafts=false;

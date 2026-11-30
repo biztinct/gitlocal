@@ -9,6 +9,13 @@
      <span class="pbms-rail__ic" t-out="ic(entry.icon,20)"/><span class="pbms-rail__l" t-esc="entry.label"/>
     </button>
    </div>
+   <div t-if="workspace.enabled" class="pbhub-rail__work is-scrollable">
+    <button t-foreach="workspaceGroups" t-as="g" t-key="g.label" class="pbms-rail__b"
+            t-att-title="g.title" t-att-aria-current="g.keys.includes(state.lens) ? 'page' : false"
+            t-att-class="{'is-on':g.keys.includes(state.lens)}" t-on-click="() => this.workspaceNavigate(g.keys[0])">
+     <span class="pbms-rail__ic" t-out="ic(g.icon,20)"/><span class="pbms-rail__l" t-esc="g.title"/>
+    </button>
+   </div>
    <button t-foreach="workspaceFooter" t-as="entry" t-key="entry.key" class="pbms-rail__b"
            t-att-title="entry.label" t-att-aria-current="state.lens === entry.key ? 'page' : false"
            t-att-class="{'is-on':state.lens === entry.key}" t-on-click="() => this.workspaceNavigate(entry.key)">
@@ -16,16 +23,12 @@
    </button>
   </xpath>
   <xpath expr="//nav[hasclass('pbms-rail')]" position="attributes">
-   <attribute name="t-if">!workspace.enabled || workspaceFooter.length</attribute>
+   <attribute name="t-if">!workspace.enabled || workspaceGroups.length || workspaceFooter.length</attribute>
    <attribute name="t-att-class">{'pbww-settings-rail':workspace.enabled}</attribute>
   </xpath>
-  <xpath expr="//div[hasclass('pbms-low')]" position="before">
-   <nav t-if="workspace.enabled" class="pbww-nav" aria-label="Workforce workspace">
-    <div class="pbww-tabs"><button t-foreach="workspaceGroups" t-as="g" t-key="g.label" t-att-class="{'is-active':workspaceGroup and workspaceGroup.label === g.label and state.lens !== 'setup'}" t-att-aria-current="workspaceGroup and workspaceGroup.label === g.label and state.lens !== 'setup' ? 'page' : false" t-on-click="() => this.workspaceNavigate(g.keys[0])" t-esc="g.title"/>
-     <button t-if="state.allowed and state.allowed.setup and !state.allowed.workspace_settings"
-             class="pbww-setup-link" t-on-click="() => this.workspaceNavigate('setup')" t-esc="setupLabel"/>
-    </div>
-    <div class="pbww-subnav" t-if="state.lens !== 'setup' and workspaceSubnav.length"><button t-foreach="workspaceSubnav" t-as="l" t-key="l.key" t-att-class="{'is-active':state.lens === l.key}" t-att-aria-current="state.lens === l.key ? 'page' : false" t-on-click="() => this.workspaceNavigate(l.key)" t-esc="l.label"/></div>
+  <xpath expr="//main[hasclass('pbms-canvas')]/*[1]" position="before">
+   <nav t-if="workspace.enabled and workspaceSubnav.length" class="pbww-nav" aria-label="Workforce section">
+    <div class="pbww-subnav"><button t-foreach="workspaceSubnav" t-as="l" t-key="l.key" t-att-class="{'is-active':state.lens === l.key}" t-att-aria-current="state.lens === l.key ? 'page' : false" t-on-click="() => this.workspaceNavigate(l.key)" t-esc="l.label"/></div>
    </nav>
   </xpath>
  </t>

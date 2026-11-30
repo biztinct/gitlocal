@@ -82,8 +82,8 @@ class TestWorkspaceStatic(TransactionCase):
 
     def test_03_every_tab_has_a_translated_name(self):
         js = _src('static', 'src', 'workspace.js')
-        names = set(re.findall(r"\{label:'([^']+)', keys:", js))
-        self.assertEqual(len(names), 8)
+        names = set(re.findall(r"\{label:'([^']+)', icon:", js))
+        self.assertEqual(len(names), 7)
         body = re.search(r'export function groupLabel\(label\)\{(.*?)\n\}', js, flags=re.S).group(1)
         for name in names:
             self.assertIn("'%s':_t(\"%s\")" % (name, name), body)

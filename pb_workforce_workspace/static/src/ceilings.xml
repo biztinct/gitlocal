@@ -1,0 +1,39 @@
+<templates xml:space="preserve">
+ <t t-name="pb_workforce_workspace.Ceilings">
+  <div class="pbim pboc">
+   <div class="pboc-content">
+    <HubBackChip back="back"/>
+    <header class="pboc-heading"><div><span class="pboc-eyebrow">WORKFORCE SETTINGS</span><h1>Overtime ceilings</h1><p>Clear limits for overtime. Every extra hour stays visible.</p></div>
+     <button t-if="state.data?.can_edit" class="pbim-btn primary" t-on-click="edit" t-att-disabled="state.loading"><t t-out="ic('pencil',16)"/> Edit limits</button>
+    </header>
+    <div t-if="state.loading" class="pboc-loading" role="status"><span class="pbim-spin"/> Loading overtime limits…</div>
+    <div t-if="state.error" class="pboc-error" role="alert"><t t-esc="state.error"/><button class="pbim-btn ghost" t-on-click="load">Try again</button></div>
+    <t t-if="state.data and !state.loading">
+     <section class="pboc-scope"><span class="pboc-icon" t-out="ic('building',22)"/><div><h2 t-esc="state.data.company"/><p t-esc="scopeText"/></div><span class="pboc-badge" t-esc="sourceLabel"/></section>
+     <p class="pboc-error" t-if="state.data.active_company_rules &gt; 1">Multiple active configurations exist for this company. The limits below are the ones currently selected by the overtime engine. Resolve the conflict before editing.</p>
+     <div class="pboc-grid"><article t-foreach="periods" t-as="p" t-key="p.key" class="pboc-card">
+      <div class="pboc-card-top"><span t-esc="p.label"/><t t-out="ic(p.icon,18)"/></div>
+      <div class="pboc-number" t-if="state.data.values[p.key] &gt; 0"><strong t-esc="hours(state.data.values[p.key])"/><span>hours</span></div>
+      <div class="pboc-number pboc-unlimited" t-else=""><strong>No limit</strong></div>
+      <p t-esc="p.help"/>
+     </article></div>
+     <section class="pboc-explainer"><span class="pboc-icon" t-out="ic('sliders',22)"/><div><h2>How hours are split</h2><p>Payobook checks every enabled period. The smallest remaining allowance determines how much overtime fits within the limits.</p>
+      <div class="pboc-flow"><span>Recorded overtime</span><t t-out="ic('arrowRight',16)"/><b>Regular overtime</b><span>+</span><b>Bonus hours above the limits</b></div>
+      <p>Submitted and approved regular overtime uses the allowance. Approval recalculates the split. Changing a limit does not rewrite existing approvals or automatically pay bonus hours.</p>
+     </div></section>
+     <div class="pboc-bottom"><span><t t-out="ic('info',16)"/> A zero limit means that period is not enforced.</span><button class="pbim-btn ghost" t-on-click="load"><t t-out="ic('refresh',16)"/> Refresh</button></div>
+    </t>
+   </div>
+   <WfDrawer t-if="state.edit" title="'Edit overtime limits'" subtitle="state.data.company" onClose="() => this.close()">
+    <form t-ref="editor" class="pboc-editor" t-on-submit.prevent="save">
+     <p class="pboc-note">Saved limits apply to this company only. Existing approvals stay unchanged.</p>
+     <div t-if="state.editError" class="pboc-error" role="alert" t-esc="state.editError"/>
+     <label class="pboc-field"><span>Configuration name</span><input required="required" maxlength="160" t-att-disabled="state.saving" t-att-value="state.edit.name" t-on-input="ev => this.input('name',ev)"/></label>
+     <div class="pboc-edit-grid"><label t-foreach="periods" t-as="p" t-key="p.key" class="pboc-field"><span t-esc="p.label"/><div class="pboc-input-unit"><input type="number" min="0" step="any" required="required" t-att-disabled="state.saving" t-att-value="state.edit[p.key]" t-on-input="ev => this.input(p.key,ev)"/><span>hours</span></div><small t-esc="p.help"/></label></div>
+     <p class="pboc-note">Use 0 when you do not want to enforce a limit for that period. Fortnightly periods follow ISO week pairs; ISO week 53 stands alone.</p>
+     <footer class="pboc-editor-footer"><button type="button" class="pbim-btn ghost" t-on-click="close" t-att-disabled="state.saving">Cancel</button><button type="submit" class="pbim-btn primary" t-att-disabled="state.saving"><span t-if="state.saving" class="pbim-spin"/><t t-if="state.saving">Saving…</t><t t-else="">Save limits</t></button></footer>
+    </form>
+   </WfDrawer>
+  </div>
+ </t>
+</templates>

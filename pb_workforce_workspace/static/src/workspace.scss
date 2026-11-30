@@ -1,5 +1,6 @@
 .pbww-shell {
- .pbms-rail.pbww-settings-rail {justify-content:flex-end;}
+ .pbms-rail.pbww-settings-rail {justify-content:flex-start;}
+ .pbww-settings-rail .pbhub-rail__work {flex:1 1 auto;min-height:0;}
  .pbww-nav {flex:none;background:#fff;border-bottom:1px solid #E2E8F0;padding:0 24px;}
  .pbww-tabs,.pbww-subnav {display:flex;align-items:center;gap:6px;overflow:auto;}
  .pbww-tabs {min-height:56px;}

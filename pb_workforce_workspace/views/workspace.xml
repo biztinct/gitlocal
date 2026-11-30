@@ -2,4 +2,7 @@
  <record id="action_workspace_setup" model="ir.actions.client">
   <field name="name">Workforce setup</field><field name="tag">pb_workforce_setup</field>
  </record>
+ <record id="action_overtime_ceilings" model="ir.actions.client">
+  <field name="name">Overtime ceilings</field><field name="tag">pb_overtime_ceilings</field>
+ </record>
 </odoo>

@@ -123,7 +123,7 @@ patch(PbMission.prototype, {
 });
 
 // ---------------------------------------------------------------- overview buttons
-const PANEL_STEP = { ...SECTION_STEP, rosters: false, setup: "", overview: false };
+const PANEL_STEP = { ...SECTION_STEP, rosters: false, ceilings: false, setup: "", overview: false };
 
 patch(WorkforcePanel.prototype, {
     /** Buttons on the grouped Workforce overview that named a setup section

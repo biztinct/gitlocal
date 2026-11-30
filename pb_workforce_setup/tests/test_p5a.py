@@ -67,21 +67,23 @@ class TestP5aStatic(TransactionCase):
     # ------------------------------------------------------------ 2
     def test_02_trimmed_menu(self):
         js = _code(_src(ADDONS, 'pb_workforce_workspace', 'static', 'src', 'workspace.js'))
-        body = re.search(r'const TRIMMED_GROUPS = \[(.*?)\n\];', js, flags=re.S).group(1)
-        groups = re.findall(r"\{label:'([^']+)', keys:\[([^\]]*)\]\}", body)
-        self.assertEqual([g[0] for g in groups], ['Overview', 'Roster', 'Timesheets', 'More'])
+        body = re.search(r'const DAILY_GROUPS = \[(.*?)\n\];', js, flags=re.S).group(1)
+        groups = re.findall(r"\{label:'([^']+)', icon:'[^']+', keys:\[([^\]]*)\]\}", body)
+        self.assertEqual([g[0] for g in groups], ['Dashboard', 'Roster', 'Timesheets', 'Time off', 'Approvals', 'Field', 'Insight'])
         keys = {g[0]: re.findall(r"'([a-z]+)'", g[1]) for g in groups}
         self.assertEqual(keys['Timesheets'], ['time', 'overtime', 'close'])
         listed = [k for v in keys.values() for k in v]
         removed = re.findall(r"'([a-z]+)'", re.search(r'const SETUP_ONLY = \[([^\]]*)\]', js).group(1))
         self.assertEqual(sorted(removed), sorted(SETUP_ONLY))
         self.assertFalse(set(removed) & set(listed), 'a removed tab is still listed')
-        # "More" also collects unlisted lenses: the removed ones and "setup" are kept out
-        self.assertIn("hidden=new Set(trimmed?[...SETUP_ONLY,'setup'", js)
-        self.assertIn("!hidden.has(l.key)", js)
-        # the trim switches on only when this module's studio is registered
-        self.assertIn("registry.category('actions').contains(STUDIO_TAG)", js)
-        self.assertIn("const STUDIO_TAG = 'pb_workforce_setup_studio';", js)
+        # Existing role-filtered lenses determine which destinations appear.
+        self.assertIn("visible=new Set(this.lenses.map(l=>l.key))", js)
+        self.assertIn("g.keys.filter(k=>visible.has(k))", js)
+        xml = _src(ADDONS, 'pb_workforce_workspace', 'static', 'src', 'workspace.xml')
+        self.assertIn('t-if="!workspace.enabled"', xml)
+        self.assertIn('t-if="workspace.enabled"', xml)
+        self.assertNotIn('class="pbww-tabs"', xml)
+        self.assertEqual(keys['Roster'], ['schedule', 'rosters'])
 
     # ------------------------------------------------------------ 4
     def test_04_translations(self):
