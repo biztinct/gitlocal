@@ -1,0 +1,144 @@
+# RECRUIT-FIT (RFIT) — programme design, rulings, gotcha ledger
+
+Started 2026-12-01. Purpose: close the gaps between Payobook Hiring (`pb_hiring`
+19.0.2.23.9, live on five DBs) and the client-approved requirement sheet
+`outputs/rize-recruit-design-20261201/Rize Recruitment - Readiness and Implementation
+Design.xlsx` (sheet "Hiring & Recruitment", column E = approved requirement, column F =
+client comment). A Codex session tested the product on 30 Nov 2026 (8 Ready / 22 Partial
+/ 5 Not Ready) and wrote its own design (`…/Rize Recruitment - Implementation
+Handoff.md`). This programme is Fable's independent design; where it differs from
+Codex's it says so below.
+
+Workflow: Fable designs → Opus implements, tests and self-reviews each phase in the same
+session → Fable reads the phase report only. Every phase handover references THIS file
+and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still binding — read
+"Inherited rules", "The design bar" and the gotcha sections before coding).
+
+## Binding rules (repeat in every handover)
+
+1. **White-label**: the word "Odoo" never appears in anything a user can see (labels,
+   help, errors, emails, `.po` msgstr). Technical identifiers are untouched.
+2. **Plain-English UI**: screen words, short sentences, every refusal names its reason
+   and its next step. Few words, one decision per step.
+3. **Design bar** (owner, verbatim): "exceptional premium, extreme WOW, a novice can work
+   without training". Lucide icons via `ic()` in `pb_import_kit`. Validate in Chrome
+   (light AND dark) and read the console before reporting done.
+4. **Translations**: every new user-visible string gets `vi_VN.po` and `id_ID.po` entries
+   (three comment lines per entry — see RECRUIT_LEDGER "translations"); JS literals inside
+   template expressions go through the `tr()` helper.
+5. **Work only in the worktree** `/Users/adity/Documents/GitHub/gitlocal-worktrees/recruit2`
+   (branch `recruit2`, cut from `origin/19.1` @ 4eb26dfac). Never edit
+   `/Users/adity/Documents/GitHub/gitlocal` (stale by 256 commits). Commit per feature
+   with explicit `git add <paths>`; never `git add .`; never commit credentials.
+6. **Deploy** only with `tools/release.sh <tier> <modules> [upgrade]` run from the
+   worktree after `git fetch && git rebase origin/19.1` (other sessions push daily).
+   Read `/opt/deploy-notes.md` on the server first; if another START has no DONE, wait.
+   Five DBs: payobook, payobook_template, p0clone, rize, sudima. Never abm.
+   `WHO=ClaudeRFIT`.
+7. **Per-tenant policy = `ir.config_parameter`** (each tenant is its own database). Keys
+   are declared in `pb_hiring/models/hiring_common.py:28-70`, defaults in `DEFAULTS`
+   (72-134), read with `flag()/number()/text()` (548-562). Switches have NO data record
+   (the default lives in code). Do not add res.company booleans for policy.
+8. Demo data keeps the DEMO naming rule; never the client's name in a demo record. Do
+   not delete existing demo data on payobook. The Codex UAT leftovers on rize (user 2585,
+   contact 9110, requisition 77, job 523, form 85, applicant 78, stage log 5) stay until
+   the owner says otherwise.
+
+## Live facts read 2026-12-01 (do not re-derive)
+
+- rize: companies 1 "Rize Farms" and 377 "Rize — Employee preview". 4 requisitions (all
+  demo/UAT), 4 applicants, 0 interviews, 0 offers, 0 private notes, 0 country rules. No
+  legacy data to migrate. Internal users: ash@biztinct.com (2), debalina@rize.farm (653,
+  the only Recruiter + Talent lead + Head of hiring), thao (656), komal (938), wildan
+  (939), "Indonesia Finance" (936), the UAT demo user 2585.
+- rize approval bindings: `hiring_request` = "No approval needed" on company 1 (send-in =
+  agreed); `hiring_offer` = the default Offer route (hiring manager → hr_lead) — so today
+  an offer cannot be sent until both agree.
+- rize parameters: `feedback_hours`=24, `lead_late_days`=0, `urgent_after_hours`=0,
+  `referral_announce`=0, `retention_enabled`=0. Outgoing mail server is OFF on purpose.
+- payobook (demo): 29 roles, **14 interviews are `scheduled` with `stop` in the past** —
+  the new lock will bite there until they are closed (F1 migration handles it).
+  `notify_mail`, `candidate_mail`, `offer_mail`, `auto_chase`, `auto_close_finalists`
+  are all 0 on payobook.
+- sudima: Hiring installed, empty.
+- There is NO built-in e-signature: providers are DocuSign (and legacy Documenso). The
+  fallback is "upload the signed copy" (`offer.action_record_signed`).
+- Nothing in pb_hiring calls an AI model. The shared helper is
+  `pb_payroll_ai_insights` (`payroll.ai.config.get_config_for_purpose`, `get_provider()`,
+  `generate_chat(messages, max_tokens, temperature)`), example
+  `pb_me_payai/models/policy_answer.py:279-284`.
+
+## Fable's rulings for this programme (RF-D)
+
+- **RF-D1 The one lock** (REC-019). A candidate cannot be moved FORWARD while one of
+  their interviews on that role is still "Arranged" after its end time. Forward = into an
+  open/done stage that is later than the current one, or back into the pipeline from a
+  closed stage. Moves INTO closed stages (reject, hold, drop-out) and backward moves are
+  never locked — a rejection is not "the next stage" and must stay one click. Consequences
+  of a signed offer / confirmed joining bypass the lock (the system must not strand a
+  signed hire). Product default ON, switch `pb_hiring.interview_lock` in Set-up ›
+  Switches. (Codex asked the client five boundary questions here; we decide.)
+- **RF-D2 Sign-offs never block, where the tenant says so** (REC-025, REC-035). New
+  switch `pb_hiring.signoff_advisory`, default OFF (keeps RECRUIT ruling RC-D5 for other
+  tenants), ON for rize. When ON: no request state and no offer state stops Send or
+  e-sign; sign-offs keep running, are recorded on the offer as waiting / agreed /
+  objected and the recruiter is told; an objection after sending never un-sends.
+- **RF-D3 Who sends a request in** (REC-009/034). Unchanged and deliberate: the manager
+  it was asked of, the person it is for, or the hiring team. REC-035 says recruiters move
+  requisitions through any stage, so we do not lock the recruiter out; we RECORD when
+  someone other than the manager sent it ("sent in by X for Y"). The mandatory list
+  grows to the client's list: location, role type and at least one interview step.
+  (Codex proposed restricting send-in to the manager; rejected as contradicting REC-035.)
+- **RF-D4 Over budget** (REC-010): never blocks; tells the company's budget people AND
+  the hiring manager's own manager, once per figure.
+- **RF-D5 Country hand-off** (REC-011): at send-in the country's recruiter and Talent
+  lead are told once per send-in, even when the recruiter was already on the role or is
+  the sender (then only the lead is told). The legacy "recruiter's manager" recipient is
+  used only when the rule names no Talent lead. No rule for the country → the role shows
+  "No recruiter yet" and every Talent lead gets one to-do.
+- **RF-D6 Referrals** (REC-013 + client thread C7): referrals open when a role is open
+  AND has a final job description AND is not confidential/sensitive — whichever of
+  "open" / "final JD" comes last triggers it, announced once. Competing claims: **first
+  in keeps the credit**. A second referral (or a referral of someone who already applied
+  to that role by any channel) never creates a second candidate: it is recorded against
+  the existing one as a later claim, the recruiter is told, and a Talent lead may move
+  the credit with a reason. (Codex proposed a client-approved policy with validity
+  periods and agency precedence; we ship first-in + manual override and tell the client.)
+- **RF-D7 Finalists** (REC-022): choosing one flags every other open finalist on the role
+  "Decide: keep for later or close", cleared by any decision, move or undo. Nothing is
+  rejected automatically at selection (closure on the last signature already exists).
+- **RF-D8 Late reschedule** (REC-018): stays a flag, never a refusal (REC-035).
+- **RF-D9 Feedback chase** (REC-020): the Talent lead is told only after a reminder has
+  actually gone to the panellist; rize waits one more day (`lead_late_days`=1).
+- **RF-D10 Private notes** (REC-037): new switch `pb_hiring.note_sharing`, default ON
+  (today's behaviour), OFF for rize → author + Talent lead only, no share control, old
+  shares ignored (not deleted).
+- **RF-D11 Role opening date** (REC-029): stamped whenever a role becomes open by any
+  path; existing open/filled/closed roles with no date get their creation date.
+- **RF-D12 Countries card** (REC-011/028/010/026/033/007 + market scope), phase F2: one
+  set-up card where the Talent lead names, per country, the recruiter, Talent lead, cover
+  stand-in approver, budget contact, offer signer, months to keep candidate data and the
+  stage set, with a readiness mark per country. rize is seeded with IN/VN/ID/SG rows
+  naming the one hiring user that exists (Debalina) so every flow works on day one; Rize
+  changes names on the screen. This replaces Codex's "collect a sheet from four market
+  owners first" step.
+- **RF-D13 External connections are Rize's to supply, not ours to build**: Google
+  calendar admin approval, a DocuSign account, job-board accounts, an agency to invite,
+  a working outgoing mail domain. The product side exists; F4 lists them for the client.
+
+## Phase plan
+
+| Phase | What | Requirement rows |
+|---|---|---|
+| F1 Rules | interview lock, advisory sign-offs, request list + audit, budget recipients, country hand-off notices, referral opening + competing claims, finalist flags, feedback chase order, note-sharing switch, opening date | REC-019, 035, 025, 009/034, 010, 011, 013, 022, 020, 037, 029 |
+| F2 Countries | Countries set-up card + per-country signer/budget contact/retention/stage set, readiness, rize seed; "who sees what" recommended set | REC-011, 028, 010, 026, 033, 007, 008, market scope |
+| F3 Emails | internal notices editable by the Talent lead and sent in the reader's language (EN/VI/ID); optional AI debrief draft (owner decision pending) | REC-032, 021, 022 |
+| F4 Proof | rize set-up applied, one demo hire per country walked end to end with evidence, workbook statuses re-stated, client pack (private-notes guide, AI debrief answer, list of what only Rize can supply) | all |
+
+## Gotchas found (RF1…)
+
+(append here)
+
+## Phase log
+
+(append here)
