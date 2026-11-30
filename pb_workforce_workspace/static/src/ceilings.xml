@@ -2,7 +2,7 @@
  <t t-name="pb_workforce_workspace.Ceilings">
   <div class="pbim pbwceil">
    <div class="pbwceil-content">
-    <HubBackChip back="back"/>
+    <HubBackChip back="back" tone="'light'"/>
     <header class="pbwceil-heading"><div><span class="pbwceil-eyebrow">WORKFORCE SETTINGS</span><h1>Overtime ceilings</h1><p>Clear limits for overtime. Every extra hour stays visible.</p></div>
      <button t-if="state.data?.can_edit" class="pbim-btn primary" t-on-click="edit" t-att-disabled="state.loading"><t t-out="ic('pencil',16)"/> Edit limits</button>
     </header>
