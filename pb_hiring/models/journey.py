@@ -591,11 +591,14 @@ class HiringReferral(models.Model):
             'pb_department': employee.department_id.name, 'pb_designation': employee.job_title,
             'pb_employment_type': employee.employee_type, 'pb_entity': employee.company_id.name,
         })
-        referral.applicant_id.sudo().write({
-            'pb_nationality': values['nationality'], 'pb_location': values['location'],
-            'pb_linkedin': values['linkedin'],
-            'pb_application_touch': {'source': 'Referral', 'referrer_employee_id': employee.id},
-        })
+        if not referral.sudo().is_later_claim:
+            # RFIT F1 (RF-D6): a later claim never rewrites the candidate who
+            # was there first, nor their source.
+            referral.applicant_id.sudo().write({
+                'pb_nationality': values['nationality'], 'pb_location': values['location'],
+                'pb_linkedin': values['linkedin'],
+                'pb_application_touch': {'source': 'Referral', 'referrer_employee_id': employee.id},
+            })
         return referral
 
 

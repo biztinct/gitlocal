@@ -231,6 +231,8 @@ REFERRAL_STATES = [
     ('in_progress', 'Being looked at'),
     ('hired', 'Joined us'),
     ('not_this_time', 'Not this time'),
+    # RFIT F1 (RF-D6): already on the role when this referral came in.
+    ('later_claim', 'Already put forward — recorded'),
 ]
 
 POSTING_STATES = [

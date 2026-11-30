@@ -916,6 +916,7 @@ msgstr "mereka"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
+#: code:addons/pb_hiring/models/rules_rfit.py:0
 msgid "nobody"
 msgstr "tidak ada siapa pun"
 
@@ -1610,3 +1611,81 @@ msgstr "Peran rahasia, atau pengganti diam-diam, tidak pernah dibuka untuk rujuk
 #: code:addons/pb_hiring/models/requisition.py:0
 msgid "Referrals open by themselves when the job description is final."
 msgstr "Rujukan terbuka dengan sendirinya saat deskripsi pekerjaan sudah final."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "applied themselves"
+msgstr "melamar sendiri"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "%(emp)s also referred %(cand)s, who is already on this role (first: %(who)s, %(day)s)."
+msgstr "%(emp)s juga merujuk %(cand)s, yang sudah ada di peran ini (pertama: %(who)s, %(day)s)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "Later referral: %s"
+msgstr "Rujukan berikutnya: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Referred by %s (credit)"
+msgstr "Dirujuk oleh %s (kredit)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%(who)s, %(day)s"
+msgstr "%(who)s, %(day)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "also %s"
+msgstr "juga %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Moving the referral credit is for the talent lead."
+msgstr "Memindahkan kredit rujukan adalah tugas talent lead."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "That referral is no longer there."
+msgstr "Rujukan itu sudah tidak ada."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Say why the credit moves. It is kept with the candidate."
+msgstr "Sebutkan alasan kredit dipindahkan. Alasannya disimpan bersama kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s already has the credit."
+msgstr "%s sudah memegang kredit."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Referral credit moved to %(to)s (was %(was)s) by %(by)s: %(why)s"
+msgstr "Kredit rujukan dipindahkan ke %(to)s (sebelumnya %(was)s) oleh %(by)s: %(why)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s has the referral credit now."
+msgstr "%s sekarang memegang kredit rujukan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Referral"
+msgstr "Rujukan"

@@ -18,7 +18,7 @@ maintained by hand when the truth lives somewhere else).
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, tools
 
 from .hiring_common import REFERRAL_STATES, as_id, flag, P_REFERRAL_MAIL
 
@@ -57,6 +57,17 @@ class PbHiringReferral(models.Model):
     company_id = fields.Many2one(
         'res.company', related='requisition_id.company_id', store=True,
         index=True, readonly=True)
+    # RFIT F1 (RF-D6, client thread C7): one candidate per person per role.
+    # A second referral of somebody already on the role is RECORDED against
+    # them as a later claim; the first in keeps the credit unless a talent
+    # lead moves it, with a reason.
+    is_later_claim = fields.Boolean(
+        string='A later claim', copy=False, readonly=True,
+        help='The person was already on this role when this referral came '
+             'in, so it was recorded against them rather than made again.')
+    credit = fields.Boolean(
+        string='Has the credit', default=True, copy=False, readonly=True,
+        help='The referral that counts for this person on this role.')
 
     def _compute_display_name(self):
         for rec in self:
@@ -75,13 +86,16 @@ class PbHiringReferral(models.Model):
     # Named through `application_status` (itself computed) plus the stage,
     # because those are the two things this answer is actually made of.
     @api.depends('applicant_id', 'applicant_id.active',
-                 'applicant_id.application_status', 'applicant_id.stage_id')
+                 'applicant_id.application_status', 'applicant_id.stage_id',
+                 'is_later_claim')
     def _compute_state(self):
         """Read as the system: the person who made the referral holds no
         recruitment permission and must still be able to see how it went."""
         labels = dict(REFERRAL_STATES)
         for rec in self:
-            key = rec._state_of(rec.applicant_id)
+            # RFIT F1: somebody already on the role is not "received" again.
+            key = 'later_claim' if rec.is_later_claim \
+                else rec._state_of(rec.applicant_id)
             rec.state = key
             rec.state_label = labels.get(key, '')
 
@@ -126,6 +140,29 @@ class PbHiringReferral(models.Model):
                 and employee.company_id != req.company_id:
             raise ValueError('that role belongs to another company')
 
+        # RFIT F1 (RF-D6): the same person twice on one role is one
+        # candidate. The row lock makes "match, then make" one step, so two
+        # colleagues pressing Send in the same second cannot both make one.
+        self.env.cr.execute(
+            'SELECT id FROM pb_hiring_requisition WHERE id = %s FOR UPDATE',
+            [req.id])
+        existing = self._pb_already_on_role(req, values)
+        if existing:
+            referral = self.sudo().create({
+                'requisition_id': req.id,
+                'employee_id': employee.id,
+                'applicant_id': existing.id,
+                'candidate_name': values.get('name') or '',
+                'candidate_email': values.get('email') or '',
+                'candidate_phone': values.get('phone') or '',
+                'note': values.get('note') or '',
+                'is_later_claim': True,
+                'credit': False,
+            })
+            req._leg('telling the recruiter about later claim %s' % referral.id,
+                     referral._pb_tell_later_claim)
+            return referral
+
         applicant = self._make_applicant(req, employee, values)
         referral = self.sudo().create({
             'requisition_id': req.id,
@@ -144,6 +181,76 @@ class PbHiringReferral(models.Model):
         req._leg('telling the recruiter about referral %s' % referral.id,
                  referral._tell_the_recruiter)
         return referral
+
+    @api.model
+    def _pb_already_on_role(self, req, values):
+        """The candidate already on THIS role (any channel, active or not)
+        with the same email, else the same phone — or nobody."""
+        Applicant = self.env['hr.applicant'].sudo().with_context(
+            active_test=False)
+        role = [('pb_requisition_id', '=', req.id)]
+        if req.job_id:
+            role = ['|', ('pb_requisition_id', '=', req.id),
+                    ('job_id', '=', req.job_id.id)]
+        email = tools.email_normalize(values.get('email') or '') or ''
+        if email:
+            hit = Applicant.search(role + [('email_normalized', '=', email)],
+                                   order='id', limit=1)
+            if hit:
+                return hit
+        phone = (values.get('phone') or '').strip()
+        if phone:
+            sanitized = Applicant.new({
+                'partner_phone': phone,
+                'company_id': req.company_id.id}).partner_phone_sanitized
+            if sanitized:
+                return Applicant.search(
+                    role + [('partner_phone_sanitized', '=', sanitized)],
+                    order='id', limit=1)
+        return Applicant.browse()
+
+    def _pb_first_words(self):
+        """Who or what put this person on the role first, and when."""
+        self.ensure_one()
+        app = self.applicant_id.sudo()
+        first = self.sudo().search([
+            ('applicant_id', '=', app.id), ('id', '!=', self.id),
+            ('credit', '=', True)], order='id', limit=1)
+        if first:
+            who = first.employee_id.name or ''
+            when = first.submitted_on
+        else:
+            who = app.source_id.name or _('applied themselves')
+            when = app.create_date
+        day = fields.Date.to_string(when.date()) if when else ''
+        return who, day
+
+    def _pb_tell_later_claim(self):
+        """The recruiter hears once, on the role, and the candidate's story
+        keeps it."""
+        self.ensure_one()
+        who, day = self._pb_first_words()
+        words = _("%(emp)s also referred %(cand)s, who is already on this "
+                  "role (first: %(who)s, %(day)s).",
+                  emp=self.employee_id.name or '',
+                  cand=self.applicant_id.sudo().partner_name or self.candidate_name
+                  or '', who=who, day=day)
+        self.applicant_id.sudo().message_post(body=words)
+        recruiter = self.requisition_id.sudo().recruiter_id
+        if recruiter and recruiter.active and not recruiter.share:
+            req = self.requisition_id.sudo()
+            summary = _("Later referral: %s", self.applicant_id.sudo().partner_name
+                        or self.candidate_name or '')
+            Activity = self.env['mail.activity'].sudo()
+            if not Activity.search_count([
+                    ('res_model', '=', req._name), ('res_id', '=', req.id),
+                    ('user_id', '=', recruiter.id), ('summary', '=', summary),
+                    ('note', 'ilike', self.employee_id.name or '')]):
+                req.activity_schedule(
+                    'mail.mail_activity_data_todo', summary=summary,
+                    note=words, user_id=recruiter.id,
+                    date_deadline=fields.Date.context_today(self))
+        return True
 
     @api.model
     def _make_applicant(self, req, employee, values):

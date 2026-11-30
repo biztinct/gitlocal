@@ -15851,6 +15851,7 @@ msgstr "Gặp gỡ đội ngũ: %s"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
+#: code:addons/pb_hiring/models/rules_rfit.py:0
 msgid "nobody"
 msgstr "không ai"
 
@@ -16926,8 +16927,10 @@ msgid "Put forward by %(who)s.\n\n%(note)s"
 msgstr "Được giới thiệu bởi %(who)s.\n\n%(note)s"
 
 #. module: pb_hiring
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_hiring/models/referral.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Referral"
 msgstr "Giới thiệu"
 
@@ -21395,3 +21398,75 @@ msgstr "Vị trí bảo mật, hoặc vị trí thay thế kín, không bao gi�
 #: code:addons/pb_hiring/models/requisition.py:0
 msgid "Referrals open by themselves when the job description is final."
 msgstr "Giới thiệu sẽ tự mở khi bản mô tả công việc là bản cuối."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "applied themselves"
+msgstr "tự nộp hồ sơ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "%(emp)s also referred %(cand)s, who is already on this role (first: %(who)s, %(day)s)."
+msgstr "%(emp)s cũng giới thiệu %(cand)s, người đã có trong vị trí này (trước tiên: %(who)s, %(day)s)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "Later referral: %s"
+msgstr "Giới thiệu sau: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Referred by %s (credit)"
+msgstr "Được giới thiệu bởi %s (ghi công)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%(who)s, %(day)s"
+msgstr "%(who)s, %(day)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "also %s"
+msgstr "cùng với %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Moving the referral credit is for the talent lead."
+msgstr "Chỉ trưởng nhóm tuyển dụng mới chuyển ghi công giới thiệu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "That referral is no longer there."
+msgstr "Lời giới thiệu đó không còn nữa."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Say why the credit moves. It is kept with the candidate."
+msgstr "Hãy nói vì sao chuyển ghi công. Lý do được lưu cùng ứng viên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s already has the credit."
+msgstr "%s đã được ghi công."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Referral credit moved to %(to)s (was %(was)s) by %(by)s: %(why)s"
+msgstr "Ghi công giới thiệu chuyển sang %(to)s (trước là %(was)s) bởi %(by)s: %(why)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s has the referral credit now."
+msgstr "%s hiện được ghi công giới thiệu."

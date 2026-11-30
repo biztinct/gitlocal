@@ -688,3 +688,92 @@ class TestRfitReferralsOpen(P3Case):
             self._facade(self.recruiter).act('toggle_referrals', {'id': d.id})
         self.assertIn('job description is final', str(err.exception))
         self.assertFalse(d.referral_open)
+
+
+# =========================================================================
+#  G — competing referral claims (tests 23–24)
+# =========================================================================
+@tagged('post_install', '-at_install', 'rfit_f1')
+class TestRfitReferralClaims(P3Case):
+
+    def setUp(self):
+        super().setUp()
+        self.env['ir.config_parameter'].sudo().set_param('pb_hiring.referral_auto', '1')
+        self.req = self._role(title='RFIT Claims Role')
+        self.req._open_for_candidates()
+        self.env['pb.hiring.jd'].sudo().create({
+            'requisition_id': self.req.id, 'body': '<p>The job.</p>'}).action_make_final()
+        self.assertTrue(self.req.referral_open)
+        self.Referral = self.env['pb.hiring.referral']
+
+    def _vals(self, name, email, phone='+6281200000001'):
+        return {'name': name, 'email': email, 'phone': phone, 'note': 'Good.',
+                'consent': True, 'declaration': True, 'nationality': 'Indonesian',
+                'location': 'Jakarta', 'relationship': 'Former colleague',
+                'linkedin': 'https://example.invalid/in/rfit',
+                'attachment': {'name': 'cv.pdf', 'datas': 'JVBERi0xLjQK',
+                               'mimetype': 'application/pdf'}}
+
+    def _people(self, email):
+        return self.env['hr.applicant'].sudo().with_context(active_test=False).search_count(
+            [('email_normalized', '=', email)])
+
+    def test_23_first_in_keeps_the_credit_and_nobody_is_made_twice(self):
+        first = self.Referral.refer(self.req.id, self.manager.id,
+                                    self._vals('RFIT Friend', 'rfit.friend@example.com'))
+        again = self.Referral.refer(self.req.id, self.head.id,
+                                    self._vals('RFIT Friend', 'RFIT.Friend@example.com',
+                                               phone='+6281200000002'))
+        self.assertEqual(again.applicant_id, first.applicant_id)
+        self.assertEqual(self._people('rfit.friend@example.com'), 1)
+        self.assertTrue(first.credit)
+        self.assertFalse(first.is_later_claim)
+        self.assertTrue(again.is_later_claim)
+        self.assertFalse(again.credit)
+        self.assertEqual(again.state, 'later_claim')
+        self.assertEqual(again.state_label, 'Already put forward — recorded')
+        notes = ' '.join(first.applicant_id.message_ids.mapped('body'))
+        self.assertIn('also referred', notes)
+        line = self.env['pb.hiring'].get_candidate(first.applicant_id.id)['referral_line']
+        self.assertIn('(credit)', line)
+        self.assertIn('also', line)
+
+        # applied through the careers page first, then referred
+        walkin = self.env['hr.applicant'].sudo().create({
+            'partner_name': 'RFIT Walk-in', 'email_from': 'rfit.walkin@example.com',
+            'job_id': self.req.job_id.id, 'company_id': self.co.id,
+            'pb_requisition_id': self.req.id})
+        source = walkin.source_id
+        later = self.Referral.refer(self.req.id, self.manager.id,
+                                    self._vals('RFIT Walk-in', 'rfit.walkin@example.com',
+                                               phone='+6281200000003'))
+        self.assertEqual(later.applicant_id, walkin)
+        self.assertTrue(later.is_later_claim)
+        self.assertEqual(walkin.source_id, source, 'the source does not change')
+        self.assertEqual(self._people('rfit.walkin@example.com'), 1)
+
+        # the same phone, another address: still the same person
+        by_phone = self.Referral.refer(self.req.id, self.manager.id,
+                                       self._vals('RFIT Phone', 'rfit.phone1@example.com',
+                                                  phone='+6281299999999'))
+        twin = self.Referral.refer(self.req.id, self.head.id,
+                                   self._vals('RFIT Phone', 'rfit.phone2@example.com',
+                                              phone='+6281299999999'))
+        self.assertEqual(twin.applicant_id, by_phone.applicant_id)
+
+    def test_24_the_talent_lead_moves_the_credit_with_a_reason(self):
+        first = self.Referral.refer(self.req.id, self.manager.id,
+                                    self._vals('RFIT Credit', 'rfit.credit@example.com'))
+        second = self.Referral.refer(self.req.id, self.head.id,
+                                     self._vals('RFIT Credit', 'rfit.credit@example.com'))
+        with self.assertRaises(AccessError):
+            self._facade(self.recruiter).act('referral_credit',
+                                             {'referral_id': second.id, 'reason': 'x'})
+        with self.assertRaises(UserError):
+            self._facade(self.lead).act('referral_credit', {'referral_id': second.id})
+        self._facade(self.lead).act('referral_credit', {
+            'referral_id': second.id, 'reason': 'Introduced them a month earlier'})
+        self.assertTrue(second.credit)
+        self.assertFalse(first.credit)
+        notes = ' '.join(first.applicant_id.message_ids.mapped('body'))
+        self.assertIn('Introduced them a month earlier', notes)
