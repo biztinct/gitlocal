@@ -270,7 +270,17 @@
         border-radius: 14px;
         background: var(--o-view-background-color, #fff);
         h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; }
-        .o_group { margin-bottom: 0; }
+        // The theme also styles native field groups as cards. This panel owns the surface.
+        > .o_inner_group.vu-sec {
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            padding: 0 !important;
+            margin: 0;
+            > .o_cell { grid-column: 1 / -1; min-width: 0; }
+            > .o_wrap_input { margin-bottom: 8px; }
+        }
+        @media (max-width: 600px) { padding: 12px; }
     }
     .pb-policy-example {
         margin-top: 12px;
