@@ -143,6 +143,27 @@ class LeavePolicyEdition(models.Model):
         finish = end.month - (0.5 if is_exit and end.day <= self.month_cutoff else 0)
         return finish - begin
 
+    def _joiner_days(self, employment_start, year):
+        """Days earned by a joiner, or None if HR must review the amount."""
+        start, end = date(year, 1, 1), date(year, 12, 31)
+        if employment_start <= start:
+            return self.annual_days
+        if self.joiner_proration == 'daily':
+            return self.annual_days * (((end - employment_start).days + 1) / ((end - start).days + 1))
+        if self.joiner_proration == 'half_month':
+            return self.annual_days * (self._half_months(employment_start, end) / 12)
+        if self.joiner_proration == 'monthly' and employment_start.day == 1:
+            return self.annual_days * ((13 - employment_start.month) / 12)
+        return None
+
+    def _exit_months(self, start, end):
+        """Months earned by a leaver, or None if HR must review a part month."""
+        if self.exit_proration == 'half_month':
+            return self._half_months(start, end, is_exit=True)
+        if start.day == 1 and end.day == calendar.monthrange(end.year, end.month)[1]:
+            return end.month - start.month + 1
+        return None
+
     @api.constrains('overtime_policy_enabled', 'overtime_monthly_limit', 'overtime_annual_limit',
                     'overtime_extended_limit_authority')
     def _check_overtime_policy(self):
@@ -347,18 +368,11 @@ class LeavePolicyEdition(models.Model):
             raise UserError(_('This year predates policy activation. Import reviewed opening balances instead.'))
         if self.effective_to and credit_start > self.effective_to:
             raise UserError(_('Select the policy edition effective on the annual credit date.'))
-        days = self.annual_days
-        if employment_start > start:
-            if self.joiner_proration == 'daily':
-                days *= ((end - employment_start).days + 1) / ((end - start).days + 1)
-            elif self.joiner_proration == 'half_month':
-                days *= self._half_months(employment_start, end) / 12
-            elif self.joiner_proration == 'monthly' and employment_start.day == 1:
-                days *= (13 - employment_start.month) / 12
-            elif reviewed_days is None or not review_reference:
+        days = self._joiner_days(employment_start, year)
+        if days is None:
+            if reviewed_days is None or not review_reference:
                 raise UserError(_('New-joiner proration needs HR-reviewed days and an evidence reference.'))
-            else:
-                days = float(reviewed_days)
+            days = float(reviewed_days)
         if not math.isfinite(days) or not 0 < days <= self.annual_days:
             raise ValidationError(_('Reviewed annual credit must be positive and within the annual entitlement.'))
         # An existing native allocation must be reconciled, never credited twice.
@@ -528,15 +542,12 @@ class LeavePolicyEdition(models.Model):
         salary = float(gross_salary)
         if not math.isfinite(salary) or salary < 0:
             raise ValidationError(_('Gross monthly salary must be finite and non-negative.'))
-        complete_months = start.day == 1 and end.day == calendar.monthrange(end.year, end.month)[1]
-        if self.exit_proration == 'half_month':
-            months = self._half_months(start, end, is_exit=True)
-        elif complete_months:
-            months = end.month - start.month + 1
-        elif reviewed_months is not None and review_reference:
-            months = float(reviewed_months)
-        else:
-            raise UserError(_('Partial-month exit proration needs HR-reviewed months and a reference.'))
+        months = self._exit_months(start, end)
+        if months is None:
+            if reviewed_months is not None and review_reference:
+                months = float(reviewed_months)
+            else:
+                raise UserError(_('Partial-month exit proration needs HR-reviewed months and a reference.'))
         if not math.isfinite(months) or not 0 <= months <= 12:
             raise ValidationError(_('Reviewed service months must be between zero and twelve.'))
         allocations = self.env['hr.leave.allocation'].search([

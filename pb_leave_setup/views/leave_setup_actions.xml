@@ -9,4 +9,17 @@
     <field name="name">Kinds of leave</field>
     <field name="tag">pb_leave_kinds</field>
   </record>
+  <record id="action_pb_leave_policies" model="ir.actions.client">
+    <field name="name">Leave policies</field>
+    <field name="tag">pb_leave_policies</field>
+    <field name="path">leave-policies</field>
+  </record>
+  <record id="action_pb_leave_policy_studio" model="ir.actions.client">
+    <field name="name">Leave policy</field>
+    <field name="tag">pb_leave_policy_studio</field>
+    <field name="path">leave-policy</field>
+  </record>
+  <record id="pb_timeoff.menu_policy_editions" model="ir.ui.menu">
+    <field name="action" ref="action_pb_leave_policies"/>
+  </record>
 </odoo>

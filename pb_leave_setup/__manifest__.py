@@ -26,13 +26,14 @@ WDGAP S5-A — kinds of leave and how they are earned.
 
 Nothing is created or switched on by installing it.
 """,
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources/Time Off',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',
     'license': 'LGPL-3',
     'depends': [
         'hr_holidays',
+        'pb_guided_studio',
         'pb_timeoff',        # pay treatment fields, the HR board, the country rule
         'pb_ess_workforce',  # My Leave (get_my_leave, _my_appliable_types)
         'pb_filter_kit',     # the shared filter panel on the list
@@ -42,6 +43,7 @@ Nothing is created or switched on by installing it.
     'data': [
         'security/ir.model.access.csv',
         'views/leave_setup_actions.xml',
+        'views/policy_links.xml',
         'views/portal_templates.xml',
         'data/ir_cron.xml',
     ],
@@ -51,6 +53,15 @@ Nothing is created or switched on by installing it.
             'pb_leave_setup/static/src/js/leave_setup.js',
             'pb_leave_setup/static/src/js/leave_setup_palette.js',
             'pb_leave_setup/static/src/xml/leave_setup.xml',
+            'pb_leave_setup/static/src/scss/policy_studio.scss',
+            'pb_leave_setup/static/src/js/policy_words.js',
+            'pb_leave_setup/static/src/js/policy_home.js',
+            'pb_leave_setup/static/src/js/policy_link.js',
+            'pb_leave_setup/static/src/js/policy_example.js',
+            'pb_leave_setup/static/src/js/policy_studio.js',
+            'pb_leave_setup/static/src/xml/policy_home.xml',
+            'pb_leave_setup/static/src/xml/policy_example.xml',
+            'pb_leave_setup/static/src/xml/policy_studio.xml',
         ],
         'web.assets_frontend': [
             'pb_leave_setup/static/src/scss/leave_setup_portal.scss',

@@ -97,7 +97,7 @@ export class PbLeaveKinds extends Component {
     }
 
     openPolicies() {
-        return this.action.doAction("pb_timeoff.action_policy_editions");
+        return this.action.doAction("pb_leave_setup.action_pb_leave_policies");
     }
 
     icon(name, size = 16) { return pbfIcon(name, size); }

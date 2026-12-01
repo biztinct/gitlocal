@@ -5,3 +5,5 @@ from . import test_setup
 from . import test_starters
 from . import test_portal
 from . import test_wdgap_s5f_countries
+from . import test_policy_studio
+from . import test_policy_static

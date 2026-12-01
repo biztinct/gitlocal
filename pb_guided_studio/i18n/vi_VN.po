@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi_VN\n"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "%(done)s of %(total)s steps done"
+msgstr "Đã xong %(done)s/%(total)s bước"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Back"
+msgstr "Quay lại"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Could not refresh"
+msgstr "Chưa cập nhật được"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Finish"
+msgstr "Hoàn tất"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Next"
+msgstr "Tiếp tục"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Not saved yet"
+msgstr "Chưa lưu"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Not saved — retrying"
+msgstr "Chưa lưu — đang thử lại"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Optional, with defaults"
+msgstr "Tùy chọn, có giá trị mặc định"
+
+#. module: pb_guided_studio
+#: model:ir.module.module,shortdesc:base.module_pb_guided_studio
+msgid "Payobook guided set-up shell"
+msgstr "Khung thiết lập từng bước Payobook"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Required"
+msgstr "Bắt buộc"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Retry"
+msgstr "Thử lại"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Save and continue"
+msgstr "Lưu và tiếp tục"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Saved"
+msgstr "Đã lưu"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Saving…"
+msgstr "Đang lưu…"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Skip to the end"
+msgstr "Chuyển đến bước cuối"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Step %(n)s of %(m)s · %(group)s"
+msgstr "Bước %(n)s/%(m)s · %(group)s"
+
+#. module: pb_guided_studio
+#: model:ir.module.module,summary:base.module_pb_guided_studio
+msgid "Step-by-step set-up with a live summary and worked examples"
+msgstr "Thiết lập từng bước với tóm tắt trực tiếp và ví dụ minh họa"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Steps"
+msgstr "Các bước"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Try it"
+msgstr "Thử tính"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Usual choice"
+msgstr "Lựa chọn thường dùng"

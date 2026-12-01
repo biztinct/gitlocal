@@ -46,9 +46,13 @@ msgid "%s could not be added; the next run tries again."
 msgstr "%s tidak dapat ditambahkan; proses berikutnya mencoba lagi."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/ess_workforce.py:0
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
 msgid "%s days"
 msgstr "%s hari"
 
@@ -346,8 +350,10 @@ msgstr ""
 "tanpa peringatan."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Both"
 msgstr "Keduanya"
 
@@ -367,6 +373,7 @@ msgstr "Dapat diajukan setelah terjadi"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Cancel"
 msgstr "Batal"
 
@@ -423,6 +430,7 @@ msgstr "Tutup"
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__company_id
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Company"
 msgstr "Perusahaan"
 
@@ -445,6 +453,7 @@ msgstr "Dihitung dari jatah"
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Country"
 msgstr "Negara"
 
@@ -822,6 +831,7 @@ msgstr "Jenis cuti"
 #: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_kinds
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
 msgid "Kinds of leave"
 msgstr "Jenis cuti"
 
@@ -910,6 +920,7 @@ msgstr "Hari terbanyak yang dapat dimiliki"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Name"
 msgstr "Nama"
 
@@ -965,6 +976,7 @@ msgstr "Tidak ada jenis cuti yang cocok dengan filter ini"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "No kinds of leave yet"
 msgstr "Belum ada jenis cuti"
 
@@ -1096,8 +1108,10 @@ msgid "Only an HR manager can change kinds of leave."
 msgstr "Hanya manajer HR yang dapat mengubah jenis cuti."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Paid"
 msgstr "Dibayar"
 
@@ -1130,6 +1144,8 @@ msgstr "Dibayar sebagian (%(pct)s%%) %(who)s"
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
 msgid "Pay"
 msgstr "Pembayaran"
 
@@ -1145,6 +1161,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Pay to decide"
 msgstr "Pembayaran belum ditentukan"
 
@@ -1499,8 +1517,10 @@ msgstr ""
 " ditambahkan."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "The company"
 msgstr "Perusahaan"
 
@@ -1685,6 +1705,8 @@ msgstr "Jenis cuti"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Try again"
 msgstr "Coba lagi"
 
@@ -1713,8 +1735,11 @@ msgid "Type a share between 0 and 100."
 msgstr "Ketik bagian antara 0 dan 100."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Unpaid"
 msgstr "Tanpa upah"
 
@@ -1995,3 +2020,2089 @@ msgstr "Belum ada jenis cuti untuk negara Anda"
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 msgid "The kinds there are belong to other countries. Show them, or start from the ready-made kinds for your country."
 msgstr "Jenis cuti yang ada milik negara lain. Tampilkan, atau mulai dari jenis siap pakai untuk negara Anda."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(amount)s %(unit)s · %(period)s"
+msgstr "%(amount)s %(unit)s · %(period)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "%(country)s · %(n)s people"
+msgstr "%(country)s · %(n)s orang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(country)s, from %(date)s"
+msgstr "%(country)s, sejak %(date)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(days)s days · %(rule)s"
+msgstr "%(days)s hari · %(rule)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(m)s h a month · %(y)s h a year"
+msgstr "%(m)s jam/bulan · %(y)s jam/tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(n)s kinds · %(open)s need a pay decision"
+msgstr "%(n)s jenis · %(open)s perlu keputusan upah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s days a year, set in step 2"
+msgstr "%s hari per tahun, diatur di langkah 2"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s days per year of service"
+msgstr "%s hari per tahun masa kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s kinds have no pay decision."
+msgstr "Upah untuk %s jenis belum ditentukan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "%s kinds need a pay decision"
+msgstr "%s jenis perlu keputusan upah"
+
+#. module: pb_leave_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "%s kinds of leave"
+msgstr "%s jenis cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s kinds wait for a pay decision"
+msgstr "%s jenis menunggu keputusan upah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s kinds, all decided"
+msgstr "%s jenis, semua sudah ditentukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "%s people"
+msgstr "%s orang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s people, full-time"
+msgstr "%s orang, penuh waktu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s things to look at"
+msgstr "%s hal perlu diperiksa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "0 = no limit"
+msgstr "0 = tanpa batas"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "A day of pay = monthly pay ÷"
+msgstr "Upah sehari = gaji bulanan ÷"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "A live policy is locked. The first day of leave determines which rules apply."
+msgstr "Kebijakan yang berlaku terkunci. Hari pertama cuti menentukan aturan yang berlaku."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "A pay run stops at these until someone decides."
+msgstr "Penggajian untuk jenis ini tertahan hingga ada keputusan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "A policy sets the yearly days, what carries over and what is paid when someone leaves."
+msgstr "Kebijakan menetapkan hari cuti tahunan, sisa yang dibawa, dan pembayaran saat berhenti bekerja."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "A share of the year, counted in days."
+msgstr "Bagian tahun dihitung dalam hari."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Adoption"
+msgstr "Adopsi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Also here"
+msgstr "Lihat juga"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "An outside benefit"
+msgstr "Tunjangan luar"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Annual leave"
+msgstr "Cuti tahunan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Back to Leave policies"
+msgstr "Kembali ke Kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Balance history"
+msgstr "Riwayat saldo cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Bereavement"
+msgstr "Cuti duka"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "By the day"
+msgstr "Per hari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Calendar days"
+msgstr "Hari kalender"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Cap overtime hours"
+msgstr "Batasi jam lembur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Carried over"
+msgstr "Dibawa ke tahun depan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Change drafted for %s"
+msgstr "Draf perubahan untuk %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Check and publish"
+msgstr "Periksa dan terbitkan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Child's baptism or khitan"
+msgstr "Baptis atau khitan anak"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Child's marriage"
+msgstr "Pernikahan anak"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Childcare"
+msgstr "Merawat anak"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Company's share (%)"
+msgstr "Porsi perusahaan (%)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Counted in"
+msgstr "Satuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Country and start date"
+msgstr "Negara dan tanggal mulai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Covers"
+msgstr "Cakupan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Cutoff day of the month"
+msgstr "Tanggal batas dalam bulan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Date on the document"
+msgstr "Tanggal pada dokumen"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Days carried at most"
+msgstr "Maksimum hari yang dibawa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Days of annual leave in a full year"
+msgstr "Hari cuti untuk setahun penuh"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Days per year of service"
+msgstr "Hari per tahun masa kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Days, 0 = never"
+msgstr "Hari, 0 = tidak pernah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Death in the family"
+msgstr "Keluarga meninggal"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Death in the household"
+msgstr "Anggota rumah tangga meninggal"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Decide later"
+msgstr "Tentukan nanti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Decided"
+msgstr "Sudah ditentukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Doctor's note after"
+msgstr "Surat dokter setelah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Document"
+msgstr "Dokumen"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Draft"
+msgstr "Draf"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Each time"
+msgstr "Tiap kejadian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Each year"
+msgstr "Tiap tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Email and leave form"
+msgstr "Email dan formulir cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Ended %s"
+msgstr "Berakhir %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Ends on"
+msgstr "Tanggal berakhir"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Every kind has a pay decision"
+msgstr "Upah semua jenis sudah ditentukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Everything is ready"
+msgstr "Semua siap"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Final leave pay-outs"
+msgstr "Pembayaran akhir cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Finish step 1 first"
+msgstr "Selesaikan langkah 1 dahulu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "For example a certificate."
+msgstr "Misalnya surat keterangan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "For this country the days follow a fixed rule when a request is approved."
+msgstr "Di negara ini, jumlah hari mengikuti aturan tetap saat permohonan disetujui."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Full-time people only"
+msgstr "Hanya pegawai penuh waktu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Grant or check one person"
+msgstr "Beri atau periksa cuti seseorang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "HR decides each time"
+msgstr "HR menentukan tiap kali"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "HR types the days for each mid-year joiner."
+msgstr "HR mengisi jumlah hari untuk pegawai yang masuk di tengah tahun."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "HR types the months worked for a part month."
+msgstr "HR mengisi masa kerja jika ada bulan yang tidak penuh."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Half-month rule"
+msgstr "Aturan setengah bulan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Health"
+msgstr "Kondisi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Hospital stay"
+msgstr "Rawat inap"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "How do people ask for leave?"
+msgstr "Bagaimana pegawai mengajukan cuti?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "How many"
+msgstr "Jumlah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "How many days a year, and what does a new joiner get?"
+msgstr "Berapa hari cuti per tahun dan berapa untuk pegawai baru?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "How many unused days move into next year?"
+msgstr "Berapa sisa hari cuti yang dibawa ke tahun depan?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "How people ask"
+msgstr "Cara mengajukan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "In Payobook"
+msgstr "Di Payobook"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Joiners and leavers are worked out"
+msgstr "Perhitungan pegawai masuk dan keluar sudah diatur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Leave by the cutoff day: half the month. Later: the whole month."
+msgstr "Berhenti hingga tanggal batas: setengah bulan. Setelahnya: sebulan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_policies
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
+msgid "Leave policies"
+msgstr "Kebijakan cuti"
+
+#. module: pb_leave_setup
+#: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_policy_studio
+msgid "Leave policy"
+msgstr "Kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Limit applies"
+msgstr "Batas berlaku"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Live"
+msgstr "Berlaku"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Live policy"
+msgstr "Kebijakan berlaku"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Live since"
+msgstr "Berlaku sejak"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Live since %s"
+msgstr "Berlaku sejak %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Marriage"
+msgstr "Pernikahan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Maternity"
+msgstr "Cuti melahirkan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Menstrual"
+msgstr "Cuti haid"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Miscarriage"
+msgstr "Keguguran"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Months"
+msgstr "Bulan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "More"
+msgstr "Lainnya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "More with each year of service"
+msgstr "Bertambah tiap tahun kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most days anyone can start a year with"
+msgstr "Maksimum hari cuti di awal tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Most days carried, by year of service"
+msgstr "Maksimum hari yang dibawa menurut masa kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most days in one request"
+msgstr "Maksimum hari per permohonan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most days paid out"
+msgstr "Maksimum hari yang diuangkan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most hours a month"
+msgstr "Maksimum jam per bulan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most hours a year"
+msgstr "Maksimum jam per tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Need a pay decision"
+msgstr "Perlu keputusan upah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "New joiner"
+msgstr "Pegawai baru"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "New policy"
+msgstr "Kebijakan baru"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "No kinds yet. Add the first one below."
+msgstr "Belum ada jenis cuti. Tambahkan yang pertama di bawah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No leave policy yet"
+msgstr "Belum ada kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "No limit"
+msgstr "Tanpa batas"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "None yet"
+msgstr "Belum ada"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Not linked to a kind of leave yet — link it on the Kinds of leave screen"
+msgstr "Belum terhubung ke jenis cuti — hubungkan di layar Jenis cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Not live yet"
+msgstr "Belum berlaku"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Not set"
+msgstr "Belum diatur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Notes for HR"
+msgstr "Catatan untuk HR"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Nothing changes for anyone until you publish."
+msgstr "Aturan baru berlaku setelah Anda menerbitkannya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Off"
+msgstr "Nonaktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "On leaving"
+msgstr "Saat berhenti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "One limit, whatever the length of service."
+msgstr "Satu batas untuk semua masa kerja."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "One line per kind. Open a line to change it."
+msgstr "Satu baris per jenis. Buka baris untuk mengubahnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Only someone starting on the 1st earns that month."
+msgstr "Bulan itu dihitung jika mulai pada tanggal 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Open question"
+msgstr "Pertanyaan terbuka"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Other kinds of leave"
+msgstr "Jenis cuti lain"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Overtime limits"
+msgstr "Batas lembur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Page in the document"
+msgstr "Halaman dokumen"
+
+#. module: pb_leave_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Paid by an outside benefit"
+msgstr "Dibayar tunjangan luar"
+
+#. module: pb_leave_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Paid by company and benefit"
+msgstr "Dibayar perusahaan dan tunjangan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Paid by the company"
+msgstr "Dibayar perusahaan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Paid up to %s days"
+msgstr "Dibayar hingga %s hari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Part paid"
+msgstr "Dibayar sebagian"
+
+#. module: pb_leave_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Part paid (%s%%)"
+msgstr "Dibayar sebagian (%s%%)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Part-time people are left out until HR confirms them."
+msgstr "Pegawai paruh waktu belum disertakan sampai HR mengonfirmasi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Paternity"
+msgstr "Cuti ayah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Pay runs count the part the company does not pay as unpaid days."
+msgstr "Saat penggajian, bagian yang tidak dibayar perusahaan dihitung sebagai hari tanpa upah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "People ask and managers approve on screen."
+msgstr "Pegawai mengajukan dan atasan menyetujui di layar."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Proof needed"
+msgstr "Perlu bukti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Proof of the event needed"
+msgstr "Perlu bukti kejadian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Ready to go live"
+msgstr "Siap berlaku"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Ready to go live?"
+msgstr "Siap diberlakukan?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Requests of this kind wait for HR while this is filled in."
+msgstr "Permohonan jenis ini menunggu HR selama kolom ini terisi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Set how many days move into next year. The rest are lost on 31 December."
+msgstr "Tentukan hari yang dibawa ke tahun depan. Sisanya hangus pada 31 Desember."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Share of pay kept (%)"
+msgstr "Porsi upah yang diterima (%)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Should overtime be capped?"
+msgstr "Perlukah batas lembur?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Show ended (%s)"
+msgstr "Tampilkan yang berakhir (%s)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Sick leave"
+msgstr "Cuti sakit"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Some sums are left to HR"
+msgstr "Sebagian perhitungan ditentukan HR"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Someone who joins part-way through the year gets"
+msgstr "Hak pegawai yang masuk di tengah tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Start by the cutoff day: the whole month. Later: half."
+msgstr "Mulai hingga tanggal batas: sebulan. Setelahnya: setengah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Starts"
+msgstr "Mulai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Starts %s"
+msgstr "Mulai %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Starts on"
+msgstr "Tanggal mulai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Surrogacy"
+msgstr "Ibu pengganti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The first day of leave determines which rules apply."
+msgstr "Hari pertama cuti menentukan aturan yang berlaku."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The limit grows every January."
+msgstr "Batas naik setiap Januari."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The manager's email and the signed form are kept as proof."
+msgstr "Email atasan dan formulir bertanda tangan disimpan sebagai bukti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "The month they leave counts as"
+msgstr "Perhitungan bulan terakhir bekerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "The policies could not be loaded."
+msgstr "Kebijakan gagal dimuat."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "The policy so far"
+msgstr "Ringkasan kebijakan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "The rules behind each country's leave: how many days, what carries over, what is paid."
+msgstr "Aturan cuti tiap negara: jumlah hari, sisa yang dibawa dan yang dibayar."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The same for everyone"
+msgstr "Sama untuk semua"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "The written policy this follows"
+msgstr "Dokumen kebijakan acuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "This is what an approver must see before saying yes."
+msgstr "Inilah yang perlu dilihat sebelum menyetujui cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "This policy could not be opened."
+msgstr "Kebijakan ini gagal dibuka."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "This policy is live and locked, so past requests keep these rules. To change something, start a new version from a date."
+msgstr "Kebijakan ini berlaku dan terkunci agar permohonan lama tetap memakai aturan ini. Untuk mengubahnya, mulai versi baru dari tanggal tertentu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "This policy is no longer available."
+msgstr "Kebijakan ini sudah tidak tersedia."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Time off"
+msgstr "Cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Type the yearly days, then pick how the first year is shared out."
+msgstr "Isi jumlah hari per tahun, lalu pilih cara menghitung tahun pertama."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Unpaid leave"
+msgstr "Cuti tanpa upah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Unused days"
+msgstr "Sisa hari cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Unused days are paid in the final pay, up to a limit."
+msgstr "Sisa cuti dibayar dalam gaji terakhir hingga batas tertentu."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Up to %s days carried"
+msgstr "Maksimum %s hari dibawa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Up to 40"
+msgstr "Hingga 40"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Used by the kind of leave %s"
+msgstr "Digunakan oleh jenis cuti %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Uses cutoff day %s, set in step 2."
+msgstr "Menggunakan tanggal batas %s dari langkah 2."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Usual answer: off, unless the country’s law sets a cap."
+msgstr "Biasanya nonaktif, kecuali ada batas dalam hukum setempat."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "What happens to days nobody took?"
+msgstr "Bagaimana dengan sisa cuti?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "What is paid out when someone leaves?"
+msgstr "Apa yang dibayarkan saat seseorang berhenti bekerja?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "When on, hours above the cap cannot be paid as overtime."
+msgstr "Jika aktif, jam yang melebihi batas tidak dapat dibayar sebagai lembur."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "When someone leaves"
+msgstr "Saat berhenti bekerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Which other kinds of leave are there?"
+msgstr "Apa saja jenis cuti lainnya?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who agreed to drop the email and form"
+msgstr "Pemberi izin meniadakan email dan formulir"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who allowed 300 hours"
+msgstr "Pemberi izin 300 jam"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who does this policy cover, and from when?"
+msgstr "Kebijakan ini berlaku untuk siapa dan sejak kapan?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who it covers"
+msgstr "Cakupan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who pays"
+msgstr "Pihak yang membayar"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Whole months only"
+msgstr "Hanya bulan penuh"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Working days"
+msgstr "Hari kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Year %s"
+msgstr "Tahun %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Year opening"
+msgstr "Pembukaan tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Yearly leave"
+msgstr "Cuti tahunan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "days a year"
+msgstr "hari per tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "%(country)s · %(people)s"
+msgstr "%(country)s · %(people)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(kinds)s · %(decisions)s"
+msgstr "%(kinds)s · %(decisions)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s, full-time"
+msgstr "%s, penuh waktu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 kind has no pay decision."
+msgstr "Upah untuk 1 jenis belum ditentukan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "1 kind needs a pay decision"
+msgstr "1 jenis perlu keputusan upah"
+
+#. module: pb_leave_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "1 kind of leave"
+msgstr "1 jenis cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 kind, all decided"
+msgstr "1 jenis, sudah ditentukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "1 person"
+msgstr "1 orang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Add"
+msgstr "Tambah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Add a policy"
+msgstr "Tambah kebijakan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Add at least one kind of leave."
+msgstr "Tambahkan setidaknya satu jenis cuti."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Annual leave stays on this policy. Set its days in step 2."
+msgstr "Cuti tahunan tetap ada dalam kebijakan ini. Atur jumlah harinya pada langkah 2."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Another live version covers those dates."
+msgstr "Versi lain yang berlaku mencakup tanggal tersebut."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Another version of this policy already starts on that date."
+msgstr "Versi lain kebijakan ini sudah dimulai pada tanggal tersebut."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Anything the written policy leaves open"
+msgstr "Hal yang belum diatur dalam dokumen kebijakan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Changed by %s a moment ago"
+msgstr "Baru diubah oleh %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Choose a country."
+msgstr "Pilih negara."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Choose a kind of leave."
+msgstr "Pilih jenis cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Choose a start date after today."
+msgstr "Pilih tanggal mulai setelah hari ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Choose a start date."
+msgstr "Pilih tanggal mulai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Choose one of your companies."
+msgstr "Pilih salah satu perusahaan Anda."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Days cannot be below zero and a share is between 0 and 100%."
+msgstr "Jumlah hari tidak boleh negatif dan persentase harus antara 0 dan 100%."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Days cannot be below zero, and a day of pay needs a number above zero."
+msgstr "Jumlah hari tidak boleh negatif dan perhitungan upah sehari memerlukan angka di atas nol."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Give this policy a name."
+msgstr "Beri nama kebijakan ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Leave screen"
+msgstr "Keluar dari layar"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Leave without saving?"
+msgstr "Keluar tanpa menyimpan?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Name the written policy this follows."
+msgstr "Sebutkan dokumen yang menjadi dasar kebijakan ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Overtime: up to 40 hours a month, and 200 or 300 a year."
+msgstr "Lembur: maksimal 40 jam sebulan, serta 200 atau 300 jam setahun."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Pick a cutoff day from 1 to 27."
+msgstr "Pilih tanggal batas dari 1 sampai 27."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Remove"
+msgstr "Hapus"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Say who agreed to drop the email and form."
+msgstr "Sebutkan siapa yang menyetujui penghapusan email dan formulir."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Say who allowed 300 overtime hours."
+msgstr "Sebutkan siapa yang mengizinkan 300 jam lembur."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "That could not be saved. Check your answers and try again."
+msgstr "Gagal menyimpan. Periksa jawaban lalu coba lagi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "That kind of leave is already on this policy."
+msgstr "Jenis cuti tersebut sudah ada dalam kebijakan ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "The company's share cannot exceed the share of pay kept."
+msgstr "Porsi perusahaan tidak boleh melebihi bagian upah yang diterima."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "The end date must be after the start date."
+msgstr "Tanggal selesai harus setelah tanggal mulai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "The end date must be today or later."
+msgstr "Tanggal selesai harus hari ini atau setelahnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "The start-of-year limit must be at least the yearly days. Use 0 for no limit."
+msgstr "Batas awal tahun harus sekurangnya sama dengan jumlah hari cuti tahunan. Gunakan 0 untuk tanpa batas."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "This policy has just gone live. It is locked now."
+msgstr "Kebijakan ini baru saja berlaku dan kini terkunci."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "This policy is live and locked. Start a new version to change it."
+msgstr "Kebijakan ini berlaku dan terkunci. Mulai versi baru untuk mengubahnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Today’s policy ends on %s, the day before this one starts."
+msgstr "Kebijakan saat ini berakhir pada %s, sehari sebelum kebijakan ini dimulai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Unpaid leave has nobody paying; paid leave needs someone who pays."
+msgstr "Cuti tanpa upah tidak memiliki pembayar. Cuti berbayar perlu pihak yang membayar."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "You need the leave administrator role to change leave policies."
+msgstr "Anda perlu peran administrator cuti untuk mengubah kebijakan cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Your latest changes have not been saved."
+msgstr "Perubahan terakhir Anda belum tersimpan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "e.g. HR Head, email of 12 Nov"
+msgstr "misalnya Kepala SDM, email tanggal 12 November"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "e.g. India · Annual leave"
+msgstr "misalnya India · Cuti tahunan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "e.g. Labour office letter, 3 Mar"
+msgstr "misalnya surat dinas tenaga kerja, 3 Maret"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "e.g. Time Off Policy v1.0"
+msgstr "misalnya Kebijakan cuti v1.0"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%(carried)s carried, %(lost)s lost"
+msgstr "%(carried)s dibawa, %(lost)s hangus"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%(days)s days of %(kind)s"
+msgstr "%(days)s hari · %(kind)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%s h can be paid"
+msgstr "%s jam dapat dibayar"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%s h over the cap"
+msgstr "%s jam melebihi batas"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A busy month"
+msgstr "Bulan yang sibuk"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A day of pay"
+msgstr "Upah sehari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A new joiner"
+msgstr "Karyawan baru"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_example.xml:0
+msgid "A real request is also checked against what the person has already taken."
+msgstr "Permintaan yang sebenarnya juga diperiksa terhadap cuti yang telah diambil."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A request"
+msgstr "Permintaan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Asks for"
+msgstr "Jumlah hari yang diminta"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "At the end of the year"
+msgstr "Pada akhir tahun"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Cap: %s h a month"
+msgstr "Batas: %s jam sebulan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Carried in"
+msgstr "Dibawa dari tahun lalu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Days left on 31 Dec"
+msgstr "Sisa hari pada 31 Des"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Days taken this year"
+msgstr "Hari yang diambil tahun ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Days to pay back"
+msgstr "Hari yang harus dikembalikan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Doctor’s note"
+msgstr "Surat dokter"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Earned this year"
+msgstr "Hak cuti tahun ini"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Enter a valid date and numbers for this example."
+msgstr "Masukkan tanggal dan angka yang valid untuk contoh ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "HR decides"
+msgstr "SDM menentukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "HR enters the days for a mid-year joiner."
+msgstr "SDM mengisi jumlah hari bagi yang mulai pada pertengahan tahun."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "HR enters the months worked for a part-month leaver."
+msgstr "SDM mengisi jumlah bulan kerja jika berhenti di tengah bulan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Joins on"
+msgstr "Tanggal mulai bekerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Last day"
+msgstr "Hari terakhir"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Limit"
+msgstr "Batas"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Monthly pay"
+msgstr "Upah bulanan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Needed"
+msgstr "Diperlukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "No cap is set"
+msgstr "Tidak ada batas"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Not needed"
+msgstr "Tidak diperlukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Over the limit"
+msgstr "Melebihi batas"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Overtime this month"
+msgstr "Lembur bulan ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Proof of event"
+msgstr "Bukti peristiwa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Someone who leaves"
+msgstr "Karyawan yang berhenti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Starts next year with"
+msgstr "Saldo awal tahun depan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Taken"
+msgstr "Sudah diambil"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "This person starts after the first of the month."
+msgstr "Orang ini mulai setelah tanggal satu."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Within the limits"
+msgstr "Dalam batas"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Year %(year)s of service: the limit is %(limit)s days"
+msgstr "Tahun masa kerja ke-%(year)s: batasnya %(limit)s hari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Year of service"
+msgstr "Tahun masa kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "of annual leave in %(year)s, joining %(date)s"
+msgstr "cuti tahunan pada %(year)s jika mulai %(date)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "paid for %s unused days"
+msgstr "dibayar untuk %s hari yang belum diambil"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(kind)s · %(field)s"
+msgstr "%(kind)s · %(field)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(name)s goes live on %(date)s"
+msgstr "%(name)s mulai berlaku pada %(date)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s is live"
+msgstr "%s berlaku"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "%s kinds have no pay decision"
+msgstr "%s jenis cuti belum memiliki keputusan upah"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "%s open questions"
+msgstr "%s pertanyaan terbuka"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s people are covered."
+msgstr "Mencakup %s orang."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s%%"
+msgstr "%s%%"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "1 kind has no pay decision"
+msgstr "1 jenis cuti belum memiliki keputusan upah"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "1 open question"
+msgstr "1 pertanyaan terbuka"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 person is covered."
+msgstr "Mencakup 1 orang."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 thing to look at"
+msgstr "1 hal yang perlu diperiksa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "A live policy is locked. To change one, open it and press Change from a date. The first day of leave determines which rules apply."
+msgstr "Kebijakan yang berlaku terkunci. Untuk mengubahnya, buka dan pilih Ubah mulai tanggal tertentu. Hari pertama cuti menentukan aturan yang berlaku."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Add at least one kind of leave"
+msgstr "Tambahkan setidaknya satu jenis cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Change from a date"
+msgstr "Ubah mulai tanggal tertentu"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Covers %(people)s people in %(country)s"
+msgstr "Mencakup %(people)s orang di %(country)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Covers 1 person in %s"
+msgstr "Mencakup 1 orang di %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Delete this draft"
+msgstr "Hapus draf ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Delete this draft?"
+msgstr "Hapus draf ini?"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Done for you when you publish."
+msgstr "Dilakukan otomatis saat Anda menerbitkan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "End date saved."
+msgstr "Tanggal selesai tersimpan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "From %s"
+msgstr "Sejak %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "From %s · full-time only"
+msgstr "Sejak %s · hanya pekerja penuh waktu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "From when should the change apply?"
+msgstr "Sejak kapan perubahan berlaku?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Go to step %s"
+msgstr "Ke langkah %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "HR types the days for every mid-year joiner"
+msgstr "SDM mengisi jumlah hari untuk setiap karyawan yang mulai di tengah tahun"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "HR types the months for every part-month leaver"
+msgstr "SDM mengisi jumlah bulan untuk setiap karyawan yang berhenti di tengah bulan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "It applies to leave starting on or after %s."
+msgstr "Berlaku untuk cuti yang dimulai pada atau setelah %s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Name, country, start date and document are needed"
+msgstr "Nama, negara, tanggal mulai, dan dokumen diperlukan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "No one is on this policy yet"
+msgstr "Belum ada orang dalam kebijakan ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Not on the policy"
+msgstr "Tidak ada dalam kebijakan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Not ready yet"
+msgstr "Belum siap"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Nothing yet. This would be an exact copy."
+msgstr "Belum ada perubahan. Hasilnya akan sama persis."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "On"
+msgstr "Aktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Once live it is locked. To change it, start a new version."
+msgstr "Setelah berlaku, kebijakan terkunci. Untuk mengubahnya, mulai versi baru."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Open the draft"
+msgstr "Buka draf"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Open the live policy to set an end date."
+msgstr "Buka kebijakan yang berlaku untuk menetapkan tanggal selesai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Open the live policy to start a change."
+msgstr "Buka kebijakan yang berlaku untuk memulai perubahan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Open the policy"
+msgstr "Buka kebijakan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Pick a later start date."
+msgstr "Pilih tanggal mulai yang lebih akhir."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Pick a rule in step 2 to have it worked out."
+msgstr "Pilih aturan pada langkah 2 agar jumlahnya dihitung."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Publish"
+msgstr "Terbitkan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Publish this policy"
+msgstr "Terbitkan kebijakan ini"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Put people on it from their record."
+msgstr "Tetapkan kebijakan ini dari data karyawan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Removed"
+msgstr "Dihapus"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Requests of that kind wait for HR."
+msgstr "Permintaan jenis tersebut menunggu SDM."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Say who agreed to drop the email and form"
+msgstr "Sebutkan siapa yang menyetujui penghapusan email dan formulir"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Say who allowed 300 overtime hours"
+msgstr "Sebutkan siapa yang mengizinkan 300 jam lembur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Set end date"
+msgstr "Tetapkan tanggal selesai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Start the change"
+msgstr "Mulai perubahan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "The live policy is not touched."
+msgstr "Kebijakan yang berlaku tetap sama."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Today's policy cannot end before this starts"
+msgstr "Kebijakan saat ini tidak dapat berakhir sebelum kebijakan ini dimulai"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Today's policy ends %s"
+msgstr "Kebijakan saat ini berakhir pada %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Today's policy ends on %(date)s. %(people)s"
+msgstr "Kebijakan saat ini berakhir pada %(date)s. %(people)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Today's policy ends on %s."
+msgstr "Kebijakan saat ini berakhir pada %s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Use this to stop a policy without replacing it."
+msgstr "Gunakan untuk mengakhiri kebijakan tanpa menggantinya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "What changes from today's policy"
+msgstr "Perubahan dari kebijakan saat ini"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "You can publish. Pay runs stop at these until someone decides."
+msgstr "Anda dapat menerbitkan. Penggajian berhenti pada jenis ini sampai ada keputusan."
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_pb_leave_policy_studio
+msgid "Leave policy set-up"
+msgstr "Pengaturan kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Pay runs then need the approval and the monthly timesheet for overtime hours."
+msgstr "Penggajian lalu memerlukan persetujuan dan lembar waktu bulanan untuk jam lembur."
