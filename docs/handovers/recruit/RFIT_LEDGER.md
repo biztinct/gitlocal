@@ -237,6 +237,64 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
   shows "Not set"); its candidates' interview emails keep the recruiter's clock until the
   Talent lead picks one. No backfill on purpose (non-goal: do not rewrite existing lines).
 
+- **RF19 (F3) A rehearsal `-u` turns XML jobs back on, and the LIVE server's job runner runs them
+  on the copy.** `dbfilter ^%d$` and `list_db False` do not stop the live cron threads, which
+  visit every database. On 2026-12-01 02:09 two Hiring jobs (interview reminders, the chase)
+  ran inside `rfit_f3_clone` and then blocked the next `-u` ("This cron task is currently being
+  executed"). Nothing was queued to go out. Park the copy's jobs with
+  `UPDATE ir_cron SET active=false, nextcall='2099-01-01'` after the restore AND after every run
+  (the F3 rehearsal script does both).
+- **RF20 (F3) `--test-tags /pb_hiring:rfit_f3` runs NOTHING and exits 0** (`/module:Class`).
+  The tag alone is `rfit_f3`; one test is `rfit_f3/pb_hiring:Class.test_x`. Read "of N tests".
+- **RF21 (F3) An access test on an x2many must clear the cache first.** Values written during
+  set-up (as the system) sit in the shared transaction cache, so a later read as a weaker user
+  never checks anything and an old bug passes. And prove a fix against the real previous file
+  (`git show HEAD:<path>`), never a one-line `sed` that leaves the new prefetch above it — both
+  traps hid C1 until the third run.
+- **RF22 (F3) THE staff-email seam is `mail.template.send_mail`.** A pb_hiring template on a
+  `pb.hiring.*` model whose xml name is in `staff_i18n_f3.STAFF_KEYS` is drawn from the
+  company's catalogue row (`audience='staff'`), ONE mail per address in that reader's language;
+  no row, no address or any error -> the old template sends exactly as before (context
+  `pb_staff_legacy` forces it). Callers, gates, sender and attachments are untouched. A new
+  staff email = a key in `STAFF_ORDER` + EN/VI/ID in `STAFF_EMAILS/STAFF_I18N` + its details in
+  `_pb_staff_values` (+ a `mail.template` record only if a caller sends by xmlid).
+- **RF23 (F3) The reader's language** = the internal login with that address -> its language when
+  switched on in this database; otherwise the role's country (VN vi_VN, ID id_ID, else English).
+  Every rize/payobook login today is `en_US` (payobook has 7 `vi_VN`), so staff read English
+  until a person sets Vietnamese/Bahasa in their preferences; addresses with no login follow the
+  role's country.
+- **RF24 (F3) The agency email stays on the old English template** (it leaves the company and
+  carries the advert as formatted HTML; agency pages and emails are English, RC103). The Emails
+  screen lists it under "To agencies · English · the administrator's".
+- **RF25 (F3) Debrief redaction residual:** names are removed in full and by every part of three
+  letters or more (`_name_parts`, a small common-word list excluded); a two-letter given name on
+  its own ("An") is not matched — matching it would eat ordinary words. Emails, phones, money
+  and long digit runs go through `generic_scrub`.
+- **RF26 (F3) Chrome DevTools MCP profile locked again (RC27).** The checks ran in the
+  Claude-in-Chrome extension, which already held the QA admin session. The agent does not type
+  a password into the live site, so the talent-lead look at C1 was proven from the server
+  (the journey as `demo.talentlead@example.com` in an `odoo-bin shell`, rolled back).
+
+- **RF27 (F3) Never a local named `user` (or `uid`, `context`) in a function that calls `_()`.**
+  Odoo's `_()` reads the caller frame's `user` local as the user id: a string there raises
+  "invalid literal for int()", a record silently switches the language. Use `env._(...)` with an
+  explicit `with_context(lang=...)` when the words must be in somebody else's language.
+
+### F4 should know (keys and verbs F3 added)
+- Params: `pb_hiring.ai_debrief` (default 0, OFF on all five; `_by` / `_on` written when turned
+  on). Switch key `ai_debrief` in Hiring set-up › Switches (pb_hiring_ai); only Head of hiring
+  turns it on; the company's contact record gets the note.
+- Model `pb.hiring.message.template.audience` (`candidate|staff`); 20 staff keys per company
+  (`staff_i18n_f3.STAFF_KEYS`, incl. new `mail_template_feedback_no_email`). Emails payload:
+  `rows` (candidates), `staff`, `internal` (agency only), `staff_missing`.
+- Helpers: `pb.hiring._staff_mail(record, key, to, …)`, `_pb_reader(address, record)`,
+  `_pb_staff_values(record, key, lang, reader, ctx)`, `staff_mail_f3.seed_staff(env, companies,
+  fill)`, `countries_f2.fill_office_clocks(env)`. Interview field `pb_noemail_told_at` (C5).
+- pb_hiring_ai: model `pb.hiring.debrief.draft`; verbs `debrief_check`, `debrief_draft`,
+  `debrief_save`, `debrief_use`, `debrief_discard`; `get_debrief(id)`; payload flag `ai` on
+  drawer scorecards and finalists ONLY while the switch is on; `_ai_send` is the one egress door
+  (tests patch it).
+
 ### F3/F4 should know (keys and verbs F2 added)
 - Fields on `pb.hiring.country.rule`: `budget_user_ids`, `signer_id`, `stage_preset_id`, `tz`;
   methods `_readiness()` -> [{key, ok, state ok/warn/missing, label, hint}], `_pb_status()` ->
@@ -303,3 +361,52 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
   Indonesia line is archived (Remove), the demo candidate moved back to Discussion 2 and
   interview 266 set back to Arranged. Console clean. Copy dropped, /tmp/rfit_* removed.
   Gotchas RF10–RF16.
+- **F3 Emails + AI debrief + carry-overs** (handover `RFIT_F3_EMAILS_DEBRIEF.md`) — LIVE ×5
+  2026-12-01. Release A (pb_hiring 19.0.2.26.0): pbrel-20261201-023924-98511, tier risky,
+  nightly backups, RESULT OK, 159 s down. Release B (pb_hiring 19.0.2.26.0 again + INSTALL
+  pb_hiring_ai 19.0.1.0.0): pbrel-20261201-024733-2295, RESULT OK, 146 s down. Commits
+  `e7153b6fd` (C1), `7b0ffa0d8` (C3), `fe6d10401` (C4), `17918d09c` (A + C2 + C5), `1565baaa8`
+  (C6 + strings), `872e8b482` (tests 1-8, 19-24), `e257daa6c` (B), `8e6b348d9`, `da18ad3e6`,
+  `aa8c3fbbd`, `265d3914f` (fixes found in rehearsal), `3f864eb55` (tests 9-18), `ce5cff538`
+  (C4c found live). Rehearsed on a copy of rize (2026-11-30 backup, so 2.24 + 2.25 + 2.26
+  migrations ran): whole pb_hiring suite 8 failed + 3 errors of 594, all in the pre-existing
+  groups (menu/sidebar order ×3, CV-link tokens ×3, two icon-registry tests that cannot find
+  the sibling pb_import_kit folder in the rehearsal layout, onboarding words, cover words,
+  waiting-automation count) — F2 baseline was 18 + 1 of 580; rfit_f3 24/24 (14 pb_hiring + 10
+  pb_hiring_ai). C1's test proven to FAIL on the previous file with the live error. Live after
+  release: 20 staff emails × EN/VI/ID on every company of all five DBs (payobook 80 rows); C3
+  gave payobook's Vietnam line its office clock (others had one); `ai_debrief` unset (= off) and
+  0 drafts everywhere. C1 proven on payobook as DEMO Talent Lead from the server (journey
+  answers bgv 6 lines + the offer; before: "Failed to read field …attachment_ids"). Browser
+  (QA admin, Claude-in-Chrome; DevTools profile locked, RF26): V1 Emails shows "To candidates
+  20" and "To your own people 20", "To agencies 1 · English"; "A hiring request is agreed"
+  edited in Vietnamese, preview redrawn, saved, "Reset to the standard text" put it back
+  (checked in the database); V2 Switches shows "Draft the debrief with AI", off, with its
+  sentence; with it off no AI button on the board or the finalists grid; C4 away dates do not
+  move with the picker open, a chosen signer shows in ~0.26 s, "Remove Vietnam" clears the
+  assistant button; light and dark; console clean. Put back: the Vietnam signer cleared ("3 to
+  fill" as before). F2's V3 named-signer look NOT done: DEMO Farm Supervisor has no country and
+  its offer predates F2 — needs a demo data change (F2 test 8 covers it). Copy `rfit_f3_clone`
+  dropped, /tmp/rfit_* removed. Gotchas RF19–RF27.
+
+### Hand-on list for F4 (rize set-up, four-country demo walk, client pack)
+1. Staff emails go in the reader's login language. Every rize login is English today: ask Rize
+   which people want Vietnamese / Bahasa and set it on their login (or tell them in the pack
+   that a panellist with no login follows the role's country).
+2. The Emails screen now carries "To your own people" (20). The talent lead can reword any of
+   them in three languages; the native-reader check below should happen before the client sees
+   them.
+3. Over-budget email now states asked / budget / over by / currency and who else was told —
+   walk one over-budget request on rize and show the email (outgoing mail is OFF on rize on
+   purpose: read it from the mail queue, not an inbox).
+4. A late panellist with no email: the talent lead now gets a to-do and an email at once (C5).
+   Worth one line in the client pack.
+5. AI debrief: built, OFF on all five. The client pack answer = "available; your Head of hiring
+   turns it on in Hiring set-up once Rize agrees panel notes may go to Rize's AI service; it
+   never scores or decides; names, contacts and pay are removed; you check every line". rize
+   has an AI service configured? Check `payroll.ai.config` on rize before promising it (the
+   sheet says "No AI service is connected" otherwise).
+6. F2's V3 (named signer on an offer) still wants a live look: draft a fresh offer on a demo
+   role that HAS a country once the Countries line names a signer.
+7. Native reader: the VI/ID staff email texts (`staff_i18n_f3.py`) and ~110 new screen strings.
+
