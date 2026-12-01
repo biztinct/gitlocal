@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""RFIT F4 — the two defects the four-country walk found.
+
+1. A role's three moments (named at creation, sent in, opened) each mailed
+   the recruiter "a role is yours to recruit" and the talent lead "a new role
+   for your team to fill": the lead had the same email three times per role,
+   the recruiter twice. Now each person is told once per role; "not approved"
+   forgets the lead, so a request sent in again tells them again (RF-D5).
+2. "A new role for your team" and "<role> is filled" were English-only
+   templates outside the staff catalogue (REC-032): a Vietnamese or Bahasa
+   reader got English. Both are catalogue rows now, in the reader's language.
+
+Fixture: F3's `F3Case` (P3Case's company with the approval route, a
+recruiter, a talent lead, the staff catalogue seeded, hiring emails on).
+Mails stay in the queue; nothing leaves the box.
+"""
+
+from odoo.tests import tagged
+
+from ..models.staff_i18n_f3 import STAFF_I18N, STAFF_KEYS
+from .test_rfit_f3 import F3Case
+
+NEW_KEYS = ('mail_template_requisition_recruiter_manager', 'mail_template_requisition_filled')
+
+
+@tagged('post_install', '-at_install', 'rfit_f4')
+class TestF4ToldOnce(F3Case):
+
+    def _to(self, before, req, user):
+        return self._mails(before, model='pb.hiring.requisition', res_id=req.id,
+                           email_to=user.email)
+
+    def test_01_recruiter_and_lead_hear_once_per_role(self):
+        self.env['pb.hiring.country.rule'].sudo().create({
+            'company_id': self.co.id, 'country_id': self.country.id,
+            'recruiter_id': self.recruiter.id, 'ta_lead_id': self.lead.id})
+        self.recruiter.sudo().write({'lang': 'vi_VN'})
+        self.lead.sudo().write({'lang': 'en_US'})
+        before = self._before()
+        req = self._complete(self._role(title='F4 Told Role'))       # named at creation
+        self.assertEqual(req.recruiter_id, self.recruiter)
+        req._ask(self.manager)
+        req.with_user(self.boss_user).sudo()._request_send_in(by_employee=self.manager)
+        self.assertTrue(req.handed_on)
+        req._open_for_candidates()                                   # opened
+        yours = self._to(before, req, self.recruiter).filtered(
+            lambda m: 'được giao cho bạn tuyển dụng' in (m.subject or ''))
+        self.assertEqual(len(yours), 1, 'the recruiter is told the role is theirs once')
+        new_role = self._to(before, req, self.lead).filtered(
+            lambda m: (m.subject or '').startswith('A new role for your team to fill'))
+        self.assertEqual(len(new_role), 1, 'the talent lead is told once, not three times')
+        self.assertEqual(new_role.subject, 'A new role for your team to fill: F4 Told Role')
+        # the to-do at send-in is unchanged (RF-D5)
+        todos = self.env['mail.activity'].sudo().search_count([
+            ('res_model', '=', 'pb.hiring.requisition'), ('res_id', '=', req.id),
+            ('user_id', '=', self.lead.id), ('summary', 'like', 'New hiring request')])
+        self.assertEqual(todos, 1)
+        # "not approved", then sent in again: the lead hears again
+        req._on_request_declined()
+        self.assertFalse(req._pb_was_told('l', self.lead))
+        self.assertTrue(req._pb_was_told('r', self.recruiter), 'the recruiter is not re-told')
+        req.sudo().write({'handed_on': False})
+        req._hand_to_country_team()
+        again = self._to(before, req, self.lead).filtered(
+            lambda m: (m.subject or '').startswith('A new role for your team to fill'))
+        self.assertEqual(len(again), 2, 'a request sent in again tells the lead again')
+
+    def test_02_the_two_notices_are_catalogue_rows_in_three_languages(self):
+        for key in NEW_KEYS:
+            self.assertIn(key, STAFF_KEYS)
+            self.assertEqual(set(STAFF_I18N[key]), {'vi_VN', 'id_ID'})
+            row = self._row(key)
+            self.assertTrue(row, key)
+            self.assertEqual(row.audience, 'staff')
+        rows = self._f(self.lead).get_emails()['staff']
+        self.assertTrue({r['id'] for r in rows} >= {self._row(k).id for k in NEW_KEYS},
+                        'both are on the Emails screen for the talent lead to reword')
+
+    def test_03_the_lead_copy_and_filled_go_in_the_readers_language(self):
+        self.lead.sudo().write({'lang': 'vi_VN'})
+        self.hr.sudo().write({'lang': 'id_ID'})
+        req = self.req
+        req.sudo().write({'title': 'F4 Filled Role'})
+        before = self._before()
+        from ..models.requests_p3 import _mail
+        _mail(req, 'pb_hiring.mail_template_requisition_recruiter_manager', self.lead.email)
+        _mail(req, 'pb_hiring.mail_template_requisition_recruiter_manager', self.hr.email)
+        self.assertEqual(self._to(before, req, self.lead).subject,
+                         'Vị trí mới cho nhóm của bạn: F4 Filled Role')
+        self.assertEqual(self._to(before, req, self.hr).subject,
+                         'Posisi baru untuk diisi tim Anda: F4 Filled Role')
+        before = self._before()
+        self.assertGreaterEqual(req._tell_them_it_is_filled(), 1)
+        mail = self._to(before, req, self.lead)
+        self.assertEqual(len(mail), 1)
+        self.assertEqual(mail.subject, 'Vị trí F4 Filled Role đã tuyển đủ')
+        self.assertIn('Số lượng cần tuyển: 1', mail.body_html)
+        self.assertNotIn('{{', mail.body_html)
+        self.assertNotIn('odoo', (mail.subject + mail.body_html).lower())
