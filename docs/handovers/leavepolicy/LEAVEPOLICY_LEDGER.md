@@ -74,3 +74,6 @@ adds a line here.
 | LP18 | Prefixes `pbsk-` (training) and `pbnh-`, `pbws-`, `pbu-fl-` are taken. `pbgs-` and `pblp-` were free at `4eb26dfac`: grep again before the first commit. | architect check |
 | LP19 | `annual_days = 0` makes every yearly grant fail; `opening_cap = 0` means no limit; `source_reference` is required though nothing reads it. | F100 |
 | LP20 | Overtime: monthly limit must be > 0 and ≤ 40; yearly limit exactly 200 or 300; 300 needs the "who allowed" text. Enforced only when the switch is on. | pol.py:146-154 |
+| LP21 | The first day of the requested leave selects the rules. The owner approved this wording on 1 December 2026 for the list, studio and publish confirmation. | F68, pol.py:1006–1009 |
+| LP22 | Use “Balance history” for the link, action and menu. The owner selected this label on 1 December 2026 to meet R4. | Owner clarification of DESIGN 3 and handover 3.7 |
+| LP23 | When introducing a translation template, include the existing catalog entries. The framework merges each language with the template and drops omitted entries from the runtime dictionary. Four existing time-off translation tests exposed this during P1. | Framework PoFileReader, P1 regression run |

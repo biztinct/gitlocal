@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: id_ID\n"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "%(done)s of %(total)s steps done"
+msgstr "%(done)s dari %(total)s langkah selesai"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Back"
+msgstr "Kembali"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Could not refresh"
+msgstr "Gagal memperbarui"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Finish"
+msgstr "Selesai"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Next"
+msgstr "Lanjut"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Not saved yet"
+msgstr "Belum tersimpan"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Not saved — retrying"
+msgstr "Belum tersimpan — mencoba lagi"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Optional, with defaults"
+msgstr "Opsional, dengan nilai awal"
+
+#. module: pb_guided_studio
+#: model:ir.module.module,shortdesc:base.module_pb_guided_studio
+msgid "Payobook guided set-up shell"
+msgstr "Kerangka penyiapan terpandu Payobook"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Required"
+msgstr "Wajib"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Retry"
+msgstr "Coba lagi"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Save and continue"
+msgstr "Simpan dan lanjutkan"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Saved"
+msgstr "Tersimpan"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Saving…"
+msgstr "Menyimpan…"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Skip to the end"
+msgstr "Ke langkah terakhir"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Step %(n)s of %(m)s · %(group)s"
+msgstr "Langkah %(n)s dari %(m)s · %(group)s"
+
+#. module: pb_guided_studio
+#: model:ir.module.module,summary:base.module_pb_guided_studio
+msgid "Step-by-step set-up with a live summary and worked examples"
+msgstr "Penyiapan bertahap dengan ringkasan langsung dan contoh perhitungan"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Steps"
+msgstr "Langkah"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Try it"
+msgstr "Coba"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Usual choice"
+msgstr "Pilihan umum"

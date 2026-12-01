@@ -49,6 +49,8 @@ msgstr "%s mục chưa cộng được; lần chạy sau sẽ thử lại."
 #. odoo-python
 #: code:addons/pb_leave_setup/models/ess_workforce.py:0
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "%s days"
 msgstr "%s ngày"
 
@@ -343,6 +345,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Both"
 msgstr "Cả hai"
 
@@ -418,6 +421,7 @@ msgstr "Đóng"
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__company_id
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Company"
 msgstr "Công ty"
 
@@ -440,6 +444,7 @@ msgstr "Trừ vào số ngày được hưởng"
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Country"
 msgstr "Quốc gia"
 
@@ -814,6 +819,7 @@ msgstr "Loại nghỉ"
 #: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_kinds
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
 msgid "Kinds of leave"
 msgstr "Các loại nghỉ"
 
@@ -901,6 +907,7 @@ msgstr "Số ngày tối đa một người được giữ"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Name"
 msgstr "Tên"
 
@@ -956,6 +963,7 @@ msgstr "Không có loại nghỉ nào khớp bộ lọc"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "No kinds of leave yet"
 msgstr "Chưa có loại nghỉ nào"
 
@@ -1085,6 +1093,7 @@ msgstr "Chỉ quản lý nhân sự mới thay đổi được các loại ngh�
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Paid"
 msgstr "Có lương"
 
@@ -1117,6 +1126,7 @@ msgstr "Hưởng một phần lương (%(pct)s%%), %(who)s chi trả"
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Pay"
 msgstr "Lương"
 
@@ -1131,6 +1141,7 @@ msgstr "Lương và cách tích lũy ngày do chính sách nghỉ phép quy đ�
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Pay to decide"
 msgstr "Chưa quyết định lương"
 
@@ -1483,6 +1494,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "The company"
 msgstr "Công ty"
 
@@ -1662,6 +1674,8 @@ msgstr "Loại nghỉ"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Try again"
 msgstr "Thử lại"
 
@@ -1692,6 +1706,7 @@ msgstr "Hãy nhập tỷ lệ từ 0 đến 100."
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
 msgid "Unpaid"
 msgstr "Không lương"
 
@@ -1972,3 +1987,1201 @@ msgstr "Chưa có loại nghỉ nào cho các quốc gia của bạn"
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 msgid "The kinds there are belong to other countries. Show them, or start from the ready-made kinds for your country."
 msgstr "Các loại nghỉ hiện có thuộc quốc gia khác. Hãy hiện chúng, hoặc bắt đầu từ các loại có sẵn cho quốc gia của bạn."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(amount)s %(unit)s · %(period)s"
+msgstr "%(amount)s %(unit)s · %(period)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "%(country)s · %(n)s people"
+msgstr "%(country)s · %(n)s người"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(country)s, from %(date)s"
+msgstr "%(country)s, từ %(date)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(days)s days · %(rule)s"
+msgstr "%(days)s ngày · %(rule)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(m)s h a month · %(y)s h a year"
+msgstr "%(m)s giờ/tháng · %(y)s giờ/năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(n)s kinds · %(open)s need a pay decision"
+msgstr "%(n)s loại · %(open)s loại chờ quyết định trả lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s days a year, set in step 2"
+msgstr "%s ngày mỗi năm, đặt ở bước 2"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s days per year of service"
+msgstr "%s ngày mỗi năm làm việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s kinds have no pay decision."
+msgstr "%s loại chưa có quyết định trả lương."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "%s kinds need a pay decision"
+msgstr "%s loại cần quyết định trả lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "%s kinds of leave"
+msgstr "%s loại nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s kinds wait for a pay decision"
+msgstr "%s loại đang chờ quyết định trả lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s kinds, all decided"
+msgstr "%s loại, đã quyết định toàn bộ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "%s people"
+msgstr "%s người"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s people, full-time"
+msgstr "%s người, toàn thời gian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s things to look at"
+msgstr "%s mục cần xem"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "0 = no limit"
+msgstr "0 = không giới hạn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "A day of pay = monthly pay ÷"
+msgstr "Lương một ngày = lương tháng ÷"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "A live policy is locked. The first day of leave determines which rules apply."
+msgstr "Chính sách đang áp dụng đã khóa. Ngày nghỉ đầu tiên quyết định quy định áp dụng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "A pay run stops at these until someone decides."
+msgstr "Kỳ lương dừng ở các loại này cho đến khi có quyết định."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "A policy sets the yearly days, what carries over and what is paid when someone leaves."
+msgstr "Chính sách quy định số ngày phép năm, số ngày được chuyển và phần được trả khi nghỉ việc."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "A share of the year, counted in days."
+msgstr "Tính theo số ngày làm việc trong năm."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Adoption"
+msgstr "Nghỉ nhận con nuôi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Also here"
+msgstr "Xem thêm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "An outside benefit"
+msgstr "Quỹ trợ cấp bên ngoài"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Annual leave"
+msgstr "Nghỉ phép năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Back to Leave policies"
+msgstr "Về Chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Balance history"
+msgstr "Lịch sử số dư phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Bereavement"
+msgstr "Nghỉ tang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "By the day"
+msgstr "Theo ngày"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Calendar days"
+msgstr "Ngày theo lịch"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Cap overtime hours"
+msgstr "Giới hạn giờ làm thêm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Carried over"
+msgstr "Chuyển sang năm sau"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Change drafted for %s"
+msgstr "Có bản nháp cho %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Check and publish"
+msgstr "Kiểm tra và công bố"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Child's baptism or khitan"
+msgstr "Lễ rửa tội hoặc khitan của con"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Child's marriage"
+msgstr "Con kết hôn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Childcare"
+msgstr "Nghỉ chăm con"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Company's share (%)"
+msgstr "Phần công ty trả (%)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Counted in"
+msgstr "Đơn vị tính"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Country and start date"
+msgstr "Quốc gia và ngày bắt đầu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Covers"
+msgstr "Áp dụng cho"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Cutoff day of the month"
+msgstr "Ngày mốc trong tháng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Date on the document"
+msgstr "Ngày ghi trên tài liệu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Days carried at most"
+msgstr "Số ngày chuyển tối đa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Days of annual leave in a full year"
+msgstr "Số ngày phép cho trọn năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Days per year of service"
+msgstr "Số ngày mỗi năm làm việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Days, 0 = never"
+msgstr "Ngày, 0 = không yêu cầu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Death in the family"
+msgstr "Tang gia đình"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Death in the household"
+msgstr "Tang người cùng nhà"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Decide later"
+msgstr "Quyết định sau"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Decided"
+msgstr "Đã quyết định"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Doctor's note after"
+msgstr "Cần giấy bác sĩ sau"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Document"
+msgstr "Tài liệu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Draft"
+msgstr "Bản nháp"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Each time"
+msgstr "Mỗi lần"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Each year"
+msgstr "Mỗi năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Email and leave form"
+msgstr "Email và đơn xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Ended %s"
+msgstr "Kết thúc %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Ends on"
+msgstr "Ngày kết thúc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Every kind has a pay decision"
+msgstr "Mỗi loại đều có quyết định trả lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Everything is ready"
+msgstr "Mọi thứ đã sẵn sàng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Final leave pay-outs"
+msgstr "Thanh toán phép khi nghỉ việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Finish step 1 first"
+msgstr "Hoàn thành bước 1 trước"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "For example a certificate."
+msgstr "Ví dụ: giấy chứng nhận."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "For this country the days follow a fixed rule when a request is approved."
+msgstr "Tại nước này, số ngày tuân theo quy định cố định khi đơn được duyệt."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Full-time people only"
+msgstr "Chỉ nhân viên toàn thời gian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Grant or check one person"
+msgstr "Cấp hoặc kiểm tra phép cá nhân"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "HR decides each time"
+msgstr "Nhân sự quyết định từng lần"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "HR types the days for each mid-year joiner."
+msgstr "Nhân sự nhập số ngày cho từng người vào làm giữa năm."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "HR types the months worked for a part month."
+msgstr "Nhân sự nhập số tháng khi có tháng không trọn vẹn."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Half-month rule"
+msgstr "Quy tắc nửa tháng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Health"
+msgstr "Tình trạng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Hospital stay"
+msgstr "Nghỉ nằm viện"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "How do people ask for leave?"
+msgstr "Nhân viên xin nghỉ bằng cách nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "How many"
+msgstr "Số lượng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "How many days a year, and what does a new joiner get?"
+msgstr "Mỗi năm được nghỉ bao nhiêu ngày và người mới được bao nhiêu?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "How many unused days move into next year?"
+msgstr "Bao nhiêu ngày phép chưa dùng được chuyển sang năm sau?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "How people ask"
+msgstr "Cách xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "In Payobook"
+msgstr "Trên Payobook"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Joiners and leavers are worked out"
+msgstr "Đã có cách tính cho người mới và người nghỉ việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Leave by the cutoff day: half the month. Later: the whole month."
+msgstr "Nghỉ đến ngày mốc: nửa tháng. Sau đó: cả tháng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_policies
+msgid "Leave policies"
+msgstr "Chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_policy_studio
+msgid "Leave policy"
+msgstr "Chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Limit applies"
+msgstr "Giới hạn áp dụng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Live"
+msgstr "Đang áp dụng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Live policy"
+msgstr "Chính sách đang áp dụng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Live since"
+msgstr "Áp dụng từ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Live since %s"
+msgstr "Áp dụng từ %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Marriage"
+msgstr "Nghỉ kết hôn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Maternity"
+msgstr "Nghỉ thai sản"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Menstrual"
+msgstr "Nghỉ do kinh nguyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Miscarriage"
+msgstr "Nghỉ do sẩy thai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Months"
+msgstr "Tháng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "More"
+msgstr "Thêm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "More with each year of service"
+msgstr "Tăng theo từng năm làm việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most days anyone can start a year with"
+msgstr "Số ngày phép đầu năm tối đa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Most days carried, by year of service"
+msgstr "Số ngày chuyển tối đa theo thâm niên"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most days in one request"
+msgstr "Số ngày tối đa mỗi đơn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most days paid out"
+msgstr "Số ngày được thanh toán tối đa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most hours a month"
+msgstr "Số giờ tối đa mỗi tháng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Most hours a year"
+msgstr "Số giờ tối đa mỗi năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Need a pay decision"
+msgstr "Cần quyết định trả lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "New joiner"
+msgstr "Người mới vào làm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "New policy"
+msgstr "Chính sách mới"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "No kinds yet. Add the first one below."
+msgstr "Chưa có loại nghỉ. Thêm loại đầu tiên bên dưới."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No leave policy yet"
+msgstr "Chưa có chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "No limit"
+msgstr "Không giới hạn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "None yet"
+msgstr "Chưa có"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Not linked to a kind of leave yet — link it on the Kinds of leave screen"
+msgstr "Chưa liên kết loại nghỉ — liên kết trên màn hình Các loại nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Not live yet"
+msgstr "Chưa áp dụng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Notes for HR"
+msgstr "Ghi chú cho nhân sự"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Nothing changes for anyone until you publish."
+msgstr "Các quy định chỉ thay đổi sau khi bạn công bố."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Off"
+msgstr "Tắt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "On leaving"
+msgstr "Khi nghỉ việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "One limit, whatever the length of service."
+msgstr "Một mức chung cho mọi thâm niên."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "One line per kind. Open a line to change it."
+msgstr "Mỗi loại một dòng. Mở dòng để chỉnh sửa."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Only someone starting on the 1st earns that month."
+msgstr "Chỉ tính tháng đó nếu bắt đầu vào ngày 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Open question"
+msgstr "Vấn đề chờ giải đáp"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Other kinds of leave"
+msgstr "Các loại nghỉ khác"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Overtime limits"
+msgstr "Giới hạn làm thêm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Page in the document"
+msgstr "Trang trong tài liệu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Paid by an outside benefit"
+msgstr "Quỹ trợ cấp bên ngoài trả"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Paid by company and benefit"
+msgstr "Công ty và quỹ trợ cấp trả"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Paid by the company"
+msgstr "Công ty trả"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Paid up to %s days"
+msgstr "Trả tối đa %s ngày"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Part paid"
+msgstr "Trả một phần"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Part paid (%s%%)"
+msgstr "Trả một phần (%s%%)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Part-time people are left out until HR confirms them."
+msgstr "Chưa áp dụng cho nhân viên bán thời gian cho đến khi nhân sự xác nhận."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Paternity"
+msgstr "Nghỉ khi vợ sinh con"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Pay runs count the part the company does not pay as unpaid days."
+msgstr "Khi tính lương, phần công ty không trả được tính là ngày không lương."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "People ask and managers approve on screen."
+msgstr "Nhân viên gửi đơn và quản lý duyệt trên màn hình."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Proof needed"
+msgstr "Cần bằng chứng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Proof of the event needed"
+msgstr "Cần bằng chứng sự kiện"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Ready to go live"
+msgstr "Sẵn sàng áp dụng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Ready to go live?"
+msgstr "Đã sẵn sàng áp dụng chưa?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Requests of this kind wait for HR while this is filled in."
+msgstr "Đơn loại này chờ nhân sự khi còn nội dung ở đây."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Set how many days move into next year. The rest are lost on 31 December."
+msgstr "Đặt số ngày chuyển sang năm sau. Phần còn lại hết hạn vào 31 tháng 12."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Share of pay kept (%)"
+msgstr "Tỷ lệ lương được hưởng (%)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Should overtime be capped?"
+msgstr "Có giới hạn giờ làm thêm không?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Show ended (%s)"
+msgstr "Hiện đã kết thúc (%s)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Sick leave"
+msgstr "Nghỉ ốm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Some sums are left to HR"
+msgstr "Một số phép tính do nhân sự quyết định"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Someone who joins part-way through the year gets"
+msgstr "Người vào làm giữa năm được hưởng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Start by the cutoff day: the whole month. Later: half."
+msgstr "Bắt đầu đến ngày mốc: cả tháng. Sau đó: nửa tháng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Starts"
+msgstr "Bắt đầu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Starts %s"
+msgstr "Bắt đầu %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Starts on"
+msgstr "Ngày bắt đầu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Surrogacy"
+msgstr "Mang thai hộ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The first day of leave determines which rules apply."
+msgstr "Quy định áp dụng được xác định theo ngày nghỉ đầu tiên."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The limit grows every January."
+msgstr "Giới hạn tăng vào mỗi tháng 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The manager's email and the signed form are kept as proof."
+msgstr "Lưu email của quản lý và đơn đã ký để làm bằng chứng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "The month they leave counts as"
+msgstr "Tháng nghỉ việc được tính theo"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "The policies could not be loaded."
+msgstr "Không tải được chính sách."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "The policy so far"
+msgstr "Tóm tắt chính sách"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "The rules behind each country's leave: how many days, what carries over, what is paid."
+msgstr "Quy định nghỉ của từng nước: số ngày, phần chuyển năm sau và phần được trả."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "The same for everyone"
+msgstr "Như nhau cho mọi người"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "The written policy this follows"
+msgstr "Văn bản chính sách làm căn cứ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "This is what an approver must see before saying yes."
+msgstr "Đây là thông tin người duyệt cần xem trước khi đồng ý."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "This policy could not be opened."
+msgstr "Không mở được chính sách này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "This policy is live and locked, so past requests keep these rules. To change something, start a new version from a date."
+msgstr "Chính sách đang áp dụng đã khóa để giữ nguyên quy định cho đơn cũ. Để thay đổi, hãy tạo phiên bản mới từ một ngày đã chọn."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "This policy is no longer available."
+msgstr "Chính sách này không còn khả dụng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Time off"
+msgstr "Nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Type the yearly days, then pick how the first year is shared out."
+msgstr "Nhập số ngày phép năm rồi chọn cách tính cho năm đầu."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Unpaid leave"
+msgstr "Nghỉ không lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Unused days"
+msgstr "Ngày phép chưa dùng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Unused days are paid in the final pay, up to a limit."
+msgstr "Ngày phép chưa dùng được trả trong kỳ lương cuối, đến mức giới hạn."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Up to %s days carried"
+msgstr "Chuyển tối đa %s ngày"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Up to 40"
+msgstr "Tối đa 40"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Used by the kind of leave %s"
+msgstr "Áp dụng cho loại nghỉ %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Uses cutoff day %s, set in step 2."
+msgstr "Dùng ngày mốc %s, đặt ở bước 2."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Usual answer: off, unless the country’s law sets a cap."
+msgstr "Thường tắt, trừ khi luật sở tại quy định giới hạn."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "What happens to days nobody took?"
+msgstr "Ngày phép chưa dùng được xử lý thế nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "What is paid out when someone leaves?"
+msgstr "Khi nghỉ việc được thanh toán khoản nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "When on, hours above the cap cannot be paid as overtime."
+msgstr "Khi bật, giờ vượt giới hạn không được trả lương làm thêm."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "When someone leaves"
+msgstr "Khi nghỉ việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Which other kinds of leave are there?"
+msgstr "Còn có những loại nghỉ nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who agreed to drop the email and form"
+msgstr "Người đồng ý bỏ email và đơn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who allowed 300 hours"
+msgstr "Người cho phép 300 giờ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who does this policy cover, and from when?"
+msgstr "Chính sách này áp dụng cho ai, từ khi nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who it covers"
+msgstr "Đối tượng áp dụng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Who pays"
+msgstr "Bên chi trả"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Whole months only"
+msgstr "Chỉ tính tháng trọn vẹn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Working days"
+msgstr "Ngày làm việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Year %s"
+msgstr "Năm %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Year opening"
+msgstr "Mở phép đầu năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Yearly leave"
+msgstr "Phép năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "days a year"
+msgstr "ngày mỗi năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "%(country)s · %(people)s"
+msgstr "%(country)s · %(people)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(kinds)s · %(decisions)s"
+msgstr "%(kinds)s · %(decisions)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s, full-time"
+msgstr "%s, toàn thời gian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 kind has no pay decision."
+msgstr "1 loại chưa có quyết định trả lương."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "1 kind needs a pay decision"
+msgstr "1 loại cần quyết định trả lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "1 kind of leave"
+msgstr "1 loại nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 kind, all decided"
+msgstr "1 loại, đã quyết định"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "1 person"
+msgstr "1 người"

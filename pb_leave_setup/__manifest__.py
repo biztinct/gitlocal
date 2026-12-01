@@ -33,6 +33,7 @@ Nothing is created or switched on by installing it.
     'license': 'LGPL-3',
     'depends': [
         'hr_holidays',
+        'pb_guided_studio',
         'pb_timeoff',        # pay treatment fields, the HR board, the country rule
         'pb_ess_workforce',  # My Leave (get_my_leave, _my_appliable_types)
         'pb_filter_kit',     # the shared filter panel on the list
@@ -51,6 +52,12 @@ Nothing is created or switched on by installing it.
             'pb_leave_setup/static/src/js/leave_setup.js',
             'pb_leave_setup/static/src/js/leave_setup_palette.js',
             'pb_leave_setup/static/src/xml/leave_setup.xml',
+            'pb_leave_setup/static/src/scss/policy_studio.scss',
+            'pb_leave_setup/static/src/js/policy_words.js',
+            'pb_leave_setup/static/src/js/policy_home.js',
+            'pb_leave_setup/static/src/js/policy_studio.js',
+            'pb_leave_setup/static/src/xml/policy_home.xml',
+            'pb_leave_setup/static/src/xml/policy_studio.xml',
         ],
         'web.assets_frontend': [
             'pb_leave_setup/static/src/scss/leave_setup_portal.scss',

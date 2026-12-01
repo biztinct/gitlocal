@@ -499,3 +499,33 @@ msgstr "Permintaan cuti Anda dikembalikan kepada Anda. Ubah yang perlu dan ajuka
 #: code:addons/pb_timeoff/models/leave_sent_back.py:0
 msgid "%s time off requests were sent back to you. Change what is needed and ask again."
 msgstr "%s permintaan cuti dikembalikan kepada Anda. Ubah yang perlu dan ajukan lagi."
+
+#. module: pb_timeoff
+#: model:ir.actions.act_window,name:pb_timeoff.action_policy_postings
+#: model:ir.ui.menu,name:pb_timeoff.menu_policy_postings
+msgid "Balance history"
+msgstr "Riwayat saldo cuti"
+
+#. module: pb_timeoff
+#: model:ir.actions.act_window,name:pb_timeoff.action_policy_settlements
+#: model:ir.ui.menu,name:pb_timeoff.menu_policy_settlements
+msgid "Final leave pay-outs"
+msgstr "Pembayaran akhir cuti"
+
+#. module: pb_timeoff
+#: model:ir.actions.act_window,name:pb_timeoff.action_policy_operations
+#: model:ir.ui.menu,name:pb_timeoff.menu_policy_operations
+msgid "Grant or check one person"
+msgstr "Beri atau periksa cuti seseorang"
+
+#. module: pb_timeoff
+#: model:ir.actions.act_window,name:pb_timeoff.action_policy_editions
+#: model:ir.ui.menu,name:pb_timeoff.menu_policy_editions
+msgid "Leave policies"
+msgstr "Kebijakan cuti"
+
+#. module: pb_timeoff
+#: model:ir.actions.act_window,name:pb_timeoff.action_policy_year_opening
+#: model:ir.ui.menu,name:pb_timeoff.menu_policy_year_opening
+msgid "Year opening"
+msgstr "Pembukaan tahun"
