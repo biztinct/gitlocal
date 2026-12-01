@@ -57,7 +57,7 @@ except ImportError:                             # pragma: no cover — always in
 #: The draft keys that can change a payslip. Everything else (welcome,
 #: documents, sign-in) is left out of the preview create on purpose.
 EXAMPLE_KEYS = (
-    'preview_ptkp',
+    'preview_ptkp', 'sg_offer',
     'name', 'date_start', 'department_id', 'job_id', 'job_title', 'payroll_country',
     'country_id', 'wage', 'contract_kind', 'date_end', 'trial_on', 'usual', 'type_id',
     'late_group', 'pb_scale_pin_reason', 'work_location_id',

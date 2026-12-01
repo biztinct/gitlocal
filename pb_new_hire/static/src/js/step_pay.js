@@ -39,11 +39,45 @@ export class StepPay extends Component {
     }
     get payValues() {
         const suggested = this.scale?.found ? this.scale.amount : null;
-        return { ...this.d.usual, wage: this.d.wage ?? suggested, ptkp: this.api.payTaxStatus };
+        return { ...this.d.usual, wage: this.d.wage ?? suggested, sg_offer: this.api.singaporeProfile, ptkp: this.api.payTaxStatus };
     }
     get offer() {
         const answer = this.nh.payAnswer;
         return answer?.scheme?.id === this.scheme?.id && answer?.ptkp_choices ? answer : null;
+    }
+    get sg() {
+        const a = this.nh.payAnswer;
+        return a?.scheme?.id === this.scheme?.id && a?.sg_choices ? a : null;
+    }
+    get profile() { return this.api.singaporeProfile; }
+    sgField(key, ev) {
+        const value = ev.target.value;
+        if (key === "fund") {
+            this.api.setHave("pb_sg_shg_fund", value);
+            this.api.setChoice("tax_fund", value ? "have" : "ask");
+        } else if (key === "birthday") {
+            this.api.setHave("birthday", value);
+        } else {
+            this.api.set("sg_offer", { ...this.d.sg_offer, [key]: value });
+            if (key === "status" && !["sp", "wp"].includes(value)) this.api.setUsual("SGLEVY", null);
+        }
+    }
+    usdEstimate() {
+        const rate = Number(this.profile.fx_rate);
+        const rows = this.sg?.sg_package;
+        if (!(rate > 0) || !this.profile.fx_date || !rows) return "";
+        return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(rows.at(-1)[1] / rate);
+    }
+    annualSalary(ev) {
+        const annual = ev.target.valueAsNumber;
+        const usual = { ...this.d.usual };
+        if (Number.isFinite(annual) && annual > 0) {
+            usual.SGHCBE = annual;
+            this.api.patch({ wage: Math.round(annual * 100 / 12) / 100, usual });
+        } else {
+            delete usual.SGHCBE;
+            this.api.patch({ wage: null, usual });
+        }
     }
     setTaxStatus(ev) {
         const value = ev.target.value;
@@ -54,7 +88,11 @@ export class StepPay extends Component {
         return money(value, this.cur);
     }
     changePay(code, value) {
-        if (code === "wage") this.api.set("wage", value);
+        if (code === "wage" && this.sg) {
+            const usual = { ...this.d.usual };
+            delete usual.SGHCBE;
+            this.api.patch({ wage: value, usual });
+        } else if (code === "wage") this.api.set("wage", value);
         else this.api.setUsual(code, value);
     }
     acceptPay(answer) { this.api.acceptPay(answer); }

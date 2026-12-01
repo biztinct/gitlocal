@@ -523,6 +523,31 @@
         currency="cur" example="nh.example" fix="dec?.fix" onChange.bind="changePay" onAnswer.bind="acceptPay"
         fromOffer="nh.fromOffer" onTries="map => this.nh.payTries=map">
         <t t-set-slot="under-head">
+        <div t-if="sg" class="pbnh-grid">
+          <label class="pbnh-f"><span>Annual basic salary (SGD)</span>
+            <input type="number" step="0.01" min="0" t-att-value="d.usual?.SGHCBE ?? (d.wage ? Math.round(d.wage*1200)/100 : '')" t-on-change="annualSalary"/>
+          </label>
+          <label class="pbnh-f"><span>Citizenship or work pass</span>
+            <select t-on-change="ev => this.sgField('status', ev)"><option value="">Choose status</option>
+              <option t-foreach="sg.sg_choices.statuses" t-as="o" t-key="o[0]" t-att-value="o[0]" t-att-selected="profile.status === o[0]" t-esc="o[1]"/>
+            </select>
+          </label>
+          <label t-if="['citizen','pr'].includes(profile.status)" class="pbnh-f"><span>Date of birth for CPF</span>
+            <input type="date" t-att-value="profile.birthday" t-on-change="ev => this.sgField('birthday', ev)"/>
+          </label>
+          <t t-if="profile.status === 'pr'">
+            <label class="pbnh-f"><span>Permanent resident since</span><input type="date" t-att-value="profile.pr_date" t-on-change="ev => this.sgField('pr_date', ev)"/></label>
+            <label class="pbnh-f"><span>PR contribution rates</span><select t-on-change="ev => this.sgField('pr_plan', ev)">
+              <option t-foreach="sg.sg_choices.plans" t-as="o" t-key="o[0]" t-att-value="o[0]" t-att-selected="profile.pr_plan === o[0]" t-esc="o[1]"/>
+            </select></label>
+          </t>
+          <label class="pbnh-f"><span>Declared self-help fund</span><select t-on-change="ev => this.sgField('fund', ev)">
+            <option value="">Choose fund</option><option t-foreach="sg.sg_choices.funds" t-as="o" t-key="o[0]" t-att-value="o[0]" t-att-selected="profile.fund === o[0]" t-esc="o[1]"/>
+          </select></label>
+          <label class="pbnh-f"><span>Approved fund exception (SGD per month)</span>
+            <input type="number" min="0" step="0.01" placeholder="Use standard fund rate" t-att-value="profile.fund_override" t-on-change="ev => this.sgField('fund_override', ev)"/>
+          </label>
+        </div>
         <label t-if="offer" class="pbnh-field">
           <span>Indonesia tax status (PTKP)</span>
           <select aria-label="Indonesia tax status (PTKP)" t-on-change="setTaxStatus">
@@ -554,6 +579,18 @@
         <div t-elif="bandNote" class="pbnh-scale" style="color:var(--pbnh-muted)"><t t-out="icon('info', 14)"/><span t-esc="bandNote"/></div>
         </t>
       </PayBuilder>
+      <section t-if="sg?.sg_package" class="pbnh-card pbnh-pad">
+        <h3>Monthly contributions</h3>
+        <div t-foreach="sg.sg_month" t-as="row" t-key="row[0]" class="pbpb-total"><span t-esc="row[0]"/><strong t-esc="formatAmount(row[1])"/></div>
+        <h3>Annual offer estimate</h3>
+        <p class="pbnh-sub">Twelve full months at this salary and contribution rate, with target payments in one month. Payroll uses the amounts approved for each pay period.</p>
+        <div t-foreach="sg.sg_package" t-as="row" t-key="row[0]" class="pbpb-total"><span t-esc="row[0]"/><strong t-esc="formatAmount(row[1])"/></div>
+        <details><summary>Show the target in US dollars</summary>
+          <label class="pbnh-f"><span>SGD for one US dollar</span><input type="number" min="0" step="any" t-att-value="profile.fx_rate" t-on-change="ev => this.sgField('fx_rate', ev)"/></label>
+          <label class="pbnh-f"><span>Exchange rate date</span><input type="date" t-att-value="profile.fx_date" t-on-change="ev => this.sgField('fx_date', ev)"/></label>
+          <div t-if="usdEstimate()" class="pbpb-total"><span>Annual target in USD</span><strong t-esc="usdEstimate()"/></div>
+        </details>
+      </section>
       <section t-if="offer?.id_package" class="pbnh-card pbnh-pad">
         <h3>Annual offer estimate</h3>
         <div class="pbpb-total"><span>Guaranteed cost including THR and medical</span><strong t-esc="formatAmount(offer.id_package.guaranteed)"/></div>

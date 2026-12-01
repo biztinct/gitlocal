@@ -60,6 +60,7 @@ const P2_KEYS = {
     equipment: [null, (d) => (d.open_case !== false && Array.isArray(d.equipment) ? [...d.equipment] : null)],
     letter: [true, (d) => d.letter !== false],
     open_case: [true, (d) => d.open_case !== false],
+    sg_offer: [{}, (d) => ({ ...(d.sg_offer || {}) })],
     own: [{}, (d) => ({ ...(d.own || {}) })],
     // P3a — step 5: the answer per item, what was typed, and the names and
     // dates of the files (their content lives in `nh.files`, memory only)
@@ -75,7 +76,7 @@ const P2_KEYS = {
 };
 /** P4: changing one of these works the payslip example out again (500 ms
  *  after the last change). */
-const EXAMPLE_INPUTS = ["name", "date_start", "department_id", "job_id", "job_title", "payroll_country", "country_id",
+const EXAMPLE_INPUTS = ["sg_offer", "name", "date_start", "department_id", "job_id", "job_title", "payroll_country", "country_id",
     "wage", "contract_kind", "date_end", "usual", "type_id", "scheme_id", "advance_scheme_id"];
 const EXAMPLE_MS = 500;
 /** PSCHEME P1 E.3 — the advance choice as the server reads it: null (the
@@ -214,6 +215,7 @@ export class NewHireStudio extends Component {
             get scaleFound() { return studio.scaleFound; },
             get sendFiles() { return studio.sendFiles; },
             get exampleReady() { return studio.exampleReady; },
+            get singaporeProfile() { return studio.singaporeProfile; },
             get payTaxStatus() { return studio.payTaxStatus; },
             // P4 — step 1's tiles
             setSource: (src) => this.setSource(src),
@@ -470,6 +472,11 @@ export class NewHireStudio extends Component {
         const d = this.nh.draft;
         return d.payroll_country === "ID" && d.items?.tax_status === "have" ? d.have?.pb_id_ptkp_status || "" : "";
     }
+    get singaporeProfile() {
+        const d = this.nh.draft;
+        return { ...d.sg_offer, birthday: d.have?.birthday || "",
+            fund: d.items?.tax_fund === "have" ? d.have?.pb_sg_shg_fund || "" : "" };
+    }
     get exampleDraft() {
         const s = this.sendDraft;
         const keys = ["name", "date_start", "department_id", "job_id", "job_title", "payroll_country", "country_id",
@@ -477,6 +484,7 @@ export class NewHireStudio extends Component {
             "pb_scale_pin_reason", "scheme_id", "advance_scheme_id"];
         const draft = Object.fromEntries(keys.map((k) => [k, s[k]]));
         if (s.payroll_country === "ID") draft.preview_ptkp = this.payTaxStatus;
+        if (s.payroll_country === "SG") draft.sg_offer = this.singaporeProfile;
         return draft;
     }
     /** Ask again 500 ms after the last change. ONE request at a time from
@@ -1049,7 +1057,7 @@ export class NewHireStudio extends Component {
         try {
             const answer = await this.orm.call("pb.pay.builder", "work_out", ["studio",
                 { scheme_id: configId, country:d.payroll_country, date_start:d.date_start, name:d.name },
-                { ...d.usual, wage:d.wage, ptkp:this.payTaxStatus }]);
+                { ...d.usual, wage:d.wage, ptkp:this.payTaxStatus, sg_offer:this.singaporeProfile }]);
             if (nh.paySchemeId === configId && !nh.payAnswer && answer.ok) this.acceptPay(answer);
         } catch { /* The pay step has a retry door. */ }
     }
@@ -1154,7 +1162,7 @@ export class NewHireStudio extends Component {
         if (has(...WELCOME_INPUTS)) {
             this.refreshWelcome();
         }
-        if (has(...EXAMPLE_INPUTS) || (nh.draft.payroll_country === "ID" && has("items", "have"))) {
+        if (has(...EXAMPLE_INPUTS) || (["ID","SG"].includes(nh.draft.payroll_country) && has("items", "have"))) {
             this.refreshExample();
         }
     }
@@ -1501,7 +1509,7 @@ export class NewHireStudio extends Component {
             }
         }
         return {
-            ...p2,
+            ...p2, sg_offer: d.payroll_country === "SG" ? this.singaporeProfile : {},
             name: d.name, date_start: d.date_start, work_email: d.work_email, personal: d.personal,
             department_id: d.department_id, job_id: d.job_id || false,
             job_title: d.job_id ? "" : d.job_title, payroll_country: d.payroll_country,

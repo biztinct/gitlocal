@@ -56,7 +56,8 @@ NH_CTX = 'pb_nh_hire'
 PREVIEW_CTX = 'pb_nh_preview'
 
 #: The employee fields the studio may set at create (whitelist, §3).
-EMPLOYEE_EXTRA = ('pb_id_ptkp_status', 'payroll_country', 'date_of_joining', 'private_email',
+EMPLOYEE_EXTRA = ('pb_sg_cpf_status', 'pb_sg_pr_date', 'pb_sg_pr_plan', 'pb_sg_fund_override',
+                  'birthday', 'pb_sg_shg_fund', 'pb_id_ptkp_status', 'payroll_country', 'date_of_joining', 'private_email',
                   'private_phone', 'work_location_id',
                   # P2: the late and overtime rule group rides on the ONE create
                   # (FACTS_CORE §H: a category passed at create is respected)

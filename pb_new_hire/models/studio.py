@@ -57,6 +57,7 @@ MAX_CLOCK = 32
 
 #: The keys a draft from the screen may carry. Anything else is ignored.
 DRAFT_KEYS = (
+    'sg_offer',
     'name', 'date_start', 'work_email', 'personal', 'department_id', 'job_id',
     'job_title', 'payroll_country', 'parent_id', 'work_location_id',
     'country_id', 'wage', 'contract_kind', 'date_end', 'trial_on', 'usual',
