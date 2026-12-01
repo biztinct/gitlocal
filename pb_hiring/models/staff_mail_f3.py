@@ -652,16 +652,19 @@ class HiringFeedbackNoEmail(models.Model):
             or (self.panel_employee_id.sudo().name or '')
         Hiring = self.env['pb.hiring']
         told = 0
-        for user in self._lead_uids()[:5]:
+        for lead in self._lead_uids()[:5]:
+            # the to-do in the lead's own language (never a local named `user`
+            # around `_()`, RF27)
+            env = self.with_context(lang=lead.lang or 'en_US').env
             interview.activity_schedule(
                 _TODO,
-                summary=_("Nobody can remind %s", names),
-                note=_("%(who)s interviewed %(candidate)s and has no email address, so no "
-                       "reminder can reach them. Ask them in person, or add their work email "
-                       "on their employee record. You can also enter the opinion for them.",
-                       who=names, candidate=interview.candidate_name or ''),
-                user_id=user.id, date_deadline=fields.Date.context_today(self))
-            if user.email and Hiring._staff_mail(self, 'mail_template_feedback_no_email', user,
+                summary=env._("Nobody can remind %s", names),
+                note=env._("%(who)s interviewed %(candidate)s and has no email address, so no "
+                           "reminder can reach them. Ask them in person, or add their work "
+                           "email on their employee record. You can also enter the opinion for "
+                           "them.", who=names, candidate=interview.candidate_name or ''),
+                user_id=lead.id, date_deadline=fields.Date.context_today(self))
+            if lead.email and Hiring._staff_mail(self, 'mail_template_feedback_no_email', lead,
                                                  ctx={'pb_panellists': names}):
                 told += 1
         return told or True
