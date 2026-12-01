@@ -6,7 +6,7 @@
       <select t-if="props.options" t-att-name="props.field" t-att-disabled="props.disabled" t-att-required="props.required" t-on-change="input">
         <option t-if="!value" value="" selected="selected"></option><option t-foreach="props.options" t-as="opt" t-key="opt.value" t-att-value="opt.value" t-att-selected="opt.value === value" t-esc="opt.label"/>
       </select>
-      <textarea t-elif="props.type === 'textarea'" rows="3" t-att-name="props.field" t-att-value="value || ''" t-att-disabled="props.disabled" t-on-input="input"/>
+      <textarea t-elif="props.type === 'textarea'" rows="3" t-att-placeholder="props.placeholder" t-att-name="props.field" t-att-value="value || ''" t-att-disabled="props.disabled" t-on-input="input"/>
       <input t-elif="props.type === 'checkbox'" type="checkbox" role="switch" t-att-name="props.field" t-att-checked="value" t-att-disabled="props.disabled" t-on-change="input"/>
       <input t-else="" t-att-type="props.type || 'text'" t-att-name="props.field" t-att-value="value === false ? '' : value" t-att-step="props.step || 'any'"
              t-att-required="props.required" t-att-disabled="props.disabled" t-att-placeholder="props.placeholder" t-att-aria-invalid="props.error ? 'true' : false" t-on-input="input"/>
@@ -15,20 +15,23 @@
   </t>
   <t t-name="pb_leave_setup.PolicyStudio">
     <div t-if="state.failed" class="pbim pbgs"><div class="pbgs-card pbgs-fail"><h2>This policy could not be opened.</h2><button class="pbgs-btn pbgs-btn--pri" t-on-click="load">Try again</button><button class="pbgs-btn" t-on-click="() => studio.exit()">Back to Leave policies</button></div></div>
-    <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="backLabel" chip="chip" readonly="readonly" loading="state.loading">
+    <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="backLabel" chip="chip" readonly="readonly" loading="state.loading" nextDisabled="!id and !whoReady">
       <t t-if="data">
+        <div t-if="state.band" class="pbgs-hint" role="status" t-esc="state.band"/>
+        <div t-if="state.err" class="pbgs-hint pbgs-hint--warn" role="alert" t-esc="state.err.message"/>
         <t t-if="studio.current.key === 'who'">
           <div t-if="readonly and data.status === 'live'" class="pbgs-hint"><t t-out="icon('lock')"/><span t-esc="lockLead"/></div>
           <section class="pbgs-card pbgs-pad pbgs-grid">
-            <PolicyField t-props="field(p,'name',labels.name,{required:true})"/>
+            <PolicyField t-props="field(p,'name',labels.name,{required:true,placeholder:placeholders.name})"/>
             <PolicyField t-props="field(p,'country_id',labels.country_id,{required:true,options:countryOpts(data.countries),disabled:readonly || !!data.base})"/>
             <PolicyField t-props="field(p,'effective_from',labels.effective_from,{type:'date',required:true})"/>
             <t t-if="data.companies.length > 1"><PolicyField t-props="field(p,'company_id',labels.company_id,{options:countryOpts(data.companies),disabled:readonly || !!data.base})"/></t>
           </section>
           <section class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'full_time_only',labels.full_time_only,{type:'checkbox',hint:hints.fulltime})"/></section>
           <section class="pbgs-card pbgs-pad pbgs-stack"><h3>The written policy this follows</h3><div class="pbgs-grid">
-            <PolicyField t-props="field(p,'source_reference',labels.source_reference,{required:true})"/><PolicyField t-props="field(p,'source_effective_date',labels.source_effective_date,{type:'date'})"/>
+            <PolicyField t-props="field(p,'source_reference',labels.source_reference,{required:true,placeholder:placeholders.document})"/><PolicyField t-props="field(p,'source_effective_date',labels.source_effective_date,{type:'date'})"/>
           </div></section>
+          <div t-if="prevEnd" class="pbgs-hint" t-esc="prevEnd"/>
           <section t-if="readonly and p.state === 'published'" class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'effective_to',labels.effective_to,{type:'date'})"/></section>
         </t>
         <t t-elif="studio.current.key === 'yearly'">
@@ -69,20 +72,21 @@
                   <t t-if="k.pay_funding === 'mixed'"><PolicyField t-props="share(k,'employer_paid_fraction')"/></t>
                 </div><PolicyField t-props="field(k,'event_evidence_required',labels.event_evidence_required,{type:'checkbox',hint:hints.proof})"/><PolicyField t-props="field(k,'review_reason',labels.review_reason,{hint:hints.question})"/>
                 <p t-if="k.category === 'maternity' and ['VN','ID','IN'].includes(p.country_code)" class="pbgs-hint">For this country the days follow a fixed rule when a request is approved.</p>
-                <small t-esc="usedBy(k)"/><details><summary>More</summary><PolicyField t-props="field(k,'source_pages',labels.source_pages,{})"/></details>
+                <div class="pbgs-between"><small t-esc="usedBy(k)"/><button t-if="!readonly and k.category !== 'annual'" class="pbgs-btn pbgs-btn--ghost" t-on-click="() => this.removeKind(k.category)">Remove</button></div><details><summary>More</summary><PolicyField t-props="field(k,'source_pages',labels.source_pages,{})"/></details>
               </div></div>
             </t>
           </section>
+          <div t-if="!readonly and availableKinds.length" class="pblp-add-kinds"><small>Add</small><button t-foreach="availableKinds" t-as="item" t-key="item[0]" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="() => this.addKind(item[0])" t-esc="item[1]"/></div>
         </t>
         <t t-elif="studio.current.key === 'overtime'"><section class="pbgs-card pbgs-pad pbgs-stack">
           <PolicyField t-props="field(p,'overtime_policy_enabled',labels.overtime_policy_enabled,{type:'checkbox',hint:hints.overtime})"/>
           <div t-if="p.overtime_policy_enabled" class="pbgs-grid"><PolicyField t-props="field(p,'overtime_monthly_limit',labels.overtime_monthly_limit,{type:'number',hint:hints.forty})"/>
-            <PolicyField t-props="field(p,'overtime_annual_limit',labels.overtime_annual_limit,{options:opts([200,300])})"/>
-            <t t-if="p.overtime_annual_limit === 300"><PolicyField t-props="field(p,'overtime_extended_limit_authority',labels.overtime_extended_limit_authority,{required:true})"/></t>
+            <div class="pbgs-f"><span t-esc="labels.overtime_annual_limit"/><div class="pblp-segments" role="group" t-att-aria-label="labels.overtime_annual_limit"><button t-foreach="[200,300]" t-as="hours" t-key="hours" t-att-disabled="readonly" t-att-aria-pressed="p.overtime_annual_limit === hours ? 'true' : 'false'" t-on-click="() => this.change(p,'overtime_annual_limit',hours)" t-esc="hours"/></div></div>
+            <t t-if="p.overtime_annual_limit === 300"><PolicyField t-props="field(p,'overtime_extended_limit_authority',labels.overtime_extended_limit_authority,{required:true,placeholder:placeholders.hours})"/></t>
           </div></section></t>
         <t t-elif="studio.current.key === 'request'"><section class="pbgs-card pbgs-pad pbgs-stack"><GsChoiceTiles t-props="choice('workflow_mode',flow,'email_form')"/>
-          <t t-if="p.workflow_mode === 'portal'"><PolicyField t-props="field(p,'workflow_authority_ref',labels.workflow_authority_ref,{required:true})"/></t>
-          </section><section class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'interpretation_notes',labels.interpretation_notes,{type:'textarea'})"/></section>
+          <t t-if="p.workflow_mode === 'portal'"><PolicyField t-props="field(p,'workflow_authority_ref',labels.workflow_authority_ref,{required:true,placeholder:placeholders.approval})"/></t>
+          </section><section class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'interpretation_notes',labels.interpretation_notes,{type:'textarea',placeholder:placeholders.notes})"/></section>
         </t>
         <section t-else="" class="pbgs-card pbgs-pad"><GsChecklist rows="health"/></section>
       </t>

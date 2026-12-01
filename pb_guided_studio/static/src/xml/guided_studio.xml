@@ -36,7 +36,7 @@
           <div class="pbgs-nav">
             <button t-if="s.index" class="pbgs-btn pbgs-btn--ghost" t-on-click="() => s.back()"><t t-out="icon('back')"/>Back</button><span t-else=""/>
             <button t-if="s.index &lt; s.steps.length-1" t-attf-class="pbgs-btn {{props.readonly ? 'pbgs-btn--out' : 'pbgs-btn--pri'}}"
-                    t-att-disabled="s.state.moving or props.nextDisabled" t-on-click="() => s.next()"><t t-if="props.readonly">Next</t><t t-else="">Save and continue</t><t t-out="icon('arrowRight')"/></button>
+                    t-att-disabled="s.state.moving or props.nextDisabled" t-on-click="() => s.primary()"><t t-if="props.readonly">Next</t><t t-else="">Save and continue</t><t t-out="icon('arrowRight')"/></button>
             <t t-slot="footer-extra"/>
           </div>
         </main>

@@ -23,3 +23,8 @@
     .pblp-policy .pblp-stat, .pblp-policy .pblp-chips { grid-column:2; }
     .pblp-policy > svg { grid-column:3; grid-row:1; }
 }
+
+.pblp-add-kinds, .pblp-segments { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.pblp-add-kinds button { border-style:dashed; }
+.pblp-segments button { border:1px solid var(--pbgs-line2); border-radius:8px; background:var(--pbgs-card); padding:6px 14px; }
+.pblp-segments button[aria-pressed="true"] { color:var(--pbgs-p); border-color:var(--pbgs-p); background:var(--pbgs-p-soft); }
