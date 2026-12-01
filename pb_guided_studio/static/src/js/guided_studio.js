@@ -17,6 +17,7 @@ export function useGuidedStudio(options) {
     const serial = new Map();
     let destroyed = false;
     let answer;
+    let returnFocus;
     const studio = {
         steps, state, status: options.status,
         get current() { return steps.find(s => s.key === state.step); },
@@ -63,13 +64,16 @@ export function useGuidedStudio(options) {
         },
         confirm(title, line, label) {
             answer?.(false);
+            returnFocus = document.activeElement;
             state.dialog = {title, line, label};
+            requestAnimationFrame(()=>document.querySelector('.pbgs [role="alertdialog"] button')?.focus());
             return new Promise(resolve => { answer = resolve; });
         },
         closeDialog(ok) {
             state.dialog = null;
             answer?.(ok);
             answer = null;
+            if (returnFocus?.isConnected) returnFocus.focus();
         },
     };
     useSetupAction({beforeLeave: () => options.beforeLeave?.() ?? true,
@@ -79,12 +83,18 @@ export function useGuidedStudio(options) {
     useExternalListener(window, "keydown", ev => {
         if (ev.defaultPrevented || ev.repeat || options.inactive?.()) return;
         if (state.dialog) {
-            if (ev.key === "Escape") studio.closeDialog(false);
+            if (ev.key === "Escape") { ev.preventDefault(); studio.closeDialog(false); }
+            if (ev.key === "Tab") {
+                const buttons=document.querySelectorAll('.pbgs [role="alertdialog"] button:enabled');
+                const first=buttons[0],last=buttons[buttons.length-1];
+                if (ev.shiftKey && document.activeElement===first) { ev.preventDefault();last?.focus(); }
+                if (!ev.shiftKey && document.activeElement===last) { ev.preventDefault();first?.focus(); }
+            }
             return;
         }
         if (ev.altKey && ["ArrowDown", "ArrowUp"].includes(ev.key)) {
             ev.preventDefault();
-            if (ev.key === "ArrowDown") studio.next(); else studio.back();
+            if (ev.key === "ArrowDown") { if (studio.index < steps.length-1) studio.primary(); } else studio.back();
         } else if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
             ev.preventDefault(); studio.primary();
         }

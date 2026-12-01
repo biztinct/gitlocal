@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 
 export const categoryNames = () => ({
@@ -70,7 +71,10 @@ export function payWord(kind) {
     return _t("Paid by the company");
 }
 export function shortDate(iso) {
-    return iso ? luxon.DateTime.fromISO(iso).toLocaleString({day:"numeric",month:"short",year:"numeric"}) : _t("Not set");
+    if (!iso) return _t("Not set");
+    const locale = (localization.code || "en_US").replace("_","-");
+    const date = luxon.DateTime.fromISO(iso).setLocale(locale);
+    return locale.startsWith("en") ? date.toFormat("d LLL yyyy") : date.toLocaleString({day:"numeric",month:"short",year:"numeric"});
 }
 export function statusChip(status, starts, ends) {
     if (status === "live") return {tone:"ok",label:_t("Live since %s",shortDate(starts))};

@@ -56,8 +56,8 @@
       <b t-esc="option.title"/><small t-esc="option.line"/><span t-if="props.usual === option.value" class="pbgs-usual">Usual choice</span>
     </button>
   </div></t>
-  <t t-name="pb_guided_studio.BigNumber"><label class="pbgs-big"><span class="pbgs-lab" t-esc="props.label"/>
-    <span><input type="number" min="0" t-att-step="props.step || 0.5" t-att-value="props.value" t-att-disabled="props.disabled" t-on-input="ev => props.onChange(ev.target.value)"/><small t-esc="props.suffix"/></span></label></t>
+  <t t-name="pb_guided_studio.BigNumber"><label t-attf-class="pbgs-big {{props.error ? 'is-bad' : ''}}"><span class="pbgs-lab" t-esc="props.label"/>
+    <span><input type="number" min="0" t-att-aria-invalid="props.error ? 'true' : false" t-att-step="props.step || 0.5" t-att-value="props.value" t-att-disabled="props.disabled" t-on-input="ev => props.onChange(ev.target.value)"/><small t-esc="props.suffix"/></span><small t-if="props.error" role="alert" t-esc="props.error"/></label></t>
   <t t-name="pb_guided_studio.Checklist"><div class="pbgs-checks"><div t-foreach="props.rows" t-as="row" t-key="row_index" t-attf-class="pbgs-check is-{{row.kind}}">
     <span t-out="icon(row.kind === 'ok' ? 'checkCircle' : 'triangleAlert',17)"/><div><b t-esc="row.title"/><small t-if="row.line" t-esc="row.line"/></div>
     <button t-if="row.jump and props.onJump" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="() => props.onJump(row.step)" t-esc="row.jump"/>

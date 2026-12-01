@@ -9,7 +9,7 @@ export class GsChoiceTiles extends Component {
 }
 export class GsBigNumber extends Component {
     static template = "pb_guided_studio.BigNumber";
-    static props = ["label","value","suffix","onChange","disabled?","step?"];
+    static props = ["label","value","suffix","onChange","disabled?","step?","error?"];
 }
 export class GsChecklist extends Component {
     static template = "pb_guided_studio.Checklist";

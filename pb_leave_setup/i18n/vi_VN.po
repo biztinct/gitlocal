@@ -2508,6 +2508,7 @@ msgstr "Nghỉ đến ngày mốc: nửa tháng. Sau đó: cả tháng."
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
 #: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_policies
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 msgid "Leave policies"
 msgstr "Chính sách nghỉ phép"
 
@@ -4071,3 +4072,14 @@ msgstr "Điểm khác so với chính sách hiện tại"
 #: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "You can publish. Pay runs stop at these until someone decides."
 msgstr "Bạn có thể công bố. Kỳ lương sẽ dừng ở các loại này đến khi có quyết định."
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_pb_leave_policy_studio
+msgid "Leave policy set-up"
+msgstr "Thiết lập chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Pay runs then need the approval and the monthly timesheet for overtime hours."
+msgstr "Khi đó kỳ lương cần có phê duyệt và bảng chấm công tháng cho giờ làm thêm."

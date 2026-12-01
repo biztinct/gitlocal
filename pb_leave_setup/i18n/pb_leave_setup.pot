@@ -539,6 +539,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0 code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0 code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0 model:ir.actions.client,name:pb_leave_setup.action_pb_leave_policies
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 msgid "Leave policies"
 msgstr ""
 
@@ -3864,4 +3865,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "You can publish. Pay runs stop at these until someone decides."
+msgstr ""
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_pb_leave_policy_studio
+msgid "Leave policy set-up"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Pay runs then need the approval and the monthly timesheet for overtime hours."
 msgstr ""

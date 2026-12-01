@@ -2531,6 +2531,7 @@ msgstr "Berhenti hingga tanggal batas: setengah bulan. Setelahnya: sebulan."
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
 #: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_policies
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 msgid "Leave policies"
 msgstr "Kebijakan cuti"
 
@@ -4094,3 +4095,14 @@ msgstr "Perubahan dari kebijakan saat ini"
 #: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "You can publish. Pay runs stop at these until someone decides."
 msgstr "Anda dapat menerbitkan. Penggajian berhenti pada jenis ini sampai ada keputusan."
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_pb_leave_policy_studio
+msgid "Leave policy set-up"
+msgstr "Pengaturan kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Pay runs then need the approval and the monthly timesheet for overtime hours."
+msgstr "Penggajian lalu memerlukan persetujuan dan lembar waktu bulanan untuk jam lembur."

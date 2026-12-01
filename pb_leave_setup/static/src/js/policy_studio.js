@@ -14,7 +14,9 @@ import { categoryNames, policySteps, payWord, undecided, shortDate, statusChip,
 
 export class PolicyField extends Component {
     static template = "pb_leave_setup.PolicyField";
-    static props = ["label", "field", "record", "onChange", "disabled?", "error?", "type?", "options?", "step?", "hint?", "placeholder?", "required?"];
+    static props = ["label", "field", "record", "onChange", "disabled?", "error?", "type?", "options?", "step?", "hint?", "placeholder?", "required?", "info?"];
+    setup() { this.help = useState({open:false}); }
+    icon = gsIcon;
     get value() { return this.props.record[this.props.field] ?? ""; }
     input(ev) {
         const el = ev.target;
@@ -53,7 +55,7 @@ export class PbLeavePolicyStudio extends Component {
     day = shortDate;
     pay = payWord;
     get labels() { return fieldLabels(); }
-    get numberProps() { return {label:this.labels.annual_days,value:this.p.annual_days,suffix:_t("days a year"),disabled:this.readonly,onChange:v=>this.change(this.p,"annual_days",v)}; }
+    get numberProps() { return {label:this.labels.annual_days,value:this.p.annual_days,suffix:_t("days a year"),error:this.state.err?.field==="annual_days" ? this.state.err.message : false,disabled:this.readonly,onChange:v=>this.change(this.p,"annual_days",v)}; }
     get noLimit() { return _t("0 = no limit"); }
     get carryLabel() { return this.p.carry_basis==="service" ? _t("Days per year of service") : this.labels.carry_cap; }
     get lockLead() { return _t("This policy is live and locked, so past requests keep these rules. To change something, start a new version from a date."); }
@@ -63,7 +65,7 @@ export class PbLeavePolicyStudio extends Component {
         return {fulltime:_t("Part-time people are left out until HR confirms them."),never:_t("Days, 0 = never"),
             question:_t("Requests of this kind wait for HR while this is filled in."),proof:_t("For example a certificate."),
             pay:_t("Pay runs count the part the company does not pay as unpaid days."),forty:_t("Up to 40"),
-            overtime:_t("Usual answer: off, unless the country’s law sets a cap.")};
+            overtime:_t("Usual answer: off, unless the country’s law sets a cap."),overtimeProof:_t("Pay runs then need the approval and the monthly timesheet for overtime hours.")};
     }
     yearLabel(year) { return _t("Year %s",year); }
     get cutoffNote() { return _t("Uses cutoff day %s, set in step 2.",this.p.month_cutoff); }

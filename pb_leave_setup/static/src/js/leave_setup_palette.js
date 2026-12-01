@@ -65,3 +65,13 @@ palette.add("wf_leave_starters", {
     // the palette hands `lens` over as `context[lensKey]` (pb_hub hub_nav)
     action: { xmlid: XMLID, lens: "starters", lensKey: "pb_leave_open" },
 }, { sequence: 3840 });
+
+palette.add("wf_leave_policies", {
+    id: "wf_leave_policies",
+    label: _t("Leave policies"),
+    sublabel: _t("Kinds of leave"),
+    icon: "umbrella",
+    groups: ["hr_holidays.group_hr_holidays_manager"],
+    requires: "pb_leave_policies",
+    action: { xmlid: "pb_leave_setup.action_pb_leave_policies" },
+}, { sequence: 3850 });

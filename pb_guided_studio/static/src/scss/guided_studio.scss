@@ -178,9 +178,12 @@
     .pbgs-f.is-bad input, .pbgs-f.is-bad select { border-color: var(--pbgs-err); }
     .pbgs-ring {
         width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; flex: none;
-        background: conic-gradient(var(--pbgs-ok) calc(var(--v) * 1%), var(--pbgs-line2) 0);
+        position:relative; background:var(--pbgs-line2);
     }
+    .pbgs-ring svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); fill:none; stroke:var(--pbgs-ok); stroke-width:6px; }
+    .pbgs-ring circle { transition:stroke-dasharray .24s; }
     .pbgs-ring > b {
+        position:relative;
         width: 48px; height: 48px; border-radius: 50%; background: var(--pbgs-p); color: #fff; display: grid; place-items: center;
         font: 800 16px var(--pbgs-display); border: 3px solid var(--pbgs-card); animation: pbgs-land .3s ease-out;
     }
@@ -277,7 +280,9 @@
     .pbgs-choice:disabled { border-style:dashed; }
     .pbgs-usual { font-size:10.5px; font-weight:600; color:var(--pbgs-teal); text-transform:uppercase; letter-spacing:.04em; }
     .pbgs-big { display:flex; flex-direction:column; gap:8px; }
-    .pbgs-big > span:last-child { display:flex; align-items:center; gap:10px; max-width:270px; border:1.5px solid var(--pbgs-line); border-radius:12px; padding:6px 14px; }
+    .pbgs-big > span:nth-child(2) { display:flex; align-items:center; gap:10px; max-width:270px; border:1.5px solid var(--pbgs-line); border-radius:12px; padding:6px 14px; }
+    .pbgs-big.is-bad > span:nth-child(2) { border-color:var(--pbgs-err); }
+    .pbgs-big.is-bad > small { color:var(--pbgs-err); white-space:normal; }
     .pbgs-big input { border:0; background:transparent; width:100%; min-width:0; font:800 26px var(--pbgs-display); }
     .pbgs-big small { color:var(--pbgs-muted); white-space:nowrap; }
     .pbgs-check { display:flex; gap:10px; align-items:center; padding:10px 0; }
@@ -316,6 +321,9 @@
         .pbgs-step { width:auto; white-space:nowrap; flex-shrink:0; align-items:center; }
         .pbgs-side { display:flex; grid-column:auto; }
         .pbgs-q h1 { font-size:22px; }
+        .pbgs-stage .pbgs-btn, .pbgs-top .pbgs-btn { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+        .pbgs-crumb b { white-space:normal; overflow-wrap:anywhere; }
+        .pbgs-btn--ghost { text-align:start; }
         .pbgs-top { position:static; padding:10px 12px; }
         .pbgs-grid, .pbgs-choices { grid-template-columns:minmax(0,1fr); }
     }

@@ -1,5 +1,8 @@
 """Screen text, translations, icons and action entry points."""
+import ast
 import re
+
+import polib
 from pathlib import Path
 
 from lxml import etree
@@ -34,3 +37,31 @@ class TestPolicyStatic(TransactionCase):
         for name, tag in [('home', 'pb_leave_policies'), ('studio', 'pb_leave_policy_studio')]:
             self.assertIn('add("' + tag + '"', (ROOT/('static/src/js/policy_' + name + '.js')).read_text())
             self.assertIn('>' + tag + '<', (ROOT/'views/leave_setup_actions.xml').read_text())
+
+    def test_22_visible_messages_and_action_names_in_both_languages(self):
+        module = ROOT.name
+        manifest = ast.literal_eval((ROOT/'__manifest__.py').read_text())
+        self.assertNotRegex(manifest['name']+' '+manifest['summary'], r'(?i)odoo')
+        model = ast.parse((ROOT/'models/policy_studio.py').read_text())
+        messages = {expr.args[0].value for expr in ast.walk(model) if isinstance(expr, ast.Call)
+                    and isinstance(expr.func, ast.Name) and expr.func.id=='_' and expr.args
+                    and isinstance(expr.args[0], ast.Constant)}
+        for path in (ROOT/'static/src').rglob('policy_*'):
+            if path.suffix == '.js':
+                messages.update(re.findall(r'_t\(\s*"([^"]+)"', path.read_text()))
+            if path.suffix == '.xml':
+                messages.update(t.strip() for t in etree.parse(str(path)).xpath('//text()')
+                                if re.search(r'[A-Za-z]', t.strip()))
+        for msg in messages:
+            self.assertNotRegex(msg, FORBIDDEN)
+        for name in (module+'.pot', 'vi_VN.po', 'id_ID.po'):
+            catalog=polib.pofile(str(ROOT/'i18n'/name))
+            for msg in messages:
+                entry=catalog.find(msg)
+                self.assertIsNotNone(entry, (name, msg))
+                if name.endswith('.po'):
+                    self.assertTrue(entry.msgstr, (name, msg))
+                    self.assertNotRegex(entry.msgstr, r'(?i)odoo')
+        palette=(ROOT/'static/src/js/leave_setup_palette.js').read_text().split('palette.add("wf_leave_policies"',1)[1]
+        self.assertIn('hr_holidays.group_hr_holidays_manager',palette)
+        self.assertIn('pb_leave_setup.action_pb_leave_policies',palette)
