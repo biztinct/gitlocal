@@ -29,6 +29,11 @@ STAFF_ORDER = [
     ('mail_template_requisition_recruiter', 'A role is yours to recruit',
      'When a role lands on a recruiter’s desk.',
      ['department', 'headcount', 'where', 'wanted_by', 'requested_for'], True),
+    # RFIT F4: the talent lead's copy and "the role is filled" were still
+    # English-only templates outside the catalogue (found in the F4 walk).
+    ('mail_template_requisition_recruiter_manager', 'A new role for your team',
+     'When a role lands on a recruiter’s desk, to the talent lead — once per role.',
+     ['department', 'headcount', 'where', 'wanted_by', 'recruiter'], True),
     ('mail_template_request_ask', 'Please complete the hiring request',
      'When a manager is asked for the hiring request, and each reminder.',
      ['asked_by', 'department', 'ask_message', 'reminder', 'reminder_note'], True),
@@ -77,6 +82,9 @@ STAFF_ORDER = [
     ('mail_template_offer_closed', 'Somebody is joining',
      'When somebody is confirmed as joined, to their manager.',
      ['candidate', 'join_date'], True),
+    ('mail_template_requisition_filled', 'A role is filled',
+     'When everybody a role asked for has joined.',
+     ['department', 'headcount', 'recruiter'], True),
     ('mail_template_share_granted', 'You were given access to a candidate',
      'When a recruiter shares parts of a candidate with a colleague.',
      ['granted_by', 'candidate', 'parts', 'note'], True),
@@ -113,6 +121,14 @@ STAFF_EMAILS = {
                  "{{headcount}}\nWhere: {{where}}\nWanted by: {{wanted_by}}\nFor: {{requested_for}}"
                  "\n\nYou can publish it and meet candidates straight away. The hiring request "
                  "only has to be agreed before an offer is sent.\n\nThe hiring team"),
+    },
+    'mail_template_requisition_recruiter_manager': {
+        'subject': 'A new role for your team to fill: {{role}}',
+        'button': 'Open the hiring board',
+        'body': ("Hello {{reader}},\n\n{{role}} ({{headcount}} to find, in {{department}}) is "
+                 "being recruited by {{recruiter}}.\n\nWhere: {{where}}\nWanted by: "
+                 "{{wanted_by}}\n\nYou are told at the same time so that the role is not "
+                 "invisible if they are away.\n\nThe hiring team"),
     },
     'mail_template_request_ask': {
         'subject': '{{reminder}}Please complete the hiring request for {{role}}',
@@ -266,6 +282,14 @@ STAFF_EMAILS = {
                  "can do: a desk, an introduction, their first week.\n\nNothing is needed from "
                  "you today. This is the heads-up.\n\n{{brand}}"),
     },
+    'mail_template_requisition_filled': {
+        'subject': '{{role}} is filled',
+        'button': 'Open the hiring board',
+        'body': ("Hello {{reader}},\n\n{{role}} ({{department}}) is filled. Everybody it asked "
+                 "for has joined.\n\nPeople asked for: {{headcount}}\nRecruiter: {{recruiter}}"
+                 "\n\nThe role is off the careers page and closed to referrals.\n\n"
+                 "The hiring team"),
+    },
     'mail_template_share_granted': {
         'subject': 'You were given access to {{candidate}} on {{role}}',
         'button': 'Open the hiring board',
@@ -303,6 +327,25 @@ STAFF_I18N = {
                      "{{wanted_by}}\nUntuk: {{requested_for}}\n\nAnda bisa langsung "
                      "memublikasikannya dan bertemu kandidat. Permintaan rekrutmen hanya perlu "
                      "disetujui sebelum penawaran dikirim.\n\n" + _ID_TEAM),
+        },
+    },
+    'mail_template_requisition_recruiter_manager': {
+        'vi_VN': {
+            'subject': 'Vị trí mới cho nhóm của bạn: {{role}}',
+            'button': _VI_BOARD,
+            'body': ("Chào {{reader}},\n\nVị trí {{role}} (cần tuyển {{headcount}} người, thuộc "
+                     "bộ phận {{department}}) do {{recruiter}} phụ trách tuyển dụng.\n\nĐịa điểm: "
+                     "{{where}}\nCần trước ngày: {{wanted_by}}\n\nBạn được thông báo cùng lúc để "
+                     "vị trí này không bị bỏ sót khi người phụ trách vắng mặt.\n\n" + _VI_TEAM),
+        },
+        'id_ID': {
+            'subject': 'Posisi baru untuk diisi tim Anda: {{role}}',
+            'button': _ID_BOARD,
+            'body': ("Halo {{reader}},\n\nPosisi {{role}} ({{headcount}} orang dicari, di "
+                     "{{department}}) sedang direkrut oleh {{recruiter}}.\n\nLokasi: {{where}}\n"
+                     "Dibutuhkan sebelum: {{wanted_by}}\n\nAnda diberi tahu pada saat yang sama "
+                     "agar posisi ini tidak terlewat jika perekrutnya sedang tidak ada.\n\n"
+                     + _ID_TEAM),
         },
     },
     'mail_template_request_ask': {
@@ -665,6 +708,24 @@ STAFF_I18N = {
                      "yang hanya bisa Anda lakukan: meja kerja, perkenalan, minggu pertama mereka."
                      "\n\nTidak ada yang perlu Anda lakukan hari ini. Ini sekadar pemberitahuan awal."
                      "\n\n{{brand}}"),
+        },
+    },
+    'mail_template_requisition_filled': {
+        'vi_VN': {
+            'subject': 'Vị trí {{role}} đã tuyển đủ',
+            'button': _VI_BOARD,
+            'body': ("Chào {{reader}},\n\nVị trí {{role}} ({{department}}) đã tuyển đủ. Tất cả "
+                     "những người cần tuyển đã vào làm.\n\nSố lượng cần tuyển: {{headcount}}\n"
+                     "Chuyên viên tuyển dụng: {{recruiter}}\n\nVị trí đã được gỡ khỏi trang tuyển "
+                     "dụng và đã đóng giới thiệu ứng viên.\n\n" + _VI_TEAM),
+        },
+        'id_ID': {
+            'subject': 'Posisi {{role}} sudah terisi',
+            'button': _ID_BOARD,
+            'body': ("Halo {{reader}},\n\nPosisi {{role}} ({{department}}) sudah terisi. Semua "
+                     "orang yang dibutuhkan sudah bergabung.\n\nJumlah yang dibutuhkan: "
+                     "{{headcount}}\nPerekrut: {{recruiter}}\n\nPosisi ini sudah dihapus dari "
+                     "halaman karier dan ditutup untuk referensi.\n\n" + _ID_TEAM),
         },
     },
     'mail_template_share_granted': {

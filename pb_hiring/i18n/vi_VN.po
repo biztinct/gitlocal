@@ -22753,3 +22753,27 @@ msgstr "— chưa có bản này, nên các đồng nghiệp này sẽ nhận b�
 #: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
 msgid "As your colleague gets it"
 msgstr "Như đồng nghiệp sẽ nhận"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A new role for your team"
+msgstr "Vị trí mới cho nhóm của bạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a role lands on a recruiter’s desk, to the talent lead — once per role."
+msgstr "Khi một vị trí được giao cho chuyên viên tuyển dụng, gửi trưởng nhóm tuyển dụng — mỗi vị trí một lần."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A role is filled"
+msgstr "Một vị trí đã tuyển đủ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When everybody a role asked for has joined."
+msgstr "Khi tất cả những người cần tuyển cho một vị trí đã vào làm."
