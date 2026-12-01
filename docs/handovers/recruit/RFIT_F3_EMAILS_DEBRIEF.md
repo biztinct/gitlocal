@@ -188,3 +188,42 @@ its sentence. Console clean, light and dark.
    real prompt), and the model's-eye view of the system instruction.
 7. Deviations; unsure strings; VI/ID lines you want a native reader to check.
 8. New gotchas (RFIT_LEDGER RF…); what F4 needs.
+
+---
+
+## Addendum (2026-12-01, after the F2 report) — Part C, small fixes carried from F1/F2
+
+Versions are now: `pb_hiring` 19.0.2.25.0 live → Part A ships 19.0.2.26.0. Suite baseline
+after F2: **18 failed + 1 error of 580** (all pre-existing). Read RF10–RF18 in the ledger
+first — RF10 matters: `tools/release.sh` kills EVERY odoo-bin on the server, rehearsal
+runs included; check `/opt/deploy-notes.md` for another session's release before a long run.
+
+Do these with Part A (same release), each its own commit:
+
+- **C1 — RF17 (fix it).** The DEMO Talent Lead sees a blank "Offer & joining" on
+  payobook because a field-access rule blocks the background-check file count. Find the
+  read, make the count a facade-computed number read with the right privilege (count
+  only, never the files), add a test as a Talent-lead-only user, and prove it in Chrome.
+  Then finish F2's V3 properly as the Talent lead.
+- **C2 — budget notice wording.** The over-budget staff email must state the figures
+  (asked amount, budget, difference, currency) and who else was told. It becomes one of
+  the Part A catalogue rows; add placeholders for the amounts. Never mix two currencies
+  in one sum.
+- **C3 — RF18.** Migration: country lines with no office time zone get the country's
+  default zone (same table F2's seed used); never overwrite a set value.
+- **C4 — Countries card polish** (`static/src/js/hiring_f2.js`, `hiring_f2.scss`):
+  (a) picking a person updates the line at once (optimistic patch, then reconcile) —
+  no 1–2 s reload pause; (b) opening a people picker must not shift the away-date boxes
+  (reserve the space / overlay the picker); (c) the floating "Ask PayAI" button must not
+  cover "Remove <country>" — add bottom padding to the card's last row.
+- **C5 — RF8.** A panellist with no email can never be reminded, so the lead is never
+  told. When the feedback reminder cannot be sent for that reason, tell the lead at once
+  (to-do + the new staff email), once per interview.
+- **C6 — untranslated stored selection labels** noted in the F1 report: add the vi_VN /
+  id_ID `.po` entries (obey the PO loading rules in memory/ledger).
+
+Tests 19–24 (same file, tag `rfit_f3`): one per C1–C6 (C4 by a JS-free server assertion
+where possible, else the Chrome check). Report-back gains item 9: C1–C6 status.
+
+White-label rule (binding, restated): the word "Odoo" never appears in any string a
+user can see or receive — every new email seed in three languages included.
