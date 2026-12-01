@@ -34,6 +34,16 @@ class LeavePolicyStudio(models.AbstractModel):
 
     @api.model
     def _can_manage(self):
+        # Ruling A15: an HR manager may change leave policies like a Time Off
+        # administrator. The model's `_policy_editor` gate decides the same.
+        user = self.env.user
+        return (self.env.su or user.has_group('hr_holidays.group_hr_holidays_manager')
+                or user.has_group('hr.group_hr_manager'))
+
+    @api.model
+    def _can_operate(self):
+        # Year opening, grants, balance history and pay-outs stay with the
+        # Time Off administrator (ruling A15 widens policies only).
         return self.env.su or self.env.user.has_group('hr_holidays.group_hr_holidays_manager')
 
     def _policy(self, policy_id):
@@ -103,7 +113,7 @@ class LeavePolicyStudio(models.AbstractModel):
             if visible:
                 rows.append(row(visible, True))
             ended_rows.extend(row(p) for p in by_status['ended'])
-        return {'can_manage': self._can_manage(),
+        return {'can_manage': self._can_manage(), 'can_operate': self._can_operate(),
                 'policies': sorted(rows, key=lambda r: (r['country'], r['name'])),
                 'ended': len(ended_rows), 'ended_policies': ended_rows}
 
@@ -155,7 +165,7 @@ class LeavePolicyStudio(models.AbstractModel):
 
     def _gate(self):
         if not self._can_manage():
-            raise AccessError(_('You need the leave administrator role to change leave policies.'))
+            raise AccessError(_('Only an HR manager or a leave administrator can change leave policies.'))
 
     def _refusal(self, step, field, message):
         return {'ok': False, 'step': step, 'field': field, 'message': message}

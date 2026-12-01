@@ -218,7 +218,7 @@ export class PbLeavePolicyStudio extends Component {
                 }
             } catch (e) {
                 this.studio.state.saved = "failed";
-                if (e.data?.name?.endsWith("AccessError")) this.studio.toast(_t("You need the leave administrator role to change leave policies."));
+                if (e.data?.name?.endsWith("AccessError")) this.studio.toast(_t("Only an HR manager or a leave administrator can change leave policies."));
                 return false;
             }
             if (result.ok === false) {
@@ -394,7 +394,7 @@ export class PbLeavePolicyStudio extends Component {
         this.state.working=true;
         try { return await this.orm.silent.call(MODEL,method,args); }
         catch (error) {
-            this.studio.toast(error.data?.name?.endsWith("AccessError") ? _t("You need the leave administrator role to change leave policies.") :
+            this.studio.toast(error.data?.name?.endsWith("AccessError") ? _t("Only an HR manager or a leave administrator can change leave policies.") :
                 _t("That could not be saved. Check your answers and try again."));
             return null;
         } finally {this.state.working=false;}

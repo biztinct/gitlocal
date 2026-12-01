@@ -16,6 +16,9 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 MANAGER = 'hr_holidays.group_hr_holidays_manager'
+# LEAVEFIX ruling A15 (owner, 2026-12-01): an HR manager may change leave
+# policies exactly like a Time Off administrator, and nothing else.
+HR_MANAGER = 'hr.group_hr_manager'
 CATEGORIES = [
     ('annual', 'Annual / privilege'), ('wellness', 'Sick / wellness'),
     ('hospitalization', 'Hospitalization'), ('maternity', 'Maternity'),
@@ -37,6 +40,16 @@ FUNDING = [('unconfigured', 'Needs funding review'), ('employer', 'Employer'),
 def _manager(env):
     if not env.is_superuser() and not env.user.has_group(MANAGER):
         raise AccessError(_('Only a Time Off administrator can change policy or post entitlements.'))
+
+
+def _policy_editor(env):
+    """Who may create, edit, publish, date or delete a leave policy and its lines.
+
+    Only the policy and line CRUD paths use this gate. Postings, exit
+    assessments, operations and exceptions stay behind `_manager`.
+    """
+    if not env.is_superuser() and not env.user.has_group(MANAGER) and not env.user.has_group(HR_MANAGER):
+        raise AccessError(_('Only an HR manager or a leave administrator can change leave policies.'))
 
 
 def _classification(treatment, fraction, funding, employer_fraction, policy_id=False, rule_id=False):
@@ -202,7 +215,7 @@ class LeavePolicyEdition(models.Model):
                     raise ValidationError(_('Published policy editions must not overlap.'))
 
     def write(self, vals):
-        _manager(self.env)
+        _policy_editor(self.env)
         if self.filtered(lambda p: p.state == 'published'):
             # Closing an edition prospectively permits its successor without rewriting rules.
             if set(vals) != {'effective_to'} or not vals['effective_to']:
@@ -213,13 +226,13 @@ class LeavePolicyEdition(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        _manager(self.env)
+        _policy_editor(self.env)
         if any(v.get('state', 'draft') != 'draft' for v in vals_list):
             raise UserError(_('Create a draft edition, then publish it.'))
         return super().create(vals_list)
 
     def unlink(self):
-        _manager(self.env)
+        _policy_editor(self.env)
         if self.filtered(lambda p: p.state == 'published'):
             raise UserError(_('Published policy editions cannot be deleted.'))
         return super().unlink()
@@ -234,14 +247,14 @@ class LeavePolicyEdition(models.Model):
     def action_new_edition(self):
         """A visible route to the existing immutable-edition workflow."""
         self.ensure_one()
-        _manager(self.env)
+        _policy_editor(self.env)
         draft = self.copy()
         return {'type': 'ir.actions.act_window', 'name': _('New policy edition'),
                 'res_model': self._name, 'res_id': draft.id,
                 'views': [(False, 'form')], 'target': 'current'}
 
     def action_publish(self):
-        _manager(self.env)
+        _policy_editor(self.env)
         for row in self:
             self.env.cr.execute('SELECT pg_advisory_xact_lock(hashtext(%s))',
                                 ['pb.leave.edition:%s:%s:%s' % (row.company_id.id, row.country_id.id, row.code)])
@@ -710,14 +723,14 @@ class LeavePolicyRule(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        _manager(self.env)
+        _policy_editor(self.env)
         editions = self.env['pb.leave.policy.edition'].browse([v['edition_id'] for v in vals_list])
         if editions.filtered(lambda p: p.state == 'published'):
             raise UserError(_('Published policy rules are frozen.'))
         return super().create(vals_list)
 
     def write(self, vals):
-        _manager(self.env)
+        _policy_editor(self.env)
         if self.edition_id.filtered(lambda p: p.state == 'published'):
             raise UserError(_('Published policy rules are frozen. Create a new edition.'))
         if vals.get('edition_id') and self.env['pb.leave.policy.edition'].browse(vals['edition_id']).state == 'published':
@@ -725,7 +738,7 @@ class LeavePolicyRule(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        _manager(self.env)
+        _policy_editor(self.env)
         if self.edition_id.filtered(lambda p: p.state == 'published'):
             raise UserError(_('Published policy rules cannot be deleted.'))
         return super().unlink()

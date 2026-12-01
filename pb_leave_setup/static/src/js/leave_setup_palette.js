@@ -71,7 +71,8 @@ palette.add("wf_leave_policies", {
     label: _t("Leave policies"),
     sublabel: _t("Kinds of leave"),
     icon: "umbrella",
-    groups: ["hr_holidays.group_hr_holidays_manager"],
+    // Ruling A15: HR managers change leave policies like a Time Off administrator.
+    groups: ["hr_holidays.group_hr_holidays_manager", "hr.group_hr_manager"],
     requires: "pb_leave_policies",
     action: { xmlid: "pb_leave_setup.action_pb_leave_policies" },
 }, { sequence: 3850 });

@@ -4106,3 +4106,11 @@ msgstr "Pengaturan kebijakan cuti"
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "Pay runs then need the approval and the monthly timesheet for overtime hours."
 msgstr "Penggajian lalu memerlukan persetujuan dan lembar waktu bulanan untuk jam lembur."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Only an HR manager or a leave administrator can change leave policies."
+msgstr "Hanya manajer HR atau administrator cuti yang dapat mengubah kebijakan cuti."

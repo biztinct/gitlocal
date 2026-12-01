@@ -4083,3 +4083,11 @@ msgstr "Thiết lập chính sách nghỉ phép"
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "Pay runs then need the approval and the monthly timesheet for overtime hours."
 msgstr "Khi đó kỳ lương cần có phê duyệt và bảng chấm công tháng cho giờ làm thêm."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Only an HR manager or a leave administrator can change leave policies."
+msgstr "Chỉ quản lý nhân sự hoặc quản trị nghỉ phép mới có thể thay đổi chính sách nghỉ phép."
