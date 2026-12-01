@@ -373,7 +373,7 @@ class PbHiringDebrief(models.AbstractModel):
         """Everything one press sends, built and redacted here and nowhere
         else: (messages, sources, labels, trim_note, summary)."""
         from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import (
-            extend_mapping, redact_text)
+            extend_mapping, generic_scrub, redact_text)
         app = app.sudo()
         req = app.pb_requisition_id
         lang = lang or self.env.lang or 'en_US'
@@ -403,12 +403,15 @@ class PbHiringDebrief(models.AbstractModel):
         to_label = {ph: hidden[name] for ph, name in mapping.items()}
 
         def clean(text):
-            out = redact_text(text or '', mapping) or ''
-            # whole placeholders only: "[person-1]" is a prefix of "[person-10]"
-            out = re.sub(r'\[person-\d+\]', lambda m: to_label.get(m.group(0), m.group(0)), out)
+            out = text or ''
+            # contact details FIRST, whole, before a name inside an address is touched
             for value in (app.email_from, app.partner_phone):
                 if value:
                     out = out.replace(value, '[contact]')
+            out = generic_scrub(out) or ''
+            out = redact_text(out, mapping) or ''
+            # whole placeholders only: "[person-1]" is a prefix of "[person-10]"
+            out = re.sub(r'\[person-\d+\]', lambda m: to_label.get(m.group(0), m.group(0)), out)
             return out.strip()
 
         blocks, sources = [], []
@@ -478,7 +481,7 @@ class PbHiringDebrief(models.AbstractModel):
             transcripts.append({'interview_id': iv.id, 'used': True, 'cut': cut,
                                 'minutes': minutes if cut else 0})
         asked = ('Candidate: the candidate. Role: %s.\n\n%s' % (
-            clean(req.title or app.job_id.name or ''), '\n\n'.join(parts))).strip()
+            generic_scrub(req.title or app.job_id.name or ''), '\n\n'.join(parts))).strip()
         messages = [
             {'role': 'system', 'content': SYSTEM % {'language': LANG_WORDS.get(lang, 'English')}},
             {'role': 'user', 'content': asked},

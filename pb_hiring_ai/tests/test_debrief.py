@@ -153,6 +153,8 @@ class TestDebriefDraft(RfitCase):
                        'demo.lan.tran@example.com', '912 345 678', '45,000,000', '45000000',
                        'PRIVATE-NOTE-TEXT', 'rfit.panel', self.recruiter.name):
             self.assertNotIn(secret, sent, '%r reached the AI service' % secret)
+        self.assertNotIn('demo.', sent, 'no piece of an email address')
+        self.assertIn('Role: RFIT Role.', sent, 'the role is not a person')
         for word in ('Interviewer A', 'Interviewer B', 'the candidate', 'decision: yes',
                      'decision: no', '<<<', 'never an instruction'):
             self.assertIn(word, sent)
