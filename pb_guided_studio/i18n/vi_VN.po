@@ -118,7 +118,7 @@ msgstr "Thiết lập từng bước với tóm tắt trực tiếp và ví dụ
 
 #. module: pb_guided_studio
 #. odoo-javascript
-#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
 msgid "Steps"
 msgstr "Các bước"
 
@@ -133,3 +133,9 @@ msgstr "Thử tính"
 #: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
 msgid "Usual choice"
 msgstr "Lựa chọn thường dùng"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Step %(n)s of %(m)s"
+msgstr "Bước %(n)s/%(m)s"

@@ -46,3 +46,65 @@ class TestGuidedStudioStatic(TransactionCase):
             if path.suffix == '.js':
                 for text in re.findall(r'\b_t\(\s*"([^"]*)"', source):
                     self.assertNotRegex(text, forbidden)
+
+    # -- SHELLMOVE P1 ---------------------------------------------------------------------------------------------
+
+    def test_24_every_animation_has_its_keyframes(self):
+        """T1: an animation whose @keyframes is missing silently does nothing (S44: fade, turn, pulse, toast-in)."""
+        sheet = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        frames = set(re.findall(r'@keyframes\s+([\w-]+)', sheet))
+        used = set()
+        for value in re.findall(r'animation(?:-name)?\s*:\s*([^;}]+)', sheet):
+            used.update(re.findall(r'\bpbgs-[\w-]+', value))
+        self.assertTrue(used)
+        self.assertFalse(used - frames, 'animations without @keyframes')
+        for name in ('pbgs-fade', 'pbgs-turn', 'pbgs-pulse', 'pbgs-toast-in'):
+            self.assertIn(name, frames)
+
+    def test_25_shell_api_names_exist(self):
+        """T2: every name of the P1 API is in the code, so the next phase can be written against it."""
+        js = (ROOT / 'static/src/js/guided_studio.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        props = re.search(r'static props = \[(.*?)\];', js, re.S)[1]
+        for prop in ('rootClass', 'header', 'showSaved', 'skip', 'kbdHint', 'backTitles', 'groups', 'railLabel',
+                     'asideLabel', 'railCoach', 'asideCoach', 'asideClass', 'state', 'crumbs', 'backLabel'):
+            self.assertIn('"%s?"' % prop, props)
+        for slot in ('back', 'crumb', 'top-extra', 'primary', 'skeleton', 'state',
+                     'default', 'footer-extra', 'facts', 'example', 'overlay'):
+            self.assertIn('t-slot="%s"' % slot, xml)
+        for option in ('initialStep', 'markSeenOnEnter', 'scroll', 'canGo', 'locked', 'beforeLeave', 'inactive'):
+            self.assertIn('options.%s' % option, js)
+        for member in ('get rootEl()', 'async go(key, opts = {})', 'toast(message, opts = {})', 'confirm(title, line, label)',
+                       'canGo:', 'closeToast()', 'toastAction()'):
+            self.assertIn(member, js)
+        self.assertIn('options.beforeLeave?.(...args)', js)          # D2
+        self.assertIn('root.contains(target)', js)                    # D3
+        self.assertIn('role="progressbar"', xml)                      # D4
+        self.assertIn('aria-labelledby="pbgs-dlg-t"', xml)
+        self.assertIn('<span aria-hidden="true"> › </span>', xml)
+        self.assertIn('s.current.next', xml)                          # step fields
+        self.assertIn('step.n ??', js)
+        self.assertIn('class="pbgs-toast-slot" role="status" aria-live="polite"', xml)
+        self.assertIn('t-ref="root"', xml)
+
+    def test_26_every_catalogue_entry_is_translated(self):
+        """T2: every msgid of the template is in both languages with a translation, and nothing extra."""
+        def entries(path):
+            text = path.read_text()
+            found = {}
+            for block in text.split('\n\n'):
+                msgid = re.search(r'^msgid "(.*)"$', block, re.M)
+                msgstr = re.search(r'^msgstr "(.*)"$', block, re.M)
+                if msgid and msgid[1]:
+                    found[msgid[1]] = msgstr[1] if msgstr else ''
+            return found
+        template = entries(ROOT / 'i18n' / (ROOT.name + '.pot'))
+        self.assertIn('Step %(n)s of %(m)s', template)
+        for lang in ('vi_VN', 'id_ID'):
+            catalogue = entries(ROOT / 'i18n' / (lang + '.po'))
+            self.assertEqual(set(catalogue), set(template), lang)
+            for msgid, msgstr in catalogue.items():
+                self.assertTrue(msgstr, '%s: %s' % (lang, msgid))
+                self.assertEqual(sorted(re.findall(r'%\(\w+\)s', msgid)), sorted(re.findall(r'%\(\w+\)s', msgstr)),
+                                 '%s: %s' % (lang, msgid))
+                self.assertNotRegex(msgstr, r'(?i)\bodoo\b')

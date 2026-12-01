@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { Component, onWillDestroy, useComponent, useExternalListener, useState } from "@odoo/owl";
+import { Component, onWillDestroy, onWillUnmount, useComponent, useEffect, useExternalListener, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
@@ -7,46 +7,74 @@ import { router } from "@web/core/browser/router";
 import { goBack } from "@pb_hub/js/hub_nav";
 import { gsIcon } from "./icons";
 
+const TOAST_MS = 7000;
+// A toast shows an icon only when the caller names a kind; a plain-string toast looks as it always did.
+const TOAST_ICONS = {ok: "checkCircle", error: "triangleAlert", info: "info"};
+
+function reducedMotion() {
+    return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+}
+
+/** The step the studio opens on (D5): `options.initialStep` (a key, or a function returning one) wins;
+ *  else `?step=` from the URL, but only when the URL's action is this action; else the first step. */
+function firstStep(owner, options) {
+    const steps = options.steps;
+    const asked = typeof options.initialStep === "function" ? options.initialStep() : options.initialStep;
+    const given = asked && steps.find(s => s.key === asked);
+    if (given) return given;
+    const route = router.current;
+    const act = owner.props.action || {};
+    const own = [act.id, act.xml_id, act.path].some(key => key && String(key) === String(route.action));
+    return (own && steps.find(s => s.key === route.step)) || steps[0];
+}
+
 export function useGuidedStudio(options) {
     const owner = useComponent();
     const action = useService("action");
     const steps = options.steps;
-    const initial = steps.find(s => s.key === router.current.step) || steps[0];
-    const state = useState({step: initial.key, seen: {}, saved: "saved", moving: false, toast: "", dialog: null});
+    const state = useState({step: firstStep(owner, options).key, seen: {}, saved: "saved", moving: false,
+        toast: null, dialog: null, turn: 0});
     const timers = new Map();
     const serial = new Map();
     let destroyed = false;
     let answer;
     let returnFocus;
+    let rootRef = null;
+    let focusField = "";
+    let toastSeq = 0;
     const studio = {
         steps, state, status: options.status,
+        /** The shell's root element once `GuidedStudio` is mounted, else null. */
+        get rootEl() { return rootRef?.el || null; },
+        _attach(ref) { rootRef = ref; },
+        _detach(ref) { if (rootRef === ref) rootRef = null; },
         get current() { return steps.find(s => s.key === state.step); },
         get index() { return steps.indexOf(this.current); },
         get count() { return steps.filter(s => options.status(s.key).state === "done").length; },
-        locked: key => Boolean(options.locked?.(key)),
-        async go(key) {
+        locked: key => Boolean(options.locked?.(key)) || options.canGo?.(key) === false,
+        canGo: key => steps.some(s => s.key === key) && !studio.locked(key),
+        async go(key, opts = {}) {
             const step = steps.find(s => s.key === key);
-            if (!step || key === state.step || this.locked(key) || state.moving) return;
+            if (!step || key === state.step || studio.locked(key) || state.moving) return;
             state.moving = true;
             try {
                 if (await options.onLeaveStep?.(state.step) === false) return;
                 state.seen[state.step] = true;
-                this.select(key);
+                if (options.markSeenOnEnter) state.seen[key] = true;
+                studio.select(key, opts);
             } finally { state.moving = false; }
         },
-        select(key) {
+        /** Scroll and focus happen after OWL has patched (effect below), not from a bare rAF (S123). */
+        select(key, opts = {}) {
             state.step = key;
             owner.props.updateActionState?.({step:key});
-            window.requestAnimationFrame(() => {
-                const root = document.querySelector(".o_action_manager .pbgs");
-                root?.scrollTo(0, 0);
-                root?.querySelector("main h1")?.focus({preventScroll:true});
-            });
+            focusField = opts.focus || "";
+            state.turn++;
         },
-        next() { return this.go(steps[this.index + 1]?.key); },
-        back() { return this.go(steps[this.index - 1]?.key); },
-        skipToEnd() { return this.go(steps.at(-1).key); },
-        primary() { return options.primary ? options.primary() : this.next(); },
+        next() { return studio.go(steps[studio.index + 1]?.key); },
+        back() { return studio.go(steps[studio.index - 1]?.key); },
+        skipToEnd() { return studio.go(steps.at(-1).key); },
+        primary() { return options.primary ? options.primary() : studio.next(); },
         exit() { return goBack(action, {xmlid:options.backXmlid}); },
         async ask(key, method, args, apply) {
             const id = (serial.get(key) || 0) + 1;
@@ -58,15 +86,30 @@ export function useGuidedStudio(options) {
             clearTimeout(timers.get(key));
             timers.set(key, setTimeout(fn, ms));
         },
-        toast(message) {
-            state.toast = message;
-            this.later("toast", 7000, () => { state.toast = ""; });
+        /** toast(message) or toast(message, {kind: "ok"|"error"|"info", action: {label, run}, ms}). */
+        toast(message, opts = {}) {
+            const id = ++toastSeq;
+            state.toast = message ? {id, msg: String(message), kind: opts.kind || "", action: opts.action || null} : null;
+            studio.later("toast", opts.ms || TOAST_MS, () => { if (state.toast?.id === id) state.toast = null; });
         },
+        closeToast() {
+            clearTimeout(timers.get("toast"));
+            state.toast = null;
+        },
+        toastAction() {
+            const shown = state.toast;
+            studio.closeToast();
+            shown?.action?.run?.();
+        },
+        /** confirm(title, line, label) or confirm({title, line, ok, cancel, safe: "ok"|"cancel", scrimCancels}).
+         *  Without `safe` the old look stays: Cancel (plain, focused) then the ok label (primary).
+         *  With `safe` that button is the primary and takes focus; the primary is always on the right. */
         confirm(title, line, label) {
+            const ask = title && typeof title === "object" ? title : {title, line, ok: label};
             answer?.(false);
             returnFocus = document.activeElement;
-            state.dialog = {title, line, label};
-            requestAnimationFrame(()=>document.querySelector('.pbgs [role="alertdialog"] button')?.focus());
+            state.dialog = {title: ask.title, line: ask.line || "", ok: ask.ok || "", cancel: ask.cancel || "",
+                safe: ["ok", "cancel"].includes(ask.safe) ? ask.safe : "", scrimCancels: Boolean(ask.scrimCancels)};
             return new Promise(resolve => { answer = resolve; });
         },
         closeDialog(ok) {
@@ -76,16 +119,45 @@ export function useGuidedStudio(options) {
             if (returnFocus?.isConnected) returnFocus.focus();
         },
     };
-    useSetupAction({beforeLeave: () => options.beforeLeave?.() ?? true,
+    useEffect(turn => {
+        if (!turn) return;
+        const field = focusField;
+        focusField = "";
+        requestAnimationFrame(() => {
+            const root = studio.rootEl;
+            if (!root) return;
+            if (options.scroll === "smooth" && !reducedMotion()) root.scrollTo({top: 0, behavior: "smooth"});
+            else root.scrollTo(0, 0);
+            const target = field && root.querySelector("#" + CSS.escape(field));
+            if (target) {
+                target.focus();
+                target.scrollIntoView?.({block: "center"});
+            } else {
+                root.querySelector("main h1")?.focus({preventScroll:true});
+            }
+        });
+    }, () => [state.turn]);
+    useEffect(dialog => {
+        if (!dialog) return;
+        requestAnimationFrame(() => {
+            const box = studio.rootEl?.querySelector('[role="alertdialog"]');
+            (dialog.safe ? box?.querySelector(".pbgs-btn--pri") : box?.querySelector("button"))?.focus();
+        });
+    }, () => [state.dialog]);
+    useSetupAction({beforeLeave: (...args) => options.beforeLeave?.(...args) ?? true,
         beforeUnload: ev => {
             if (options.dirty?.()) { ev.preventDefault(); ev.returnValue = ""; }
         }});
     useExternalListener(window, "keydown", ev => {
         if (ev.defaultPrevented || ev.repeat || options.inactive?.()) return;
+        // D3: keys typed in another screen's dialog are not ours. Nothing focused (body) still counts as ours.
+        const root = studio.rootEl;
+        const target = ev.target;
+        if (!root || (target !== document.body && target !== document.documentElement && !root.contains(target))) return;
         if (state.dialog) {
             if (ev.key === "Escape") { ev.preventDefault(); studio.closeDialog(false); }
             if (ev.key === "Tab") {
-                const buttons=document.querySelectorAll('.pbgs [role="alertdialog"] button:enabled');
+                const buttons=root.querySelectorAll('[role="alertdialog"] button:enabled');
                 const first=buttons[0],last=buttons[buttons.length-1];
                 if (ev.shiftKey && document.activeElement===first) { ev.preventDefault();last?.focus(); }
                 if (!ev.shiftKey && document.activeElement===last) { ev.preventDefault();first?.focus(); }
@@ -109,15 +181,47 @@ export function useGuidedStudio(options) {
 
 export class GuidedStudio extends Component {
     static template = "pb_guided_studio.Studio";
-    static props = ["studio", "crumbs", "backLabel", "chip?", "readonly?", "readonlyAction?", "loading?", "slots?", "nextDisabled?"];
+    static props = ["studio", "crumbs?", "backLabel?", "chip?", "readonly?", "readonlyAction?", "loading?", "slots?", "nextDisabled?",
+        "rootClass?", "header?", "showSaved?", "skip?", "kbdHint?", "backTitles?", "groups?", "railLabel?", "asideLabel?",
+        "railCoach?", "asideCoach?", "asideClass?", "state?"];
     icon = gsIcon;
-    get s() { return this.props.studio; }
-    get group() {
-        return {required:_t("Required"),optional:_t("Optional, with defaults"),finish:_t("Finish")};
+    setup() {
+        const ref = useRef("root");
+        const studio = this.props.studio;
+        studio._attach(ref);
+        onWillUnmount(() => studio._detach(ref));
     }
+    get s() { return this.props.studio; }
+    has(name) { return Boolean(this.props.slots?.[name]); }
+    get groups() {
+        return this.props.groups || {required:_t("Required"),optional:_t("Optional, with defaults"),finish:_t("Finish")};
+    }
+    groupLabel(key) { return (key && this.groups[key]) || ""; }
+    heading(step, index) {
+        return Boolean(this.groupLabel(step.group)) && (!index || this.s.steps[index - 1].group !== step.group);
+    }
+    dot(step, index) { return step.n ?? index + 1; }
+    get railLabel() { return this.props.railLabel || _t("Steps"); }
     get progress() { return _t("%(done)s of %(total)s steps done", {done:this.s.count,total:this.s.steps.length}); }
-    get eyebrow() { return _t("Step %(n)s of %(m)s · %(group)s", {n:this.s.index+1,m:this.s.steps.length,group:this.group[this.s.current.group]}); }
+    get eyebrow() {
+        const n = this.dot(this.s.current, this.s.index), m = this.s.steps.length;
+        const group = this.groupLabel(this.s.current.group);
+        return group ? _t("Step %(n)s of %(m)s · %(group)s", {n, m, group}) : _t("Step %(n)s of %(m)s", {n, m});
+    }
     get saved() {
         return {saved:_t("Saved"), saving:_t("Saving…"), failed:_t("Not saved — retrying"), unsaved:_t("Not saved yet")}[this.s.state.saved];
     }
+    /** Skip to the end: built-in rule = hidden on the last step, disabled while the last step is locked.
+     *  `skip.show === false` hides it; a given `skip.disabled` / `skip.title` replaces the built-in rule. */
+    get skip() {
+        const given = this.props.skip || {};
+        return {
+            show: given.show !== false && this.s.index !== this.s.steps.length - 1,
+            disabled: "disabled" in given ? Boolean(given.disabled) : this.s.locked(this.s.steps.at(-1).key),
+            title: given.title || false,
+        };
+    }
+    get primaryShown() { return this.has("primary") || this.s.index < this.s.steps.length - 1; }
+    get toastIcon() { return TOAST_ICONS[this.s.state.toast?.kind] || ""; }
+    onScrim() { if (this.s.state.dialog?.scrimCancels) this.s.closeDialog(false); }
 }

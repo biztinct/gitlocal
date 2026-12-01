@@ -118,7 +118,7 @@ msgstr ""
 
 #. module: pb_guided_studio
 #. odoo-javascript
-#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
 msgid "Steps"
 msgstr ""
 
@@ -132,4 +132,10 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
 msgid "Usual choice"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
+msgid "Step %(n)s of %(m)s"
 msgstr ""
