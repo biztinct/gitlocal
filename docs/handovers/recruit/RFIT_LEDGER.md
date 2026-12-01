@@ -203,4 +203,19 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
 
 ## Phase log
 
-(append here)
+- **F1 Rules** (handover `RFIT_F1_RULES.md`) — LIVE ×5 2026-12-01 00:13 UTC: pb_hiring
+  19.0.2.24.0 on payobook, payobook_template, p0clone, rize, sudima (release
+  pbrel-20261201-001047-41771, tier risky, nightly backups, RESULT OK, 160 s down). Commits
+  `768ffbba0` (A) … `5a8c97d47` (K), test 28 `19c395ae5`, fixes `165c3b885` (B, RF5),
+  `b8d52410a` (two older tests and the lock), `b0c00f57d` (request-page term). Rehearsed on a
+  copy of rize: whole suite 19 failed + 3 errors of 562, the 20 pre-existing baseline
+  failures (19 + 1, taken on the old code on the same copy) plus two older tests the lock
+  rightly refused — both fixed; the rfit_f1 tag + those two classes then 43/43. Migration:
+  payobook 1 opening date + 6 offer sign-offs; rize 1 opening date + 3 switches
+  (signoff_advisory 1, note_sharing 0, lead_late_days 1); others nothing. Live walk on
+  payobook as DEMO Talent Lead: V1 dragging Nhung Le forward opened "How did the interview
+  go?", key 1 = Attended, she landed in Discussion 1 with Undo (interview 319 done); dark
+  mode + Esc on DEMO Tran Van Khoa left everything as it was; V2 three new switches, on →
+  Undo → off; V3 choosing DEMO Sam Rivera flagged DEMO Alex Morgan "Decide" (toast "1 other
+  finalist is waiting"), then put back with the undo verb (no-one selected, flag cleared).
+  Console clean. Rehearsal copy dropped, /tmp/rfit_* removed. Gotchas RF1–RF9.
