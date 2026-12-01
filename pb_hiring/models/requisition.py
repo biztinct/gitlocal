@@ -814,6 +814,11 @@ class PbHiringRequisition(models.Model):
             if not user or not user.email or user.id in notified:
                 continue
             notified.add(user.id)
+            # RFIT F4: each person hears about a role once — named at
+            # creation, sent in and opened are one piece of news.
+            kind = 'l' if xmlid.endswith('_manager') else 'r'
+            if self._pb_was_told(kind, user):
+                continue
             template = self.env.ref(xmlid, raise_if_not_found=False)
             if not template:
                 continue
@@ -822,6 +827,7 @@ class PbHiringRequisition(models.Model):
                     self.id, force_send=False,
                     email_values={'email_to': user.email})
                 sent += 1
+                self._pb_mark_told(kind, user)
             except Exception:           # noqa: BLE001
                 _logger.warning('pb_hiring: the notice to %s did not go out',
                                 user.login, exc_info=True)

@@ -321,6 +321,12 @@ class HiringRequestP3(models.Model):
     # approved" is handed over again, and a repeated call is not.
     handed_on = fields.Datetime(string='Handed to the country team on',
                                 copy=False, readonly=True)
+    # RFIT F4: who has had "a role is yours to recruit" (r<uid>) and "a new
+    # role for your team" (l<uid>) on this role, so the role's three moments
+    # (named at creation, sent in, opened) tell each person ONCE. Found in
+    # the F4 walk: the talent lead had the same email three times per role.
+    pb_told = fields.Char(string='Told about this role', copy=False,
+                          readonly=True)
     agreed_on = fields.Datetime(string='Agreed on', copy=False)
     not_approved_reason = fields.Text(string='Why it was not approved',
                                       copy=False)
@@ -967,13 +973,37 @@ class HiringRequestP3(models.Model):
             if lead and lead not in told:
                 _todo(self, lead, summary, note)
                 told |= lead
-                if mails and lead.email:
+                # RFIT F4: the email once per role (the to-do stays once per
+                # send-in); "not approved" forgets it, so a request sent in
+                # again tells the lead again.
+                if mails and lead.email and not self._pb_was_told('l', lead):
                     self._leg('the sent-in email to the lead', lambda: _mail(
                         self, 'pb_hiring.mail_template_requisition_recruiter_manager',
                         _email_of(lead)))
+                    self._pb_mark_told('l', lead)
         rec.with_context(tracking_disable=True).write(
             {'handed_on': fields.Datetime.now()})
         return told
+
+    # ------------------------------------------- RFIT F4: told once per role
+    def _pb_told_set(self):
+        return {t for t in (self.sudo().pb_told or '').split(',') if t}
+
+    def _pb_was_told(self, kind, user):
+        self.ensure_one()
+        return '%s%s' % (kind, user.id) in self._pb_told_set()
+
+    def _pb_mark_told(self, kind, user):
+        self.ensure_one()
+        told = self._pb_told_set() | {'%s%s' % (kind, user.id)}
+        self.sudo().with_context(tracking_disable=True).write(
+            {'pb_told': ','.join(sorted(told))})
+
+    def _pb_forget_told(self, kind):
+        self.ensure_one()
+        told = {t for t in self._pb_told_set() if not t.startswith(kind)}
+        self.sudo().with_context(tracking_disable=True).write(
+            {'pb_told': ','.join(sorted(told)) or False})
 
     def _tell_recruiter_sent_in(self):
         self.ensure_one()
@@ -1061,6 +1091,7 @@ class HiringRequestP3(models.Model):
 
     def _on_request_declined(self):
         self.ensure_one()
+        self._pb_forget_told('l')       # RFIT F4: a new send-in tells again
         self._log_role(_("The request was not approved. %s",
                          self.not_approved_reason or ''))
         user = self.recruiter_id
