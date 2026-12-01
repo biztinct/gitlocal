@@ -201,6 +201,62 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
   button yet — F2/F4 may add one). F2's per-country Talent lead should feed
   `_hand_to_country_team` (today `country.rule.ta_lead_id`).
 
+- **RF10 (F2) A release kills every rehearsal run.** `ops/pb_release.sh` ends with
+  `pgrep -f "[o]doo-server/odoo-bin" | xargs -r kill -9` — that matches a test run on a
+  throw-away copy too (it uses the same odoo-bin). F2's first tagged run was killed at 00:49
+  when another session's release started (journal: "Killed", the log just stops, no EXIT
+  line). Read `/opt/deploy-notes.md` immediately before every run, and treat a log with no
+  `EXIT=` as killed, not as a result.
+- **RF11 (F2) The board's `act()` only followed WINDOW actions.** `_act_open_rules` now answers
+  a client action (Countries); `hiring_f2.js` patches `act` to `doAction` an
+  `ir.actions.client` answer too. Any later verb that answers a client action gets this free.
+- **RF12 (F2) `group_ids` on an act_window is not a lock in this build.** `/web/action/load`
+  and `_for_xml_id` never check it (only bindings/menus filter on it). The raw "Hiring rules"
+  list is "system administrators only" because no screen door leads to it any more; its
+  `group_ids` = base.group_system keeps it out of menus and bindings.
+- **RF13 (F2) The department's head may send a request in — and so write its interview
+  steps.** `_may_send_in` admits the requester, the asked manager AND `department_id.manager_id`'s
+  login. In `P3Case` that is `stranger` (head of "P3 Sales"), so "a stranger is refused" tests
+  must use a login that is none of those.
+- **RF14 (F2) A rize-only migration never runs on a rehearsal copy** (`cr.dbname` is the copy's
+  name). F2's seed is a plain `seed(env, company_id, login)` function: tested by tag, and run
+  by hand on the copy through `odoo-bin shell` (stdin file, RC24) — 4 lines, 14 visibility
+  rules, a second run (0, 0).
+- **RF15 (F2) Last night's rize backup can predate the last release.** The 2026-11-30 19:30
+  backup is pb_hiring 2.23.9, so the copy ran BOTH the 2.24.0 and the 2.25.0 migrations.
+- **RF16 (F2) Who sees what rows are created in ONE `create` call** — every policy
+  create/write/unlink runs `_expire_links()`, which blanks every tokenised file link of every
+  candidate in the company; one batch = one expiry, not fourteen.
+
+### F3/F4 should know (keys and verbs F2 added)
+- Fields on `pb.hiring.country.rule`: `budget_user_ids`, `signer_id`, `stage_preset_id`, `tz`;
+  methods `_readiness()` -> [{key, ok, state ok/warn/missing, label, hint}], `_pb_status()` ->
+  (ready|almost|todo, missing), `_pb_budget_people()`, `_pb_retention_row()`. Helpers in
+  `countries_f2.py`: `default_tz(country, company)`, `usable_user(user, company)`,
+  `hiring_team(user)`, `COUNTRY_TZ`, `PEOPLE_KEYS`.
+- Requisition: `_pb_country_rule()`, `_pb_country_signer()`, `_pb_office_tz()`,
+  `_budget_named()` (new hook in requests_p3). Interview `_pb_tz()` = candidate's own tz ->
+  role country office tz -> recruiter's -> company's. Policy model:
+  `_pb_recommended_plan()`, `_pb_apply_recommended(company)`.
+- Verbs: `get_countries` (public), `country_people {q}`, `country_add {country_id|fallback,
+  recruiter_id}`, `country_save {id, field, value}` (fields recruiter, lead, standin, budget,
+  away {from, until}, signer, months, preset, tz; returns `before`), `country_remove`,
+  `country_restore`, `visibility_recommended` (returns `ids`), `visibility_undo {ids}`,
+  `request_steps {requisition_id, focus_1..3}` (returns `missing`), `open_rules {country_id?}`
+  now answers the Countries client action.
+- Payload keys: set-up `countries`, `visibility`, cards `countries` + `visibility` (first two,
+  with `chip`, `chip_tone`); offer rows `signer {name, set, country_id, can_setup}`;
+  schedule defaults `office {tz, country}`; request block `missing_steps`, `focus`,
+  `can_steps`; journey_stage answer `cards {applicant_id: card}` on a successful move.
+- Client action `pb_hiring.action_pb_hiring_countries` (tag pb_hiring_setup, context
+  `pb_setup_focus: countries`, optional `pb_setup_country`); the hub passes
+  `setupFocus/setupCountry` props to the set-up lens.
+- F3 (staff emails): the country line's people are the natural recipients for internal
+  notices per country; the cover refusal and the readiness hints are English + vi + id.
+- F4 (proof): rize's four lines read "3 to fill" each (stand-in, budget contact, signer) —
+  that is the list Rize fills on the Countries card; e-signature/calendar/email facts on
+  each row read "not connected" until Rize's IT connects them (RF-D13).
+
 ## Phase log
 
 - **F1 Rules** (handover `RFIT_F1_RULES.md`) — LIVE ×5 2026-12-01 00:13 UTC: pb_hiring
