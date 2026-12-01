@@ -46,7 +46,7 @@ Callers that do not send them are untouched.
 The old door (`pb_onboard_wizard` tag) opens this studio wherever this module
 is installed (`static/src/js/takeover.js`).
 """,
-    'version': '19.0.1.9.10',
+    'version': '19.0.1.10.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -55,6 +55,7 @@ is installed (`static/src/js/takeover.js`).
         'pb_pay_builder',
         'pb_people_advanced',       # create_employee / create_contract, the new-hire approval
         'pb_hub',                   # HubBackChip / hubBack
+        'pb_guided_studio',         # SHELLMOVE P2: the shared three-column page chrome
         'pb_import_kit',            # pbim tokens + the shared Lucide ic() registry
         'pb_scheme_map',            # resolve_for_team (which scheme pays a team)
         'pb_probation',             # policy_for_country, add_months, pb_set_trial_end

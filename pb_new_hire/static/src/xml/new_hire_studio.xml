@@ -5,150 +5,99 @@
 <templates xml:space="preserve">
 
 <!-- ============================================================ the studio -->
+<!-- SHELLMOVE P2: the page chrome (top bar, rail, footer, toast, dialog, loading and error frames, the
+     three columns) is the shared shell's; the steps, the record panel and the cards below stay ours.
+     The root is div.pbim.pbgs.pbnh, so every pbnh token and step style still applies. readonly
+     while there is no data: the top bar then shows no progress and no Skip, as before. -->
 <t t-name="pb_new_hire.Studio">
-  <div class="pbim pbnh" t-ref="root">
-    <header class="pbnh-top">
-      <HubBackChip back="back" tone="'light'"/>
-      <div class="pbnh-crumb">
-        <span class="pbnh-crumb-path">People</span><span class="pbnh-crumb-sep pbnh-crumb-path" aria-hidden="true">›</span>
-        <span class="pbnh-crumb-path">Employees</span><span class="pbnh-crumb-sep pbnh-crumb-path" aria-hidden="true">›</span>
+  <GuidedStudio studio="studio" rootClass="'pbnh'" header="false" showSaved="false" kbdHint="true" backTitles="true"
+                loading="nh.loading" state="!nh.data or noTeams" readonly="!nh.data" skip="skipShown"
+                footer="!nh.result" railCoach="'nh-rail'" asideCoach="'nh-record'" asideClass="'pbgs-side--one'"
+                asideLabel.translate="The record so far" toastClose="toastClose"
+                progressClass="'pbgs-num'">
+    <t t-set-slot="back"><HubBackChip back="back" tone="'light'"/></t>
+    <t t-set-slot="crumb">
+      <div class="pbgs-crumb">
+        <span class="pbgs-crumb-path">People</span><span class="pbgs-crumb-sep pbgs-crumb-path" aria-hidden="true">›</span>
+        <span class="pbgs-crumb-path">Employees</span><span class="pbgs-crumb-sep pbgs-crumb-path" aria-hidden="true">›</span>
         <b>Add employee</b>
       </div>
-      <span class="pbnh-sp"/>
-      <div class="pbnh-prog" t-if="nh.data and !nh.loading">
-        <b class="pbnh-num" t-esc="progressLine"/>
-        <div class="pbnh-bar" role="progressbar" aria-valuemin="0" t-att-aria-valuemax="steps.length" t-att-aria-valuenow="doneCount">
-          <i t-att-style="progressStyle"/>
+    </t>
+
+    <t t-set-slot="skeleton">
+      <!-- loading skeleton: the three columns' shapes -->
+      <div class="pbgs-steps">
+        <div class="pbgs-skel pbgs-skel-h"/>
+        <div t-foreach="skeletonRows" t-as="r" t-key="r" class="pbgs-skel-step"><span class="pbgs-skel pbgs-skel-dot"/><span class="pbgs-skel pbgs-skel-line"/></div>
+      </div>
+      <div class="pbgs-stage">
+        <div class="pbgs-skel pbgs-skel-eyebrow"/>
+        <div class="pbgs-skel pbgs-skel-title"/>
+        <div class="pbgs-skel pbgs-skel-text"/>
+        <div class="pbgs-card pbgs-skel-card">
+          <div t-foreach="[1, 2, 3, 4]" t-as="r" t-key="r" class="pbgs-skel pbgs-skel-field"/>
         </div>
       </div>
-      <button t-if="nh.data and !nh.loading and nh.step !== 'check' and !nh.result" type="button" class="pbnh-btn pbnh-btn--sm"
-              t-att-disabled="!ready" t-att-title="skipTitle" t-on-click="skipToEnd">
-        <t t-out="icon('zap', 15)"/>Skip to the end
-      </button>
-    </header>
+      <div class="pbgs-side pbgs-side--one"><div class="pbnh-card pbnh-pv"><div class="pbnh-pv-h"><span class="pbgs-skel pbgs-skel-ring"/><span class="pbgs-skel pbgs-skel-line"/></div></div></div>
+    </t>
 
-    <!-- loading skeleton -->
-    <div t-if="nh.loading" class="pbnh-work" aria-busy="true">
-      <div class="pbnh-steps">
-        <div class="pbnh-skel pbnh-skel-h"/>
-        <div t-foreach="skeletonRows" t-as="r" t-key="r" class="pbnh-skel-step"><span class="pbnh-skel pbnh-skel-dot"/><span class="pbnh-skel pbnh-skel-line"/></div>
-      </div>
-      <div class="pbnh-stage">
-        <div class="pbnh-skel pbnh-skel-eyebrow"/>
-        <div class="pbnh-skel pbnh-skel-title"/>
-        <div class="pbnh-skel pbnh-skel-text"/>
-        <div class="pbnh-card pbnh-skel-card">
-          <div t-foreach="[1, 2, 3, 4]" t-as="r" t-key="r" class="pbnh-skel pbnh-skel-field"/>
+    <t t-set-slot="state">
+      <!-- no HR role: the server's own sentence -->
+      <div t-if="nh.denied" class="pbgs-work pbgs-work--one">
+        <div class="pbnh-card pbnh-fail" role="alert">
+          <span class="pbnh-fail-ic is-p" t-out="icon('lock', 22)"/>
+          <h2>Adding people is for HR</h2>
+          <p t-esc="nh.denied"/>
+          <div class="pbnh-fail-b">
+            <button type="button" class="pbnh-btn pbnh-btn--pri" t-on-click="backToEmployees"><t t-out="icon('back', 16)"/>Back to Employees</button>
+          </div>
         </div>
       </div>
-      <div class="pbnh-card pbnh-pv"><div class="pbnh-pv-h"><span class="pbnh-skel pbnh-skel-ring"/><span class="pbnh-skel pbnh-skel-line"/></div></div>
-    </div>
 
-    <!-- no HR role: the server's own sentence -->
-    <div t-elif="nh.denied" class="pbnh-work pbnh-work--one">
-      <div class="pbnh-card pbnh-fail" role="alert">
-        <span class="pbnh-fail-ic is-p" t-out="icon('lock', 22)"/>
-        <h2>Adding people is for HR</h2>
-        <p t-esc="nh.denied"/>
-        <div class="pbnh-fail-b">
-          <button type="button" class="pbnh-btn pbnh-btn--pri" t-on-click="backToEmployees"><t t-out="icon('back', 16)"/>Back to Employees</button>
+      <!-- load error -->
+      <div t-elif="!nh.data" class="pbgs-work pbgs-work--one">
+        <div class="pbnh-card pbnh-fail" role="alert">
+          <span class="pbnh-fail-ic" t-out="icon('triangleAlert', 22)"/>
+          <h2>The screen could not be loaded.</h2>
+          <p t-esc="nh.error"/>
+          <div class="pbnh-fail-b">
+            <button type="button" class="pbnh-btn pbnh-btn--pri" t-on-click="retry"><t t-out="icon('refresh', 16)"/>Try again</button>
+            <button type="button" class="pbnh-btn" t-on-click="backToEmployees">Back to Employees</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- load error -->
-    <div t-elif="!nh.data" class="pbnh-work pbnh-work--one">
-      <div class="pbnh-card pbnh-fail" role="alert">
-        <span class="pbnh-fail-ic" t-out="icon('triangleAlert', 22)"/>
-        <h2>The screen could not be loaded.</h2>
-        <p t-esc="nh.error"/>
-        <div class="pbnh-fail-b">
-          <button type="button" class="pbnh-btn pbnh-btn--pri" t-on-click="retry"><t t-out="icon('refresh', 16)"/>Try again</button>
-          <button type="button" class="pbnh-btn" t-on-click="backToEmployees">Back to Employees</button>
+      <!-- no team at all -->
+      <div t-else="" class="pbgs-work pbgs-work--one">
+        <div class="pbnh-card pbnh-fail">
+          <span class="pbnh-fail-ic is-p" t-out="icon('building', 22)"/>
+          <h2>Add a team first</h2>
+          <p>Every new person joins a team. This company has no team yet.</p>
+          <div class="pbnh-fail-b">
+            <button type="button" class="pbnh-btn pbnh-btn--pri" t-on-click="openTeams"><t t-out="icon('plus', 16)"/>Add a team</button>
+            <button type="button" class="pbnh-btn" t-on-click="backToEmployees">Back to Employees</button>
+          </div>
         </div>
       </div>
-    </div>
+    </t>
 
-    <!-- no team at all -->
-    <div t-elif="noTeams" class="pbnh-work pbnh-work--one">
-      <div class="pbnh-card pbnh-fail">
-        <span class="pbnh-fail-ic is-p" t-out="icon('building', 22)"/>
-        <h2>Add a team first</h2>
-        <p>Every new person joins a team. This company has no team yet.</p>
-        <div class="pbnh-fail-b">
-          <button type="button" class="pbnh-btn pbnh-btn--pri" t-on-click="openTeams"><t t-out="icon('plus', 16)"/>Add a team</button>
-          <button type="button" class="pbnh-btn" t-on-click="backToEmployees">Back to Employees</button>
-        </div>
-      </div>
-    </div>
+    <t t-set-slot="default">
+      <!-- the step being answered (each step draws its own eyebrow, question and lead) -->
+      <StepWho t-if="nh.step === 'who'" api="api"/>
+      <StepRole t-elif="nh.step === 'role'" api="api"/>
+      <StepPay t-elif="nh.step === 'pay'" api="api"/>
+      <StepSched t-elif="nh.step === 'sched'" api="api"/>
+      <StepDocs t-elif="nh.step === 'docs'" api="api"/>
+      <StepWelcome t-elif="nh.step === 'welcome'" api="api"/>
+      <StepCheck t-elif="nh.step === 'check'" api="api"/>
+      <StepSoon t-else="" api="api" stepKey="nh.step"/>
+    </t>
 
-    <div t-else="" class="pbnh-work">
-      <nav class="pbnh-steps" aria-label="Steps" data-coach="nh-rail">
-        <t t-foreach="steps" t-as="step" t-key="step.key">
-          <h3 t-if="step.n === 1">Required</h3>
-          <h3 t-if="step.n === 4">Optional, with defaults</h3>
-          <h3 t-if="step.n === 7">Finish</h3>
-          <button type="button" t-att-class="stepClass(step)" t-att-aria-current="step.key === nh.step ? 'step' : false"
-                  t-on-click="() => this.go(step.key)">
-            <span class="pbnh-dot">
-              <t t-if="status(step.key).state === 'done'" t-out="icon('check', 14)"/>
-              <t t-else="" t-esc="step.n"/>
-            </span>
-            <span class="pbnh-step-t"><b t-esc="step.title"/><small t-esc="status(step.key).text"/></span>
-          </button>
-        </t>
-      </nav>
-
-      <main class="pbnh-stage">
-        <StepWho t-if="nh.step === 'who'" api="api"/>
-        <StepRole t-elif="nh.step === 'role'" api="api"/>
-        <StepPay t-elif="nh.step === 'pay'" api="api"/>
-        <StepSched t-elif="nh.step === 'sched'" api="api"/>
-        <StepDocs t-elif="nh.step === 'docs'" api="api"/>
-        <StepWelcome t-elif="nh.step === 'welcome'" api="api"/>
-        <StepCheck t-elif="nh.step === 'check'" api="api"/>
-        <StepSoon t-else="" api="api" stepKey="nh.step"/>
-        <div class="pbnh-nav" t-if="!nh.result">
-          <button t-if="prevStep" type="button" class="pbnh-btn pbnh-btn--ghost" t-on-click="() => this.go(prevStep.key)">
-            <t t-out="icon('back', 16)"/><t t-esc="prevStep.title"/>
-          </button>
-          <span t-else=""/>
-          <span t-if="nextStep" class="pbnh-nav-r" style="display:inline-flex;gap:12px;align-items:center">
-            <span class="pbnh-nav-k" aria-hidden="true"><span class="pbnh-kbd">Ctrl</span><span class="pbnh-kbd">Enter</span></span>
-            <button type="button" class="pbnh-btn pbnh-btn--pri" t-on-click="() => this.next()">
-              <t t-esc="current.next"/><t t-out="icon('arrowRight', 16)"/>
-            </button>
-          </span>
-        </div>
-      </main>
-
-      <aside class="pbnh-card pbnh-pv" aria-label="The record so far" data-coach="nh-record">
-        <RecordPanel api="api"/>
-      </aside>
-    </div>
-
-    <!-- the in-page dialog (leaving with an unsent hire) -->
-    <div t-if="nh.dialog" class="pbnh-scrim" t-on-click.self="() => this.closeDialog(false)">
-      <div class="pbnh-dlg" role="alertdialog" aria-modal="true" aria-labelledby="pbnh-dlg-t" tabindex="-1" t-ref="dlg">
-        <h2 id="pbnh-dlg-t" t-esc="nh.dialog.title"/>
-        <p t-esc="nh.dialog.body"/>
-        <div class="pbnh-dlg-b">
-          <button type="button" class="pbnh-btn" t-on-click="() => this.closeDialog(true)" t-esc="nh.dialog.ok"/>
-          <button type="button" class="pbnh-btn pbnh-btn--pri" autofocus="autofocus" t-on-click="() => this.closeDialog(false)" t-esc="nh.dialog.cancel"/>
-        </div>
-      </div>
-    </div>
-
-    <!-- the studio toast -->
-    <div class="pbnh-toast-slot" role="status" aria-live="polite">
-      <div t-if="nh.toast" t-key="nh.toast.id" t-att-class="'pbnh-toast is-' + nh.toast.kind">
-        <span class="pbnh-toast-ic" t-out="icon(toastIcon, 16)"/>
-        <span t-esc="nh.toast.msg"/>
-        <button t-if="nh.toast.action" type="button" class="pbnh-toast-b" t-on-click="onToastAction" t-esc="nh.toast.action.label"/>
-        <button type="button" class="pbnh-toast-x" aria-label="Close" title="Close" t-on-click="closeToast"><t t-out="icon('x', 14)"/></button>
-      </div>
-    </div>
-  </div>
+    <t t-set-slot="facts">
+      <!-- the one white card on the right; the side column scrolls -->
+      <div class="pbnh-card pbnh-pv"><RecordPanel api="api"/></div>
+    </t>
+  </GuidedStudio>
 </t>
 
 <!-- the old door hands over to the studio -->

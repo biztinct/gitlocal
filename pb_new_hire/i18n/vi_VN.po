@@ -54,12 +54,6 @@ msgid "%(done)s of %(total)s done"
 msgstr "Đã xong %(done)s/%(total)s"
 
 #. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
-msgid "%(done)s of %(total)s steps done"
-msgstr "Đã xong %(done)s/%(total)s bước"
-
-#. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/welcome_legs.py:0
 msgid "%(done)s. %(rest)s"
@@ -1730,12 +1724,6 @@ msgstr "Ngày tạo"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Ctrl"
-msgstr "Ctrl"
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Currency"
 msgstr "Tiền tệ"
 
@@ -1976,12 +1964,6 @@ msgstr "Kết thúc"
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Enter"
-msgstr "Enter"
-
-#. module: pb_new_hire
-#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
@@ -2043,12 +2025,6 @@ msgstr "Điền mục này trên hồ sơ của %s sau khi nhân viên mới đ�
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "Finance"
 msgstr "Tài chính"
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Finish"
-msgstr "Hoàn tất"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -3409,12 +3385,6 @@ msgstr "Không bắt buộc"
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Optional, with defaults"
-msgstr "Không bắt buộc, có giá trị mặc định"
-
-#. module: pb_new_hire
-#. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_docs.js:0
 msgid ""
 "Optional. Without a date the card stays in Hiring until someone files it."
@@ -3717,12 +3687,6 @@ msgstr "Yêu cầu: %s."
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Required"
-msgstr "Bắt buộc"
-
-#. module: pb_new_hire
-#. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
 msgid "Role and place"
 msgstr "Vị trí và nơi làm việc"
@@ -3935,12 +3899,6 @@ msgid "Signs in with %s. The sign-in details also go there on the first day."
 msgstr "Đăng nhập bằng %s. Thông tin đăng nhập cũng được gửi đến đó vào ngày đầu tiên."
 
 #. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Skip to the end"
-msgstr "Đến bước cuối"
-
-#. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_docs.py:0
 msgid "Social insurance number"
@@ -4129,12 +4087,6 @@ msgstr "Bước 6/7 · không bắt buộc"
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Step 7 of 7"
 msgstr "Bước 7/7"
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Steps"
-msgstr "Các bước"
 
 #. module: pb_new_hire
 #. odoo-javascript

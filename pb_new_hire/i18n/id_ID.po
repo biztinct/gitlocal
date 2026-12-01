@@ -54,12 +54,6 @@ msgid "%(done)s of %(total)s done"
 msgstr "%(done)s dari %(total)s selesai"
 
 #. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
-msgid "%(done)s of %(total)s steps done"
-msgstr "%(done)s dari %(total)s langkah selesai"
-
-#. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/welcome_legs.py:0
 msgid "%(done)s. %(rest)s"
@@ -1730,12 +1724,6 @@ msgstr "Dibuat pada"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Ctrl"
-msgstr "Ctrl"
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Currency"
 msgstr "Mata uang"
 
@@ -1976,12 +1964,6 @@ msgstr "Berakhir"
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Enter"
-msgstr "Enter"
-
-#. module: pb_new_hire
-#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
@@ -2043,12 +2025,6 @@ msgstr "Isi ini di data %s setelah karyawan ditambahkan."
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "Finance"
 msgstr "Keuangan"
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Finish"
-msgstr "Selesai"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -3409,12 +3385,6 @@ msgstr "Opsional"
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Optional, with defaults"
-msgstr "Opsional, dengan nilai bawaan"
-
-#. module: pb_new_hire
-#. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_docs.js:0
 msgid ""
 "Optional. Without a date the card stays in Hiring until someone files it."
@@ -3717,12 +3687,6 @@ msgstr "Permintaan: %s."
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Required"
-msgstr "Wajib"
-
-#. module: pb_new_hire
-#. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
 msgid "Role and place"
 msgstr "Peran dan tempat kerja"
@@ -3935,12 +3899,6 @@ msgid "Signs in with %s. The sign-in details also go there on the first day."
 msgstr "Masuk dengan %s. Detail akun masuk juga dikirim ke sana pada hari pertama."
 
 #. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Skip to the end"
-msgstr "Lewati ke akhir"
-
-#. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_docs.py:0
 msgid "Social insurance number"
@@ -4129,12 +4087,6 @@ msgstr "Langkah 6 dari 7 · opsional"
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Step 7 of 7"
 msgstr "Langkah 7 dari 7"
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Steps"
-msgstr "Langkah"
 
 #. module: pb_new_hire
 #. odoo-javascript

@@ -18,10 +18,11 @@ export class RecordPanel extends Component {
         this.nh = useState(this.props.api.nh);
         this.slipRef = useRef("slip");
         // P4: the first example to land while the wage is being typed is
-        // brought into view inside the panel (the panel scrolls, not the page)
+        // brought into view inside the side column (it scrolls, not the page;
+        // SHELLMOVE P2: the shared shell's side column is the one that scrolls)
         useEffect((ok) => {
             const el = this.slipRef.el;
-            const panel = el && el.closest(".pbnh-pv");
+            const panel = el && el.closest(".pbgs-side");
             if (!ok || !panel || this.nh.step !== "pay" || panel.scrollHeight <= panel.clientHeight) {
                 return;
             }

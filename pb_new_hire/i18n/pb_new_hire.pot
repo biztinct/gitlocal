@@ -53,12 +53,6 @@ msgid "%(done)s of %(total)s done"
 msgstr ""
 
 #. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
-msgid "%(done)s of %(total)s steps done"
-msgstr ""
-
-#. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/welcome_legs.py:0
 msgid "%(done)s. %(rest)s"
@@ -1704,12 +1698,6 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Ctrl"
-msgstr ""
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Currency"
 msgstr ""
 
@@ -1950,12 +1938,6 @@ msgstr ""
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Enter"
-msgstr ""
-
-#. module: pb_new_hire
-#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
@@ -2016,12 +1998,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "Finance"
-msgstr ""
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Finish"
 msgstr ""
 
 #. module: pb_new_hire
@@ -3383,12 +3359,6 @@ msgstr ""
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Optional, with defaults"
-msgstr ""
-
-#. module: pb_new_hire
-#. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_docs.js:0
 msgid ""
 "Optional. Without a date the card stays in Hiring until someone files it."
@@ -3691,12 +3661,6 @@ msgstr ""
 
 #. module: pb_new_hire
 #. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Required"
-msgstr ""
-
-#. module: pb_new_hire
-#. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
 msgid "Role and place"
 msgstr ""
@@ -3909,12 +3873,6 @@ msgid "Signs in with %s. The sign-in details also go there on the first day."
 msgstr ""
 
 #. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Skip to the end"
-msgstr ""
-
-#. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_docs.py:0
 msgid "Social insurance number"
@@ -4102,12 +4060,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Step 7 of 7"
-msgstr ""
-
-#. module: pb_new_hire
-#. odoo-javascript
-#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Steps"
 msgstr ""
 
 #. module: pb_new_hire

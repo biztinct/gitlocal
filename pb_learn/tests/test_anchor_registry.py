@@ -128,9 +128,11 @@ class TestAnchorRegistry(TransactionCase):
             # A bridge module lays one on a template it does not own with a
             # t-inherit attribute (FORM STUDIO: pb_form_studio_reach on the
             # Field library) — the same attribute, written the only way an
-            # inheriting template can write it.
+            # inheriting template can write it. The shared guided shell draws
+            # it from `railCoach="'key'"` / `asideCoach="'key'"` (SHELLMOVE P2).
             return ('data-coach="%s"' % key in text
                     or "coach=\"'%s'\"" % key in text
+                    or "Coach=\"'%s'\"" % key in text
                     or key in INHERITED_RE.findall(text))
 
         for key, spec in self.product.items():

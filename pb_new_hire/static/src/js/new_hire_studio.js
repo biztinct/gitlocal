@@ -16,13 +16,13 @@
  * mirrored to sessionStorage (per company and user) so an accidental reload
  * keeps it; it is cleared on a successful Send and on "Add another person".
  */
-import { Component, onMounted, onWillStart, onWillUnmount, useExternalListener, useRef, useState, useEffect } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, useExternalListener, useState, useEffect } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { router } from "@web/core/browser/router";
-import { useSetupAction } from "@web/search/action_hook";
 import { HubBackChip, hubBack, goBack } from "@pb_hub/js/hub_nav";
+import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { MODEL, ACTION_XMLID, icon, errorText, isAccessError, firstName, fmtDay, money, deepClone,
          weekNameOf, siteNameOf, ownMissingOf, docGapsOf, docTallyOf, docItemsOf, docChoiceOf } from "./studio_util";
 import { StepWho } from "./step_who";
@@ -37,7 +37,8 @@ import { RecordPanel } from "./record_panel";
 
 const STEP_KEYS = ["who", "role", "pay", "sched", "docs", "welcome", "check"];
 const SOON = [];
-const TOAST_MS = 7000;
+/** The toast's close button as before: a 14 px cross with a "Close" tooltip. */
+const TOAST_CLOSE = { size: 14, title: true };
 const EMPLOYEES = { label: _t("People"), xmlid: "pb_people_hub.action_pb_people_hub", lens: "employees", context: {} };
 const JOINERS_XMLID = "pb_onboarding.action_pb_onboarding_board";
 const SETUP_XMLID = "pb_workforce_setup.action_setup_studio";
@@ -96,13 +97,13 @@ const WELCOME_INPUTS = ["name", "date_start", "work_email", "personal", "departm
 
 function stepList() {
     return [
-        { key: "who", n: 1, req: true, title: _t("Who is joining"), next: _t("Next: role and place") },
-        { key: "role", n: 2, req: true, title: _t("Role and place"), next: _t("Next: contract and pay") },
-        { key: "pay", n: 3, req: true, title: _t("Contract and pay"), next: _t("Next: schedule and time off") },
-        { key: "sched", n: 4, title: _t("Schedule and time off"), next: _t("Next: details and documents") },
-        { key: "docs", n: 5, title: _t("Details and documents"), next: _t("Next: welcome and first day") },
-        { key: "welcome", n: 6, title: _t("Welcome and first day"), next: _t("Next: check and add") },
-        { key: "check", n: 7, title: _t("Check and add"), next: "" },
+        { key: "who", n: 1, req: true, group: "required", title: _t("Who is joining"), next: _t("Next: role and place") },
+        { key: "role", n: 2, req: true, group: "required", title: _t("Role and place"), next: _t("Next: contract and pay") },
+        { key: "pay", n: 3, req: true, group: "required", title: _t("Contract and pay"), next: _t("Next: schedule and time off") },
+        { key: "sched", n: 4, group: "optional", title: _t("Schedule and time off"), next: _t("Next: details and documents") },
+        { key: "docs", n: 5, group: "optional", title: _t("Details and documents"), next: _t("Next: welcome and first day") },
+        { key: "welcome", n: 6, group: "optional", title: _t("Welcome and first day"), next: _t("Next: check and add") },
+        { key: "check", n: 7, group: "finish", title: _t("Check and add"), next: "" },
     ];
 }
 
@@ -121,14 +122,13 @@ function blankDraft(today) {
 
 export class NewHireStudio extends Component {
     static template = "pb_new_hire.Studio";
-    static components = { HubBackChip, StepWho, StepRole, StepPay, StepSoon, StepSched, StepDocs, StepWelcome, StepCheck, RecordPanel };
+    static components = { GuidedStudio, HubBackChip, StepWho, StepRole, StepPay, StepSoon, StepSched, StepDocs, StepWelcome, StepCheck, RecordPanel };
     static props = { "*": true };
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.icon = icon;
-        this.root = useRef("root");
         this.steps = stepList();
         this.back = hubBack(this.props);
         const asked = this.initialStep();
@@ -161,7 +161,6 @@ export class NewHireStudio extends Component {
             example: null,      // P4: the payslip example's last answer
             exampleBusy: false, // P4: a newer answer is being worked out
             sending: false, result: null, refusal: null,
-            dialog: null, toast: null,
         });
         this.seq = {};
         this.timers = {};
@@ -224,29 +223,47 @@ export class NewHireStudio extends Component {
             dropOffer: () => this.dropOffer(),
             manyAtOnce: () => this.manyAtOnce(),
         };
+        // SHELLMOVE P2: the shared shell draws the chrome and owns the current
+        // step, Ctrl/Cmd+Enter, Alt+arrows, the dialog and the toast. Add
+        // employee keeps its own status, `nh.seen` ("seen on arrival"), the
+        // stored draft and the URL rule; `nh.step` mirrors the shell's step in
+        // the same tick (`onSelect`).
+        this.studio = useGuidedStudio({
+            steps: this.steps,
+            status: (key) => this.status(key),
+            initialStep: () => asked,
+            scroll: "smooth",
+            capture: true,
+            onSelect: (key, from) => this.onStepSelect(key, from),
+            primary: () => this.primary(),
+            beforeLeave: (opts) => this.beforeLeave(opts),
+            dirty: () => false,
+            inactive: () => this.keysOff(),
+        });
+        this.nh.step = this.studio.state.step;
+        this.toastClose = TOAST_CLOSE;
         if (asked) {
             this.props.updateActionState?.({ step: this.nh.step });
         }
-        useSetupAction({ beforeLeave: (opts) => this.beforeLeave(opts) });
         onWillStart(() => this.load());
         onMounted(() => this.askPrefill().then(() => this.openOfferDoor()));
 
+        // Enter moves to the next field (the shell takes Ctrl/Cmd+Enter)
         useExternalListener(window, "keydown", (ev) => this.onKey(ev), { capture: true });
-        // first run (mount): the first empty field; after that, on every step
-        // change, the new question's heading
-        useEffect(() => {
-            this.focusHeading(Boolean(this.mounted));
-            this.mounted = true;
-        }, () => [this.nh.step, !!this.nh.result]);
-        // the leave dialog: focus "Stay here", the safe answer
-        useEffect((open) => {
-            if (open) {
-                this.root.el?.querySelector(".pbnh-dlg .pbnh-btn--pri")?.focus();
+        // first run (mount): the first empty field; after Send (or Withdraw)
+        // the new heading. A step change is focused by the shell.
+        useEffect((turn) => {
+            const moved = turn !== this.focusTurn;
+            this.focusTurn = turn;
+            if (!this.mounted) {
+                this.mounted = true;
+                this.focusHeading(false);
+            } else if (!moved) {
+                this.focusHeading(true);
             }
-        }, () => [!!this.nh.dialog]);
+        }, () => [this.studio.state.turn, !!this.nh.result]);
         onWillUnmount(() => {
             Object.values(this.timers).forEach((t) => clearTimeout(t));
-            clearTimeout(this.toastTimer);
         });
     }
 
@@ -361,8 +378,7 @@ export class NewHireStudio extends Component {
                 nh.touched = kept.touched || {};
                 nh.seen = kept.seen || { who: true };
                 if (!this.initialStep() && STEP_KEYS.includes(kept.step)) {
-                    nh.step = kept.step;
-                    this.props.updateActionState?.({ step: nh.step });
+                    this.syncStep(kept.step);
                 }
                 if (draft.name && !this.prefillChoice) {
                     this.toast(_t("Your unsent hire was kept, so you can carry on where you left off."), {
@@ -1379,23 +1395,12 @@ export class NewHireStudio extends Component {
         }
         return { state: "todo", text: _t("Last step") };
     }
-    stepClass(step) {
-        const st = this.status(step.key).state;
-        return `pbnh-step is-${st}${step.key === this.nh.step ? " is-cur" : ""}`;
-    }
-    get doneCount() {
-        return this.steps.filter((s) => this.status(s.key).state === "done").length;
-    }
-    get progressLine() {
-        return _t("%(done)s of %(total)s steps done", { done: this.doneCount, total: this.steps.length });
-    }
-    get progressStyle() {
-        return `width:${(this.doneCount / this.steps.length) * 100}%`;
-    }
     get current() { return this.steps.find((s) => s.key === this.nh.step) || this.steps[0]; }
-    get prevStep() { return this.steps[this.current.n - 2] || null; }
     get nextStep() { return this.steps[this.current.n] || null; }
 
+    /** Move to a step (and focus one of its fields). The host's bookkeeping
+     *  (seen, stored draft) happens in `onStepSelect`, which the shell calls
+     *  for every move — rail, Back, Skip, keys and this method alike. */
     async go(key, field = false) {
         const nh = this.nh;
         if (nh.moving || !STEP_KEYS.includes(key)) {
@@ -1403,32 +1408,39 @@ export class NewHireStudio extends Component {
         }
         nh.seen[nh.step] = true;
         if (key !== nh.step) {
-            nh.step = key;
-            nh.seen[key] = true;
-            this.props.updateActionState?.({ step: key });
-            this.persist();
-            const smooth = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-            this.root.el?.scrollTo({ top: 0, behavior: smooth });
-        }
-        if (field) {
+            await this.studio.go(key, { focus: field ? `pbnh-f-${field}` : "" });
+        } else if (field) {
+            // the shell does not move to the step already shown: focus here
             this.focusAfter = field;
+            this.focusHeading(false);
         }
+    }
+    /** The shell changed the step (or the current one was chosen again):
+     *  both the step left and the one arrived at count as seen, so the rail
+     *  turns green on arrival; the draft remembers where the person is. */
+    onStepSelect(key, from) {
+        const nh = this.nh;
+        nh.seen[from] = true;
+        nh.seen[key] = true;
+        nh.step = key;
+        this.persist();
+    }
+    /** Set the step without a move (no scroll, no focus): the kept draft's step. */
+    syncStep(key) {
+        this.studio.state.step = key;
+        this.nh.step = key;
+        this.props.updateActionState?.({ step: key });
     }
     next() {
         if (this.nextStep) {
             this.go(this.nextStep.key);
         }
     }
-    skipToEnd() {
-        if (this.ready) {
-            this.go("check");
-        }
-    }
 
     /** After a step change the heading takes focus (screen readers read the
      *  new question); "Change" from the check list focuses its field. */
     focusHeading(changed) {
-        const el = this.root.el;
+        const el = this.studio.rootEl;
         if (!el) {
             return;
         }
@@ -1443,39 +1455,38 @@ export class NewHireStudio extends Component {
                 }
             }
             if (changed) {
-                el.querySelector(".pbnh-stage h1")?.focus({ preventScroll: true });
+                el.querySelector(".pbgs-stage h1")?.focus({ preventScroll: true });
             }
         });
     }
 
     // ------------------------------------------------------------ keyboard
+    /** The shell's keys (Ctrl/Cmd+Enter, Alt+arrows) rest while loading, with
+     *  no data, after Send, or when the key was typed outside this screen
+     *  (nothing focused included). Its dialog always answers Esc and Tab. */
+    keysOff() {
+        const nh = this.nh;
+        if (this.studio.state.dialog) {
+            return false;
+        }
+        const root = this.studio.rootEl;
+        return nh.loading || !nh.data || Boolean(nh.result) || !root || !root.contains(document.activeElement);
+    }
+    /** Enter in a text box moves to the next box, or runs the step's button on the last one. */
     onKey(ev) {
         const nh = this.nh;
-        if (!this.root.el) {
-            return;
-        }
-        if (ev.key === "Escape" && nh.dialog) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            this.closeDialog(false);
-            return;
-        }
-        if (nh.dialog || nh.loading || !nh.data) {
+        const root = this.studio.rootEl;
+        if (!root || this.studio.state.dialog || nh.loading || !nh.data) {
             return;
         }
         const t = ev.target;
-        if (!this.root.el.contains(t)) {
+        if (!root.contains(t)) {
             return;
         }
-        if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) {
+        if (ev.key === "Enter" && !(ev.metaKey || ev.ctrlKey) && t.tagName === "INPUT"
+                && !["checkbox", "radio", "button", "submit"].includes(t.type) && !t.closest(".pbnh-pick")) {
             ev.preventDefault();
-            this.primary();
-            return;
-        }
-        if (ev.key === "Enter" && t.tagName === "INPUT" && !["checkbox", "radio", "button", "submit"].includes(t.type)
-                && !t.closest(".pbnh-pick")) {
-            ev.preventDefault();
-            const stage = this.root.el.querySelector(".pbnh-stage");
+            const stage = root.querySelector(".pbgs-stage");
             const items = [...stage.querySelectorAll("input:not([disabled]), select:not([disabled])")]
                 .filter((n) => n.offsetParent !== null);
             const i = items.indexOf(t);
@@ -1546,7 +1557,7 @@ export class NewHireStudio extends Component {
             if (res && (res.applied || res.pending)) {
                 nh.result = res;
                 this.clearStore();
-                this.root.el?.scrollTo({ top: 0, behavior: "auto" });
+                this.studio.rootEl?.scrollTo({ top: 0, behavior: "auto" });
                 return;
             }
             // proposed, but neither waiting nor carried out (the engine said why)
@@ -1666,44 +1677,29 @@ export class NewHireStudio extends Component {
         }
         return leave;
     }
-    ask_(dialog) {
-        return new Promise((resolve) => {
-            this.nh.dialog = { ...dialog, resolve };
-        });
+    /** The in-page question: {title, body, ok, cancel} -> Promise<boolean>.
+     *  The shell draws it: ok plain, cancel the primary (focused, the safe
+     *  answer), both on the right; a click outside or Esc answers cancel. */
+    ask_({ title, body, ok, cancel }) {
+        return this.studio.confirm({ title, line: body, ok, cancel, safe: "cancel", scrimCancels: true, align: "end" });
     }
     closeDialog(answer) {
-        const dlg = this.nh.dialog;
-        this.nh.dialog = null;
-        dlg?.resolve(answer);
+        this.studio.closeDialog(answer);
     }
 
     // ------------------------------------------------------------ the toast
+    /** toast(msg, {kind: ok|error|info, action: {label, run}, ms}): the shell's toast, "ok" by default. */
     toast(msg, opts = {}) {
-        clearTimeout(this.toastTimer);
-        const id = (this.toastSeq = (this.toastSeq || 0) + 1);
-        this.nh.toast = { id, msg: String(msg || ""), kind: opts.kind || "ok", action: opts.action || null };
-        this.toastTimer = setTimeout(() => {
-            if (this.nh.toast && this.nh.toast.id === id) {
-                this.nh.toast = null;
-            }
-        }, opts.ms || TOAST_MS);
-    }
-    get toastIcon() {
-        const kind = this.nh.toast?.kind;
-        return kind === "error" ? "triangleAlert" : kind === "info" ? "info" : "checkCircle";
-    }
-    onToastAction() {
-        const t = this.nh.toast;
-        this.closeToast();
-        t?.action?.run();
+        this.studio.toast(msg, { kind: opts.kind || "ok", action: opts.action || null, ms: opts.ms });
     }
     closeToast() {
-        clearTimeout(this.toastTimer);
-        this.nh.toast = null;
+        this.studio.closeToast();
     }
 
     get skeletonRows() { return [1, 2, 3, 4, 5, 6, 7]; }
     get skipTitle() { return this.ready ? _t("Go straight to Check and add") : _t("Finish the three required steps first"); }
+    /** Skip to the end: hidden after Send (and on the last step), waits for the three required steps. */
+    get skipShown() { return { show: !this.nh.result, disabled: !this.ready, title: this.skipTitle }; }
     get noTeams() { return this.data && !(this.data.teams || []).length; }
     async openTeams() {
         try {
