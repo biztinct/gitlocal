@@ -523,6 +523,14 @@
         currency="cur" example="nh.example" fix="dec?.fix" onChange.bind="changePay" onAnswer.bind="acceptPay"
         fromOffer="nh.fromOffer" onTries="map => this.nh.payTries=map">
         <t t-set-slot="under-head">
+        <label t-if="offer" class="pbnh-field">
+          <span>Indonesia tax status (PTKP)</span>
+          <select aria-label="Indonesia tax status (PTKP)" t-on-change="setTaxStatus">
+            <option value="" t-att-selected="!api.payTaxStatus">Choose tax status</option>
+            <option t-foreach="offer.ptkp_choices" t-as="option" t-key="option[0]" t-att-value="option[0]"
+                    t-att-selected="api.payTaxStatus === option[0]" t-esc="option[1]"/>
+          </select>
+        </label>
         <t t-call="pb_new_hire.FieldErr"><t t-set="msg" t-value="err('wage')"/></t>
         <div t-if="scaleEmpty" class="pbnh-scale"><t t-out="icon('layers', 14)"/><span t-out="scaleEmpty"/></div>
         <div t-elif="scale and scale.found" class="pbnh-scale"><t t-out="icon('layers', 14)"/><span>From the pay scale: <b t-esc="scale.sentence"/></span></div>
@@ -546,6 +554,13 @@
         <div t-elif="bandNote" class="pbnh-scale" style="color:var(--pbnh-muted)"><t t-out="icon('info', 14)"/><span t-esc="bandNote"/></div>
         </t>
       </PayBuilder>
+      <section t-if="offer?.id_package" class="pbnh-card pbnh-pad">
+        <h3>Annual offer estimate</h3>
+        <div class="pbpb-total"><span>Guaranteed cost including THR and medical</span><strong t-esc="formatAmount(offer.id_package.guaranteed)"/></div>
+        <div class="pbpb-total"><span>Total cost including target bonus</span><strong t-esc="formatAmount(offer.id_package.target)"/></div>
+        <div class="pbpb-total"><span>Monthly equivalent including target bonus</span><strong t-esc="formatAmount(offer.id_package.monthly)"/></div>
+        <p class="pbnh-sub">Payroll pays THR and bonus in the approved payment month.</p>
+      </section>
 
       <div class="pbnh-card pbnh-pad">
         <div class="pbnh-grid">

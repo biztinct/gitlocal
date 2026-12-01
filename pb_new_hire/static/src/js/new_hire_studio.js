@@ -214,6 +214,7 @@ export class NewHireStudio extends Component {
             get scaleFound() { return studio.scaleFound; },
             get sendFiles() { return studio.sendFiles; },
             get exampleReady() { return studio.exampleReady; },
+            get payTaxStatus() { return studio.payTaxStatus; },
             // P4 — step 1's tiles
             setSource: (src) => this.setSource(src),
             loadOffers: () => this.loadOffers(),
@@ -465,12 +466,18 @@ export class NewHireStudio extends Component {
             && this.headlineReady
             && (d.contract_kind !== "fixed" || (d.date_end && d.date_end > d.date_start)));
     }
+    get payTaxStatus() {
+        const d = this.nh.draft;
+        return d.payroll_country === "ID" && d.items?.tax_status === "have" ? d.have?.pb_id_ptkp_status || "" : "";
+    }
     get exampleDraft() {
         const s = this.sendDraft;
         const keys = ["name", "date_start", "department_id", "job_id", "job_title", "payroll_country", "country_id",
             "wage", "contract_kind", "date_end", "trial_on", "usual", "type_id", "late_group", "work_location_id",
             "pb_scale_pin_reason", "scheme_id", "advance_scheme_id"];
-        return Object.fromEntries(keys.map((k) => [k, s[k]]));
+        const draft = Object.fromEntries(keys.map((k) => [k, s[k]]));
+        if (s.payroll_country === "ID") draft.preview_ptkp = this.payTaxStatus;
+        return draft;
     }
     /** Ask again 500 ms after the last change. ONE request at a time from
      *  this screen: a change made while one is on its way is sent when it
@@ -1042,7 +1049,7 @@ export class NewHireStudio extends Component {
         try {
             const answer = await this.orm.call("pb.pay.builder", "work_out", ["studio",
                 { scheme_id: configId, country:d.payroll_country, date_start:d.date_start, name:d.name },
-                { ...d.usual, wage:d.wage }]);
+                { ...d.usual, wage:d.wage, ptkp:this.payTaxStatus }]);
             if (nh.paySchemeId === configId && !nh.payAnswer && answer.ok) this.acceptPay(answer);
         } catch { /* The pay step has a retry door. */ }
     }
@@ -1147,7 +1154,7 @@ export class NewHireStudio extends Component {
         if (has(...WELCOME_INPUTS)) {
             this.refreshWelcome();
         }
-        if (has(...EXAMPLE_INPUTS)) {
+        if (has(...EXAMPLE_INPUTS) || (nh.draft.payroll_country === "ID" && has("items", "have"))) {
             this.refreshExample();
         }
     }

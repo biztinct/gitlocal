@@ -21,3 +21,7 @@ Ask for genuinely missing targets, credentials or required test paths.
 ## Payobook UI standard
 
 All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the deployed result visually in Chrome, including drawers.
+
+## Questions
+
+Ask questions interactively in simple English. Include a short example when it helps explain the choice.

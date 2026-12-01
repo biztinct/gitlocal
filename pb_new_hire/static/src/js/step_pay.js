@@ -39,7 +39,19 @@ export class StepPay extends Component {
     }
     get payValues() {
         const suggested = this.scale?.found ? this.scale.amount : null;
-        return { ...this.d.usual, wage: this.d.wage ?? suggested };
+        return { ...this.d.usual, wage: this.d.wage ?? suggested, ptkp: this.api.payTaxStatus };
+    }
+    get offer() {
+        const answer = this.nh.payAnswer;
+        return answer?.scheme?.id === this.scheme?.id && answer?.ptkp_choices ? answer : null;
+    }
+    setTaxStatus(ev) {
+        const value = ev.target.value;
+        this.api.setHave("pb_id_ptkp_status", value);
+        this.api.setChoice("tax_status", value ? "have" : "ask");
+    }
+    formatAmount(value) {
+        return money(value, this.cur);
     }
     changePay(code, value) {
         if (code === "wage") this.api.set("wage", value);
