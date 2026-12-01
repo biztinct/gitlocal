@@ -183,7 +183,10 @@ class TestRecruitStages(HiringCase):
     def test_13_set_up_has_six_cards_and_none_is_a_dead_end(self):
         setup = self.env['pb.hiring'].get_setup()
         self.assertEqual([c['key'] for c in setup['cards']],
-                         ['stages', 'forms', 'scorecards', 'emails',
+                         # RFIT F2: Countries and Who sees what come first,
+                         # then Hiring connections (which already sat first).
+                         ['countries', 'visibility', 'connections',
+                          'stages', 'forms', 'scorecards', 'emails',
                           'automations', 'people',
                           # RECRUIT P4: Consent & retention, inline
                           'retention',
