@@ -468,7 +468,7 @@ class PbHiringP4(models.AbstractModel):
             out['scorecards'] = res.get('scorecards') or []
         if 'expected_pay' in parts and 'salary_expected' in app._fields and app.salary_expected:
             out['money'] = {'expected': app.salary_expected or 0.0,
-                            'currency': app.company_id.currency_id.name or ''}
+                            'currency': self._pb_expected_currency(app)}   # RF38
         files = parts & set(FILE_PARTS)
         docs = self._doc_rows(app, parts=files, tokenised=True) if files else []
         out['documents'] = docs

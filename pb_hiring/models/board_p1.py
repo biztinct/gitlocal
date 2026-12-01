@@ -720,6 +720,28 @@ class PbHiringBoardP1(models.AbstractModel):
 
     # --------------------------------------------------------- the drawer
     @api.model
+    def _pb_expected_currency(self, app):
+        """RFIT F4 (RF38): the currency an expected-pay figure is IN, by name.
+
+        The figure is never converted, so the label must be the currency the
+        candidate typed it against: the one the application form recorded
+        with the answer, else the role's country's currency (what the form
+        shows), else the request's budget currency, and only then the
+        company's. Found on the F4 walk: an India candidate's 1,000 (rupees)
+        read "1,000 VND" because the company is Vietnamese.
+        """
+        app = app.sudo()
+        answers = app.pb_form_answers if 'pb_form_answers' in app._fields \
+            and isinstance(app.pb_form_answers, dict) else {}
+        for value in answers.values():
+            if isinstance(value, dict) and 'amount' in value and value.get('currency'):
+                return value['currency']
+        req = app.pb_requisition_id if 'pb_requisition_id' in app._fields else False
+        cur = (req.country_id.currency_id if req and req.country_id else False) \
+            or (req.currency_id if req else False) or app.company_id.currency_id
+        return cur.name or ''
+
+    @api.model
     def get_candidate(self, applicant_id):
         app = self._applicant(applicant_id)
         req = app.pb_requisition_id
@@ -741,7 +763,8 @@ class PbHiringBoardP1(models.AbstractModel):
             proposed = app['salary_proposed'] if 'salary_proposed' in app._fields else 0.0
             money = {'expected': app.salary_expected or 0.0,
                      'proposed': proposed or 0.0,
-                     'currency': (app.company_id.currency_id.name or '')}
+                     # RFIT F4 (RF38): the currency the candidate answered in.
+                     'currency': self._pb_expected_currency(app)}
         touch = app.pb_application_touch if isinstance(app.pb_application_touch, dict) else {}
         linkedin = app.pb_linkedin or (app['linkedin_profile'] if 'linkedin_profile' in app._fields else '') or ''
         return {

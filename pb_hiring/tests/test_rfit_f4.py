@@ -125,3 +125,43 @@ class TestF4Brand(F3Case):
             'company_id': other.id, 'company_ids': [(6, 0, [other.id])]})
         with self.assertRaises(UserError):
             co.write({'pb_mr_approver_id': outsider.id})
+
+
+@tagged('post_install', '-at_install', 'rfit_f4')
+class TestF4ExpectedPayCurrency(F3Case):
+    """RF38: expected pay is labelled with the currency the candidate answered
+    in — never the company's by default, never converted."""
+
+    def test_05_expected_pay_keeps_the_roles_currency_on_a_vnd_company(self):
+        Cur = self.env['res.currency'].with_context(active_test=False)
+        for code in ('VND', 'INR', 'IDR', 'SGD', 'USD'):
+            Cur.search([('name', '=', code)]).write({'active': True})
+        self.co.sudo().write({'currency_id': self.env.ref('base.VND').id})
+        Applicant = self.env['hr.applicant'].sudo()
+        f = self._f(self.recruiter)
+        apps = {}
+        for code, cur in (('in', 'INR'), ('id', 'IDR'), ('sg', 'SGD')):
+            req = self._role(title='F4 Pay %s' % code.upper(), recruiter_id=self.recruiter.id,
+                             country_id=self.env.ref('base.%s' % code).id)
+            req._open_for_candidates()
+            app = Applicant.create({
+                'partner_name': 'F4 Pay %s' % code.upper(),
+                'email_from': 'f4.pay.%s@example.com' % code, 'job_id': req.job_id.id,
+                'company_id': self.co.id, 'pb_requisition_id': req.id,
+                'salary_expected': 1000.0})
+            money = f.get_candidate(app.id)['money']
+            self.assertEqual(money['currency'], cur, code)
+            self.assertEqual(money['expected'], 1000.0, 'the number is never converted')
+            self.assertEqual(f._pb_expected_currency(app), cur)
+            apps[code] = app
+        # the currency the form recorded with the answer wins
+        apps['sg'].write({'pb_form_answers': {'expected_pay': {'amount': 1000, 'currency': 'USD'}}})
+        self.assertEqual(f.get_candidate(apps['sg'].id)['money']['currency'], 'USD')
+        # a role with no country: its request currency, else the company's
+        none = self._role(title='F4 Pay none', recruiter_id=self.recruiter.id, country_id=False)
+        none._open_for_candidates()
+        app = Applicant.create({'partner_name': 'F4 Pay none', 'email_from': 'f4.pay.none@example.com',
+                                'job_id': none.job_id.id, 'company_id': self.co.id,
+                                'pb_requisition_id': none.id, 'salary_expected': 1000.0})
+        self.assertEqual(f.get_candidate(app.id)['money']['currency'],
+                         (none.currency_id or self.co.currency_id).name)
