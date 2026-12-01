@@ -46,7 +46,7 @@ weeks and summed on screen (`live_plan`).
 
 Nothing is created on install.
 """,
-    'version': '19.0.1.8.1',
+    'version': '19.0.1.9.0',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -56,6 +56,7 @@ Nothing is created on install.
         'pb_wf_kit',
         'pb_import_kit',            # pbim tokens + the shared Lucide ic() registry
         'pb_hub',                   # HubBackChip / hubBack
+        'pb_guided_studio',         # the shared guided-screen shell (SHELLMOVE P3)
         'pb_timeoff',               # holidays step: pb.holidays._create_row / _column
         'pb_attendance_policy',     # late rules on every site (owner ruling R4)
     ],

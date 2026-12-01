@@ -42,12 +42,6 @@ msgstr "%(day)s: %(shift)s"
 
 #. module: pb_workforce_setup
 #. odoo-javascript
-#: code:addons/pb_workforce_setup/static/src/js/setup_studio.js:0
-msgid "%(done)s of %(total)s steps done"
-msgstr "Đã xong %(done)s / %(total)s bước"
-
-#. module: pb_workforce_setup
-#. odoo-javascript
 #: code:addons/pb_workforce_setup/static/src/js/step_live.js:0
 msgid "%(done)s of %(total)s weeks published"
 msgstr "Đã công bố %(done)s / %(total)s tuần"
@@ -3454,12 +3448,6 @@ msgid "Set up Workforce"
 msgstr "Thiết lập lực lượng lao động"
 
 #. module: pb_workforce_setup
-#. odoo-javascript
-#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
-msgid "Set up in this order"
-msgstr "Thiết lập theo thứ tự này"
-
-#. module: pb_workforce_setup
 #: model:ir.model.fields,help:pb_workforce_setup.field_hr_shift_planning__pb_day_kind_manual
 msgid ""
 "Set when someone chose normal day, rest day or public holiday for this shift"
@@ -4359,7 +4347,7 @@ msgstr "Nhập trên bảng chấm công hằng tuần."
 
 #. module: pb_workforce_setup
 #. odoo-javascript
-#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+#: code:addons/pb_workforce_setup/static/src/js/setup_studio.js:0
 msgid "Undo"
 msgstr "Hoàn tác"
 

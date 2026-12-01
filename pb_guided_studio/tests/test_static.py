@@ -74,7 +74,7 @@ class TestGuidedStudioStatic(TransactionCase):
                      'default', 'footer-extra', 'facts', 'example', 'overlay'):
             self.assertIn('t-slot="%s"' % slot, xml)
         for option in ('initialStep', 'markSeenOnEnter', 'scroll', 'canGo', 'locked', 'beforeLeave', 'inactive',
-                       'onSelect', 'capture'):
+                       'onSelect', 'capture', 'arrowsMove'):
             self.assertIn('options.%s' % option, js)
         for member in ('get rootEl()', 'async go(key, opts = {})', 'toast(message, opts = {})', 'confirm(title, line, label)',
                        'canGo:', 'closeToast()', 'toastAction()'):
@@ -90,6 +90,9 @@ class TestGuidedStudioStatic(TransactionCase):
         self.assertIn('t-ref="root"', xml)
         self.assertIn("ask.align === \"end\"", js)                      # P2: confirm({align: "end"})
         self.assertIn('.pbgs-side.pbgs-side--one', (ROOT / 'static/src/scss/guided_studio.scss').read_text())
+        # P3: the toast can be lifted by a screen; a toast action can carry an icon
+        self.assertIn('var(--pbgs-toast-bottom, 28px)', (ROOT / 'static/src/scss/guided_studio.scss').read_text())
+        self.assertIn('s.state.toast.action.icon', xml)
 
     def test_26_every_catalogue_entry_is_translated(self):
         """T2: every msgid of the template is in both languages with a translation, and nothing extra."""

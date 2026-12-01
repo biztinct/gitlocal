@@ -8,6 +8,12 @@
 //  hairline, the amber text tone). Flat fills only — no gradients.
 //  Prefix `pbws-` (grep-checked free, ledger WS1).
 //
+//  SHELLMOVE P3: the page chrome (root box, top bar, progress, the three
+//  columns, the rail, the stage frame, the footer, the toast, the side
+//  column and their breakpoints) is the shared shell's (pb_guided_studio,
+//  `pbgs-`). The root is `.pbim.pbgs.pbws`: the tokens below and every step
+//  rule still apply. Never restyle a `pbgs-` class here (standard §9).
+//
 //  Shift colours: the screen speaks in six names; each name is the SAME
 //  colour the Schedule paints for the stored palette index (pb_schedule.scss
 //  `$pbsc-accent` 1/6/4/3/5/2), so a shift looks the same on both screens.
@@ -37,18 +43,11 @@
     --pbws-display: 'Manrope', 'Inter', system-ui, sans-serif;
     --c: var(--pbim-primary, #5A4BB0);
 
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-    background: var(--pbws-canvas);
-    color: var(--pbws-ink);
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-
+    // the base element rules stay: by order they beat equal-weight rules of other modules on the step
+    // content (SHELLMOVE SM10); the focus ring leaves the shell's own controls to the shell
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--pbws-p); outline-offset: 2px; border-radius: 6px; }
+    :focus-visible:where(:not([class*="pbgs-"])) { outline: 2px solid var(--pbws-p); outline-offset: 2px; border-radius: 6px; }
     h1, h2, h3 { font-family: var(--pbws-display); margin: 0; letter-spacing: -.02em; text-wrap: balance; color: var(--pbws-ink); }
     p { margin: 0; }
     svg { flex: none; }
@@ -63,19 +62,11 @@
     .pbws-c-rose   { --c: var(--pbim-rose, #DC2668); }
     .pbws-c-green  { --c: var(--pbim-green, #2E7D4F); }
 
-    // ------------------------------------------------ top bar
-    .pbws-top {
-        position: sticky; top: 0; z-index: 20;
-        background: var(--pbws-card); border-bottom: 1px solid var(--pbws-line);
-        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-        padding: 10px 20px; min-height: 52px;
-    }
+    // ------------------------------------------------ top bar: the crumb (shell `crumb` slot)
     .pbws-crumb { color: var(--pbws-muted); font-size: 13px; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
     .pbws-crumb b { color: var(--pbws-ink); font-family: var(--pbws-display); font-size: 15px; white-space: nowrap; }
     .pbws-crumb-co { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pbws-crumb-co::before { content: "·"; margin-right: 8px; color: var(--pbws-faint); }
-    .pbws-prog { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--pbws-muted); }
-    .pbws-prog b { color: var(--pbws-ink); }
     // the administrators' "..." menu (P5a): how the Workforce menu is arranged
     .pbws-menu { position: relative; }
     .pbws-menu-btn { padding: 5px 8px; }
@@ -92,11 +83,14 @@
     .pbws-menu-pop > button[aria-checked="true"] { font-weight: 600; color: var(--pbws-p-dark); }
     .pbws-menu-dot { width: 16px; height: 16px; display: grid; place-items: center; color: var(--pbws-p); flex: none; }
     .pbws-menu-pop > small { color: var(--pbws-muted); font-size: 12px; padding: 6px 8px 2px; border-top: 1px solid var(--pbws-line2); margin-top: 4px; }
-    &.pbws-door { min-height: 0; display: flex; gap: 10px; align-items: center; justify-content: center; padding: 48px 16px; color: var(--pbws-muted); }
+    // the old door's spinner page is not inside the shell: it keeps the page box the studio root had
+    &.pbws-door {
+        height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--pbws-canvas); font-size: 14px; line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        min-height: 0; display: flex; gap: 10px; align-items: center; justify-content: center; padding: 48px 16px; color: var(--pbws-muted);
+    }
     .pbws-foot-link { margin: 0; display: flex; justify-content: flex-end; }
     .pbws-foot-link .pbws-link { display: inline-flex; gap: 6px; align-items: center; color: var(--pbws-muted); font-size: 13px; }
-    .pbws-bar { width: 120px; height: 6px; border-radius: 9px; background: var(--pbws-line2); overflow: hidden; }
-    .pbws-bar i { display: block; height: 100%; background: var(--pbws-ok); border-radius: 9px; transition: width .4s; }
 
     // ------------------------------------------------ buttons (prototype .btn)
     .pbws-btn {
@@ -120,42 +114,7 @@
     .pbws-btn svg { width: 16px; height: 16px; }
     .pbws-link { border: 0; background: none; padding: 0; color: var(--pbws-p); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
-    // ------------------------------------------------ three columns
-    .pbws-work {
-        display: grid; grid-template-columns: 232px minmax(0, 1fr) 320px; gap: 20px;
-        align-items: start; padding: 20px;
-    }
-    .pbws-work--error { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin: 40px auto; }
-
-    // ------------------------------------------------ steps rail
-    .pbws-steps { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 2px; }
-    .pbws-steps h3 { font-size: 11px; font-weight: 600; font-family: inherit; letter-spacing: .08em; text-transform: uppercase; color: var(--pbws-faint); padding: 0 10px 8px; }
-    .pbws-step {
-        display: flex; gap: 11px; align-items: flex-start; text-align: left; border: 0;
-        background: transparent; border-radius: 12px; padding: 9px 10px; width: 100%; color: var(--pbws-ink);
-        transition: background .15s, box-shadow .15s;
-    }
-    .pbws-step:hover { background: #ECEDF6; }
-    .pbws-step.is-cur { background: var(--pbws-card); box-shadow: var(--pbws-shadow); }
-    .pbws-dot {
-        width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
-        font-weight: 700; font-size: 12px; background: var(--pbws-line2); color: var(--pbws-muted); margin-top: 1px;
-        transition: background .25s, color .25s;
-    }
-    .pbws-dot svg { width: 14px; height: 14px; stroke-width: 3; }
-    // order as in the design: the current step is indigo unless its status
-    // already says done (green) or needs attention (amber)
-    .pbws-step.is-cur .pbws-dot { background: var(--pbws-p); color: #fff; }
-    .pbws-step.is-done .pbws-dot { background: var(--pbws-ok-soft); color: var(--pbws-ok); }
-    .pbws-step.is-warn .pbws-dot { background: var(--pbws-warn-soft); color: var(--pbws-warn); }
-    .pbws-step-t { min-width: 0; }
-    .pbws-step b { display: block; font-weight: 600; font-size: 13.5px; }
-    .pbws-step small { display: block; color: var(--pbws-muted); font-size: 12px; line-height: 1.35; }
-    .pbws-step.is-warn small { color: var(--pbws-warn); }
-    .pbws-step.is-done small { color: var(--pbws-ok); }
-
-    // ------------------------------------------------ stage
-    .pbws-stage { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    // ------------------------------------------------ the step's own header (each step draws it)
     .pbws-q { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
     .pbws-q-t { flex: 1; min-width: 240px; }
     .pbws-eyebrow { font-size: 12px; font-weight: 600; color: var(--pbws-p); letter-spacing: .06em; text-transform: uppercase; }
@@ -164,7 +123,6 @@
     .pbws-ro { display: inline-flex; gap: 7px; align-items: center; margin-top: 8px !important; font-size: 13px; color: var(--pbws-p-dark) !important; background: var(--pbws-p-soft); border-radius: 99px; padding: 4px 12px; }
     .pbws-card { background: var(--pbws-card); border: 1px solid var(--pbws-line); border-radius: var(--pbws-r); }
     .pbws-pad { padding: 16px 18px; }
-    .pbws-nav { display: flex; justify-content: space-between; gap: 10px; padding-top: 4px; flex-wrap: wrap; }
     .pbws-chip {
         display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 3px 10px;
         font-size: 12px; font-weight: 600; background: var(--pbws-line2); color: var(--pbws-muted); white-space: nowrap;
@@ -756,29 +714,16 @@
     .pbws-done-clk > span { flex: 1 1 0; min-width: 0; }
     .pbws-done-b { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 
-    // ------------------------------------------------ the studio toast (design of record .toast)
-    .pbws-toast-slot { position: fixed; left: 0; bottom: 0; width: 0; height: 0; z-index: 1070; }
-    .pbws-toast {
-        position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-        background: var(--pbws-ink); color: #fff; border-radius: 12px; padding: 10px 10px 10px 14px;
-        display: flex; gap: 12px; align-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-        animation: pbws-toast-in .2s ease-out; width: max-content; max-width: calc(100vw - 32px); font-size: 13.5px;
-    }
-    .pbws-toast-ic { display: grid; place-items: center; color: #9BE3B8; }
-    .pbws-toast.is-error .pbws-toast-ic { color: #FFB3C9; }
-    .pbws-toast.is-info .pbws-toast-ic { color: var(--pbws-p-light); }
-    .pbws-toast-t { min-width: 0; }
-    .pbws-toast-b {
-        border: 0; background: rgba(255, 255, 255, .14); color: #fff; border-radius: 8px; padding: 5px 10px; font-weight: 600;
-        display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; flex: none;
-    }
-    .pbws-toast-b:hover { background: rgba(255, 255, 255, .24); }
-    .pbws-toast-x { border: 0; background: transparent; color: rgba(255, 255, 255, .6); border-radius: 6px; padding: 4px; display: grid; place-items: center; flex: none; }
-    .pbws-toast-x:hover { color: #fff; background: rgba(255, 255, 255, .1); }
-    .pbws-toast :focus-visible { outline-color: #fff; }
+    // ------------------------------------------------ the toast (the shell's)
+    // While step 3's bulk bar shows, the toast sits above it (the bar is at the
+    // bottom of the screen: 14px, 84px at <= 1180px above the assistant button).
+    &:has(.pbws-bulk) { --pbgs-toast-bottom: 92px; }
 
     // ------------------------------------------------ right panel
-    .pbws-pv { position: sticky; top: 72px; display: flex; flex-direction: column; }
+    // the one card in the shell's side column, which scrolls (SM15: no shrinking)
+    // (stretch + min-width 0: at phone width the shell's side column aligns its items to the start, and the
+    // card would take its content's width and push the page sideways)
+    .pbws-pv { display: flex; flex-direction: column; flex: none; align-self: stretch; min-width: 0; }
     .pbws-pv-in { display: flex; flex-direction: column; min-width: 0; }
     .pbws-pv-h { padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--pbws-line2); }
     .pbws-pv-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pbws-p); display: flex; gap: 6px; align-items: center; }
@@ -845,12 +790,8 @@
 
     // ------------------------------------------------ loading skeleton
     .pbws-skel { display: block; background: var(--pbws-line2); border-radius: 8px; animation: pbws-pulse 1.4s ease-in-out infinite; }
-    .pbws-skel-h { width: 60%; height: 10px; margin: 0 10px 12px; }
-    .pbws-skel-step { display: flex; gap: 11px; align-items: center; padding: 9px 10px; }
     .pbws-skel-dot { width: 26px; height: 26px; border-radius: 50%; flex: none; }
     .pbws-skel-line { height: 12px; flex: 1; }
-    .pbws-skel-eyebrow { width: 90px; height: 10px; }
-    .pbws-skel-title { width: 60%; height: 28px; }
     .pbws-skel-text { width: 80%; height: 14px; }
     .pbws-skel-card { padding: 14px 18px; display: flex; flex-direction: column; gap: 16px; }
     .pbws-skel-row { display: flex; gap: 14px; align-items: center; }
@@ -862,9 +803,7 @@
     @media (max-width: 1180px) {
         // the bar sits above the floating assistant button (bottom right)
         .pbws-bulk { bottom: 84px; }
-        .pbws-toast { bottom: calc(158px + env(safe-area-inset-bottom, 0px)); }
-        .pbws-work { grid-template-columns: 210px minmax(0, 1fr); }
-        .pbws-pv { position: static; grid-column: 2; }
+        &:has(.pbws-bulk) { --pbgs-toast-bottom: 158px; }
     }
     // The centre column gets narrow before the rail folds: the bar moves to
     // its own full-width line rather than shrinking to a sliver.
@@ -879,20 +818,12 @@
     @media (max-width: 820px) {
         .pbws-bulk { padding: 10px 12px; }
         .pbws-bulk > b { flex-basis: 100%; }
-        .pbws-top { padding: 10px 16px; }
-        .pbws-work { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
-        .pbws-steps { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
-        .pbws-steps h3 { display: none; }
-        .pbws-step { width: auto; flex: none; align-items: center; background: var(--pbws-card); border: 1px solid var(--pbws-line); }
-        .pbws-step small { display: none; }
-        .pbws-pv { grid-column: 1; }
         .pbws-wk { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
         .pbws-wk .pbws-lab { grid-column: 1 / -1; }
         .pbws-wk--head > span:first-child { display: none; }
         .pbws-cell { min-height: 46px; font-size: 10px; }
         .pbws-cell small { display: none; }
         .pbws-q h1 { font-size: 22px; }
-        .pbws-bar { display: none; }
         .pbws-sum { text-align: left; }
     }
     // Phone widths (the Payobook sidebar keeps 60px): name, then summary, then bar.
@@ -911,7 +842,6 @@
         .pbws-ri { display: none; }
         .pbws-sent { font-size: 14px; }
         .pbws-inl { width: 58px; }
-        .pbws-toast { left: 50% !important; }
         .pbws-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .pbws-team { padding: 8px 10px; }
         .pbws-bulk .pbws-btn { padding: 6px 10px; font-size: 12.5px; }
@@ -938,4 +868,3 @@
 @keyframes pbws-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes pbws-pop { from { transform: scale(.3); } to { transform: scale(1); } }
 @keyframes pbws-glow { 0% { box-shadow: 0 0 0 3px var(--pbim-primary-light, #CBC2EE); } 100% { box-shadow: 0 0 0 0 transparent; } }
-@keyframes pbws-toast-in { from { transform: translate(-50%, 10px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }

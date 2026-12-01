@@ -95,7 +95,8 @@ export function useGuidedStudio(options) {
             clearTimeout(timers.get(key));
             timers.set(key, setTimeout(fn, ms));
         },
-        /** toast(message) or toast(message, {kind: "ok"|"error"|"info", action: {label, run}, ms}). */
+        /** toast(message) or toast(message, {kind: "ok"|"error"|"info", action: {label, run, icon?}, ms}).
+         *  `action.icon` (optional) draws a 14 px icon before the action's label. */
         toast(message, opts = {}) {
             const id = ++toastSeq;
             state.toast = message ? {id, msg: String(message), kind: opts.kind || "", action: opts.action || null} : null;
@@ -183,7 +184,11 @@ export function useGuidedStudio(options) {
         }
         if (ev.altKey && ["ArrowDown", "ArrowUp"].includes(ev.key)) {
             ev.preventDefault();
-            if (ev.key === "ArrowDown") { if (studio.index < steps.length-1) studio.primary(); } else studio.back();
+            // `arrowsMove: true`: Alt+Down moves to the next step instead of pressing the primary button
+            // (a screen whose primary can be something else than "next", e.g. a Confirm).
+            if (ev.key === "ArrowDown") {
+                if (studio.index < steps.length-1) { if (options.arrowsMove) studio.next(); else studio.primary(); }
+            } else studio.back();
         } else if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
             ev.preventDefault(); studio.primary();
         }

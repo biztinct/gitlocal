@@ -67,7 +67,8 @@ real action (for example "Change from a date").
 - Groups, in this order, as small uppercase headings: **REQUIRED** · **OPTIONAL, WITH DEFAULTS** · **FINISH**.
   Optional steps must have working defaults so they can be skipped.
 - 5 to 8 steps. More than 8 means the thing is two things: split it.
-- A step item = a 26px dot (number; green tick when done; amber warning when it needs attention), a 2–4 word title
+- A step item = a 26px dot (number; green tick when done; amber warning when it needs attention; **the current
+  step always shows its number on indigo**, whatever its state — SHELLMOVE P3), a 2–4 word title
   and **a live one-line status in the person's own data** ("20 days · half-month rule", not "Completed").
   Status green when done, amber when it needs attention, grey before it is visited.
 - The current step is a white raised card. **Every step can be clicked at any time**; nothing is locked behind
@@ -191,9 +192,12 @@ A new guided screen depends on it and supplies only its steps, its side facts an
 | `gsIcon()` | cached Lucide icon (one `markup()` per name and size) | `pb_guided_studio/static/src/js/icons.js` |
 
 Rules:
-- New guided screens **use the shell; they do not copy it.** The three older copies (`pbws-` Workforce setup,
-  `pbnh-` Add employee, `pbu-fl-` Updates flow) stay as they are until a build has another reason to touch them;
-  moving one onto the shell is then in scope for that build.
+- New guided screens **use the shell; they do not copy it.** All three guided set-up screens now render through
+  it: Leave policies (built on it), Add employee (`pbnh-`, SHELLMOVE P2) and Workforce setup (`pbws-`, SHELLMOVE
+  P3). Each keeps only its own steps, side card and screen rules under its prefix, with the shell root carrying
+  that prefix (`rootClass`). **Only the Updates flow (`pbu-fl-`) still carries its own copy of the chrome**; moving
+  it onto the shell is in scope for the next build that has another reason to touch it (see
+  `docs/handovers/shellmove/SHELLMOVE_P3_REPORT.md`, closing note).
 - A screen's own classes use its own prefix (`pblp-` for leave policies). Never restyle a `pbgs-` class from a
   screen's stylesheet: add a modifier in the shell instead, so every screen gets it.
 - The example's numbers come from the server, from the same functions the real operation calls.

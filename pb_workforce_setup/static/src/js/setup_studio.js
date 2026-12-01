@@ -12,13 +12,21 @@
  * is sequence-guarded against out-of-order replies (precedent `workspace.js`).
  * Children keep their unsaved work locally and register a leave guard that
  * saves it before the step changes.
+ *
+ * SHELLMOVE P3: the page chrome is the shared shell's (`pb_guided_studio`):
+ * it owns the current step, the rail, the footer, Ctrl/Cmd+Enter, Alt+arrows
+ * and the toast. This screen keeps its server-side rail status, its step
+ * guards (`onLeaveStep`), its three kinds of primary button, the "..." menu,
+ * the Undo path and the `api` handed to the steps (same names, same
+ * signatures); `state.step` mirrors the shell's step in the same tick.
  */
-import { Component, onWillStart, onWillUnmount, useEffect, useExternalListener, useRef, useState } from "@odoo/owl";
+import { Component, onWillStart, useEffect, useExternalListener, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { router } from "@web/core/browser/router";
 import { HubBackChip, hubBack } from "@pb_hub/js/hub_nav";
+import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { MODEL, icon, errorText, deepClone } from "./setup_util";
 import { StepShifts } from "./step_shifts";
 import { StepWeeks } from "./step_weeks";
@@ -38,29 +46,36 @@ export const SECTION_STEP = {
     ceilings: "rules", calendars: "holidays", holidays: "holidays", connectors: "clocks", rosters: "live",
 };
 const TOAST_MS = 8000;
+// the toast's close cross: 14 px with a "Close" tooltip, as before
+const TOAST_CLOSE = { size: 14, title: true };
+// no "Skip to the end" on this screen
+const NO_SKIP = { show: false };
 
+// `group` = the rail's heading (the shell's standard words): the four steps the
+// roster needs are required; holidays and clocks are optional; going live ends.
 function stepList() {
     return [
-        { key: "shifts", n: 1, title: _t("Shifts"), icon: "clock", next: _t("Next: build the working week") },
-        { key: "weeks", n: 2, title: _t("Working weeks"), icon: "repeat", next: _t("Next: choose who works what") },
-        { key: "people", n: 3, title: _t("Who works what"), icon: "users", next: _t("Next: late and overtime rules") },
-        { key: "rules", n: 4, title: _t("Late and overtime rules"), icon: "sliders", next: _t("Next: holidays") },
-        { key: "holidays", n: 5, title: _t("Holidays"), icon: "calendar", next: _t("Next: time clocks") },
-        { key: "clocks", n: 6, title: _t("Time clocks"), icon: "plug", next: _t("Next: check and go live") },
-        { key: "live", n: 7, title: _t("Check and go live"), icon: "send", next: "" },
+        { key: "shifts", n: 1, group: "required", title: _t("Shifts"), icon: "clock", next: _t("Next: build the working week") },
+        { key: "weeks", n: 2, group: "required", title: _t("Working weeks"), icon: "repeat", next: _t("Next: choose who works what") },
+        { key: "people", n: 3, group: "required", title: _t("Who works what"), icon: "users", next: _t("Next: late and overtime rules") },
+        { key: "rules", n: 4, group: "required", title: _t("Late and overtime rules"), icon: "sliders", next: _t("Next: holidays") },
+        { key: "holidays", n: 5, group: "optional", title: _t("Holidays"), icon: "calendar", next: _t("Next: time clocks") },
+        { key: "clocks", n: 6, group: "optional", title: _t("Time clocks"), icon: "plug", next: _t("Next: check and go live") },
+        { key: "live", n: 7, group: "finish", title: _t("Check and go live"), icon: "send", next: "" },
     ];
 }
 
 export class SetupStudio extends Component {
     static template = "pb_workforce_setup.SetupStudio";
-    static components = { HubBackChip, StepShifts, StepWeeks, StepPeople, StepRules, StepHolidays, StepClocks, StepLive, PreviewPanel };
+    static components = { GuidedStudio, HubBackChip, StepShifts, StepWeeks, StepPeople, StepRules, StepHolidays, StepClocks, StepLive, PreviewPanel };
     static props = { "*": true };
 
     setup() {
         this.orm = useService("orm");
         this.icon = icon;
-        this.root = useRef("root");
         this.steps = stepList();
+        this.toastClose = TOAST_CLOSE;
+        this.noSkip = NO_SKIP;
         this.back = hubBack(this.props);
         this.guards = new Set();
         // the step asked for by the URL or by the door that opened us; none
@@ -74,14 +89,12 @@ export class SetupStudio extends Component {
             menuOpen: false,
             menuBusy: false,
             personId: false,
-            moving: false,
             // step 4: the screen's values, unsaved edits included (the pay
             // example on the right works them out as you type)
             rules: null,
             rulesRev: 0,
             rulesInvalid: false,
             confirming: false,
-            toast: null,
             // steps 5 and 6: the bar's one solid button, set by the step
             // ({label, icon, run, busy}) — "Confirm" until the step is done
             bars: {},
@@ -156,6 +169,21 @@ export class SetupStudio extends Component {
                 return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
             },
         };
+        // The shared shell draws the chrome and owns the current step; a move
+        // runs every step guard first (`onLeaveStep`) and `onSelect` mirrors
+        // the step here in the same tick. No step is locked, nothing is
+        // saved by the shell, no leave dialog (steps save themselves).
+        this.studio = useGuidedStudio({
+            steps: this.steps,
+            status: (key) => this.status(key),
+            initialStep: () => this.state.step,
+            scroll: "smooth",
+            arrowsMove: true,
+            onLeaveStep: () => this.runGuards(),
+            onSelect: (key) => { this.state.step = key; },
+            primary: () => this.primary(),
+            inactive: () => this.keysOff(),
+        });
         // Record the step in the action's state now, not only on a change:
         // the action service writes the URL from that state once mounted, and
         // without it a reload on `?step=weeks` loses the parameter (WS4).
@@ -167,7 +195,7 @@ export class SetupStudio extends Component {
         // it closes on Escape (focus back on its button) and on any click outside
         useEffect(() => {
             if (this.state.menuOpen) {
-                this.root.el?.querySelector(".pbws-menu-pop [aria-checked='true']")?.focus();
+                this.studio.rootEl?.querySelector(".pbws-menu-pop [aria-checked='true']")?.focus();
             }
         }, () => [this.state.menuOpen]);
         useExternalListener(window, "keydown", (ev) => this.onMenuKey(ev), { capture: true });
@@ -176,13 +204,12 @@ export class SetupStudio extends Component {
                 this.state.menuOpen = false;
             }
         }, { capture: true });
-        onWillUnmount(() => {
-            clearTimeout(this.toastTimer);
-            cancelAnimationFrame(this.toastFrame);
+        // a toast that shows while the window is resized stays above the bulk bar
+        useExternalListener(window, "resize", () => {
+            if (this.studio.state.toast) {
+                this.liftToast();
+            }
         });
-        // the toast stays centred over the working area when the window is
-        // resized while it shows (P3 report: it was placed once)
-        useExternalListener(window, "resize", () => this.followToast());
     }
 
     // ------------------------------------------------------------ the URL
@@ -219,7 +246,8 @@ export class SetupStudio extends Component {
             const data = await this.orm.call(MODEL, "load", [this.state.personId || false]);
             if (seq === this.seq) {
                 if (!this.askedStep && !this.state.data) {
-                    this.state.step = this.landingStep(data);
+                    // land without a move (no scroll, no focus), as before
+                    this.studio.state.step = this.state.step = this.landingStep(data);
                     this.props.updateActionState?.({ step: this.state.step });
                 }
                 this.state.data = data;
@@ -307,75 +335,56 @@ export class SetupStudio extends Component {
         return () => this.guards.delete(fn);
     }
 
-    async go(key) {
-        if (key === this.state.step || this.state.moving) {
-            return;
-        }
-        this.state.moving = true;
-        try {
-            for (const guard of [...this.guards]) {
-                if (!(await guard())) {
-                    return;         // a refused save stays where its sentence is
-                }
+    /** Move to a step: the shell refuses while a move is running, runs every
+     *  step guard (a refused save stays where its sentence is), then changes
+     *  the step, the URL, scrolls up and focuses the step's question. */
+    go(key) {
+        return this.studio.go(key);
+    }
+    async runGuards() {
+        for (const guard of [...this.guards]) {
+            if (!(await guard())) {
+                return false;       // a refused save stays where its sentence is
             }
-            this.state.step = key;
-            this.props.updateActionState?.({ step: key });
-            this.root.el?.scrollTo({ top: 0, behavior: this.api.motion });
-        } finally {
-            this.state.moving = false;
         }
+        return true;
     }
 
     // ------------------------------------------------------------ the toast
     /**
-     * The studio's own toast (design of record `.toast`): a dark pill at the
-     * bottom centre of the working area, just above where step 3's bulk bar
-     * sits, ~8 s, with Undo when the change can be undone. One at a time; a
-     * new one replaces the last. Used by every step instead of the web
-     * client's top-right notifications.
+     * The studio's toast (the shell's): a dark pill at the bottom of the
+     * screen, ~8 s, with Undo when the change can be undone. One at a time;
+     * a new one replaces the last. While step 3's bulk bar shows, the pill
+     * sits above it (`--pbgs-toast-bottom`, setup_studio.scss). Used by every
+     * step instead of the web client's top-right notifications.
      */
     toast(msg, opts = {}) {
-        clearTimeout(this.toastTimer);
-        const id = (this.toastSeq = (this.toastSeq || 0) + 1);
-        this.state.toast = {
-            id,
-            msg: String(msg || ""),
+        const undo = opts.undo || null;
+        this.liftToast();
+        this.studio.toast(msg, {
             kind: opts.kind || "ok",
-            undo: opts.undo || null,
-            left: this.stageCentre(),
-        };
-        this.toastTimer = setTimeout(() => {
-            if (this.state.toast && this.state.toast.id === id) {
-                this.state.toast = null;
-            }
-        }, opts.ms || TOAST_MS);
-    }
-    stageCentre() {
-        const el = this.root.el?.querySelector(".pbws-stage");
-        if (!el) {
-            return null;
-        }
-        const r = el.getBoundingClientRect();
-        return Math.round(r.left + r.width / 2);
-    }
-    followToast() {
-        if (!this.state.toast) {
-            return;
-        }
-        cancelAnimationFrame(this.toastFrame);
-        this.toastFrame = requestAnimationFrame(() => {
-            if (this.state.toast) {
-                this.state.toast.left = this.stageCentre();
-            }
+            ms: opts.ms || TOAST_MS,
+            action: undo ? { label: _t("Undo"), icon: "undo", run: () => this.onToastUndo(undo) } : null,
         });
     }
-    get toastStyle() {
-        const t = this.state.toast;
-        return t && t.left ? `left:${t.left}px` : "";
-    }
-    get toastIcon() {
-        const kind = this.state.toast?.kind;
-        return kind === "error" ? "triangleAlert" : kind === "info" ? "info" : "checkCircle";
+    /** Step 3's bulk bar sits at the bottom of the screen: the toast goes
+     *  above it. The stylesheet lifts it for a one-line bar; a bar that wraps
+     *  (narrow centre column) is measured here so the toast never covers it. */
+    liftToast() {
+        const root = this.studio.rootEl;
+        if (!root) {
+            return;
+        }
+        root.style.removeProperty("--pbgs-toast-bottom");
+        const bar = root.querySelector(".pbws-bulk");
+        if (!bar) {
+            return;
+        }
+        const base = parseFloat(getComputedStyle(root).getPropertyValue("--pbgs-toast-bottom")) || 28;
+        const need = Math.ceil(window.innerHeight - bar.getBoundingClientRect().top + 20);
+        if (need > base) {
+            root.style.setProperty("--pbgs-toast-bottom", `${need}px`);
+        }
     }
     /**
      * The ONE undo path (P6). A toast's `undo` is `{ method, args, kind }`:
@@ -383,12 +392,9 @@ export class SetupStudio extends Component {
      * left meanwhile can no longer call the server), then reloads the step on
      * screen and the studio data (rail, person panel) BEFORE saying it is
      * undone — the table never keeps showing the change it just took back.
+     * The shell has closed the toast before this runs.
      */
-    async onToastUndo() {
-        const t = this.state.toast;
-        clearTimeout(this.toastTimer);
-        this.state.toast = null;
-        const u = t?.undo;
+    async onToastUndo(u) {
         if (!u || this.undoing) {
             return;
         }
@@ -412,10 +418,6 @@ export class SetupStudio extends Component {
             // the step shows its own load error
         }
     }
-    closeToast() {
-        clearTimeout(this.toastTimer);
-        this.state.toast = null;
-    }
 
     // ------------------------------------------------------------ the "..." menu
     /** Administrators only: how the Workforce menu is arranged for this
@@ -430,7 +432,7 @@ export class SetupStudio extends Component {
             ev.preventDefault();
             ev.stopPropagation();
             this.state.menuOpen = false;
-            this.root.el?.querySelector(".pbws-menu-btn")?.focus();
+            this.studio.rootEl?.querySelector(".pbws-menu-btn")?.focus();
         }
     }
     async setGrouped(grouped) {
@@ -447,7 +449,7 @@ export class SetupStudio extends Component {
             m.grouped = await this.orm.call(MODEL, "set_workforce_menu", [grouped]);
             this.state.menuOpen = false;
             this.toast(grouped ? _t("The Workforce menu now shows grouped tabs.") : _t("The Workforce menu is back to the classic menu."));
-            this.root.el?.querySelector(".pbws-menu-btn")?.focus();
+            this.studio.rootEl?.querySelector(".pbws-menu-btn")?.focus();
         } catch (e) {
             this.toast(errorText(e), { kind: "error" });
         } finally {
@@ -480,26 +482,36 @@ export class SetupStudio extends Component {
         }
         await this.confirmFn();
     }
+    /** The bar's one solid button, as drawn: Confirm on step 4 while the rules
+     *  can change, else the step's own action, else the next step; none on
+     *  step 7. Ctrl/Cmd+Enter presses exactly that button. */
+    get primaryKind() {
+        return this.confirmShown ? "confirm" : this.bar ? "bar" : this.nextStep ? "next" : "";
+    }
+    primary() {
+        const kind = this.primaryKind;
+        if (kind === "confirm") {
+            return this.confirmRules();
+        }
+        if (kind === "bar") {
+            return this.runBar();
+        }
+        if (kind === "next") {
+            return this.go(this.nextStep.key);
+        }
+    }
+    /** The shell's keys rest while there is nothing to move through, while the
+     *  "..." menu is open and while a step's drawer or inline question is open. */
+    keysOff() {
+        return this.state.loading || !this.state.data || this.state.menuOpen
+            || Boolean(this.studio.rootEl?.querySelector('[role="dialog"], [role="alertdialog"]'));
+    }
 
     get data() { return this.state.data; }
     get current() { return this.steps.find((s) => s.key === this.state.step) || this.steps[0]; }
-    get prevStep() { return this.steps[this.current.n - 2] || null; }
     get nextStep() { return this.steps[this.current.n] || null; }
     status(key) {
         return (this.data?.steps || []).find((s) => s.key === key) || { state: "todo", text: "" };
-    }
-    get doneCount() {
-        return (this.data?.steps || []).filter((s) => s.state === "done").length;
-    }
-    get progressLine() {
-        return _t("%(done)s of %(total)s steps done", { done: this.doneCount, total: this.steps.length });
-    }
-    get progressStyle() {
-        return `width:${(this.doneCount / this.steps.length) * 100}%`;
-    }
-    stepClass(step) {
-        const st = this.status(step.key).state;
-        return `pbws-step is-${st}${step.key === this.state.step ? " is-cur" : ""}`;
     }
     get skeletonRows() { return [1, 2, 3, 4, 5, 6, 7]; }
 }

@@ -5,21 +5,25 @@
 <templates xml:space="preserve">
 
 <!-- ============================================================ the studio -->
+<!-- SHELLMOVE P3: the page chrome (top bar, rail, footer, toast, loading and error frames, the three
+     columns) is the shared shell's (pb_guided_studio); the steps, the person panel and the "..." menu stay
+     ours. The root is div.pbim.pbgs.pbws, so every pbws token and step style still applies. readonly
+     while there is no data: the top bar then shows no progress, as before. -->
 <t t-name="pb_workforce_setup.SetupStudio">
-  <div class="pbim pbws" t-ref="root">
-    <header class="pbws-top">
-      <HubBackChip back="back" tone="'light'"/>
+  <GuidedStudio studio="studio" rootClass="'pbws'" header="false" showSaved="false" skip="noSkip"
+                kbdHint="!!primaryKind" backTitles="true" loading="state.loading" state="!data" readonly="!data"
+                railLabel.translate="Setup steps" asideLabel.translate="See it on a real person"
+                asideClass="'pbgs-side--one'" toastClose="toastClose" progressClass="'pbgs-num'">
+    <t t-set-slot="back"><HubBackChip back="back" tone="'light'"/></t>
+    <t t-set-slot="crumb">
       <div class="pbws-crumb">
         <b>Workforce setup</b>
         <span t-if="data" class="pbws-crumb-co" t-esc="data.company.name"/>
       </div>
-      <span class="pbws-sp"/>
-      <div class="pbws-prog" t-if="data">
-        <b class="pbws-num" t-esc="progressLine"/>
-        <div class="pbws-bar" role="progressbar" aria-valuemin="0" t-att-aria-valuemax="steps.length" t-att-aria-valuenow="doneCount">
-          <i t-att-style="progressStyle"/>
-        </div>
-      </div>
+    </t>
+
+    <!-- the administrators' "..." menu -->
+    <t t-set-slot="top-extra">
       <div t-if="menu and menu.can_switch" class="pbws-menu">
         <button type="button" class="pbws-btn pbws-btn--sm pbws-btn--ghost pbws-menu-btn" aria-haspopup="true" t-att-aria-expanded="state.menuOpen ? 'true' : 'false'"
                 aria-label="More options" title="More options" t-on-click="toggleMenu"><t t-out="icon('ellipsis', 16)"/></button>
@@ -34,93 +38,72 @@
           <small>This changes only how the Workforce menu is arranged.</small>
         </div>
       </div>
-    </header>
+    </t>
 
-    <!-- loading skeleton -->
-    <div t-if="state.loading" class="pbws-work" aria-busy="true">
-      <div class="pbws-steps">
-        <div class="pbws-skel pbws-skel-h"/>
-        <div t-foreach="skeletonRows" t-as="r" t-key="r" class="pbws-skel-step"><span class="pbws-skel pbws-skel-dot"/><span class="pbws-skel pbws-skel-line"/></div>
+    <t t-set-slot="skeleton">
+      <!-- loading skeleton: the three columns' shapes -->
+      <div class="pbgs-steps">
+        <div class="pbgs-skel pbgs-skel-h"/>
+        <div t-foreach="skeletonRows" t-as="r" t-key="r" class="pbgs-skel-step"><span class="pbgs-skel pbgs-skel-dot"/><span class="pbgs-skel pbgs-skel-line"/></div>
       </div>
-      <div class="pbws-stage">
-        <div class="pbws-skel pbws-skel-eyebrow"/>
-        <div class="pbws-skel pbws-skel-title"/>
-        <div class="pbws-skel pbws-skel-text"/>
+      <div class="pbgs-stage">
+        <div class="pbgs-skel pbgs-skel-eyebrow"/>
+        <div class="pbgs-skel pbgs-skel-title"/>
+        <div class="pbgs-skel pbgs-skel-text"/>
         <div class="pbws-card pbws-skel-card">
           <div t-foreach="[1, 2, 3]" t-as="r" t-key="r" class="pbws-skel-row"><span class="pbws-skel pbws-skel-badge"/><span class="pbws-skel pbws-skel-bar"/></div>
         </div>
       </div>
-      <div class="pbws-card pbws-pv"><div class="pbws-pv-b"><div class="pbws-skel pbws-skel-line"/><div class="pbws-skel pbws-skel-week"/></div></div>
-    </div>
+      <div class="pbgs-side pbgs-side--one"><div class="pbws-card pbws-pv"><div class="pbws-pv-b"><div class="pbws-skel pbws-skel-line"/><div class="pbws-skel pbws-skel-week"/></div></div></div>
+    </t>
 
     <!-- load error -->
-    <div t-elif="!data" class="pbws-work pbws-work--error">
-      <div class="pbws-card pbws-fail" role="alert">
-        <span class="pbws-fail-ic" t-out="icon('triangleAlert', 22)"/>
-        <h2>The setup could not be loaded.</h2>
-        <p t-esc="state.error"/>
-        <button type="button" class="pbws-btn pbws-btn--pri" t-on-click="retry"><t t-out="icon('refresh', 16)"/>Try again</button>
-      </div>
-    </div>
-
-    <div t-else="" class="pbws-work">
-      <nav class="pbws-steps" aria-label="Setup steps">
-        <h3>Set up in this order</h3>
-        <button t-foreach="steps" t-as="step" t-key="step.key" type="button"
-                t-att-class="stepClass(step)" t-att-aria-current="step.key === state.step ? 'step' : false"
-                t-on-click="() => this.go(step.key)">
-          <span class="pbws-dot">
-            <t t-if="status(step.key).state === 'done'" t-out="icon('check', 14)"/>
-            <t t-else="" t-esc="step.n"/>
-          </span>
-          <span class="pbws-step-t"><b t-esc="step.title"/><small t-esc="status(step.key).text"/></span>
-        </button>
-      </nav>
-
-      <main class="pbws-stage">
-        <StepShifts t-if="state.step === 'shifts'" studio="api" data="data"/>
-        <StepWeeks t-elif="state.step === 'weeks'" studio="api" data="data"/>
-        <StepPeople t-elif="state.step === 'people'" studio="api" data="data"/>
-        <StepRules t-elif="state.step === 'rules' and state.rules" studio="api" data="data" rules="state.rules"/>
-        <StepHolidays t-elif="state.step === 'holidays'" studio="api" data="data"/>
-        <StepClocks t-elif="state.step === 'clocks'" studio="api" data="data"/>
-        <StepLive t-elif="state.step === 'live'" studio="api" data="data"/>
-        <div class="pbws-nav">
-          <button t-if="prevStep" type="button" class="pbws-btn pbws-btn--ghost" t-on-click="() => this.go(prevStep.key)">
-            <t t-out="icon('back', 16)"/><t t-esc="prevStep.title"/>
-          </button>
-          <span t-else=""/>
-          <button t-if="confirmShown" type="button" class="pbws-btn pbws-btn--pri" t-att-disabled="state.confirming" t-on-click="confirmRules">
-            <span t-if="state.confirming" class="pbws-spin" aria-hidden="true"/>
-            <t t-else="" t-out="icon('check', 16)"/>
-            <t t-esc="confirmLabel"/>
-          </button>
-          <button t-elif="bar" type="button" class="pbws-btn pbws-btn--pri" t-att-disabled="bar.busy" t-on-click="runBar">
-            <span t-if="bar.busy" class="pbws-spin" aria-hidden="true"/>
-            <t t-else="" t-out="icon(bar.icon || 'check', 16)"/>
-            <t t-esc="bar.label"/>
-          </button>
-          <button t-elif="nextStep" type="button" class="pbws-btn pbws-btn--pri" t-on-click="() => this.go(nextStep.key)">
-            <t t-esc="current.next"/><t t-out="icon('arrowRight', 16)"/>
-          </button>
+    <t t-set-slot="state">
+      <div class="pbgs-work pbgs-work--one">
+        <div class="pbws-card pbws-fail" role="alert">
+          <span class="pbws-fail-ic" t-out="icon('triangleAlert', 22)"/>
+          <h2>The setup could not be loaded.</h2>
+          <p t-esc="state.error"/>
+          <button type="button" class="pbws-btn pbws-btn--pri" t-on-click="retry"><t t-out="icon('refresh', 16)"/>Try again</button>
         </div>
-      </main>
-
-      <aside class="pbws-card pbws-pv" aria-label="See it on a real person">
-        <PreviewPanel studio="api" person="data.person" step="state.step" rules="state.rules || false" rulesRev="state.rulesRev"/>
-      </aside>
-    </div>
-
-    <!-- the studio toast (design of record .toast): one live region, the pill inside it -->
-    <div class="pbws-toast-slot" role="status" aria-live="polite">
-      <div t-if="state.toast" t-key="state.toast.id" t-att-class="'pbws-toast is-' + state.toast.kind" t-att-style="toastStyle">
-        <span class="pbws-toast-ic" t-out="icon(toastIcon, 16)"/>
-        <span class="pbws-toast-t" t-esc="state.toast.msg"/>
-        <button t-if="state.toast.undo" type="button" class="pbws-toast-b" t-on-click="onToastUndo"><t t-out="icon('undo', 14)"/>Undo</button>
-        <button type="button" class="pbws-toast-x" aria-label="Close" title="Close" t-on-click="closeToast"><t t-out="icon('x', 14)"/></button>
       </div>
-    </div>
-  </div>
+    </t>
+
+    <t t-set-slot="default">
+      <!-- the step being done (each step draws its own eyebrow, question and lead) -->
+      <StepShifts t-if="state.step === 'shifts'" studio="api" data="data"/>
+      <StepWeeks t-elif="state.step === 'weeks'" studio="api" data="data"/>
+      <StepPeople t-elif="state.step === 'people'" studio="api" data="data"/>
+      <StepRules t-elif="state.step === 'rules' and state.rules" studio="api" data="data" rules="state.rules"/>
+      <StepHolidays t-elif="state.step === 'holidays'" studio="api" data="data"/>
+      <StepClocks t-elif="state.step === 'clocks'" studio="api" data="data"/>
+      <StepLive t-elif="state.step === 'live'" studio="api" data="data"/>
+    </t>
+
+    <!-- the bar's one solid button: Confirm on step 4, a step's own action, or the next step -->
+    <t t-set-slot="primary">
+      <button t-if="primaryKind === 'confirm'" type="button" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.confirming" t-on-click="confirmRules">
+        <span t-if="state.confirming" class="pbws-spin" aria-hidden="true"/>
+        <t t-else="" t-out="icon('check', 16)"/>
+        <t t-esc="confirmLabel"/>
+      </button>
+      <button t-elif="primaryKind === 'bar'" type="button" class="pbgs-btn pbgs-btn--pri" t-att-disabled="bar.busy" t-on-click="runBar">
+        <span t-if="bar.busy" class="pbws-spin" aria-hidden="true"/>
+        <t t-else="" t-out="icon(bar.icon || 'check', 16)"/>
+        <t t-esc="bar.label"/>
+      </button>
+      <button t-elif="primaryKind === 'next'" type="button" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.go(nextStep.key)">
+        <t t-esc="current.next"/><t t-out="icon('arrowRight', 16)"/>
+      </button>
+    </t>
+
+    <t t-set-slot="facts">
+      <!-- the one white card on the right; the side column scrolls -->
+      <div class="pbws-card pbws-pv">
+        <PreviewPanel studio="api" person="data.person" step="state.step" rules="state.rules || false" rulesRev="state.rulesRev"/>
+      </div>
+    </t>
+  </GuidedStudio>
 </t>
 
 <!-- the Workforce "setup" lens reached by a link: hands over to the studio (P5a) -->
@@ -137,7 +120,7 @@
   <div class="pbws-q">
     <div class="pbws-q-t">
       <div class="pbws-eyebrow">Step 1 of 7</div>
-      <h1>What shifts do you run?</h1>
+      <h1 tabindex="-1">What shifts do you run?</h1>
       <p>Set each shift once. You will reuse it everywhere, so a change here updates every week and person that uses it.</p>
       <t t-if="!canEdit" t-call="pb_workforce_setup.ReadOnly"/>
     </div>
@@ -269,7 +252,7 @@
   <div class="pbws-q">
     <div class="pbws-q-t">
       <div class="pbws-eyebrow">Step 2 of 7</div>
-      <h1>What does a normal week look like?</h1>
+      <h1 tabindex="-1">What does a normal week look like?</h1>
       <p>Pick a shift below, then click or drag across the days. Add a second week when a team rotates between days and nights.</p>
       <t t-if="!canEdit" t-call="pb_workforce_setup.ReadOnly"/>
     </div>
@@ -402,7 +385,7 @@
     <div class="pbws-q">
       <div class="pbws-q-t">
         <div class="pbws-eyebrow">Step 3 of 7</div>
-        <h1>Who works which week?</h1>
+        <h1 tabindex="-1">Who works which week?</h1>
         <p>Tick people, or pick a whole team, then give them all a working week in one go. Hold Shift to tick a range.</p>
         <t t-if="!canEdit" t-call="pb_workforce_setup.ReadOnly"/>
       </div>
@@ -667,7 +650,7 @@
     <div class="pbws-q">
       <div class="pbws-q-t">
         <div class="pbws-eyebrow">Step 4 of 7</div>
-        <h1>What happens when someone is late or stays on?</h1>
+        <h1 tabindex="-1">What happens when someone is late or stays on?</h1>
         <p>Each rule is a sentence. Change the highlighted numbers and watch the example on the right change with you.</p>
         <t t-if="!canManage" t-call="pb_workforce_setup.ReadOnly"/>
       </div>
@@ -911,7 +894,7 @@
     <div class="pbws-q">
       <div class="pbws-q-t">
         <div class="pbws-eyebrow">Step 5 of 7</div>
-        <h1>Which days is the company closed?</h1>
+        <h1 tabindex="-1">Which days is the company closed?</h1>
         <p>Public holidays and company days off, on one calendar. Click any day to add or remove a company day off.</p>
         <t t-if="readOnly" t-call="pb_workforce_setup.ReadOnly"/>
       </div>
@@ -1028,7 +1011,7 @@
     <div class="pbws-q">
       <div class="pbws-q-t">
         <div class="pbws-eyebrow">Step 6 of 7</div>
-        <h1>How do people clock in?</h1>
+        <h1 tabindex="-1">How do people clock in?</h1>
         <p>See each clock and whether it is sending clock-ins. If one is not, send your IT person a ready-made setup link.</p>
         <t t-if="clk and !canEdit" t-call="pb_workforce_setup.ReadOnly"/>
       </div>
@@ -1173,7 +1156,7 @@
     <div class="pbws-q">
       <div class="pbws-q-t">
         <div class="pbws-eyebrow">Step 7 of 7</div>
-        <h1>Ready to go live?</h1>
+        <h1 tabindex="-1">Ready to go live?</h1>
         <p>Nothing reaches the roster or payroll until you press Publish. Fix anything in amber first.</p>
         <t t-if="chk and !canEdit" t-call="pb_workforce_setup.ReadOnly"/>
       </div>

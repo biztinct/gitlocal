@@ -50,7 +50,7 @@
       </div>
       <t t-slot="overlay"/>
       <div class="pbgs-toast-slot" role="status" aria-live="polite">
-        <div t-if="s.state.toast" t-key="s.state.toast.id" t-attf-class="pbgs-toast {{s.state.toast.kind ? 'is-' + s.state.toast.kind : ''}}"><span t-if="toastIcon" class="pbgs-toast-ic" t-out="icon(toastIcon,16)"/><t t-esc="s.state.toast.msg"/><button t-if="s.state.toast.action" type="button" class="pbgs-toast-b" t-on-click="() => s.toastAction()" t-esc="s.state.toast.action.label"/><button class="pbgs-toast-x" aria-label="Close" t-att-title="toastCloseTitle" t-on-click="() => s.closeToast()"><t t-out="icon('x', toastCloseSize)"/></button></div>
+        <div t-if="s.state.toast" t-key="s.state.toast.id" t-attf-class="pbgs-toast {{s.state.toast.kind ? 'is-' + s.state.toast.kind : ''}}"><span t-if="toastIcon" class="pbgs-toast-ic" t-out="icon(toastIcon,16)"/><t t-esc="s.state.toast.msg"/><button t-if="s.state.toast.action" type="button" class="pbgs-toast-b" t-on-click="() => s.toastAction()"><t t-if="s.state.toast.action.icon" t-out="icon(s.state.toast.action.icon,14)"/><t t-esc="s.state.toast.action.label"/></button><button class="pbgs-toast-x" aria-label="Close" t-att-title="toastCloseTitle" t-on-click="() => s.closeToast()"><t t-out="icon('x', toastCloseSize)"/></button></div>
       </div>
       <div t-if="s.state.dialog" class="pbgs-scrim" t-on-click.self="onScrim"><section role="alertdialog" aria-modal="true" aria-labelledby="pbgs-dlg-t" class="pbgs-dlg">
         <h2 id="pbgs-dlg-t" t-esc="s.state.dialog.title"/><p t-esc="s.state.dialog.line"/>
