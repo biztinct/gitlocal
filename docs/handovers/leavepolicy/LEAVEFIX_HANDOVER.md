@@ -138,3 +138,36 @@ write metadata); no new ERROR/Traceback after the start; sites answer 200. No br
 Commits; test counts before/after with any non-baseline failure named; the parity result (T3) and the rize
 before/after table comparison; every deviation from this handover and why; tests whose expected text you changed;
 release result line; anything the owner must decide, in plain non-technical English.
+
+## 7. ADDENDUM 2026-12-01 (owner ruling, supersedes Part A's "look only" and the "no ACL change" non-goal)
+
+Owner: "HR managers should also be able to change leave policies." Ruling A15 is now: an `hr.group_hr_manager`
+user may do everything in the Leave policies studio that a Time Off administrator may do — create, edit a draft,
+publish, Change from a date, set Ends on, delete a draft — and NOTHING else new.
+
+Exact widening (verified at `994392552`, `pb_timeoff/models/rize_policy.py`):
+- Add `HR_MANAGER = 'hr.group_hr_manager'` and a second gate `_policy_editor(env)`: superuser, `MANAGER` or
+  `HR_MANAGER`; else `AccessError` "Only an HR manager or a leave administrator can change leave policies."
+- Replace `_manager` by `_policy_editor` ONLY in: edition `write` (:205), `create` (:216), `unlink` (:222),
+  `action_new_edition` (:237), `action_publish` (:244); rule `create` (:713), `write` (:720), `unlink` (:728).
+- Every other `_manager` call stays: `_seed_rize_policy`, `_bind_policy_types`, all `post_*`, `assess_exit`,
+  `post_exit_settlement`, the classes at :769-:874, `action_record_policy_exception`, `action_execute`, and the
+  `groups=MANAGER` fields. If `action_publish` (or `copy`) internally calls a `_manager`-gated helper, do not widen
+  the helper for direct callers: restructure so the publish path works for an HR manager while a direct call by an
+  HR manager is still refused, and describe what you did in the report.
+- `pb_timeoff/security/policy/ir.model.access.csv`: two new rows, `hr.group_hr_manager` 1,1,1,1 on edition and on
+  rule. `pb_timeoff/security/rize_policy_security.xml`: add `hr.group_hr_manager` to `policy_edition_manager_rule`
+  and `policy_rule_manager_rule` (check `noupdate`: the change must actually land on upgrade in all five databases;
+  verify on the server after release by reading the rule's groups). Company boundary rules unchanged.
+- `pb_leave_setup/models/policy_studio.py:36-37` `_can_manage` includes `hr.group_hr_manager`;
+  `leave_setup.py:348` `manage_policies` likewise (drop the separate `see_policies` key if nothing else needs it);
+  palette entry and any action/menu groups likewise. Check `pb_timeoff` depends on `hr` (for the group xmlid).
+- Tests replace T6: an HR-manager-only user (no Time Off group) can create, save every step, publish, start a
+  change, publish it (previous version ends the day before), set an end date and delete a draft through the studio
+  methods; the same user is refused by `post_annual_credit`, `post_opening_balance`, `post_rollover`, `assess_exit`,
+  `action_execute` and cannot read or write the `groups=MANAGER` fields; a plain internal user is still refused
+  everything and still sees only live policies; another company's policies stay invisible to the HR manager.
+
+The worktree contains UNCOMMITTED part-done edits from a stopped earlier run (six files; `git diff`). Review them
+against this handover INCLUDING this addendum: keep what is right, fix or discard the rest. The three `pre_*.log`
+files are that run's baseline logs: reuse if complete, else regenerate; never commit them.
