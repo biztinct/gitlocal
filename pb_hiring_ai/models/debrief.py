@@ -392,9 +392,10 @@ class PbHiringDebrief(models.AbstractModel):
             name = (emp.name or '').strip()
             for n in [name] + _name_parts(name):
                 hidden.setdefault(n, labels[emp.id])
-        for user in (req.recruiter_id, req.requested_by_id, req.asked_employee_id,
-                     req.reporting_manager_id if 'reporting_manager_id' in req._fields else False):
-            name = (user.name or '').strip() if user else ''
+        # NOT `user`: `_()` reads a local of that name as the user id (RF27)
+        for person in (req.recruiter_id, req.requested_by_id, req.asked_employee_id,
+                       req.reporting_manager_id if 'reporting_manager_id' in req._fields else False):
+            name = (person.name or '').strip() if person else ''
             if name:
                 hidden.setdefault(name, 'a colleague')
         hidden = {k: v for k, v in hidden.items() if k}
@@ -476,11 +477,11 @@ class PbHiringDebrief(models.AbstractModel):
                 iv.round_no or 1, ' (first %s minutes)' % minutes if cut else '', _quote(body)))
             transcripts.append({'interview_id': iv.id, 'used': True, 'cut': cut,
                                 'minutes': minutes if cut else 0})
-        user = ('Candidate: the candidate. Role: %s.\n\n%s' % (
+        asked = ('Candidate: the candidate. Role: %s.\n\n%s' % (
             clean(req.title or app.job_id.name or ''), '\n\n'.join(parts))).strip()
         messages = [
             {'role': 'system', 'content': SYSTEM % {'language': LANG_WORDS.get(lang, 'English')}},
-            {'role': 'user', 'content': user},
+            {'role': 'user', 'content': asked},
         ]
         n_cards = len(sources)
         n_notes = len([s for s in sources
