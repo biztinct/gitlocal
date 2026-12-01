@@ -210,3 +210,38 @@ on all five DBs.
 6. Deviations; strings you were unsure of.
 7. New gotchas (appended to RFIT_LEDGER as RF…) and what F3/F4 need to know (verbs,
    payload keys, card keys).
+
+---
+
+## Addendum 2026-12-01 (after the F1 report) — binding, part of scope
+
+F1 is live (pb_hiring 19.0.2.24.0, all five DBs). Read RF1–RF9 in RFIT_LEDGER. In
+particular: the lock bypass is the server-only context variable `lock_skipped()` (never
+a context key); referrals need a final job description (RF9) — fixtures must make one.
+
+### 6. Three F1 leftovers to close in this phase
+
+a. **Move referral credit — give it a button.** The verb `referral_credit` exists and is
+   tested but has no screen control. On the candidate drawer's source line, when the
+   candidate has more than one referral claim and the user is a Talent lead, show
+   "Change who gets the credit" → a small sheet listing the claims (who, when), pick
+   one, reason required, Save with Undo. Recruiters see the line read-only.
+b. **Interview steps when sending a request in from the app.** Send-in now needs at
+   least one interview step. When the in-app send-in is refused for that reason, the
+   refusal must carry a one-click way forward: an inline "Add interview steps" control
+   on the role's Details tab (the same three "what each discussion is about" inputs the
+   emailed page has, saved through `_save_focus`), focused automatically. No dead-end.
+c. **Stale "Outcome to log" chip.** After the "How did the interview go?" dialog records
+   a result and re-runs the move, the card can still show "Outcome to log" until a
+   reload. Make the dialog's success path refresh that card's data before the toast.
+
+Tests 16–18: (16) credit sheet verb path as a Talent lead moves credit with a reason and
+is refused for a recruiter; (17) the Details-tab steps control saves steps and send-in
+then passes; (18) a JS-free server check that the move answer after a recorded outcome
+carries the refreshed card facts (no pending-outcome flag).
+
+Verify V4 in Chrome: drag a demo candidate with a past interview, answer in the dialog,
+and confirm the card shows no "Outcome to log" without reloading.
+
+Suite baseline to compare against (new code, rize copy): 19 failed + 1 error
+pre-existing, of 562.
