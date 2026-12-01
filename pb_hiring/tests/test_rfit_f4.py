@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""RFIT F4 — the two defects the four-country walk found.
+"""RFIT F4 — the defects the four-country walk found (tests 1-4).
 
 1. A role's three moments (named at creation, sent in, opened) each mailed
    the recruiter "a role is yours to recruit" and the talent lead "a new role
@@ -97,3 +97,31 @@ class TestF4ToldOnce(F3Case):
         self.assertIn('Số lượng cần tuyển: 1', mail.body_html)
         self.assertNotIn('{{', mail.body_html)
         self.assertNotIn('odoo', (mail.subject + mail.body_html).lower())
+
+
+@tagged('post_install', '-at_install', 'rfit_f4')
+class TestF4Brand(F3Case):
+    """REC-005: the talent lead saves the company story; nobody else gains anything."""
+
+    def test_04_the_talent_lead_saves_the_company_story_and_nothing_more(self):
+        from odoo.exceptions import AccessError, UserError
+        co = self.co.with_user(self.lead)
+        co.write({'pb_hiring_why': 'F4: farms that pay on time.', 'pb_hiring_brand': 'F4 Brand'})
+        self.assertEqual(self.co.pb_hiring_why, 'F4: farms that pay on time.')
+        # any other company field still follows the ordinary rights
+        with self.assertRaises(AccessError):
+            co.write({'pb_hiring_why': 'x', 'name': 'F4 renamed'})
+        # a recruiter and a manager gain nothing
+        for user in (self.recruiter, self.boss_user):
+            with self.assertRaises(AccessError):
+                self.co.with_user(user).write({'pb_hiring_why': 'not theirs'})
+        # another company is never written
+        other = self.env['res.company'].create({'name': 'F4 Other'})
+        with self.assertRaises(AccessError):
+            other.with_user(self.lead).write({'pb_hiring_why': 'x'})
+        # the approver must work here
+        outsider = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'F4 Outsider', 'login': 'f4.outsider@example.com',
+            'company_id': other.id, 'company_ids': [(6, 0, [other.id])]})
+        with self.assertRaises(UserError):
+            co.write({'pb_mr_approver_id': outsider.id})
