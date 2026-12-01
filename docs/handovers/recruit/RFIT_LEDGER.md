@@ -476,3 +476,20 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
   needs Rize to set up 7 / Needs something from Rize 8 / Not built 0; was 8/22/5) and client pack
   written. Live rize untouched (counts before = after). Copy, its filestore, the F3 leftover
   filestore and /tmp/rfit_* removed. Gotchas RF28-RF39.
+- **F4b RF38 + dark filter panel** — LIVE ×5 2026-12-01 08:47 UTC: pb_hiring 19.0.2.29.0
+  (pbrel-20261201-084409-80518, risky, nightly backups, RESULT OK, 169 s down). Commits
+  `88b90892b` (RF38 + test 5), `26ebf7d0f` (filter panel dark tokens under `.pbhr`), `24c81a304`
+  (ledger). Rehearsal on fresh rize copies, same state: new code 25 failed + 5 errors of 609, old
+  code 25 + 3 of 608 — identical set apart from the two layout-only icon-registry tests; rfit_f4
+  5/5. Walk re-run on the copy with the released code: 187 checks, 0 failed (the brand save now
+  passes). Chrome: copy as DEMO Talent Lead — "Expects 1,000 INR / IDR / SGD" (evidence 11-*),
+  dark filter panel (12-*); payobook.com QA session read-only — a VND candidate still reads
+  "5,000,000 VND", console clean, no demo data touched. Copies and /tmp/rfit_* removed; live rize
+  counts unchanged (4/4/0/0/0/0/4/32).
+- **RF40 (F4b) Administrator-only screens for Rize's list** (read 1 Dec on payobook.com, QA
+  session): Settings is locked for a talent lead. Head of HR for offers = Settings › Workflows ›
+  Approval Matrix › People & backups (the step is called "HR lead"); outgoing mail = Settings ›
+  System › Outgoing email › Outgoing email server; calendar app = Settings › Integrations ›
+  Calendars › Calendar providers; login language = Access Studio › People & assignments › the
+  person › Language. No screen found for connecting an AI service or for the papers deadline days
+  (`pb_hiring.doc_deadline_days`, default 2 working days). The client pack says "send us" for these.
