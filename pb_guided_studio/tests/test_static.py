@@ -112,3 +112,14 @@ class TestGuidedStudioStatic(TransactionCase):
                 self.assertEqual(sorted(re.findall(r'%\(\w+\)s', msgid)), sorted(re.findall(r'%\(\w+\)s', msgstr)),
                                  '%s: %s' % (lang, msgid))
                 self.assertNotRegex(msgstr, r'(?i)\bodoo\b')
+
+    def test_27_current_step_keeps_its_indigo_number(self):
+        """SHELLMOVE P3 §0: the current step's dot always shows its number on indigo; the done tick and the
+        warn triangle (and their colours) are for the steps that are not current."""
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        dot = re.search(r'<span class="pbgs-dot">(.*?)</span>', xml, re.S)[1]
+        self.assertTrue(dot.startswith('<t t-if="s.state.step === step.key" t-esc="dot(step, step_index)"/>'), dot)
+        scss = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        cur = scss.index('.pbgs-step.is-cur .pbgs-dot {')
+        self.assertGreater(cur, scss.index('.pbgs-step.is-done .pbgs-dot {'))
+        self.assertGreater(cur, scss.index('.pbgs-step.is-warn .pbgs-dot {'))

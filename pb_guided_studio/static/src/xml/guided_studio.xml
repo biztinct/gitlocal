@@ -27,7 +27,7 @@
             <button t-attf-class="pbgs-step is-{{status.state}} {{s.state.step === step.key ? 'is-cur' : ''}}"
                     t-att-aria-current="s.state.step === step.key ? 'step' : false" t-att-disabled="s.locked(step.key) or s.state.moving"
                     t-att-title="s.locked(step.key) ? step.lockHint : false" t-on-click="() => s.go(step.key)">
-              <span class="pbgs-dot"><t t-if="status.state === 'warn'" t-out="icon('triangleAlert',14)"/><t t-elif="status.state === 'done'" t-out="icon('check',14)"/><t t-else="" t-esc="dot(step, step_index)"/></span>
+              <span class="pbgs-dot"><t t-if="s.state.step === step.key" t-esc="dot(step, step_index)"/><t t-elif="status.state === 'warn'" t-out="icon('triangleAlert',14)"/><t t-elif="status.state === 'done'" t-out="icon('check',14)"/><t t-else="" t-esc="dot(step, step_index)"/></span>
               <span class="pbgs-step-t"><b t-esc="step.title"/><small t-esc="status.text"/></span>
             </button>
           </t>

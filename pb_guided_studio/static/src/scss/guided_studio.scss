@@ -107,9 +107,11 @@
         transition: background .25s, color .25s;
     }
     .pbgs-dot svg { width: 14px; height: 14px; stroke-width: 3; }
-    .pbgs-step.is-cur .pbgs-dot { background: var(--pbgs-p); color: #fff; }
     .pbgs-step.is-done .pbgs-dot { background: var(--pbgs-ok-soft); color: var(--pbgs-ok); }
     .pbgs-step.is-warn .pbgs-dot { background: var(--pbgs-warn-soft); color: var(--pbgs-warn); }
+    // The current step always shows its number on indigo, whatever its state (after the
+    // done / warn rules, same weight: the later rule wins). The template prints the number.
+    .pbgs-step.is-cur .pbgs-dot { background: var(--pbgs-p); color: #fff; }
     .pbgs-step-t { min-width: 0; }
     .pbgs-step b { display: block; font-weight: 600; font-size: 13.5px; }
     .pbgs-step small { display: block; color: var(--pbgs-muted); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
