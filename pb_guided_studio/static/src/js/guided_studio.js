@@ -55,7 +55,13 @@ export function useGuidedStudio(options) {
         canGo: key => steps.some(s => s.key === key) && !studio.locked(key),
         async go(key, opts = {}) {
             const step = steps.find(s => s.key === key);
-            if (!step || key === state.step || studio.locked(key) || state.moving) return;
+            if (!step || studio.locked(key) || state.moving) return;
+            if (key === state.step) {
+                // Choosing the step already shown does not move; a host that keeps its own
+                // bookkeeping (onSelect) still hears about it.
+                options.onSelect?.(key, key);
+                return;
+            }
             state.moving = true;
             try {
                 if (await options.onLeaveStep?.(state.step) === false) return;
@@ -66,7 +72,10 @@ export function useGuidedStudio(options) {
         },
         /** Scroll and focus happen after OWL has patched (effect below), not from a bare rAF (S123). */
         select(key, opts = {}) {
+            const from = state.step;
             state.step = key;
+            // A host mirroring the step in its own state does it here, in the same tick (one render).
+            options.onSelect?.(key, from);
             owner.props.updateActionState?.({step:key});
             focusField = opts.focus || "";
             state.turn++;
@@ -101,15 +110,17 @@ export function useGuidedStudio(options) {
             studio.closeToast();
             shown?.action?.run?.();
         },
-        /** confirm(title, line, label) or confirm({title, line, ok, cancel, safe: "ok"|"cancel", scrimCancels}).
+        /** confirm(title, line, label) or confirm({title, line, ok, cancel, safe: "ok"|"cancel", scrimCancels, align}).
          *  Without `safe` the old look stays: Cancel (plain, focused) then the ok label (primary).
-         *  With `safe` that button is the primary and takes focus; the primary is always on the right. */
+         *  With `safe` that button is the primary and takes focus; the primary is always on the right.
+         *  `align: "end"` keeps both buttons together on the right (default: spread to both sides). */
         confirm(title, line, label) {
             const ask = title && typeof title === "object" ? title : {title, line, ok: label};
             answer?.(false);
             returnFocus = document.activeElement;
             state.dialog = {title: ask.title, line: ask.line || "", ok: ask.ok || "", cancel: ask.cancel || "",
-                safe: ["ok", "cancel"].includes(ask.safe) ? ask.safe : "", scrimCancels: Boolean(ask.scrimCancels)};
+                safe: ["ok", "cancel"].includes(ask.safe) ? ask.safe : "", scrimCancels: Boolean(ask.scrimCancels),
+                align: ask.align === "end" ? "end" : ""};
             return new Promise(resolve => { answer = resolve; });
         },
         closeDialog(ok) {
@@ -148,6 +159,8 @@ export function useGuidedStudio(options) {
         beforeUnload: ev => {
             if (options.dirty?.()) { ev.preventDefault(); ev.returnValue = ""; }
         }});
+    // `capture: true` takes the keys before the screen's own controls see them (a control that answers
+    // Enter itself does not swallow Ctrl+Enter), and Esc on the in-page dialog stops there.
     useExternalListener(window, "keydown", ev => {
         if (ev.defaultPrevented || ev.repeat || options.inactive?.()) return;
         // D3: keys typed in another screen's dialog are not ours. Nothing focused (body) still counts as ours.
@@ -155,7 +168,11 @@ export function useGuidedStudio(options) {
         const target = ev.target;
         if (!root || (target !== document.body && target !== document.documentElement && !root.contains(target))) return;
         if (state.dialog) {
-            if (ev.key === "Escape") { ev.preventDefault(); studio.closeDialog(false); }
+            if (ev.key === "Escape") {
+                ev.preventDefault();
+                if (options.capture) ev.stopPropagation();
+                studio.closeDialog(false);
+            }
             if (ev.key === "Tab") {
                 const buttons=root.querySelectorAll('[role="alertdialog"] button:enabled');
                 const first=buttons[0],last=buttons[buttons.length-1];
@@ -170,7 +187,7 @@ export function useGuidedStudio(options) {
         } else if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
             ev.preventDefault(); studio.primary();
         }
-    });
+    }, {capture: Boolean(options.capture)});
     onWillDestroy(() => {
         destroyed = true;
         timers.forEach(clearTimeout);
@@ -183,7 +200,7 @@ export class GuidedStudio extends Component {
     static template = "pb_guided_studio.Studio";
     static props = ["studio", "crumbs?", "backLabel?", "chip?", "readonly?", "readonlyAction?", "loading?", "slots?", "nextDisabled?",
         "rootClass?", "header?", "showSaved?", "skip?", "kbdHint?", "backTitles?", "groups?", "railLabel?", "asideLabel?",
-        "railCoach?", "asideCoach?", "asideClass?", "state?"];
+        "railCoach?", "asideCoach?", "asideClass?", "state?", "footer?", "toastClose?", "progressClass?"];
     icon = gsIcon;
     setup() {
         const ref = useRef("root");
@@ -223,5 +240,8 @@ export class GuidedStudio extends Component {
     }
     get primaryShown() { return this.has("primary") || this.s.index < this.s.steps.length - 1; }
     get toastIcon() { return TOAST_ICONS[this.s.state.toast?.kind] || ""; }
+    /** `toastClose: {size, title}`: the close icon's size (default 16) and a "Close" tooltip (default none). */
+    get toastCloseSize() { return this.props.toastClose?.size || 16; }
+    get toastCloseTitle() { return this.props.toastClose?.title ? _t("Close") : false; }
     onScrim() { if (this.s.state.dialog?.scrimCancels) this.s.closeDialog(false); }
 }

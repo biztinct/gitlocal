@@ -11,7 +11,7 @@
         <span class="pbgs-sp"/>
         <t t-if="!props.loading and !props.readonly">
           <span t-if="props.showSaved !== false" t-attf-class="pbgs-saved is-{{s.state.saved}}" aria-live="polite"><t t-if="s.state.saved === 'saved'" t-out="icon('check',14)"/><t t-esc="saved"/></span>
-          <div class="pbgs-prog"><b t-esc="progress"/><div class="pbgs-bar" role="progressbar" aria-valuemin="0" t-att-aria-valuemax="s.steps.length" t-att-aria-valuenow="s.count" t-att-aria-valuetext="progress"><i t-att-style="'width:'+s.count/s.steps.length*100+'%'"/></div></div>
+          <div class="pbgs-prog"><b t-att-class="props.progressClass" t-esc="progress"/><div class="pbgs-bar" role="progressbar" aria-valuemin="0" t-att-aria-valuemax="s.steps.length" t-att-aria-valuenow="s.count" t-att-aria-valuetext="progress"><i t-att-style="'width:'+s.count/s.steps.length*100+'%'"/></div></div>
           <button t-if="skip.show" class="pbgs-btn pbgs-btn--sm" t-att-disabled="skip.disabled" t-att-title="skip.title" t-on-click="() => s.skipToEnd()"><t t-out="icon('zap')"/>Skip to the end</button>
         </t>
         <t t-slot="top-extra"/>
@@ -37,7 +37,7 @@
             <div t-if="props.header !== false" class="pbgs-q"><div class="pbgs-eyebrow" t-esc="eyebrow"/><h1 tabindex="-1" t-esc="props.readonly ? s.current.title : s.current.heading"/><p t-if="!props.readonly" t-esc="s.current.lead"/></div>
             <t t-slot="default"/>
           </div>
-          <div class="pbgs-nav">
+          <div t-if="props.footer !== false" class="pbgs-nav">
             <button t-if="s.index" class="pbgs-btn pbgs-btn--ghost" t-on-click="() => s.back()"><t t-out="icon('back')"/><t t-if="props.backTitles" t-esc="s.steps[s.index-1].title"/><t t-else="">Back</t></button><span t-else=""/>
             <span t-if="props.kbdHint and primaryShown" class="pbgs-nav-k" aria-hidden="true" t-translation="off"><span class="pbgs-kbd">Ctrl</span><span class="pbgs-kbd">Enter</span></span>
             <t t-if="has('primary')"><t t-slot="primary"/></t>
@@ -50,11 +50,11 @@
       </div>
       <t t-slot="overlay"/>
       <div class="pbgs-toast-slot" role="status" aria-live="polite">
-        <div t-if="s.state.toast" t-key="s.state.toast.id" t-attf-class="pbgs-toast {{s.state.toast.kind ? 'is-' + s.state.toast.kind : ''}}"><span t-if="toastIcon" class="pbgs-toast-ic" t-out="icon(toastIcon,16)"/><t t-esc="s.state.toast.msg"/><button t-if="s.state.toast.action" type="button" class="pbgs-toast-b" t-on-click="() => s.toastAction()" t-esc="s.state.toast.action.label"/><button class="pbgs-toast-x" aria-label="Close" t-on-click="() => s.closeToast()"><t t-out="icon('x')"/></button></div>
+        <div t-if="s.state.toast" t-key="s.state.toast.id" t-attf-class="pbgs-toast {{s.state.toast.kind ? 'is-' + s.state.toast.kind : ''}}"><span t-if="toastIcon" class="pbgs-toast-ic" t-out="icon(toastIcon,16)"/><t t-esc="s.state.toast.msg"/><button t-if="s.state.toast.action" type="button" class="pbgs-toast-b" t-on-click="() => s.toastAction()" t-esc="s.state.toast.action.label"/><button class="pbgs-toast-x" aria-label="Close" t-att-title="toastCloseTitle" t-on-click="() => s.closeToast()"><t t-out="icon('x', toastCloseSize)"/></button></div>
       </div>
       <div t-if="s.state.dialog" class="pbgs-scrim" t-on-click.self="onScrim"><section role="alertdialog" aria-modal="true" aria-labelledby="pbgs-dlg-t" class="pbgs-dlg">
         <h2 id="pbgs-dlg-t" t-esc="s.state.dialog.title"/><p t-esc="s.state.dialog.line"/>
-        <div class="pbgs-nav">
+        <div t-att-class="s.state.dialog.align === 'end' ? 'pbgs-dlg-b' : 'pbgs-nav'">
           <t t-if="s.state.dialog.safe === 'cancel'">
             <button class="pbgs-btn" t-on-click="() => s.closeDialog(true)" t-esc="s.state.dialog.ok"/>
             <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => s.closeDialog(false)"><t t-if="s.state.dialog.cancel" t-esc="s.state.dialog.cancel"/><t t-else="">Cancel</t></button>
