@@ -323,3 +323,23 @@ def hiring_team(user):
     """Recruiter, Talent lead or Head of hiring."""
     return bool(user) and any(user.has_group(g) for g in
                               (GROUP_USER, GROUP_MANAGER, GROUP_ADMIN))
+
+
+def fill_office_clocks(env):
+    """RFIT F3 C3 (RF18): a country line with no office time zone gets its
+    country's default (`default_tz`, the table F2's seed used). A line that
+    has one is never touched. Returns (lines given a clock, lines left
+    without one)."""
+    Rule = env['pb.hiring.country.rule'].sudo().with_context(active_test=False)
+    given = left = 0
+    valid = None
+    for rule in Rule.search([('tz', '=', False), ('country_id', '!=', False)]):
+        if valid is None:
+            valid = {k for k, _v in rule._fields['tz']._description_selection(env)}
+        tz = default_tz(rule.country_id, rule.company_id)
+        if tz and tz in valid:
+            rule.write({'tz': tz})
+            given += 1
+        else:
+            left += 1
+    return given, left
