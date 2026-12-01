@@ -3899,6 +3899,7 @@ msgid "Record the decision"
 msgstr "Ghi lại quyết định"
 
 #. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__not_this_time
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
@@ -6238,6 +6239,7 @@ msgid "Stage"
 msgstr "Giai đoạn"
 
 #. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__waiting
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
 #: code:addons/pb_hiring/static/src/js/hiring_p8.js:0
@@ -17972,6 +17974,7 @@ msgid "Being written"
 msgstr "Đang được viết"
 
 #. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__agreed
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__state__hr_ok
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__request_state__agreed
 #. odoo-python
@@ -19967,6 +19970,7 @@ msgid "Nobody matches these filters"
 msgstr "Không có ai khớp bộ lọc"
 
 #. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__none
 #. odoo-python
 #: code:addons/pb_hiring/models/filters_w3.py:0
 #. odoo-javascript
@@ -22323,3 +22327,429 @@ msgstr "Chuyên viên tuyển dụng: %s"
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Talent lead: %s"
 msgstr "Trưởng nhóm tuyển dụng: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "An opinion is late (talent lead)"
+msgstr "Nhận xét bị trễ (trưởng nhóm tuyển dụng)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A panellist cannot be reminded"
+msgstr "Không thể nhắc người phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a role lands on a recruiter’s desk."
+msgstr "Khi một vị trí được giao cho chuyên viên tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a manager is asked for the hiring request, and each reminder."
+msgstr "Khi người quản lý được đề nghị lập yêu cầu tuyển dụng, và mỗi lần nhắc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the manager sends the request in."
+msgstr "Khi người quản lý gửi yêu cầu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the request is agreed."
+msgstr "Khi yêu cầu được duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a request asks for more than the budget, once per figure."
+msgstr "Khi một yêu cầu vượt ngân sách, một lần cho mỗi con số."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a colleague refers somebody for a role."
+msgstr "Khi một đồng nghiệp giới thiệu ai đó cho một vị trí."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a role opens to referrals (a switch)."
+msgstr "Khi một vị trí mở cho giới thiệu (có công tắc bật/tắt)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When an interview is arranged, to each panellist, with their scorecard link."
+msgstr "Khi buổi phỏng vấn được sắp xếp, gửi từng người phỏng vấn, kèm đường dẫn phiếu đánh giá."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When an interview is arranged, to the recruiter."
+msgstr "Khi buổi phỏng vấn được sắp xếp, gửi chuyên viên tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When an interview ends, to each panellist."
+msgstr "Khi buổi phỏng vấn kết thúc, gửi từng người phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Once a day while a panellist’s opinion is late."
+msgstr "Mỗi ngày một lần khi nhận xét của người phỏng vấn bị trễ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a late opinion has been chased and is still missing."
+msgstr "Khi nhận xét trễ đã được nhắc mà vẫn chưa có."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a late panellist has no email address, once per interview."
+msgstr "Khi người phỏng vấn trễ hạn không có email, một lần cho mỗi buổi phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a candidate’s papers are late, to the talent lead."
+msgstr "Khi giấy tờ của ứng viên bị trễ, gửi trưởng nhóm tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the candidate accepts or turns the offer down."
+msgstr "Khi ứng viên đồng ý hoặc từ chối thư mời nhận việc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the signed offer is recorded."
+msgstr "Khi thư mời đã ký được ghi nhận."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the manager is asked to name a buddy."
+msgstr "Khi người quản lý được đề nghị chọn người đồng hành."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A week before the joining date: still on?"
+msgstr "Một tuần trước ngày vào làm: vẫn như dự kiến?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When somebody is confirmed as joined, to their manager."
+msgstr "Khi xác nhận một người đã vào làm, gửi người quản lý của họ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a recruiter shares parts of a candidate with a colleague."
+msgstr "Khi chuyên viên tuyển dụng chia sẻ một phần hồ sơ ứng viên với đồng nghiệp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who reads it"
+msgstr "người đọc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "how many"
+msgstr "số lượng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "wanted by"
+msgstr "cần trước ngày"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who it is for"
+msgstr "tuyển cho ai"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who asked"
+msgstr "người đề nghị"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the message with the ask"
+msgstr "lời nhắn kèm theo"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "reminder number (subject)"
+msgstr "số lần nhắc (tiêu đề)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the reminder line"
+msgstr "dòng nhắc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who sent it in"
+msgstr "người gửi yêu cầu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the budget line"
+msgstr "dòng ngân sách"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the amount asked for"
+msgstr "số tiền đề nghị"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the budget"
+msgstr "ngân sách"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "what the budget is"
+msgstr "loại ngân sách"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "over by"
+msgstr "vượt bao nhiêu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the currency"
+msgstr "tiền tệ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who else was told"
+msgstr "những ai cũng được báo"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who referred them"
+msgstr "người giới thiệu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "their note"
+msgstr "ghi chú của họ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the agenda"
+msgstr "chương trình"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the round"
+msgstr "vòng phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the panellist"
+msgstr "người phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "their answer"
+msgstr "câu trả lời của họ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "their comment"
+msgstr "nhận xét của họ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who shared it"
+msgstr "người chia sẻ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "what they can see"
+msgstr "những gì họ được xem"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "This screen is for the hiring team."
+msgstr "Màn hình này dành cho đội ngũ tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "%(n)s candidate emails, %(s)s to your own people, in every language."
+msgstr "%(n)s email gửi ứng viên, %(s)s email gửi người trong công ty, đủ mọi ngôn ngữ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "%(n)s candidate emails, %(s)s to your own people · %(m)s language versions missing"
+msgstr "%(n)s email gửi ứng viên, %(s)s email gửi người trong công ty · thiếu %(m)s bản ngôn ngữ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "The email needs a subject and some words."
+msgstr "Email cần có tiêu đề và nội dung."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Nobody can remind %s"
+msgstr "Không ai có thể nhắc %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "%(who)s interviewed %(candidate)s and has no email address, so no reminder can reach them. Ask them in person, or add their work email on their employee record. You can also enter the opinion for them."
+msgstr "%(who)s đã phỏng vấn %(candidate)s nhưng không có địa chỉ email, nên không lời nhắc nào đến được với họ. Hãy hỏi trực tiếp, hoặc thêm email công việc vào hồ sơ nhân viên của họ. Bạn cũng có thể nhập nhận xét thay họ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__audience__candidate
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "To candidates"
+msgstr "Gửi ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__audience__staff
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "To your own people"
+msgstr "Gửi người trong công ty"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_template__audience
+msgid "Goes to"
+msgstr "Gửi tới"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__pb_noemail_told_at
+msgid "Talent lead told: a panellist has no email"
+msgstr "Đã báo trưởng nhóm tuyển dụng: người phỏng vấn không có email"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__objected
+msgid "Objected"
+msgstr "Phản đối"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__signoff_state
+msgid "Sign-off"
+msgstr "Ý kiến duyệt"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__received
+msgid "Received"
+msgstr "Đã nhận"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__in_progress
+msgid "Being looked at"
+msgstr "Đang được xem xét"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__hired
+msgid "Joined us"
+msgstr "Đã vào làm"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__later_claim
+msgid "Already put forward — recorded"
+msgstr "Đã được giới thiệu trước đó — đã ghi nhận"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p8.js:0
+msgid "No %s version yet — English is sent"
+msgstr "Chưa có bản %s — đang gửi bản tiếng Anh"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "emails"
+msgstr "email"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Every email Hiring sends, in the reader's own language: candidates get the one they applied in, your own people the one on their login. Click an email to change its words in"
+msgstr "Mọi email từ Tuyển dụng đều bằng ngôn ngữ của người đọc: ứng viên nhận ngôn ngữ họ đã dùng khi ứng tuyển, người trong công ty nhận ngôn ngữ trong tài khoản của họ. Bấm vào một email để sửa nội dung bằng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid ". A missing language sends English."
+msgstr ". Ngôn ngữ nào còn thiếu sẽ gửi bản tiếng Anh."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Nothing to a candidate is sent until \"Email candidates from here\" is on, under Switches."
+msgstr "Không có gì được gửi tới ứng viên cho đến khi bật \"Gửi email cho ứng viên từ đây\" trong mục Công tắc."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "To agencies"
+msgstr "Gửi đơn vị tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "· English · the administrator's"
+msgstr "· Tiếng Anh · do quản trị viên phụ trách"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "version yet, so these colleagues get the English one. Write it here and press Save."
+msgstr "— chưa có bản này, nên các đồng nghiệp này sẽ nhận bản tiếng Anh. Hãy viết ở đây rồi bấm Lưu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "As your colleague gets it"
+msgstr "Như đồng nghiệp sẽ nhận"
