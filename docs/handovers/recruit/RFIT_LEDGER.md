@@ -446,10 +446,11 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
 - **RF37 (F4) Shell writes to `ir.config_parameter` on a copy are not seen by the live server's
   workers** (no cache signal from `odoo-bin shell`): the AI switch read "off" in the browser.
   `INSERT INTO orm_signaling_default DEFAULT VALUES` (and `_stable`) on the copy makes them reload.
-- **RF38 (F4, found, not fixed)** The candidate panel shows expected pay with the COMPANY currency
+- **RF38 (F4, FIXED in 19.0.2.29.0 — `pb.hiring._pb_expected_currency`, test 5)** The candidate panel shows expected pay with the COMPANY currency
   (`facade_p4.py` ~470: `app.company_id.currency_id`), so an India/Indonesia/Singapore candidate's
   answer reads "1,000 VND". The form stores the asked currency in `pb_form_answers[expected_pay]`
-  (`{'amount', 'currency'}`); read it from there (fallback: role country currency). Next phase.
+  (`{'amount', 'currency'}`); read it from there (fallback: role country currency). FIXED: answer
+  currency -> role country currency -> request currency -> company currency; never converted.
 - **RF39 (F4) Other sessions release every few minutes on 1 Dec** (CodexSingaporeOffer, Opus
   LEAVEFIX, CodexIndiaOffer x3): one F4 rehearsal was killed (EXIT=137) and one pg_dump had to be
   stopped so it could not hold locks during their upgrade. Run long jobs `nohup` with an exit
