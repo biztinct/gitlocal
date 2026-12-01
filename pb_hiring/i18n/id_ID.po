@@ -1502,8 +1502,8 @@ msgstr "Setidaknya satu putaran. Perekrut yang mengaturnya; di sini Anda menulis
 
 #. module: pb_hiring
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
-msgid "Anything else we should know"
-msgstr "Hal lain yang perlu kami ketahui"
+msgid "Anything else we should know <span class=\"pbrq-opt\">optional</span>"
+msgstr "Hal lain yang perlu kami ketahui <span class=\"pbrq-opt\">opsional</span>"
 
 #. module: pb_hiring
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page

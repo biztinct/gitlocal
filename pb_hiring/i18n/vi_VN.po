@@ -21309,8 +21309,8 @@ msgstr "Ít nhất một vòng. Chuyên viên tuyển dụng sẽ sắp xếp; �
 
 #. module: pb_hiring
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
-msgid "Anything else we should know"
-msgstr "Còn điều gì chúng tôi nên biết"
+msgid "Anything else we should know <span class=\"pbrq-opt\">optional</span>"
+msgstr "Còn điều gì chúng tôi nên biết <span class=\"pbrq-opt\">tuỳ chọn</span>"
 
 #. module: pb_hiring
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
