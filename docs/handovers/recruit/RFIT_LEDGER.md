@@ -275,3 +275,22 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
   Undo → off; V3 choosing DEMO Sam Rivera flagged DEMO Alex Morgan "Decide" (toast "1 other
   finalist is waiting"), then put back with the undo verb (no-one selected, flag cleared).
   Console clean. Rehearsal copy dropped, /tmp/rfit_* removed. Gotchas RF1–RF9.
+- **F2 Countries** (handover `RFIT_F2_COUNTRIES.md`) — LIVE ×5 2026-12-01 01:26 UTC: pb_hiring
+  19.0.2.25.0 on payobook, payobook_template, p0clone, rize, sudima (release
+  pbrel-20261201-012359-69663, tier risky, nightly backups, RESULT OK, 153 s down). Commits
+  `cc80f1317` (1+2), `1fc8fb22e` (3+4 + shared UI files + .po), `abe7421e8` (5), `af8d3a388` (6),
+  `735e3e5b8` (tests), `0cda228cd` (ledger). Rehearsed on a copy of rize: whole suite 18 failed
+  + 1 error of 580 (F1 baseline 19 + 1 of 562; the same pre-existing set minus test_stages_p1
+  test_13, updated for the new card order); rfit_f2 18/18, rfit_f1 30/30; the seed on the copy
+  (4, 14) then (0, 0). Live rize: four lines IN/VN/ID/SG, Debalina recruiter + lead, office
+  clocks set, 14 visibility rules, every line "3 to fill". Other DBs: no seed. Live walk on
+  payobook (DEMO Talent Lead, then QA admin for the offer panel): V1 Countries first with
+  chip, added Indonesia, set every line, mark rose -> amber -> green "Ready", Undo on months;
+  dark mode and ~1280 px clean; V2 recommended set filled the grid (12 rules) and was taken
+  back (payobook stays "Shares only"); V3 offer panel line "nobody set — the candidate signs
+  alone" + Countries link opening Vietnam (the named-signer case is test 8 only: no demo role
+  can draft a fresh offer without changing demo data); V4 drag with past interview -> dialog
+  -> 1 -> card in Offer, "Outcome to log" gone with the toast, no reload. Put back: the
+  Indonesia line is archived (Remove), the demo candidate moved back to Discussion 2 and
+  interview 266 set back to Arranged. Console clean. Copy dropped, /tmp/rfit_* removed.
+  Gotchas RF10–RF16.
