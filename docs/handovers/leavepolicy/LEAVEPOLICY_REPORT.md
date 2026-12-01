@@ -2,7 +2,7 @@
 
 ## Build and release status
 
-The five phase commits are on `origin/leavepolicy`. Local regression and browser results are below. The original design-pack commit was `de7fbc38c` on `leavepolicy`. Its rebased commit is `3fc21e34a`. The initial application code was `4eb26dfac`.
+All five phases and the approved routing change were merged into `19.1` at `975fb080b`. The routing commit is `5083342ce`. The release stopped at the server coordination check. The original design-pack commit was `de7fbc38c` on `leavepolicy`. Its rebased commit is `3fc21e34a`. The initial application code was `4eb26dfac`.
 
 ## Regression baseline
 
@@ -63,6 +63,7 @@ The Updates large-preview latency test needs a 2,000-person fixture. Its before-
 | P3 · playable examples and shared calculations | `180d54c5e` | 637 | 624 | 11 | 2 |
 | P4 · review, publish, dated changes and recovery | `0c1022163` | 643 | 630 after one isolated repeat | 11 | 2 |
 | P5 · translations, keyboard, narrow screens and navigation | `fb4ead530` | 644 | 631 | 11 | 2 |
+| P5 · related-screen policy links approved by the owner | `5083342ce` | 645 | 632 | 11 | 2 |
 
 The first complete P4 run passed 629 methods, skipped two and had 12 failures or errors. Eleven matched the original baseline. The remaining hiring test timed five lookups while all regression workers were active. Its median was 0.338 seconds against a 0.300-second limit. The unmodified test passed on its own after the workers finished. A focused rerun of all 48 policy and studio tests also passed after fixing a stale-snapshot draft lookup. No hiring code changed.
 
@@ -134,7 +135,7 @@ Chrome also exercised a failed save, the leave-without-saving warning, retry, a 
 
 ## Browser evidence
 
-Captures below use the path `docs/handovers/leavepolicy/shots/`. After review, the completion instructions required their removal. The 56 phase screenshots, two follow-up link screenshots, and 13 temporary reference and comparison images from this run were removed. The paths in the table identify what was inspected.
+Captures below use the path `docs/handovers/leavepolicy/shots/`. After review, the completion instructions required their removal. The 56 phase screenshots, two follow-up link screenshots, and 13 temporary reference and comparison images from this run were removed. The final pre-merge walks regenerated 55 phase captures, which were also removed after review. The paths in the table identify what was inspected.
 
 | Walk | Observed result | Capture during the walk |
 |---|---|---|
@@ -238,6 +239,10 @@ At 1440 pixels the live browser measured 236 / 736 / 328 pixels for the three co
 
 ## Release and live proof
 
-The independent pre-merge T-21 rerun again covered 644 methods. It passed 631, with the same 11 baseline failures or errors and two baseline skips. The hiring timing test passed in this full run.
+The approved links were committed and pushed at `5083342ce`. The routing suite and the independent pre-merge rerun each exercised 645 methods. Each run passed 632, with 11 named baseline failures or errors and two baseline skips. The hiring timing check passed. The module counts were 2 for the shared shell, 69 for leave setup, 121 for time off, 271 for Updates and 182 for Add employee. Chrome repeated the list, creation, editing, examples, publishing, date changes, both roles, keyboard, languages and widths. The compiled-view test checked all six places displaying a policy reference. The grant, year-opening and read-only list links were also verified in Chrome.
 
-The release script has not run. No release log or NOTE exists for this candidate. There has been no deployment to payobook, payobook_template, p0clone, rize or sudima. Production examples and the payobook DEMO publication have not been attempted. The owner approved the W15 routing change on 1 December. Six inherited views now apply the studio link to their existing policy reference. These cover the four related operations and the employee policy assignment. The employee setup studio stays unchanged.
+The tested changes were merged without rewriting history and pushed to `19.1` at `975fb080b`. The preflight compared the two existing leave modules to the base branch before deployment. All 64 time-off files and 28 leave-setup files matched. All five databases had a verified nightly backup, seven hours old.
+
+At 13:52 Sydney time on 1 December, payobook and rize showed recent user activity. While waiting for a 15-minute quiet period, the server notes acquired an unmatched START at **13:56 Sydney time (02:56 UTC)** for **CodexSingaporeOffer**. That release named `pb_guided_studio,pb_leave_setup,pb_timeoff,pb_new_hire` across payobook, payobook_template, p0clone, rize and sudima. Its commit `80ddf3d27` includes the Leave policies merge. Its upgrade list names leave setup, time off and Add employee.
+
+Under handover section 8.2, the Leave policies release stopped before invoking the release script. No separate OK result, verification NOTE or post-release tree, version, asset, log or HTTP verification exists for this release. The other session had recorded START when this release stopped. Its outcome was unverified. The payobook DEMO publication, the three read-only India examples on rize and the sudima list check remain pending. No live policy was created or changed by this session.
