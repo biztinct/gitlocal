@@ -31,6 +31,8 @@ def configure_methods(cfg):
         return rules[code].column_letter + '2'
 
     def calc(code, name, expr, **values):
+        if code in rules and rules[code].excel_formula != '=' + expr:
+            formula(code, expr)
         return add(code, name, excel_formula='=' + expr, **values)
 
     def formula(code, expr):
@@ -67,15 +69,20 @@ def configure_methods(cfg):
     formula('INCONVANN', f'IF({mode}=2,0,L2-P2-Q2-S2)')
     formula('INCTCTOTAL', f'SUM(P2,Q2,R2,S2,{benefit_total},{special})')
     for code, annual, adjustment in [('INBASIC','P2','AT2'), ('INHRA','Q2','AU2')]:
-        formula(code, f'ROUND({annual}/12/I2*J2,IF({mode}=2,2,0))+{adjustment}')
-    paid_special = calc('INSPECIALPAY', 'Special allowance paid', f'IF({mode}=2,ROUND({special}/12/I2*J2,2),0)', **monthly_line)
-    paid_convey = calc('INCONVAUTO', 'Contract conveyance paid', f'IF(AND({mode}=1,{convey}=1),ROUND(R2/12/I2*J2,0),0)', **monthly_line)
+        formula(code, f'IF({mode}=0,ROUND({annual}/12/I2*J2,0),ROUND({annual}/12*(J2/I2),IF({mode}=2,2,0)))+{adjustment}')
+    paid_special = calc('INSPECIALPAY', 'Special allowance paid', f'IF({mode}=2,ROUND({special}/12*(J2/I2),2),0)', **monthly_line)
+    paid_convey = calc('INCONVAUTO', 'Contract conveyance paid', f'IF(AND({mode}=1,{convey}=1),ROUND(R2/12*(J2/I2),0),0)', **monthly_line)
     # Each benefit has exactly one pay source under a given method.
     claims = 'SUM(X2,Y2,Z2,AA2,AB2,AC2)'
-    fbp_month = calc('INFBPMONTH', 'Contract flexible benefits paid', f'IF(AND({mode}=2,{automatic}=1),ROUND({benefit_total}/12/I2*J2,2),0)', **monthly_line)
+    fbp_month = calc('INFBPMONTH', 'Contract flexible benefits paid', f'IF(AND({mode}=2,{automatic}=1),ROUND({benefit_total}/12*(J2/I2),2),0)', **monthly_line)
     allocated_cash = f'IF({mode}=2,IF({automatic}=1,{fbp_month},{claims}+{cell("INFOODPAID")}),{claims})'
     convey_cash = f'IF(AND({mode}=1,{convey}=1),{paid_convey},W2)'
     formula('INGROSS', f'SUM(U2,V2,{convey_cash},{allocated_cash},AD2,AE2,AF2,AG2,AI2,AJ2,AK2,{paid_special})')
+    # PF is a detail inside this total, so the payslip, offer and payroll
+    # report agree on the cost of a month.
+    rules['INPFER'].write({'net_role_detail':True, 'net_role_source':'user'})
+    calc('ERCOST', 'Total employer cost', 'AL2+AS2', column_role='payroll', net_role='employer_cost',
+         appears_on_payslip=True)
     old = 'IF(OR(O2<=0,N2<L2,ABS(T2-L2)>1,I2<=0,J2<0,J2>I2,AH2<0),"Review salary or days",IF(AND(K2<>0,AJ2=0),"Review arrears payment","Ready"))'
     formula('INREADY', f'IF(OR({mode}<0,{mode}>2,R2<0,{special}<0,AND({mode}=2,MIN({baskets})<0)),"Review package allocation",{old})')
     cfg.pbpb_main_rule_id = rules['INANNFIX']

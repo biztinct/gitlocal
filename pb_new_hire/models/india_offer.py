@@ -87,6 +87,15 @@ class IndiaBuilder(models.AbstractModel):
 
     def _answer(self, subject, values, tries=None, open_codes=None):
         answer = super()._answer(subject, values, tries, open_codes)
+        if supports(subject['config']):
+            total = answer['totals'].get('employer_cost')
+            gross = answer['totals'].get('gross')
+            if total is not None and gross is not None:
+                answer['totals'].update(cost=total, employer_cost=total-gross)
+                answer['annual'].update(cost=12*total, employer_cost=12*(total-gross))
+                for section in answer['sections']:
+                    if section['key'] == 'er':
+                        section['total'] = total-gross
         if 'india_package' not in subject:
             return answer
         chosen, suggested = subject['india_package']
