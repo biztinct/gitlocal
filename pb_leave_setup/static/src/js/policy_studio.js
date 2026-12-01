@@ -39,6 +39,7 @@ export class PbLeavePolicyStudio extends Component {
         this.steps = policySteps();
         this.pendingSave = {revision:0, promise:null};
         const route = router.current;
+        this.suggestedName = route.policy_name || new URL(window.location.href).searchParams.get("policy_name");
         const action = this.props.action;
         const sameAction = [action.id, action.xml_id, action.path].some(key=>key && String(key)===String(route.action));
         this.startStep = this.props.state?.step || action.context?.pb_lp_step || (sameAction && route.step);
@@ -272,6 +273,9 @@ export class PbLeavePolicyStudio extends Component {
             const data = await this.orm.silent.call(MODEL,this.id ? "load" : "blank",this.id ? [this.id] : []);
             this.accept(data);
             if (!this.id) {
+                if (this.suggestedName) {
+                    this.p.name = this.suggestedName;
+                }
                 this.restoreNew();
                 this.studio.state.saved = "unsaved";
                 this.studio.select("who");

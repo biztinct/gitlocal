@@ -43,6 +43,7 @@ Nothing is created or switched on by installing it.
     'data': [
         'security/ir.model.access.csv',
         'views/leave_setup_actions.xml',
+        'views/policy_links.xml',
         'views/portal_templates.xml',
         'data/ir_cron.xml',
     ],
@@ -55,6 +56,7 @@ Nothing is created or switched on by installing it.
             'pb_leave_setup/static/src/scss/policy_studio.scss',
             'pb_leave_setup/static/src/js/policy_words.js',
             'pb_leave_setup/static/src/js/policy_home.js',
+            'pb_leave_setup/static/src/js/policy_link.js',
             'pb_leave_setup/static/src/js/policy_example.js',
             'pb_leave_setup/static/src/js/policy_studio.js',
             'pb_leave_setup/static/src/xml/policy_home.xml',

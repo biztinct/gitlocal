@@ -2,7 +2,7 @@
 
 ## Build and release status
 
-The five phase commits are on `origin/leavepolicy`. Local regression and browser results are below. Release awaits the W15 routing decision. The original design-pack commit was `de7fbc38c` on `leavepolicy`. Its rebased commit is `3fc21e34a`. The initial application code was `4eb26dfac`.
+The five phase commits are on `origin/leavepolicy`. Local regression and browser results are below. The original design-pack commit was `de7fbc38c` on `leavepolicy`. Its rebased commit is `3fc21e34a`. The initial application code was `4eb26dfac`.
 
 ## Regression baseline
 
@@ -134,7 +134,7 @@ Chrome also exercised a failed save, the leave-without-saving warning, retry, a 
 
 ## Browser evidence
 
-Captures below use the path `docs/handovers/leavepolicy/shots/`. After review, the completion instructions required their removal. The 56 phase screenshots and 13 temporary reference and comparison images from this run were removed. The paths in the table identify what was inspected.
+Captures below use the path `docs/handovers/leavepolicy/shots/`. After review, the completion instructions required their removal. The 56 phase screenshots, two follow-up link screenshots, and 13 temporary reference and comparison images from this run were removed. The paths in the table identify what was inspected.
 
 | Walk | Observed result | Capture during the walk |
 |---|---|---|
@@ -152,7 +152,7 @@ Captures below use the path `docs/handovers/leavepolicy/shots/`. After review, t
 | W12 | Separate tabs tried to use the same family start date. The second save displayed the plain-language reason against step 1. | `P2-collision.png` |
 | W13 | A keyboard-only draft reached publication. Three languages at five widths passed for every step with reduced motion. | `P5-{manager,vi,id}-{1440,1180,1024,820,390}-2.png` |
 | W14 | All eight editable and live steps were compared with the prototype and Add employee step 3 at desktop width. | `P5-draft-{1..8}.png`, `P5-manager-1440-{1..8}.png` |
-| W15 | The four related screens opened with the new names. From the grant dialog, selecting a DEMO policy and following its existing internal link opened the old form. No grant was submitted. The design also limits changes to these screens to renaming them. The owner was asked which behavior should take precedence. | `P1-manager-list.png` |
+| W15 | The four related screens opened with the new names. From the grant dialog, selecting a DEMO policy and following its existing internal link opened the old form. No grant was submitted. The design also limits changes to these screens to renaming them. The owner approved changing the existing policy links. Chrome verified the grant dialog and an editable year opening open the selected live policy in the studio in a second tab. Returning preserves the original form. A read-only year-opening list link opened the same studio in its own tab. “Create and edit” opened the new studio with the entered name. It saved nothing. | `W15-grant.png`, `W15-year.png` |
 
 ## Questions for the owner
 
@@ -174,7 +174,7 @@ The shell supplies the rail, grouped steps, responsive columns, progress, step t
 
 ## New ledger entries
 
-LP21 and LP22 record the owner's wording choices. LP23 describes how to preserve translations when adding a template catalog. LP24 documents the floating-point order in the yearly calculation. LP25 covers the reactive policy identifier shared by template callbacks. LP26 explains why concurrent requests starting a change need a fresh, permission-checked read under the family lock. LP27 records the existing policy-field link that opens the stock form.
+LP21 and LP22 record the owner's wording choices. LP23 describes how to preserve translations when adding a template catalog. LP24 documents the floating-point order in the yearly calculation. LP25 covers the reactive policy identifier shared by template callbacks. LP26 explains why concurrent requests starting a change need a fresh, permission-checked read under the family lock. LP27 records the original stock-form route. LP28 records the owner’s approval to direct those policy links to the studio.
 
 ## Studio review
 
@@ -240,4 +240,4 @@ At 1440 pixels the live browser measured 236 / 736 / 328 pixels for the three co
 
 The independent pre-merge T-21 rerun again covered 644 methods. It passed 631, with the same 11 baseline failures or errors and two baseline skips. The hiring timing test passed in this full run.
 
-The release script has not run. No release log or NOTE exists for this candidate. There has been no deployment to payobook, payobook_template, p0clone, rize or sudima. Production examples and the payobook DEMO publication have not been attempted. The remaining pre-release decision is whether existing policy-field links on the related screens may open the studio. The existing names-only ruling and browser walk W15 give opposite requirements for that link.
+The release script has not run. No release log or NOTE exists for this candidate. There has been no deployment to payobook, payobook_template, p0clone, rize or sudima. Production examples and the payobook DEMO publication have not been attempted. The owner approved the W15 routing change on 1 December. Six inherited views now apply the studio link to their existing policy reference. These cover the four related operations and the employee policy assignment. The employee setup studio stays unchanged.

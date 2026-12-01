@@ -65,3 +65,18 @@ class TestPolicyStatic(TransactionCase):
         palette=(ROOT/'static/src/js/leave_setup_palette.js').read_text().split('palette.add("wf_leave_policies"',1)[1]
         self.assertIn('hr_holidays.group_hr_holidays_manager',palette)
         self.assertIn('pb_leave_setup.action_pb_leave_policies',palette)
+
+    def test_23_existing_policy_fields_use_the_studio(self):
+        links = {
+            'policy_operation_form': 'edition_id',
+            'policy_year_opening_list': 'edition_id',
+            'policy_year_opening_form': 'edition_id',
+            'policy_posting_form': 'edition_id',
+            'policy_settlement_form': 'edition_id',
+            'policy_employee_form': 'pb_leave_policy_id',
+        }
+        for view_id, field in links.items():
+            with self.subTest(view=view_id):
+                arch = self.env.ref('pb_timeoff.' + view_id)._get_combined_arch()
+                self.assertEqual(arch.xpath('//field[@name=$field]/@widget', field=field),
+                                 ['pblp_policy_link'])
