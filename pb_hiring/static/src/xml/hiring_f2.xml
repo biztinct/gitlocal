@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RFIT F2 — Hiring set-up › Countries and Who sees what; the board's
+     signer line, credit sheet, interview steps and office clock.
+     Loop variables avoid OWL's reserved words: `cr`, `pr`, `cc`, `vr`, `vp`,
+     `cl`, `cn`, `pt`. Handlers call methods (RC32). -->
+<templates xml:space="preserve">
+
+  <!-- ============ the people picker (vars: none; reads state.f2Pick) ============ -->
+  <t t-name="pb_hiring.F2Picker">
+    <div class="pbhr-f2-pick" role="listbox" aria-label="People">
+      <input class="pbhr-in" type="text" t-att-value="state.f2Pick.q" placeholder="Type a name…" aria-label="Type a name" t-on-input="f2Query" t-on-keydown="f2PickKey"/>
+      <button t-foreach="state.f2Pick.rows" t-as="pr" t-key="pr.id" type="button" role="option" class="pbhr-f2-opt" t-att-class="{ 'is-focus': pr_index === state.f2Pick.focus }" t-att-aria-selected="pr_index === state.f2Pick.focus ? 'true' : 'false'" t-on-click="() =&gt; this.f2Choose(pr)">
+        <span class="pbhr-f2-av" t-esc="pr.initials"/>
+        <span class="pbhr-f2-opt-n" t-esc="pr.name"/>
+        <small t-if="pr.hiring">Hiring team</small>
+      </button>
+      <div t-if="!state.f2Pick.rows.length" class="pbhr-f2-none">Nobody by that name has a login here.</div>
+    </div>
+  </t>
+
+  <!-- ============ one person on a line (vars: cr, fk) ============ -->
+  <t t-name="pb_hiring.F2PersonValue">
+    <t t-set="pp" t-value="cr[fk]"/>
+    <span t-if="pp" class="pbhr-f2-person">
+      <span class="pbhr-f2-av" t-esc="pp.initials"/>
+      <span t-esc="pp.name"/>
+      <button t-if="f2.can_edit and fk !== 'recruiter'" type="button" class="pbhr-f2-x" t-att-title="tr('Clear %s', pp.name)" t-att-aria-label="tr('Clear %s', pp.name)" t-on-click="() =&gt; this.f2Clear(cr, fk)"><t t-out="ic('x',12)"/></button>
+    </span>
+    <span t-elif="f2Hint(cr, fk)" class="pbhr-f2-miss"><t t-out="ic('alert',13)"/> <t t-esc="f2Hint(cr, fk)"/></span>
+    <button t-if="f2.can_edit and !f2Picking(cr, fk)" type="button" class="pbhr-linkish pbhr-f2-go" t-on-click="() =&gt; this.f2PickStart(cr, fk)">
+      <t t-if="pp">Change</t><t t-else="">Choose</t>
+    </button>
+    <t t-if="f2Picking(cr, fk)" t-call="pb_hiring.F2Picker"/>
+  </t>
+
+  <!-- ============ HIRING SET-UP → COUNTRIES ============ -->
+  <t t-name="pb_hiring.F2SetupCountries">
+    <section t-if="f2" class="pbim-panel pbhr-f2-countries" data-coach="hs-countries">
+      <div class="pbhr-su-h">
+        <h2><t t-out="ic('globe',17)"/> Countries</h2>
+        <span class="pbhr-pill pbhr-f2-chip" t-att-class="{ 'is-ok': f2.total and f2.ready === f2.total }" t-esc="f2.chip"/>
+        <span class="pbhr-foot-gap"/>
+        <button t-if="f2.can_edit and f2.rows.length and !state.f2Add" type="button" class="pbim-btn primary" t-on-click="() =&gt; this.f2AddStart()"><t t-out="ic('plus',14)"/> Add a country</button>
+      </div>
+      <p class="pbhr-su-lede">Who looks after hiring in each country. A country is ready when every person is named.</p>
+
+      <!-- add a country: which one, then who recruits there -->
+      <div t-if="state.f2Add" class="pbhr-f2-add">
+        <div class="pbhr-f2-line">
+          <span class="pbhr-f2-k">Country</span>
+          <div class="pbhr-f2-v">
+            <t t-if="state.f2Add.fallback"><b>All other countries</b></t>
+            <t t-elif="state.f2Add.country">
+              <span class="pbhr-f2-code" t-esc="state.f2Add.country.code"/> <b t-esc="state.f2Add.country.name"/>
+              <span t-if="state.f2Add.country.removed" class="pbhr-f2-note">removed earlier — it comes back with its people</span>
+              <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.f2AddStart()">Change</button>
+            </t>
+            <div t-else="" class="pbhr-f2-pick is-inline">
+              <input class="pbhr-in" type="text" t-model="state.f2Add.q" placeholder="Type a country…" aria-label="Type a country" t-on-keydown="f2AddCountryKey"/>
+              <button t-foreach="f2AddMatches" t-as="cn" t-key="cn.id" type="button" class="pbhr-f2-opt" t-on-click="() =&gt; this.f2AddPickCountry(cn)">
+                <span class="pbhr-f2-code" t-esc="cn.code"/>
+                <span class="pbhr-f2-opt-n" t-esc="cn.name"/>
+                <small t-if="cn.suggested">Suggested</small>
+              </button>
+              <div t-if="!f2AddMatches.length" class="pbhr-f2-none">No country by that name. Try its usual English name.</div>
+            </div>
+          </div>
+        </div>
+        <div class="pbhr-f2-line">
+          <span class="pbhr-f2-k">Recruiter</span>
+          <div class="pbhr-f2-v">
+            <span t-if="state.f2Add.recruiter" class="pbhr-f2-person"><span class="pbhr-f2-av" t-esc="state.f2Add.recruiter.initials"/> <span t-esc="state.f2Add.recruiter.name"/></span>
+            <span t-else="" class="pbhr-f2-miss"><t t-out="ic('alert',13)"/> Every country needs a recruiter</span>
+            <button t-if="!f2Picking(false, 'recruiter')" type="button" class="pbhr-linkish" t-on-click="() =&gt; this.f2PickStart(false, 'recruiter')"><t t-if="state.f2Add.recruiter">Change</t><t t-else="">Choose</t></button>
+            <t t-if="f2Picking(false, 'recruiter')" t-call="pb_hiring.F2Picker"/>
+          </div>
+        </div>
+        <div class="pbhr-f2-add-acts">
+          <button type="button" class="pbim-btn primary" t-att-disabled="state.busy or !(state.f2Add.country or state.f2Add.fallback) or !state.f2Add.recruiter" t-on-click="() =&gt; this.f2AddSave()"><t t-out="ic('check',14)"/> Add it</button>
+          <button type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.f2AddCancel()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- nothing yet -->
+      <div t-if="!f2.rows.length and !state.f2Add" class="pbhr-f2-empty">
+        <span class="pbhr-f2-empty-ic"><t t-out="ic('globe',26)"/></span>
+        <b>No country has a hiring team yet</b>
+        <p>Name who recruits and who leads hiring in each country. New requests then land on the right desk.</p>
+        <button t-if="f2.can_edit" type="button" class="pbim-btn primary" t-on-click="() =&gt; this.f2AddStart(f2.home and f2.home.id)">
+          <t t-out="ic('plus',14)"/>
+          <t t-if="f2.home" t-esc="tr('Set up %s', f2.home.name)"/>
+          <t t-else="">Add a country</t>
+        </button>
+      </div>
+
+      <div class="pbhr-f2-list">
+        <div t-foreach="f2Rows" t-as="cr" t-key="cr.id" class="pbhr-f2-row" t-att-data-id="cr.id" t-att-class="{ 'is-open': state.f2Open === cr.id, 'is-fallback': cr.fallback }">
+          <button type="button" class="pbhr-f2-head" t-att-aria-expanded="state.f2Open === cr.id ? 'true' : 'false'" t-on-click="() =&gt; this.f2Toggle(cr)">
+            <span class="pbhr-f2-code" t-esc="cr.code"/>
+            <span class="pbhr-f2-name"><b t-esc="cr.country"/><small t-esc="cr.tz_label"/></span>
+            <span class="pbhr-f2-avs">
+              <span t-if="cr.recruiter" class="pbhr-f2-av" t-att-title="tr('Recruiter: %s', cr.recruiter.name)" t-esc="cr.recruiter.initials"/>
+              <span t-if="cr.lead" class="pbhr-f2-av is-lead" t-att-title="tr('Talent lead: %s', cr.lead.name)" t-esc="cr.lead.initials"/>
+              <span class="pbhr-f2-avs-tx"><t t-esc="cr.recruiter ? cr.recruiter.name : ''"/><t t-if="cr.lead and (!cr.recruiter or cr.lead.id !== cr.recruiter.id)"> · <t t-esc="cr.lead.name"/></t></span>
+            </span>
+            <span class="pbhr-f2-mark" t-att-class="'is-' + cr.status"><t t-out="ic(f2StatusIcon(cr),14)"/> <t t-esc="cr.status_label"/></span>
+            <span class="pbhr-f2-chev"><t t-out="ic('chevronDown',15)"/></span>
+          </button>
+
+          <div t-if="state.f2Open === cr.id" class="pbhr-f2-edit">
+            <div class="pbhr-f2-line" t-att-class="{ 'is-missing': f2Hint(cr, 'recruiter') }">
+              <span class="pbhr-f2-k">Recruiter</span>
+              <div class="pbhr-f2-v"><t t-call="pb_hiring.F2PersonValue"><t t-set="fk" t-value="'recruiter'"/></t></div>
+            </div>
+            <div class="pbhr-f2-line" t-att-class="{ 'is-missing': f2Hint(cr, 'lead') }">
+              <span class="pbhr-f2-k">Talent lead</span>
+              <div class="pbhr-f2-v"><t t-call="pb_hiring.F2PersonValue"><t t-set="fk" t-value="'lead'"/></t></div>
+            </div>
+            <div class="pbhr-f2-line" t-att-class="{ 'is-missing': f2Hint(cr, 'standin') }">
+              <span class="pbhr-f2-k">Stands in when the Talent lead is away</span>
+              <div class="pbhr-f2-v">
+                <t t-call="pb_hiring.F2PersonValue"><t t-set="fk" t-value="'standin'"/></t>
+                <span class="pbhr-f2-away">
+                  <small>Away</small>
+                  <input class="pbhr-in" type="date" t-att-value="cr.away_from" t-att-disabled="!f2.can_edit" aria-label="Away from" t-on-change="(ev) =&gt; this.f2Away(cr, 'from', ev.target.value)"/>
+                  <small>to</small>
+                  <input class="pbhr-in" type="date" t-att-value="cr.away_until" t-att-disabled="!f2.can_edit" aria-label="Away until" t-on-change="(ev) =&gt; this.f2Away(cr, 'until', ev.target.value)"/>
+                </span>
+              </div>
+            </div>
+            <div class="pbhr-f2-line" t-att-class="{ 'is-missing': f2Hint(cr, 'budget') }">
+              <span class="pbhr-f2-k">Told when over budget</span>
+              <div class="pbhr-f2-v">
+                <span t-foreach="cr.budget" t-as="bp" t-key="bp.id" class="pbhr-f2-person">
+                  <span class="pbhr-f2-av" t-esc="bp.initials"/> <span t-esc="bp.name"/>
+                  <button t-if="f2.can_edit" type="button" class="pbhr-f2-x" t-att-title="tr('Stop telling %s', bp.name)" t-att-aria-label="tr('Stop telling %s', bp.name)" t-on-click="() =&gt; this.f2BudgetRemove(cr, bp)"><t t-out="ic('x',12)"/></button>
+                </span>
+                <span t-if="!cr.budget.length and cr.company_budget.length" class="pbhr-f2-note">The company list: <t t-esc="cr.company_budget.join(', ')"/></span>
+                <span t-elif="cr.budget.length and cr.company_budget.length" class="pbhr-f2-note">and the company list</span>
+                <span t-elif="f2Hint(cr, 'budget')" class="pbhr-f2-miss"><t t-out="ic('alert',13)"/> <t t-esc="f2Hint(cr, 'budget')"/></span>
+                <button t-if="f2.can_edit and !f2Picking(cr, 'budget')" type="button" class="pbhr-linkish pbhr-f2-go" t-on-click="() =&gt; this.f2PickStart(cr, 'budget')">Add somebody</button>
+                <t t-if="f2Picking(cr, 'budget')" t-call="pb_hiring.F2Picker"/>
+              </div>
+            </div>
+            <div class="pbhr-f2-line" t-att-class="{ 'is-missing': f2Hint(cr, 'signer') }">
+              <span class="pbhr-f2-k">Signs offers</span>
+              <div class="pbhr-f2-v"><t t-call="pb_hiring.F2PersonValue"><t t-set="fk" t-value="'signer'"/></t></div>
+            </div>
+            <div class="pbhr-f2-line">
+              <span class="pbhr-f2-k">Keep candidate data</span>
+              <div class="pbhr-f2-v">
+                <input class="pbhr-in pbhr-f2-n" type="number" min="1" max="120" t-att-value="cr.months" t-att-disabled="!f2.can_edit" aria-label="Months" t-on-change="(ev) =&gt; this.f2Months(cr, ev.target.value)"/>
+                <span>months</span>
+                <span t-if="!cr.fallback and !cr.months_own" class="pbhr-f2-note is-warn"><t t-out="ic('info',12)"/> The company default</span>
+                <button t-if="f2.can_edit and !cr.fallback and cr.months_own" type="button" class="pbhr-linkish" t-on-click="() =&gt; this.f2Save(cr, 'months', false)" t-esc="tr('Use the company default (%s months)', cr.company_months)"/>
+                <span t-if="cr.fallback" class="pbhr-f2-note">The company's own number</span>
+              </div>
+            </div>
+            <div class="pbhr-f2-line">
+              <span class="pbhr-f2-k">Stage set</span>
+              <div class="pbhr-f2-v">
+                <select class="pbhr-in" t-att-disabled="!f2.can_edit" aria-label="Stage set" t-on-change="(ev) =&gt; this.f2SavePreset(cr, ev.target.value)">
+                  <option value="" t-att-selected="!cr.preset_id">Standard</option>
+                  <option t-foreach="f2.presets" t-as="pt" t-key="pt.id" t-att-value="pt.id" t-att-selected="pt.id === cr.preset_id" t-esc="pt.name"/>
+                </select>
+                <span class="pbhr-f2-note">New roles only</span>
+              </div>
+            </div>
+            <div class="pbhr-f2-line">
+              <span class="pbhr-f2-k">Office time zone</span>
+              <div class="pbhr-f2-v">
+                <select class="pbhr-in" t-att-disabled="!f2.can_edit" aria-label="Office time zone" t-on-change="(ev) =&gt; this.f2Save(cr, 'tz', ev.target.value)">
+                  <option value="" t-att-selected="!cr.tz">Not set</option>
+                  <option t-foreach="cr.tz_choices" t-as="tzc" t-key="tzc.key" t-att-value="tzc.key" t-att-selected="tzc.key === cr.tz" t-esc="tzc.label"/>
+                </select>
+                <span class="pbhr-f2-note">Candidates' interview emails use it</span>
+              </div>
+            </div>
+            <div class="pbhr-f2-foot">
+              <span t-foreach="cr.connections" t-as="cc" t-key="cc.key" class="pbhr-f2-conn" t-att-class="{ 'is-on': cc.ok }"><t t-out="ic(cc.icon,12)"/> <t t-esc="cc.label"/></span>
+              <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.action.doAction('pb_hiring.action_hiring_connections')">Hiring connections</button>
+              <span class="pbhr-foot-gap"/>
+              <button t-if="f2.can_edit" type="button" class="pbim-btn ghost pbhr-no" t-on-click="() =&gt; this.f2Remove(cr)"><t t-out="ic('trash',13)"/> <t t-esc="tr('Remove %s', cr.country)"/></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button t-if="f2.can_edit and f2.rows.length and !f2.has_fallback and !state.f2Add" type="button" class="pbhr-linkish pbhr-f2-fallback" t-on-click="() =&gt; this.f2AddFallback()"><t t-out="ic('plus',13)"/> Add a line for all other countries</button>
+    </section>
+  </t>
+
+  <!-- ============ HIRING SET-UP → WHO SEES WHAT ============ -->
+  <t t-name="pb_hiring.F2SetupVisibility">
+    <section t-if="f2Vis" class="pbim-panel pbhr-f2-vis" data-coach="hs-visibility">
+      <div class="pbhr-su-h">
+        <h2><t t-out="ic('eye',17)"/> Who sees what</h2>
+        <span class="pbhr-pill" t-esc="f2Vis.chip"/>
+        <span class="pbhr-foot-gap"/>
+        <button t-if="f2Vis.can_edit and f2Vis.empty" type="button" class="pbim-btn primary" t-att-disabled="state.busy" t-on-click="() =&gt; this.f2UseRecommended()"><t t-out="ic('sparkles',14)"/> Use the recommended set</button>
+        <button t-if="f2Vis.can_edit" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.f2OpenPolicies()"><t t-out="ic('pencil',14)"/> Change</button>
+      </div>
+      <p class="pbhr-su-lede">What a hiring manager and an interviewer see of a candidate at each stage. The hiring team always sees everything. A stage with no rule follows what you share by hand.</p>
+      <div class="pbhr-f2-legend">
+        <span t-foreach="f2Vis.parts" t-as="vp" t-key="vp.key"><t t-out="ic(vp.icon,13)"/> <t t-esc="vp.label"/></span>
+      </div>
+      <div class="pbhr-f2-grid" role="table" aria-label="Who sees what">
+        <div class="pbhr-f2-gh" role="row">
+          <span role="columnheader">Stage</span>
+          <span role="columnheader">Hiring manager</span>
+          <span role="columnheader">Interviewer</span>
+        </div>
+        <div t-foreach="f2Vis.grid" t-as="vr" t-key="vr.id" class="pbhr-f2-gr" role="row">
+          <span class="pbhr-f2-gs" role="cell" t-esc="vr.name"/>
+          <span class="pbhr-f2-gc" role="cell" t-att-title="f2CellTitle(vr.name, vr.manager, tr('Hiring manager'))">
+            <t t-if="vr.manager"><span t-foreach="f2Vis.parts" t-as="vp" t-key="vp.key" class="pbhr-f2-part" t-att-class="{ on: f2Has(vr.manager, vp.key) }"><t t-out="ic(vp.icon,13)"/></span></t>
+            <small t-else="">What you share</small>
+          </span>
+          <span class="pbhr-f2-gc" role="cell" t-att-title="f2CellTitle(vr.name, vr.panel, tr('Interviewer'))">
+            <t t-if="vr.panel"><span t-foreach="f2Vis.parts" t-as="vp" t-key="vp.key" class="pbhr-f2-part" t-att-class="{ on: f2Has(vr.panel, vp.key) }"><t t-out="ic(vp.icon,13)"/></span></t>
+            <small t-else="">What you share</small>
+          </span>
+        </div>
+      </div>
+      <p t-if="f2Vis.empty" class="pbhr-f2-rec"><t t-out="ic('info',13)"/> The recommended set: from Hiring manager review on, the hiring manager sees the profile, CV, portfolio, assignment, answers, scorecards and expected pay. Interviewers see the profile, CV, portfolio, assignment and answers while they interview — never the expected pay or other people's scorecards.</p>
+      <p t-if="f2Vis.groups" class="pbhr-f2-rec" t-esc="tr('Plus %s rules for named groups. See Change.', f2Vis.groups)"/>
+    </section>
+  </t>
+
+  <!-- ============ the offer: who signs for the company ============ -->
+  <t t-name="pb_hiring.F2OfferSigner">
+    <div t-if="offer.signer" class="pbhr-f2-signer" t-att-class="{ 'is-none': !offer.signer.set }">
+      <t t-out="ic('stamp',14)"/>
+      <span t-if="offer.signer.set">Signs for the company: <b t-esc="offer.signer.name"/></span>
+      <span t-else="">Signs for the company: nobody set — the candidate signs alone</span>
+      <button t-if="offer.signer.can_setup" type="button" class="pbhr-linkish" t-on-click="() =&gt; this.f2OpenCountries(offer.signer.country_id)">Countries</button>
+    </div>
+  </t>
+
+  <!-- ============ Details → Request: the interview steps, when they hold send-in ============ -->
+  <t t-name="pb_hiring.F2RequestSteps">
+    <div t-if="req.missing_steps and req.can_steps and req.state !== 'none'" class="pbhr-f2-steps">
+      <div class="pbhr-f2-steps-h">
+        <span class="pbhr-f2-steps-ic"><t t-out="ic('listChecks',16)"/></span>
+        <div><b>Add interview steps</b><small>What should each discussion find out? The first one is enough to send it in.</small></div>
+      </div>
+      <label class="pbhr-f2-step"><span>Discussion 1</span>
+        <input t-ref="f2steps" class="pbhr-in" type="text" maxlength="600" t-att-value="(req.focus or {}).focus_1 or ''" placeholder="For example: can they run a territory on their own?" t-on-input="(ev) =&gt; this.f2StepSet(1, ev.target.value)" t-on-keydown="f2StepsKeyDown"/>
+      </label>
+      <label class="pbhr-f2-step"><span>Discussion 2</span>
+        <input class="pbhr-in" type="text" maxlength="600" t-att-value="(req.focus or {}).focus_2 or ''" placeholder="Optional" t-on-input="(ev) =&gt; this.f2StepSet(2, ev.target.value)" t-on-keydown="f2StepsKeyDown"/>
+      </label>
+      <label class="pbhr-f2-step"><span>Discussion 3</span>
+        <input class="pbhr-in" type="text" maxlength="600" t-att-value="(req.focus or {}).focus_3 or ''" placeholder="Optional" t-on-input="(ev) =&gt; this.f2StepSet(3, ev.target.value)" t-on-keydown="f2StepsKeyDown"/>
+      </label>
+      <div class="pbhr-f2-steps-acts">
+        <button type="button" class="pbim-btn primary" t-att-disabled="state.f2Steps" t-on-click="() =&gt; this.f2StepsSave()"><t t-out="ic('check',14)"/> Save the steps</button>
+        <small>Ctrl + Enter saves</small>
+      </div>
+    </div>
+  </t>
+
+  <!-- ============ the scheduling sheet: the office's clock ============ -->
+  <t t-name="pb_hiring.F2ScheduleTz">
+    <div t-if="f2TzLine" class="pbhr-f pbhr-f--wide pbhr-f2-tz" role="note"><t t-out="ic('globe',14)"/> <span t-esc="f2TzLine"/></div>
+  </t>
+
+  <!-- ============ the referral credit sheet ============ -->
+  <t t-name="pb_hiring.F2Overlays">
+    <div t-if="state.f2Credit" class="pbim-modal-scrim pbhr-scrim pbhr-f2-scrim" t-on-click="f2CreditClose">
+      <div class="pbim-modal pbhr-dialog pbhr-f2-credit" role="dialog" aria-modal="true" aria-labelledby="pbhr-f2-credit-h" t-on-click.stop="() =&gt; {}" t-on-keydown="f2CreditKey">
+        <div class="pbim-modal__head">
+          <div>
+            <div class="pbhr-drawer-title" id="pbhr-f2-credit-h"><t t-out="ic('award',18)"/> Who gets the referral credit?</div>
+            <div class="pbhr-drawer-sub">Pick one. Say why — it stays on the candidate's story.</div>
+          </div>
+          <button class="pbim-btn ghost" title="Close (Esc)" aria-label="Close" t-on-click="f2CreditClose"><t t-out="ic('x',16)"/></button>
+        </div>
+        <div class="pbim-modal__body">
+          <div class="pbhr-f2-claims" role="radiogroup" aria-label="Referrals">
+            <label t-foreach="state.f2Credit.claims" t-as="cl" t-key="cl.id" class="pbhr-f2-claim" t-att-class="{ on: state.f2Credit.pick === cl.id }">
+              <input type="radio" name="pbhr-f2-claim" t-att-checked="state.f2Credit.pick === cl.id" t-on-change="() =&gt; this.f2CreditPick(cl)"/>
+              <span class="pbhr-f2-claim-tx"><b t-esc="cl.by"/><small t-esc="f2CreditDay(cl)"/></span>
+              <span t-if="cl.credit" class="pbhr-pill is-ok">Has the credit</span>
+              <span t-elif="cl.later" class="pbhr-pill">Later claim</span>
+            </label>
+          </div>
+          <label class="pbhr-f">
+            <span>Why the credit moves</span>
+            <textarea class="pbhr-in" rows="3" maxlength="400" t-model="state.f2Credit.reason" placeholder="For example: introduced them a month earlier"/>
+          </label>
+        </div>
+        <div class="pbim-modal__foot">
+          <span class="pbhr-rf-hint">Ctrl + Enter saves. Esc leaves it as it is.</span>
+          <button type="button" class="pbim-btn ghost" t-on-click="f2CreditClose">Cancel</button>
+          <button type="button" class="pbim-btn primary" t-att-disabled="!f2CreditReady" t-on-click="() =&gt; this.f2CreditSave()"><t t-out="ic('check',14)"/> Save</button>
+        </div>
+      </div>
+    </div>
+  </t>
+</templates>

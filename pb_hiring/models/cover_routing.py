@@ -40,11 +40,23 @@ class CoverRouting(models.Model):
             return fallback, 'hr_fallback'
         return self.env['res.users'].browse(), 'none'
 
+    def _cover_country(self):
+        """The country whose line routes this cover (the recruiter's, else
+        the company's) — the same question `_resolve_approver` asks."""
+        self.ensure_one()
+        employee = self.env['hr.employee'].sudo().search([
+            ('user_id', '=', self.recruiter_id.id), ('company_id', '=', self.company_id.id)], limit=1)
+        return employee.country_id or self.company_id.country_id
+
     def action_submit(self):
         for rec in self:
             rec._compute_approver()
             if not rec.approver_user_id:
-                raise UserError(_('Set the TA Lead and Head of HR fallback in Hiring rules before submitting cover.'))
+                # RFIT F2 (RF-D12): the reason and where it is fixed.
+                raise UserError(_(
+                    'Nobody is set to approve cover for %s. A Talent lead can set '
+                    'this in Hiring set-up › Countries.',
+                    rec._cover_country().name or _('this country')))
         return super().action_submit()
 
     def _chain_title(self):

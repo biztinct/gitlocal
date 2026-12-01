@@ -142,6 +142,7 @@
       </span>
       <span t-else="">Paste the video link below. When <t t-esc="state.scheduling.google.organiser"/> connects their Google Calendar in Hiring set-up, the Meet link is made automatically.</span>
     </div>
+    <t t-call="pb_hiring.F2ScheduleTz"/>
   </t>
 
   <!-- The Interviews tab: the Meet link, the transcript, and proxy entry -->

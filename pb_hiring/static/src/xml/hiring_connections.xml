@@ -19,7 +19,7 @@
         <div><span class="hc-eyebrow">Your hiring rules</span><h2>Keep the decisions in Payobook</h2><p>Choose who sees what, who approves cover and how an offer’s employer cost is calculated.</p></div>
         <div class="hc-native-actions">
           <button class="btn btn-outline-primary" t-on-click="() => this.openAction('pb_hiring.action_visibility_policy')">Stage visibility</button>
-          <button class="btn btn-outline-primary" t-on-click="() => this.openAction('pb_hiring.action_pb_hiring_country_rule')">Cover approvers</button>
+          <button class="btn btn-outline-primary" t-on-click="() => this.openAction('pb_hiring.action_pb_hiring_countries')">Countries</button>
           <button class="btn btn-outline-primary" t-on-click="() => this.openAction('pb_hiring.action_offer_cost_profile')">Country offer setup</button>
         </div>
       </section>

@@ -63,8 +63,8 @@
               <button t-if="state.canRecruit" class="pbim-btn ghost" t-on-click="() =&gt; this.act('run_automation', {})" title="Remind people about adverts waiting to be agreed and roles nobody is recruiting. The system also does this by itself every night.">
                 <t t-out="ic('zap',15)"/> Send today's reminders
               </button>
-              <button t-if="state.canAdmin" class="pbim-btn ghost" t-on-click="() =&gt; this.act('open_rules', {}, { reload: false })">
-                <t t-out="ic('globe',15)"/> Hiring rules
+              <button t-if="state.canSetup" class="pbim-btn ghost" t-on-click="() =&gt; this.act('open_rules', {}, { reload: false })">
+                <t t-out="ic('globe',15)"/> Countries
               </button>
               <button t-if="state.canRecruit" class="pbim-btn ghost" t-on-click="startCover" title="Ask a colleague to pick up your roles while you are away">
                 <t t-out="ic('userCheck',15)"/> Cover for me
@@ -295,7 +295,8 @@
                 </span>
                 <span t-if="row.is_confidential" class="pbim-badge pbhr-reqchip is-rose"><t t-out="ic('eyeOff',12)"/> Confidential</span>
                 <!-- RFIT F1 (RF-D5): sent in, and no rule named a recruiter -->
-                <span t-if="row.no_recruiter" class="pbim-badge pbhr-reqchip is-amber" title="No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."><t t-out="ic('userX',12)"/> No recruiter yet</span>
+                <button t-if="row.no_recruiter and state.canSetup" type="button" class="pbim-badge pbhr-reqchip is-amber pbhr-f2-chipbtn" title="Nobody recruits in this country yet. Name them in Hiring set-up › Countries." t-on-click.stop="() =&gt; this.f2OpenCountries(row.country_id)"><t t-out="ic('userX',12)"/> No recruiter yet</button>
+                <span t-elif="row.no_recruiter" class="pbim-badge pbhr-reqchip is-amber" title="No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."><t t-out="ic('userX',12)"/> No recruiter yet</span>
                 <span class="pbim-badge pbhr-budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
                   <t t-out="ic(budgetIcon(row.budget_status),13)"/>
                   <t t-if="row.budget_status === 'over' and !row.money_locked">
@@ -1026,6 +1027,7 @@
       <t t-call="pb_hiring.P6Overlays"/>
       <t t-call="pb_hiring.P7Overlays"/>
       <t t-call="pb_hiring.RF1Overlays"/>
+      <t t-call="pb_hiring.F2Overlays"/>
     </div>
   </t>
   <!-- ====================================================================
@@ -1244,6 +1246,8 @@
                       </div>
                     </div>
 
+                    <!-- RFIT F2 (RF-D12): who signs for the company -->
+                    <t t-call="pb_hiring.F2OfferSigner"/>
                     <!-- RECRUIT P3: the one hard rule, said before it is hit -->
                     <div t-if="journey.offer_block_reason and !['sent', 'accepted', 'signed', 'joined', 'dropped'].includes(offer.state)" class="pbhr-p3-rule">
                       <t t-out="ic('lock',15)"/>

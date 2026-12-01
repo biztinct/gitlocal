@@ -148,11 +148,12 @@ registry.category(SETTINGS_CATEGORIES).add("hiring", {
         label: _t("Application forms"),
         sub: _t("The questions candidates answer, per role, in three languages."),
     }, {
+        // RFIT F2 (RF-D12): the raw list is for system administrators now.
         id: "hiring_rules",
-        xmlid: "pb_hiring.action_pb_hiring_country_rule",
+        xmlid: "pb_hiring.action_pb_hiring_countries",
         icon: "globe",
-        label: _t("Hiring rules"),
-        sub: _t("One line per company and country: the recruiter and their manager."),
+        label: _t("Countries"),
+        sub: _t("Who looks after hiring in each country."),
     }, {
         id: "hiring_criteria",
         xmlid: "pb_hiring.action_pb_hiring_criterion",
@@ -309,12 +310,12 @@ palette.add("hiring_referrals", {
 
 palette.add("hiring_rules", {
     id: "hiring_rules",
-    label: _t("Hiring rules"),
-    sublabel: _t("Hiring"),
+    label: _t("Countries"),
+    sublabel: _t("Hiring set-up"),
     icon: "globe",
     groups: ["pb_hiring.group_hiring_manager", "pb_hiring.group_hiring_admin"],
     requires: "pb_hiring_board",
-    action: { xmlid: "pb_hiring.action_pb_hiring_country_rule" },
+    action: { xmlid: "pb_hiring.action_pb_hiring_countries" },
 }, { sequence: 3540 });
 
 /* ---------------------------------------------------- A2, the interviews --

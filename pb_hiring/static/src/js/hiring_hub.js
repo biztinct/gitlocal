@@ -102,7 +102,10 @@ export class PbHiringHub extends Component {
                 // with Access, under a hairline, and folds first.
                 { key: "setup", icon: "sliders", label: _t("Set-up"),
                   title: _t("Hiring set-up"), Component: PbHiringSetup,
-                  groups: HIRING_SETUP_GATE, probe: PROBE, pinned: true },
+                  groups: HIRING_SETUP_GATE, probe: PROBE, pinned: true,
+                  // RFIT F2: a door may open the page on one card (Countries).
+                  props: { setupFocus: ctx.pb_setup_focus || "",
+                           setupCountry: ctx.pb_setup_country || false } },
                 ...extraLenses.filter((lens) => lens.key !== "numbers"),
             ],
         };

@@ -37,6 +37,7 @@
             <span class="pbhr-su-card-ic"><t t-out="ic(cd.icon,18)"/></span>
             <span class="pbhr-su-card-t" t-esc="cd.title"/>
             <span class="pbhr-su-card-s" t-esc="cd.status"/>
+            <span t-if="cd.chip" class="pbhr-pill pbhr-su-card-chip" t-att-class="cd.chip_tone ? 'is-' + cd.chip_tone : ''" t-esc="cd.chip"/>
             <span class="pbhr-su-card-go">
               <t t-if="cd.live or cd.inline">Below <t t-out="ic('arrowDown',13)"/></t>
               <t t-elif="cd.action">Go <t t-out="ic('arrowRight',13)"/></t>
@@ -44,6 +45,10 @@
             </span>
           </button>
         </div>
+
+        <!-- ============ RFIT F2: COUNTRIES, WHO SEES WHAT ============ -->
+        <t t-call="pb_hiring.F2SetupCountries"/>
+        <t t-call="pb_hiring.F2SetupVisibility"/>
 
         <!-- ============ STAGES ============ -->
         <section class="pbim-panel pbhr-su-stages" data-coach="hs-stages">
