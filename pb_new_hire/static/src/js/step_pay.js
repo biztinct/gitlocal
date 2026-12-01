@@ -90,7 +90,7 @@ export class StepPay extends Component {
     }
     get indiaMethod() {
         const answer = this.nh.payAnswer;
-        return answer?.scheme?.id === this.scheme?.id && answer.asks?.find(r => r.code === "INPACKMETHOD");
+        return answer?.scheme?.id === this.scheme?.id && answer?.asks?.find(r => r.code === "INPACKMETHOD");
     }
     async splitIndiaTarget() {
         const scheme = this.scheme?.id;
