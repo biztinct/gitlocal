@@ -228,3 +228,14 @@
     .pbhr-setup .pbhr-f2-mark svg { animation: pbhr-f2-pop .2s ease-out; }
     .pbhr .pbhr-f2-credit { animation: pbhr-f2-open .18s ease-out; }
 }
+
+// RFIT F3 C4 — the Countries card, polished.
+.pbhr-setup {
+    // (b) the Change / Choose word keeps its place while its picker is open
+    // (the picker floats over the line), so the away dates never jump.
+    .pbhr-f2-go.is-held { visibility: hidden; pointer-events: none; }
+    // (c) room under the last line so the floating assistant button never
+    // sits on "Remove <country>".
+    .pbhr-f2-countries { padding-bottom: 72px; }
+    .pbhr-f2-list .pbhr-f2-row:last-child .pbhr-f2-edit { padding-bottom: 20px; }
+}

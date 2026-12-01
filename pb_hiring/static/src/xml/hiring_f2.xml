@@ -27,7 +27,7 @@
       <button t-if="f2.can_edit and fk !== 'recruiter'" type="button" class="pbhr-f2-x" t-att-title="tr('Clear %s', pp.name)" t-att-aria-label="tr('Clear %s', pp.name)" t-on-click="() =&gt; this.f2Clear(cr, fk)"><t t-out="ic('x',12)"/></button>
     </span>
     <span t-elif="f2Hint(cr, fk)" class="pbhr-f2-miss"><t t-out="ic('alert',13)"/> <t t-esc="f2Hint(cr, fk)"/></span>
-    <button t-if="f2.can_edit and !f2Picking(cr, fk)" type="button" class="pbhr-linkish pbhr-f2-go" t-on-click="() =&gt; this.f2PickStart(cr, fk)">
+    <button t-if="f2.can_edit" type="button" class="pbhr-linkish pbhr-f2-go" t-att-class="{ 'is-held': f2Picking(cr, fk) }" t-att-tabindex="f2Picking(cr, fk) ? '-1' : '0'" t-att-aria-hidden="f2Picking(cr, fk) ? 'true' : 'false'" t-on-click="() =&gt; this.f2PickStart(cr, fk)">
       <t t-if="pp">Change</t><t t-else="">Choose</t>
     </button>
     <t t-if="f2Picking(cr, fk)" t-call="pb_hiring.F2Picker"/>
@@ -138,7 +138,7 @@
                 <span t-if="!cr.budget.length and cr.company_budget.length" class="pbhr-f2-note">The company list: <t t-esc="cr.company_budget.join(', ')"/></span>
                 <span t-elif="cr.budget.length and cr.company_budget.length" class="pbhr-f2-note">and the company list</span>
                 <span t-elif="f2Hint(cr, 'budget')" class="pbhr-f2-miss"><t t-out="ic('alert',13)"/> <t t-esc="f2Hint(cr, 'budget')"/></span>
-                <button t-if="f2.can_edit and !f2Picking(cr, 'budget')" type="button" class="pbhr-linkish pbhr-f2-go" t-on-click="() =&gt; this.f2PickStart(cr, 'budget')">Add somebody</button>
+                <button t-if="f2.can_edit" type="button" class="pbhr-linkish pbhr-f2-go" t-att-class="{ 'is-held': f2Picking(cr, 'budget') }" t-att-tabindex="f2Picking(cr, 'budget') ? '-1' : '0'" t-on-click="() =&gt; this.f2PickStart(cr, 'budget')">Add somebody</button>
                 <t t-if="f2Picking(cr, 'budget')" t-call="pb_hiring.F2Picker"/>
               </div>
             </div>

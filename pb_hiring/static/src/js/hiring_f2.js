@@ -91,12 +91,28 @@ patch(PbHiringSetup.prototype, {
         });
     },
 
-    f2Clear(row, field) { return this.f2Save(row, field, false); },
+    /**
+     * RFIT F3 C4(a): the line shows the change AT ONCE (optimistic), then the
+     * server's answer reconciles it — no pause while the page reloads. A
+     * refusal reloads the page, so a wrong guess never stays on screen.
+     */
+    f2Patch(row, field, value) {
+        if (!row) { return; }
+        if (field === "budget") { row.budget = value; }
+        else { row[field] = value; }
+    },
+
+    f2Clear(row, field) {
+        this.f2Patch(row, field, null);
+        return this.f2Save(row, field, false);
+    },
 
     f2SavePreset(row, value) { return this.f2Save(row, "preset", parseInt(value, 10) || false); },
 
     f2BudgetRemove(row, person) {
-        return this.f2Save(row, "budget", row.budget.map((p) => p.id).filter((i) => i !== person.id));
+        const keep = row.budget.filter((p) => p.id !== person.id);
+        this.f2Patch(row, "budget", keep);
+        return this.f2Save(row, "budget", keep.map((p) => p.id));
     },
 
     f2Away(row, which, value) {
@@ -172,11 +188,14 @@ patch(PbHiringSetup.prototype, {
         }
         const row = this.f2Rows.find((r) => r.id === p.rowId);
         if (!row) { this.state.f2Pick = null; return; }
+        const shown = { id: person.id, name: person.name, initials: person.initials };
         if (p.field === "budget") {
             const ids = row.budget.map((b) => b.id);
             if (ids.includes(person.id)) { this.state.f2Pick = null; return; }
+            this.f2Patch(row, "budget", [...row.budget, shown]);
             return this.f2Save(row, "budget", [...ids, person.id]);
         }
+        this.f2Patch(row, p.field, shown);
         return this.f2Save(row, p.field, person.id);
     },
 
