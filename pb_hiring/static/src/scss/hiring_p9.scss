@@ -210,3 +210,27 @@
     .pbhr-p9-sort.is-flat { cursor: default; &:hover { color: inherit; } }
     .pbhr-ivwrap { display: block; }
 }
+
+// =====================================================================
+//  RFIT F4: the shared filter panel in dark mode, on hiring screens only.
+//  pb_filter_kit ships light tokens only, so on the Offers / Applicants
+//  lists the panel stayed white in dark mode (seen on the F4 walk). Same
+//  two triggers as the board (`hiring_board_p1.scss`): the reader's own
+//  preference unless the product says light, and data-theme="dark".
+// =====================================================================
+@mixin pbhr-pbf-dark {
+    --pbf-p: #9C8DE6; --pbf-p-hover: #B1A5EE; --pbf-p-ink: #D8D0F7;
+    --pbf-soft: #2A2545; --pbf-soft2: #322C52; --pbf-light: #4A4270;
+    --pbf-ring: rgba(156, 141, 230, .30);
+    --pbf-ink: #ECEAF4; --pbf-ink2: #D6D4E0; --pbf-mute: #A5A8B8; --pbf-faint: #7E8196;
+    --pbf-line: #2C2B3A; --pbf-line2: #24232F; --pbf-hover: #22212E; --pbf-well: #181721;
+    --pbf-card: #1C1B26; --pbf-rose: #F08AA5; --pbf-rose-soft: #40222C;
+    --pbf-green: #7BC49A; --pbf-amber: #E8B45C; --pbf-blue: #8FB0F5; --pbf-slate: #7E8196;
+    --pbf-shadow: none; --pbf-shadow-lg: 0 14px 30px -10px rgba(0, 0, 0, .65);
+    color-scheme: dark;
+    .pbf-chip-f { color: #A5A8B8; }
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .pbhr .pbf { @include pbhr-pbf-dark; }
+}
+[data-theme="dark"] .pbhr .pbf { @include pbhr-pbf-dark; }
