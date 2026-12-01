@@ -437,6 +437,7 @@ class PbHiringDebrief(models.AbstractModel):
             trim_note = _("The panel's notes were long; the first %s characters were used.",
                           CHAR_BUDGET)
         left = CHAR_BUDGET - len(opinions)
+        parts = [opinions]
         transcripts = []
         for iv in interviews:
             text, cues, kind = self._ai_transcript_text(iv)
@@ -471,12 +472,12 @@ class PbHiringDebrief(models.AbstractModel):
                 trim_note = _("The transcript was too long; the first %s minutes were used.",
                               minutes)
             left -= len(body)
-            blocks.append('Transcript of round %s%s:\n%s' % (
+            parts.append('Transcript of round %s%s:\n%s' % (
                 iv.round_no or 1, ' (first %s minutes)' % minutes if cut else '', _quote(body)))
             transcripts.append({'interview_id': iv.id, 'used': True, 'cut': cut,
                                 'minutes': minutes if cut else 0})
         user = ('Candidate: the candidate. Role: %s.\n\n%s' % (
-            clean(req.title or app.job_id.name or ''), '\n\n'.join(blocks))).strip()
+            clean(req.title or app.job_id.name or ''), '\n\n'.join(parts))).strip()
         messages = [
             {'role': 'system', 'content': SYSTEM % {'language': LANG_WORDS.get(lang, 'English')}},
             {'role': 'user', 'content': user},
@@ -486,11 +487,11 @@ class PbHiringDebrief(models.AbstractModel):
                        if (self.env['pb.hiring.feedback'].sudo().browse(s['feedback_id']).notes
                            or '').strip()])
         n_tr = len([t for t in transcripts if t.get('used')])
-        parts = [_("1 scorecard") if n_cards == 1 else _("%s scorecards", n_cards),
+        bits = [_("1 scorecard") if n_cards == 1 else _("%s scorecards", n_cards),
                  _("1 note") if n_notes == 1 else _("%s notes", n_notes)]
         if n_tr:
-            parts.append(_("1 transcript") if n_tr == 1 else _("%s transcripts", n_tr))
-        summary = _("%s · names are hidden from the AI", ', '.join(parts))
+            bits.append(_("1 transcript") if n_tr == 1 else _("%s transcripts", n_tr))
+        summary = _("%s · names are hidden from the AI", ', '.join(bits))
         names = {labels[e.id]: e.name or '' for e in panel}
         return messages, {'opinions': sources, 'transcripts': transcripts,
                           'summary': summary, 'names': names}, trim_note
