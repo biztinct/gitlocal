@@ -261,7 +261,11 @@
     .pbgs-f input[type="checkbox"]:checked::after { left:19px; }
     .pbgs-f input[type="checkbox"]:disabled { cursor:default; }
     .pbgs-f:has(input[type="checkbox"]) > span { font-weight:600; color:var(--pbgs-ink); font-size:14px; }
-    .pbgs-side { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .pbgs-side { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 88px - var(--pbgs-chrome-top, 46px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+        /* Room under the last card so a floating help button never covers it on a short
+           screen. The height also leaves out the app's top bar (46px), which the old
+           100vh - 88px did not, so the column's last 30px were cut off below the screen. */
+        padding-bottom: 76px; }
     .pbgs-pv-h { display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--pbgs-line2); }
     .pbgs-saved { color:var(--pbgs-ok); font-size:12.5px; display:flex; gap:6px; align-items:center; }
     .pbgs-saved.is-failed, .pbgs-check.is-warn > span { color:var(--pbgs-warn); }

@@ -1,7 +1,7 @@
 {
     'name': 'Payobook guided set-up shell',
     'summary': 'Step-by-step set-up with a live summary and worked examples',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'license': 'LGPL-3',
     'depends': ['web', 'pb_import_kit', 'pb_hub'],
     'assets': {

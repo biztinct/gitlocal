@@ -4149,3 +4149,8 @@ msgstr "12 minggu sejak anak ketiga."
 msgid "One more month for each extra child in the birth."
 msgstr "Satu bulan tambahan untuk setiap anak tambahan dalam kelahiran yang sama."
 
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "This cannot be undone."
+msgstr "Ini tidak dapat dibatalkan."

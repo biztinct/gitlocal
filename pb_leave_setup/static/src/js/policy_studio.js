@@ -322,10 +322,15 @@ export class PbLeavePolicyStudio extends Component {
             request:[p.workflow_mode==="portal" ? _t("In Payobook") : _t("Email and leave form"),p.workflow_mode!=="portal" || p.workflow_authority_ref],
             check:[issues ? (issues === 1 ? _t("1 thing to look at") : _t("%s things to look at",issues)) : _t("Everything is ready"),true],
         };
-        const [value,ok]=lines[key];
+        let [value,ok]=lines[key];
         let state = ok ? "done" : "warn";
         if (key==="check" || (key==="unused" && ok && !this.readonly && !this.studio.state.seen[key])) state="todo";
         if (key==="who" && !who && !this.studio.state.seen.who) state="todo";
+        if (!this.id) {
+            // Nothing is done before step 1 is saved: no ticks, 0 of 8.
+            if (key!=="who" || state==="done") state="todo";
+            if (key==="check") value=_t("Finish step 1 first");
+        }
         if (this.state.err?.step === this.steps.findIndex(s=>s.key===key)+1) state="warn";
         return {state,text:value};
     }
@@ -428,7 +433,8 @@ export class PbLeavePolicyStudio extends Component {
         this.state.done=result;
     }
     async deleteDraft() {
-        if (!await this.studio.confirm(_t("Delete this draft?"),_t("The live policy is not touched."),_t("Delete this draft"))) return;
+        const line=this.data.base ? _t("The live policy is not touched.") : _t("This cannot be undone.");
+        if (!await this.studio.confirm(_t("Delete this draft?"),line,_t("Delete this draft"))) return;
         const reply=await this.lifecycle("delete_draft",[this.id]);
         if (reply?.ok) { this.state.dirty=false;return this.studio.exit(); }
         if (reply) this.studio.toast(reply.message);

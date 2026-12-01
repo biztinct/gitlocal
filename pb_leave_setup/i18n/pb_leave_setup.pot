@@ -3920,3 +3920,8 @@ msgstr ""
 msgid "One more month for each extra child in the birth."
 msgstr ""
 
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "This cannot be undone."
+msgstr ""
