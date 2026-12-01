@@ -10,6 +10,7 @@ from psycopg2 import IntegrityError
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.addons.pb_timeoff.models.rize_policy import CATEGORIES
+from odoo.tools.misc import format_date
 
 
 POLICY_FIELDS = (
@@ -135,12 +136,16 @@ class LeavePolicyStudio(models.AbstractModel):
         draft = family.filtered(lambda p: p.state == 'draft')[:1]
         base = live if policy.state == 'draft' else False
         currency = policy.company_id.currency_id
+        people = self._family_people(policy)
+        previous = self._overlap(policy) if policy.state == 'draft' else False
         return {
+            'checks': self._check_rows(policy, people, previous),
+            'family_fixed': any(row.state == 'published' for row in family),
             'can_manage': self._can_manage(), 'readonly': policy.state != 'draft' or not self._can_manage(),
             'edition': self._values(policy), 'status': self._status(policy, today), 'kinds': self._kinds(policy),
             'base': dict(self._values(base), kinds=self._kinds(base)) if base else False,
             'limits_by_year': [policy._carry_limit(y) for y in range(1, 5)],
-            'draft_id': draft.id, 'people': self._family_people(policy), 'year': policy.effective_from.year,
+            'draft_id': draft.id, 'people': people, 'year': policy.effective_from.year,
             'user_id': self.env.uid, 'context_company_id': self.env.company.id, 'stamp': str(policy.write_date),
             'today': today, 'prev_end': policy.effective_from - timedelta(days=1) if base else False,
             'currency': {'symbol': currency.symbol, 'position': currency.position, 'digits': currency.decimal_places},
@@ -415,3 +420,153 @@ class LeavePolicyStudio(models.AbstractModel):
         if funding == 'external':
             return _('Paid by an outside benefit')
         return _('Paid by the company')
+
+    def _overlap(self, policy):
+        return self._family(policy).filtered(lambda row: row != policy and row.state == 'published'
+            and row.effective_from <= (policy.effective_to or date.max)
+            and (not row.effective_to or row.effective_to >= policy.effective_from))
+
+    def _can_close_previous(self, policy, previous):
+        return len(previous) == 1 and previous.effective_from < policy.effective_from and policy.effective_from > fields.Date.today()
+
+    def _check_rows(self, policy, people, previous):
+        rows = []
+        def add(kind, title, line='', step=False):
+            rows.append(dict(kind=kind, title=title, line=line, step=step))
+        if policy.name and policy.country_id and policy.effective_from and (policy.source_reference or '').strip():
+            starts = format_date(self.env, policy.effective_from, date_format='d MMM y')
+            since = _('From %s · full-time only', starts) if policy.full_time_only else _('From %s', starts)
+            add('ok', _('Covers 1 person in %s', policy.country_id.name) if people==1 else
+                _('Covers %(people)s people in %(country)s', people=people, country=policy.country_id.name), since)
+        else:
+            add('bad', _('Name, country, start date and document are needed'), step=1)
+        kinds = policy.rule_ids
+        if kinds:
+            add('ok', _('1 kind of leave') if len(kinds)==1 else _('%s kinds of leave',len(kinds)))
+        else:
+            add('bad', _('Add at least one kind of leave'), step=5)
+        unclear = len(kinds.filtered(lambda k:'unconfigured' in (k.pay_treatment,k.pay_funding)))
+        if unclear:
+            add('warn', _('1 kind has no pay decision') if unclear==1 else _('%s kinds have no pay decision',unclear),
+                _('You can publish. Pay runs stop at these until someone decides.'), 5)
+        questions = len(kinds.filtered('review_reason'))
+        if questions:
+            add('warn', _('1 open question') if questions==1 else _('%s open questions',questions),
+                _('Requests of that kind wait for HR.'), 5)
+        if policy.joiner_proration == 'review':
+            add('warn', _('HR types the days for every mid-year joiner'), _('Pick a rule in step 2 to have it worked out.'),2)
+        if policy.exit_proration == 'review':
+            add('warn', _('HR types the months for every part-month leaver'), step=4)
+        if policy.workflow_mode=='portal' and not (policy.workflow_authority_ref or '').strip():
+            add('bad',_('Say who agreed to drop the email and form'),step=7)
+        if policy.overtime_policy_enabled and policy.overtime_annual_limit==300 and not (policy.overtime_extended_limit_authority or '').strip():
+            add('bad',_('Say who allowed 300 overtime hours'),step=6)
+        if previous and policy.effective_from:
+            if self._can_close_previous(policy, previous):
+                add('ok',_("Today's policy ends %s",format_date(self.env,policy.effective_from-timedelta(days=1), date_format='d MMM y')),
+                    _('Done for you when you publish.'))
+            else:
+                add('bad',_("Today's policy cannot end before this starts"),_('Pick a later start date.'),1)
+        if not people:
+            add('warn',_('No one is on this policy yet'),_('Put people on it from their record.'))
+        return rows
+
+    @api.model
+    def checks(self, edition_id):
+        policy=self._policy(edition_id)
+        return self._check_rows(policy,self._family_people(policy),self._overlap(policy) if policy.state=='draft' else False)
+
+    def _lock_family(self, policy):
+        self.env.cr.execute('SELECT pg_advisory_xact_lock(hashtext(%s))',
+                            ['pb.leave.edition:%s:%s:%s' % (policy.company_id.id,policy.country_id.id,policy.code)])
+
+    def _committed_draft_id(self, policy):
+        # A competing request may have committed its copy while this transaction
+        # waited for the family lock. Its draft is outside our repeatable-read
+        # snapshot. Read its id with the same user's record rules before copying.
+        with self.env.registry.cursor() as cursor:
+            fresh = self.with_env(self.env(cr=cursor))
+            committed = fresh._family(policy).filtered(lambda row: row.state == 'draft')[:1]
+            return committed.id
+
+    @api.model
+    def start_change(self, edition_id, start_date):
+        self._gate()
+        policy=self._policy(edition_id)
+        policy.check_access('write')
+        self._lock_family(policy)
+        if policy.state!='published' or self._status(policy,fields.Date.today())!='live':
+            return self._refusal(1,'effective_from',_('Open the live policy to start a change.'))
+        draft=self._family(policy).filtered(lambda row: row.state=='draft')[:1]
+        if draft:
+            return {'ok': True, 'id': draft.id}
+        committed_id = self._committed_draft_id(policy)
+        if committed_id:
+            return {'ok': True, 'id': committed_id}
+        try:
+            start=fields.Date.to_date(start_date)
+            if not start or start<=max(policy.effective_from,fields.Date.today()):
+                return self._refusal(1,'effective_from',_('Choose a start date after today.'))
+            with self.env.cr.savepoint():
+                draft=policy.with_context(lang='en_US').copy({'effective_from':start,'name':policy.name})
+            return {'ok':True,'id':draft.id}
+        except (UserError, IntegrityError, TypeError, ValueError) as exc:
+            return self._error(exc)
+
+    @api.model
+    def publish(self, edition_id):
+        self._gate()
+        policy=self._policy(edition_id)
+        policy.check_access('write')
+        self._lock_family(policy)
+        policy.lock_for_update()
+        if policy.state!='draft':
+            return self._locked()
+        previous=self._overlap(policy)
+        people=self._family_people(policy)
+        rows=self._check_rows(policy,people,previous)
+        if any(row['kind']=='bad' for row in rows):
+            return {'ok':False,'checks':rows}
+        prev_end=False
+        try:
+            with self.env.cr.savepoint():
+                if previous:
+                    prev_end=policy.effective_from-timedelta(days=1)
+                    previous.with_context(lang='en_US').write({'effective_to':prev_end})
+                policy.with_context(lang='en_US').action_publish()
+        except (UserError, IntegrityError) as exc:
+            return self._error(exc)
+        return {'ok':True,'id':policy.id,'name':policy.name,'starts':policy.effective_from,'prev_end':prev_end,'people':people}
+
+    @api.model
+    def set_end(self, edition_id, end_date):
+        self._gate()
+        policy=self._policy(edition_id)
+        policy.check_access('write')
+        self._lock_family(policy)
+        if self._status(policy,fields.Date.today())!='live':
+            return self._refusal(1,'effective_to',_('Open the live policy to set an end date.'))
+        try:
+            end=fields.Date.to_date(end_date)
+            if not end or end<fields.Date.today():
+                return self._refusal(1,'effective_to',_('The end date must be today or later.'))
+            with self.env.cr.savepoint():
+                policy.with_context(lang='en_US').write({'effective_to':end})
+            return self.load(policy.id)
+        except (UserError, IntegrityError, ValueError, TypeError) as exc:
+            return self._error(exc)
+
+    @api.model
+    def delete_draft(self, edition_id):
+        self._gate()
+        policy=self._policy(edition_id)
+        policy.check_access('unlink')
+        self._lock_family(policy)
+        if policy.state!='draft':
+            return self._locked()
+        try:
+            with self.env.cr.savepoint():
+                policy.with_context(lang='en_US').unlink()
+            return {'ok':True}
+        except (UserError, IntegrityError) as exc:
+            return self._error(exc)

@@ -42,6 +42,7 @@
         </main>
         <aside class="pbgs-side"><t t-slot="facts"/><t t-slot="example"/></aside>
       </div>
+      <t t-slot="overlay"/>
       <div t-if="s.state.toast" class="pbgs-toast" role="status"><t t-esc="s.state.toast"/><button class="pbgs-toast-x" aria-label="Close" t-on-click="() => s.state.toast = ''"><t t-out="icon('x')"/></button></div>
       <div t-if="s.state.dialog" class="pbgs-scrim"><section role="alertdialog" aria-modal="true" class="pbgs-dlg">
         <h2 t-esc="s.state.dialog.title"/><p t-esc="s.state.dialog.line"/>

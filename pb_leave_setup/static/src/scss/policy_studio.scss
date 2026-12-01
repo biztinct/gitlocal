@@ -32,3 +32,10 @@
 .pblp-example-number { display:block; font:700 25px var(--pbgs-display); margin:9px 0 2px; color:white; }
 .pblp-example-rows { margin:10px 0 4px; }
 .pblp-example-rows div { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px solid #4b466f; font-size:12px; }
+
+.pblp-publish { background:var(--pbgs-p-soft); border-color:var(--pbgs-p-light); }
+.pblp-publish ol { margin:8px 0 14px; padding-inline-start:20px; }
+.pblp-delete { align-self:flex-start; }
+.pblp-changes > div { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; padding-block:7px; border-top:1px solid var(--pbgs-line2); }
+.pblp-changes del { color:var(--pbgs-muted); }
+.pblp-changes ins { text-decoration:none; color:var(--pbgs-ok); font-weight:700; }

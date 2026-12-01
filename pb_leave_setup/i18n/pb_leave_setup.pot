@@ -74,8 +74,10 @@ msgid "%s kinds need a pay decision"
 msgstr ""
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0 code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "%s kinds of leave"
 msgstr ""
 
@@ -391,6 +393,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Ends on"
 msgstr ""
 
@@ -505,6 +508,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "How people ask"
 msgstr ""
 
@@ -974,6 +978,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Starts on"
 msgstr ""
 
@@ -1011,6 +1016,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "The month they leave counts as"
 msgstr ""
 
@@ -1269,8 +1275,10 @@ msgid "1 kind needs a pay decision"
 msgstr ""
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "1 kind of leave"
 msgstr ""
 
@@ -1599,6 +1607,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Cancel"
 msgstr ""
 
@@ -3165,8 +3174,10 @@ msgid "Say who allowed 300 overtime hours."
 msgstr ""
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "That could not be saved. Check your answers and try again."
 msgstr ""
 
@@ -3510,4 +3521,347 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
 msgid "paid for %s unused days"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(kind)s · %(field)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(name)s goes live on %(date)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s is live"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "%s kinds have no pay decision"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "%s open questions"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s people are covered."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s%%"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "1 kind has no pay decision"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "1 open question"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 person is covered."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 thing to look at"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "A live policy is locked. To change one, open it and press Change from a date. The first day of leave determines which rules apply."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Add at least one kind of leave"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Change from a date"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Covers %(people)s people in %(country)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Covers 1 person in %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Delete this draft"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Delete this draft?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Done for you when you publish."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "End date saved."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "From %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "From %s · full-time only"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "From when should the change apply?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Go to step %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "HR types the days for every mid-year joiner"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "HR types the months for every part-month leaver"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "It applies to leave starting on or after %s."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Name, country, start date and document are needed"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "No one is on this policy yet"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Not on the policy"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Not ready yet"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Nothing yet. This would be an exact copy."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "On"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Once live it is locked. To change it, start a new version."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Open the draft"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Open the live policy to set an end date."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Open the live policy to start a change."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Open the policy"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Pick a later start date."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Pick a rule in step 2 to have it worked out."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Publish"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Publish this policy"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Put people on it from their record."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Removed"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Requests of that kind wait for HR."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Say who agreed to drop the email and form"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Say who allowed 300 overtime hours"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Set end date"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Start the change"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "The live policy is not touched."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Today's policy cannot end before this starts"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Today's policy ends %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Today's policy ends on %(date)s. %(people)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Today's policy ends on %s."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Use this to stop a policy without replacing it."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "What changes from today's policy"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "You can publish. Pay runs stop at these until someone decides."
 msgstr ""

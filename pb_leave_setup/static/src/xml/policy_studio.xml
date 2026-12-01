@@ -15,7 +15,8 @@
   </t>
   <t t-name="pb_leave_setup.PolicyStudio">
     <div t-if="state.failed" class="pbim pbgs"><div class="pbgs-card pbgs-fail"><h2>This policy could not be opened.</h2><button class="pbgs-btn pbgs-btn--pri" t-on-click="load">Try again</button><button class="pbgs-btn" t-on-click="() => studio.exit()">Back to Leave policies</button></div></div>
-    <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="backLabel" chip="chip" readonly="readonly" loading="state.loading" nextDisabled="!id and !whoReady">
+    <div t-elif="state.done" class="pbim pbgs"><div class="pbgs-work pbgs-work--one"><GsDone t-props="doneProps"/></div></div>
+    <GuidedStudio t-else="" readonlyAction="lifecycleAction" studio="studio" crumbs="crumbs" backLabel="backLabel" chip="chip" readonly="readonly" loading="state.loading" nextDisabled="!id and !whoReady">
       <t t-if="data">
         <div t-if="state.band" class="pbgs-hint" role="status" t-esc="state.band"/>
         <div t-if="state.err" class="pbgs-hint pbgs-hint--warn" role="alert" t-esc="state.err.message"/>
@@ -23,16 +24,19 @@
           <div t-if="readonly and data.status === 'live'" class="pbgs-hint"><t t-out="icon('lock')"/><span t-esc="lockLead"/></div>
           <section class="pbgs-card pbgs-pad pbgs-grid">
             <PolicyField t-props="field(p,'name',labels.name,{required:true,placeholder:placeholders.name})"/>
-            <PolicyField t-props="field(p,'country_id',labels.country_id,{required:true,options:countryOpts(data.countries),disabled:readonly || !!data.base})"/>
+            <PolicyField t-props="field(p,'country_id',labels.country_id,{required:true,options:countryOpts(data.countries),disabled:readonly || data.family_fixed})"/>
             <PolicyField t-props="field(p,'effective_from',labels.effective_from,{type:'date',required:true})"/>
-            <t t-if="data.companies.length > 1"><PolicyField t-props="field(p,'company_id',labels.company_id,{options:countryOpts(data.companies),disabled:readonly || !!data.base})"/></t>
+            <t t-if="data.companies.length > 1"><PolicyField t-props="field(p,'company_id',labels.company_id,{options:countryOpts(data.companies),disabled:readonly || data.family_fixed})"/></t>
           </section>
           <section class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'full_time_only',labels.full_time_only,{type:'checkbox',hint:hints.fulltime})"/></section>
           <section class="pbgs-card pbgs-pad pbgs-stack"><h3>The written policy this follows</h3><div class="pbgs-grid">
             <PolicyField t-props="field(p,'source_reference',labels.source_reference,{required:true,placeholder:placeholders.document})"/><PolicyField t-props="field(p,'source_effective_date',labels.source_effective_date,{type:'date'})"/>
           </div></section>
           <div t-if="prevEnd" class="pbgs-hint" t-esc="prevEnd"/>
-          <section t-if="readonly and p.state === 'published'" class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'effective_to',labels.effective_to,{type:'date'})"/></section>
+          <section t-if="readonly and p.state === 'published'" class="pbgs-card pbgs-pad pbgs-stack">
+            <label class="pbgs-f"><span>Ends on</span><input name="effective_to" type="date" t-model="state.endDate" t-att-disabled="!data.can_manage or data.status !== 'live'"/><small>Use this to stop a policy without replacing it.</small></label>
+            <button t-if="data.can_manage and data.status === 'live'" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-att-disabled="!state.endDate or state.working" t-on-click="setEnd">Set end date</button>
+          </section>
         </t>
         <t t-elif="studio.current.key === 'yearly'">
           <section class="pbgs-card pbgs-pad"><GsBigNumber t-props="numberProps"/></section>
@@ -88,7 +92,35 @@
           <t t-if="p.workflow_mode === 'portal'"><PolicyField t-props="field(p,'workflow_authority_ref',labels.workflow_authority_ref,{required:true,placeholder:placeholders.approval})"/></t>
           </section><section class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'interpretation_notes',labels.interpretation_notes,{type:'textarea',placeholder:placeholders.notes})"/></section>
         </t>
-        <section t-else="" class="pbgs-card pbgs-pad"><GsChecklist rows="health"/></section>
+        <t t-else="">
+          <section class="pbgs-card pbgs-pad pbgs-stack"><h3 t-if="readonly">Health</h3>
+            <GsChecklist rows="checkRows" onJump="n => this.jump(n)"/>
+            <button t-if="state.checkFailed" class="pbgs-btn pbgs-btn--out" t-on-click="checkPolicy">Try again</button>
+          </section>
+          <section t-if="!readonly and data.base" class="pbgs-card pbgs-pad pbgs-stack">
+            <div class="pbgs-between"><h3>What changes from today's policy</h3><span class="pbgs-chip" t-esc="changes.length"/></div>
+            <p t-if="!changes.length">Nothing yet. This would be an exact copy.</p>
+            <div t-else="" class="pblp-changes"><div t-foreach="changes" t-as="row" t-key="row_index">
+              <span t-esc="row.label"/><del t-esc="row.before"/><span aria-hidden="true">→</span><ins t-esc="row.after"/>
+            </div></div>
+          </section>
+          <section t-if="!readonly" class="pblp-publish pbgs-card pbgs-pad">
+            <h3><t t-if="blocked">Not ready yet</t><t t-else="">Publish this policy</t></h3>
+            <ol><li t-esc="publishFrom"/><li t-if="data.base" t-esc="previousEnds"/><li>Once live it is locked. To change it, start a new version.</li></ol>
+            <button class="pbgs-btn pbgs-btn--pri" t-att-disabled="blocked or state.working" t-on-click="publish"><t t-out="icon('zap')"/>Publish</button>
+          </section>
+          <button t-if="!readonly" class="pbgs-btn pbgs-btn--ghost pblp-delete" t-on-click="deleteDraft">Delete this draft</button>
+        </t>
+      </t>
+      <t t-set-slot="overlay">
+        <div t-if="state.changeOpen" class="pbgs-scrim" t-on-keydown="ev => this.changeKeys(ev)">
+          <section class="pbgs-dlg pbgs-stack" role="dialog" aria-modal="true" aria-labelledby="pblp-change-title">
+            <h2 id="pblp-change-title">From when should the change apply?</h2>
+            <label class="pbgs-f"><span>Starts on</span><input type="date" name="change_date" t-model="state.changeDate" autofocus="autofocus"/></label>
+            <small t-if="state.changeError" role="alert" t-esc="state.changeError"/>
+            <div class="pbgs-nav"><button class="pbgs-btn" t-on-click="() => state.changeOpen=false">Cancel</button><button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.working" t-on-click="startChange">Start the change</button></div>
+          </section>
+        </div>
       </t>
       <t t-set-slot="facts"><section t-if="data" class="pbgs-card"><div class="pbgs-pv-h"><div class="pbgs-ring" t-att-style="'--v:'+(readonly ? 100 : studio.count/7*100)"><b t-esc="p.country_code || '··'"/></div>
         <div class="pbgs-pv-nm"><div class="pbgs-lab"><t t-if="readonly and data.status === 'live'">Live policy</t><t t-else="">The policy so far</t></div><b t-esc="crumbs.at(-1)"/><small><t t-esc="p.company"/> · <t t-esc="p.country"/></small></div></div>

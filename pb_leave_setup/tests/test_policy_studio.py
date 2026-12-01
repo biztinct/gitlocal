@@ -204,3 +204,93 @@ class TestPolicyStudio(TransactionCase):
         result=studio.example(dict(vals,overtime_policy_enabled=True,overtime_monthly_limit=40),[],'ot',{'hours':45})
         self.assertEqual((result['payable'],result['over']), (40,5))
         self.assertEqual([self.env[m].search_count([]) for m in models],counts)
+
+    def test_09_start_change_reuses_existing_draft(self):
+        for day in (self.today, self.live.effective_from, self.today-timedelta(days=1)):
+            self.assertFalse(self.studio.start_change(self.live.id,day)['ok'])
+        result=self.studio.start_change(self.live.id,self.start)
+        self.assertTrue(result['ok'])
+        second=self.studio.start_change(self.live.id,self.start+timedelta(days=1))
+        self.assertEqual(result['id'],second['id'])
+        draft=self.policy_model.browse(result['id'])
+        self.assertEqual(draft.code,self.live.code)
+        self.assertEqual(draft.name,self.live.name)
+        self.assertEqual(draft.effective_from,self.start)
+        self.assertEqual(draft.rule_ids.mapped('category'),self.live.rule_ids.mapped('category'))
+
+    def test_10_publish_is_atomic_even_after_closing_current_policy(self):
+        from unittest.mock import patch
+        from odoo.exceptions import UserError
+        draft=self.live.copy({'effective_from':self.start})
+        with patch.object(type(self.live),'action_publish',side_effect=UserError('Published policy editions must not overlap.')):
+            result=self.studio.publish(draft.id)
+        self.assertEqual(result['message'],'Another live version covers those dates.')
+        self.assertFalse(self.live.effective_to)
+        self.assertEqual(draft.state,'draft')
+        result=self.studio.publish(draft.id)
+        self.assertTrue(result['ok'])
+        self.assertEqual(self.live.effective_to,self.start-timedelta(days=1))
+        self.assertEqual(draft.state,'published')
+        self.assertEqual(result['prev_end'],self.live.effective_to)
+
+    def test_18_each_check_kind_and_destination(self):
+        draft=self.live.copy({'effective_from':self.start})
+        draft.rule_ids[-1].review_reason='DEMO Question'
+        draft.joiner_proration='review'
+        draft.exit_proration='review'
+        rows=self.studio.checks(draft.id)
+        self.assertEqual([(r['kind'],r['step']) for r in rows],
+                         [('ok',False),('ok',False),('warn',5),('warn',5),('warn',2),('warn',4),('ok',False),('warn',False)])
+        self.assertIn('DEMO',draft.name)
+        incomplete=self.policy_model.new({'workflow_mode':'portal','overtime_policy_enabled':True,'overtime_annual_limit':300})
+        rows=self.studio._check_rows(incomplete,0,False)
+        self.assertEqual({r['step'] for r in rows if r['kind']=='bad'},{1,5,6,7})
+        draft.effective_from=self.today
+        self.assertTrue(any(r['kind']=='bad' and r['step']==1 for r in self.studio.checks(draft.id)))
+
+    def test_19_only_blockers_stop_publish(self):
+        draft=self.live.copy({'effective_from':self.today})
+        result=self.studio.publish(draft.id)
+        self.assertFalse(result['ok'])
+        self.assertTrue(any(r['kind']=='bad' for r in result['checks']))
+        self.assertFalse(self.live.effective_to)
+        self.assertEqual(draft.state,'draft')
+        draft.effective_from=self.start
+        self.assertTrue(any(r['kind']=='warn' for r in self.studio.checks(draft.id)))
+        self.assertTrue(self.studio.publish(draft.id)['ok'])
+
+    def test_20_end_date_delete_and_access(self):
+        from odoo.exceptions import AccessError
+        self.assertEqual(self.studio.set_end(self.live.id,self.today-timedelta(days=1))['message'],
+                         'The end date must be today or later.')
+        self.assertTrue(self.studio.set_end(self.live.id,self.today)['readonly'])
+        self.assertEqual(self.live.effective_to,self.today)
+        self.assertTrue(self.studio.set_end(self.live.id,self.start)['readonly'])
+        draft=self.live.copy({'effective_from':self.start+timedelta(days=10)})
+        for method, args in [('start_change',(self.live.id,self.start)),('publish',(draft.id,)),
+                             ('set_end',(self.live.id,self.today)),('delete_draft',(draft.id,))]:
+            with self.assertRaises(AccessError):
+                getattr(self.studio.with_user(self.reader),method)(*args)
+        self.assertTrue(self.studio.delete_draft(draft.id)['ok'])
+        self.assertFalse(draft.exists())
+        self.assertTrue(self.studio.delete_draft(self.live.id)['locked'])
+
+    def test_08_publish_maps_existing_model_refusals(self):
+        from unittest.mock import patch
+        from odoo.exceptions import UserError
+        draft = self.live.copy({'effective_from': self.start})
+        for raw, step, expected in (
+            ('Policy end must not precede its start.', 1, 'The end date must be after the start date.'),
+            ('Add policy rules before publishing.', 5, 'Add at least one kind of leave.'),
+            ('Record the policy owner approval for replacing email and form steps.', 7, 'Say who agreed to drop the email and form.'),
+            ('A published edition cannot be closed retrospectively.', 1, 'The end date must be today or later.'),
+            ('A policy edition already starts on this date.', 1, 'Another version of this policy already starts on that date.'),
+            ('Only one rule per category and edition is allowed.', 5, 'That kind of leave is already on this policy.'),
+            ('Published policy rules are frozen. Create a new edition.', 1, 'This policy is live and locked. Start a new version to change it.'),
+            ('DEMO internal diagnostic', 1, 'That could not be saved. Check your answers and try again.'),
+        ):
+            with self.subTest(raw=raw), patch.object(type(draft), 'action_publish', side_effect=UserError(raw)):
+                result = self.studio.publish(draft.id)
+                self.assertEqual((result['step'], result['message']), (step, expected))
+                self.assertNotIn(raw, result['message'])
+                self.assertFalse(self.live.effective_to)

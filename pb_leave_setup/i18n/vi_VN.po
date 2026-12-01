@@ -368,6 +368,7 @@ msgstr "Có thể xin sau khi đã nghỉ"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -2059,9 +2060,11 @@ msgid "%s kinds need a pay decision"
 msgstr "%s loại cần quyết định trả lương"
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "%s kinds of leave"
 msgstr "%s loại nghỉ"
 
@@ -2361,6 +2364,7 @@ msgstr "Kết thúc %s"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Ends on"
 msgstr "Ngày kết thúc"
 
@@ -2475,6 +2479,7 @@ msgstr "Bao nhiêu ngày phép chưa dùng được chuyển sang năm sau?"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "How people ask"
 msgstr "Cách xin nghỉ"
 
@@ -2910,6 +2915,7 @@ msgstr "Bắt đầu %s"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
 msgid "Starts on"
 msgstr "Ngày bắt đầu"
 
@@ -2940,6 +2946,7 @@ msgstr "Lưu email của quản lý và đơn đã ký để làm bằng chứng
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "The month they leave counts as"
 msgstr "Tháng nghỉ việc được tính theo"
 
@@ -3187,8 +3194,10 @@ msgid "1 kind needs a pay decision"
 msgstr "1 loại cần quyết định trả lương"
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "1 kind of leave"
 msgstr "1 loại nghỉ"
 
@@ -3371,8 +3380,10 @@ msgid "Say who allowed 300 overtime hours."
 msgstr "Ghi người đã cho phép làm thêm 300 giờ."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "That could not be saved. Check your answers and try again."
 msgstr "Không lưu được. Hãy kiểm tra câu trả lời và thử lại."
 
@@ -3717,3 +3728,346 @@ msgstr "phép năm trong năm %(year)s, vào làm %(date)s"
 #: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
 msgid "paid for %s unused days"
 msgstr "trả cho %s ngày chưa nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(kind)s · %(field)s"
+msgstr "%(kind)s · %(field)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%(name)s goes live on %(date)s"
+msgstr "%(name)s bắt đầu áp dụng ngày %(date)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s is live"
+msgstr "%s đang áp dụng"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "%s kinds have no pay decision"
+msgstr "%s loại nghỉ chưa quyết định cách trả lương"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "%s open questions"
+msgstr "%s vấn đề còn bỏ ngỏ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s people are covered."
+msgstr "Áp dụng cho %s người."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "%s%%"
+msgstr "%s%%"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "1 kind has no pay decision"
+msgstr "1 loại nghỉ chưa quyết định cách trả lương"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "1 open question"
+msgstr "1 vấn đề còn bỏ ngỏ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 person is covered."
+msgstr "Áp dụng cho 1 người."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "1 thing to look at"
+msgstr "1 mục cần xem"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "A live policy is locked. To change one, open it and press Change from a date. The first day of leave determines which rules apply."
+msgstr "Chính sách đang áp dụng đã khóa. Để thay đổi, mở chính sách và chọn Thay đổi từ một ngày. Ngày đầu tiên của kỳ nghỉ quyết định quy tắc áp dụng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Add at least one kind of leave"
+msgstr "Thêm ít nhất một loại nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Change from a date"
+msgstr "Thay đổi từ một ngày"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Covers %(people)s people in %(country)s"
+msgstr "Áp dụng cho %(people)s người tại %(country)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Covers 1 person in %s"
+msgstr "Áp dụng cho 1 người tại %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Delete this draft"
+msgstr "Xóa bản nháp này"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Delete this draft?"
+msgstr "Xóa bản nháp này?"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Done for you when you publish."
+msgstr "Tự động thực hiện khi bạn công bố."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "End date saved."
+msgstr "Đã lưu ngày kết thúc."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "From %s"
+msgstr "Từ %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "From %s · full-time only"
+msgstr "Từ %s · chỉ người làm toàn thời gian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "From when should the change apply?"
+msgstr "Thay đổi áp dụng từ ngày nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Go to step %s"
+msgstr "Đến bước %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "HR types the days for every mid-year joiner"
+msgstr "Nhân sự nhập số ngày cho từng người vào làm giữa năm"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "HR types the months for every part-month leaver"
+msgstr "Nhân sự nhập số tháng cho từng người nghỉ giữa tháng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "It applies to leave starting on or after %s."
+msgstr "Áp dụng cho kỳ nghỉ bắt đầu từ %s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Name, country, start date and document are needed"
+msgstr "Cần có tên, quốc gia, ngày bắt đầu và văn bản"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "No one is on this policy yet"
+msgstr "Chưa có ai áp dụng chính sách này"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Not on the policy"
+msgstr "Chưa có trong chính sách"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Not ready yet"
+msgstr "Chưa sẵn sàng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Nothing yet. This would be an exact copy."
+msgstr "Chưa có thay đổi. Đây sẽ là bản giống hệt."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "On"
+msgstr "Bật"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Once live it is locked. To change it, start a new version."
+msgstr "Khi có hiệu lực chính sách sẽ khóa. Để thay đổi, hãy tạo phiên bản mới."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Open the draft"
+msgstr "Mở bản nháp"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Open the live policy to set an end date."
+msgstr "Mở chính sách đang áp dụng để đặt ngày kết thúc."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Open the live policy to start a change."
+msgstr "Mở chính sách đang áp dụng để bắt đầu thay đổi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Open the policy"
+msgstr "Mở chính sách"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Pick a later start date."
+msgstr "Chọn ngày bắt đầu muộn hơn."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Pick a rule in step 2 to have it worked out."
+msgstr "Chọn quy tắc ở bước 2 để tự động tính."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Publish"
+msgstr "Công bố"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Publish this policy"
+msgstr "Công bố chính sách này"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Put people on it from their record."
+msgstr "Chọn chính sách này từ hồ sơ của họ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Removed"
+msgstr "Đã bỏ"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Requests of that kind wait for HR."
+msgstr "Đơn nghỉ loại đó chờ nhân sự xử lý."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Say who agreed to drop the email and form"
+msgstr "Ghi người đồng ý bỏ email và đơn giấy"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Say who allowed 300 overtime hours"
+msgstr "Ghi người đã cho phép làm thêm 300 giờ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Set end date"
+msgstr "Đặt ngày kết thúc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Start the change"
+msgstr "Bắt đầu thay đổi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "The live policy is not touched."
+msgstr "Chính sách đang áp dụng được giữ nguyên."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Today's policy cannot end before this starts"
+msgstr "Chính sách hiện tại không thể kết thúc trước khi chính sách này bắt đầu"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Today's policy ends %s"
+msgstr "Chính sách hiện tại kết thúc vào %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Today's policy ends on %(date)s. %(people)s"
+msgstr "Chính sách hiện tại kết thúc ngày %(date)s. %(people)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Today's policy ends on %s."
+msgstr "Chính sách hiện tại kết thúc ngày %s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Use this to stop a policy without replacing it."
+msgstr "Dùng để kết thúc chính sách mà không thay bằng chính sách khác."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "What changes from today's policy"
+msgstr "Điểm khác so với chính sách hiện tại"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "You can publish. Pay runs stop at these until someone decides."
+msgstr "Bạn có thể công bố. Kỳ lương sẽ dừng ở các loại này đến khi có quyết định."

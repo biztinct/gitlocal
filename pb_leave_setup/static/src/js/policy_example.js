@@ -15,8 +15,7 @@ export class PolicyExample extends Component {
         this.orm = useService("orm");
         this.state = useState({inputs:{left:14,years:3,taken:6,carried:4,salary:60000,days:5,hours:38},
             answers:{},busy:false,failed:false});
-        this.version = 0;
-        this.running = false;
+        this.request = {version:0,running:false,ready:false,destroyed:false};
         useEffect(() => {
             const year = this.year;
             for (const [name,day] of [["join","03-20"],["exit","08-12"]]) {
@@ -25,7 +24,7 @@ export class PolicyExample extends Component {
             }
         },()=>[this.year]);
         useEffect(()=>{this.schedule();},()=>[this.signature]);
-        onWillDestroy(()=>{this.destroyed=true;this.version++;});
+        onWillDestroy(()=>{this.request.destroyed=true;this.request.version++;});
     }
     get year() { return Number(this.props.policy.effective_from?.slice?.(0,4)) || this.props.year; }
     get kind() { return {unused:"carry",exit:"exit",kinds:"ask",overtime:"ot"}[this.props.step] || "join"; }
@@ -39,28 +38,28 @@ export class PolicyExample extends Component {
     }
     get signature() { return JSON.stringify(this.params); }
     schedule() {
-        this.version++;
-        this.ready=false;
+        this.request.version++;
+        this.request.ready=false;
         this.state.busy=true;
         this.state.failed=false;
-        this.props.studio.later("example",250,()=>{this.ready=true;this.run();});
+        this.props.studio.later("example",250,()=>{this.request.ready=true;this.run();});
     }
     async run() {
-        if (this.running || this.destroyed || !this.ready) return;
-        this.ready=false;
-        this.running=true;
-        const version=this.version, kind=this.kind;
+        if (this.request.running || this.request.destroyed || !this.request.ready) return;
+        this.request.ready=false;
+        this.request.running=true;
+        const version=this.request.version, kind=this.kind;
         try {
             await this.props.studio.ask("example",(...args)=>this.orm.silent.call(MODEL,"example",args),
                 JSON.parse(this.signature),answer=>{
-                    if (this.version===version) this.state.answers[kind]=answer;
+                    if (this.request.version===version) this.state.answers[kind]=answer;
                 });
         } catch {
-            if (!this.destroyed && this.version===version) this.state.failed=true;
+            if (!this.request.destroyed && this.request.version===version) this.state.failed=true;
         } finally {
-            this.running=false;
-            if (!this.destroyed && this.version===version) this.state.busy=false;
-            if (this.ready) this.run();
+            this.request.running=false;
+            if (!this.request.destroyed && this.request.version===version) this.state.busy=false;
+            if (this.request.ready) this.run();
         }
     }
     get title() { return {join:_t("A new joiner"),carry:_t("At the end of the year"),exit:_t("Someone who leaves"),

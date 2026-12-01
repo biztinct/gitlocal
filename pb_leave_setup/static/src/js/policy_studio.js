@@ -5,7 +5,7 @@ import { router } from "@web/core/browser/router";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
-import { GsChoiceTiles, GsBigNumber, GsChecklist } from "@pb_guided_studio/js/parts";
+import { GsChoiceTiles, GsBigNumber, GsChecklist, GsDone } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { PolicyExample } from "./policy_example";
 import { MODEL, HOME } from "./policy_home";
@@ -29,13 +29,13 @@ export class PolicyField extends Component {
 export class PbLeavePolicyStudio extends Component {
     static template = "pb_leave_setup.PolicyStudio";
     static props = {"*":true};
-    static components = {PolicyExample, GuidedStudio, GsChoiceTiles, GsBigNumber, GsChecklist, PolicyField};
+    static components = {PolicyExample, GuidedStudio, GsChoiceTiles, GsBigNumber, GsChecklist, GsDone, PolicyField};
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.state = useState({data:null,p:{},kinds:[],openKind:"",failed:false,loading:true,err:null,dirty:false,band:""});
+        this.state = useState({id:false,data:null,p:{},kinds:[],openKind:"",failed:false,loading:true,err:null,dirty:false,band:"",checks:[],done:null,checkFailed:false,working:false,endDate:"",changeDate:"",changeError:"",changeOpen:false});
         this.steps = policySteps();
-        this.editSerial = 0;
+        this.pendingSave = {revision:0, promise:null};
         const route = router.current;
         const action = this.props.action;
         const sameAction = [action.id, action.xml_id, action.path].some(key=>key && String(key)===String(route.action));
@@ -43,10 +43,12 @@ export class PbLeavePolicyStudio extends Component {
         if (!this.steps.some(s=>s.key===this.startStep)) this.startStep = null;
         this.studio = useGuidedStudio({steps:this.steps, status:key=>this.status(key),backXmlid:HOME,
             locked:key=>!this.id && key!=="who", onLeaveStep:()=>this.save(), primary:()=>this.primary(),
-            beforeLeave:()=>this.beforeLeave(), dirty:()=>this.state.dirty && !!this.id, inactive:()=>!this.state.data});
+            beforeLeave:()=>this.beforeLeave(), dirty:()=>this.state.dirty && !!this.id, inactive:()=>!this.state.data || this.state.changeOpen || this.state.done});
         this.id = Number(this.props.state?.edition ?? router.current.edition ?? this.props.action.context?.pb_lp_edition) || false;
         onMounted(()=>this.load());
     }
+    get id() { return this.state.id; }
+    set id(value) { this.state.id=value; }
     icon = gsIcon;
     day = shortDate;
     pay = payWord;
@@ -102,7 +104,7 @@ export class PbLeavePolicyStudio extends Component {
         this.p.company = this.data.companies.find(c=>c.id===this.p.company_id)?.name || "";
     }
     markDirty() {
-        this.editSerial++;
+        this.pendingSave.revision++;
         this.state.dirty = true;
         this.state.err = null;
         const retry = this.studio.state.saved === "failed";
@@ -151,10 +153,11 @@ export class PbLeavePolicyStudio extends Component {
         if (this.studio.state.moving || this.state.loading) return;
         if (!this.id && (!this.whoReady || !await this.save())) return;
         if (this.studio.index < this.steps.length-1) return this.studio.next();
+        if (!this.readonly) return this.publish();
     }
     save() {
-        if (!this.savePromise) this.savePromise=this.saveEdits().finally(()=>{this.savePromise=null;});
-        return this.savePromise;
+        if (!this.pendingSave.promise) this.pendingSave.promise=this.saveEdits().finally(()=>{this.pendingSave.promise=null;});
+        return this.pendingSave.promise;
     }
     validate() {
         const p=this.p;
@@ -201,7 +204,7 @@ export class PbLeavePolicyStudio extends Component {
     async saveEdits() {
         while (this.state.dirty && !this.readonly) {
             if (!this.whoReady && !this.id) return false;
-            const revision = this.editSerial;
+            const revision = this.pendingSave.revision;
             this.studio.state.saved = "saving";
             let result=this.validate();
             try {
@@ -231,7 +234,7 @@ export class PbLeavePolicyStudio extends Component {
             this.id = result.edition.id;
             this.props.updateActionState?.({edition:this.id});
             if (result.changed_by) this.state.band = _t("Changed by %s a moment ago",result.changed_by);
-            if (revision === this.editSerial) {
+            if (revision === this.pendingSave.revision) {
                 this.accept(result);
                 this.state.dirty = false;
             } else {
@@ -284,6 +287,8 @@ export class PbLeavePolicyStudio extends Component {
         this.state.data = data;
         this.state.p = data.edition;
         this.state.kinds = data.kinds;
+        this.state.checks = data.checks || [];
+        this.state.endDate = data.edition.effective_to || "";
     }
     get health() {
         const n = this.state.kinds.length;
@@ -297,6 +302,7 @@ export class PbLeavePolicyStudio extends Component {
     status(key) {
         const p=this.p, n=this.state.kinds.length, miss=this.counts;
         const who = p.name && p.country_id && p.effective_from && p.source_reference;
+        const issues = this.state.checks.filter(row=>row.kind!=="ok").length;
         const lines = {
             who:[p.country && p.effective_from ? _t("%(country)s, from %(date)s",{country:p.country,date:shortDate(p.effective_from)}) : _t("Country and start date"), Boolean(who)],
             yearly:[_t("%(days)s days · %(rule)s",{days:p.annual_days,rule:this.joinWord}), p.annual_days > 0],
@@ -305,7 +311,7 @@ export class PbLeavePolicyStudio extends Component {
             kinds:[!n ? _t("None yet") : miss ? _t("%(kinds)s · %(decisions)s",{kinds:kindCount(n),decisions:payDecisions(miss)}) : (n===1 ? _t("1 kind, all decided") : _t("%s kinds, all decided",n)), Boolean(n && !miss)],
             overtime:[p.overtime_policy_enabled ? _t("%(m)s h a month · %(y)s h a year",{m:p.overtime_monthly_limit,y:p.overtime_annual_limit}) : _t("Off"), !p.overtime_policy_enabled || (p.overtime_monthly_limit>0 && p.overtime_monthly_limit<=40 && (p.overtime_annual_limit===200 || (p.overtime_annual_limit===300 && p.overtime_extended_limit_authority)))],
             request:[p.workflow_mode==="portal" ? _t("In Payobook") : _t("Email and leave form"),p.workflow_mode!=="portal" || p.workflow_authority_ref],
-            check:[this.health.filter(row=>row.kind!=="ok").length ? _t("%s things to look at",this.health.filter(row=>row.kind!=="ok").length) : _t("Everything is ready"),true],
+            check:[issues ? (issues === 1 ? _t("1 thing to look at") : _t("%s things to look at",issues)) : _t("Everything is ready"),true],
         };
         const [value,ok]=lines[key];
         let state = ok ? "done" : "warn";
@@ -314,6 +320,155 @@ export class PbLeavePolicyStudio extends Component {
         if (this.state.err?.step === this.steps.findIndex(s=>s.key===key)+1) state="warn";
         return {state,text:value};
     }
+
+    async checkPolicy() {
+        if (!this.id) return;
+        try {
+            await this.studio.ask("checks",id=>this.orm.silent.call(MODEL,"checks",[id]),[this.id],
+                rows=>{this.state.checks=rows;this.state.checkFailed=false;});
+        } catch { this.state.checkFailed=true; }
+    }
+    get checkRows() {
+        return this.state.checks.map(r=>({...r,jump:!this.readonly && r.step ? _t("Go to step %s",r.step) : false}));
+    }
+    get blocked() { return this.state.checkFailed || !this.state.checks.length || this.state.checks.some(r=>r.kind==="bad"); }
+    jump(n) { return this.studio.go(this.steps[n-1].key); }
+    get lifecycleAction() {
+        if (!this.data?.can_manage || this.data.status!=="live") return false;
+        if (this.data.draft_id) return {label:_t("Open the draft"),icon:"pencil",onClick:()=>this.moveTo(this.data.draft_id)};
+        return {label:_t("Change from a date"),icon:"pencil",onClick:()=>this.showChange()};
+    }
+    async moveTo(id,step) {
+        this.state.done=null;
+        this.state.err=null;
+        this.state.checks=[];
+        this.state.dirty=false;
+        this.state.openKind="";
+        this.state.band="";
+        this.studio.state.seen={};
+        this.studio.state.saved="saved";
+        this.id=id;
+        this.props.updateActionState?.({edition:id,step:step || "who"});
+        await this.load();
+        if (!this.state.failed) {
+            const missing=this.steps.find(s=>s.key!=="check" && this.status(s.key).state==="warn");
+            this.studio.select(step || (this.readonly ? "who" : missing?.key || "check"));
+        }
+    }
+    showChange() {
+        const start=luxon.DateTime.fromISO(this.data.today).plus({months:1}).startOf("month");
+        this.state.changeDate=start.toISODate();
+        this.state.changeError="";
+        this.state.changeOpen=true;
+        requestAnimationFrame(()=>document.querySelector('.pbgs-dlg [name="change_date"]')?.focus());
+    }
+    changeKeys(event) {
+        if (event.key==="Escape") { event.preventDefault();this.state.changeOpen=false; }
+        if (event.key!=="Tab") return;
+        const items=[...event.currentTarget.querySelectorAll("input,button:enabled")];
+        if (event.shiftKey && document.activeElement===items[0]) {
+            event.preventDefault();items.at(-1)?.focus();
+        } else if (!event.shiftKey && document.activeElement===items.at(-1)) {
+            event.preventDefault();items[0]?.focus();
+        }
+    }
+    async startChange() {
+        if (!this.state.changeDate || this.state.changeDate<=this.data.today || this.state.changeDate<=this.p.effective_from) {
+            this.state.changeError=_t("Choose a start date after today.");
+            return;
+        }
+        const result=await this.lifecycle("start_change",[this.id,this.state.changeDate]);
+        if (!result) return;
+        if (!result.ok) { this.state.changeError=result.message; return; }
+        this.state.changeOpen=false;
+        await this.moveTo(result.id,"yearly");
+    }
+    async lifecycle(method,args) {
+        if (this.state.working) return null;
+        this.state.working=true;
+        try { return await this.orm.silent.call(MODEL,method,args); }
+        catch (error) {
+            this.studio.toast(error.data?.name?.endsWith("AccessError") ? _t("You need the leave administrator role to change leave policies.") :
+                _t("That could not be saved. Check your answers and try again."));
+            return null;
+        } finally {this.state.working=false;}
+    }
+    async setEnd() {
+        const reply=await this.lifecycle("set_end",[this.id,this.state.endDate]);
+        if (!reply) return;
+        if (reply.ok===false) {this.state.err=reply;return;}
+        this.state.err=null;
+        this.accept(reply);
+        this.studio.toast(_t("End date saved."));
+    }
+    async publish() {
+        if (this.blocked || this.readonly || this.state.working || !await this.save()) return;
+        const result=await this.lifecycle("publish",[this.id]);
+        if (!result) return;
+        if (!result.ok) {
+            if (result.checks) this.state.checks=result.checks;
+            else if (result.locked) {
+                await this.load();
+                this.state.band=_t("This policy has just gone live. It is locked now.");
+            } else {
+                this.state.err=result;
+                if (result.step) this.studio.select(this.steps[result.step-1].key);
+            }
+            return;
+        }
+        this.state.done=result;
+    }
+    async deleteDraft() {
+        if (!await this.studio.confirm(_t("Delete this draft?"),_t("The live policy is not touched."),_t("Delete this draft"))) return;
+        const reply=await this.lifecycle("delete_draft",[this.id]);
+        if (reply?.ok) { this.state.dirty=false;return this.studio.exit(); }
+        if (reply) this.studio.toast(reply.message);
+    }
+    get doneProps() {
+        const d=this.state.done;
+        const title=d.starts>this.data.today ? _t("%(name)s goes live on %(date)s",{name:d.name,date:shortDate(d.starts)}) : _t("%s is live",d.name);
+        const people=d.people===1 ? _t("1 person is covered.") : _t("%s people are covered.",d.people);
+        const line=d.prev_end ? _t("Today's policy ends on %(date)s. %(people)s",{date:shortDate(d.prev_end),people}) : people;
+        return {title,line,backLabel:this.backLabel,openLabel:_t("Open the policy"),onBack:()=>this.studio.exit(),onOpen:()=>this.moveTo(d.id,"who")};
+    }
+    get publishFrom() { return _t("It applies to leave starting on or after %s.",shortDate(this.p.effective_from)); }
+    get previousEnds() { return _t("Today's policy ends on %s.",shortDate(this.data.prev_end)); }
+    get changes() {
+        const base=this.data.base;
+        if (!base) return [];
+        const result=[];
+        const choices={joiner_proration:this.join,exit_proration:this.exit,carry_basis:this.carry,workflow_mode:this.flow};
+        const display=(key,val)=>{
+            if (choices[key]) return choices[key].find(x=>x.value===val)?.title || _t("Not set");
+            if (["paid_fraction","employer_paid_fraction"].includes(key)) return _t("%s%%",Math.round(val*100));
+            if (["overtime_policy_enabled","event_evidence_required"].includes(key)) return val ? _t("On") : _t("Off");
+            return this.words[val] || (val==null || val===false || val==="" ? _t("Not set") : String(val));
+        };
+        const label={...this.labels,joiner_proration:_t("New joiner"),exit_proration:_t("The month they leave counts as"),
+            carry_basis:_t("Carried over"),workflow_mode:_t("How people ask")};
+        const keys=["annual_days","joiner_proration","month_cutoff","carry_basis","carry_cap","opening_cap","exit_proration",
+            "exit_divisor","exit_cashout_cap","overtime_policy_enabled","overtime_monthly_limit","overtime_annual_limit",
+            "overtime_extended_limit_authority","workflow_mode","workflow_authority_ref","interpretation_notes"];
+        const equal=(a,b)=>a===b || (!a && !b);
+        for (const key of keys) {
+            if (!equal(base[key],this.p[key])) result.push({label:label[key],before:display(key,base[key]),after:display(key,this.p[key])});
+        }
+        const previous=new Map(base.kinds.map(k=>[k.category,k]));
+        const current=new Map(this.state.kinds.map(k=>[k.category,k]));
+        for (const cat of new Set([...previous.keys(),...current.keys()])) {
+            const old=previous.get(cat),now=current.get(cat),name=this.cats[cat];
+            if (!old || !now) {result.push({label:name,before:old ? this.pay(old) : _t("Not on the policy"),after:now ? this.pay(now) : _t("Removed")});continue;}
+            for (const key of ["quantity","counting","limit_period","max_request_days","medical_after_days","event_evidence_required","review_reason","source_pages","pay_treatment","pay_funding","paid_fraction","employer_paid_fraction"]) {
+                if (key==="quantity" && cat==="annual" || equal(old[key],now[key])) continue;
+                if (["pay_funding","paid_fraction","employer_paid_fraction"].includes(key) && old.pay_treatment!==now.pay_treatment) continue;
+                result.push({label:_t("%(kind)s · %(field)s",{kind:name,field:label[key]}),
+                    before:key==="pay_treatment" ? this.pay(old) : display(key,old[key]),
+                    after:key==="pay_treatment" ? this.pay(now) : display(key,now[key])});
+            }
+        }
+        return result;
+    }
+
     get facts() {
         const p=this.p;
         return [[_t("Starts"),shortDate(p.effective_from)],[_t("Covers"),p.full_time_only ? _t("%s, full-time",peopleCount(this.data.people)) : peopleCount(this.data.people)],

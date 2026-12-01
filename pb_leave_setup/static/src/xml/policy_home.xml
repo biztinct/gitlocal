@@ -22,7 +22,7 @@
             </button>
           </section>
           <section t-else="" class="pbgs-card pbgs-fail"><h2>No leave policy yet</h2><p>A policy sets the yearly days, what carries over and what is paid when someone leaves.</p><button t-if="state.data.can_manage" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.open(false)"><t t-out="icon('plus')"/>Add a policy</button></section>
-          <small t-if="rows.length" class="pbgs-sub">A live policy is locked. The first day of leave determines which rules apply.</small>
+          <small t-if="rows.length" class="pbgs-sub">A live policy is locked. To change one, open it and press Change from a date. The first day of leave determines which rules apply.</small>
           <nav t-if="state.data.can_manage" class="pblp-links"><span>Also here</span><button t-foreach="links" t-as="link" t-key="link[0]" t-on-click="() => this.sibling(link[0])" t-esc="link[1]"/></nav>
         </t>
       </main>
