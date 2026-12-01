@@ -288,7 +288,7 @@
 
           <div class="pbhr-cd-kv">
             <t t-if="cand.applied_on"><span>Applied</span><b><t t-esc="dayShort(cand.applied_on)"/><t t-if="cand.source"> · <t t-esc="cand.source"/></t></b></t>
-            <t t-if="cand.referral_line"><span>Referral</span><b t-esc="cand.referral_line"/></t>
+            <t t-if="cand.referral_line"><span>Referral</span><b><t t-esc="cand.referral_line"/><button t-if="cand.can_move_credit" type="button" class="pbhr-linkish pbhr-f2-credit-go" t-on-click="() =&gt; this.f2CreditStart(cand)">Change who gets the credit</button></b></t>
             <t t-if="cand.location"><span>Based in</span><b t-esc="cand.location"/></t>
             <t t-if="cand.email and cand.can_recruit"><span>Email</span><b t-esc="cand.email"/></t>
             <t t-if="cand.phone and cand.can_recruit"><span>Phone</span><b t-esc="cand.phone"/></t>

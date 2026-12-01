@@ -78,6 +78,8 @@
         <button t-if="req.can_open_role" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.openForCandidates()"><t t-out="ic('logIn',14)"/> Open for candidates</button>
       </div>
       <p t-if="req.can_send_in and req.missing and req.missing.length and req.state !== 'none'" class="pbhr-p3-hint">Still to fill in before it can be sent: <t t-esc="req.missing.join(', ')"/>.</p>
+      <!-- RFIT F2 (§6b): the steps send-in waits for, written right here -->
+      <t t-call="pb_hiring.F2RequestSteps"/>
 
       <!-- the money (RECRUIT P4: the hiring team's, and the request's own writer's) -->
       <p t-if="req.figures_locked" class="pbhr-p4-lockline"><t t-out="ic('lock',12)"/> The budget figures are with the hiring team.</p>
