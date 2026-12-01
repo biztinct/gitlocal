@@ -137,7 +137,69 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
 
 ## Gotchas found (RF1…)
 
-(append here)
+- **RF1 (F1) The lock bypass is a Python context variable, not a context key.** The handover
+  named `with_context(pb_lock_skip=True)`; a browser can send any context key with any call
+  (RC42), so a key would let the network tab skip the lock. `interview_lock.lock_skipped()`
+  (a `contextvars.ContextVar`, set only by server code for the `with` block) wraps the five
+  system moves: `_move_to_post_offer`, `_mark_applicant_hired`, `_drop_candidate`,
+  `_pb_close_other_finalists`, `_retire_stock_stages`. Tests use the same `with lock_skipped():`.
+  `install_mode` also skips. A second module, `pb_hiring_internal`, overrides
+  `hr.applicant.write` too (seen in a traceback) — the lock still runs first for every path.
+- **RF2 (F1) Sending an offer while its request is open withdraws the request — unless told
+  not to.** The shim's `write` cancels an open approval request when `state` changes "by
+  another door", which is exactly what an advisory send at `submitted` is. The send (and the
+  e-sign send) writes `sent` with the shim's own `ENGINE_WRITE` flag via context
+  `pb_rf_sending` (`signoff_advisory.HiringOfferSignoff.write`). By the shim's own contract that
+  flag can only stop a withdrawal, never decide anything.
+- **RF3 (F1) THE KERNEL is the four record hooks, not a write guard.** The engine tells a record
+  about decisions only through `_approval_advance / _approval_apply / _approval_reject /
+  _approval_return`; the shim implements each by writing the status. Once an offer is
+  sent (or further) pb_hiring's overrides record the opinion (`signoff_state`, by, on, note,
+  revision) and return without calling the shim, so `state` is never written; the engine
+  still closes its own request (`applied` / `rejected` / `returned`). The own-ladder buttons
+  (`action_manager_agree/hr_agree/refuse`) do the same for a sent offer.
+- **RF4 (F1) `models/` starts with `model`.** A .po helper that treated any occurrence starting
+  with "model" as a model term wrote `#: models/requests_p3.py` (no `code:` prefix, no
+  `odoo-python`): "malformed po file: unknown occurrence", the entry dropped in silence. Test
+  for `model_terms:` / `model:` exactly.
+- **RF5 (F1) A last approver without a Hiring role never finished an offer route** (RC54's class,
+  pre-existing). The engine re-reads `_chain_amount()` (`annual_total`, group-gated) as the
+  acting approver at the final apply; a Head of HR seat with only `base.group_user` hit an
+  AccessError, the apply was swallowed, the request sat `approved` with a block reason and the
+  offer one rung short. Fixed: `offer_approval._chain_amount` reads as the system.
+- **RF6 (F1, pre-existing, not fixed)** In the same situation `_on_approved` prepares the letter
+  as that approver; `_placeholder_values` reads `monthly_total` and the leg fails quietly
+  (logged WARNING). Send prepares the letter when it is missing, so nothing is lost; a later
+  phase can run `_on_approved`'s legs as the system.
+- **RF7 (F1) Odoo's test `assertRaises` does not take a tuple.** `odoo/tests/common.py`
+  `_assertRaises` calls `issubclass(exception, AccessError)` → TypeError for `(A, B)`.
+- **RF8 (F1) The lead-late rule needs a reminder to have GONE.** `_tell_lead_late_feedback` now
+  requires `urgent_sent_at`; a panellist with no email address is never chased, so the lead is
+  never told about that opinion (RF-D9 as written). Watch for it in F4.
+- **RF9 (F1) Referrals no longer open on "open" alone.** Every test (and demo script) that opened
+  a role and then referred somebody must make a final job description first
+  (`pb.hiring.jd` create + `action_make_final()`). Existing roles were not touched.
+
+### F2 should know (keys and verbs F1 added)
+- Params (defaults in code, `hiring_common.DEFAULTS`): `pb_hiring.interview_lock` (1),
+  `pb_hiring.signoff_advisory` (0; rize 1), `pb_hiring.note_sharing` (1; rize 0); rize also
+  `lead_late_days` 1. All three are in Set-up › Switches (`board_p1.SWITCHES`).
+- Fields: `pb.hiring.offer.signoff_state/by_id/on/note/revision`, `pb_advisory` (compute);
+  `pb.hiring.requisition.handed_on`, `referral_announced_on`; `pb.hiring.referral.is_later_claim`,
+  `credit`; `hr.applicant.pb_decide_flag`. Selection `REFERRAL_STATES` gains `later_claim`.
+- Methods: `hr.applicant._pb_lock_reason(stage)`, `_pb_lock_rows`, `_pb_open_interviews`;
+  `hr.recruitment.stage._pb_is_forward(was)`; requisition `_request_checklist()`,
+  `_hand_to_country_team()`, `_budget_manager_above()`, `_budget_figures_line()`,
+  `_pb_referral_refusal()`, `_offer_signoff_note()`; offer `_pb_signoff_chip()`,
+  `_pb_send_question()`, `_pb_send_states/_pb_esign_states/_pb_line_edit_states`.
+- Payload keys: journey_stage answers `{ok: False, locked: [{applicant_id, name, interview_id,
+  round, when}], message}`; interview rows `past_open`; Next box `tertiary`; offer rows
+  `signoff`, `advisory`, `send_question`; journey `offer_signoff_note`; request facts
+  `offer_signoff_note`; role rows `no_recruiter`; role board `signoff_advisory`; candidate
+  `referral_line`, `referral_claims`, `can_move_credit`; finalists `decide`, decide answer
+  `flagged`; notes payload `sharing`. Verb `referral_credit {referral_id, reason}` (no screen
+  button yet — F2/F4 may add one). F2's per-country Talent lead should feed
+  `_hand_to_country_team` (today `country.rule.ta_lead_id`).
 
 ## Phase log
 
