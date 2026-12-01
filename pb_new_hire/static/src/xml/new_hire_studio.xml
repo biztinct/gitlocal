@@ -519,6 +519,15 @@
         <span t-else="" class="pbnh-chip">Set by the team</span>
       </div>
 
+      <details t-if="indiaMethod" class="pbnh-card pbnh-pad">
+        <summary>Start with a total annual CTC</summary>
+        <div class="pbnh-grid">
+          <label class="pbnh-f"><span>Total target including bonus (INR)</span>
+            <input type="number" step="1" min="1" t-model="indiaInput.total"/></label>
+          <button type="button" class="pbnh-link" t-on-click="splitIndiaTarget">Use this total</button>
+        </div>
+        <p t-if="indiaInput.error" role="alert" t-esc="indiaInput.error"/>
+      </details>
       <PayBuilder t-key="scheme?.id || 0" home="'studio'" reference="payRef" values="payValues" tries="nh.payTries"
         currency="cur" example="nh.example" fix="dec?.fix" onChange.bind="changePay" onAnswer.bind="acceptPay"
         fromOffer="nh.fromOffer" onTries="map => this.nh.payTries=map">

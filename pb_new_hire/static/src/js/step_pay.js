@@ -13,6 +13,7 @@ export class StepPay extends Component {
     static components = { PayBuilder };
 
     setup() {
+        this.indiaInput = useState({ total: "", error: "" });
         this.icon = icon;
         this.nh = useState(this.props.api.nh);
     }
@@ -86,6 +87,23 @@ export class StepPay extends Component {
     }
     formatAmount(value) {
         return money(value, this.cur);
+    }
+    get indiaMethod() {
+        const answer = this.nh.payAnswer;
+        return answer?.scheme?.id === this.scheme?.id && answer.asks?.find(r => r.code === "INPACKMETHOD");
+    }
+    async splitIndiaTarget() {
+        const scheme = this.scheme?.id;
+        const method = this.indiaMethod?.value;
+        try {
+            const split = await this.api.orm.call("pb.pay.builder", "india_split_target",
+                [this.payRef, this.indiaInput.total, method]);
+            if (scheme !== this.scheme?.id || method !== this.indiaMethod?.value) return;
+            this.indiaInput.error = split.ok ? "" : split.reason;
+            if (split.ok) this.api.patch({ usual: { ...this.d.usual, INANNFIX: split.fixed, INANNVAR: split.bonus } });
+        } catch {
+            this.indiaInput.error = _t("Could not split this target. Check the amount and try again.");
+        }
     }
     changePay(code, value) {
         if (code === "wage" && this.sg) {

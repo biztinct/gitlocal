@@ -398,10 +398,10 @@ class PbNewHireExample(models.AbstractModel):
         fixed_pay_note = None
         if has_net and values and all(code in values for code in ('INANNFIX', 'INCONVANN', 'INCONV', 'INPFER')):
             split = env['pb.pay.builder']._annual_fixed_split(values, config.currency_id or contract.company_id.currency_id)
-            if split:
+            if split and values.get('INPACKMETHOD') != 2:
                 fixed_pay_note = {'employer_pf': _num(values['INPFER']),
                                   'conveyance_monthly': _num(values['INCONVANN']) / 12,
-                                  'conveyance_paid': _num(values['INCONV'])}
+                                  'conveyance_paid': (_num(values.get('INCONVAUTO')) if values.get('INPACKMETHOD') == 1 and values.get('INPAYCONV') else _num(values['INCONV']))}
         return {
             'fixed_pay_note': fixed_pay_note,
             'lines': shown,

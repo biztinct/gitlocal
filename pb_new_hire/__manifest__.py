@@ -46,7 +46,7 @@ Callers that do not send them are untouched.
 The old door (`pb_onboard_wizard` tag) opens this studio wherever this module
 is installed (`static/src/js/takeover.js`).
 """,
-    'version': '19.0.1.9.8',
+    'version': '19.0.1.9.9',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -87,6 +87,7 @@ is installed (`static/src/js/takeover.js`).
         'security/ir.model.access.csv',
         'security/rules.xml',
         'security/joiners_board.xml',            # P8 E: HR managers see the New joiners board
+        'data/india_ctc_template.xml',
         'data/papers.xml',
         'data/mail_template.xml',
         'views/studio_action.xml',
