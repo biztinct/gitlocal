@@ -66,7 +66,7 @@
     <div aria-live="polite" t-att-aria-busy="props.busy ? 'true' : 'false'" t-att-class="{'pbgs-dim': props.busy or props.failed}"><t t-slot="default"/></div>
     <div t-if="props.failed">Could not refresh <button class="pbgs-btn pbgs-btn--sm" t-on-click="props.onRetry">Retry</button></div>
   </section></t>
-  <t t-name="pb_guided_studio.YearStrip"><div class="pbgs-year" aria-hidden="true"><div t-foreach="props.months" t-as="m" t-key="m_index"><span t-att-class="{'is-unknown':m === 'q'}"><i t-if="m !== 'q'" t-att-style="'left:'+m[0]*100+'%;width:'+m[1]*100+'%'"/></span><small t-esc="month(m_index)"/></div></div></t>
+  <t t-name="pb_guided_studio.YearStrip"><div class="pbgs-year" aria-hidden="true"><div t-foreach="props.months" t-as="m" t-key="m_index"><span t-att-class="{'is-unknown':m === 'q'}"><svg t-if="m === 'q'" aria-hidden="true" viewBox="0 0 24 8" preserveAspectRatio="none"><path d="M-4 8l8-8m-2 8l8-8m-2 8l8-8m-2 8l8-8m-2 8l8-8"/></svg><i t-else="" t-att-style="'left:'+m[0]*100+'%;width:'+m[1]*100+'%'"/></span><small t-esc="month(m_index)"/></div></div></t>
   <t t-name="pb_guided_studio.SplitBar"><div class="pbgs-split" aria-hidden="true"><i t-foreach="props.parts" t-as="part" t-key="part_index" t-attf-class="is-{{part.tone}}" t-att-style="'width:'+width(part.value)"/></div></t>
   <t t-name="pb_guided_studio.Done"><section class="pbgs-card pbgs-fail"><span class="pbgs-done-tick" t-out="icon('checkCircle',36)"/><h1 t-esc="props.title"/><p t-esc="props.line"/><div class="pbgs-nav"><button class="pbgs-btn pbgs-btn--pri" t-on-click="props.onBack" t-esc="props.backLabel"/><button class="pbgs-btn pbgs-btn--out" t-on-click="props.onOpen" t-esc="props.openLabel"/></div></section></t>
 </templates>

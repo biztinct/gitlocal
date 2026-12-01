@@ -342,3 +342,39 @@ class TestRizePolicy(TransactionCase):
         if self.env.cr.dbname != 'rize':
             with self.assertRaises(UserError):
                 self.Policy._seed_rize_policy(self.company.id, 'VN', '2030-01-01')
+
+    def test_12_joiner_helper_equals_the_posted_credit(self):
+        for offset, (rule, month, day) in enumerate([
+            ('daily', 3, 20), ('half_month', 3, 10), ('half_month', 3, 20),
+            ('monthly', 3, 1), ('monthly', 3, 20), ('review', 3, 20),
+        ]):
+            year = 2031 + offset
+            start = date(year, month, day)
+            policy = self.policy.copy({'name': 'DEMO Joiner rule', 'effective_from': date(year,1,1),
+                                       'effective_to': date(year,12,31), 'joiner_proration':rule})
+            if offset == 0:
+                self.policy.effective_to = date(2030,12,31)
+            policy.action_publish()
+            prediction = policy._joiner_days(start, year)
+            if rule == 'review' or (rule == 'monthly' and day != 1):
+                self.assertIsNone(prediction)
+                with self.assertRaisesRegex(UserError, 'New-joiner proration needs HR-reviewed days and an evidence reference'):
+                    policy.post_annual_credit(self.employee.id,self.annual.id,year,start)
+            else:
+                posted = policy.post_annual_credit(self.employee.id,self.annual.id,year,start)
+                self.assertEqual(posted.days, prediction)
+
+    def test_13_exit_helper_equals_the_assessed_service_months(self):
+        policy = self._service_policy()
+        policy.post_annual_credit(self.employee.id,self.annual.id,2031,'2020-01-01')
+        self._grant()
+        for current, end in [(policy,date(2031,8,12)),(policy,date(2031,8,16)),
+                             (self.policy,date(2030,8,31)),(self.policy,date(2030,8,12))]:
+            months = current._exit_months(date(end.year,1,1),end)
+            if end == date(2030,8,12):
+                self.assertIsNone(months)
+                with self.assertRaisesRegex(UserError,'Partial-month exit proration needs HR-reviewed months and a reference'):
+                    current.assess_exit(self.employee.id,self.annual.id,end,'2020-01-01',60000)
+            else:
+                assessment = current.assess_exit(self.employee.id,self.annual.id,end,'2020-01-01',60000)
+                self.assertAlmostEqual(assessment['earned_days']*12/current.annual_days, months)

@@ -55,8 +55,10 @@ Nothing is created or switched on by installing it.
             'pb_leave_setup/static/src/scss/policy_studio.scss',
             'pb_leave_setup/static/src/js/policy_words.js',
             'pb_leave_setup/static/src/js/policy_home.js',
+            'pb_leave_setup/static/src/js/policy_example.js',
             'pb_leave_setup/static/src/js/policy_studio.js',
             'pb_leave_setup/static/src/xml/policy_home.xml',
+            'pb_leave_setup/static/src/xml/policy_example.xml',
             'pb_leave_setup/static/src/xml/policy_studio.xml',
         ],
         'web.assets_frontend': [

@@ -297,7 +297,8 @@
     .pbgs-year { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:3px; text-align:center; margin:12px 0 6px; }
     .pbgs-year span, .pbgs-split { display:block; position:relative; overflow:hidden; border-radius:4px; height:7px; background:#4b466f; }
     .pbgs-year i { position:absolute; height:100%; background:#82d6a8; transition:width .3s,left .3s; }
-    .pbgs-year .is-unknown { border:2px dashed #eeba66; }
+    .pbgs-year .is-unknown { background:#69533e; }
+    .pbgs-year .is-unknown svg { display:block; width:100%; height:100%; fill:none; stroke:#eeba66; stroke-width:2px; }
     .pbgs-split { display:flex; margin:12px 0; } .pbgs-split i { height:100%; background:#82d6a8; transition:width .3s; } .pbgs-split .is-over { background:#f09ab8; }
     .pbgs-skeleton { height:240px; border-radius:14px; background:var(--pbgs-line2); }
     .pbgs-stack { display:flex; flex-direction:column; gap:12px; }

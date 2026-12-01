@@ -28,3 +28,7 @@
 .pblp-add-kinds button { border-style:dashed; }
 .pblp-segments button { border:1px solid var(--pbgs-line2); border-radius:8px; background:var(--pbgs-card); padding:6px 14px; }
 .pblp-segments button[aria-pressed="true"] { color:var(--pbgs-p); border-color:var(--pbgs-p); background:var(--pbgs-p-soft); }
+
+.pblp-example-number { display:block; font:700 25px var(--pbgs-display); margin:9px 0 2px; color:white; }
+.pblp-example-rows { margin:10px 0 4px; }
+.pblp-example-rows div { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px solid #4b466f; font-size:12px; }

@@ -94,6 +94,7 @@
         <div class="pbgs-pv-nm"><div class="pbgs-lab"><t t-if="readonly and data.status === 'live'">Live policy</t><t t-else="">The policy so far</t></div><b t-esc="crumbs.at(-1)"/><small><t t-esc="p.company"/> · <t t-esc="p.country"/></small></div></div>
         <div class="pbgs-pv-b"><div class="pbgs-facts"><t t-foreach="facts" t-as="fact" t-key="fact_index"><span t-esc="fact[0]"/><b t-esc="fact[1]"/></t></div><div class="pbgs-lab"><t t-if="readonly">Health</t><t t-else="">Ready to go live</t></div><GsChecklist rows="health"/></div></section>
       </t>
+      <t t-set-slot="example"><PolicyExample t-if="data" policy="p" kinds="state.kinds" step="studio.current.key" openKind="state.openKind" currency="data.currency" year="data.year" studio="studio"/></t>
     </GuidedStudio>
   </t>
 </templates>

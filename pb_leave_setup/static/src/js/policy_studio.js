@@ -7,6 +7,7 @@ import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { GsChoiceTiles, GsBigNumber, GsChecklist } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
+import { PolicyExample } from "./policy_example";
 import { MODEL, HOME } from "./policy_home";
 import { categoryNames, policySteps, payWord, undecided, shortDate, statusChip,
          joinChoices, carryChoices, exitChoices, workflowChoices, limits, fieldLabels, peopleCount, kindCount, payDecisions } from "./policy_words";
@@ -28,7 +29,7 @@ export class PolicyField extends Component {
 export class PbLeavePolicyStudio extends Component {
     static template = "pb_leave_setup.PolicyStudio";
     static props = {"*":true};
-    static components = {GuidedStudio, GsChoiceTiles, GsBigNumber, GsChecklist, PolicyField};
+    static components = {PolicyExample, GuidedStudio, GsChoiceTiles, GsBigNumber, GsChecklist, PolicyField};
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");

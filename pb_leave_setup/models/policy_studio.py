@@ -1,7 +1,8 @@
 """Read and edit country policies through the guided set-up screen."""
+import calendar
 import math
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 from uuid import uuid4
 
 from psycopg2 import IntegrityError
@@ -317,3 +318,100 @@ class LeavePolicyStudio(models.AbstractModel):
         allowed = ('carry_basis', 'carry_cap', 'annual_days', 'opening_cap')
         policy = self.env['pb.leave.policy.edition'].new({key: vals[key] for key in allowed if key in vals})
         return [policy._carry_limit(n) for n in range(1, 5)]
+
+    @staticmethod
+    def _example_number(value):
+        number = float(value)
+        if not math.isfinite(number) or number < 0:
+            raise ValueError
+        return number
+
+    @api.model
+    def example(self, vals, kinds, kind, inputs):
+        """Preview only the supplied policy values. A preview has no employee or balance."""
+        Model = self.env['pb.leave.policy.edition']
+        Model.check_access('read')
+        try:
+            if not isinstance(vals, dict) or not isinstance(inputs, dict) or not isinstance(kinds, list):
+                raise ValueError
+            keys = ('annual_days', 'joiner_proration', 'month_cutoff', 'carry_basis', 'carry_cap',
+                    'opening_cap', 'exit_proration', 'exit_divisor', 'exit_cashout_cap',
+                    'overtime_policy_enabled', 'overtime_monthly_limit')
+            values = {k: vals[k] for k in keys if k in vals}
+            for key in ('annual_days', 'carry_cap', 'opening_cap', 'exit_divisor', 'exit_cashout_cap', 'overtime_monthly_limit'):
+                if key in values:
+                    values[key] = self._example_number(values[key])
+            policy = Model.new(values)
+            if kind == 'carry':
+                years = self._example_number(inputs['years'])
+                if years < 1 or not years.is_integer():
+                    raise ValueError
+                left = self._example_number(inputs['left'])
+                limit = policy._carry_limit(years)
+                carried = min(limit, left)
+                return {'limit': limit, 'carried': carried, 'lost': left - carried,
+                        'next_year': policy.annual_days + carried}
+            if kind == 'ot':
+                hours = self._example_number(inputs['hours'])
+                cap = policy.overtime_monthly_limit if policy.overtime_policy_enabled else None
+                payable = hours if cap is None else min(hours, cap)
+                return {'enabled': cap is not None, 'cap': cap, 'payable': payable, 'over': hours - payable}
+            if kind == 'ask':
+                line = next((k for k in kinds if k['category'] == inputs['category']), None)
+                if not line:
+                    raise ValueError
+                days = self._example_number(inputs['days'])
+                cap, single, medical = (self._example_number(line.get(k, 0)) for k in
+                                        ('quantity', 'max_request_days', 'medical_after_days'))
+                return {'over_request': bool(single and days > single), 'over_limit': bool(cap and days > cap),
+                        'note_needed': bool(medical and days > medical), 'proof_needed': bool(line.get('event_evidence_required')),
+                        'pay': self._example_pay(line)}
+            when = fields.Date.to_date(inputs['date'])
+            year = fields.Date.to_date(vals.get('effective_from') or fields.Date.context_today(self)).year
+            if not when or when.year != year or not 1 <= policy.month_cutoff <= 27:
+                raise ValueError
+            strip = [[0, 0] for _month in range(12)]
+            month = when.month - 1
+            if kind == 'join':
+                days = policy._joiner_days(when, year)
+                strip[month+1:] = [[0, 1] for _month in range(month+1,12)]
+                if days is None:
+                    strip[month] = 'q'
+                elif policy.joiner_proration == 'daily':
+                    offset = (when.day - 1) / calendar.monthrange(year, when.month)[1]
+                    strip[month] = [offset, 1 - offset]
+                else:
+                    offset = 0.5 if policy.joiner_proration == 'half_month' and when.day > policy.month_cutoff else 0
+                    strip[month] = [offset, 1-offset]
+                return {'days': days, 'months': strip, 'year': year}
+            if kind != 'exit' or policy.exit_divisor <= 0:
+                raise ValueError
+            months = policy._exit_months(date(year, 1, 1), when)
+            strip[:month] = [[0, 1] for _month in range(month)]
+            strip[month] = 'q' if months is None else [0, months - month]
+            taken, carried, salary = (self._example_number(inputs[k]) for k in ('taken', 'carried', 'salary'))
+            result = {'months': months, 'strip': strip, 'earned': None, 'unused': None,
+                      'cash': None, 'amount': None, 'payback_days': None, 'day_pay': salary / policy.exit_divisor}
+            if months is not None:
+                earned = months / 12 * policy.annual_days
+                unused = max(0, earned + carried - taken)
+                cash = min(policy.exit_cashout_cap, unused)
+                result.update(earned=earned, unused=unused, cash=cash, amount=result['day_pay'] * cash,
+                              payback_days=max(0, taken - earned - carried))
+            return result
+        except (TypeError, KeyError, ValueError, OverflowError, AttributeError):
+            return {'ok': False, 'message': _('Enter a valid date and numbers for this example.')}
+
+    def _example_pay(self, line):
+        treatment, funding = line.get('pay_treatment'), line.get('pay_funding')
+        if 'unconfigured' in (treatment, funding) or not treatment or not funding:
+            return _('Pay to decide')
+        if treatment == 'unpaid':
+            return _('Unpaid')
+        if treatment == 'partial':
+            return _('Part paid (%s%%)', round(100 * self._example_number(line.get('paid_fraction', 0))))
+        if funding == 'mixed':
+            return _('Paid by company and benefit')
+        if funding == 'external':
+            return _('Paid by an outside benefit')
+        return _('Paid by the company')

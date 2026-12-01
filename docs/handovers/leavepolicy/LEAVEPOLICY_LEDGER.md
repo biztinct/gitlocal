@@ -77,3 +77,4 @@ adds a line here.
 | LP21 | The first day of the requested leave selects the rules. The owner approved this wording on 1 December 2026 for the list, studio and publish confirmation. | F68, pol.py:1006–1009 |
 | LP22 | Use “Balance history” for the link, action and menu. The owner selected this label on 1 December 2026 to meet R4. | Owner clarification of DESIGN 3 and handover 3.7 |
 | LP23 | When introducing a translation template, include the existing catalog entries. The framework merges each language with the template and drops omitted entries from the runtime dictionary. Four existing time-off translation tests exposed this during P1. | Framework PoFileReader, P1 regression run |
+| LP24 | The annual credit multiplies the yearly days by an already-divided share. Keep those parentheses in the helper. Dividing last can change the last binary digit of a recorded balance. | T-12 and the original annual credit calculation |

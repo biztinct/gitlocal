@@ -45,6 +45,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/ess_workforce.py:0 code:addons/pb_leave_setup/models/leave_setup.py:0 code:addons/pb_leave_setup/static/src/js/policy_home.js:0 code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
 msgid "%s days"
 msgstr ""
 
@@ -695,6 +696,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
 msgid "No limit"
 msgstr ""
 
@@ -796,20 +798,26 @@ msgid "Paid"
 msgstr ""
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Paid by an outside benefit"
 msgstr ""
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Paid by company and benefit"
 msgstr ""
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Paid by the company"
 msgstr ""
 
@@ -826,8 +834,10 @@ msgid "Part paid"
 msgstr ""
 
 #. module: pb_leave_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Part paid (%s%%)"
 msgstr ""
 
@@ -847,6 +857,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0 code:addons/pb_leave_setup/static/src/js/policy_words.js:0 code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
 msgid "Pay"
 msgstr ""
 
@@ -860,6 +871,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0 code:addons/pb_leave_setup/static/src/js/policy_words.js:0 code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Pay to decide"
 msgstr ""
 
@@ -1078,6 +1090,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0 code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
 msgid "Unpaid"
 msgstr ""
 
@@ -3251,4 +3264,250 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "e.g. Time Off Policy v1.0"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%(carried)s carried, %(lost)s lost"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%(days)s days of %(kind)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%s h can be paid"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "%s h over the cap"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A busy month"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A day of pay"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A new joiner"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_example.xml:0
+msgid "A real request is also checked against what the person has already taken."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "A request"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Asks for"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "At the end of the year"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Cap: %s h a month"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Carried in"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Days left on 31 Dec"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Days taken this year"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Days to pay back"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Doctor’s note"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Earned this year"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+msgid "Enter a valid date and numbers for this example."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "HR decides"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "HR enters the days for a mid-year joiner."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "HR enters the months worked for a part-month leaver."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Joins on"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Last day"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Limit"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Monthly pay"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Needed"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "No cap is set"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Not needed"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Over the limit"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Overtime this month"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Proof of event"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Someone who leaves"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Starts next year with"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Taken"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "This person starts after the first of the month."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Within the limits"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Year %(year)s of service: the limit is %(limit)s days"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "Year of service"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "of annual leave in %(year)s, joining %(date)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_example.js:0
+msgid "paid for %s unused days"
 msgstr ""

@@ -145,3 +145,62 @@ class TestPolicyStudio(TransactionCase):
             result = self.studio.save(policy_id, vals, [dict(kinds[0], **changes)])
             self.assertEqual((result['step'], result['message']), (5,msg))
         self.assertEqual(self.policy_model.browse(policy_id).rule_ids.paid_fraction, 1)
+
+    def _example_values(self):
+        return dict(annual_days=20, joiner_proration='half_month', month_cutoff=15, carry_basis='service',
+                    carry_cap=8, opening_cap=45, exit_proration='half_month', exit_divisor=30,
+                    exit_cashout_cap=60, effective_from='2032-01-01')
+
+    def test_11_unsaved_and_saved_helpers_match(self):
+        from datetime import date
+        vals = self._example_values()
+        saved = self.policy_model.create(dict(vals,name='DEMO Independent sums',code='DEMO-SUMS',
+                                              source_reference='DEMO Handbook',country_id=self.country.id))
+        memory = self.policy_model.new(vals)
+        for method, args in [('_carry_limit',(3,)), ('_half_months',(date(2032,3,20),date(2032,12,31))),
+                             ('_joiner_days',(date(2032,3,20),2032)), ('_exit_months',(date(2032,1,1),date(2032,8,12)))]:
+            self.assertEqual(getattr(saved,method)(*args),getattr(memory,method)(*args))
+
+    def test_14_join_example_and_month_strip(self):
+        vals = self._example_values()
+        result = self.studio.example(vals, [], 'join', {'date':'2032-03-20'})
+        self.assertAlmostEqual(result['days'],15.83333333333333)
+        self.assertEqual(result['months'],[[0,0]]*2+[[0.5,0.5]]+[[0,1]]*9)
+        self.assertAlmostEqual(self.studio.example(vals, [], 'join', {'date':'2032-03-10'})['days'],16.66666666666667)
+        for mode in ('review','monthly'):
+            result = self.studio.example(dict(vals,joiner_proration=mode), [], 'join', {'date':'2032-03-20'})
+            self.assertIsNone(result['days'])
+            self.assertEqual(result['months'][2], 'q')
+
+    def test_15_carry_example_respects_both_limits(self):
+        for basis,left,expected in [('service',14,(24,14,0,34)),('service',30,(24,24,6,44)),('fixed',30,(8,8,22,28))]:
+            result=self.studio.example(dict(self._example_values(),carry_basis=basis),[], 'carry',{'left':left,'years':3})
+            self.assertEqual(tuple(result[k] for k in ('limit','carried','lost','next_year')),expected)
+
+    def test_16_exit_example_pay_and_payback(self):
+        vals = self._example_values()
+        inputs = dict(date='2032-08-12',taken=6,carried=4,salary=60000)
+        result = self.studio.example(vals, [], 'exit',inputs)
+        self.assertEqual(tuple(result[k] for k in ('months','earned','cash','amount')), (7.5,12.5,10.5,21000))
+        result = self.studio.example(vals, [], 'exit',dict(inputs,taken=20))
+        self.assertEqual((result['cash'],result['payback_days']), (0,3.5))
+        result = self.studio.example(dict(vals,exit_proration='review'), [], 'exit',inputs)
+        self.assertIsNone(result['amount'])
+        self.assertEqual(result['strip'][7], 'q')
+
+    def test_17_read_only_examples_reject_bad_input_and_write_nothing(self):
+        models = ['pb.leave.policy.edition','pb.leave.policy.rule','pb.leave.policy.posting','hr.leave.allocation']
+        counts = [self.env[m].search_count([]) for m in models]
+        studio = self.studio.with_user(self.reader)
+        vals=self._example_values()
+        self.assertAlmostEqual(studio.example(vals,[],'join',{'date':'2032-03-20'})['days'],15.83333333333333)
+        self.assertFalse(studio.example(vals,[],'carry',{'years':3,'left':'not a number'})['ok'])
+        self.assertFalse(studio.example(vals,[],'join',{'date':'not a date'})['ok'])
+        self.assertFalse(studio.example(vals,[],'ot',{'hours':float('inf')})['ok'])
+        line=dict(self.annual,max_request_days=3,medical_after_days=4,event_evidence_required=True)
+        result=studio.example(vals,[line],'ask',{'category':'annual','days':5})
+        self.assertEqual((result['over_request'],result['note_needed'],result['proof_needed'],result['pay']),
+                         (True, True, True, 'Paid by the company'))
+        result=studio.example(dict(vals,overtime_policy_enabled=True,overtime_monthly_limit=40),[],'ot',{'hours':45})
+        self.assertEqual((result['payable'],result['over']), (40,5))
+        self.assertEqual([self.env[m].search_count([]) for m in models],counts)
