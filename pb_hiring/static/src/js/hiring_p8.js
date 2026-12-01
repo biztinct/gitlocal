@@ -98,7 +98,19 @@ patch(PbHiringSetup.prototype, {
     // =================================================================
     //  Emails and languages
     // =================================================================
-    get p8Em() { return (this.state.data && this.state.data.emails) || { rows: [], internal: [], langs: ["en_US"], lang_words: {} }; },
+    get p8Em() { return (this.state.data && this.state.data.emails) || { rows: [], staff: [], internal: [], langs: ["en_US"], lang_words: {} }; },
+
+    /** RFIT F3: the company's own people's emails, the second group. */
+    get p8Staff() { return this.p8Em.staff || []; },
+
+    p8AllRows() { return [...(this.p8Em.rows || []), ...this.p8Staff]; },
+
+    /** "No Tiếng Việt version yet — English is sent", or nothing. */
+    p8MissingLine(row) {
+        const miss = (this.p8Em.langs || []).filter((lg) => lg !== "en_US" && row.langs[lg] !== "ok");
+        if (!miss.length) { return ""; }
+        return _t("No %s version yet — English is sent", miss.map((lg) => this.p8LangWord(lg)).join(" / "));
+    },
 
     p8LangShort(lg) { return LANG_SHORT[lg] || lg; },
 
@@ -123,13 +135,13 @@ patch(PbHiringSetup.prototype, {
     },
 
     p8OpenEmailById(id, lang = "en_US") {
-        const row = this.p8Em.rows.find((r) => r.id === id);
+        const row = this.p8AllRows().find((r) => r.id === id);
         if (row) { this.p8OpenEmail(row, lang); }
     },
 
     get p8EdRow() {
         const ed = this.state.p8Ed;
-        return ed ? this.p8Em.rows.find((r) => r.id === ed.id) : null;
+        return ed ? this.p8AllRows().find((r) => r.id === ed.id) : null;
     },
 
     get p8Draft() {

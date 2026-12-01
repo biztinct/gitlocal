@@ -179,7 +179,7 @@ WHAT THIS MODULE IS
     The emails the product always sends are listed beside them, each with
     its own switch. An automation can never stop a move.
 """,
-    'version': '19.0.2.25.0',
+    'version': '19.0.2.26.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -274,6 +274,7 @@ WHAT THIS MODULE IS
         'views/job_boards.xml',
         'data/job_boards_cron.xml',
         'data/rfit_f2.xml',         # RFIT F2: the Countries door
+        'data/rfit_f3.xml',         # RFIT F3: staff emails in three languages (every load)
     ],
     'assets': {
         'web.assets_backend': [

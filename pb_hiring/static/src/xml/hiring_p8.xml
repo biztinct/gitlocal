@@ -8,45 +8,58 @@
        ==================================================================== -->
 
   <!-- ============ EMAILS AND LANGUAGES ============ -->
+  <!-- RFIT F3: one list, two groups — "To candidates" and "To your own
+       people" — one editor for both (vars: em8, lg8). -->
+  <t t-name="pb_hiring.P8EmailRow">
+    <div class="pbhr-p8-em" role="listitem">
+      <button type="button" class="pbhr-p8-em-main" t-on-click="() =&gt; this.p8OpenEmail(em8)" t-att-title="tr('Open “%s”', em8.name)">
+        <span class="pbhr-p8-em-ic" t-att-class="{ 'is-staff': em8.audience === 'staff' }"><t t-out="ic(em8.audience === 'staff' ? 'users' : 'mail',15)"/></span>
+        <span class="pbhr-p8-em-tx">
+          <b t-esc="em8.name"/>
+          <small t-esc="em8.when"/>
+          <small t-if="p8MissingLine(em8)" class="pbhr-p8-em-miss"><t t-out="ic('globe',11)"/> <t t-esc="p8MissingLine(em8)"/></small>
+        </span>
+      </button>
+      <span class="pbhr-p8-chips">
+        <span t-if="em8.changed" class="pbhr-p8-yours" title="Your company's own words — Reset brings back the standard text">Your words</span>
+        <button t-foreach="p8Em.langs" t-as="lg8" t-key="lg8" type="button" class="pbhr-p8-lang" t-att-class="{ 'is-missing': em8.langs[lg8] !== 'ok' }" t-att-title="p8ChipTitle(em8, lg8)" t-on-click="() =&gt; this.p8OpenEmail(em8, lg8)">
+          <t t-if="em8.langs[lg8] === 'ok'" t-out="ic('check',11)"/><t t-else="" t-out="ic('alert',11)"/>
+          <t t-esc="p8LangShort(lg8)"/>
+        </button>
+      </span>
+    </div>
+  </t>
+
   <t t-name="pb_hiring.P8SetupEmails">
     <section class="pbim-panel pbhr-su-p8em" t-if="state.data.emails">
       <div class="pbhr-su-h">
         <h2><t t-out="ic('mail',17)"/> Emails and languages</h2>
-        <span class="pbhr-pill"><t t-esc="p8Em.rows.length"/> candidate emails</span>
-        <span t-if="p8Em.missing" class="pbhr-pill pbhr-p8-pill-warn"><t t-out="ic('globe',12)"/> <t t-esc="p8Em.missing"/> language versions missing</span>
+        <span class="pbhr-pill"><t t-esc="p8Em.rows.length + p8Staff.length"/> emails</span>
+        <span t-if="p8Em.missing + (p8Em.staff_missing || 0)" class="pbhr-pill pbhr-p8-pill-warn"><t t-out="ic('globe',12)"/> <t t-esc="p8Em.missing + (p8Em.staff_missing || 0)"/> language versions missing</span>
         <span class="pbhr-foot-gap"/>
       </div>
-      <p class="pbhr-su-lede">Every email a candidate gets, in the language they applied in. Click one to change its words in <t t-foreach="p8Em.langs" t-as="lg8" t-key="lg8"><t t-esc="p8LangWord(lg8)"/><t t-if="!lg8_last">, </t></t>. When a language is missing, English goes instead and the candidate's timeline says so.</p>
+      <p class="pbhr-su-lede">Every email Hiring sends, in the reader's own language: candidates get the one they applied in, your own people the one on their login. Click an email to change its words in <t t-foreach="p8Em.langs" t-as="lg8" t-key="lg8"><t t-esc="p8LangWord(lg8)"/><t t-if="!lg8_last">, </t></t>. A missing language sends English.</p>
 
       <div t-if="!p8Em.mail_on" class="pbhr-p8-banner">
         <t t-out="ic('pause',15)"/>
-        <span><b>Candidate emails are switched off.</b> Nothing below is sent until "Email candidates from here" is on, under Switches.</span>
+        <span><b>Candidate emails are switched off.</b> Nothing to a candidate is sent until "Email candidates from here" is on, under Switches.</span>
       </div>
 
-      <div class="pbhr-p8-emails" role="list">
-        <div t-foreach="p8Em.rows" t-as="em8" t-key="em8.id" class="pbhr-p8-em" role="listitem">
-          <button type="button" class="pbhr-p8-em-main" t-on-click="() =&gt; this.p8OpenEmail(em8)" t-att-title="tr('Open “%s”', em8.name)">
-            <span class="pbhr-p8-em-ic"><t t-out="ic('mail',15)"/></span>
-            <span class="pbhr-p8-em-tx">
-              <b t-esc="em8.name"/>
-              <small t-esc="em8.when"/>
-            </span>
-          </button>
-          <span class="pbhr-p8-chips">
-            <span t-if="em8.changed" class="pbhr-p8-yours" title="Your company's own words — Reset brings back the standard text">Your words</span>
-            <button t-foreach="p8Em.langs" t-as="lg8" t-key="lg8" type="button" class="pbhr-p8-lang" t-att-class="{ 'is-missing': em8.langs[lg8] !== 'ok' }" t-att-title="p8ChipTitle(em8, lg8)" t-on-click="() =&gt; this.p8OpenEmail(em8, lg8)">
-              <t t-if="em8.langs[lg8] === 'ok'" t-out="ic('check',11)"/><t t-else="" t-out="ic('alert',11)"/>
-              <t t-esc="p8LangShort(lg8)"/>
-            </button>
-          </span>
-        </div>
+      <div class="pbhr-p8-group-h pbhr-p8-em-group"><t t-out="ic('mail',13)"/> To candidates <span class="pbhr-p8-count" t-esc="p8Em.rows.length"/></div>
+      <div class="pbhr-p8-emails" role="list" aria-label="To candidates">
+        <t t-foreach="p8Em.rows" t-as="em8" t-key="em8.id"><t t-call="pb_hiring.P8EmailRow"/></t>
       </div>
 
-      <div class="pbhr-p8-internal">
+      <div t-if="p8Staff.length" class="pbhr-p8-group-h pbhr-p8-em-group"><t t-out="ic('users',13)"/> To your own people <span class="pbhr-p8-count" t-esc="p8Staff.length"/></div>
+      <div t-if="p8Staff.length" class="pbhr-p8-emails" role="list" aria-label="To your own people">
+        <t t-foreach="p8Staff" t-as="em8" t-key="em8.id"><t t-call="pb_hiring.P8EmailRow"/></t>
+      </div>
+
+      <div t-if="p8Em.internal.length" class="pbhr-p8-internal">
         <button type="button" class="pbhr-p8-internal-h" t-on-click="() =&gt; { state.p8ShowInternal = !state.p8ShowInternal; }" t-att-aria-expanded="state.p8ShowInternal ? 'true' : 'false'">
           <t t-out="ic(state.p8ShowInternal ? 'chevronDown' : 'arrowRight',13)"/>
-          <b>Emails to colleagues</b>
-          <small><t t-esc="p8Em.internal.length"/> emails · English only · the administrator's</small>
+          <b>To agencies</b>
+          <small><t t-esc="p8Em.internal.length"/> · English · the administrator's</small>
         </button>
         <div t-if="state.p8ShowInternal" class="pbhr-p8-internal-list">
           <div t-foreach="p8Em.internal" t-as="in8" t-key="in8.id" class="pbhr-p8-internal-row">
@@ -165,7 +178,8 @@
             </div>
             <div t-if="state.p8Ed.lang !== 'en_US' and !p8Draft.subject and !p8Draft.body" class="pbhr-p8-banner is-soft">
               <t t-out="ic('globe',14)"/>
-              <span>No <t t-esc="p8LangWord(state.p8Ed.lang)"/> version yet, so these candidates get the English one. Write it here and press Save.</span>
+              <span t-if="p8EdRow and p8EdRow.audience === 'staff'">No <t t-esc="p8LangWord(state.p8Ed.lang)"/> version yet, so these colleagues get the English one. Write it here and press Save.</span>
+              <span t-else="">No <t t-esc="p8LangWord(state.p8Ed.lang)"/> version yet, so these candidates get the English one. Write it here and press Save.</span>
             </div>
             <label class="pbhr-f pbhr-f--wide">
               <span>Subject</span>
@@ -185,7 +199,7 @@
             </div>
           </div>
           <div class="pbhr-p8-ed-r">
-            <div class="pbhr-p8-prev-h"><t t-out="ic('eye',13)"/> As the candidate gets it
+            <div class="pbhr-p8-prev-h"><t t-out="ic('eye',13)"/> <t t-if="p8EdRow and p8EdRow.audience === 'staff'">As your colleague gets it</t><t t-else="">As the candidate gets it</t>
               <small t-if="state.p8Ed.preview and state.p8Ed.preview.candidate">· sample details, <t t-esc="state.p8Ed.preview.candidate"/></small>
             </div>
             <div t-if="!state.p8Ed.preview" class="pbhr-p8-prev is-loading"><div class="pbim-spin"/></div>

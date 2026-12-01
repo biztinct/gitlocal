@@ -673,7 +673,7 @@ class HiringJourney(models.AbstractModel):
                     # sudo (RECRUIT P1, RC16): a line manager reads the board
                     # and holds no read on the templates; only the field names
                     # leave this method, never a template.
-                    for t in self.env['pb.hiring.message.template'].sudo().search([('company_id', '=', company.id)])},
+                    for t in self.env['pb.hiring.message.template'].sudo().search([('company_id', '=', company.id), ('audience', '!=', 'staff')])},
                 'managers': self.env['hr.employee'].sudo().search_read(
                     [('company_id', 'in', self.env.companies.ids)], ['name'], limit=1000),
                 'users': self.env['res.users'].sudo().search_read(
