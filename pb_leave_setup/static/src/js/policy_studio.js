@@ -117,7 +117,7 @@ export class PbLeavePolicyStudio extends Component {
     }
     change(record,key,value) {
         if (this.readonly) return;
-        if (["annual_days","carry_cap","opening_cap","exit_divisor","exit_cashout_cap","quantity","max_request_days","medical_after_days","month_cutoff","overtime_monthly_limit"].includes(key)) {
+        if (["annual_days","carry_cap","opening_cap","exit_divisor","exit_cashout_cap","quantity","max_request_days","medical_after_days","month_cutoff","overtime_monthly_limit","notice_from_days"].includes(key)) {
             value = value === "" ? "" : Number(value);
         }
         record[key] = value;
@@ -201,6 +201,9 @@ export class PbLeavePolicyStudio extends Component {
         }
         if (p.workflow_mode==="portal" && !String(p.workflow_authority_ref || "").trim()) {
             return fail(7,"workflow_authority_ref",_t("Say who agreed to drop the email and form."));
+        }
+        if (!(Number(p.notice_from_days)>=0) || p.notice_from_days==="") {
+            return fail(7,"notice_from_days",_t("Use 0 or more days. 0 = never."));
         }
         return null;
     }
@@ -454,7 +457,7 @@ export class PbLeavePolicyStudio extends Component {
             carry_basis:_t("Carried over"),workflow_mode:_t("How people ask")};
         const keys=["annual_days","joiner_proration","month_cutoff","carry_basis","carry_cap","opening_cap","exit_proration",
             "exit_divisor","exit_cashout_cap","overtime_policy_enabled","overtime_monthly_limit","overtime_annual_limit",
-            "overtime_extended_limit_authority","workflow_mode","workflow_authority_ref","interpretation_notes"];
+            "overtime_extended_limit_authority","workflow_mode","workflow_authority_ref","notice_from_days","interpretation_notes"];
         const equal=(a,b)=>a===b || (!a && !b);
         for (const key of keys) {
             if (!equal(base[key],this.p[key])) result.push({label:label[key],before:display(key,base[key]),after:display(key,this.p[key])});
@@ -504,6 +507,13 @@ export class PbLeavePolicyStudio extends Component {
         if (!Number.isFinite(end.getTime())) return "";
         end.setUTCDate(end.getUTCDate()-1);
         return _t("Today’s policy ends on %s, the day before this one starts.",shortDate(end.toISOString().slice(0,10)));
+    }
+    get noticeProps() {
+        return this.field(this.p,"notice_from_days",_t("Days"),{type:"number",step:1,hint:_t("From this many days in one request. 0 = never.")});
+    }
+    get maternityNote() {
+        // Country rules that are law, not settings (pb_timeoff _pb_maternity_cap).
+        return {IN:_t("12 weeks from the third child."),VN:_t("One more month for each extra child in the birth.")}[this.p.country_code] || "";
     }
     get placeholders() {
         return {name:_t("e.g. India · Annual leave"),document:_t("e.g. Time Off Policy v1.0"),

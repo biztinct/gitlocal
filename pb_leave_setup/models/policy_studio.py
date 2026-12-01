@@ -19,7 +19,7 @@ POLICY_FIELDS = (
     'joiner_proration', 'month_cutoff', 'carry_basis', 'carry_cap', 'opening_cap',
     'exit_proration', 'exit_divisor', 'exit_cashout_cap', 'overtime_policy_enabled',
     'overtime_monthly_limit', 'overtime_annual_limit', 'overtime_extended_limit_authority',
-    'workflow_mode', 'workflow_authority_ref', 'interpretation_notes',
+    'workflow_mode', 'workflow_authority_ref', 'notice_from_days', 'interpretation_notes',
 )
 KIND_FIELDS = (
     'category', 'quantity', 'counting', 'limit_period', 'max_request_days',
@@ -195,6 +195,7 @@ class LeavePolicyStudio(models.AbstractModel):
             return self._refusal(step, field, _('Days cannot be below zero, and a day of pay needs a number above zero.'))
         messages = (
             ('end must not precede', 1, 'effective_to', _('The end date must be after the start date.')),
+            ('Notice days must be zero or more', 7, 'notice_from_days', _('Use 0 or more days. 0 = never.')),
             ('opening balance limit', 3, 'opening_cap', _('The start-of-year limit must be at least the yearly days. Use 0 for no limit.')),
             ('cutoff from 1 to 27', 2, 'month_cutoff', _('Pick a cutoff day from 1 to 27.')),
             ('must not overlap', 8, 'effective_from', _('Another live version covers those dates.')),
@@ -287,6 +288,13 @@ class LeavePolicyStudio(models.AbstractModel):
                 valid = False
             if not valid:
                 return self._refusal(step, key, _('Days cannot be below zero, and a day of pay needs a number above zero.'))
+        if 'notice_from_days' in values:
+            try:
+                notice = float(values['notice_from_days'])
+            except (TypeError, ValueError, OverflowError):
+                notice = -1
+            if not math.isfinite(notice) or notice < 0:
+                return self._refusal(7, 'notice_from_days', _('Use 0 or more days. 0 = never.'))
         if policy and self._family(policy).filtered(lambda r: r.state == 'published'):
             values.update(country_id=policy.country_id.id, company_id=policy.company_id.id)
             try:

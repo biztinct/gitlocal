@@ -37,6 +37,11 @@ FUNDING = [('unconfigured', 'Needs funding review'), ('employer', 'Employer'),
            ('none', 'No pay')]
 
 
+def _number(value):
+    """10.0 -> '10', 7.5 -> '7.5': a policy number as people read it."""
+    return ('%.2f' % value).rstrip('0').rstrip('.')
+
+
 def _manager(env):
     if not env.is_superuser() and not env.user.has_group(MANAGER):
         raise AccessError(_('Only a Time Off administrator can change policy or post entitlements.'))
@@ -121,6 +126,11 @@ class LeavePolicyEdition(models.Model):
         ('email_form', 'Manager email and completed leave form'),
         ('portal', 'Policy-owner-approved portal equivalent')], default='email_form', required=True)
     workflow_authority_ref = fields.Char()
+    # The ORM fills a new column with this default on every existing row
+    # (`_init_column`, raw SQL), so published rows keep today's 10 without a
+    # write. 0 means a long annual request never asks for notice evidence.
+    notice_from_days = fields.Float(string='Notice needed from (days)', default=10,
+        help='An annual leave request of this many days or more needs the advance notice on record. 0 = never.')
     interpretation_notes = fields.Text()
     overtime_policy_enabled = fields.Boolean(string='Enforce policy overtime controls')
     overtime_monthly_limit = fields.Float(default=40)
@@ -193,11 +203,13 @@ class LeavePolicyEdition(models.Model):
                                        'A policy edition already starts on this date.')
 
     @api.constrains('effective_from', 'effective_to', 'annual_days', 'carry_cap', 'exit_divisor', 'exit_cashout_cap', 'state',
-                    'opening_cap', 'month_cutoff', 'joiner_proration', 'exit_proration')
+                    'opening_cap', 'month_cutoff', 'joiner_proration', 'exit_proration', 'notice_from_days')
     def _check_policy(self):
         for row in self:
             if row.effective_to and row.effective_to < row.effective_from:
                 raise ValidationError(_('Policy end must not precede its start.'))
+            if not math.isfinite(row.notice_from_days) or row.notice_from_days < 0:
+                raise ValidationError(_('Notice days must be zero or more.'))
             if any(not math.isfinite(v) or v < 0 for v in
                    (row.annual_days, row.carry_cap, row.exit_cashout_cap)) or not math.isfinite(row.exit_divisor) or row.exit_divisor <= 0:
                 raise ValidationError(_('Entitlements and caps must be non-negative; the exit divisor must be positive.'))
@@ -721,6 +733,55 @@ class LeavePolicyRule(models.Model):
         return _classification(self.pay_treatment, self.paid_fraction, self.pay_funding,
                                self.employer_paid_fraction, self.edition_id.id, self.id)
 
+    def _pb_unit_words(self):
+        self.ensure_one()
+        return {'working': _('working days'), 'calendar': _('calendar days'),
+                'months': _('months')}[self.counting]
+
+    def _pb_days_from(self, amount, start):
+        """`amount` of this line's unit as calendar days from `start`.
+
+        Working and calendar lines are already in days. A months line counts
+        whole calendar months from the request's first day (`relativedelta`,
+        so 31 Jan + 1 month = 28/29 Feb). A part month returns None: HR decides.
+        """
+        self.ensure_one()
+        if self.counting != 'months':
+            return amount
+        if not float(amount).is_integer():
+            return None
+        return ((start + relativedelta(months=int(amount))) - start).days
+
+    def _pb_maternity_cap(self, start, surviving_children, children_in_birth):
+        """Most calendar days of maternity from `start`, as (cap, hr_decides).
+
+        cap None = no cap (amount 0, as the field help says). hr_decides True =
+        the length is a part month, so HR must decide.
+        The line's amount and unit set the length. Two country modifiers are
+        law, not settings, and stay in code:
+        - Vietnam: one more month for each extra child in the same birth.
+        - India: 12 weeks (84 days) at most from the third child, i.e. two or
+          more surviving children before this birth.
+        """
+        self.ensure_one()
+        code = self.edition_id.country_id.code
+        extra_children = max(children_in_birth - 1, 0) if code == 'VN' else 0
+        if not self.quantity:
+            cap = None
+        elif self.counting == 'months':
+            # One relativedelta over the whole span: adding the extra months
+            # separately can land on a different day after a month end.
+            cap = self._pb_days_from(self.quantity + extra_children, start)
+            if cap is None:
+                return None, True
+        else:
+            cap = self.quantity
+            if extra_children:
+                cap += ((start + relativedelta(months=extra_children)) - start).days
+        if code == 'IN' and surviving_children >= 2:
+            cap = 84 if cap is None else min(cap, 84)
+        return cap, False
+
     @api.model_create_multi
     def create(self, vals_list):
         _policy_editor(self.env)
@@ -1120,9 +1181,16 @@ class LeavePolicyRequest(models.Model):
             if rule.review_reason and not exception:
                 raise UserError(_('HR interpretation is required: %s', rule.review_reason))
             calendar_days = (leave.request_date_to - leave.request_date_from).days + 1
-            units = calendar_days if rule.counting == 'calendar' else leave.number_of_days
-            if rule.max_request_days and units > rule.max_request_days and not exception:
-                raise UserError(_('The annual leave maximum is ten working days; record an authorized emergency exception.'))
+            # A line counted in months is measured in calendar days, and its
+            # numbers become days from the request's first day (LEAVEFIX B4).
+            units = calendar_days if rule.counting in ('calendar', 'months') else leave.number_of_days
+            if rule.max_request_days and not exception:
+                most = rule._pb_days_from(rule.max_request_days, leave.request_date_from)
+                if most is None:
+                    raise UserError(_('This leave is limited in part months. HR must decide the days and record an authorised exception.'))
+                if units > most:
+                    raise UserError(_('One request of this kind of leave may be at most %(n)s %(unit)s; record an authorised exception.',
+                                      n=_number(rule.max_request_days), unit=rule._pb_unit_words()))
             if rule.medical_after_days and calendar_days > rule.medical_after_days and not facts.pb_policy_medical_ref:
                 raise UserError(_('A medical certificate reference is required for this consecutive absence.'))
             if rule.category == 'wellness' and edition.country_id.code == 'ID' and not facts.pb_policy_medical_ref:
@@ -1142,11 +1210,18 @@ class LeavePolicyRequest(models.Model):
             else:
                 related = related.filtered(lambda l: l.pb_policy_event_key == leave.pb_policy_event_key)
             total = units + sum((l.request_date_to - l.request_date_from).days + 1
-                                if rule.counting == 'calendar' else l.number_of_days for l in related)
-            if rule.category not in ('annual', 'maternity') and rule.quantity and total > rule.quantity and not exception:
-                raise UserError(_('The request exceeds the policy entitlement for this year or event.'))
-            if rule.category == 'annual' and leave.number_of_days >= 10 and not leave.pb_policy_evidence_ref:
-                raise UserError(_('Advance manager notice is required for ten days of annual leave.'))
+                                if rule.counting in ('calendar', 'months') else l.number_of_days for l in related)
+            if rule.category not in ('annual', 'maternity') and rule.quantity and not exception:
+                entitled = rule._pb_days_from(rule.quantity, leave.request_date_from)
+                if entitled is None:
+                    raise UserError(_('This leave is limited in part months. HR must decide the days and record an authorised exception.'))
+                if total > entitled:
+                    raise UserError(_('The request exceeds the policy entitlement for this year or event.'))
+            # LEAVEFIX B2: the policy's own threshold; 0 = never asks.
+            if (rule.category == 'annual' and edition.notice_from_days
+                    and leave.number_of_days >= edition.notice_from_days and not leave.pb_policy_evidence_ref):
+                raise UserError(_('Advance manager notice is required for annual leave of %s days or more.',
+                                  _number(edition.notice_from_days)))
             if rule.category == 'paternity':
                 if leave.employee_id.sudo().sex != 'male' and not exception:
                     raise UserError(_('The supplied paternity policy specifies eligible male employees. HR must review an exception.'))
@@ -1179,20 +1254,19 @@ class LeavePolicyRequest(models.Model):
         code = rule.edition_id.country_id.code
         if not leave.sudo().pb_policy_medical_ref or not leave.pb_policy_expected_delivery:
             raise UserError(_('Maternity requires medical evidence and expected delivery date.'))
-        max_days = rule.quantity
-        if code == 'IN':
-            if leave.pb_policy_surviving_children < 0:
-                raise UserError(_('Record the verified surviving-child count for the India entitlement.'))
-            max_days = 182 if leave.pb_policy_surviving_children < 2 else 84
-        if code == 'VN':
-            if leave.pb_policy_children_in_birth < 1:
-                raise UserError(_('Record the number of children in this birth.'))
-            max_days = ((leave.request_date_from + relativedelta(months=6 + leave.pb_policy_children_in_birth - 1)) - leave.request_date_from).days
-        elif code == 'ID':
-            max_days = ((leave.request_date_from + relativedelta(months=3)) - leave.request_date_from).days
+        if code == 'IN' and leave.pb_policy_surviving_children < 0:
+            raise UserError(_('Record the verified surviving-child count for the India entitlement.'))
+        if code == 'VN' and leave.pb_policy_children_in_birth < 1:
+            raise UserError(_('Record the number of children in this birth.'))
+        # LEAVEFIX B3: the length follows the line's amount and unit; only the
+        # two country modifiers that are law stay in code (see _pb_maternity_cap).
+        max_days, hr_decides = rule._pb_maternity_cap(
+            leave.request_date_from, leave.pb_policy_surviving_children, leave.pb_policy_children_in_birth)
+        if hr_decides and not exception:
+            raise UserError(_('This maternity length is a part month. HR must decide the days and record an authorised exception.'))
         total = (leave.request_date_to - leave.request_date_from).days + 1
         total += sum((l.request_date_to - l.request_date_from).days + 1 for l in related)
-        if total > max_days and not exception:
+        if max_days is not None and total > max_days and not exception:
             raise UserError(_('Additional maternity / PL use needs HR interpretation of the conflicting detailed clauses.'))
         lead_days = {'IN': 56, 'SG': 28}.get(code)
         earliest = leave.pb_policy_expected_delivery - (timedelta(days=lead_days) if lead_days else relativedelta(months=2 if code == 'VN' else 1))

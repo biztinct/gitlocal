@@ -39,7 +39,9 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # was sent back. P6d (same version, not yet live): the employee home's
     # "Needs you" row for a sent-back request until it is asked again.
     # 19.0.1.16.0 — LEAVEFIX: HR managers may change leave policies (ruling
-    # A15, policy and line records only).
+    # A15, policy and line records only); four request checks follow the
+    # policy's own numbers (max-request message, notice_from_days, maternity
+    # length from the line, months lines in calendar days).
     'version': '19.0.1.16.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',

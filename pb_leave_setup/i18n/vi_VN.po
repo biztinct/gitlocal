@@ -453,6 +453,8 @@ msgid "Country"
 msgstr "Quốc gia"
 
 #. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__days
 msgid "Days"
 msgstr "Ngày"
@@ -4091,3 +4093,36 @@ msgstr "Khi đó kỳ lương cần có phê duyệt và bảng chấm công th�
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "Only an HR manager or a leave administrator can change leave policies."
 msgstr "Chỉ quản lý nhân sự hoặc quản trị nghỉ phép mới có thể thay đổi chính sách nghỉ phép."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Use 0 or more days. 0 = never."
+msgstr "Nhập 0 ngày trở lên. 0 = không bao giờ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Longer annual leave needs notice on record"
+msgstr "Nghỉ phép năm dài ngày cần có báo trước được lưu lại"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "From this many days in one request. 0 = never."
+msgstr "Từ số ngày này trong một đơn. 0 = không bao giờ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "12 weeks from the third child."
+msgstr "12 tuần từ con thứ ba."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "One more month for each extra child in the birth."
+msgstr "Thêm một tháng cho mỗi con thêm trong cùng lần sinh."
+

@@ -121,6 +121,7 @@ export const fieldLabels = () => ({
     overtime_annual_limit: _t("Most hours a year"),
     overtime_extended_limit_authority: _t("Who allowed 300 hours"),
     workflow_authority_ref: _t("Who agreed to drop the email and form"),
+    notice_from_days: _t("Longer annual leave needs notice on record"),
     interpretation_notes: _t("Notes for HR")
 });
 

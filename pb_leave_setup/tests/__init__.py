@@ -8,3 +8,4 @@ from . import test_wdgap_s5f_countries
 from . import test_policy_studio
 from . import test_policy_static
 from . import test_leavefix_access
+from . import test_leavefix_studio

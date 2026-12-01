@@ -76,7 +76,7 @@
                   <t t-if="k.pay_treatment === 'partial'"><PolicyField t-props="share(k,'paid_fraction')"/></t>
                   <t t-if="k.pay_funding === 'mixed'"><PolicyField t-props="share(k,'employer_paid_fraction')"/></t>
                 </div><PolicyField t-props="field(k,'event_evidence_required',labels.event_evidence_required,{type:'checkbox',hint:hints.proof})"/><PolicyField t-props="field(k,'review_reason',labels.review_reason,{hint:hints.question})"/>
-                <p t-if="k.category === 'maternity' and ['VN','ID','IN'].includes(p.country_code)" class="pbgs-hint">For this country the days follow a fixed rule when a request is approved.</p>
+                <p t-if="k.category === 'maternity' and maternityNote" class="pbgs-hint" t-esc="maternityNote"/>
                 <div class="pbgs-between"><small t-att-class="{'pblp-unlinked':!k.used_by?.length}" t-esc="usedBy(k)"/><button t-if="!readonly and k.category !== 'annual'" class="pbgs-btn pbgs-btn--ghost" t-on-click="() => this.removeKind(k.category)">Remove</button></div><details><summary>More</summary><PolicyField t-props="field(k,'source_pages',labels.source_pages,{})"/></details>
               </div></div>
             </t>
@@ -91,7 +91,7 @@
           </div></section></t>
         <t t-elif="studio.current.key === 'request'"><section class="pbgs-card pbgs-pad pbgs-stack"><GsChoiceTiles t-props="choice('workflow_mode',flow,'email_form')"/>
           <t t-if="p.workflow_mode === 'portal'"><PolicyField t-props="field(p,'workflow_authority_ref',labels.workflow_authority_ref,{required:true,placeholder:placeholders.approval})"/></t>
-          </section><section class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'interpretation_notes',labels.interpretation_notes,{type:'textarea',placeholder:placeholders.notes})"/></section>
+          </section><section class="pbgs-card pbgs-pad pbgs-stack"><h3 t-esc="labels.notice_from_days"/><div class="pblp-cutoff"><PolicyField t-props="noticeProps"/></div></section><section class="pbgs-card pbgs-pad"><PolicyField t-props="field(p,'interpretation_notes',labels.interpretation_notes,{type:'textarea',placeholder:placeholders.notes})"/></section>
         </t>
         <t t-else="">
           <section class="pbgs-card pbgs-pad pbgs-stack"><h3 t-if="readonly">Health</h3>

@@ -458,6 +458,8 @@ msgid "Country"
 msgstr "Negara"
 
 #. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__days
 msgid "Days"
 msgstr "Hari"
@@ -4114,3 +4116,36 @@ msgstr "Penggajian lalu memerlukan persetujuan dan lembar waktu bulanan untuk ja
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "Only an HR manager or a leave administrator can change leave policies."
 msgstr "Hanya manajer HR atau administrator cuti yang dapat mengubah kebijakan cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/policy_studio.py:0
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "Use 0 or more days. 0 = never."
+msgstr "Isi 0 hari atau lebih. 0 = tidak pernah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+msgid "Longer annual leave needs notice on record"
+msgstr "Cuti tahunan yang panjang perlu pemberitahuan tercatat"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "From this many days in one request. 0 = never."
+msgstr "Mulai dari jumlah hari ini dalam satu pengajuan. 0 = tidak pernah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "12 weeks from the third child."
+msgstr "12 minggu sejak anak ketiga."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
+msgid "One more month for each extra child in the birth."
+msgstr "Satu bulan tambahan untuk setiap anak tambahan dalam kelahiran yang sama."
+
