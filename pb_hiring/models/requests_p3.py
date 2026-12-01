@@ -1110,6 +1110,12 @@ class HiringRequestP3(models.Model):
             lambda u: u.active)
         return people | self._budget_manager_above()
 
+    def _budget_named(self):
+        """The people NAMED to be told (not the manager above, who is found):
+        the company's list. RFIT F2 adds the role country's own list."""
+        return self.company_id.sudo().pb_budget_flag_user_ids.filtered(
+            lambda u: u.active)
+
     def _budget_hiring_manager(self):
         """The manager the request was asked of, else who it is for."""
         self.ensure_one()
@@ -1158,8 +1164,7 @@ class HiringRequestP3(models.Model):
             {'budget_flag_sig': sig,
              'budget_flagged_on': fields.Datetime.now()})
         people = self._budget_people()
-        named = rec.company_id.pb_budget_flag_user_ids.filtered(
-            lambda u: u.active)
+        named = self._budget_named()
         summary = _('Over budget: %s', rec.title or '')
         figures = self._budget_figures_line()
         hm = self._budget_hiring_manager()

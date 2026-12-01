@@ -76,5 +76,7 @@ from . import stage_add
 from . import signoff_advisory
 # RFIT F1: what the changed rules add to the screens' payloads.
 from . import rules_rfit
+# RFIT F2 (RF-D12): one line per country, and what it changes.
+from . import countries_f2
 # RFIT F1 (RF-D1): the one lock. LAST, so its `hr.applicant.write` runs first.
 from . import interview_lock
