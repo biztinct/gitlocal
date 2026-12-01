@@ -410,3 +410,68 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
    role that HAS a country once the Countries line names a signer.
 7. Native reader: the VI/ID staff email texts (`staff_i18n_f3.py`) and ~110 new screen strings.
 
+
+- **RF28 (F4) A role's three moments each mailed the same news.** Named at creation
+  (`create` -> `_assign_recruiter(tell=True)` -> `_notify_recruiters`), sent in
+  (`_hand_to_country_team`) and opened (`_on_opened` -> `_notify_recruiters`): on the walk the
+  talent lead had "A new role for your team to fill" THREE times per role and the recruiter
+  "is yours to recruit" twice. Fixed with `pb.hiring.requisition.pb_told` (`r<uid>`/`l<uid>`,
+  helpers `_pb_was_told/_pb_mark_told/_pb_forget_told` in requests_p3); `_on_request_declined`
+  forgets the lead so a re-send-in tells again (RF-D5). To-dos untouched.
+- **RF29 (F4) Two staff emails were outside the catalogue** (`mail_template_requisition_recruiter_manager`,
+  `mail_template_requisition_filled`): English to Vietnamese/Bahasa readers. Now in `STAFF_ORDER`
+  (22 keys), seeded on upgrade by `data/rfit_f3.xml`. Any future `send_mail` of a pb_hiring
+  template to STAFF must be checked against `STAFF_KEYS` — grep `send_mail(` and `_mail(`.
+- **RF30 (F4) A rehearsal wrapper that appends to an odoo-owned log fails silently.** `echo >>
+  /tmp/...log` as ubuntu into the file odoo-bin created -> "Permission denied", so the EXIT line
+  AND the cron re-park after the run never happened; the copy's jobs were active for ~2 min.
+  Write the exit marker to your own file and park in its own step; check the park output.
+- **RF31 (F4) `--test-tags` needs an http port.** `--no-http` with tests -> "Port 8069 is in use"
+  (the live server) and exit 1 before anything runs. Use `--http-port=<free>`.
+- **RF32 (F4) Another session's release can land between your dump and your first shell.** The
+  copy then has old module versions under new files (`hr_employee.pb_sg_cpf_status does not
+  exist`). Read deploy notes right before the dump; if a START appears, wait for DONE and re-dump.
+- **RF33 (F4) The suite on a copy of LIVE rize is not comparable with F1-F3's baselines.** Those
+  ran on the 30 Nov backup (no country lines, default switches). Live rize now has four country
+  lines, `signoff_advisory`=1, `note_sharing`=0, so tests that assume defaults fail
+  (offer refused while not agreed, note sharing, country-rule unique key, recruiter from rule).
+  Compare old code and new code on the SAME fresh copy (F4 did: see the phase log).
+- **RF34 (F4) HTTP tests 404 with "?" as the database** on a copy: `dbfilter ^%d$` + biz_host_db
+  map, 127.0.0.1 maps to no database. Environment, not product.
+- **RF35 (F4) `cp -al` makes a copy's filestore in a second** (hard links; Odoo never rewrites a
+  filestore file in place). Dropping the copy must also `rm -rf filestore/<db>` — F3 left
+  `filestore/rfit_f3_clone` (131 MB) behind; F4 removed it.
+- **RF36 (F4) rize's offer sign-off "Head of HR" seat is held by ash@biztinct.com** (the walk's
+  sign-offs read "agreed by Ash Sohani"). Rize must name their own Head of HR (client pack item 4).
+- **RF37 (F4) Shell writes to `ir.config_parameter` on a copy are not seen by the live server's
+  workers** (no cache signal from `odoo-bin shell`): the AI switch read "off" in the browser.
+  `INSERT INTO orm_signaling_default DEFAULT VALUES` (and `_stable`) on the copy makes them reload.
+- **RF38 (F4, found, not fixed)** The candidate panel shows expected pay with the COMPANY currency
+  (`facade_p4.py` ~470: `app.company_id.currency_id`), so an India/Indonesia/Singapore candidate's
+  answer reads "1,000 VND". The form stores the asked currency in `pb_form_answers[expected_pay]`
+  (`{'amount', 'currency'}`); read it from there (fallback: role country currency). Next phase.
+- **RF39 (F4) Other sessions release every few minutes on 1 Dec** (CodexSingaporeOffer, Opus
+  LEAVEFIX, CodexIndiaOffer x3): one F4 rehearsal was killed (EXIT=137) and one pg_dump had to be
+  stopped so it could not hold locks during their upgrade. Run long jobs `nohup` with an exit
+  marker, re-read deploy notes before EVERY dump/run, re-make the copy after any release that
+  touches modules it loads.
+
+- **F4 Proof** (handover `RFIT_F4_PROOF_PACK.md`) — 2026-12-01. Four-country walk
+  (`tools/rfit_f4_walk.py`, odoo shell on throw-away copy `rfitf4clone` of live rize, crons parked,
+  mail servers removed, AI faked inside the script): 187 checks, IN/VN/ID/SG steps 1-9 all PASS;
+  one set-up check FAILED (the talent lead could not save the company story, REC-005) -> fixed.
+  Defects found and FIXED: (1) RF28 role notices told the lead 3x / recruiter 2x -> once;
+  (2) RF29 two staff emails English-only -> catalogue (22 keys); (3) REC-005 brand save refused
+  for the hiring leads -> `res.company.write` whitelist. Releases: pbrel-20261201-051406-34129
+  (19.0.2.27.0, RESULT OK, 167 s down) and pbrel-20261201-054315-45408 (19.0.2.28.0, RESULT OK,
+  154 s down), risky, nightly backups, five DBs at 19.0.2.28.0, 22 staff rows per company,
+  `ai_debrief` off everywhere. Commits `44ae1070e` (told once), `c5d07fc80` (catalogue),
+  `79fd242cf` (tests 1-3, 2.27.0), `8a839c7f0` (brand + test 4, 2.28.0). Suite on a fresh copy of
+  live rize, SAME copy state: old code 25 failed + 3 errors of 604, new code 25 + 5 of 607 — the
+  same set except the two icon-registry tests that cannot see pb_import_kit in the rehearsal
+  layout (RF33/RF34 explain why it differs from F3's 8+3/594); rfit_f1..f4 76/76. Browser (Claude
+  in Chrome, DEMO Talent Lead on rfitf4clone.payobook.com, light + one dark, console clean): 12
+  shots in `outputs/rize-recruit-design-20261201/evidence/`. Restated workbook (Ready 20 / Ready —
+  needs Rize to set up 7 / Needs something from Rize 8 / Not built 0; was 8/22/5) and client pack
+  written. Live rize untouched (counts before = after). Copy, its filestore, the F3 leftover
+  filestore and /tmp/rfit_* removed. Gotchas RF28-RF39.
