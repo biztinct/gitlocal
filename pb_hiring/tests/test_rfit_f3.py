@@ -333,7 +333,8 @@ class TestF3CarryOver(F3Case):
         js = (root / 'js' / 'hiring_f2.js').read_text()
         self.assertIn('this.f2Patch(row, p.field, shown);', js, '(a) the optimistic patch')
         scss = (root / 'scss' / 'hiring_f2.scss').read_text()
-        self.assertIn('.pbhr-f2-countries { padding-bottom: 72px; }', scss, '(c) room for PayAI')
+        self.assertIn('.pbhr-f2-row:last-child .pbhr-f2-edit { padding-bottom: 84px; }', scss,
+                      '(c) room for the assistant button')
         # the save it waits on answers the line's own words
         rule = self.env['pb.hiring.country.rule'].sudo().create({
             'company_id': self.co.id, 'country_id': self.env.ref('base.vn').id,

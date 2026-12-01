@@ -234,8 +234,8 @@
     // (b) the Change / Choose word keeps its place while its picker is open
     // (the picker floats over the line), so the away dates never jump.
     .pbhr-f2-go.is-held { visibility: hidden; pointer-events: none; }
-    // (c) room under the last line so the floating assistant button never
-    // sits on "Remove <country>".
-    .pbhr-f2-countries { padding-bottom: 72px; }
-    .pbhr-f2-list .pbhr-f2-row:last-child .pbhr-f2-edit { padding-bottom: 20px; }
 }
+// (c) room under the last open line, so "Remove <country>" can always be
+// scrolled clear of the floating assistant button (≈76 px from the bottom).
+// On the line itself: the panel's own padding rule outranks a card rule.
+.pbhr.pbhr-setup .pbhr-f2-list > .pbhr-f2-row:last-child .pbhr-f2-edit { padding-bottom: 84px; }
