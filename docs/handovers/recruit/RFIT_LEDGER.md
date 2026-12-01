@@ -228,6 +228,15 @@ and `RECRUIT_LEDGER.md` (the older conventions/gotchas RC1–RC103, still bindin
   create/write/unlink runs `_expire_links()`, which blanks every tokenised file link of every
   candidate in the company; one batch = one expiry, not fourteen.
 
+- **RF17 (F2, found live, pre-existing, not fixed)** On payobook the DEMO Talent Lead's
+  "Offer & joining" section on DEMO Farm Supervisor is blank: `_journey` -> `_bgv_payload`
+  (`len(i.attachment_ids)`) raises "not enough rights to access the field company_id on
+  Applicant" (biz_access "custom field access rules" on that login), and `_safe` answers {}.
+  The QA admin sees the panel. F4 should read the check's file count as the system.
+- **RF18 (F2)** A country line made BEFORE F2 has no office clock (payobook's Vietnam line
+  shows "Not set"); its candidates' interview emails keep the recruiter's clock until the
+  Talent lead picks one. No backfill on purpose (non-goal: do not rewrite existing lines).
+
 ### F3/F4 should know (keys and verbs F2 added)
 - Fields on `pb.hiring.country.rule`: `budget_user_ids`, `signer_id`, `stage_preset_id`, `tz`;
   methods `_readiness()` -> [{key, ok, state ok/warn/missing, label, hint}], `_pb_status()` ->
