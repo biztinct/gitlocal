@@ -88,6 +88,11 @@
     }
 }
 @media (max-width: 780px) { .phr-workspace .phr-studio .phr-field-card { padding:14px; } .phr-register-head { padding:14px; } }
+@media (max-width: 759px) {
+    // The studio supplies the phone gutters. Extra sheet padding squeezes the note editor.
+    .phr-workspace .o_form_renderer .o_form_sheet_bg:has(.phr-studio),
+    .phr-workspace .o_form_renderer .o_form_sheet:has(.phr-studio) { padding-inline: 0 !important; }
+}
 .phr-studio .phr-sign-step {
     padding: 14px 0;
     border-top: 1px solid var(--pbgs-line);
