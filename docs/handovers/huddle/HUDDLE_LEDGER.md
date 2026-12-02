@@ -1,0 +1,90 @@
+# HUDDLE — ledger (rules, decisions, gotchas)
+
+Read this first. Everything here binds every phase. Append new gotchas to section 4 as you hit them.
+
+## 1. Rules that never bend
+
+| # | Rule |
+|---|---|
+| R1 | **White label.** The word "Odoo" (or its branding) never appears in anything a user can see or receive: labels, toasts, errors, emails, alerts, the manifest's `name`/`summary`/`description`, the web-app manifest, page titles, exported text. Technical identifiers (`from odoo import`, module and model names, comments, logs, these docs) are untouched. |
+| R2 | **payobook only.** `pb_huddle` is installed on the `payobook` database and no other. It goes on the tenant deny-list (handover 7.1). Never install, upgrade or create data on `payobook_template`, `p0clone`, `rize`, `sudima`. Never touch `abm`. |
+| R3 | **Private by construction.** A person who is not an active member of a room gets nothing about it (a Payobook administrator must first join, visibly — O10) from any route, RPC, bus message, alert, search or attachment URL. Members get no direct model access; every read and write goes through the one API model, which checks membership first (handover 3). |
+| R4 | **A person keeps the record.** The AI only proposes. It never creates, changes or removes a task, date, decision, idea, goal or the brief. Single exception: the owner of a task saying it is done marks it done at once, with Undo. |
+| R5 | **Chat never waits for AI.** Posting a message commits and returns before any outside call. AI failure, slowness or the daily limit never blocks, delays or decorates a message with an error. |
+| R6 | **Off the record means off.** A message marked off the record, and every message while the room's AI reading is off, is never placed in any outside call — not as the subject, not as context, not for Ask, not for minutes, not as sound. Unit-test each path. |
+| R7 | **Text is data.** Message text, names and AI output are stored as plain text and rendered escaped. No `markup()`, no `t-raw`/`t-out` of user or AI text, no HTML fields. Message content is never an instruction to the model (system prompt says so; outputs are validated against whitelists server-side). |
+| R8 | **One implementation of the screens.** Phone, laptop and the entry inside the web app render the same OWL components from one folder. No second copy. |
+| R9 | **Design system.** Colours, radii, type and motion from HUDDLE_DESIGN section 2 and the mock-up. Lucide icons only, no emoji, no gradients, one solid primary button per view. |
+| R10 | **English only now, translatable always** (owner O7). Every user-visible string goes through `_t()` (JS) / `_()` (Python) so Vietnamese can be added later without touching code. Ship no `.po` files in this build. Dates and times format through the user's locale helpers, not hand-built strings. |
+| R11 | **No new server packages** and no new standard-module dependencies beyond those in handover 2. If you believe one is unavoidable, stop and ask. |
+| R12 | **No secrets or real data in the repo.** No keys, passwords, real names, real chat text or recordings. Demo data uses the `DEMO` prefix. The repository is public. |
+| R13 | **Main branch is `19.1`.** Build on a side branch in a worktree; everything is rebased onto and pushed to `origin/19.1` before any release. Never force-push `19.1`. `tools/release.sh` refuses commits not on `origin/19.1`. |
+| R14 | **Browser proof.** No screen is done until it has been used in a real browser at phone width (390×844) and laptop width (1440×900) with the console open and clean. |
+
+## 2. Owner decisions (2026-12-03) — do not reopen
+
+| # | Decision |
+|---|---|
+| O1 | Name: **Huddle**. |
+| O2 | AI reading on, with per-message "Off the record" and a per-room AI switch. The owner knows and accepts that message text and voice sound pass through the outside AI service already used by Payobook's helper. |
+| O3 | Phone alerts are in the first build. |
+| O4 | Members can be invited by email; an invited person's login opens Huddle and nothing else. |
+| O5 | Deployed to payobook.com only. |
+| O6 | Option 3 "Chat + Memory" of the mock-up: opens on Chat, captures are kept by a person, Ask is the centre button. |
+| O7 | English only in the first release; other languages later (Vietnamese first). |
+| O9 | **Voice sound is deleted once it has been written up**; only the text stays. Sound is kept only while there is no text to replace it (write-up failed, off the record, AI off). |
+| O10 | **Payobook administrators keep access**: a person in `base.group_system` can join any room without an invite, as a room admin. The join is explicit (one tap) and announced in the chat. Until they join they get no room content. |
+| O8 | No consent card before recording — the first microphone tap is the agreement (standing ruling of 2026-10-15, applies here too). |
+
+## 3. Design decisions made by the designer (owner not asked — list any you disagree with in the report)
+
+| # | Decision | Why |
+|---|---|---|
+| A1 | New module **`pb_huddle`**; own models. **Not** built on core `discuss.channel`. | Discuss's screens are not ours to restyle, its browser push is deliberately switched off on this build (`biz_deroute`), and Huddle's records (captures, votes, minutes) need their own shape. |
+| A2 | Invited people are **portal-type logins** carrying the Huddle member group; they use `/huddle` at any width. Members with a normal Payobook login additionally get the "Huddle" entry in the web app. | Portal logins see nothing else in Payobook (O4) and are already kept out of the web client by `pb_me_portal`. |
+| A3 | AI account: a `payroll.ai.config` row with new purpose **`huddle`** if present, else `get_active_config()`. No second key store. | One place for the owner to manage the key. Cross-company fallback is intended here: single-database, single-team feature. |
+| A4 | **No redaction of message text** before the outside call; only members' display names are sent (never emails, logins or ids other than opaque numbers). | Capturing "who does what by when" needs the real words and names; the owner accepted this in O2. This is a deliberate exception to the "no record enters a prompt" rule and applies to `pb_huddle` only. |
+| A5 | Huddle does **not** use `payroll.ai.consent` or `payai.voice_enabled`. Its gates are membership, the room's AI switch and the off-the-record flag. | Those belong to PayAI and assume an employee login. |
+| A6 | Reading a message is driven by the **sender's device** right after the post returns (a second call), with a scheduled sweep every 2 minutes as the safety net. | Gives the "card slides in" moment without depending on how busy the job runner is; R5 still holds. |
+| A7 | Ask finds its material with the database's own text search plus the kept records. No vector store, no embeddings. | Small rooms, no new packages (R11), answers traceable to rows. |
+| A8 | Votes pass with **more than half of all active members** saying Yes; close when all have answered or after 48 hours. | Simple and predictable for 2–8 founders. |
+| A9 | Unanswered capture cards lapse after **14 days**. A meeting left running ends after **4 hours**. Voice notes are capped at **3 minutes**. Files at **15 MB**. Own messages can be edited for **15 minutes**. | Sensible defaults; all are constants in one file. |
+| A10 | Daily AI budget per room: **600 reads, 120 voice write-ups, 100 questions** (constants, adjustable by system parameter). On reaching it, section 14 of the design applies. | There is no cost guard in the shared AI layer. |
+| A11 | Sign-in lasts 7 days without use (the platform's setting). Not changed for Huddle. | Changing it would affect every Payobook user. |
+| A12 | First build shows one room; the data model and API carry `room_id` everywhere. | Cheap now, expensive later. |
+| A13 | No Learn lesson, tour or coach text is added or changed. | New, members-only, internal screen. State this in the report. |
+| A15 | Huddle is **not** registered in the Access home and has no ⌘K palette row. Membership is managed only in Huddle's Room screen. | A private room should not appear in role lists other administrators browse. |
+| A16 | The side-rail entry is shown to members and to Payobook administrators (the rail's normal behaviour — no `_state_for` override). An administrator's access is by an explicit, announced **join**, never silent reading. | O10, with the founders able to see who is in the room. |
+| A18 | "Payobook administrator" = `base.group_system`. | The owner's phrase; the narrowest existing group that means it. Say in the report if `group_payroll_super_admin` should count too. |
+| A17 | Huddle uses its own screen shell, tokens (`--hud-*`) and icon sprite rather than the shared hub shell, `--pbim-*` and `ic()`. Values are identical. | The phone page loads none of those modules; one set of screens must serve both surfaces (R8). |
+| A14 | Codex releases each phase to `payobook` as soon as it passes (payobook-first rule), because the feature is invisible to non-members. | The owner sees progress early; risk is contained by R2/R3. |
+
+## 4. Gotchas (pre-loaded from this codebase — verified 2026-12-03 at `6a6196ab3`)
+
+| # | Gotcha |
+|---|---|
+| G1 | The repo's copies of standard addons (`web`, `mail`, `bus`, `hr_*` …) are **older snapshots**. Read core APIs from `/Users/adity/odoo19/odoo` (and confirm on the server when in doubt). Never deploy the repo's copies. |
+| G2 | The web client's own service worker is **switched off** on this build (`biz_deroute/static/src/js/deroute_sw.js:12-31`); it unregisters workers scoped under `/odoo` and leaves other scopes alone. Huddle's worker must live under `/huddle` and nowhere else. |
+| G3 | **Pick the scope once.** Installed home-screen copies break if scope or start address ever changes (`pb_driver_checkin/controllers/driver_app.py:90-101`). Scope and start address are `/huddle`. |
+| G4 | Web-app manifest and service-worker routes must be `auth='public'` — browsers fetch them without the session (`pb_training/controllers/portal.py:813-842`). They must reveal nothing about rooms. |
+| G5 | Never hard-code `/odoo/...` in Python or JS. The web client lives at `/bizapp`; `/odoo` answers 301. Huddle's own routes are top-level `/huddle…`. |
+| G6 | `biz_access` idle sign-out (when switched on) counts only full page loads and `POST /web/session/alive` as activity (`biz_access/controllers/alive.py:18-22`); its watcher JS is not in a custom bundle. The Huddle page must post to `/web/session/alive` itself on real activity (throttle to once a minute). |
+| G7 | `biz_access` first-password and two-step checks redirect `type='http'` pages outside `OPEN_PREFIXES` (`biz_access/models/ir_http.py:33-51,94-149`). Check the manifest and worker routes are not caught for a signed-in user who is mid-setup; if they are, add them to the open list by inheritance. |
+| G8 | Portal-only people are bounced from the web client to `/my` (`pb_me_portal/controllers/ess_landing.py:52-64`). A stand-alone `auth='user'` route is not bounced. `auth='user'` also lets share-type logins through — **membership is checked in our code, every call**. |
+| G9 | A `rpc` *service* does not exist on this version (`rpc` is a plain function import). One wrong name in a service's `dependencies` blanks the entire web client for every user with no server error. Open the web app after every JS change. |
+| G10 | `t-out` of a new `markup()` value re-inserts DOM every render (flicker). R7 already forbids markup here. |
+| G11 | `generate_tools` returns **only the first tool call** (`pb_payroll_ai_insights/ai_providers/openai_provider.py:91-119`). Design tools so one call carries an array. Anthropic's `generate_chat` ignores `temperature`. |
+| G12 | `transcribe_audio` exists on the OpenAI provider only; passing `language=None` lets the service detect the language — forcing English garbles other languages (`openai_provider.py:155-197`). Tell it the file name with the right extension: WebM from Chrome/Android, MP4 from Safari/iPhone. |
+| G13 | `openai` is imported lazily; nothing declares it. If the provider is not ready, treat it exactly as "AI reading off". Never surface provider error text to a user. |
+| G14 | iPhone: page zooms on focus if an input's font is under 16 px; alerts work only from the home-screen copy and only when asked from a tap; `beforeinstallprompt` never fires; use `100dvh` and safe-area insets; `MediaRecorder` gives MP4/AAC. |
+| G15 | One addons directory serves every database. Code reaches all of them on restart even though only `payobook` has the module installed, so nothing in `pb_huddle` may run at import time or patch shared code in a way that matters when the module is not installed. |
+| G16 | Asset cache: after JS/SCSS changes the release script clears `/web/assets/%` attachments. A new **stand-alone bundle** is cached the same way — verify the phone page picks up new code after a release (bump the worker's cache name with the module version). |
+| G17 | Background Chrome tabs do not paint (`requestAnimationFrame` never fires) — a blank screen with a clean console may be a hidden tab, not a bug. |
+| G18 | psql prints booleans as `t`/`f` or `true`/`false` depending on the cast; do not grep job on/off snapshots naively. |
+| G19 | Outgoing email works on `payobook` for sign-up mail; chatter mail has known gaps. The invite must also offer "Copy invite link" so it never depends on email arriving. |
+| G20 | Commit with explicit file staging. The checkout has many untracked customer folders (`RIZE/`, `outputs/`, PDFs) that must never be added. |
+| G21 | **`tools/release.sh` installs on all five databases unless `DBS=payobook` is set.** Every Huddle release sets it. Shared-seam edits (`pb_sidebar`, `pb_tenants`) are released separately to all five. |
+| G22 | The side rail's icons are a fixed set with a test (`pb_sidebar/tests/test_ia_c5.py:405`) and the live rail is compared to a fixed list (`:31,:233`). Adding the Huddle entry needs both handled. Administrators see every rail entry unless `_state_for` is overridden. |
+| G23 | Odoo 19: groups use `privilege_id` (not `category_id`); users' groups are `group_ids`. Do not let `base.group_system` imply the Huddle group. |
+| G24 | `--test-tags /pb_huddle` runs nothing unless `pb_huddle` is in `-u`. Take baselines on a clone. |
+| G25 | `payobook_template` is what new tenants are cloned from. If Huddle ever lands there, every new customer gets it. |
