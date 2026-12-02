@@ -135,6 +135,10 @@ class PbHiringOffer(models.Model):
     currency_id = fields.Many2one(
         'res.currency', string='Currency', required=True,
         default=lambda self: self.env.company.currency_id)
+    salary_currency_ids = fields.Many2many(
+        'res.currency', compute='_compute_salary_currencies',
+        string='Work location currencies', context={'active_test': False})
+
     line_ids = fields.One2many('pb.hiring.offer.line', 'offer_id',
                                string='What is being offered', copy=True)
     monthly_total = fields.Monetary(
@@ -204,9 +208,38 @@ class PbHiringOffer(models.Model):
     # =====================================================================
     #  Names and small computes
     # =====================================================================
+    @api.depends('requisition_id.country_id.currency_id', 'requisition_id.currency_id',
+                 'requisition_id.company_id')
+    def _compute_salary_currencies(self):
+        by_company = {}
+        for offer in self:
+            role = offer.requisition_id
+            company = role.company_id or self.env.company
+            if company.id not in by_company:
+                # Hiring markets also cover remote teams without a street address.
+                scope = [('company_id', '=', company.id), ('active', '=', True)]
+                markets = self.env['pb.hiring.country.rule'].sudo().search(scope).country_id
+                offices = self.env['hr.work.location'].sudo().search(scope).address_id.country_id
+                by_company[company.id] = (markets | offices).mapped('currency_id').ids
+            currencies = self.env['res.currency'].browse(by_company[company.id])
+            default = role.country_id.currency_id or role.currency_id or company.currency_id
+            offer.salary_currency_ids = currencies | default
+
+    @api.constrains('requisition_id', 'currency_id')
+    def _check_salary_currency(self):
+        for offer in self:
+            if offer.currency_id not in offer.salary_currency_ids:
+                raise ValidationError(_('Choose a salary currency used in this company’s work locations.'))
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if not vals.get('currency_id'):
+                role_id = vals.get('requisition_id') or self.env.context.get('default_requisition_id')
+                role = self.env['pb.hiring.requisition'].browse(role_id)
+                currency = role.country_id.currency_id or role.currency_id or role.company_id.currency_id
+                if currency:
+                    vals['currency_id'] = currency.id
             if not vals.get('token'):
                 vals['token'] = secrets.token_urlsafe(24)
             if not vals.get('name') or vals['name'] == _('New'):
@@ -327,7 +360,6 @@ class PbHiringOffer(models.Model):
             'start_date': max(wanted, today),
             'location': values.get('location') or req.location or '',
             'reporting_manager_id': req.reporting_manager_id.id or False,
-            'currency_id': req.currency_id.id or self.env.company.currency_id.id,
             'letter_template_id': self._pick_template(req).id or False,
         })
         offer.sudo().message_post(body=_(

@@ -23,7 +23,7 @@ import re
 from datetime import date, timedelta
 
 from odoo import fields
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.modules.module import get_module_path
 from odoo.tests import TransactionCase, tagged
 
@@ -296,6 +296,28 @@ class TestTheDocumentRequest(OfferCase):
 # =========================================================================
 @tagged('post_install', '-at_install')
 class TestTheOffer(OfferCase):
+
+    def test_offer_salary_currency_locations_and_override(self):
+        india, singapore = self.env.ref('base.in'), self.env.ref('base.sg')
+        self.req.write({'country_id': india.id, 'currency_id': self.env.ref('base.VND').id})
+        address = self.env['res.partner'].create({'name': 'Demo office', 'country_id': singapore.id})
+        self.env['hr.work.location'].create({'name': 'Demo office', 'address_id': address.id,
+                                             'company_id': self.company.id})
+        indonesia = self.env.ref('base.id')
+        self.env['pb.hiring.country.rule'].create({
+            'company_id': self.company.id, 'country_id': indonesia.id, 'recruiter_id': self.env.uid})
+        offer = self._offer()
+        self.assertEqual(offer.currency_id, india.currency_id)
+        self.assertIn(singapore.currency_id, offer.salary_currency_ids)
+        self.assertIn(indonesia.currency_id, offer.salary_currency_ids)
+        self.assertNotIn(self.env.ref('base.ISK'), offer.salary_currency_ids)
+        before = offer.line_ids.mapped('amount')
+        offer.currency_id = singapore.currency_id
+        self.assertEqual(self.env['pb.hiring.offer'].draft_for(self.req.id).currency_id, singapore.currency_id)
+        self.assertEqual(offer.line_ids.mapped('amount'), before)
+        self.assertEqual(offer.line_ids.currency_id, singapore.currency_id)
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            offer.currency_id = self.env.ref('base.ISK')
 
     def test_t4_the_two_totals(self):
         """A month is the monthly lines; a YEAR counts the one-off ONCE.

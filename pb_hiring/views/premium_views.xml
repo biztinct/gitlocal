@@ -82,13 +82,19 @@
       <xpath expr="//field[@name='currency_id'][not(ancestor::list)][1]" position="before">
         <field name="pb_role_country_id"/>
         <field name="pb_local_currency_id" invisible="1"/>
+        <field name="salary_currency_ids" invisible="1"/>
       </xpath>
-      <xpath expr="//sheet/notebook" position="before">
-        <div role="status" class="phr-warning" invisible="not pb_local_currency_id or currency_id == pb_local_currency_id">
-          <strong>Check the offer currency. </strong>
-          <span>The role country uses </span>
-          <field name="pb_local_currency_id" readonly="1" class="oe_inline"/>
-          <span>. Confirm the agreed currency before sending.</span>
+      <xpath expr="//page[@name='overview']//field[@name='currency_id']" position="attributes">
+        <attribute name="string">Salary currency</attribute>
+        <attribute name="domain">[('id', 'in', salary_currency_ids)]</attribute>
+        <attribute name="context">{'active_test': False}</attribute>
+        <attribute name="options">{'no_create': True, 'no_open': True}</attribute>
+        <attribute name="readonly">state != 'draft'</attribute>
+        <attribute name="help">Starts in the role country’s currency. Changing it keeps the pay amounts you entered. Review them before sending the offer.</attribute>
+      </xpath>
+      <xpath expr="//page[@name='overview']//group[field[@name='currency_id']]" position="inside">
+        <div class="text-muted" colspan="2" invisible="state != 'draft' or not pb_local_currency_id or currency_id == pb_local_currency_id">
+          Pay amounts stay as entered. Review the amounts in the selected salary currency.
         </div>
       </xpath>
       <xpath expr="//field[@name='pb_cost_inputs']" position="attributes">

@@ -136,7 +136,16 @@ class OfferCost(models.Model):
     def write(self, vals):
         if set(vals) & {'line_ids','start_date','currency_id','pb_cost_profile_id','pb_cost_inputs'}:
             vals = dict(vals, pb_cost_result=False, pb_cost_at=False)
-        return super().write(vals)
+        if 'currency_id' in vals:
+            changed = self.filtered(lambda offer: offer.currency_id.id != vals['currency_id'])
+            if changed:
+                if any(offer.state != 'draft' for offer in changed):
+                    raise UserError(_('Salary currency can only be changed on a draft offer.'))
+                changed._check_signing_edit()
+                # Never send a previously prepared letter showing the old currency.
+                super(OfferCost, changed).write(dict(vals, attachment_id=False, rendered_html=False))
+                self = self - changed
+        return super().write(vals) if self else True
 
 
 class OfferCostLine(models.Model):
