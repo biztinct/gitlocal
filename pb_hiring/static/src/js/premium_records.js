@@ -159,6 +159,48 @@ class HiringCards extends KanbanController {
 }
 registry.category("views").add("pb_hire_cards", {...kanbanView, Controller: HiringCards});
 
+const attributionLabels = {
+    source: _t("Source"), medium: _t("Medium"), campaign: _t("Campaign"),
+    term: _t("Search term"), content: _t("Ad content"), referrer: _t("Referring page"),
+    landing_url: _t("Landing page"), at: _t("Recorded at (UTC)"),
+    vendor_id: _t("Agency ID"), referrer_employee_id: _t("Referring employee ID"),
+};
+
+function attributionRows(touch) {
+    if (typeof touch === "string") {
+        try { touch = JSON.parse(touch); } catch { return []; }
+    }
+    if (!touch || typeof touch !== "object" || Array.isArray(touch)) return [];
+    const rows = [];
+    for (const [key, label] of Object.entries(attributionLabels)) {
+        const raw = touch[key];
+        if (typeof raw !== "string" && typeof raw !== "number") continue;
+        const value = String(raw).trim();
+        if (value) rows.push({key, label, value});
+    }
+    return rows;
+}
+
+class SourceHistory extends Component {
+    static template = "pb_hiring.SourceHistory";
+    static props = standardFieldProps;
+
+    get visits() {
+        const data = this.props.record.data;
+        const first = attributionRows(data[this.props.name]);
+        const application = attributionRows(data.pb_application_touch);
+        if (first.length && first.length === application.length &&
+            first.every((row, i) => row.key === application[i].key && row.value === application[i].value)) {
+            return [{title: _t("First visit and application"), rows: first}];
+        }
+        return [
+            {title: _t("First visit"), rows: first},
+            {title: _t("At application"), rows: application},
+        ].filter(visit => visit.rows.length);
+    }
+}
+registry.category("fields").add("pb_source_history", {component: SourceHistory, supportedTypes: ["json"]});
+
 class PayrollInputs extends Component {
     static template = "pb_hiring.PayrollInputs";
     static props = {...standardFieldProps};

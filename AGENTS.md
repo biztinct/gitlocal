@@ -38,6 +38,14 @@ All new or changed user-facing screens, forms and drawers must follow the existi
 
 Every configuration screen follows [the guided studio standard](docs/design/GUIDED_STUDIO_STANDARD.md).
 
+### Chrome visual checks
+
+- Open the deployed screen with a populated demo record. Visit each changed tab or drawer. Also check the empty state when the change affects how data is shown.
+- Read the text on screen. Look for raw JSON, HTML tags, broken characters, technical field names and duplicate values. Check that useful values still appear with clear labels.
+- Inspect the rendered screen at desktop and phone widths. Check the reported width for screenshot defects. Look for clipped text, overlapping controls, uneven alignment, unexpected fonts and horizontal overflow. Scroll to the end of long sections.
+- Measure the contrast of the rendered text against its actual background, including faded labels. Require 4.5:1 for normal text and 3:1 for large text. Check primary actions at rest, on hover and with keyboard focus. Check that focus is visible.
+- Record the demo record, Chrome widths and actual results. Inspect the rendered pixels as well as the page text. Remove screenshots made during the test.
+
 ## Questions
 
 Ask questions interactively in simple English. Include a short example when it helps explain the choice.
