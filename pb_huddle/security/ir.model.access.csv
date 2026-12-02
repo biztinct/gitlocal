@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_huddle_room,Huddle room,model_pb_huddle_room,group_huddle_member,1,0,0,0
+access_huddle_member,Huddle member,model_pb_huddle_member,group_huddle_member,1,0,0,0
+access_huddle_message,Huddle message,model_pb_huddle_message,group_huddle_member,1,0,0,0
+access_huddle_change,Huddle change,model_pb_huddle_change,group_huddle_member,1,0,0,0

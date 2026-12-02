@@ -1,0 +1,22 @@
+<odoo>
+    <record id="rule_room" model="ir.rule">
+        <field name="name">Active membership for room</field>
+        <field name="model_id" ref="model_pb_huddle_room"/>
+        <field name="domain_force">[('active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_member" model="ir.rule">
+        <field name="name">Active membership for member</field>
+        <field name="model_id" ref="model_pb_huddle_member"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_message" model="ir.rule">
+        <field name="name">Active membership for message</field>
+        <field name="model_id" ref="model_pb_huddle_message"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_change" model="ir.rule">
+        <field name="name">Active membership for change</field>
+        <field name="model_id" ref="model_pb_huddle_change"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+</odoo>

@@ -1,0 +1,26 @@
+<odoo>
+    <template id="page" name="Huddle">&lt;!DOCTYPE html&gt;
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+                <meta name="theme-color" content="#5A4BB0"/>
+                <meta name="apple-mobile-web-app-capable" content="yes"/>
+                <meta name="apple-mobile-web-app-title" content="Huddle"/>
+                <title>Huddle</title>
+                <link rel="manifest" href="/huddle/manifest.webmanifest"/>
+                <link rel="apple-touch-icon" href="/pb_huddle/static/img/apple-touch-180.png"/>
+                <link rel="icon" href="/pb_huddle/static/img/icon-192.png"/>
+                <script>
+                    window.odoo = {
+                        __session_info__: <t t-out="json.dumps(session_info)"/>,
+                        csrf_token: "<t t-esc="request.csrf_token(None)"/>",
+                        debug: "<t t-esc="request.session.debug or ''"/>"
+                    };
+                </script>
+                <t t-call-assets="pb_huddle.assets_app"/>
+            </head>
+            <body class="hud-page"><div id="huddle-root"/></body>
+        </html>
+    </template>
+</odoo>

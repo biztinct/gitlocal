@@ -59,6 +59,10 @@ Read this first. Everything here binds every phase. Append new gotchas to sectio
 | A17 | Huddle uses its own screen shell, tokens (`--hud-*`) and icon sprite rather than the shared hub shell, `--pbim-*` and `ic()`. Values are identical. | The phone page loads none of those modules; one set of screens must serve both surfaces (R8). |
 | A14 | Codex releases each phase to `payobook` as soon as it passes (payobook-first rule), because the feature is invisible to non-members. | The owner sees progress early; risk is contained by R2/R3. |
 
+### Owner clarification on 3 December 2026
+
+For this Huddle project, set `DBS=payobook` on **both** release runs, including the separate run for Sidebar and Tenants. This replaces the five-database target in handover section 10 for this project only. Rize's ordinary web app is a read-only compatibility check. Verify Huddle's absence on the other active databases with read-only queries.
+
 ## 4. Gotchas (pre-loaded from this codebase — verified 2026-12-03 at `6a6196ab3`)
 
 | # | Gotcha |
@@ -88,3 +92,9 @@ Read this first. Everything here binds every phase. Append new gotchas to sectio
 | G23 | Odoo 19: groups use `privilege_id` (not `category_id`); users' groups are `group_ids`. Do not let `base.group_system` imply the Huddle group. |
 | G24 | `--test-tags /pb_huddle` runs nothing unless `pb_huddle` is in `-u`. Take baselines on a clone. |
 | G25 | `payobook_template` is what new tenants are cloned from. If Huddle ever lands there, every new customer gets it. |
+| G26 | The local `am_tpl` template predates the payroll-period-input table at the design revision. Its registry cannot load all seven baseline suites together. Use a disposable clone with that schema, the matching filestore, and core addons before the worktree in the addons path. |
+| G27 | The owner clarified offline removal on 3 December 2026. A removed person may reopen previously saved messages while their phone is offline. On reconnect, check membership before draining the outbox or refreshing any data. Clear the saved room when access has ended. |
+| G28 | On this installation, the website module’s frontend session helper requires a website object. The stand-alone Huddle route is intentionally served without a website. Build its boot data from the public-page precedent’s session helper and emit only the fields the client needs. |
+| G29 | Browser asset compilation and the HTTP test suite both replace bundle attachments. A shared test database can abort before the first assertion. Use two local clones for concurrent browser and automated checks. |
+| G30 | The bundled Sass compiler evaluates lowercase CSS min/max as Sass functions. Pass safe-area and mixed-unit expressions through to the browser as literal CSS. A failed compilation can still return an HTTP 200. |
+| G31 | The web session module consumes and deletes the page’s initial session blob. Use the imported session’s user id to locate the correct saved room when the phone starts offline. |

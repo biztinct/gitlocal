@@ -83,6 +83,11 @@ class TestTenantSyncSplit(TransactionCase):
         self.assertEqual(behind, ['pb_rnr'])
         self.assertEqual(held, ['pb_demo', 'pb_demo_portal', 'pb_website'])
 
+    def test_private_huddle_is_never_offered(self):
+        offered, held = sync_split(['pb_huddle'], [])
+        self.assertEqual(offered, [])
+        self.assertEqual(held, ['pb_huddle'])
+
     def test_04_a_database_already_in_step_is_offered_nothing(self):
         behind, held = sync_split(['a', 'b'], ['a', 'b', 'c'])
         self.assertEqual(behind, [])

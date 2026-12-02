@@ -1,0 +1,14 @@
+<odoo>
+    <record id="mail_invite" model="mail.template">
+        <field name="name">Huddle invitation</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">You’re invited to Huddle</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div><p>You’re invited to your team’s private chat.</p>
+                <p><a t-att-href="ctx.get('huddle_join_url')">Join Huddle</a></p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

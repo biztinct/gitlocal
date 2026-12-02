@@ -1,0 +1,665 @@
+import { Component, onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
+import { session } from "@web/session";
+import { rpc } from "@web/core/network/rpc";
+import { _t } from "@web/core/l10n/translation";
+
+const COLOURS = ["#5A4BB0", "#2563EB", "#2E7D4F", "#B45309", "#DC2668", "#0F766E", "#7C3AED", "#475569"];
+const call = (method, args = {}) => rpc("/huddle/api", { method, args }, { silent: true });
+const readSaved = (key, fallback) => {
+    try {
+        return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch {
+        return fallback;
+    }
+};
+const save = (key, value) => {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+        /* Storage is optional. */
+    }
+};
+
+export class HuddleRoot extends Component {
+    static template = "pb_huddle.Root";
+    static props = { shell: { type: String, optional: true }, "*": true };
+    setup() {
+        this.root = useRef("root");
+        this.thread = useRef("thread");
+        this.input = useRef("input");
+        this.fileInput = useRef("file");
+        this.s = useState({
+            phase: "loading",
+            room: null,
+            me: null,
+            members: [],
+            messages: [],
+            boot: {},
+            place: "chat",
+            sheet: "",
+            draft: "",
+            files: [],
+            locked: false,
+            reply: null,
+            edit: null,
+            selected: null,
+            form: {},
+            invite: null,
+            menu: null,
+            error: "",
+            offline: !navigator.onLine,
+            pending: [],
+            cursor: 0,
+            width: 0,
+            earlier: false,
+            atEnd: true,
+            older: false,
+            clock: null,
+            joined: false,
+            fresh: false,
+            busy: false,
+            install: false,
+        });
+        this._t = _t;
+        this.tabs = [
+            ["chat", "chat", _t("Chat")],
+            ["today", "sun", _t("Today")],
+            ["ask", "spark", _t("Ask")],
+            ["calendar", "cal", _t("Calendar")],
+            ["brief", "book", _t("Brief")],
+        ];
+        this.sideTabs = [
+            this.tabs[0],
+            this.tabs[1],
+            ["tasks", "tasks", _t("Tasks")],
+            this.tabs[3],
+            ["decisions", "flag", _t("Decisions")],
+            ["vision", "target", _t("Vision and strategy")],
+            ["minutes", "file", _t("Minutes")],
+            this.tabs[2],
+        ];
+        this.examples = [
+            _t("Pricing page draft is done"),
+            _t("I’ll call the bank by Friday"),
+            _t("Should we move the pilot to January?"),
+        ];
+        if (document.cookie.split("; ").includes("pb_huddle_signed_out=1")) {
+            for (const key of Object.keys(localStorage)) {
+                if (key.startsWith("pb.huddle.")) localStorage.removeItem(key);
+            }
+            document.cookie = "pb_huddle_signed_out=; Max-Age=0; Path=/; SameSite=Lax";
+        }
+        this.uid = session.uid;
+        this.prefix = "pb.huddle." + this.uid + ".";
+        this.onNet = () => this.refreshAccess();
+        this.onOffline = () => {
+            this.s.offline = true;
+            this.authorized = false;
+        };
+        this.onVisible = () => {
+            if (!document.hidden) this.refreshAccess();
+        };
+        this.onPoke = (payload) => {
+            if (payload.room === this.s.room?.id && !document.hidden) this.sync();
+        };
+        this.onInstall = (event) => {
+            event.preventDefault();
+            this.installPrompt = event;
+            this.s.install = true;
+        };
+        this.onActivity = () => {
+            if (Date.now() - (this.lastAlive || 0) < 60000 || !navigator.onLine) return;
+            this.lastAlive = Date.now();
+            rpc("/web/session/alive", {}, { silent: true }).catch((e) => this.handle(e, true));
+        };
+        this.onKeyboard = () => {
+            this.s.keyboard =
+                this.phone &&
+                this.s.place === "chat" &&
+                document.activeElement === this.input.el &&
+                window.visualViewport?.height < window.innerHeight - 100;
+        };
+        this.onKey = (e) => {
+            if (e.key === "Escape") this.close();
+        };
+        onMounted(() => {
+            this.resize = new ResizeObserver(([entry]) => {
+                this.s.width = entry.contentRect.width;
+            });
+            this.resize.observe(this.root.el);
+            window.visualViewport?.addEventListener("resize", this.onKeyboard);
+            window.addEventListener("online", this.onNet);
+            window.addEventListener("offline", this.onOffline);
+            window.addEventListener("beforeinstallprompt", this.onInstall);
+            document.addEventListener("visibilitychange", this.onVisible);
+            document.addEventListener("keydown", this.onKey);
+            this.root.el.addEventListener("pointerdown", this.onActivity);
+            this.root.el.addEventListener("keydown", this.onActivity);
+            this.bus = this.env.services.bus_service;
+            this.bus?.subscribe("pb_huddle/poke", this.onPoke);
+            this.bus?.start?.().catch(() => {});
+            this.poll = setInterval(() => {
+                if (document.hidden || !navigator.onLine) return;
+                if (!this.authorized) this.refreshAccess();
+                else if (!this.bus?.isActive || Date.now() - (this.lastSync || 0) >= 19000) this.sync();
+            }, 5000);
+            this.refreshAccess();
+        });
+        onWillUnmount(() => {
+            window.visualViewport?.removeEventListener("resize", this.onKeyboard);
+            this.dead = true;
+            this.resize?.disconnect();
+            clearInterval(this.poll);
+            clearTimeout(this.longPress);
+            this.bus?.unsubscribe("pb_huddle/poke", this.onPoke);
+            window.removeEventListener("online", this.onNet);
+            window.removeEventListener("offline", this.onOffline);
+            window.removeEventListener("beforeinstallprompt", this.onInstall);
+            document.removeEventListener("visibilitychange", this.onVisible);
+            document.removeEventListener("keydown", this.onKey);
+            this.root.el?.removeEventListener("pointerdown", this.onActivity);
+            this.root.el?.removeEventListener("keydown", this.onActivity);
+        });
+        useEffect(
+            () => {
+                if (this.s.atEnd && this.thread.el) this.thread.el.scrollTop = this.thread.el.scrollHeight;
+            },
+            () => [this.s.messages.length, this.s.pending.length, this.s.place, this.s.phase],
+        );
+    }
+    get phone() {
+        return this.s.width < 640;
+    }
+    get desktop() {
+        return this.s.width >= 1024;
+    }
+    get admin() {
+        return this.s.me?.role === "admin";
+    }
+    get people() {
+        return this.s.members.filter((m) => m.active);
+    }
+    key(name, room = this.s.room?.id) {
+        return this.prefix + room + "." + name;
+    }
+    colour(person) {
+        return COLOURS[person?.colour || 0];
+    }
+    person(id) {
+        return this.s.members.find((p) => p.id === id);
+    }
+    who(id) {
+        return id === this.s.me?.id ? _t("You") : this.person(id)?.name || _t("Former member");
+    }
+    dateTime(stamp, options) {
+        return stamp
+            ? new Intl.DateTimeFormat(undefined, options).format(new Date(stamp.replace(" ", "T") + "Z"))
+            : "";
+    }
+    dayName(stamp) {
+        const date = new Date(stamp.replace(" ", "T") + "Z");
+        const options = { timeZone: this.s.room.tz, year: "numeric", month: "numeric", day: "numeric" };
+        const format = new Intl.DateTimeFormat(undefined, options);
+        const now = new Date();
+        if (format.format(date) === format.format(now)) return _t("Today");
+        now.setDate(now.getDate() - 1);
+        if (format.format(date) === format.format(now)) return _t("Yesterday");
+        return this.dateTime(stamp, {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            timeZone: this.s.room.tz,
+        });
+    }
+    threadPull(e) {
+        this.pullY = this.thread.el.scrollTop < 2 ? e.touches[0].clientY : null;
+    }
+    threadRelease(e) {
+        if (this.pullY !== null && e.changedTouches[0].clientY - this.pullY > 70) this.earlier();
+        this.pullY = null;
+    }
+    cancelPress() {
+        clearTimeout(this.longPress);
+    }
+    open(sheet) {
+        this.s.sheet = sheet;
+        this.s.error = "";
+        this.s.form = {};
+        this.s.menu = null;
+    }
+    close() {
+        this.s.sheet = "";
+        this.s.menu = null;
+        this.s.error = "";
+    }
+    go(place) {
+        this.close();
+        this.s.place = place;
+        this.s.atEnd = true;
+        if (place === "chat") this.seen();
+    }
+    async act(method, args = {}) {
+        if (!this.authorized || !navigator.onLine) {
+            this.s.error = _t("Needs a connection");
+            return;
+        }
+        try {
+            return await call(method, { room_id: this.s.room.id, ...args });
+        } catch (e) {
+            this.handle(e);
+        }
+    }
+    handle(e, silent = false) {
+        if (e?.data?.name === "odoo.http.SessionExpiredException") {
+            this.authorized = false;
+            location.assign("/web/login?redirect=" + encodeURIComponent("/huddle" + location.hash));
+            return;
+        }
+        if (e?.data?.name === "odoo.exceptions.AccessError") {
+            this.refreshAccess();
+            return;
+        }
+        if (!silent)
+            this.s.error =
+                e?.data?.name === "odoo.exceptions.UserError"
+                    ? e.data.message
+                    : _t("Couldn’t finish. Try again.");
+    }
+    clearRoom(id) {
+        for (const key of Object.keys(localStorage))
+            if (key.startsWith(this.prefix + id + ".")) localStorage.removeItem(key);
+    }
+    async refreshAccess(preferredRoom = null) {
+        if (this.checking) return;
+        this.checking = true;
+        const previous = (Number.isInteger(preferredRoom) && preferredRoom) || this.s.room?.id || readSaved(this.prefix + "last", null);
+        try {
+            if (!navigator.onLine) {
+                const snapshot = readSaved(this.key("saved", previous), null);
+                if (snapshot && this.uid) this.applyState(snapshot, false);
+                else this.s.phase = "offline";
+                this.s.offline = true;
+                return;
+            }
+            const boot = await call("boot");
+            if (this.dead) return;
+            if (this.uid && this.uid !== boot.uid) {
+                for (const key of Object.keys(localStorage))
+                    if (key.startsWith(this.prefix)) localStorage.removeItem(key);
+                this.s.phase = "loading";
+                this.s.room = null;
+                this.s.pending = [];
+                this.s.draft = "";
+                this.close();
+            }
+            this.uid = boot.uid;
+            this.prefix = "pb.huddle." + boot.uid + ".";
+            this.s.boot = boot;
+            for (const key of Object.keys(localStorage)) {
+                if (!key.startsWith(this.prefix)) continue;
+                const id = Number(key.slice(this.prefix.length).split(".")[0]);
+                if (id && !boot.rooms.some((r) => r.id === id)) this.clearRoom(id);
+            }
+            let id = boot.rooms.find((r) => r.id === previous)?.id || boot.rooms[0]?.id;
+            if (id) {
+                const data = await call("state", { room_id: id });
+                this.authorized = true;
+                this.applyState(data, true);
+                await this.flush();
+                this.seen();
+            } else {
+                this.authorized = false;
+                this.close();
+                Object.assign(this.s, {
+                    room: null,
+                    me: null,
+                    members: [],
+                    messages: [],
+                    pending: [],
+                    files: [],
+                    draft: "",
+                    phase: boot.joinable.length ? "join" : boot.can_create ? "create" : "private",
+                });
+                localStorage.removeItem(this.prefix + "last");
+            }
+            if (this.s.offline) {
+                this.s.fresh = true;
+                setTimeout(() => {
+                    if (!this.dead) this.s.fresh = false;
+                }, 2000);
+            }
+            this.s.offline = false;
+        } catch (e) {
+            this.authorized = false;
+            if (e?.data?.name?.endsWith("AccessError")) {
+                if (previous) this.clearRoom(previous);
+                Object.assign(this.s, {
+                    phase: "private",
+                    room: null,
+                    members: [],
+                    messages: [],
+                    pending: [],
+                    sheet: "",
+                    draft: "",
+                });
+            } else {
+                this.handle(e, true);
+                if (this.s.phase === "loading") this.s.phase = "retry";
+            }
+        } finally {
+            this.checking = false;
+        }
+    }
+    applyState(data, persist) {
+        const changed = this.s.room?.id !== data.room.id;
+        Object.assign(this.s, {
+            phase: "ready",
+            room: data.room,
+            me: data.me,
+            members: data.members,
+            cursor: data.cursor,
+            messages: [...data.messages].reverse(),
+            older: data.messages.length >= 50,
+        });
+        if (changed) {
+            this.s.pending = readSaved(this.key("outbox"), []);
+            this.s.draft = readSaved(this.key("draft"), "");
+            this.s.reply = null;
+            this.s.edit = null;
+            this.s.files = [];
+        }
+        if (persist && this.uid) {
+            save(this.prefix + "last", data.room.id);
+            this.persist();
+        }
+    }
+    persist() {
+        save(this.key("saved"), {
+            room: this.s.room,
+            me: this.s.me,
+            members: this.s.members,
+            messages: this.s.messages.slice(-100).reverse(),
+            cursor: this.s.cursor,
+        });
+    }
+    async sync() {
+        if (!this.authorized || this.syncing || !this.s.room || !navigator.onLine) return;
+        const room = this.s.room.id;
+        this.syncing = true;
+        this.lastSync = Date.now();
+        try {
+            const updates = await call("sync", { room_id: room, cursor: this.s.cursor });
+            if (this.dead || this.s.room?.id !== room) return;
+            if (updates.reload) {
+                await this.refreshAccess();
+                return;
+            }
+            const { changed, gone } = updates;
+            for (const [model, key] of [
+                ["member", "members"],
+                ["message", "messages"],
+            ]) {
+                const map = new Map(this.s[key].map((r) => [r.id, r]));
+                for (const row of changed[model] || []) map.set(row.id, row);
+                for (const id of gone[model] || []) map.delete(id);
+                this.s[key] = [...map.values()].sort((a, b) => a.id - b.id);
+            }
+            const originals = new Map((changed.message || []).map((row) => [row.id, row]));
+            for (const message of this.s.messages) {
+                const original = originals.get(message.reply?.id);
+                if (original) message.reply = { id: original.id, body: original.body, removed: original.removed };
+            }
+            if (changed.room?.length) this.s.room = changed.room[0];
+            this.s.cursor = updates.cursor;
+            this.persist();
+            this.seen();
+        } catch (e) {
+            this.handle(e, true);
+        } finally {
+            this.syncing = false;
+        }
+    }
+    seen() {
+        const last = this.s.messages.at(-1);
+        if (!this.authorized || document.hidden || this.s.place !== "chat" || !last) return;
+        if (this.seenId === last.id && Date.now() - (this.seenAt || 0) < 30000) return;
+        this.seenId = last.id;
+        this.seenAt = Date.now();
+        call("seen", { room_id: this.s.room.id, message_id: last.id, visible: true }).catch((e) =>
+            this.handle(e, true),
+        );
+    }
+    async switchRoom(id) {
+        if (!this.s.boot.rooms.some((r) => r.id === id)) return;
+        const state = await call("state", { room_id: id });
+        this.close();
+        this.applyState(state, true);
+        this.go("chat");
+        await this.flush();
+    }
+    async enter(id = null) {
+        if (this.s.busy) return;
+        this.s.busy = true;
+        try {
+            const row = id
+                ? await call("admin_join", { room_id: id })
+                : await call("room_create", { name: this.s.form.name?.trim() || _t("Founders") });
+            this.close();
+            await this.refreshAccess(row.id);
+        } catch (e) {
+            this.handle(e);
+        } finally {
+            this.s.busy = false;
+        }
+    }
+    onDraft(ev) {
+        this.s.draft = ev.target.value;
+        save(this.key("draft"), this.s.draft);
+    }
+    composerKey(e) {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !this.phone) {
+            e.preventDefault();
+            this.send();
+        }
+    }
+    async send() {
+        const body = this.s.draft.trim();
+        if (!body && !this.s.files.length) return;
+        if (this.s.edit) {
+            if (!(await this.act("edit", { message_id: this.s.edit.id, body }))) return;
+            this.s.edit = null;
+            await this.sync();
+        } else {
+            if (this.s.files.length && (!this.authorized || !navigator.onLine)) {
+                this.s.error = _t("Needs a connection");
+                return;
+            }
+            this.s.pending.push({
+                client_uid: crypto.randomUUID(),
+                body,
+                reply_to_id: this.s.reply?.id || null,
+                off_record: this.s.locked,
+                attachment_ids: this.s.files.map((f) => f.id),
+            });
+            save(this.key("outbox"), this.s.pending);
+        }
+        this.s.draft = "";
+        save(this.key("draft"), "");
+        this.s.files = [];
+        this.s.reply = null;
+        this.s.locked = false;
+        this.s.atEnd = true;
+        await this.flush();
+    }
+    async flush() {
+        if (this.flushing || !this.authorized || !navigator.onLine) return;
+        this.flushing = true;
+        try {
+            while (this.s.pending.length && this.authorized && navigator.onLine) {
+                const next = this.s.pending[0];
+                const { failed, ...payload } = next;
+                const row = await call("post", { room_id: this.s.room.id, ...payload });
+                if (!this.s.messages.some((m) => m.id === row.id)) this.s.messages.push(row);
+                this.s.pending.shift();
+                save(this.key("outbox"), this.s.pending);
+                this.persist();
+            }
+        } catch (e) {
+            if (this.s.pending[0]) this.s.pending[0].failed = true;
+            this.handle(e, true);
+        } finally {
+            this.flushing = false;
+        }
+    }
+    async pickFile(ev) {
+        for (const file of ev.target.files) {
+            if (!navigator.onLine) {
+                this.s.error = _t("Needs a connection");
+                break;
+            }
+            const data = new FormData();
+            data.append("room_id", this.s.room.id);
+            data.append("file", file);
+            data.append("csrf_token", window.odoo.csrf_token);
+            try {
+                const resp = await fetch("/huddle/upload", { method: "POST", body: data });
+                if (resp.status === 403) {
+                    await this.refreshAccess();
+                    break;
+                }
+                const result = await resp.json();
+                if (result.error) this.s.error = result.error;
+                else this.s.files.push(result);
+            } catch {
+                this.s.error = _t("Couldn’t send this file. Try again.");
+            }
+        }
+        ev.target.value = "";
+    }
+    menu(row) {
+        if (row.kind === "system" || row.removed) return;
+        this.open("message");
+        this.s.selected = row;
+    }
+    touchStart(e, row) {
+        this.startX = e.touches[0].clientX;
+        this.longPress = setTimeout(() => this.menu(row), 500);
+    }
+    touchEnd(e, row) {
+        clearTimeout(this.longPress);
+        if (e.changedTouches[0].clientX - this.startX > 60) this.reply(row);
+    }
+    reply(row) {
+        this.close();
+        this.s.reply = row;
+        this.input.el?.focus();
+    }
+    async messageAction(action) {
+        const row = this.s.selected;
+        if (action === "reply") return this.reply(row);
+        if (action === "copy") await navigator.clipboard.writeText(row.body);
+        if (action === "edit") {
+            this.s.edit = row;
+            this.s.draft = row.body;
+            this.input.el?.focus();
+        }
+        if (action === "remove") {
+            if (!(await this.act("remove", { message_id: row.id }))) return;
+            await this.sync();
+        }
+        this.close();
+    }
+    async earlier() {
+        if (!this.s.older || this.s.earlier) return;
+        this.s.earlier = true;
+        try {
+            const rows = await this.act("messages", { before_id: this.s.messages[0]?.id });
+            if (rows) {
+                this.s.messages.unshift(...rows.reverse());
+                this.s.older = rows.length === 50;
+            }
+        } finally {
+            this.s.earlier = false;
+        }
+    }
+    onScroll(e) {
+        this.s.atEnd = e.target.scrollHeight - e.target.clientHeight - e.target.scrollTop < 72;
+    }
+    async jump(id) {
+        while (!this.s.messages.some((r) => r.id === id) && this.s.older && this.authorized) {
+            await this.earlier();
+            if (this.s.error) break;
+        }
+        requestAnimationFrame(() => {
+            const row = this.root.el?.querySelector('[data-message="' + id + '"]');
+            row?.scrollIntoView({ block: "center" });
+            row?.focus();
+        });
+    }
+    async pendingInvite() {
+        const invite = await this.act("invite_link", {member_id: this.s.selected.id});
+        if (invite) {
+            await navigator.clipboard.writeText(invite.link);
+            this.s.error = _t("Invite link copied");
+        }
+    }
+    async roomAction(action, member = null) {
+        if (action === "invite") {
+            const { name, email } = this.s.form;
+            const result = await this.act("member_invite", { name, email });
+            if (result) {
+                this.s.invite = { ...result, email };
+                this.open("inviteResult");
+            }
+            return;
+        }
+        if (action === "add") await this.act("member_add", { user_id: this.s.invite.user_id });
+        if (action === "copyLink") {
+            await navigator.clipboard.writeText(this.s.invite.link);
+            this.s.error = _t("Invite link copied");
+            return;
+        }
+        if (action === "resend") {
+            const result = await this.act("invite_link", { member_id: this.s.invite.id, resend: true });
+            if (result) this.s.invite.link = result.link;
+            return;
+        }
+        if (action === "room") {
+            const { name, tz, ai_on } = this.s.form;
+            if (!(await this.act("room_save", { name, tz, ai_on }))) return;
+        }
+        if (action === "role")
+            await this.act("member_role", {
+                member_id: member.id,
+                role: member.role === "admin" ? "member" : "admin",
+            });
+        if (action === "remove") await this.act("member_remove", { member_id: member.id });
+        if (action === "leave") {
+            if (await this.act("leave")) await this.refreshAccess();
+            return;
+        }
+        if (this.s.error) return;
+        await this.sync();
+        this.open("room");
+    }
+    saveRoom() {
+        if (this.s.room.ai_on && !this.s.form.ai_on) this.s.sheet = "confirmOff";
+        else this.roomAction("room");
+    }
+    roomEdit() {
+        this.open("roomEdit");
+        this.s.form = { name: this.s.room.name, tz: this.s.room.tz, ai_on: this.s.room.ai_on };
+    }
+    async pref(name, value) {
+        const prefs = { alert_mode: this.s.me.alert_mode, voice_lang: this.s.me.voice_lang, [name]: value };
+        const me = await this.act("prefs_save", prefs);
+        if (me) this.s.me = me;
+    }
+    async install() {
+        if (this.installPrompt) {
+            await this.installPrompt.prompt();
+            this.s.install = false;
+            this.installPrompt = null;
+        } else this.open("install");
+    }
+}

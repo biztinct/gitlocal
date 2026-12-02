@@ -31,6 +31,7 @@ from odoo.tests import TransactionCase, tagged
 TARGET_RAIL = [
     ('overview', 10, False, [
         ('pb_home_hub.item_home', 10, 'home', 'Home'),
+        ('pb_huddle.item_huddle', 35, 'message-circle', 'Huddle'),
     ]),
     # NAV P2 (2026-10-21): the owner's revised menu. "Pay Run" is called
     # Payroll (xmlid unchanged); Hiring and Expenses join; Ask HR became a

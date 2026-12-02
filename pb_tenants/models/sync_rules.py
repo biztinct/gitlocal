@@ -47,6 +47,8 @@ from datetime import date
 # screen too, in those words, so nobody has to read this comment to know it.
 # =============================================================================
 TENANT_SYNC_NEVER = {
+    'pb_huddle':
+        "Private workspace for the Payobook team; not a customer feature.",
     'pb_tenants':
         "The platform cockpit itself. It creates, backs up, restores and "
         "deletes every database on the fleet — including the master. Inside a "

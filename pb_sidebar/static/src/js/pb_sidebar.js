@@ -15,6 +15,7 @@ import {
 
 // ---- Lucide icon set (inline SVG paths; matches the Payobook POC) ----
 const ICONS = {
+    "message-circle":'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
     home:'<path d="M3 9.2 12 3l9 6.2"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/><path d="M9 21v-6h6v6"/>',
     calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
