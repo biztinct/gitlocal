@@ -78,15 +78,20 @@ class TestOutgoingEmail(TransactionCase):
             with self.assertRaises(UserError):
                 wizard.action_test()
 
-    def test_admin_removes_failed_deliveries_preserving_message_history(self):
+    def test_admin_clears_mixed_queue_preserving_message_history(self):
         mail = self.env['mail.mail']
         partner = self.env['res.partner'].create({'name': 'Queue cleanup test'})
-        standalone, linked = mail.create([
+        standalone, linked, cancelled, sent, pending, received = mail.create([
             {'subject': 'Standalone failure', 'state': 'exception'},
             {'subject': 'Linked failure', 'state': 'exception',
              'model': partner._name, 'res_id': partner.id},
+            {'subject': 'Cancelled standalone', 'state': 'cancel'},
+            {'subject': 'Sent standalone', 'state': 'sent'},
+            {'subject': 'Pending standalone', 'state': 'outgoing'},
+            {'subject': 'Received standalone', 'state': 'received'},
         ])
-        parents = (standalone | linked).mail_message_id
+        selected = standalone | linked | cancelled | sent | pending | received
+        parents = selected.mail_message_id
         linked_message = linked.mail_message_id
         attachment = self.env['ir.attachment'].create({
             'name': 'Queue attachment.txt', 'raw': b'queue test',
@@ -94,7 +99,6 @@ class TestOutgoingEmail(TransactionCase):
         })
         standalone.mail_message_id.attachment_ids = [(4, attachment.id)]
         sibling = mail.create({'mail_message_id': linked.mail_message_id.id, 'state': 'cancel'})
-        selected = standalone | linked
         admin = self.env.ref('base.user_admin')
         selected.with_user(admin).unlink()
         self.assertFalse(selected.exists())
