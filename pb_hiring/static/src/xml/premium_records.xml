@@ -54,9 +54,9 @@
     </t>
     <t t-name="pb_hiring.SourceHistory">
         <div class="phr-source-history">
-            <t t-set="visits" t-value="this.visits"/>
-            <p t-if="!visits.length">No source history recorded.</p>
-            <section t-foreach="visits" t-as="visit" t-key="visit.title">
+            <t t-set="history" t-value="visits"/>
+            <p t-if="!history.length">No source history recorded.</p>
+            <section t-foreach="history" t-as="visit" t-key="visit.title">
                 <h2 t-esc="visit.title"/>
                 <dl>
                     <t t-foreach="visit.rows" t-as="row" t-key="row.key">

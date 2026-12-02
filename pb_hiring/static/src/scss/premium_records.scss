@@ -18,7 +18,7 @@
         .pbgs-step small:empty { display:none; }
         .phr-field-card .o_group { width: 100%; margin: 0 0 16px; }
         .phr-field-card .o_group.row > .o_inner_group {
-            min-width: min(300px, 100%);
+            min-width: unquote("min(300px, 100%)");
         }
         .o_inner_group { min-width: 0; }
         .o_inner_group > .o_wrap_label { align-self:center; }
