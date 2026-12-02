@@ -103,6 +103,21 @@ class OutgoingEmailSettings(models.TransientModel):
             'title':_('Connection successful'), 'message':_('Encrypted sign-in passed. No email was sent and activation was not changed.'), 'type':'success'}}
 
 
+class MailMail(models.Model):
+    _inherit = 'mail.mail'
+
+    def unlink(self):
+        if not self.env.su and self.env.user.has_group('base.group_system'):
+            failed = self.filtered(lambda mail: mail.state == 'exception' and not mail.is_notification)
+            if failed:
+                self.check_access('unlink')
+                # Use Odoo's delivery-only unlink path. The parent message may
+                # hold chatter, attachments or other deliveries, even if its
+                # original business record has since been removed.
+                failed.write({'is_notification': True})
+        return super().unlink()
+
+
 class MailServer(models.Model):
     _inherit = 'ir.mail_server'
 
