@@ -40,6 +40,8 @@ class PbHiringJd(models.Model):
     requisition_id = fields.Many2one(
         'pb.hiring.requisition', string='Hiring request', required=True,
         index=True, ondelete='cascade')
+    pb_version_ids = fields.One2many(related='requisition_id.jd_ids', string='Versions',
+                                     compute_sudo=False)
     version = fields.Integer(string='Version', default=1, readonly=True,
                              copy=False)
     title = fields.Char(string='Job title', required=True)
@@ -75,6 +77,19 @@ class PbHiringJd(models.Model):
         index=True, readonly=True)
     is_current = fields.Boolean(string='The one in use',
                                 compute='_compute_is_current', store=True)
+
+    def add_editor_comment(self, text):
+        self.ensure_one()
+        self.check_access('write')
+        self.env['pb.hiring']._require_recruit(self.requisition_id)
+        body = (text or '').strip()
+        if not body or len(body) > 4000:
+            raise UserError(_('Enter a comment of up to 4,000 characters.'))
+        self.env['pb.hiring.jd.comment'].create({
+            'jd_id': self.id, 'author_name': self.env.user.display_name,
+            'employee_id': self.env.user.employee_id.id, 'body': body,
+        })
+        return True
 
     @api.depends('requisition_id.jd_current_id')
     def _compute_is_current(self):

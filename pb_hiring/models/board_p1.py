@@ -412,8 +412,8 @@ class PbHiringBoardP1(models.AbstractModel):
                 "This role has no job yet, so there is nowhere to add a "
                 "candidate. Open it for candidates first."))
         return {'type': 'ir.actions.act_window', 'res_model': 'hr.applicant',
-                'view_mode': 'form', 'views': [[False, 'form']],
-                'target': 'current', 'name': _('New candidate'),
+                'view_mode': 'form', 'views': [[self.env.ref('pb_hiring.premium_candidate_quick').id, 'form']],
+                'target': 'new', 'name': _('New candidate'),
                 'context': {'default_job_id': req.job_id.id,
                             'default_pb_requisition_id': req.id,
                             'default_company_id': req.company_id.id}}

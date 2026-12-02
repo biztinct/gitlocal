@@ -1,0 +1,747 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="premium_candidate" model="ir.ui.view">
+    <field name="name">hr.applicant.premium_candidate</field>
+    <field name="model">hr.applicant</field>
+    <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+    <field name="priority">95</field>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="attributes">
+        <attribute name="js_class">pb_hire_record</attribute>
+      </xpath>
+      <xpath expr="//sheet/notebook" position="attributes">
+        <attribute name="class">pb-hire-sections</attribute>
+      </xpath>
+      <xpath expr="//sheet/notebook/page[1]" position="before">
+        <page name="contact" string="Contact and role"/>
+      </xpath>
+      <xpath expr="//page[@name='contact']" position="inside">
+        <xpath expr="//sheet/div[hasclass('oe_title')]" position="move"/>
+        <xpath expr="//sheet/group[field or group][1]" position="move"/>
+        <xpath expr="//sheet/field[@name='applicant_properties']" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='pb_screen_page']" position="attributes">
+        <attribute name="string">Screening decision</attribute>
+      </xpath>
+      <xpath expr="//page[@name='application_details']" position="attributes">
+        <attribute name="string">Education and salary</attribute>
+      </xpath>
+    </field>
+  </record>
+  <record id="premium_request" model="ir.ui.view">
+    <field name="name">pb.hiring.requisition.premium_request</field>
+    <field name="model">pb.hiring.requisition</field>
+    <field name="inherit_id" ref="view_pb_hiring_requisition_form"/>
+    <field name="priority">95</field>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="attributes">
+        <attribute name="js_class">pb_hire_record</attribute>
+      </xpath>
+      <xpath expr="//sheet/notebook" position="attributes">
+        <attribute name="class">pb-hire-sections</attribute>
+      </xpath>
+      <xpath expr="//sheet/notebook/page[1]" position="before">
+        <page name="role" string="Role details"/>
+        <page name="budget" string="Budget"/>
+        <page name="people" string="Hiring team"/>
+      </xpath>
+      <xpath expr="//page[@name='role']" position="inside">
+        <xpath expr="//sheet/group/group[field[@name='role_type']]" position="move"/>
+        <xpath expr="//sheet/group[field[@name='requirements']]" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='budget']" position="inside">
+        <xpath expr="//sheet/group/group[field[@name='budget_cost']]" position="move"/>
+        <xpath expr="//sheet/div[field[@name='budget_note']]" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='people']" position="inside">
+        <xpath expr="//sheet/group[group/field[@name='recruiter_id']]" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='budget']" position="inside">
+        <button name="action_refresh_budget" type="object" string="Refresh budget" invisible="state in ('filled', 'closed')" class="btn-secondary"/>
+      </xpath>
+    </field>
+  </record>
+  <record id="premium_offer" model="ir.ui.view">
+    <field name="name">pb.hiring.offer.premium_offer</field>
+    <field name="model">pb.hiring.offer</field>
+    <field name="inherit_id" ref="view_pb_hiring_offer_form"/>
+    <field name="priority">95</field>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="attributes">
+        <attribute name="js_class">pb_hire_record</attribute>
+      </xpath>
+      <xpath expr="//sheet/notebook" position="attributes">
+        <attribute name="class">pb-hire-sections</attribute>
+      </xpath>
+      <xpath expr="//sheet/notebook/page[1]" position="before">
+        <page name="overview" string="Role and pay"/>
+      </xpath>
+      <xpath expr="//page[@name='overview']" position="inside">
+        <xpath expr="//sheet/group[group/field[@name='currency_id']]" position="move"/>
+      </xpath>
+      <xpath expr="//field[@name='currency_id'][not(ancestor::list)][1]" position="before">
+        <field name="pb_role_country_id"/>
+        <field name="pb_local_currency_id" invisible="1"/>
+      </xpath>
+      <xpath expr="//sheet/notebook" position="before">
+        <div role="status" class="phr-warning" invisible="not pb_local_currency_id or currency_id == pb_local_currency_id">
+          <strong>Check the offer currency. </strong>
+          <span>The role country uses </span>
+          <field name="pb_local_currency_id" readonly="1" class="oe_inline"/>
+          <span>. Confirm the agreed currency before sending.</span>
+        </div>
+      </xpath>
+      <xpath expr="//field[@name='pb_cost_inputs']" position="attributes">
+        <attribute name="widget">pb_hire_inputs</attribute>
+      </xpath>
+      <xpath expr="//field[@name='pb_cost_inputs']" position="attributes">
+        <attribute name="string">Payroll inputs</attribute>
+      </xpath>
+      <xpath expr="//field[@name='pb_cost_profile_id']" position="after">
+        <field name="pb_input_catalog" invisible="1"/>
+      </xpath>
+      <xpath expr="//page[group/field[@name='pb_cost_profile_id']]/group" position="before">
+        <div class="phr-warning" role="status" invisible="pb_cost_profile_id">Choose an approved country setup to calculate employer cost.</div>
+      </xpath>
+      <xpath expr="//field[@name='pb_company_signer_id']" position="before">
+        <field name="candidate_email" string="Candidate signer" readonly="1"/>
+      </xpath>
+      <xpath expr="//page[group/field[@name='pb_envelope_id']]/group" position="after">
+        <group string="Signed files" invisible="not signed_attachment_id">
+          <field name="signed_attachment_id" readonly="1"/>
+        </group>
+      </xpath>
+      <xpath expr="//page[group/field[@name='pb_envelope_id']]" position="attributes">
+        <attribute name="name">signing</attribute>
+      </xpath>
+      <xpath expr="//page[@name='signing']/div[hasclass('alert-info')]" position="replace">
+<section class="phr-sign-step" name="prepare"><h3>Prepare the document</h3><p>Check both signers and place their signature fields.</p></section>
+<section class="phr-sign-step" name="send" invisible="not pb_envelope_id"><h3>Review and send</h3></section>
+<section class="phr-sign-step" name="track"><h3>Track signatures</h3><p invisible="pb_envelope_id">Waiting for a signing draft.</p></section></xpath>
+      <xpath expr="//section[@name='prepare']" position="inside">
+        <xpath expr="//page[@name='signing']/button[@name='action_prepare_esign']" position="move"/>
+        <xpath expr="//page[@name='signing']/button[@name='action_open_esign']" position="move"/>
+        <xpath expr="//page[@name='signing']/button[@name='action_restart_esign']" position="move"/>
+      </xpath>
+      <xpath expr="//section[@name='send']" position="inside">
+        <xpath expr="//page[@name='signing']/button[@name='action_send_esign']" position="move"/>
+        <xpath expr="//page[@name='signing']/button[@name='action_cancel_esign']" position="move"/>
+      </xpath>
+      <xpath expr="//section[@name='track']" position="inside">
+        <xpath expr="//page[@name='signing']/button[@name='action_sync_esign']" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='signing']/group[field[@name='pb_envelope_id']]" position="attributes">
+        <attribute name="string">Who signs</attribute>
+      </xpath>
+      <xpath expr="//section[@name='track']" position="inside">
+        <group name="sign_progress" invisible="not pb_envelope_id"/>
+      </xpath>
+      <xpath expr="//group[@name='sign_progress']" position="inside">
+        <xpath expr="//page[@name='signing']/group/field[@name='pb_sign_status']" position="move"/>
+        <xpath expr="//page[@name='signing']/group/field[@name='pb_envelope_id']" position="move"/>
+        <xpath expr="//page[@name='signing']/group/field[@name='pb_sign_note']" position="move"/>
+        <xpath expr="//page[@name='signing']/group/field[@name='pb_sign_checked_at']" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='signing']/group[field[@name='pb_sign_reviewed']]/field[@name='pb_sign_reviewed']" position="attributes">
+        <attribute name="string">I checked the recipients and signature fields</attribute>
+      </xpath>
+      <xpath expr="//page[group/field[@name='pb_cost_profile_id']]" position="attributes">
+        <attribute name="name">employer_cost</attribute>
+      </xpath>
+      <xpath expr="//page[@name='employer_cost']/group" position="attributes">
+        <attribute name="string">Country calculation</attribute>
+      </xpath>
+      <xpath expr="//page[@name='employer_cost']" position="inside">
+        <group name="calculation" string="Employer cost breakdown"/>
+      </xpath>
+      <xpath expr="//group[@name='calculation']" position="inside">
+        <xpath expr="//page[@name='employer_cost']/group/button[@name='action_calculate_employer_cost']" position="move"/>
+        <xpath expr="//page[@name='employer_cost']/group/field[@name='pb_cost_at']" position="move"/>
+        <xpath expr="//page[@name='employer_cost']/group/field[@name='pb_cost_result']" position="move"/>
+      </xpath>
+    </field>
+  </record>
+  <record id="premium_jd" model="ir.ui.view">
+    <field name="name">pb.hiring.jd.premium_jd</field>
+    <field name="model">pb.hiring.jd</field>
+    <field name="inherit_id" ref="view_pb_hiring_jd_form"/>
+    <field name="priority">95</field>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="attributes">
+        <attribute name="js_class">pb_hire_record</attribute>
+      </xpath>
+      <xpath expr="//sheet" position="inside">
+        <notebook class="pb-hire-sections">
+          <page name="draft" string="Write the advert"/>
+          <page name="feedback" string="Comments">
+            <field name="comment_ids" readonly="1">
+              <list>
+                <field name="author_name"/>
+                <field name="create_date"/>
+                <field name="body"/>
+              </list>
+            </field>
+          </page>
+          <page name="versions" string="Version history">
+            <field name="pb_version_ids" readonly="1">
+              <list>
+                <field name="version"/>
+                <field name="title"/>
+                <field name="state" widget="badge"/>
+                <field name="approved_on"/>
+              </list>
+            </field>
+          </page>
+        </notebook>
+      </xpath>
+      <xpath expr="//page[@name='draft']" position="inside">
+        <xpath expr="//sheet/group[group/field[@name='title']]" position="move"/>
+        <xpath expr="//sheet/group[field[@name='summary']]" position="move"/>
+        <xpath expr="//sheet/group[field[@name='body']]" position="move"/>
+        <xpath expr="//sheet/group[field[@name='refuse_note']]" position="move"/>
+      </xpath>
+    </field>
+  </record>
+  <record id="premium_background" model="ir.ui.view">
+    <field name="name">pb.hiring.bgv.premium_background</field>
+    <field name="model">pb.hiring.bgv</field>
+    <field name="inherit_id" ref="view_pb_hiring_bgv_form"/>
+    <field name="priority">95</field>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="attributes">
+        <attribute name="js_class">pb_hire_record</attribute>
+      </xpath>
+      <xpath expr="//sheet" position="inside">
+        <notebook class="pb-hire-sections">
+          <page name="checks" string="Evidence checklist"/>
+          <page name="background_role" string="Hiring request"/>
+        </notebook>
+      </xpath>
+      <xpath expr="//page[@name='checks']" position="inside">
+        <xpath expr="//sheet/field[@name='item_ids']" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='background_role']" position="inside">
+        <xpath expr="//sheet/group[field[@name='requisition_id']]" position="move"/>
+      </xpath>
+      <xpath expr="//field[@name='item_ids']" position="attributes">
+        <attribute name="mode">kanban</attribute>
+      </xpath>
+      <xpath expr="//field[@name='item_ids']" position="inside">
+        <kanban class="phr-items" create="0" delete="0">
+          <templates>
+            <t t-name="card">
+              <div class="phr-card-tags">
+                <field name="result" widget="badge"/>
+                <span t-if="record.required.raw_value">Required</span>
+                <span t-else="">Optional</span>
+              </div>
+              <h3>
+                <field name="name"/>
+              </h3>
+              <p>
+                <field name="help_text"/>
+              </p>
+              <p t-if="record.note.raw_value">
+                <field name="note"/>
+              </p>
+              <small t-if="!record.attachment_ids.raw_value.length">No evidence attached</small>
+              <small t-else="">Evidence attached</small>
+              <footer>Review check →</footer>
+              <field name="attachment_ids" invisible="1"/>
+              <field name="required" invisible="1"/>
+            </t>
+          </templates>
+        </kanban>
+        <form string="Review check">
+          <sheet class="phr-evidence">
+            <h2>
+              <field name="name" readonly="1"/>
+            </h2>
+            <p>
+              <field name="help_text" readonly="1"/>
+            </p>
+            <group>
+              <field name="required" readonly="1"/>
+              <field name="result"/>
+              <field name="note"/>
+              <field name="attachment_ids" widget="many2many_binary"/>
+              <field name="checked_by_id" readonly="1"/>
+              <field name="checked_on" readonly="1"/>
+            </group>
+          </sheet>
+        </form>
+      </xpath>
+    </field>
+  </record>
+  <record id="premium_cover" model="ir.ui.view">
+    <field name="name">pb.hiring.cover.premium_cover</field>
+    <field name="model">pb.hiring.cover</field>
+    <field name="inherit_id" ref="view_pb_hiring_cover_form"/>
+    <field name="priority">95</field>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="attributes">
+        <attribute name="js_class">pb_hire_record</attribute>
+      </xpath>
+      <xpath expr="//sheet" position="inside">
+        <notebook class="pb-hire-sections">
+          <page name="cover_team" string="Recruiters"/>
+          <page name="cover_dates" string="Cover dates"/>
+          <page name="cover_reason" string="Reason"/>
+        </notebook>
+      </xpath>
+      <xpath expr="//page[@name='cover_team']" position="inside">
+        <xpath expr="//sheet/group/group[field[@name='recruiter_id']]" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='cover_dates']" position="inside">
+        <xpath expr="//sheet/group/group[field[@name='date_from']]" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='cover_reason']" position="inside">
+        <xpath expr="//sheet/field[@name='reason']" position="move"/>
+      </xpath>
+      <xpath expr="//sheet/separator[1]" position="replace"/>
+    </field>
+  </record>
+  <record id="premium_candidate_quick" model="ir.ui.view">
+    <field name="name">hr.applicant.premium_candidate_quick</field>
+    <field name="model">hr.applicant</field>
+    <field name="priority">99</field>
+    <field name="arch" type="xml">
+      <form string="Add a candidate" class="phr-quick">
+        <sheet>
+          <h2>Candidate details</h2>
+          <group>
+            <field name="partner_name" string="Full name" required="1" placeholder="First and last name"/>
+            <field name="email_from" widget="email"/>
+            <field name="partner_phone" widget="phone"/>
+            <field name="job_id" readonly="1" force_save="1"/>
+            <field name="pb_requisition_id" invisible="1" force_save="1"/>
+            <field name="company_id" invisible="1"/>
+          </group>
+        </sheet>
+        <footer>
+          <button string="Save candidate" special="save" class="btn-primary"/>
+          <button string="Cancel" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <record id="premium_criterion_editor" model="ir.ui.view">
+    <field name="name">pb.hiring.criterion.premium_criterion_editor</field>
+    <field name="model">pb.hiring.criterion</field>
+    <field name="priority">2</field>
+    <field name="arch" type="xml">
+      <form string="Scorecard criteria" js_class="pb_hire_record">
+        <sheet>
+          <notebook class="pb-hire-sections">
+            <page name="content" string="Wording">
+              <group>
+                <field name="name"/>
+                <field name="help_text" string="What a five looks like"/>
+              </group>
+            </page>
+            <page name="scope" string="Order and use">
+              <group>
+                <field name="sequence"/>
+                <field name="company_id"/>
+              </group>
+            </page>
+            <page name="review" string="Check and save">
+              <group>
+                <field name="active"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="premium_criterion_cards" model="ir.ui.view">
+    <field name="name">pb.hiring.criterion.premium_criterion_cards</field>
+    <field name="model">pb.hiring.criterion</field>
+    <field name="arch" type="xml">
+      <kanban js_class="pb_hire_cards" quick_create="false" class="phr-register">
+        <templates>
+          <t t-name="card">
+            <div class="phr-card-tags">
+              <field name="company_id"/>
+              <span t-if="!record.company_id.raw_value">All companies</span>
+            </div>
+            <h3>
+              <field name="name"/>
+            </h3>
+            <p>
+              <field name="help_text"/>
+            </p>
+            <footer>
+              <span>Order </span>
+              <field name="sequence"/>
+              <b>Edit →</b>
+            </footer>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="action_pb_hiring_criterion" model="ir.actions.act_window">
+    <field name="view_mode">kanban,form</field>
+    <field name="view_id" ref="premium_criterion_cards"/>
+  </record>
+  <record id="premium_bgv_template_editor" model="ir.ui.view">
+    <field name="name">pb.hiring.bgv.template.premium_bgv_template_editor</field>
+    <field name="model">pb.hiring.bgv.template</field>
+    <field name="priority">2</field>
+    <field name="arch" type="xml">
+      <form string="Background checklist" js_class="pb_hire_record">
+        <sheet>
+          <notebook class="pb-hire-sections">
+            <page name="content" string="Wording">
+              <group>
+                <field name="name"/>
+                <field name="help_text" string="What to check"/>
+              </group>
+            </page>
+            <page name="scope" string="Order and use">
+              <group>
+                <field name="sequence"/>
+                <field name="company_id"/>
+                <field name="required"/>
+              </group>
+            </page>
+            <page name="review" string="Check and save">
+              <group>
+                <field name="active"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="premium_bgv_template_cards" model="ir.ui.view">
+    <field name="name">pb.hiring.bgv.template.premium_bgv_template_cards</field>
+    <field name="model">pb.hiring.bgv.template</field>
+    <field name="arch" type="xml">
+      <kanban js_class="pb_hire_cards" quick_create="false" class="phr-register">
+        <templates>
+          <t t-name="card">
+            <div class="phr-card-tags">
+              <field name="company_id"/>
+              <span t-if="!record.company_id.raw_value">All companies</span>
+              <b t-if="record.required.raw_value">Required</b>
+              <span t-else="">Optional</span>
+            </div>
+            <h3>
+              <field name="name"/>
+            </h3>
+            <p>
+              <field name="help_text"/>
+            </p>
+            <footer>
+              <span>Order </span>
+              <field name="sequence"/>
+              <b>Edit →</b>
+            </footer>
+          </t>
+        </templates>
+        <field name="required"/>
+      </kanban>
+    </field>
+  </record>
+  <record id="action_pb_hiring_bgv_template" model="ir.actions.act_window">
+    <field name="view_mode">kanban,form</field>
+    <field name="view_id" ref="premium_bgv_template_cards"/>
+  </record>
+  <record id="premium_doc_template_editor" model="ir.ui.view">
+    <field name="name">pb.hiring.doc.template.premium_doc_template_editor</field>
+    <field name="model">pb.hiring.doc.template</field>
+    <field name="priority">2</field>
+    <field name="arch" type="xml">
+      <form string="Joining documents" js_class="pb_hire_record">
+        <sheet>
+          <notebook class="pb-hire-sections">
+            <page name="content" string="Wording">
+              <group>
+                <field name="name"/>
+                <field name="help_text" string="Candidate instructions"/>
+              </group>
+            </page>
+            <page name="scope" string="Order and use">
+              <group>
+                <field name="sequence"/>
+                <field name="company_id"/>
+                <field name="required"/>
+              </group>
+            </page>
+            <page name="review" string="Check and save">
+              <group>
+                <field name="active"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="premium_doc_template_cards" model="ir.ui.view">
+    <field name="name">pb.hiring.doc.template.premium_doc_template_cards</field>
+    <field name="model">pb.hiring.doc.template</field>
+    <field name="arch" type="xml">
+      <kanban js_class="pb_hire_cards" quick_create="false" class="phr-register">
+        <templates>
+          <t t-name="card">
+            <div class="phr-card-tags">
+              <field name="company_id"/>
+              <span t-if="!record.company_id.raw_value">All companies</span>
+              <b t-if="record.required.raw_value">Required</b>
+              <span t-else="">Optional</span>
+            </div>
+            <h3>
+              <field name="name"/>
+            </h3>
+            <p>
+              <field name="help_text"/>
+            </p>
+            <footer>
+              <span>Order </span>
+              <field name="sequence"/>
+              <b>Edit →</b>
+            </footer>
+          </t>
+        </templates>
+        <field name="required"/>
+      </kanban>
+    </field>
+  </record>
+  <record id="action_pb_hiring_doc_template" model="ir.actions.act_window">
+    <field name="view_mode">kanban,form</field>
+    <field name="view_id" ref="premium_doc_template_cards"/>
+  </record>
+  <record id="premium_visibility_editor" model="ir.ui.view">
+    <field name="name">pb.hiring.visibility.policy.premium_visibility_editor</field>
+    <field name="model">pb.hiring.visibility.policy</field>
+    <field name="priority">2</field>
+    <field name="arch" type="xml">
+      <form string="Stage visibility" js_class="pb_hire_record">
+        <sheet>
+          <notebook class="pb-hire-sections">
+            <page name="audience" string="Stage and audience">
+              <group>
+                <field name="company_id"/>
+                <field name="stage_id"/>
+                <field name="audience"/>
+                <field name="group_id" invisible="audience != 'group'" required="audience == 'group'"/>
+              </group>
+            </page>
+            <page name="identity" string="Profile and files">
+              <group>
+                <field name="profile"/>
+                <field name="cv"/>
+                <field name="portfolio"/>
+                <field name="attachments"/>
+              </group>
+            </page>
+            <page name="assessment" string="Assessment and pay">
+              <group>
+                <field name="assignment"/>
+                <field name="answers"/>
+                <field name="scorecards"/>
+                <field name="expected_pay"/>
+              </group>
+            </page>
+            <page name="review" string="Check and save">
+              <group>
+                <field name="active"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="premium_visibility_cards" model="ir.ui.view">
+    <field name="name">pb.hiring.visibility.policy.premium_visibility_cards</field>
+    <field name="model">pb.hiring.visibility.policy</field>
+    <field name="arch" type="xml">
+      <kanban js_class="pb_hire_cards" quick_create="false" class="phr-register">
+        <templates>
+          <t t-name="card">
+            <div class="phr-card-tags">
+              <field name="audience"/>
+            </div>
+            <h3>
+              <field name="stage_id"/>
+            </h3>
+            <div class="phr-pills">
+              <span t-if="record.profile.raw_value">Profile</span>
+              <span t-if="record.cv.raw_value">CV</span>
+              <span t-if="record.portfolio.raw_value">Portfolio</span>
+              <span t-if="record.assignment.raw_value">Assignment</span>
+              <span t-if="record.attachments.raw_value">Attachments</span>
+              <span t-if="record.answers.raw_value">Answers</span>
+              <span t-if="record.scorecards.raw_value">Scorecards</span>
+              <span t-if="record.expected_pay.raw_value">Expected pay</span>
+            </div>
+            <footer>
+              <field name="company_id"/>
+              <b>Review access →</b>
+            </footer>
+          </t>
+        </templates>
+        <field name="profile"/>
+        <field name="cv"/>
+        <field name="portfolio"/>
+        <field name="assignment"/>
+        <field name="attachments"/>
+        <field name="answers"/>
+        <field name="scorecards"/>
+        <field name="expected_pay"/>
+      </kanban>
+    </field>
+  </record>
+  <record id="premium_visibility_search" model="ir.ui.view">
+    <field name="name">pb.hiring.visibility.policy.premium_visibility_search</field>
+    <field name="model">pb.hiring.visibility.policy</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="stage_id"/>
+        <filter name="manager" string="Hiring manager" domain="[('audience','=','manager')]"/>
+        <filter name="panel" string="Interview panel" domain="[('audience','=','panel')]"/>
+        <filter name="group" string="Internal group" domain="[('audience','=','group')]"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_visibility_policy" model="ir.actions.act_window">
+    <field name="view_mode">kanban,form</field>
+    <field name="view_id" ref="premium_visibility_cards"/>
+    <field name="search_view_id" ref="premium_visibility_search"/>
+  </record>
+  <record id="premium_profile_editor" model="ir.ui.view">
+    <field name="name">pb.hiring.cost.profile.premium_profile_editor</field>
+    <field name="model">pb.hiring.cost.profile</field>
+    <field name="priority">2</field>
+    <field name="arch" type="xml">
+      <form string="Country offer setup" js_class="pb_hire_record">
+        <sheet>
+          <notebook class="pb-hire-sections">
+            <page name="market" string="Country and dates">
+              <group>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="country_id"/>
+                <field name="effective_from"/>
+                <field name="effective_to"/>
+              </group>
+            </page>
+            <page name="payroll" string="Pay rules">
+              <group>
+                <field name="config_id" domain="[('company_id','=',company_id),('country_id','=',country_id)]"/>
+                <field name="gross_input_id"/>
+                <field name="employer_rule_ids" widget="many2many_tags"/>
+              </group>
+            </page>
+            <page name="inputs" string="Calculation inputs">
+              <group>
+                <field name="pb_input_catalog" invisible="1"/>
+                <field name="defaults_json" widget="pb_hire_inputs" string="Payroll inputs"/>
+                <field name="pb_sample_pay"/>
+                <field name="pb_sample_result" string="Monthly employer cost" readonly="1" invisible="not pb_sample_pay"/>
+              </group>
+            </page>
+            <page name="letter" string="Letter and signer">
+              <group>
+                <field name="letter_template_id"/>
+                <field name="company_signer_id"/>
+              </group>
+            </page>
+            <page name="review" string="Check and save">
+              <group>
+                <field name="active"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="premium_profile_cards" model="ir.ui.view">
+    <field name="name">pb.hiring.cost.profile.premium_profile_cards</field>
+    <field name="model">pb.hiring.cost.profile</field>
+    <field name="arch" type="xml">
+      <kanban js_class="pb_hire_cards" quick_create="false" class="phr-register">
+        <templates>
+          <t t-name="card">
+            <div class="phr-card-tags">
+              <field name="country_id"/>
+            </div>
+            <h3>
+              <field name="name"/>
+            </h3>
+            <p>
+              <field name="config_id"/>
+            </p>
+            <footer>
+              <field name="effective_from"/>
+              <b>Open setup →</b>
+            </footer>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="action_offer_cost_profile" model="ir.actions.act_window">
+    <field name="view_mode">kanban,form</field>
+    <field name="view_id" ref="premium_profile_cards"/>
+  </record>
+  <record id="premium_cover_cards" model="ir.ui.view">
+    <field name="name">pb.hiring.cover.premium_cover_cards</field>
+    <field name="model">pb.hiring.cover</field>
+    <field name="arch" type="xml">
+      <kanban js_class="pb_hire_cards" quick_create="false" class="phr-register">
+        <templates>
+          <t t-name="card">
+            <div class="phr-card-tags">
+              <field name="state" widget="badge"/>
+            </div>
+            <h3>
+              <field name="recruiter_id"/>
+            </h3>
+            <p>
+              <span>Covered by </span>
+              <field name="cover_user_id"/>
+            </p>
+            <p>
+              <span>Approver · </span>
+              <field name="approver_user_id"/>
+            </p>
+            <footer>
+              <field name="date_from"/>
+              <span> – </span>
+              <field name="date_to"/>
+            </footer>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="premium_cover_search" model="ir.ui.view">
+    <field name="name">pb.hiring.cover.premium_cover_search</field>
+    <field name="model">pb.hiring.cover</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="recruiter_id"/>
+        <field name="cover_user_id"/>
+        <filter name="f_waiting" string="Waiting to be agreed" domain="[('state','=','submitted')]"/>
+        <filter name="f_mine" string="Mine" domain="['|',('recruiter_id','=',uid),('cover_user_id','=',uid)]"/>
+        <separator/>
+        <filter name="current" string="Current" domain="[('date_from','&lt;=',context_today()),('date_to','&gt;=',context_today()),('state','not in',['ended','refused'])]"/>
+        <filter name="upcoming" string="Upcoming" domain="[('date_from','&gt;',context_today()),('state','not in',['ended','refused'])]"/>
+        <filter name="past" string="Past" domain="['|',('date_to','&lt;',context_today()),('state','in',['ended','refused'])]"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_pb_hiring_cover" model="ir.actions.act_window">
+    <field name="view_mode">kanban,form</field>
+    <field name="view_id" ref="premium_cover_cards"/>
+    <field name="search_view_id" ref="premium_cover_search"/>
+  </record>
+</odoo>

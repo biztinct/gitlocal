@@ -867,7 +867,7 @@ export class PbHiringBoard extends Component {
             const res = await this.orm.call("pb.hiring", "act",
                                             [verb, payload || {}]);
             if (res && res.type === "ir.actions.act_window") {
-                await this.action.doAction(res);
+                await this.action.doAction(res, res.target === "new" ? { onClose: () => this.refresh() } : {});
                 return res;
             }
             if (res && res.note && !silent) {

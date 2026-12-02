@@ -179,7 +179,7 @@ WHAT THIS MODULE IS
     The emails the product always sends are listed beside them, each with
     its own switch. An automation can never stop a move.
 """,
-    'version': '19.0.2.29.0',
+    'version': '19.0.2.30.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -195,6 +195,7 @@ WHAT THIS MODULE IS
         'biz_approval_chain',       # the trail and the state-write guard
         'biz_approval_workflow',    # the route both sign-offs run on
         'pb_hub',                   # the global command-bar registry
+        'pb_guided_studio',
         'pb_import_kit',            # pbim tokens/primitives + the shared ic() set
         'pb_lifecycle',             # its tiers (LIFECYCLE_GATE); NAV P2 gave Hiring its own hub
         'pb_sidebar',               # NAV P2: ships the OPERATE › Hiring entry
@@ -272,12 +273,16 @@ WHAT THIS MODULE IS
         'data/connections_cron.xml',
         'data/calendar_notifications.xml',
         'views/job_boards.xml',
+        'views/premium_views.xml',
         'data/job_boards_cron.xml',
         'data/rfit_f2.xml',         # RFIT F2: the Countries door
         'data/rfit_f3.xml',         # RFIT F3: staff emails in three languages (every load)
     ],
     'assets': {
         'web.assets_backend': [
+            'pb_hiring/static/src/js/premium_records.js',
+            'pb_hiring/static/src/xml/premium_records.xml',
+            'pb_hiring/static/src/scss/premium_records.scss',
             'pb_hiring/static/src/scss/hiring.scss',
             'pb_hiring/static/src/scss/hiring_connections.scss',
             'pb_hiring/static/src/scss/job_boards.scss',

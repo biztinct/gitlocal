@@ -152,6 +152,12 @@ class TestConnections(OfferCase):
             'employer_rule_ids':[(6,0,contribution.ids)],'effective_from':fields.Date.today()-timedelta(days=1)})
         offer = self._offer()
         offer.write({'currency_id':config.currency_id.id,'pb_cost_profile_id':profile.id})
+        # An unsaved setup preview uses the same contribution rules as the offer.
+        preview = self.env['pb.hiring.cost.profile'].new({
+            'config_id': config.id, 'gross_input_id': gross.id,
+            'employer_rule_ids': [(6, 0, contribution.ids)], 'pb_sample_pay': 1000,
+        })
+        self.assertEqual(preview.pb_sample_result, config.currency_id.format(1100))
         offer.action_calculate_employer_cost()
         self.assertTrue(offer.pb_cost_result)
         self.assertIn('Employer test contribution',offer.pb_cost_result)
