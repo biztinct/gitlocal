@@ -233,7 +233,8 @@ patch(PbHiringBoard.prototype, {
                 step_id: form.step_id || false, mode: form.mode,
             });
             if (this.state.scheduling !== form) { return; }
-            Object.assign(form, { scorecards: d.scorecards || [], google: d.google || null });
+            Object.assign(form, { scorecards: d.scorecards || [], google: d.google || null,
+                                  office: d.office || null });   // RFIT F2: the office clock
             if (!form.scorecardTouched) { form.scorecard_id = d.scorecard_id ? String(d.scorecard_id) : ""; }
         } catch (e) {
             // The sheet still works without the defaults.

@@ -8,6 +8,7 @@ from odoo.modules.module import get_module_path
 
 from .test_offer import OfferCase
 from .test_interviews import InterviewCase
+from ..models.interview_lock import lock_skipped
 
 
 @tagged('post_install', '-at_install', 'recruit_review')
@@ -139,6 +140,10 @@ class TestReviewFeedback(InterviewCase):
             'stage_id': self.env['hr.recruitment.stage']._pb_stage('discussion_1').id})
         feedback = interview.feedback_ids
         feedback.sudo().write({'due_at': fields.Datetime.now() - timedelta(minutes=1)})
+        # RFIT F1 (RF-D9): the lead hears only after the reminder has gone.
+        self.env['pb.hiring.automation']._tell_lead_late_feedback()
+        self.assertFalse(any(feedback.mapped('lead_told_at')))
+        self.env['pb.hiring.automation']._chase_late_feedback()
         self.env['pb.hiring.automation']._tell_lead_late_feedback()
         self.assertTrue(all(feedback.mapped('lead_told_at')))
         stamps = feedback.mapped('lead_told_at')
@@ -149,8 +154,11 @@ class TestReviewFeedback(InterviewCase):
         self.assertEqual(card['opinions']['late'], len(feedback))
         # A closed candidate with unrecorded attendance stays visibly flagged.
         interview.sudo().write({'start': fields.Datetime.now() - timedelta(days=1)})
-        self.applicant.sudo().write({
-            'stage_id': self.env['hr.recruitment.stage']._pb_stage('joined').id})
+        # RFIT F1: joined is the system's own move (from the offer); here it
+        # is written directly, so it goes past the interview lock the same way.
+        with lock_skipped():
+            self.applicant.sudo().write({
+                'stage_id': self.env['hr.recruitment.stage']._pb_stage('joined').id})
         cards = self.env['pb.hiring']._candidates(self.req)
         card = next(c for c in cards if c['id'] == self.applicant.id)
         self.assertEqual(card['opinions']['late'], 0)

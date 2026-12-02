@@ -85,6 +85,10 @@ class P3Case(TransactionCase):
                 'pb_role_level': 'Senior'}
         vals.update(extra)
         req.sudo().write(vals)
+        # RFIT F1 (REC-009/034): a request names at least one interview
+        # round before it can be sent in.
+        if not req.sudo().step_ids:
+            req.sudo()._save_focus({'focus_1': 'Can they run a territory?'})
         return req
 
     def _facade(self, user):
@@ -184,6 +188,10 @@ class TestOpenARole(P3Case):
         self.assertEqual(req.state, 'open')
         self.assertEqual(req.request_state, 'none')
         self.assertTrue(req.job_id)
+        # RFIT F1 (RF-D6): referrals wait for the final job description.
+        self.assertFalse(req.referral_open)
+        self.env['pb.hiring.jd'].sudo().create({
+            'requisition_id': req.id, 'body': '<p>The job.</p>'}).action_make_final()
         self.assertTrue(req.referral_open)
 
     def test_a_confidential_role_does_not_open_to_referrals(self):
@@ -613,6 +621,8 @@ class TestConfidential(P3Case):
         """Case 9."""
         req = self._role(requested_by_id=self.manager.id)
         req._open_for_candidates()
+        self.env['pb.hiring.jd'].sudo().create({
+            'requisition_id': req.id, 'body': '<p>The job.</p>'}).action_make_final()
         self.assertTrue(req.referral_open)
         self._facade(self.recruiter)._act_set_confidential(
             {'requisition_id': req.id, 'on': True})

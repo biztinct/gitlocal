@@ -365,7 +365,9 @@ class PbHiringRegistersP9(models.AbstractModel):
         days = (expected - today).days if expected else None
         state = so.state
         mine = False
-        if state in ('submitted', 'manager_ok'):
+        # RFIT F1 (RF-D2): an offer sent while its sign-off is open still
+        # waits on the approver.
+        if state in ('submitted', 'manager_ok') or so.signoff_state == 'waiting':
             mine = bool(self._safe(lambda: so._chain_my_seat(), default=False))
         docreq = so.docreq_id
         bgv = so.bgv_id or bgvs.get((req.id, so.applicant_id.id))

@@ -203,6 +203,31 @@ class HiringBrand(models.Model):
     pb_hiring_operate = fields.Text('Where we operate')
     pb_hiring_why = fields.Text('Why join us')
 
+    #: What the "Recruitment identity" form saves (RFIT F4, REC-005).
+    PB_BRAND_FIELDS = frozenset({
+        'pb_mr_approver_id', 'pb_hiring_brand', 'pb_hiring_intro', 'pb_hiring_linkedin',
+        'pb_hiring_about', 'pb_hiring_building', 'pb_hiring_mission', 'pb_hiring_operate',
+        'pb_hiring_why'})
+
+    def write(self, vals):
+        """RFIT F4 (REC-005): the talent lead and the Head of hiring save the
+        company story. Found in the F4 walk: the form the hiring set-up opens
+        refused them ("not allowed to modify Companies") — Rize's only
+        hiring lead could not save it. Only these fields, only for a company
+        the person works in, only for the hiring team's leads; anything else
+        goes through the ordinary rights unchanged."""
+        if (not self.env.su and vals and set(vals) <= self.PB_BRAND_FIELDS
+                and self.env['pb.hiring']._can_write()
+                and set(self.ids) <= set(self.env.user.company_ids.ids)):
+            if vals.get('pb_mr_approver_id'):
+                approver = self.env['res.users'].sudo().browse(
+                    as_id(vals['pb_mr_approver_id'])).exists()
+                if not approver or approver.share \
+                        or not set(self.ids) <= set(approver.company_ids.ids):
+                    raise UserError(_("Choose an approver who works in this company."))
+            return super(HiringBrand, self.sudo()).write(vals)
+        return super().write(vals)
+
     def _hiring_brand(self):
         self.ensure_one()
         return self.pb_hiring_brand or self.name
@@ -591,11 +616,14 @@ class HiringReferral(models.Model):
             'pb_department': employee.department_id.name, 'pb_designation': employee.job_title,
             'pb_employment_type': employee.employee_type, 'pb_entity': employee.company_id.name,
         })
-        referral.applicant_id.sudo().write({
-            'pb_nationality': values['nationality'], 'pb_location': values['location'],
-            'pb_linkedin': values['linkedin'],
-            'pb_application_touch': {'source': 'Referral', 'referrer_employee_id': employee.id},
-        })
+        if not referral.sudo().is_later_claim:
+            # RFIT F1 (RF-D6): a later claim never rewrites the candidate who
+            # was there first, nor their source.
+            referral.applicant_id.sudo().write({
+                'pb_nationality': values['nationality'], 'pb_location': values['location'],
+                'pb_linkedin': values['linkedin'],
+                'pb_application_touch': {'source': 'Referral', 'referrer_employee_id': employee.id},
+            })
         return referral
 
 
@@ -670,7 +698,7 @@ class HiringJourney(models.AbstractModel):
                     # sudo (RECRUIT P1, RC16): a line manager reads the board
                     # and holds no read on the templates; only the field names
                     # leave this method, never a template.
-                    for t in self.env['pb.hiring.message.template'].sudo().search([('company_id', '=', company.id)])},
+                    for t in self.env['pb.hiring.message.template'].sudo().search([('company_id', '=', company.id), ('audience', '!=', 'staff')])},
                 'managers': self.env['hr.employee'].sudo().search_read(
                     [('company_id', 'in', self.env.companies.ids)], ['name'], limit=1000),
                 'users': self.env['res.users'].sudo().search_read(

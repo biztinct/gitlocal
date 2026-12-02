@@ -142,6 +142,7 @@
       </span>
       <span t-else="">Paste the video link below. When <t t-esc="state.scheduling.google.organiser"/> connects their Google Calendar in Hiring set-up, the Meet link is made automatically.</span>
     </div>
+    <t t-call="pb_hiring.F2ScheduleTz"/>
   </t>
 
   <!-- The Interviews tab: the Meet link, the transcript, and proxy entry -->
@@ -254,6 +255,7 @@
                 <small><t t-esc="cd5.stage"/><t t-if="cd5.source"> · <t t-esc="cd5.source"/></t></small>
               </div>
               <span t-if="cd5.selected" class="pbhr-p5-chosen"><t t-out="ic('award',12)"/> Chosen</span>
+              <span t-elif="cd5.decide" class="pbhr-rf-signoff is-waiting" title="Another finalist was chosen. Keep this person for later, or close them."><t t-out="ic('alert',12)"/> Decide</span>
             </div>
 
             <!-- the overall line: stars, decisions, how many are in -->
@@ -302,6 +304,7 @@
             <div class="pbhr-p5-cmp-rl is-foot">Decide</div>
             <div t-foreach="state.compare.data.candidates" t-as="cd5" t-key="'f' + cd5.id" class="pbhr-p5-cmp-cell is-foot" t-att-class="{ 'is-focus': state.compare.focus === cd5_index }">
               <t t-if="state.compare.data.can_decide">
+                <small t-if="cd5.decide" class="pbhr-rf-signoff-note">Decide: keep for later or close.</small>
                 <button type="button" class="pbim-btn primary pbhr-p5-choose" t-att-disabled="cd5.selected" t-on-click="() =&gt; this.decideFinalist(cd5, 'choose')"><t t-out="ic('award',14)"/> <t t-if="cd5.selected">Chosen</t><t t-else="">Choose</t></button>
                 <button type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.decideFinalist(cd5, 'warm')"><t t-out="ic('pause',13)"/> Keep warm</button>
                 <button type="button" class="pbim-btn ghost pbhr-no" t-on-click="() =&gt; this.decideFinalist(cd5, 'no')"><t t-out="ic('xCircle',13)"/> Not this time</button>

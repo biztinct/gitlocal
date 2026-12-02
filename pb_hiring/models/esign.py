@@ -21,6 +21,11 @@ class OfferSigning(models.Model):
     pb_sign_note = fields.Char(string='Signing update', readonly=True, copy=False)
     pb_sign_attempt = fields.Integer(default=1, readonly=True, copy=False)
 
+    def _pb_esign_states(self):
+        """The states a signing request may be prepared or sent from. RFIT
+        F1 widens this when sign-offs are advisory (RF-D2)."""
+        return ('hr_ok', 'sent', 'accepted')
+
     def _sign_gate(self):
         self.ensure_one()
         self.check_access('write')
@@ -49,7 +54,7 @@ class OfferSigning(models.Model):
         self._sign_lock()
         if self.pb_envelope_id:
             return self.action_open_esign()
-        if self.state not in ('hr_ok', 'sent', 'accepted'):
+        if self.state not in self._pb_esign_states():
             raise UserError(_('Complete offer sign-off before preparing a signature request.'))
         conn = self.env['pb.hiring.connection']._for_company('documenso', self.company_id)
         if not conn:
@@ -100,7 +105,7 @@ class OfferSigning(models.Model):
         why = self.requisition_id.sudo()._offer_block_reason()
         if why:
             raise UserError(why)
-        if self.state not in ('hr_ok', 'sent', 'accepted') or not self.pb_envelope_id:
+        if self.state not in self._pb_esign_states() or not self.pb_envelope_id:
             raise UserError(_('Prepare an agreed offer before sending.'))
         self.pb_sign_connection_id._ready()
         if not self.pb_sign_reviewed:

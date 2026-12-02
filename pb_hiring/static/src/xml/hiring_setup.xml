@@ -37,6 +37,7 @@
             <span class="pbhr-su-card-ic"><t t-out="ic(cd.icon,18)"/></span>
             <span class="pbhr-su-card-t" t-esc="cd.title"/>
             <span class="pbhr-su-card-s" t-esc="cd.status"/>
+            <span t-if="cd.chip" class="pbhr-pill pbhr-su-card-chip" t-att-class="cd.chip_tone ? 'is-' + cd.chip_tone : ''" t-esc="cd.chip"/>
             <span class="pbhr-su-card-go">
               <t t-if="cd.live or cd.inline">Below <t t-out="ic('arrowDown',13)"/></t>
               <t t-elif="cd.action">Go <t t-out="ic('arrowRight',13)"/></t>
@@ -44,6 +45,10 @@
             </span>
           </button>
         </div>
+
+        <!-- ============ RFIT F2: COUNTRIES, WHO SEES WHAT ============ -->
+        <t t-call="pb_hiring.F2SetupCountries"/>
+        <t t-call="pb_hiring.F2SetupVisibility"/>
 
         <!-- ============ STAGES ============ -->
         <section class="pbim-panel pbhr-su-stages" data-coach="hs-stages">
@@ -158,6 +163,21 @@
         <!-- ============ SWITCHES ============ -->
         <section class="pbim-panel pbhr-su-switches" data-coach="hs-switches">
           <div class="pbhr-su-h"><h2>Switches</h2></div>
+          <!-- RFIT F1 (RF-D1): the one lock in Hiring -->
+          <label class="pbhr-su-switch">
+            <input type="checkbox" t-att-checked="state.data.switches.interview_lock" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('interview_lock')"/>
+            <span><b>A candidate waits until their last interview has a result</b><small>Attended, candidate didn't come or interviewer didn't come. The only lock in Hiring.</small></span>
+          </label>
+          <!-- RFIT F1 (RF-D2) -->
+          <label class="pbhr-su-switch">
+            <input type="checkbox" t-att-checked="state.data.switches.signoff_advisory" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('signoff_advisory')"/>
+            <span><b>Sign-offs are recorded, they never hold an offer</b><small>Off: an offer waits until the request and the offer are agreed.</small></span>
+          </label>
+          <!-- RFIT F1 (RF-D10) -->
+          <label class="pbhr-su-switch">
+            <input type="checkbox" t-att-checked="state.data.switches.note_sharing" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('note_sharing')"/>
+            <span><b>A recruiter's note can be shared with a manager or panellist</b><small>Off: a note is read by the person who wrote it and the talent lead only.</small></span>
+          </label>
           <label class="pbhr-su-switch">
             <input type="checkbox" t-att-checked="state.data.switches.line_managers_move" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('line_managers_move')"/>
             <span><b>Let line managers move candidates on their own roles</b><small>Off: only recruiters and the talent lead move candidates. Line managers still see the board, open anyone and leave notes.</small></span>

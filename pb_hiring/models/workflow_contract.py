@@ -239,6 +239,9 @@ class HiringApplicantWorkflowContract(models.Model):
         if self.stage_id.pb_key == target:
             return {'already_done': True}
         result = self.env['pb.hiring'].act('journey_stage', {'applicant_ids': self.ids, 'key': target})
+        if result.get('locked'):
+            # RFIT F1 (RF-D1): the interview needs its result first.
+            raise UserError(result.get('message') or _('Hiring did not move this candidate.'))
         if not result.get('moved'):
             raise UserError(result.get('warning') or result.get('note') or _('Hiring did not move this candidate.'))
         return result

@@ -36,8 +36,10 @@ msgid "Required"
 msgstr "Wajib"
 
 #. module: pb_hiring
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_hiring/controllers/application.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Optional"
 msgstr "Opsional"
 
@@ -823,6 +825,7 @@ msgstr "Menambahkan label “%s”"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/workflow_contract.py:0
+#: code:addons/pb_hiring/models/interview_lock.py:0
 msgid "The candidate"
 msgstr "Kandidat"
 
@@ -902,6 +905,7 @@ msgstr "Tahap ini sudah berubah. Buka kembali Tahap sebelum mengubahnya."
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
+#: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "the hiring manager"
 msgstr "atasan perekrut"
 
@@ -914,6 +918,7 @@ msgstr "mereka"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
+#: code:addons/pb_hiring/models/rules_rfit.py:0
 msgid "nobody"
 msgstr "tidak ada siapa pun"
 
@@ -962,12 +967,15 @@ msgstr "Tahap sebelumnya"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Add it"
 msgstr "Tambahkan"
 
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Cancel"
 msgstr "Batal"
 
@@ -1167,3 +1175,2167 @@ msgstr "Setahun sekali"
 #: code:addons/pb_hiring/models/hiring_common.py:0
 msgid "One-off"
 msgstr "Sekali saja"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "%(name)s's %(round)s on %(when)s has no result yet. Say how it went, then move them."
+msgstr "Wawancara %(round)s %(name)s pada %(when)s belum ada hasilnya. Catat bagaimana hasilnya, lalu pindahkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "Round %(n)s (%(step)s)"
+msgstr "Putaran %(n)s (%(step)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview_lock.py:0
+msgid "Round %s"
+msgstr "Putaran %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Round %(n)s was on %(when)s. How did it go?"
+msgstr "Putaran %(n)s berlangsung pada %(when)s. Bagaimana hasilnya?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Attended"
+msgstr "Hadir"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Candidate didn't come"
+msgstr "Kandidat tidak datang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Interviewer didn't come"
+msgstr "Pewawancara tidak datang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p5.py:0
+msgid "Nothing moved."
+msgstr "Tidak ada yang dipindahkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "How did the interview go?"
+msgstr "Bagaimana hasil wawancaranya?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Answer and they move on straight away."
+msgstr "Jawab, lalu kandidat langsung dipindahkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Close (Esc)"
+msgstr "Tutup (Esc)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
+msgid "Press 1, 2 or 3 for the highlighted row. Esc leaves them where they are."
+msgstr "Tekan 1, 2, atau 3 untuk baris yang disorot. Esc membiarkan mereka di tempatnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "A candidate waits until their last interview has a result"
+msgstr "Kandidat menunggu sampai wawancara terakhirnya punya hasil"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Attended, candidate didn't come or interviewer didn't come. The only lock in Hiring."
+msgstr "Hadir, kandidat tidak datang, atau pewawancara tidak datang. Satu-satunya kunci di Rekrutmen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "You are not allowed to perform this approval step."
+msgstr "Anda tidak diizinkan melakukan langkah persetujuan ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %s agreed as the hiring manager."
+msgstr "Persetujuan dicatat: %s setuju sebagai manajer perekrutan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %s agreed. The next person on the route is asked now."
+msgstr "Persetujuan dicatat: %s setuju. Orang berikutnya dalam alur sekarang diminta."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent back: %s"
+msgstr "Dikembalikan: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent back"
+msgstr "Dikembalikan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Turned down"
+msgstr "Ditolak"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: agreed by %s. The offer had already gone to the candidate."
+msgstr "Persetujuan dicatat: disetujui oleh %s. Penawaran sudah lebih dulu dikirim ke kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off recorded: %(who)s objected. %(note)s The offer stays with the candidate."
+msgstr "Persetujuan dicatat: %(who)s keberatan. %(note)s Penawaran tetap di tangan kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected to the offer for %(cand)s"
+msgstr "%(who)s keberatan atas penawaran untuk %(cand)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected to the offer for %(cand)s: %(note)s"
+msgstr "%(who)s keberatan atas penawaran untuk %(cand)s: %(note)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "no reason given"
+msgstr "tanpa alasan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The offer changed after its sign-off, so it is asked again on this version."
+msgstr "Penawaran berubah setelah disetujui, jadi persetujuan diminta lagi untuk versi ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent with the sign-off agreed."
+msgstr "Dikirim dengan persetujuan sudah diberikan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sent while the sign-off is open (%s). It is recorded when it comes; it never takes the offer back."
+msgstr "Dikirim saat persetujuan masih terbuka (%s). Persetujuan dicatat saat datang; tidak pernah menarik kembali penawaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "the people who sign it off"
+msgstr "orang yang menyetujuinya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: asked about an earlier version"
+msgstr "Persetujuan: diminta untuk versi sebelumnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: waiting for %s"
+msgstr "Persetujuan: menunggu %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed on an earlier version"
+msgstr "Persetujuan: disetujui untuk versi sebelumnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed by %(who)s · %(when)s"
+msgstr "Persetujuan: disetujui oleh %(who)s · %(when)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: agreed · %s"
+msgstr "Persetujuan: disetujui · %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: objected by %s"
+msgstr "Persetujuan: %s keberatan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off: objected"
+msgstr "Persetujuan: keberatan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sending it also asks for the sign-off, which is not given yet. Send anyway?"
+msgstr "Mengirimnya juga meminta persetujuan, yang belum diberikan. Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The offer changed since the sign-off, so it will be asked again. Send anyway?"
+msgstr "Penawaran berubah sejak disetujui, jadi persetujuan akan diminta lagi. Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "%(who)s objected: %(note)s. Send anyway?"
+msgstr "%(who)s keberatan: %(note)s. Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Somebody"
+msgstr "Seseorang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "Sign-off is still open (waiting for %s). Send anyway?"
+msgstr "Persetujuan masih terbuka (menunggu %s). Tetap kirim?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/signoff_advisory.py:0
+msgid "The hiring request for this role is not agreed yet (%s). That is recorded; it does not hold the offer."
+msgstr "Permintaan perekrutan untuk peran ini belum disetujui (%s). Itu dicatat; tidak menahan penawaran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_rfit.js:0
+msgid "The person you want to make an offer to. Sign-offs are recorded; they never hold the offer."
+msgstr "Orang yang ingin Anda beri penawaran. Persetujuan dicatat; tidak pernah menahan penawaran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Not yet"
+msgstr "Belum"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Send anyway"
+msgstr "Tetap kirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Sign-offs are recorded, they never hold an offer"
+msgstr "Persetujuan dicatat, tidak pernah menahan penawaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Off: an offer waits until the request and the offer are agreed."
+msgstr "Mati: penawaran menunggu sampai permintaan dan penawaran disetujui."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "why the role is needed"
+msgstr "mengapa peran ini dibutuhkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "where the role is based"
+msgstr "di mana peran ini berbasis"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "at least one interview round and what it should find out"
+msgstr "setidaknya satu putaran wawancara dan apa yang ingin diketahui"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "What should each interview round find out?"
+msgstr "Apa yang perlu diketahui di setiap putaran wawancara?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "At least one round. The recruiter arranges them; this says what each one is for."
+msgstr "Setidaknya satu putaran. Perekrut yang mengaturnya; di sini Anda menulis tujuan setiap putaran."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Anything else we should know <span class=\"pbrq-opt\">optional</span>"
+msgstr "Hal lain yang perlu kami ketahui <span class=\"pbrq-opt\">opsional</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "For example: they must speak Bahasa, or the start date cannot move."
+msgstr "Contoh: harus bisa berbahasa Indonesia, atau tanggal mulai tidak bisa diubah."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Anything else we should know:"
+msgstr "Hal lain yang perlu kami ketahui:"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Expected %(asked)s, confirmed %(base)s: over by %(over)s."
+msgstr "Diharapkan %(asked)s, dikonfirmasi %(base)s: lebih %(over)s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Expected %(asked)s, %(base)s left in the department's budget: over by %(over)s."
+msgstr "Diharapkan %(asked)s, sisa anggaran departemen %(base)s: lebih %(over)s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "No manager is recorded above %s, so only the budget people were told."
+msgstr "Tidak ada atasan yang tercatat di atas %s, jadi hanya pengawas anggaran yang diberi tahu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+#: code:addons/pb_hiring/models/cover_routing.py:0
+msgid "this country"
+msgstr "negara ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Choose a recruiter for %(role)s — no one is set for %(country)s"
+msgstr "Pilih perekrut untuk %(role)s — belum ada yang ditetapkan untuk %(country)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "The request was sent in and no hiring rule names a recruiter for %s. Put somebody on the role, and add the country to Hiring set-up so the next one lands on a desk."
+msgstr "Permintaan sudah dikirim dan tidak ada aturan perekrutan yang menunjuk perekrut untuk %s. Tetapkan seseorang untuk peran ini, dan tambahkan negaranya di Pengaturan rekrutmen agar permintaan berikutnya langsung ada yang menangani."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Sent in with no recruiter for %s. The talent lead was asked to choose one."
+msgstr "Dikirim tanpa perekrut untuk %s. Talent lead diminta memilih satu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "New hiring request: %(role)s (%(country)s)"
+msgstr "Permintaan perekrutan baru: %(role)s (%(country)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "%(who)s sent it in. %(n)s to find."
+msgstr "%(who)s mengirimnya. %(n)s yang dicari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "%(n)s %(word)s"
+msgstr "%(n)s %(word)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "person"
+msgstr "orang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "people"
+msgstr "orang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "No recruiter yet"
+msgstr "Belum ada perekrut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."
+msgstr "Tidak ada aturan perekrutan yang menunjuk perekrut untuk negara ini. Talent lead punya tugas untuk memilih satu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "A confidential role, or a quiet replacement, is never open to referrals."
+msgstr "Peran rahasia, atau pengganti diam-diam, tidak pernah dibuka untuk rujukan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "Referrals open by themselves when the job description is final."
+msgstr "Rujukan terbuka dengan sendirinya saat deskripsi pekerjaan sudah final."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "applied themselves"
+msgstr "melamar sendiri"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "%(emp)s also referred %(cand)s, who is already on this role (first: %(who)s, %(day)s)."
+msgstr "%(emp)s juga merujuk %(cand)s, yang sudah ada di peran ini (pertama: %(who)s, %(day)s)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/referral.py:0
+msgid "Later referral: %s"
+msgstr "Rujukan berikutnya: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Referred by %s (credit)"
+msgstr "Dirujuk oleh %s (kredit)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%(who)s, %(day)s"
+msgstr "%(who)s, %(day)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "also %s"
+msgstr "juga %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Moving the referral credit is for the talent lead."
+msgstr "Memindahkan kredit rujukan adalah tugas talent lead."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "That referral is no longer there."
+msgstr "Rujukan itu sudah tidak ada."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Say why the credit moves. It is kept with the candidate."
+msgstr "Sebutkan alasan kredit dipindahkan. Alasannya disimpan bersama kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s already has the credit."
+msgstr "%s sudah memegang kredit."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "Referral credit moved to %(to)s (was %(was)s) by %(by)s: %(why)s"
+msgstr "Kredit rujukan dipindahkan ke %(to)s (sebelumnya %(was)s) oleh %(by)s: %(why)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s has the referral credit now."
+msgstr "%s sekarang memegang kredit rujukan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Referral"
+msgstr "Rujukan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "1 other finalist is waiting for your decision"
+msgstr "1 finalis lain menunggu keputusan Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+msgid "%s other finalists are waiting for your decision"
+msgstr "%s finalis lain menunggu keputusan Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/rules_rfit.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Decide"
+msgstr "Putuskan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Another finalist was chosen. Keep this person for later, or close them."
+msgstr "Finalis lain sudah dipilih. Simpan orang ini untuk nanti, atau tutup."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Decide: keep for later or close."
+msgstr "Putuskan: simpan untuk nanti atau tutup."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p4.py:0
+msgid "Notes here are for you and the talent lead only."
+msgstr "Catatan di sini hanya untuk Anda dan talent lead."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "A recruiter's note can be shared with a manager or panellist"
+msgstr "Catatan perekrut dapat dibagikan dengan manajer atau pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Off: a note is read by the person who wrote it and the talent lead only."
+msgstr "Mati: catatan hanya dibaca oleh penulisnya dan talent lead."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
+msgid "Nothing written yet. What you write here is never on the timeline: only you and the talent lead read it."
+msgstr "Belum ada catatan. Yang Anda tulis di sini tidak pernah tampil di linimasa: hanya Anda dan talent lead yang membacanya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Recruiter"
+msgstr "Perekrut"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Not set — requests wait for a recruiter"
+msgstr "Belum diatur — permintaan menunggu perekrut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Talent lead"
+msgstr "Talent lead"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Not set — no lead hears of new requests"
+msgstr "Belum diatur — tidak ada lead yang tahu permintaan baru"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Stands in when the Talent lead is away"
+msgstr "Menggantikan saat Talent lead tidak ada"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Not set — cover waits while the lead is away"
+msgstr "Belum diatur — pengganti tertunda saat lead tidak ada"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Told when over budget"
+msgstr "Diberi tahu saat melebihi anggaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Not set — only the manager above hears"
+msgstr "Belum diatur — hanya atasan manajer yang diberi tahu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Signs offers"
+msgstr "Menandatangani penawaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Not set — the candidate signs alone"
+msgstr "Belum diatur — hanya kandidat yang menandatangani"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__stage_preset_id
+msgid "Stage set"
+msgstr "Set tahapan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Keep candidate data"
+msgstr "Simpan data kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "The company default"
+msgstr "Bawaan perusahaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Standard"
+msgstr "Standar"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Using the company default of %s months"
+msgstr "Memakai bawaan perusahaan: %s bulan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__budget_user_ids
+msgid "Told when a request is over budget"
+msgstr "Diberi tahu saat permintaan melebihi anggaran"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__signer_id
+msgid "Signs offers for the company"
+msgstr "Menandatangani penawaran atas nama perusahaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__tz
+msgid "Office time zone"
+msgstr "Zona waktu kantor"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "all other countries"
+msgstr "semua negara lain"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%s added. Fill the lines that are not set."
+msgstr "%s ditambahkan. Isi baris yang belum diatur."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Saved for %s."
+msgstr "Disimpan untuk %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%s is off the list. Roles there keep their recruiter."
+msgstr "%s dihapus dari daftar. Posisi di sana tetap memakai perekrutnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%s is back."
+msgstr "%s kembali."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "The recommended set is in use: %s stage rules."
+msgstr "Set yang disarankan dipakai: %s aturan tahapan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Taken back: %s stage rules. Shares decide again."
+msgstr "Dibatalkan: %s aturan tahapan. Berbagi kembali yang menentukan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "All other countries"
+msgstr "Semua negara lain"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Ready"
+msgstr "Siap"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "The countries list is for the hiring team."
+msgstr "Daftar negara untuk tim rekrutmen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%(ready)s of %(total)s ready"
+msgstr "%(ready)s dari %(total)s siap"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Not set up yet"
+msgstr "Belum diatur"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "That country is no longer on the list. Reload the page."
+msgstr "Negara itu sudah tidak ada di daftar. Muat ulang halaman."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Pick somebody."
+msgstr "Pilih seseorang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%(who)s cannot be picked: only people with a login in %(company)s can."
+msgstr "%(who)s tidak dapat dipilih: hanya orang dengan akun di %(company)s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Pick a country."
+msgstr "Pilih negara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%s already has its line. Change it there."
+msgstr "%s sudah punya barisnya. Ubah di sana."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%s is back, with the people it had before."
+msgstr "%s kembali, dengan orang-orang sebelumnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "That is not something this card can change."
+msgstr "Kartu ini tidak dapat mengubah hal itu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Shares only"
+msgstr "Hanya berbagi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Every stage already has its rule. Nothing was added."
+msgstr "Setiap tahapan sudah punya aturan. Tidak ada yang ditambahkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: code:addons/pb_hiring/static/src/js/hiring_palette.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+#: model:ir.actions.client,name:pb_hiring.action_pb_hiring_countries
+msgid "Countries"
+msgstr "Negara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Who looks after hiring in each country"
+msgstr "Siapa yang mengurus rekrutmen di tiap negara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_palette.js:0
+msgid "Who looks after hiring in each country."
+msgstr "Siapa yang mengurus rekrutmen di tiap negara."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Who sees what"
+msgstr "Siapa melihat apa"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "What a manager and a panellist see, stage by stage"
+msgstr "Apa yang dilihat manajer dan pewawancara, per tahapan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Interview steps are written by the hiring team or the manager the request was asked of."
+msgstr "Langkah wawancara ditulis oleh tim rekrutmen atau manajer yang diminta."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
+msgid "Write what the first discussion should find out."
+msgstr "Tulis apa yang perlu diketahui dari diskusi pertama."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Interview steps saved. It can be sent in now."
+msgstr "Langkah wawancara disimpan. Sekarang bisa dikirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Interview steps saved. Still to fill in: %s."
+msgstr "Langkah wawancara disimpan. Masih perlu diisi: %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Calendar connected"
+msgstr "Kalender terhubung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Calendar not connected"
+msgstr "Kalender belum terhubung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "E-signature connected"
+msgstr "Tanda tangan elektronik terhubung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "E-signature not connected"
+msgstr "Tanda tangan elektronik belum terhubung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Email sending on"
+msgstr "Pengiriman email aktif"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Email sending not set up"
+msgstr "Pengiriman email belum diatur"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "1 to fill"
+msgstr "1 perlu diisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%s to fill"
+msgstr "%s perlu diisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "A country needs a recruiter. Pick another person instead."
+msgstr "Setiap negara butuh perekrut. Pilih orang lain sebagai gantinya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Keep candidate data for between 1 and 120 months."
+msgstr "Simpan data kandidat antara 1 dan 120 bulan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Every other country needs a number of months."
+msgstr "Negara lainnya butuh jumlah bulan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "1 stage rule"
+msgstr "1 aturan tahapan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "%s stage rules"
+msgstr "%s aturan tahapan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Type the months as a number."
+msgstr "Ketik bulan sebagai angka."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "That person"
+msgstr "Orang itu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Give both away dates, or neither."
+msgstr "Isi kedua tanggal tidak ada, atau kosongkan keduanya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "The last away day comes after the first."
+msgstr "Hari terakhir harus setelah hari pertama."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "That stage set belongs to another company."
+msgstr "Set tahapan itu milik perusahaan lain."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "That time zone is not one this system knows."
+msgstr "Zona waktu itu tidak dikenal sistem."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Profile"
+msgstr "Profil"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "CV"
+msgstr "CV"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Portfolio"
+msgstr "Portofolio"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Assignment"
+msgstr "Tugas"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Other files"
+msgstr "Berkas lain"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Application answers"
+msgstr "Jawaban lamaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Scorecards"
+msgstr "Kartu penilaian"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_f2.py:0
+msgid "Expected pay"
+msgstr "Gaji yang diharapkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/cover_routing.py:0
+msgid "Nobody is set to approve cover for %s. A Talent lead can set this in Hiring set-up › Countries."
+msgstr "Belum ada yang ditetapkan untuk menyetujui pengganti di %s. Talent lead dapat mengaturnya di Pengaturan rekrutmen › Negara."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
+msgid "%(mine)s your time · %(theirs)s in %(country)s"
+msgstr "%(mine)s waktu Anda · %(theirs)s di %(country)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
+msgid "%(who)s at %(stage)s: %(parts)s"
+msgstr "%(who)s di %(stage)s: %(parts)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
+msgid "%(who)s at %(stage)s: what you share decides"
+msgstr "%(who)s di %(stage)s: tergantung yang Anda bagikan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
+msgid "Hiring set-up"
+msgstr "Pengaturan rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
+msgid "Undone straight away"
+msgstr "Langsung dibatalkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
+msgid "nothing"
+msgstr "tidak ada"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Nobody recruits in this country yet. Name them in Hiring set-up › Countries."
+msgstr "Belum ada perekrut di negara ini. Tentukan di Pengaturan rekrutmen › Negara."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Change who gets the credit"
+msgstr "Ubah siapa yang mendapat kredit"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "People"
+msgstr "Orang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Type a name…"
+msgstr "Ketik nama…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Type a name"
+msgstr "Ketik nama"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Hiring team"
+msgstr "Tim rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Nobody by that name has a login here."
+msgstr "Tidak ada orang dengan nama itu yang punya akun di sini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Change"
+msgstr "Ubah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Choose"
+msgstr "Pilih"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Add a country"
+msgstr "Tambah negara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Who looks after hiring in each country. A country is ready when every person is named."
+msgstr "Siapa yang mengurus rekrutmen di tiap negara. Sebuah negara siap jika semua orang sudah ditentukan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Country"
+msgstr "Negara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "removed earlier — it comes back with its people"
+msgstr "dihapus sebelumnya — kembali bersama orang-orangnya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Type a country…"
+msgstr "Ketik negara…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Type a country"
+msgstr "Ketik negara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Suggested"
+msgstr "Disarankan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "No country by that name. Try its usual English name."
+msgstr "Tidak ada negara dengan nama itu. Coba nama bahasa Inggrisnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Every country needs a recruiter"
+msgstr "Setiap negara butuh perekrut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "No country has a hiring team yet"
+msgstr "Belum ada negara yang punya tim rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Name who recruits and who leads hiring in each country. New requests then land on the right desk."
+msgstr "Tentukan siapa yang merekrut dan memimpin rekrutmen di tiap negara. Permintaan baru lalu sampai ke orang yang tepat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Set up %s"
+msgstr "Atur %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Away"
+msgstr "Tidak ada"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Away from"
+msgstr "Tidak ada mulai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "to"
+msgstr "sampai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Away until"
+msgstr "Tidak ada sampai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "The company list:"
+msgstr "Daftar perusahaan:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "and the company list"
+msgstr "dan daftar perusahaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Add somebody"
+msgstr "Tambah orang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Months"
+msgstr "Bulan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "months"
+msgstr "bulan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Use the company default (%s months)"
+msgstr "Pakai bawaan perusahaan (%s bulan)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "The company's own number"
+msgstr "Angka milik perusahaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "New roles only"
+msgstr "Hanya posisi baru"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Not set"
+msgstr "Belum diatur"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Candidates' interview emails use it"
+msgstr "Email wawancara kandidat memakainya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Hiring connections"
+msgstr "Koneksi rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Remove %s"
+msgstr "Hapus %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Add a line for all other countries"
+msgstr "Tambah baris untuk semua negara lain"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Use the recommended set"
+msgstr "Pakai set yang disarankan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "What a hiring manager and an interviewer see of a candidate at each stage. The hiring team always sees everything. A stage with no rule follows what you share by hand."
+msgstr "Apa yang dilihat manajer perekrutan dan pewawancara tentang kandidat di tiap tahapan. Tim rekrutmen selalu melihat semuanya. Tahapan tanpa aturan mengikuti apa yang Anda bagikan secara manual."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Stage"
+msgstr "Tahapan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Hiring manager"
+msgstr "Manajer perekrutan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Interviewer"
+msgstr "Pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "What you share"
+msgstr "Yang Anda bagikan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "The recommended set: from Hiring manager review on, the hiring manager sees the profile, CV, portfolio, assignment, answers, scorecards and expected pay. Interviewers see the profile, CV, portfolio, assignment and answers while they interview — never the expected pay or other people's scorecards."
+msgstr "Set yang disarankan: sejak tinjauan manajer perekrutan, manajer perekrutan melihat profil, CV, portofolio, tugas, jawaban, kartu penilaian, dan gaji yang diharapkan. Pewawancara melihat profil, CV, portofolio, tugas, dan jawaban selama wawancara — tidak pernah gaji yang diharapkan atau kartu penilaian orang lain."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Plus %s rules for named groups. See Change."
+msgstr "Ditambah %s aturan untuk grup tertentu. Lihat Ubah."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Signs for the company:"
+msgstr "Menandatangani atas nama perusahaan:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Signs for the company: nobody set — the candidate signs alone"
+msgstr "Menandatangani atas nama perusahaan: belum ada — hanya kandidat yang menandatangani"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Add interview steps"
+msgstr "Tambah langkah wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "What should each discussion find out? The first one is enough to send it in."
+msgstr "Apa yang perlu diketahui dari tiap diskusi? Yang pertama sudah cukup untuk mengirimnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Discussion 1"
+msgstr "Diskusi 1"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Discussion 2"
+msgstr "Diskusi 2"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Discussion 3"
+msgstr "Diskusi 3"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "For example: can they run a territory on their own?"
+msgstr "Contoh: apakah mereka bisa mengelola wilayah sendiri?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Save the steps"
+msgstr "Simpan langkah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Ctrl + Enter saves"
+msgstr "Ctrl + Enter untuk menyimpan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Who gets the referral credit?"
+msgstr "Siapa yang mendapat kredit referensi?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Pick one. Say why — it stays on the candidate's story."
+msgstr "Pilih satu. Jelaskan alasannya — tersimpan di riwayat kandidat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Referrals"
+msgstr "Referensi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Has the credit"
+msgstr "Mendapat kredit"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Later claim"
+msgstr "Klaim belakangan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Why the credit moves"
+msgstr "Alasan kredit dipindah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "For example: introduced them a month earlier"
+msgstr "Contoh: memperkenalkan mereka sebulan lebih awal"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Ctrl + Enter saves. Esc leaves it as it is."
+msgstr "Ctrl + Enter untuk menyimpan. Esc membiarkannya tetap."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Save"
+msgstr "Simpan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Clear %s"
+msgstr "Hapus %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Recruiter: %s"
+msgstr "Perekrut: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Talent lead: %s"
+msgstr "Talent lead: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+msgid "Stop telling %s"
+msgstr "Berhenti memberi tahu %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A role is yours to recruit"
+msgstr "Posisi yang menjadi tugas rekrutmen Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Please complete the hiring request"
+msgstr "Mohon lengkapi permintaan rekrutmen"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A hiring request was sent in"
+msgstr "Permintaan rekrutmen sudah dikirim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A hiring request is agreed"
+msgstr "Permintaan rekrutmen disetujui"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A request is over budget"
+msgstr "Permintaan melebihi anggaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Somebody put a name forward"
+msgstr "Seseorang direkomendasikan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A role is open to referrals"
+msgstr "Posisi terbuka untuk rekomendasi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "You are on an interview panel"
+msgstr "Anda masuk panel wawancara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "An interview is in the diary"
+msgstr "Wawancara sudah terjadwal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "What did you think"
+msgstr "Bagaimana pendapat Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "An opinion is late"
+msgstr "Pendapat terlambat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "An opinion is late (talent lead)"
+msgstr "Pendapat terlambat (talent lead)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A panellist cannot be reminded"
+msgstr "Pewawancara tidak bisa diingatkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Papers still missing after the deadline"
+msgstr "Dokumen masih kurang setelah batas waktu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "The candidate has answered the offer"
+msgstr "Kandidat sudah menjawab penawaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "An offer is signed"
+msgstr "Penawaran sudah ditandatangani"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Name a buddy for a new joiner"
+msgstr "Tunjuk buddy untuk karyawan baru"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A week before somebody joins"
+msgstr "Seminggu sebelum seseorang bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Somebody is joining"
+msgstr "Seseorang bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "You were given access to a candidate"
+msgstr "Anda diberi akses ke seorang kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A role for an agency"
+msgstr "Posisi untuk agensi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a role lands on a recruiter’s desk."
+msgstr "Saat sebuah posisi diserahkan ke perekrut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a manager is asked for the hiring request, and each reminder."
+msgstr "Saat manajer diminta membuat permintaan rekrutmen, dan setiap pengingat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the manager sends the request in."
+msgstr "Saat manajer mengirim permintaan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the request is agreed."
+msgstr "Saat permintaan disetujui."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a request asks for more than the budget, once per figure."
+msgstr "Saat permintaan melebihi anggaran, sekali untuk setiap angka."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a colleague refers somebody for a role."
+msgstr "Saat rekan kerja merekomendasikan seseorang untuk sebuah posisi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a role opens to referrals (a switch)."
+msgstr "Saat posisi terbuka untuk rekomendasi (ada sakelarnya)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When an interview is arranged, to each panellist, with their scorecard link."
+msgstr "Saat wawancara dijadwalkan, ke setiap pewawancara, dengan tautan kartu penilaiannya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When an interview is arranged, to the recruiter."
+msgstr "Saat wawancara dijadwalkan, ke perekrut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When an interview ends, to each panellist."
+msgstr "Saat wawancara selesai, ke setiap pewawancara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Once a day while a panellist’s opinion is late."
+msgstr "Sekali sehari selama pendapat pewawancara terlambat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a late opinion has been chased and is still missing."
+msgstr "Saat pendapat yang terlambat sudah diingatkan tetapi masih belum ada."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a late panellist has no email address, once per interview."
+msgstr "Saat pewawancara yang terlambat tidak punya email, sekali per wawancara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a candidate’s papers are late, to the talent lead."
+msgstr "Saat dokumen kandidat terlambat, ke talent lead."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the candidate accepts or turns the offer down."
+msgstr "Saat kandidat menerima atau menolak penawaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the signed offer is recorded."
+msgstr "Saat penawaran yang ditandatangani dicatat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When the manager is asked to name a buddy."
+msgstr "Saat manajer diminta menunjuk buddy."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A week before the joining date: still on?"
+msgstr "Seminggu sebelum tanggal bergabung: masih sesuai?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When somebody is confirmed as joined, to their manager."
+msgstr "Saat seseorang dipastikan sudah bergabung, ke manajernya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a recruiter shares parts of a candidate with a colleague."
+msgstr "Saat perekrut membagikan sebagian data kandidat ke rekan kerja."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who reads it"
+msgstr "pembaca"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the candidate"
+msgstr "kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the department"
+msgstr "bagian"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "how many"
+msgstr "jumlah"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "wanted by"
+msgstr "dibutuhkan paling lambat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who it is for"
+msgstr "untuk siapa"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who asked"
+msgstr "yang meminta"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the message with the ask"
+msgstr "pesan permintaan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "reminder number (subject)"
+msgstr "nomor pengingat (subjek)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the reminder line"
+msgstr "baris pengingat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who sent it in"
+msgstr "yang mengirimkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the budget line"
+msgstr "baris anggaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the amount asked for"
+msgstr "jumlah yang diminta"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the budget"
+msgstr "anggaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "what the budget is"
+msgstr "jenis anggaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "over by"
+msgstr "kelebihan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the currency"
+msgstr "mata uang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who else was told"
+msgstr "siapa lagi yang diberi tahu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the recruiter"
+msgstr "perekrut"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who referred them"
+msgstr "yang merekomendasikan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "their note"
+msgstr "catatan mereka"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the agenda"
+msgstr "agenda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the round"
+msgstr "putaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the panellist"
+msgstr "pewawancara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "their answer"
+msgstr "jawaban mereka"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "their comment"
+msgstr "komentar mereka"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "who shared it"
+msgstr "yang membagikan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "what they can see"
+msgstr "yang bisa mereka lihat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the role"
+msgstr "posisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "your company name"
+msgstr "nama perusahaan Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the date and time"
+msgstr "tanggal dan jam"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the place or the video link"
+msgstr "tempat atau tautan video"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the video link"
+msgstr "tautan video"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the date"
+msgstr "tanggal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "what happens next"
+msgstr "langkah berikutnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "the joining date"
+msgstr "tanggal bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "This screen is for the hiring team."
+msgstr "Layar ini untuk tim rekrutmen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "%(n)s candidate emails, %(s)s to your own people, in every language."
+msgstr "%(n)s email ke kandidat, %(s)s ke orang Anda sendiri, dalam semua bahasa."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "%(n)s candidate emails, %(s)s to your own people · %(m)s language versions missing"
+msgstr "%(n)s email ke kandidat, %(s)s ke orang Anda sendiri · %(m)s versi bahasa belum ada"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "The email needs a subject and some words."
+msgstr "Email perlu subjek dan isi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "Nobody can remind %s"
+msgstr "Tidak ada yang bisa mengingatkan %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "%(who)s interviewed %(candidate)s and has no email address, so no reminder can reach them. Ask them in person, or add their work email on their employee record. You can also enter the opinion for them."
+msgstr "%(who)s sudah mewawancarai %(candidate)s tetapi tidak punya alamat email, jadi pengingat tidak bisa sampai. Tanyakan langsung, atau tambahkan email kerja di data karyawannya. Anda juga bisa memasukkan pendapat itu atas namanya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__audience__candidate
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "To candidates"
+msgstr "Ke kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__audience__staff
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "To your own people"
+msgstr "Ke orang Anda sendiri"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_template__audience
+msgid "Goes to"
+msgstr "Dikirim ke"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__pb_noemail_told_at
+msgid "Talent lead told: a panellist has no email"
+msgstr "Talent lead diberi tahu: pewawancara tidak punya email"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__none
+msgid "Not asked yet"
+msgstr "Belum ditanyakan"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__waiting
+msgid "Waiting"
+msgstr "Menunggu"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__agreed
+msgid "Agreed"
+msgstr "Disetujui"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__objected
+msgid "Objected"
+msgstr "Keberatan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__signoff_state
+msgid "Sign-off"
+msgstr "Persetujuan"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__received
+msgid "Received"
+msgstr "Diterima"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__in_progress
+msgid "Being looked at"
+msgstr "Sedang ditinjau"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__hired
+msgid "Joined us"
+msgstr "Sudah bergabung"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__not_this_time
+msgid "Not this time"
+msgstr "Belum untuk kali ini"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__later_claim
+msgid "Already put forward — recorded"
+msgstr "Sudah direkomendasikan sebelumnya — tercatat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p8.js:0
+msgid "No %s version yet — English is sent"
+msgstr "Belum ada versi %s — versi bahasa Inggris yang dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "emails"
+msgstr "email"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Every email Hiring sends, in the reader's own language: candidates get the one they applied in, your own people the one on their login. Click an email to change its words in"
+msgstr "Setiap email dari Rekrutmen memakai bahasa pembacanya: kandidat menerima bahasa yang mereka pakai saat melamar, orang Anda sendiri menerima bahasa di akun mereka. Klik sebuah email untuk mengubah isinya dalam"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid ". A missing language sends English."
+msgstr ". Bahasa yang belum ada dikirim dalam bahasa Inggris."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Nothing to a candidate is sent until \"Email candidates from here\" is on, under Switches."
+msgstr "Tidak ada yang dikirim ke kandidat sampai \"Kirim email ke kandidat dari sini\" dinyalakan di bagian Sakelar."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "To agencies"
+msgstr "Ke agensi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "· English · the administrator's"
+msgstr "· Bahasa Inggris · dikelola administrator"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "version yet, so these colleagues get the English one. Write it here and press Save."
+msgstr "— belum ada versinya, jadi rekan-rekan ini menerima versi bahasa Inggris. Tulis di sini lalu tekan Simpan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "As your colleague gets it"
+msgstr "Seperti yang diterima rekan Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A new role for your team"
+msgstr "Posisi baru untuk tim Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When a role lands on a recruiter’s desk, to the talent lead — once per role."
+msgstr "Saat sebuah posisi diserahkan ke perekrut, kepada talent lead — sekali per posisi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "A role is filled"
+msgstr "Sebuah posisi sudah terisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "When everybody a role asked for has joined."
+msgstr "Saat semua orang yang dibutuhkan sebuah posisi sudah bergabung."

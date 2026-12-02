@@ -204,6 +204,10 @@ class TestOpening(HiringCase):
         req = self._requisition(role_type='new_role')
         req._chain_state_write('open')
         req._on_opened()
+        # RFIT F1 (RF-D6): open AND a final job description.
+        self.assertFalse(req.referral_open)
+        self.env['pb.hiring.jd'].sudo().create({
+            'requisition_id': req.id, 'body': '<p>The job.</p>'}).action_make_final()
         self.assertTrue(req.referral_open)
 
     def test_the_country_rule_names_the_recruiter(self):
@@ -302,6 +306,9 @@ class TestReferrals(HiringCase):
         req = self._requisition()
         req._chain_state_write('open')
         req._on_opened()
+        # RFIT F1 (RF-D6): referrals open on the final job description.
+        self.env['pb.hiring.jd'].sudo().create({
+            'requisition_id': req.id, 'body': '<p>The job.</p>'}).action_make_final()
         return req
 
     def test_a_referral_becomes_a_real_candidate_tagged_referral(self):

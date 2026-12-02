@@ -68,8 +68,20 @@ P_CHASE_EVERY_HOURS = 'pb_hiring.chase_every_hours'
 #: Days late after which the reminders stop (the Talent lead was told long
 #: before; a fortnight-old opinion is a conversation, not an email).
 P_CHASE_STOP_DAYS = 'pb_hiring.chase_stop_days'
+# RFIT F1 (RF-D1): a candidate is not moved FORWARD while an interview of
+# theirs is still "Arranged" after its end time. ON by default.
+P_INTERVIEW_LOCK = 'pb_hiring.interview_lock'
+# RFIT F1 (RF-D2): ON = sign-offs are recorded and never hold an offer (no
+# request state and no offer state stops Send). OFF keeps RC-D5.
+P_SIGNOFF_ADVISORY = 'pb_hiring.signoff_advisory'
+# RFIT F1 (RF-D10): OFF = a recruiter's private note is for its author and
+# the talent lead only; shares are ignored (never deleted).
+P_NOTE_SHARING = 'pb_hiring.note_sharing'
 
 DEFAULTS = {
+    P_INTERVIEW_LOCK: '1',
+    P_SIGNOFF_ADVISORY: '0',
+    P_NOTE_SHARING: '1',
     # RECRUIT P6: the ageing report's "stalled" line and the week-before mail.
     'pb_hiring.stalled_days': '14',
     'pb_hiring.week_before_days': '7',
@@ -219,6 +231,8 @@ REFERRAL_STATES = [
     ('in_progress', 'Being looked at'),
     ('hired', 'Joined us'),
     ('not_this_time', 'Not this time'),
+    # RFIT F1 (RF-D6): already on the role when this referral came in.
+    ('later_claim', 'Already put forward — recorded'),
 ]
 
 POSTING_STATES = [
@@ -550,6 +564,12 @@ def flag(env, key, default=None):
     raw = env['ir.config_parameter'].sudo().get_param(
         key, DEFAULTS.get(key) if default is None else default)
     return str(raw).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def advisory(env):
+    """RF-D2: are sign-offs advisory on this database (they never hold an
+    offer)? One helper so every gate asks the same question."""
+    return flag(env, P_SIGNOFF_ADVISORY)
 
 
 def text(env, key, default=''):

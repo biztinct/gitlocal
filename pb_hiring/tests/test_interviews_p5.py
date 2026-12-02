@@ -20,6 +20,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .test_interviews import InterviewCase
+from ..models.interview_lock import lock_skipped
 
 MEET = 'https://meet.google.com/abc-defg-hij'
 
@@ -234,7 +235,10 @@ class TestRecruitInterviewsP5(InterviewCase):
 
         self.applicant.write({'stage_id': self.Stage._pb_stage('cv_reject').id})
         self.assertEqual(again(), 2, 'chased a closed candidate')
-        self.applicant.write({'stage_id': self.Stage._pb_stage('discussion_1').id})
+        # RFIT F1: back into the pipeline with the interview still Arranged
+        # is a forward move the lock refuses; this test is about the chase.
+        with lock_skipped():
+            self.applicant.write({'stage_id': self.Stage._pb_stage('discussion_1').id})
         self.assertEqual(again(), 3)
         self.assertEqual(rows[0].reminder_count, old, 'chased an answered opinion')
         interview.sudo().write({'state': 'cancelled'})

@@ -316,6 +316,17 @@ class HiringRequestP3(models.Model):
         ondelete='set null')
     sent_in_by_id = fields.Many2one('res.users', string='Sent in by',
                                     copy=False, ondelete='set null')
+    # RFIT F1 (RF-D5): when this send-in was handed to the country's team.
+    # Cleared by every send-in, so a request sent in again after "not
+    # approved" is handed over again, and a repeated call is not.
+    handed_on = fields.Datetime(string='Handed to the country team on',
+                                copy=False, readonly=True)
+    # RFIT F4: who has had "a role is yours to recruit" (r<uid>) and "a new
+    # role for your team" (l<uid>) on this role, so the role's three moments
+    # (named at creation, sent in, opened) tell each person ONCE. Found in
+    # the F4 walk: the talent lead had the same email three times per role.
+    pb_told = fields.Char(string='Told about this role', copy=False,
+                          readonly=True)
     agreed_on = fields.Datetime(string='Agreed on', copy=False)
     not_approved_reason = fields.Text(string='Why it was not approved',
                                       copy=False)
@@ -433,11 +444,10 @@ class HiringRequestP3(models.Model):
                 "This role is %s. Open it again first.",
                 dict(self._fields['state'].selection).get(self.state)))
         self._chain_state_write('open')
+        # RFIT F1 (RF-D6): `_on_opened` opens referrals when the advert is
+        # final, and that is where employees are told (once per role).
         self._on_opened()
         self._log_role(_("Open for candidates."))
-        if self.referral_open:
-            self._leg('the referral announcement for %s' % self.name,
-                      self._announce_referrals)
         return True
 
     def _announce_referrals(self):
@@ -445,8 +455,11 @@ class HiringRequestP3(models.Model):
         who can open the referral page, capped, queued, counted."""
         self.ensure_one()
         if not flag(self.env, P_REFERRAL_ANNOUNCE) or self.is_confidential \
-                or not self.referral_open:
+                or not self.referral_open or self.sudo().referral_announced_on:
             return 0
+        # RFIT F1 (RF-D6): once per role, whatever opens it again later.
+        self.sudo().with_context(tracking_disable=True).write(
+            {'referral_announced_on': fields.Datetime.now()})
         cap = max(1, number(self.env, P_REMINDER_CAP, 400))
         employees = self.env['hr.employee'].sudo().search([
             ('company_id', '=', self.company_id.id),
@@ -682,44 +695,58 @@ class HiringRequestP3(models.Model):
     # =====================================================================
     #  The request page (what the manager fills in)
     # =====================================================================
-    def _page_questions(self):
-        """The nine things a request answers, and whether each is answered."""
+    def _request_checklist(self):
+        """THE ONE LIST a request answers (RFIT F1, REC-009/034).
+
+        The manager's page counts its questions from it and the send-in
+        validator names what is missing from it, so the two cannot drift:
+        `[(key, answered, missing words)]`, where the words are empty when
+        the question is answered or optional (the level).
+        """
         self.ensure_one()
         rec = self.sudo()
-        return [
-            ('role', bool(rec.title and rec.department_id and rec.country_id)),
-            ('why', bool(rec.role_type)),
-            ('headcount', bool(rec.headcount and rec.headcount >= 1)),
-            ('city', bool((rec.location or '').strip())),
-            ('reports_to', bool(rec.reporting_manager_id)),
-            ('level', bool((rec.pb_role_level or '').strip())),
-            ('needs', bool((rec.requirements or '').strip() or rec.pb_jd_file)),
-            ('budget', bool(rec.budget_cost and rec.budget_cost > 0)),
-            ('close_by', bool(rec.pb_target_close_date)),
-        ]
+        out = []
+
+        def add(key, ok, words, required=True):
+            ok = bool(ok)
+            out.append((key, ok, [] if ok or not required else list(words)))
+
+        role = []
+        if not (rec.title or '').strip():
+            role.append(_("the role's name"))
+        if not rec.department_id:
+            role.append(_('the department'))
+        if not rec.country_id:
+            role.append(_('the country'))
+        add('role', not role, role)
+        add('why', rec.role_type, [_('why the role is needed')])
+        add('headcount', rec.headcount and rec.headcount >= 1,
+            [_('how many people')])
+        add('city', (rec.location or '').strip(),
+            [_('where the role is based')])
+        add('reports_to', rec.reporting_manager_id,
+            [_('who they would report to')])
+        add('level', (rec.pb_role_level or '').strip(), [], required=False)
+        add('needs', (rec.requirements or '').strip() or rec.pb_jd_file,
+            [_('what the person needs to be able to do (or a job '
+               'description file)')])
+        add('budget', rec.budget_cost and rec.budget_cost > 0,
+            [_('the expected budget')])
+        add('close_by', rec.pb_target_close_date,
+            [_('the date you want the role filled by')])
+        add('rounds', rec.step_ids,
+            [_('at least one interview round and what it should find out')])
+        return out
+
+    def _page_questions(self):
+        """The questions a request answers, and whether each is answered."""
+        self.ensure_one()
+        return [(key, ok) for key, ok, _words in self._request_checklist()]
 
     def _missing_for_send_in(self):
         self.ensure_one()
-        rec = self.sudo()
-        names = []
-        if not (rec.title or '').strip():
-            names.append(_("the role's name"))
-        if not rec.department_id:
-            names.append(_('the department'))
-        if not rec.country_id:
-            names.append(_('the country'))
-        if not rec.headcount or rec.headcount < 1:
-            names.append(_('how many people'))
-        if not rec.reporting_manager_id:
-            names.append(_('who they would report to'))
-        if not (rec.budget_cost and rec.budget_cost > 0):
-            names.append(_('the expected budget'))
-        if not rec.pb_target_close_date:
-            names.append(_('the date you want the role filled by'))
-        if not ((rec.requirements or '').strip() or rec.pb_jd_file):
-            names.append(_('what the person needs to be able to do (or a '
-                           'job description file)'))
-        return names
+        return [w for _key, _ok, words in self._request_checklist()
+                for w in words]
 
     def _page_save(self, values):
         """Autosave from the manager's page: whitelisted fields only, typed
@@ -852,6 +879,7 @@ class HiringRequestP3(models.Model):
             'sent_in_by_id': self.env.uid,
             'requested_by_id': rec.requested_by_id.id or manager.id or False,
             'not_approved_reason': False,
+            'handed_on': False,
         })
         self._refresh_budget(silent=True)
         if self._engine_managed():
@@ -860,9 +888,8 @@ class HiringRequestP3(models.Model):
             self._request_write('sent_in')
             self._after_approval_transition('sent_in')
         # Paperwork, each in its own savepoint.
-        self._leg('the recruiter on send-in', lambda: self._assign_recruiter(
-            tell=True))
-        self._leg('the sent-in email', self._tell_recruiter_sent_in)
+        # RFIT F1 (RF-D5): the country's recruiter and talent lead, once.
+        self._leg('the country hand-off', self._hand_to_country_team)
         self._leg('the budget flag at send-in', self._flag_budget)
         self._log_role(self._send_in_summary(manager))
         return True
@@ -891,6 +918,92 @@ class HiringRequestP3(models.Model):
                  "wanted by %(when)s.", head=head, n=rec.headcount or 1,
                  title=rec.title or '', money=money,
                  when=rec.pb_target_close_date or '')
+
+    def _hand_to_country_team(self):
+        """RFIT F1 (REC-011, RF-D5): one hand-off per send-in.
+
+        The country's rule names the recruiter (written only when the role
+        has none) and the talent lead. Both get a to-do ALWAYS — the recruiter
+        unless they sent it in themselves, the lead even then — and the
+        existing emails go only while hiring emails are on. The legacy
+        "recruiter's manager" stands in only where the rule names no lead.
+        No rule and no recruiter: nobody is written onto the role, and every
+        talent lead gets one to-do to choose somebody.
+        """
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.handed_on:
+            return False
+        rule = self._apply_country_rule()
+        country = (rec.country_id or rec.company_id.country_id).name \
+            or _('this country')
+        sender = self.env.user
+        told = self.env['res.users']
+        mails = flag(self.env, P_NOTIFY_MAIL)
+        if not rec.recruiter_id:
+            summary = _("Choose a recruiter for %(role)s — no one is set for "
+                        "%(country)s", role=rec.title or '', country=country)
+            note = _("The request was sent in and no hiring rule names a "
+                     "recruiter for %s. Put somebody on the role, and add the "
+                     "country to Hiring set-up so the next one lands on a "
+                     "desk.", country)
+            for user in self._talent_leads():
+                if _todo(self, user, summary, note):
+                    told |= user
+            self._log_role(_("Sent in with no recruiter for %s. The talent "
+                             "lead was asked to choose one.", country))
+        else:
+            summary = _("New hiring request: %(role)s (%(country)s)",
+                        role=rec.title or '', country=country)
+            note = _("%(who)s sent it in. %(n)s to find.",
+                     who=sender.name or '',
+                     n=_('%(n)s %(word)s', n=rec.headcount or 1,
+                         word=counted(rec.headcount or 1, _('person'),
+                                      _('people'))))
+            recruiter = rec.recruiter_id
+            if recruiter != sender:
+                _todo(self, recruiter, summary, note)
+                told |= recruiter
+                if mails:
+                    self._leg('the sent-in email', self._tell_recruiter_sent_in)
+            lead = rule.ta_lead_id if rule else self.env['res.users']
+            if not lead:
+                lead = (rule.recruiter_manager_id if rule else False) \
+                    or rec.recruiter_manager_id
+            if lead and lead not in told:
+                _todo(self, lead, summary, note)
+                told |= lead
+                # RFIT F4: the email once per role (the to-do stays once per
+                # send-in); "not approved" forgets it, so a request sent in
+                # again tells the lead again.
+                if mails and lead.email and not self._pb_was_told('l', lead):
+                    self._leg('the sent-in email to the lead', lambda: _mail(
+                        self, 'pb_hiring.mail_template_requisition_recruiter_manager',
+                        _email_of(lead)))
+                    self._pb_mark_told('l', lead)
+        rec.with_context(tracking_disable=True).write(
+            {'handed_on': fields.Datetime.now()})
+        return told
+
+    # ------------------------------------------- RFIT F4: told once per role
+    def _pb_told_set(self):
+        return {t for t in (self.sudo().pb_told or '').split(',') if t}
+
+    def _pb_was_told(self, kind, user):
+        self.ensure_one()
+        return '%s%s' % (kind, user.id) in self._pb_told_set()
+
+    def _pb_mark_told(self, kind, user):
+        self.ensure_one()
+        told = self._pb_told_set() | {'%s%s' % (kind, user.id)}
+        self.sudo().with_context(tracking_disable=True).write(
+            {'pb_told': ','.join(sorted(told))})
+
+    def _pb_forget_told(self, kind):
+        self.ensure_one()
+        told = {t for t in self._pb_told_set() if not t.startswith(kind)}
+        self.sudo().with_context(tracking_disable=True).write(
+            {'pb_told': ','.join(sorted(told)) or False})
 
     def _tell_recruiter_sent_in(self):
         self.ensure_one()
@@ -978,6 +1091,7 @@ class HiringRequestP3(models.Model):
 
     def _on_request_declined(self):
         self.ensure_one()
+        self._pb_forget_told('l')       # RFIT F4: a new send-in tells again
         self._log_role(_("The request was not approved. %s",
                          self.not_approved_reason or ''))
         user = self.recruiter_id
@@ -1021,8 +1135,50 @@ class HiringRequestP3(models.Model):
             asked=self._money(asked, cur), conf=self._money(confirmed, cur))
 
     def _budget_people(self):
+        """Who over budget tells (RFIT F1, RF-D4): the company's budget
+        people AND the hiring manager's own manager, de-duplicated."""
+        people = self.company_id.sudo().pb_budget_flag_user_ids.filtered(
+            lambda u: u.active)
+        return people | self._budget_manager_above()
+
+    def _budget_named(self):
+        """The people NAMED to be told (not the manager above, who is found):
+        the company's list. RFIT F2 adds the role country's own list."""
         return self.company_id.sudo().pb_budget_flag_user_ids.filtered(
             lambda u: u.active)
+
+    def _budget_hiring_manager(self):
+        """The manager the request was asked of, else who it is for."""
+        self.ensure_one()
+        rec = self.sudo()
+        return rec.asked_employee_id or rec.requested_by_id
+
+    def _budget_manager_above(self):
+        """The hiring manager's own manager's login — internal, active and
+        allowed into this company — or nobody."""
+        self.ensure_one()
+        rec = self.sudo()
+        hm = rec._budget_hiring_manager()
+        user = hm.parent_id.user_id if hm else self.env['res.users']
+        if user and user.active and not user.share \
+                and rec.company_id in user.company_ids:
+            return user
+        return self.env['res.users']
+
+    def _budget_figures_line(self):
+        """Expected, the figure it is compared with, and the excess — each
+        with its currency (RFIT F1, D)."""
+        self.ensure_one()
+        rec = self.sudo()
+        cur = rec.budget_currency_id or rec.currency_id
+        values = {'asked': self._money(rec.budget_cost, rec.currency_id),
+                  'base': self._money(rec.budget_remaining, cur),
+                  'over': self._money(rec.budget_over_by, cur)}
+        if rec.budget_confirmed and rec.budget_cost > rec.budget_confirmed:
+            return _("Expected %(asked)s, confirmed %(base)s: over by "
+                     "%(over)s.", **values)
+        return _("Expected %(asked)s, %(base)s left in the department's "
+                 "budget: over by %(over)s.", **values)
 
     def _flag_budget(self):
         """Over budget TELLS the budget-flag people, once per change of the
@@ -1039,8 +1195,16 @@ class HiringRequestP3(models.Model):
             {'budget_flag_sig': sig,
              'budget_flagged_on': fields.Datetime.now()})
         people = self._budget_people()
+        named = self._budget_named()
         summary = _('Over budget: %s', rec.title or '')
-        if not people:
+        figures = self._budget_figures_line()
+        hm = self._budget_hiring_manager()
+        if not self._budget_manager_above():
+            # RF-D4: never raise — say once who could not be told.
+            self._log_role(_(
+                "No manager is recorded above %s, so only the budget people "
+                "were told.", (hm.name if hm else '') or _('the hiring manager')))
+        if not named:
             self._log_role(_(
                 "Over budget. Nobody is set to be told about over-budget "
                 "requests, so the Head of hiring was given a to-do. Name the "
@@ -1052,20 +1216,21 @@ class HiringRequestP3(models.Model):
                 _todo(self, user, summary, _(
                     "%(note)s Nobody is named to be told about over-budget "
                     "requests. Name them in Hiring set-up → Who does what.",
-                    note=rec.budget_note or ''))
-            return True
+                    note=figures))
+            if not people:
+                return True
         for user in people:
             self._leg('the budget email to %s' % user.login,
                       lambda u=user: _mail(
                           self, 'pb_hiring.mail_template_budget_flag',
                           _email_of(u)))
             self._leg('the budget to-do for %s' % user.login,
-                      lambda u=user: _todo(self, u, summary,
-                                           rec.budget_note or ''))
+                      lambda u=user: _todo(self, u, summary, '%s %s' % (
+                          figures, rec.budget_note or '')))
         self._log_role(_("Over budget. %(who)s %(verb)s told. %(note)s",
                          who=', '.join(people.mapped('name')),
                          verb=counted(len(people), _('was'), _('were')),
-                         note=rec.budget_note or ''))
+                         note=figures))
         return True
 
     def _page_budget_note(self):

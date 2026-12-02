@@ -63,8 +63,8 @@
               <button t-if="state.canRecruit" class="pbim-btn ghost" t-on-click="() =&gt; this.act('run_automation', {})" title="Remind people about adverts waiting to be agreed and roles nobody is recruiting. The system also does this by itself every night.">
                 <t t-out="ic('zap',15)"/> Send today's reminders
               </button>
-              <button t-if="state.canAdmin" class="pbim-btn ghost" t-on-click="() =&gt; this.act('open_rules', {}, { reload: false })">
-                <t t-out="ic('globe',15)"/> Hiring rules
+              <button t-if="state.canSetup" class="pbim-btn ghost" t-on-click="() =&gt; this.act('open_rules', {}, { reload: false })">
+                <t t-out="ic('globe',15)"/> Countries
               </button>
               <button t-if="state.canRecruit" class="pbim-btn ghost" t-on-click="startCover" title="Ask a colleague to pick up your roles while you are away">
                 <t t-out="ic('userCheck',15)"/> Cover for me
@@ -294,6 +294,9 @@
                   <t t-esc="row.request_label"/><t t-if="row.reminded_ago"> · <t t-esc="row.reminded_ago"/></t>
                 </span>
                 <span t-if="row.is_confidential" class="pbim-badge pbhr-reqchip is-rose"><t t-out="ic('eyeOff',12)"/> Confidential</span>
+                <!-- RFIT F1 (RF-D5): sent in, and no rule named a recruiter -->
+                <button t-if="row.no_recruiter and state.canSetup" type="button" class="pbim-badge pbhr-reqchip is-amber pbhr-f2-chipbtn" title="Nobody recruits in this country yet. Name them in Hiring set-up › Countries." t-on-click.stop="() =&gt; this.f2OpenCountries(row.country_id)"><t t-out="ic('userX',12)"/> No recruiter yet</button>
+                <span t-elif="row.no_recruiter" class="pbim-badge pbhr-reqchip is-amber" title="No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."><t t-out="ic('userX',12)"/> No recruiter yet</span>
                 <span class="pbim-badge pbhr-budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
                   <t t-out="ic(budgetIcon(row.budget_status),13)"/>
                   <t t-if="row.budget_status === 'over' and !row.money_locked">
@@ -1023,6 +1026,8 @@
       <t t-call="pb_hiring.P5Overlays"/>
       <t t-call="pb_hiring.P6Overlays"/>
       <t t-call="pb_hiring.P7Overlays"/>
+      <t t-call="pb_hiring.RF1Overlays"/>
+      <t t-call="pb_hiring.F2Overlays"/>
     </div>
   </t>
   <!-- ====================================================================
@@ -1227,7 +1232,7 @@
                         </div>
                         <div t-if="offer.money_locked" class="pbhr-line-amt"><t t-out="ic('lock',12)"/></div>
                         <div t-else="" class="pbhr-line-amt" t-esc="money(ol.amount, offer.currency)"/>
-                        <div class="pbhr-line-btns" t-if="state.canRecruit and offer.state === 'draft'">
+                        <div class="pbhr-line-btns" t-if="state.canRecruit and rfLinesOpen(offer)">
                           <button class="pbhr-dot" t-on-click="() =&gt; this.startLine(ol)" title="Change it">
                             <t t-out="ic('pencil',14)"/>
                           </button>
@@ -1241,17 +1246,28 @@
                       </div>
                     </div>
 
+                    <!-- RFIT F2 (RF-D12): who signs for the company -->
+                    <t t-call="pb_hiring.F2OfferSigner"/>
                     <!-- RECRUIT P3: the one hard rule, said before it is hit -->
                     <div t-if="journey.offer_block_reason and !['sent', 'accepted', 'signed', 'joined', 'dropped'].includes(offer.state)" class="pbhr-p3-rule">
                       <t t-out="ic('lock',15)"/>
                       <span><b>Sending waits for the request.</b> <t t-esc="journey.offer_block_reason"/></span>
+                    </div>
+                    <!-- RFIT F1 (RF-D2): sign-offs recorded, never holding the offer -->
+                    <div t-if="offer.advisory and offer.signoff and offer.signoff.label" class="pbhr-rf-signoff-row">
+                      <span class="pbhr-rf-signoff" t-att-class="'is-' + offer.signoff.tone"><t t-out="ic(offer.signoff.tone === 'agreed' ? 'checkCheck' : (offer.signoff.tone === 'objected' ? 'alert' : 'hourglass'),13)"/> <t t-esc="offer.signoff.label"/></span>
+                      <span t-if="offer.signoff.note" class="pbhr-rf-signoff-note" t-esc="offer.signoff.note"/>
+                    </div>
+                    <div t-if="offer.advisory and journey.offer_signoff_note and !['sent', 'accepted', 'signed', 'joined', 'dropped'].includes(offer.state)" class="pbhr-p3-rule is-info">
+                      <t t-out="ic('info',15)"/>
+                      <span t-esc="journey.offer_signoff_note"/>
                     </div>
                     <div t-if="offer.state === 'hr_ok' and !offer.documents_ready and !journey.offer_block_reason" class="pbhr-p3-rule is-info">
                       <t t-out="ic('paperclip',15)"/>
                       <span><t t-esc="offer.documents_why"/> The papers never hold the offer up.</span>
                     </div>
                     <div class="pbhr-panel-foot">
-                      <button t-if="state.canRecruit and offer.state === 'draft'" class="pbim-btn ghost" t-on-click="() =&gt; this.startLine(false)">
+                      <button t-if="state.canRecruit and rfLinesOpen(offer)" class="pbim-btn ghost" t-on-click="() =&gt; this.startLine(false)">
                         <t t-out="ic('plus',14)"/> Add a line
                       </button>
                       <select t-if="state.canRecruit and offer.state === 'draft'" class="pbhr-in pbhr-tpl" t-on-change="(ev) =&gt; this.setOfferField('template_id', ev.target.value * 1)">
@@ -1268,10 +1284,10 @@
                       </button>
                       <span class="pbhr-foot-gap"/>
 
-                      <button t-if="state.canRecruit and offer.state === 'draft'" class="pbim-btn primary" t-on-click="submitOffer">
+                      <button t-if="state.canRecruit and offer.state === 'draft'" class="pbim-btn" t-att-class="offer.advisory ? 'ghost' : 'primary'" t-on-click="submitOffer">
                         <t t-out="ic('send',14)"/> Send for sign-off
                       </button>
-                      <button t-if="state.canRecruit and offer.state === 'hr_ok'" class="pbim-btn primary" t-att-disabled="journey.offer_block_reason" t-att-title="journey.offer_block_reason or ''" t-on-click="() =&gt; this.sendOffer(false)">
+                      <button t-if="state.canRecruit and (offer.state === 'hr_ok' or (offer.advisory and ['draft', 'submitted', 'manager_ok'].includes(offer.state)))" class="pbim-btn primary" t-att-disabled="journey.offer_block_reason" t-att-title="journey.offer_block_reason or ''" t-on-click="() =&gt; this.rfSendOffer(offer)">
                         <t t-out="ic('mail',14)"/> Send it to them
                       </button>
                       <button t-if="state.canRecruit and ['sent','accepted'].includes(offer.state)" class="pbim-btn primary" t-on-click="startSigning">
@@ -1287,6 +1303,13 @@
                       <button t-if="offer.state === 'sent'" class="pbim-btn ghost" t-on-click="copyOfferLink">
                         <t t-out="ic('link',14)"/> Their own link
                       </button>
+                    </div>
+                    <div t-if="state.rfSendAsk and state.rfSendAsk.offer_id === offer.id" class="pbhr-p3-rule is-info pbhr-rf-ask" role="alertdialog" aria-live="polite">
+                      <t t-out="ic('alert',15)"/>
+                      <span t-esc="state.rfSendAsk.text"/>
+                      <span class="pbhr-foot-gap"/>
+                      <button type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.state.rfSendAsk = null">Not yet</button>
+                      <button type="button" class="pbim-btn primary" t-on-click="rfSendConfirmed"><t t-out="ic('mail',14)"/> Send anyway</button>
                     </div>
 
                     <div t-if="offer.comment" class="pbhr-note-ok">
@@ -1357,6 +1380,8 @@
             </div>
 
             <p t-if="state.drawer.requirements" class="pbhr-req" t-esc="state.drawer.requirements"/>
+            <!-- RFIT F1: what the manager added on the request page -->
+            <p t-if="state.drawer.remarks" class="pbhr-req"><b>Anything else we should know:</b> <t t-esc="state.drawer.remarks"/></p>
 
             <!-- ======================== the stages ======================== -->
             <t t-if="state.drawer.steps.length">
@@ -1524,12 +1549,26 @@
                   <button t-if="iv.state === 'scheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.startReschedule(iv)">
                     <t t-out="ic('rotate',13)"/> Move it
                   </button>
-                  <button t-if="iv.state === 'scheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.startNoShow(iv)">
-                    <t t-out="ic('userX',13)"/> Nobody came
-                  </button>
-                  <button t-if="iv.state === 'scheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.markDone(iv)">
-                    <t t-out="ic('checkCheck',13)"/> Done
-                  </button>
+                  <!-- RFIT F1: a past interview is answered in the client's three words -->
+                  <t t-if="iv.state === 'scheduled' and iv.past_open">
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.rfAnswerInterview(iv.id, 'attended')">
+                      <t t-out="ic('checkCheck',13)"/> Attended
+                    </button>
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.rfAnswerInterview(iv.id, 'candidate')">
+                      <t t-out="ic('userX',13)"/> Candidate didn't come
+                    </button>
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.rfAnswerInterview(iv.id, 'interviewer')">
+                      <t t-out="ic('userX',13)"/> Interviewer didn't come
+                    </button>
+                  </t>
+                  <t t-elif="iv.state === 'scheduled'">
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.startNoShow(iv)">
+                      <t t-out="ic('userX',13)"/> Nobody came
+                    </button>
+                    <button class="pbim-btn ghost" t-on-click="() =&gt; this.markDone(iv)">
+                      <t t-out="ic('checkCheck',13)"/> Done
+                    </button>
+                  </t>
                   <button t-if="iv.can_debrief and iv.state !== 'cancelled' and iv.state !== 'rescheduled'" class="pbim-btn ghost" t-on-click="() =&gt; this.startDebrief(iv)">
                     <t t-out="ic('flag',13)"/> Debrief
                   </button>

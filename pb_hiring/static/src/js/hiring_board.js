@@ -718,9 +718,9 @@ export class PbHiringBoard extends Component {
         }
         if (r.state === "open") {
             if (!r.recruiter) {
-                return s.canAdmin
-                    ? { text: _t("Nobody is recruiting it yet"), label: _t("Hiring rules"), tone: "ghost",
-                        run: () => this.act("open_rules", {}, { reload: false }) }
+                return s.canSetup
+                    ? { text: _t("Nobody is recruiting it yet"), label: _t("Countries"), tone: "ghost",
+                        run: () => this.act("open_rules", { country_id: r.country_id || false }, { reload: false }) }
                     : { text: _t("Nobody is recruiting it yet"), tone: "wait" };
             }
             if (["asked", "writing"].includes(r.request_state) && r.asked_name && s.canRecruit && !r.candidates) {
@@ -2099,7 +2099,7 @@ export class PbHiringBoard extends Component {
     }
 
     async runNextBox(box, which = "main") {
-        const step = which === "main" ? box : box.secondary;
+        const step = which === "main" ? box : box[which];
         if (!step || !step.verb) { return; }
         const cand = this.state.cand;
         const payload = step.payload || {};

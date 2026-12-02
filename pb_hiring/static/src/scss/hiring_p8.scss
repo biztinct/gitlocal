@@ -263,3 +263,17 @@
     color: var(--pbim-ink, #1e293b);
     background-color: var(--pbim-surface, #fff);
 }
+
+// RFIT F3 — the Emails screen in two groups: "To candidates" and "To your
+// own people"; a row whose language version is missing says so in words.
+.pbhr-setup {
+    .pbhr-p8-em-group {
+        display: flex; align-items: center; gap: 6px; margin: 14px 0 8px;
+        &:first-of-type { margin-top: 4px; }
+        > svg { color: var(--pbim-muted); }
+    }
+    .pbhr-p8-em-ic.is-staff { background: var(--pbim-cyan-soft); color: var(--pbim-cyan); }
+    .pbhr-p8-em-tx .pbhr-p8-em-miss {
+        display: inline-flex; align-items: center; gap: 4px; color: var(--pbim-amber); font-weight: 600;
+    }
+}

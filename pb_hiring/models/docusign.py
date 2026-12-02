@@ -108,7 +108,7 @@ class DocuSignOffer(models.Model):
         self._sign_lock()
         if self.pb_envelope_id:
             return self.action_open_esign()
-        if self.state not in ('hr_ok', 'sent', 'accepted'):
+        if self.state not in self._pb_esign_states():
             raise UserError(_('Complete offer sign-off before preparing a signature request.'))
         why = self.requisition_id.sudo()._offer_block_reason()
         if why:

@@ -1,0 +1,461 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* pb_hiring_ai
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Only the Head of hiring can turn the AI draft on, because it sends panel notes to your AI service."
+msgstr "Chỉ Trưởng bộ phận tuyển dụng mới bật được bản nháp AI, vì tính năng này gửi nhận xét của hội đồng phỏng vấn tới dịch vụ AI của bạn."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%(who)s turned on “Draft the debrief with AI”: panel notes and scorecards may now be sent to the company's AI service."
+msgstr "%(who)s đã bật “Soạn bản tổng kết bằng AI”: từ giờ nhận xét và phiếu đánh giá của hội đồng có thể được gửi tới dịch vụ AI của công ty."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%(who)s turned off “Draft the debrief with AI”."
+msgstr "%(who)s đã tắt “Soạn bản tổng kết bằng AI”."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Switched on."
+msgstr "Đã bật."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Switched off."
+msgstr "Đã tắt."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Nobody has given an opinion on these rounds yet."
+msgstr "Chưa ai gửi nhận xét cho các vòng này."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%(n)s of %(t)s opinions are in. The draft waits until everyone has given theirs, so nobody's view is shaped by anyone else's."
+msgstr "Đã có %(n)s trên %(t)s nhận xét. Bản nháp chờ đến khi mọi người đều gửi, để không ai bị ảnh hưởng bởi ý kiến của người khác."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Drafting the debrief with AI is switched off for this company."
+msgstr "Tính năng soạn bản tổng kết bằng AI đang tắt cho công ty này."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "That candidate is no longer there."
+msgstr "Ứng viên này không còn nữa."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The debrief draft is for the hiring team."
+msgstr "Bản nháp tổng kết dành cho đội ngũ tuyển dụng."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "That interview is not this candidate's."
+msgstr "Buổi phỏng vấn đó không phải của ứng viên này."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "This candidate's details were removed."
+msgstr "Thông tin của ứng viên này đã bị xóa."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "That draft is no longer there."
+msgstr "Bản nháp này không còn nữa."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Round %s"
+msgstr "Vòng %s"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The panel's notes were long; the first %s characters were used."
+msgstr "Nhận xét của hội đồng khá dài; chỉ %s ký tự đầu được dùng."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The transcript is not a text file, so it was not used. Attach the transcript as text."
+msgstr "Bản ghi lời không phải tệp văn bản nên không được dùng. Hãy đính kèm bản ghi lời dạng văn bản."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The transcript was too long; none of it fitted."
+msgstr "Bản ghi lời quá dài; không phần nào vừa."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The transcript was too long; the first %s minutes were used."
+msgstr "Bản ghi lời quá dài; chỉ %s phút đầu được dùng."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "1 scorecard"
+msgstr "1 phiếu đánh giá"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s scorecards"
+msgstr "%s phiếu đánh giá"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "1 note"
+msgstr "1 nhận xét"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s notes"
+msgstr "%s nhận xét"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "1 transcript"
+msgstr "1 bản ghi lời"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s transcripts"
+msgstr "%s bản ghi lời"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s · names are hidden from the AI"
+msgstr "%s · tên được ẩn với AI"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service answered in a way that could not be read. Nothing was saved. Try again in a minute."
+msgstr "Dịch vụ AI trả lời theo cách không đọc được. Chưa có gì được lưu. Hãy thử lại sau một phút."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service sent back an empty draft. Nothing was saved."
+msgstr "Dịch vụ AI gửi lại một bản nháp trống. Chưa có gì được lưu."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "What the panel saw"
+msgstr "Hội đồng thấy gì"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Where they differ"
+msgstr "Điểm khác nhau"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Still unanswered"
+msgstr "Câu hỏi còn bỏ ngỏ"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "No AI service is connected. Ask your administrator."
+msgstr "Chưa kết nối dịch vụ AI nào. Hãy hỏi quản trị viên."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service took too long to answer. Nothing was saved. Try again in a minute."
+msgstr "Dịch vụ AI trả lời quá lâu. Chưa có gì được lưu. Hãy thử lại sau một phút."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service could not be reached. Nothing was saved. Try again in a minute, or ask your administrator."
+msgstr "Không kết nối được dịch vụ AI. Chưa có gì được lưu. Hãy thử lại sau một phút, hoặc hỏi quản trị viên."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Drafted. Read it, change what you want, then press Use this."
+msgstr "Đã soạn xong. Hãy đọc, sửa những gì bạn muốn, rồi bấm Dùng bản này."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "This draft was already used or put aside."
+msgstr "Bản nháp này đã được dùng hoặc đã bỏ qua."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The draft is empty. Write something or draft it again."
+msgstr "Bản nháp đang trống. Hãy viết gì đó hoặc soạn lại."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Drafted with AI, checked by %(who)s on %(day)s"
+msgstr "Soạn bằng AI, %(who)s đã kiểm tra ngày %(day)s"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Saved as the debrief notes."
+msgstr "Đã lưu thành ghi chú tổng kết."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Draft put aside. Nothing was saved."
+msgstr "Đã bỏ bản nháp. Chưa có gì được lưu."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "That did not work."
+msgstr "Không thực hiện được."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft the debrief"
+msgstr "Soạn bản tổng kết"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "A first draft of the debrief from the panel’s notes. You check it before it is saved."
+msgstr "Bản nháp đầu tiên của tổng kết từ nhận xét của hội đồng. Bạn kiểm tra trước khi lưu."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "A first draft of the debrief from every round’s notes. You check it before it is saved."
+msgstr "Bản nháp đầu tiên của tổng kết từ nhận xét của mọi vòng. Bạn kiểm tra trước khi lưu."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Close (Esc)"
+msgstr "Đóng (Esc)"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Private notes, pay, the CV and contact details are never sent."
+msgstr "Ghi chú riêng, lương, CV và thông tin liên hệ không bao giờ được gửi đi."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Reading the panel’s notes…"
+msgstr "Đang đọc nhận xét của hội đồng…"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "It sorts what the panel wrote into what they saw, where they differ and what is still open. It never scores, ranks or recommends."
+msgstr "Nó sắp xếp những gì hội đồng đã viết thành: hội đồng thấy gì, điểm khác nhau và câu hỏi còn bỏ ngỏ. Nó không bao giờ chấm điểm, xếp hạng hay đề xuất."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft it"
+msgstr "Soạn ngay"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Drafted with AI · check every line"
+msgstr "Soạn bằng AI · hãy kiểm tra từng dòng"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Discard"
+msgstr "Bỏ"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft again"
+msgstr "Soạn lại"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Use this"
+msgstr "Dùng bản này"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Saves it as the debrief notes (Ctrl+Enter)"
+msgstr "Lưu thành ghi chú tổng kết (Ctrl+Enter)"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft the debrief with AI"
+msgstr "Soạn bản tổng kết bằng AI"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Panel notes and scorecards are sent to your AI service. Turn on only when your company has agreed to that."
+msgstr "Nhận xét và phiếu đánh giá của hội đồng sẽ được gửi tới dịch vụ AI của bạn. Chỉ bật khi công ty bạn đã đồng ý."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Only the Head of hiring can turn this on."
+msgstr "Chỉ Trưởng bộ phận tuyển dụng mới bật được."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "No AI service is connected yet. Ask your administrator."
+msgstr "Chưa kết nối dịch vụ AI nào. Hãy hỏi quản trị viên."
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields.selection,name:pb_hiring_ai.selection__pb_hiring_debrief_draft__state__draft
+msgid "Draft"
+msgstr "Bản nháp"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields.selection,name:pb_hiring_ai.selection__pb_hiring_debrief_draft__state__used
+msgid "Used"
+msgstr "Đã dùng"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields.selection,name:pb_hiring_ai.selection__pb_hiring_debrief_draft__state__discarded
+msgid "Discarded"
+msgstr "Đã bỏ"
+
+#. module: pb_hiring_ai
+#: model:ir.model,name:pb_hiring_ai.model_pb_hiring_debrief_draft
+msgid "A debrief drafted with AI, waiting to be checked"
+msgstr "Bản tổng kết soạn bằng AI, chờ kiểm tra"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__applicant_id
+msgid "Candidate"
+msgstr "Ứng viên"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__requisition_id
+msgid "Role"
+msgstr "Vị trí"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__interview_id
+msgid "Its notes go on"
+msgstr "Ghi chú lưu vào"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__interview_ids
+msgid "Rounds covered"
+msgstr "Các vòng được tổng hợp"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__rounds
+msgid "Rounds"
+msgstr "Các vòng"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__body
+msgid "What came back"
+msgstr "Nội dung nhận về"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__lines_json
+msgid "The lines and where each came from"
+msgstr "Các dòng và nguồn của từng dòng"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__edited_body
+msgid "As the recruiter left it"
+msgstr "Bản chuyên viên tuyển dụng đã sửa"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__sources_json
+msgid "What was used"
+msgstr "Những gì đã được dùng"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__trim_note
+msgid "What was cut"
+msgstr "Phần bị cắt"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__sent_chars
+msgid "Characters sent"
+msgstr "Số ký tự đã gửi"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__model_name
+msgid "AI model"
+msgstr "Mô hình AI"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__used_by_id
+msgid "Checked by"
+msgstr "Người kiểm tra"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__used_on
+msgid "Checked on"
+msgstr "Ngày kiểm tra"

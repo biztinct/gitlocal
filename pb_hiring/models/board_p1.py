@@ -39,7 +39,8 @@ from odoo.tools import html2plaintext
 
 from .hiring_common import (
     GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_CANDIDATE_MAIL,
-    P_LINE_MANAGERS_MOVE, SCREEN_TAGS, as_id, flag, leg,
+    P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, P_NOTE_SHARING, P_SIGNOFF_ADVISORY,
+    SCREEN_TAGS, as_id, flag, leg,
 )
 from .journey import ALWAYS_ON, FAMILY, HIDDEN_BY_DEFAULT, OUTCOMES
 
@@ -59,6 +60,12 @@ STANDARD_VI = 'Tiêu chuẩn'
 SWITCHES = {
     'candidate_mail': P_CANDIDATE_MAIL,
     'line_managers_move': P_LINE_MANAGERS_MOVE,
+    # RFIT F1 (RF-D1): the one lock in Hiring.
+    'interview_lock': P_INTERVIEW_LOCK,
+    # RFIT F1 (RF-D2): sign-offs are recorded and never hold an offer.
+    'signoff_advisory': P_SIGNOFF_ADVISORY,
+    # RFIT F1 (RF-D10): may a recruiter's private note be shared.
+    'note_sharing': P_NOTE_SHARING,
 }
 
 
@@ -265,8 +272,10 @@ class PbHiringBoardP1(models.AbstractModel):
         payload: {applicant_ids: [..] | applicant_id, key | stage_id,
                   reason?, hold_until? (update_date accepted), send_email?,
                   undo?}
-        returns: {moved: [{id, from_key, from_stage_id, to_key}], note,
-                  interview_prompt?: {interview_id, applicant_id, name}}
+        returns: {moved: [{id, from_key, from_stage_id, to_key}], note}
+                 or, when an interview still has no result (RFIT F1, RF-D1):
+                 {ok: False, moved: [], locked: [{applicant_id, name,
+                  interview_id, round, when}], message} — and NOBODY moved.
         """
         Stage = self.env['hr.recruitment.stage']
         ids = payload.get('applicant_ids') or (
@@ -285,8 +294,23 @@ class PbHiringBoardP1(models.AbstractModel):
         reason = (payload.get('reason') or '').strip()
         hold = payload.get('hold_until') or payload.get('update_date') or False
         undo = bool(payload.get('undo'))
-        now = fields.Datetime.now()
-        moved, prompt, mailed = [], None, 0
+        # RFIT F1 (RF-D1): THE ONE LOCK, asked BEFORE anybody moves. A bulk
+        # move with one locked candidate moves nobody — a half-moved
+        # selection is a selection nobody can undo in one press — and the
+        # answer names every interview that needs its result.
+        locked, sentences = [], []
+        for app_id in ids:
+            app = self._applicant(app_id, for_move=True)
+            if app.stage_id == stage:
+                continue
+            why = app._pb_lock_reason(stage)
+            if why:
+                sentences.append(why)
+                locked += app._pb_lock_rows(stage)
+        if locked:
+            return {'ok': False, 'moved': [], 'locked': locked,
+                    'message': '\n'.join(sentences)}
+        moved, mailed = [], 0
         for app_id in ids:
             app = self._applicant(app_id, for_move=True)
             was = app.stage_id
@@ -318,13 +342,6 @@ class PbHiringBoardP1(models.AbstractModel):
                        lambda app=app: app._pb_tell_candidate(
                            'pb_hiring.mail_template_candidate_rejected')):
                     mailed += 1
-            if prompt is None and stage.pb_family != 'closed':
-                open_iv = self.env['pb.hiring.interview'].sudo().search([
-                    ('applicant_id', '=', app.id), ('state', '=', 'scheduled'),
-                    ('stop', '<', now)], order='start desc', limit=1)
-                if open_iv:
-                    prompt = {'interview_id': open_iv.id, 'applicant_id': app.id,
-                              'name': app.partner_name or ''}
         if not moved:
             return {'moved': [], 'note': _("Nothing to move — they are already there.")}
         if len(moved) == 1:
@@ -339,10 +356,7 @@ class PbHiringBoardP1(models.AbstractModel):
                              else _("%s not-this-time emails went out", mailed))
         elif payload.get('send_email') and not flag(self.env, P_CANDIDATE_MAIL):
             note += ' · ' + _("candidate emails are switched off, so nothing was sent")
-        res = {'moved': moved, 'note': note}
-        if prompt:
-            res['interview_prompt'] = prompt
-        return res
+        return {'moved': moved, 'note': note}
 
     # --------------------------------------------------------------- a note
     def _act_candidate_note(self, payload):
@@ -654,6 +668,8 @@ class PbHiringBoardP1(models.AbstractModel):
             'show_money': self._can_recruit(req),
             'request_agreed': request_agreed,
             'offer_block_reason': req._offer_block_reason(),
+            # RFIT F1 (RF-D2): sign-offs are recorded, they never hold.
+            'signoff_advisory': flag(self.env, P_SIGNOFF_ADVISORY),
             'total': len(cards),
             'capped': len(cards) >= BOARD_CANDIDATES,
             'activity': self._safe(lambda: self._role_activity(req), default=[]),
@@ -704,6 +720,28 @@ class PbHiringBoardP1(models.AbstractModel):
 
     # --------------------------------------------------------- the drawer
     @api.model
+    def _pb_expected_currency(self, app):
+        """RFIT F4 (RF38): the currency an expected-pay figure is IN, by name.
+
+        The figure is never converted, so the label must be the currency the
+        candidate typed it against: the one the application form recorded
+        with the answer, else the role's country's currency (what the form
+        shows), else the request's budget currency, and only then the
+        company's. Found on the F4 walk: an India candidate's 1,000 (rupees)
+        read "1,000 VND" because the company is Vietnamese.
+        """
+        app = app.sudo()
+        answers = app.pb_form_answers if 'pb_form_answers' in app._fields \
+            and isinstance(app.pb_form_answers, dict) else {}
+        for value in answers.values():
+            if isinstance(value, dict) and 'amount' in value and value.get('currency'):
+                return value['currency']
+        req = app.pb_requisition_id if 'pb_requisition_id' in app._fields else False
+        cur = (req.country_id.currency_id if req and req.country_id else False) \
+            or (req.currency_id if req else False) or app.company_id.currency_id
+        return cur.name or ''
+
+    @api.model
     def get_candidate(self, applicant_id):
         app = self._applicant(applicant_id)
         req = app.pb_requisition_id
@@ -725,7 +763,8 @@ class PbHiringBoardP1(models.AbstractModel):
             proposed = app['salary_proposed'] if 'salary_proposed' in app._fields else 0.0
             money = {'expected': app.salary_expected or 0.0,
                      'proposed': proposed or 0.0,
-                     'currency': (app.company_id.currency_id.name or '')}
+                     # RFIT F4 (RF38): the currency the candidate answered in.
+                     'currency': self._pb_expected_currency(app)}
         touch = app.pb_application_touch if isinstance(app.pb_application_touch, dict) else {}
         linkedin = app.pb_linkedin or (app['linkedin_profile'] if 'linkedin_profile' in app._fields else '') or ''
         return {
@@ -833,13 +872,17 @@ class PbHiringBoardP1(models.AbstractModel):
         past_open = ivs.filtered(lambda i: i.state == 'scheduled' and i.stop and i.stop <= now)
         if past_open:
             iv = past_open[0]
-            box = {'text': _("Round %(n)s was on %(when)s. Log how it went.",
+            box = {'text': _("Round %(n)s was on %(when)s. How did it go?",
                              n=iv.round_no or 1, when=iv.start.strftime('%a %d %b'))}
             if can_recruit:
-                box.update({'verb': 'mark_done', 'label': _('It happened'),
+                # RFIT F1: the client's three words (REC-019) — and until one
+                # is pressed the candidate waits where they are.
+                box.update({'verb': 'mark_done', 'label': _('Attended'),
                             'payload': {'interview_id': iv.id},
-                            'secondary': {'verb': 'no_show_open', 'label': _('Nobody came'),
-                                          'payload': {'interview_id': iv.id}}})
+                            'secondary': {'verb': 'no_show', 'label': _("Candidate didn't come"),
+                                          'payload': {'interview_id': iv.id, 'by': 'candidate'}},
+                            'tertiary': {'verb': 'no_show', 'label': _("Interviewer didn't come"),
+                                         'payload': {'interview_id': iv.id, 'by': 'interviewer'}}})
             return box
         late = self.env['pb.hiring.feedback'].sudo().search([
             ('interview_id', 'in', ivs.ids), ('state', '=', 'pending'),
@@ -1050,7 +1093,10 @@ class PbHiringBoardP1(models.AbstractModel):
             'roles_count': len(roles),
             'departments': self._safe(lambda: self._departments(co_ids), default=[]),
             'countries': self.env['res.country'].sudo().search_read([], ['name']),
-            'switches': {'candidate_mail': mail_on, 'line_managers_move': lm_on},
+            'switches': {'candidate_mail': mail_on, 'line_managers_move': lm_on,
+                         'interview_lock': flag(self.env, P_INTERVIEW_LOCK),
+                         'signoff_advisory': flag(self.env, P_SIGNOFF_ADVISORY),
+                         'note_sharing': flag(self.env, P_NOTE_SHARING)},
             'cards': cards,
         }
 

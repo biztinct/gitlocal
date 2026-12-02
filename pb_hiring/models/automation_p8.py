@@ -817,7 +817,10 @@ class PbHiringAutomations(models.AbstractModel):
         Stage = self.env['hr.recruitment.stage'].sudo()
         stages = Stage.search([('pb_key', '!=', False)], order='sequence,id')
         Tpl = self.env['pb.hiring.message.template'].sudo()
-        emails = Tpl.search([('company_id', '=', company.id), ('active', '=', True)])
+        # RFIT F3: the staff rows share the table; a rule's candidate email
+        # is picked from the candidate ones only.
+        emails = Tpl.search([('company_id', '=', company.id), ('active', '=', True),
+                             ('audience', '!=', 'staff')])
         from .comms_i18n_p8 import EMAIL_KEYS
         order = {k: i for i, k in enumerate(EMAIL_KEYS)}
         lead_days = number(self.env, P_LEAD_LATE_DAYS, 0)

@@ -264,7 +264,8 @@ class HiringReferralHooks(models.Model):
     @api.model
     def refer(self, requisition_id, employee_id, values):
         referral = super().refer(requisition_id, employee_id, values)
-        if referral and referral.sudo().applicant_id:
+        if referral and referral.sudo().applicant_id \
+                and not referral.sudo().is_later_claim:
             _fire(self.env, 'referral_received', referral.sudo().applicant_id, record=referral)
         return referral
 

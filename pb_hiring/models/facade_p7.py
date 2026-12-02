@@ -238,6 +238,10 @@ class PbHiringP7(models.AbstractModel):
         wanted = bool(payload.get('open'))
         if wanted and req.is_confidential:
             raise UserError(_("A confidential role is never open to referrals."))
+        # RFIT F1 (RF-D6): and only once its job description is final.
+        why = req._pb_referral_refusal() if wanted else ''
+        if why:
+            raise UserError(why)
         req.sudo().write({'referral_open': wanted})
         return self._p7_reply(req, _("Everybody here can put somebody forward for "
                                      "this role now.") if wanted

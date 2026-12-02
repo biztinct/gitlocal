@@ -28,3 +28,7 @@ from . import test_filters_w3
 from . import test_wf2p2b_joining
 # WDGAP QF4
 from . import test_wdgap_qf4
+from . import test_rfit_f1
+from . import test_rfit_f2
+from . import test_rfit_f3
+from . import test_rfit_f4
