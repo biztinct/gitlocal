@@ -266,3 +266,117 @@ Ketenagakerjaan (SIPP) + BPJS Kesehatan (e-Dabu) upload sheets; IN EPF ECR text 
 ESI sheet; SG CPF EZPay file + SDL. My Payobook: employee downloads own year-end
 certificate once HR releases it. Rewire the VN social-insurance reports onto form-line
 mapping. All on the S2-A reader/filing contract.
+
+---
+
+# WAVE 2 (detailed 2026-11-18 after the S2-A report) — two builders side by side
+
+Read first, in this order: this file's "Rules for every phase" (binding, unchanged);
+`WDGAP_S2A_REPORT.md` on `origin/wdgap-s2a` — §1 "The reader contract (binding for
+wave 2)", the renderer hook, the board RPC list, §2 (how sources and INFERRED are
+recorded), §5–§7; `WDGAP_S2_FACTS.md`; `WDGAP_LEDGER.md` on `origin/wdgap-s2a` (S2F-*,
+S2A-*); `WDGAP_OWNER_RULINGS_2026-11-15.md` (G1–G4, TD1–TD3). Do not re-derive what
+those state. **Both builders branch from `origin/wdgap-s2a`** (not 19.1): `wdgap-s2b1`,
+`wdgap-s2b2`; baseline = the S2-A branch's recorded failure set (re-run it first).
+
+Everything rides the S2-A engine exactly: a form = `pb.gov.form` + lines (data,
+`noupdate="1"`, source note + URL, `inferred` flags), figures only through
+`pb.gov.form.reader` (customer's own pay items via Form lines — ruling G2; never a
+hard-coded rule code, never `pb_pack_*`), a file only through a `pb.gov.filing` on
+process key `filing` (approved bytes only, logged, "Check with your adviser before
+first filing" until "Accepted by the authority"), renderer `_pb_render_<code>`. A
+year-end form uses period kind tax year (`period_bounds`). Nothing writes payslips,
+contracts or employees. Silent install: nothing mapped, filed, asked, mailed, no job.
+
+**File ownership (so the two branches merge without conflict).** Inside
+`pb_form_lines` each builder ADDS new files only and touches shared files in the
+smallest way: `__manifest__.py` data list and `models/__init__.py` (append lines at the
+end of the list — the deployer merges), version raise left to the deployer (both say
+"raise to 19.0.1.1.0" in the report, neither edits the version line). `reader.py`,
+`filing.py`, `form.py`, the board JS: **B1 may edit; B2 may not** — B2 extends by
+`_inherit` in its own files (`models/fund_*.py`) and, if it truly needs a change in a
+shared file, writes it as a merge-time task with the exact diff. `pb_govt_reports`
+catalogue/tiles: each adds its own rows in the list (append), nothing else.
+Never edit `pb_lifecycle/`, `pb_pack_*`, `pb_me_portal`, `pb_me_tax`, `pb_pay_delivery`.
+
+## S2-B1 — year-end tax paperwork (ID, VN, IN, SG) + employee's own certificate
+
+Scope
+1. Indonesia: year-end slip **BPA1** (Coretax; same published template family as BPMP —
+   XML + converter sheet + summary workbook) for the last month of the tax year /
+   leavers, and a per-employee PDF of it. Tax status (PTKP) read through the probe list
+   in `_pb_identity_id` (merge-time task 3 of the S2-A report: `pb_me_tax`'s real field
+   name is on `origin/wdgap-s2d` — read it there and add it).
+2. Vietnam: annual finalisation **05/QTT-TNCN** (workbook in line order + the per-person
+   appendices 05-1/05-2/05-3 as sheets) and the per-employee tax-withheld certificate
+   (PDF). Dependants: count from the dependant records valid in the year; where the
+   VNREGISTER contract figure differs, a "to check" row — never pick silently (S2F-5).
+3. India: **Form 16 Part B** figures per employee (PDF + workbook) and the quarterly
+   **24Q** salary annexure figures (workbook; the FVU/TRACES file itself is out of
+   scope — say so on the form: "Figures for your return preparer"). Identity hook
+   `_pb_identity_in` (PAN, regime).
+4. Singapore: **IR8A** (AIS submission file per IRAS's published spec + per-employee
+   PDF; Appendix 8A/8B out of scope, flagged when benefits in kind are mapped).
+   Identity hook `_pb_identity_sg`.
+5. Catalogue rows + Suggest words/roles for every new line; tiles on Compliance ›
+   Filings under "Year-end" for the company's country.
+6. Employee's own certificate: on a year-end filing, a payroll manager presses
+   "Release to employees" (only after approval; undo allowed; logged). New small module
+   **`pb_me_tax_cert`** (depends `pb_form_lines`, `pb_me_portal`; hooks only —
+   `TILES.setdefault` / precedents in ledger S5/S6 rows): My Payobook shows "Tax
+   certificates" listing the person's OWN released certificates, download logged.
+   Another employee, a line manager, HR without payroll: refused (screen + direct URL).
+   Certificate PDFs: title set by us (ledger S5M-5), no "Odoo" anywhere incl. PDF
+   metadata.
+Non-goals: no tax calculation or re-calculation (figures come from finished payslips);
+no e-filing/API; no Malaysia/Thailand/Cambodia; no change to BPMP/05KK built by S2-A.
+Tests (numbered): 1 each form's totals = sum of mapped payslip figures for the tax year
+(April–March India, calendar others; a leaver mid-year); 2 ID BPA1 XML validates
+against the published XSD (copy it into tests/data as S2-A did); 3 SG file validates
+against the published record layout (lengths, mandatory fields, trailer counts);
+4 VN dependants mismatch → "to check", never blocks; 5 per-employee PDF: right person,
+right year, adviser note until accepted, no "Odoo" in text or metadata; 6 release:
+before approval refused; after — employee sees own only; un-release hides; superseded
+filing's certificates disappear; 7 access matrix (officer, manager, HR no payroll,
+line manager, other employee, the employee, portal) screen + URL; 8 two currencies /
+identity missing → the reader's warnings shown, nothing added; 9 silent install;
+10 PO gate vi/id + grep; 11 browser walk desktop + phone, console clean; 12 S2-A's
+suites unchanged.
+
+## S2-B2 — fund files outside Vietnam + Vietnam social insurance onto Form lines
+
+Scope
+1. Indonesia: **BPJS Ketenagakerjaan** monthly wage/contribution upload sheet (SIPP)
+   and **BPJS Kesehatan** (e-Dabu) member/contribution sheet.
+2. India: **EPF ECR** text file (EPFO's published ECR 2.0 layout, `#~#` separated) and
+   the **ESI** monthly contribution sheet.
+3. Singapore: **CPF EZPay** FTP-format file (CPF Board's published spec) with SDL and
+   the self-help funds (CDAC/MBMF/SINDA/ECF) lines.
+4. Each is a `pb.gov.form` with lines mapped on Form lines (employee share, employer
+   share, wage base, days where the layout asks), monthly period, tiles under
+   "Fund files" for the company's country, same approval + download + adviser note
+   (wording for funds: "Check with the fund before the first upload" — one new string,
+   chosen by a form field, default unchanged). Member numbers: read existing employee
+   fields (FACTS lists what exists; `pb_me_tax` adds India/Singapore fields on
+   `origin/wdgap-s2d` — probe by name, never depend on the module); missing number →
+   person left out with a reason on the summary sheet, never a made-up value.
+5. Fund payments link: when `pb_fund_payments` is installed, the filing's check step
+   shows the fund payment total for the same month beside the file total and says when
+   they differ (read-only; no write to fund payments).
+6. Vietnam social-insurance reports (`pb_hr_govt`, five XLSX): move the four hard-coded
+   item codes (SICK/MAT/ALLOW/EXTRA — S2-A report §6) onto Form lines: catalogue forms
+   for them, reader instead of code lookups. **Until a company has mapped those lines
+   the reports behave exactly as today** (golden recorded on `origin/wdgap-s2a` stays
+   byte-identical with nothing mapped); once mapped, the mapped items are used and the
+   report says which. No change to who can open them.
+Non-goals: no fund portal API; no contribution calculation; no Malaysia/Thailand/
+Cambodia; no edits to `reader.py`/`filing.py`/`form.py`/board JS (see ownership).
+Tests (numbered): 1 each file's totals = mapped payslip figures; employee + employer
+shares separate; 2 EPF ECR: field count/order/separator per the published layout,
+rounding to whole rupees as the layout states; 3 CPF file: record lengths, header/
+trailer counts and totals per the spec; 4 missing member number → left out + reason,
+totals exclude them and say so; 5 fund-payment comparison shown, equal and different;
+6 VN reports: unmapped → golden byte-identical; mapped → mapped items used; 7 approval
+route + approved-bytes-only download + trail without identifiers; 8 access matrix
+screen + URL; 9 silent install; 10 PO gate vi/id + grep, no "Odoo" in any file or
+name; 11 browser walk desktop + phone, console clean; 12 S2-A's suites unchanged.
