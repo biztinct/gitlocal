@@ -13,6 +13,9 @@ for entry in ${UP//,/ }; do
   [[ "$name" == - || ",$MODS," == *",$name,"* ]] || { echo "Upgrade module must be staged: $name" >&2; exit 2; }
 done
 COMMIT=$(git rev-parse HEAD)
+# Owner rule 2026-12-02: what goes live must already be on GitHub's main branch (19.1).
+git fetch -q origin 19.1 || { echo "Cannot reach GitHub to check 19.1" >&2; exit 2; }
+git merge-base --is-ancestor "$COMMIT" FETCH_HEAD || { echo "Refused: $COMMIT is not on origin/19.1. Rebase onto origin/19.1 and 'git push origin HEAD:19.1' first." >&2; exit 2; }
 STAGE=$(mktemp -d "${TMPDIR:-/tmp}/pb-release.XXXXXXXX")
 trap 'rm -rf -- "$STAGE"' EXIT
 # The server checkout is owned by the service account. An unreadable list must fail closed.

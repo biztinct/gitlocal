@@ -10,6 +10,20 @@ For every code or configuration change:
 
 Ask for genuinely missing targets, credentials or required test paths.
 
+## Main branch: `19.1` — everything lands there (owner rule, 2026-12-02)
+
+`19.1` is the main branch and GitHub's default. `19.0` is a frozen archive: never commit to it.
+Work from Claude and Codex must end up on `origin/19.1`, not only on a local or side branch.
+
+- Side branches and worktrees are fine for building. Before anything is released to the server,
+  bring it onto `19.1` (rebase or merge onto the latest `origin/19.1`) and `git push origin HEAD:19.1`.
+  If the push is rejected, fetch, rebase onto `origin/19.1`, re-test and push again. Never force-push `19.1`.
+- `tools/release.sh` refuses to release a commit that is not on `origin/19.1`.
+- Commits that come after a release (reports, ledgers, notes) are pushed to `19.1` the same day.
+- Untested drafts that must not reach `19.1` are pushed to a `parked/<name>` branch, not left local-only.
+- The repository is public: before every push, check what is staged for secrets and customer data
+  (no customer spreadsheets, PDFs, `RIZE/` data or `outputs/` folders).
+
 ## Active server scope and retention
 
 - SSH target: `Payobook19v2`. The only deployment addons directory is `/odoo/odoo-server/addons`; preserve standard Odoo addons supplied by the server's own checkout.
