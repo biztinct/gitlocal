@@ -50,7 +50,11 @@ The initial read-only inventory found no Huddle module entry in any of the five 
 
 - Supporting modules, run `pbrel-20261203-082807-59193`, returned `OK` for payobook only. Sidebar version 19.0.3.3.1 and Tenants version 19.0.2.5.1 were installed. All 21 Sidebar files and 77 Tenants files matched the main commit by SHA-256. All 61 previously active jobs remained active. The payobook sign-in page returned HTTP 200.
 
-- Huddle, run `pbrel-20261203-083102-60323`, returned `OK` for payobook only. Version 19.0.1.0.0 is installed there. All 42 files matched commit `03fdb6882` by SHA-256. None of the other four active databases has a Huddle module entry. All three Huddle jobs are active (64 total, previously 61). The public manifest, four icons, worker scope and authenticated page’s signed-out redirect passed the live checks. Rize's ordinary sign-in page returned HTTP 200. Signed-in post-release browser walks and the verification NOTE are pending. No live test room has been created.
+- Huddle, run `pbrel-20261203-083102-60323`, returned `OK` for payobook only. Version 19.0.1.0.0 is installed there. All 42 files matched commit `03fdb6882` by SHA-256. None of the other four active databases has a Huddle module entry. All three Huddle jobs are active (64 total, previously 61). The public manifest, four icons, worker scope and authenticated page’s signed-out redirect passed the live checks. Rize's ordinary sign-in page returned HTTP 200. After release, fresh navigation in the owner’s signed-in Chrome profile opened the Huddle first-room screen, the regular Payobook web app and the Rize dashboard. The populated chat walk ran on the clone. No live test room has been created.
+
+Server NOTE recorded in /opt/deploy-notes.md:
+
+> 2026-12-03 09:18 UTC | Codex | NOTE | pb_sidebar,pb_tenants,pb_huddle | payobook | HUDDLE P1 verified 03fdb6882; both runs OK; Huddle 19.0.1.0.0 on payobook only, all 3 jobs active; SHA-256 content matched; signed-in Chrome opened Huddle first-room screen, Payobook web client, and Rize dashboard. Rize read-only.
 
 ## Quality score
 
@@ -66,4 +70,4 @@ Phase 1 made zero Huddle model, audio or push-provider calls during testing. The
 
 ## Owner decisions
 
-The offline reading decision is recorded above. Live sign-in and real-device checks remain ahead.
+The offline reading decision is recorded above. The post-release signed-in checks passed. Real-device checks remain for Phase 6.
