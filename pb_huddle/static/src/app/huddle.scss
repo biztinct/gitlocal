@@ -804,8 +804,38 @@ body.hud-page {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    i { width: 36px; height: 22px; border-radius: 12px; background: #737484; padding: 3px; }
-    i::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: white; }
-    &[aria-checked="true"] i { background: #5a4bb0; }
-    &[aria-checked="true"] i::before { transform: translateX(14px); }
+    .hud-switch-state {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #4c5060;
+        font-weight: 600;
+    }
+    i {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        width: 36px;
+        height: 22px;
+        padding: 2px;
+        border: 1px solid #777b88;
+        border-radius: 12px;
+        background: #f2f3f7;
+    }
+    i::before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #696e7d;
+    }
+    &[aria-checked="true"] {
+        .hud-switch-state { color: var(--hud-primary); }
+        i {
+            background: var(--hud-primary);
+            border-color: var(--hud-primary);
+            justify-content: flex-end;
+        }
+        i::before { background: white; }
+    }
 }

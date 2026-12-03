@@ -2428,6 +2428,12 @@ msgid "Numbers"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.xml:136
+msgid "Off"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_message__off_record
 msgid "Off Record"
 msgstr ""
@@ -2454,6 +2460,12 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_ai_log__ok
 msgid "Ok"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.xml:136
+msgid "On"
 msgstr ""
 
 #. module: pb_huddle

@@ -133,7 +133,7 @@
       <button t-if="admin" class="hud-primary" t-on-click="()=>this.open('invite')" t-esc="_t('Add someone')"/>
       <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-att-disabled="s.busy" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/>
       <h3 t-esc="_t('You')"/>
-      <button class="hud-line hud-phone-switch" role="switch" t-att-aria-checked="s.alertEnabled?'true':'false'" t-att-disabled="s.alertBusy" t-on-click="togglePhone"><span t-esc="_t('Alerts on this phone')"/><i aria-hidden="true"/></button>
+      <button class="hud-line hud-phone-switch" role="switch" t-att-aria-checked="s.alertEnabled?'true':'false'" t-att-disabled="s.alertBusy" t-on-click="togglePhone"><span t-esc="_t('Alerts on this phone')"/><span class="hud-switch-state" aria-hidden="true"><span t-esc="s.alertEnabled?_t('On'):_t('Off')"/><i/></span></button>
       <p class="hud-help" t-if="s.alertNotice or phoneHint" role="status" t-esc="s.alertNotice or phoneHint"/>
       <label><span t-esc="_t('Alert me about')"/><select t-att-value="s.me.alert_mode" t-on-change="ev=>this.pref('alert_mode',ev.target.value)">
         <option value="all" t-esc="_t('Everything')"/><option value="mine" t-esc="_t('Only what involves me')"/><option value="none" t-esc="_t('Nothing')"/></select></label>
