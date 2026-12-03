@@ -56,6 +56,7 @@
                   <div class="hud-day" t-if="m_first || s.messages[m_index-1].at.slice(0,10)!==m.at.slice(0,10)" t-esc="dayName(m.at)"/>
                   <div t-if="m.kind==='system'" class="hud-system" t-att-data-message="m.id"><span t-esc="m.body"/><t t-if="m.decision_id">
                     <t t-set="d" t-value="rows('decision').find(row=>row.id===m.decision_id)"/><button t-if="d and d.state==='agreed' and !d.agree_ids.includes(s.me.id)" class="hud-outline" t-on-click="()=>this.agree(d)" t-esc="_t('Agree')"/></t></div>
+                  <div t-elif="m.kind==='card' and m.vote_id" t-att-data-message="m.id"><t t-set="vote" t-value="rows('vote').find(v=>v.id===m.vote_id)"/><t t-call="pb_huddle.VoteCard"/></div>
                   <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="-1"
                     t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
                     <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="'/huddle/avatar/'+m.author" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
@@ -74,6 +75,7 @@
                     </div>
                     <button class="hud-more" t-if="!m.removed" t-on-click="()=>this.menu(m)" t-att-aria-label="_t('Message actions')">⋯</button>
                   </article>
+                  <t t-if="!m.removed"><t t-foreach="rows('capture').filter(c=>c.message_id===m.id)" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/></t>
                 </t>
                 <div class="hud-message mine pending" t-foreach="s.pending" t-as="m" t-key="m.client_uid"><div class="hud-message-body"><div class="hud-bubble" t-esc="m.body"/>
                   <button t-on-click="flush" t-esc="s.offline?_t('Waiting to send'):m.failed?_t('Not sent · Try again'):_t('Sending…')"/></div></div>
@@ -84,6 +86,7 @@
                 <div t-if="s.reply || s.edit" class="hud-quote"><span t-esc="(s.reply || s.edit).body"/><button t-on-click="()=>{s.reply=null;s.edit=null;s.draft=''}" t-esc="_t('Cancel')"/></div>
                 <span t-foreach="s.files" t-as="f" t-key="f.id" t-esc="f.name"/>
                 <div class="hud-compose-row">
+                  <small t-if="s.room.ai_on and s.room.ai_resting and s.room.budget_day===todayKey" t-esc="_t('Huddle is resting its AI until tomorrow. Chat still works.')"/>
                   <input type="file" hidden="hidden" multiple="multiple" t-ref="file" t-on-change="pickFile"/>
                   <button class="hud-tool" t-att-aria-label="_t('Add a file')" t-on-click="()=>this.fileInput.el.click()"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clip'"/></t></button>
                   <textarea t-ref="input" rows="1" maxlength="4000" t-att-class="{locked:s.locked}" t-att-value="s.draft" t-on-input="onDraft" t-on-keydown="composerKey"
@@ -159,6 +162,7 @@
     <t t-elif="s.sheet==='photo'"><img class="hud-full-photo" t-att-src="'/huddle/file/'+s.selected.id" t-att-alt="s.selected.name"/></t>
     <t t-elif="s.sheet==='numbers'"><h2 t-esc="_t('Numbers')"/><t t-call="pb_huddle.Numbers"/></t>
     <t t-elif="s.sheet==='install'"><h2 t-esc="_t('Put Huddle on your home screen')"/><t t-if="appleInstall"><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'share'"/></t><span t-esc="_t('1  Tap Share')"/></p><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t><span t-esc="_t('2  Tap Add to Home Screen')"/></p></t><p t-else="" t-esc="_t('Open your browser menu and choose Install app or Add to Home screen.')"/></t>
+    <t t-elif="['restoreCard','cardEdit','voteEdit'].includes(s.sheet)" t-call="pb_huddle.CaptureSheet"/>
     <t t-else="" t-call="pb_huddle.MemorySheet"/>
   </t>
 </templates>

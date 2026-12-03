@@ -203,7 +203,7 @@ class HuddleAPI(models.AbstractModel):
         return {'cursor': rows[-1].id if rows else cursor, 'changed': changed, 'gone': gone, 'reload': False}
 
     def _op_seen(self, room_id, message_id=None, visible=True):
-        actor = self._member(room_id, lock=True)
+        actor = self._member(room_id)
         message = self._in_room('message', message_id, actor) if message_id else None
         now = fields.Datetime.now()
         # The client throttles presence separately from message delivery.
@@ -322,7 +322,7 @@ class HuddleAPI(models.AbstractModel):
             self._system(actor, _('%s changed the room role for %s', actor.user_id.name, member.user_id.name))
         return self._ser_member(member)
 
-    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, **extra):
+    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, **extra):
         try:
             client_uid = str(UUID(client_uid))
         except (ValueError, AttributeError, TypeError):
@@ -341,7 +341,7 @@ class HuddleAPI(models.AbstractModel):
                                                ('attachment_id', 'in', files)])
         if len(pending) != len(files):
             raise AccessError(_('Choose the files again.'))
-        excluded = bool(off_record or not actor.room_id.ai_on)
+        excluded = bool(off_record or no_read or not actor.room_id.ai_on)
         row = messages.create(dict(
             room_id=actor.room_id.id, author_id=actor.id, client_uid=client_uid, body=body.strip(),
             off_record=bool(off_record), ai_excluded=excluded, ai_state='skip' if excluded else 'waiting',
@@ -352,9 +352,9 @@ class HuddleAPI(models.AbstractModel):
         self._change(row)
         return row
 
-    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None):
+    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False):
         actor = self._member(room_id, lock=True)
-        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids))
+        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids, no_read=no_read))
 
     def _own_message(self, actor, message_id):
         row = self._in_room('message', message_id, actor)

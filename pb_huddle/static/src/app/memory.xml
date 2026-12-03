@@ -33,7 +33,7 @@
   </t>
   <t t-name="pb_huddle.Place">
     <t t-if="s.place==='today'"><h1 t-esc="greeting"/><p t-esc="dayLabel(todayKey,{weekday:'long',day:'numeric',month:'long'})"/>
-      <t t-call="pb_huddle.Hero"/><h3 t-esc="_t('Yours')"/><t t-foreach="mine" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/><p t-if="!mine.length" t-esc="_t('Nothing open. Enjoy it.')"/>
+      <t t-call="pb_huddle.Hero"/><t t-if="waitingCards.length"><h3 t-esc="_t('Waiting for a yes')"/><t t-foreach="waitingCards" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/></t><h3 t-esc="_t('Yours')"/><t t-foreach="mine" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/><p t-if="!mine.length" t-esc="_t('Nothing open. Enjoy it.')"/>
       <div class="hud-section-head"><h3 t-esc="_t('Next dates')"/><button t-on-click="()=>this.go('calendar')" t-esc="_t('All')"/></div>
       <t t-foreach="upcoming.slice(0,2)" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/><p t-if="!upcoming.length" t-esc="_t('No dates this month.')"/>
       <t t-call="pb_huddle.Bars"/><button class="hud-line" t-on-click="()=>this.showTasks()" t-esc="_t('All tasks')"/>
@@ -101,6 +101,7 @@
         <button t-if="item.state==='agreed' and !item.agree_ids.includes(s.me.id)" class="hud-primary" t-on-click="()=>this.agree(item)" t-esc="_t('Agree')"/>
         <p t-if="item.change_author_name" t-esc="decisionChange(item)"/>
         <button t-if="item.state==='agreed'" class="hud-line" t-on-click="()=>this.editItem('decision',item)" t-esc="_t('Replace this decision')"/>
+        <button t-if="item.state==='agreed'" class="hud-line" t-on-click="()=>this.proposeVote(item)" t-esc="_t('Put a change to a vote')"/>
         <button t-if="item.replaces_id" class="hud-line" t-on-click="()=>this.showItem('decision',item.replaces_id)" t-esc="_t('View original decision')"/>
         <t t-if="item.replaced_by_id"><t t-set="replacement" t-value="rows('decision').find(r=>r.id===item.replaced_by_id)"/>
           <p t-if="replacement?.change_author_name" t-esc="decisionChange(replacement)"/>
@@ -118,7 +119,7 @@
       <button type="button" class="hud-line" t-if="s.itemKind==='strategy'" t-on-click="()=>s.form.rows.splice(r_index,1)" t-esc="_t('Remove point')"/></div>
       <button type="button" class="hud-line" t-if="s.itemKind==='strategy' and s.form.rows.length&lt;7" t-on-click="()=>s.form.rows.push({title:'',text:''})" t-esc="_t('Add point')"/><button class="hud-primary" type="submit" t-esc="_t('Save')"/></form></t>
     <t t-elif="s.sheet==='briefHistory'"><h2 t-esc="_t('Wording history')"/><div class="hud-brief-block" t-foreach="s.history" t-as="r" t-key="r.id"><small t-esc="dayLabel(r.written_at.slice(0,10))+' · '+who(r.author_id)"/><strong t-if="r.title" t-esc="r.title"/><p t-esc="r.text"/></div></t>
-    <t t-elif="s.sheet==='catch'"><h2 t-esc="catchTitle"/><t t-foreach="['decision','task','event','late']" t-as="label" t-key="label"><t t-set="k" t-value="label==='late'?'task':label"/><t t-foreach="s.catchUp?.[label]||[]" t-as="id" t-key="id"><t t-set="r" t-value="rows(k).find(x=>x.id===id)"/><button t-if="r" class="hud-line" t-on-click="()=>this.showItem(k,id)" t-esc="r.name||r.text"/></t></t>
+    <t t-elif="s.sheet==='catch'"><h2 t-esc="catchTitle"/><t t-foreach="['decision','task','event','late','vote']" t-as="label" t-key="label"><t t-set="k" t-value="label==='late'?'task':label"/><t t-foreach="s.catchUp?.[label]||[]" t-as="id" t-key="id"><t t-set="r" t-value="rows(k).find(x=>x.id===id)"/><button t-if="r" class="hud-line" t-on-click="()=>k==='vote'?this.openVote(id):this.showItem(k,id)" t-esc="r.name||r.text||r.question"/></t></t>
       <button class="hud-primary" t-on-click="dismissCatchUp" t-esc="_t('Got it')"/></t>
   </t>
 </templates>

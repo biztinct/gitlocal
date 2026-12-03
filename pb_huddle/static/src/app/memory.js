@@ -1,7 +1,7 @@
 import { Component } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
-export const memoryKinds = ["task", "event", "decision", "goal", "idea", "brief"];
+export const memoryKinds = ["task", "event", "decision", "goal", "idea", "brief", "capture", "vote"];
 const dateKey = (date) => date.toISOString().slice(0, 10);
 function isoDay(year, month, day) {
     return dateKey(new Date(Date.UTC(year, month, day)));
@@ -372,6 +372,7 @@ export class MemoryView extends Component {
             decision: (n) => (n === 1 ? _t("1 decision") : _t("%s decisions", n)),
             task: (n) => (n === 1 ? _t("1 task for you") : _t("%s tasks for you", n)),
             event: (n) => (n === 1 ? _t("1 date") : _t("%s dates", n)),
+            vote: (n) => n===1?_t("1 vote"):_t("%s votes",n),
             late: (n) => (n === 1 ? _t("1 late task") : _t("%s late tasks", n)),
         };
         return Object.keys(labels)

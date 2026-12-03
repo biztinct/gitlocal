@@ -1,4 +1,5 @@
-import { MemoryView, memoryKinds } from "@pb_huddle/app/memory";
+import { CaptureView } from "@pb_huddle/app/capture";
+import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
 import { session } from "@web/session";
 import { rpc } from "@web/core/network/rpc";
@@ -21,7 +22,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends MemoryView {
+export class HuddleRoot extends CaptureView {
     static template = "pb_huddle.Root";
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
     setup() {
@@ -509,7 +510,9 @@ export class HuddleRoot extends MemoryView {
         const body = this.s.draft.trim();
         if (!body && !this.s.files.length) return;
         if (this.s.edit) {
-            if (!(await this.act("edit", { message_id: this.s.edit.id, body }))) return;
+            const edited = await this.act("edit", { message_id: this.s.edit.id, body });
+            if (!edited) return;
+            this.readLater(edited);
             this.s.edit = null;
             await this.sync();
         } else {
@@ -522,6 +525,7 @@ export class HuddleRoot extends MemoryView {
                 body,
                 reply_to_id: this.s.reply?.id || null,
                 off_record: this.s.locked,
+                no_read: !this.s.room.ai_on,
                 attachment_ids: this.s.files.map((f) => f.id),
             });
             save(this.key("outbox"), this.s.pending);
@@ -534,6 +538,13 @@ export class HuddleRoot extends MemoryView {
         this.s.atEnd = true;
         await this.flush();
     }
+    readLater(row) {
+        if (row.ai_state !== "waiting" || !this.s.room?.ai_on) return;
+        const room = this.s.room.id;
+        call("read", { room_id: room, message_id: row.id })
+            .then(() => { if (!this.dead && this.s.room?.id === room) this.sync(); })
+            .catch(() => {});
+    }
     async flush() {
         if (this.flushing || !this.authorized || !navigator.onLine) return;
         this.flushing = true;
@@ -542,6 +553,7 @@ export class HuddleRoot extends MemoryView {
                 const next = this.s.pending[0];
                 const { failed, ...payload } = next;
                 const row = await call("post", { room_id: this.s.room.id, ...payload });
+                this.readLater(row);
                 if (!this.s.messages.some((m) => m.id === row.id)) this.s.messages.push(row);
                 this.s.pending.shift();
                 save(this.key("outbox"), this.s.pending);

@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import _, fields, models
 
 
 class Message(models.Model):
@@ -11,6 +11,7 @@ class Message(models.Model):
     kind = fields.Selection([(k, k.title()) for k in ('text', 'voice', 'system', 'card')], default='text', required=True)
     body = fields.Text()
     client_uid = fields.Char()
+    vote_id = fields.Many2one('pb.huddle.vote', ondelete='set null')
     decision_update_id = fields.Many2one('pb.huddle.decision', ondelete='set null')
     reply_to_id = fields.Many2one('pb.huddle.message', ondelete='set null')
     off_record = fields.Boolean()
@@ -29,6 +30,14 @@ class Message(models.Model):
     body_en = fields.Text()
     lang_name = fields.Char()
     lang_code = fields.Char()
+
+    def _alert_body(self, mentioned=False):
+        self.ensure_one()
+        name = self.author_id.user_id.name
+        if self.off_record or self.ai_excluded or self.removed:
+            return _('%s sent a message', name)
+        snippet = (self.body or '').strip().split('\n', 1)[0][:120]
+        return _('%s mentioned you: %s', name, snippet) if mentioned else _('%s: %s', name, snippet)
 
     _one_send = models.Constraint('UNIQUE(room_id,author_id,client_uid)', 'This message was already sent.')
 
