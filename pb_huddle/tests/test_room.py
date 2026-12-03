@@ -30,6 +30,65 @@ class TestRoom(TransactionCase):
     def do(self, operation, user=None, **args):
         return self.api.with_user(user or self.admin)._dispatch(operation, dict(room_id=self.room, **args))
 
+    def test_personal_profile_fields_and_privacy(self):
+        profile = self.do('profile_get', user=self.other)
+        self.assertEqual((profile['first_name'], profile['last_name']), ('DEMO', 'Colleague'))
+        values = dict(first_name='Demo', last_name='Family Name', skills=['Data analysis', 'data analysis'],
+                      domains=['technical', 'hr'])
+        saved = self.do('profile_save', user=self.other, **values)
+        self.assertEqual(saved['skills'], ['Data analysis'])
+        self.assertEqual(saved['domains'], ['technical','hr'])
+        self.assertEqual(saved['email'], profile['email'])
+        self.assertEqual(self.other.name, 'Demo Family Name')
+        self.assertEqual(self.do('profile_get', user=self.other), saved)
+        self.assertEqual(self.do('profile_get')['skills'], [])
+        with self.assertRaises(AccessError):
+            self.do('profile_get', user=self.stranger)
+        with self.assertRaises(AccessError):
+            self.do('profile_save', user=self.stranger, **values)
+        with self.assertRaises(TypeError):
+            self.do('profile_save', user=self.other, email='demo-else@example.invalid', **values)
+        with self.assertRaises(TypeError):
+            self.do('profile_save', user=self.other, user_id=self.admin.id, **values)
+        with self.assertRaises(UserError):
+            self.do('profile_save', user=self.other, **dict(values, domains=['invalid']))
+        self.assertFalse(self.env['pb.huddle.profile'].with_user(self.other).has_access('read'))
+        self.assertEqual(self.do('profile_save', user=self.other, **dict(values, skills=[], domains=[]))['domains'], [])
+
+    def test_profile_qr_in_new_and_existing_invites(self):
+        import ast
+        import io
+        from urllib.parse import urlsplit, parse_qs
+        import qrcode
+
+        new = self.do('member_invite', name='DEMO Invite', email='demo-qr@example.invalid')
+        added = self.do('member_add', user_id=self.stranger.id, notify=True)
+        for user in (self.api._rows('member').browse(new['id']).user_id, self.stranger):
+            mail = self.env['mail.mail'].sudo().search([('model','=','res.users'),('res_id','=',user.id)],limit=1)
+            self.assertTrue(mail)
+            header = ast.literal_eval(mail.headers)
+            link = header['X-Payobook-Huddle-Invite']
+            if user == self.stranger:
+                self.assertEqual(urlsplit(link).path, '/huddle')
+                self.assertEqual(parse_qs(urlsplit(link).query), {'profile':['1']})
+            else:
+                self.assertEqual(parse_qs(urlsplit(link).query)['redirect'], ['/huddle?profile=1'])
+            message = self.env['ir.mail_server']._build_email__(
+                email_from='demo@example.invalid', email_to=['demo-qr@example.invalid'], subject=mail.subject,
+                body=mail._prepare_outgoing_body(), subtype='html', headers=header)
+            self.assertNotIn('X-Payobook-Huddle-Invite', message)
+            html = message.get_body(preferencelist=('html',)).get_content()
+            self.assertIn('cid:huddle-profile@payobook', html)
+            parts = [part for part in message.walk() if part.get('Content-ID')=='<huddle-profile@payobook>']
+            self.assertEqual(len(parts), 1)
+            self.assertEqual(parts[0].get_content_disposition(), 'inline')
+            expected = qrcode.QRCode(box_size=5, border=4)
+            expected.add_data(link)
+            png = io.BytesIO()
+            expected.make_image().save(png, format='PNG')
+            self.assertEqual(parts[0].get_payload(decode=True), png.getvalue())
+        self.assertTrue(added['id'])
+
     def post(self, body='DEMO message', **kw):
         uid=kw.pop('client_uid', str(uuid4()))
         return self.do('post', client_uid=uid, body=body, **kw)

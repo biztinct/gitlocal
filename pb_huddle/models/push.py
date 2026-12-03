@@ -125,12 +125,15 @@ class AlertsAPI(models.AbstractModel):
 
     def _alert(self, members, kind, body, target, actor=None):
         now = fields.Datetime.now()
+        titles = {'message':_('New message'), 'mention':_('You were mentioned'), 'task':_('New task'),
+                  'vote':_('New vote'), 'decision':_('Decision recorded'), 'date':_('Upcoming date'),
+                  'due':_('Task due today'), 'late':_('Overdue task'), 'minutes':_('Meeting notes')}
         values = []
         for member in members:
             if not self._receives(member, kind, now) or member == actor:
                 continue
             url = '/huddle#%d/%s/%d' % (member.room_id.id,target._name.removeprefix('pb.huddle.'),target.id)
-            values.append({'member_id':member.id,'kind':kind,'title':_('Huddle'),'body':body[:140],
+            values.append({'member_id':member.id,'kind':kind,'title':titles[kind],'body':body[:140],
                            'url':url,'tag':'huddle-%s-%s-%s' % (member.id,kind,target.id),
                            'send_after':now+timedelta(seconds=60 if kind=='message' else 0)})
         if values:
@@ -163,7 +166,7 @@ class AlertsAPI(models.AbstractModel):
         if not self._receives(member,first.kind,now):
             batch.write({'state':'skipped'})
             return
-        payload = {'title':first.title,'body':last.body[:140] if len(batch)==1 else _('%s new messages in Huddle',len(batch)),
+        payload = {'title':first.title if len(batch)==1 else _('New messages'),'body':last.body[:140] if len(batch)==1 else _('%s new messages',len(batch)),
                    'tag':first.tag,'url':last.url,'member':member.id,'alert':last.id}
         devices = self._rows('push.device').search([('user_id','=',member.user_id.id),('create_date','<=',last.create_date)])
         retry = False

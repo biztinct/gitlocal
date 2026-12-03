@@ -22,7 +22,7 @@ export class MemoryView extends Component {
             ownerFilter: null,
             calendarMonth: "",
             calendarDay: "",
-            taskDays: false,
+            taskDays: true,
             replacedOpen: false,
             ideaToTask: null,
         });

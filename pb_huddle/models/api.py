@@ -255,7 +255,7 @@ class HuddleAPI(models.AbstractModel):
         self._system(actor, _('%s invited %s', actor.user_id.name, user.name))
         return self._invite(actor, member, send=True)
 
-    def _op_member_add(self, room_id, user_id):
+    def _op_member_add(self, room_id, user_id, notify=False):
         actor = self._member(room_id, lock=True, admin=True)
         user = self.env['res.users'].sudo().search([('id', '=', int(user_id))], limit=1)
         if not user or user._is_public():
@@ -263,6 +263,8 @@ class HuddleAPI(models.AbstractModel):
         if user.id not in actor.room_id.active_user_ids.ids:
             member = self._new_member(actor.room_id, user)
             self._system(actor, _('%s joined', user.name))
+            if notify is True:
+                self._email_profile_invite(user, user.get_base_url().rstrip('/') + '/huddle?profile=1')
             return self._ser_member(member)
         return {'already': True}
 
@@ -273,13 +275,20 @@ class HuddleAPI(models.AbstractModel):
         if (not member.active or not member.invite_sent_at or not user.share
                 or user.partner_id.signup_type != 'signup' or user.login_date):
             raise UserError(_('This invitation is no longer pending.'))
-        url = user.partner_id._get_signup_url_for_action(url='/huddle')[user.partner_id.id]
+        url = user.partner_id._get_signup_url_for_action(url='/huddle?profile=1')[user.partner_id.id]
         if send:
-            template = self.env.ref('pb_huddle.mail_invite').sudo()
-            template.with_context(huddle_join_url=url).send_mail(user.id, force_send=False)
+            self._email_profile_invite(user, url)
             member.invite_sent_at = fields.Datetime.now()
             self._change(member)
         return {'id': member.id, 'link': url}
+
+    def _email_profile_invite(self, user, url):
+        email = email_normalize(user.email or '') or email_normalize(user.login or '')
+        if not email:
+            raise UserError(_('This account needs an email address to receive an invitation.'))
+        template = self.env.ref('pb_huddle.mail_invite').sudo()
+        template.with_context(huddle_join_url=url, huddle_invite_email=email).send_mail(
+            user.id, force_send=False, email_values={'headers': repr({'X-Payobook-Huddle-Invite': url})})
 
     def _op_invite_link(self, room_id, member_id, resend=False):
         actor = self._member(room_id, lock=True, admin=True)

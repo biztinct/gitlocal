@@ -3,10 +3,12 @@
         <field name="name">Huddle invitation</field>
         <field name="model_id" ref="base.model_res_users"/>
         <field name="subject">You’re invited to Huddle</field>
-        <field name="email_to">{{ object.email }}</field>
+        <field name="email_to">{{ ctx.get('huddle_invite_email') or object.email }}</field>
         <field name="body_html" type="html">
             <div><p>You’re invited to your team’s private chat.</p>
-                <p><a t-att-href="ctx.get('huddle_join_url')">Join Huddle</a></p>
+                <p>Scan this code with your phone camera to open your profile, or use the link below.</p>
+                <p><a t-att-href="ctx.get('huddle_join_url')"><img src="cid:huddle-profile@payobook" alt="QR code to open your Huddle profile" width="220" height="220"/></a></p>
+                <p><a t-att-href="ctx.get('huddle_join_url')">Open my Huddle profile</a></p>
             </div>
         </field>
         <field name="auto_delete" eval="True"/>

@@ -839,3 +839,21 @@ body.hud-page {
         i::before { background: white; }
     }
 }
+
+.hud .hud-profile-trigger {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #edeaf8;
+    color: #403585;
+    font-weight: 700;
+}
+.hud .hud-profile-form {
+    input[readonly] { background: #f2f3f7; color: #4c5060; }
+    fieldset { margin: 16px 0; padding: 0; border: 0; }
+    legend { font-size: inherit; font-weight: 600; margin-bottom: 8px; }
+    .hud-chips { margin: 8px 0; }
+    .hud-chips button[aria-pressed="true"] { border-color: var(--hud-primary); color: #403585; font-weight: 700; }
+}

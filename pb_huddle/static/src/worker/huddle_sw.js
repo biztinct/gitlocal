@@ -1,4 +1,4 @@
-const CACHE = "pb-huddle-19.0.6.0.1";
+const CACHE = "pb-huddle-19.0.6.1.0";
 const SHELL = "/huddle";
 const staticPath = (path) =>
     path.startsWith("/pb_huddle/static/") ||
@@ -91,18 +91,30 @@ self.addEventListener("push", event => event.waitUntil((async () => {
     if (!match || !Number.isSafeInteger(data.member)) return;
     if (!(await roomRequest("push_check", {room_id:Number(match[1]),member_id:data.member,alert_id:data.alert}))) return;
     await self.registration.showNotification(data.title, {
-        body:data.body, tag:data.tag, data:{url:data.url}, icon:"/pb_huddle/static/img/icon-192.png",
+        body:data.body, tag:data.tag, data:{url:data.url,member:data.member}, icon:"/pb_huddle/static/img/icon-192.png",
     });
 })()));
 self.addEventListener("notificationclick", event => event.waitUntil((async () => {
     event.notification.close();
     const url = event.notification.data?.url;
     if (typeof url !== "string" || !alertLink.test(url)) return;
+    const route = url.split("#")[1];
+    const destination = "/huddle?open=" + encodeURIComponent(route);
+    try {
+        const cache = await caches.open("pb.huddle.navigation");
+        await cache.put("/huddle/pending-open", new Response(JSON.stringify({
+            route, member:event.notification.data.member || null, at:Date.now(),
+        })));
+    } catch { /* The destination URL also carries the route. */ }
     const clients = await self.clients.matchAll({type:"window",includeUncontrolled:true});
     const page = clients.find(client => new URL(client.url).pathname === SHELL);
-    if (!page) return self.clients.openWindow(url);
-    await page.focus();
-    page.postMessage({kind:"open",url});
+    if (page) {
+        try {
+            const opened = await page.navigate(destination);
+            if (opened) return await opened.focus();
+        } catch { /* The app may have closed while the notification was open. */ }
+    }
+    return self.clients.openWindow(destination);
 })()));
 self.addEventListener("pushsubscriptionchange", event => event.waitUntil((async () => {
     const old = event.oldSubscription;

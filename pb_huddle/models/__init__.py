@@ -3,3 +3,4 @@ from . import memory, memory_api
 from . import capture, ai, capture_api, voice_api
 from . import minutes, minutes_api, ask
 from . import push
+from . import profile

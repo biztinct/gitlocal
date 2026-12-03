@@ -42,6 +42,7 @@
               <button t-if="desktop and s.place==='chat'" class="hud-tool hud-quick-add" t-on-click="()=>this.open('quickAdd')" t-att-aria-label="_t('Add')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t></button>
               <button t-if="meeting" class="hud-meeting" t-on-click="()=>this.meetingAction(true)" t-att-aria-label="_t('End meeting')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clock'"/></t><b t-esc="meetingClock"/><span t-esc="_t('End meeting')"/></button>
               <button t-if="!phone and !desktop" t-on-click="()=>this.open('numbers')" t-esc="_t('Numbers')"/>
+              <button t-if="props.shell==='page'" type="button" class="hud-profile-trigger" t-on-click="openProfile" t-att-aria-label="_t('My profile')" t-att-title="_t('My profile')" t-esc="s.me.name?.slice(0,1) || _t('Me')"/>
             </header>
             <div class="hud-strip" t-att-class="{online:s.fresh and !s.offline}" role="status"  t-if="s.offline || s.fresh" t-esc="s.offline?_t('No connection — showing what was saved'):_t('Back online')"/>
             <div t-if="s.error and !s.sheet" role="alert" class="hud-strip"><span t-esc="s.error"/><button t-on-click="()=>s.error=''" t-esc="_t('Close')"/></div>
@@ -132,7 +133,7 @@
       </div>
       <button t-if="admin" class="hud-primary" t-on-click="()=>this.open('invite')" t-esc="_t('Add someone')"/>
       <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-att-disabled="s.busy" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/>
-      <h3 t-esc="_t('You')"/>
+      <h3 t-esc="_t('You')"/><button class="hud-line" t-on-click="openProfile" t-esc="_t('My profile')"/>
       <button class="hud-line hud-phone-switch" role="switch" t-att-aria-checked="s.alertEnabled?'true':'false'" t-att-disabled="s.alertBusy" t-on-click="togglePhone"><span t-esc="_t('Alerts on this phone')"/><span class="hud-switch-state" aria-hidden="true"><span t-esc="s.alertEnabled?_t('On'):_t('Off')"/><i/></span></button>
       <p class="hud-help" t-if="s.alertNotice or phoneHint" role="status" t-esc="s.alertNotice or phoneHint"/>
       <label><span t-esc="_t('Alert me about')"/><select t-att-value="s.me.alert_mode" t-on-change="ev=>this.pref('alert_mode',ev.target.value)">
@@ -176,6 +177,7 @@
     <t t-elif="s.sheet==='quickAdd'"><h2 t-esc="_t('Add')"/>
       <button class="hud-line" t-foreach="makeItems" t-as="choice" t-key="choice[0]" t-on-click="()=>this.editItem(choice[0])" t-esc="choice[1]"/>
       <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/></t>
+    <t t-elif="s.sheet==='profile'" t-call="pb_huddle.Profile"/>
     <t t-elif="['minutesWrite','minutesDetail'].includes(s.sheet)" t-call="pb_huddle.MinutesSheet"/>
     <t t-elif="['restoreCard','cardEdit','voteEdit'].includes(s.sheet)" t-call="pb_huddle.CaptureSheet"/>
     <t t-else="" t-call="pb_huddle.MemorySheet"/>

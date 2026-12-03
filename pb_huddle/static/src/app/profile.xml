@@ -1,0 +1,22 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.Profile">
+    <h2 t-esc="_t('My profile')"/>
+    <form t-if="s.form.skills" class="hud-profile-form" t-on-submit.prevent="saveProfile">
+      <div class="hud-profile-names">
+        <label><span t-esc="_t('First name')"/><input required="required" maxlength="100" autocomplete="given-name" t-model="s.form.first_name"/></label>
+        <label><span t-esc="_t('Last name')"/><input maxlength="100" autocomplete="family-name" t-model="s.form.last_name"/></label>
+      </div>
+      <label><span t-esc="_t('Key skills')"/><input maxlength="60" t-model="s.form.skillDraft" t-on-keydown="profileSkillKey" t-att-placeholder="_t('Type a skill')"/></label>
+      <button type="button" class="hud-outline" t-att-disabled="!s.form.skillDraft.trim()" t-on-click="addProfileSkill" t-esc="_t('Add skill')"/>
+      <div class="hud-chips" t-if="s.form.skills.length"><button type="button" t-foreach="s.form.skills" t-as="skill" t-key="skill"
+        t-att-aria-label="_t('Remove %s', skill)" t-on-click="()=>s.form.skills=s.form.skills.filter(item=>item!==skill)"><t t-esc="skill"/> ×</button></div>
+      <label><span t-esc="_t('Email')"/><input type="text" readonly="readonly" t-att-value="s.form.email"/></label>
+      <fieldset><legend t-esc="_t('Domain')"/><div class="hud-chips"><button type="button" t-foreach="profileDomains" t-as="domain" t-key="domain[0]"
+        t-att-class="{on:s.form.domains.includes(domain[0])}" t-att-aria-pressed="s.form.domains.includes(domain[0])?'true':'false'"
+        t-on-click="()=>this.toggleProfileDomain(domain[0])" t-esc="domain[1]"/></div></fieldset>
+      <button type="submit" class="hud-primary" t-att-disabled="s.busy" t-esc="_t('Save profile')"/>
+    </form>
+    <button t-elif="s.error" class="hud-line" t-on-click="openProfile" t-esc="_t('Try again')"/>
+    <p t-else="" role="status" t-esc="_t('Loading profile…')"/>
+  </t>
+</templates>

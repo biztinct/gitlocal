@@ -1,4 +1,4 @@
-import { AlertsView } from "@pb_huddle/app/alerts";
+import { ProfileView } from "@pb_huddle/app/profile";
 import { VoicePlayer } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
@@ -23,7 +23,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends AlertsView {
+export class HuddleRoot extends ProfileView {
     static template = "pb_huddle.Root";
     static components = { VoicePlayer };
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
@@ -97,7 +97,7 @@ export class HuddleRoot extends AlertsView {
         }
         this.uid = this.props.pageUserId || session.uid;
         this.prefix = "pb.huddle." + this.uid + ".";
-        this.onAlert = () => this.openAlert();
+        this.onAlert = () => this.refreshAccess();
         this.onNet = () => this.refreshAccess();
         this.onOffline = () => {
             this.s.offline = true;
@@ -293,7 +293,7 @@ export class HuddleRoot extends AlertsView {
     handle(e, silent = false) {
         if (e?.data?.name === "odoo.http.SessionExpiredException") {
             this.authorized = false;
-            location.assign("/web/login?redirect=" + encodeURIComponent("/huddle" + location.hash));
+            location.assign("/web/login?redirect=" + encodeURIComponent("/huddle" + location.search + location.hash));
             return;
         }
         if (e?.data?.name === "odoo.exceptions.AccessError") {
@@ -341,14 +341,22 @@ export class HuddleRoot extends AlertsView {
                 const id = Number(key.slice(this.prefix.length).split(".")[0]);
                 if (id && !boot.rooms.some((r) => r.id === id)) this.clearRoom(id);
             }
-            let id = boot.rooms.find((r) => r.id === previous)?.id || boot.rooms[0]?.id;
+            const target = await this.launchTarget();
+            let id = boot.rooms.find(r=>r.id===target?.room)?.id || boot.rooms.find((r) => r.id === previous)?.id || boot.rooms[0]?.id;
             if (id) {
                 const data = await call("state", { room_id: id });
                 this.authorized = true;
                 this.applyState(data, true);
                 this.checkPhone();
-                await this.openAlert();
+                this.s.offline = false;
                 await this.flush();
+                if (target) await this.openAlert(target);
+                else if (this.props.shell === "page" && new URL(location.href).searchParams.get("profile") === "1") {
+                    const address = new URL(location.href);
+                    address.searchParams.delete("profile");
+                    history.replaceState(null, "", address.pathname + address.search + address.hash);
+                    await this.openProfile();
+                }
                 this.seen();
             } else {
                 this.authorized = false;
@@ -711,7 +719,7 @@ export class HuddleRoot extends AlertsView {
             }
             return;
         }
-        if (action === "add") await this.act("member_add", { user_id: this.s.invite.user_id });
+        if (action === "add") await this.act("member_add", { user_id: this.s.invite.user_id, notify: true });
         if (action === "copyLink") {
             await navigator.clipboard.writeText(this.s.invite.link);
             this.s.error = _t("Invite link copied");

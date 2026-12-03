@@ -21,6 +21,12 @@ class IrHttp(models.AbstractModel):
             if parent:
                 return parent(rule)
 
+    def session_info(self):
+        info = super().session_info()
+        info['huddle_profile_available'] = bool(self.env['pb.huddle.member'].sudo().search_count([
+            ('user_id', '=', self.env.uid), ('active', '=', True), ('room_id.active', '=', True)], limit=1))
+        return info
+
     @classmethod
     def _get_translation_frontend_modules_name(cls):
         return [*super()._get_translation_frontend_modules_name(), 'pb_huddle']

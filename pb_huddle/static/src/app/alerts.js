@@ -72,22 +72,44 @@ export class AlertsView extends HistoryView {
             this.s.alertBusy = false;
         }
     }
-    async openAlert() {
-        if (this.props.shell !== "page" || !this.authorized) return;
-        const match = location.hash.match(/^#(\d+)\/(message|task|event|decision|minutes)\/(\d+)$/);
-        if (!match) return;
-        history.replaceState(null, "", location.pathname + location.search);
-        const room = Number(match[1]), kind = match[2], id = Number(match[3]);
-        if (!this.s.boot.rooms.some(r=>r.id===room)) {
+    async launchTarget() {
+        if (this.props.shell !== "page") return null;
+        const current = new URL(location.href);
+        let saved;
+        try {
+            const cache = await caches.open("pb.huddle.navigation");
+            if (current.searchParams.get("profile") === "1") {
+                await cache.delete("/huddle/pending-open");
+                return null;
+            }
+            const response = await cache.match("/huddle/pending-open");
+            if (response) saved = await response.json();
+            if (saved && Date.now() - saved.at > 300000) {
+                await cache.delete("/huddle/pending-open");
+                saved = null;
+            }
+        } catch { /* A direct link works without local storage. */ }
+        const route = current.searchParams.get("open") || current.hash.slice(1) || saved?.route;
+        const match = route?.match(/^(\d+)\/(message|task|event|decision|minutes)\/(\d+)$/);
+        return match ? {route,room:Number(match[1]),kind:match[2],id:Number(match[3]),member:saved?.route===route?saved.member:null} : null;
+    }
+    async openAlert(target) {
+        const current = new URL(location.href);
+        current.searchParams.delete("open");
+        current.hash = "";
+        history.replaceState(null, "", current.pathname + current.search);
+        try {
+            const cache = await caches.open("pb.huddle.navigation");
+            const pending = await cache.match("/huddle/pending-open");
+            if (pending && (await pending.json()).route === target.route) await cache.delete("/huddle/pending-open");
+        } catch { /* Storage is optional. */ }
+        if (target.room !== this.s.room?.id || (target.member && target.member !== this.s.me.id)) {
             this.s.error = _t("This room is private");
             return;
         }
-        try {
-            if (room !== this.s.room.id) await this.switchRoom(room);
-            if (kind === "message") return await this.sourceMessage({id});
-            if (kind === "minutes") return await this.openMinutes(id);
-            if (this.rows(kind).some(row=>row.id===id)) this.showItem(kind,id);
-            else this.s.error = _t("This item is unavailable.");
-        } catch (error) { this.handle(error); }
+        if (target.kind === "message") return this.sourceMessage({id:target.id});
+        if (target.kind === "minutes") return this.openMinutes(target.id);
+        if (this.rows(target.kind).some(row=>row.id===target.id)) this.showItem(target.kind,target.id);
+        else this.s.error = _t("This item is unavailable.");
     }
 }

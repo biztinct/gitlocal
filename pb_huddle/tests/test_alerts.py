@@ -67,6 +67,8 @@ class TestHuddleAlerts(TransactionCase):
             expected = {'mention','task','decision','vote','minutes'}
             self.assertEqual(set(rows.mapped('kind')),set() if mode=='none' else expected | ({'message'} if mode=='all' else set()))
             if mode!='none':
+                self.assertNotIn('Huddle', rows.mapped('title'))
+                self.assertEqual(rows.filtered(lambda r:r.kind=='task').title,'New task')
                 self.assertNotIn('please check',rows.filtered(lambda r:r.kind=='mention').body)
                 self.assertTrue(rows.filtered(lambda r:r.kind=='task').url.endswith('/task/%d'%task['id']))
             rows.unlink()
@@ -88,7 +90,7 @@ class TestHuddleAlerts(TransactionCase):
         self.api._cron_send_alerts()
         self.assertEqual(set(rows.mapped('state')),{'queued'})
         payload=self.sender.call_args.args[-1]
-        self.assertEqual(payload['body'],'2 new messages in Huddle')
+        self.assertEqual(payload['body'],'2 new messages')
         self.assertLessEqual(len(json.dumps(payload).encode()),4096)
         rows.write({'send_after':fields.Datetime.now()})
         self.sender.side_effect=[DeviceUnreachableError('expired')]
