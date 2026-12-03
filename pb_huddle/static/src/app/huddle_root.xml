@@ -63,14 +63,17 @@
                     <div class="hud-message-body"><small t-if="m.author!==s.me.id and (m_first || s.messages[m_index-1].author!==m.author)" t-esc="who(m.author)"/>
                       <div class="hud-bubble" t-att-class="{removed:m.removed}" t-on-click="()=>s.clock=s.clock===m.id?null:m.id">
                         <button class="hud-quote" t-if="m.reply and !m.removed" t-on-click.stop="()=>this.jump(m.reply.id)" t-esc="m.reply.removed?_t('Message removed'):m.reply.body"/>
-                        <span t-esc="m.removed?_t('Message removed'):m.body"/>
+                        <t t-if="m.kind==='voice' and !m.removed" t-call="pb_huddle.VoiceBubble"/>
+                        <t t-elif="m.body_en and !m.removed"><span t-esc="original(m)?m.body:m.body_en"/><button class="hud-lang" t-on-click.stop="()=>this.toggleLanguage(m)" t-esc="original(m)?_t('Show English'):_t('Show original')"/></t>
+                        <span t-else="" t-esc="m.removed?_t('Message removed'):m.body"/>
+                        <button t-if="offersEnglish(m)" class="hud-lang" t-on-click.stop="()=>this.toggleLanguage(m)" t-esc="_t('Show in English')"/>
                         <t t-foreach="m.files" t-as="f" t-key="f.id">
                           <span t-if="s.offline" class="hud-attach" t-esc="f.name"/>
                           <button t-elif="f.type.startsWith('image/')" class="hud-photo" t-on-click.stop="()=>{this.open('photo');s.selected=f}"><img t-att-src="'/huddle/file/'+f.id+'?w=460'" t-att-alt="f.name"/></button>
                           <a t-else="" t-att-href="'/huddle/file/'+f.id" class="hud-attach" t-esc="f.name+' · '+Math.ceil(f.size/1024)+' KB'"/>
                         </t>
                       </div>
-                      <small t-if="m.off_record" t-esc="_t('Off the record')"/>
+                      <small t-if="m.off_record and m.kind!=='voice'" t-esc="_t('Off the record')"/>
                       <small t-att-class="'hud-stamp '+(s.clock===m.id?'show':'')"><t t-if="m.edited" t-esc="_t('edited')"/> <t t-esc="dateTime(m.at,{hour:'numeric',minute:'2-digit'})"/></small>
                     </div>
                     <button class="hud-more" t-if="!m.removed" t-on-click="()=>this.menu(m)" t-att-aria-label="_t('Message actions')">⋯</button>
@@ -85,13 +88,14 @@
                 <small t-if="!s.room.ai_on" t-esc="_t('AI reading is off for this room')"/>
                 <div t-if="s.reply || s.edit" class="hud-quote"><span t-esc="(s.reply || s.edit).body"/><button t-on-click="()=>{s.reply=null;s.edit=null;s.draft=''}" t-esc="_t('Cancel')"/></div>
                 <span t-foreach="s.files" t-as="f" t-key="f.id" t-esc="f.name"/>
-                <div class="hud-compose-row">
+                <t t-if="s.recording" t-call="pb_huddle.Recorder"/><div t-else="" class="hud-compose-row">
                   <small t-if="s.room.ai_on and s.room.ai_resting and s.room.budget_day===todayKey" t-esc="_t('Huddle is resting its AI until tomorrow. Chat still works.')"/>
                   <input type="file" hidden="hidden" multiple="multiple" t-ref="file" t-on-change="pickFile"/>
                   <button class="hud-tool" t-att-aria-label="_t('Add a file')" t-on-click="()=>this.fileInput.el.click()"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clip'"/></t></button>
                   <textarea t-ref="input" rows="1" maxlength="4000" t-att-class="{locked:s.locked}" t-att-value="s.draft" t-on-input="onDraft" t-on-keydown="composerKey"
                     t-att-placeholder="s.locked?_t('Off the record — not read by AI'):_t('Message the room')"/>
                   <button t-if="s.room.ai_on" class="hud-tool" t-att-aria-label="_t('Off the record')" t-att-aria-pressed="s.locked?'true':'false'" t-on-click="()=>s.locked=!s.locked"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t></button>
+                  <button class="hud-mic" t-att-aria-label="_t('Voice note')" t-on-pointerdown="pressMic" t-on-click="micClick"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'mic'"/></t></button>
                   <button class="hud-send" t-att-aria-label="_t('Send')" t-on-click="send"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'send'"/></t></button>
                 </div>
               </div>
@@ -156,7 +160,8 @@
     <t t-elif="s.sheet==='message'"><h2 t-esc="_t('Message')"/><blockquote t-esc="s.selected.body"/><button class="hud-line" t-on-click="()=>this.messageAction('reply')" t-esc="_t('Reply')"/>
       <button class="hud-line" t-foreach="makeItems" t-as="itemAction" t-key="itemAction[0]" t-on-click="()=>this.editItem(itemAction[0],null,s.selected)" t-esc="itemAction[1]"/>
       <button class="hud-line" t-on-click="()=>this.messageAction('copy')" t-esc="_t('Copy')"/>
-      <t t-if="s.selected.author===s.me.id"><button class="hud-line" t-if="(Date.now()-new Date(s.selected.at.replace(' ','T')+'Z')) &lt; 900000" t-on-click="()=>this.messageAction('edit')" t-esc="_t('Edit')"/>
+      <button t-if="s.selected.can_translate and s.room.ai_on and !s.selected.body_en" class="hud-line" t-on-click="translateSelected" t-esc="_t('Show in English')"/>
+      <t t-if="s.selected.author===s.me.id"><button class="hud-line" t-if="s.selected.kind==='text' and (Date.now()-new Date(s.selected.at.replace(' ','T')+'Z')) &lt; 900000" t-on-click="()=>this.messageAction('edit')" t-esc="_t('Edit')"/>
         <button class="hud-line hud-danger" t-on-click="()=>s.sheet='removeMessage'" t-esc="_t('Remove')"/></t></t>
     <t t-elif="s.sheet==='removeMessage'"><h2 t-esc="_t('Remove this message?')"/><button class="hud-primary" t-on-click="()=>this.messageAction('remove')" t-esc="_t('Remove')"/></t>
     <t t-elif="s.sheet==='photo'"><img class="hud-full-photo" t-att-src="'/huddle/file/'+s.selected.id" t-att-alt="s.selected.name"/></t>

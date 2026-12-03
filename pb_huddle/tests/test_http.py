@@ -144,3 +144,116 @@ class TestHuddleRoutes(HttpCase):
                 console.log('test successful');
             }, 150);
         """, ready="!!document.querySelector('.hud-room-head')", login=self.password, timeout=100)
+
+    def test_81_to_87_voice_files_and_write_up(self):
+        from datetime import timedelta
+        from uuid import uuid4
+        from unittest.mock import patch
+        from odoo import fields
+
+        self.authenticate(self.owner.login, self.password)
+        token = self.csrf()
+        webm = b'\x1aE\xdf\xa3\x9fB\x82\x84webm' + bytes(50)
+        mp4 = b'\x00\x00\x00\x18ftypisom\x00\x00\x00\x00isommp42' + bytes(50)
+
+        def upload(raw=webm, name='DEMO.webm', duration=2, private=False):
+            data = dict(room_id=self.room, client_uid=str(uuid4()), duration=str(duration),
+                        off_record=str(private).lower(), csrf_token=token)
+            return self.url_open('/huddle/voice', data=data, files={'audio': (name, raw)})
+
+        ai = type(self.env['pb.huddle.ai'])
+        with patch.object(ai, '_call_audio') as audio, patch.object(ai, '_call_chat') as chat, \
+                patch.object(ai, '_call_tools') as read:
+            def write(note):
+                return self.api._dispatch('write_up', {'room_id': self.room, 'message_id': note['id']})
+            def player(note, **opts):
+                return self.url_open('/huddle/file/%s' % note['sound'], **opts)
+
+            for raw, name, seconds in [(b'DEMO text', 'DEMO.mp4', 2), (webm, 'DEMO.webm', 0.5),
+                                       (webm, 'DEMO.webm', 186)]:
+                self.assertEqual(upload(raw, name, seconds).status_code, 400)
+            english = upload().json()
+            self.assertEqual(english['voice_state'], 'waiting')
+            ranged = player(english, headers={'Range': 'bytes=0-3'})
+            self.assertEqual(ranged.status_code, 206)
+            self.assertEqual(ranged.content, webm[:4])
+            audio.return_value = 'DEMO hello'
+            chat.return_value = '{"language":"English","code":"en","english":"ignored"}'
+            done = write(english)
+            self.assertEqual((done['spoken'], done['english'], done['body']), ('DEMO hello',) * 3)
+            self.assertEqual((done['voice_state'], done['ai_state'], done['duration']), ('done', 'waiting', 2))
+            self.assertFalse(done['sound'])
+            self.assertEqual((audio.call_count, chat.call_count), (1, 1))
+            self.assertEqual(player(english).status_code, 404)
+
+            other = upload(mp4, 'DEMO.mp4').json()
+            audio.return_value = 'DEMO नमस्ते'
+            chat.return_value = '{"language":"Hindi","code":"hi","english":"DEMO hello"}'
+            result = write(other)
+            self.assertEqual((result['lang_code'], result['spoken'], result['body']),
+                             ('hi', 'DEMO नमस्ते', 'DEMO hello'))
+            self.assertEqual(audio.call_args.args[-1], 'voice.mp4')
+
+            failed = upload().json()
+            audio.return_value = None
+            self.assertEqual(write(failed)['voice_state'], 'failed')
+            self.assertEqual(player(failed).content, webm)
+            self.assertFalse(self.api._rows('message').browse(failed['id']).voice_empty_until)
+            audio.return_value = ''
+            empty = write(failed)
+            self.assertEqual(empty['voice_state'], 'empty')
+            expires = fields.Datetime.to_datetime(empty['expires_at'])
+            self.assertLess(abs(expires - fields.Datetime.now() - timedelta(days=3)), timedelta(seconds=10))
+            self.assertEqual(write(failed)['expires_at'], empty['expires_at'])
+            self.assertEqual(player(failed).content, webm)
+            row = self.api._rows('message').browse(failed['id'])
+            row.voice_empty_until = fields.Datetime.now() - timedelta(seconds=1)
+            self.assertEqual(player(failed).status_code, 404)
+            self.assertIn(self.url_open('/web/content/%s' % failed['sound']).status_code, (403, 404))
+            from odoo.exceptions import AccessError
+            with self.assertRaises(AccessError):
+                row.audio_attachment_id.with_user(self.owner).read(['raw'])
+            previous = audio.call_count
+            self.assertEqual(write(failed)['voice_state'], 'expired')
+            self.assertEqual(audio.call_count, previous)
+            self.assertFalse(row.audio_attachment_id)
+
+            pending = upload().json()
+            self.assertEqual(write(pending)['voice_state'], 'empty')
+            audio.return_value = 'DEMO nonempty'
+            attachment_cls = type(self.env['ir.attachment'])
+            with self.assertRaises(RuntimeError), self.env.cr.savepoint(), \
+                    patch.object(attachment_cls, 'unlink', side_effect=RuntimeError('DEMO rollback')):
+                write(pending)
+            self.assertEqual(player(pending).status_code, 200)
+            self.assertEqual(write(pending)['voice_state'], 'done')
+            self.assertEqual(player(pending).status_code, 404)
+
+            swept = upload().json()
+            audio.return_value = ' '
+            self.assertEqual(write(swept)['voice_state'], 'empty')
+            sweep_row = self.api._rows('message').browse(swept['id'])
+            sweep_row.voice_empty_until = fields.Datetime.now() - timedelta(seconds=2)
+            self.api._cron_sweep()
+            self.assertFalse(sweep_row.audio_attachment_id)
+            self.assertEqual(sweep_row.voice_state, 'expired')
+            private = upload(private=True).json()
+            audio.reset_mock()
+            chat.reset_mock()
+            self.assertEqual(write(private)['voice_state'], 'skipped')
+            self.assertEqual(player(private).status_code, 200)
+            self.api._op_room_save(self.room, 'DEMO Private Room', 'Australia/Sydney', False)
+            switched_off = upload().json()
+            self.assertEqual(write(switched_off)['voice_state'], 'skipped')
+            self.assertEqual(player(switched_off).status_code, 200)
+            self.api._op_room_save(self.room, 'DEMO Private Room', 'Australia/Sydney', True)
+            self.assertEqual(write(switched_off)['voice_state'], 'skipped')
+            for text, hidden in [('DEMO private text', True), ('DEMO public text', False)]:
+                note = self.api._op_post(self.room, str(uuid4()), text, off_record=hidden)
+                translated = self.api._op_translate(self.room, note['id'])
+                if hidden:
+                    chat.assert_not_called()
+                else:
+                    self.assertTrue(translated['body_en'])
+            audio.assert_not_called()
+            read.assert_not_called()

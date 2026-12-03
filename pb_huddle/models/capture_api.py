@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import timedelta
 
 from odoo import Command, SUPERUSER_ID, _, api, fields, models
@@ -71,6 +72,10 @@ class CaptureAPI(models.AbstractModel):
         else:
             arguments = response.get('arguments')
             entries = arguments.get('captures') if response.get('tool_name')=='huddle_captures' and isinstance(arguments,dict) else []
+            if row.kind == 'text' and response.get('tool_name') == 'huddle_captures' and isinstance(arguments, dict):
+                language = arguments.get('language_code')
+                if isinstance(language, str) and re.fullmatch(r'[a-z]{2,3}(?:-[a-zA-Z]{2,4})?', language):
+                    row.lang_code = language
             seen = set()
             for raw in entries[:4] if isinstance(entries,list) else []:
                 values = ai._validated(raw,row,material)

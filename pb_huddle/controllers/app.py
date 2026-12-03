@@ -84,6 +84,11 @@ class HuddleController(http.Controller):
         mime = guess_mimetype(raw)
         if raw.startswith(b'\x1aE\xdf\xa3') and b'webm' in raw[:128]:
             mime = 'audio/webm'
+        elif (len(raw) >= 16 and raw[4:8] == b'ftyp' and 16 <= int.from_bytes(raw[:4], 'big') <= len(raw)
+              and raw[8:12] in {b'isom', b'iso2', b'iso5', b'iso6', b'mp41', b'mp42', b'M4A ', b'M4B '}):
+            mime = 'audio/mp4'
+        elif raw.startswith(b'OggS\x00') and any(codec in raw[:512] for codec in (b'OpusHead', b'vorbis')):
+            mime = 'audio/ogg'
         if not raw or not name or mime not in allowed or Path(name).suffix.lower() in DENIED_SUFFIXES:
             raise UserError(_('That type of file can’t be sent.'))
         return name, raw, mime
@@ -109,10 +114,13 @@ class HuddleController(http.Controller):
                     raise UserError(_('Record a voice note of up to three minutes.'))
                 pending = api._rows('upload').create({'room_id': member.room_id.id, 'member_id': member.id})
                 attachment = self._attachment(pending, name, raw, mime)
+                waveform = kw.get('waveform', '')
+                if len(waveform) > 32 or any(c not in '0123456789abcdef' for c in waveform):
+                    waveform = ''
                 private = off_record in ('true', '1', True)
-                row = api._post(member, client_uid, off_record=private, kind='voice', duration_s=seconds,
-                                audio_attachment_id=attachment.id,
-                                voice_state='skipped' if private or not member.room_id.ai_on else 'waiting')
+                row = api._post(member, client_uid, off_record=private, kind='voice', duration_s=seconds, waveform=waveform,
+                                no_read=kw.get('no_read') == 'true', audio_attachment_id=attachment.id,
+                                voice_state='skipped' if private or kw.get('no_read') == 'true' or not member.room_id.ai_on else 'waiting')
                 if attachment == row.audio_attachment_id:
                     attachment.write({'res_id': row.id, 'res_model': row._name})
                 else:
@@ -152,7 +160,7 @@ class HuddleController(http.Controller):
             api._member(row.room_id.id)
         except AccessError:
             raise NotFound() from None
-        if attachment not in (row.attachment_ids | row.audio_attachment_id):
+        if not row._has_file(attachment):
             raise NotFound()
         inline = attachment.mimetype in {'image/jpeg', 'image/png', 'image/webp', 'image/gif'} | AUDIO_TYPES
         if w and attachment.mimetype.startswith('image/'):

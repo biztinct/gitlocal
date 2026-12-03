@@ -344,7 +344,7 @@ class HuddleAPI(models.AbstractModel):
         excluded = bool(off_record or no_read or not actor.room_id.ai_on)
         row = messages.create(dict(
             room_id=actor.room_id.id, author_id=actor.id, client_uid=client_uid, body=body.strip(),
-            off_record=bool(off_record), ai_excluded=excluded, ai_state='skip' if excluded else 'waiting',
+            off_record=bool(off_record), ai_excluded=excluded, ai_state='skip' if excluded or extra.get('kind') == 'voice' else 'waiting',
             reply_to_id=self._in_room('message', reply_to_id, actor).id if reply_to_id else False,
             attachment_ids=[Command.set(files)], **extra))
         pending.attachment_id.write({'res_model': row._name, 'res_id': row.id})
@@ -369,7 +369,7 @@ class HuddleAPI(models.AbstractModel):
         if row.kind != 'text' or now - row.create_date > timedelta(minutes=EDIT_MINUTES):
             raise UserError(_('The time to edit this message has passed.'))
         excluded = row.ai_excluded or not actor.room_id.ai_on
-        row.write({'body': self._text(body, MAX_MESSAGE), 'edited_at': now, 'body_en': False,
+        row.write({'body': self._text(body, MAX_MESSAGE), 'edited_at': now, 'body_en': False, 'lang_code': False,
                    'ai_excluded': excluded, 'ai_state': 'skip' if excluded else 'waiting', 'ai_attempts': 0})
         self._change(row)
         return self._ser_message(row)
@@ -379,7 +379,7 @@ class HuddleAPI(models.AbstractModel):
         row = self._own_message(actor, message_id)
         (row.attachment_ids | row.audio_attachment_id).unlink()
         row.write({'removed': True, 'body': False, 'text_spoken': False, 'text_en': False,
-                   'body_en': False, 'ai_excluded': True, 'ai_state': 'skip'})
+                   'body_en': False, 'waveform': False, 'voice_empty_until': False, 'ai_excluded': True, 'ai_state': 'skip'})
         self._change(row)
         return self._ser_message(row)
 

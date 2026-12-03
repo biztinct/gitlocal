@@ -22,14 +22,23 @@ class Message(models.Model):
     removed = fields.Boolean()
     audio_attachment_id = fields.Many2one('ir.attachment', ondelete='set null')
     duration_s = fields.Float()
-    voice_state = fields.Selection([(k, k.title()) for k in ('none', 'waiting', 'writing', 'done', 'failed', 'skipped')], default='none')
+    waveform = fields.Char()
+    voice_state = fields.Selection([(k, k.title()) for k in ('none', 'waiting', 'writing', 'done', 'failed', 'skipped', 'empty', 'expired')], default='none')
     ai_state = fields.Selection([(k, k.title()) for k in ('skip', 'waiting', 'reading', 'done', 'failed')], default='skip')
+    voice_empty_until = fields.Datetime(index=True)
     ai_attempts = fields.Integer()
     text_spoken = fields.Text()
     text_en = fields.Text()
     body_en = fields.Text()
     lang_name = fields.Char()
     lang_code = fields.Char()
+
+    def _sound_expired(self):
+        return bool(self.voice_empty_until and self.voice_empty_until <= fields.Datetime.now())
+
+    def _has_file(self, attachment):
+        return attachment in self.attachment_ids or (
+            attachment == self.audio_attachment_id and not self._sound_expired())
 
     def _alert_body(self, mentioned=False):
         self.ensure_one()

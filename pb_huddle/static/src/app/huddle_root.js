@@ -1,4 +1,4 @@
-import { CaptureView } from "@pb_huddle/app/capture";
+import { VoicePlayer, VoiceView } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
 import { session } from "@web/session";
@@ -22,8 +22,9 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends CaptureView {
+export class HuddleRoot extends VoiceView {
     static template = "pb_huddle.Root";
+    static components = { VoicePlayer };
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
     setup() {
         this.root = useRef("root");
@@ -63,6 +64,7 @@ export class HuddleRoot extends CaptureView {
             install: false,
         });
         this.initMemory();
+        this.initVoice();
         this._t = _t;
         this.tabs = [
             ["chat", "chat", _t("Chat")],
@@ -156,6 +158,7 @@ export class HuddleRoot extends CaptureView {
         onWillUnmount(() => {
             window.visualViewport?.removeEventListener("resize", this.onKeyboard);
             this.dead = true;
+            this.discardVoice();
             this.resize?.disconnect();
             clearInterval(this.poll);
             clearTimeout(this.longPress);
@@ -168,6 +171,17 @@ export class HuddleRoot extends CaptureView {
             this.root.el?.removeEventListener("pointerdown", this.onActivity);
             this.root.el?.removeEventListener("keydown", this.onActivity);
         });
+        useEffect(() => {
+            const now = Date.now();
+            this.s.voiceNow = now;
+            const deadlines = this.s.messages.filter(m => m.expires_at).map(m =>
+                new Date(m.expires_at.replace(" ", "T") + "Z").getTime()).filter(n => n > now);
+            if (deadlines.length) {
+                const timer = setTimeout(() => { this.s.voiceNow = Date.now(); }, Math.min(...deadlines) - now + 1);
+                return () => clearTimeout(timer);
+            }
+        }, () => [this.s.messages, this.s.messages.map(m => m.expires_at || "").join(","), this.s.messages.filter(
+            m => m.expires_at && new Date(m.expires_at.replace(" ", "T") + "Z").getTime() > this.s.voiceNow).length]);
         useEffect(
             () => {
                 if (this.s.atEnd && this.thread.el) this.thread.el.scrollTop = this.thread.el.scrollHeight;
@@ -241,6 +255,7 @@ export class HuddleRoot extends CaptureView {
         this.s.error = "";
     }
     go(place) {
+        if (place !== "chat" && this.take) this.discardVoice();
         this.close();
         this.s.place = place;
         this.s.atEnd = true;
@@ -453,7 +468,10 @@ export class HuddleRoot extends CaptureView {
                 const original = originals.get(message.reply?.id);
                 if (original) message.reply = { id: original.id, body: original.body, removed: original.removed };
             }
-            if (changed.room?.length) this.s.room = changed.room[0];
+            if (changed.room?.length) {
+                this.s.room = changed.room[0];
+                if (this.take && !this.s.room.ai_on) this.take.excluded = true;
+            }
             this.s.cursor = updates.cursor;
             this.persist();
             this.seen();
@@ -474,6 +492,7 @@ export class HuddleRoot extends CaptureView {
         );
     }
     async switchRoom(id) {
+        this.discardVoice();
         if (!this.s.boot.rooms.some((r) => r.id === id)) return;
         const state = await call("state", { room_id: id });
         this.close();

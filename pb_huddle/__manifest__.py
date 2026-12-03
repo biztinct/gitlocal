@@ -1,7 +1,7 @@
 {
     'name': 'Huddle',
     'summary': 'Private team chat that keeps the record',
-    'version': '19.0.3.0.0',
+    'version': '19.0.4.0.0',
     'license': 'LGPL-3',
     'author': 'Payobook',
     'pre_init_hook': 'pre_init_hook',
