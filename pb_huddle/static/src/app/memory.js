@@ -216,8 +216,8 @@ export class MemoryView extends Component {
                 source_message_id: f.source_message_id,
             };
         } else if (kind === "decision") {
-            method = "decision_add";
-            args = { text: f.text, source_message_id: f.source_message_id };
+            method = id ? "decision_replace" : "decision_add";
+            args = id ? { decision_id: id, new_text: f.text } : { text: f.text, source_message_id: f.source_message_id };
         } else if (kind === "goal") args = { name: f.name, target_day: f.target_day, goal_id: id };
         else args = { text: f.text, idea_id: id, source_message_id: f.source_message_id };
         this.s.busy = true;
@@ -248,6 +248,13 @@ export class MemoryView extends Component {
             this.updateRecord("decision", updated);
             await this.sync();
         }
+    }
+    decisionChange(row) {
+        const day = this.dateTime(row.kept_at, {
+            day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+            timeZone: this.s.room.tz,
+        });
+        return _t("Changed by %s · %s", row.change_author_name, day);
     }
     agreement(row) {
         const agreed = this.people.filter((p) => row.agree_ids.includes(p.id)).length;

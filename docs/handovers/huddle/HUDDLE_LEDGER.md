@@ -63,6 +63,8 @@ Read this first. Everything here binds every phase. Append new gotchas to sectio
 
 For this Huddle project, set `DBS=payobook` on **both** release runs, including the separate run for Sidebar and Tenants. This replaces the five-database target in handover section 10 for this project only. Rize's ordinary web app is a read-only compatibility check. Verify Huddle's absence on the other active databases with read-only queries.
 
+The owner confirmed that one founder can immediately replace an agreed decision by hand. Record the signed-in member who made the change and when, retain both wordings, and show the change in Chat. An AI suggestion to change a decision still follows the vote flow.
+
 ## 4. Gotchas (pre-loaded from this codebase — verified 2026-12-03 at `6a6196ab3`)
 
 | # | Gotcha |

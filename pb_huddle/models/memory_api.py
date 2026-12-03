@@ -9,7 +9,7 @@ from .api import HuddleAPI
 ITEM_FIELDS = {
     'task': ('name', 'owner_id', 'day', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
     'event': ('name', 'day', 'time', 'attendee_ids', 'note', 'changed_at', 'active'),
-    'decision': ('text', 'state', 'kept_at', 'agree_ids', 'replaced_by_id', 'replaces_id', 'replaced_at'),
+    'decision': ('text', 'state', 'kept_at', 'agree_ids', 'replaced_by_id', 'replaces_id', 'replaced_at', 'change_author_name'),
     'goal': ('name', 'target_day', 'sequence', 'active'),
     'idea': ('text', 'said_by', 'state', 'task_id'),
     'brief': ('kind', 'title', 'text', 'sequence', 'version', 'current', 'author_id', 'written_at'),
@@ -21,7 +21,7 @@ class MemoryAPI(models.AbstractModel):
 
     _PUBLIC = HuddleAPI._PUBLIC + (
         'task_save', 'task_done', 'task_remove', 'event_save', 'event_remove',
-        'decision_add', 'decision_agree', 'goal_save', 'goal_remove',
+        'decision_add', 'decision_agree', 'decision_replace', 'goal_save', 'goal_remove',
         'idea_save', 'idea_to_task', 'idea_drop', 'brief_save', 'brief_history', 'catch_up',
     )
 
@@ -169,15 +169,28 @@ class MemoryAPI(models.AbstractModel):
             self._system(actor, _('%s agreed: %s', actor.user_id.name, row.text))
         return self._serialize(row)
 
-    def _replace_decision(self, actor, old, text, agree_ids):
+    def _op_decision_replace(self, room_id, decision_id, new_text):
+        actor = self._member(room_id, lock=True)
+        old = self._in_room('decision', decision_id, actor)
         if old.state != 'agreed':
             raise UserError(_('This decision has been replaced.'))
-        new = self._rows('decision').create({'room_id':actor.room_id.id, 'added_by':actor.id,
-            'text':self._text(text,400), 'agree_ids':[Command.set(agree_ids)], 'replaces_id':old.id})
-        old.write({'state':'replaced', 'replaced_by_id':new.id, 'replaced_at':fields.Datetime.now()})
+        text = self._text(new_text, 400)
+        if text == old.text:
+            raise UserError(_('Enter the new wording.'))
+        name = actor.user_id.name
+        new = self._rows('decision').create({
+            'room_id': actor.room_id.id,
+            'added_by': actor.id,
+            'change_author_name': name,
+            'text': text,
+            'agree_ids': [Command.set(actor.ids)],
+            'replaces_id': old.id,
+        })
+        old.write({'state': 'replaced', 'replaced_by_id': new.id, 'replaced_at': new.kept_at})
         self._change(old)
         self._change(new)
-        self._system(actor, _('Decided: %s', new.text)).decision_update_id = new.id
+        line = _('%s changed the decision from “%s” to “%s”.', name, old.text, new.text)
+        self._system(actor, line).decision_update_id = new.id
         return self._serialize(new)
 
     def _op_goal_save(self, room_id, name, target_day=False, goal_id=False):

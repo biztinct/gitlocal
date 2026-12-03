@@ -77,7 +77,7 @@
       <t t-set="ideas" t-value="rows('idea').filter(r=>r.state==='parked')"/><p t-if="!ideas.length" t-esc="_t('No parked ideas.')"/><button class="hud-line" t-foreach="ideas" t-as="r" t-key="r.id" t-on-click="()=>this.showItem('idea',r.id)" t-esc="r.text"/></section>
   </t>
   <t t-name="pb_huddle.MemorySheet">
-    <t t-if="s.sheet==='recordEdit'"><h2 t-esc="kindNames[s.itemKind]"/>
+    <t t-if="s.sheet==='recordEdit'"><h2 t-esc="s.itemKind==='decision' and s.itemId?_t('Replace this decision'):kindNames[s.itemKind]"/>
       <form t-on-submit.prevent="saveItem">
         <label t-if="['task','event','goal'].includes(s.itemKind)"><span t-esc="s.itemKind==='goal'?_t('Name'):_t('What')"/><input required="required" maxlength="120" t-model="s.form.name"/></label>
         <label t-else=""><span t-esc="s.itemKind==='decision'?_t('What was decided'):_t('What')"/><textarea required="required" maxlength="400" t-model="s.form.text"/></label>
@@ -99,7 +99,12 @@
       <t t-if="s.itemKind==='goal'"><p t-if="item.target_day" t-esc="dayLabel(item.target_day)"/><button class="hud-line" t-on-click="()=>this.showTasks('open',item.id)" t-esc="_t('Tasks')"/></t>
       <t t-if="s.itemKind==='decision'"><p t-esc="dayLabel(item.kept_at.slice(0,10),{day:'numeric',month:'short'})+' · '+agreement(item)"/><p t-esc="people.filter(p=>item.agree_ids.includes(p.id)).map(p=>p.name).join(', ')"/>
         <button t-if="item.state==='agreed' and !item.agree_ids.includes(s.me.id)" class="hud-primary" t-on-click="()=>this.agree(item)" t-esc="_t('Agree')"/>
-        <button t-if="item.replaced_by_id||item.replaces_id" class="hud-line" t-on-click="()=>this.showItem('decision',item.replaced_by_id||item.replaces_id)" t-esc="item.replaced_by_id?_t('View replacement'):_t('View original decision')"/></t>
+        <p t-if="item.change_author_name" t-esc="decisionChange(item)"/>
+        <button t-if="item.state==='agreed'" class="hud-line" t-on-click="()=>this.editItem('decision',item)" t-esc="_t('Replace this decision')"/>
+        <button t-if="item.replaces_id" class="hud-line" t-on-click="()=>this.showItem('decision',item.replaces_id)" t-esc="_t('View original decision')"/>
+        <t t-if="item.replaced_by_id"><t t-set="replacement" t-value="rows('decision').find(r=>r.id===item.replaced_by_id)"/>
+          <p t-if="replacement?.change_author_name" t-esc="decisionChange(replacement)"/>
+          <button class="hud-line" t-on-click="()=>this.showItem('decision',item.replaced_by_id)" t-esc="_t('View replacement')"/></t></t>
       <button class="hud-line" t-if="s.itemKind!=='decision'" t-on-click="()=>this.editItem(s.itemKind,item)" t-esc="_t('Edit')"/>
       <button t-if="s.itemKind==='idea' and item.state==='parked'" class="hud-line" t-on-click="convertIdea" t-esc="_t('Make it a task')"/>
       <button class="hud-line hud-row-label" t-if="item.source" t-on-click="()=>this.sourceMessage(item.source)"><strong t-esc="_t('From the chat')"/><span t-esc="item.source.removed?_t('Message removed'):item.source.body"/><small t-esc="who(item.source.author)+' · '+dayLabel(item.source.at.slice(0,10))"/></button>

@@ -265,7 +265,20 @@ class TestRoom(TransactionCase):
         before=self.do('state')['cursor']
         self.do('decision_agree',decision_id=row['id'])
         self.assertEqual(self.do('state')['cursor'],before)
-        updated=self.api._replace_decision(self.me,record,'DEMO February',[self.me.id])
+        with self.assertRaises(UserError):
+            self.do('decision_replace', self.other, decision_id=row['id'], new_text=record.text)
+        updated = self.do('decision_replace', self.other, decision_id=row['id'], new_text='DEMO February')
+        self.assertEqual(updated['added_by'], self.member.id)
+        self.assertEqual(updated['change_author_name'], self.other.name)
+        self.assertEqual(updated['agree_ids'], [self.member.id])
+        line = self.do('messages')[0]
+        self.assertEqual(line['author'], self.member.id)
+        self.assertIn(self.other.name, line['body'])
+        self.assertIn('DEMO January', line['body'])
+        self.assertIn('DEMO February', line['body'])
+        self.assertEqual(record.replaced_at, updated['kept_at'])
+        with self.assertRaises(UserError):
+            self.do('decision_replace', decision_id=row['id'], new_text='DEMO stale change')
         self.assertEqual(updated['replaces_id'],row['id'])
         self.assertEqual(record.replaced_by_id.id,updated['id'])
         self.assertEqual(record.text,'DEMO January')

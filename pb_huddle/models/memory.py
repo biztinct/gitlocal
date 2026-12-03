@@ -61,6 +61,7 @@ class Decision(models.Model):
     agree_ids = fields.Many2many('pb.huddle.member')
     replaced_by_id = fields.Many2one('pb.huddle.decision', ondelete='restrict')
     replaces_id = fields.Many2one('pb.huddle.decision', ondelete='restrict')
+    change_author_name = fields.Char(readonly=True)
     replaced_at = fields.Datetime()
 
     def write(self, values):
