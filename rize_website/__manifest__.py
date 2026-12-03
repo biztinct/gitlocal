@@ -1,6 +1,6 @@
 {
     'name': 'Rize Website',
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.4.2',
     'category': 'Website',
     'summary': 'Rize-branded public site: landing, sign-in and careers pages (tenant: rize)',
     'description': """
@@ -49,6 +49,7 @@ ONLY; it must not be part of the standard tenant module set.
             'rize_website/static/src/scss/careers.scss',
         ],
     },
+    'post_init_hook': 'set_website_favicon',
     'installable': True,
     'application': False,
     'auto_install': False,
