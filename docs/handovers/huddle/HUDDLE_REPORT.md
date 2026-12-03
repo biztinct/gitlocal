@@ -89,3 +89,7 @@ Run `pbrel-20261203-103542-11230` returned OK for payobook alone. Huddle version
 In live Chrome the owner’s approved test account created a synthetic decision, replaced it, saw who changed it on both versions, opened the original and saw both wordings in Chat. The normal Payobook and Rize web clients both mounted. The test room, both decisions, test messages and membership were removed. Chrome returned to the first-room screen.
 
 > 2026-12-03 10:42 UTC | Codex | NOTE | pb_huddle | payobook | P2 verified 428bf5229; release pbrel-20261203-103542-11230 OK; version 19.0.2.0.0, 46 files matched, all 3 jobs active, absent on other 4 DBs. Signed-in Chrome verified named decision replacement and original wording, both regular web clients mounted; DEMO room removed.
+
+### Voice retention decision for Phase 4
+
+The owner set a three-day limit for a recording that produces zero words. The implementation uses 72 hours from the first empty result. A non-empty retry during that window replaces the recording with text immediately. This supersedes the original handover’s immediate deletion after an empty result.

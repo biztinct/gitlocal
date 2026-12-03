@@ -189,6 +189,7 @@ Left to right: paperclip, text box (`"Message the room"`), **lock** toggle, **mi
 - Play (only while the sound still exists): tap; tap the waveform to seek.
 - Could not be written up: `"Couldn’t write this up."` + link `"Try again"`. The sound is kept, and stays
   playable, until a write-up succeeds — it is never deleted before there is text to replace it.
+- If a write-up returns zero words, show “Nothing to write up”, “Try again” and when the sound expires. Keep playback for 72 hours from the first empty result. A successful retry replaces the sound with text immediately. Once the time is up, show “Recording expired” and remove playback and retry.
 - Off the record + voice, or AI reading off: **nothing is sent for writing up**, so the sound is the only
   record and is kept and playable. The bubble says `"Off the record — not written up"` /
   `"AI reading is off — not written up"`.

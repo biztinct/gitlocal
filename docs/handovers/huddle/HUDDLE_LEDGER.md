@@ -65,6 +65,10 @@ For this Huddle project, set `DBS=payobook` on **both** release runs, including 
 
 The owner confirmed that one founder can immediately replace an agreed decision by hand. Record the signed-in member who made the change and when, retain both wordings, and show the change in Chat. An AI suggestion to change a decision still follows the vote flow.
 
+For the final real-device check, the owner authorized one DEMO alert to their test iPhone and one to their test Android phone. Automated tests continue to mock the push sender and all outside AI calls.
+
+The owner set a three-day retention period for a voice note whose write-up returns zero words. Start the 72 hours at the first empty result. Keep the sound playable and allow retry until that deadline. An empty retry does not extend it. If a retry produces text earlier, store the transcript and unlink the sound together. Otherwise make the sound unavailable at the deadline and remove it in the next sweep. This decision concerns empty write-ups. Off-the-record notes, notes recorded with AI off, and ordinary provider failures retain their existing rules.
+
 ## 4. Gotchas (pre-loaded from this codebase — verified 2026-12-03 at `6a6196ab3`)
 
 | # | Gotcha |

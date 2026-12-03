@@ -296,7 +296,7 @@ Same claim pattern on `voice_state`. Off the record or AI off → `skipped` (no 
    attachment (and so its stored file) and clear `audio_attachment_id`; keep `duration_s`. The message
    serialises with `sound: false` and the client drops the player. Never delete when the state is
    `failed`, `skipped`, `waiting` or `writing` — then the sound is the only record.
-Empty transcription → `voice_state='done'`, body empty, sound deleted, bubble shows `"Nothing to write up"` (grey).
+Empty transcription (owner revision): retain playable sound for 72 hours from the first empty result. Show “Nothing to write up” and “Try again”, with the expiry. Do not extend the deadline on retry. A successful retry deletes the sound with the transcript write. At the deadline deny playback and retry, and unlink the audio in the next sweep.
 
 ### 5.6 Ask
 - `"What is still open for me?"` and `"What is coming up in the next two weeks?"` (and their starters) are
@@ -435,7 +435,7 @@ in the ledger if anything surprised you.
 77. Off-record message: `read` → `skip`, door not called. 78. It never appears in the material for reading a later message, Ask, minutes or translate (assert on the door's input). 79. Room AI off: no door call from any path; cards by hand still work. 80. Off-record alert carries no content.
 
 **T-VOICE (P4)**
-81. Upload of webm and mp4 samples accepted; a renamed text file refused. 82. Write-up stores `text_spoken`, `lang_name`, `text_en`, sets body, then triggers reading. 83. English note: one audio call + one language call, `text_en == text_spoken`. 84. Audio door failure → `failed`, sound still served, `write_up` can be called again. 84a. Successful write-up unlinks the audio attachment, clears the link, and `/huddle/file/<old id>` then 404s; the message keeps its text and duration. 84b. Off-record, AI-off and failed notes keep their sound. 84c. A write-up that fails after the audio call but before commit leaves the sound in place (no half state). 85. Off-record voice → `skipped`, no door call. 86. `/huddle/file` honours a `Range` header (206). 87. Duration outside limits refused.
+81. Upload of webm and mp4 samples accepted; a renamed text file refused. 82. Write-up stores `text_spoken`, `lang_name`, `text_en`, sets body, then triggers reading. 83. English note: one audio call + one language call, `text_en == text_spoken`. 84. Audio door failure → `failed`, sound still served, `write_up` can be called again. 84a. Successful write-up unlinks the audio attachment, clears the link, and `/huddle/file/<old id>` then 404s; the message keeps its text and duration. 84b. Off-record, AI-off and failed notes keep their sound. 84c. A write-up that fails after the audio call but before commit leaves the sound in place (no half state). 84d. A successful empty write-up retains playable sound until 72 hours after the first empty result. A second empty result keeps that deadline. A non-empty retry deletes the sound immediately. At expiry file access and retry stop and the sweep unlinks the attachment. 85. Off-record voice → `skipped`, no door call. 86. `/huddle/file` honours a `Range` header (206). 87. Duration outside limits refused.
 
 **T-ASK / T-MIN (P5)**
 88. The two record-only questions make no door call and are correct against fixtures. 89. `used` keys not in the material are discarded; chips built only from valid keys. 90. `NO_ANSWER` and unparseable replies give the "can't find" reply. 91. Text search finds a message by a word in its body and excludes removed/off-record ones.
