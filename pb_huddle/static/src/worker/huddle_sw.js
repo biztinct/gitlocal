@@ -1,4 +1,4 @@
-const CACHE = "pb-huddle-19.0.5.0.0";
+const CACHE = "pb-huddle-19.0.6.0.0";
 const SHELL = "/huddle";
 const staticPath = (path) =>
     path.startsWith("/pb_huddle/static/") ||
@@ -74,3 +74,41 @@ self.addEventListener("fetch", (event) => {
         event.respondWith((async () => (await (await caches.open(CACHE)).match(req)) || fetch(req))());
     }
 });
+
+async function roomRequest(method, args) {
+    const response = await fetch("/huddle/api", {
+        method:"POST", credentials:"same-origin", cache:"no-store",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({jsonrpc:"2.0",id:1,method:"call",params:{method,args}}),
+    });
+    if (!response.ok || response.redirected) return false;
+    return (await response.json()).result;
+}
+const alertLink = /^\/huddle#(\d+)\/(?:message|task|event|decision|minutes)\/\d+$/;
+self.addEventListener("push", event => event.waitUntil((async () => {
+    const data = event.data?.json();
+    const match = typeof data?.url === "string" && data.url.match(alertLink);
+    if (!match || !Number.isSafeInteger(data.member)) return;
+    if (!(await roomRequest("push_check", {room_id:Number(match[1]),member_id:data.member,alert_id:data.alert}))) return;
+    await self.registration.showNotification(data.title, {
+        body:data.body, tag:data.tag, data:{url:data.url}, icon:"/pb_huddle/static/img/icon-192.png",
+    });
+})()));
+self.addEventListener("notificationclick", event => event.waitUntil((async () => {
+    event.notification.close();
+    const url = event.notification.data?.url;
+    if (typeof url !== "string" || !alertLink.test(url)) return;
+    const clients = await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const page = clients.find(client => new URL(client.url).pathname === SHELL);
+    if (!page) return self.clients.openWindow(url);
+    await page.focus();
+    page.postMessage({kind:"open",url});
+})()));
+self.addEventListener("pushsubscriptionchange", event => event.waitUntil((async () => {
+    const old = event.oldSubscription;
+    if (!old?.options.applicationServerKey) return;
+    const sub = event.newSubscription || await self.registration.pushManager.subscribe(old.options);
+    const {endpoint, keys} = sub.toJSON();
+    if (!(await roomRequest("push_subscribe", {endpoint,...keys,previous:old.endpoint,agent:self.navigator.userAgent})))
+        await sub.unsubscribe();
+})()));

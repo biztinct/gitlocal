@@ -294,6 +294,7 @@ class HuddleAPI(models.AbstractModel):
             return {'already': True}
         self._protect_last(member)
         self.env.cr.execute('UPDATE res_users SET write_date=NOW() WHERE id=%s', [member.user_id.id])
+        self._rows('alert').search([('member_id','=',member.id),('state','=','queued')]).write({'state':'skipped'})
         member.write({'active': False, 'present_until': False})
         user = member.user_id
         if not self._rows('member').search_count([('user_id', '=', user.id)]):
@@ -349,6 +350,7 @@ class HuddleAPI(models.AbstractModel):
             attachment_ids=[Command.set(files)], **extra))
         pending.attachment_id.write({'res_model': row._name, 'res_id': row.id})
         pending.unlink()
+        self._message_alerts(row)
         self._change(row)
         return row
 
@@ -371,6 +373,8 @@ class HuddleAPI(models.AbstractModel):
         excluded = row.ai_excluded or not actor.room_id.ai_on
         row.write({'body': self._text(body, MAX_MESSAGE), 'edited_at': now, 'body_en': False, 'lang_code': False,
                    'ai_excluded': excluded, 'ai_state': 'skip' if excluded else 'waiting', 'ai_attempts': 0})
+        for alert in self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}'),('state','=','queued')]):
+            alert.body = row._alert_body(alert.kind == 'mention')[:140]
         self._change(row)
         return self._ser_message(row)
 
@@ -380,6 +384,7 @@ class HuddleAPI(models.AbstractModel):
         (row.attachment_ids | row.audio_attachment_id).unlink()
         row.write({'removed': True, 'body': False, 'text_spoken': False, 'text_en': False,
                    'body_en': False, 'waveform': False, 'voice_empty_until': False, 'ai_excluded': True, 'ai_state': 'skip'})
+        self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}')]).write({'state':'skipped','body':row._alert_body()[:140]})
         self._change(row)
         return self._ser_message(row)
 
@@ -392,8 +397,3 @@ class HuddleAPI(models.AbstractModel):
     @api.model
     def _cron_hourly(self):
         self._rows('change').search([('at', '<', fields.Datetime.now()-timedelta(days=30))], limit=1000).unlink()
-
-    @api.model
-    def _cron_send_alerts(self):
-        # Chat in phase one only sends content-free bus notifications.
-        return True

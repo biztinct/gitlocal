@@ -799,3 +799,13 @@ body.hud-page {
     .hud-thinking i:nth-child(3) { animation-delay:.4s; }
 }
 @media (prefers-reduced-motion: reduce) { .hud .hud-thinking i { animation:none; } }
+
+.hud-phone-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    i { width: 36px; height: 22px; border-radius: 12px; background: #737484; padding: 3px; }
+    i::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: white; }
+    &[aria-checked="true"] i { background: #5a4bb0; }
+    &[aria-checked="true"] i::before { transform: translateX(14px); }
+}

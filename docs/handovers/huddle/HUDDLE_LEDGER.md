@@ -112,3 +112,5 @@ The owner set a three-day retention period for a voice note whose write-up retur
 | G37 | Expiring sound needs the same deadline on the player, both file routes and ordinary attachment reads. A retry or a scheduled cleanup may run later. Check the deadline when serving the sound. |
 | G38 | Flush a pending minutes-summary flag before claiming it with SQL. Otherwise the database can still see its old value and skip the summary. |
 | G39 | An OWL template loop variable can collide with an inherited getter. Use a distinct name for each minutes entry and exercise populated sheets in Chrome. |
+| G40 | The shared sender returns normally on some unsuccessful HTTP responses. Check the response in the transport so transient errors retry and expired subscriptions are removed. Remember which phones already received a batch. |
+| G41 | Chrome’s private browsing context reports an installation error even for a valid web app. Use a temporary regular Chrome profile and check installability on the actual Huddle URL. |

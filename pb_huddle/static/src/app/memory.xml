@@ -37,6 +37,7 @@
       <div class="hud-section-head"><h3 t-esc="_t('Next dates')"/><button t-on-click="()=>this.go('calendar')" t-esc="_t('All')"/></div>
       <t t-foreach="upcoming.slice(0,2)" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/><p t-if="!upcoming.length" t-esc="_t('No dates this month.')"/>
       <t t-call="pb_huddle.Bars"/><button class="hud-line" t-on-click="()=>this.showTasks()" t-esc="_t('All tasks')"/>
+      <section t-if="s.alertCard" class="hud-install-card"><strong t-esc="_t('Get a buzz when the team posts?')"/><div><button class="hud-primary" t-att-disabled="s.alertBusy" t-on-click="togglePhone" t-esc="_t('Turn on alerts')"/><button t-on-click="()=>s.alertCard=false" t-esc="_t('Not now')"/></div><p role="status" t-if="s.alertNotice" t-esc="s.alertNotice"/></section>
       <section t-if="s.install and props.shell==='page'" class="hud-install-card"><strong t-esc="_t('Put Huddle on your home screen')"/><div><button class="hud-outline" t-on-click="install" t-esc="appleInstall?_t('Show me how'):_t('Install')"/><button class="hud-line" t-on-click="dismissInstall" t-esc="_t('Later')"/></div></section>
     </t>
     <t t-elif="s.place==='tasks'"><div class="hud-section-head"><h1 t-esc="_t('Tasks')"/><button class="hud-add" t-on-click="()=>this.editItem('task')" t-att-aria-label="_t('Add task')">+</button></div>

@@ -81,12 +81,13 @@ class MinutesAPI(models.AbstractModel):
         self._snapshot(note, final=True)
         meeting.minutes_id = note.id
         self._change(meeting)
-        self._minutes_card(note, actor or meeting.started_by)
+        self._minutes_card(note, actor or meeting.started_by, automatic=not actor)
 
-    def _minutes_card(self, note, actor):
+    def _minutes_card(self, note, actor, automatic=False):
         row = self._rows('message').create({'room_id':note.room_id.id,'author_id':actor.id,
             'kind':'card','minutes_id':note.id,'body':_('Minutes are ready'),'ai_excluded':True})
         self._change(row)
+        self._alert(note.room_id.member_ids, 'minutes', _('Minutes are ready: %s', note.title), note, None if automatic else actor)
 
     def _week(self, room, monday):
         notes = self._rows('minutes')
@@ -199,6 +200,7 @@ class MinutesAPI(models.AbstractModel):
         note = self._rows('minutes').create({'room_id':actor.room_id.id,'kind':'request','day_from':start,'day_to':end,
             'title':_('Minutes · %s–%s',start.strftime('%-d %b'),end.strftime('%-d %b'))})
         self._snapshot(note,final=True)
+        self._alert(actor.room_id.member_ids, 'minutes', _('Minutes are ready: %s', note.title), note, actor)
         return self._ser_minutes(note)
 
     def _cron_sweep(self):
@@ -228,5 +230,5 @@ class MinutesAPI(models.AbstractModel):
             self._lock_room(room)
             note = self._week(room,sunday-timedelta(days=6))
             self._snapshot(note,final=True)
-            self._minutes_card(note,room.member_ids[0])
+            self._minutes_card(note,room.member_ids[0],automatic=True)
             room.last_weekly_date = sunday

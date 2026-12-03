@@ -2,22 +2,25 @@
 
 ## Build and release status
 
-The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. The Phase 1 code is on main in `03fdb6882`. Phase 2 is live on payobook in commit `428bf5229`. Phases 3–6 are pending.
+The approved design pack is on main in `3f2d45286`. The first five phases are live on payobook.com. The code commits are `03fdb6882` for private chat, `428bf5229` for the shared record, `3d7b244e0` for AI suggestions and votes, `77ecdb96c` for voice and `b8707c53b` for Ask and minutes. The release notes below record the scope and checks for each phase.
 
 ## Tests
 
 The baseline ran against `6a6196ab3` custom code and the local version 19 framework. The first template clone stopped during registry loading because it lacked the payroll-period-input table. A fresh clone of the newer local test fixture ran all seven suites. Counts below are executed test methods, excluding suite setup and teardown.
 
-| Module | Baseline tests | Failures | Errors | After Huddle |
-| --- | ---: | ---: | ---: | --- |
-| Payroll AI Insights | 132 | 1 | 0 | Pending |
-| My Payobook portal | 93 | 19 | 2 | Pending |
-| Access | 260 | 0 | 0 | Pending |
-| Branded routing | 14 | 1 | 4 | Pending |
-| Sidebar | 36 | 1 | 0 | Same pre-existing Calendar rail assertion. |
-| Tenants | 386 | 2 | 0 | Same two machine-capacity assertions. |
-| Learn | 422 | 4 | 1 | All eight rail reachability tests passed. |
-| **Total** | **1,343** | **28** | **7** | |
+| Module | Baseline tests | Final tests | Baseline failures / errors | Final failures / errors |
+| --- | ---: | ---: | ---: | ---: |
+| Payroll AI Insights | 132 | 132 | 1 / 0 | 1 / 0 |
+| My Payobook portal | 93 | 93 | 19 / 2 | 19 / 2 |
+| Access | 260 | 260 | 0 / 0 | 0 / 0 |
+| Branded routing | 14 | 14 | 1 / 4 | 1 / 4 |
+| Sidebar | 36 | 36 | 1 / 0 | 1 / 0 |
+| Tenants | 386 | 387 | 2 / 0 | 2 / 0 |
+| Learn | 422 | 422 | 4 / 1 | 4 / 1 |
+| **Existing modules** | **1,343** | **1,344** | **28 / 7** | **28 / 7** |
+| Huddle | 0 | 47 | — | 0 / 0 |
+
+The combined run discovered 1,389 methods, including the 45 Huddle methods present when it started. The 35 existing failure and error identities matched the baseline exactly. The final Huddle-only run discovered 47 methods after two more checks were added for removed messages, usage retention and the encrypted notification packet. It passed 46 and skipped one optional browser-driver check. The packet used the shared keys with the network transport mocked.
 
 The final combined Phase 1 run executed 441 tests. The 18 Huddle tests passed, including the check for a change entry after every Phase 1 mutation. All three failures matched the baseline, with zero errors. The separate Learn reachability run passed eight of eight.
 
@@ -127,3 +130,26 @@ The clone suite ran 40 test methods with zero failures or errors and one known o
 Task state changes are dated from this release onward. For tasks reopened before this release, the older data cannot reconstruct every previous completion. The report and ledger are the only edits outside the module. Ledger entries G38 and G39 cover the summary claim and populated minutes sheets.
 
 > 2026-12-03 12:42 UTC | Codex | NOTE | pb_huddle | payobook | P5 b8707c53b, release pbrel-20261203-123903-59677 OK. All 61 files matched 19.0.5.0.0, three jobs active, absent on other four databases. Signed-in Chrome started and ended a meeting, opened its minutes and followed an Ask source. Both web clients mounted. DEMO records removed, no outside calls.
+
+## Phase 6 phone alerts and final checks
+
+Phone alerts are opt-in under Room → Alerts on this phone. Today offers the choice on a member’s second visit. Members choose Everything, Only what involves me, or Nothing. Tapping a notification opens its source. A queue holds ordinary messages for a minute to combine them. The morning job checks each room’s local day. Removed members, the person who acted and people reading Chat are excluded. Successful deliveries are remembered for each phone so a retry on another phone does not repeat the alert. The service worker rechecks the signed-in member before displaying anything.
+
+At 390×844 and 1440×900, Chrome exercised the second-visit card, explicit permission tap, on and off states, blocked permission copy, task deep link and reduced motion. In a regular browser profile Chrome reported zero installability errors at both sizes. All manifest icons loaded. Chrome’s service worker displayed one locally simulated notification for the room member and suppressed the mismatched membership. The Huddle page requested no outside hosts. W10 passed for both the member’s rail entry and the non-member’s private screen. The embedded client had zero horizontal overflow. The main drawer action measured 6.84:1 at rest and 8.75:1 on hover with a visible 3 px focus ring. Reviewed screenshots under `docs/handovers/huddle/shots/p6-{alert-card,phone-settings,embedded}-{390,1440}.jpg` were removed.
+
+Ledger entries G40 and G41 record the shared sender’s status handling and Chrome’s installation check. The report and ledger are the only Phase 6 edits outside the module. The room’s morning reminders catch up on the first hourly run after 09:00 if the scheduled run was delayed. A browser that cannot verify current membership receives no room text on its lock screen.
+
+### Numbered acceptance checks
+
+| Checks | Result |
+| --- | --- |
+| 1–37, memberships, chat, attachments, sync and the installable shell | Passed. W1 and W2 exercised a second signed-in browser and offline removal. |
+| 38–53, hand-kept records and Today | Passed. The framework browser driver skipped the method covering 50, 51 and 53. Separate real Chrome checks exercised its ring, ordering and per-member assertions. |
+| 54–80, AI, captures, votes and protected material | Passed with mocked provider doors. |
+| 81–87, voice | Passed. The owner’s three-day retention for successful empty write-ups is the acceptance rule. |
+| 88–95, Ask and minutes | Passed with mocked provider doors. |
+| 96–101, alerts and reminders | Passed on the clone with a mocked sender. Physical receipt is tracked separately under W9. |
+
+Across the recorded browser iterations the local counters observed 56 mocked readings, 28 mocked audio calls, 18 mocked language responses, 16 mocked Ask calls and 10 mocked summaries. These include reruns. The live DEMO proofs made zero outside AI calls. There was no billable AI usage in these checks.
+
+The owner approved an immediate change to an agreed decision by one founder with the author recorded, continued access to previously saved messages while offline, three-day retention of zero-word recordings, and one real DEMO notification per test phone. No product choice is outstanding.

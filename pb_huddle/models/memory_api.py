@@ -94,6 +94,9 @@ class MemoryAPI(models.AbstractModel):
         if not old or old.owner_id != owner:
             values['assigned_at'] = fields.Datetime.now()
         row = self._save_item('task', actor, task_id, source_message_id, values)
+        if 'assigned_at' in values:
+            body = _('New task for you: %s · %s', row.name, row.day.strftime('%a %-d %b')) if row.day else _('New task for you: %s', row.name)
+            self._alert(owner, 'task', body, row, actor)
         if task_id and prior_day != row.day and row.day:
             line = _('%s moved “%s” to %s', actor.user_id.name, row.name, row.day.strftime('%a %d %b'))
         else:
@@ -158,6 +161,7 @@ class MemoryAPI(models.AbstractModel):
                 people |= speaker
         row = self._rows('decision').create(dict(origin, text=self._text(text, 400), agree_ids=[Command.set(people.ids)]))
         self._change(row)
+        self._alert(actor.room_id.member_ids, 'decision', _('Decided: %s', row.text), row, actor)
         self._system(actor, _('Decided: %s', row.text)).decision_update_id = row.id
         return self._serialize(row)
 
@@ -192,6 +196,7 @@ class MemoryAPI(models.AbstractModel):
         old.write({'state': 'replaced', 'replaced_by_id': new.id, 'replaced_at': new.kept_at})
         self._change(old)
         self._change(new)
+        self._alert(actor.room_id.member_ids, 'decision', _('Decided: %s', new.text), new, actor)
         line = _('%s changed the decision from “%s” to “%s”.', name, old.text, new.text)
         self._system(actor, line).decision_update_id = new.id
         return self._serialize(new)

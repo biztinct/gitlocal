@@ -231,6 +231,7 @@ class CaptureAPI(models.AbstractModel):
         vote.message_id=message
         self._change(vote)
         self._change(message)
+        self._alert(actor.room_id.member_ids, 'vote', _('Vote: %s', question), message, actor)
         return vote
 
     def _op_vote_answer(self, room_id, vote_id, answer):
@@ -244,10 +245,10 @@ class CaptureAPI(models.AbstractModel):
         else:
             ballot=self._rows('ballot').create({'room_id':room_id,'vote_id':vote.id,'member_id':actor.id,'answer':answer})
         self._change(ballot)
-        self._finish_vote(vote)
+        self._finish_vote(vote, actor)
         return self._ser_vote(vote)
 
-    def _finish_vote(self, vote):
+    def _finish_vote(self, vote, actor=None):
         if vote.state!='open':
             return
         voters=vote.room_id.member_ids
@@ -263,6 +264,7 @@ class CaptureAPI(models.AbstractModel):
             old.write({'state':'replaced','replaced_at':new.kept_at,'replaced_by_id':new.id})
             self._change(old)
             self._change(new)
+            self._alert(voters, 'decision', _('Decided: %s', new.text), new, actor)
             self._system(vote.opened_by,_('Decided: %s (%s of %s)',new.text,len(yes),len(voters))).decision_update_id=new.id
             vote.state='passed'
         else:

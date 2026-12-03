@@ -1,4 +1,4 @@
-import { HistoryView } from "@pb_huddle/app/history";
+import { AlertsView } from "@pb_huddle/app/alerts";
 import { VoicePlayer } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
@@ -23,7 +23,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends HistoryView {
+export class HuddleRoot extends AlertsView {
     static template = "pb_huddle.Root";
     static components = { VoicePlayer };
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
@@ -62,7 +62,7 @@ export class HuddleRoot extends HistoryView {
             joined: false,
             fresh: false,
             busy: false,
-            install: false,
+            install: false, alertCard:false, alertEnabled:false, alertBusy:false, alertNotice:"",
         });
         this.initMemory();
         this.initVoice();
@@ -97,6 +97,7 @@ export class HuddleRoot extends HistoryView {
         }
         this.uid = this.props.pageUserId || session.uid;
         this.prefix = "pb.huddle." + this.uid + ".";
+        this.onAlert = () => this.openAlert();
         this.onNet = () => this.refreshAccess();
         this.onOffline = () => {
             this.s.offline = true;
@@ -145,6 +146,7 @@ export class HuddleRoot extends HistoryView {
             });
             this.resize.observe(this.root.el);
             window.visualViewport?.addEventListener("resize", this.onKeyboard);
+            window.addEventListener("hashchange", this.onAlert);
             window.addEventListener("online", this.onNet);
             window.addEventListener("offline", this.onOffline);
             window.addEventListener("beforeinstallprompt", this.onInstall);
@@ -157,6 +159,7 @@ export class HuddleRoot extends HistoryView {
             this.bus?.start?.().catch(() => {});
             this.poll = setInterval(() => {
                 if (document.hidden || !navigator.onLine) return;
+                this.seen();
                 if (!this.authorized) this.refreshAccess();
                 else if (!this.bus?.isActive || Date.now() - (this.lastSync || 0) >= 19000) this.sync();
             }, 5000);
@@ -170,6 +173,7 @@ export class HuddleRoot extends HistoryView {
             clearInterval(this.poll);
             clearTimeout(this.longPress);
             this.bus?.unsubscribe("pb_huddle/poke", this.onPoke);
+            window.removeEventListener("hashchange", this.onAlert);
             window.removeEventListener("online", this.onNet);
             window.removeEventListener("offline", this.onOffline);
             window.removeEventListener("beforeinstallprompt", this.onInstall);
@@ -262,6 +266,10 @@ export class HuddleRoot extends HistoryView {
         this.s.error = "";
     }
     go(place) {
+        if (this.s.place === "chat" && place !== "chat" && this.authorized) {
+            this.seenAt = 0;
+            this.act("seen", {visible:false});
+        }
         if (place !== this.s.place && this.take) this.discardVoice();
         this.close();
         this.s.place = place;
@@ -338,6 +346,8 @@ export class HuddleRoot extends HistoryView {
                 const data = await call("state", { room_id: id });
                 this.authorized = true;
                 this.applyState(data, true);
+                this.checkPhone();
+                await this.openAlert();
                 await this.flush();
                 this.seen();
             } else {
@@ -491,11 +501,11 @@ export class HuddleRoot extends HistoryView {
     }
     seen() {
         const last = this.s.messages.at(-1);
-        if (!this.authorized || document.hidden || this.s.place !== "chat" || !last) return;
-        if (this.seenId === last.id && Date.now() - (this.seenAt || 0) < 30000) return;
-        this.seenId = last.id;
+        if (!this.authorized || document.hidden || this.s.place !== "chat") return;
+        if (this.seenId === last?.id && Date.now() - (this.seenAt || 0) < 30000) return;
+        this.seenId = last?.id;
         this.seenAt = Date.now();
-        call("seen", { room_id: this.s.room.id, message_id: last.id, visible: true }).catch((e) =>
+        call("seen", { room_id: this.s.room.id, message_id: last?.id || null, visible: true }).catch((e) =>
             this.handle(e, true),
         );
     }
