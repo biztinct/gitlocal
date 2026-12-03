@@ -2,7 +2,7 @@
 
 ## Build and release status
 
-The approved design pack is on main in `3f2d45286`. The first five phases are live on payobook.com. The code commits are `03fdb6882` for private chat, `428bf5229` for the shared record, `3d7b244e0` for AI suggestions and votes, `77ecdb96c` for voice and `b8707c53b` for Ask and minutes. The release notes below record the scope and checks for each phase.
+The approved design pack is on main in `3f2d45286`. All six phases are live on payobook.com only. Physical phone receipt is the remaining acceptance check. The code commits are `03fdb6882` for private chat, `428bf5229` for the shared record, `3d7b244e0` for AI suggestions and votes, `77ecdb96c` for voice `b8707c53b` for Ask and minutes, and `55b7aa879` for alerts. The release notes below record the scope and checks for each phase.
 
 ## Tests
 
@@ -61,9 +61,9 @@ Server NOTE recorded in /opt/deploy-notes.md:
 
 > 2026-12-03 09:39 UTC | Codex | NOTE | pb_huddle | payobook | P1 populated Chrome proof passed: temporary DEMO Huddle chat persisted after reload; room drawer and invite form opened. No invite was sent. Test room, membership, message and change rows removed and first-room screen verified.
 
-## Quality score
+## Phase 1 quality score
 
-Phase 1 local score so far: 7/10. Chat and the room drawer passed the tested layouts. Later phases supply the record, voice, minutes and alerts, and device acceptance is still pending.
+Phase 1 received 7/10 locally. Chat and the room drawer passed the tested layouts. Later phases supply the record, voice, minutes and alerts, and device acceptance is still pending.
 
 ## Ledger
 
@@ -153,3 +153,15 @@ Ledger entries G40 and G41 record the shared sender’s status handling and Chro
 Across the recorded browser iterations the local counters observed 56 mocked readings, 28 mocked audio calls, 18 mocked language responses, 16 mocked Ask calls and 10 mocked summaries. These include reruns. The live DEMO proofs made zero outside AI calls. There was no billable AI usage in these checks.
 
 The owner approved an immediate change to an agreed decision by one founder with the author recorded, continued access to previously saved messages while offline, three-day retention of zero-word recordings, and one real DEMO notification per test phone. No product choice is outstanding.
+
+### Production release and quality score
+
+Commit `55b7aa879` reached `origin/19.1`. Release `pbrel-20261203-130557-71256` returned OK for payobook alone. All 64 deployed files matched the commit byte for byte. Payobook reported version 19.0.6.0.0 with all three Huddle jobs active and 64 active jobs overall before and after. Huddle had no module entry in payobook_template, p0clone, rize or sudima. Signed-in Chrome confirmed that the normal client mounted on both Payobook and Rize. The Huddle sidebar entry appeared only on Payobook. The Rize check was read-only.
+
+In the live DEMO room, Chrome MCP opened phone alert settings at measured 390×844 and 1440×900 with zero horizontal overflow and followed Today to the DEMO task. Lighthouse 13.6.0 scored the current page 100 for accessibility and 100 for best practices in both desktop and mobile snapshot audits. This version has no PWA category. The installability result comes from Chrome’s native manifest and installation check on the clone. Lighthouse reports containing page data were deleted after inspection.
+
+**Quality score: 8/10.** Chat, captures, voice, Ask, minutes, alerts and the shared record passed the phone-width and desktop Chrome walks. Membership removal and off-the-record handling have separate end-to-end coverage. W9 remains open until someone sees and taps a real notification from the home-screen copy on an iPhone and an Android. No physical test phone was connected to this Mac. Browser simulation and provider acceptance alone cannot confirm delivery to the lock screen.
+
+The live DEMO room, its task and chat were removed after the browser checks. At close-out there were zero test iPhone or Android subscriptions and zero real DEMO alerts sent. On each test phone, open the home-screen copy, tap the room name, turn on Alerts on this phone, allow notifications and return to the home screen. The owner has already approved one delivery per phone.
+
+> 2026-12-03 13:13 UTC | Codex | NOTE | pb_huddle | payobook | P6 55b7aa879, release pbrel-20261203-130557-71256 OK. All 64 files matched 19.0.6.0.0, 3 jobs active, absent on other four databases. Real Chrome checked alert settings at both widths. Both regular clients mounted, DEMO room removed. Regression matched baseline, final Huddle suite 46 pass / 1 optional skip. W9 awaiting owner devices; zero live alerts sent.
