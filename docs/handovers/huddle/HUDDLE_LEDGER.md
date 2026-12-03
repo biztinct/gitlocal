@@ -87,7 +87,7 @@ For this Huddle project, set `DBS=payobook` on **both** release runs, including 
 | G18 | psql prints booleans as `t`/`f` or `true`/`false` depending on the cast; do not grep job on/off snapshots naively. |
 | G19 | Outgoing email works on `payobook` for sign-up mail; chatter mail has known gaps. The invite must also offer "Copy invite link" so it never depends on email arriving. |
 | G20 | Commit with explicit file staging. The checkout has many untracked customer folders (`RIZE/`, `outputs/`, PDFs) that must never be added. |
-| G21 | **`tools/release.sh` installs on all five databases unless `DBS=payobook` is set.** Every Huddle release sets it. Shared-seam edits (`pb_sidebar`, `pb_tenants`) are released separately to all five. |
+| G21 | **`tools/release.sh` installs on all five databases unless `DBS=payobook` is set.** Every Huddle release sets it. Shared-seam edits (`pb_sidebar`, `pb_tenants`) are released separately, with `DBS=payobook` under the owner’s clarification above. |
 | G22 | The side rail's icons are a fixed set with a test (`pb_sidebar/tests/test_ia_c5.py:405`) and the live rail is compared to a fixed list (`:31,:233`). Adding the Huddle entry needs both handled. Administrators see every rail entry unless `_state_for` is overridden. |
 | G23 | Odoo 19: groups use `privilege_id` (not `category_id`); users' groups are `group_ids`. Do not let `base.group_system` imply the Huddle group. |
 | G24 | `--test-tags /pb_huddle` runs nothing unless `pb_huddle` is in `-u`. Take baselines on a clone. |
@@ -97,4 +97,5 @@ For this Huddle project, set `DBS=payobook` on **both** release runs, including 
 | G28 | On this installation, the website module’s frontend session helper requires a website object. The stand-alone Huddle route is intentionally served without a website. Build its boot data from the public-page precedent’s session helper and emit only the fields the client needs. |
 | G29 | Browser asset compilation and the HTTP test suite both replace bundle attachments. A shared test database can abort before the first assertion. Use two local clones for concurrent browser and automated checks. |
 | G30 | The bundled Sass compiler evaluates lowercase CSS min/max as Sass functions. Pass safe-area and mixed-unit expressions through to the browser as literal CSS. A failed compilation can still return an HTTP 200. |
-| G31 | The web session module consumes and deletes the page’s initial session blob. Use the imported session’s user id to locate the correct saved room when the phone starts offline. |
+| G31 | The web session module consumes and deletes the page’s initial session blob. The stand-alone page passes its server-rendered user id to the shared root so the correct saved room can be located offline. |
+| G32 | Without a network, the display must initialize English source translations before mounting. On reconnect, wait for the membership check before rendering protected media or sending the outbox. |

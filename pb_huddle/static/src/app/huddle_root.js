@@ -22,7 +22,7 @@ const save = (key, value) => {
 
 export class HuddleRoot extends Component {
     static template = "pb_huddle.Root";
-    static props = { shell: { type: String, optional: true }, "*": true };
+    static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
     setup() {
         this.root = useRef("root");
         this.thread = useRef("thread");
@@ -89,7 +89,7 @@ export class HuddleRoot extends Component {
             }
             document.cookie = "pb_huddle_signed_out=; Max-Age=0; Path=/; SameSite=Lax";
         }
-        this.uid = session.uid;
+        this.uid = this.props.pageUserId || session.uid;
         this.prefix = "pb.huddle." + this.uid + ".";
         this.onNet = () => this.refreshAccess();
         this.onOffline = () => {
@@ -102,10 +102,15 @@ export class HuddleRoot extends Component {
         this.onPoke = (payload) => {
             if (payload.room === this.s.room?.id && !document.hidden) this.sync();
         };
+        this.appleInstall = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        this.installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+        this.installKey = "pb.huddle.install.dismissed";
+        this.s.install = this.appleInstall && !this.installed && !readSaved(this.installKey, false);
         this.onInstall = (event) => {
             event.preventDefault();
             this.installPrompt = event;
-            this.s.install = true;
+            this.s.install = !this.installed && !readSaved(this.installKey, false);
         };
         this.onActivity = () => {
             if (Date.now() - (this.lastAlive || 0) < 60000 || !navigator.onLine) return;
@@ -655,11 +660,22 @@ export class HuddleRoot extends Component {
         const me = await this.act("prefs_save", prefs);
         if (me) this.s.me = me;
     }
+    dismissInstall() {
+        this.s.install = false;
+        save(this.installKey, true);
+    }
     async install() {
+        this.dismissInstall();
+        if (this.props.shell !== "page") {
+            location.assign("/huddle");
+            return;
+        }
         if (this.installPrompt) {
-            await this.installPrompt.prompt();
-            this.s.install = false;
+            const prompt = this.installPrompt;
             this.installPrompt = null;
-        } else this.open("install");
+            await prompt.prompt();
+        } else {
+            this.open("install");
+        }
     }
 }

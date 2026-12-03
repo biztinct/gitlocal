@@ -190,3 +190,33 @@ class TestRoom(TransactionCase):
         self.assertEqual(self.me.last_seen_message_id.id,ids[-1])
         self.api._rows('change').search([('room_id','=',self.room),('id','<=',initial)]).unlink()
         self.assertTrue(self.do('sync',cursor=initial)['reload'])
+
+    def test_28_each_room_mutation_advances_the_feed(self):
+        changes = self.api._rows('change')
+        operations = set()
+
+        def check(operation, user=None, **args):
+            before = changes.search([], order='id desc', limit=1).id or 0
+            result = self.do(operation, user, **args)
+            room = result['id'] if operation == 'room_create' else self.room
+            self.assertTrue(changes.search_count([('room_id', '=', room), ('id', '>', before)]), operation)
+            operations.add(operation)
+            return result
+
+        check('admin_join', self.sysadmin)
+        check('room_save', name='DEMO Updated', tz='UTC', ai_on=True)
+        invite = check('member_invite', name='DEMO New', email='demo-feed@example.invalid')
+        check('invite_link', member_id=invite['id'], resend=True)
+        check('prefs_save', alert_mode='none', voice_lang='spoken')
+        check('member_role', member_id=self.member.id, role='admin')
+        check('member_remove', member_id=self.member.id)
+        check('member_add', user_id=self.other.id)
+        post = check('post', client_uid=str(uuid4()), body='DEMO posted')
+        check('edit', message_id=post['id'], body='DEMO edited')
+        check('seen', self.other, message_id=post['id'])
+        check('remove', message_id=post['id'])
+        check('leave', self.other)
+        room = self.api.with_user(self.admin)._op_room_create('DEMO Additional')
+        self.assertTrue(changes.search_count([('room_id', '=', room['id']), ('model', '=', 'room')]))
+        operations.add('room_create')
+        self.assertEqual(operations, set(self.api._PUBLIC) - {'boot', 'state', 'messages', 'sync'})

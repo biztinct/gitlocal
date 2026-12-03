@@ -197,11 +197,10 @@ class HuddleAPI(models.AbstractModel):
         return {'cursor': rows[-1].id if rows else cursor, 'changed': changed, 'gone': gone, 'reload': False}
 
     def _op_seen(self, room_id, message_id=None, visible=True):
-        actor = self._member(room_id)
+        actor = self._member(room_id, lock=True)
         message = self._in_room('message', message_id, actor) if message_id else None
         now = fields.Datetime.now()
-        # Presence is per person. It must never queue behind a different
-        # person's read marker, nor broadcast a poke that causes another seen.
+        # The client throttles presence separately from message delivery.
         self.env.cr.execute("""
             UPDATE pb_huddle_member
                SET last_seen_message_id = GREATEST(last_seen_message_id, %s),
@@ -213,6 +212,7 @@ class HuddleAPI(models.AbstractModel):
         if not last_seen:
             raise AccessError(_('Ask an admin to add you.'))
         actor.invalidate_recordset(['last_seen_message_id', 'last_seen_at', 'present_until'])
+        self._change(actor)
         return {'last_seen': last_seen[0] or False}
 
     def _op_prefs_save(self, room_id, alert_mode, voice_lang):
@@ -272,6 +272,7 @@ class HuddleAPI(models.AbstractModel):
             template = self.env.ref('pb_huddle.mail_invite').sudo()
             template.with_context(huddle_join_url=url).send_mail(user.id, force_send=False)
             member.invite_sent_at = fields.Datetime.now()
+            self._change(member)
         return {'id': member.id, 'link': url}
 
     def _op_invite_link(self, room_id, member_id, resend=False):

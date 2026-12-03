@@ -653,3 +653,18 @@ body.hud-page {
 .hud .hud-avatar img, .hud .hud-stack img { width:100%;height:100%;object-fit:cover;border-radius:50%; }
 .hud .hud-strip.online {background:#e6f3eb;color:#255f3d;}
 .hud .hud-message .hud-bubble.removed {background:transparent;border:0;color:var(--hud-muted);font-style:italic;padding:4px;}
+
+.hud .hud-install-card {
+    border: 1px solid var(--hud-line);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 12px 0;
+    background: white;
+}
+.hud .hud-install-card > div,
+.hud .hud-install-step {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 12px;
+}

@@ -2,7 +2,7 @@
 
 ## Build and release status
 
-The approved design pack is on main in `3f2d45286`. Phase 1 was paused at the owner’s request during local testing on 3 December 2026. Phases 2–6 and all production releases are pending.
+The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. Phases 2–6 and all production releases are pending.
 
 ## Tests
 
@@ -19,7 +19,7 @@ The baseline ran against `6a6196ab3` custom code and the local version 19 framew
 | Learn | 422 | 4 | 1 | All eight rail reachability tests passed. |
 | **Total** | **1,343** | **28** | **7** | |
 
-The combined Phase 1 run executed 440 tests with three baseline failures and zero errors. A separate Huddle-only run passed all 17 test methods.
+The final combined Phase 1 run executed 441 tests. The 18 Huddle tests passed, including the check for a change entry after every Phase 1 mutation. All three failures matched the baseline, with zero errors. The separate Learn reachability run passed eight of eight.
 
 ## Design decisions
 
@@ -38,7 +38,9 @@ The owner approved reading previously saved chat while offline after membership 
 
 Walked the Option 3 design prototype in Chrome, including Catch me up, all three example messages, Keep, Not needed, both decision-change choices, both voice languages, voice recording, sending, task toggles, Calendar, Brief, all four Ask starters and the three-column frame. This walk covers the design reference. On the local clone, two signed-in Chrome windows passed the invitation, chat, reply, edit, removal, attachment and offline-send walks at 390×844 and 1440×900. At both widths a non-member could open the normal web app, saw no Huddle rail entry, and saw the private page at /huddle. The embedded room opened from the desktop rail and resized at both widths with zero horizontal overflow. Its primary action measured 6.84:1 at rest and 8.75:1 on hover, with a visible 3 px keyboard-focus outline.
 
-Reopening Huddle with the phone offline still fails. Chrome reached the saved page and JavaScript bundle, then stopped because the translation service had not loaded. On resume, fix offline startup and repeat removal while disconnected, including the queued-message and cache-clearing checks. Also finish the older-message browser walk and Phase 1 acceptance before the first release.
+Both widths passed offline reopening, removal of the disconnected member, and reconnection. Chrome reopened the saved chat offline and held the queued text. On reconnect the member saw the private screen, the saved room and outbox were cleared, and the browser issued zero post attempts. Both widths loaded older messages. The install card exercised both Install and Later with a simulated browser prompt. Real-device checks are scheduled for Phase 6.
+
+Temporary visual evidence was reviewed under `docs/handovers/huddle/shots/`, using `p1-{empty,chat,room,embedded}-{390,1440}.jpg`. Testing screenshots are removed after review. The PWA uses offline English source terms and a user id rendered into the page to reopen the correct room. The test fixture needed its empty signup-page asset restored from the matching local bundle.
 
 ## Deployment
 
@@ -46,7 +48,7 @@ The initial read-only inventory found no Huddle module entry in any of the five 
 
 ## Quality score
 
-Pending product walkthroughs and acceptance tests.
+Phase 1 local score so far: 7/10. Chat and the room drawer passed the tested layouts. Later phases supply the record, voice, minutes and alerts, and device acceptance is still pending.
 
 ## Ledger
 

@@ -20,7 +20,7 @@
                 </script>
                 <t t-call-assets="pb_huddle.assets_app"/>
             </head>
-            <body class="hud-page"><div id="huddle-root"/></body>
+            <body class="hud-page"><div id="huddle-root" t-att-data-member-uid="request.env.uid"/></body>
         </html>
     </template>
 </odoo>
