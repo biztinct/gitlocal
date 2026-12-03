@@ -2,7 +2,7 @@
 
 ## Build and release status
 
-The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. Phases 2–6 and all production releases are pending.
+The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. The Phase 1 code is on main in `03fdb6882`. Phases 2–6 are pending.
 
 ## Tests
 
@@ -44,7 +44,13 @@ Temporary visual evidence was reviewed under `docs/handovers/huddle/shots/`, usi
 
 ## Deployment
 
-The initial read-only inventory found no Huddle module entry in any of the five active databases. Sidebar is installed in all five. Tenants is installed on payobook. No Huddle deployment has run. On 3 December 2026 the owner narrowed the supporting Sidebar and Tenants release to the payobook database as well. Both release commands require `DBS=payobook`. The signed-in standard web client mounted on payobook and Rize before release. Rize is a read-only check.
+The initial read-only inventory found no Huddle module entry in any of the five active databases. Sidebar is installed in all five. Tenants is installed on payobook. On 3 December 2026 the owner narrowed the supporting Sidebar and Tenants release to the payobook database as well. Both release commands require `DBS=payobook`. The signed-in standard web client mounted on payobook and Rize before release. Rize is a read-only check.
+
+### Phase 1 release runs
+
+- Supporting modules, run `pbrel-20261203-082807-59193`, returned `OK` for payobook only. Sidebar version 19.0.3.3.1 and Tenants version 19.0.2.5.1 were installed. All 21 Sidebar files and 77 Tenants files matched the main commit by SHA-256. All 61 previously active jobs remained active. The payobook sign-in page returned HTTP 200.
+
+- Huddle, run `pbrel-20261203-083102-60323`, returned `OK` for payobook only. Version 19.0.1.0.0 is installed there. All 42 files matched commit `03fdb6882` by SHA-256. None of the other four active databases has a Huddle module entry. All three Huddle jobs are active (64 total, previously 61). The public manifest, four icons, worker scope and authenticated page’s signed-out redirect passed the live checks. Rize's ordinary sign-in page returned HTTP 200. Signed-in post-release browser walks and the verification NOTE are pending. No live test room has been created.
 
 ## Quality score
 
@@ -56,7 +62,7 @@ G26 records the baseline clone requirement. G27 records the owner's offline read
 
 ## AI usage
 
-No Huddle provider calls during the prototype walk or the baseline.
+Phase 1 made zero Huddle model, audio or push-provider calls during testing. The AI provider integration belongs to Phase 3.
 
 ## Owner decisions
 
