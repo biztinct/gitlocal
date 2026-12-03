@@ -21,8 +21,8 @@
     </form>
   </t>
   <t t-name="pb_huddle.MinutesList"><div class="hud-section-head"><h3 t-if="s.place!=='minutes'" t-esc="_t('Minutes')"/><button class="hud-add" t-on-click="newMinutes" t-esc="_t('Write minutes now')"/></div>
-    <p t-if="!minuteList.length" t-esc="_t('No minutes yet.')"/>
-    <button t-foreach="minuteList" t-as="m" t-key="m.id" class="hud-line hud-row-label" t-on-click="()=>this.openMinutes(m.id)"><strong t-esc="m.title"/><small t-if="m.state==='live'" t-esc="_t('Being written')"/></button>
+    <div class="hud-group"><p class="hud-list-empty" t-if="!minuteList.length" t-esc="_t('No minutes yet.')"/>
+    <button t-foreach="minuteList" t-as="m" t-key="m.id" class="hud-brief-row" t-on-click="()=>this.openMinutes(m.id)"><span class="hud-badge tone-amber"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'file'"/></t></span><span><strong t-esc="m.title"/><small t-if="m.state==='live'" t-esc="_t('Being written')"/></span></button></div>
   </t>
   <t t-name="pb_huddle.MinutesSheet">
     <t t-if="s.sheet==='minutesWrite'"><h2 t-esc="_t('Write minutes now')"/>

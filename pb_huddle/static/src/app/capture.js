@@ -4,6 +4,10 @@ import { MemoryView } from "@pb_huddle/app/memory";
 export class CaptureView extends MemoryView {
     initMemory() {
         super.initMemory();
+        this.cardIcons = {
+            task: "tasks", date: "cal", decision: "flag", done: "check",
+            idea: "bulb", vision: "target", strategy: "layers", conflict: "alert",
+        };
         this.cardNames = {
             task: _t("Task caught"), date: _t("Date caught"), decision: _t("Decision caught"),
             done: _t("Marked done"), idea: _t("Idea caught"), vision: _t("Change to the vision"),

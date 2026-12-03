@@ -34,7 +34,7 @@
             <button class="hud-room-link" t-on-click="()=>this.open('room')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="_t('Room')"/></button>
           </nav>
           <main class="hud-main">
-            <header class="hud-head">
+            <header t-if="!phone or s.place==='chat' or meeting" class="hud-head">
               <button class="hud-room-head" t-on-click="()=>this.open('room')">
                 <span class="hud-stack"><i t-foreach="people.slice(0,3)" t-as="p" t-key="p.id" t-att-style="'background:'+colour(p)" ><img t-if="!s.offline and p.photo" t-att-src="'/huddle/avatar/'+p.id" alt=""/><t t-else="" t-esc="p.name[0]"/></i></span>
                 <span><strong t-esc="s.room.name"/><small><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="people.length===1?_t('1 member · private'):_t('%s members · private', people.length)"/></small></span>
@@ -53,7 +53,7 @@
                 <div t-if="!s.messages.some(m=>m.kind!=='system') and !s.pending.length" class="hud-empty">
                   <span class="hud-emblem"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'chat'"/></t></span>
                   <h2 t-esc="_t('This is your Huddle')"/><p t-esc="_t('Talk as usual. I’ll keep the tasks, dates and decisions.')"/>
-                  <button t-foreach="examples" t-as="example" t-key="example" t-on-click="()=>{s.draft=example;this.input.el.focus()}" t-esc="example"/>
+
                 </div>
                 <t t-foreach="s.messages" t-as="m" t-key="m.id">
                   <div class="hud-day" t-if="m_first || s.messages[m_index-1].at.slice(0,10)!==m.at.slice(0,10)" t-esc="dayName(m.at)"/>
@@ -64,7 +64,7 @@
                   <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="-1"
                     t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
                     <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="'/huddle/avatar/'+m.author" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
-                    <div class="hud-message-body"><small t-if="m.author!==s.me.id and (m_first || s.messages[m_index-1].author!==m.author)" t-esc="who(m.author)"/>
+                    <div class="hud-message-body"><small class="hud-who" t-esc="m.author===s.me.id?_t('You'):who(m.author)"/>
                       <div class="hud-bubble" t-att-class="{removed:m.removed}" t-on-click="()=>s.clock=s.clock===m.id?null:m.id">
                         <button class="hud-quote" t-if="m.reply and !m.removed" t-on-click.stop="()=>this.jump(m.reply.id)" t-esc="m.reply.removed?_t('Message removed'):m.reply.body"/>
                         <t t-if="m.kind==='voice' and !m.removed" t-call="pb_huddle.VoiceBubble"/>
@@ -88,23 +88,30 @@
                   <button t-on-click="flush" t-esc="s.offline?_t('Waiting to send'):m.failed?_t('Not sent · Try again'):_t('Sending…')"/></div></div>
               </section>
               <button t-if="!s.atEnd" class="hud-jump" t-on-click="()=>{this.thread.el.scrollTop=this.thread.el.scrollHeight}" t-esc="_t('Jump to latest')"/>
+              <div t-if="!s.recording" class="hud-compose-access">
+                <div class="hud-tries" t-if="!s.draft and !s.edit and !s.reply"><button t-foreach="examples" t-as="example" t-key="example" t-on-click="()=>{s.draft=example;this.input.el.focus()}" t-esc="_t('Try: “%s”',example)"/></div>
+                <div class="hud-compose-tools">
+                  <button class="hud-tool" t-att-aria-label="_t('Add a file')" t-on-click="()=>this.fileInput.el.click()"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clip'"/></t></button>
+                  <button t-if="s.room.ai_on" class="hud-tool" t-att-aria-label="_t('Off the record')" t-att-aria-pressed="s.locked?'true':'false'" t-on-click="()=>s.locked=!s.locked"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t></button>
+                </div>
+              </div>
               <div class="hud-composer">
+                <small t-if="s.room.ai_on and s.room.ai_resting and s.room.budget_day===todayKey" t-esc="_t('Huddle is resting its AI until tomorrow. Chat still works.')"/>
                 <small t-if="!s.room.ai_on" t-esc="_t('AI reading is off for this room')"/>
                 <div t-if="s.reply || s.edit" class="hud-quote"><span t-esc="(s.reply || s.edit).body"/><button t-on-click="()=>{s.reply=null;s.edit=null;s.draft=''}" t-esc="_t('Cancel')"/></div>
                 <span t-foreach="s.files" t-as="f" t-key="f.id" t-esc="f.name"/>
                 <t t-if="s.recording" t-call="pb_huddle.Recorder"/><div t-else="" class="hud-compose-row">
-                  <small t-if="s.room.ai_on and s.room.ai_resting and s.room.budget_day===todayKey" t-esc="_t('Huddle is resting its AI until tomorrow. Chat still works.')"/>
                   <input type="file" hidden="hidden" multiple="multiple" t-ref="file" t-on-change="pickFile"/>
-                  <button class="hud-tool" t-att-aria-label="_t('Add a file')" t-on-click="()=>this.fileInput.el.click()"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clip'"/></t></button>
+
                   <textarea t-ref="input" rows="1" maxlength="4000" t-att-class="{locked:s.locked}" t-att-value="s.draft" t-on-input="onDraft" t-on-keydown="composerKey"
                     t-att-placeholder="s.locked?_t('Off the record — not read by AI'):_t('Message the room')"/>
-                  <button t-if="s.room.ai_on" class="hud-tool" t-att-aria-label="_t('Off the record')" t-att-aria-pressed="s.locked?'true':'false'" t-on-click="()=>s.locked=!s.locked"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t></button>
+
                   <button class="hud-mic" t-att-aria-label="_t('Voice note')" t-on-pointerdown="pressMic" t-on-click="micClick"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'mic'"/></t></button>
                   <button class="hud-send" t-att-aria-label="_t('Send')" t-on-click="send"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'send'"/></t></button>
                 </div>
               </div>
             </t>
-            <section t-else="" class="hud-scroll"><t t-call="pb_huddle.Place"/></section>
+            <section t-else="" class="hud-scroll" t-att-data-place="s.place"><t t-call="pb_huddle.Place"/></section>
             <nav t-if="phone and !s.keyboard" class="hud-bottom" t-att-aria-label="_t('Huddle')"><button t-foreach="tabs" t-as="tab" t-key="tab[0]"
               t-att-class="{on:s.place===tab[0],ask:tab[0]==='ask'}" t-att-aria-label="tab[2]" t-on-click="()=>this.go(tab[0])">
               <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="tab[1]"/></t><span t-if="tab[0]!=='ask'" t-esc="tab[2]"/>

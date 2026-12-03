@@ -1,7 +1,7 @@
 <templates xml:space="preserve">
   <t t-name="pb_huddle.CaptureCard">
     <div t-if="card.state==='new' and !card.auto_pending" t-att-class="'hud-capture '+card.kind">
-      <strong t-esc="cardNames[card.kind]"/><p t-esc="cardLine(card)"/>
+      <strong><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="cardIcons[card.kind]"/></t><t t-esc="cardNames[card.kind]"/></strong><p t-esc="cardLine(card)"/>
       <div class="hud-card-actions"><t t-if="card.kind==='conflict'">
         <button class="hud-primary" t-on-click="()=>this.editCard(card)" t-esc="_t('Put it to a vote')"/>
         <button class="hud-outline" t-on-click="()=>this.answerCard(card,'dismiss')" t-esc="_t('Just thinking aloud')"/></t>
@@ -9,8 +9,8 @@
           <button class="hud-outline" t-on-click="()=>this.editCard(card)" t-esc="_t('Change')"/>
           <button class="hud-outline" t-on-click="()=>this.answerCard(card,'drop')" t-esc="_t('Not needed')"/></t>
       </div></div>
-    <div class="hud-kept" t-elif="card.state==='kept'"><button t-on-click="()=>this.openKept(card)">
-      <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'check'"/></t><span t-esc="card.auto?_t('Marked done · %s',card.text):cardLine(card)"/></button>
+    <div t-att-class="'hud-kept '+card.kind" t-elif="card.state==='kept'"><button t-on-click="()=>this.openKept(card)">
+      <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="cardIcons[card.kind]"/></t><span t-esc="card.auto?_t('Marked done · %s',card.text):cardLine(card)"/></button>
       <button t-if="canUndo(card)" t-on-click="()=>this.answerCard(card,'undo_done')" t-esc="_t('Undo')"/></div>
     <button t-elif="['dropped','lapsed'].includes(card.state) and card.kind!=='conflict'" class="hud-dropped" t-on-click="()=>{this.open('restoreCard');s.selected=card}"><s t-esc="cardNotKept(card)"/></button>
   </t>

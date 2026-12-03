@@ -54,7 +54,7 @@ export class HuddleRoot extends ProfileView {
             offline: !navigator.onLine,
             pending: [],
             cursor: 0,
-            width: 0,
+            width: document.documentElement.clientWidth,
             earlier: false,
             atEnd: true,
             older: false,
