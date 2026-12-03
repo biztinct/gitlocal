@@ -74,4 +74,14 @@
         <field name="model_id" ref="model_pb_huddle_ai_budget"/>
         <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
     </record>
+    <record id="rule_minutes" model="ir.rule">
+        <field name="name">Active membership for minutes</field>
+        <field name="model_id" ref="model_pb_huddle_minutes"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_meeting" model="ir.rule">
+        <field name="name">Active membership for meeting</field>
+        <field name="model_id" ref="model_pb_huddle_meeting"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
 </odoo>

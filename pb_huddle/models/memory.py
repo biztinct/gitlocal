@@ -21,11 +21,26 @@ class Task(models.Model):
     day = fields.Date()
     goal_id = fields.Many2one('pb.huddle.goal', ondelete='set null')
     state = fields.Selection([('open', 'Open'), ('done', 'Done')], required=True, default='open')
+    state_history = fields.Json(default=list)
     done_at = fields.Datetime()
     done_by = fields.Many2one('pb.huddle.member')
     assigned_at = fields.Datetime(required=True, default=fields.Datetime.now)
     active = fields.Boolean(default=True)
     late = fields.Boolean(compute='_compute_late')
+
+    def _history(self):
+        self.ensure_one()
+        if self.state_history:
+            return list(self.state_history)
+        history = [[fields.Datetime.to_string(self.create_date), 'open']]
+        if self.done_at:
+            history.append([fields.Datetime.to_string(self.done_at), 'done'])
+        if not self.active:
+            history.append([fields.Datetime.to_string(self.write_date), 'removed'])
+        return history
+
+    def _transition(self, state, at):
+        return [*self._history(), [fields.Datetime.to_string(at), state]]
 
     @api.depends('day', 'state', 'room_id.tz')
     def _compute_late(self):

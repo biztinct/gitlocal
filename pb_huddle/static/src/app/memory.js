@@ -1,7 +1,7 @@
 import { Component } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
-export const memoryKinds = ["task", "event", "decision", "goal", "idea", "brief", "capture", "vote"];
+export const memoryKinds = ["task", "event", "decision", "goal", "idea", "brief", "capture", "vote", "meeting", "minutes"];
 const dateKey = (date) => date.toISOString().slice(0, 10);
 function isoDay(year, month, day) {
     return dateKey(new Date(Date.UTC(year, month, day)));

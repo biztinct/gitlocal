@@ -1,4 +1,5 @@
-import { VoicePlayer, VoiceView } from "@pb_huddle/app/voice";
+import { HistoryView } from "@pb_huddle/app/history";
+import { VoicePlayer } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
 import { session } from "@web/session";
@@ -22,7 +23,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends VoiceView {
+export class HuddleRoot extends HistoryView {
     static template = "pb_huddle.Root";
     static components = { VoicePlayer };
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
@@ -132,6 +133,12 @@ export class HuddleRoot extends VoiceView {
         this.onKey = (e) => {
             if (e.key === "Escape") this.close();
         };
+        useEffect(() => {
+            if (!this.meeting || this.s.place !== "chat") return;
+            this.s.meetingNow = Date.now();
+            const timer = setInterval(() => this.s.meetingNow = Date.now(), 1000);
+            return () => clearInterval(timer);
+        }, () => [this.meeting?.id, this.s.place]);
         onMounted(() => {
             this.resize = new ResizeObserver(([entry]) => {
                 this.s.width = entry.contentRect.width;
@@ -255,11 +262,12 @@ export class HuddleRoot extends VoiceView {
         this.s.error = "";
     }
     go(place) {
-        if (place !== "chat" && this.take) this.discardVoice();
+        if (place !== this.s.place && this.take) this.discardVoice();
         this.close();
         this.s.place = place;
         this.s.atEnd = true;
         if (place === "chat") this.seen();
+        if (["brief","minutes"].includes(place) && this.authorized && !this.s.offline) this.refreshMinutes();
     }
     async act(method, args = {}) {
         if (!this.authorized || !navigator.onLine) {

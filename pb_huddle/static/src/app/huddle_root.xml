@@ -39,6 +39,8 @@
                 <span class="hud-stack"><i t-foreach="people.slice(0,3)" t-as="p" t-key="p.id" t-att-style="'background:'+colour(p)" ><img t-if="!s.offline and p.photo" t-att-src="'/huddle/avatar/'+p.id" alt=""/><t t-else="" t-esc="p.name[0]"/></i></span>
                 <span><strong t-esc="s.room.name"/><small><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="people.length===1?_t('1 member · private'):_t('%s members · private', people.length)"/></small></span>
               </button>
+              <button t-if="desktop and s.place==='chat'" class="hud-tool hud-quick-add" t-on-click="()=>this.open('quickAdd')" t-att-aria-label="_t('Add')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t></button>
+              <button t-if="meeting" class="hud-meeting" t-on-click="()=>this.meetingAction(true)" t-att-aria-label="_t('End meeting')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clock'"/></t><b t-esc="meetingClock"/><span t-esc="_t('End meeting')"/></button>
               <button t-if="!phone and !desktop" t-on-click="()=>this.open('numbers')" t-esc="_t('Numbers')"/>
             </header>
             <div class="hud-strip" t-att-class="{online:s.fresh and !s.offline}" role="status"  t-if="s.offline || s.fresh" t-esc="s.offline?_t('No connection — showing what was saved'):_t('Back online')"/>
@@ -57,6 +59,7 @@
                   <div t-if="m.kind==='system'" class="hud-system" t-att-data-message="m.id"><span t-esc="m.body"/><t t-if="m.decision_id">
                     <t t-set="d" t-value="rows('decision').find(row=>row.id===m.decision_id)"/><button t-if="d and d.state==='agreed' and !d.agree_ids.includes(s.me.id)" class="hud-outline" t-on-click="()=>this.agree(d)" t-esc="_t('Agree')"/></t></div>
                   <div t-elif="m.kind==='card' and m.vote_id" t-att-data-message="m.id"><t t-set="vote" t-value="rows('vote').find(v=>v.id===m.vote_id)"/><t t-call="pb_huddle.VoteCard"/></div>
+                  <button t-elif="m.kind==='card' and m.minutes_id" class="hud-minutes-card" t-att-data-message="m.id" t-on-click="()=>this.openMinutes(m.minutes_id)"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'file'"/></t><strong t-esc="_t('Minutes are ready')"/><span t-esc="rows('minutes').find(n=>n.id===m.minutes_id)?.title"/></button>
                   <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="-1"
                     t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
                     <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="'/huddle/avatar/'+m.author" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
@@ -128,6 +131,7 @@
         <button t-if="admin" t-att-aria-label="_t('Manage %s',m.name)" t-on-click="()=>{this.open('member');s.selected=m}">⋯</button>
       </div>
       <button t-if="admin" class="hud-primary" t-on-click="()=>this.open('invite')" t-esc="_t('Add someone')"/>
+      <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-att-disabled="s.busy" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/>
       <h3 t-esc="_t('You')"/>
       <label><span t-esc="_t('Alert me about')"/><select t-att-value="s.me.alert_mode" t-on-change="ev=>this.pref('alert_mode',ev.target.value)">
         <option value="all" t-esc="_t('Everything')"/><option value="mine" t-esc="_t('Only what involves me')"/><option value="none" t-esc="_t('Nothing')"/></select></label>
@@ -167,6 +171,10 @@
     <t t-elif="s.sheet==='photo'"><img class="hud-full-photo" t-att-src="'/huddle/file/'+s.selected.id" t-att-alt="s.selected.name"/></t>
     <t t-elif="s.sheet==='numbers'"><h2 t-esc="_t('Numbers')"/><t t-call="pb_huddle.Numbers"/></t>
     <t t-elif="s.sheet==='install'"><h2 t-esc="_t('Put Huddle on your home screen')"/><t t-if="appleInstall"><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'share'"/></t><span t-esc="_t('1  Tap Share')"/></p><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t><span t-esc="_t('2  Tap Add to Home Screen')"/></p></t><p t-else="" t-esc="_t('Open your browser menu and choose Install app or Add to Home screen.')"/></t>
+    <t t-elif="s.sheet==='quickAdd'"><h2 t-esc="_t('Add')"/>
+      <button class="hud-line" t-foreach="makeItems" t-as="choice" t-key="choice[0]" t-on-click="()=>this.editItem(choice[0])" t-esc="choice[1]"/>
+      <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/></t>
+    <t t-elif="['minutesWrite','minutesDetail'].includes(s.sheet)" t-call="pb_huddle.MinutesSheet"/>
     <t t-elif="['restoreCard','cardEdit','voteEdit'].includes(s.sheet)" t-call="pb_huddle.CaptureSheet"/>
     <t t-else="" t-call="pb_huddle.MemorySheet"/>
   </t>

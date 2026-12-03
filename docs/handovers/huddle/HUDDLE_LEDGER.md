@@ -110,3 +110,5 @@ The owner set a three-day retention period for a voice note whose write-up retur
 | G35 | This framework’s Sass compiler evaluates lowercase CSS min() with incompatible units at build time. Use width and max-width for the responsive capture cards and check both asset bundles. |
 | G36 | File detection in the framework fallback recognises neither MP4 audio nor Ogg/Opus. Check their container signatures before accepting a recording, including when the browser labels it as video. |
 | G37 | Expiring sound needs the same deadline on the player, both file routes and ordinary attachment reads. A retry or a scheduled cleanup may run later. Check the deadline when serving the sound. |
+| G38 | Flush a pending minutes-summary flag before claiming it with SQL. Otherwise the database can still see its old value and skip the summary. |
+| G39 | An OWL template loop variable can collide with an inherited getter. Use a distinct name for each minutes entry and exercise populated sheets in Chrome. |

@@ -109,7 +109,8 @@ class MemoryAPI(models.AbstractModel):
             raise UserError(_('This item is unavailable.'))
         state = 'done' if done else 'open'
         if row.state != state:
-            row.write({'state': state, 'done_at': fields.Datetime.now() if done else False,
+            now = fields.Datetime.now()
+            row.write({'state': state, 'state_history': row._transition(state, now), 'done_at': now if done else False,
                        'done_by': actor.id if done else False})
             self._change(row)
             self._system(actor, _('%s finished “%s”', actor.user_id.name, row.name) if done
@@ -119,6 +120,8 @@ class MemoryAPI(models.AbstractModel):
     def _archive_item(self, kind, actor, record_id):
         row = self._in_room(kind, record_id, actor)
         if row.active:
+            if kind == 'task':
+                row.state_history = row._transition('removed', fields.Datetime.now())
             row.active = False
             self._change(row, 'gone')
             self._system(actor, _('%s removed “%s”', actor.user_id.name, row.name))

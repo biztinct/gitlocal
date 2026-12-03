@@ -58,7 +58,7 @@
       <h3 t-esc="_t('Coming up')"/><t t-foreach="upcoming" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/>
     </t>
     <t t-elif="['brief','vision','decisions','minutes'].includes(s.place)"><t t-call="pb_huddle.BriefPage"/></t>
-    <t t-else=""><h1 t-esc="_t('Ask')"/><p t-esc="_t('Answers come only from what this room has said')"/></t>
+    <t t-else="" t-call="pb_huddle.Ask"/>
   </t>
   <t t-name="pb_huddle.BriefPage"><h1 t-esc="s.place==='vision'?_t('Vision and strategy'):s.place==='decisions'?_t('Decisions'):s.place==='minutes'?_t('Minutes'):_t('Brief')"/>
     <t t-if="s.place==='brief' or s.place==='vision'"><section t-foreach="['vision','strategy']" t-as="kind" t-key="kind" class="hud-brief-block" t-att-class="{vision:kind==='vision'}">
@@ -72,7 +72,7 @@
       <t t-set="decisions" t-value="rows('decision')"/><p t-if="!decisions.length" t-esc="_t('No decisions yet.')"/>
       <button t-foreach="decisions.filter(r=>r.state==='agreed')" t-as="r" t-key="r.id" class="hud-line hud-row-label" t-on-click="()=>this.showItem('decision',r.id)"><strong t-esc="r.text"/><small t-esc="dayLabel(r.kept_at.slice(0,10),{day:'numeric',month:'short'})+' · '+agreement(r)"/></button>
       <t t-set="old" t-value="decisions.filter(r=>r.state==='replaced')"/><button class="hud-line" t-if="old.length" t-on-click="()=>s.replacedOpen=!s.replacedOpen" t-esc="_t('Replaced (%s)',old.length)"/><t t-if="s.replacedOpen"><button class="hud-line" t-foreach="old" t-as="r" t-key="r.id" t-on-click="()=>this.showItem('decision',r.id)"><s t-esc="r.text"/></button></t></section>
-    <section t-if="s.place==='brief' or s.place==='minutes'"><h3 t-esc="_t('Minutes')"/><p t-esc="_t('No minutes yet.')"/></section>
+    <section t-if="s.place==='brief' or s.place==='minutes'"><t t-call="pb_huddle.MinutesList"/></section>
     <section t-if="s.place==='brief'"><div class="hud-section-head"><h3 t-esc="_t('Parking lot')"/><button class="hud-add" t-att-aria-label="_t('Park an idea')" t-on-click="()=>this.editItem('idea')">+</button></div>
       <t t-set="ideas" t-value="rows('idea').filter(r=>r.state==='parked')"/><p t-if="!ideas.length" t-esc="_t('No parked ideas.')"/><button class="hud-line" t-foreach="ideas" t-as="r" t-key="r.id" t-on-click="()=>this.showItem('idea',r.id)" t-esc="r.text"/></section>
   </t>

@@ -78,7 +78,8 @@ export class VoiceView extends CaptureView {
             this.s.error = _t("Needs a connection");
             return;
         }
-        const take = {uid: crypto.randomUUID(), room: this.s.room.id, private: this.s.locked, peaks:[],
+        const take = {uid: crypto.randomUUID(), room: this.s.room.id, ask: this.s.place === "ask",
+            private: this.s.place === "chat" && this.s.locked, peaks:[],
             excluded: !this.s.room.ai_on, pieces: [], cancelled: false};
         this.take = take;
         this.s.recording = "requesting";
@@ -188,13 +189,19 @@ export class VoiceView extends CaptureView {
             data.append(key, String(value));
         }
         try {
-            const response = await fetch("/huddle/voice", {method:"POST", body:data});
+            const response = await fetch(take.ask ? "/huddle/question-voice" : "/huddle/voice", {method:"POST", body:data});
             if (response.status === 403) {
                 this.discardVoice();
                 return this.refreshAccess();
             }
             const row = await response.json();
             if (this.take !== take || this.dead || this.s.room?.id !== take.room) return;
+            if (take.ask) {
+                if (row.question) this.s.question = row.question;
+                else this.s.error = row.error || _t("Couldn’t write this up.");
+                this.discardVoice();
+                return;
+            }
             if (!response.ok || !row.id) throw new Error(row.error || "");
             this.discardVoice();
             this.s.locked = false;

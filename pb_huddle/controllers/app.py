@@ -132,6 +132,28 @@ class HuddleController(http.Controller):
         except UserError as error:
             return request.make_json_response({'error': str(error)}, status=400)
 
+    @http.route('/huddle/question-voice', type='http', auth='user', methods=['POST'], website=False)
+    def question_voice(self, room_id, duration, audio=None, no_read='false', off_record='false', **kw):
+        api = request.env['pb.huddle.api']
+        try:
+            member = api._member(room_id)
+            if not member.room_id.ai_on or no_read == 'true' or off_record == 'true':
+                return request.make_json_response({'error': _('Ask needs AI reading. An admin can switch it on in Room.')})
+            name, raw, mime = self._read_file(audio, VOICE_BYTES, AUDIO_TYPES)
+            try:
+                seconds = float(duration)
+            except (ValueError, TypeError):
+                seconds = 0
+            if not 1 <= seconds <= VOICE_SECONDS + VOICE_UPLOAD_GRACE:
+                raise UserError(request.env._('Record a voice note of up to three minutes.'))
+            question = api._question_audio(room_id, raw, mime, False)
+            return request.make_json_response({'question': question} if question else
+                                               {'error': request.env._('Couldn’t write this up.')})
+        except AccessError:
+            return request.make_json_response({'error': request.env._('This room is private')}, status=403)
+        except UserError as error:
+            return request.make_json_response({'error': str(error)}, status=400)
+
     @http.route('/huddle/avatar/<int:member_id>', type='http', auth='user', website=False)
     def avatar(self, member_id):
         api = request.env['pb.huddle.api']

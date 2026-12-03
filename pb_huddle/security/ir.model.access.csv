@@ -14,3 +14,5 @@ access_huddle_vote,Huddle vote,model_pb_huddle_vote,group_huddle_member,1,0,0,0
 access_huddle_ballot,Huddle ballot,model_pb_huddle_ballot,group_huddle_member,1,0,0,0
 access_huddle_ai_log,Huddle AI usage,model_pb_huddle_ai_log,base.group_system,1,0,0,0
 access_huddle_ai_budget,Huddle AI daily totals,model_pb_huddle_ai_budget,base.group_system,1,0,0,0
+access_huddle_minutes,Huddle minutes,model_pb_huddle_minutes,group_huddle_member,1,0,0,0
+access_huddle_meeting,Huddle meeting,model_pb_huddle_meeting,group_huddle_member,1,0,0,0
