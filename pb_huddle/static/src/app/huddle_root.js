@@ -1,4 +1,5 @@
-import { Component, onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
+import { MemoryView, memoryKinds } from "@pb_huddle/app/memory";
+import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
 import { session } from "@web/session";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
@@ -20,7 +21,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends Component {
+export class HuddleRoot extends MemoryView {
     static template = "pb_huddle.Root";
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
     setup() {
@@ -60,6 +61,7 @@ export class HuddleRoot extends Component {
             busy: false,
             install: false,
         });
+        this.initMemory();
         this._t = _t;
         this.tabs = [
             ["chat", "chat", _t("Chat")],
@@ -249,7 +251,9 @@ export class HuddleRoot extends Component {
             return;
         }
         try {
-            return await call(method, { room_id: this.s.room.id, ...args });
+            const roomId = this.s.room.id;
+            const result = await call(method, { room_id: roomId, ...args });
+            if (this.authorized && this.s.room?.id === roomId) return result;
         } catch (e) {
             this.handle(e);
         }
@@ -314,6 +318,7 @@ export class HuddleRoot extends Component {
                 this.seen();
             } else {
                 this.authorized = false;
+                this.initMemory();
                 this.close();
                 Object.assign(this.s, {
                     room: null,
@@ -338,6 +343,8 @@ export class HuddleRoot extends Component {
             this.authorized = false;
             if (e?.data?.name?.endsWith("AccessError")) {
                 if (previous) this.clearRoom(previous);
+                this.initMemory();
+                this.close();
                 Object.assign(this.s, {
                     phase: "private",
                     room: null,
@@ -357,8 +364,15 @@ export class HuddleRoot extends Component {
     }
     applyState(data, persist) {
         const changed = this.s.room?.id !== data.room.id;
+        if (changed) {
+            this.close();
+            this.initMemory();
+        }
         Object.assign(this.s, {
             phase: "ready",
+            records: data.records || {},
+            briefKinds: data.brief_kinds || [],
+            catchUp: data.catch_up || null,
             room: data.room,
             me: data.me,
             members: data.members,
@@ -381,6 +395,9 @@ export class HuddleRoot extends Component {
     persist() {
         save(this.key("saved"), {
             room: this.s.room,
+            records: this.s.records,
+            brief_kinds: this.s.briefKinds,
+            catch_up: this.s.catchUp,
             me: this.s.me,
             members: this.s.members,
             messages: this.s.messages.slice(-100).reverse(),
@@ -409,7 +426,28 @@ export class HuddleRoot extends Component {
                 for (const id of gone[model] || []) map.delete(id);
                 this.s[key] = [...map.values()].sort((a, b) => a.id - b.id);
             }
+            for (const kind of memoryKinds) {
+                if (!changed[kind] && !gone[kind]) continue;
+                const byId = new Map(this.rows(kind).map(row => [row.id, row]));
+                for (const row of changed[kind] || []) byId.set(row.id, row);
+                for (const id of gone[kind] || []) byId.delete(id);
+                this.s.records[kind] = [...byId.values()];
+            }
             const originals = new Map((changed.message || []).map((row) => [row.id, row]));
+            for (const row of changed.brief || []) {
+                if (!this.s.briefKinds.includes(row.kind)) this.s.briefKinds.push(row.kind);
+            }
+            if (originals.size) {
+                for (const rows of Object.values(this.s.records)) {
+                    for (const item of rows) {
+                        const message = originals.get(item.source?.id);
+                        if (message) {
+                            item.source.body = message.body.split("\n", 1)[0];
+                            item.source.removed = message.removed;
+                        }
+                    }
+                }
+            }
             for (const message of this.s.messages) {
                 const original = originals.get(message.reply?.id);
                 if (original) message.reply = { id: original.id, body: original.body, removed: original.removed };
@@ -592,13 +630,19 @@ export class HuddleRoot extends Component {
     }
     async jump(id) {
         while (!this.s.messages.some((r) => r.id === id) && this.s.older && this.authorized) {
+            const first = this.s.messages[0]?.id;
             await this.earlier();
-            if (this.s.error) break;
+            if (this.s.error || this.s.messages[0]?.id === first) break;
         }
         requestAnimationFrame(() => {
             const row = this.root.el?.querySelector('[data-message="' + id + '"]');
             row?.scrollIntoView({ block: "center" });
-            row?.focus();
+            if (row) {
+                row.setAttribute("tabindex", "-1");
+                row.focus({ preventScroll: true });
+                row.classList.add("hud-source-flash");
+                window.setTimeout(() => row.classList.remove("hud-source-flash"), 1200);
+            }
         });
     }
     async pendingInvite() {

@@ -13,6 +13,7 @@ class Member(models.Model):
     active = fields.Boolean(default=True)
     joined_at = fields.Datetime(default=fields.Datetime.now)
     last_seen_message_id = fields.Many2one('pb.huddle.message', ondelete='set null')
+    catch_up_since = fields.Datetime()
     last_seen_at = fields.Datetime()
     present_until = fields.Datetime()
     alert_mode = fields.Selection([

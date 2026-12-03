@@ -1,9 +1,10 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import uuid4
 from unittest.mock import patch
 
+from ..models.api import HuddleAPI
 from odoo import Command, fields
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -219,4 +220,94 @@ class TestRoom(TransactionCase):
         room = self.api.with_user(self.admin)._op_room_create('DEMO Additional')
         self.assertTrue(changes.search_count([('room_id', '=', room['id']), ('model', '=', 'room')]))
         operations.add('room_create')
-        self.assertEqual(operations, set(self.api._PUBLIC) - {'boot', 'state', 'messages', 'sync'})
+        self.assertEqual(operations, set(HuddleAPI._PUBLIC) - {'boot', 'state', 'messages', 'sync'})
+
+    def test_38_39_40_task_owner_and_completion(self):
+        with self.assertRaises(UserError):
+            self.do('task_save',name='',owner_id=self.me.id)
+        with self.assertRaises(AccessError):
+            self.do('task_save',name='DEMO task',owner_id=False)
+        self.do('room_save',name='DEMO Sydney',tz='Australia/Sydney',ai_on=False)
+        actual_day = fields.Date.context_today
+        for hour, expected_late in [(12, False), (13, True)]:
+            # Midnight in Sydney on 4 December is 13:00 UTC on 3 December.
+            instant = datetime(2026, 12, 3, hour)
+            with patch.object(fields.Date, 'context_today', lambda record: actual_day(record, instant)):
+                task = self.do('task_save', name='DEMO task', owner_id=self.me.id, day='2026-12-03')
+                self.assertEqual(task['late'], expected_late)
+        done=self.do('task_done',task_id=task['id'],done=True)
+        self.assertEqual(done['done_by'],self.me.id)
+        self.assertTrue(done['done_at'])
+        self.assertIn('finished',self.do('messages')[0]['body'])
+        reopened=self.do('task_done',task_id=task['id'],done=False)
+        self.assertFalse(reopened['done_at'])
+        self.assertFalse(reopened['done_by'])
+        self.do('member_remove',member_id=self.member.id)
+        with self.assertRaises(UserError):
+            self.do('task_save',name='DEMO former member',owner_id=self.member.id)
+
+    def test_41_dates(self):
+        for invalid in ('', '2026-15-03'):
+            with self.assertRaises(UserError):
+                self.do('event_save',name='DEMO date',day=invalid)
+        event=self.do('event_save',name='DEMO date',day='2026-12-14',time='10:30')
+        self.assertEqual(set(event['attendee_ids']),{self.me.id,self.member.id})
+        self.do('event_remove',event_id=event['id'])
+        self.assertFalse(self.do('state')['records']['event'])
+
+    def test_42_43_44_decision_record(self):
+        source=self.post()
+        row=self.do('decision_add',self.other,text='DEMO January',source_message_id=source['id'])
+        self.assertEqual(set(row['agree_ids']),{self.me.id,self.member.id})
+        record=self.api._rows('decision').browse(row['id'])
+        with self.assertRaises(ValidationError):
+            record.write({'text':'DEMO overwrite'})
+        before=self.do('state')['cursor']
+        self.do('decision_agree',decision_id=row['id'])
+        self.assertEqual(self.do('state')['cursor'],before)
+        updated=self.api._replace_decision(self.me,record,'DEMO February',[self.me.id])
+        self.assertEqual(updated['replaces_id'],row['id'])
+        self.assertEqual(record.replaced_by_id.id,updated['id'])
+        self.assertEqual(record.text,'DEMO January')
+        self.assertEqual(record.state,'replaced')
+
+    def test_45_46_brief_history(self):
+        for value in ['DEMO first vision','DEMO revised vision']:
+            self.do('brief_save',kind='vision',rows=[{'text':value}])
+        current=self.do('state')['records']['brief']
+        self.assertEqual([r['text'] for r in current],['DEMO revised vision'])
+        history=self.do('brief_history',kind='vision')
+        self.assertEqual([r['version'] for r in history],[2,1])
+        with self.assertRaises(UserError):
+            self.do('brief_save',kind='strategy',rows=[{'title':'DEMO','text':'DEMO'}]*8)
+        self.assertEqual(len(self.do('brief_save',kind='strategy',rows=[{'title':'DEMO','text':'DEMO'}]*7)),7)
+        self.do('brief_save', kind='strategy', rows=[])
+        self.assertIn('strategy', self.do('state')['brief_kinds'])
+        self.assertEqual(len(self.do('brief_history', kind='strategy')), 7)
+
+    def test_47_48_49_goal_and_idea(self):
+        goal=self.do('goal_save',name='DEMO Goal')
+        idea=self.do('idea_save',text='DEMO Idea')
+        task=self.do('idea_to_task',idea_id=idea['id'],name='DEMO Task',owner_id=self.me.id,goal_id=goal['id'])
+        retry=self.do('idea_to_task',idea_id=idea['id'],name='DEMO Task',owner_id=self.me.id,goal_id=goal['id'])
+        self.assertEqual(retry['id'],task['id'])
+        self.assertEqual(self.api._rows('idea').browse(idea['id']).state,'task')
+        self.do('goal_remove',goal_id=goal['id'])
+        self.assertFalse(self.api._rows('task').browse(task['id']).goal_id)
+        self.assertIn('removed',self.do('messages')[0]['body'])
+
+    def test_52_catch_up_gap_and_dismiss(self):
+        now=fields.Datetime.now()
+        old=self.do('task_save',name='DEMO old',owner_id=self.me.id)
+        self.api._rows('task').browse(old['id']).assigned_at=now-timedelta(days=3)
+        self.me.last_seen_at=now-timedelta(hours=1)
+        self.do('task_save',name='DEMO new',owner_id=self.me.id)
+        self.assertFalse(self.do('catch_up'))
+        self.me.last_seen_at=now-timedelta(hours=3)
+        catch=self.do('catch_up')
+        self.assertEqual(len(catch['task']),1)
+        self.assertNotIn(old['id'],catch['task'])
+        self.do('seen')
+        self.assertEqual(self.do('catch_up')['since'],catch['since'])
+        self.do('catch_up',dismiss=True)
+        self.assertFalse(self.do('catch_up'))

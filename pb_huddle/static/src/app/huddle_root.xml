@@ -45,6 +45,7 @@
             <div t-if="s.error and !s.sheet" role="alert" class="hud-strip"><span t-esc="s.error"/><button t-on-click="()=>s.error=''" t-esc="_t('Close')"/></div>
             <t t-if="s.place==='chat'">
               <section class="hud-thread" t-ref="thread" t-on-scroll="onScroll" t-on-touchstart="threadPull" t-on-touchend="threadRelease">
+                <button t-if="s.catchUp" class="hud-catch" t-on-click="()=>this.open('catch')"><strong t-esc="catchTitle"/><span t-esc="catchParts"/></button>
                 <button t-if="s.older" class="hud-earlier" t-on-click="earlier" t-esc="s.earlier?_t('Loading earlier…'):_t('Load earlier messages')"/>
                 <div t-if="!s.messages.some(m=>m.kind!=='system') and !s.pending.length" class="hud-empty">
                   <span class="hud-emblem"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'chat'"/></t></span>
@@ -53,7 +54,8 @@
                 </div>
                 <t t-foreach="s.messages" t-as="m" t-key="m.id">
                   <div class="hud-day" t-if="m_first || s.messages[m_index-1].at.slice(0,10)!==m.at.slice(0,10)" t-esc="dayName(m.at)"/>
-                  <div t-if="m.kind==='system'" class="hud-system" t-att-data-message="m.id" t-esc="m.body"/>
+                  <div t-if="m.kind==='system'" class="hud-system" t-att-data-message="m.id"><span t-esc="m.body"/><t t-if="m.decision_id">
+                    <t t-set="d" t-value="rows('decision').find(row=>row.id===m.decision_id)"/><button t-if="d and d.state==='agreed' and !d.agree_ids.includes(s.me.id)" class="hud-outline" t-on-click="()=>this.agree(d)" t-esc="_t('Agree')"/></t></div>
                   <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="-1"
                     t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
                     <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="'/huddle/avatar/'+m.author" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
@@ -109,24 +111,9 @@
       </t>
     </div>
   </t>
-  <t t-name="pb_huddle.Numbers"><div class="hud-hero"><div class="hud-ring">0%</div><div><strong t-esc="_t('0 of 0 tasks done')"/><small t-esc="_t('You are all clear')"/></div></div>
-    <div class="hud-figures"><div><b>0</b><small t-esc="_t('Decisions this month')"/></div><div><b>0</b><small t-esc="_t('Voice notes written up')"/></div></div>
-    <h3 t-esc="_t('Goals')"/><p t-esc="_t('Group tasks under a goal')"/>
-    <h3 t-esc="_t('Who is on track')"/><div t-foreach="people" t-as="m" t-key="m.id" class="hud-person-bar"><div><strong t-esc="m.name"/><span t-esc="_t('0 of 0')"/></div><i/></div>
-    <h3 t-esc="_t('Coming up')"/><p t-esc="_t('No dates this month.')"/>
-  </t>
-  <t t-name="pb_huddle.Place"><h1 t-esc="[...tabs,...sideTabs].find(x=>x[0]===s.place)?.[2]"/>
-    <t t-if="s.place==='today'"><t t-call="pb_huddle.Numbers"/><section t-if="s.install and props.shell==='page'" class="hud-install-card"><strong t-esc="_t('Put Huddle on your home screen')"/><div><button class="hud-outline" t-on-click="install" t-esc="appleInstall?_t('Show me how'):_t('Install')"/><button class="hud-line" t-on-click="dismissInstall" t-esc="_t('Later')"/></div></section></t>
-    <p t-elif="s.place==='ask'" t-esc="_t('Answers come only from what this room has said')"/>
-    <p t-elif="s.place==='calendar'" t-esc="_t('No dates this month.')"/>
-    <p t-elif="s.place==='brief' || s.place==='vision'" t-esc="_t('No vision yet. Say it in the chat, or write it here.')"/>
-    <p t-elif="s.place==='tasks'" t-esc="_t('Nothing open. Enjoy it.')"/>
-    <p t-elif="s.place==='minutes'" t-esc="_t('No minutes yet.')"/>
-    <p t-else="" t-esc="_t('No decisions yet.')"/>
-  </t>
   <t t-name="pb_huddle.Sheet">
     <t t-if="s.sheet==='room'"><h2 t-esc="s.room.name"/><label t-if="s.boot.rooms?.length>1"><span t-esc="_t('Room')"/>
-      <select t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(Number(ev.target.value))">
+      <select t-att-aria-label="_t('Room')" t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(+ev.target.value)">
       <option t-foreach="s.boot.rooms" t-as="room" t-key="room.id" t-att-value="room.id" t-att-selected="room.id===s.room.id" t-esc="room.name"/></select></label><h3 t-esc="_t('Members')"/>
       <div t-foreach="people" t-as="m" t-key="m.id" class="hud-person">
         <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="'/huddle/avatar/'+m.id" alt=""/><t t-else="" t-esc="m.name[0]"/></span><span t-esc="m.name"/>
@@ -164,6 +151,7 @@
       <button class="hud-primary" t-on-click="saveRoom" t-esc="_t('Save')"/></t>
     <t t-elif="s.sheet==='confirmOff'"><h2 t-esc="_t('Switch AI reading off for everyone?')"/><button class="hud-primary" t-on-click="()=>this.roomAction('room')" t-esc="_t('Switch off')"/></t>
     <t t-elif="s.sheet==='message'"><h2 t-esc="_t('Message')"/><blockquote t-esc="s.selected.body"/><button class="hud-line" t-on-click="()=>this.messageAction('reply')" t-esc="_t('Reply')"/>
+      <button class="hud-line" t-foreach="makeItems" t-as="itemAction" t-key="itemAction[0]" t-on-click="()=>this.editItem(itemAction[0],null,s.selected)" t-esc="itemAction[1]"/>
       <button class="hud-line" t-on-click="()=>this.messageAction('copy')" t-esc="_t('Copy')"/>
       <t t-if="s.selected.author===s.me.id"><button class="hud-line" t-if="(Date.now()-new Date(s.selected.at.replace(' ','T')+'Z')) &lt; 900000" t-on-click="()=>this.messageAction('edit')" t-esc="_t('Edit')"/>
         <button class="hud-line hud-danger" t-on-click="()=>s.sheet='removeMessage'" t-esc="_t('Remove')"/></t></t>
@@ -171,5 +159,6 @@
     <t t-elif="s.sheet==='photo'"><img class="hud-full-photo" t-att-src="'/huddle/file/'+s.selected.id" t-att-alt="s.selected.name"/></t>
     <t t-elif="s.sheet==='numbers'"><h2 t-esc="_t('Numbers')"/><t t-call="pb_huddle.Numbers"/></t>
     <t t-elif="s.sheet==='install'"><h2 t-esc="_t('Put Huddle on your home screen')"/><t t-if="appleInstall"><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'share'"/></t><span t-esc="_t('1  Tap Share')"/></p><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t><span t-esc="_t('2  Tap Add to Home Screen')"/></p></t><p t-else="" t-esc="_t('Open your browser menu and choose Install app or Add to Home screen.')"/></t>
+    <t t-else="" t-call="pb_huddle.MemorySheet"/>
   </t>
 </templates>

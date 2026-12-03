@@ -11,6 +11,7 @@ class Message(models.Model):
     kind = fields.Selection([(k, k.title()) for k in ('text', 'voice', 'system', 'card')], default='text', required=True)
     body = fields.Text()
     client_uid = fields.Char()
+    decision_update_id = fields.Many2one('pb.huddle.decision', ondelete='set null')
     reply_to_id = fields.Many2one('pb.huddle.message', ondelete='set null')
     off_record = fields.Boolean()
     # Written at post time. Turning reading back on never releases earlier private material.

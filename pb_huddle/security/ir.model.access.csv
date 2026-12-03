@@ -3,3 +3,9 @@ access_huddle_room,Huddle room,model_pb_huddle_room,group_huddle_member,1,0,0,0
 access_huddle_member,Huddle member,model_pb_huddle_member,group_huddle_member,1,0,0,0
 access_huddle_message,Huddle message,model_pb_huddle_message,group_huddle_member,1,0,0,0
 access_huddle_change,Huddle change,model_pb_huddle_change,group_huddle_member,1,0,0,0
+access_huddle_task,Huddle task,model_pb_huddle_task,group_huddle_member,1,0,0,0
+access_huddle_event,Huddle event,model_pb_huddle_event,group_huddle_member,1,0,0,0
+access_huddle_decision,Huddle decision,model_pb_huddle_decision,group_huddle_member,1,0,0,0
+access_huddle_goal,Huddle goal,model_pb_huddle_goal,group_huddle_member,1,0,0,0
+access_huddle_idea,Huddle idea,model_pb_huddle_idea,group_huddle_member,1,0,0,0
+access_huddle_brief,Huddle brief,model_pb_huddle_brief,group_huddle_member,1,0,0,0

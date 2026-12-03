@@ -2,7 +2,7 @@
 
 ## Build and release status
 
-The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. The Phase 1 code is on main in `03fdb6882`. Phases 2–6 are pending.
+The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. The Phase 1 code is on main in `03fdb6882`. Phase 2 is on a separate development branch for review. Phase 1 remains the live version. Phases 3–6 are pending.
 
 ## Tests
 
@@ -73,3 +73,11 @@ Phase 1 made zero Huddle model, audio or push-provider calls during testing. The
 ## Owner decisions
 
 The offline reading decision is recorded above. The post-release signed-in checks passed. Real-device checks remain for Phase 6.
+
+## Phase 2 checkpoint
+
+On the local clone, a room member can make tasks, dates, decisions, goals and parked ideas by hand. Today shows task progress and overdue work. Calendar shows dates and optional task days. Brief keeps the history of vision and strategy wording. Room members can agree with a decision in Chat and open the source message from an item. Catch me up uses the room records.
+
+The Huddle suite ran 25 methods on the clone, with 24 passing and one browser method skipped because the framework’s optional Chrome driver dependency is absent. A separate real Chrome walk exercised the progress ring, due-date ordering and late-member indicator at 390×844 and 1440×900. The normal Payobook web app mounted. All fixtures were synthetic. The tests made zero model, voice or push-provider calls. The only Phase 2 files outside the module are this report and ledger entry G28, which explains the test-runner skip.
+
+The release is waiting on one owner decision. The brief says changing an agreed decision opens a vote. The screen design also gives a member a button to replace it immediately. The draft keeps the old wording and links both versions when a replacement is recorded. The action that lets a member trigger that replacement awaits the owner’s choice. Phase 2 has no production deployment or release NOTE.

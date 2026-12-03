@@ -47,6 +47,8 @@ class HuddleAPI(models.AbstractModel):
         self.env.cr.execute('UPDATE pb_huddle_room SET write_date=NOW() WHERE id=%s', [room.id])
 
     def _in_room(self, model, record_id, member):
+        if type(record_id) is not int and not (isinstance(record_id, str) and record_id.isascii() and record_id.isdecimal()):
+            raise AccessError(_('This item is unavailable.'))
         row = self._rows(model).browse(int(record_id)).exists()
         if not row or row.room_id != member.room_id:
             raise AccessError(_('This item is unavailable.'))
@@ -157,6 +159,7 @@ class HuddleAPI(models.AbstractModel):
         quote = row.reply_to_id
         return {'id': row.id, 'author': row.author_id.id, 'kind': row.kind, 'body': row.body or '',
                 'at': fields.Datetime.to_string(row.create_date), 'edited': bool(row.edited_at),
+                'decision_id': row.decision_update_id.id,
                 'removed': row.removed, 'off_record': row.off_record, 'client_uid': row.client_uid,
                 'reply': {'id': quote.id, 'body': quote.body or '', 'removed': quote.removed} if quote else False,
                 'files': [{'id': a.id, 'name': a.name, 'size': a.file_size, 'type': a.mimetype}
@@ -178,6 +181,9 @@ class HuddleAPI(models.AbstractModel):
                 'me': self._ser_member(member), 'messages': self._op_messages(room.id),
                 'last_seen': member.last_seen_message_id.id, 'cursor': last.id or 0}
 
+    def _serialize(self, row):
+        return getattr(self, '_ser_' + row._name.removeprefix('pb.huddle.'))(row)
+
     def _op_sync(self, room_id, cursor):
         member = self._member(room_id)
         domain = [('room_id', '=', member.room_id.id)]
@@ -193,7 +199,7 @@ class HuddleAPI(models.AbstractModel):
             if change.op == 'gone' or not record:
                 gone.setdefault(model, []).append(rid)
             else:
-                changed.setdefault(model, []).append(getattr(self, '_ser_' + model)(record))
+                changed.setdefault(model, []).append(self._serialize(record))
         return {'cursor': rows[-1].id if rows else cursor, 'changed': changed, 'gone': gone, 'reload': False}
 
     def _op_seen(self, room_id, message_id=None, visible=True):
@@ -211,7 +217,7 @@ class HuddleAPI(models.AbstractModel):
         last_seen = self.env.cr.fetchone()
         if not last_seen:
             raise AccessError(_('Ask an admin to add you.'))
-        actor.invalidate_recordset(['last_seen_message_id', 'last_seen_at', 'present_until'])
+        actor.invalidate_recordset(['last_seen_message_id', 'last_seen_at', 'present_until', 'catch_up_since'])
         self._change(actor)
         return {'last_seen': last_seen[0] or False}
 

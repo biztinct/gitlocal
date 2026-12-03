@@ -109,3 +109,38 @@ class TestHuddleRoutes(HttpCase):
                 if path.suffix=='.xml':
                     words.extend(re.findall(r'>([^<>]+)<',data))
         self.assertFalse([s for s in words if 'odoo' in s.lower() and 'window.odoo' not in s])
+
+    def test_50_51_53_today_progress_order_and_members(self):
+        from datetime import timedelta
+        from odoo import fields
+        # browser_js signs in using the login as the password. This identifier is
+        # generated for a disposable test transaction and is never reused.
+        self.owner.login = self.password
+        me = self.api._member(self.room)
+        other = me.room_id.member_ids - me
+        today = fields.Date.context_today(me.with_context(tz=me.room_id.tz))
+        empty = self.api._op_state(self.room)['records']['task']
+        self.assertEqual(empty, [])
+        for name, owner, day in (
+            ('DEMO undated',me,False), ('DEMO future',me,str(today+timedelta(days=2))),
+            ('DEMO late',me,str(today-timedelta(days=1))), ('DEMO complete',other,False),
+        ):
+            task = self.api._op_task_save(self.room,name,owner.id,day)
+        self.api._op_task_done(self.room,task['id'])
+        self.browser_js('/huddle', """
+            const find = name => [...document.querySelectorAll('button')].find(b => b.innerText === name);
+            find('Today').click();
+            setTimeout(() => {
+                const page = document.querySelector('.hud-scroll');
+                const names = [...page.querySelectorAll('.hud-record-row .hud-row-label strong')].map(el => el.textContent);
+                if (JSON.stringify(names) !== JSON.stringify(['DEMO late','DEMO future','DEMO undated'])) {
+                    throw new Error('Yours did not sort by late, dated and undated');
+                }
+                if (!page.querySelector('.hud-hero').textContent.includes('1 of 4 tasks done') ||
+                    page.querySelector('.hud-progress b').textContent !== '25%') throw new Error('Wrong overall ring');
+                const people = [...page.querySelectorAll('.hud-bar-link')];
+                if (!people.some(p => p.textContent.includes('0 of 3 done') && p.querySelector('.late')) ||
+                    !people.some(p => p.textContent.includes('1 of 1 done'))) throw new Error('Wrong member totals');
+                console.log('test successful');
+            }, 150);
+        """, ready="!!document.querySelector('.hud-room-head')", login=self.password, timeout=100)
