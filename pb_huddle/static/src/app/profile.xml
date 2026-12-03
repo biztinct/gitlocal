@@ -2,6 +2,16 @@
   <t t-name="pb_huddle.Profile">
     <h2 t-esc="_t('My profile')"/>
     <form t-if="s.form.skills" class="hud-profile-form" t-on-submit.prevent="saveProfile">
+      <div class="hud-profile-photo">
+        <span class="hud-profile-preview"><img t-if="profilePhotoUrl" t-att-src="profilePhotoUrl" t-att-alt="_t('Profile photo')"/><span t-else="" t-esc="(s.form.first_name || s.me.name || '').slice(0,1)"/></span>
+        <div><strong t-esc="_t('Profile photo')"/><small t-esc="_t('JPG, PNG or WebP · up to 8 MB')"/>
+          <div class="hud-photo-actions"><label class="hud-photo-picker">
+            <span t-esc="s.form.photoLoading?_t('Loading photo…'):profilePhotoUrl?_t('Change photo'):_t('Choose photo')"/>
+            <input type="file" accept="image/jpeg,image/png,image/webp" t-att-aria-label="_t('Choose profile photo')" t-att-disabled="s.busy || s.form.photoLoading" t-on-change="chooseProfilePhoto"/>
+          </label><button t-if="s.form.photoDraft!==false and (s.form.custom_photo or s.form.photoDraft)" type="button" t-on-click="resetProfilePhoto" t-att-disabled="s.busy || s.form.photoLoading" t-esc="_t('Use default avatar')"/></div>
+        </div>
+      </div>
+      <p t-if="s.form.photoError" role="alert" t-esc="s.form.photoError"/>
       <div class="hud-profile-names">
         <label><span t-esc="_t('First name')"/><input required="required" maxlength="100" autocomplete="given-name" t-model="s.form.first_name"/></label>
         <label><span t-esc="_t('Last name')"/><input maxlength="100" autocomplete="family-name" t-model="s.form.last_name"/></label>
@@ -14,7 +24,7 @@
       <fieldset><legend t-esc="_t('Domain')"/><div class="hud-chips"><button type="button" t-foreach="profileDomains" t-as="domain" t-key="domain[0]"
         t-att-class="{on:s.form.domains.includes(domain[0])}" t-att-aria-pressed="s.form.domains.includes(domain[0])?'true':'false'"
         t-on-click="()=>this.toggleProfileDomain(domain[0])" t-esc="domain[1]"/></div></fieldset>
-      <button type="submit" class="hud-primary" t-att-disabled="s.busy" t-esc="_t('Save profile')"/>
+      <button type="submit" class="hud-primary" t-att-disabled="s.busy || s.form.photoLoading" t-esc="_t('Save profile')"/>
     </form>
     <button t-elif="s.error" class="hud-line" t-on-click="openProfile" t-esc="_t('Try again')"/>
     <p t-else="" role="status" t-esc="_t('Loading profile…')"/>

@@ -468,6 +468,8 @@ export class HuddleRoot extends ProfileView {
                 for (const id of gone[model] || []) map.delete(id);
                 this.s[key] = [...map.values()].sort((a, b) => a.id - b.id);
             }
+            const ownMembership = changed.member?.find(member => member.id === this.s.me.id);
+            if (ownMembership) this.s.me = ownMembership;
             for (const kind of memoryKinds) {
                 if (!changed[kind] && !gone[kind]) continue;
                 const byId = new Map(this.rows(kind).map(row => [row.id, row]));

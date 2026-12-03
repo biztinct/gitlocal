@@ -7,6 +7,8 @@ class IrBinary(models.AbstractModel):
 
     def _find_record(self, xmlid=None, res_model='ir.attachment', res_id=None, access_token=None, field=None):
         record = super()._find_record(xmlid, res_model, res_id, access_token, field)
+        if record._name == 'pb.huddle.profile' and field == 'avatar':
+            raise MissingError(_('This file is unavailable.'))
         if record._name != 'ir.attachment':
             return record
         attachment = record.sudo()

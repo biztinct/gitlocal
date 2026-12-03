@@ -26,6 +26,41 @@ class TestHuddleRoutes(HttpCase):
         cls.room = cls.api._op_room_create('DEMO Private Room')['id']
         cls.api._op_member_add(cls.room,cls.portal.id)
 
+    def test_profile_avatar_upload_visibility_and_reset(self):
+        import base64
+        import io
+        from PIL import Image
+        from odoo.exceptions import UserError
+
+        api = self.api.with_user(self.portal)
+        member = api._member(self.room)
+        values = dict(room_id=self.room, first_name='DEMO', last_name='Portal', skills=[], domains=[])
+        source = io.BytesIO()
+        Image.new('RGB', (60, 40), '#5a4bb0').save(source, format='PNG')
+        raw = source.getvalue()
+        result = api._op_profile_save(**values, avatar=base64.b64encode(raw).decode())
+        self.assertTrue(result['custom_photo'])
+        profile = api._profile_for(self.portal)
+        before = profile.avatar_key
+        self.assertEqual(api._ser_member(member)['avatar_key'], before)
+        # Saving an older profile form preserves an existing photo.
+        api._op_profile_save(**values)
+        self.assertEqual(profile.avatar_key, before)
+        with self.assertRaises(UserError):
+            api._op_profile_save(**values, avatar='not a photo')
+        self.assertEqual(profile.avatar_key, before)
+        url = f'/huddle/avatar/{member.id}?v={before}'
+        self.authenticate(self.owner.login, self.password)
+        response = self.url_open(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response.headers['Cache-Control'])
+        with Image.open(io.BytesIO(response.content)) as image:
+            self.assertEqual((image.format, image.size), ('PNG', (256, 256)))
+        self.authenticate(self.outsider.login, self.password)
+        self.assertEqual(self.url_open(url).status_code, 404)
+        self.assertFalse(api._op_profile_save(**values, avatar=False)['custom_photo'])
+        self.assertFalse(profile.avatar)
+
     def test_05_files(self):
         row=self.api._op_messages(self.room)[0]['id']
         file=self.env['ir.attachment'].sudo().create({

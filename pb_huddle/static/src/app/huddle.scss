@@ -982,3 +982,15 @@ body.hud-page {
     .hud-kept.date { background: #fdf1dd; color: #924508; }
     .hud-kept.done { background: #e6f3eb; color: #206540; }
 }
+
+.hud {
+    .hud-profile-trigger { overflow: hidden; padding: 0; }
+    .hud-profile-trigger img, .hud-profile-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .hud-profile-photo { display: flex; align-items: center; gap: 14px; margin: 14px 0 18px; }
+    .hud-profile-preview { display: grid; place-items: center; flex: 0 0 64px; height: 64px; overflow: hidden; border-radius: 50%; background: var(--hud-soft); color: var(--hud-dark); font-size: 23px; font-weight: 700; }
+    .hud-profile-photo small { display: block; font-size: 12px; }
+    .hud-photo-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 4px; }
+    .hud-photo-actions .hud-photo-picker, .hud-photo-actions button { position: relative; display: inline-flex; padding: 5px 0; margin: 0; color: var(--hud-primary); font-weight: 600; cursor: pointer; }
+    .hud-photo-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .hud-photo-picker:focus-within { outline: 3px solid var(--hud-primary); outline-offset: 2px; border-radius: 3px; }
+}

@@ -36,13 +36,13 @@
           <main class="hud-main">
             <header t-if="!phone or s.place==='chat' or meeting" class="hud-head">
               <button class="hud-room-head" t-on-click="()=>this.open('room')">
-                <span class="hud-stack"><i t-foreach="people.slice(0,3)" t-as="p" t-key="p.id" t-att-style="'background:'+colour(p)" ><img t-if="!s.offline and p.photo" t-att-src="'/huddle/avatar/'+p.id" alt=""/><t t-else="" t-esc="p.name[0]"/></i></span>
+                <span class="hud-stack"><i t-foreach="people.slice(0,3)" t-as="p" t-key="p.id" t-att-style="'background:'+colour(p)" ><img t-if="!s.offline and p.photo" t-att-src="avatarUrl(p)" alt=""/><t t-else="" t-esc="p.name[0]"/></i></span>
                 <span><strong t-esc="s.room.name"/><small><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="people.length===1?_t('1 member · private'):_t('%s members · private', people.length)"/></small></span>
               </button>
               <button t-if="desktop and s.place==='chat'" class="hud-tool hud-quick-add" t-on-click="()=>this.open('quickAdd')" t-att-aria-label="_t('Add')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t></button>
               <button t-if="meeting" class="hud-meeting" t-on-click="()=>this.meetingAction(true)" t-att-aria-label="_t('End meeting')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clock'"/></t><b t-esc="meetingClock"/><span t-esc="_t('End meeting')"/></button>
               <button t-if="!phone and !desktop" t-on-click="()=>this.open('numbers')" t-esc="_t('Numbers')"/>
-              <button t-if="props.shell==='page'" type="button" class="hud-profile-trigger" t-on-click="openProfile" t-att-aria-label="_t('My profile')" t-att-title="_t('My profile')" t-esc="s.me.name?.slice(0,1) || _t('Me')"/>
+              <button t-if="props.shell==='page'" type="button" class="hud-profile-trigger" t-on-click="openProfile" t-att-aria-label="_t('My profile')" t-att-title="_t('My profile')" ><img t-if="avatarUrl(s.me)" t-att-src="avatarUrl(s.me)" alt=""/><t t-else="" t-esc="s.me.name?.slice(0,1) || _t('Me')"/></button>
             </header>
             <div class="hud-strip" t-att-class="{online:s.fresh and !s.offline}" role="status"  t-if="s.offline || s.fresh" t-esc="s.offline?_t('No connection — showing what was saved'):_t('Back online')"/>
             <div t-if="s.error and !s.sheet" role="alert" class="hud-strip"><span t-esc="s.error"/><button t-on-click="()=>s.error=''" t-esc="_t('Close')"/></div>
@@ -63,7 +63,7 @@
                   <button t-elif="m.kind==='card' and m.minutes_id" class="hud-minutes-card" t-att-data-message="m.id" t-on-click="()=>this.openMinutes(m.minutes_id)"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'file'"/></t><strong t-esc="_t('Minutes are ready')"/><span t-esc="rows('minutes').find(n=>n.id===m.minutes_id)?.title"/></button>
                   <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="-1"
                     t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
-                    <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="'/huddle/avatar/'+m.author" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
+                    <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="avatarUrl(person(m.author))" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
                     <div class="hud-message-body"><small class="hud-who" t-esc="m.author===s.me.id?_t('You'):who(m.author)"/>
                       <div class="hud-bubble" t-att-class="{removed:m.removed}" t-on-click="()=>s.clock=s.clock===m.id?null:m.id">
                         <button class="hud-quote" t-if="m.reply and !m.removed" t-on-click.stop="()=>this.jump(m.reply.id)" t-esc="m.reply.removed?_t('Message removed'):m.reply.body"/>
@@ -134,7 +134,7 @@
       <select t-att-aria-label="_t('Room')" t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(+ev.target.value)">
       <option t-foreach="s.boot.rooms" t-as="room" t-key="room.id" t-att-value="room.id" t-att-selected="room.id===s.room.id" t-esc="room.name"/></select></label><h3 t-esc="_t('Members')"/>
       <div t-foreach="people" t-as="m" t-key="m.id" class="hud-person">
-        <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="'/huddle/avatar/'+m.id" alt=""/><t t-else="" t-esc="m.name[0]"/></span><span t-esc="m.name"/>
+        <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="avatarUrl(m)" alt=""/><t t-else="" t-esc="m.name[0]"/></span><span t-esc="m.name"/>
         <small t-if="m.role==='admin'" t-esc="_t('Admin')"/>
         <button t-if="admin" t-att-aria-label="_t('Manage %s',m.name)" t-on-click="()=>{this.open('member');s.selected=m}">⋯</button>
       </div>

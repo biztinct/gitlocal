@@ -155,7 +155,7 @@ class HuddleController(http.Controller):
             return request.make_json_response({'error': str(error)}, status=400)
 
     @http.route('/huddle/avatar/<int:member_id>', type='http', auth='user', website=False)
-    def avatar(self, member_id):
+    def avatar(self, member_id, default=None, v=None):
         api = request.env['pb.huddle.api']
         member = api._rows('member').browse(member_id).exists()
         if not member or not member.active:
@@ -164,7 +164,11 @@ class HuddleController(http.Controller):
             api._member(member.room_id.id)
         except AccessError:
             raise NotFound() from None
-        stream = request.env['ir.binary']._get_stream_from(member.user_id, 'image_128')
+        profile = api._profile_for(member.user_id)
+        if profile.avatar_key and default != '1':
+            stream = request.env['ir.binary']._get_stream_from(profile, 'avatar', filename='avatar.png', mimetype='image/png')
+        else:
+            stream = request.env['ir.binary']._get_stream_from(member.user_id, 'image_128')
         response = stream.get_response()
         response.headers['Cache-Control'] = 'private, no-store'
         return response
