@@ -14,6 +14,10 @@
   </t>
   <t t-name="pb_huddle.DateRow"><button class="hud-record-row hud-date-row" t-att-class="{past:event.day&lt;todayKey}" t-on-click="()=>this.showItem('event',event.id)">
     <b class="hud-day-tile" t-esc="+event.day.slice(-2)"/><span class="hud-row-label"><strong t-esc="event.name"/><small><t t-esc="dayLabel(event.day)"/><t t-if="event.time"> · <t t-esc="event.time"/></t> · <t t-esc="event.added_by===s.me.id?_t('You lead'):_t('%s leads',who(event.added_by))"/></small></span></button></t>
+  <t t-name="pb_huddle.CalendarRow">
+    <t t-if="entry.kind==='task'"><t t-set="task" t-value="entry.row"/><t t-call="pb_huddle.TaskRow"/></t>
+    <t t-else=""><t t-set="event" t-value="entry.row"/><t t-call="pb_huddle.DateRow"/></t>
+  </t>
   <t t-name="pb_huddle.Bars">
     <h3 t-esc="_t('Goals')"/>
     <button t-if="!rows('goal').length" class="hud-line" t-on-click="goGoals" t-esc="_t('Group tasks under a goal')"/>
@@ -28,8 +32,13 @@
   </t>
   <t t-name="pb_huddle.Numbers">
     <t t-call="pb_huddle.Hero"/><div class="hud-figures"><button t-on-click="()=>this.go('decisions')"><b t-esc="decisionsThisMonth"/><small t-esc="_t('Decisions this month')"/></button><div><b t-esc="s.messages.filter(m=>m.kind==='voice' and m.voice_state==='done').length"/><small t-esc="_t('Voice notes written up')"/></div></div>
-    <t t-call="pb_huddle.Bars"/><h3 t-esc="_t('Coming up')"/><t t-foreach="upcoming.slice(0,3)" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/>
-    <p t-if="!upcoming.length" t-esc="_t('No dates this month.')"/>
+    <t t-call="pb_huddle.Bars"/><h3 t-esc="_t('Coming up')"/>
+    <t t-if="s.place==='calendar'">
+      <t t-foreach="calendarUpcoming.slice(0,3)" t-as="entry" t-key="entry.kind+entry.row.id"><t t-call="pb_huddle.CalendarRow"/></t>
+      <p t-if="!calendarUpcoming.length" t-esc="_t('No dates this month.')"/>
+    </t>
+    <t t-else=""><t t-foreach="upcoming.slice(0,3)" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/>
+      <p t-if="!upcoming.length" t-esc="_t('No dates this month.')"/></t>
   </t>
   <t t-name="pb_huddle.Place">
     <t t-if="s.place==='today'"><h1 t-esc="greeting"/><p t-esc="dayLabel(todayKey,{weekday:'long',day:'numeric',month:'long'})"/>
@@ -56,7 +65,10 @@
         <t t-if="s.taskDays"><t t-foreach="rows('task').filter(t=>t.state==='open' and t.day===s.calendarDay)" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/></t>
         <p t-if="!these.length and !(s.taskDays and rows('task').some(t=>t.state==='open' and t.day===s.calendarDay))" t-esc="_t('No dates on this day.')"/></t>
       <p t-if="!daysOfMonth.some(d=>d.inMonth and (d.events or d.tasks))" t-esc="_t('No dates this month.')"/>
-      <h3 t-esc="_t('Coming up')"/><t t-foreach="upcoming" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/>
+      <t t-set="overdue" t-value="calendarOpenTasks.filter(task=>task.day &lt; todayKey and task.day!==s.calendarDay)"/>
+      <h3 t-if="overdue.length" t-esc="_t('Late')"/><t t-foreach="overdue" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/>
+      <t t-set="nextItems" t-value="calendarUpcoming.filter(item=>item.row.day!==s.calendarDay)"/>
+      <h3 t-if="nextItems.length" t-esc="_t('Coming up')"/><t t-foreach="nextItems" t-as="entry" t-key="entry.kind+entry.row.id"><t t-call="pb_huddle.CalendarRow"/></t>
     </t>
     <t t-elif="['brief','vision','decisions','minutes'].includes(s.place)"><t t-call="pb_huddle.BriefPage"/></t>
     <t t-else="" t-call="pb_huddle.Ask"/>

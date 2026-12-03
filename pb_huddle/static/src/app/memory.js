@@ -86,6 +86,16 @@ export class MemoryView extends Component {
             .filter((e) => e.day >= this.todayKey)
             .sort(byDay);
     }
+    get calendarOpenTasks() {
+        return this.s.taskDays ? this.rows("task").filter((task) => task.state === "open" && task.day).sort(byDay) : [];
+    }
+    get calendarUpcoming() {
+        const today = this.todayKey;
+        return [
+            ...this.upcoming.map((row) => ({ kind: "event", row })),
+            ...this.calendarOpenTasks.filter((row) => row.day >= today).map((row) => ({ kind: "task", row })),
+        ].sort((a, b) => byDay(a.row, b.row));
+    }
     late(task) {
         return task.state === "open" && task.day && task.day < this.todayKey;
     }
