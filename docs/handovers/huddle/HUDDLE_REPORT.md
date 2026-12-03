@@ -2,7 +2,7 @@
 
 ## Build and release status
 
-The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. The Phase 1 code is on main in `03fdb6882`. Phase 2 is on a separate development branch for review. Phase 1 remains the live version. Phases 3–6 are pending.
+The approved design pack is on main in `3f2d45286`. Phase 1 resumed from parked checkpoint `76d3bc053` and passed local acceptance on 3 December 2026. The Phase 1 code is on main in `03fdb6882`. Phase 2 is live on payobook in commit `428bf5229`. Phases 3–6 are pending.
 
 ## Tests
 
@@ -74,7 +74,7 @@ Phase 1 made zero Huddle model, audio or push-provider calls during testing. The
 
 The offline reading decision is recorded above. The post-release signed-in checks passed. Real-device checks remain for Phase 6.
 
-## Phase 2 checkpoint
+## Phase 2 release
 
 The development checkpoint is `6c94148ce` on `parked/huddle-p2`. On the local clone, a room member can make tasks, dates, decisions, goals and parked ideas by hand. Today shows task progress and overdue work. Calendar shows dates and optional task days. Brief keeps the history of vision and strategy wording. Room members can agree with a decision in Chat and open the source message from an item. Catch me up uses the room records.
 
@@ -83,3 +83,9 @@ The Huddle suite ran 25 methods on the clone, with 24 passing and one browser me
 The owner approved immediate manual replacement by one founder. Huddle records the signed-in member and their display name at the time of the change, keeps both wordings, and writes a dated entry in Chat. Other members can agree with the new wording. AI-detected conflicts continue to follow the vote design for Phase 3.
 
 At 390×844 and 1440×900, a second signed-in member replaced the agreed wording immediately, read their attribution on both versions, navigated between them and saw the named change in Chat. The owner authorized using their signed-in account for temporary DEMO rooms during the remaining live checks, with synthetic content, no invitations to real people and cleanup after each check.
+
+Run `pbrel-20261203-103542-11230` returned OK for payobook alone. Huddle version 19.0.2.0.0 was installed. All 46 deployed files matched main by SHA-256. The three Huddle jobs were active, with 64 active jobs overall before and after. The other four active databases had no Huddle module entry. The final suite had 24 passes, one driver skip and zero failures or errors. Chrome independently covered the skipped assertions.
+
+In live Chrome the owner’s approved test account created a synthetic decision, replaced it, saw who changed it on both versions, opened the original and saw both wordings in Chat. The normal Payobook and Rize web clients both mounted. The test room, both decisions, test messages and membership were removed. Chrome returned to the first-room screen.
+
+> 2026-12-03 10:42 UTC | Codex | NOTE | pb_huddle | payobook | P2 verified 428bf5229; release pbrel-20261203-103542-11230 OK; version 19.0.2.0.0, 46 files matched, all 3 jobs active, absent on other 4 DBs. Signed-in Chrome verified named decision replacement and original wording, both regular web clients mounted; DEMO room removed.
