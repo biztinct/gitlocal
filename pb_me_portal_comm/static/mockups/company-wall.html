@@ -1348,6 +1348,8 @@
         plus: '<path d="M12 5v14M5 12h14"/>',
         users:
           '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>',
+        settings:
+          '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/>',
         link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
         calendar:
           '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -1651,11 +1653,81 @@
           (p.audience === "Everyone" || p.audience === role)
         );
       }
+      const milestoneDefaults = { Birthday: true, Anniversary: true };
+      const milestoneLabels = {
+        Birthday: "Birthdays",
+        Anniversary: "Work anniversaries",
+      };
+      function milestones() {
+        return [
+          [people[3], "Birthday", 3],
+          [people[4], "Anniversary", 8],
+        ]
+          .filter(([, type]) => (db.milestones || milestoneDefaults)[type])
+          .map(([person, type, n]) => ({
+            id: "milestone-" + type,
+            type,
+            title:
+              person +
+              (type === "Birthday" ? "’s birthday" : "’s work anniversary"),
+            author: person,
+            recipient: person,
+            date: offset(n),
+            time: "",
+            audience: "Everyone",
+            status: "Published",
+          }));
+      }
+      function calendarSettings() {
+        dialogOpen(
+          "Calendar settings",
+          '<div><h3>Team milestones</h3><p class="subtext">Include milestones for colleagues who choose to share them. Birthdays show the day and month only.</p></div>' +
+            Object.entries(milestoneLabels)
+              .map(
+                ([key, label]) =>
+                  '<label class="choice switch"><input type="checkbox" data-milestone="' +
+                  key +
+                  '" ' +
+                  ((db.milestones || milestoneDefaults)[key] ? "checked" : "") +
+                  ">" +
+                  label +
+                  "</label>",
+              )
+              .join("") +
+            "<small>Changes apply to the portal calendar in this preview.</small>",
+          "settings",
+        );
+      }
+      function milestoneDetail(id) {
+        const p = milestones().find((x) => x.id === id);
+        if (!p) return;
+        dialogOpen(
+          p.type,
+          '<div class="row">' +
+            avatar(p.author) +
+            "<div><h3>" +
+            E(p.title) +
+            "</h3><small>" +
+            E(fmt(p.date, { weekday: "long", day: "numeric", month: "long" })) +
+            "</small></div></div>" +
+            (view === "portal"
+              ? btn(
+                  "congratulate",
+                  "Give appreciation",
+                  "award",
+                  "btn primary",
+                  p.author,
+                )
+              : '<p class="subtext">This colleague shares this milestone on the company calendar.</p>'),
+          "milestone",
+        );
+      }
       const portalPosts = () => db.posts.filter((p) => visible(p));
       const dated = (p) => ["Event", "Reminder"].includes(p.type) && p.date;
       const upcoming = () =>
         portalPosts()
           .filter((p) => dated(p) && p.date >= offset(0))
+          .concat(milestones())
           .sort(byDate);
       function byDate(a, b) {
         return (a.date + (a.time || "00:00")).localeCompare(
@@ -1811,13 +1883,21 @@
         );
       }
       function agenda(p, act = "detail", day = p.date) {
+        if (milestoneLabels[p.type]) act = "milestone";
         return (
           '<button class="agenda" data-a="' +
           act +
           '" data-id="' +
           E(p.id) +
           '">' +
-          tile(day, p.type === "Reminder" ? "orange" : "") +
+          tile(
+            day,
+            p.type === "Reminder"
+              ? "orange"
+              : milestoneLabels[p.type]
+                ? "green"
+                : "",
+          ) +
           "<span><strong>" +
           E(p.title) +
           "</strong><small>" +
@@ -1998,10 +2078,12 @@
       function calendarItems() {
         const hr = view === "plan";
         return (hr ? db.posts : portalPosts())
+          .concat(milestones())
           .filter((p) => !hr || p.status !== "Draft")
           .flatMap((p) => {
             const dates = [];
-            if (dated(p)) dates.push({ day: p.date, p });
+            if (dated(p) || milestoneLabels[p.type])
+              dates.push({ day: p.date, p });
             if (
               hr &&
               p.publishAt &&
@@ -2453,7 +2535,9 @@
                 "No items in this view",
                 "Create an item or choose another status.",
               )) +
-          '</div></section><aside class="card panel"><div class="eyebrow">Editorial calendar</div>' +
+          '</div></section><aside class="card panel"><div class="row between"><div class="eyebrow">Editorial calendar</div>' +
+          iconButton("settings", "Calendar settings", "settings", "") +
+          "</div>" +
           calendarBody() +
           "</aside></div>";
       }
@@ -3005,6 +3089,15 @@
         }
       });
       document.addEventListener("change", (e) => {
+        if (e.target.dataset.milestone) {
+          db.milestones = {
+            ...milestoneDefaults,
+            ...db.milestones,
+            [e.target.dataset.milestone]: e.target.checked,
+          };
+          save();
+          render();
+        }
         if (e.target.id === "previewRole") {
           previewRole = e.target.value;
           q("#preview").innerHTML = preview(find(editor));
@@ -3040,6 +3133,16 @@
             break;
           case "compose":
             showComposer(id);
+            break;
+          case "settings":
+            calendarSettings();
+            break;
+          case "milestone":
+            milestoneDetail(id);
+            break;
+          case "congratulate":
+            showComposer("Appreciation");
+            drawer.querySelector('[name="person"]').value = id;
             break;
           case "close":
             closeDrawer();
