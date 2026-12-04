@@ -24,11 +24,9 @@ bypassed: the guard that stops a portal login receiving staff groups is never
 touched — the grant is simply not asked for. A staff manager is handled
 exactly as before.
 
-APPROVALS. An approval step "their manager" (or "their manager's manager")
-that lands on such a login falls back the way the engine already does for a
-manager with no login at all: the step stops with "No manager is recorded…"
-and can be moved to somebody. Only a self-service login is left out; a staff
-manager is asked as before (test F12).
+APPROVALS. A portal employee may hold a manager or skip-manager step only
+with the Supervisor role for the request's company. Other portal accounts
+still follow the missing-manager route.
 """
 from odoo import _, api, models
 
@@ -112,10 +110,10 @@ class BizApprovalEnginePortalManagers(models.AbstractModel):
             return people, issue
         users = self.env['res.users'].sudo().browse(
             [p['user_id'] for p in people]).exists()
-        portal = set(users.filtered('share').ids)
-        if not portal:
+        excluded = {u.id for u in users if u.share and not u._can_hold_approval_seat(company)}
+        if not excluded:
             return people, issue
-        people = [p for p in people if p['user_id'] not in portal]
+        people = [p for p in people if p['user_id'] not in excluded]
         if people:
             return people, issue
         # Exactly the engine's own answer for a manager with no login.

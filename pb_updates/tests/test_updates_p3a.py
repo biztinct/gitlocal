@@ -712,6 +712,13 @@ class TestUpdatesP3aPortalManager(P3aCommon):
         request = self.env['biz.approval.request'].browse(payload['id'])
         self.assertEqual(request.state, 'blocked')
         self.assertIn('No manager is recorded', request.block_reason)
+        self.portal_user.approval_supervisor_company_ids = self.company
+        self.Engine.sudo().repair(request)
+        self.assertEqual(request.state, 'pending')
+        self.assertEqual(request.step_ids.filtered(lambda step: step.status == 'active').seat_ids.acting_user_id,
+                         self.portal_user)
+        self.assertTrue(self.portal_user.share)
+
 
 
 @tagged('post_install', '-at_install', 'pb_updates', 'pb_updates_p3a')
