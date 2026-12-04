@@ -60,3 +60,18 @@
     @media(max-width:1050px){.jb-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.jb-picker{grid-template-columns:1fr;}.jb-editor{grid-template-columns:1fr;}.jb-preview{position:static;}}
     @media(max-width:650px){padding:20px 14px;.jb-header,.jb-rolebar,.jb-careers{align-items:flex-start;flex-direction:column;gap:12px;}.jb-grid,.jb-pick-fields,.jb-columns{grid-template-columns:1fr;}.jb-steps{gap:12px;font-size:12px;}.jb-surface{padding:18px;}.jb-copy{flex-direction:column;}.jb-route{flex-wrap:wrap;}}
 }
+
+.pbim.pbgs.pb-linkedin-slots {
+    --pbgs-faint: #535f75;
+    --pbgs-muted: #4d5970;
+    --pbgs-ok: #25623e;
+
+    .pbgs-stack > .pbgs-btn { align-self: flex-start; }
+    .pbgs-stack ol { margin: 0; padding-inline-start: 1.4rem; }
+    .pbgs-stack li + li { margin-top: .65rem; }
+    :is(button, input, a):focus-visible {
+        outline: 3px solid #504295;
+        outline-offset: 2px;
+    }
+    .pbgs-example input:focus-visible { outline-color: white; }
+}

@@ -29,6 +29,11 @@ class CatalogueChannel(models.Model):
     feed_enabled = fields.Boolean(default=False, copy=False)
     feed_token = fields.Char(copy=False, readonly=True, groups='pb_hiring.group_hiring_manager')
 
+    linkedin_slots = fields.Integer(copy=False)
+    linkedin_source_stage = fields.Selection([
+        ('draft', 'Awaiting request'), ('requested', 'Connection requested'),
+        ('active', 'Confirmed in Recruiter')], default='draft', copy=False)
+
     @api.model
     def _ensure_for(self, company):
         made = super()._ensure_for(company)
@@ -51,22 +56,29 @@ class CatalogueChannel(models.Model):
         if any(ch.feed_enabled and ch.key not in FEED_KEYS for ch in self):
             raise ValidationError(_('This provider has no supported feed format.'))
 
-    def _feed_url(self, website):
+    def _feed_origin(self, website):
         self.ensure_one()
-        parts = urlsplit(website.domain or '')
+        origin = website.domain
+        if not origin and self.key == 'linkedin':
+            origin = self.env['ir.config_parameter'].sudo().get_param(
+                'pb_hiring.linkedin_feed_origin.%s' % website.id)
+        parts = urlsplit(origin or '')
         if (website.company_id != self.company_id or parts.scheme != 'https'
                 or not parts.hostname or parts.username or parts.password or parts.query
                 or parts.fragment or parts.path not in ('', '/')):
             raise UserError(_('Set a dedicated HTTPS domain on this company’s website before sharing a feed.'))
+        return origin.rstrip('/')
+
+    def _feed_url(self, website):
         return '%s/hiring/job-feed/%s/%s/%s.xml' % (
-            website.domain.rstrip('/'), website.id, self.id, self.feed_token)
+            self._feed_origin(website), website.id, self.id, self.feed_token)
 
     def _feed_items(self, website):
         self.ensure_one()
         if (not self.active or not self.feed_enabled or self.key not in FEED_KEYS
                 or website.company_id != self.company_id):
             return []
-        self._feed_url(website)  # Enforce a company-owned canonical domain.
+        base = self._feed_origin(website)
         rows = self.env['pb.hiring.role.channel'].sudo().search([
             ('channel_id', '=', self.id), ('company_id', '=', self.company_id.id),
             ('feed_selected', '=', True), ('feed_expires', '>=', fields.Date.today())], order='id')
@@ -80,7 +92,8 @@ class CatalogueChannel(models.Model):
             country = req.country_id or req.company_id.country_id
             if not country or not (req.location or job.address_id.city):
                 continue
-            base = website.domain.rstrip('/')
+            if self.key == 'linkedin' and self._linkedin_advert_issue(job):
+                continue
             query = urlencode({'utm_source': self.utm_source_id.name, 'utm_medium': 'website'})
             items.append(dict(
                 id='%s-%s' % (website.id, row.id), title=job.name,
@@ -92,6 +105,12 @@ class CatalogueChannel(models.Model):
                 updated=(job.write_date or row.feed_started).date(), expires=row.feed_expires,
             ))
         return items
+
+    def _linkedin_advert_issue(self, job):
+        advert = job.website_description or ''
+        if 'website_hr_recruitment/static/src/img' in advert or len(html2plaintext(advert).strip()) < 100:
+            return _('Write at least 100 characters of public job responsibilities before including this role.')
+        return ''
 
 
 class CatalogueRoleChannel(models.Model):
@@ -141,6 +160,8 @@ class CatalogueWorkspace(models.AbstractModel):
             status = ('Connected' if ready else 'Connection setup required') if spec['route'] == 'api' else (
                 ('Feed enabled' if ch.feed_enabled else 'Feed setup required') if spec['route'] == 'feed' else
                 'Careers-page discovery' if spec['route'] == 'discovery' else 'Payobook integration pending')
+            if ch.key == 'linkedin' and ch.feed_enabled:
+                status = dict(ch._fields['linkedin_source_stage'].selection)[ch.linkedin_source_stage or 'draft']
             rows.append(dict(spec, enabled=ch.active, status=status, ready=ready,
                              country_label=', '.join(COUNTRIES[c] for c in spec['countries']) or 'All countries',
                              onboarding_stage=ch.onboarding_stage or 'not_started',
@@ -169,6 +190,9 @@ class CatalogueWorkspace(models.AbstractModel):
                       onboarding_note=ch.onboarding_note or '', enabled=ch.active,
                       feed_enabled=ch.feed_enabled, feeds=[], can_setup=self._can_write(),
                       request_text=onboarding_request(spec, self.env.company.name))
+        if key == 'linkedin':
+            result.update(slots=ch.linkedin_slots, source_stage=ch.linkedin_source_stage or 'draft',
+                          company=ch.company_id.name)
         if self._can_write() and key in FEED_KEYS and ch.feed_enabled:
             sites = self.env['website'].sudo().search([('company_id', '=', self.env.company.id)])
             for site in sites:
@@ -199,11 +223,54 @@ class CatalogueWorkspace(models.AbstractModel):
         if 'feed_enabled' in values:
             if key not in FEED_KEYS or type(values['feed_enabled']) is not bool:
                 raise UserError(_('This board does not support feed setup.'))
+            if key == 'linkedin':
+                raise UserError(_('Use LinkedIn Job Slots to manage this feed.'))
             vals['feed_enabled'] = values['feed_enabled']
             if values['feed_enabled'] and (not ch.feed_token or not ch.feed_enabled):
                 vals['feed_token'] = secrets.token_urlsafe(32)
         ch.write(vals)
         return self.job_board_guide(key)
+
+    @api.model
+    def linkedin_slot_setup(self, values):
+        self._require_write()
+        ch = self._catalogue_channel('linkedin')
+        if not isinstance(values, dict) or set(values) - {'slots', 'feed_enabled', 'source_stage'}:
+            raise UserError(_('Choose a valid Job Slots setting.'))
+        slots = values.get('slots', ch.linkedin_slots)
+        if type(slots) is not int or not 0 <= slots <= 100000:
+            raise UserError(_('Enter the number of Job Slots on your contract.'))
+        stage = values.get('source_stage', ch.linkedin_source_stage or 'draft')
+        if stage not in dict(ch._fields['linkedin_source_stage'].selection):
+            raise UserError(_('Choose the status shown in LinkedIn Recruiter.'))
+        enabled = values.get('feed_enabled', ch.feed_enabled)
+        if type(enabled) is not bool or (enabled and (not slots or not ch.active)):
+            raise UserError(_('Enable the LinkedIn channel and enter your Job Slots first.'))
+        if enabled and not ch.feed_enabled:
+            sites = self.env['website'].sudo().search([('company_id', '=', ch.company_id.id)])
+            if not sites:
+                raise UserError(_('Set up a careers website for this company first.'))
+            for site in sites:
+                try:
+                    ch._feed_origin(site)
+                    break
+                except UserError:
+                    continue
+            else:
+                raise UserError(_('Set a dedicated HTTPS address for your careers website first.'))
+        if not enabled and stage != 'draft':
+            raise UserError(_('Prepare your feed before recording a LinkedIn connection.'))
+        vals = {}
+        if 'slots' in values:
+            vals['linkedin_slots'] = slots
+        if 'source_stage' in values:
+            vals['linkedin_source_stage'] = stage
+        if enabled != ch.feed_enabled:
+            vals['feed_enabled'] = enabled
+            if enabled:
+                vals['feed_token'] = secrets.token_urlsafe(32)
+        ch.write(vals)
+        return self.job_board_guide('linkedin')
 
     @api.model
     def job_board_detail(self, role_id):
@@ -255,6 +322,10 @@ class CatalogueWorkspace(models.AbstractModel):
             if (not eligible or not html2plaintext(req.job_id.website_description or '').strip() or not (req.location or req.job_id.address_id.city)
                     or not (req.country_id or req.company_id.country_id)):
                 raise UserError(_('Complete the published careers advert, location and company website first.'))
+            if ch.key == 'linkedin':
+                issue = ch._linkedin_advert_issue(req.job_id)
+                if issue:
+                    raise UserError(issue)
             ch._feed_url(eligible[0])
             rc._ensure_tracker()
             rc.write(dict(feed_selected=True, feed_expires=expiry,

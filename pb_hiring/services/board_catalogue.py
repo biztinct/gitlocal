@@ -108,7 +108,7 @@ BOARDS = [
           'https://integrations.broadbean.com/', 'Distribution partner with integration documentation; target-board coverage and commercial access need confirmation.', ACCOUNT_TASK, PARTNER_TASK),
 ]
 CATALOGUE = {b['key']: b for b in BOARDS}
-FEED_KEYS = frozenset(b['key'] for b in BOARDS if b['route'] == 'feed')
+FEED_KEYS = frozenset(b['key'] for b in BOARDS if b['route'] == 'feed') | {'linkedin'}
 
 
 def onboarding_request(spec, company):

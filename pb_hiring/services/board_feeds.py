@@ -3,9 +3,11 @@ from lxml import etree
 
 
 def render_feed(provider, jobs):
-    if provider not in ('careerjet', 'jooble'):
+    if provider not in ('careerjet', 'jooble', 'linkedin'):
         raise ValueError('Unsupported feed')
-    root = etree.Element('jobs')
+    root = etree.Element('source' if provider == 'linkedin' else 'jobs')
+    if provider == 'linkedin':
+        etree.SubElement(root, 'expectedJobCount').text = str(len(jobs))
     for job in jobs:
         node = etree.SubElement(root, 'job', **({'id': job['id']} if provider == 'jooble' else {}))
 
@@ -25,6 +27,13 @@ def render_feed(provider, jobs):
             put(location, 'city', job['city'])
             put(location, 'country', job['country'])
             put(node, 'apply_url', job['apply_url'])
+        elif provider == 'linkedin':
+            put(node, 'partnerJobId', job['id'])
+            put(node, 'title', job['title'])
+            put(node, 'applyUrl', job['apply_url'])
+            put(node, 'location', ', '.join([job['city'], job['country']]))
+            put(node, 'listDate', job['published'].strftime('%m/%d/%Y'))
+            put(node, 'expirationDate', job['expires'].strftime('%m/%d/%Y'))
         else:
             put(node, 'name', job['title'])
             put(node, 'link', job['url'])

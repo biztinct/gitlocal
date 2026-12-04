@@ -128,6 +128,31 @@ class TestBoardCatalogue(ChannelCase):
         self.assertEqual(second['published'], first['published'])
         self.assertIn('Updated public', second['description'])
 
+    def test_linkedin_job_slots_customer_feed(self):
+        ch = self._channel('linkedin')
+        ch.write({'feed_enabled': False, 'linkedin_slots': 0, 'linkedin_source_stage': 'draft'})
+        rc = self.rc.search([('requisition_id', '=', self.req.id), ('channel_id', '=', ch.id)])
+        self.admin_facade.linkedin_slot_setup({'slots': 6, 'feed_enabled': True})
+        with self.assertRaises(AccessError):
+            self.facade.linkedin_slot_setup({'source_stage': 'active'})
+        with self.assertRaises(UserError):
+            self.facade.job_board_feed_select(rc.id, True, str(self.expiry))
+        self.req.job_id.website_description = '<p>' + ('Public responsibilities and experience. ' * 4) + '</p>'
+        self.facade.job_board_feed_select(rc.id, True, str(self.expiry))
+        items = ch._feed_items(self.site)
+        root = etree.fromstring(render_feed('linkedin', items))
+        self.assertEqual(root.tag, 'source')
+        self.assertEqual(root.findtext('expectedJobCount'), '1')
+        self.assertEqual(root.findtext('job/partnerJobId'), items[0]['id'])
+        self.assertIn('utm_source=LinkedIn', root.findtext('job/applyUrl'))
+        self.assertIn('Hanoi', root.findtext('job/location'))
+        self.assertIn(b'<![CDATA[', render_feed('linkedin', items))
+        self.assertEqual(ch.linkedin_source_stage, 'draft')
+        self.req.sudo().write({'is_confidential': True})
+        self.assertFalse(ch._feed_items(self.site))
+        self.admin_facade.linkedin_slot_setup({'feed_enabled': False, 'source_stage': 'draft'})
+        self.assertFalse(ch.feed_enabled)
+
     def test_feed_expiry_and_domain_validation(self):
         self._enable()
         for bad in ('garbage', '', str(fields.Date.today() + timedelta(days=91))):

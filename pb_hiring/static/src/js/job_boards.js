@@ -22,6 +22,10 @@ export class HiringJobBoards extends Component {
                 this.orm.call('pb.hiring', 'job_board_catalogue', []),
             ]);
             Object.assign(this.state, home); this.state.catalogue = catalogue.boards;
+            if (this.props.action?.context?.pb_linkedin_roles) {
+                this.state.view = 'publish';
+                this.state.boardQuery = 'LinkedIn';
+            }
             const id = this.props.action?.context?.pb_role_id;
             if (id && this.state.roles.some(r => r.id === id)) { this.state.view='publish'; this.state.roleId = String(id); await this.loadRole(); }
         }));
@@ -126,6 +130,7 @@ export class HiringJobBoards extends Component {
         try { await navigator.clipboard.writeText(text); this.notification.add(_t('Copied'),{type:'success'}); }
         catch { this.state.error=_t('Clipboard access was blocked. Select and copy the text shown on this page.'); }
     }
+    slots() { return this.action.doAction('pb_hiring.action_linkedin_job_slots'); }
     connections() { return this.action.doAction('pb_hiring.action_hiring_connections',{additionalContext:{pb_board_setup:true}}); }
     openRole() { return this.action.doAction('pb_hiring.action_pb_hiring_hub',{additionalContext:{pb_role_id:Number(this.state.roleId)}}); }
     manage() { return this.run(async () => {
