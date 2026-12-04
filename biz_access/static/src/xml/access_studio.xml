@@ -215,7 +215,7 @@
       <p t-if="!studioSelectedPerson.in_company" class="pbva-hint">Switch to this person's company to manage their profile assignments.</p>
       <p t-elif="studioSelectedPerson.kind === 'employee'" class="pbva-hint">This employee uses the self-service portal.</p>
       <p t-elif="!studioSelectedPerson.assignments.length" class="pbva-hint">No profile assigned in this area. Existing roles and direct permissions may still provide access.</p>
-      <article t-if="studioSelectedPerson.portal_supervisor !== undefined" class="pbva-studio-assignment">
+      <article t-if="studioSelectedPerson.portal_supervisor !== undefined" class="pbva-studio-assignment pbva-portal-supervisor">
         <strong>Supervisor</strong><small>Decide requests assigned to this employee in the portal.</small>
         <button class="pbim-btn ghost" t-on-click="() => this.studioConfirm('portal_supervisor', studioSelectedPerson.portal_supervisor ? 'Remove Supervisor role' : 'Grant Supervisor role', {id: studioSelectedPerson.id, enabled: !studioSelectedPerson.portal_supervisor})">
           <t t-if="studioSelectedPerson.portal_supervisor">Remove Supervisor role</t><t t-else="">Grant Supervisor role</t>

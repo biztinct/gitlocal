@@ -89,6 +89,8 @@
   .pbva-studio-person-assignments { padding:0 0 20px; margin-bottom:20px; border-bottom:1px solid var(--pbim-line,#e3e7ed); }
   .pbva-studio-person-assignments .pbva-studio-assignment { padding:14px 16px; margin:10px 0; background:var(--pbim-accent-soft,#f7f5fc); border:1px solid var(--pbim-line,#e3e7ed); border-radius:12px; gap:7px; }
   .pbva-studio-person-assignments small { color:var(--pbim-muted,#667085); }
+  .pbva-portal-supervisor small { color:var(--pbim-ink,#1b1733); }
+  .pbva-portal-supervisor .pbim-btn:focus-visible { outline:2px solid var(--pbim-accent,#6550b9); outline-offset:3px; }
   .pbva-pass-roles > details { margin-top:20px; padding-top:16px; border-top:1px solid var(--pbim-line,#e3e7ed); }
   .pbva-pass-roles > details summary { cursor:pointer; font-weight:600; }
   .pbva-studio-menu-link { margin-top:14px; }
