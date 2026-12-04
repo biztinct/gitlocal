@@ -7,13 +7,9 @@ read under sudo after the caller has been resolved from the session — the
 same rule `/my/training/team` and the approvals inbox's "My team" queue use.
 Nothing here accepts an employee id from the browser.
 
-APPROVALS ARE THE INBOX'S, NEVER THIS FILE'S. Every card, every request and
-every decision goes through `pb.approval.inbox` AS THE CALLER (no sudo): the
-inbox's record rules decide what may be seen and `biz.approval.engine.decide`
-decides what may be done, re-checking the seat each time. This file only adds
-the facts a manager needs beside a leave request (the balance after it, and
-who else in the team is away then), read after the inbox has shown the
-request to the caller.
+Staff use the approvals inbox with their existing access. A portal Supervisor
+sees their assigned steps and decisions through this facade. The workflow engine
+checks the active seat and records the signed-in user's decision.
 
 Every section is optional: a module that is not installed, or a read the
 caller has no right to, loses that section and never the page (the
@@ -88,6 +84,8 @@ class PbMeTeam(models.AbstractModel):
 
     @api.model
     def my_turn_count(self):
+        if self.env.user._portal_supervisor_companies():
+            return len(self._supervisor_requests('mine'))
         inbox = self._inbox()
         if inbox is None:
             return 0
@@ -102,7 +100,7 @@ class PbMeTeam(models.AbstractModel):
     def is_manager(self, emp):
         """Shown the manager area: somebody reports to them, or a decision is
         waiting on them."""
-        return bool(self.team(emp)) or bool(self.my_turn_count())
+        return bool(self.team(emp) or self.env.user._portal_supervisor_companies() or self.my_turn_count())
 
     @api.model
     def _tz(self, emp):
@@ -131,6 +129,33 @@ class PbMeTeam(models.AbstractModel):
         }
 
     # ============================================================ approvals
+    def _supervisor_requests(self, tab, request_id=None):
+        """Records authorized for this login, independent of the workflow's routing mode."""
+        companies = self.env.user._portal_supervisor_companies()
+        Request = self.env['biz.approval.request'].with_context(
+            {}, lang=self.env.user.lang, tz=self.env.user.tz, allowed_company_ids=companies.ids).sudo()
+        domain = [('company_id', 'in', companies.ids)]
+        if request_id is not None:
+            domain.append(('id', '=', int(request_id)))
+        if tab == 'mine':
+            domain += [('state', '=', 'pending'), ('step_ids', 'any', [
+                ('status', '=', 'active'), ('seat_ids', 'any', [
+                    ('acting_user_id', '=', self.env.uid), ('status', '=', 'open')])])]
+        elif tab == 'done':
+            domain.append(('decision_ids.user_id', '=', self.env.uid))
+        else:
+            return Request.browse()
+        return Request.search(domain, order='due_at asc, id desc')
+
+    def _supervisor_approvals(self, tab):
+        mine = self._supervisor_requests('mine')
+        done = self._supervisor_requests('done')
+        rows = mine if tab == 'mine' else done if tab == 'done' else mine.browse()
+        cards = [row.env['pb.approval.inbox']._card(row) for row in rows[:APPROVAL_CARDS]]
+        return {'tab': tab, 'cards': cards, 'can_read': True, 'assigned_only': True,
+                'more': len(rows) > APPROVAL_CARDS,
+                'counts': {'mine': len(mine), 'others': 0, 'done': len(done)}}
+
     @api.model
     def approvals(self, tab='mine'):
         """`{tab, cards, counts, can_read}` — the inbox's own cards.
@@ -140,6 +165,8 @@ class PbMeTeam(models.AbstractModel):
         done   — decided, about my team or decided by me.
         """
         tab = tab if tab in TABS else 'mine'
+        if self.env.user._portal_supervisor_companies():
+            return self._supervisor_approvals(tab)
         inbox = self._inbox()
         empty = {'tab': tab, 'cards': [], 'can_read': False,
                  'counts': {'mine': 0, 'others': 0, 'done': 0}}
@@ -168,6 +195,16 @@ class PbMeTeam(models.AbstractModel):
     def approval(self, emp, request_id):
         """One request as the inbox's drawer shows it, plus the leave facts.
         None when the caller may not see it."""
+        if self.env.user._portal_supervisor_companies():
+            row = self._supervisor_requests('mine', request_id) or self._supervisor_requests('done', request_id)
+            if not row:
+                return None
+            inbox = row.env['pb.approval.inbox']
+            payload = inbox._decision_details(row)
+            payload['submitted_note'] = self.env._('Your decision is recorded under your name.')
+            payload['my_step_key'] = inbox._current_step(row).key if payload['mine'] else ''
+            payload['leave'] = None
+            return payload
         inbox = self._inbox()
         if inbox is None:
             return None
@@ -193,6 +230,20 @@ class PbMeTeam(models.AbstractModel):
                idempotency_key, use_exception=False):
         """Record one decision through the inbox — the engine allows or
         refuses it."""
+        if self.env.user._portal_supervisor_companies():
+            row = self._supervisor_requests('mine', request_id)
+            if not row:
+                raise AccessError(self.env._("This decision is not assigned to you."))
+            # The scoped record supplies the whole authority. sudo retains the real uid;
+            # the engine locks and rechecks the active seat, delegation and independence.
+            try:
+                revision = int(lock_revision)
+            except (TypeError, ValueError):
+                raise UserError(self.env._("Reload the request before deciding."))
+            token = 'portal:%s:%s:%s:%s' % (self.env.uid, row.id, revision, (idempotency_key or '')[:80])
+            row.env['pb.approval.inbox']._record_decision(row.id, step_key, action, reason,
+                                                          revision, token, bool(use_exception))
+            return True
         inbox = self._inbox()
         if inbox is None:
             raise AccessError(self.env._("You cannot decide approvals."))
@@ -849,7 +900,7 @@ class PbMeTeam(models.AbstractModel):
         manager."""
         team = self.team(emp)
         turn = self.my_turn_count()
-        if not team and not turn:
+        if not team and not turn and not self.env.user._portal_supervisor_companies():
             return None
         today = self.today(emp, now) if team else None
         return {

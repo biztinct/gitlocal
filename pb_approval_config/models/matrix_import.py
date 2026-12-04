@@ -693,8 +693,7 @@ class PbApprovalMatrixImport(models.AbstractModel):
         self.env['pb.approval.matrix']._company(row.company_id.id)
         R.check_role(self.env, role)
         R.check_people(self.env, [user.id])
-        if user.sudo().share or not user.sudo().active \
-                or row.company_id.id not in user.sudo().company_ids.ids:
+        if not user._can_hold_approval_seat(row.company_id):
             raise UserError(_("%s cannot hold a responsibility here: they "
                               "need an active staff login in this company.",
                               user.sudo().name))

@@ -965,7 +965,7 @@ class PbApprovalMatrix(models.AbstractModel):
             raise UserError(_("That responsibility is no longer in the list."))
         R.check_role(self.env, role)
         user = self.env['res.users'].sudo().browse(int(user_id or 0)).exists()
-        if not role.is_pool and (not user or user.share or not user.active):
+        if not role.is_pool and (not user or not user._can_hold_approval_seat(company)):
             raise UserError(_("That person cannot hold a responsibility."))
         if user and company.id not in user.company_ids.ids:
             raise UserError(_("%s does not work in this company.", user.name))
@@ -979,8 +979,7 @@ class PbApprovalMatrix(models.AbstractModel):
             others = self.env['res.users'].sudo().browse(
                 [int(backup_user_id or 0)] + pool_ids).exists()
             for other in others:
-                if other.share or not other.active \
-                        or company.id not in other.company_ids.ids:
+                if not other._can_hold_approval_seat(company):
                     raise UserError(_(
                         "%s cannot stand in here: they need an active staff "
                         "login in this company.", other.name))
@@ -1081,8 +1080,8 @@ class PbApprovalMatrix(models.AbstractModel):
         """
         self._require_config()
         company = self._company(company_id)
-        domain = [('active', '=', True), ('share', '=', False),
-                  ('company_ids', 'in', company.id)]
+        domain = [('active', '=', True), ('company_ids', 'in', company.id),
+                  '|', ('share', '=', False), ('approval_supervisor_company_ids', 'in', company.id)]
         term = (term or '').strip()
         if term:
             domain += ['|', ('name', 'ilike', term), ('login', 'ilike', term)]
@@ -1099,7 +1098,9 @@ class PbApprovalMatrix(models.AbstractModel):
         rows = []
         for user in users:
             allowed = True
-            if model and model in self.env:
+            if user.share:
+                allowed = user._can_hold_approval_seat(company)
+            elif model and model in self.env:
                 allowed = bool(self._safe(
                     lambda m=model, u=user: self.env['ir.model.access']
                     .with_user(u).check(m, 'read', raise_exception=False),

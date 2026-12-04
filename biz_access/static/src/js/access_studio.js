@@ -400,6 +400,7 @@ patch(PbAccessBoard.prototype, {
         try {
             const w = this.state.workspace, f = d.form;
             let method, args;
+            if (d.kind === 'portal_supervisor') { method = 'studio_set_portal_supervisor'; args = [w, f.id, f.enabled, d.reason]; }
             if (d.kind === 'profile') { method = 'studio_submit_profile'; args = [w, f, d.reason]; }
             if (d.kind === 'assign') { method = 'studio_submit_assignment'; args = [w, Number(f.profile_id), f.users, f.date_end, d.reason]; }
             if (d.kind === 'extra') { method = 'studio_submit_extra'; args = [w, Number(f.user_id), Number(f.role_id), f.date_end, d.reason]; }
@@ -421,6 +422,7 @@ patch(PbAccessBoard.prototype, {
             }
             this.state.studioSelected = [];
             await this.reload();
+            if (d.kind === 'portal_supervisor') await this.loadPassport(f.id);
             this.env.bus.trigger('PB_SIDEBAR:RELOAD');
         } catch (e) { d.error = this._msg(e, _t('This change could not be saved.')); }
         finally { this.state.studioBusy = false; }

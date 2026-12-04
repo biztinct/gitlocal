@@ -767,31 +767,9 @@ class PbApprovalInbox(models.AbstractModel):
         request = self._readable(request_id, scope)
         if not request.exists():
             raise UserError(_("That request no longer exists."))
-        payload = self._card(request)
-        step = self._current_step(request)
-        conflict = self._conflict_for_me(request, step)
+        payload = self._decision_details(request)
         move = self.can_move_it(request.id)
-
         payload.update({
-            'facts': self._facts(request),
-            'detail': self._detail(request),
-            'evidence': self._evidence(request),
-            'steps': [self._step_payload(request, s)
-                      for s in request.step_ids.sorted('sequence')],
-            'decisions': [{
-                'who': d.user_id.name or '',
-                'action': d.action,
-                'action_label': self._action_label(d.action),
-                'step': d.step_key or '',
-                'reason': d.reason or '',
-                'when': fields.Datetime.to_string(d.stamp) or '',
-                'exception': bool(d.exception_grant_id),
-                'acting_for': d.acting_for_uid.name or '',
-            } for d in request.decision_ids.sorted('stamp')],
-            'confirmations': request.confirmations or [],
-            'lock_revision': request.lock_revision,
-            'conflict': conflict,
-            'can_decide': bool(payload['mine']),
             # TWO WAYS A REQUEST STOPS SHORT, AND BOTH NEED THE SAME BUTTON.
             # `blocked` is "nobody could be found to decide it". The other is
             # quieter and was a dead end: every step said yes, and then the
@@ -832,6 +810,35 @@ class PbApprovalInbox(models.AbstractModel):
             # place where the reader can add that person, or who to ask.
             'second_person_fix': self._safe(
                 lambda: self._second_person_fix(request), default=None),
+        })
+        return payload
+
+    def _decision_details(self, request):
+        """Information about one decision, shared by the staff and portal views."""
+        payload = self._card(request)
+        step = self._current_step(request)
+        conflict = self._conflict_for_me(request, step)
+
+        payload.update({
+            'facts': self._facts(request),
+            'detail': self._detail(request),
+            'evidence': self._evidence(request),
+            'steps': [self._step_payload(request, s)
+                      for s in request.step_ids.sorted('sequence')],
+            'decisions': [{
+                'who': d.user_id.name or '',
+                'action': d.action,
+                'action_label': self._action_label(d.action),
+                'step': d.step_key or '',
+                'reason': d.reason or '',
+                'when': fields.Datetime.to_string(d.stamp) or '',
+                'exception': bool(d.exception_grant_id),
+                'acting_for': d.acting_for_uid.name or '',
+            } for d in request.decision_ids.sorted('stamp')],
+            'confirmations': request.confirmations or [],
+            'lock_revision': request.lock_revision,
+            'conflict': conflict,
+            'can_decide': bool(payload['mine']),
         })
         return payload
 
@@ -1281,6 +1288,12 @@ class PbApprovalInbox(models.AbstractModel):
                expected_lock_revision=None, idempotency_key=None,
                use_exception=False):
         """Record one decision. The engine is what allows or refuses it."""
+        self._record_decision(request_id, step_key, action, reason, expected_lock_revision,
+                              idempotency_key, use_exception)
+        return self.get_request(request_id)
+
+    def _record_decision(self, request_id, step_key, action, reason, expected_lock_revision,
+                         idempotency_key, use_exception):
         if action not in ('approve', 'return', 'reject'):
             raise UserError(_("That is not something you can do here."))
         request = self.env['biz.approval.request'].browse(int(request_id))
@@ -1311,7 +1324,7 @@ class PbApprovalInbox(models.AbstractModel):
         self._engine().decide(
             request.id, step_key, action, reason,
             expected_lock_revision, idempotency_key, grant_id)
-        return self.get_request(request.id)
+
 
     @api.model
     def decide_many(self, request_ids, revisions=None, confirmed=False,

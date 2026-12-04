@@ -256,13 +256,13 @@ class PbExpenseClaim(models.Model):
     def _approval_manager_uids(self):
         """"Their manager" for an expense is the expense approver HR set on
         the employee, else their line manager's login (stock's own order of
-        preference). A login that is archived or is an employee login cannot
+        preference). An archived login or a portal login without Supervisor access cannot
         decide in the inbox, so it is not a seat — the request then stops
         with the engine's plain sentence and HR fixes the employee record."""
         self.ensure_one()
         emp = self._chain_employee()
         user = emp.sudo().expense_manager_id or emp.sudo().parent_id.user_id
-        return user.filtered(lambda u: u.active and not u.share).ids
+        return user.filtered(lambda u: u._can_hold_approval_seat(self._chain_company())).ids
 
     def _chain_title(self):
         self.ensure_one()

@@ -25,3 +25,4 @@ from . import workflow_contract
 from . import late_extra
 # WF2 P2b: one message per event — the approver/requester guards (add-only).
 from . import single_notice
+from . import portal_supervisor

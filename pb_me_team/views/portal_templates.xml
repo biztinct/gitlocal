@@ -464,7 +464,7 @@
         <t t-else="">
           <nav class="pbmt-tabs" aria-label="Which approvals">
             <a t-att-class="'pbmt-tab%s' % (' is-on' if ap['tab'] == 'mine' else '')" href="/my/team/approvals?tab=mine" t-att-aria-current="'page' if ap['tab'] == 'mine' else None">Waiting for you<span class="pbmt-tab-n" t-out="ap['counts']['mine']"/></a>
-            <a t-att-class="'pbmt-tab%s' % (' is-on' if ap['tab'] == 'others' else '')" href="/my/team/approvals?tab=others" t-att-aria-current="'page' if ap['tab'] == 'others' else None">Waiting on others<span class="pbmt-tab-n" t-out="ap['counts']['others']"/></a>
+            <a t-if="not ap.get('assigned_only')" t-att-class="'pbmt-tab%s' % (' is-on' if ap['tab'] == 'others' else '')" href="/my/team/approvals?tab=others" t-att-aria-current="'page' if ap['tab'] == 'others' else None">Waiting on others<span class="pbmt-tab-n" t-out="ap['counts']['others']"/></a>
             <a t-att-class="'pbmt-tab%s' % (' is-on' if ap['tab'] == 'done' else '')" href="/my/team/approvals?tab=done" t-att-aria-current="'page' if ap['tab'] == 'done' else None">Decided<span class="pbmt-tab-n" t-out="ap['counts']['done']"/></a>
           </nav>
           <p t-if="ap['tab'] == 'others' and ap['cards']" class="pbmt-sec-note">About people in your team, decided by somebody else. You can follow them here.</p>

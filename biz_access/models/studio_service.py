@@ -200,7 +200,34 @@ class AccessStudio(models.AbstractModel):
             roles = focus_roles(self.env['pb.role.profile'].search([]), workspace, focus)
             memberships = memberships.filtered(lambda m: bool(m.profile_id.role_ids & roles))
             extra = extra.filtered(lambda g: g.role_id in roles)
-        return self._studio_person_json(user, memberships, extra)
+        person = self._studio_person_json(user, memberships, extra)
+        if user.share and person['in_company'] and 'pb.me.team' in self.env and self.can_manage():
+            employee = self.env['hr.employee'].sudo().search_count([
+                ('active', '=', True), ('company_id', '=', self.env.company.id), ('user_id', '=', user.id)])
+            if employee:
+                person['portal_supervisor'] = self.env.company in user.approval_supervisor_company_ids
+        return person
+
+    @api.model
+    def studio_set_portal_supervisor(self, workspace, user_id, enabled, reason):
+        self._require_manage()
+        self._studio_scope(workspace)
+        reason = self._studio_reason(reason)
+        if type(enabled) is not bool:
+            raise UserError(_('Choose whether to grant the Supervisor role.'))
+        user = self._login_user(user_id, allow_share=True).sudo()
+        company = self.env.company
+        if ('pb.me.team' not in self.env or not user.active or not user.share
+                or not user.has_group('base.group_portal') or company not in user.company_ids
+                or not self.env['hr.employee'].sudo().search_count([
+                    ('user_id', '=', user.id), ('active', '=', True), ('company_id', '=', company.id)])):
+            raise UserError(_('Choose an active employee with a portal login in this company.'))
+        if (company in user.approval_supervisor_company_ids) != enabled:
+            command = fields.Command.link(company.id) if enabled else fields.Command.unlink(company.id)
+            user.write({'approval_supervisor_company_ids': [command]})
+            self._studio_event(workspace, _('Supervisor role granted') if enabled else _('Supervisor role removed'),
+                               reason, user=user)
+        return {'message': _('Supervisor role saved.')}
 
     def _studio_resources(self, workspace):
         result = []
