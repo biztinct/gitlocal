@@ -21,6 +21,8 @@ import logging
 
 from odoo import api, models
 
+from ..headcount import is_location_headcount_request
+
 _logger = logging.getLogger(__name__)
 
 PAYAI_USER_GROUP = 'pb_payroll_ai_insights.group_payai_user'
@@ -28,6 +30,13 @@ PAYAI_USER_GROUP = 'pb_payroll_ai_insights.group_payai_user'
 
 class LearnHelper(models.AbstractModel):
     _inherit = 'learn.helper'
+
+    @api.model
+    def route(self, text, screen_key=None, lang='en', session_id=None):
+        if is_location_headcount_request(text) and self.env.user.has_group(PAYAI_USER_GROUP):
+            pending = self._route_payai_state(text, session_id)
+            return pending or self._out('payai', 'data', ask_only=True)
+        return super().route(text, screen_key=screen_key, lang=lang, session_id=session_id)
 
     @api.model
     def _payai_available(self):

@@ -1648,3 +1648,33 @@ msgstr "Mức nghiêm trọng khi đã xem"
 #: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__direction
 msgid "Which way it moved: up, down, joined, left, approved."
 msgstr "Thay đổi theo chiều nào: tăng, giảm, vào làm, nghỉ việc, được duyệt."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "No work location assigned"
+msgstr "Chưa có địa điểm làm việc"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "Employees by work location"
+msgstr "Nhân viên theo địa điểm làm việc"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "Employees"
+msgstr "Nhân viên"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "There are no active employees in this selection."
+msgstr "Không có nhân viên đang hoạt động trong phạm vi đã chọn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "Active employees by work location. Total: %(count)s"
+msgstr "Nhân viên đang hoạt động theo địa điểm làm việc. Tổng số: %(count)s"

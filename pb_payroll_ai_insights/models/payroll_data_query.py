@@ -313,6 +313,8 @@ class PayrollDataQuery(models.Model):
             return self._query_salary_data(msg_lower, context)
         elif any(kw in msg_lower for kw in ['headcount', 'employee count', 'how many employee',
                                              'number of employee', 'staff count']):
+            if 'work location' in msg_lower or 'work-location' in msg_lower:
+                return self._query_location_headcount(context)
             return self._query_headcount_data(msg_lower, context)
         elif any(kw in msg_lower for kw in ['overtime', 'ot ', 'extra hours']):
             return self._query_overtime_data(msg_lower, context)
@@ -720,6 +722,21 @@ class PayrollDataQuery(models.Model):
             'currency': self.env.company.currency_id.symbol or '$',
             'suggested_chart': 'bar',
             'drilldown_model': 'hr.contract',
+        }
+
+    @_guarded('headcount')
+    def _query_location_headcount(self, context):
+        domain = [('active', '=', True), ('company_id', 'in', self.env.companies.ids)]
+        if context.get('department_id'):
+            domain.append(('department_id', '=', context['department_id']))
+        groups = self.env['hr.employee']._read_group(domain, ['work_location_id'], ['__count'])
+        rows = [{'work_location': location.display_name if location else _('No work location assigned'),
+                 'headcount': count} for location, count in groups]
+        return {
+            'query_type': 'headcount_by_work_location',
+            'title': _('Employees by work location'),
+            'data': sorted(rows, key=lambda row: (-row['headcount'], row['work_location'])),
+            'suggested_chart': 'bar',
         }
 
     @_guarded('headcount')

@@ -15,3 +15,4 @@ from . import test_onechat_prompt
 from . import test_onechat_voice
 # WDGAP QF1 — alerts per company, one per thing, Home reader.
 from . import test_wdgap_qf1_pulse
+from . import test_location_headcount

@@ -5,12 +5,12 @@ from odoo.exceptions import UserError
 import json
 import logging
 
+from ..headcount import is_location_headcount_request
 from .ai_redaction import (
     generic_scrub, redact_names, redact_text, restore_deep, restore_names,
 )
 
 _logger = logging.getLogger(__name__)
-
 
 # ---------------------------------------------------------------------------
 # ERRORS E4-3 — the assistant is the ONE surface no rewrite rule can reach
@@ -399,6 +399,8 @@ class PayrollAIEngine(models.Model):
         mapping = self._conversation_mapping(context)
 
         try:
+            if is_location_headcount_request(message):
+                return self._location_headcount_chart(context)
             provider = self._get_provider()
 
             # Step 1: Classify intent
@@ -443,6 +445,25 @@ class PayrollAIEngine(models.Model):
                 'follow_up_questions': [],
                 'intent': 'error',
             }
+
+    def _location_headcount_chart(self, context):
+        data = self.env['payroll.data.query']._query_location_headcount(context)
+        answer = {'intent': 'payroll_data', 'chart': None, 'insights': [],
+                  'follow_up_questions': []}
+        if data.get('access_refused'):
+            return dict(answer, response=data['message'], access_refused=True)
+        rows = data['data']
+        if not rows:
+            return dict(answer, response=_('There are no active employees in this selection.'))
+        counts = [row['headcount'] for row in rows]
+        chart = self.env['payroll.chart.schema'].build_chart_config(
+            'bar', data['title'], [row['work_location'] for row in rows],
+            [{'label': _('Employees'), 'data': counts}],
+            {'scales': {'y': {'ticks': {'precision': 0}}}},
+        )
+        return dict(answer, chart=chart,
+                    response=_('Active employees by work location. Total: %(count)s',
+                               count=sum(counts)))
 
     # ------------------------------------------------ the conversation table
     @api.model

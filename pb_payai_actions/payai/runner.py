@@ -28,6 +28,7 @@ from odoo.tools.translate import LazyTranslate
 
 from .i18n import T, reset_lang, set_lang, stamp as _fmt_stamp
 
+from odoo.addons.pb_payroll_ai_insights.headcount import is_location_headcount_request
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import (
     extend_mapping, redact_text, restore_names,
 )
@@ -442,7 +443,7 @@ def _provider(env):
 
 def ask_model(ctx, message):
     """(key, slot texts) from the model's tool call, or None."""
-    if registry.looks_like_question(message):
+    if is_location_headcount_request(message) or registry.looks_like_question(message):
         return None
     provider = _provider(ctx.env)
     if provider is None:
