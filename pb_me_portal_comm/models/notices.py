@@ -207,7 +207,7 @@ class PbMeNotices(models.AbstractModel):
             'like_count': Reaction.search_count(domain + [('emoji', '=', 'like')]),
             'liked': bool(Reaction.search_count(domain + [('employee_id', '=', emp.id), ('emoji', '=', 'like')])),
             'comments': [{
-                'id': c.id, 'author': c.employee_id.name, 'body': c.body,
+                'id': c.id, 'author': c.employee_id.name or c.wall_user_id.name, 'body': c.body,
                 'ago': self._ago(c.create_date),
                 'can_remove': c.employee_id == emp or moderator,
             } for c in reversed(comments)],

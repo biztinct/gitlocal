@@ -135,13 +135,10 @@ class WallPost(models.Model):
             .sudo()
             ._read_group(where, ["emoji"], ["__count"])
         )
-        mine = (
-            self.env["pb.me.notice.reaction"]
-            .sudo()
-            .search(where + [("employee_id", "=", emp.id)], limit=1)
-            if emp
-            else False
+        actor = (
+            ("employee_id", "=", emp.id) if emp else ("wall_user_id", "=", self.env.uid)
         )
+        mine = self.env["pb.me.notice.reaction"].sudo().search(where + [actor], limit=1)
         data = dict(
             id=self.id,
             kind=self.kind,
@@ -170,7 +167,9 @@ class WallPost(models.Model):
                     id=c.id,
                     author=c.employee_id.name or c.create_uid.name,
                     body=c.body,
-                    parent=c.parent_id.employee_id.name
+                    parent=(
+                        c.parent_id.employee_id.name or c.parent_id.wall_user_id.name
+                    )
                     if c.parent_id.active
                     else False,
                 )
@@ -254,15 +253,16 @@ class WallPost(models.Model):
         if action == "review" and hr:
             rec.reviewed = bool(selected)
             return
-        if (
-            not emp
-            or emp.user_id.id != self.env.uid
-            or emp.company_id != rec.company_id
-            and hr
-        ):
-            raise AccessError(
-                _("An employee profile is needed to join the conversation.")
+        if emp and emp.user_id.id == self.env.uid:
+            actor = {"employee_id": emp.id}
+            self.env.cr.execute(
+                "SELECT id FROM hr_employee WHERE id=%s FOR UPDATE", [emp.id]
             )
+        elif hr:
+            actor = {"wall_user_id": self.env.uid}
+        else:
+            raise AccessError(_("An employee profile is required."))
+        actor_domain = [(k, "=", v) for k, v in actor.items()]
         if action == "reply":
             body = body.strip()
             if not 1 <= len(body) <= 2000:
@@ -277,12 +277,12 @@ class WallPost(models.Model):
                 raise ValidationError(_("That reply is unavailable."))
             nonce = token(submission)
             if not model.search_count(
-                where + [("employee_id", "=", emp.id), ("submission", "=", nonce)]
+                where + actor_domain + [("submission", "=", nonce)]
             ):
                 model.create(
                     dict(
                         fields_map,
-                        employee_id=emp.id,
+                        **actor,
                         body=body,
                         parent_id=parent_rec.id if parent_rec else False,
                         submission=nonce,
@@ -290,12 +290,12 @@ class WallPost(models.Model):
                 )
         elif action == "reaction" and emoji in dict(REACTIONS):
             model = self.env["pb.me.notice.reaction"].sudo()
-            current = model.search(where + [("employee_id", "=", emp.id)], limit=1)
+            current = model.search(where + actor_domain, limit=1)
             if selected:
                 if current:
                     current.emoji = emoji
                 else:
-                    model.create(dict(fields_map, employee_id=emp.id, emoji=emoji))
+                    model.create(dict(fields_map, **actor, emoji=emoji))
             elif current and current.emoji == emoji:
                 current.unlink()
         else:
@@ -304,6 +304,11 @@ class WallPost(models.Model):
 
 class WallComment(models.Model):
     _inherit = "pb.me.notice.comment"
+    employee_id = fields.Many2one(required=False)
+    wall_user_id = fields.Many2one("res.users", ondelete="cascade", index=True)
+    _one_actor = models.Constraint(
+        "CHECK (num_nonnulls(employee_id,wall_user_id)=1)", "Choose one author."
+    )
     post_id = fields.Many2one(required=False)
     wall_id = fields.Many2one("pb.wall.post", ondelete="cascade", index=True)
     parent_id = fields.Many2one("pb.me.notice.comment", ondelete="set null")
@@ -332,6 +337,11 @@ class WallComment(models.Model):
 
 class WallReaction(models.Model):
     _inherit = "pb.me.notice.reaction"
+    employee_id = fields.Many2one(required=False)
+    wall_user_id = fields.Many2one("res.users", ondelete="cascade", index=True)
+    _one_actor = models.Constraint(
+        "CHECK (num_nonnulls(employee_id,wall_user_id)=1)", "Choose one author."
+    )
     post_id = fields.Many2one(required=False)
     wall_id = fields.Many2one("pb.wall.post", ondelete="cascade", index=True)
     company_id = fields.Many2one(
@@ -340,6 +350,12 @@ class WallReaction(models.Model):
     emoji = fields.Selection(REACTIONS, default="like", required=True)
     _one_thread = models.Constraint(
         "CHECK (num_nonnulls(post_id,wall_id)=1)", "Choose one conversation."
+    )
+    _hr_notice = models.Constraint(
+        "unique(post_id,wall_user_id)", "Choose one reaction per conversation."
+    )
+    _hr_wall = models.Constraint(
+        "unique(wall_id,wall_user_id)", "Choose one reaction per conversation."
     )
     _one_on_wall = models.Constraint(
         "unique(wall_id,employee_id)", "Choose one reaction per conversation."

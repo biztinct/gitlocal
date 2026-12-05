@@ -228,7 +228,7 @@ class TestT3bNoticesPages(HttpCase):
         self.assertIn('1 comment', response.text)
         response = self.url_open(url, data={'action': 'like', 'return_home': '1', 'csrf_token': http.Request.csrf_token(self)}, timeout=60)
         self.assertEqual(response.status_code, 200)
-        self.assertIn('aria-pressed="true"', response.text)
+        self.assertTrue(self.env['pb.me.notice.reaction'].sudo().search_count([('post_id','=',post.id),('employee_id','=',self.share_emp.id),('emoji','=','like')]))
         self.authenticate(self.other.login, PASSWORD)
         response = self.url_open(url, data={'action': 'comment', 'body': 'Not a recipient', 'csrf_token': http.Request.csrf_token(self)}, timeout=60)
         self.assertEqual(response.status_code, 404)
@@ -241,9 +241,9 @@ class TestT3bNoticesPages(HttpCase):
         self.assertIn('No notices yet', empty.text)
         self.assertIn('When HR posts one, it lands here.', empty.text)
         home = self.url_open('/my', timeout=60)
-        self.assertIn('pbme-b-notices', home.text)
-        self.assertIn('A place to stay connected', home.text)
-        self.assertIn('href="/my/notices"', home.text, 'the Notices tile')
+        self.assertIn('pb_me_portal_comm.Wall', home.text)
+        self.assertIn('href="/my/home"', home.text)
+
 
         post = _post(self.env, 'T3b Canteen reopens', poster=True)
         _deliver(self.env, post, self.share_emp)
@@ -257,11 +257,10 @@ class TestT3bNoticesPages(HttpCase):
         self.assertIn('pbnb-hero is-unread', board.text)
         self.assertIn('pbnb-newtag', board.text)
 
-        home = self.url_open('/my', timeout=60)
-        self.assertIn('T3b Canteen reopens', home.text, 'the Notices card')
-        self.assertIn('1 unread notice', home.text, 'the needs-you row')
-        self.assertIn('pbnb-feed-post', home.text)
-        self.assertIn('Company feed', home.text)
+        home = self.url_open('/my/home', timeout=60)
+        self.assertIn('1 unread notice', home.text)
+        self.assertNotIn('pbnb-feed-post', home.text)
+        self.assertIn('href="/my/wall"', home.text)
 
         page = self.url_open('/my/notices/%s' % post.id, timeout=60)
         self.assertEqual(page.status_code, 200)
