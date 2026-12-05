@@ -62,12 +62,14 @@
                     </span>
                     <span class="lrn-dname"><b t-esc="coachName"/></span>
                 </span>
-                <!-- Where the helper thinks you are, always: the short name in
-                     the chip, the whole place ("Pay Run › Runs") as its
-                     tooltip. -->
+                <!-- Where the helper thinks you are, always: the pin and the
+                     short name in the chip, the whole place ("Pay Run › Runs")
+                     as its tooltip. "On:" is read out but not drawn: at 420 px
+                     beside the worded pill it left no room for the name (B15
+                     walk, Vietnamese "Đang ở:" showed only "Đ…"). -->
                 <span t-if="screenLabel" class="lrn-dplace" t-att-title="screenLabel" t-key="screenLabel">
                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-map-pin"/></svg>
-                    <span class="lrn-dplacetx"><t t-esc="onScreenText"/> <b t-esc="shortPlace"/></span>
+                    <span class="lrn-dplacetx"><span class="lrn-sr"><t t-esc="onScreenText"/> </span><b t-esc="shortPlace"/></span>
                 </span>
                 <span class="lrn-dsp"/>
                 <!-- While a lesson plays the pill gives way to "Ask a

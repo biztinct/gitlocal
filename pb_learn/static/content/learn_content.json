@@ -1795,7 +1795,7 @@
     },
     "screenGuide": {
       "en": "Screen guide",
-      "vi": "Hướng dẫn màn hình"
+      "vi": "Hướng dẫn"
     },
     "screenGuideSub": {
       "en": "What this screen is for, and how to use it",
@@ -44544,5 +44544,5 @@
       }
     }
   ],
-  "version": "f70fb86ea041"
+  "version": "474fdbc5ea8d"
 }

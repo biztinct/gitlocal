@@ -46,6 +46,15 @@
     .lrn-dplacetx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     b { font-weight: 650; color: #241F52; }
 }
+// Read by a screen reader, not drawn.
+.lrn-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
 .lrn-gpill {
     display: inline-flex;
     align-items: center;

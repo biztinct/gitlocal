@@ -293,7 +293,7 @@ function viSuite() {
     RT.lang = "vi";
     const html = panel.guideCardHTML(GUIDE, { offers: () => true }) + panel.fieldsCardHTML(GUIDE, {})
         + panel.nowCardHTML(GUIDE, {});
-    for (const [k, vi] of [["screenGuide", "Hướng dẫn màn hình"], ["gSecNow", "Ngay lúc này"],
+    for (const [k, vi] of [["screenGuide", "Hướng dẫn"], ["gSecNow", "Ngay lúc này"],
                            ["gSecFields", "Các trường trên màn hình này"], ["scenarios", "Chỉ tôi cách làm"],
                            ["moreAboutScreen", "Thêm về màn hình này"]]) {
         check(html.includes(vi), `${k}: ${vi}`);

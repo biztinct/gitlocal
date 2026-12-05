@@ -1216,7 +1216,7 @@ const I18N = {
     swGuideTitle: "Bảng hướng dẫn và thẻ trường",
     swGuideBody: "Thêm phần Hướng dẫn vào PayAI: mỗi màn hình để làm gì và việc gì đang cần bạn. Mỗi cột có một nút (i) giải thích cột đó.",
     /* -- PAYAI CALM P1: one calm chat ------------------------------------- */
-    screenGuide: "Hướng dẫn màn hình",
+    screenGuide: "Hướng dẫn",
     screenGuideSub: "Màn hình này để làm gì, và cách dùng",
     hiName: "Chào {name}.",
     youAreOn: "Bạn đang ở {screen}.",
