@@ -314,7 +314,7 @@ class WallComment(models.Model):
     parent_id = fields.Many2one("pb.me.notice.comment", ondelete="set null")
     submission = fields.Char()
     company_id = fields.Many2one(
-        related=None, compute="_compute_wall_company", store=True
+        "res.company", related=None, compute="_compute_wall_company", store=True
     )
     _one_thread = models.Constraint(
         "CHECK (num_nonnulls(post_id,wall_id)=1)", "Choose one conversation."
@@ -345,7 +345,7 @@ class WallReaction(models.Model):
     post_id = fields.Many2one(required=False)
     wall_id = fields.Many2one("pb.wall.post", ondelete="cascade", index=True)
     company_id = fields.Many2one(
-        related=None, compute="_compute_wall_company", store=True
+        "res.company", related=None, compute="_compute_wall_company", store=True
     )
     emoji = fields.Selection(REACTIONS, default="like", required=True)
     _one_thread = models.Constraint(
