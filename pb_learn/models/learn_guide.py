@@ -90,6 +90,15 @@ RN_FAILED = 'right_now: could not be read'
 #: groups the person lacks is simply absent rather than half-described.
 FIELD_ATTRS = ['string', 'help', 'selection', 'type']
 
+#: PLAINWORDS P1 (S1) — the plain-help keys a manifest field may carry, each
+#: `{en, vi}`: what it is (`plain`, paragraphs split by a blank line), a worked
+#: example, ONE line for under the box while typing, and a note whose heading
+#: `note_kind` names. All optional; an absent key is absent from the card.
+HELP_KEYS = ('plain', 'example', 'example_short', 'note')
+#: `note_kind` → the note's heading on the card (Common mistake / Good to
+#: know / What to do).
+NOTE_KINDS = ('mistake', 'know', 'do')
+
 _DISCOVERED = {}
 
 
@@ -420,10 +429,13 @@ class LearnGuide(models.AbstractModel):
                     'columns': [c for c in (text(col, 'en_US'), text(col, 'vi_VN')) if c],
                     'anchor': f.get('anchor') or '',
                     'if_changed': text(f.get('if_changed'), lang)}
+            card.update(self._help_keys(f, lang))
             if f.get('derived'):
+                values_when = f.get('values_when') or {}
                 card.update({
                     'derived': True,
-                    'values': [{'value': k, 'label': text(v, lang)}
+                    'values': [{'value': k, 'label': text(v, lang),
+                                'when': text(values_when.get(k), lang)}
                                for k, v in (f.get('values') or {}).items()],
                     'filled_by': text(f.get('how'), lang),
                     'used_by': self._used_by(f, lang),
@@ -463,6 +475,25 @@ class LearnGuide(models.AbstractModel):
         # through, for a reader that wants to follow it.
         return [{'label': text(u.get('label'), lang), 'via': u.get('via') or ''}
                 for u in f.get('used_by') or ()]
+
+    @api.model
+    def _help_keys(self, f, lang):
+        """PLAINWORDS P1 (S1) — the plain-help keys of one manifest field, in
+        the asked language. Only the keys that have text are returned, so a
+        field without them gets a card exactly as before. `note_kind` travels
+        only with a note, and only when it is one of NOTE_KINDS; `fill` (a
+        literal value for "Use the example") is the same in both languages."""
+        out = {}
+        for key in HELP_KEYS:
+            value = text(f.get(key), lang)
+            if value:
+                out[key] = value
+        if out.get('note') and f.get('note_kind') in NOTE_KINDS:
+            out['note_kind'] = f['note_kind']
+        fill = f.get('fill')
+        if isinstance(fill, str) and fill.strip():
+            out['fill'] = fill
+        return out
 
     @api.model
     def _action(self, a, lang):

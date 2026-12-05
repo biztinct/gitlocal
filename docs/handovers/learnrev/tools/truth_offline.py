@@ -46,6 +46,9 @@ def main():
         errors += gt.check_replica(key, man, read_rel)
     for e in errors:
         print(e)
+    # PLAINWORDS P1 — never fails: how many fields have plain help yet.
+    for line in gt.coverage(manifests):
+        print(line)
     print('%d manifests, %d error(s)' % (len(manifests), len(errors)))
     return 1 if errors else 0
 

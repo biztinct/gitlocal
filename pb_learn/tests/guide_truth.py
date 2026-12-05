@@ -21,6 +21,67 @@ NON_PROSE = ('retired_labels',)
 ODOO_RE = re.compile(r'odoo', re.IGNORECASE)
 TAG_RE = re.compile(r'<[^>]+>')
 
+#: PLAINWORDS P1 (S1) — the plain-help keys a manifest field may carry. Each
+#: one, when present, is a `{en, vi}` pair with BOTH languages written (a plain
+#: string would slip past `pairs()`, so it is checked by name here too).
+HELP_KEYS = ('plain', 'example', 'example_short', 'note')
+NOTE_KINDS = ('mistake', 'know', 'do')
+
+
+def help_key_errors(f):
+    """Errors for one manifest field's plain-help keys (PLAINWORDS P1)."""
+    out = []
+    for key in HELP_KEYS:
+        if key not in f:
+            continue
+        value = f[key]
+        if not isinstance(value, dict):
+            out.append('%s must be {en, vi}, not %s' % (key, type(value).__name__))
+            continue
+        for lang in ('en', 'vi'):
+            v = value.get(lang)
+            if not isinstance(v, str) or not v.strip():
+                out.append('%s has no %s text' % (key, lang))
+            elif ODOO_RE.search(v):
+                out.append('%s (%s) says "Odoo"' % (key, lang))
+    if 'note_kind' in f and f['note_kind'] not in NOTE_KINDS:
+        out.append('note_kind %r is not one of %s' % (f['note_kind'], ', '.join(NOTE_KINDS)))
+    if f.get('note') and 'note_kind' not in f:
+        out.append('a note needs a note_kind (%s)' % ', '.join(NOTE_KINDS))
+    if 'values_when' in f:
+        if not f.get('derived'):
+            out.append('values_when is for a derived field; a field with choices uses choices_when')
+        else:
+            known = set((f.get('values') or {}).keys())
+            for value in (f.get('values_when') or {}):
+                if value not in known:
+                    out.append('values_when names "%s", which is not one of its values' % value)
+    if 'fill' in f:
+        fill = f['fill']
+        if not isinstance(fill, str) or not fill.strip():
+            out.append('fill must be a non-empty plain string')
+        elif ODOO_RE.search(fill):
+            out.append('fill says "Odoo"')
+    return out
+
+
+def coverage(manifests):
+    """The non-failing coverage line(s): per screen, how many fields carry
+    `plain` AND `example` (PLAINWORDS P2 drives this to 100 %)."""
+    lines = []
+    total = done = 0
+    for key, man in sorted((manifests or {}).items()):
+        fields = man.get('fields') or ()
+        with_ = [f.get('key') for f in fields if f.get('plain') and f.get('example')]
+        total += len(fields)
+        done += len(with_)
+        if fields:
+            lines.append('coverage %s: %d of %d fields have plain + example (%d without)'
+                         % (key, len(with_), len(fields), len(fields) - len(with_)))
+    lines.append('coverage ALL: %d of %d fields have plain + example (%d%%)'
+                 % (done, total, round(100 * done / total) if total else 0))
+    return lines
+
 
 def norm(s):
     """Whitespace-normalised, tags and entities resolved: what a person reads."""
@@ -319,6 +380,8 @@ def check_files(screen_key, man, read, content, anchors, po_for):
             if col.get(lang):
                 current_labels[lang].add(col[lang])
         on_screen(fwhere, 'column', col, one_node=True)
+        for msg in help_key_errors(f):
+            err('%s: %s' % (fwhere, msg))
         if f.get('anchor') and not anchor_ok(f['anchor']):
             err('%s: anchor %s is not registered or in the template' % (fwhere, f['anchor']))
         if f.get('derived'):

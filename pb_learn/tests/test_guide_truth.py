@@ -14,6 +14,7 @@ there" would be proven against whatever a database happened to hold.
 """
 import inspect
 import json
+import logging
 import os
 import re
 
@@ -24,6 +25,7 @@ from odoo.addons.pb_learn.models.learn_guide import discover
 
 from . import guide_truth as gt
 
+_logger = logging.getLogger(__name__)
 #: The screens P1 promises a manifest for. The gate fails if one disappears.
 EXPECTED = {'treatment', 'mapping', 'runpayroll', 'payruns', 'payslips',
             'approvals', 'dashboard', 'formula',
@@ -118,6 +120,10 @@ class TestGuideTruth(TransactionCase):
                             "%s: its manifest file is not readable" % key)
 
     def test_02_files_say_what_the_code_says(self):
+        # PLAINWORDS P1 — the coverage line first: it never fails, it says how
+        # far the plain-help rewrite has got (P2 drives it to 100 %).
+        for line in gt.coverage(self.manifests):
+            _logger.info('%s', line)
         errors = []
         for key, man in sorted(self.manifests.items()):
             errors += gt.check_files(key, man, read_rel, self.content, self.anchors,
