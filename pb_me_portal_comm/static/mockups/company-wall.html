@@ -1317,13 +1317,9 @@
       .homeLayout {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(255px, 0.88fr);
-        grid-template-areas: "wall side" "team side";
+        grid-template-areas: "team side";
         gap: 15px;
         align-items: start;
-      }
-      .homeWall {
-        grid-area: wall;
-        padding: 17px 20px;
       }
       .homeTeam {
         grid-area: team;
@@ -1331,68 +1327,6 @@
       }
       .homeSide {
         grid-area: side;
-      }
-      .homeWall .compose {
-        margin: 12px 0;
-        padding: 0;
-        border: 0;
-      }
-      .homeWall .compose .foot {
-        border: 0;
-        padding: 0;
-        margin-top: 6px;
-      }
-      .homeWall .post {
-        border: 0;
-        padding: 4px 0 0;
-      }
-      .homeWall .post .bodytext,
-      .homeWall .post h3,
-      .homeWall .praise {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-      .homeWall .post .bodytext {
-        margin-top: 6px;
-      }
-      .homeWall .postfoot {
-        margin-top: 8px;
-        padding-top: 7px;
-      }
-      .homeWall .praise {
-        padding: 6px 10px;
-        margin-top: 8px;
-      }
-      .homeDates {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        padding: 10px 0;
-        border-block: 1px solid var(--border);
-        margin-bottom: 7px;
-      }
-      .homeDates button {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        text-align: left;
-        border-radius: 9px;
-        min-width: 0;
-      }
-      .homeDates button > span:last-child {
-        min-width: 0;
-      }
-      .homeDates small,
-      .homeDates strong {
-        display: block;
-      }
-      .homeDates strong {
-        font-size: 13px;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
       .serviceIcon {
         display: grid;
@@ -1482,29 +1416,39 @@
       .homeLayout a.primary {
         color: white;
       }
-      .teamFaces {
-        display: flex;
-        margin: 6px 0;
+      .reports {
+        list-style: none;
+        margin: 12px 0 16px;
+        padding: 0;
       }
-      .teamFaces .avatar {
-        width: 26px;
-        height: 26px;
-        font-size: 10px;
-        border: 2px solid white;
-        margin-right: -4px;
+      .reports li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px solid var(--border);
+        padding: 10px 0;
+      }
+      .reports small {
+        display: block;
       }
       .approval {
-        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
         background: #fff3d0;
+        padding: 12px;
         border-radius: 10px;
-        display: grid;
-        justify-items: end;
-        gap: 4px;
       }
-      .approval .btn {
-        min-height: 28px;
-        padding: 4px 9px;
-        font-size: 12px;
+      .feedPager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      #feed-title {
+        scroll-margin-top: 12px;
       }
       .balance {
         display: flex;
@@ -1532,12 +1476,6 @@
       .homePay h2 {
         margin: 16px 0 5px;
       }
-      .homeBack {
-        margin-top: 12px;
-      }
-      .homeBack + .heading {
-        padding-top: 8px;
-      }
       @media (max-width: 960px) {
         .serviceGrid {
           grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1546,14 +1484,13 @@
       @media (max-width: 759px) {
         .homeLayout {
           grid-template-columns: minmax(0, 1fr);
-          grid-template-areas: "wall" "team" "side";
+          grid-template-areas: "team" "side";
         }
         .homeSide {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 8px;
         }
         .homeSide .panel,
-        .homeWall,
         .homeTeam,
         .homeServices {
           padding: 12px;
@@ -1564,9 +1501,6 @@
         }
         .serviceGrid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .homeDates button {
-          padding: 1px;
         }
         .service {
           align-items: flex-start;
@@ -1580,17 +1514,19 @@
         .homeSide a.link {
           padding: 2px;
         }
-        .homeDates small {
-          font-size: 11px;
+      }
+      @media (max-width: 430px) {
+        .mode {
+          gap: 2px;
         }
-        .homeDates .serviceIcon {
-          width: 26px;
-          height: 30px;
+        .mode button {
+          font-size: 12px;
+          gap: 5px;
+          padding: 8px 6px;
         }
       }
       @media (max-width: 350px) {
-        .homeSide,
-        .homeDates {
+        .homeSide {
           grid-template-columns: 1fr;
         }
       }
@@ -1879,9 +1815,23 @@
       } catch {
         db = { posts: seed() };
       }
-      let fullWall = false,
-        homeIndex = 0;
-      let view = "portal",
+      const postsPerPage = 3;
+      let feedPage = 0;
+      const destinations = {
+        portal: "wall",
+        home: "my-home",
+        inbox: "community-inbox",
+        plan: "publishing-calendar",
+      };
+      function locationView() {
+        const hash = location.hash.slice(1);
+        if (hash === "my-shortcuts" || hash === "time-shortcuts") return "home";
+        return (
+          Object.keys(destinations).find((key) => destinations[key] === hash) ||
+          "portal"
+        );
+      }
+      let view = locationView(),
         feed = "All",
         inboxFilter = "All",
         planFilter = "All",
@@ -2093,9 +2043,11 @@
         );
       }
       function header() {
+        const employeeView = view === "portal" || view === "home";
         document.title =
           {
-            portal: fullWall ? "The wall" : "My home",
+            portal: "The wall",
+            home: "My home",
             inbox: "Community inbox",
             plan: "Publishing calendar",
             studio: "Publishing studio",
@@ -2103,45 +2055,51 @@
         q("#modes").innerHTML =
           btn(
             "nav",
-            "My portal",
-            "home",
+            "The wall",
+            "messageSquare",
             view === "portal" ? "active" : "",
             "portal",
           ) +
           btn(
             "nav",
+            "My home",
+            "home",
+            view === "home" ? "active" : "",
+            "home",
+          ) +
+          btn(
+            "nav",
             "HR workspace",
             "layoutGrid",
-            view === "portal" ? "" : "active",
+            employeeView ? "" : "active",
             "inbox",
           );
-        const who = view === "portal" ? people[0] : "People team";
+        const who = employeeView ? people[0] : "People team";
         q("#identity").innerHTML =
           avatar(who) +
           '<div class="who"><strong>' +
           E(who) +
           "</strong><small>" +
-          (view === "portal" ? "Employee preview" : "HR preview") +
+          (employeeView ? "Employee preview" : "HR preview") +
           "</small></div>";
-        q("#sub").innerHTML =
-          view === "portal"
-            ? ""
-            : '<nav class="subnav" aria-label="HR workspace">' +
-              btn(
-                "nav",
-                "Community inbox",
-                "messageSquare",
-                view === "inbox" ? "active" : "",
-                "inbox",
-              ) +
-              btn(
-                "nav",
-                "Publishing calendar",
-                "calendar",
-                view !== "inbox" ? "active" : "",
-                "plan",
-              ) +
-              "</nav>";
+        q("#sub").innerHTML = employeeView
+          ? ""
+          : '<nav class="subnav" aria-label="HR workspace">' +
+            btn(
+              "nav",
+              "Community inbox",
+              "messageSquare",
+              view === "inbox" ? "active" : "",
+              "inbox",
+            ) +
+            btn(
+              "nav",
+              "Publishing calendar",
+              "calendar",
+              view !== "inbox" ? "active" : "",
+              "plan",
+            ) +
+            "</nav>";
         document
           .querySelectorAll(".active")
           .forEach((b) => b.setAttribute("aria-current", "page"));
@@ -2159,11 +2117,12 @@
           "</div>"
         );
       }
-      function nav(v) {
+      function nav(v, trackHistory = true) {
         closeDrawer();
         view = v;
-        fullWall = false;
-        homeIndex = 0;
+        const hash = "#" + destinations[v];
+        if (trackHistory && location.hash !== hash)
+          history.pushState(null, "", hash);
         thread = replyTo = picker = "";
         render();
         window.scrollTo(0, 0);
@@ -2171,10 +2130,8 @@
       function render() {
         publishDue();
         header();
-        if (view === "portal") {
-          if (fullWall) portal();
-          else home();
-        }
+        if (view === "portal") portal();
+        if (view === "home") home();
         if (view === "inbox") inbox();
         if (view === "plan") plan();
         if (view === "studio") studio();
@@ -2238,17 +2195,54 @@
           "</b></div></div></section>"
         );
       }
+      function pager(pageCount) {
+        if (pageCount <= 1) return "";
+        const controls = [
+          [-1, "Newer", "chevronLeft"],
+          [1, "Older", "chevron"],
+        ];
+        return (
+          '<nav class="feedPager" aria-label="Feed pages">' +
+          controls
+            .map(([delta, label, icon]) => {
+              const target = feedPage + delta;
+              return (
+                '<button type="button" class="btn" data-a="feedPage" data-id="' +
+                target +
+                '" ' +
+                (target < 0 || target >= pageCount ? "disabled" : "") +
+                ">" +
+                ic(icon) +
+                label +
+                " posts</button>"
+              );
+            })
+            .join("") +
+          "</nav>"
+        );
+      }
       function portal() {
         const reminder = upcoming().find((p) => p.type === "Reminder");
         const list = portalPosts()
           .filter((p) => feed === "All" || p.type === feed)
           .sort((a, b) => b.activity - a.activity);
+        const pageCount = Math.ceil(list.length / postsPerPage);
+        feedPage = Math.max(0, Math.min(feedPage, pageCount - 1));
+        const start = feedPage * postsPerPage;
+        const pagePosts = list.slice(start, start + postsPerPage);
+        const range = pagePosts.length
+          ? start +
+            1 +
+            "–" +
+            (start + pagePosts.length) +
+            " of " +
+            list.length +
+            " posts"
+          : "";
+
         main.innerHTML =
-          '<div class="homeBack">' +
-          btn("nav", "Back to My home", "back", "link", "portal") +
-          "</div>" +
           heading(
-            "My home",
+            "My portal",
             "The wall",
             "Share an update, thank a colleague or join a conversation.",
             '<span class="date">' +
@@ -2279,7 +2273,9 @@
               "</button>"
             : "") +
           composer() +
-          '<div class="toolbar section"><h2>Wall feed</h2></div>' +
+          '<div class="toolbar section"><h2 tabindex="-1" id="feed-title">Wall feed</h2><small aria-live="polite">' +
+          E(range) +
+          "</small></div>" +
           filterBar(
             "feed",
             [
@@ -2292,7 +2288,8 @@
             ],
             feed,
           ) +
-          list.map((p) => postCard(p)).join("") +
+          pagePosts.map((p) => postCard(p)).join("") +
+          pager(pageCount) +
           (list.length
             ? ""
             : empty(
@@ -2501,67 +2498,12 @@
           "</div></section>"
         );
       }
-      function homePreview() {
-        const posts = portalPosts()
-            .sort((a, b) => b.activity - a.activity)
-            .slice(0, 3),
-          dates = upcoming(),
-          event = dates.find((p) => p.type === "Event"),
-          reminder = dates.find((p) => p.type === "Reminder");
-        homeIndex = Math.min(homeIndex, Math.max(0, posts.length - 1));
-        const p = posts[homeIndex];
-        return (
-          '<section class="card homeWall"><div class="row between wraprow"><div><div class="eyebrow">Together at work</div><h2>Company wall</h2></div>' +
-          btn("wall", "Open full wall", "arrowUpRight", "btn") +
-          "</div>" +
-          composer() +
-          '<div class="homeDates">' +
-          [event, reminder]
-            .filter(Boolean)
-            .map(
-              (p) =>
-                '<button data-a="detail" data-id="' +
-                E(p.id) +
-                '"><span class="serviceIcon ' +
-                (p.type === "Event" ? "indigo" : "amber") +
-                '">' +
-                ic(typeIcons[p.type]) +
-                "</span><span><small>" +
-                E(p.type + " · " + shortDate(p.date)) +
-                "</small><strong>" +
-                E(p.title) +
-                "</strong></span></button>",
-            )
-            .join("") +
-          "</div>" +
-          (p
-            ? '<div class="row between"><span class="label">Recent conversations</span><div class="row"><small>' +
-              (homeIndex + 1) +
-              " of " +
-              posts.length +
-              "</small>" +
-              iconButton(
-                "cycle",
-                "Previous conversation",
-                "chevronLeft",
-                "-1",
-              ) +
-              iconButton("cycle", "Next conversation", "chevron", "1") +
-              "</div></div>" +
-              postCard(p, false, true)
-            : empty(
-                "Start the conversation",
-                "Share an update or thank a colleague above.",
-              )) +
-          "</section>"
-        );
-      }
       function home() {
         main.innerHTML =
           heading(
             "My portal",
             "My home",
-            "Your conversations, team and everyday shortcuts.",
+            "Your team, time off, pay and everyday shortcuts.",
             '<div class="row wraprow"><a class="btn" href="#my-shortcuts">' +
               ic("layoutGrid") +
               'My shortcuts</a><a class="btn" href="#time-shortcuts">' +
@@ -2569,14 +2511,18 @@
               "Time</a></div>",
           ) +
           '<div class="homeLayout">' +
-          homePreview() +
-          '<section class="card homeTeam"><div class="row between"><h2>My Team</h2>' +
+          '<section class="card homeTeam"><div class="row between"><div><div class="eyebrow">Team overview</div><h2>My Team</h2></div>' +
           portalLink("/my/team", "Open my team") +
-          '</div><div class="row between wraprow"><div><div class="teamFaces">' +
-          [people[1], people[2], people[3]].map(avatar).join("") +
-          '</div><strong>3 people report to you</strong></div><div class="approval"><strong>1 approval waiting for you</strong>' +
+          '</div><p class="subtext">3 people report to you</p><ul class="reports">' +
+          [people[1], people[2], people[3]]
+            .map(
+              (name) =>
+                "<li>" + avatar(name) + "<strong>" + E(name) + "</strong></li>",
+            )
+            .join("") +
+          '</ul><div class="approval"><strong>1 approval waiting for you</strong>' +
           portalLink("/my/team/approvals", "Review approvals", "btn primary") +
-          '</div></div></section><aside class="homeSide stack"><section class="card panel"><div class="eyebrow">' +
+          '</div></section><aside class="homeSide stack"><section class="card panel"><div class="eyebrow">' +
           ic("sun") +
           ' Time off</div><h2>Leave balance</h2><div class="balance"><span><b>39</b><small>days left</small></span><small>None taken yet<br>1 request waiting</small></div>' +
           portalLink("/my/work/leave", "Request time off", "btn") +
@@ -2702,8 +2648,8 @@
       function calendarBody() {
         return monthGrid() + '<div class="todayline">' + dayList() + "</div>";
       }
-      function postCard(p, expanded = false, compact = false) {
-        const isOpen = !compact && (expanded || thread === p.id),
+      function postCard(p, expanded = false) {
+        const isOpen = expanded || thread === p.id,
           replies = p.comments.length;
         const title =
           p.type === "Appreciation" ? "Thank you, " + p.recipient : p.title;
@@ -3607,6 +3553,7 @@
         replyTo = "";
         thread = p.id;
         touch(p);
+        if (view === "portal" && !drawer.open) feedPage = 0;
         refreshThread(p);
         notify("Reply added to the wall");
       }
@@ -3632,7 +3579,7 @@
           });
           db.posts.unshift(p);
           save();
-          homeIndex = 0;
+          feedPage = 0;
           feed = "All";
           closeDrawer();
           render();
@@ -3698,19 +3645,13 @@
             calendarDay = "";
             nav(id);
             break;
-          case "wall":
-            fullWall = true;
-            thread = picker = replyTo = "";
+          case "feedPage":
+            feedPage = Number(id);
+            thread = replyTo = picker = "";
             render();
-            window.scrollTo(0, 0);
+            q("#feed-title").focus({ preventScroll: true });
+            q("#feed-title").scrollIntoView({ block: "start" });
             break;
-          case "cycle": {
-            const count = Math.min(3, portalPosts().length);
-            if (count) homeIndex = (homeIndex + Number(id) + count) % count;
-            thread = picker = replyTo = "";
-            render();
-            break;
-          }
           case "compose":
             showComposer(id);
             break;
@@ -3729,6 +3670,7 @@
             break;
           case "feed":
             feed = id;
+            feedPage = 0;
             thread = picker = "";
             render();
             break;
@@ -3775,12 +3717,6 @@
             break;
           }
           case "thread":
-            if (view === "portal" && !fullWall && !drawer.open) {
-              replyTo = "";
-              openDetail(id);
-              drawer.querySelector("textarea")?.focus();
-              break;
-            }
             thread =
               thread === id && view === "portal" && !drawer.open ? "" : id;
             replyTo = "";
@@ -3889,7 +3825,15 @@
           }
         }
       });
+      window.addEventListener("popstate", () => {
+        const next = locationView();
+        if (next !== view) nav(next, false);
+        if (["#my-shortcuts", "#time-shortcuts"].includes(location.hash))
+          q(location.hash)?.scrollIntoView();
+      });
       render();
+      if (["#my-shortcuts", "#time-shortcuts"].includes(location.hash))
+        q(location.hash)?.scrollIntoView();
       setInterval(() => {
         if (
           publishDue() &&
