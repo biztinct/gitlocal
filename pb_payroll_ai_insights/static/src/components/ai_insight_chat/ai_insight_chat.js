@@ -2151,6 +2151,13 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         return st.can_answer ? this.t("askAnyNoAct") : this.t("askPlaceholder");
     }
 
+    /** PAYAI CALM P1 — the drawer says where the promise goes: under the
+     *  opening card while its Guide is on, above it (the banner) otherwise. */
+    get promiseBelow() {
+        const h = this.props.helper;
+        return !!(h && typeof h.promiseBelow === "function" && h.promiseBelow());
+    }
+
     get bannerText() {
         const st = this.state.status;
         if (st.can_act) {
@@ -2585,6 +2592,12 @@ export class AiInsightChatEmbedded extends AiInsightChat {
                 this.state.messages = this.state.messages.filter((m) => m.kind !== kind);
             },
             isEmpty: () => !this.state.messages.length,
+            // PAYAI CALM P1 — the newest turn's id: a guide card already at
+            // the foot of the chat glows instead of being drawn twice.
+            lastId: () => {
+                const m = this.state.messages;
+                return m.length ? m[m.length - 1].id : null;
+            },
             focus: () => this.inputRef.el && this.inputRef.el.focus(),
             setDraft: (text) => {
                 this.state.inputText = String(text || "");

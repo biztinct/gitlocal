@@ -66,12 +66,16 @@ import { hubPlace, placeSub, switchLens } from "@pb_hub/js/hub_place";
 import { ic as railIc } from "@pb_import_kit/js/import_icons";
 import { canOpen, hubScreenOf, openLearn, openScreen, reachable, resolveLensReach, screenAtPlace,
          setReach, tabName, waitForPlace } from "../engine/places";
-/* LEARNREV P2 — the Guide panel (six sections above the one chat) and the
-   (i) field cards. Both are behind the `guide` switch (bootstrap); with it
-   off nothing below is called and the drawer is what shipped before. */
+/* LEARNREV P2 — the Guide and the (i) field cards. Both are behind the
+   `guide` switch (bootstrap); with it off nothing below is called and the
+   drawer is what shipped before. PAYAI CALM P1 — the Guide is no longer a
+   panel above the chat: its parts arrive IN the chat as cards (guide_panel.js
+   `guideCardHTML` / `fieldsCardHTML` / `nowCardHTML`), and the opening card
+   says where you are, what needs you, and offers three big choices. */
 import { openHub } from "@pb_hub/js/hub_nav";
-import { actionable, askChips, dropAccess, fieldMatches, fmt, hasProvider, runAction,
-         sectionsHTML } from "./guide_panel";
+import { dropAccess, fieldMatches, fieldsCardHTML, fmt, guideCardHTML,
+         hasProvider, isLiveGuideTurn, nowCardHTML, openingCardHTML, playingRow,
+         quietLineHTML, runAction } from "./guide_panel";
 import { InfoLayer, closeFieldCard, fieldCardOpen, markFeedback, openFieldCard }
     from "./field_info";
 
@@ -137,31 +141,35 @@ export const COACH_ACTIONS = new Set([
     // shell's own lens switch (the same call its rail buttons make); it
     // reaches no product method and writes nothing.
     "c-goto",
-    // LEARNREV P2 — the Guide panel. Opening and closing a section, the
-    // "You are here" chips (each opens a screen the way its tab would), a
-    // Right now button (filter the board on screen / open a screen / open a
-    // record's form — what a person could click themselves), a Fields row,
-    // Retry, the lesson map, dock / float, and "Open the Guide" under an
-    // Explain answer and on the first-visit card. None reaches a product
-    // method: the board's own filter is set through the bus, and an open is
-    // the hub's own arrival protocol (openHub).
-    "c-gsec", "c-gpath", "c-gscreen", "c-gact", "c-gfield", "c-gretry", "c-gmap",
-    "c-gdock", "c-guide", "c-fvguide",
-    // LEARNREV P3 — "Show the Guide": the sections fold to their titles while
-    // a conversation is under way, and this opens them again. A read.
-    "c-gshow",
-    // LEARNREV P4 — the lesson played in the Guide panel: start it, Back /
-    // Next / Leave, Retry a slow screen, open the practice copy for a step
-    // that lives only there, answer the quiz, try again, finish. None
-    // reaches a product method: the spotlight points, and the only writes are
-    // this learner's own `learn.progress` row and learning-log events.
+    // LEARNREV P2 — the Guide. The "You are here" chips (each opens a screen
+    // the way its tab would), a Right now button (filter the board on screen
+    // / open a screen / open a record's form — what a person could click
+    // themselves), a Fields row, Retry, dock / float (the More menu), and
+    // "Screen guide" (the header pill, the opening card, under an Explain
+    // answer and on the first-visit card). None reaches a product method:
+    // the board's own filter is set through the bus, and an open is the
+    // hub's own arrival protocol (openHub).
+    // PAYAI CALM P1 — the five sections, their fold ("Show the Guide") and
+    // the lesson map of the empty states are gone (c-gsec, c-gshow, c-gmap):
+    // the Guide's parts arrive in the chat as cards, and `c-gfields` /
+    // `c-gnow` drop the Fields and Right now cards into it. Reads only.
+    "c-gpath", "c-gscreen", "c-gact", "c-gfield", "c-gretry",
+    "c-gdock", "c-guide", "c-fvguide", "c-gfields", "c-gnow",
+    // LEARNREV P4 — the lesson played in the drawer: start it, Back / Next /
+    // Leave, Retry a slow screen, open the practice copy for a step that
+    // lives only there, answer the quiz, try again, finish. PAYAI CALM P1 —
+    // "Ask a question" pauses it (the chat comes back, the lesson waits) and
+    // "Continue" returns to the same step. None reaches a product method: the
+    // spotlight points, and the only writes are this learner's own
+    // `learn.progress` row and learning-log events.
     "c-lpstart", "c-lpnext", "c-lpback", "c-lpleave", "c-lpretry", "c-lppractice",
-    "c-lpans", "c-lpretryq", "c-lpfinish",
+    "c-lpans", "c-lpretryq", "c-lpfinish", "c-lpask", "c-lpresume",
     // LEARNREV P5b — thumbs on a lesson step: one `learn.event` rating row
     // through `learn.guide.rpc_feedback` (the field cards' seam), no text.
     "c-lprate",
-    // LEARNREV P4 (S3) — Stop on the Tasks row while a walkthrough runs
-    // beside the Guide: the walkthrough's own Leave, nothing else.
+    // LEARNREV P4 (S3) — Stop while a walkthrough runs beside the drawer
+    // (PAYAI CALM P1: in the status strip under the header): the
+    // walkthrough's own Leave, nothing else.
     "c-scstop",
 ]);
 
@@ -225,15 +233,13 @@ const NO_LESSON_NOTE = {
     en: "No lesson for this screen yet. Opening Learn, which lists every screen.",
     vi: "Chưa có bài học cho màn hình này. Đang mở trang Học tập, nơi liệt kê mọi màn hình.",
 };
-/* LEARNREV P2 — docked (a right-hand column, ≥ 1280 px) or floating, and
-   which Guide sections this person left open, per screen. */
+/* LEARNREV P2 — docked (a right-hand column, ≥ 1280 px) or floating. */
 const DOCK_KEY = "pbLearnDock";
-const SECTIONS_KEY = "pbLearnGuideSec";
-/* LEARNREV P3 — screens where this person pressed "Show the Guide" after it
-   folded for a conversation: there it stays open on the next message. */
-const GUIDE_SHOW_KEY = "pbLearnGuideShow";
 /* Docking exists from this width (guide.scss). */
 const DOCK_MIN_PX = 1280;
+/* PAYAI CALM P1 — how long a guide card already at the foot of the chat
+   glows when its button is pressed again (instead of a second copy). */
+const PULSE_MS = 900;
 const MILESTONE_COPY = {
     m_employee: ["msEmployeeT", "msEmployeeB"],
     m_run: ["msRunT", "msRunB"],
@@ -299,36 +305,35 @@ export class CoachHost extends Component {
             // ({"lesson.L10.3": "down"}); never stored, the server has it.
             rated: {},
             // LEARNREV P2 — the Guide for the screen on show (`learn.guide.
-            // rpc_guide`), the call's key, its progress, which sections are
-            // open, which Fields row is expanded, docked or floating.
+            // rpc_guide`), the call's key, its progress, which Fields row is
+            // expanded, docked or floating.
             guide: null,
             gKey: "",
             gLoading: false,
             gError: false,
-            gSec: {},
             gField: "",
-            // Bumped whenever a Guide arrives: the chat's opening card
-            // carries chips built from it, and redraws on its `place` prop.
+            // Bumped whenever a Guide arrives: the chat's opening card and
+            // the live guide cards are built from it, and redraw on the
+            // chat's `place` prop.
             gTick: 0,
             dock: lsGet(DOCK_KEY, "dock") === "float" ? "float" : "dock",
-            // LEARNREV P3 — the sections folded to their titles because a
-            // message was sent (the conversation gets the height).
-            gFolded: false,
-            // LEARNREV P5a (S6) — a conversation is live in this drawer
-            // session: the Guide is capped so the chat keeps at least half of
-            // the panel even when the sections are shown again.
-            convo: false,
-            // LEARNREV P4 — the lesson playing in the panel, or null:
+            // LEARNREV P4 — the lesson playing in the drawer, or null:
             // {station, lesson, index, quiz, answered, done, note}.
             lp: null,
+            // PAYAI CALM P1 — "Ask a question" pressed during a lesson: the
+            // chat is in front, the lesson waits at its step ("Lesson
+            // paused" strip, Continue).
+            lpAsk: false,
         });
         this._lpSeq = 0;
-        this._lpSecs = null;
-        // LEARNREV P3 — a message has been sent in this drawer session (the
-        // fold happens once per session), and a Guide asked for by the
-        // Library / ⌘K that waits for its screen to be grounded.
-        this._sentThisOpen = false;
+        // LEARNREV P3 — a Guide asked for by the Library / ⌘K that waits for
+        // its screen to be grounded.
         this._pendingGuide = null;
+        // PAYAI CALM P1 — the id of the newest card of each guide kind
+        // (gcard / gfields / gnow). Only that one, on its own screen, is
+        // drawn live; older ones are one quiet line. Not reactive: pushing a
+        // card is what redraws the stream.
+        this._gLive = {};
         // One Guide per screen + arguments + language, for the drawer's life;
         // "Right now" is read again on every open (`_loadGuide({refresh})`).
         this._guideCache = new Map();
@@ -594,16 +599,13 @@ export class CoachHost extends Component {
             // ONECHAT OC2 — the conversation is NOT cleared any more: it is
             // one thread across screens, and the chat marks the move with a
             // context card ("On: Pay Run › Runs") instead.
-            // LEARNREV P2 — a new screen is a new Guide: its sections as this
-            // person left them there, no field card from the last screen.
+            // LEARNREV P2 — a new screen is a new Guide: no field card from
+            // the last screen. PAYAI CALM P1 — the last screen's guide cards
+            // become one quiet line each (they are about another screen).
             if (this.guideOn) {
                 closeFieldCard(false);
                 this.state.gField = "";
                 this._gQuery = "";
-                // LEARNREV P4 — a lesson that moved to its next step's
-                // screen keeps the panel to itself: only Understand is open.
-                this.state.gSec = this.state.lp ? this._lpSections() : this._sectionMemory(key);
-                this.state.gFolded = false;
                 this._loadGuide();
             }
         }
@@ -630,7 +632,8 @@ export class CoachHost extends Component {
             || ev.target.isContentEditable;
         // LEARNREV P4 — a lesson in the panel: ← → move it, as in the Journey.
         // Never while typing, and never while a walkthrough owns the arrows.
-        if (this.state.lp && this.state.open && !typing && !this.sc.state.active
+        // PAYAI CALM P1 — nor while it is paused behind the chat.
+        if (this.state.lp && !this.state.lpAsk && this.state.open && !typing && !this.sc.state.active
                 && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")
                 && !this.state.lp.done && !(this.state.lp.quiz && ev.key === "ArrowRight")) {
             // preventDefault only: a branch that closes nothing never
@@ -695,9 +698,6 @@ export class CoachHost extends Component {
         this.state.moment = null;
         this.menu.close();
         if (this.state.open) {
-            this._sentThisOpen = false;
-            this.state.convo = false;
-            this.state.gFolded = false;
             this._log("coach_open");
             // LEARNREV P2 — "Right now" is read afresh on every open.
             this._loadGuide({ refresh: true });
@@ -808,7 +808,7 @@ export class CoachHost extends Component {
                 const watch = this._guideWatchKey();
                 title = fmt(T("gFirstOn"), { screen: tx(s.name) });
                 body = (g && g.screen && g.screen.purpose) || tx(s.blurb);
-                tools = `<button class="lrn-btn sm pri" data-act="c-fvguide">${ic("panel-right")}${esc(T("gOpenGuide"))}</button>
+                tools = `<button class="lrn-btn sm pri" data-act="c-fvguide">${ic("book-open")}${esc(T("gOpenGuide"))}</button>
                     ${watch ? `<button class="lrn-btn sm" data-act="c-fvwatch">${ic("play")}${esc(T("scWatch"))}</button>` : ""}
                     <button class="lrn-btn sm ghost" data-act="c-mlater">${esc(T("fvLater"))}</button>`;
             } else {
@@ -895,10 +895,10 @@ export class CoachHost extends Component {
      *  guide-only stream takes it at once. */
     openHelper(opts = {}) {
         // LEARNREV P3 — `guide: {section: "this" | "screen" | "fields",
-        // field}`: the drawer opens docked (where docking exists) with that
-        // section expanded and, for a field, its Fields row open and in view.
-        // With the Guide switched off there is no panel: Explain this screen
-        // is the floor, as everywhere else.
+        // field}`: the drawer opens docked (where docking exists). PAYAI CALM
+        // P1 — on that screen's guide card in the chat, or its Fields card
+        // with that field open. With the Guide switched off there is no
+        // Guide: Explain this screen is the floor, as everywhere else.
         if (opts.guide) {
             if (this.guideOn) {
                 this._applyGuide(Object.assign({ screen: this.state.screen }, opts.guide));
@@ -909,17 +909,14 @@ export class CoachHost extends Component {
         if (!this.state.open) {
             this.state.open = true;
             this.state.moment = null;
-            this._sentThisOpen = false;
-            this.state.convo = false;
-            if (!opts.guide) {
-                this.state.gFolded = false;
-            }
             this._log("coach_open");
             this._loadGuide({ refresh: true });
         }
         if (!this.chat) {
             if (opts.explain) {
                 this._explainInto();
+            } else if (opts.card) {
+                this._pushCard(opts.card, opts.cardOpts || {});
             } else if (opts.text && opts.send) {
                 this.ask(opts.text);
             } else if (opts.text) {
@@ -927,7 +924,7 @@ export class CoachHost extends Component {
             }
             return;
         }
-        if (opts.explain || opts.text) {
+        if (opts.explain || opts.text || opts.card) {
             this._queue.push(opts);
         }
         if (this._api) {
@@ -964,6 +961,8 @@ export class CoachHost extends Component {
                 const item = this._queue.shift();
                 if (item.explain) {
                     await this._explainInto();
+                } else if (item.card) {
+                    this._pushCard(item.card, item.cardOpts || {});
                 } else if (item.text && item.send) {
                     await api.sendText(item.text, { origin: item.origin || "helper" });
                 } else if (item.text) {
@@ -977,10 +976,6 @@ export class CoachHost extends Component {
 
     /** Explain this screen, drawn as a turn in whichever stream is showing. */
     async _explainInto() {
-        // LEARNREV P4 (P3 deploy item) — Explain is a message in the
-        // conversation like a typed one: fold the Guide so the answer gets
-        // the height instead of a short strip under five sections.
-        this._chatSent();
         const answer = await this.explainScreen();
         if (this._api) {
             await this._api.pushGuide(answer, { kind: "explain" });
@@ -1045,13 +1040,11 @@ export class CoachHost extends Component {
             startPractice: (key, mode) => this.startScenario(key, mode, ""),
             // LEARNREV P2 — the Guide's arguments (the Mapping scheme), sent
             // with a routed sentence so whatnext reads the same Right now.
-            // LEARNREV P3 — the chat asks for these exactly once per routed
-            // sentence (`_route`), so it is also how the drawer learns that a
-            // message was sent: the Guide folds to its titles (S8b).
-            guideArgs: () => {
-                this._chatSent();
-                return this.guideOn ? this._guideArgs() : {};
-            },
+            guideArgs: () => (this.guideOn ? this._guideArgs() : {}),
+            // PAYAI CALM P1 — with the Guide on, the promise ("I always show
+            // you the plan first…") is one small grey line UNDER the opening
+            // card instead of a banner above it.
+            promiseBelow: () => this.guideShown,
             openPracticeMode: () => this.openPractice(),
             attach: (api) => this._attach(api),
             detach: (api) => this._detach(api),
@@ -1261,6 +1254,7 @@ export class CoachHost extends Component {
         } else {
             this.state.turns = [];
         }
+        this._gLive = {};
         this.state.askConsent = false;
         this.state.pendingQ = null;
     }
@@ -1350,6 +1344,20 @@ export class CoachHost extends Component {
     get onScreenText() {
         void this.state.lang;
         return T("onScreen");
+    }
+
+    /** PAYAI CALM P1 — the place chip's words: the last part of the place
+     *  ("Pay Run › Runs" → "Runs"); the whole place is its tooltip. */
+    get shortPlace() {
+        const parts = String(this.screenLabel || "").split("›").map((p) => p.trim()).filter(Boolean);
+        return parts.length ? parts[parts.length - 1] : "";
+    }
+
+    /** The screen's short name in both languages, kept on a guide card so
+     *  its quiet line reads right after a language flip. */
+    _shortPlacePair() {
+        return { en: this._inLang("en", () => this.shortPlace),
+                 vi: this._inLang("vi", () => this.shortPlace) };
     }
 
     // ------------------------------------------------ LEARN REFRESH step 1
@@ -1492,7 +1500,6 @@ export class CoachHost extends Component {
         }
         this.state.busy = true;
         this.state.question = "";
-        this._chatSent();
         this._markScreen();
         this.state.turns.push({ id: this._turnId(), kind: "person", text: q, screen: this.state.screen });
         this._scrollFallback();
@@ -1854,21 +1861,20 @@ export class CoachHost extends Component {
         return !!(this.bundle && this.bundle.guide);
     }
 
-    /** The Guide is drawn above the chat: switch on, content loaded, and the
-     *  helper knows which Learn screen this is. */
+    /** The Guide is offered here: switch on, content loaded, and the helper
+     *  knows which Learn screen this is. (PAYAI CALM P1: offered as the
+     *  opening card and the Screen guide cards, never as a panel.) */
     get guideShown() {
         return this.guideOn && this.state.ready && !!this.state.screen;
     }
 
-    /** The chat's `place` prop: the tab on screen, plus a tick per Guide —
-     *  its only job is to redraw the chat's opening card. */
+    /** The chat's `place` prop: the tab on screen, plus a tick per Guide and
+     *  what the live guide cards draw from (loading, failed, the open field
+     *  row). The chat re-renders only when a prop changes, so this is how
+     *  the opening card and the live cards hear about the Guide. */
     get chatPlace() {
-        return `${this.placeKey}|${this.state.gTick}`;
-    }
-
-    get askTitle() {
-        void this.state.lang;
-        return T("gSecAsk");
+        const s = this.state;
+        return `${this.placeKey}|${s.gTick}|${s.gLoading ? 1 : 0}${s.gError ? 1 : 0}${this.guideOn ? 1 : 0}|${s.gField}`;
     }
 
     get dockLabel() {
@@ -1876,8 +1882,55 @@ export class CoachHost extends Component {
         return T(this.state.dock === "dock" ? "gFloat" : "gDock");
     }
 
-    get dockIcon() {
-        return this.state.dock === "dock" ? "picture-in-picture" : "panel-right";
+    // ------------------------------------------- PAYAI CALM P1 — the header
+    /** The worded pill: "Screen guide". */
+    get pillLabel() {
+        void this.state.lang;
+        return T("screenGuide");
+    }
+
+    get pillHint() {
+        void this.state.lang;
+        return T(this.guideOn ? "screenGuideSub" : "explainHint");
+    }
+
+    get askQuestionLabel() {
+        void this.state.lang;
+        return T("askQuestion");
+    }
+
+    /** A lesson is in front (the chat is hidden behind it). */
+    get lpFront() {
+        return !!this.state.lp && !this.state.lpAsk;
+    }
+
+    /** A lesson waits behind the chat ("Ask a question" was pressed). */
+    get lpPaused() {
+        return !!this.state.lp && !!this.state.lpAsk;
+    }
+
+    /** The status strip under the header: a paused lesson, or a walkthrough
+     *  playing beside the drawer. One at a time; a paused lesson wins. */
+    get stripShown() {
+        return this.lpPaused || (!this.state.lp && !!this._playing());
+    }
+
+    get stripHTML() {
+        void this.state.lang;
+        let html = "";
+        if (this.lpPaused) {
+            const lp = this.state.lp;
+            const L = this._lpLesson();
+            const total = L ? L.steps.length : 0;
+            const n = lp.quiz || lp.done ? total : (lp.index || 0) + 1;
+            html = `<div class="lrn-gplaying lrn-lppaused" role="status"><span class="lrn-gplayic">${ic("pause")}</span>
+                <span class="lrn-gplaytx"><b>${esc(T("lessonPaused"))}</b><small>${esc(T("step"))}${SP}${n}${SP}${esc(T("of"))}${SP}${total}</small></span>
+                <button type="button" class="lrn-btn sm pri" data-act="c-lpresume">${ic("play")}${esc(T("continueBtn"))}</button></div>`;
+        } else {
+            const p = this._playing();
+            html = p ? playingRow(p) : "";
+        }
+        return this._stable("strip", html);
     }
 
     /** What the screen's Right now needs to know: the scheme picked on a
@@ -1927,10 +1980,6 @@ export class CoachHost extends Component {
                 this.state.guide = g;
                 this.state.gTick += 1;
                 this.state.gError = false;
-                if (actionable(g).length) {
-                    // Right now is always open when it has something to do.
-                    this.state.gSec = Object.assign({}, this.state.gSec, { now: true });
-                }
                 this._startInfo();
             }
         } catch {
@@ -1947,43 +1996,6 @@ export class CoachHost extends Component {
         }
     }
 
-    /** Which sections were left open on this screen (default: This screen,
-     *  Right now and Tasks open; Fields and Understand folded). */
-    _sectionMemory(screen) {
-        let all = {};
-        try {
-            all = JSON.parse(lsGet(SECTIONS_KEY, "{}")) || {};
-        } catch {
-            all = {};
-        }
-        return Object.assign({ screen: true, now: true, fields: false, tasks: true, understand: false },
-                             all[screen] || {});
-    }
-
-    _rememberSections() {
-        let all = {};
-        try {
-            all = JSON.parse(lsGet(SECTIONS_KEY, "{}")) || {};
-        } catch {
-            all = {};
-        }
-        all[this.state.screen] = Object.assign({}, this.state.gSec);
-        lsSet(SECTIONS_KEY, JSON.stringify(all));
-    }
-
-    _toggleSection(sec) {
-        if (this.state.gFolded) {
-            // Folded for a conversation: a title pressed opens that section
-            // (and only that one is newly open), the rest as they were.
-            this.state.gFolded = false;
-            this.state.gSec = Object.assign({}, this.state.gSec, { [sec]: true });
-            this._rememberSections();
-            return;
-        }
-        this.state.gSec = Object.assign({}, this.state.gSec, { [sec]: !this.state.gSec[sec] });
-        this._rememberSections();
-    }
-
     /** The same Markup object while the HTML is unchanged, so a redraw for
      *  any other reason leaves the panel's DOM (and its scroll, and the
      *  search box's focus) alone — the OWL markup-flicker rule. */
@@ -1997,16 +2009,25 @@ export class CoachHost extends Component {
         return m;
     }
 
-    get guideHTML() {
-        void this.state.lang;
+    // ================================ PAYAI CALM P1 — the Guide as chat cards
+    /* There is no panel above the chat any more (owner decision D1). The
+       Guide's parts arrive IN the one stream as three kinds of turn, drawn
+       by `_turnHTML` for both streams (the PayAI chat and the guide-only one):
+         gcard    Screen guide (the header pill, the opening card's first
+                  choice, "See the screen guide" under an Explain answer);
+         gfields  Fields on this screen;
+         gnow     Right now.
+       They are not stored on the server: after a reload they are gone, and
+       one tap away. Only the newest card of each kind, on its own screen, is
+       live (`_gLive`); the others are one quiet line. */
+
+    /** What the three cards are drawn with. */
+    _cardUi() {
         const s = this.screenInfo;
-        // LEARNREV P3 (S8b) — folded while a conversation is under way: the
-        // five titles only, and one link to open them again.
-        const folded = !!(this.state.gFolded && this.state.guide);
-        const inner = sectionsHTML(this.state.guide, {
-            open: folded ? {} : this.state.gSec,
+        return {
             loading: this.state.gLoading,
             error: this.state.gError,
+            screenName: this.shortPlace,
             fallbackNext: s && s.next_step ? tx(s.next_step) : "",
             query: this._gQuery,
             expanded: this.state.gField,
@@ -2014,20 +2035,153 @@ export class CoachHost extends Component {
             stations: (this.bundle && this.bundle.stations) || [],
             text: (pair) => tx(pair),
             watchFor: (card) => !!this._watchStep(card),
-            // LEARNREV P4 — while a lesson plays, its card is the Understand
-            // section (and stays open even when the Guide is folded).
-            lessonHTML: this._lpHTML(),
-            // LEARNREV P4 (S3) — a walkthrough running beside the Guide.
-            playing: this._playing(),
-        });
-        if (!folded) {
-            return this._stable("guide", inner);
-        }
-        return this._stable("guide", `<div class="lrn-gfolded">${inner}
-            <button type="button" class="lrn-gshow" data-act="c-gshow">${ic("chevron-down")}${esc(T("gShowGuide"))}</button></div>`);
+        };
     }
 
-    /** The Fields search box: rows hide in place, nothing re-renders. */
+    /** A guide card was asked for (pill, choice, link, Library, ⌘K). Opens
+     *  the drawer when it is shut, then pushes the card — through the queue
+     *  when the PayAI chat has not attached yet (ledger OC4). With the Guide
+     *  switched off the pill is Explain this screen, as before. */
+    _guideCard(kind, opts = {}) {
+        if (!this.guideOn) {
+            if (kind === "gcard") {
+                this.openHelper({ explain: true });
+            }
+            return;
+        }
+        this.openHelper({ card: kind, cardOpts: opts });
+    }
+
+    /** The id of the last turn in whichever stream is showing. */
+    _lastTurnId() {
+        if (this._api) {
+            return typeof this._api.lastId === "function" ? this._api.lastId() : null;
+        }
+        const turns = this.state.turns;
+        return turns.length ? turns[turns.length - 1].id : null;
+    }
+
+    /** Push a card of `kind` for the screen on show — or, when that kind's
+     *  live card is already the LAST thing in the stream, bring it into view
+     *  and let it glow once instead of drawing a second copy. */
+    _pushCard(kind, opts = {}) {
+        if (opts.field !== undefined) {
+            this.state.gField = opts.field || "";
+        }
+        if (kind === "gnow") {
+            // As opening the drawer always did: Right now is read afresh.
+            this._loadGuide({ refresh: true });
+        }
+        const liveId = this._gLive[kind];
+        const last = this._lastTurnId();
+        const lastTurn = liveId && last === liveId ? this._findTurn(liveId) : null;
+        if (lastTurn && (lastTurn.screen || "") === (this.state.screen || "")) {
+            this._revealTurn(liveId, { pulse: true, field: opts.field });
+            return lastTurn;
+        }
+        const turn = this._pushTurn({ kind, screen: this.state.screen, name: this._shortPlacePair() });
+        if (turn && turn.id) {
+            this._gLive[kind] = turn.id;
+            this._revealTurn(turn.id, { field: opts.field });
+        }
+        return turn;
+    }
+
+    /** Scroll a guide card's top into view (a card is taller than the space
+     *  under it), or its open field row; `pulse` glows it once. */
+    _revealTurn(id, { pulse = false, field = "" } = {}) {
+        let tries = 0;
+        const reveal = () => {
+            tries += 1;
+            const holder = document.querySelector(`.lrn-drawer [data-turn="${id}"]`);
+            const row = holder && field ? holder.querySelector(`.lrn-gfield[data-field="${field}"]`) : null;
+            // The chat draws a pushed turn on its next render, and the Guide
+            // for a screen just opened may still be on its way: wait for the
+            // field's row, then settle for the card itself.
+            const target = row || (holder && (!field || tries >= 30) ? holder : null);
+            if (!target) {
+                if (tries < 30) {
+                    setTimeout(reveal, 150);
+                }
+                return;
+            }
+            target.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+            const glow = pulse && holder.querySelector(".lrn-gcard");
+            if (glow) {
+                glow.classList.remove("lrn-gpulse");
+                void glow.offsetWidth;
+                glow.classList.add("lrn-gpulse");
+                setTimeout(() => glow.classList.remove("lrn-gpulse"), PULSE_MS);
+            }
+        };
+        // After the chat's own stick-to-bottom (60 ms), so the card's top wins.
+        setTimeout(reveal, 120);
+    }
+
+    /** One guide-family turn: the live card, or the quiet line. */
+    _guideTurnHTML(t) {
+        const id = esc(t.id || "");
+        const live = this.guideOn && isLiveGuideTurn(t, { live: this._gLive, screen: this.state.screen });
+        if (!live) {
+            return `<div class="lrn-turn ai gold" data-turn="${id}">${quietLineHTML(t.kind, tx(t.name || ""))}</div>`;
+        }
+        const g = this.state.guide;
+        const ui = this._cardUi();
+        let body = "";
+        if (t.kind === "gfields") {
+            body = fieldsCardHTML(g, ui);
+        } else if (t.kind === "gnow") {
+            body = nowCardHTML(g, ui);
+        } else {
+            body = guideCardHTML(g, Object.assign(ui, { canPlay: true }));
+        }
+        return `<div class="lrn-turn ai gturn" data-turn="${id}">${body}</div>`;
+    }
+
+    /** A turn of the guide-only stream, as a stable Markup per turn (C1): a
+     *  redraw for any other reason leaves a card's DOM — the find box's
+     *  focus, an open "More about this screen" — where it is. */
+    turnMarkup(t) {
+        void this.state.lang;
+        return this._stable(`turn:${t.id}`, this._turnHTML(t, {}));
+    }
+
+    /** The lesson, alone in the drawer while it plays (S6). */
+    get lpPaneHTML() {
+        void this.state.lang;
+        return this._stable("lp", `<div class="lrn-lpwrap">${this._lpHTML()}</div>`);
+    }
+
+    /** "Ask a question" during a lesson: the chat comes back, the lesson
+     *  waits at its step, the spotlight steps aside. */
+    _lpAskQuestion() {
+        if (!this.state.lp) {
+            return;
+        }
+        this.state.lpAsk = true;
+        this._lpSeq += 1;
+        PanelSpot.hide();
+        setTimeout(() => {
+            if (this._api) {
+                this._api.focus();
+            } else {
+                this.inputRef.el?.focus();
+            }
+        }, 60);
+    }
+
+    /** "Continue": back to the same step, its spotlight restored. */
+    _lpResume() {
+        if (!this.state.lp) {
+            return;
+        }
+        this.state.lpAsk = false;
+        this._lpShow();
+    }
+
+    /** The Fields search box: rows hide in place, nothing re-renders.
+     *  PAYAI CALM P1 — delegated from the drawer's root (the box now sits in
+     *  a card in the chat); every other input in the drawer is ignored. */
     onGuideInput(ev) {
         const box = ev.target;
         if (!box || !box.matches || !box.matches("[data-gfind]")) {
@@ -2035,7 +2189,7 @@ export class CoachHost extends Component {
         }
         this._gQuery = box.value || "";
         const fields = (this.state.guide && this.state.guide.fields) || [];
-        const root = box.closest(".lrn-gsecb");
+        const root = box.closest(".lrn-gcard");
         let shown = 0;
         for (const card of fields) {
             const row = root && root.querySelector(`.lrn-gfield[data-field="${card.key}"]`);
@@ -2062,7 +2216,7 @@ export class CoachHost extends Component {
        control (`LP_RETURN_KEY`). Progress is the Journey's: one
        `learn.progress` row per station. */
 
-    /** The walkthrough running on the real screens, for the Tasks row:
+    /** The walkthrough running on the real screens, for the status strip:
      *  {key, name, index, total} or null. */
     _playing() {
         const s = this.scState;
@@ -2093,11 +2247,6 @@ export class CoachHost extends Component {
         const g = this.state.guide;
         const scheme = (g && g.screen && g.screen.country) || "";
         return pickCountry(this.bundle && this.bundle.country, scheme);
-    }
-
-    /** Only Understand open while a lesson plays: one thing on the panel. */
-    _lpSections() {
-        return { screen: false, now: false, fields: false, tasks: false, understand: true };
     }
 
     _lpHTML() {
@@ -2143,9 +2292,11 @@ export class CoachHost extends Component {
         this.orm.call("learn.guide", "rpc_feedback", [this.state.screen || "", ref, !!up]).catch(() => {});
     }
 
-    /** "Start the lesson" (Understand), or a hand-back from the practice copy
-     *  (`at` = the step to play). Resumes a lesson genuinely mid-flight, as
-     *  the Journey does. */
+    /** "Start the lesson" (the Screen guide card), or a hand-back from the
+     *  practice copy (`at` = the step to play). Resumes a lesson genuinely
+     *  mid-flight, as the Journey does. PAYAI CALM P1 — the lesson fills the
+     *  drawer's body; the chat stays mounted behind it (a draft or a
+     *  recording survives) until Leave, Finish or "Ask a question". */
     startPanelLesson(stationKey, at) {
         const stations = (this.bundle && this.bundle.stations) || [];
         const st = stations.find((s) => s.key === stationKey);
@@ -2159,11 +2310,7 @@ export class CoachHost extends Component {
         let index = Number.isInteger(at) ? at
             : (p.state === "in_progress" && (p.step_index || 0) < steps.length - 1 ? (p.step_index || 0) : 0);
         index = Math.max(0, Math.min(index, steps.length - 1));
-        if (!this.state.lp) {
-            this._lpSecs = Object.assign({}, this.state.gSec);
-        }
-        this.state.gSec = this._lpSections();
-        this.state.gFolded = false;
+        this.state.lpAsk = false;
         this.state.lp = { station: stationKey, lesson: lesson.key, index, quiz: !!(at === steps.length),
                           answered: null, done: false, note: null };
         if (at === steps.length) {
@@ -2298,8 +2445,8 @@ export class CoachHost extends Component {
         }
         this._lpProgress({ step_index: index });
         PanelSpot.hide();
-        this.state.gSec = this._lpSecs || this._sectionMemory(this.state.screen);
         this.state.lp = null;
+        this.state.lpAsk = false;
         openLearn(this.action, `lesson:${lp.lesson}:${index}`);
         this.close();
     }
@@ -2350,9 +2497,8 @@ export class CoachHost extends Component {
         if (!lp.done) {
             this._lpLog("lesson_abandon", lp.index);
         }
-        this.state.gSec = this._lpSecs || this._sectionMemory(this.state.screen);
-        this._lpSecs = null;
         this.state.lp = null;
+        this.state.lpAsk = false;
     }
 
     _lpAnswer(i) {
@@ -2459,17 +2605,9 @@ export class CoachHost extends Component {
     _fieldAct(kind, key) {
         const card = ((this.state.guide && this.state.guide.fields) || []).find((f) => f.key === key);
         if (kind === "guide") {
-            if (!this.state.open) {
-                this.openHelper({});
-            }
-            this.state.gSec = Object.assign({}, this.state.gSec, { fields: true });
-            this.state.gField = key;
-            setTimeout(() => {
-                const row = document.querySelector(`.lrn-drawer .lrn-gfield[data-field="${key}"]`);
-                if (row) {
-                    row.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
-                }
-            }, 90);
+            // "Open in the Guide" on the floating (i) card: the Fields card
+            // in the chat, with this field open and in view.
+            this._guideCard("gfields", { field: key });
         } else if (kind === "watch") {
             const step = this._watchStep(card);
             if (step) {
@@ -2559,42 +2697,33 @@ export class CoachHost extends Component {
         lsSet(DOCK_KEY, this.state.dock);
     }
 
-    /** "Open the Guide" (under Explain, on the first-visit card): the drawer
-     *  open, docked, with This screen expanded. */
+    /** "See the screen guide" (under Explain, on the first-visit card): the
+     *  drawer open, docked where docking exists, with the Screen guide card
+     *  in the chat. */
     _openGuideHere(dock) {
         if (dock && this.state.dock !== "dock") {
             this.state.dock = "dock";
         }
-        this.state.gSec = Object.assign({}, this.state.gSec, { screen: true });
-        if (!this.state.open) {
-            this.openHelper({});
-        }
-        setTimeout(() => {
-            const el = document.querySelector(".lrn-drawer .lrn-guide");
-            if (el) {
-                el.scrollTop = 0;
-            }
-        }, 60);
+        this._guideCard("gcard");
     }
 
     // ============================================ LEARNREV P3 — the doors in
     /** Open the Guide the way a Library row / a field result asked for:
-     *  docked where docking exists, unfolded, that section open and — for a
-     *  field — its Fields row expanded and scrolled into view once the
+     *  docked where docking exists and — PAYAI CALM P1 — as a card in the
+     *  chat: the Screen guide card, or for a field (or `section: "fields"`)
+     *  the Fields card with that row open and scrolled into view once the
      *  screen's Guide has arrived. Waits (`_pendingGuide`) when the screen it
      *  names is not grounded yet; `_ground` applies it then. */
     _applyGuide(want) {
-        const sec = want.section === "this" ? "screen" : (want.section || "screen");
         if (want.screen && want.screen !== this.state.screen) {
             this._pendingGuide = want;
             return;
         }
         this._pendingGuide = null;
         if (window.innerWidth >= DOCK_MIN_PX && this.state.dock !== "dock") {
-            // Not remembered: the person's own choice (the header button) is.
+            // Not remembered: the person's own choice (the More menu) is.
             this.state.dock = "dock";
         }
-        this.state.gFolded = false;
         if (want.station) {
             // LEARNREV P4 — the lesson comes back to the real screen, at the
             // step the practice copy handed over.
@@ -2602,32 +2731,13 @@ export class CoachHost extends Component {
                 Number.isInteger(want.step) ? want.step : undefined), 0);
             return;
         }
-        const open = Object.assign({}, this.state.gSec, { [sec]: true });
-        if (want.field) {
-            open.fields = true;
-            this.state.gField = want.field;
+        if (want.field || want.section === "fields") {
+            this._guideCard("gfields", { field: want.field || "" });
+        } else if (want.section === "now") {
+            this._guideCard("gnow");
+        } else {
+            this._guideCard("gcard");
         }
-        this.state.gSec = open;
-        const field = want.field || "";
-        let tries = 0;
-        const reveal = () => {
-            tries += 1;
-            const root = document.querySelector(".lrn-drawer .lrn-guide");
-            const target = field
-                ? root && root.querySelector(`.lrn-gfield[data-field="${field}"]`)
-                : root && root.querySelector(`.lrn-gsec[data-sec="${sec}"]`);
-            if (target) {
-                // "start": a field's card is taller than the panel, and its
-                // name is the part that says you landed in the right place.
-                target.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
-                return;
-            }
-            // The Guide for a screen just opened is still on its way.
-            if (tries < 30) {
-                setTimeout(reveal, 150);
-            }
-        };
-        setTimeout(reveal, 90);
     }
 
     /** The Library's Guide chip and the ⌘K field rows: open `screenKey`
@@ -2667,62 +2777,6 @@ export class CoachHost extends Component {
         return "here";
     }
 
-    /** A message was sent: the first one of this drawer session folds the
-     *  Guide to its section titles, so the conversation gets the height —
-     *  unless this person asked for the Guide to stay open on this screen. */
-    _chatSent() {
-        if (this._sentThisOpen) {
-            return;
-        }
-        this._sentThisOpen = true;
-        this.state.convo = true;
-        if (!this.guideShown || this._guideKeptOpen(this.state.screen)) {
-            return;
-        }
-        this.state.gFolded = true;
-    }
-
-    _guideKeptOpen(screen) {
-        try {
-            return !!(JSON.parse(lsGet(GUIDE_SHOW_KEY, "{}")) || {})[screen];
-        } catch {
-            return false;
-        }
-    }
-
-    /** "Show the Guide": open the sections again, and keep them open on this
-     *  screen from now on. */
-    _showGuide() {
-        this.state.gFolded = false;
-        let all = {};
-        try {
-            all = JSON.parse(lsGet(GUIDE_SHOW_KEY, "{}")) || {};
-        } catch {
-            all = {};
-        }
-        if (this.state.screen) {
-            all[this.state.screen] = 1;
-            lsSet(GUIDE_SHOW_KEY, JSON.stringify(all));
-        }
-    }
-
-    /** The header's title: "Guide · <screen>" while the Guide shows, the
-     *  helper's own name otherwise. */
-    get headTitle() {
-        void this.state.lang;
-        const s = this.screenInfo;
-        if (this.guideShown && s) {
-            return fmt(T("gHead"), { screen: tx(s.name) });
-        }
-        return T("coachName");
-    }
-
-    /** The full "Pay Run › Runs" place, as the title's tooltip while the
-     *  short "Guide · Runs" is what the header shows. */
-    get headHint() {
-        return this.guideShown ? this.screenLabel : "";
-    }
-
     // -------------------------------------------------------------- rendering
     get bodyHTML() {
         // THE SUBSCRIPTION. Read during render, so flipping the language
@@ -2747,10 +2801,17 @@ export class CoachHost extends Component {
         const turns = this.state.turns;
         if (!turns.length) {
             // The banner only while nothing has been said, then it is gone.
-            return markup(`<p class="lrn-dhonest">${ic("shield-check")}<span>${esc(T("honestGuide"))}</span></p>
+            // PAYAI CALM P1 — with the Guide on it is one small grey line
+            // UNDER the opening card, as in the PayAI chat.
+            if (this.guideShown) {
+                return this._stable("open", `${this._contextHTML({})}<p class="lrn-dpromise">${ic("shield-check")}<span>${esc(T("honestGuide"))}</span></p>`);
+            }
+            return this._stable("open", `<p class="lrn-dhonest">${ic("shield-check")}<span>${esc(T("honestGuide"))}</span></p>
                 ${this._contextHTML({})}`);
         }
-        return markup(turns.map((t) => this._turnHTML(t, {})).join(""));
+        // The turns themselves are drawn one stable Markup each
+        // (`turnMarkup`, coach.xml), never as one block.
+        return markup("");
     }
 
     /** ONE TURN, ONE VISUAL LANGUAGE. Every turn the helper itself writes —
@@ -2786,11 +2847,18 @@ export class CoachHost extends Component {
                 return `<div class="lrn-turn ai consent" data-turn="${id}">${this._consentHTML()}</div>`;
             case "context":
                 if (t.live) {
-                    return `<div class="lrn-turn ctx" data-turn="${id}">${this._contextHTML(opts)}</div>`;
+                    // A screen change mid-conversation: the same card, without
+                    // the greeting (PAYAI CALM P1).
+                    return `<div class="lrn-turn ctx" data-turn="${id}">${this._contextHTML(Object.assign({}, opts, { moved: true }))}</div>`;
                 }
                 return `<div class="lrn-tdivider" data-turn="${id}"><span>${ic("map-pin")}${esc(T("onScreen"))}${SP}${esc(tx(t.label || ""))}</span></div>`;
             case "marker":
                 return `<div class="lrn-turn ai marker" data-turn="${id}">${this._markerHTML(t)}</div>`;
+            // PAYAI CALM P1 — the Guide's parts, as cards in the stream.
+            case "gcard":
+            case "gfields":
+            case "gnow":
+                return this._guideTurnHTML(t);
             default:
                 return "";
         }
@@ -2864,11 +2932,11 @@ export class CoachHost extends Component {
         if (!this.state.ready) {
             return `<div class="lrn-cground off">${ic("info")}<span>${esc(LOAD_FAILED[RT.lang] || LOAD_FAILED.en)}</span></div>`;
         }
-        // LEARNREV P2 — with the Guide above, the opening card is only the
-        // questions to ask: the screen's story is This screen, the
-        // walkthroughs are Tasks, the tabs are the "You are here" chips.
+        // PAYAI CALM P1 — with the Guide on, the opening card is the calm
+        // one: where you are, the one thing that needs you, three big
+        // choices (Screen guide first), then a few quiet questions.
         if (this.guideShown) {
-            return `<div class="lrn-ctx">${this._notSureHTML(opts || {})}</div>`;
+            return `<div class="lrn-ctx lrn-open-ctx">${this._openingHTML(opts || {})}</div>`;
         }
         const parts = [this._groundedHTML()];
         if (this.state.gotoFailed) {
@@ -2902,29 +2970,45 @@ export class CoachHost extends Component {
         </div>`;
     }
 
-    /** "Not sure what to ask?" — the opening offer, for the person who
-     *  cannot phrase the question: up to four of this screen's own
-     *  questions as chips (sent through the router, exactly as if typed),
-     *  "What can you do?" where PayAI may act, "Let me practise this" where
-     *  this screen has something to practise, then Explain this screen —
-     *  which needs no vocabulary at all. */
+    /** PAYAI CALM P1 — the opening card with the Guide on (guide_panel.js
+     *  `openingCardHTML`): "Hi Ash. You are on Runs." / "How can I help?",
+     *  the amber strip when something really needs you, at most three big
+     *  choices, at most four quiet "Or ask" chips. */
+    _openingHTML(opts) {
+        const s = this.screenInfo;
+        const g = this.state.guide;
+        const suggest = ((s ? s.suggest : (this.bundle?.global_suggest || [])) || [])
+            .map((i) => ({ key: i.key, label: tx(i.label) }));
+        return openingCardHTML(g, {
+            first: this.firstName,
+            screen: this.shortPlace,
+            moved: !!(opts && opts.moved),
+            suggest,
+            live: !!(g && hasProvider(g)),
+            canAct: !!(opts && opts.canAct),
+            practise: this._screenTry().length > 0,
+        });
+    }
+
+    /** The signed-in person's first name: the first word of their name, as
+     *  the handover asks ("" when the name is not known). */
+    get firstName() {
+        const name = String((user && user.name) || "").trim();
+        return name ? name.split(/\s+/)[0] : "";
+    }
+
+    /** "Not sure what to ask?" — the opening offer with the Guide OFF, for
+     *  the person who cannot phrase the question: up to four of this
+     *  screen's own questions as chips (sent through the router, exactly as
+     *  if typed), "What can you do?" where PayAI may act, "Let me practise
+     *  this" where this screen has something to practise, then Explain this
+     *  screen — which needs no vocabulary at all. (With the Guide on, the
+     *  opening card is `_openingHTML`.) */
     _notSureHTML(opts) {
         const s = this.screenInfo;
-        // LEARNREV P2 — with the Guide showing, "What should I do next
-        // here?" is the panel's own Right now when the screen has a live
-        // list, so the chip goes; and two questions built from the Guide
-        // join the screen's own ("What reads the pay role?", "Why does
-        // Loan Installment need my answer?").
-        const g = this.guideShown ? this.state.guide : null;
-        const live = !!(g && hasProvider(g));
-        const list = ((s ? s.suggest : (this.bundle?.global_suggest || [])) || [])
-            .filter((i) => !(live && i.key === "whatnext")).slice(0, MAX_CHIPS);
+        const list = ((s ? s.suggest : (this.bundle?.global_suggest || [])) || []).slice(0, MAX_CHIPS);
         const chips = list.map((i) => `<button type="button" class="lrn-cq" data-act="c-suggest"
             data-key="${esc(i.key)}" data-label="${esc(tx(i.label))}">${ic("help-circle")}<span>${esc(tx(i.label))}</span></button>`);
-        for (const q of g ? askChips(g) : []) {
-            chips.push(`<button type="button" class="lrn-cq" data-act="c-say"
-                data-text="${esc(q.text)}">${ic("help-circle")}<span>${esc(q.text)}</span></button>`);
-        }
         if (opts && opts.canAct) {
             chips.push(`<button type="button" class="lrn-cq" data-act="c-say"
                 data-text="${esc(T("whatCanYouDo"))}">${ic("sparkles")}<span>${esc(T("whatCanYouDo"))}</span></button>`);
@@ -3140,10 +3224,11 @@ export class CoachHost extends Component {
             tools.push(`<button class="lrn-btn sm" data-act="c-simpler"
                 >${ic("lightbulb")}${esc(simplerOn ? T("less") : T("simpler"))}</button>`);
         }
-        // LEARNREV P2 — an explanation built from the Guide opens it.
+        // LEARNREV P2 — an explanation built from the Guide opens it
+        // (PAYAI CALM P1: as the Screen guide card, in this chat).
         if (a.guide_door && this.guideOn) {
             tools.push(`<button class="lrn-btn sm pri" data-act="c-guide"
-                >${ic("panel-right")}${esc(T("gOpenGuide"))}</button>`);
+                >${ic("book-open")}${esc(T("gOpenGuide"))}</button>`);
         }
         if (a.source_kind !== "capability") {
             tools.push(`<button class="lrn-btn sm ghost" data-act="c-lesson"
@@ -3310,7 +3395,13 @@ export class CoachHost extends Component {
             const turn = this._findTurn(turnId);
             this.openLesson(turn && turn.answer);
         } else if (act === "c-lang") {
-            this.toggleLang();
+            // PAYAI CALM P1 — the language row in the More menu: the other
+            // language flips everything; the current one is already on.
+            if (!el.dataset.lang || el.dataset.lang !== this.state.lang) {
+                this.toggleLang();
+            }
+            this.menu.close();
+            this._focusMore();
         } else if (act === "c-consent-yes") {
             this.decideConsent(true);
         } else if (act === "c-consent-no") {
@@ -3366,8 +3457,6 @@ export class CoachHost extends Component {
         } else if (["c-mgo", "c-mok", "c-fvexplain", "c-fvwatch", "c-mlater",
                     "c-mewatch", "c-meskip", "c-fvguide"].includes(act)) {
             this._momentAct(act);
-        } else if (act === "c-gsec") {
-            this._toggleSection(el.dataset.sec);
         } else if (act === "c-gpath") {
             this._openPath(Number(el.dataset.i));
         } else if (act === "c-gscreen") {
@@ -3378,15 +3467,18 @@ export class CoachHost extends Component {
             this.state.gField = this.state.gField === el.dataset.key ? "" : el.dataset.key;
         } else if (act === "c-gretry") {
             this._loadGuide({ refresh: true });
-        } else if (act === "c-gmap") {
-            openLearn(this.action, "");
-            this.close();
         } else if (act === "c-gdock") {
             this._toggleDock();
+            this.menu.close();
+            this._focusMore();
         } else if (act === "c-guide") {
-            this._openGuideHere(false);
-        } else if (act === "c-gshow") {
-            this._showGuide();
+            // The header pill, the opening card's first choice, "See the
+            // screen guide" under an Explain answer. Guide off: Explain.
+            this._guideCard("gcard");
+        } else if (act === "c-gfields") {
+            this._guideCard("gfields");
+        } else if (act === "c-gnow") {
+            this._guideCard("gnow");
         } else if (act === "c-lpstart") {
             const doors = (this.state.guide && this.state.guide.doors) || {};
             this.startPanelLesson(doors.station);
@@ -3411,6 +3503,10 @@ export class CoachHost extends Component {
             }
         } else if (act === "c-lpfinish") {
             this._lpFinish();
+        } else if (act === "c-lpask") {
+            this._lpAskQuestion();
+        } else if (act === "c-lpresume") {
+            this._lpResume();
         } else if (act === "c-lprate") {
             this._rateStep(el.dataset.key, el.dataset.v === "up");
         } else if (act === "c-scstop") {
@@ -3438,6 +3534,20 @@ export class CoachHost extends Component {
         }
         const api = this._api;
         const items = [];
+        // PAYAI CALM P1 — the header keeps one worded button (Screen guide);
+        // language and dock / float moved in here, at the top. Both
+        // languages are offered by name, the current one marked.
+        const langs = [["en", "English"], ["vi", "Tiếng Việt"]].map(([code, name]) => {
+            const on = this.state.lang === code;
+            return `<button type="button" role="menuitemradio" aria-checked="${on ? "true" : "false"}" lang="${code}"
+                class="lrn-langbtn${on ? " on" : ""}" data-act="c-lang" data-lang="${code}">${on ? ic("check") : ""}<span>${name}</span></button>`;
+        });
+        items.push(`<div class="lrn-menulang" role="group" aria-label="${esc(T("language"))}">${ic("languages")}${langs.join("")}</div>`);
+        // Docking exists from 1280 px (guide.scss), and only with the Guide.
+        if (this.guideOn && window.innerWidth >= DOCK_MIN_PX) {
+            const docked = this.state.dock === "dock";
+            items.push(`<button type="button" role="menuitem" class="lrn-menuitem" data-act="c-gdock">${ic(docked ? "picture-in-picture" : "panel-right")}<span>${esc(this.dockLabel)}</span></button>`);
+        }
         if (api && api.ttsSupported()) {
             const on = !!api.readAloudOn();
             items.push(`<button type="button" role="menuitemcheckbox" aria-checked="${on ? "true" : "false"}"
@@ -3512,10 +3622,12 @@ export class CoachHost extends Component {
     }
 
     get langLabel() {
-        // `state.lang`, not RT.lang — this getter is rendered in the drawer
-        // header, so reading the reactive copy is what subscribes the
-        // component. Exactly what journey.js:1160 does, and the reason its
-        // toggle has always re-rendered live while this one did not.
+        // `state.lang`, not RT.lang — reading the reactive copy is what
+        // subscribes the component. Exactly what journey.js:1160 does, and
+        // the reason its toggle has always re-rendered live while this one
+        // did not. PAYAI CALM P1: the header's language pill is gone; the
+        // More menu's language row reads `state.lang` the same way. This
+        // getter names the language a flip goes to.
         return this.state.lang === "en" ? "Tiếng Việt" : "English";
     }
 
@@ -3541,24 +3653,6 @@ export class CoachHost extends Component {
     get moreLabel() {
         void this.state.lang;
         return T("more");
-    }
-
-    /* The header's explain button. Two getters rather than T() in the
-       template, for the same reason every other string here is one: the
-       template cannot read the reactive language, and `bodyHTML` is what
-       re-renders the drawer when the toggle flips.
-
-       THE SUBSCRIPTION IS DELIBERATE HERE TOO. These render in the header,
-       which is OUTSIDE bodyHTML, so they need their own read of
-       `state.lang` — exactly the bug journey.js taught this module twice. */
-    get explainLabel() {
-        void this.state.lang;
-        return T("explainScreen");
-    }
-
-    get explainHintText() {
-        void this.state.lang;
-        return T("explainHint");
     }
 
     get coachName() {

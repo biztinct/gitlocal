@@ -313,13 +313,19 @@
         <div class="payai-embed">
             <div class="payai-embed-body" t-ref="chatBody" t-on-scroll="onBodyScroll"
                  role="log" aria-live="polite" t-att-aria-busy="state.isLoading ? 'true' : 'false'">
-                <!-- Nothing said yet: the promise, then the context card. -->
+                <!-- Nothing said yet: the promise, then the context card.
+                     PAYAI CALM P1 — with the Guide on, the promise is one small
+                     grey line UNDER the opening card (`promiseBelow`). -->
                 <t t-if="state.messages.length === 0">
-                    <p class="lrn-dhonest" t-if="props.helper">
+                    <p class="lrn-dhonest" t-if="props.helper and !promiseBelow">
                         <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-shield-check"/></svg>
                         <span t-esc="bannerText"/>
                     </p>
                     <t t-if="props.helper" t-out="contextCard()"/>
+                    <p class="lrn-dpromise" t-if="props.helper and promiseBelow">
+                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-shield-check"/></svg>
+                        <span t-esc="bannerText"/>
+                    </p>
                 </t>
 
                 <t t-foreach="state.messages" t-as="msg" t-key="msg.id || msg_index">

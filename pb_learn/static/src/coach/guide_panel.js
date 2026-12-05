@@ -1,16 +1,24 @@
 /** @odoo-module **/
 /* =============================================================================
-   LEARNREV P2 — the Guide panel: six sections above the one chat.
+   LEARNREV P2 → PAYAI CALM P1 — the Screen guide, as cards in the one chat.
 
    PURE ON PURPOSE. Everything here takes the Guide JSON (`learn.guide.
    rpc_guide`, learn_guide.py) plus a small `ui` object and returns HTML or a
    plain decision. No component, no service, no DOM — so the node harness
-   (tests/js/guide_panel.test.mjs) renders the real thing from a fixture, and
-   the drawer (coach.js) owns only state, fetching and the click wiring.
+   (tests/js/guide_panel.test.mjs, tests/js/calm.test.mjs) renders the real
+   thing from a fixture, and the drawer (coach.js) owns only state, fetching
+   and the click wiring.
 
-   THE ORDER IS FIXED AND THERE ARE NO TABS (ONECHAT ruling): This screen ·
-   Right now · Fields on this screen · Tasks · Understand · Ask. Ask is the
-   one chat itself, drawn by the drawer under these five.
+   PAYAI CALM P1 (owner decision D1, 2026-12-05): there is no Guide panel above
+   the chat any more. The helper is ONE conversation; the Guide's content
+   arrives IN it, on request, as three kinds of card:
+     gcard    Screen guide — purpose, "You are here", Show me how, the lesson,
+              More about this screen, and links to the two below;
+     gfields  Fields on this screen — the rows, each opening its field card;
+     gnow     Right now — the numbered list with its Show / Fix / Open buttons.
+   A part with nothing to say is ABSENT (an empty box is never drawn). Only the
+   newest card of each kind, on the screen it was made for, is live; the
+   others render as one quiet line (`quietLineHTML`).
 
    Every control is a `data-act` the drawer declares in COACH_ACTIONS. None
    reaches a product method from here: `runAction` below opens a screen, asks
@@ -22,17 +30,15 @@
    ========================================================================== */
 import { T, esc, ic, SP } from "../engine/runtime";
 
-/** The five sections drawn above the chat, in order. */
-export const SECTIONS = ["screen", "now", "fields", "tasks", "understand"];
-const SECTION_COPY = {
-    screen: ["map-pin", "gSecScreen"],
-    now: ["zap", "gSecNow"],
-    fields: ["list-checks", "gSecFields"],
-    tasks: ["flask", "gSecTasks"],
-    understand: ["book-open", "gSecUnderstand"],
+/** The three guide-family turn kinds, in the order they are offered. */
+export const GUIDE_KINDS = ["gcard", "gfields", "gnow"];
+const KIND_COPY = {
+    gcard: ["book-open", "screenGuide"],
+    gfields: ["list-checks", "fieldsLink"],
+    gnow: ["zap", "gSecNow"],
 };
 
-/* The reasons `missing` can hold (learn_guide.py), as the panel says them. */
+/* The reasons `missing` can hold (learn_guide.py), as the cards say them. */
 export const NO_MANIFEST = "no manifest for this screen yet";
 export const RN_NONE = "right_now: nothing live for this screen yet";
 const RN_COPY = {
@@ -44,8 +50,11 @@ const RN_COPY = {
 
 /** How many "Used by" chips a card shows before "and N more". */
 export const USED_BY_SHOWN = 6;
-/** A search box over the Fields section above this many fields. */
+/** A search box over the Fields card above this many fields. */
 export const FIND_ABOVE = 6;
+/** At most this many big choices and "Or ask" chips on the opening card. */
+export const MAX_BIG = 3;
+export const MAX_ASK = 4;
 
 /** `{name}` placeholders, filled in. */
 export function fmt(text, vars = {}) {
@@ -59,10 +68,19 @@ export function fmt(text, vars = {}) {
    client half, so a stale or hand-made Guide cannot draw one either. */
 const ACCESS_HUB_XMLID = "pb_settings.action_pb_settings_hub";
 const ACCESS_LENSES = ["access", "nav"];
+/* The content plane's own Access screen. The server drops a before / next
+   neighbour that lives only behind the ruling (learn_guide `_neighbours`);
+   PAYAI CALM P1 adds the client half for the Screen guide card's chips. */
+const ACCESS_SCREENS = ["access"];
 
 export function isAccessTarget(open) {
     return !!open && open.xmlid === ACCESS_HUB_XMLID
         && ACCESS_LENSES.includes(open.lens || "");
+}
+
+/** A before / next chip that would open Access and delegations. */
+function isAccessNeighbour(n) {
+    return !!n && (ACCESS_SCREENS.includes(n.screen) || isAccessTarget(n.open));
 }
 
 /** A copy of the Guide with every door into Access removed. */
@@ -74,6 +92,8 @@ export function dropAccess(guide) {
     const screen = Object.assign({}, guide.screen || {});
     const path = screen.path || [];
     screen.path = path.some((p) => isAccessTarget(p.open)) ? [] : path.slice();
+    screen.before = (screen.before || []).filter((n) => !isAccessNeighbour(n));
+    screen.after = (screen.after || []).filter((n) => !isAccessNeighbour(n));
     out.screen = screen;
     const rn = Object.assign({ items: [] }, guide.right_now || {});
     rn.items = (rn.items || []).map((i) => (i && i.action && isAccessTarget(i.action)
@@ -197,23 +217,25 @@ function skeleton() {
     return `<div class="lrn-gskel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 }
 
-function section(key, open, body, extra) {
-    const [icon, title] = SECTION_COPY[key];
-    return `<section class="lrn-gsec${open ? " open" : ""}" data-sec="${key}">
-        <h3 class="lrn-gsech"><button type="button" class="lrn-gsecbtn" data-act="c-gsec" data-sec="${key}"
-            aria-expanded="${open ? "true" : "false"}" aria-controls="lrn-gs-${key}">
-            <span class="lrn-gsecic">${ic(icon)}</span><span class="lrn-gsect">${esc(T(title))}</span>${extra || ""}${chev()}</button></h3>
-        <div class="lrn-gsecb" id="lrn-gs-${key}"${open ? "" : " hidden"}>${open ? body : ""}</div>
-    </section>`;
+/** A card's head: icon badge · title (bold) · a small label on the right. */
+function cardHead(icon, title, aside, tone) {
+    return `<div class="lrn-gch"><span class="lrn-gchic${tone ? ` ${tone}` : ""}">${ic(icon)}</span><b>${esc(title)}</b>${aside || ""}</div>`;
 }
 
-// ---------------------------------------------------------------- 1. screen
-function screenBody(g) {
+function card(kind, body, extra) {
+    return `<div class="lrn-gcard ${kind}${extra ? ` ${extra}` : ""}">${body}</div>`;
+}
+
+/** Not loaded yet, or the call failed: the skeleton, or the reason + Retry. */
+function pendingBody(ui) {
+    return ui.error ? stateLine("alert-triangle", T("gFailed"), "bad", true) : skeleton();
+}
+
+// ------------------------------------------------------------- You are here
+/** The trail in one wrapped row: before (grey) › path › here (solid) › next
+ *  (outline). Every door went through `dropAccess` when the Guide arrived. */
+function trailHTML(g) {
     const s = g.screen || {};
-    const parts = [];
-    if (s.purpose) {
-        parts.push(`<p class="lrn-gpurpose">${esc(s.purpose)}</p>`);
-    }
     const sep = `<span class="lrn-gsep" aria-hidden="true">${ic("chevron-right")}</span>`;
     const chips = [];
     for (const b of s.before || []) {
@@ -231,22 +253,23 @@ function screenBody(g) {
         chips.push(`<button type="button" class="lrn-gchip after" data-act="c-gscreen" data-screen="${esc(a.screen)}"
             title="${esc(a.why || "")}"><small>${esc(T("next"))}</small>${esc(a.name)}</button>`);
     }
-    if (chips.length) {
-        parts.push(`<div class="lrn-gstrip" role="group" aria-label="${esc(T("youAreHere"))}">
-            <span class="lrn-gstripl">${ic("map-pin")}${esc(T("youAreHere"))}</span>
-            <div class="lrn-gchips">${chips.join(sep)}</div></div>`);
+    if (!chips.length) {
+        return "";
     }
-    return parts.join("") || stateLine("info", T("gNothingLive"), "mute");
+    return `<div class="lrn-gstrip" role="group" aria-label="${esc(T("youAreHere"))}">
+        <span class="lrn-gstripl">${ic("map-pin")}${esc(T("youAreHere"))}</span>
+        <div class="lrn-gchips">${chips.join(sep)}</div></div>`;
 }
 
-// ---------------------------------------------------------------- 2. right now
-function nowBody(g, ui) {
+// ---------------------------------------------------------------- Right now
+function nowListHTML(g, ui) {
     const rn = g.right_now || {};
     const items = rn.items || [];
     if (!hasProvider(g)) {
         // No live list on this screen: the designed empty state, then the
         // screen's one authored sentence as a quiet fallback line — never
-        // both a live list and the sentence.
+        // both a live list and the sentence. (The card is not offered on such
+        // a screen; this is what it says if something asks for it anyway.)
         const fall = ui.fallbackNext ? `<p class="lrn-gfall">${esc(ui.fallbackNext)}</p>` : "";
         return `${stateLine("info", T("gNothingLive"), "mute")}${fall}`;
     }
@@ -273,7 +296,7 @@ function nowBody(g, ui) {
     return `<ol class="lrn-gtodo">${rows.join("")}</ol>`;
 }
 
-// ---------------------------------------------------------------- 3. fields
+// ---------------------------------------------------------------- Fields
 /** The one-line summary a Fields row shows under its column name. */
 export function fieldLine(card) {
     const t = String((card && (card.derived ? card.filled_by : (card.help || card.filled_by))) || "");
@@ -295,9 +318,11 @@ export function fieldMatches(card, query) {
     return q.split(/\s+/).every((w) => hay.includes(w));
 }
 
-function fieldsBody(g, ui) {
+function fieldsListHTML(g, ui) {
     const fields = g.fields || [];
     if (!fields.length) {
+        // The card is never offered at zero fields; a stale request says so
+        // plainly rather than drawing an empty box.
         return stateLine("info", T("gNoFields"), "mute");
     }
     const q = ui.query || "";
@@ -306,38 +331,37 @@ function fieldsBody(g, ui) {
             placeholder="${esc(T("gFindField"))}" aria-label="${esc(T("gFindField"))}" value="${esc(q)}"/></label>`
         : "";
     let shown = 0;
-    const rows = fields.map((card) => {
-        const ok = fieldMatches(card, q);
+    const rows = fields.map((fc) => {
+        const ok = fieldMatches(fc, q);
         shown += ok ? 1 : 0;
-        const open = ui.expanded === card.key;
+        const open = ui.expanded === fc.key;
         const body = open
-            ? `<div class="lrn-gfcard">${fieldCardHTML(card, { watch: ui.watchFor && ui.watchFor(card) })}</div>` : "";
-        return `<div class="lrn-gfield${open ? " open" : ""}" data-field="${esc(card.key)}"${ok ? "" : " hidden"}>
-            <button type="button" class="lrn-gfrow" data-act="c-gfield" data-key="${esc(card.key)}" aria-expanded="${open ? "true" : "false"}">
-                <span class="lrn-gftx"><b>${esc(card.column)}</b><small>${esc(fieldLine(card))}</small></span>${chev()}</button>${body}</div>`;
+            ? `<div class="lrn-gfcard">${fieldCardHTML(fc, { watch: ui.watchFor && ui.watchFor(fc) })}</div>` : "";
+        return `<div class="lrn-gfield${open ? " open" : ""}" data-field="${esc(fc.key)}"${ok ? "" : " hidden"}>
+            <button type="button" class="lrn-gfrow" data-act="c-gfield" data-key="${esc(fc.key)}" aria-expanded="${open ? "true" : "false"}">
+                <span class="lrn-gftx"><b>${esc(fc.column)}</b><small>${esc(fieldLine(fc))}</small></span>${chev()}</button>${body}</div>`;
     });
     const none = `<p class="lrn-gnomatch"${shown ? " hidden" : ""}>${esc(T("gNoFieldMatch"))}</p>`;
     return `${find}<div class="lrn-gfields">${rows.join("")}</div>${none}`;
 }
 
-// ---------------------------------------------------------------- 4. tasks
+// ---------------------------------------------------------------- Show me how
 const MODE_LABEL = { watch: "scWatch", try: "scPractise", do: "scDo" };
 const MODE_ICON = { watch: "play", try: "flask", do: "zap" };
 
-/** LEARNREV P4 (S3) — the walkthrough running beside the Guide. */
-function playingRow(p) {
+/** LEARNREV P4 (S3) — the walkthrough running beside the drawer. PAYAI CALM
+ *  P1: drawn in the drawer's status strip under the header. */
+export function playingRow(p) {
     const label = fmt(T("gPlaying"), { n: (p.index || 0) + 1, m: p.total || 1 });
     return `<div class="lrn-gplaying" role="status"><span class="lrn-gplayic">${ic("play")}</span>
         <span class="lrn-gplaytx"><b>${esc(p.name || "")}</b><small>${esc(label)}</small></span>
         <button type="button" class="lrn-btn sm ghost" data-act="c-scstop">${ic("square")}${esc(T("gStop"))}</button></div>`;
 }
 
-function tasksBody(g, ui) {
-    if (ui.playing) {
-        return playingRow(ui.playing);
-    }
+/** One row per walkthrough, with the modes the engine really offers. */
+function taskRowsHTML(g, ui) {
     const offers = ui.offers || (() => true);
-    const tasks = ((g.doors || {}).tasks || []).map((t) => {
+    return ((g.doors || {}).tasks || []).map((t) => {
         const modes = (t.modes || []).filter((m) => MODE_LABEL[m] && offers(t.key, m));
         if (!modes.length) {
             return "";
@@ -346,94 +370,236 @@ function tasksBody(g, ui) {
             data-act="c-scenario" data-key="${esc(t.key)}" data-mode="${esc(m)}">${ic(MODE_ICON[m])}<span>${esc(T(MODE_LABEL[m]))}</span></button>`);
         return `<div class="lrn-gtask"><b>${esc(t.name)}</b><div class="lrn-tchips">${chips.join("")}</div></div>`;
     }).filter(Boolean);
-    if (!tasks.length) {
-        return `${stateLine("info", T("gNoTask"), "mute")}
-            <button type="button" class="lrn-btn sm ghost" data-act="c-gmap">${ic("map")}${esc(T("gLessonMap"))}</button>`;
-    }
-    return tasks.join("");
 }
 
-// ---------------------------------------------------------------- 5. understand
-function understandBody(g, ui) {
+// ---------------------------------------------------------------- the lesson
+function lessonRowHTML(g, ui) {
+    const d = g.doors || {};
+    if (!d.station) {
+        return "";
+    }
+    const station = (ui.stations || []).find((s) => s.key === d.station) || null;
+    const mins = station && station.duration_min
+        ? `<small>${esc(String(station.duration_min))}${SP}${esc(T("min"))}</small>` : "";
+    // LEARNREV P4 — the lesson plays in the drawer, beside the real screen;
+    // the Learn page's outline stays one press away as the quieter door.
+    const start = d.lesson && ui.canPlay !== false
+        ? `<button type="button" class="lrn-btn sm pri" data-act="c-lpstart">${ic("play")}${esc(T("lpStart"))}</button>` : "";
+    return `<div class="lrn-glesson"><span class="lrn-glessonic">${ic("grad-cap")}</span>
+        <span class="lrn-glessontx"><b>${esc(d.station_name || "")}</b>${mins}</span>
+        ${start}<button type="button" class="lrn-btn sm${start ? " ghost" : " pri"}" data-act="c-lesson">${ic("book-open")}${esc(T("openLesson"))}</button></div>`;
+}
+
+/** "More about this screen": the words and the mistakes, folded. */
+function moreHTML(g, ui) {
     const d = g.doors || {};
     const parts = [];
-    const station = (ui.stations || []).find((s) => s.key === d.station) || null;
-    if (d.station) {
-        const mins = station && station.duration_min
-            ? `<small>${esc(String(station.duration_min))}${SP}${esc(T("min"))}</small>` : "";
-        // LEARNREV P4 — the lesson plays HERE, beside the real screen; the
-        // Learn page's outline stays one press away as the quieter door.
-        const start = d.lesson && ui.canPlay !== false
-            ? `<button type="button" class="lrn-btn sm pri" data-act="c-lpstart">${ic("play")}${esc(T("lpStart"))}</button>` : "";
-        parts.push(`<div class="lrn-glesson"><span class="lrn-glessonic">${ic("grad-cap")}</span>
-            <span class="lrn-glessontx"><b>${esc(d.station_name || "")}</b>${mins}</span>
-            ${start}<button type="button" class="lrn-btn sm${start ? " ghost" : " pri"}" data-act="c-lesson">${ic("book-open")}${esc(T("openLesson"))}</button></div>`);
-    } else {
-        parts.push(`${stateLine("info", T("gNoLessonMap"), "mute")}
-            <button type="button" class="lrn-btn sm ghost" data-act="c-gmap">${ic("map")}${esc(T("gLessonMap"))}</button>`);
-    }
     const terms = d.terms || [];
     if (terms.length) {
         // The glossary's own hovercard: `.lrn-gloss` is what it listens for.
         parts.push(`<div class="lrn-glabel">${esc(T("gTerms"))}</div><div class="lrn-gterms">${terms.map((t) =>
             `<span class="lrn-gloss lrn-gterm" data-gloss="${esc(t.key)}" tabindex="0" role="term">${esc(t.term)}</span>`).join("")}</div>`);
     }
+    const station = (ui.stations || []).find((s) => s.key === d.station) || null;
     const mistakes = ((station && station.outline) || {}).mistakes || [];
     if (mistakes.length) {
         parts.push(`<div class="lrn-glabel">${esc(T("gMistakes"))}</div><ul class="lrn-gmist">${mistakes.map((m) =>
             `<li>${ic("alert-triangle")}<span>${esc(ui.text ? ui.text(m) : String(m))}</span></li>`).join("")}</ul>`);
     }
-    return parts.join("");
+    if (!parts.length) {
+        return "";
+    }
+    return `<details class="lrn-gmore"><summary>${ic("chevron-right")}<span>${esc(T("moreAboutScreen"))}</span></summary>${parts.join("")}</details>`;
+}
+
+// ============================================================ the three cards
+/**
+ * The Screen guide card. `ui`:
+ *   error       the call failed (the reason and a Retry show)
+ *   screenName  the name to head the card with until the Guide has arrived
+ *   offers(key, mode), stations, text(pair), canPlay
+ * Loading is simply "no Guide yet": the skeleton.
+ */
+export function guideCardHTML(guide, ui = {}) {
+    // The Access ruling (ledger C8): the drawer already filtered the Guide
+    // when it arrived; the card filters again, so no caller can draw a door.
+    const g = guide ? dropAccess(guide) : null;
+    const name = (g && g.screen && g.screen.name) || ui.screenName || "";
+    const head = cardHead("book-open", name, `<span class="lrn-gaside">${esc(T("screenGuide"))}</span>`);
+    if (!g) {
+        return card("gcard", `${head}${pendingBody(ui)}`);
+    }
+    const parts = [head];
+    const s = g.screen || {};
+    if (s.purpose) {
+        parts.push(`<p class="lrn-gpurpose">${esc(s.purpose)}</p>`);
+    }
+    const trail = trailHTML(g);
+    if (trail) {
+        parts.push(trail);
+    }
+    const tasks = taskRowsHTML(g, ui);
+    if (tasks.length) {
+        parts.push(`<div class="lrn-gpart"><div class="lrn-glabel">${esc(T("scenarios"))}</div>${tasks.join("")}</div>`);
+    }
+    const lesson = lessonRowHTML(g, ui);
+    if (lesson) {
+        parts.push(lesson);
+    }
+    const more = moreHTML(g, ui);
+    if (more) {
+        parts.push(more);
+    }
+    const links = [];
+    const n = actionable(g).length;
+    if (n || (hasProvider(g) && rightNowReason(g))) {
+        links.push(`<button type="button" class="lrn-glink" data-act="c-gnow">${ic("zap")}<span>${esc(T("nowLink"))}${n ? `${SP}(${n})` : ""}</span></button>`);
+    }
+    const nf = (g.fields || []).length;
+    if (nf) {
+        links.push(`<button type="button" class="lrn-glink" data-act="c-gfields">${ic("list-checks")}<span>${esc(T("fieldsLink"))}${SP}(${nf})</span></button>`);
+    }
+    if (links.length) {
+        parts.push(`<div class="lrn-gfoot">${links.join("")}</div>`);
+    }
+    return card("gcard", parts.join(""));
+}
+
+/** The Fields card: head + count, the find box above six, the rows; a row
+ *  opens the full field card in place. `ui`: query, expanded, watchFor. */
+export function fieldsCardHTML(g, ui = {}) {
+    const n = ((g && g.fields) || []).length;
+    const head = cardHead("list-checks", T("gSecFields"), badge(n, "mute"));
+    return card("gfields", `${head}${g ? fieldsListHTML(g, ui) : pendingBody(ui)}`);
+}
+
+/** The Right now card: head + amber count, the numbered list and every
+ *  reason state with Retry. `ui`: loading, error, fallbackNext. */
+export function nowCardHTML(g, ui = {}) {
+    const n = actionable(g).length;
+    const head = cardHead("zap", T("gSecNow"), badge(n, "warn"), "warn");
+    return card("gnow", `${head}${g ? nowListHTML(g, ui) : pendingBody(ui)}`, ui.loading ? "busy" : "");
+}
+
+/** An older guide-family turn (another screen, or not the newest of its
+ *  kind): one quiet line, no buttons. `name` is the screen it was about. */
+export function quietLineHTML(kind, name) {
+    const [icon, label] = KIND_COPY[kind] || KIND_COPY.gcard;
+    const tail = name ? `:${SP}${esc(name)}` : "";
+    return `<div class="lrn-gold">${ic(icon)}<span>${esc(T(label))}${tail}</span></div>`;
+}
+
+/** A guide-family turn is live only while it is about the screen on show AND
+ *  is the newest of its kind (`ctx.live[kind]` holds that turn's id). */
+export function isLiveGuideTurn(turn, ctx = {}) {
+    return !!turn && GUIDE_KINDS.includes(turn.kind)
+        && !!ctx.live && ctx.live[turn.kind] === turn.id
+        && (turn.screen || "") === (ctx.screen || "");
+}
+
+// ============================================================ the opening card
+/** The amber strip: only when something really needs the person. One button —
+ *  that row's own action when there is exactly one row and it has one,
+ *  otherwise "See them" (the Right now card). */
+export function nowStripHTML(g) {
+    const act = actionable(g);
+    if (!g || !act.length) {
+        return "";
+    }
+    const items = (g.right_now || {}).items || [];
+    const first = act[0];
+    const label = fmt(T(act.length === 1 ? "needsYouOne" : "needsYouMany"), { n: act.length });
+    const own = act.length === 1 ? actionButton(first) : null;
+    const btn = own
+        ? `<button type="button" class="lrn-btn sm pri" data-act="c-gact" data-i="${items.indexOf(first)}">${ic(own.icon)}${esc(T(own.label))}</button>`
+        : `<button type="button" class="lrn-btn sm" data-act="c-gnow">${esc(T("seeThem"))}</button>`;
+    return `<div class="lrn-nowstrip" role="status"><span class="lrn-nowic">${ic("zap")}</span>
+        <p><b>${esc(label)}</b><span>${esc(first.text || "")}</span></p>${btn}</div>`;
+}
+
+function bigChoice(icon, title, line, attrs) {
+    return `<button type="button" class="lrn-big" ${attrs}><span class="lrn-bigic">${ic(icon)}</span>
+        <span class="lrn-bigtx"><b>${esc(title)}</b><small>${esc(line)}</small></span><span class="lrn-biggo" aria-hidden="true">${ic("chevron-right")}</span></button>`;
+}
+
+function askChip(icon, label, attrs) {
+    return `<button type="button" class="lrn-ochip" ${attrs}>${ic(icon)}<span>${esc(label)}</span></button>`;
 }
 
 /**
- * The five sections, in order. `ui`:
- *   open        {section: bool}
- *   loading     true while the first answer for this screen is on its way
- *   error       true when the call failed (the reason and a Retry show)
- *   fallbackNext the screen's static next sentence (no live list)
- *   query       the Fields search words; expanded the open field row
- *   offers(key, mode), stations, text(pair), watchFor(card)
+ * The opening card with the Guide on: greeting, the now strip, at most three
+ * big choices, then at most four quiet "Or ask" chips — none repeating a big
+ * choice. "Screen guide" is offered once here (and in the header), never in
+ * a row above the typing box (owner decision D3).
+ *
+ * `ui`:
+ *   first     the person's first name ("" drops "Hi …")
+ *   screen    the screen's name ("" drops "You are on …")
+ *   moved     a later card, after a screen change: no greeting
+ *   suggest   the screen's own questions [{key, label}] (label already in
+ *             the reader's language)
+ *   live      the screen has a live list (whatnext is its Right now)
+ *   canAct    PayAI may act for this person ("What can you do?")
+ *   practise  the screen has something to practise
  */
-export function sectionsHTML(g, ui = {}) {
-    const open = ui.open || {};
-    if (!g) {
-        if (ui.error) {
-            return `<div class="lrn-gsecs">${stateLine("alert-triangle", T("gFailed"), "bad", true)}</div>`;
-        }
-        return `<div class="lrn-gsecs">${stateLine("hourglass", T("gLoading"), "mute")}${skeleton()}</div>`;
+export function openingCardHTML(g, ui = {}) {
+    const hello = [];
+    if (!ui.moved && ui.first) {
+        hello.push(esc(fmt(T("hiName"), { name: ui.first })));
     }
-    // LEARNREV P4 — while a lesson plays, it is the only thing in the Guide:
-    // one rail, its Back / Next / Leave always in view. Leave brings the
-    // five sections back as they were.
-    if (ui.lessonHTML) {
-        return `<div class="lrn-gsecs lrn-gsecs-lesson">${section("understand", true, ui.lessonHTML)}</div>`;
+    if (ui.screen) {
+        hello.push(fmt(esc(T("youAreOn")), { screen: `<em>${esc(ui.screen)}</em>` }));
     }
-    const n = actionable(g).length;
-    const fields = (g.fields || []).length;
-    const out = [
-        section("screen", !!open.screen, screenBody(g)),
-        section("now", !!open.now, nowBody(g, ui), badge(n, "warn")),
-        section("fields", !!open.fields, fieldsBody(g, ui), badge(fields, "mute")),
-        section("tasks", !!open.tasks || !!ui.playing, tasksBody(g, ui)),
-        // LEARNREV P4 — while a lesson plays, its step card IS this section.
-        ui.lessonHTML
-            ? section("understand", true, ui.lessonHTML)
-            : section("understand", !!open.understand, understandBody(g, ui)),
-    ];
-    return `<div class="lrn-gsecs${ui.loading ? " busy" : ""}">${out.join("")}</div>`;
-}
+    const line1 = hello.length ? `<span class="lrn-hello1">${hello.join(SP)}</span>` : "";
+    const head = `<p class="lrn-hello">${line1}<span class="lrn-hello2">${esc(T("howHelp"))}</span></p>`;
+    const strip = nowStripHTML(g);
 
-/** Which section keys the drawer drew, in order (for the tests). */
-export function sectionOrder(html) {
-    return Array.from(String(html).matchAll(/data-sec="([a-z]+)"/g), (m) => m[1])
-        .filter((k, i, all) => all.indexOf(k) === i);
+    const big = [bigChoice("book-open", T("screenGuide"), T("screenGuideSub"), 'data-act="c-guide"')];
+    const nf = ((g && g.fields) || []).length;
+    if (nf) {
+        big.push(bigChoice("list-checks", T("fieldsQ"), fmt(T("fieldsSub"), { n: nf }), 'data-act="c-gfields"'));
+    }
+    const suggest = ui.suggest || [];
+    const firstQ = suggest.find((i) => i.key !== "whatnext") || null;
+    let canDoTaken = false;
+    if (big.length < MAX_BIG && firstQ) {
+        big.push(bigChoice("help-circle", firstQ.label, T("commonQ"),
+            `data-act="c-suggest" data-key="${esc(firstQ.key)}" data-label="${esc(firstQ.label)}"`));
+    } else if (big.length < MAX_BIG && ui.canAct) {
+        canDoTaken = true;
+        big.push(bigChoice("sparkles", T("whatCanYouDo"), T("canDoSub"),
+            `data-act="c-say" data-text="${esc(T("whatCanYouDo"))}"`));
+    }
+
+    // "Or ask": what the old "Not sure what to ask?" offered, minus the big
+    // choice above. The whatnext question goes where Right now is live.
+    const asks = [];
+    for (const i of suggest.filter((x) => !(ui.live && x.key === "whatnext")).slice(0, MAX_ASK)) {
+        if (firstQ && i.key === firstQ.key) {
+            continue;
+        }
+        asks.push(askChip("help-circle", i.label, `data-act="c-suggest" data-key="${esc(i.key)}" data-label="${esc(i.label)}"`));
+    }
+    for (const q of g ? askChips(g) : []) {
+        asks.push(askChip("help-circle", q.text, `data-act="c-say" data-text="${esc(q.text)}"`));
+    }
+    if (ui.canAct && !canDoTaken) {
+        asks.push(askChip("sparkles", T("whatCanYouDo"), `data-act="c-say" data-text="${esc(T("whatCanYouDo"))}"`));
+    }
+    if (ui.practise) {
+        asks.push(askChip("flask", T("letMePractise"), 'data-act="c-practise-here"'));
+    }
+    const shown = asks.slice(0, MAX_ASK);
+    const or = shown.length
+        ? `<div class="lrn-oask"><div class="lrn-olabel">${esc(T("orAsk"))}</div><div class="lrn-ochips">${shown.join("")}</div></div>`
+        : "";
+    return `<div class="lrn-open">${head}${strip}<div class="lrn-bigs">${big.slice(0, MAX_BIG).join("")}</div>${or}</div>`;
 }
 
 // ---------------------------------------------------------------- the card
 /**
  * One field's card — the (i) card beside the column AND the expanded row in
- * the Fields section (one renderer, so the two can never disagree).
+ * the Fields card (one renderer, so the two can never disagree).
  *   opts.footer  draw Open in the Guide (the floating card only)
  *   opts.watch   a scenario step key exists for this field's anchor
  */
@@ -496,7 +662,7 @@ function askName(card) {
     return card.label && !shared ? card.label : card.column;
 }
 
-/** Two questions built from the Guide for the chat's opening chips:
+/** Two questions built from the Guide for the opening card's chips:
  *  "What reads the pay role?" (the field most things read) and "Why does
  *  <first row that needs an answer> need my answer?". Each {text}. */
 export function askChips(g) {
