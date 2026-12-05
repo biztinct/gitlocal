@@ -247,20 +247,21 @@ async function drawerSuite() {
     host.state.ready = true;
     host.state.open = true;
     host.state.screen = "treatment";
-    host.state.gSec = { screen: true, now: true, fields: false, tasks: true, understand: true };
     await host._loadGuide();
-    const before = String(host.guideHTML);
+    // PAYAI CALM P1 — the lesson row lives on the Screen guide card in the
+    // chat (it was the Understand section above it).
+    const before = host._turnHTML(host._pushCard("gcard"), {});
     check(before.includes('data-act="c-lpstart"') && before.includes(runtime.esc(T("lpStart"))),
-          "Understand offers Start the lesson");
+          "the Screen guide card offers Start the lesson");
     const btn = { dataset: { act: "c-lpstart" }, closest: () => null };
     host.onClick({ target: { closest: (sel) => (sel === "[data-act]" ? btn : null) }, preventDefault: noop });
     await new Promise((r) => setTimeout(r, 0));
     check(host.state.lp && host.state.lp.station === "treatment" && host.state.lp.index === 0,
           "the lesson starts at step 1 in the panel");
-    check(JSON.stringify(host.state.gSec) === JSON.stringify(host._lpSections()), "only Understand stays open");
-    const html = String(host.guideHTML);
+    check(host.lpFront && !host.lpPaused && !host.stripShown, "the lesson is in front: it takes the drawer's body, no strip");
+    const html = String(host.lpPaneHTML);
     check(html.includes('data-lp="1"') && html.includes(runtime.esc(text(playable[0].title))),
-          "the step card replaces the Understand body");
+          "the step card is the lesson pane");
     const rec = calls.find((c) => c.model === "learn.progress" && c.method === "record");
     check(rec && rec.args[0] === "treatment" && rec.args[1].state === "in_progress",
           "progress: in_progress on learn.progress", JSON.stringify(rec));
@@ -275,7 +276,7 @@ async function drawerSuite() {
     const sent = calls.filter((c) => c.model === "learn.guide" && c.method === "rpc_feedback");
     check(sent.length === 1 && sent[0].args[1] === ref && sent[0].args[2] === false,
           "a thumbs-down sends one rating row with the step reference", JSON.stringify(sent));
-    const rated = String(host.guideHTML);
+    const rated = String(host.lpPaneHTML);
     check(rated.includes("lrn-fbthanks") && rated.includes(" disabled") && /lrn-fbbtn on"[^>]*data-v="down"/.test(rated),
           "… the card thanks the reader and keeps the choice");
     host.onClick({ target: { closest: (sel) => (sel === "[data-act]" ? rate : null) }, preventDefault: noop });
@@ -285,17 +286,36 @@ async function drawerSuite() {
     check(calls.some((c) => c.method === "record" && c.args[1].step_index === 1), "… and records the step");
     host._lpBack();
     check(host.state.lp.index === 0, "Back returns to step 1");
+    // PAYAI CALM P1 — "Ask a question" pauses the lesson behind the chat;
+    // Continue returns to the same step.
+    check(COACH_ACTIONS.has("c-lpask") && COACH_ACTIONS.has("c-lpresume"), "declared actions c-lpask, c-lpresume");
+    host._lpNext();
+    const ask = { dataset: { act: "c-lpask" }, closest: () => null };
+    host.onClick({ target: { closest: (sel) => (sel === "[data-act]" ? ask : null) }, preventDefault: noop });
+    check(host.lpPaused && !host.lpFront && host.state.lp.index === 1, "Ask a question: the chat comes back, the lesson waits at step 2");
+    const strip = String(host.stripHTML);
+    check(host.stripShown && strip.includes(runtime.esc(T("lessonPaused"))) && strip.includes('data-act="c-lpresume"')
+          && strip.includes(`${runtime.esc(T("step"))} 2 ${runtime.esc(T("of"))} ${playable.length}`),
+          "… the strip says Lesson paused · Step 2 of N, with Continue", strip);
+    const keyEv = { key: "ArrowRight", target: { tagName: "DIV" }, preventDefault: noop, stopPropagation: noop };
+    host._onKey(keyEv);
+    check(host.state.lp.index === 1, "… the arrows do not move a paused lesson");
+    const cont = { dataset: { act: "c-lpresume" }, closest: () => null };
+    host.onClick({ target: { closest: (sel) => (sel === "[data-act]" ? cont : null) }, preventDefault: noop });
+    check(host.lpFront && host.state.lp.index === 1, "Continue: the same step, in front again");
+    host._lpBack();
     while (!host.state.lp.quiz) { host._lpNext(); }
-    const qhtml = String(host.guideHTML);
+    const qhtml = String(host.lpPaneHTML);
     check(qhtml.includes('data-act="c-lpans"'), "past the last step: the quiz plays in the panel");
     const right = (lesson.quizzes[0].options || []).findIndex((o) => o.correct);
     host._lpAnswer(right);
     host._lpFinish();
-    check(host.state.lp.done && String(host.guideHTML).includes(runtime.esc(T("lpDone"))), "a right answer, Finish: Lesson done");
+    check(host.state.lp.done && String(host.lpPaneHTML).includes(runtime.esc(T("lpDone"))), "a right answer, Finish: Lesson done");
     check(calls.some((c) => c.method === "record" && c.args[1].state === "done" && c.args[1].completed_at),
           "… progress done, with completed_at");
     host._lpExit();
-    check(host.state.lp === null && host.state.gSec.screen === true, "Leave restores the sections as they were");
+    check(host.state.lp === null && !host.lpFront && !host.lpPaused && !host.stripShown,
+          "Leave returns to the chat (no lesson pane, no strip)");
     // a practice-copy step hands over to the Journey, at that step
     const opened = [];
     const st2 = clone(CONTENT.stations).find((s) => s.key === "treatment");

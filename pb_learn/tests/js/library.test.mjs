@@ -8,7 +8,8 @@
  *       doors, none of the retired page words; the one search ("pay role"
  *       lands on the field card first, Vietnamese finds "vai trò", an empty
  *       search offers Ask PayAI); the real journey.js renders it; the drawer:
- *       openHelper({guide}), "Guide · <screen>", the fold on a sent message.
+ *       openHelper({guide}) — PAYAI CALM P1: as a card in the chat, the
+ *       header always "PayAI" with the place chip, and no fold any more.
  *
  * Run: node pb_learn/tests/js/library.test.mjs   (exit 1 on failure)
  */
@@ -363,7 +364,7 @@ async function journeySuite() {
 
 /* ============================================================ the drawer */
 async function drawerSuite() {
-    console.log("T1 the drawer: guide option, header, fold");
+    console.log("T1 the drawer: guide option, header (PAYAI CALM P1: no fold)");
     pb.services.orm = {
         call: async (model, method) => (model === "learn.guide" && method === "rpc_guide" ? clone(GUIDE) : null),
     };
@@ -385,50 +386,42 @@ async function drawerSuite() {
     host.state.screen = "treatment";
     host.state.dock = "float";
     await host._loadGuide();
+    // PAYAI CALM P1 — the Library / ⌘K doors land on a CARD in the chat (no
+    // PayAI chat in this harness: the guide-only stream takes it at once).
     host.openHelper({ guide: { screen: "treatment", section: "fields", field: "pay_role" } });
-    check(host.state.open && host.state.gSec.fields === true && host.state.gField === "pay_role",
-          "openHelper({guide}) opens the drawer, Fields expanded, the Pay role row open");
+    const fieldsTurn = host.state.turns[host.state.turns.length - 1];
+    check(host.state.open && fieldsTurn && fieldsTurn.kind === "gfields" && host.state.gField === "pay_role",
+          "openHelper({guide}) opens the drawer on the Fields card, the Pay role row open");
     check(host.state.dock === "dock", "… docked at 1440 px");
-    check(String(host.guideHTML).includes('class="lrn-gfield open" data-field="pay_role"'), "… the row is drawn open");
+    check(String(host.turnMarkup(fieldsTurn)).includes('class="lrn-gfield open" data-field="pay_role"'), "… the row is drawn open");
     host.openHelper({ guide: { screen: "treatment", section: "this" } });
-    check(host.state.gSec.screen === true, "section \"this\" opens This screen");
+    check(host.state.turns[host.state.turns.length - 1].kind === "gcard", "section \"this\" drops the Screen guide card");
     host.openHelper({ guide: { screen: "payruns", section: "screen" } });
     check(host._pendingGuide && host._pendingGuide.screen === "payruns",
           "a Guide for a screen not grounded yet waits for it");
+    const n = host.state.turns.length;
     host._ground("payruns");
-    check(!host._pendingGuide && host.state.gSec.screen === true, "… and is applied once the screen is grounded");
+    const last = host.state.turns[host.state.turns.length - 1];
+    check(!host._pendingGuide && host.state.turns.length === n + 1 && last.kind === "gcard" && last.screen === "payruns",
+          "… and is applied once the screen is grounded");
+    check(!String(host.turnMarkup(fieldsTurn)).includes("lrn-gfield"),
+          "… the treatment cards are now one quiet line (another screen)");
     host.state.screen = "treatment";
     host.state.gKey = "";
     await host._loadGuide();
-    // S8a
-    const name = runtime.tx(CONTENT.screens.find((s) => s.key === "treatment").name);
-    check(host.headTitle === lib.fmt(T("gHead"), { screen: name }) && host.headTitle === "Guide · Component treatment",
-          "the header reads \"Guide · Component treatment\"", host.headTitle);
-    host.bundle.guide = false;
-    check(host.headTitle === T("coachName"), "switch off: the helper's own name");
-    host.bundle.guide = true;
-    // S8b
-    host._sentThisOpen = false;
-    host.state.gFolded = false;
+    // S1 (was LEARNREV P3 S8a "Guide · Component treatment"): the title is
+    // always the helper's name; the place chip says where you are.
+    check(host.coachName === T("coachName") && host.shortPlace === runtime.tx(CONTENT.screens.find((x) => x.key === "treatment").name),
+          "the header reads PayAI, and the place chip names the screen", host.shortPlace);
+    check(!("headTitle" in host) && !("headHint" in host), "no \"Guide · …\" title any more");
+    // S2 (was LEARNREV P3 S8b, the fold): a sent message changes nothing in
+    // the Guide — there is nothing above the chat to fold.
+    const before = JSON.stringify(host.state);
     host.helper.guideArgs();
-    check(host.state.gFolded === true, "a sent message folds the Guide to its titles");
-    const folded = String(host.guideHTML);
-    check(folded.includes('data-act="c-gshow"') && !folded.includes('lrn-gsec open'),
-          "… titles only, with a Show the Guide link");
-    check(COACH_ACTIONS.has("c-gshow"), "c-gshow is a declared action");
-    host._showGuide();
-    check(host.state.gFolded === false && store.get("pbLearnGuideShow").includes("treatment"),
-          "Show the Guide re-expands and is remembered for this screen");
-    host._sentThisOpen = false;
-    host.helper.guideArgs();
-    check(host.state.gFolded === false, "… so the next message on this screen does not fold it");
-    host.state.screen = "payruns";
-    host._sentThisOpen = false;
-    host.helper.guideArgs();
-    check(host.state.gFolded === true, "… another screen still folds");
-    host.helper.guideArgs();
-    host._toggleSection("now");
-    check(host.state.gFolded === false && host.state.gSec.now === true, "a title pressed while folded opens that section");
+    check(JSON.stringify(host.state) === before && !("gFolded" in host.state) && !COACH_ACTIONS.has("c-gshow"),
+          "a sent message folds nothing; no fold state, no Show the Guide");
+    check(store.get("pbLearnGuideShow") === undefined && store.get("pbLearnGuideSec") === undefined,
+          "no per-screen keep-open or section memory is written");
     host.bundle.guide = false;
     host.state.open = false;
     host._queue = [];

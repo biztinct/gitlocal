@@ -59,3 +59,5 @@ from . import test_learnrev_p5_s3c
 from . import test_learnrev_p5_s3d
 # LEARNREV P5b — thumbs on every step, every lesson in the four lines.
 from . import test_learnrev_p5b
+# PAYAI CALM P1 — one calm chat: the header, no Guide panel, the cards.
+from . import test_payaicalm_p1
