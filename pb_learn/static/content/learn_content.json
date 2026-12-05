@@ -94,8 +94,8 @@
       "vi": "Trả lời câu hỏi về số liệu lương của bạn."
     },
     "capExplain": {
-      "en": "Explain this screen: what it is for and what its numbers mean.",
-      "vi": "Giải thích màn hình này: dùng để làm gì và các con số có nghĩa gì."
+      "en": "Screen guide: what this screen is for and what its numbers mean.",
+      "vi": "Hướng dẫn: màn hình này để làm gì và các con số có nghĩa gì."
     },
     "capPractise": {
       "en": "Open a safe practice copy, so you can try a task first.",
@@ -292,6 +292,10 @@
     "doOrHow": {
       "en": "Do you want me to do it, or see how it works?",
       "vi": "Bạn muốn tôi làm luôn, hay xem cách làm?"
+    },
+    "earlierN": {
+      "en": "Earlier · {n} answers",
+      "vi": "Trước đó · {n} câu trả lời"
     },
     "employees": {
       "en": "employees",
@@ -586,8 +590,8 @@
       "vi": "Xem hướng dẫn màn hình"
     },
     "gOpenInGuide": {
-      "en": "Open in the Guide",
-      "vi": "Mở trong Hướng dẫn"
+      "en": "See all fields in PayAI",
+      "vi": "Xem tất cả trường trong PayAI"
     },
     "gOpenRun": {
       "en": "Open run",
@@ -688,6 +692,10 @@
     "hiName": {
       "en": "Hi {name}.",
       "vi": "Chào {name}."
+    },
+    "hiNoName": {
+      "en": "Hi.",
+      "vi": "Xin chào."
     },
     "honestAct": {
       "en": "Ask me anything, or ask me to do something. I always show you the plan first, and nothing changes until you tap Do it.",
@@ -1284,6 +1292,10 @@
     "motionOn": {
       "en": "Motion on",
       "vi": "Bật chuyển động"
+    },
+    "movedTo": {
+      "en": "You moved to {screen}",
+      "vi": "Bạn đã chuyển sang {screen}"
     },
     "msDoneB": {
       "en": "Next come the government reports for the month.",
@@ -1909,6 +1921,10 @@
       "en": "Suggested for this screen",
       "vi": "Gợi ý cho màn hình này"
     },
+    "suggestedQs": {
+      "en": "Suggested questions",
+      "vi": "Câu hỏi gợi ý"
+    },
     "swCollectBody": {
       "en": "Keeps questions for 180 days so we can see what the lessons miss. Each person also agrees in PayAI. Names and amounts are removed first.",
       "vi": "Lưu câu hỏi trong 180 ngày để biết bài học còn thiếu gì. Mỗi người cũng phải đồng ý trong PayAI. Tên riêng và số tiền được loại bỏ trước."
@@ -1930,12 +1946,12 @@
       "vi": "Câu trả lời soạn từ tài liệu hướng dẫn"
     },
     "swGuideBody": {
-      "en": "Adds the Guide to PayAI: what each screen is for and what needs you right now. Each column gets an (i) that explains it.",
-      "vi": "Thêm phần Hướng dẫn vào PayAI: mỗi màn hình để làm gì và việc gì đang cần bạn. Mỗi cột có một nút (i) giải thích cột đó."
+      "en": "Adds the Screen guide button to PayAI: what each screen is for, and what needs you right now. Each column also gets an (i) that explains it.",
+      "vi": "Thêm nút Hướng dẫn vào PayAI: mỗi màn hình để làm gì, và việc gì đang cần bạn. Mỗi cột cũng có một nút (i) giải thích cột đó."
     },
     "swGuideTitle": {
-      "en": "Guide panel and field cards",
-      "vi": "Bảng hướng dẫn và thẻ trường"
+      "en": "Screen guide and field cards",
+      "vi": "Hướng dẫn màn hình và thẻ trường"
     },
     "swMotionBody": {
       "en": "Lessons, walkthroughs and PayAI move less on this device. Your system's own setting is always respected.",
@@ -13463,8 +13479,8 @@
             "vi": "Nút PayAI ở góc dưới bên phải."
           },
           "means": {
-            "en": "It opens PayAI on any screen, and so does the ? key. It knows which page and tab you are on.",
-            "vi": "Nó mở PayAI trên bất kỳ màn hình nào, phím ? cũng vậy. Nó biết bạn đang ở trang và tab nào."
+            "en": "It opens PayAI on any screen, and so does the ? key. It knows which page and tab you are on. The Screen guide button at the top of PayAI says what the screen is for.",
+            "vi": "Nó mở PayAI trên bất kỳ màn hình nào, phím ? cũng vậy. Nó biết bạn đang ở trang và tab nào. Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
           },
           "modes": [
             "watch"
@@ -32148,8 +32164,8 @@
                 "vi": "Nút PayAI ở góc dưới bên phải."
               },
               "means": {
-                "en": "It opens PayAI on any screen. It knows which page and tab you are on.",
-                "vi": "Nó mở PayAI trên bất kỳ màn hình nào. Nó biết bạn đang ở trang và tab nào."
+                "en": "It opens PayAI on any screen. It knows which page and tab you are on. The Screen guide button at the top of PayAI says what the screen is for.",
+                "vi": "Nó mở PayAI trên bất kỳ màn hình nào. Nó biết bạn đang ở trang và tab nào. Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -44544,5 +44560,5 @@
       }
     }
   ],
-  "version": "474fdbc5ea8d"
+  "version": "86d24bfb9be2"
 }

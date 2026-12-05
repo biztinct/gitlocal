@@ -388,7 +388,7 @@ const I18N = {
     doOrHow: "Do you want me to do it, or see how it works?",
     watchOnlyNote: "This one can be watched, not practised.",
     capTitle: "What I can do here",
-    capExplain: "Explain this screen: what it is for and what its numbers mean.",
+    capExplain: "Screen guide: what this screen is for and what its numbers mean.",
     capAnswer: "Answer how-to questions from the guide.",
     capData: "Answer questions about your pay figures.",
     capAct: "Prepare work for you. I show you the plan first, and nothing changes until you tap Do it.",
@@ -626,14 +626,14 @@ const I18N = {
     gUsedBy: "Used by",
     gAndMore: "and {n} more",
     gIfChanged: "If you change it",
-    gOpenInGuide: "Open in the Guide",
+    gOpenInGuide: "See all fields in PayAI",
     gWatchField: "Watch this field",
     gHelpful: "Was this helpful?",
     gHelpfulYes: "Yes, this helped",
     gHelpfulNo: "No, this did not help",
     gThanks: "Thanks, noted.",
-    swGuideTitle: "Guide panel and field cards",
-    swGuideBody: "Adds the Guide to PayAI: what each screen is for and what needs you right now. Each column gets an (i) that explains it.",
+    swGuideTitle: "Screen guide and field cards",
+    swGuideBody: "Adds the Screen guide button to PayAI: what each screen is for, and what needs you right now. Each column also gets an (i) that explains it.",
     /* -- PAYAI CALM P1: one calm chat. The header's "Screen guide" pill,
        the opening card (greeting, the amber strip, three big choices, "Or
        ask"), the guide cards' parts and links, the lesson pause. -- */
@@ -656,6 +656,13 @@ const I18N = {
     askQuestion: "Ask a question",
     lessonPaused: "Lesson paused",
     language: "Language",
+    /* -- PAYAI CALM P2: the calm details. The "Earlier" fold over history
+       rows, the suggestion row above the typing box, the block after a
+       screen change, the greeting without a name. -- */
+    earlierN: "Earlier · {n} answers",
+    suggestedQs: "Suggested questions",
+    movedTo: "You moved to {screen}",
+    hiNoName: "Hi.",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
        retired by PAYAI CALM P1.) -- */
@@ -996,7 +1003,7 @@ const I18N = {
     doOrHow: "Bạn muốn tôi làm luôn, hay xem cách làm?",
     watchOnlyNote: "Phần này chỉ xem được, chưa thực hành được.",
     capTitle: "Những gì tôi làm được ở đây",
-    capExplain: "Giải thích màn hình này: dùng để làm gì và các con số có nghĩa gì.",
+    capExplain: "Hướng dẫn: màn hình này để làm gì và các con số có nghĩa gì.",
     capAnswer: "Trả lời câu hỏi cách làm, theo tài liệu hướng dẫn.",
     capData: "Trả lời câu hỏi về số liệu lương của bạn.",
     capAct: "Chuẩn bị công việc cho bạn. Tôi cho bạn xem kế hoạch trước, và không có gì thay đổi cho tới khi bạn bấm Thực hiện.",
@@ -1207,14 +1214,14 @@ const I18N = {
     gUsedBy: "Được dùng ở",
     gAndMore: "và {n} chỗ khác",
     gIfChanged: "Nếu bạn thay đổi",
-    gOpenInGuide: "Mở trong Hướng dẫn",
+    gOpenInGuide: "Xem tất cả trường trong PayAI",
     gWatchField: "Xem trường này",
     gHelpful: "Thông tin này có hữu ích không?",
     gHelpfulYes: "Có, thông tin này hữu ích",
     gHelpfulNo: "Không, thông tin này chưa hữu ích",
     gThanks: "Cảm ơn, đã ghi nhận.",
-    swGuideTitle: "Bảng hướng dẫn và thẻ trường",
-    swGuideBody: "Thêm phần Hướng dẫn vào PayAI: mỗi màn hình để làm gì và việc gì đang cần bạn. Mỗi cột có một nút (i) giải thích cột đó.",
+    swGuideTitle: "Hướng dẫn màn hình và thẻ trường",
+    swGuideBody: "Thêm nút Hướng dẫn vào PayAI: mỗi màn hình để làm gì, và việc gì đang cần bạn. Mỗi cột cũng có một nút (i) giải thích cột đó.",
     /* -- PAYAI CALM P1: one calm chat ------------------------------------- */
     screenGuide: "Hướng dẫn",
     screenGuideSub: "Màn hình này để làm gì, và cách dùng",
@@ -1235,6 +1242,11 @@ const I18N = {
     askQuestion: "Đặt câu hỏi",
     lessonPaused: "Bài học đang tạm dừng",
     language: "Ngôn ngữ",
+    /* -- PAYAI CALM P2: the calm details ---------------------------------- */
+    earlierN: "Trước đó · {n} câu trả lời",
+    suggestedQs: "Câu hỏi gợi ý",
+    movedTo: "Bạn đã chuyển sang {screen}",
+    hiNoName: "Xin chào.",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
        retired by PAYAI CALM P1.) -- */
@@ -4616,8 +4628,9 @@ const LESSONS = {
         kicker: B("How to get help", "Cách nhờ trợ giúp"),
         title: B("PayAI is on every screen", "PayAI có trên mọi màn hình"),
         look: B("The PayAI button in the bottom-right corner.", "Nút PayAI ở góc dưới bên phải."),
-        means: B("It opens PayAI on any screen. It knows which page and tab you are on.",
-                 "Nó mở PayAI trên bất kỳ màn hình nào. Nó biết bạn đang ở trang và tab nào."),
+        /* PAYAI CALM P2 — one sentence teaching the Screen guide button. */
+        means: B("It opens PayAI on any screen. It knows which page and tab you are on. The Screen guide button at the top of PayAI says what the screen is for.",
+                 "Nó mở PayAI trên bất kỳ màn hình nào. Nó biết bạn đang ở trang và tab nào. Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."),
         affects: B("It answers questions about this screen, and opens a safe practice copy when you want to try a task first.",
                    "Nó trả lời câu hỏi về màn hình này, và mở một bản thực hành an toàn khi bạn muốn thử một việc trước."),
         tip: B("Type, or speak if your company has turned voice on. It never invents a rate.",
@@ -13835,8 +13848,9 @@ const SCENARIOS = [
              this step plays on every database (handover §10). */
           title: B("And PayAI is always one press away", "Và PayAI luôn chỉ cách một lần bấm"),
           look: B("The PayAI button in the bottom-right corner.", "Nút PayAI ở góc dưới bên phải."),
-          means: B("It opens PayAI on any screen, and so does the ? key. It knows which page and tab you are on.",
-                   "Nó mở PayAI trên bất kỳ màn hình nào, phím ? cũng vậy. Nó biết bạn đang ở trang và tab nào."),
+          /* PAYAI CALM P2 — one sentence teaching the Screen guide button. */
+          means: B("It opens PayAI on any screen, and so does the ? key. It knows which page and tab you are on. The Screen guide button at the top of PayAI says what the screen is for.",
+                   "Nó mở PayAI trên bất kỳ màn hình nào, phím ? cũng vậy. Nó biết bạn đang ở trang và tab nào. Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."),
           affects: B("It answers questions about this screen, and opens a safe practice copy when you want to try a task first.",
                      "Nó trả lời câu hỏi về màn hình này, và mở một bản thực hành an toàn khi bạn muốn thử một việc trước."),
           tip: B("Type, or speak if your company has turned voice on. That is the tour.",
