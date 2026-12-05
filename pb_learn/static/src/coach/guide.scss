@@ -1114,3 +1114,143 @@ body.lrn-pspot-flip:not(.lrn-docked) .lrn-drawer { right: auto; left: 22px; }
     .lrn-pspot-hole, .lrn-lp-meter i { transition: none; }
 }
 .lrn-still .lrn-lp { animation: none; }
+
+// ============================================================ PAYAI CALM P2
+// The calm details. Same family as the P1 cards: white, 1 px #E4E1F2, quiet
+// grey words, indigo #5A4BB0 on hover only. No gradients, no shadows stacked.
+
+// -- S1 "Earlier · N answers": one centred quiet pill; open, the rows under it
+.lrn-efold {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    min-width: 0;
+    animation: lrn-g-in .16s ease-out;
+}
+.lrn-earlier {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #F4F5FB;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6B6787;
+    cursor: pointer;
+    transition: color .16s, background .16s;
+
+    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; }
+    &:hover { color: #5A4BB0; background: #EDEAF8; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
+}
+.lrn-eold {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+}
+.lrn-erow { min-width: 0; }
+.lrn-erow.open {
+    padding: 0 0 10px;
+    border: 1px solid #E4E1F2;
+    border-radius: 12px;
+    background: var(--vuf-surface, #fff);
+
+    .lrn-tmore { margin: 0 12px; }
+}
+.lrn-ebtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    color: #6B6787;
+    text-align: left;
+    cursor: pointer;
+    transition: background .16s, color .16s;
+
+    .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; color: #8A86A3; }
+    > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    i { flex: 0 0 auto; margin-left: auto; font-style: normal; font-size: 11.5px; color: #A29FB8; }
+    &:hover { background: #F4F5FB; color: #241F52; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: -2px; }
+    &.off { cursor: default; }
+    &.off:hover { background: transparent; color: #6B6787; }
+}
+.lrn-erow.open .lrn-ebtn { color: #241F52; }
+
+// -- S2 the suggestion row: one line, scrolls sideways, fades at the right
+// edge only where there is more to see (the end spacer sits under the fade).
+.lrn-srow {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 8px 12px 0;
+    border-top: 1px solid #E4E1F2;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    background: var(--vuf-surface, #fff);
+    animation: lrn-g-in .16s ease-out;
+
+    &::-webkit-scrollbar { display: none; }
+    &::after { content: ""; flex: 0 0 22px; }
+}
+.lrn-schip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    padding: 5px 11px;
+    border: 1px solid #E4E1F2;
+    border-radius: 999px;
+    background: var(--vuf-surface, #fff);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #241F52;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .16s, background .16s, color .16s;
+
+    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; color: #8A86A3; }
+    &:hover { border-color: #5A4BB0; background: #EDEAF8; color: #5A4BB0; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: -2px; }
+}
+// The composer under the row loses its own top line: the row and the box read
+// as one footer.
+.lrn-srow + .payai-embed-input,
+.lrn-srow + .lrn-composer { border-top: 0; }
+.payai-embed:has(.lrn-srow) .payai-jump { bottom: 122px; }
+
+// -- S3 after a screen change: "You moved to …", then a compact block
+.lrn-moved {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+
+    > * { min-width: 0; }
+}
+.lrn-mhead span { white-space: normal; text-align: center; }
+.lrn-mchips .lrn-ochip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+    .lrn-efold, .lrn-srow { animation: none; }
+    .lrn-earlier, .lrn-ebtn, .lrn-schip { transition: none; }
+}
+.lrn-still .lrn-efold, .lrn-still .lrn-srow { animation: none; }

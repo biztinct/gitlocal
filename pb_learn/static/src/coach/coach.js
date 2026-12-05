@@ -73,9 +73,10 @@ import { canOpen, hubScreenOf, openLearn, openScreen, reachable, resolveLensReac
    `guideCardHTML` / `fieldsCardHTML` / `nowCardHTML`), and the opening card
    says where you are, what needs you, and offers three big choices. */
 import { openHub } from "@pb_hub/js/hub_nav";
-import { dropAccess, fieldMatches, fieldsCardHTML, fmt, guideCardHTML,
-         hasProvider, isLiveGuideTurn, nowCardHTML, openingCardHTML, playingRow,
-         quietLineHTML, runAction } from "./guide_panel";
+import { dropAccess, earlierGroups, earlierHTML, fieldMatches, fieldsCardHTML, fmt,
+         givenName, guideCardHTML, hasProvider, isLiveGuideTurn,
+         movedCardHTML, nowCardHTML, openingCardHTML, playingRow, quietLineHTML, rowFits, runAction,
+         suggestRowHTML } from "./guide_panel";
 import { InfoLayer, closeFieldCard, fieldCardOpen, markFeedback, openFieldCard }
     from "./field_info";
 
@@ -171,6 +172,9 @@ export const COACH_ACTIONS = new Set([
     // (PAYAI CALM P1: in the status strip under the header): the
     // walkthrough's own Leave, nothing else.
     "c-scstop",
+    // PAYAI CALM P2 (S1) — the "Earlier · N answers" pill over the history
+    // rows: opens and folds them in place. A read; nothing is written.
+    "c-earlier",
 ]);
 
 /* LEARNREV P4 — the hand-over to the practice copy: which lesson the panel
@@ -324,6 +328,12 @@ export class CoachHost extends Component {
             // chat is in front, the lesson waits at its step ("Lesson
             // paused" strip, Continue).
             lpAsk: false,
+            // PAYAI CALM P2 (S1) — the "Earlier · N answers" fold is open.
+            // For this drawer session only: closing the drawer folds it.
+            earlierOpen: false,
+            // PAYAI CALM P2 (S2) — the guide-only stream has room for the
+            // suggestion row (measured, `_measureRow`).
+            rowRoom: true,
         });
         this._lpSeq = 0;
         // LEARNREV P3 — a Guide asked for by the Library / ⌘K that waits for
@@ -608,6 +618,11 @@ export class CoachHost extends Component {
                 this._gQuery = "";
                 this._loadGuide();
             }
+            // PAYAI CALM P2 (S3) — the guide-only stream marks the move the
+            // way the PayAI chat does (`_noteScreen` there).
+            if (!this.chat) {
+                this._noteScreenLocal();
+            }
         }
         // LEARNREV P3 — the Library asked for this screen's Guide before the
         // screen was grounded: apply it now, over the remembered sections.
@@ -697,7 +712,14 @@ export class CoachHost extends Component {
         this.state.open = !this.state.open;
         this.state.moment = null;
         this.menu.close();
+        if (!this.state.open) {
+            // PAYAI CALM P2 (S1) — the Earlier fold is per drawer session.
+            this.state.earlierOpen = false;
+        }
         if (this.state.open) {
+            if (!this.chat) {
+                setTimeout(() => this._measureRow(), 120);
+            }
             this._log("coach_open");
             // LEARNREV P2 — "Right now" is read afresh on every open.
             this._loadGuide({ refresh: true });
@@ -1011,10 +1033,19 @@ export class CoachHost extends Component {
             T: (key, lang) => this._inLang(lang, () => T(key)),
             text: (pair, lang) => this._inLang(lang, () => tx(pair)),
             screen: () => this.state.screen,
-            screenLabelPair: () => ({
-                en: this._inLang("en", () => this.screenLabel),
-                vi: this._inLang("vi", () => this.screenLabel),
-            }),
+            screenLabelPair: () => this._labelPair(),
+            // PAYAI CALM P2 — S1 the Earlier fold over the chat's messages
+            // ({head, ids, html} or null), S2 the suggestion row above its
+            // typing box (Markup, or null when there is none).
+            earlierFold: (turns, lang) => {
+                const f = this._inLang(lang, () => this._earlier(turns));
+                return f ? Object.assign(f, { html: markup(f.html) }) : null;
+            },
+            suggestRowHTML: (lang, opts) => {
+                const html = this._inLang(lang, () => this._rowHTML(opts || {}));
+                return html ? markup(html) : null;
+            },
+            rowFits: (streamPx, rowPx) => rowFits(streamPx, rowPx),
             covered: () => this.covered,
             canExplain: () => this.covered,
             answerHTML: (answer, lang, opts) =>
@@ -1248,6 +1279,124 @@ export class CoachHost extends Component {
         }
     }
 
+    // ------------------------------------------- PAYAI CALM P2 — the calm details
+    /** S1 — the Earlier fold over a stream's turns (either stream: the chat
+     *  hands its messages in). Null when fewer than two history rows lead
+     *  the stream. `html` is the pill (and, open, the rows). */
+    _earlier(turns) {
+        const group = earlierGroups(turns, { open: this.state.earlierOpen });
+        this._earlierIds = group ? group.ids : [];
+        if (!group) {
+            return null;
+        }
+        const html = earlierHTML(group, turns, {
+            lang: RT.lang,
+            line: (t) => this._markerLine(t),
+            again: (t) => this._canAgain(t),
+            answerHTML: (answer, opts) => this._answerHTML(answer, opts || {}),
+        });
+        return { head: group.head, ids: group.ids, open: group.open, html };
+    }
+
+    /** The pill: open the rows, or fold them — folding also puts away any
+     *  answer drawn under a row (an open answer would keep the group open). */
+    _toggleEarlier() {
+        const open = !this.state.earlierOpen
+            && !(this._earlierIds || []).some((id) => (this._findTurn(id) || {}).expanded);
+        if (!open) {
+            for (const id of this._earlierIds || []) {
+                const t = this._findTurn(id);
+                if (t && t.expanded) {
+                    t.expanded = null;
+                }
+            }
+        }
+        this.state.earlierOpen = open;
+    }
+
+    /** S2 — the suggestion row above the typing box. `opts` comes from the
+     *  stream that draws it: asked (the person sent something on this
+     *  screen), last (what they last asked), canAct, recording, roomy. */
+    _rowHTML(opts = {}) {
+        if (!this.state.ready) {
+            return "";
+        }
+        return suggestRowHTML({
+            asked: !!opts.asked,
+            last: opts.last || "",
+            suggest: this._suggestList(),
+            canAct: !!opts.canAct,
+            lesson: this.lpFront,
+            recording: !!opts.recording,
+            roomy: opts.roomy !== false,
+        });
+    }
+
+    /** The guide-only stream's Earlier fold, as one stable Markup (C1). */
+    get foldLocal() {
+        void this.state.lang;
+        const f = this._earlier(this.state.turns);
+        return f ? Object.assign(f, { html: this._stable("earlier", f.html) }) : null;
+    }
+
+    /** The guide-only stream's suggestion row ("" = none). */
+    get rowLocal() {
+        void this.state.lang;
+        const screen = this.state.screen || "";
+        const mine = this.state.turns.filter((t) => t.kind === "person");
+        const html = this._rowHTML({
+            asked: mine.some((t) => (t.screen || "") === screen),
+            last: mine.length ? mine[mine.length - 1].text : "",
+            roomy: this.state.rowRoom,
+        });
+        return html ? this._stable("srow", html) : "";
+    }
+
+    /** The screen's place in both languages (a divider keeps its own). */
+    _labelPair() {
+        return { en: this._inLang("en", () => this.screenLabel), vi: this._inLang("vi", () => this.screenLabel) };
+    }
+
+    /** S3 — the guide-only stream's twin of the chat's `_noteScreen`: the
+     *  screen changed while the conversation has turns → ONE live "You moved
+     *  to …" block at the foot. Moving again before anything is said moves
+     *  that block; an older live block (something came after it) becomes
+     *  its one-line divider. */
+    _noteScreenLocal() {
+        const turns = this.state.turns;
+        if (!turns.length || !this.state.ready) {
+            return;
+        }
+        const last = turns[turns.length - 1];
+        if (last.kind === "context" && last.live) {
+            last.screen = this.state.screen;
+            last.label = this._labelPair();
+            return;
+        }
+        const lastScreen = [...turns].reverse().find((t) => t.screen !== undefined);
+        if (lastScreen && (lastScreen.screen || "") === (this.state.screen || "")) {
+            return;
+        }
+        for (const t of turns) {
+            if (t.kind === "context" && t.live) {
+                t.live = false;
+            }
+        }
+        turns.push({ id: this._turnId(), kind: "context", live: true, screen: this.state.screen,
+                     label: this._labelPair() });
+        this._scrollFallback();
+    }
+
+    /** Sending collapses the live block to its divider ("On: …"). */
+    _collapseLocal() {
+        for (const t of this.state.turns) {
+            if (t.kind === "context" && t.live) {
+                t.live = false;
+                t.label = this._labelPair();
+            }
+        }
+    }
+
     _clearConversation() {
         if (this._api) {
             this._api.clear();
@@ -1313,6 +1462,26 @@ export class CoachHost extends Component {
         root.style.setProperty("--lrn-vvh", `${Math.round(vv.height)}px`);
         const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         root.style.setProperty("--lrn-kb", `${kb}px`);
+        // PAYAI CALM P2 (S2) — the keyboard came or went: does the suggestion
+        // row still leave the stream its room? (The chat measures its own.)
+        if (this.state.open && !this.chat) {
+            setTimeout(() => this._measureRow(), 30);
+        }
+    }
+
+    /** PAYAI CALM P2 (S2) — the guide-only stream's suggestion row is drawn
+     *  only while the stream keeps at least MIN_STREAM_PX with the row in
+     *  place. Measured, never guessed (`rowFits`). */
+    _measureRow() {
+        const body = document.querySelector(".lrn-drawer .lrn-stream");
+        if (!body) {
+            return;
+        }
+        const row = document.querySelector(".lrn-drawer .lrn-srow");
+        const room = rowFits(body.clientHeight, row ? row.offsetHeight : 0);
+        if (room !== this.state.rowRoom) {
+            this.state.rowRoom = room;
+        }
     }
 
     /** "On: <screen>" in the header. The content plane's name when it covers
@@ -1414,6 +1583,7 @@ export class CoachHost extends Component {
 
     close() {
         this.state.open = false;
+        this.state.earlierOpen = false;
         this.menu.close();
         // LEARNREV P4 — a lesson in the panel ends with the panel (its place
         // is kept in `learn.progress`, so Start resumes it).
@@ -1500,6 +1670,7 @@ export class CoachHost extends Component {
         }
         this.state.busy = true;
         this.state.question = "";
+        this._collapseLocal();
         this._markScreen();
         this.state.turns.push({ id: this._turnId(), kind: "person", text: q, screen: this.state.screen });
         this._scrollFallback();
@@ -1874,7 +2045,10 @@ export class CoachHost extends Component {
      *  the opening card and the live cards hear about the Guide. */
     get chatPlace() {
         const s = this.state;
-        return `${this.placeKey}|${s.gTick}|${s.gLoading ? 1 : 0}${s.gError ? 1 : 0}${this.guideOn ? 1 : 0}|${s.gField}`;
+        // PAYAI CALM P2 — and the Earlier fold (S1) and a lesson in front
+        // (S2: the suggestion row stands aside), both drawn by the chat.
+        return `${this.placeKey}|${s.gTick}|${s.gLoading ? 1 : 0}${s.gError ? 1 : 0}${this.guideOn ? 1 : 0}|${s.gField}`
+            + `|${s.earlierOpen ? 1 : 0}${this.lpFront ? 1 : 0}`;
     }
 
     get dockLabel() {
@@ -2864,10 +3038,17 @@ export class CoachHost extends Component {
             case "consent":
                 return `<div class="lrn-turn ai consent" data-turn="${id}">${this._consentHTML()}</div>`;
             case "context":
+                if (t.live && t.opening) {
+                    // PAYAI CALM P2 — the drawer opened on a stream that holds
+                    // only earlier conversations: nothing was said on this
+                    // page yet, so it is the opening card, greeting and all.
+                    return `<div class="lrn-turn ctx" data-turn="${id}">${this._contextHTML(Object.assign({}, opts))}</div>`;
+                }
                 if (t.live) {
-                    // A screen change mid-conversation: the same card, without
-                    // the greeting (PAYAI CALM P1).
-                    return `<div class="lrn-turn ctx" data-turn="${id}">${this._contextHTML(Object.assign({}, opts, { moved: true }))}</div>`;
+                    // PAYAI CALM P2 (S3) — a screen change mid-conversation:
+                    // "You moved to …" and a compact block of choices, not the
+                    // whole opening card again.
+                    return `<div class="lrn-turn ctx moved" data-turn="${id}">${this._movedHTML()}</div>`;
                 }
                 return `<div class="lrn-tdivider" data-turn="${id}"><span>${ic("map-pin")}${esc(T("onScreen"))}${SP}${esc(tx(t.label || ""))}</span></div>`;
             case "marker":
@@ -2886,23 +3067,32 @@ export class CoachHost extends Component {
      *  itself was never stored (only an authored label), so "Show again"
      *  asks for it by key and draws it in place. */
     _markerHTML(t) {
-        const again = ["guide", "explain"].includes(t.mkind) && !!t.key;
-        let line = "";
-        if (t.mkind === "guide") {
-            line = `${ic("compass")}<span>${esc(T("fromGuide"))}:${SP}${esc(t.label || "")}</span>`;
-        } else if (t.mkind === "composed") {
-            line = `${ic("sparkles")}<span>${esc(T("composedAgain"))}</span>`;
-        } else if (t.mkind === "explain") {
-            line = `${ic("scan-text")}<span>${esc(t.label || "")}</span>`;
-        } else if (t.mkind === "practice") {
-            line = `${ic("flask")}<span>${esc(t.label || "")}</span>`;
-        } else {
-            line = `${ic("info")}<span>${esc(t.label || "")}</span>`;
-        }
+        const again = this._canAgain(t);
+        const line = this._markerLine(t);
         const btn = again ? `<button type="button" class="lrn-tagain" data-act="c-again"
             aria-expanded="${t.expanded ? "true" : "false"}">${ic("rotate-ccw")}${esc(T("showAgain"))}</button>` : "";
         const body = t.expanded ? `<div class="lrn-tmore">${this._answerHTML(t.expanded, { simpler: t.simpler })}</div>` : "";
         return `<div class="lrn-tmarker">${line}${btn}</div>${body}`;
+    }
+
+    /** A history marker's answer can be drawn again ("Show again"). */
+    _canAgain(t) {
+        return ["guide", "explain"].includes(t.mkind) && !!t.key;
+    }
+
+    /** A history marker's own line: icon + label. Shared by the marker turn
+     *  and the Earlier fold's rows (PAYAI CALM P2), so the two read alike. */
+    _markerLine(t) {
+        if (t.mkind === "guide") {
+            return `${ic("compass")}<span>${esc(T("fromGuide"))}:${SP}${esc(t.label || "")}</span>`;
+        } else if (t.mkind === "composed") {
+            return `${ic("sparkles")}<span>${esc(T("composedAgain"))}</span>`;
+        } else if (t.mkind === "explain") {
+            return `${ic("scan-text")}<span>${esc(t.label || "")}</span>`;
+        } else if (t.mkind === "practice") {
+            return `${ic("flask")}<span>${esc(t.label || "")}</span>`;
+        }
+        return `${ic("info")}<span>${esc(t.label || "")}</span>`;
     }
 
     _practiceTurnHTML(t) {
@@ -2993,10 +3183,8 @@ export class CoachHost extends Component {
      *  the amber strip when something really needs you, at most three big
      *  choices, at most four quiet "Or ask" chips. */
     _openingHTML(opts) {
-        const s = this.screenInfo;
         const g = this.state.guide;
-        const suggest = ((s ? s.suggest : (this.bundle?.global_suggest || [])) || [])
-            .map((i) => ({ key: i.key, label: tx(i.label) }));
+        const suggest = this._suggestList();
         return openingCardHTML(g, {
             first: this.firstName,
             screen: this.shortPlace,
@@ -3008,11 +3196,35 @@ export class CoachHost extends Component {
         });
     }
 
-    /** The signed-in person's first name: the first word of their name, as
-     *  the handover asks ("" when the name is not known). */
+    /** This screen's own questions (the whole product's when the screen has
+     *  none), each label in the reader's language. */
+    _suggestList() {
+        const s = this.screenInfo;
+        return ((s ? s.suggest : (this.bundle?.global_suggest || [])) || [])
+            .map((i) => ({ key: i.key, label: tx(i.label) }));
+    }
+
+    /** PAYAI CALM P2 (S3) — after a screen change mid-conversation: "You moved
+     *  to …", the amber strip when something needs you, at most three
+     *  one-line choices (guide_panel.js `movedCardHTML`). Guide off: the
+     *  screen's first two questions. */
+    _movedHTML() {
+        void this.state.lang;
+        if (!this.state.ready) {
+            return `<div class="lrn-cground off">${ic("info")}<span>${esc(LOAD_FAILED[RT.lang] || LOAD_FAILED.en)}</span></div>`;
+        }
+        return movedCardHTML(this.guideShown ? this.state.guide : null, {
+            guideOn: this.guideShown,
+            screen: this.shortPlace,
+            suggest: this._suggestList(),
+        });
+    }
+
+    /** The signed-in person's given name for the greeting (PAYAI CALM P2,
+     *  S5): the LAST word of a Vietnamese name, the first word otherwise ("" when
+     *  the name is not known). */
     get firstName() {
-        const name = String((user && user.name) || "").trim();
-        return name ? name.split(/\s+/)[0] : "";
+        return givenName((user && user.name) || "", RT.lang);
     }
 
     /** "Not sure what to ask?" — the opening offer with the Guide OFF, for
@@ -3451,6 +3663,8 @@ export class CoachHost extends Component {
             this._extraChip(turnId, Number(el.dataset.i));
         } else if (act === "c-again") {
             this._expandMarker(turnId);
+        } else if (act === "c-earlier") {
+            this._toggleEarlier();
         } else if (act === "c-more") {
             this._openMenu();
         } else if (act === "c-readaloud") {

@@ -137,11 +137,22 @@
                 <div class="lrn-dbody lrn-stream" aria-live="polite">
                     <t t-if="!state.ready or !state.turns.length" t-out="bodyHTML"/>
                     <t t-else="">
+                        <!-- PAYAI CALM P2 (S1) — two or more history rows at
+                             the top fold under one "Earlier · N answers" pill
+                             (the PayAI chat does the same). The fold is always
+                             the stream's first rows: drawn before the loop. -->
+                        <t t-set="fold" t-value="foldLocal"/>
+                        <t t-if="fold" t-out="fold.html"/>
                         <t t-foreach="state.turns" t-as="turn" t-key="turn.id">
-                            <t t-out="turnMarkup(turn)"/>
+                            <t t-if="!(fold and fold.ids.includes(turn.id))" t-out="turnMarkup(turn)"/>
                         </t>
                     </t>
                 </div>
+                <!-- PAYAI CALM P2 (S2) — one line of quiet questions directly
+                     above the typing box, once the person has asked something
+                     on this screen. Never "Screen guide" (owner decision D3). -->
+                <t t-set="srow" t-value="rowLocal"/>
+                <t t-if="srow" t-out="srow"/>
                 <form class="lrn-dask lrn-composer" t-on-submit="onSubmit">
                     <textarea t-ref="input" rows="1" data-coach="helper-composer"
                               t-att-value="state.question" t-on-input="onInput"

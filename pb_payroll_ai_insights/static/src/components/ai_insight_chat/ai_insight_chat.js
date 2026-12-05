@@ -2004,9 +2004,17 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         this.state.isOpen = true;
         this.state.status = { can_act: false, can_answer: false, voice_go_ahead: false };
         this.state.awayFromBottom = false;
+        // PAYAI CALM P2 (S2) — the stream keeps its room with the suggestion
+        // row in place (measured on every size change of the stream).
+        this.state.rowRoom = true;
         this._ready = Promise.resolve();
         this.api = this._makeApi();
         onMounted(() => {
+            const body = this.chatBodyRef && this.chatBodyRef.el;
+            if (body && typeof ResizeObserver !== "undefined") {
+                this._rowObs = new ResizeObserver(() => this._measureRow());
+                this._rowObs.observe(body);
+            }
             // The drawer's queue (the moment card's Explain, ⌘K) waits for
             // the history: a turn pushed before it lands would be overwritten.
             Promise.resolve(this._historyReady).catch(() => {}).then(() => {
@@ -2029,6 +2037,10 @@ export class AiInsightChatEmbedded extends AiInsightChat {
             }
         });
         onWillUnmount(() => {
+            if (this._rowObs) {
+                this._rowObs.disconnect();
+                this._rowObs = null;
+            }
             if (this.props.helper) {
                 this.props.helper.detach(this.api);
             }
@@ -2067,6 +2079,9 @@ export class AiInsightChatEmbedded extends AiInsightChat {
             if (!m.id) {
                 m.id = this._turnId();
             }
+            // PAYAI CALM P2 — from an earlier page, not said on this one: a
+            // stream holding only these opens on the opening card (S3).
+            m.fromHistory = true;
         }
     }
 
@@ -2221,6 +2236,57 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         return stableMarkup(toRaw(msg), "chips", this.props.helper.chipsHTML(msg.extra, this.props.lang));
     }
 
+    /** PAYAI CALM P2 (S1) — two or more history rows at the top of the
+     *  stream fold under one "Earlier · N answers" pill, drawn by the
+     *  drawer: {head, ids, html} or null. Reads `place` (the fold state is
+     *  in it, ledger C9). */
+    earlierFold() {
+        const h = this.props.helper;
+        void this.props.place;
+        if (!h || typeof h.earlierFold !== "function") {
+            return null;
+        }
+        const f = h.earlierFold(this.state.messages, this.props.lang);
+        return f ? Object.assign(f, { html: stableMarkup(toRaw(this.state), "earlier", f.html) }) : null;
+    }
+
+    /** PAYAI CALM P2 (S2) — the one line of questions above the typing box,
+     *  once the person has asked something on THIS screen; hidden while the
+     *  microphone is open and when the stream would be left too short. */
+    get suggestRow() {
+        const h = this.props.helper;
+        void this.props.place;
+        if (!h || typeof h.suggestRowHTML !== "function") {
+            return null;
+        }
+        const screen = this.props.screen || "";
+        const mine = this.state.messages.filter((m) => m.role === "user" && !m.kind);
+        const last = mine.length ? mine[mine.length - 1] : null;
+        const html = h.suggestRowHTML(this.props.lang, {
+            asked: mine.some((m) => m.screen !== undefined && (m.screen || "") === screen),
+            last: last ? last.content : "",
+            canAct: !!this.state.status.can_act,
+            recording: !!(this.state.isRecording || this.state.micStarting || this.state.voiceBusy),
+            roomy: this.state.rowRoom !== false,
+        });
+        return html ? stableMarkup(toRaw(this.state), "srow", html) : null;
+    }
+
+    /** Is there room for the suggestion row? Measured from the stream as it
+     *  is now (the drawer's `rowFits`, through the helper). */
+    _measureRow() {
+        const h = this.props.helper;
+        const body = this.chatBodyRef && this.chatBodyRef.el;
+        if (!h || !body || typeof h.rowFits !== "function") {
+            return;
+        }
+        const row = body.parentElement && body.parentElement.querySelector(".lrn-srow");
+        const room = h.rowFits(body.clientHeight, row ? row.offsetHeight : 0);
+        if (room !== this.state.rowRoom) {
+            this.state.rowRoom = room;
+        }
+    }
+
     /** "From your pay data" over a PayAI figures answer. */
     sourceLabel(msg) {
         if (msg.role !== "assistant" || msg.card || msg.kind) {
@@ -2256,7 +2322,17 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         if (lastScreen && (lastScreen.screen || "") === (screen || "")) {
             return;
         }
-        this._pushHelper({ kind: "context", live: true, screen: screen || null,
+        // PAYAI CALM P2 (S3) — one live block at a time: an older one (a card
+        // came after it) becomes its one-line divider, naming its own screen.
+        for (const m of msgs) {
+            if (m.kind === "context" && m.live) {
+                m.live = false;
+            }
+        }
+        // Nothing said on this page yet (only earlier conversations): the
+        // opening card, greeting and all — not "You moved to …".
+        const opening = msgs.every((m) => m.fromHistory);
+        this._pushHelper({ kind: "context", live: true, opening, screen: screen || null,
                            label: this.props.helper.screenLabelPair() });
     }
 

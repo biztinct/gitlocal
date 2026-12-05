@@ -328,8 +328,16 @@
                     </p>
                 </t>
 
+                <!-- PAYAI CALM P2 (S1) — two or more history rows at the top
+                     fold under one "Earlier · N answers" pill (drawn by the
+                     drawer; open, the rows sit under it in place). The fold
+                     is always the stream's FIRST rows, so it is drawn before
+                     the loop and its rows are skipped in it. -->
+                <t t-set="fold" t-value="earlierFold()"/>
+                <t t-if="fold" t-out="fold.html"/>
                 <t t-foreach="state.messages" t-as="msg" t-key="msg.id || msg_index">
-                    <div t-att-class="'payai-embed-msg ' + (msg.role === 'user' ? 'me' : 'ai')"
+                    <div t-if="!(fold and fold.ids.includes(msg.id))"
+                         t-att-class="'payai-embed-msg ' + (msg.role === 'user' ? 'me' : 'ai')"
                          t-att-data-kind="msg.kind || msg.role" t-att-data-turn="msg.id"
                          t-att-data-new="msg.isNew ? '1' : '0'">
                         <!-- ONECHAT OC3 — the turn being read aloud carries its
@@ -413,6 +421,13 @@
                 <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-arrow-down"/></svg>
                 <t t-esc="t('jumpLatest', 'Jump to latest')"/>
             </button>
+
+            <!-- PAYAI CALM P2 (S2) — one line of quiet questions directly above
+                 the typing box (in tab order after the stream, before the
+                 box). Only after the person has asked something on this
+                 screen; never "Screen guide" (owner decision D3). -->
+            <t t-set="srow" t-value="suggestRow"/>
+            <t t-if="srow" t-out="srow"/>
 
             <div class="payai-embed-input" t-att-data-voice="state.isRecording ? 'listening' : (state.micStarting ? 'starting' : (state.voiceBusy ? 'busy' : ''))">
                 <!-- ONECHAT OC3 — TAP TO TALK. While the microphone is open the

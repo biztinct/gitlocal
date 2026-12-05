@@ -533,7 +533,7 @@ function askChip(icon, label, attrs) {
  * a row above the typing box (owner decision D3).
  *
  * `ui`:
- *   first     the person's first name ("" drops "Hi …")
+ *   first     the person's given name (`givenName`; "" says "Hi." alone)
  *   screen    the screen's name ("" drops "You are on …")
  *   moved     a later card, after a screen change: no greeting
  *   suggest   the screen's own questions [{key, label}] (label already in
@@ -544,8 +544,9 @@ function askChip(icon, label, attrs) {
  */
 export function openingCardHTML(g, ui = {}) {
     const hello = [];
-    if (!ui.moved && ui.first) {
-        hello.push(esc(fmt(T("hiName"), { name: ui.first })));
+    if (!ui.moved) {
+        // PAYAI CALM P2 (S5) — no name known: "Hi." alone, never "Hi ."
+        hello.push(ui.first ? esc(fmt(T("hiName"), { name: ui.first })) : esc(T("hiNoName")));
     }
     if (ui.screen) {
         hello.push(fmt(esc(T("youAreOn")), { screen: `<em>${esc(ui.screen)}</em>` }));
@@ -594,6 +595,221 @@ export function openingCardHTML(g, ui = {}) {
         ? `<div class="lrn-oask"><div class="lrn-olabel">${esc(T("orAsk"))}</div><div class="lrn-ochips">${shown.join("")}</div></div>`
         : "";
     return `<div class="lrn-open">${head}${strip}<div class="lrn-bigs">${big.slice(0, MAX_BIG).join("")}</div>${or}</div>`;
+}
+
+// ============================================================ PAYAI CALM P2
+/* The calm details. Pure, like everything above: the drawer (coach.js) and
+   the PayAI chat decide WHEN, these decide WHAT is drawn. */
+
+/** A screen's own question that only says "explain this screen" in other
+ *  words. The Screen guide pill already offers it (owner decision D3), so the
+ *  suggestion row and the moved-screen block never repeat it. */
+const SAME_AS_GUIDE = ["whatpage"];
+/** The suggestion row is hidden when showing it would leave the stream less
+ *  than this much height (a phone with its keyboard open). */
+export const MIN_STREAM_PX = 320;
+/** The row's height before it was ever drawn (one line of chips + its gap). */
+export const ROW_PX = 44;
+/** At most this many chips in the row above the typing box. */
+export const MAX_ROW = 4;
+/** At most this many choices after a screen change. */
+export const MAX_MOVED = 3;
+
+const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+// ------------------------------------------------------- S5 the given name
+/* Letters only Vietnamese writes (ă â đ ê ô ơ ư, any case), and a vowel that
+   carries a tone mark (grave, acute, tilde, hook above, dot below), read off
+   the decomposed form so "ế" (e + circumflex + acute) counts. */
+const VI_LETTER = /[ăâđêôơưĂÂĐÊÔƠƯ]/;
+const VI_TONE = /[aeiouy][̛̂̆]?[̣̀́̃̉]/i;
+
+/** The name a greeting uses. A Vietnamese name is written family name first
+ *  ("Nguyễn Văn An"), so the given name is the LAST word — used when the
+ *  helper speaks Vietnamese or the name itself is written in Vietnamese.
+ *  Otherwise the first word. "" when there is no name. */
+export function givenName(name, lang) {
+    const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) {
+        return "";
+    }
+    const full = words.join(" ");
+    const vi = String(lang || "").toLowerCase().startsWith("vi")
+        || VI_LETTER.test(full) || VI_TONE.test(full.normalize("NFD"));
+    return vi ? words[words.length - 1] : words[0];
+}
+
+// ------------------------------------------------------- S1 the Earlier fold
+/**
+ * Which turns fold under "Earlier · N answers": the run of history markers
+ * the stream STARTS with, when there are at least two. A marker after any
+ * other turn is never folded. `opts.open` is the drawer's fold state; a row
+ * whose answer is drawn keeps the group open. Null when nothing folds.
+ */
+export function earlierGroups(turns, opts = {}) {
+    const list = Array.from(turns || []);
+    const run = [];
+    for (const t of list) {
+        if (!t || t.kind !== "marker") {
+            break;
+        }
+        run.push(t);
+    }
+    if (run.length < 2) {
+        return null;
+    }
+    const expanded = run.some((t) => !!t.expanded);
+    return { head: run[0].id, ids: run.map((t) => t.id), n: run.length, open: !!opts.open || expanded };
+}
+
+/** The time a history row was written, on the right of the row: "08:40"
+ *  today, otherwise the day ("4 Dec"). The server sends UTC without a zone. */
+export function clockOf(ts, lang, now) {
+    const raw = String(ts || "").trim();
+    if (!raw) {
+        return "";
+    }
+    let iso = raw.replace(" ", "T").replace(/(\.\d{3})\d+/, "$1");
+    if (!/(Z|[+-]\d\d:?\d\d)$/.test(iso)) {
+        iso += "Z";
+    }
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) {
+        return "";
+    }
+    const today = now ? new Date(now) : new Date();
+    if (d.toDateString() === today.toDateString()) {
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+    try {
+        return new Intl.DateTimeFormat(String(lang || "").startsWith("vi") ? "vi-VN" : "en-GB",
+                                       { day: "numeric", month: "short" }).format(d);
+    } catch {
+        return d.toISOString().slice(0, 10);
+    }
+}
+
+/**
+ * The Earlier fold: ONE centred quiet pill, and — open — the N rows in place.
+ * Each row: its line, the time on the right; pressing a row draws (or hides)
+ * its answer under it, exactly as "Show again" does. `ui`: lang, now, and
+ * the drawer's own renderers — line(turn) (the marker's icon + label, as its
+ * turn draws it), again(turn) (its answer can be drawn again) and
+ * answerHTML(answer, opts).
+ */
+export function earlierHTML(group, turns, ui = {}) {
+    if (!group || group.n < 2) {
+        return "";
+    }
+    const label = fmt(T("earlierN"), { n: group.n });
+    const pill = `<button type="button" class="lrn-earlier" data-act="c-earlier" aria-expanded="${group.open ? "true" : "false"}">${ic("history")}<span>${esc(label)}</span></button>`;
+    if (!group.open) {
+        return `<div class="lrn-efold">${pill}</div>`;
+    }
+    const byId = new Map(Array.from(turns || []).map((t) => [t.id, t]));
+    const rows = group.ids.map((id) => {
+        const t = byId.get(id);
+        if (!t) {
+            return "";
+        }
+        const time = clockOf(t.timestamp, ui.lang, ui.now);
+        const when = time ? `<i>${esc(time)}</i>` : "";
+        const line = `${ui.line ? ui.line(t) : `<span>${esc(t.label || "")}</span>`}${when}`;
+        const row = ui.again && ui.again(t)
+            ? `<button type="button" class="lrn-ebtn" data-act="c-again" aria-expanded="${t.expanded ? "true" : "false"}">${line}</button>`
+            : `<div class="lrn-ebtn off">${line}</div>`;
+        const body = t.expanded && ui.answerHTML
+            ? `<div class="lrn-tmore">${ui.answerHTML(t.expanded, { simpler: t.simpler })}</div>` : "";
+        return `<div class="lrn-erow${t.expanded ? " open" : ""}" data-turn="${esc(id)}">${row}${body}</div>`;
+    });
+    return `<div class="lrn-efold open">${pill}<div class="lrn-eold" role="group" aria-label="${esc(label)}">${rows.join("")}</div></div>`;
+}
+
+// -------------------------------------------------- S2 the suggestion row
+/**
+ * The single line of quiet chips directly above the typing box. `ui`:
+ *   asked      the person has sent something on THIS screen (before that the
+ *              opening card offers the choices — never both at once)
+ *   last       the last thing the person asked (never offered again)
+ *   suggest    this screen's own questions [{key, label}]
+ *   canAct     PayAI may act for this person ("What can you do?")
+ *   lesson     a lesson is in front;  recording  the microphone is open
+ *   roomy      false: the stream would be left under MIN_STREAM_PX
+ * Never "Screen guide" and never "Explain this screen" (owner decision D3).
+ * "" when hidden or when there is nothing to offer (no empty row).
+ */
+export function suggestRowHTML(ui = {}) {
+    if (!ui.asked || ui.lesson || ui.recording || ui.roomy === false) {
+        return "";
+    }
+    const last = norm(ui.last);
+    const banned = [norm(T("screenGuide")), norm(T("explainScreen"))];
+    const seen = new Set([last, ...banned]);
+    const room = ui.canAct ? MAX_ROW - 1 : MAX_ROW;
+    const chips = [];
+    for (const q of ui.suggest || []) {
+        const label = String((q && q.label) || "").trim();
+        if (!label || SAME_AS_GUIDE.includes(q.key) || seen.has(norm(label)) || chips.length >= room) {
+            continue;
+        }
+        seen.add(norm(label));
+        chips.push(`<button type="button" class="lrn-schip" data-act="c-suggest" data-key="${esc(q.key)}" data-label="${esc(label)}">${ic("help-circle")}<span>${esc(label)}</span></button>`);
+    }
+    const can = T("whatCanYouDo");
+    if (ui.canAct && !seen.has(norm(can))) {
+        chips.push(`<button type="button" class="lrn-schip" data-act="c-say" data-text="${esc(can)}">${ic("sparkles")}<span>${esc(can)}</span></button>`);
+    }
+    if (!chips.length) {
+        return "";
+    }
+    return `<div class="lrn-srow" role="group" aria-label="${esc(T("suggestedQs"))}">${chips.slice(0, MAX_ROW).join("")}</div>`;
+}
+
+/** Does the suggestion row leave the stream its room? `streamPx` is the
+ *  stream's height as measured now, `rowPx` the row's own height when it is
+ *  drawn (0 when it is not): the answer is the same either way, so showing
+ *  or hiding the row never makes it flip back. */
+export function rowFits(streamPx, rowPx) {
+    const drawn = Number(rowPx) > 0 ? Number(rowPx) : 0;
+    const row = drawn || ROW_PX;
+    return (Number(streamPx) || 0) + drawn - row >= MIN_STREAM_PX;
+}
+
+// --------------------------------------------- S3 the moved-screen choices
+/**
+ * After a screen change mid-conversation: "You moved to {screen}", then a
+ * COMPACT block — the amber strip only when something needs the person, and
+ * at most three one-line choices (Screen guide · Fields (n) · the screen's
+ * first own question). No greeting, no big tiles, no "Or ask", no promise.
+ * Guide off: the screen's first two questions, nothing else. `ui`:
+ *   guideOn, screen (its short name), suggest [{key, label}]
+ */
+export function movedCardHTML(guide, ui = {}) {
+    const g = guide ? dropAccess(guide) : null;
+    const name = ui.screen ? fmt(T("movedTo"), { screen: ui.screen }) : "";
+    const head = name
+        ? `<div class="lrn-tdivider lrn-mhead"><span>${ic("map-pin")}${esc(name)}</span></div>` : "";
+    const own = (ui.suggest || []).filter((q) => q && q.label && !SAME_AS_GUIDE.includes(q.key));
+    const qChip = (q) => `<button type="button" class="lrn-ochip" data-act="c-suggest" data-key="${esc(q.key)}" data-label="${esc(q.label)}">${ic("help-circle")}<span>${esc(q.label)}</span></button>`;
+    const chips = [];
+    let strip = "";
+    if (!ui.guideOn) {
+        chips.push(...own.slice(0, 2).map(qChip));
+    } else {
+        strip = nowStripHTML(g);
+        chips.push(`<button type="button" class="lrn-ochip" data-act="c-guide">${ic("book-open")}<span>${esc(T("screenGuide"))}</span></button>`);
+        const nf = ((g && g.fields) || []).length;
+        if (nf) {
+            chips.push(`<button type="button" class="lrn-ochip" data-act="c-gfields">${ic("list-checks")}<span>${esc(T("fieldsLink"))}${SP}(${nf})</span></button>`);
+        }
+        const firstQ = own.find((q) => q.key !== "whatnext");
+        if (firstQ) {
+            chips.push(qChip(firstQ));
+        }
+    }
+    const row = chips.length
+        ? `<div class="lrn-ochips lrn-mchips">${chips.slice(0, MAX_MOVED).join("")}</div>` : "";
+    return `<div class="lrn-moved">${head}${strip}${row}</div>`;
 }
 
 // ---------------------------------------------------------------- the card
