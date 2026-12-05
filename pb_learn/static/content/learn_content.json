@@ -37,6 +37,10 @@
       "en": "Ask about this screen…",
       "vi": "Hỏi về màn hình này…"
     },
+    "askQuestion": {
+      "en": "Ask a question",
+      "vi": "Đặt câu hỏi"
+    },
     "back": {
       "en": "Back",
       "vi": "Quay lại"
@@ -64,6 +68,10 @@
     "canAnswer": {
       "en": "What I can answer here",
       "vi": "Những gì tôi trả lời được ở đây"
+    },
+    "canDoSub": {
+      "en": "Things I can do for you",
+      "vi": "Những việc tôi làm giúp bạn được"
     },
     "cancelAct": {
       "en": "Go back",
@@ -212,6 +220,10 @@
     "commitImport": {
       "en": "Commit import",
       "vi": "Ghi vào hệ thống"
+    },
+    "commonQ": {
+      "en": "A common question here",
+      "vi": "Câu hỏi hay gặp ở đây"
     },
     "composedAgain": {
       "en": "Composed from the guide — ask again to see it.",
@@ -417,6 +429,18 @@
       "en": "What people asked and rated",
       "vi": "Mọi người đã hỏi gì và đánh giá ra sao"
     },
+    "fieldsLink": {
+      "en": "Fields",
+      "vi": "Các trường"
+    },
+    "fieldsQ": {
+      "en": "What do the fields mean?",
+      "vi": "Các trường này nghĩa là gì?"
+    },
+    "fieldsSub": {
+      "en": "{n} fields, each explained",
+      "vi": "{n} trường, trường nào cũng có giải thích"
+    },
     "figuresOnScreen": {
       "en": "Here are the figures you asked for — they are on screen.",
       "vi": "Đây là các số liệu bạn hỏi — chúng đang hiển thị trên màn hình."
@@ -497,10 +521,6 @@
       "en": "Float over the screen",
       "vi": "Thả nổi trên màn hình"
     },
-    "gHead": {
-      "en": "Guide · {screen}",
-      "vi": "Hướng dẫn · {screen}"
-    },
     "gHelpful": {
       "en": "Was this helpful?",
       "vi": "Thông tin này có hữu ích không?"
@@ -520,10 +540,6 @@
     "gIfChanged": {
       "en": "If you change it",
       "vi": "Nếu bạn thay đổi"
-    },
-    "gLessonMap": {
-      "en": "Open Help",
-      "vi": "Mở trang Trợ giúp"
     },
     "gLoading": {
       "en": "Loading the board…",
@@ -549,17 +565,9 @@
       "en": "No field cards for this screen yet.",
       "vi": "Màn hình này chưa có thẻ trường."
     },
-    "gNoLessonMap": {
-      "en": "No lesson for this screen yet. Help lists every screen.",
-      "vi": "Chưa có bài học cho màn hình này. Trang Trợ giúp liệt kê mọi màn hình."
-    },
     "gNoScheme": {
       "en": "No scheme selected: pick one above.",
       "vi": "Chưa chọn chương trình lương: hãy chọn ở phía trên."
-    },
-    "gNoTask": {
-      "en": "No walkthrough for this screen yet.",
-      "vi": "Màn hình này chưa có hướng dẫn từng bước."
     },
     "gNothingHere": {
       "en": "Nothing needs you here.",
@@ -574,8 +582,8 @@
       "vi": "Mở"
     },
     "gOpenGuide": {
-      "en": "Open the Guide",
-      "vi": "Mở Hướng dẫn"
+      "en": "See the screen guide",
+      "vi": "Xem hướng dẫn màn hình"
     },
     "gOpenInGuide": {
       "en": "Open in the Guide",
@@ -593,10 +601,6 @@
       "en": "The live list could not be read just now.",
       "vi": "Chưa đọc được danh sách trực tiếp lúc này."
     },
-    "gSecAsk": {
-      "en": "Ask",
-      "vi": "Hỏi"
-    },
     "gSecFields": {
       "en": "Fields on this screen",
       "vi": "Các trường trên màn hình này"
@@ -605,25 +609,9 @@
       "en": "Right now",
       "vi": "Ngay lúc này"
     },
-    "gSecScreen": {
-      "en": "This screen",
-      "vi": "Màn hình này"
-    },
-    "gSecTasks": {
-      "en": "Tasks",
-      "vi": "Tác vụ"
-    },
-    "gSecUnderstand": {
-      "en": "Understand",
-      "vi": "Hiểu rõ"
-    },
     "gShow": {
       "en": "Show",
       "vi": "Hiện"
-    },
-    "gShowGuide": {
-      "en": "Show the Guide",
-      "vi": "Hiện lại Hướng dẫn"
     },
     "gStop": {
       "en": "Stop",
@@ -697,6 +685,10 @@
       "en": "Here is how. Or I can prepare it for you.",
       "vi": "Đây là cách làm. Hoặc tôi có thể chuẩn bị sẵn cho bạn."
     },
+    "hiName": {
+      "en": "Hi {name}.",
+      "vi": "Chào {name}."
+    },
     "honestAct": {
       "en": "Ask me anything, or ask me to do something. I always show you the plan first, and nothing changes until you tap Do it.",
       "vi": "Hãy hỏi tôi bất cứ điều gì, hoặc nhờ tôi làm một việc. Tôi luôn cho bạn xem kế hoạch trước, và không có gì thay đổi cho tới khi bạn bấm Thực hiện."
@@ -712,6 +704,10 @@
     "howAsk": {
       "en": "How to get access:",
       "vi": "Cách xin quyền:"
+    },
+    "howHelp": {
+      "en": "How can I help?",
+      "vi": "Tôi giúp gì được cho bạn?"
     },
     "howInstead": {
       "en": "What to do instead:",
@@ -761,6 +757,10 @@
       "en": "Jump to latest",
       "vi": "Tới tin mới nhất"
     },
+    "language": {
+      "en": "Language",
+      "vi": "Ngôn ngữ"
+    },
     "learn": {
       "en": "Help",
       "vi": "Trợ giúp"
@@ -768,6 +768,10 @@
     "less": {
       "en": "Say it the full way",
       "vi": "Giải thích đầy đủ lại"
+    },
+    "lessonPaused": {
+      "en": "Lesson paused",
+      "vi": "Bài học đang tạm dừng"
     },
     "lessonsWord": {
       "en": "lessons",
@@ -1273,6 +1277,10 @@
       "en": "More",
       "vi": "Thêm"
     },
+    "moreAboutScreen": {
+      "en": "More about this screen",
+      "vi": "Thêm về màn hình này"
+    },
     "motionOn": {
       "en": "Motion on",
       "vi": "Bật chuyển động"
@@ -1357,6 +1365,14 @@
       "en": "Need review",
       "vi": "Cần xem xét"
     },
+    "needsYouMany": {
+      "en": "{n} things need you",
+      "vi": "{n} việc đang cần bạn"
+    },
+    "needsYouOne": {
+      "en": "{n} thing needs you",
+      "vi": "{n} việc đang cần bạn"
+    },
     "next": {
       "en": "Next",
       "vi": "Tiếp theo"
@@ -1397,6 +1413,10 @@
       "en": "Nothing is waiting for your go-ahead.",
       "vi": "Không có việc nào đang chờ bạn đồng ý."
     },
+    "nowLink": {
+      "en": "What needs doing now",
+      "vi": "Việc cần làm ngay"
+    },
     "of": {
       "en": "of",
       "vi": "trên"
@@ -1432,6 +1452,10 @@
     "optional": {
       "en": "Optional",
       "vi": "Tuỳ chọn"
+    },
+    "orAsk": {
+      "en": "Or ask",
+      "vi": "Hoặc hỏi"
     },
     "orbHint": {
       "en": "PayAI: help for this screen. Press ? on any screen.",
@@ -1769,9 +1793,21 @@
       "en": "From this screen's own guide",
       "vi": "Từ hướng dẫn của chính màn hình này"
     },
+    "screenGuide": {
+      "en": "Screen guide",
+      "vi": "Hướng dẫn màn hình"
+    },
+    "screenGuideSub": {
+      "en": "What this screen is for, and how to use it",
+      "vi": "Màn hình này để làm gì, và cách dùng"
+    },
     "search": {
       "en": "Search any screen, field, term or task",
       "vi": "Tìm màn hình, trường, thuật ngữ hay việc cần làm"
+    },
+    "seeThem": {
+      "en": "See them",
+      "vi": "Xem các việc này"
     },
     "send": {
       "en": "Send",
@@ -2140,6 +2176,10 @@
     "youAreHere": {
       "en": "You are here",
       "vi": "Bạn đang ở đây"
+    },
+    "youAreOn": {
+      "en": "You are on {screen}.",
+      "vi": "Bạn đang ở {screen}."
     },
     "yourJourney": {
       "en": "Help",
@@ -44504,5 +44544,5 @@
       }
     }
   ],
-  "version": "d421313584be"
+  "version": "f70fb86ea041"
 }
