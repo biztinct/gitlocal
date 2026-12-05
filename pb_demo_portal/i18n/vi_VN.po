@@ -381,3 +381,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_demo_portal.register_page
 msgid "jane@acme.com"
 msgstr "jane@acme.com"
+
+#. module: pb_demo_portal
+#: model_terms:ir.ui.view,arch_db:pb_demo_portal.private_demo_page
+msgid "This site is protected by reCAPTCHA."
+msgstr "Trang web này được reCAPTCHA bảo vệ."

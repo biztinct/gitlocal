@@ -79,6 +79,10 @@
                             <label>Anything you'd like us to focus on?
                                 <textarea name="message" rows="3" placeholder="e.g. We run payroll in Vietnam &amp; Singapore and want to see the migration path." t-esc="values.get('message', '')"/>
                             </label>
+                            <p class="pbdemo-fine">
+                                <span class="fa fa-shield" aria-hidden="true"/>
+                                <span>This site is protected by reCAPTCHA.</span>
+                            </p>
                             <button type="submit" class="pbdemo-submit">Request my private demo</button>
                             <p class="pbdemo-fine">Prefer email? <a href="mailto:hello@payobook.com">Contact the demo team</a>.</p>
                         </form>
