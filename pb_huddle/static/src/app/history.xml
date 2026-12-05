@@ -1,0 +1,42 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.Ask">
+    <h1 t-esc="_t('Ask')"/><p t-esc="_t('Answers come only from what this room has said')"/>
+    <p t-if="!s.room.ai_on" class="hud-info-panel" t-esc="_t('Ask needs AI reading. An admin can switch it on in Room.')"/>
+    <section class="hud-questions">
+      <div t-foreach="s.questions" t-as="q" t-key="q_index" class="hud-answer">
+        <strong t-esc="q.question"/>
+        <div t-if="q.thinking" class="hud-thinking" role="status" t-att-aria-label="_t('Thinking…')"><i/><i/><i/></div>
+        <p t-else="" t-esc="q.answer"/>
+        <small t-if="q.missing" t-esc="_t('Try asking it another way.')"/>
+        <div t-if="q.chips.length" class="hud-source-chips"><button t-foreach="q.chips" t-as="chip" t-key="chip.kind+chip.id" t-on-click="()=>this.openChip(chip)" t-esc="chip.label"/></div>
+        <button t-if="q.retry" class="hud-line" t-on-click="()=>this.ask(q.question)" t-esc="_t('Try again')"/>
+      </div>
+    </section>
+    <div class="hud-starters"><button t-foreach="s.room.ai_on?starters:starters.slice(1,3)" t-as="q" t-key="q" t-att-disabled="s.asking" t-on-click="()=>this.ask(q,s.room.ai_on and q_index===0?latestAskDecision?.id:false)" t-esc="q"/></div>
+    <t t-if="s.recording and s.place==='ask'" t-call="pb_huddle.Recorder"/>
+    <form t-elif="s.room.ai_on" class="hud-ask-box" t-on-submit.prevent="()=>this.ask()">
+      <input maxlength="700" t-model="s.question" t-att-aria-label="_t('Ask about decisions, tasks, dates…')" t-att-placeholder="_t('Ask about decisions, tasks, dates…')"/>
+      <button type="button" class="hud-mic" t-att-aria-label="_t('Speak your question')" t-on-pointerdown="pressMic" t-on-click="micClick"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'mic'"/></t></button>
+      <button type="submit" class="hud-send" t-att-disabled="s.asking or !s.question.trim()" t-att-aria-label="_t('Ask question')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'send'"/></t></button>
+    </form>
+  </t>
+  <t t-name="pb_huddle.MinutesList"><div class="hud-section-head"><h3 t-if="s.place!=='minutes'" t-esc="_t('Minutes')"/><button class="hud-add" t-on-click="newMinutes" t-esc="_t('Write minutes now')"/></div>
+    <div class="hud-group"><p class="hud-list-empty" t-if="!minuteList.length" t-esc="_t('No minutes yet.')"/>
+    <button t-foreach="minuteList" t-as="m" t-key="m.id" class="hud-brief-row" t-on-click="()=>this.openMinutes(m.id)"><span class="hud-badge tone-amber"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'file'"/></t></span><span><strong t-esc="m.title"/><small t-if="m.state==='live'" t-esc="_t('Being written')"/></span></button></div>
+  </t>
+  <t t-name="pb_huddle.MinutesSheet">
+    <t t-if="s.sheet==='minutesWrite'"><h2 t-esc="_t('Write minutes now')"/>
+      <form t-on-submit.prevent="writeMinutes"><label><span t-esc="_t('From')"/><input type="date" required="required" t-model="s.form.day_from"/></label>
+        <label><span t-esc="_t('To')"/><input type="date" required="required" t-att-min="s.form.day_from" t-model="s.form.day_to"/></label>
+        <button type="submit" class="hud-primary" t-att-disabled="s.busy" t-esc="_t('Write minutes')"/></form></t>
+    <t t-else=""><t t-if="s.minutes"><h2 t-esc="s.minutes.title"/><small t-if="s.minutes.state==='live'" t-esc="_t('Being written')"/>
+      <p t-if="s.minutes.participants.length" t-esc="s.minutes.participants.map(id=>this.who(id)).join(', ')"/>
+      <p t-if="s.minutes.summary" class="hud-minutes-summary" t-esc="s.minutes.summary"/>
+      <t t-foreach="Object.keys(sectionNames)" t-as="k" t-key="k"><section t-if="s.minutes.sections[k]?.length"><h3 t-esc="sectionNames[k]"/>
+        <button class="hud-line" t-foreach="s.minutes.sections[k]" t-as="entry" t-key="entry.id" t-on-click="()=>this.openMinuteItem(entry)" t-esc="entry.text"/></section></t>
+      <p t-if="!Object.values(s.minutes.sections).some(rows=>rows.length) and !s.minutes.summary" t-esc="_t('Nothing kept for these days yet.')"/>
+      <div class="hud-source-chips"><button t-on-click="()=>this.exportMinutes(false)" t-esc="_t('Copy as text')"/><button t-if="canShare" t-on-click="()=>this.exportMinutes(true)" t-esc="_t('Share')"/></div>
+      <p role="status" t-if="s.notice" t-esc="s.notice"/></t>
+      <t t-elif="s.error"><button class="hud-line" t-on-click="()=>this.openMinutes(minutesRequest)" t-esc="_t('Try again')"/></t><p t-else="" t-esc="_t('Loading minutes…')"/></t>
+  </t>
+</templates>

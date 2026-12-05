@@ -1,0 +1,628 @@
+<title>Updates Flow Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: product top bar, then a three-part work area: step rail (left), one-decision stage (middle), sticky Back/Next.
+   Single light look on purpose: this is a mock-up of a product screen that only has a light theme. */
+:root{
+  --ink:#1E1B2E; --muted:#64748B; --faint:#94A0B4; --line:#E2E8F0; --line2:#EEF0F6;
+  --canvas:#F4F5FB; --card:#FFFFFF; --soft:#FAFAFD;
+  --p:#5A4BB0; --p-h:#4A3D96; --p-soft:#EDEAF8; --p-light:#CBC2EE; --p-dark:#241F52;
+  --ok:#2E7D4F; --ok-soft:#E4F3EA; --warn:#B45309; --warn-soft:#FDF1DD; --err:#DC2668; --err-soft:#FCE7EF;
+  --blue:#2563EB; --blue-soft:#E5EDFD;
+  --display:'Manrope','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(30,27,46,.05),0 8px 24px rgba(30,27,46,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--canvas);color:var(--ink);font:14px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:8px}
+.ic{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* prototype strip (not part of the product) */
+.proto{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--p-dark);color:#D9D5F2;font-size:12px;
+  padding-block:7px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.proto b{color:#fff;font-weight:600}
+.proto button{background:transparent;border:1px solid #5b5596;color:#fff;border-radius:999px;padding:3px 11px;font-size:12px}
+.proto button[aria-pressed="true"]{background:#fff;color:var(--p-dark);border-color:#fff}
+
+.top{display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);
+  padding-block:11px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.backchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px 5px 7px;font-size:13px;color:var(--muted)}
+.backchip:hover{border-color:var(--p-light);color:var(--p)}
+.crumb{color:var(--muted);font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-family:var(--display);font-size:15px}
+.sp{flex:1}
+.saved{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-size:12px;font-weight:500}
+.prog{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;white-space:nowrap}
+.prog i{display:block;width:90px;height:6px;border-radius:99px;background:var(--line2);overflow:hidden}
+.prog i::after{content:"";display:block;height:100%;width:var(--w,0%);background:var(--p);border-radius:99px;transition:width .35s ease}
+
+.work{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;
+  padding-block:22px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rail{display:flex;flex-direction:column;gap:4px;align-self:start;position:sticky;top:16px}
+.rail h3{font:600 11px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:14px 10px 6px}
+.rail h3:first-child{margin-top:2px}
+.stepb{display:flex;gap:11px;align-items:flex-start;text-align:left;background:transparent;border:0;border-radius:12px;padding:9px 10px;width:100%}
+.stepb:hover:not(:disabled){background:#ECEDF6}
+.stepb:disabled{cursor:default}
+.stepb.on{background:var(--card);box-shadow:var(--shadow)}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;background:#E9EAF3;color:var(--muted);transition:background .25s,color .25s}
+.stepb.on .dot{background:var(--p);color:#fff}
+.stepb.done .dot{background:var(--ok-soft);color:var(--ok)}
+.stepb.auto .dot{background:var(--p-soft);color:var(--p)}
+.stepb b{display:block;font-weight:600;font-size:14px}
+.stepb small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.stepb.todo b{color:var(--muted)}
+.stepb.done small{color:var(--ok)}
+
+.stage{min-width:0;padding-bottom:28px;animation:rise .28s ease both}
+@keyframes rise{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--p)}
+.stage h1{font-size:26px;font-weight:800;margin-top:4px}
+.lead{color:var(--muted);margin-top:5px;max-width:60ch}
+.block{margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+
+/* step 1 tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.tile:hover{border-color:var(--p-light);box-shadow:var(--shadow);transform:translateY(-1px)}
+.tile[aria-checked="true"]{border-color:var(--p);background:var(--p-soft);box-shadow:0 0 0 1px var(--p) inset}
+.ib{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--p-soft);color:var(--p);font-size:19px}
+.tile[aria-checked="true"] .ib{background:var(--p);color:#fff}
+.tile b{display:block;font-family:var(--display);font-size:15px;font-weight:700}
+.tile span span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tile.quiet{background:transparent;border-style:dashed}
+.tile.quiet .ib{background:#E9EAF3;color:var(--muted)}
+
+/* step 2 */
+.opts{padding:14px 16px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end}
+.opts>div{min-width:0}
+.sel,.inp{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 11px;min-width:210px;max-width:100%}
+.sel:hover,.inp:hover{border-color:var(--p-light)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:38px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px 0 9px;font-weight:500}
+.chip .box{width:17px;height:17px;border-radius:5px;border:1.5px solid #C4C9D8;display:grid;place-items:center;font-size:12px;color:#fff}
+.chip[aria-pressed="true"]{border-color:var(--p);background:var(--p-soft)}
+.chip[aria-pressed="true"] .box{background:var(--p);border-color:var(--p)}
+.chip em{font-style:normal;color:var(--muted);font-size:12px}
+.chip .ic.lk{color:var(--faint);font-size:13px}
+
+.pv{padding:14px 16px 12px}
+.pv-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:10px}
+.pv-h b{font-family:var(--display);font-size:14px}
+.pv-h span{color:var(--muted);font-size:13px}
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.sheet table{border-collapse:collapse;font-size:12.5px;white-space:nowrap;min-width:100%}
+.sheet th,.sheet td{padding:7px 12px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);text-align:left}
+.sheet th{background:#F0EEF9;color:var(--p-dark);font-weight:600;animation:pop .25s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.sheet th.req::after{content:" *";color:var(--err)}
+.sheet th.more,.sheet td.more{color:var(--muted);font-weight:500;background:transparent}
+.sheet td{color:var(--faint)}
+.sheet tr:last-child td{border-bottom:0}
+.pv-f{color:var(--muted);font-size:12px;margin-top:8px}
+.pv-f i{color:var(--err);font-style:normal}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+.get{padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.get h3,.drop h3{font-size:16px;font-weight:700}
+.sub{color:var(--muted);font-size:13px}
+.drop{border:1.5px dashed var(--p-light);background:#FBFAFF;border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;min-height:168px;transition:background .2s,border-color .2s}
+.drop.over{background:var(--p-soft);border-color:var(--p)}
+.drop.has{border-style:solid;border-color:var(--line);background:var(--card);align-items:stretch;text-align:left}
+.filerow{display:flex;gap:12px;align-items:center}
+.filerow>div{min-width:0;flex:1}
+.filerow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:6px;border-radius:99px;background:var(--line2);overflow:hidden;width:min(240px,100%)}
+.bar i{display:block;height:100%;width:40%;background:var(--p);border-radius:99px;animation:run 1.1s ease-in-out infinite}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.info{background:var(--blue-soft);color:var(--blue)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.err{background:var(--err-soft);color:var(--err)}
+.tag.pri{background:var(--p-soft);color:var(--p)} .tag.mut{background:#ECEEF4;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--p-light);color:var(--p)}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.pri:hover{background:var(--p-h);color:#fff}
+.btn.out{border-color:var(--p-light);color:var(--p)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--p);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.one{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:13px}
+.one .ic{font-size:15px;margin-top:2px;color:var(--p)}
+
+/* match */
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1.1fr) 200px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line2)}
+.mrow:first-child{border-top:0}
+.mrow b{display:block}.mrow small{color:var(--faint);font-size:12px}
+.mrow .arr{color:var(--faint);font-size:16px}
+.mrow .act{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.mrow .sel{min-width:0;width:100%}
+details.fold{margin-top:12px}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;font-weight:600}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .ic.ch{margin-left:auto;transition:transform .2s;color:var(--muted)}
+details.fold[open]>summary .ic.ch{transform:rotate(180deg)}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;padding:0 16px 12px}
+.mini div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line2);font-size:13px}
+.mini span{color:var(--muted)}
+
+/* review */
+.sum{font-family:var(--display);font-size:19px;font-weight:700}
+.sum em{font-style:normal;color:var(--err)}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;height:36px;padding:0 12px;font-weight:500}
+.stat b{font-variant-numeric:tabular-nums}
+.stat i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.stat.c i{background:var(--p)} .stat.f i{background:var(--err)} .stat.l i{background:#B9C0CF}
+.stat[aria-pressed="true"]{border-color:var(--p);background:var(--p-soft)}
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sw{display:flex;gap:10px;align-items:center;padding:10px 14px}
+.sw b{font-weight:600}
+.toggle{width:38px;height:22px;border-radius:99px;border:0;background:#C9CEDB;position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle[aria-checked="true"]{background:var(--p)}
+.toggle[aria-checked="true"]::after{transform:translateX(16px)}
+.grid{overflow-x:auto}
+.grid table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+.grid th,.grid td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line2)}
+.grid thead th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft)}
+.grid tbody th{font-weight:600}
+.grid tbody th small{display:block;font-weight:400;color:var(--faint);font-size:12px}
+.grid tr:last-child td,.grid tr:last-child th{border-bottom:0}
+.cell-new{color:var(--p);font-weight:600}
+.cell-old{color:var(--faint);text-decoration:line-through;margin-right:6px;font-weight:400}
+.cell-same{color:var(--faint)}
+.cell-fix{background:var(--err-soft);color:var(--err);font-weight:600;border-radius:7px;padding:4px 8px;border:0;display:inline-flex;gap:6px;align-items:center}
+.fixrow td{background:#FFF8FA}
+.fixbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pop{position:relative}
+.pop>summary{list-style:none;cursor:pointer;color:var(--muted);font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.pop>summary::-webkit-details-marker{display:none}
+.pop>div{position:absolute;right:0;top:26px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:7px;min-width:220px;font-size:13px}
+.pop>div span{display:flex;gap:8px;align-items:center}
+.pop>div i{width:12px;height:12px;border-radius:4px;flex:none}
+
+/* apply */
+.field .inp{width:min(460px,100%)}
+.will{display:grid}
+.willrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--line2)}
+.willrow:first-child{border-top:0}
+.willrow b{display:block}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:0;background:transparent;border-radius:7px;height:30px;padding:0 13px;font-weight:600;color:var(--muted)}
+.seg button[aria-checked="true"]{background:var(--p-soft);color:var(--p)}
+.whenrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:13px 16px}
+
+.fin{text-align:center;padding:38px 20px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ring{width:62px;height:62px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:30px;animation:ringin .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ringin{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+
+.nav{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to top,var(--canvas) 70%,rgba(244,245,251,0))}
+.nav .r{display:flex;gap:12px;align-items:center}
+.kbd{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--muted);background:var(--card)}
+
+@media (max-width:920px){
+  .work{grid-template-columns:minmax(0,1fr);gap:14px}
+  .rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail h3{display:none}
+  .stepb{width:auto;flex:none;align-items:center}
+  .stepb small{display:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .prog i,.kbd,.saved span{display:none}
+}
+@media (max-width:560px){
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .mrow{grid-template-columns:minmax(0,1fr)}
+  .mrow .arr{display:none}
+  .mrow .act{justify-content:flex-start}
+  .mini{grid-template-columns:minmax(0,1fr)}
+  .stage h1{font-size:22px}
+  .willrow{grid-template-columns:38px minmax(0,1fr)}
+  .willrow .tag{grid-column:2;justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.scope-columns { display:grid; grid-template-columns:220px minmax(0,1fr); gap:16px; }
+.scope-sheet { min-width:0; }
+.people-filters { align-self:start; margin-top:18px; padding:16px; }
+.people-filters label { display:flex; align-items:center; gap:8px; padding:6px 0; }
+.people-filters small { margin-left:auto; }
+@media(max-width:1050px) { .scope-columns { grid-template-columns:minmax(0,1fr); } }
+</style>
+
+<div class="proto" role="note">
+  <b>Prototype</b><span>Arrive from:</span>
+  <button type="button" id="entry-home" aria-pressed="true">People › Updates</button>
+  <button type="button" id="entry-many" aria-pressed="false">Add employee › Bulk import</button>
+  <span>Nothing here is saved. Uploads are pretend.</span>
+</div>
+<div id="app"></div>
+
+<script>
+const P = {
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  arrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  chevLeft:'<path d="m15 18-6-6 6-6"/>', chevDown:'<path d="m6 9 6 6 6-6"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  sheet:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+  ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  wand:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+};
+const ic = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+const JOBS = {
+  new:    { icon: "userPlus", t: "Add new employees",      d: "A whole intake in one sheet",          short: "New employees" },
+  change: { icon: "users",    t: "Change existing people", d: "Job, contract, bank, ongoing pay",     short: "Existing people" },
+  oneoff: { icon: "coins",    t: "One-off pay",            d: "Bonus or deduction, in one pay month", short: "One-off pay" },
+  leave:  { icon: "calendar", t: "Leave opening balances", d: "What each person has left on a date",  short: "Leave balances" },
+  ytd:    { icon: "history",  t: "Year-to-date figures",   d: "Pay and tax from before Payobook",     short: "Year-to-date figures" },
+};
+const TOPICS = [
+  { k: "personal", l: "Personal and job", n: 58, ex: ["Job title", "Department", "Manager"] },
+  { k: "contract", l: "Contract", n: 17, ex: ["Wage", "Start date", "End date"] },
+  { k: "bank", l: "Bank details", n: 4, ex: ["Account number", "Bank name"], lock: true },
+  { k: "pay", l: "Ongoing pay items", n: 199, ex: ["Transport allowance", "Meal allowance"] },
+];
+const SCHEMES = { "": { l: "No pay items", items: [] },
+  vn: { l: "Vietnam staff · 6 pay items", items: ["Transport allowance", "Meal allowance", "Phone allowance", "Housing allowance", "Responsibility allowance", "Union fee"] },
+  idn: { l: "Indonesia staff · 4 pay items", items: ["Transport allowance", "Meal allowance", "Position allowance", "BPJS top-up"] } };
+const LEAVE = [{ k: "annual", l: "Annual leave" }, { k: "sick", l: "Sick leave" }, { k: "comp", l: "Time in lieu" }];
+
+const S = {
+  step: 1, job: "", entry: "home", showFilters: false, countries: [],
+  scheme: "vn", topics: { personal: true, contract: true, bank: false, pay: true },
+  month: "2026-12", cutover: "2026-12-01", leave: { annual: true, sick: true, comp: false }, covers: "2026-11-30",
+  dl: false, file: null, reading: false, guess: false, extra: "ignore", foldOpen: false,
+  fixed: false, fixing: false, filter: "all", addNew: true, name: "", nameTouched: false, when: "today", done: false,
+};
+
+/* ---- what the sheet will look like ---- */
+function sheetCols() {
+  const c = (l, req) => ({ l, req });
+  if (S.job === "new") {
+    const items = SCHEMES[S.scheme].items;
+    return { cols: [c("Full name", 1), c("Team", 1), c("Contract start", 1), c("Job title"), c("Work email"), c("Wage"), c("Pay scheme"), ...items.slice(0, 2).map((l) => c(l))],
+      more: Math.max(0, items.length - 2), rows: [], count: 7 + items.length, who: "Headings only. One row per new person." };
+  }
+  if (S.job === "change") {
+    const picked = TOPICS.filter((t) => S.topics[t.k]);
+    const cols = [c("Employee code"), c("Name")]; let total = 2, more = 0;
+    for (const t of picked) { cols.push(...t.ex.slice(0, 2).map((l) => c(l))); total += t.n; more += t.n - Math.min(2, t.ex.length); }
+    return { cols, more, rows: [["E0412", "Nguyen Thi Lan"], ["E0413", "Tran Van Minh"]], count: total, who: "242 people, filled with today's values." };
+  }
+  if (S.job === "oneoff") return { cols: [c("Employee code"), c("Name"), c("Bonus"), c("Overtime amount"), c("One-time deduction")], more: 0,
+    rows: [["E0412", "Nguyen Thi Lan"], ["E0413", "Tran Van Minh"]], count: 5, who: "242 people. Type amounts without a minus sign." };
+  if (S.job === "leave") { const t = LEAVE.filter((x) => S.leave[x.k]);
+    return { cols: [c("Employee code"), c("Name"), ...t.map((x) => c(x.l))], more: 0, rows: [["E0412", "Nguyen Thi Lan"], ["E0413", "Tran Van Minh"]], count: 2 + t.length, who: "242 people. Balances already set are filled in." }; }
+  return { cols: [c("Employee code"), c("Name"), c("Gross pay"), c("Taxable pay"), c("Tax paid"), c("Social insurance"), c("Months counted"), c("Source")], more: 0,
+    rows: [["E0412", "Nguyen Thi Lan"], ["E0413", "Tran Van Minh"]], count: 8, who: "242 people. Figures already set are filled in." };
+}
+
+/* ---- review / apply data per job ---- */
+function reviewData() {
+  if (S.job === "new") return {
+    lead: S.fixed ? "12 new employees, ready to add." : "12 new employees. <em>1 needs a fix.</em>",
+    stats: { all: 12, ready: S.fixed ? 12 : 11, fix: S.fixed ? 0 : 1, left: 0 }, readyLabel: "With changes",
+    cols: ["Person", "Team", "Contract start", "Job title", "Wage"],
+    rows: [["Pham Quoc Bao", "Row 2", "Sales", "1 Dec 2026", "Account executive", "18,000,000"],
+           ["Le Thi Hoa", "Row 3", "Sales", "1 Dec 2026", "Sales coordinator", "14,500,000"],
+           ["Do Minh Khoa", "Row 4", "FIX", "1 Dec 2026", "Accountant", "16,000,000"],
+           ["Vu Thanh Huong", "Row 5", "Operations", "8 Dec 2026", "Operations analyst", "15,200,000"],
+           ["Hoang Gia Huy", "Row 6", "Engineering", "8 Dec 2026", "Software engineer", "32,000,000"]],
+    more: "Show 7 more", fix: { bad: "Finanse", why: "No team is called “Finanse”.", choices: ["Finance", "Finance operations"], good: "Finance" },
+    cta: S.fixed ? "Continue" : "Continue without the 1 that needs attention" };
+  const base = {
+    change: { n: "38 values change for 21 people.", cols: ["Person", "Job title", "Wage", "Transport allowance"],
+      rows: [["Nguyen Thi Lan", "E0412", ["Sales lead", "Senior sales lead"], ["22,000,000", "24,500,000"], null],
+             ["Tran Van Minh", "E0413", null, "FIX", ["800,000", "1,000,000"]],
+             ["Bui Ngoc Anh", "E0420", ["Analyst", "Senior analyst"], null, null],
+             ["Dang Quang Vinh", "E0431", null, ["17,000,000", "18,200,000"], ["800,000", "1,000,000"]]],
+      fix: { bad: "12,5oo,000", why: "“12,5oo,000” is not a number.", choices: ["12,500,000"], good: "12,500,000", input: true } },
+    oneoff: { n: "18 one-off amounts for 15 people.", cols: ["Person", "Bonus", "Overtime amount", "One-time deduction"],
+      rows: [["Nguyen Thi Lan", "E0412", [null, "3,000,000"], null, null], ["Tran Van Minh", "E0413", null, "FIX", null],
+             ["Bui Ngoc Anh", "E0420", [null, "2,000,000"], null, [null, "450,000"]], ["Dang Quang Vinh", "E0431", null, [null, "1,150,000"], null]],
+      fix: { bad: "1.2m", why: "“1.2m” is not a number.", choices: ["1,200,000"], good: "1,200,000", input: true } },
+    leave: { n: "46 balances for 24 people.", cols: ["Person", "Annual leave", "Sick leave"],
+      rows: [["Nguyen Thi Lan", "E0412", [null, "9.5 days"], [null, "4 days"]], ["Tran Van Minh", "E0413", "FIX", [null, "6 days"]],
+             ["Bui Ngoc Anh", "E0420", [null, "12 days"], null], ["Dang Quang Vinh", "E0431", [null, "3 days"], [null, "6 days"]]],
+      fix: { bad: "ten", why: "“ten” is not a number of days.", choices: ["10 days"], good: "10 days", input: true } },
+    ytd: { n: "120 figures for 24 people.", cols: ["Person", "Gross pay", "Tax paid", "Months counted"],
+      rows: [["Nguyen Thi Lan", "E0412", [null, "242,000,000"], [null, "21,300,000"], [null, "11"]], ["Tran Van Minh", "E0413", [null, "187,000,000"], "FIX", [null, "11"]],
+             ["Bui Ngoc Anh", "E0420", [null, "165,000,000"], [null, "9,800,000"], [null, "11"]], ["Dang Quang Vinh", "E0431", [null, "198,500,000"], [null, "14,100,000"], [null, "10"]]],
+      fix: { bad: "n/a", why: "“n/a” is not a number.", choices: ["Leave it out"], good: "", input: true } },
+  }[S.job];
+  const tot = { change: [21, 38], oneoff: [15, 18], leave: [24, 46], ytd: [24, 120] }[S.job];
+  return { ...base, lead: S.fixed ? base.n : base.n + " <em>1 needs a fix.</em>",
+    stats: { all: tot[0], ready: tot[1] - (S.fixed ? 0 : 1), fix: S.fixed ? 0 : 1, left: 3 }, readyLabel: "With changes",
+    more: `Show ${tot[0] - 4} more`, cta: S.fixed ? "Continue" : "Continue without the 1 that needs attention" };
+}
+function applyData() {
+  return {
+    new: { name: "December intake", rows: [["userPlus", "New employees", "12 people, each with a first contract", "Goes to approval · HR manager", "info"]],
+      when: "Each person starts on their own contract start date.", safe: ["info", "Adding a person cannot be undone here. To remove someone, end their employment."], cta: "Add 12 employees",
+      done: ["12 new employees sent for approval", "They appear in Employees once the HR manager approves."] },
+    change: { name: "November pay changes", rows: [["users", "Personal and job", "9 values", "Applied now", "ok"], ["coins", "Pay and contract", "27 values", "Goes to approval · Finance", "info"], ["lock", "Bank details", "2 values", "A second person checks", "warn"]],
+      pick: true, safe: ["undo", "Undo any time from Past updates."], cta: "Apply 38 changes",
+      done: ["9 values changed. 29 are waiting for approval.", "Find this update in Past updates as “November pay changes”."] },
+    oneoff: { name: "December bonuses", rows: [["coins", "One-off amounts", "18 amounts · adds 21,400,000 · takes 450,000", "Paid once in December 2026", "ok"]],
+      when: "Paid by the first December 2026 pay run, then gone.", safe: ["undo", "Cancel any time before a pay run takes them."], cta: "Send 18 amounts",
+      done: ["18 one-off amounts are waiting for December 2026", "The first December pay run pays them once."] },
+    leave: { name: "Opening leave balances", rows: [["calendar", "Opening balances", "46 balances · 318.5 days in total", "Set as at 1 Dec 2026", "ok"]],
+      when: "Leave already taken or asked for is not touched.", safe: ["undo", "Undo from Past updates until leave is taken from a balance."], cta: "Set 46 balances",
+      done: ["46 leave balances set as at 1 Dec 2026", "People see their new balance straight away."] },
+    ytd: { name: "Year-to-date before Payobook", rows: [["history", "Year-to-date figures", "120 figures · tax year 2026", "Goes to approval · Payroll manager", "info"]],
+      when: "Covers up to 30 Nov 2026.", safe: ["undo", "Undo from Past updates unless a finished payslip has used a figure."], cta: "Send 120 figures",
+      done: ["120 figures sent for approval", "They show on tax summaries once approved."] },
+  }[S.job];
+}
+
+/* ---- rail ---- */
+function steps() {
+  const has = !!S.file, own = has && S.file.own, r = has ? reviewData() : null;
+  return [
+    { n: 1, g: "Prepare", t: "What to update", s: S.job ? JOBS[S.job].short : "Pick one", ok: !!S.job, can: true },
+    { n: 2, t: "Your sheet", s: has ? `${S.file.name} · ${S.file.rows} rows` : "Download, fill, upload", ok: has, can: !!S.job },
+    { n: 3, g: "Check", t: "Match columns", s: !has ? "After upload" : own ? (S.guess ? "All matched" : "1 to confirm") : "Done for you", ok: has && (!own || S.guess), auto: has && !own, can: has && own },
+    { n: 4, t: "Review changes", s: !has ? "After upload" : r.stats.fix ? "1 needs attention" : "All clear", ok: has && S.step > 4, can: has && (!own || S.guess) },
+    { n: 5, g: "Finish", t: "Apply", s: S.done ? "Done" : "Last step", ok: S.done, can: has && (!own || S.guess) },
+  ];
+}
+function rail() {
+  return steps().map((s) => {
+    const on = s.n === S.step && !S.done, cls = on ? "on" : s.auto ? "auto done" : s.ok ? "done" : "todo";
+    return `${s.g ? `<h3>${s.g}</h3>` : ""}<button type="button" class="stepb ${cls}" data-go="${s.n}" ${s.can && !S.done ? "" : "disabled"} ${on ? 'aria-current="step"' : ""}>
+      <span class="dot">${!on && (s.ok || s.auto) ? ic(s.auto ? "wand" : "check") : s.n}</span><span><b>${s.t}</b><small>${s.s}</small></span></button>`;
+  }).join("");
+}
+
+/* ---- stages ---- */
+const head = (n, t, lead) => `<div class="eyebrow">Step ${n} of 5</div><h1>${t}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}`;
+
+function stage1() {
+  const tiles = Object.entries(JOBS).map(([k, j]) => `<button type="button" role="radio" class="tile" aria-checked="${S.job === k}" data-job="${k}">
+    <span class="ib">${ic(j.icon)}</span><span><b>${j.t}</b><span>${j.d}</span></span></button>`).join("");
+  return head(1, "What are you updating?", "One sheet does one job.") + `<div class="block tiles" role="radiogroup" aria-label="What are you updating?">${tiles}
+    <button type="button" class="tile quiet" data-toast="Opens the Attendance screen."><span class="ib">${ic("clock")}</span><span><b>Attendance and timesheets</b><span>Opens the Attendance screen ${ic("ext")}</span></span></button></div>`;
+}
+
+function optsRow() {
+  if (S.job === "new") return `<div><label class="label" for="o-scheme">Pay items of</label><select id="o-scheme" class="sel" data-set="scheme">${Object.entries(SCHEMES).map(([k, v]) => `<option value="${k}" ${S.scheme === k ? "selected" : ""}>${v.l}</option>`).join("")}</select></div>`;
+  if (S.job === "change") return `<div><span class="label">Topics</span><div class="chips">${TOPICS.map((t) => `<button type="button" class="chip" aria-pressed="${S.topics[t.k]}" data-topic="${t.k}" ${t.lock ? 'title="Off unless you pick it, so a shared sheet carries no account numbers"' : ""}>
+      <span class="box">${S.topics[t.k] ? ic("check") : ""}</span>${t.l} <em class="num">${t.n}</em>${t.lock ? ic("lock", "lk") : ""}</button>`).join("")}</div></div>`;
+  if (S.job === "oneoff") return `<div><label class="label" for="o-month">Pay month</label><select id="o-month" class="sel" data-set="month"><option value="2026-11">November 2026</option><option value="2026-12" selected>December 2026 (this month)</option><option value="2027-01">January 2027</option></select></div>`;
+  if (S.job === "leave") return `<div><label class="label" for="o-cut">Balances as at</label><input id="o-cut" type="date" class="inp" value="${S.cutover}" data-set="cutover"></div>
+    <div><span class="label">Leave types</span><div class="chips">${LEAVE.map((t) => `<button type="button" class="chip" aria-pressed="${S.leave[t.k]}" data-leave="${t.k}"><span class="box">${S.leave[t.k] ? ic("check") : ""}</span>${t.l}</button>`).join("")}</div></div>`;
+  return `<div><label class="label" for="o-cov">Figures cover up to</label><input id="o-cov" type="date" class="inp" value="${S.covers}" data-set="covers"></div><div class="one" style="align-self:center">${ic("info")}<span>Tax year 2026</span></div>`;
+}
+
+const countries = [["Indonesia",137],["Vietnam",70],["India",29],["Singapore",2],["Not recorded",4]];
+function sampleFilterPanel() {
+  return `<aside class="card people-filters"><b>Filters</b><h4>Country of Work</h4>${countries.map(([name, count]) =>
+    `<label><input type="checkbox" data-country="${name}" ${S.countries.includes(name) ? "checked" : ""}> ${name}<small>${count}</small></label>`).join("")}</aside>`;
+}
+function stage2() {
+  const sc = sheetCols(), j = JOBS[S.job];
+  const population = S.countries.length ? countries.reduce((n,[name,count]) => n + (S.countries.includes(name) ? count : 0), 0) : 242;
+  if (S.job !== "new") sc.who = sc.who.replace("242", population);
+  const showPanel = S.job !== "new" && S.showFilters;
+  const ths = sc.cols.map((c) => `<th class="${c.req ? "req" : ""}">${c.l}</th>`).join("") + (sc.more ? `<th class="more">+${sc.more} more</th>` : "");
+  const blank = sc.cols.map(() => "<td>&nbsp;</td>").join("") + (sc.more ? '<td class="more"></td>' : "");
+  const body = (sc.rows.length ? sc.rows : [[], []]).map((r) => r.length ? `<tr>${sc.cols.map((c, i) => `<td>${r[i] || "…"}</td>`).join("")}${sc.more ? '<td class="more">…</td>' : ""}</tr>` : `<tr>${blank}</tr>`).join("");
+  const drop = S.reading ? `<div class="drop"><b>Reading your file…</b><span class="sub">Nothing changes while it is read.</span><span class="bar"><i></i></span></div>`
+    : S.file ? `<div class="drop has"><div class="filerow"><span class="ib">${ic("sheet")}</span><div><b>${S.file.name}</b><span class="sub num">${S.file.rows} rows · ${S.file.cols} columns</span></div>
+        <button type="button" class="btn sm ghost" data-act="replace">Replace</button></div>
+        <span class="tag ${S.file.own ? "info" : "ok"}" style="align-self:flex-start">${S.file.own ? ic("info") + " Your own layout. Match the columns next." : ic("check") + " Payobook sheet. Columns matched for you."}</span></div>`
+    : `<div class="drop" id="drop"><span class="ib">${ic("upload")}</span><h3>Upload the filled file</h3><span class="sub">Drop it here. Excel or CSV, your own layout works too.</span>
+        <button type="button" class="btn pri" data-act="upload">${ic("upload")} Choose a file</button>
+        <button type="button" class="link" style="font-size:12px" data-act="upload-own">Prototype: try a file with my own headings</button></div>`;
+  return head(2, S.job === "new" ? "Your sheet for new employees" : `Your sheet: ${j.short.toLowerCase()}`, "Download it, fill it in Excel, bring it back.") + `
+    ${S.job === "new" ? "" : `<div class="block"><button type="button" class="btn out" data-act="people-filters" aria-expanded="${showPanel}">${showPanel ? "Hide filters" : "Show filters"}</button> ${S.countries.join(" · ")}</div>`}
+    <div class="${showPanel ? "scope-columns" : ""}">${showPanel ? sampleFilterPanel() : ""}<div class="scope-sheet">
+    <div class="block card opts">${optsRow()}</div>
+    <div class="block card pv"><div class="pv-h"><b>Your sheet will look like this</b><span class="num">${sc.count} columns · ${sc.who}</span></div>
+      <div class="sheet"><table><thead><tr>${ths}</tr></thead><tbody>${body}</tbody></table></div>
+      ${S.job === "new" ? '<p class="pv-f"><i>*</i> Needed in every row. A wage gives the person a first contract.</p>' : '<p class="pv-f">Blank cell = no change. Type CLEAR to empty a value.</p>'}</div>
+    <div class="block two">
+      <div class="card get"><span class="ib">${ic("download")}</span><h3>Download the sheet</h3><span class="sub">${sc.who}</span>
+        <button type="button" class="btn ${S.file ? "" : "out"}" data-act="download">${ic("download")} Download</button>
+        ${S.dl ? `<span class="tag ok">${ic("check")} Downloaded. Fill it in, then upload it.</span>` : ""}</div>
+      ${drop}</div></div></div>`;
+}
+
+function stage3() {
+  const matched = ["Full name", "Team", "Job title", "Work email", "Wage", "Pay scheme", "Transport allowance", "Meal allowance", "Phone allowance"];
+  const src = ["Employee name", "Dept", "Position", "Email", "Salary", "Scheme", "Transport", "Meal", "Phone"];
+  const left = (S.guess ? 0 : 1);
+  return head(3, "Match your columns", `<b class="num">${matched.length + (S.guess ? 1 : 0)} of 11</b> matched for you.${left ? " <b style='color:var(--warn)'>1 needs you.</b>" : ""} Remembered next time.`) + `
+    <div class="block card">
+      <div class="mrow"><div><b>DOJ</b><small>01/12/2026 · 08/12/2026</small></div><span class="arr">${ic("arrowRight")}</span>
+        <select class="sel" aria-label="DOJ goes to"><option>Contract start</option><option>Date of birth</option><option>Don't bring this column in</option></select>
+        <div class="act">${S.guess ? `<span class="tag ok">${ic("check")} Confirmed</span>` : `<span class="tag warn">Best guess</span><button type="button" class="btn sm out" data-act="guess">Looks right</button>`}</div></div>
+      <div class="mrow"><div><b>Cost centre</b><small>CC-104 · CC-201</small></div><span class="arr">${ic("arrowRight")}</span>
+        <select class="sel" aria-label="Cost centre goes to" data-set="extra"><option value="ignore" ${S.extra === "ignore" ? "selected" : ""}>Don't bring this column in</option><option value="dept" ${S.extra === "dept" ? "selected" : ""}>Department</option></select>
+        <div class="act"><span class="tag mut">${S.extra === "ignore" ? "Left out" : "Chosen by you"}</span></div></div>
+    </div>
+    <details class="fold card" ${S.foldOpen ? "open" : ""}><summary>${ic("check")} <span>${matched.length} matched for you</span>${ic("chevDown", "ch")}</summary>
+      <div class="mini">${matched.map((m, i) => `<div><span>${src[i]}</span><b>${m}</b></div>`).join("")}</div></details>
+    <p class="block one">${ic("info")}<span>Blank cell = no change. Type CLEAR to empty a value. Nothing is written until you apply.</span></p>`;
+}
+
+function cell(v, r) {
+  if (v === "FIX") {
+    if (S.fixed) return r.fix.good ? `<span class="cell-new">${r.fix.good}</span>` : `<span class="cell-same">Left out</span>`;
+    return `<button type="button" class="cell-fix" data-act="fix">${ic("alert")} ${r.fix.bad}</button>`;
+  }
+  if (v === null) return `<span class="cell-same">No change</span>`;
+  if (Array.isArray(v)) return `${v[0] ? `<span class="cell-old">${v[0]}</span>` : ""}<span class="cell-new">${v[1]}</span>`;
+  return v;
+}
+function stage4() {
+  const r = reviewData(), st = r.stats, isNew = S.job === "new";
+  const f = (k, cls, l, n) => `<button type="button" class="stat ${cls}" aria-pressed="${S.filter === k}" data-filter="${k}"><i></i>${l} <b>${n}</b></button>`;
+  let rows = r.rows;
+  if (S.filter === "fix") rows = rows.filter((x) => x.includes("FIX") && !S.fixed);
+  if (S.filter === "left") rows = [];
+  const trs = rows.map((x) => {
+    const hasFix = x.includes("FIX");
+    const tds = x.slice(2).map((v) => `<td>${isNew && v !== "FIX" ? `<span class="cell-new">${v}</span>` : cell(v, r)}</td>`).join("");
+    const fixrow = hasFix && S.fixing && !S.fixed ? `<tr class="fixrow"><td colspan="${r.cols.length}"><div class="fixbox">${ic("alert")}<b>${r.fix.why}</b>
+      ${r.fix.choices.map((c) => `<button type="button" class="btn sm out" data-act="fixed">${c === "Leave it out" ? c : "Use “" + c + "”"}</button>`).join("")}
+      <button type="button" class="btn sm ghost" data-act="fixed-skip">${isNew ? "Skip this row" : "Leave this cell out"}</button></div></td></tr>` : "";
+    return `<tr><th scope="row">${x[0]}<small>${x[1]}</small></th>${tds}</tr>${fixrow}`;
+  }).join("") || `<tr><td colspan="${r.cols.length}" class="sub" style="padding:22px;text-align:center">Nothing in this view.</td></tr>`;
+  return head(4, "Review the changes", "") + `
+    <p class="block sum" aria-live="polite">${r.lead}</p>
+    <div class="block tool"><div class="stats" role="group" aria-label="Show">
+        ${f("all", "", "Everyone", st.all)}${f("ready", "c", r.readyLabel, st.ready)}${f("fix", "f", "Needs attention", st.fix)}${f("left", "l", "Nothing to change", st.left)}</div>
+      <details class="pop"><summary>${ic("info")} What the colours mean</summary><div>
+        <span><i style="background:var(--p)"></i>Changes</span><span><i style="background:var(--err)"></i>Needs a fix. Click it.</span>
+        <span><i style="background:#B9C0CF"></i>Left out or no change</span><span class="sub">Click a changed cell to leave it out.</span></div></details></div>
+    ${isNew ? `<div class="block card sw"><span class="ib" style="width:32px;height:32px;font-size:16px">${ic("userPlus")}</span><div style="flex:1;min-width:0"><b>Add rows that match nobody as new employees</b><div class="sub">On because you chose Add new employees.</div></div>
+      <button type="button" class="toggle" role="switch" aria-checked="${S.addNew}" aria-label="Add new employees" data-act="addnew"></button></div>` : ""}
+    <div class="block card grid"><table><thead><tr>${r.cols.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${trs}</tbody></table></div>
+    ${S.filter === "all" ? `<div style="margin-top:10px"><button type="button" class="btn sm ghost" data-toast="The full list loads here.">${r.more}</button></div>` : ""}`;
+}
+
+function stage5() {
+  const a = applyData();
+  if (!S.nameTouched) S.name = a.name;
+  return head(5, "Name it and apply", "") + `
+    <div class="block field"><label class="label" for="a-name">Name this update</label><input id="a-name" class="inp" value="${S.name}" maxlength="200"></div>
+    <div class="block"><span class="label">What will happen</span><div class="card will">
+      ${a.rows.map((r) => `<div class="willrow"><span class="ib">${ic(r[0])}</span><div><b>${r[1]}</b><span class="sub num">${r[2]}</span></div><span class="tag ${r[4]}">${r[3]}</span></div>`).join("")}</div></div>
+    <div class="block"><span class="label">When it starts</span><div class="card whenrow">
+      ${a.pick ? `<div class="seg" role="radiogroup" aria-label="When it starts"><button type="button" role="radio" aria-checked="${S.when === "today"}" data-when="today">Today</button><button type="button" role="radio" aria-checked="${S.when === "date"}" data-when="date">Pick a date</button></div>
+        ${S.when === "date" ? '<input type="date" class="inp" style="min-width:0" value="2027-01-01" aria-label="Start date"><span class="sub">Written on the day, by itself.</span>' : '<span class="sub">Rows with their own start date keep it.</span>'}`
+        : `<span class="one">${ic("calendar")}<span>${a.when}</span></span>`}</div></div>
+    <p class="block one">${ic(a.safe[0] === "undo" ? "shield" : "info")}<span>${a.safe[1]}</span></p>`;
+}
+
+function stageDone() {
+  const a = applyData();
+  return `<div class="card fin"><span class="ring">${ic("check")}</span><h1>${a.done[0]}</h1><p class="lead">${a.done[1]}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px"><button type="button" class="btn pri" data-act="restart">Back to Updates</button>
+    ${S.job === "new" ? "" : `<button type="button" class="btn ghost" data-toast="Undone. Every value is back as it was.">${ic("undo")} Undo</button>`}</div></div>`;
+}
+
+/* ---- nav ---- */
+function nextInfo() {
+  if (S.step === 1) return { l: "Next: your sheet", ok: !!S.job };
+  if (S.step === 2) return { l: !S.file ? "Upload a file to continue" : S.file.own ? "Next: match columns" : "Next: review changes", ok: !!S.file && !S.reading };
+  if (S.step === 3) return { l: "Show me the changes", ok: S.guess };
+  if (S.step === 4) return { l: reviewData().cta, ok: true };
+  return { l: applyData().cta, ok: !!S.name.trim() };
+}
+function goNext() {
+  const n = nextInfo(); if (!n.ok || S.done) return;
+  if (S.step === 2) S.step = S.file.own ? 3 : 4; else if (S.step === 5) S.done = true; else S.step += 1;
+  render(true);
+}
+function goBack() {
+  if (S.step === 1) return toast(S.entry === "many" ? "Back to Add employee." : "Back to the Updates home.");
+  S.step = S.step === 4 && !S.file.own ? 2 : S.step - 1; render(true);
+}
+
+function render(moved) {
+  const app = document.getElementById("app"), n = nextInfo();
+  const doneCount = steps().filter((s) => s.ok || s.auto).length;
+  const keepName = document.activeElement && document.activeElement.id === "a-name";
+  const stage = S.done ? stageDone() : [stage1, stage2, stage3, stage4, stage5][S.step - 1]();
+  app.innerHTML = `<header class="top"><button type="button" class="backchip" data-act="exit">${ic("chevLeft")}${S.entry === "many" ? "Add employee" : "Updates"}</button>
+      <div class="crumb">People › Updates › <b>New update</b></div><span class="sp"></span>
+      ${S.file && !S.done ? `<span class="saved">${ic("check")}<span>Saved as a draft</span></span>` : ""}
+      <div class="prog"><span class="num">${S.done ? 5 : doneCount} of 5</span><i style="--w:${(S.done ? 5 : doneCount) * 20}%"></i></div>
+      <button type="button" class="btn sm ghost" data-act="exit">${ic("x")} Close</button></header>
+    <div class="work"><nav class="rail" aria-label="Steps">${rail()}</nav>
+      <main class="stage" ${moved ? "" : 'style="animation:none"'}>${stage}
+        ${S.done ? "" : `<div class="nav"><button type="button" class="btn ghost" data-act="back">${ic("back")} ${S.step === 1 ? "Cancel" : "Back"}</button>
+          <span class="r"><span class="kbd-w" aria-hidden="true"><span class="kbd">Ctrl</span> <span class="kbd">Enter</span></span>
+          <button type="button" class="btn pri" data-act="next" ${n.ok ? "" : "disabled"}>${n.l} ${n.ok ? ic("arrowRight") : ""}</button></span></div>`}
+      </main></div><div id="toast" role="status" style="position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--p-dark);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;box-shadow:var(--shadow)" hidden></div>`;
+  if (keepName) { const el = document.getElementById("a-name"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  if (moved) window.scrollTo({ top: 0 });
+}
+let toastT;
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
+
+function fakeUpload(own) {
+  S.reading = true; render();
+  setTimeout(() => {
+    S.reading = false;
+    const rows = { new: 12, change: 24, oneoff: 15, leave: 24, ytd: 24 }[S.job];
+    S.file = { name: own ? "hr-export-nov.xlsx" : { new: "new-employees.xlsx", change: "updates-sheet.xlsx", oneoff: "one-off-dec-2026.xlsx", leave: "leave-balances.xlsx", ytd: "year-to-date-2026.xlsx" }[S.job], rows, cols: own ? 11 : sheetCols().count, own };
+    S.guess = false; S.fixed = false; S.fixing = false; S.filter = "all";
+    render();
+  }, 1300);
+}
+function reset(job) { Object.assign(S, { step: job ? 2 : 1, job: job || "", showFilters: false, countries: [], dl: false, file: null, reading: false, guess: false, fixed: false, fixing: false, filter: "all", addNew: true, nameTouched: false, name: "", when: "today", done: false }); }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (b.id === "entry-home" || b.id === "entry-many") {
+    S.entry = b.id === "entry-many" ? "many" : "home";
+    document.getElementById("entry-home").setAttribute("aria-pressed", S.entry === "home");
+    document.getElementById("entry-many").setAttribute("aria-pressed", S.entry === "many");
+    reset(""); return render(true);
+  }
+  if (d.go) { S.step = +d.go; return render(true); }
+  if (d.job) { if (S.job !== d.job) { const en = S.entry; reset(d.job); S.entry = en; S.step = 1; } render(); return setTimeout(() => { S.step = 2; render(true); }, 220); }
+  if (d.topic) { S.topics[d.topic] = !S.topics[d.topic]; return render(); }
+  if (d.leave) { S.leave[d.leave] = !S.leave[d.leave]; return render(); }
+  if (d.filter) { S.filter = d.filter; return render(); }
+  if (d.when) { S.when = d.when; return render(); }
+  if (d.toast) return toast(d.toast);
+  switch (d.act) {
+    case "people-filters": S.showFilters = !S.showFilters; return render();
+    case "download": S.dl = true; render(); return toast("Downloaded. Fill it in Excel, then upload it here.");
+    case "upload": return fakeUpload(false);
+    case "upload-own": return fakeUpload(true);
+    case "replace": S.file = null; return render();
+    case "guess": S.guess = true; return render();
+    case "fix": S.fixing = !S.fixing; return render();
+    case "fixed": case "fixed-skip": S.fixed = true; S.fixing = false; S.filter = "all"; return render();
+    case "addnew": S.addNew = !S.addNew; return render();
+    case "next": return goNext();
+    case "back": return goBack();
+    case "exit": return toast(S.file ? "Kept as a draft. Continue it any time." : S.entry === "many" ? "Back to Add employee." : "Back to the Updates home.");
+    case "restart": reset(""); S.entry = "home"; return render(true);
+  }
+});
+document.addEventListener("change", (e) => {
+  const country = e.target.dataset.country;
+  if (country) {
+    S.countries = e.target.checked ? [...S.countries, country] : S.countries.filter(c => c !== country);
+    return render();
+  }
+  const k = e.target.dataset && e.target.dataset.set; if (k) { S[k] = e.target.value; render(); } });
+document.addEventListener("input", (e) => { if (e.target.id === "a-name") { S.name = e.target.value; S.nameTouched = true; const n = nextInfo(); document.querySelector('[data-act="next"]').disabled = !n.ok; } });
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); goNext(); } });
+document.addEventListener("dragover", (e) => { const z = document.getElementById("drop"); if (z) { e.preventDefault(); z.classList.add("over"); } });
+document.addEventListener("dragleave", () => { const z = document.getElementById("drop"); if (z) z.classList.remove("over"); });
+document.addEventListener("drop", (e) => { const z = document.getElementById("drop"); if (z) { e.preventDefault(); fakeUpload(false); } });
+render(true);
+</script>

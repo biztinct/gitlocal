@@ -1,0 +1,192 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.Icon">
+    <svg class="hud-icon" aria-hidden="true"><use t-att-href="'/pb_huddle/static/img/icons.svg#i-'+icon"/></svg>
+  </t>
+  <t t-name="pb_huddle.Root">
+    <div t-ref="root" t-att-class="'hud hud-'+(props.shell || 'action')">
+      <div t-if="s.phase==='loading'" class="hud-loading" aria-busy="true"><i/><i/><i/></div>
+      <section t-elif="s.phase!=='ready'" class="hud-welcome">
+        <div class="hud-emblem"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="s.phase==='private'?'lock':'chat'"/></t></div>
+        <t t-if="s.phase==='create'">
+          <h1 t-esc="_t('Start your Huddle')"/>
+          <label><span t-esc="_t('Room name')"/><input t-model="s.form.name" t-att-placeholder="_t('Founders')" maxlength="100"/></label>
+          <button class="hud-primary" t-on-click="()=>this.enter()" t-att-disabled="s.busy" t-esc="_t('Create')"/>
+        </t>
+        <t t-elif="s.phase==='join'">
+          <h1 t-esc="s.boot.joinable.length===1?s.boot.joinable[0].name:_t('Huddle')"/><strong t-esc="_t('You’re a Payobook administrator')"/>
+          <p t-esc="_t('Join to read and take part. The room will see that you joined.')"/>
+          <button t-foreach="s.boot.joinable" t-as="room" t-key="room.id" class="hud-primary" t-on-click="()=>this.enter(room.id)" t-att-disabled="s.busy">
+            <t t-esc="s.boot.joinable.length===1?_t('Join this room'):_t('Join %s',room.name)"/>
+          </button>
+        </t>
+        <t t-elif="s.phase==='private'"><h1 t-esc="_t('This room is private')"/><p t-esc="_t('Ask an admin to add you.')"/>
+          <a class="hud-primary" href="/bizapp" t-esc="_t('Back to Payobook')"/></t>
+        <t t-else=""><h1 t-esc="s.phase==='offline'?_t('No connection'):_t('Couldn’t open Huddle')"/><button class="hud-primary" t-on-click="refreshAccess" t-esc="_t('Try again')"/></t>
+        <p role="alert" t-if="s.error" t-esc="s.error"/>
+      </section>
+      <t t-else="">
+        <div t-att-class="'hud-layout '+(desktop?'wide':phone?'phone':'tablet')">
+          <nav t-if="!phone" class="hud-side" t-att-aria-label="_t('Huddle')">
+            <div class="hud-brand"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'chat'"/></t><t t-esc="_t('Huddle')"/></div>
+            <button t-foreach="sideTabs" t-as="tab" t-key="tab[0]" t-att-class="{on:s.place===tab[0]}" t-on-click="()=>this.go(tab[0])">
+              <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="tab[1]"/></t><span t-esc="tab[2]"/>
+            </button>
+            <button class="hud-room-link" t-on-click="()=>this.open('room')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="_t('Room')"/></button>
+          </nav>
+          <main class="hud-main">
+            <header t-if="!phone or s.place==='chat' or meeting" class="hud-head">
+              <button class="hud-room-head" t-on-click="()=>this.open('room')">
+                <span class="hud-stack"><i t-foreach="people.slice(0,3)" t-as="p" t-key="p.id" t-att-style="'background:'+colour(p)" ><img t-if="!s.offline and p.photo" t-att-src="avatarUrl(p)" alt=""/><t t-else="" t-esc="p.name[0]"/></i></span>
+                <span><strong t-esc="s.room.name"/><small><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="people.length===1?_t('1 member · private'):_t('%s members · private', people.length)"/></small></span>
+              </button>
+              <button t-if="desktop and s.place==='chat'" class="hud-tool hud-quick-add" t-on-click="()=>this.open('quickAdd')" t-att-aria-label="_t('Add')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t></button>
+              <button t-if="meeting" class="hud-meeting" t-on-click="()=>this.meetingAction(true)" t-att-aria-label="_t('End meeting')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clock'"/></t><b t-esc="meetingClock"/><span t-esc="_t('End meeting')"/></button>
+              <button t-if="!phone and !desktop" t-on-click="()=>this.open('numbers')" t-esc="_t('Numbers')"/>
+              <button t-if="props.shell==='page'" type="button" class="hud-profile-trigger" t-on-click="openProfile" t-att-aria-label="_t('My profile')" t-att-title="_t('My profile')" ><img t-if="avatarUrl(s.me)" t-att-src="avatarUrl(s.me)" alt=""/><t t-else="" t-esc="s.me.name?.slice(0,1) || _t('Me')"/></button>
+            </header>
+            <div class="hud-strip" t-att-class="{online:s.fresh and !s.offline}" role="status"  t-if="s.offline || s.fresh" t-esc="s.offline?_t('No connection — showing what was saved'):_t('Back online')"/>
+            <div t-if="s.error and !s.sheet" role="alert" class="hud-strip"><span t-esc="s.error"/><button t-on-click="()=>s.error=''" t-esc="_t('Close')"/></div>
+            <t t-if="s.place==='chat'">
+              <section class="hud-thread" t-ref="thread" t-on-scroll="onScroll" t-on-touchstart="threadPull" t-on-touchend="threadRelease">
+                <button t-if="s.catchUp" class="hud-catch" t-on-click="()=>this.open('catch')"><strong t-esc="catchTitle"/><span t-esc="catchParts"/></button>
+                <button t-if="s.older" class="hud-earlier" t-on-click="earlier" t-esc="s.earlier?_t('Loading earlier…'):_t('Load earlier messages')"/>
+                <div t-if="!s.messages.some(m=>m.kind!=='system') and !s.pending.length" class="hud-empty">
+                  <span class="hud-emblem"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'chat'"/></t></span>
+                  <h2 t-esc="_t('This is your Huddle')"/><p t-esc="_t('Talk as usual. I’ll keep the tasks, dates and decisions.')"/>
+
+                </div>
+                <t t-foreach="s.messages" t-as="m" t-key="m.id">
+                  <div class="hud-day" t-if="m_first || s.messages[m_index-1].at.slice(0,10)!==m.at.slice(0,10)" t-esc="dayName(m.at)"/>
+                  <div t-if="m.kind==='system'" class="hud-system" t-att-data-message="m.id"><span t-esc="m.body"/><t t-if="m.decision_id">
+                    <t t-set="d" t-value="rows('decision').find(row=>row.id===m.decision_id)"/><button t-if="d and d.state==='agreed' and !d.agree_ids.includes(s.me.id)" class="hud-outline" t-on-click="()=>this.agree(d)" t-esc="_t('Agree')"/></t></div>
+                  <div t-elif="m.kind==='card' and m.vote_id" t-att-data-message="m.id"><t t-set="vote" t-value="rows('vote').find(v=>v.id===m.vote_id)"/><t t-call="pb_huddle.VoteCard"/></div>
+                  <button t-elif="m.kind==='card' and m.minutes_id" class="hud-minutes-card" t-att-data-message="m.id" t-on-click="()=>this.openMinutes(m.minutes_id)"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'file'"/></t><strong t-esc="_t('Minutes are ready')"/><span t-esc="rows('minutes').find(n=>n.id===m.minutes_id)?.title"/></button>
+                  <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="-1"
+                    t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
+                    <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="avatarUrl(person(m.author))" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
+                    <div class="hud-message-body"><small class="hud-who" t-esc="m.author===s.me.id?_t('You'):who(m.author)"/>
+                      <div class="hud-bubble" t-att-class="{removed:m.removed}" t-on-click="()=>s.clock=s.clock===m.id?null:m.id">
+                        <button class="hud-quote" t-if="m.reply and !m.removed" t-on-click.stop="()=>this.jump(m.reply.id)" t-esc="m.reply.removed?_t('Message removed'):m.reply.body"/>
+                        <t t-if="m.kind==='voice' and !m.removed" t-call="pb_huddle.VoiceBubble"/>
+                        <t t-elif="m.body_en and !m.removed"><span t-esc="original(m)?m.body:m.body_en"/><button class="hud-lang" t-on-click.stop="()=>this.toggleLanguage(m)" t-esc="original(m)?_t('Show English'):_t('Show original')"/></t>
+                        <span t-else="" t-esc="m.removed?_t('Message removed'):m.body"/>
+                        <button t-if="offersEnglish(m)" class="hud-lang" t-on-click.stop="()=>this.toggleLanguage(m)" t-esc="_t('Show in English')"/>
+                        <t t-foreach="m.files" t-as="f" t-key="f.id">
+                          <span t-if="s.offline" class="hud-attach" t-esc="f.name"/>
+                          <button t-elif="f.type.startsWith('image/')" class="hud-photo" t-on-click.stop="()=>{this.open('photo');s.selected=f}"><img t-att-src="'/huddle/file/'+f.id+'?w=460'" t-att-alt="f.name"/></button>
+                          <a t-else="" t-att-href="'/huddle/file/'+f.id" class="hud-attach" t-esc="f.name+' · '+Math.ceil(f.size/1024)+' KB'"/>
+                        </t>
+                      </div>
+                      <small t-if="m.off_record and m.kind!=='voice'" t-esc="_t('Off the record')"/>
+                      <small t-att-class="'hud-stamp '+(s.clock===m.id?'show':'')"><t t-if="m.edited" t-esc="_t('edited')"/> <t t-esc="dateTime(m.at,{hour:'numeric',minute:'2-digit'})"/></small>
+                    </div>
+                    <button class="hud-more" t-if="!m.removed" t-on-click="()=>this.menu(m)" t-att-aria-label="_t('Message actions')">⋯</button>
+                  </article>
+                  <t t-if="!m.removed"><t t-foreach="rows('capture').filter(c=>c.message_id===m.id)" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/></t>
+                </t>
+                <div class="hud-message mine pending" t-foreach="s.pending" t-as="m" t-key="m.client_uid"><div class="hud-message-body"><div class="hud-bubble" t-esc="m.body"/>
+                  <button t-on-click="flush" t-esc="s.offline?_t('Waiting to send'):m.failed?_t('Not sent · Try again'):_t('Sending…')"/></div></div>
+              </section>
+              <button t-if="!s.atEnd" class="hud-jump" t-on-click="()=>{this.thread.el.scrollTop=this.thread.el.scrollHeight}" t-esc="_t('Jump to latest')"/>
+              <div t-if="!s.recording" class="hud-compose-access">
+                <div class="hud-tries" t-if="!s.draft and !s.edit and !s.reply"><button t-foreach="examples" t-as="example" t-key="example" t-on-click="()=>{s.draft=example;this.input.el.focus()}" t-esc="_t('Try: “%s”',example)"/></div>
+                <div class="hud-compose-tools">
+                  <button class="hud-tool" t-att-aria-label="_t('Add a file')" t-on-click="()=>this.fileInput.el.click()"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clip'"/></t></button>
+                  <button t-if="s.room.ai_on" class="hud-tool" t-att-aria-label="_t('Off the record')" t-att-aria-pressed="s.locked?'true':'false'" t-on-click="()=>s.locked=!s.locked"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t></button>
+                </div>
+              </div>
+              <div class="hud-composer">
+                <small t-if="s.room.ai_on and s.room.ai_resting and s.room.budget_day===todayKey" t-esc="_t('Huddle is resting its AI until tomorrow. Chat still works.')"/>
+                <small t-if="!s.room.ai_on" t-esc="_t('AI reading is off for this room')"/>
+                <div t-if="s.reply || s.edit" class="hud-quote"><span t-esc="(s.reply || s.edit).body"/><button t-on-click="()=>{s.reply=null;s.edit=null;s.draft=''}" t-esc="_t('Cancel')"/></div>
+                <span t-foreach="s.files" t-as="f" t-key="f.id" t-esc="f.name"/>
+                <t t-if="s.recording" t-call="pb_huddle.Recorder"/><div t-else="" class="hud-compose-row">
+                  <input type="file" hidden="hidden" multiple="multiple" t-ref="file" t-on-change="pickFile"/>
+
+                  <textarea t-ref="input" rows="1" maxlength="4000" t-att-class="{locked:s.locked}" t-att-value="s.draft" t-on-input="onDraft" t-on-keydown="composerKey"
+                    t-att-placeholder="s.locked?_t('Off the record — not read by AI'):_t('Message the room')"/>
+
+                  <button class="hud-mic" t-att-aria-label="_t('Voice note')" t-on-pointerdown="pressMic" t-on-click="micClick"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'mic'"/></t></button>
+                  <button class="hud-send" t-att-aria-label="_t('Send')" t-on-click="send"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'send'"/></t></button>
+                </div>
+              </div>
+            </t>
+            <section t-else="" class="hud-scroll" t-att-data-place="s.place"><t t-call="pb_huddle.Place"/></section>
+            <nav t-if="phone and !s.keyboard" class="hud-bottom" t-att-aria-label="_t('Huddle')"><button t-foreach="tabs" t-as="tab" t-key="tab[0]"
+              t-att-class="{on:s.place===tab[0],ask:tab[0]==='ask'}" t-att-aria-label="tab[2]" t-on-click="()=>this.go(tab[0])">
+              <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="tab[1]"/></t><span t-if="tab[0]!=='ask'" t-esc="tab[2]"/>
+            </button></nav>
+          </main>
+          <aside t-if="desktop" class="hud-numbers"><t t-call="pb_huddle.Numbers"/></aside>
+        </div>
+        <div t-if="s.sheet" class="hud-overlay" t-on-click.self="close">
+          <section class="hud-sheet" role="dialog" aria-modal="true" t-att-aria-label="_t('Huddle')">
+            <button class="hud-close" t-on-click="close" t-att-aria-label="_t('Close')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'x'"/></t></button>
+            <t t-call="pb_huddle.Sheet"/>
+            <p t-if="s.error" class="hud-strip" role="alert" t-esc="s.error"/>
+          </section>
+        </div>
+      </t>
+    </div>
+  </t>
+  <t t-name="pb_huddle.Sheet">
+    <t t-if="s.sheet==='room'"><h2 t-esc="s.room.name"/><label t-if="s.boot.rooms?.length>1"><span t-esc="_t('Room')"/>
+      <select t-att-aria-label="_t('Room')" t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(+ev.target.value)">
+      <option t-foreach="s.boot.rooms" t-as="room" t-key="room.id" t-att-value="room.id" t-att-selected="room.id===s.room.id" t-esc="room.name"/></select></label><h3 t-esc="_t('Members')"/>
+      <div t-foreach="people" t-as="m" t-key="m.id" class="hud-person">
+        <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="avatarUrl(m)" alt=""/><t t-else="" t-esc="m.name[0]"/></span><span t-esc="m.name"/>
+        <small t-if="m.role==='admin'" t-esc="_t('Admin')"/>
+        <button t-if="admin" t-att-aria-label="_t('Manage %s',m.name)" t-on-click="()=>{this.open('member');s.selected=m}">⋯</button>
+      </div>
+      <button t-if="admin" class="hud-primary" t-on-click="()=>this.open('invite')" t-esc="_t('Add someone')"/>
+      <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-att-disabled="s.busy" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/>
+      <h3 t-esc="_t('You')"/><button class="hud-line" t-on-click="openProfile" t-esc="_t('My profile')"/>
+      <button class="hud-line hud-phone-switch" role="switch" t-att-aria-checked="s.alertEnabled?'true':'false'" t-att-disabled="s.alertBusy" t-on-click="togglePhone"><span t-esc="_t('Alerts on this phone')"/><span class="hud-switch-state" aria-hidden="true"><span t-esc="s.alertEnabled?_t('On'):_t('Off')"/><i/></span></button>
+      <p class="hud-help" t-if="s.alertNotice or phoneHint" role="status" t-esc="s.alertNotice or phoneHint"/>
+      <label><span t-esc="_t('Alert me about')"/><select t-att-value="s.me.alert_mode" t-on-change="ev=>this.pref('alert_mode',ev.target.value)">
+        <option value="all" t-esc="_t('Everything')"/><option value="mine" t-esc="_t('Only what involves me')"/><option value="none" t-esc="_t('Nothing')"/></select></label>
+      <label><span t-esc="_t('Show voice notes in')"/><select t-att-value="s.me.voice_lang" t-on-change="ev=>this.pref('voice_lang',ev.target.value)">
+        <option value="en" t-esc="_t('English')"/><option value="spoken" t-esc="_t('The language spoken')"/></select></label>
+      <button t-if="!installed" t-on-click="install" class="hud-line" t-esc="_t('Add Huddle to your home screen')"/>
+      <t t-if="admin"><h3 t-esc="_t('Room')"/><button class="hud-line" t-on-click="roomEdit" t-esc="_t('Room settings')"/>
+        <button class="hud-line" t-on-click="()=>this.open('newRoom')" t-esc="_t('New room')"/></t>
+      <button class="hud-danger hud-line" t-on-click="()=>this.open('leave')" t-esc="_t('Leave this room')"/>
+    </t>
+    <t t-elif="s.sheet==='invite'"><h2 t-esc="_t('Add someone')"/><form t-on-submit.prevent="()=>this.roomAction('invite')">
+      <label><span t-esc="_t('Name')"/><input required="required" t-model="s.form.name" maxlength="100"/></label>
+      <label><span t-esc="_t('Email')"/><input required="required" type="email" t-model="s.form.email"/></label>
+      <button class="hud-primary" t-esc="_t('Send invite')"/></form></t>
+    <t t-elif="s.sheet==='inviteResult'"><t t-if="s.invite.exists"><h2 t-esc="_t('%s already has a login — add them?',s.invite.name)"/>
+      <button class="hud-primary" t-on-click="()=>this.roomAction('add')" t-esc="_t('Add')"/></t>
+      <t t-else=""><h2 t-esc="_t('Invite sent to %s',s.invite.email)"/><button class="hud-primary" t-on-click="()=>this.roomAction('copyLink')" t-esc="_t('Copy invite link')"/>
+        <button class="hud-line" t-on-click="()=>this.roomAction('resend')" t-esc="_t('Send again')"/></t></t>
+    <t t-elif="s.sheet==='member'"><h2 t-esc="s.selected.name"/><button class="hud-line" t-on-click="()=>this.roomAction('role',s.selected)" t-esc="s.selected.role==='admin'?_t('Make member'):_t('Make admin')"/>
+      <button t-if="s.selected.pending_invite" class="hud-line" t-on-click="pendingInvite" t-esc="_t('Copy invite link')"/>
+      <button class="hud-danger hud-line" t-on-click="()=>s.sheet='removeMember'" t-esc="_t('Remove from room')"/></t>
+    <t t-elif="s.sheet==='removeMember'"><h2 t-esc="_t('Remove %s from this room?',s.selected.name)"/><button class="hud-primary" t-on-click="()=>this.roomAction('remove',s.selected)" t-esc="_t('Remove')"/></t>
+    <t t-elif="s.sheet==='leave'"><h2 t-esc="_t('Leave this room?')"/><button class="hud-primary" t-on-click="()=>this.roomAction('leave')" t-esc="_t('Leave this room')"/></t>
+    <t t-elif="s.sheet==='newRoom'"><h2 t-esc="_t('New room')"/><label><span t-esc="_t('Room name')"/><input t-model="s.form.name"/></label><button class="hud-primary" t-on-click="()=>this.enter()" t-esc="_t('Create')"/></t>
+    <t t-elif="s.sheet==='roomEdit'"><h2 t-esc="_t('Room settings')"/><label><span t-esc="_t('Name')"/><input t-model="s.form.name"/></label>
+      <label><span t-esc="_t('Time zone')"/><input t-model="s.form.tz"/></label><label><span t-esc="_t('AI reading')"/><input type="checkbox" t-model="s.form.ai_on"/></label>
+      <p t-esc="_t('Lets Huddle catch tasks, dates and decisions, write up voice notes and minutes, and answer questions.')"/>
+      <button class="hud-primary" t-on-click="saveRoom" t-esc="_t('Save')"/></t>
+    <t t-elif="s.sheet==='confirmOff'"><h2 t-esc="_t('Switch AI reading off for everyone?')"/><button class="hud-primary" t-on-click="()=>this.roomAction('room')" t-esc="_t('Switch off')"/></t>
+    <t t-elif="s.sheet==='message'"><h2 t-esc="_t('Message')"/><blockquote t-esc="s.selected.body"/><button class="hud-line" t-on-click="()=>this.messageAction('reply')" t-esc="_t('Reply')"/>
+      <button class="hud-line" t-foreach="makeItems" t-as="itemAction" t-key="itemAction[0]" t-on-click="()=>this.editItem(itemAction[0],null,s.selected)" t-esc="itemAction[1]"/>
+      <button class="hud-line" t-on-click="()=>this.messageAction('copy')" t-esc="_t('Copy')"/>
+      <button t-if="s.selected.can_translate and s.room.ai_on and !s.selected.body_en" class="hud-line" t-on-click="translateSelected" t-esc="_t('Show in English')"/>
+      <t t-if="s.selected.author===s.me.id"><button class="hud-line" t-if="s.selected.kind==='text' and (Date.now()-new Date(s.selected.at.replace(' ','T')+'Z')) &lt; 900000" t-on-click="()=>this.messageAction('edit')" t-esc="_t('Edit')"/>
+        <button class="hud-line hud-danger" t-on-click="()=>s.sheet='removeMessage'" t-esc="_t('Remove')"/></t></t>
+    <t t-elif="s.sheet==='removeMessage'"><h2 t-esc="_t('Remove this message?')"/><button class="hud-primary" t-on-click="()=>this.messageAction('remove')" t-esc="_t('Remove')"/></t>
+    <t t-elif="s.sheet==='photo'"><img class="hud-full-photo" t-att-src="'/huddle/file/'+s.selected.id" t-att-alt="s.selected.name"/></t>
+    <t t-elif="s.sheet==='numbers'"><h2 t-esc="_t('Numbers')"/><t t-call="pb_huddle.Numbers"/></t>
+    <t t-elif="s.sheet==='install'"><h2 t-esc="_t('Put Huddle on your home screen')"/><t t-if="appleInstall"><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'share'"/></t><span t-esc="_t('1  Tap Share')"/></p><p class="hud-install-step"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'square-plus'"/></t><span t-esc="_t('2  Tap Add to Home Screen')"/></p></t><p t-else="" t-esc="_t('Open your browser menu and choose Install app or Add to Home screen.')"/></t>
+    <t t-elif="s.sheet==='quickAdd'"><h2 t-esc="_t('Add')"/>
+      <button class="hud-line" t-foreach="makeItems" t-as="choice" t-key="choice[0]" t-on-click="()=>this.editItem(choice[0])" t-esc="choice[1]"/>
+      <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/></t>
+    <t t-elif="s.sheet==='profile'" t-call="pb_huddle.Profile"/>
+    <t t-elif="['minutesWrite','minutesDetail'].includes(s.sheet)" t-call="pb_huddle.MinutesSheet"/>
+    <t t-elif="['restoreCard','cardEdit','voteEdit'].includes(s.sheet)" t-call="pb_huddle.CaptureSheet"/>
+    <t t-else="" t-call="pb_huddle.MemorySheet"/>
+  </t>
+</templates>

@@ -1,0 +1,42 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.CaptureCard">
+    <div t-if="card.state==='new' and !card.auto_pending" t-att-class="'hud-capture '+card.kind">
+      <strong><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="cardIcons[card.kind]"/></t><t t-esc="cardNames[card.kind]"/></strong><p t-esc="cardLine(card)"/>
+      <div class="hud-card-actions"><t t-if="card.kind==='conflict'">
+        <button class="hud-primary" t-on-click="()=>this.editCard(card)" t-esc="_t('Put it to a vote')"/>
+        <button class="hud-outline" t-on-click="()=>this.answerCard(card,'dismiss')" t-esc="_t('Just thinking aloud')"/></t>
+        <t t-else=""><button class="hud-primary" t-on-click="()=>card.day_unclear?this.editCard(card):this.answerCard(card,'keep')" t-esc="card.day_unclear?_t('Pick a day'):_t('Keep')"/>
+          <button class="hud-outline" t-on-click="()=>this.editCard(card)" t-esc="_t('Change')"/>
+          <button class="hud-outline" t-on-click="()=>this.answerCard(card,'drop')" t-esc="_t('Not needed')"/></t>
+      </div></div>
+    <div t-att-class="'hud-kept '+card.kind" t-elif="card.state==='kept'"><button t-on-click="()=>this.openKept(card)">
+      <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="cardIcons[card.kind]"/></t><span t-esc="card.auto?_t('Marked done · %s',card.text):cardLine(card)"/></button>
+      <button t-if="canUndo(card)" t-on-click="()=>this.answerCard(card,'undo_done')" t-esc="_t('Undo')"/></div>
+    <button t-elif="['dropped','lapsed'].includes(card.state) and card.kind!=='conflict'" class="hud-dropped" t-on-click="()=>{this.open('restoreCard');s.selected=card}"><s t-esc="cardNotKept(card)"/></button>
+  </t>
+  <t t-name="pb_huddle.VoteCard"><div t-if="vote" class="hud-capture conflict">
+    <strong t-esc="vote.question"/><div class="hud-card-actions" t-if="vote.state==='open'">
+      <button t-att-class="vote.ballots[s.me.id]==='yes'?'hud-primary':'hud-outline'" t-on-click="()=>this.answerVote(vote,'yes')" t-esc="_t('Yes')"/>
+      <button t-att-class="vote.ballots[s.me.id]==='no'?'hud-primary':'hud-outline'" t-on-click="()=>this.answerVote(vote,'no')" t-esc="_t('No')"/></div>
+    <span t-else="" t-esc="vote.state==='passed'?_t('Decision changed'):_t('No change')"/>
+    <progress t-att-value="votePercent(vote)" max="100"/><small t-esc="_t('%s of %s answered',votesAnswered(vote),vote.total)"/>
+  </div></t>
+  <t t-name="pb_huddle.CaptureSheet"><t t-if="s.sheet==='voteEdit'"><h2 t-esc="_t('Put a change to a vote')"/>
+    <form t-on-submit.prevent="startVote"><label><span t-esc="_t('Question')"/><input required="required" maxlength="200" t-model="s.form.question"/></label>
+      <label><span t-esc="_t('New wording')"/><textarea required="required" maxlength="400" t-model="s.form.new_text"/></label>
+      <button class="hud-primary" t-att-disabled="s.busy" t-esc="_t('Put it to a vote')"/></form></t>
+    <t t-elif="s.sheet==='restoreCard'"><h2 t-esc="cardNotKept(s.selected)"/><p t-esc="s.selected.text"/>
+      <button class="hud-primary" t-on-click="()=>this.restoreCard(s.selected)" t-esc="_t('Keep after all')"/></t>
+    <t t-elif="s.sheet==='cardEdit'"><h2 t-esc="cardNames[s.selected.kind]"/>
+      <form t-on-submit.prevent="keepEditedCard"><label><span t-esc="_t('What')"/><textarea required="required" maxlength="120" t-model="s.form.text"/></label>
+        <t t-if="s.selected.kind==='task'"><label><span t-esc="_t('Who')"/><select t-model="s.form.owner_id"><option t-foreach="people" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></label>
+          <label><span t-esc="_t('Goal')"/><select t-model="s.form.goal_id"><option value="" t-esc="_t('No goal')"/><option t-foreach="rows('goal')" t-as="g" t-key="g.id" t-att-value="g.id" t-esc="g.name"/></select></label></t>
+        <t t-if="['task','date'].includes(s.selected.kind)"><label><span t-esc="_t('Day')"/><input type="date" t-att-required="s.selected.kind==='date' or (s.selected.day_unclear and !s.form.no_date)" t-model="s.form.day"/></label>
+          <label class="hud-switch" t-if="s.selected.kind==='task'"><input type="checkbox" t-model="s.form.no_date" t-on-change="()=>s.form.day=''"/><span t-esc="_t('No date')"/></label></t>
+        <t t-if="s.selected.kind==='date'"><label><span t-esc="_t('Time')"/><input type="time" t-model="s.form.time"/></label>
+          <fieldset><legend t-esc="_t('Who is going')"/><label class="hud-switch" t-foreach="people" t-as="p" t-key="p.id"><input type="checkbox" t-att-checked="s.form.attendee_ids.includes(p.id)" t-on-change="()=>this.toggleAttendee(p.id)"/><span t-esc="p.name"/></label></fieldset>
+          <label><span t-esc="_t('Note')"/><input maxlength="400" t-model="s.form.note"/></label></t>
+        <label t-if="s.selected.kind==='strategy'"><span t-esc="_t('Title')"/><input required="required" maxlength="120" t-model="s.form.title"/></label>
+        <button class="hud-primary" t-att-disabled="s.busy" t-esc="_t('Keep')"/></form></t>
+  </t>
+</templates>

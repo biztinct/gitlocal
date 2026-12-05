@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pb_payroll_ai_insights.ProviderSettings">
+        <Dialog title="props.title" size="'md'" footer="false" bodyClass="'payai-provider-settings'">
+            <p class="payai-provider-help">To pause external AI, disable every external connection in both AI Insights and Document OCR. Chat can use a document provider as a fallback.</p>
+            <p t-if="state.loading" role="status">Loading connections…</p>
+            <div t-elif="state.error" role="alert">
+                <p t-esc="state.error"/>
+                <button class="btn btn-secondary" t-on-click="load">Try again</button>
+            </div>
+            <p t-elif="!state.rows.length" role="status">There are no configured connections for this purpose.</p>
+            <section t-foreach="state.rows" t-as="row" t-key="row.id" class="payai-provider-card">
+                <div class="payai-provider-heading">
+                    <strong t-esc="row.name"/>
+                    <span class="payai-provider-state" t-att-class="{'enabled': row.enabled}">
+                        <t t-if="row.enabled">Enabled</t><t t-else="">Disabled</t>
+                    </span>
+                </div>
+                <p><t t-esc="row.company"/><t t-if="row.model"> · <t t-esc="row.model"/></t></p>
+                <div class="payai-provider-actions">
+                    <button class="payai-provider-toggle" t-att-disabled="state.busy !== null or (!row.enabled and !row.ready)" t-on-click="() => this.update(row, false)">
+                        <t t-if="row.enabled">Disable</t><t t-else="">Enable</t>
+                    </button>
+                    <button t-if="row.enabled and row.ready" t-att-disabled="state.busy !== null" t-on-click="() => this.update(row, true)">Test connection</button>
+                </div>
+                <div role="status" aria-live="polite"><span t-if="state.busy === row.id">Working…</span><span t-else="" t-esc="state.feedback[row.id]"/></div>
+            </section>
+        </Dialog>
+    </t>
+</templates>

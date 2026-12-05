@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_leave_setup.PolicyHome">
+    <div class="pbim pbgs">
+      <header class="pbgs-top"><div class="pbgs-crumb"><span>Time off</span> › <b>Leave policies</b></div><span class="pbgs-sp"/>
+        <button class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="kinds"><t t-out="icon('back')"/>Kinds of leave</button>
+      </header>
+      <main class="pblp-home pbgs-stack">
+        <div class="pbgs-between"><div class="pbgs-q"><h1>Leave policies</h1><p>The rules behind each country's leave: how many days, what carries over, what is paid.</p></div>
+          <button t-if="state.data and state.data.can_manage and rows.length" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.open(false)"><t t-out="icon('plus')"/>Add a policy</button>
+          <label t-if="state.data and state.data.ended"><input type="checkbox" t-model="state.showEnded"/> <t t-esc="showEnded()"/></label>
+        </div>
+        <div t-if="state.failed" class="pbgs-card pbgs-fail" role="alert"><h2>The policies could not be loaded.</h2><button class="pbgs-btn pbgs-btn--out" t-on-click="load">Try again</button></div>
+        <div t-elif="!state.data" class="pbgs-skeleton" aria-busy="true"/>
+        <t t-else="">
+          <section t-if="rows.length" class="pbgs-card">
+            <button t-foreach="rows" t-as="row" t-key="row.id" class="pblp-policy" t-on-click="() => this.open(row.id)">
+              <span class="pblp-flag" t-esc="row.country_code"/><span class="pblp-name"><b t-esc="row.name"/><small t-esc="people(row)"/></span>
+              <span class="pblp-stat"><small>Yearly leave</small><b t-esc="days(row)"/></span>
+              <span class="pblp-stat"><small>Live since</small><b t-if="row.live_since" t-esc="date(row.live_since)"/><b t-else="">Not live yet</b></span>
+              <span class="pblp-chips"><span t-foreach="rowChips(row)" t-as="chip" t-key="chip_index" t-attf-class="pbgs-chip is-{{chip[0]}}" t-esc="chip[1]"/></span><t t-out="icon('chevron')"/>
+            </button>
+          </section>
+          <section t-else="" class="pbgs-card pbgs-fail"><h2>No leave policy yet</h2><p>A policy sets the yearly days, what carries over and what is paid when someone leaves.</p><button t-if="state.data.can_manage" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.open(false)"><t t-out="icon('plus')"/>Add a policy</button></section>
+          <small t-if="rows.length" class="pbgs-sub">A live policy is locked. To change one, open it and press Change from a date. The first day of leave determines which rules apply.</small>
+          <nav t-if="state.data.can_operate" class="pblp-links"><span>Also here</span><button t-foreach="links" t-as="link" t-key="link[0]" t-on-click="() => this.sibling(link[0])" t-esc="link[1]"/></nav>
+        </t>
+      </main>
+    </div>
+  </t>
+</templates>

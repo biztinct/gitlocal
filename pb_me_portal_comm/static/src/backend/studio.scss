@@ -1,0 +1,19 @@
+.pbgs.pb-wall-studio {
+  --pbgs-muted: #505d74;
+  --pbgs-faint: #5a667c;
+}
+
+.wh-workspace {
+  width: 100%;
+  min-width: 0;
+  .pbwh-nav {
+    max-width: 1178px;
+    margin: 12px auto;
+    padding: 0 12px;
+    flex-wrap: wrap;
+  }
+  .pbwh-nav button[aria-current="page"] {
+    color: #fff;
+    background: #5a4bb0;
+  }
+}

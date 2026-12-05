@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_guided_studio.Studio">
+    <div t-ref="root" t-attf-class="pbim pbgs {{props.rootClass or ''}}">
+      <header class="pbgs-top">
+        <t t-if="has('back')"><t t-slot="back"/></t>
+        <button t-else="" class="pbgs-btn pbgs-btn--out pbgs-btn--sm" t-on-click="() => s.exit()"><t t-out="icon('back')"/><t t-esc="props.backLabel"/></button>
+        <t t-if="has('crumb')"><t t-slot="crumb"/></t>
+        <div t-else="" class="pbgs-crumb"><t t-foreach="props.crumbs or []" t-as="crumb" t-key="crumb_index"><span t-if="!crumb_last" class="pbgs-crumb-path"><t t-esc="crumb"/><span aria-hidden="true"> › </span></span><b t-else="" t-esc="crumb"/></t></div>
+        <span t-if="props.chip" t-attf-class="pbgs-chip is-{{props.chip.tone}}" t-esc="props.chip.label"/>
+        <span class="pbgs-sp"/>
+        <t t-if="!props.loading and !props.readonly">
+          <span t-if="props.showSaved !== false" t-attf-class="pbgs-saved is-{{s.state.saved}}" aria-live="polite"><t t-if="s.state.saved === 'saved'" t-out="icon('check',14)"/><t t-esc="saved"/></span>
+          <div class="pbgs-prog"><b t-att-class="props.progressClass" t-esc="progress"/><div class="pbgs-bar" role="progressbar" aria-valuemin="0" t-att-aria-valuemax="s.steps.length" t-att-aria-valuenow="s.count" t-att-aria-valuetext="progress"><i t-att-style="'width:'+s.count/s.steps.length*100+'%'"/></div></div>
+          <button t-if="skip.show" class="pbgs-btn pbgs-btn--sm" t-att-disabled="skip.disabled" t-att-title="skip.title" t-on-click="() => s.skipToEnd()"><t t-out="icon('zap')"/>Skip to the end</button>
+        </t>
+        <t t-slot="top-extra"/>
+        <button t-if="props.readonlyAction" class="pbgs-btn pbgs-btn--pri" t-on-click="props.readonlyAction.onClick"><t t-out="icon(props.readonlyAction.icon)"/><t t-esc="props.readonlyAction.label"/></button>
+      </header>
+      <div t-if="props.loading" class="pbgs-work" aria-busy="true"><t t-if="has('skeleton')"><t t-slot="skeleton"/></t><t t-else=""><div class="pbgs-skeleton"/><div class="pbgs-skeleton"/><div class="pbgs-skeleton"/></t></div>
+      <t t-elif="props.state"><t t-slot="state"/></t>
+      <div t-else="" class="pbgs-work">
+        <nav class="pbgs-steps" t-att-aria-label="railLabel" t-att-data-coach="props.railCoach">
+          <t t-foreach="s.steps" t-as="step" t-key="step.key">
+            <h3 t-if="heading(step, step_index)" t-esc="groupLabel(step.group)"/>
+            <t t-set="status" t-value="s.status(step.key)"/>
+            <button t-attf-class="pbgs-step is-{{status.state}} {{s.state.step === step.key ? 'is-cur' : ''}}"
+                    t-att-aria-current="s.state.step === step.key ? 'step' : false" t-att-disabled="s.locked(step.key) or s.state.moving"
+                    t-att-title="s.locked(step.key) ? step.lockHint : false" t-on-click="() => s.go(step.key)">
+              <span class="pbgs-dot"><t t-if="s.state.step === step.key" t-esc="dot(step, step_index)"/><t t-elif="status.state === 'warn'" t-out="icon('triangleAlert',14)"/><t t-elif="status.state === 'done'" t-out="icon('check',14)"/><t t-else="" t-esc="dot(step, step_index)"/></span>
+              <span class="pbgs-step-t"><b t-esc="step.title"/><small t-esc="status.text"/></span>
+            </button>
+          </t>
+        </nav>
+        <main class="pbgs-stage">
+          <div class="pbgs-step-in" t-key="s.current.key">
+            <div t-if="props.header !== false" class="pbgs-q"><div class="pbgs-eyebrow" t-esc="eyebrow"/><h1 tabindex="-1" t-esc="props.readonly ? s.current.title : s.current.heading"/><p t-if="!props.readonly" t-esc="s.current.lead"/></div>
+            <t t-slot="default"/>
+          </div>
+          <div t-if="props.footer !== false" class="pbgs-nav">
+            <button t-if="s.index" class="pbgs-btn pbgs-btn--ghost" t-on-click="() => s.back()"><t t-out="icon('back')"/><t t-if="props.backTitles" t-esc="s.steps[s.index-1].title"/><t t-else="">Back</t></button><span t-else=""/>
+            <span t-if="props.kbdHint and primaryShown" class="pbgs-nav-k" aria-hidden="true" t-translation="off"><span class="pbgs-kbd">Ctrl</span><span class="pbgs-kbd">Enter</span></span>
+            <t t-if="has('primary')"><t t-slot="primary"/></t>
+            <button t-elif="s.index &lt; s.steps.length-1" t-attf-class="pbgs-btn {{props.readonly ? 'pbgs-btn--out' : 'pbgs-btn--pri'}}"
+                    t-att-disabled="s.state.moving or props.nextDisabled" t-on-click="() => s.primary()"><t t-if="s.current.next" t-esc="s.current.next"/><t t-elif="props.readonly">Next</t><t t-else="">Save and continue</t><t t-out="icon('arrowRight')"/></button>
+            <t t-slot="footer-extra"/>
+          </div>
+        </main>
+        <aside t-attf-class="pbgs-side {{props.asideClass or ''}}" t-att-aria-label="props.asideLabel" t-att-data-coach="props.asideCoach"><t t-slot="facts"/><t t-slot="example"/></aside>
+      </div>
+      <t t-slot="overlay"/>
+      <div class="pbgs-toast-slot" role="status" aria-live="polite">
+        <div t-if="s.state.toast" t-key="s.state.toast.id" t-attf-class="pbgs-toast {{s.state.toast.kind ? 'is-' + s.state.toast.kind : ''}}"><span t-if="toastIcon" class="pbgs-toast-ic" t-out="icon(toastIcon,16)"/><t t-esc="s.state.toast.msg"/><button t-if="s.state.toast.action" type="button" class="pbgs-toast-b" t-on-click="() => s.toastAction()"><t t-if="s.state.toast.action.icon" t-out="icon(s.state.toast.action.icon,14)"/><t t-esc="s.state.toast.action.label"/></button><button class="pbgs-toast-x" aria-label="Close" t-att-title="toastCloseTitle" t-on-click="() => s.closeToast()"><t t-out="icon('x', toastCloseSize)"/></button></div>
+      </div>
+      <div t-if="s.state.dialog" class="pbgs-scrim" t-on-click.self="onScrim"><section role="alertdialog" aria-modal="true" aria-labelledby="pbgs-dlg-t" class="pbgs-dlg">
+        <h2 id="pbgs-dlg-t" t-esc="s.state.dialog.title"/><p t-esc="s.state.dialog.line"/>
+        <div t-att-class="s.state.dialog.align === 'end' ? 'pbgs-dlg-b' : 'pbgs-nav'">
+          <t t-if="s.state.dialog.safe === 'cancel'">
+            <button class="pbgs-btn" t-on-click="() => s.closeDialog(true)" t-esc="s.state.dialog.ok"/>
+            <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => s.closeDialog(false)"><t t-if="s.state.dialog.cancel" t-esc="s.state.dialog.cancel"/><t t-else="">Cancel</t></button>
+          </t>
+          <t t-else="">
+            <button class="pbgs-btn" t-on-click="() => s.closeDialog(false)"><t t-if="s.state.dialog.cancel" t-esc="s.state.dialog.cancel"/><t t-else="">Cancel</t></button>
+            <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => s.closeDialog(true)" t-esc="s.state.dialog.ok"/>
+          </t>
+        </div>
+      </section></div>
+    </div>
+  </t>
+  <t t-name="pb_guided_studio.Choices"><div class="pbgs-choices">
+    <button t-foreach="props.options" t-as="option" t-key="option.value" t-attf-class="pbgs-choice {{props.value === option.value ? 'is-on' : ''}}"
+      t-att-disabled="props.disabled" t-att-aria-pressed="props.value === option.value ? 'true' : 'false'" t-on-click="() => props.onChange(option.value)">
+      <b t-esc="option.title"/><small t-esc="option.line"/><span t-if="props.usual === option.value" class="pbgs-usual">Usual choice</span>
+    </button>
+  </div></t>
+  <t t-name="pb_guided_studio.BigNumber"><label t-attf-class="pbgs-big {{props.error ? 'is-bad' : ''}}"><span class="pbgs-lab" t-esc="props.label"/>
+    <span><input type="number" min="0" t-att-aria-invalid="props.error ? 'true' : false" t-att-step="props.step || 0.5" t-att-value="props.value" t-att-disabled="props.disabled" t-on-input="ev => props.onChange(ev.target.value)"/><small t-esc="props.suffix"/></span><small t-if="props.error" role="alert" t-esc="props.error"/></label></t>
+  <t t-name="pb_guided_studio.Checklist"><div class="pbgs-checks"><div t-foreach="props.rows" t-as="row" t-key="row_index" t-attf-class="pbgs-check is-{{row.kind}}">
+    <span t-out="icon(row.kind === 'ok' ? 'checkCircle' : 'triangleAlert',17)"/><div><b t-esc="row.title"/><small t-if="row.line" t-esc="row.line"/></div>
+    <button t-if="row.jump and props.onJump" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="() => props.onJump(row.step)" t-esc="row.jump"/>
+  </div></div></t>
+  <t t-name="pb_guided_studio.Example"><section class="pbgs-example"><div class="pbgs-lab"><t t-out="icon('play',14)"/> Try it</div>
+    <h3 t-esc="props.title"/><div class="pbgs-example-inputs"><t t-slot="inputs"/></div>
+    <div aria-live="polite" t-att-aria-busy="props.busy ? 'true' : 'false'" t-att-class="{'pbgs-dim': props.busy or props.failed}"><t t-slot="default"/></div>
+    <div t-if="props.failed">Could not refresh <button class="pbgs-btn pbgs-btn--sm" t-on-click="props.onRetry">Retry</button></div>
+  </section></t>
+  <t t-name="pb_guided_studio.YearStrip"><div class="pbgs-year" aria-hidden="true"><div t-foreach="props.months" t-as="m" t-key="m_index"><span t-att-class="{'is-unknown':m === 'q'}"><svg t-if="m === 'q'" aria-hidden="true" viewBox="0 0 24 8" preserveAspectRatio="none"><path d="M-4 8l8-8m-2 8l8-8m-2 8l8-8m-2 8l8-8m-2 8l8-8"/></svg><i t-else="" t-att-style="'left:'+m[0]*100+'%;width:'+m[1]*100+'%'"/></span><small t-esc="month(m_index)"/></div></div></t>
+  <t t-name="pb_guided_studio.SplitBar"><div class="pbgs-split" aria-hidden="true"><i t-foreach="props.parts" t-as="part" t-key="part_index" t-attf-class="is-{{part.tone}}" t-att-style="'width:'+width(part.value)"/></div></t>
+  <t t-name="pb_guided_studio.Done"><section class="pbgs-card pbgs-fail"><span class="pbgs-done-tick" t-out="icon('checkCircle',36)"/><h1 t-esc="props.title"/><p t-esc="props.line"/><div class="pbgs-nav"><button class="pbgs-btn pbgs-btn--pri" t-on-click="props.onBack" t-esc="props.backLabel"/><button class="pbgs-btn pbgs-btn--out" t-on-click="props.onOpen" t-esc="props.openLabel"/></div></section></t>
+</templates>

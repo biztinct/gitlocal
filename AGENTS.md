@@ -1,0 +1,51 @@
+# Repository operating instructions
+
+For every code or configuration change:
+
+1. Commit relevant changes, excluding unrelated or concurrent-session work.
+2. Re-check the latest branch and deploy the latest combined repository state to every active environment and database in scope, preserving other sessions' changes.
+3. Test the deployed version. Include an end-to-end Chrome check for changes to user-facing behavior.
+4. Report the commit, deployment targets and test results.
+5. Remove every PNG or screenshot created by the current test run. Preserve existing product assets, user images and unrelated files.
+
+Ask for genuinely missing targets, credentials or required test paths.
+
+## Main branch: `19.1` — everything lands there (owner rule, 2026-12-02)
+
+`19.1` is the main branch and GitHub's default. `19.0` is a frozen archive: never commit to it.
+Work from Claude and Codex must end up on `origin/19.1`, not only on a local or side branch.
+
+- Side branches and worktrees are fine for building. Before anything is released to the server,
+  bring it onto `19.1` (rebase or merge onto the latest `origin/19.1`) and `git push origin HEAD:19.1`.
+  If the push is rejected, fetch, rebase onto `origin/19.1`, re-test and push again. Never force-push `19.1`.
+- `tools/release.sh` refuses to release a commit that is not on `origin/19.1`.
+- Commits that come after a release (reports, ledgers, notes) are pushed to `19.1` the same day.
+- Untested drafts that must not reach `19.1` are pushed to a `parked/<name>` branch, not left local-only.
+- The repository is public: before every push, check what is staged for secrets and customer data
+  (no customer spreadsheets, PDFs, `RIZE/` data or `outputs/` folders).
+
+## Active server scope and retention
+
+- SSH target: `Payobook19v2`. The only deployment addons directory is `/odoo/odoo-server/addons`; preserve standard Odoo addons supplied by the server's own checkout.
+- Active databases: `payobook`, `payobook_template`, `p0clone`, `rize`, `sudima`. Upgrade custom modules only where already installed, and verify combined custom-module content and installed versions across all five.
+- **ABM is retired by owner instruction. Do not deploy to, recreate, upgrade or provision `abm` or `abm.payobook.com` unless the owner explicitly requests it.** Preserve its permanent database/filestore archive under `/odoo/archives/abm-20261020` and its retired hostname response.
+- Rize is production. Exempt `rize` database backups from automatic deletion. Nonproduction database backups have seven-day retention, always preserving the latest usable backup. Permanent retirement archives and final backups never expire automatically.
+- Temporary cleanup must preserve active processes, live addon targets, customer workbooks and unknown files. Never blanket-delete `/tmp`.
+
+## Payobook UI standard
+
+All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the deployed result visually in Chrome, including drawers.
+
+Every configuration screen follows [the guided studio standard](docs/design/GUIDED_STUDIO_STANDARD.md).
+
+### Chrome visual checks
+
+- Open the deployed screen with a populated demo record. Visit each changed tab or drawer. Also check the empty state when the change affects how data is shown.
+- Read the text on screen. Look for raw JSON, HTML tags, broken characters, technical field names and duplicate values. Check that useful values still appear with clear labels.
+- Inspect the rendered screen at desktop and phone widths. Check the reported width for screenshot defects. Look for clipped text, overlapping controls, uneven alignment, unexpected fonts and horizontal overflow. Scroll to the end of long sections.
+- Measure the contrast of the rendered text against its actual background, including faded labels. Require 4.5:1 for normal text and 3:1 for large text. Check primary actions at rest, on hover and with keyboard focus. Check that focus is visible.
+- Record the demo record, Chrome widths and actual results. Inspect the rendered pixels as well as the page text. Remove screenshots made during the test.
+
+## Questions
+
+Ask questions interactively in simple English. Include a short example when it helps explain the choice.

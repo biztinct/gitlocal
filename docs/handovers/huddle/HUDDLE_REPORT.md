@@ -1,0 +1,221 @@
+# Huddle implementation report
+
+## Build and release status
+
+The approved design pack is on main in `3f2d45286`. All six phases are live on payobook.com only. The owner confirmed iPhone delivery, a single app name in the banner, and navigation to the correct task. No Android phone was available. The final follow-up records the option 3 visual comparison and the first-launch width checks. The code commits are `03fdb6882` for private chat, `428bf5229` for the shared record, `3d7b244e0` for AI suggestions and votes, `77ecdb96c` for voice, `b8707c53b` for Ask and minutes, and `55b7aa879` for alerts. The release notes below record the scope and checks for each phase.
+
+## Tests
+
+The baseline ran against `6a6196ab3` custom code and the local version 19 framework. The first template clone stopped during registry loading because it lacked the payroll-period-input table. A fresh clone of the newer local test fixture ran all seven suites. Counts below are executed test methods, excluding suite setup and teardown.
+
+| Module | Baseline tests | Final tests | Baseline failures / errors | Final failures / errors |
+| --- | ---: | ---: | ---: | ---: |
+| Payroll AI Insights | 132 | 132 | 1 / 0 | 1 / 0 |
+| My Payobook portal | 93 | 93 | 19 / 2 | 19 / 2 |
+| Access | 260 | 260 | 0 / 0 | 0 / 0 |
+| Branded routing | 14 | 14 | 1 / 4 | 1 / 4 |
+| Sidebar | 36 | 36 | 1 / 0 | 1 / 0 |
+| Tenants | 386 | 387 | 2 / 0 | 2 / 0 |
+| Learn | 422 | 422 | 4 / 1 | 4 / 1 |
+| **Existing modules** | **1,343** | **1,344** | **28 / 7** | **28 / 7** |
+| Huddle | 0 | 47 | — | 0 / 0 |
+
+The combined run discovered 1,389 methods, including the 45 Huddle methods present when it started. The 35 existing failure and error identities matched the baseline exactly. The final Huddle-only run discovered 47 methods after two more checks were added for removed messages, usage retention and the encrypted notification packet. It passed 46 and skipped one optional browser-driver check. The packet used the shared keys with the network transport mocked.
+
+The final combined Phase 1 run executed 441 tests. The 18 Huddle tests passed, including the check for a change entry after every Phase 1 mutation. All three failures matched the baseline, with zero errors. The separate Learn reachability run passed eight of eight.
+
+## Design decisions
+
+The owner approved reading previously saved chat while offline after membership ends. Reconnection requires a membership check before any queued message can be sent. The detailed access specification and the owner's brief give members read-only model access behind membership rules. The API controls writes. Platform administrators explicitly join before reading. A database superuser can read the underlying tables.
+
+## Shared edits in the Phase 1 worktree
+
+| File | Purpose |
+| --- | --- |
+| `pb_tenants/models/sync_rules.py` | Exclude Huddle from tenant installation. |
+| `pb_tenants/tests/test_tenant_sync.py` | Check that a tenant never receives Huddle through sync. |
+| `pb_sidebar/static/src/js/pb_sidebar.js` | Add the chat-bubble rail icon. |
+| `pb_sidebar/tests/test_ia_c5.py` | Include the Huddle entry in the expected rail on databases with Huddle installed. |
+
+## Browser checks
+
+Walked the Option 3 design prototype in Chrome, including Catch me up, all three example messages, Keep, Not needed, both decision-change choices, both voice languages, voice recording, sending, task toggles, Calendar, Brief, all four Ask starters and the three-column frame. This walk covers the design reference. On the local clone, two signed-in Chrome windows passed the invitation, chat, reply, edit, removal, attachment and offline-send walks at 390×844 and 1440×900. At both widths a non-member could open the normal web app, saw no Huddle rail entry, and saw the private page at /huddle. The embedded room opened from the desktop rail and resized at both widths with zero horizontal overflow. Its primary action measured 6.84:1 at rest and 8.75:1 on hover, with a visible 3 px keyboard-focus outline.
+
+Both widths passed offline reopening, removal of the disconnected member, and reconnection. Chrome reopened the saved chat offline and held the queued text. On reconnect the member saw the private screen, the saved room and outbox were cleared, and the browser issued zero post attempts. Both widths loaded older messages. The install card exercised both Install and Later with a simulated browser prompt. Real-device checks are scheduled for Phase 6.
+
+Temporary visual evidence was reviewed under `docs/handovers/huddle/shots/`, using `p1-{empty,chat,room,embedded}-{390,1440}.jpg`. Testing screenshots are removed after review. The PWA uses offline English source terms and a user id rendered into the page to reopen the correct room. The test fixture needed its empty signup-page asset restored from the matching local bundle.
+
+## Deployment
+
+The initial read-only inventory found no Huddle module entry in any of the five active databases. Sidebar is installed in all five. Tenants is installed on payobook. On 3 December 2026 the owner narrowed the supporting Sidebar and Tenants release to the payobook database as well. Both release commands require `DBS=payobook`. The signed-in standard web client mounted on payobook and Rize before release. Rize is a read-only check.
+
+### Phase 1 release runs
+
+- Supporting modules, run `pbrel-20261203-082807-59193`, returned `OK` for payobook only. Sidebar version 19.0.3.3.1 and Tenants version 19.0.2.5.1 were installed. All 21 Sidebar files and 77 Tenants files matched the main commit by SHA-256. All 61 previously active jobs remained active. The payobook sign-in page returned HTTP 200.
+
+- Huddle, run `pbrel-20261203-083102-60323`, returned `OK` for payobook only. Version 19.0.1.0.0 is installed there. All 42 files matched commit `03fdb6882` by SHA-256. None of the other four active databases has a Huddle module entry. All three Huddle jobs are active (64 total, previously 61). The public manifest, four icons, worker scope and authenticated page’s signed-out redirect passed the live checks. Rize's ordinary sign-in page returned HTTP 200. After release, fresh navigation in the owner’s signed-in Chrome profile opened the Huddle first-room screen, the regular Payobook web app and the Rize dashboard. The owner approved using their signed-in account for one temporary live room. In Chrome, DEMO Huddle opened, a synthetic message persisted after a fresh load, and the room drawer and invite form worked. No invitation was sent. After cleanup, independent database counts for the test room, membership, message and change rows were all zero. Chrome returned to Start your Huddle.
+
+Server NOTE recorded in /opt/deploy-notes.md:
+
+> 2026-12-03 09:18 UTC | Codex | NOTE | pb_sidebar,pb_tenants,pb_huddle | payobook | HUDDLE P1 verified 03fdb6882; both runs OK; Huddle 19.0.1.0.0 on payobook only, all 3 jobs active; SHA-256 content matched; signed-in Chrome opened Huddle first-room screen, Payobook web client, and Rize dashboard. Rize read-only.
+
+> 2026-12-03 09:39 UTC | Codex | NOTE | pb_huddle | payobook | P1 populated Chrome proof passed: temporary DEMO Huddle chat persisted after reload; room drawer and invite form opened. No invite was sent. Test room, membership, message and change rows removed and first-room screen verified.
+
+## Phase 1 quality score
+
+Phase 1 received 7/10 locally. Chat and the room drawer passed the tested layouts. Later phases supply the record, voice, minutes and alerts, and device acceptance is still pending.
+
+## Ledger
+
+G26 records the baseline clone requirement. G27 records the owner's offline reading decision.
+
+## AI usage
+
+Phase 1 made zero Huddle model, audio or push-provider calls during testing. The AI provider integration belongs to Phase 3.
+
+## Owner decisions
+
+The offline reading decision is recorded above. The post-release signed-in checks passed. Real-device checks remain for Phase 6.
+
+## Phase 2 release
+
+The development checkpoint is `6c94148ce` on `parked/huddle-p2`. On the local clone, a room member can make tasks, dates, decisions, goals and parked ideas by hand. Today shows task progress and overdue work. Calendar shows dates and optional task days. Brief keeps the history of vision and strategy wording. Room members can agree with a decision in Chat and open the source message from an item. Catch me up uses the room records.
+
+The Huddle suite ran 25 methods on the clone, with 24 passing and one browser method skipped because the framework’s optional Chrome driver dependency is absent. A separate real Chrome walk exercised the progress ring, due-date ordering and late-member indicator at 390×844 and 1440×900. At both widths, two signed-in Chrome sessions confirmed another member could agree from Chat. A parked idea became a task linked to a goal, and the goal opened the filtered task list. A source link focused the original message. The catch-up card appeared after a simulated three-hour absence and stayed dismissed after a reload. The Today, Calendar and history screenshots were reviewed under `docs/handovers/huddle/shots/p2-{today,calendar,history}-{390,1440}.jpg` and removed. The normal Payobook web app mounted, with no browser console or page errors in the final walk. All fixtures were synthetic. The tests made zero model, voice or push-provider calls. The only Phase 2 files outside the module are this report and ledger entry G33, which explains the test-runner skip.
+
+The owner approved immediate manual replacement by one founder. Huddle records the signed-in member and their display name at the time of the change, keeps both wordings, and writes a dated entry in Chat. Other members can agree with the new wording. AI-detected conflicts continue to follow the vote design for Phase 3.
+
+At 390×844 and 1440×900, a second signed-in member replaced the agreed wording immediately, read their attribution on both versions, navigated between them and saw the named change in Chat. The owner authorized using their signed-in account for temporary DEMO rooms during the remaining live checks, with synthetic content, no invitations to real people and cleanup after each check.
+
+Run `pbrel-20261203-103542-11230` returned OK for payobook alone. Huddle version 19.0.2.0.0 was installed. All 46 deployed files matched main by SHA-256. The three Huddle jobs were active, with 64 active jobs overall before and after. The other four active databases had no Huddle module entry. The final suite had 24 passes, one driver skip and zero failures or errors. Chrome independently covered the skipped assertions.
+
+In live Chrome the owner’s approved test account created a synthetic decision, replaced it, saw who changed it on both versions, opened the original and saw both wordings in Chat. The normal Payobook and Rize web clients both mounted. The test room, both decisions, test messages and membership were removed. Chrome returned to the first-room screen.
+
+> 2026-12-03 10:42 UTC | Codex | NOTE | pb_huddle | payobook | P2 verified 428bf5229; release pbrel-20261203-103542-11230 OK; version 19.0.2.0.0, 46 files matched, all 3 jobs active, absent on other 4 DBs. Signed-in Chrome verified named decision replacement and original wording, both regular web clients mounted; DEMO room removed.
+
+### Voice retention decision for Phase 4
+
+The owner set a three-day limit for a recording that produces zero words. The implementation uses 72 hours from the first empty result. A non-empty retry during that window replaces the recording with text immediately. This supersedes the original handover’s immediate deletion after an empty result.
+
+## Phase 3 capture and votes
+
+The clone suite discovered 33 methods. Thirty-two passed and the same optional browser-driver method skipped, with zero failures or errors. Two signed-in Chrome sessions exercised W4 and W5 at 390×844 and 1440×900. Two simultaneous reads called the mock once. While one read stalled, another member could post. Two members keeping the same card produced one task. The task owner could undo automatic completion. Both members voted, and the room showed the new decision after the vote passed. The regular Payobook client mounted. The walks reported no console or page errors. All AI responses were mocked. External model, audio and push calls during the checks were zero.
+
+Chrome measured a minimum text contrast of 5.81:1 on the task card and its buttons at both widths. The Keep button showed a visible keyboard focus outline. Hover and focus passed the 4.5:1 threshold.
+
+The four reviewed screenshots were `docs/handovers/huddle/shots/p3-{card,vote}-{390,1440}.jpg` and were removed after review. Ledger entries G34 and G35 record the completion retry and Sass compilation findings. The report and ledger are the only Phase 3 edits outside the module.
+
+Commit `3d7b244e0` reached main and release `pbrel-20261203-112232-29154` returned OK for payobook alone. Production reported Huddle 19.0.3.0.0. SHA-256 matched all 52 deployed files. All three Huddle jobs were active and the overall active job count remained 64. The other four active databases had no Huddle module entry. In a temporary DEMO room, signed-in Chrome MCP kept a task, opened the proposed change, voted Yes and displayed the new decision with the vote count. The fixture supplied two simulated responses and verified zero outside calls. Cleanup verified the task, vote and decision, then removed the room and its contents. The regular Payobook and Rize web clients both mounted. Rize was a read-only check.
+
+> 2026-12-03 11:57 UTC | Codex | NOTE | pb_huddle | payobook | P3 verified 3d7b244e0, release pbrel-20261203-112232-29154 OK, version 19.0.3.0.0, 52 files matched, all 3 jobs active, absent on other 4 databases. Signed-in Chrome kept a task and passed a vote, both regular web clients mounted, DEMO room removed. Outside calls zero.
+
+## Phase 4 voice notes
+
+Members can tap to record or hold and release, cancel, play a note, seek through the waveform, read English and switch to the language spoken. Written voice notes enter the same suggestion flow as typed messages. Huddle removes the sound in the transaction that saves the written text. Only a completed write-up with zero words starts the 72-hour timer. An empty retry preserves the deadline. Failed, private and AI-off recordings retain their sound. The expiry check also covers the regular attachment read API.
+
+The clone suite ran 34 test methods with zero failures or errors and one previously documented browser-driver skip. Tests covered WebM and MP4 uploads, elapsed-time limits, partial audio downloads, both language calls, empty retry, expiry, cleanup, rollback and privacy. Chrome W6 passed at 390×844 and 1440×900 with a synthetic microphone. The regular Payobook web app mounted. Each width used four mock audio responses and three mock language responses and made zero outside calls. Playback, seeking, cancellation, hold-to-send, original wording, successful retry and private playback all passed. The written words measured 6.84:1 against the sender’s bubble. Screenshots were reviewed at `docs/handovers/huddle/shots/p4-{recorder,voice}-{390,1440}.jpg` and removed after review.
+
+The report and ledger are the only Phase 4 changes outside the module. Ledger entries G36 and G37 cover audio container detection and access at expiry. Previously duplicated ledger entry numbers were corrected. The language code can accompany the existing reading response. Members can also ask for an English version from a typed message’s actions.
+
+Commit `77ecdb96c` and release `pbrel-20261203-121716-50445` installed version 19.0.4.0.0 on payobook only. All 55 files matched, all three Huddle jobs were active, and all four other active databases had no Huddle module entry. The signed-in Payobook and Rize clients mounted. Live Chrome MCP showed the original Hindi and English wording, a playable zero-word note with its three-day expiry, and an off-the-record note with playback. The sound was a generated two-second tone. Cleanup verified three messages, two retained files and zero outside calls, then removed all test records and audio.
+
+> 2026-12-03 12:20 UTC | Codex | NOTE | pb_huddle | payobook | P4 verified 77ecdb96c, release pbrel-20261203-121716-50445 OK, version 19.0.4.0.0, 55 files matched, three jobs active, absent on other four databases. Signed-in Chrome checked English and original wording, playback, empty expiry and private sound. Both clients mounted. DEMO room and audio removed, no outside calls.
+
+## Phase 5 Ask, meetings and minutes
+
+Members can ask by typing or speaking, follow a source to its message or record, start and end a meeting from Room, and open minutes from the chat or Brief. Minutes include the people present and the decisions, tasks, dates and ideas recorded during the period. Members can copy or share the text. Weekly minutes use the room’s time zone. Ask questions and spoken questions stay out of the chat history. Two record-based starters work with AI off. Free questions and optional summaries use only eligible room material.
+
+The clone suite ran 40 test methods with zero failures or errors and one known optional driver skip. W7 and W8 passed in Chrome at 390×844 and 1440×900. Checks covered all four starters, source links, a missing answer, private spoken Ask, the meeting timer, meeting minutes, weekly and requested minutes, and copying to the clipboard. The regular web client mounted and all provider responses were mocked. The four reviewed screenshots at `docs/handovers/huddle/shots/p5-{ask,minutes}-{390,1440}.jpg` were removed after inspection.
+
+Task state changes are dated from this release onward. For tasks reopened before this release, the older data cannot reconstruct every previous completion. The report and ledger are the only edits outside the module. Ledger entries G38 and G39 cover the summary claim and populated minutes sheets.
+
+> 2026-12-03 12:42 UTC | Codex | NOTE | pb_huddle | payobook | P5 b8707c53b, release pbrel-20261203-123903-59677 OK. All 61 files matched 19.0.5.0.0, three jobs active, absent on other four databases. Signed-in Chrome started and ended a meeting, opened its minutes and followed an Ask source. Both web clients mounted. DEMO records removed, no outside calls.
+
+## Phase 6 phone alerts and final checks
+
+Phone alerts are opt-in under Room → Alerts on this phone. Today offers the choice on a member’s second visit. Members choose Everything, Only what involves me, or Nothing. Tapping a notification opens its source. A queue holds ordinary messages for a minute to combine them. The morning job checks each room’s local day. Removed members, the person who acted and people reading Chat are excluded. Successful deliveries are remembered for each phone so a retry on another phone does not repeat the alert. The service worker rechecks the signed-in member before displaying anything.
+
+At 390×844 and 1440×900, Chrome exercised the second-visit card, explicit permission tap, on and off states, blocked permission copy, task deep link and reduced motion. In a regular browser profile Chrome reported zero installability errors at both sizes. All manifest icons loaded. Chrome’s service worker displayed one locally simulated notification for the room member and suppressed the mismatched membership. The Huddle page requested no outside hosts. W10 passed for both the member’s rail entry and the non-member’s private screen. The embedded client had zero horizontal overflow. The main drawer action measured 6.84:1 at rest and 8.75:1 on hover with a visible 3 px focus ring. Reviewed screenshots under `docs/handovers/huddle/shots/p6-{alert-card,phone-settings,embedded}-{390,1440}.jpg` were removed.
+
+Ledger entries G40 and G41 record the shared sender’s status handling and Chrome’s installation check. The report and ledger are the only Phase 6 edits outside the module. The room’s morning reminders catch up on the first hourly run after 09:00 if the scheduled run was delayed. A browser that cannot verify current membership receives no room text on its lock screen.
+
+### Numbered acceptance checks
+
+| Checks | Result |
+| --- | --- |
+| 1–37, memberships, chat, attachments, sync and the installable shell | Passed. W1 and W2 exercised a second signed-in browser and offline removal. |
+| 38–53, hand-kept records and Today | Passed. The framework browser driver skipped the method covering 50, 51 and 53. Separate real Chrome checks exercised its ring, ordering and per-member assertions. |
+| 54–80, AI, captures, votes and protected material | Passed with mocked provider doors. |
+| 81–87, voice | Passed. The owner’s three-day retention for successful empty write-ups is the acceptance rule. |
+| 88–95, Ask and minutes | Passed with mocked provider doors. |
+| 96–101, alerts and reminders | Passed on the clone with a mocked sender. Physical receipt is tracked separately under W9. |
+
+Across the recorded browser iterations the local counters observed 56 mocked readings, 28 mocked audio calls, 18 mocked language responses, 16 mocked Ask calls and 10 mocked summaries. These include reruns. The live DEMO proofs made zero outside AI calls. There was no billable AI usage in these checks.
+
+The owner approved an immediate change to an agreed decision by one founder with the author recorded, continued access to previously saved messages while offline, three-day retention of zero-word recordings, and one real DEMO notification per test phone. No product choice is outstanding.
+
+### Production release and quality score
+
+Commit `55b7aa879` reached `origin/19.1`. Release `pbrel-20261203-130557-71256` returned OK for payobook alone. All 64 deployed files matched the commit byte for byte. Payobook reported version 19.0.6.0.0 with all three Huddle jobs active and 64 active jobs overall before and after. Huddle had no module entry in payobook_template, p0clone, rize or sudima. Signed-in Chrome confirmed that the normal client mounted on both Payobook and Rize. The Huddle sidebar entry appeared only on Payobook. The Rize check was read-only.
+
+In the live DEMO room, Chrome MCP opened phone alert settings at measured 390×844 and 1440×900 with zero horizontal overflow and followed Today to the DEMO task. Lighthouse 13.6.0 scored the current page 100 for accessibility and 100 for best practices in both desktop and mobile snapshot audits. This version has no PWA category. The installability result comes from Chrome’s native manifest and installation check on the clone. Lighthouse reports containing page data were deleted after inspection.
+
+**Quality score: 8/10.** Chat, captures, voice, Ask, minutes, alerts and the shared record passed the phone-width and desktop Chrome walks. Membership removal and off-the-record handling have separate end-to-end coverage. W9 remains open until someone sees and taps a real notification from the home-screen copy on an iPhone and an Android. No physical test phone was connected to this Mac. Browser simulation and provider acceptance alone cannot confirm delivery to the lock screen.
+
+The live DEMO room, its task and chat were removed after the browser checks. At close-out there were zero test iPhone or Android subscriptions and zero real DEMO alerts sent. On each test phone, open the home-screen copy, tap the room name, turn on Alerts on this phone, allow notifications and return to the home screen. The owner has already approved one delivery per phone.
+
+> 2026-12-03 13:13 UTC | Codex | NOTE | pb_huddle | payobook | P6 55b7aa879, release pbrel-20261203-130557-71256 OK. All 64 files matched 19.0.6.0.0, 3 jobs active, absent on other four databases. Real Chrome checked alert settings at both widths. Both regular clients mounted, DEMO room removed. Regression matched baseline, final Huddle suite 46 pass / 1 optional skip. W9 awaiting owner devices; zero live alerts sent.
+
+## 4 December follow-up — profiles, Calendar and notification taps
+
+The owner confirmed receipt of a DEMO alert on an iPhone after explicitly requesting a second delivery. Tapping it opened Chat. The temporary room and its records were removed. The owner then approved one verification delivery after the navigation fix.
+
+Commit `1be758d0a` makes the Off track pale and labels both Off and On. The existing paint and focus behavior were checked at 390×844 and 1440×900. The Off thumb measures 4.59:1 against its track, the track border 3.81:1 and the On thumb 6.84:1. The switch-only suite discovered 47 methods with zero failures or errors and the documented optional browser-driver skip.
+
+Huddle’s invitation now includes an inline, first-party QR image and a link. A new recipient sets up the account before completing the profile. A person who already has a login receives the profile link when an administrator confirms Add. Scanning or following the link opens the same form available from the Huddle user icon and the Payobook user menu. First and last name update the user’s display name. Free-form skill tags and the seven selectable domains are saved privately against that account. The server derives email from the account, and the profile save operation accepts no email or target user ID. Where the account only has a combined name, Huddle puts the first word in First name and the remainder in Last name. Members can correct either field.
+
+Notification titles now describe the event, leaving the app name to the phone. Tapping an alert carries the room and item into the launch URL and briefly saves the destination on the phone in case the installed app launches at its start page. Huddle refreshes membership before opening the target. Calendar shows open dated tasks by default and excludes completed tasks, as the owner clarified. Members can still hide task days. Ledger entries G42–G44 record these changes.
+
+Commit `f60ff6de9` and the earlier switch commit reached main together. Release `pbrel-20261203-203309-45476` returned OK on payobook.com only. All 68 deployed module files matched version 19.0.6.1.0. The three Huddle jobs were active, the other four databases had no Huddle module entry, and the ordinary Payobook and Rize clients mounted. There were no shared-module edits or releases for this follow-up.
+
+The clone suite found 49 Huddle methods. Forty-eight passed, and the previously documented optional browser-driver check skipped. A second clone passed the four focused profile, invite and alert tests on the final source. Chrome decoded the QR from the inline image in an actual test invitation, registered the synthetic portal account and opened its prefilled profile. An existing member entered through the regular Payobook user menu, saved tags at both widths and reopened them. The production proof created a synthetic invite, rendered its email and saved and reloaded the profile inside one transaction, then rolled it back before any mail could leave.
+
+At 390×844 and 1440×900, the live DEMO Calendar marked the task day, showed the open task and omitted the completed task. The live profile had four labelled fields, a read-only email and all seven domain choices. Neither screen overflowed. The clone followed the worker tap from another room, from a fresh launch without a route and from its explicit URL. Chrome opened the live task sheet at the same destination. The iPhone provider accepted the single owner-approved post-fix DEMO alert. The owner saw Huddle displayed once and confirmed that tapping the notification opened the named task. The delivery fixture was then removed. The owner confirmed that no Android phone is available, so physical Android delivery remains unverified. No outside AI call was made for this follow-up. Test screenshots are removed after visual inspection under the repository retention rule.
+
+> 2026-12-03 20:39 UTC | Codex | NOTE | pb_huddle | payobook | f60ff6de9, release pbrel-20261203-203309-45476 OK. All 68 files match 19.0.6.1.0, three jobs active, absent on the other four databases. Both signed-in web clients mounted. Chrome verified profile, open-only Calendar and alert target. Private rollback verified invitation QR and saved profile. 48 tests passed, 1 optional browser-driver skip.
+
+### Calendar follow-up
+
+The owner reported that entering a due date still left the task hard to find. The date had been saved, but the central Calendar list only included events until the member selected a marked day. Calendar now lists open tasks with due dates on entry, alongside dates in chronological order. Overdue open tasks appear under Late. Selecting a day moves its tasks into that day's list without duplicating them below. Turning off task days hides both their rows and their markers. The laptop Calendar summary uses the same upcoming items. Today and the other screens keep their own date lists. An empty upcoming section is omitted from the main Calendar. The home-screen page now supplies the standard mobile app metadata alongside the iPhone-specific setting.
+
+The follow-up Calendar commit was `3d1f794a1`. The full suite again reported 48 passing methods and one optional browser-driver skip. A member edited the due day in the browser form and reopened the Calendar on the clone and on payobook.com. Both phone and desktop showed the open task immediately. The completed task stayed out of the calendar. No console warnings or errors were recorded in the final Calendar walk.
+
+> 2026-12-03 20:54 UTC | Codex | NOTE | pb_huddle | payobook | 3d1f794a1, release pbrel-20261203-204855-51938 OK. All 68 files match 19.0.6.1.1, three jobs active, absent on four other databases. Both regular web clients mounted. Signed-in Chrome saved the DEMO due day and found the open task immediately at both widths, no warnings or errors. iPhone title and task tap confirmed by owner. No Android available.
+
+### Option 3 visual comparison and phone width
+
+The owner pointed out that Today, Brief, Calendar and the message field differed from the original Founders Room prototype. Its option 3 and the checked-in Huddle prototype have the same layout. The product implementation had added a full room header to every phone tab, left rows ungrouped, and crowded the message field with secondary controls.
+
+The room header now belongs to phone Chat. Today leads with the member’s status beside a 66 px team progress ring, followed by rounded task, date, goal and member cards. Calendar leads with the month and shows open dated tasks alongside dates with month-and-day tiles. Brief puts the vision card first, groups strategy and decision rows with outline icons, and moves the goal controls below the room record. Chat has a dedicated round-ended message field, separate mic and send buttons, draft suggestions, and a row for attachments and the off-record switch. Suggestions populate the draft without sending it. Recordings with replacement text retain the transcript and language controls. Live names, percentages and dates come from the room. The operating system supplies the phone status bar.
+
+The standalone page now accounts for the horizontal safe area and measures its initial layout from the viewport. Long names and cards can shrink to the available width. Editable phone fields use 16 px text to avoid automatic focus zoom on iPhone. Pinch zoom remains available. The prototype’s 13.5 px message text is the deliberate visual difference in the phone composer. No shared module changed in this update.
+
+Commit `3163b2e76` was released to payobook.com only as version 19.0.6.2.0 in `pbrel-20261203-211750-62652`. All 68 deployed Huddle files matched the commit. The three jobs were active and the other four databases had no Huddle installation. The regular signed-in Payobook and Rize clients both mounted. The full Huddle suite discovered 49 methods, with 48 passes, one previously documented optional driver skip and zero failures or errors.
+
+Real Chrome opened the original option 3 file and compared all four phone tabs and the large-screen frame. On a populated clone, the draft suggestions, personal progress, dated task and event rows, three strategy rows, decision, edit drawer, and desktop views were exercised. A simulated first launch and composer focus fitted at 320, 375, 390, 430 and 1440 CSS pixels. The live check used one DEMO room with a task due 9 December, a closed task, a pilot date, vision, strategy, decision, goal and a chat message. The phone and desktop screens and the edit drawer rendered without console warnings or errors. Each live phone viewport had zero horizontal offset and scale 1 before and after focus. The send button ended 10 px inside the edge at every phone width. Its contrast measured 6.84:1 at rest and 8.75:1 on hover, with a 3 px visible keyboard focus outline. Empty Chat, Today, Calendar and Brief also passed at 390×844. The temporary rooms and all generated test screenshots were removed after the checks.
+
+**Quality score: 9/10.** The reference layouts, functional controls, physical iPhone notification and saved task date were verified. The owner reported no Android phone was available. Chrome first-launch measurements are complete. The physical iPhone first-launch width check is awaiting owner feedback. No product decision is open.
+
+> 2026-12-03 21:23 UTC | Codex | NOTE | pb_huddle | payobook | 3163b2e76, pbrel-20261203-211750-62652 OK. 19.0.6.2.0, 68 files identical, three jobs active, absent on all four other databases. Both regular clients mounted. Real Chrome checked option 3 with populated Chat, Today, Calendar and Brief, phone-width first launches and focused inputs. Visible DEMO fixtures cleaned. 48 passed and one optional driver skip.
+
+### Invitation and profile photo
+
+The owner requested a photo or icon on the invitation form that members can change later. Commit `70410b079` adds the optional photo picker to the same profile form opened by the email link, its QR code and the profile icon. Members see a preview before saving. Saved photos appear on the profile icon, in the room’s member list and beside the author’s messages. A member can replace the image, cancel an edit or save **Use default avatar** to restore their Payobook picture or initials.
+
+Uploaded photos belong to the Huddle profile. The server checks the file contents, accepts JPEG, PNG or WebP up to 8 MB and 25 megapixels, applies its orientation, and stores a square 256-pixel PNG without the original metadata. Each image request checks active room membership and tells the browser not to cache the response. An older profile form can save text without clearing a photo. No shared module changed. The ledger records the membership refresh in G48.
+
+The clone suite moved from 48 passes and one optional skip to 49 passes and the same skip. The new HTTP test checked a member’s download, an outsider’s denial, invalid input, removal and an older client’s save. A Chrome walk through a DEMO invitation checked choosing, previewing, saving, reloading, replacing, cancelling and resetting an image. It also checked the room header and member list. At 390 × 844 and 1440 × 900 the form fit the viewport. Its picker and helper text had contrast ratios of 6.84 and 6.32. The Save button measured 6.84 at rest and 8.75 on hover, and the photo picker had a visible keyboard focus ring. The invitation was inspected before delivery and no message was sent externally.
+
+The post-release Chrome walk repeated these checks on payobook.com, with zero console errors or warnings. The regular Payobook and Rize web apps opened. Only Payobook received the Huddle upgrade. Both temporary DEMO accounts and rooms were removed from their respective databases, and all screenshots from this run were deleted. No new AI calls or owner decisions.
+
+> 2026-12-03 23:03 UTC | Codex | NOTE | pb_huddle | payobook | 70410b079, pbrel-20261203-230018-87239 OK. Version 19.0.6.3.0, all 68 files identical, three jobs active, absent from the installed modules of the other four databases. Chrome verified the invitation photo flow at 390 and 1440 pixels, no console warnings or errors. Both regular web apps mounted. DEMO room, member and profile removed. 49 tests passed, one optional driver skip.

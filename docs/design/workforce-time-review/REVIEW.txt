@@ -1,0 +1,36 @@
+PAYOBOOK TIME WORKSPACE — DESIGN REVIEW, 29 NOVEMBER 2026
+
+Scope: standalone HTML prototype only. User explicitly requested design approval before application implementation. No application files, production records, approvals or payroll configuration changed. No production deployment is appropriate at this stage.
+
+Open index.html in Chrome. Eight clearly fictional employees and illustrative hours; the bonus investigation drawer alone contains verified live aggregate figures.
+
+Recommendation
+- Standard left filter panel matching People, shared across views.
+- Monthly Timeline: day calendar summarising the filtered team, drill into employee/day.
+- Rename Week Grid to Hours grid. Month: one selectable measure per day, with all measures in the day drawer.
+- Week/fortnight/month roster: pinned names/totals, contained horizontal scrolling, always-visible date slider and arrows.
+- Separate pending excess estimate from approved bonus. Do not add these twice to recorded overtime.
+- Excel modal previews four sheets: employee summary, daily detail, exceptions, definitions. No real XLSX download is implemented pending approval. Production export must include all filtered employees, not the 200-row UI limit.
+
+Verified live read-only finding
+Database sudima, November 2026: 11,985 overtime requests, all draft; 41,237.31 actual hours. 11,972 weekday requests = 41,086.41 h; 13 weekend requests = 150.90 h. No approved_hours/bonus_hours values populated.
+The deployed policy calculator writes planned_hours and actual_hours, but does not invoke the OT ceiling split. action_approve in pb_hr_workforce/models/overtime_request.py recomputes and stores approved_hours and bonus_hours. Manual grid save already calls the split. Therefore the calculated-draft path lacks the same preview. Raw hours remain retained.
+Current active fallback ceiling record: daily4, monthly40, annual200; weekly/biweekly disabled. These are observed configuration values, not a legal determination.
+Missing manual 20:30–22:00 workshop records cannot be reconstructed from an MDB which lacks them. The deferred cash workflow is not enabled by this design.
+
+Implementation implications after approval
+Use a shared read-only preview calculation for pending entries, chronological per employee, with all applicable period usage included outside selected filters; never overwrite final approval splits. Final approval remains authoritative. Avoid per-cell database queries. Retain access/company filters. Distinguish premium-overlap hours from additive worked hours. Resolve the existing grid/manual versus calculated-OT preview inconsistency without autoapproving requests. Exact payment mapping remains a separate approved business decision.
+
+Research: official product references, consulted29November2026
+https://help.deputy.com/hc/en-au/articles/4688801660175-Schedule-filtering-and-management
+https://help.planday.com/en/articles/30153-scheduling-explained
+https://help.planday.com/en/articles/30414-how-to-use-schedule-filters
+https://support.personio.de/hc/en-us/articles/28580678827421-Review-your-attendance-data
+Inspired by period selectors, shared filters and progressive drilldown, not a claim to reproduce any product screen.
+
+Chrome verification
+1512x982 and1100x850. Department filter returns2 employees and persists across views. Monthly calendar30tiles; day drawer opens. Fortnight14dates, final29Nov reachable with date slider; monthly30dates, final30Nov reachable. No page horizontal overflow; table scrolling contained. Excel preview shows filter scope and daily rows; investigation drawer shows verified aggregate. Sample OT identity and pending split reconcile for240records. No console errors/warnings. Navigation outside sample month shows explicit no-sample-data state. No screenshot files were saved; screenshot capture returned images directly. No generated PNG files.
+
+THEME REVISION 2 — owner screenshot alignment
+Reused exact palette and component dimensions from pb_filter_kit/static/src/scss/filter_kit.scss and pb_import_kit/static/src/scss/import_tokens.scss, plus People layout conventions. Embedded the repository InterVariable.woff2 font directly as a data URL so the standalone HTML does not fall back to a different system font. Standard276px desktop filter panel, 13px options, 14.5px filter heading,17px checkboxes,38px toolbar,36px filter search,32px department search. Primary#5A4BB0, deep#241F52, ink#1B1733, soft#EDEAF8, borders#E2E8F0. Compact KPI strip replaces large cards. Matching breadcrumb, narrow outer rail, white section rail, SVG outline icons, tinted active states, coloured employee initials. Filters include department search and expandable additional sections.
+Chrome verification repeated at1512x982 and1100x850: font loaded,276px filter panel at desktop, department filter2rows persists to30-day timeline, day drawer,14-day roster scroll to end, scoped export preview. No page overflow or console errors. No screenshot files written. Still a design-only artifact; no application implementation or production deployment.

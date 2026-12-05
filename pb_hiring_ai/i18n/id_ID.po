@@ -1,0 +1,461 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* pb_hiring_ai
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Only the Head of hiring can turn the AI draft on, because it sends panel notes to your AI service."
+msgstr "Hanya Kepala rekrutmen yang bisa menyalakan draf AI, karena fitur ini mengirim catatan panel ke layanan AI Anda."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%(who)s turned on “Draft the debrief with AI”: panel notes and scorecards may now be sent to the company's AI service."
+msgstr "%(who)s menyalakan “Buat draf rangkuman dengan AI”: catatan dan kartu penilaian panel kini bisa dikirim ke layanan AI perusahaan."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%(who)s turned off “Draft the debrief with AI”."
+msgstr "%(who)s mematikan “Buat draf rangkuman dengan AI”."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Switched on."
+msgstr "Dinyalakan."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Switched off."
+msgstr "Dimatikan."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Nobody has given an opinion on these rounds yet."
+msgstr "Belum ada yang memberi pendapat untuk putaran ini."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%(n)s of %(t)s opinions are in. The draft waits until everyone has given theirs, so nobody's view is shaped by anyone else's."
+msgstr "%(n)s dari %(t)s pendapat sudah masuk. Draf menunggu sampai semua memberi pendapat, agar tidak ada yang terpengaruh pendapat orang lain."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Drafting the debrief with AI is switched off for this company."
+msgstr "Pembuatan draf rangkuman dengan AI sedang dimatikan untuk perusahaan ini."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "That candidate is no longer there."
+msgstr "Kandidat itu sudah tidak ada."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The debrief draft is for the hiring team."
+msgstr "Draf rangkuman ini untuk tim rekrutmen."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "That interview is not this candidate's."
+msgstr "Wawancara itu bukan milik kandidat ini."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "This candidate's details were removed."
+msgstr "Data kandidat ini sudah dihapus."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "That draft is no longer there."
+msgstr "Draf itu sudah tidak ada."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Round %s"
+msgstr "Putaran %s"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The panel's notes were long; the first %s characters were used."
+msgstr "Catatan panel panjang; hanya %s karakter pertama yang dipakai."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The transcript is not a text file, so it was not used. Attach the transcript as text."
+msgstr "Transkrip bukan berkas teks, jadi tidak dipakai. Lampirkan transkrip dalam bentuk teks."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The transcript was too long; none of it fitted."
+msgstr "Transkrip terlalu panjang; tidak ada bagian yang muat."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The transcript was too long; the first %s minutes were used."
+msgstr "Transkrip terlalu panjang; hanya %s menit pertama yang dipakai."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "1 scorecard"
+msgstr "1 kartu penilaian"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s scorecards"
+msgstr "%s kartu penilaian"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "1 note"
+msgstr "1 catatan"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s notes"
+msgstr "%s catatan"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "1 transcript"
+msgstr "1 transkrip"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s transcripts"
+msgstr "%s transkrip"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "%s · names are hidden from the AI"
+msgstr "%s · nama disembunyikan dari AI"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service answered in a way that could not be read. Nothing was saved. Try again in a minute."
+msgstr "Layanan AI menjawab dengan cara yang tidak bisa dibaca. Tidak ada yang disimpan. Coba lagi sebentar lagi."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service sent back an empty draft. Nothing was saved."
+msgstr "Layanan AI mengirim draf kosong. Tidak ada yang disimpan."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "What the panel saw"
+msgstr "Yang dilihat panel"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Where they differ"
+msgstr "Perbedaan pendapat"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Still unanswered"
+msgstr "Belum terjawab"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "No AI service is connected. Ask your administrator."
+msgstr "Belum ada layanan AI yang terhubung. Tanyakan ke administrator."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service took too long to answer. Nothing was saved. Try again in a minute."
+msgstr "Layanan AI terlalu lama menjawab. Tidak ada yang disimpan. Coba lagi sebentar lagi."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The AI service could not be reached. Nothing was saved. Try again in a minute, or ask your administrator."
+msgstr "Layanan AI tidak bisa dihubungi. Tidak ada yang disimpan. Coba lagi sebentar lagi, atau tanyakan ke administrator."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Drafted. Read it, change what you want, then press Use this."
+msgstr "Draf selesai. Baca, ubah yang perlu, lalu tekan Pakai ini."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "This draft was already used or put aside."
+msgstr "Draf ini sudah dipakai atau disisihkan."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "The draft is empty. Write something or draft it again."
+msgstr "Draf kosong. Tulis sesuatu atau buat draf lagi."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#: code:addons/pb_hiring_ai/models/debrief.py:0
+msgid "Drafted with AI, checked by %(who)s on %(day)s"
+msgstr "Dibuat dengan AI, diperiksa oleh %(who)s pada %(day)s"
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Saved as the debrief notes."
+msgstr "Disimpan sebagai catatan rangkuman."
+
+#. module: pb_hiring_ai
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/models/debrief.py:0 code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "Draft put aside. Nothing was saved."
+msgstr "Draf disisihkan. Tidak ada yang disimpan."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/js/debrief.js:0
+msgid "That did not work."
+msgstr "Tidak berhasil."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft the debrief"
+msgstr "Buat draf rangkuman"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "A first draft of the debrief from the panel’s notes. You check it before it is saved."
+msgstr "Draf pertama rangkuman dari catatan panel. Anda memeriksanya sebelum disimpan."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "A first draft of the debrief from every round’s notes. You check it before it is saved."
+msgstr "Draf pertama rangkuman dari catatan semua putaran. Anda memeriksanya sebelum disimpan."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Close (Esc)"
+msgstr "Tutup (Esc)"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Private notes, pay, the CV and contact details are never sent."
+msgstr "Catatan pribadi, gaji, CV, dan data kontak tidak pernah dikirim."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Reading the panel’s notes…"
+msgstr "Membaca catatan panel…"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "It sorts what the panel wrote into what they saw, where they differ and what is still open. It never scores, ranks or recommends."
+msgstr "Fitur ini menyusun tulisan panel menjadi yang mereka lihat, perbedaan pendapat, dan yang belum terjawab. Tidak pernah memberi nilai, peringkat, atau rekomendasi."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft it"
+msgstr "Buat draf"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Drafted with AI · check every line"
+msgstr "Dibuat dengan AI · periksa setiap baris"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Discard"
+msgstr "Buang"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft again"
+msgstr "Buat ulang"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Use this"
+msgstr "Pakai ini"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Saves it as the debrief notes (Ctrl+Enter)"
+msgstr "Simpan sebagai catatan rangkuman (Ctrl+Enter)"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Draft the debrief with AI"
+msgstr "Buat draf rangkuman dengan AI"
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Panel notes and scorecards are sent to your AI service. Turn on only when your company has agreed to that."
+msgstr "Catatan dan kartu penilaian panel dikirim ke layanan AI Anda. Nyalakan hanya jika perusahaan Anda sudah menyetujuinya."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "Only the Head of hiring can turn this on."
+msgstr "Hanya Kepala rekrutmen yang bisa menyalakannya."
+
+#. module: pb_hiring_ai
+#. odoo-javascript
+#: code:addons/pb_hiring_ai/static/src/xml/debrief.xml:0
+msgid "No AI service is connected yet. Ask your administrator."
+msgstr "Belum ada layanan AI yang terhubung. Tanyakan ke administrator."
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields.selection,name:pb_hiring_ai.selection__pb_hiring_debrief_draft__state__draft
+msgid "Draft"
+msgstr "Draf"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields.selection,name:pb_hiring_ai.selection__pb_hiring_debrief_draft__state__used
+msgid "Used"
+msgstr "Dipakai"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields.selection,name:pb_hiring_ai.selection__pb_hiring_debrief_draft__state__discarded
+msgid "Discarded"
+msgstr "Dibuang"
+
+#. module: pb_hiring_ai
+#: model:ir.model,name:pb_hiring_ai.model_pb_hiring_debrief_draft
+msgid "A debrief drafted with AI, waiting to be checked"
+msgstr "Rangkuman yang dibuat dengan AI, menunggu diperiksa"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__applicant_id
+msgid "Candidate"
+msgstr "Kandidat"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__requisition_id
+msgid "Role"
+msgstr "Posisi"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__interview_id
+msgid "Its notes go on"
+msgstr "Catatannya disimpan di"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__interview_ids
+msgid "Rounds covered"
+msgstr "Putaran yang dicakup"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__rounds
+msgid "Rounds"
+msgstr "Putaran"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__body
+msgid "What came back"
+msgstr "Yang diterima"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__lines_json
+msgid "The lines and where each came from"
+msgstr "Baris dan asal tiap baris"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__edited_body
+msgid "As the recruiter left it"
+msgstr "Versi yang diedit perekrut"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__sources_json
+msgid "What was used"
+msgstr "Yang dipakai"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__trim_note
+msgid "What was cut"
+msgstr "Yang dipotong"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__sent_chars
+msgid "Characters sent"
+msgstr "Karakter yang dikirim"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__model_name
+msgid "AI model"
+msgstr "Model AI"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__state
+msgid "Status"
+msgstr "Status"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__used_by_id
+msgid "Checked by"
+msgstr "Diperiksa oleh"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__used_on
+msgid "Checked on"
+msgstr "Diperiksa pada"
