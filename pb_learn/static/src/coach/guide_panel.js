@@ -785,14 +785,18 @@ export function rowFits(streamPx, rowPx) {
  * at most three one-line choices (Screen guide · Fields (n) · the screen's
  * first own question). No greeting, no big tiles, no "Or ask", no promise.
  * Guide off: the screen's first two questions, nothing else. `ui`:
- *   guideOn, screen (its short name), suggest [{key, label}]
+ *   guideOn, screen (its short name), suggest [{key, label}],
+ *   asked [text] — what the person already asked in this conversation: a
+ *   question they have asked is not offered again
  */
 export function movedCardHTML(guide, ui = {}) {
     const g = guide ? dropAccess(guide) : null;
     const name = ui.screen ? fmt(T("movedTo"), { screen: ui.screen }) : "";
     const head = name
         ? `<div class="lrn-tdivider lrn-mhead"><span>${ic("map-pin")}${esc(name)}</span></div>` : "";
-    const own = (ui.suggest || []).filter((q) => q && q.label && !SAME_AS_GUIDE.includes(q.key));
+    const asked = new Set((ui.asked || []).map((t) => norm(t)));
+    const own = (ui.suggest || []).filter((q) => q && q.label && !SAME_AS_GUIDE.includes(q.key)
+        && !asked.has(norm(q.label)));
     const qChip = (q) => `<button type="button" class="lrn-ochip" data-act="c-suggest" data-key="${esc(q.key)}" data-label="${esc(q.label)}">${ic("help-circle")}<span>${esc(q.label)}</span></button>`;
     const chips = [];
     let strip = "";

@@ -1372,6 +1372,13 @@ export class CoachHost extends Component {
         }
         const last = turns[turns.length - 1];
         if (last.kind === "context" && last.live) {
+            // Back on the screen the conversation was already on, with
+            // nothing said in between: there was no move to announce.
+            const before = [...turns.slice(0, -1)].reverse().find((t) => t.screen !== undefined);
+            if (!last.opening && before && (before.screen || "") === (this.state.screen || "")) {
+                turns.pop();
+                return;
+            }
             last.screen = this.state.screen;
             last.label = this._labelPair();
             this._scrollFallback();
@@ -3052,7 +3059,7 @@ export class CoachHost extends Component {
                     // PAYAI CALM P2 (S3) — a screen change mid-conversation:
                     // "You moved to …" and a compact block of choices, not the
                     // whole opening card again.
-                    return `<div class="lrn-turn ctx moved" data-turn="${id}">${this._movedHTML()}</div>`;
+                    return `<div class="lrn-turn ctx moved" data-turn="${id}">${this._movedHTML(opts || {})}</div>`;
                 }
                 return `<div class="lrn-tdivider" data-turn="${id}"><span>${ic("map-pin")}${esc(T("onScreen"))}${SP}${esc(tx(t.label || ""))}</span></div>`;
             case "marker":
@@ -3212,8 +3219,12 @@ export class CoachHost extends Component {
      *  to …", the amber strip when something needs you, at most three
      *  one-line choices (guide_panel.js `movedCardHTML`). Guide off: the
      *  screen's first two questions. */
-    _movedHTML() {
+    _movedHTML(opts = {}) {
         void this.state.lang;
+        // What was already asked: the chat hands its own list; the guide-only
+        // stream reads its turns.
+        const asked = opts.asked
+            || this.state.turns.filter((t) => t.kind === "person").map((t) => t.text || "");
         if (!this.state.ready) {
             return `<div class="lrn-cground off">${ic("info")}<span>${esc(LOAD_FAILED[RT.lang] || LOAD_FAILED.en)}</span></div>`;
         }
@@ -3221,6 +3232,7 @@ export class CoachHost extends Component {
             guideOn: this.guideShown,
             screen: this.shortPlace,
             suggest: this._suggestList(),
+            asked,
         });
     }
 

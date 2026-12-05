@@ -238,6 +238,14 @@ function t4(host) {
     // Escaping.
     const xs = panel.movedCardHTML(null, { guideOn: false, screen: "<b>x</b>", suggest: [{ key: "z", label: "<script>" }] });
     check(!xs.includes("<script>") && !xs.includes("<b>x</b>"), "screen name and questions are escaped");
+    // A question already asked in this conversation is not offered again.
+    const askedOn = panel.movedCardHTML(g, { guideOn: true, screen: "Runs", suggest: SUGGEST, asked: [`  ${SUGGEST.find((q) => q.key === "q1").label.toUpperCase()} `] });
+    check(!/data-key="q1"/.test(askedOn) && /data-key="q2"/.test(askedOn),
+          "Guide on: the question already asked gives way to the next one", acts(askedOn).join());
+    const askedOff = panel.movedCardHTML(g, { guideOn: false, screen: "Runs", suggest: SUGGEST, asked: [SUGGEST.find((q) => q.key === "q1").label] });
+    check(!/data-key="q1"/.test(askedOff) && acts(askedOff).length === 2, "Guide off: the same, still two questions", acts(askedOff).join());
+    const allAsked = panel.movedCardHTML(nf, { guideOn: true, screen: "Runs", suggest: SUGGEST, asked: SUGGEST.map((q) => q.label) });
+    check(acts(allAsked).join() === "c-guide", "every question asked: Screen guide only, no empty chip");
     // The drawer draws a live context turn with it.
     host.state.screen = "treatment";
     const turn = host._turnHTML({ id: "cx", kind: "context", live: true, screen: "treatment", label: { en: "x", vi: "x" } }, {});
@@ -263,9 +271,13 @@ async function t5(host, ChatCls) {
           "guide-only: two moves without a message → ONE block, about the screen on show",
           host.state.turns.map((t) => `${t.kind}:${t.live}`).join(","));
     host._ground("treatment");
-    check(host.state.turns.length === 2, "… moving back to where the last message was: still one block");
-    host.state.turns.push({ id: "g1", kind: "gcard", screen: "treatment" });
+    check(host.state.turns.length === 1 && !host.state.turns.some((t) => t.kind === "context"),
+          "… moving back to where the last message was, nothing said: no 'You moved to' at all",
+          host.state.turns.map((t) => `${t.kind}:${t.live}`).join(","));
     host._ground("payruns");
+    check(host.state.turns.length === 2 && host.state.turns[1].live, "… and moving away again announces the move");
+    host.state.turns.push({ id: "g1", kind: "gcard", screen: "payruns" });
+    host._ground("runpayroll");
     const ctx = host.state.turns.filter((t) => t.kind === "context");
     check(ctx.length === 2 && ctx.filter((t) => t.live).length === 1 && ctx[0].live === false,
           "… after a card, a new block; the older one becomes its divider (never two live blocks)");
@@ -283,6 +295,12 @@ async function t5(host, ChatCls) {
     const cl = chat.state.messages.filter((m) => m.kind === "context");
     check(cl.length === 1 && cl[0].live && cl[0].screen === "runpayroll" && !cl[0].opening,
           "the chat: two moves without a message → ONE block");
+    chat._noteScreen("treatment");
+    check(chat.state.messages.length === 1 && !chat.state.messages.some((m) => m.kind === "context"),
+          "the chat: back where the last message was, nothing said → the block is gone");
+    chat._noteScreen("runpayroll");
+    check(chat.state.messages.filter((m) => m.kind === "context" && m.live).length === 1,
+          "… moving away again announces the move");
     chat.state.messages.push({ id: "c9", role: "assistant", kind: "gcard", screen: "runpayroll" });
     chat._noteScreen("payruns");
     const cl2 = chat.state.messages.filter((m) => m.kind === "context");

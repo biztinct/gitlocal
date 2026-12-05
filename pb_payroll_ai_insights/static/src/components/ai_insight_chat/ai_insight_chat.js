@@ -2230,8 +2230,15 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     // text is unchanged, so a redraw for any other reason (typing, a status
     // change) leaves the turn's DOM in place instead of re-inserting it.
     helperTurn(msg) {
+        const opts = { canAct: this.state.status.can_act };
+        if (msg.kind === "context" && msg.live) {
+            // The "You moved to …" block never offers a question the person
+            // has already asked in this conversation.
+            opts.asked = this.state.messages
+                .filter((m) => m.role === "user" && !m.kind).map((m) => m.content || "");
+        }
         return stableMarkup(toRaw(msg), "turn",
-            this.props.helper.turnHTML(msg, this.props.lang, { canAct: this.state.status.can_act }));
+            this.props.helper.turnHTML(msg, this.props.lang, opts));
     }
 
     contextCard() {
@@ -2326,6 +2333,13 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         }
         const last = msgs[msgs.length - 1];
         if (last.kind === "context" && last.live) {
+            // Back on the screen the conversation was already on, with
+            // nothing said in between: there was no move to announce.
+            const before = [...msgs.slice(0, -1)].reverse().find((m) => m.screen !== undefined);
+            if (!last.opening && before && (before.screen || "") === (screen || "")) {
+                msgs.pop();
+                return;
+            }
             last.screen = screen || null;
             last.label = this.props.helper.screenLabelPair();
             // PAYAI CALM P2 walk: the block now offers another screen's
