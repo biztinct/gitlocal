@@ -325,10 +325,10 @@ export class EmployeeWall extends Component {
         selected: post.mine !== emoji,
         emoji,
       });
-      if (this.s.modal === "reactions") this.s.modal = "";
       if (this.s.modal === "thread")
         await this.getThread(post.id, this.s.commentsPage);
       await this.feed();
+      if (this.s.modal === "reactions") this.s.modal = "";
     });
   }
   review(t) {
