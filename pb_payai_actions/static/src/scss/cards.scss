@@ -486,3 +486,106 @@
     background: var(--pbim-rose-soft, #FCE7EF);
     color: var(--vuf-bad-ink, #A3164B);
 }
+
+// ── PAYAI CALM P2 (S4) — the same family as the helper's own cards ────────
+// Looks only: white, 1 px #E4E1F2, radius 16, padding 14, one solid indigo
+// button per card, the others quiet; the tier's colour lives on the badge
+// (a soft tint behind its icon) instead of a coloured band; the Undo timer
+// is one thin quiet line; "Cancelled" is a quiet line, not a box. No text,
+// logic or structure changes (cards.xml is untouched). No gradients.
+.payai-card {
+    --pc-line: #E4E1F2;
+    border: 1px solid #E4E1F2;
+    border-radius: 16px;
+    box-shadow: none;
+}
+.payai-card__head,
+.payai-tier--look .payai-card__head,
+.payai-tier--prepare .payai-card__head,
+.payai-tier--decide .payai-card__head,
+.payai-tier--never .payai-card__head,
+.payai-card--clarify .payai-card__head,
+.payai-card--blocked .payai-card__head,
+.payai-card--cancelled .payai-card__head,
+.payai-card--plan.is-done .payai-card__head,
+.payai-card--plan.is-failed .payai-card__head,
+.payai-card--plan.is-undone .payai-card__head {
+    gap: 9px;
+    padding: 14px 14px 0;
+    border-bottom: 0;
+    background: transparent;
+}
+.payai-card.is-compact .payai-card__head { padding-bottom: 14px; }
+.payai-card__badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    .payai-ic { width: 15px; height: 15px; }
+}
+.payai-card__badge.payai-tone--ok      { background: var(--pc-ok-soft); }
+.payai-card__badge.payai-tone--warn    { background: var(--pc-warn-soft); }
+.payai-card__badge.payai-tone--bad     { background: var(--pc-bad-soft); }
+.payai-card__badge.payai-tone--neutral { background: var(--pc-neutral-soft); }
+.payai-card__badge.payai-tone--brand   { background: var(--pc-brand-soft); }
+.payai-card__title { font-size: 14.5px; font-weight: 700; color: #241F52; }
+.payai-card__body { padding: 12px 14px 14px; gap: 10px; }
+.payai-card__tile { background: #FAF9FE; border-color: #E4E1F2; }
+
+// One primary button per card: anything after the first solid one is quiet.
+.payai-btn--primary { background: #5A4BB0; &:hover { background: #4A3D96; } }
+.payai-btn--outline {
+    border-color: #E4E1F2;
+    background: var(--pc-card);
+    color: #241F52;
+    &:hover { border-color: #CBC2EE; background: #EDEAF8; color: #5A4BB0; }
+}
+.payai-btn--ghost {
+    background: transparent;
+    color: var(--pc-muted);
+    &:hover { background: #F4F5FB; color: #241F52; }
+}
+.payai-card__actions .payai-btn--primary ~ .payai-btn--primary {
+    border-color: #E4E1F2;
+    background: var(--pc-card);
+    color: #241F52;
+}
+
+// The Undo timer: one thin quiet line under the result, its button quiet.
+.payai-card__undo,
+.payai-card__undo.is-off {
+    gap: 7px;
+    padding: 9px 0 0;
+    border-top: 1px solid #F1F0F7;
+    border-radius: 0;
+    background: transparent;
+    color: var(--pc-muted);
+    font-size: 12px;
+    .payai-ic { width: 14px; height: 14px; }
+    .payai-btn { padding: 5px 10px; font-size: 12px; }
+}
+.payai-card__undo .payai-btn--ghost { border: 1px solid #E4E1F2; color: #241F52;
+                                      &:hover { background: #EDEAF8; color: #5A4BB0; } }
+.payai-card__clock { color: var(--pc-ink); font-weight: 600; }
+.payai-card__audit.is-compact { padding: 0 14px 12px 51px; }
+
+// "Cancelled · Nothing was done." — a quiet line, not a card-shaped box.
+.payai-card--cancelled {
+    border-color: transparent;
+    background: transparent;
+    .payai-card__head { padding: 2px 0; align-items: center; }
+    .payai-card__badge { width: 22px; height: 22px; border-radius: 7px; .payai-ic { width: 13px; height: 13px; } }
+    .payai-card__ht { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
+    .payai-card__title { font-size: 12.5px; font-weight: 600; color: var(--pc-muted); }
+    .payai-card__sub { font-size: 12.5px; }
+    .payai-card__body { padding: 4px 0 0 31px; }
+}
+
+// The blocked card: the reason note carries the colour; the frame stays white.
+.payai-card--blocked .payai-card__badge { background: var(--pc-warn-soft); }
+
+@container payai-card (max-width: 340px) {
+    .payai-card__audit.is-compact { padding-left: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .payai-btn--outline, .payai-btn--ghost { transition: none !important; }
+}
