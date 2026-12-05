@@ -759,85 +759,177 @@
     color: #5A4BB0;
     vertical-align: -3px;
     cursor: pointer;
-    transition: background .16s, border-color .16s;
+    transition: background .16s, border-color .16s, opacity .16s;
 
     .lrn-ic { width: 10px; height: 10px; stroke-width: 2.4; }
     &:hover { background: #EDEAF8; border-color: #5A4BB0; }
     &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
 }
 
+/* PLAINWORDS P1 (S4) — a label that has help: a faint dotted underline and
+   the help cursor; its (i) stays, quieter, at full strength on hover / focus,
+   on a touch screen and while "Show all help" is on. */
+.lrn-hl {
+    text-decoration: underline dotted #A9A4C8;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: help;
+    border-radius: 6px;
+    transition: background-color .16s, color .16s, box-shadow .16s;
+
+    > .lrn-i { opacity: .55; }
+    &:hover > .lrn-i, > .lrn-i:focus-visible, &.lrn-hl-on > .lrn-i { opacity: 1; }
+    &:hover, &.lrn-hl-on { color: #43378A; text-decoration-color: #5A4BB0; }
+}
+@media (hover: none) {
+    .lrn-hl > .lrn-i { opacity: 1; }
+}
+// "Show all help" (the ? key, PayAI's More menu): a tinted pill behind every
+// label with help. A box-shadow, not padding: nothing on the page moves.
+body.lrn-help-all .lrn-hl {
+    background-color: #EEEBFA;
+    box-shadow: 0 0 0 3px #EEEBFA;
+    color: #43378A;
+
+    > .lrn-i { opacity: 1; border-color: #5A4BB0; }
+}
+// "Show me" without a walkthrough: one ring, once.
+.lrn-hl.lrn-hl-pulse { animation: lrn-hl-pulse 1.6s ease; }
+@keyframes lrn-hl-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    30%, 70% { box-shadow: 0 0 0 3px #5A4BB0; }
+}
+
 // ------------------------------------------------------------- the card
+/* PLAINWORDS P1 (S3) — the mock-up's hover card (docs/design/field-help-
+   poc.html `.hc`): white, 1 px #E4E1F2, radius 16, padding 14, a soft shadow,
+   a 160 ms fade-up, at most 372 px and never wider than the viewport less
+   24 px (the width itself is set by field_info.js placeCard). */
 .lrn-fieldcard {
-    --lrn-fc-max: min(72vh, 600px);
+    --lrn-fc-max: min(76vh, 640px);
     position: fixed;
     z-index: 1080;
-    width: 360px;
-    max-width: calc(100vw - 16px);
-    max-height: var(--lrn-fc-max, 72vh);
+    width: 372px;
+    max-width: calc(100vw - 24px);
+    max-height: var(--lrn-fc-max, 76vh);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 14px 16px 12px;
+    padding: 14px;
     background: var(--vuf-surface, #fff);
-    border: 1px solid #CBC2EE;
-    border-radius: 14px;
-    box-shadow: 0 18px 48px -12px rgba(36, 31, 82, .28);
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--vuf-ink, #1E1B2E);
+    border: 1px solid #E4E1F2;
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(40, 30, 90, .18);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--vuf-ink, #1C1A2E);
 
     &[hidden] { display: none; }
     &.in { animation: lrn-fc-in .16s ease-out both; }
     &.in.above { animation-name: lrn-fc-in-up; }
+    &.pinned { border-color: #CBC2EE; }
 }
 @keyframes lrn-fc-in {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(4px); }
     to   { opacity: 1; transform: none; }
 }
 @keyframes lrn-fc-in-up {
-    from { opacity: 0; transform: translateY(-6px); }
+    from { opacity: 0; transform: translateY(-4px); }
     to   { opacity: 1; transform: none; }
 }
 
-.lrn-fc-x {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #6B6787;
-    cursor: pointer;
+/* S6 — pinned on a wide screen with PayAI not docked: the card becomes a
+   360 px side panel under the top bar, and the page makes room the way it
+   does for docked PayAI (`lrn-docked`). */
+@media (min-width: 1280px) {
+    body.lrn-help-docked {
+        .pb-layout-wrapper > .o_action_manager,
+        &:not(.has-pb-sidebar) .o_action_manager {
+            padding-right: 360px;
+        }
+        .lrn-fab { display: none; }
+    }
+    .lrn-fieldcard.lrn-fc-docked {
+        top: var(--lrn-dock-top, 0px);
+        right: 0;
+        bottom: 0;
+        left: auto;
+        width: 360px;
+        max-width: none;
+        max-height: none;
+        padding: 18px 18px 14px;
+        border: 0;
+        border-left: 1px solid #E4E1F2;
+        border-radius: 0;
+        background: #FBFAFE;
+        box-shadow: -14px 0 32px -26px rgba(36, 31, 82, .45);
 
-    .lrn-ic { width: 15px; height: 15px; }
-    &:hover { background: #F1F0F7; }
-    &:focus-visible { outline: 2px solid #5A4BB0; }
+        &.in { animation: lrn-dock-in .16s ease-out both; }
+    }
 }
 
 .lrn-fc-h {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding-right: 28px;
-
-    b { font-size: 14px; color: #241F52; }
+    min-height: 28px;
 }
-.lrn-fc-ic {
+.lrn-fc-name {
+    min-width: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #241F52;
+}
+.lrn-fc-hx {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+    flex: 0 0 auto;
+}
+.lrn-fc-icon {
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
-    flex: 0 0 auto;
-    border-radius: 7px;
-    background: #EDEAF8;
-    color: #5A4BB0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #5F5B78;
+    cursor: pointer;
 
-    .lrn-ic { width: 14px; height: 14px; }
+    .lrn-ic { width: 16px; height: 16px; }
+    &:hover, &.on { background: #EEEBFA; color: #43378A; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 1px; }
 }
 .lrn-fc-help { margin: 8px 0 0; color: #3A3757; }
+.lrn-fc-plain {
+    margin: 8px 0 10px;
+    color: #2A2740;
+}
+.lrn-fc-p + .lrn-fc-p { margin-top: 8px; }
+// The amber example box: the bulb, "EXAMPLE", the worked example.
+.lrn-fc-eg {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    margin: 10px 0 0;
+    padding: 9px 11px;
+    border: 1px solid #F0DCA4;
+    border-radius: 12px;
+    background: #FFF6DF;
+    color: #6B4E00;
+
+    > .lrn-ic { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 3px; }
+    b {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+}
+.lrn-fc-egp + .lrn-fc-egp { margin-top: 6px; }
 .lrn-fc-l {
     margin: 12px 0 5px;
     font-size: 10.5px;
@@ -847,39 +939,80 @@
     color: #5A4BB0;
 }
 .lrn-fieldcard p, .lrn-gfcard p { margin: 0; }
+// The tabs: segmented, the open one underlined in the primary colour.
+.lrn-fc-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 12px 0 8px;
+    border-bottom: 1px solid #E4E1F2;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.lrn-fc-tab {
+    flex: 0 0 auto;
+    margin: 0 0 -1px;
+    padding: 6px 9px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #5F5B78;
+    cursor: pointer;
+
+    &:hover { color: #43378A; }
+    &.on { color: #43378A; border-bottom-color: #5A4BB0; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: -2px; border-radius: 6px 6px 0 0; }
+}
+.lrn-fc-pane, .lrn-fc-one {
+    font-size: 13px;
+    color: #5F5B78;
+
+    &[hidden] { display: none; }
+}
+.lrn-fc-pane { min-height: 40px; }
+.lrn-fc-where { color: #3A3757; }
+.lrn-fc-note {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    color: #3A3757;
+
+    > .lrn-ic { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 3px; color: #5A4BB0; }
+    &.k-mistake > .lrn-ic { color: #B4541A; }
+    &.k-know > .lrn-ic { color: #6B4E00; }
+}
 .lrn-fc-choices {
     display: grid;
-    gap: 4px;
+    gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
 
-    li {
-        padding: 5px 8px;
-        border-radius: 8px;
-        background: #F8F7FD;
-        line-height: 1.4;
-    }
-    b { display: block; font-size: 12px; color: #241F52; }
-    span { display: block; font-size: 11px; color: #5E5A78; }
+    li { line-height: 1.45; }
+    b { display: block; font-size: 13px; color: #1C1A2E; }
+    span { display: block; font-size: 12.5px; color: #5F5B78; }
 }
 .lrn-fc-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-top: 6px;
+    margin-top: 2px;
 }
 .lrn-fc-chip {
     padding: 2px 8px;
     border-radius: 999px;
     background: #EDEAF8;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 650;
     color: #3F338A;
 
     &[hidden] { display: none; }
     &.src { background: #F1F0F7; color: #4B4866; }
 }
+.lrn-fc-chips + .lrn-fc-if, .lrn-fc-where + .lrn-fc-chips { margin-top: 8px; }
 .lrn-fc-more {
     padding: 2px 6px;
     border: 0;
@@ -899,6 +1032,13 @@
     background: #FEF7EC;
     color: #5B3B07;
 }
+// The docked panel's Previous field / Next field.
+.lrn-fc-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 14px;
+}
 .lrn-fc-foot {
     display: flex;
     flex-wrap: wrap;
@@ -906,7 +1046,7 @@
     gap: 6px;
     margin-top: 12px;
     padding-top: 10px;
-    border-top: 1px solid #F1F0F7;
+    border-top: 1px solid #E4E1F2;
 }
 .lrn-fb {
     display: inline-flex;
@@ -930,6 +1070,69 @@
     &.on { background: #EDEAF8; border-color: #5A4BB0; color: #5A4BB0; }
     &:disabled:not(.on) { opacity: .45; cursor: default; }
 }
+
+/* S5 — the one line under a box while it is typed in: the bulb, "Example:
+   …", "What is this?". A sibling after the box, so the box itself never
+   changes size; it wraps on a phone. */
+.lrn-egline {
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+    margin: 6px 0 2px;
+    max-width: 100%;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #5F5B78;
+    animation: lrn-fc-in .16s ease-out both;
+
+    > .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 2px; color: #6B4E00; }
+    > span { min-width: 0; overflow-wrap: anywhere; }
+    em { font-style: normal; font-weight: 600; color: #1C1A2E; }
+}
+.lrn-egmore {
+    display: inline;
+    margin: 0 0 0 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 650;
+    color: #43378A;
+    text-decoration: underline;
+    text-decoration-color: #CBC2EE;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { text-decoration-color: #43378A; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; border-radius: 4px; }
+}
+// "Filled in: …" after Use the example.
+.lrn-fh-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 1090;
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: #211D3A;
+    color: #E9E6F7;
+    font-size: 13.5px;
+    box-shadow: 0 18px 44px rgba(40, 30, 90, .18);
+    transform: translateX(-50%);
+    animation: lrn-fc-in .16s ease-out both;
+}
+// The "?" beside Show field help in PayAI's More menu.
+.lrn-kbd {
+    margin-left: auto;
+    padding: 0 5px;
+    border: 1px solid #E4E1F2;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #6B6787;
+}
 .lrn-fbthanks { font-size: 11px; font-weight: 650; color: #2E7D4F; }
 
 /* LEARNREV P5b — the same thumbs under a lesson step, a walkthrough card and
@@ -944,6 +1147,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .lrn-gcard, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip, .lrn-dplace { animation: none; }
+    .lrn-egline, .lrn-fh-toast, .lrn-hl.lrn-hl-pulse, .lrn-fieldcard.lrn-fc-docked.in { animation: none; }
+    .lrn-hl { transition: none; }
     .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gpill, .lrn-big, .lrn-ochip, .lrn-gmore summary .lrn-ic { transition: none; }
     .lrn-big:hover { transform: none; }
     body.lrn-docked .lrn-drawer { animation: none; }
