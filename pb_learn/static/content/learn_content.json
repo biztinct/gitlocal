@@ -433,6 +433,74 @@
       "en": "What people asked and rated",
       "vi": "Mọi người đã hỏi gì và đánh giá ra sao"
     },
+    "fhAskPayai": {
+      "en": "Ask PayAI",
+      "vi": "Hỏi PayAI"
+    },
+    "fhChanges": {
+      "en": "What it changes",
+      "vi": "Nó ảnh hưởng đến gì"
+    },
+    "fhChoices": {
+      "en": "Choices",
+      "vi": "Các lựa chọn"
+    },
+    "fhDo": {
+      "en": "What to do",
+      "vi": "Cần làm gì"
+    },
+    "fhExample": {
+      "en": "Example",
+      "vi": "Ví dụ"
+    },
+    "fhFilled": {
+      "en": "Filled in: {v}",
+      "vi": "Đã điền: {v}"
+    },
+    "fhHideAll": {
+      "en": "Hide field help",
+      "vi": "Ẩn trợ giúp các trường"
+    },
+    "fhKeepOpen": {
+      "en": "Keep open",
+      "vi": "Giữ mở"
+    },
+    "fhKnow": {
+      "en": "Good to know",
+      "vi": "Nên biết"
+    },
+    "fhMistake": {
+      "en": "Common mistake",
+      "vi": "Lỗi hay gặp"
+    },
+    "fhNext": {
+      "en": "Next field",
+      "vi": "Trường sau"
+    },
+    "fhPrev": {
+      "en": "Previous field",
+      "vi": "Trường trước"
+    },
+    "fhShowAll": {
+      "en": "Show field help",
+      "vi": "Hiện trợ giúp các trường"
+    },
+    "fhShowMe": {
+      "en": "Show me",
+      "vi": "Chỉ cho tôi"
+    },
+    "fhUseExample": {
+      "en": "Use the example",
+      "vi": "Dùng ví dụ này"
+    },
+    "fhWhatIsThis": {
+      "en": "What is this?",
+      "vi": "Đây là gì?"
+    },
+    "fhWhere": {
+      "en": "Where it comes from",
+      "vi": "Lấy từ đâu"
+    },
     "fieldsLink": {
       "en": "Fields",
       "vi": "Các trường"
@@ -44560,5 +44628,5 @@
       }
     }
   ],
-  "version": "86d24bfb9be2"
+  "version": "a82e45783de9"
 }

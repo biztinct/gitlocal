@@ -663,6 +663,26 @@ const I18N = {
     suggestedQs: "Suggested questions",
     movedTo: "You moved to {screen}",
     hiNoName: "Hi.",
+    /* -- PLAINWORDS P1: field help at the label. The card's example box,
+       its tabs and note headings, its buttons, the pinned side panel, the
+       one line under a box while typing, "Show all help". -- */
+    fhExample: "Example",
+    fhChoices: "Choices",
+    fhChanges: "What it changes",
+    fhWhere: "Where it comes from",
+    fhMistake: "Common mistake",
+    fhKnow: "Good to know",
+    fhDo: "What to do",
+    fhUseExample: "Use the example",
+    fhShowMe: "Show me",
+    fhAskPayai: "Ask PayAI",
+    fhKeepOpen: "Keep open",
+    fhPrev: "Previous field",
+    fhNext: "Next field",
+    fhWhatIsThis: "What is this?",
+    fhFilled: "Filled in: {v}",
+    fhShowAll: "Show field help",
+    fhHideAll: "Hide field help",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
        retired by PAYAI CALM P1.) -- */
@@ -1247,6 +1267,24 @@ const I18N = {
     suggestedQs: "Câu hỏi gợi ý",
     movedTo: "Bạn đã chuyển sang {screen}",
     hiNoName: "Xin chào.",
+    /* -- PLAINWORDS P1: field help at the label ---------------------------- */
+    fhExample: "Ví dụ",
+    fhChoices: "Các lựa chọn",
+    fhChanges: "Nó ảnh hưởng đến gì",
+    fhWhere: "Lấy từ đâu",
+    fhMistake: "Lỗi hay gặp",
+    fhKnow: "Nên biết",
+    fhDo: "Cần làm gì",
+    fhUseExample: "Dùng ví dụ này",
+    fhShowMe: "Chỉ cho tôi",
+    fhAskPayai: "Hỏi PayAI",
+    fhKeepOpen: "Giữ mở",
+    fhPrev: "Trường trước",
+    fhNext: "Trường sau",
+    fhWhatIsThis: "Đây là gì?",
+    fhFilled: "Đã điền: {v}",
+    fhShowAll: "Hiện trợ giúp các trường",
+    fhHideAll: "Ẩn trợ giúp các trường",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
        retired by PAYAI CALM P1.) -- */

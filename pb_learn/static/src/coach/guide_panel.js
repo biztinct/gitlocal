@@ -299,7 +299,8 @@ function nowListHTML(g, ui) {
 // ---------------------------------------------------------------- Fields
 /** The one-line summary a Fields row shows under its column name. */
 export function fieldLine(card) {
-    const t = String((card && (card.derived ? card.filled_by : (card.help || card.filled_by))) || "");
+    // PLAINWORDS P1 — the plain meaning first, where a field has one.
+    const t = String((card && (card.plain || (card.derived ? card.filled_by : (card.help || card.filled_by)))) || "");
     // No look-behind: a parse-time SyntaxError on Safari before 16.4 (OC49).
     const hit = /^.*?[.!?](?=\s|$)/.exec(t);
     const first = hit ? hit[0] : t;
@@ -312,7 +313,7 @@ export function fieldMatches(card, query) {
     if (!q) {
         return true;
     }
-    const hay = [card.column, card.label, card.help, card.filled_by,
+    const hay = [card.column, card.label, card.help, card.filled_by, card.plain, card.example,
                  ...(card.choices || []).map((c) => c.label),
                  ...(card.values || []).map((v) => v.label)].join(" ").toLowerCase();
     return q.split(/\s+/).every((w) => hay.includes(w));
@@ -335,8 +336,15 @@ function fieldsListHTML(g, ui) {
         const ok = fieldMatches(fc, q);
         shown += ok ? 1 : 0;
         const open = ui.expanded === fc.key;
+        // PLAINWORDS P1 — the same card as at the label, without Keep open,
+        // Close and Ask PayAI (the person is already in PayAI).
         const body = open
-            ? `<div class="lrn-gfcard">${fieldCardHTML(fc, { watch: ui.watchFor && ui.watchFor(fc) })}</div>` : "";
+            ? `<div class="lrn-gfcard">${fieldCardHTML(fc, {
+                watch: ui.watchFor && ui.watchFor(fc),
+                show: !!(ui.showFor && ui.showFor(fc)),
+                canFill: !!(ui.fillFor && ui.fillFor(fc)),
+                idp: "lrngf",
+            })}</div>` : "";
         return `<div class="lrn-gfield${open ? " open" : ""}" data-field="${esc(fc.key)}"${ok ? "" : " hidden"}>
             <button type="button" class="lrn-gfrow" data-act="c-gfield" data-key="${esc(fc.key)}" aria-expanded="${open ? "true" : "false"}">
                 <span class="lrn-gftx"><b>${esc(fc.column)}</b><small>${esc(fieldLine(fc))}</small></span>${chev()}</button>${body}</div>`;
@@ -820,57 +828,169 @@ export function movedCardHTML(guide, ui = {}) {
 }
 
 // ---------------------------------------------------------------- the card
+/* PLAINWORDS P1 (S3) — the card answers "what is this?" first: the column
+   name, the plain meaning, the amber example, then the rest one press away
+   in tabs (Choices · What it changes · Where it comes from · the note), then
+   what the person can do. A part with no content is ABSENT: no empty box, no
+   empty tab, and with one tab's worth there is no tab strip at all. A card
+   whose manifest has no plain words yet reads exactly as before: the field's
+   own help (or how it is worked out) leads. */
+
+/** The tabs, in the order they are offered; the first with content opens. */
+export const FC_TABS = ["choices", "changes", "where", "note"];
+/** `note_kind` → the note tab's heading (and its icon). */
+export const NOTE_HEAD = { mistake: "fhMistake", know: "fhKnow", do: "fhDo" };
+const NOTE_ICON = { mistake: "alert-triangle", know: "lightbulb", do: "arrow-right" };
+const TAB_LABEL = { choices: "fhChoices", changes: "fhChanges", where: "fhWhere" };
+
+/** Text split into paragraphs on a blank line, each one escaped. */
+function paras(text, cls) {
+    return String(text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+        .map((p) => `<p class="${cls}">${esc(p)}</p>`).join("");
+}
+
+/** What the card leads with when the manifest has no plain words yet:
+ *  today's line (the field's own help; how a worked-out value is made). */
+function leadOf(card) {
+    return card.derived ? (card.filled_by || "") : (card.help || "");
+}
+
 /**
- * One field's card — the (i) card beside the column AND the expanded row in
- * the Fields card (one renderer, so the two can never disagree).
- *   opts.footer  draw Open in the Guide (the floating card only)
- *   opts.watch   a scenario step key exists for this field's anchor
+ * The tabs this card has content for, in FC_TABS order: [{key, label, html}].
+ * Pure: the floating card and the Fields row draw the same list.
+ */
+export function fieldTabs(card) {
+    if (!card) {
+        return [];
+    }
+    const out = [];
+    const list = (card.derived ? card.values : card.choices) || [];
+    if (list.length) {
+        out.push({ key: "choices", html: `<ul class="lrn-fc-choices">${list.map((c) =>
+            `<li><b>${esc(c.label)}</b>${c.when ? `<span>${esc(c.when)}</span>` : ""}</li>`).join("")}</ul>` });
+    }
+    const used = card.used_by || [];
+    if (used.length || card.if_changed) {
+        let html = "";
+        if (used.length) {
+            const chips = used.map((u, i) => `<span class="lrn-fc-chip use"${i < USED_BY_SHOWN ? "" : " hidden"}>${esc(u.label)}</span>`).join("");
+            const rest = used.length - USED_BY_SHOWN;
+            const more = rest > 0 ? `<button type="button" class="lrn-fc-more" data-fcmore="1" aria-expanded="false">${esc(fmt(T("gAndMore"), { n: rest }))}</button>` : "";
+            html += `<div class="lrn-fc-chips">${chips}${more}</div>`;
+        }
+        if (card.if_changed) {
+            html += `<p class="lrn-fc-if">${esc(card.if_changed)}</p>`;
+        }
+        out.push({ key: "changes", html });
+    }
+    // Where it comes from: how the value is filled — unless that sentence is
+    // already the card's lead (a worked-out field without plain words) — and
+    // the values its source field can hold.
+    const filled = card.filled_by && !(card.derived && !card.plain) ? card.filled_by : "";
+    const src = (card.source_values || []).map((v) => `<span class="lrn-fc-chip src">${esc(v.label)}</span>`).join("");
+    if (filled || src) {
+        out.push({ key: "where", html: `${filled ? `<p class="lrn-fc-where">${esc(filled)}</p>` : ""}${src ? `<div class="lrn-fc-chips">${src}</div>` : ""}` });
+    }
+    if (card.note) {
+        const kind = NOTE_HEAD[card.note_kind] ? card.note_kind : "know";
+        out.push({ key: "note", kind, label: T(NOTE_HEAD[kind]),
+                   html: `<div class="lrn-fc-note k-${kind}">${ic(NOTE_ICON[kind])}<span>${esc(card.note)}</span></div>` });
+    }
+    for (const t of out) {
+        t.label = t.label || T(TAB_LABEL[t.key]);
+    }
+    return out;
+}
+
+/**
+ * The tab strip and its panes. The first tab is open; the others are drawn
+ * hidden so switching is a DOM toggle (field_info.js `selectTab`) and the
+ * Fields row keeps its markup (ledger C1). One tab: its heading, no strip.
+ */
+function tabsHTML(card, tabs, idp) {
+    if (!tabs.length) {
+        return "";
+    }
+    if (tabs.length === 1) {
+        const t = tabs[0];
+        return `<div class="lrn-fc-one" data-fcpane="${t.key}"><div class="lrn-fc-l">${esc(t.label)}</div>${t.html}</div>`;
+    }
+    const id = (k) => `${idp}-${String(card.key || "").replace(/[^\w-]/g, "")}-${k}`;
+    const strip = tabs.map((t, i) => `<button type="button" role="tab" class="lrn-fc-tab${i ? "" : " on"}" data-fctab="${t.key}"
+        id="${id(t.key)}-t" aria-controls="${id(t.key)}" aria-selected="${i ? "false" : "true"}" tabindex="${i ? "-1" : "0"}">${esc(t.label)}</button>`).join("");
+    const panes = tabs.map((t, i) => `<div class="lrn-fc-pane" role="tabpanel" data-fcpane="${t.key}" id="${id(t.key)}"
+        aria-labelledby="${id(t.key)}-t"${i ? " hidden" : ""}>${t.html}</div>`).join("");
+    return `<div class="lrn-fc-tabs" role="tablist">${strip}</div>${panes}`;
+}
+
+/**
+ * One field's card — the floating card at the label AND the expanded row in
+ * the PayAI Fields card (one renderer, so the two can never disagree).
+ *   opts.floating  the floating card: Keep open + Close in the head, Ask PayAI
+ *                  in the actions (`footer` is the older name of the same)
+ *   opts.pinned    the card is kept open (the pin is pressed)
+ *   opts.watch     a walkthrough step points at this field: Show me plays it
+ *   opts.show      the field is on the page: Show me scrolls to it and pulses
+ *   opts.canFill   "Use the example" can set the field's box safely
+ *   opts.nav       {prev, next}: the docked help panel's Previous / Next field
+ *   opts.idp       a prefix for the tabs' ids (two copies may be on a page)
  */
 export function fieldCardHTML(card, opts = {}) {
     if (!card) {
         return "";
     }
-    const parts = [`<div class="lrn-fc-h"><span class="lrn-fc-ic">${ic("info")}</span><b>${esc(card.column)}</b></div>`];
-    const lead = card.derived ? card.filled_by : card.help;
-    if (lead) {
-        parts.push(`<p class="lrn-fc-help">${esc(lead)}</p>`);
+    const floating = !!(opts.floating || opts.footer);
+    const key = esc(card.key);
+    let head = `<b class="lrn-fc-name">${esc(card.column)}</b>`;
+    if (floating) {
+        const pin = T("fhKeepOpen");
+        head += `<span class="lrn-fc-hx">
+            <button type="button" class="lrn-fc-icon lrn-fc-pin${opts.pinned ? " on" : ""}" data-fc="pin" data-key="${key}"
+                aria-pressed="${opts.pinned ? "true" : "false"}" aria-label="${esc(pin)}" title="${esc(pin)}">${ic("pin")}</button>
+            <button type="button" class="lrn-fc-icon lrn-fc-x" data-fc="close" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${ic("x")}</button></span>`;
     }
-    const choices = card.choices || [];
-    if (choices.length) {
-        parts.push(`<div class="lrn-fc-l">${esc(T("gChoices"))}</div><ul class="lrn-fc-choices">${choices.map((c) =>
-            `<li><b>${esc(c.label)}</b>${c.when ? `<span>${esc(c.when)}</span>` : ""}</li>`).join("")}</ul>`);
+    const parts = [`<div class="lrn-fc-h">${head}</div>`];
+    if (card.plain) {
+        parts.push(`<div class="lrn-fc-plain">${paras(card.plain, "lrn-fc-p")}</div>`);
+    } else if (leadOf(card)) {
+        parts.push(`<p class="lrn-fc-help">${esc(leadOf(card))}</p>`);
     }
-    const values = card.values || [];
-    if (values.length) {
-        parts.push(`<div class="lrn-fc-l">${esc(T("gValues"))}</div><div class="lrn-fc-chips">${values.map((v) =>
-            `<span class="lrn-fc-chip">${esc(v.label)}</span>`).join("")}</div>`);
+    if (card.example) {
+        parts.push(`<div class="lrn-fc-eg">${ic("lightbulb")}<div><b>${esc(T("fhExample"))}</b>${paras(card.example, "lrn-fc-egp")}</div></div>`);
     }
-    if (!card.derived && card.filled_by) {
-        const src = (card.source_values || []).map((v) => `<span class="lrn-fc-chip src">${esc(v.label)}</span>`).join("");
-        parts.push(`<div class="lrn-fc-l">${esc(T("gFilled"))}</div><p>${esc(card.filled_by)}</p>${src ? `<div class="lrn-fc-chips">${src}</div>` : ""}`);
-    }
-    const used = card.used_by || [];
-    if (used.length) {
-        const chips = used.map((u, i) => `<span class="lrn-fc-chip use"${i < USED_BY_SHOWN ? "" : " hidden"}>${esc(u.label)}</span>`).join("");
-        const rest = used.length - USED_BY_SHOWN;
-        const more = rest > 0 ? `<button type="button" class="lrn-fc-more" data-fcmore="1" aria-expanded="false">${esc(fmt(T("gAndMore"), { n: rest }))}</button>` : "";
-        parts.push(`<div class="lrn-fc-l">${esc(T("gUsedBy"))}</div><div class="lrn-fc-chips">${chips}${more}</div>`);
-    }
-    if (card.if_changed) {
-        parts.push(`<div class="lrn-fc-l">${esc(T("gIfChanged"))}</div><p class="lrn-fc-if">${esc(card.if_changed)}</p>`);
+    parts.push(tabsHTML(card, fieldTabs(card), opts.idp || "lrnfc"));
+    if (opts.nav && (opts.nav.prev || opts.nav.next)) {
+        parts.push(`<div class="lrn-fc-nav">
+            <button type="button" class="lrn-btn sm ghost" data-fc="prev" data-key="${key}"${opts.nav.prev ? "" : " disabled"}>${ic("chevron-left")}${esc(T("fhPrev"))}</button>
+            <button type="button" class="lrn-btn sm ghost" data-fc="next" data-key="${key}"${opts.nav.next ? "" : " disabled"}>${esc(T("fhNext"))}${ic("chevron-right")}</button></div>`);
     }
     const foot = [];
-    if (opts.footer) {
-        foot.push(`<button type="button" class="lrn-btn sm" data-fc="guide">${ic("panel-right")}${esc(T("gOpenInGuide"))}</button>`);
+    if (opts.canFill && card.fill) {
+        foot.push(`<button type="button" class="lrn-btn sm pri" data-fc="fill" data-key="${key}">${ic("pencil")}${esc(T("fhUseExample"))}</button>`);
     }
     if (opts.watch) {
-        foot.push(`<button type="button" class="lrn-btn sm" data-fc="watch">${ic("play")}${esc(T("gWatchField"))}</button>`);
+        foot.push(`<button type="button" class="lrn-btn sm" data-fc="watch" data-key="${key}">${ic("play")}${esc(T("fhShowMe"))}</button>`);
+    } else if (opts.show) {
+        foot.push(`<button type="button" class="lrn-btn sm" data-fc="show" data-key="${key}">${ic("crosshair")}${esc(T("fhShowMe"))}</button>`);
+    }
+    if (floating) {
+        foot.push(`<button type="button" class="lrn-btn sm" data-fc="guide" data-key="${key}" title="${esc(T("gOpenInGuide"))}">${ic("sparkles")}${esc(T("fhAskPayai"))}</button>`);
     }
     foot.push(`<span class="lrn-fb" role="group" aria-label="${esc(T("gHelpful"))}">
-        <button type="button" class="lrn-fbbtn" data-fc="up" data-key="${esc(card.key)}" aria-label="${esc(T("gHelpfulYes"))}" title="${esc(T("gHelpfulYes"))}">${ic("thumbs-up")}</button>
-        <button type="button" class="lrn-fbbtn" data-fc="down" data-key="${esc(card.key)}" aria-label="${esc(T("gHelpfulNo"))}" title="${esc(T("gHelpfulNo"))}">${ic("thumbs-down")}</button></span>`);
+        <button type="button" class="lrn-fbbtn" data-fc="up" data-key="${key}" aria-label="${esc(T("gHelpfulYes"))}" title="${esc(T("gHelpfulYes"))}">${ic("thumbs-up")}</button>
+        <button type="button" class="lrn-fbbtn" data-fc="down" data-key="${key}" aria-label="${esc(T("gHelpfulNo"))}" title="${esc(T("gHelpfulNo"))}">${ic("thumbs-down")}</button></span>`);
     parts.push(`<div class="lrn-fc-foot">${foot.join("")}</div>`);
     return parts.join("");
+}
+
+/** The one line under a box while it is being typed in (S5): the bulb,
+ *  "Example: …" and "What is this?" (opens the card for that field). "" when
+ *  the field has no one-line example (never a cut-down long one). */
+export function egLineHTML(card) {
+    if (!card || !card.example_short) {
+        return "";
+    }
+    return `${ic("lightbulb")}<span><em>${esc(T("fhExample"))}:</em>${SP}${esc(card.example_short)}${SP}<button type="button" class="lrn-egmore" data-fceg="${esc(card.key)}">${esc(T("fhWhatIsThis"))}</button></span>`;
 }
 
 // ------------------------------------------------------------ the Ask chips
