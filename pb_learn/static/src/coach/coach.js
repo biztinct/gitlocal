@@ -77,7 +77,9 @@ import { dropAccess, earlierGroups, earlierHTML, fieldMatches, fieldsCardHTML, f
          givenName, guideCardHTML, hasProvider, isLiveGuideTurn,
          movedCardHTML, nowCardHTML, openingCardHTML, playingRow, quietLineHTML, rowFits, runAction,
          suggestRowHTML } from "./guide_panel";
-import { InfoLayer, closeFieldCard, fieldCardOpen, markFeedback, openFieldCard }
+import { InfoLayer, canFillKey, closeFieldCard, fieldCardOpen, fillField, hasHelpOnPage,
+         helpAllOn, helpHeader, installFieldHelp, markFeedback, openFieldCard, removeLine,
+         setHelpAll, showField, syncHelpDock, toggleHelpAll }
     from "./field_info";
 
 /* The one sentence the drawer needs when the content plane itself failed to
@@ -175,6 +177,10 @@ export const COACH_ACTIONS = new Set([
     // PAYAI CALM P2 (S1) — the "Earlier · N answers" pill over the history
     // rows: opens and folds them in place. A read; nothing is written.
     "c-earlier",
+    // PLAINWORDS P1 (S7) — "Show field help" / "Hide field help" in the More
+    // menu: a light on every label that has help (a body class). Nothing is
+    // read or written.
+    "c-helpall",
 ]);
 
 /* LEARNREV P4 — the hand-over to the practice copy: which lesson the panel
@@ -555,6 +561,8 @@ export class CoachHost extends Component {
                 this._info.stop();
             }
             closeFieldCard(false);
+            removeLine();
+            setHelpAll(false);
             PanelSpot.hide();
         });
     }
@@ -613,7 +621,11 @@ export class CoachHost extends Component {
             // the last screen. PAYAI CALM P1 — the last screen's guide cards
             // become one quiet line each (they are about another screen).
             if (this.guideOn) {
+                // PLAINWORDS P1 — and a pinned card's pin, the line under a
+                // box and "Show all help" belong to the screen they were on.
                 closeFieldCard(false);
+                removeLine();
+                setHelpAll(false);
                 this.state.gField = "";
                 this._gQuery = "";
                 this._loadGuide();
@@ -661,7 +673,17 @@ export class CoachHost extends Component {
             }
             return;
         }
-        if (ev.key === "?" && !typing && !this.state.open) {
+        // PLAINWORDS P1 (S7) — "?" on a screen whose labels have help lights
+        // every one of them (and again puts the light out). Not while typing
+        // (a select counts), not with Ctrl / Cmd / Alt, and only with the
+        // Guide on — elsewhere "?" opens the helper as before.
+        const plainKey = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+        if (ev.key === "?" && plainKey && !typing && ev.target.tagName !== "SELECT"
+                && this.guideOn && hasHelpOnPage()) {
+            ev.preventDefault();
+            toggleHelpAll();
+            this.menu.tick += 1;
+        } else if (ev.key === "?" && !typing && !this.state.open) {
             ev.preventDefault();
             this.toggle();
         } else if (ev.key === "Escape" && this.state.open) {
@@ -2220,6 +2242,10 @@ export class CoachHost extends Component {
             stations: (this.bundle && this.bundle.stations) || [],
             text: (pair) => tx(pair),
             watchFor: (card) => !!this._watchStep(card),
+            // PLAINWORDS P1 — a Fields row's Show me / Use the example act
+            // on the page: offered only when the field is there to act on.
+            showFor: (card) => !!helpHeader(card && card.key),
+            fillFor: (card) => canFillKey(card),
         };
     }
 
@@ -2784,16 +2810,24 @@ export class CoachHost extends Component {
             }
             return;
         }
+        // PLAINWORDS P1 — the card's tabs, the hover and the line listen on
+        // the document (delegated, once); only while the Guide is on.
+        installFieldHelp();
         if (!this._info) {
             this._info = new InfoLayer(document,
                 () => ((this.state.guide && this.state.guide.fields) || []).filter((f) => f.anchor),
-                (key, btn) => this._openFieldCard(key, btn));
+                (key, btn, how) => this._openFieldCard(key, btn, how),
+                // No hover card over a walkthrough's spotlight or a lesson
+                // in front (no pile-ups); the glossary card is checked there.
+                { blocked: () => !!(this.sc.state.active || this.lpFront) });
         }
         // After the board has drawn: the anchor may still be loading.
         setTimeout(() => this._info && this.guideOn && this._info.start(), 0);
     }
 
-    _openFieldCard(key, btn) {
+    /** `how.via`: click (the (i), Enter / Space, a tap), hover, focus (a
+     *  pinned card following the person), line ("What is this?"). */
+    _openFieldCard(key, btn, how = {}) {
         const card = ((this.state.guide && this.state.guide.fields) || []).find((f) => f.key === key);
         if (!card) {
             return;
@@ -2801,6 +2835,7 @@ export class CoachHost extends Component {
         openFieldCard(btn, card, {
             watch: !!this._watchStep(card),
             onAction: (kind, k) => this._fieldAct(kind, k),
+            via: how.via || "click",
         });
     }
 
@@ -2808,9 +2843,15 @@ export class CoachHost extends Component {
     _fieldAct(kind, key) {
         const card = ((this.state.guide && this.state.guide.fields) || []).find((f) => f.key === key);
         if (kind === "guide") {
-            // "Open in the Guide" on the floating (i) card: the Fields card
-            // in the chat, with this field open and in view.
+            // "Ask PayAI" on the floating card: the Fields card in the chat,
+            // with this field open and in view.
             this._guideCard("gfields", { field: key });
+        } else if (kind === "fill") {
+            // PLAINWORDS P1 — "Use the example" in a Fields row.
+            fillField(card);
+        } else if (kind === "show") {
+            // "Show me" without a walkthrough: the field into view, a pulse.
+            showField(key);
         } else if (kind === "watch") {
             const step = this._watchStep(card);
             if (step) {
@@ -2893,6 +2934,10 @@ export class CoachHost extends Component {
         } else {
             document.body.classList.remove("lrn-docked");
         }
+        // PLAINWORDS P1 (S6) — one side panel at a time: a pinned help card
+        // docked on the right gives way when PayAI docks (and docks again
+        // when PayAI leaves the side).
+        syncHelpDock();
     }
 
     _toggleDock() {
@@ -3688,6 +3733,10 @@ export class CoachHost extends Component {
                 this._api.toggleReadAloud();
             }
             this.menu.tick += 1;
+        } else if (act === "c-helpall") {
+            toggleHelpAll();
+            this.menu.close();
+            this._focusMore();
         } else if (act === "c-clear") {
             this.menu.confirm = true;
         } else if (act === "c-clear-yes") {
@@ -3795,6 +3844,13 @@ export class CoachHost extends Component {
         if (this.guideOn && window.innerWidth >= DOCK_MIN_PX) {
             const docked = this.state.dock === "dock";
             items.push(`<button type="button" role="menuitem" class="lrn-menuitem" data-act="c-gdock">${ic(docked ? "picture-in-picture" : "panel-right")}<span>${esc(this.dockLabel)}</span></button>`);
+        }
+        // PLAINWORDS P1 (S7) — the same light as the "?" key: every label on
+        // this screen that has help. Guide on, and only where there is some.
+        if (this.guideOn && hasHelpOnPage()) {
+            const lit = helpAllOn();
+            items.push(`<button type="button" role="menuitemcheckbox" aria-checked="${lit ? "true" : "false"}"
+                class="lrn-menuitem" data-act="c-helpall">${ic("help-circle")}<span>${esc(T(lit ? "fhHideAll" : "fhShowAll"))}</span><span class="lrn-kbd" aria-hidden="true">?</span></button>`);
         }
         if (api && api.ttsSupported()) {
             const on = !!api.readAloudOn();
