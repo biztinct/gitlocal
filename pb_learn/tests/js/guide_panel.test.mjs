@@ -256,19 +256,23 @@ function cardSuite() {
     check(labels.length === 6 && labels.every((l) => html.includes(`<b>${runtime.esc(l)}</b>`)),
           "the six choices, each in bold", labels.join(" | "));
     check(role.choices.every((c) => html.includes(runtime.esc(c.when))), "… each with when to pick it");
-    check(html.includes(runtime.esc(T("gFilled"))) && html.includes("Set by a person"), "How it is filled + the set-by chips");
+    // PLAINWORDS P1 — "How it is filled" is now the "Where it comes from" tab.
+    check(html.includes(runtime.esc(T("fhWhere"))) && html.includes("Set by a person"), "Where it comes from + the set-by chips");
     const shown = (html.match(/class="lrn-fc-chip use"(?! hidden)>/g) || []).length;
     const rest = role.used_by.length - panel.USED_BY_SHOWN;
     check(shown === 6 && html.includes(`and ${rest} more`), `Used by: six chips + "and ${rest} more"`, `shown ${shown}`);
     const wide = Object.assign({}, role, { used_by: Array.from({ length: 33 }, (_x, i) => ({ label: `Reader ${i}` })) });
     check(panel.fieldCardHTML(wide).includes("and 27 more"), "33 readers fold to six + \"and 27 more\"");
-    check(html.includes(runtime.esc(T("gIfChanged"))) && html.includes(runtime.esc(role.if_changed)), "If you change it");
+    // PLAINWORDS P1 — "If you change it" sits in the "What it changes" tab.
+    check(html.includes(runtime.esc(T("fhChanges"))) && html.includes(runtime.esc(role.if_changed)), "What it changes: if you change it");
     check(html.includes('data-fc="guide"') && html.includes('data-fc="watch"'), "footer: Open in the Guide, Watch this field");
     check(html.includes('data-fc="up"') && html.includes('data-fc="down"') && html.includes("thumbs-up"), "… and the thumbs");
     check(!panel.fieldCardHTML(role, {}).includes('data-fc="watch"'), "no Watch when no step points at the field");
     const lane = GUIDE.fields.find((f) => f.derived);
     const lh = panel.fieldCardHTML(lane);
-    check(lh.includes(runtime.esc(T("gValues"))) && lh.includes("Calculated by a formula") && !lh.includes(runtime.esc(T("gChoices"))),
+    // PLAINWORDS P1 — a worked-out field's values are listed under Choices
+    // (each with its meaning when the manifest gives one), not "What it can say".
+    check(lh.includes(runtime.esc(T("fhChoices"))) && lh.includes("Calculated by a formula") && !lh.includes(runtime.esc(T("gValues"))),
           "a derived card: what it can say, worked out from…");
     check(!/odoo/i.test(html + lh), "no brand word in a card");
 }

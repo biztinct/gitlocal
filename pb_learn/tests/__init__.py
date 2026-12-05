@@ -63,3 +63,5 @@ from . import test_learnrev_p5b
 from . import test_payaicalm_p1
 # PAYAI CALM P2 — the calm details: Earlier fold, suggestion row, moved block.
 from . import test_payaicalm_p2
+# PLAINWORDS P1 — field help at the label: hover card, line, pin, show all.
+from . import test_plainwords_p1

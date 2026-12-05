@@ -264,14 +264,16 @@ function t8() {
     check(s7.includes(`<span class="lrn-gbadge mute">7</span>`) && s7.includes(E("gSecFields")), "head: Fields on this screen + 7");
     const open = panel.fieldsCardHTML(GUIDE, { expanded: "pay_role", watchFor: () => true });
     const part = open.split('data-field="pay_role"')[1] || "";
-    for (const [what, needle] of [["help", "lrn-fc-help"], ["Choices", E("gChoices")], ["How it is filled", E("gFilled")],
-                                  ["Used by", E("gUsedBy")], ["If you change it", E("gIfChanged")],
+    // PLAINWORDS P1 — the card's sections became tabs: How it is filled →
+    // Where it comes from; Used by + If you change it → What it changes.
+    for (const [what, needle] of [["help", "lrn-fc-help"], ["Choices", E("fhChoices")], ["Where it comes from", E("fhWhere")],
+                                  ["What it changes", E("fhChanges")], ["If you change it", "lrn-fc-if"],
                                   ["Watch this field", 'data-fc="watch"'], ["Was this helpful", 'data-fc="up"']]) {
         check(part.includes(needle), `the open field carries its full card: ${what}`);
     }
     const lane = GUIDE.fields.find((f) => f.derived);
     const lh = panel.fieldsCardHTML(GUIDE, { expanded: lane.key }).split(`data-field="${lane.key}"`)[1] || "";
-    check(lh.includes(E("gValues")), "… a worked-out field: What it can say");
+    check(lh.includes(E("fhChoices")), "… a worked-out field: its values under Choices (PLAINWORDS P1)");
     check(count(open, /class="lrn-gfcard"/g) === 1, "only the one expanded field opens");
     const filtered = panel.fieldsCardHTML(seven, { query: "seventh" });
     check(count(filtered, /class="lrn-gfield(?: open)?" data-field="[^"]+" hidden/g) === 6 && filtered.includes('value="seventh"'),
