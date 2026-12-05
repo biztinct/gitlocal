@@ -402,8 +402,12 @@ async function drawerSuite() {
     const n = host.state.turns.length;
     host._ground("payruns");
     const last = host.state.turns[host.state.turns.length - 1];
-    check(!host._pendingGuide && host.state.turns.length === n + 1 && last.kind === "gcard" && last.screen === "payruns",
-          "… and is applied once the screen is grounded");
+    // PAYAI CALM P2 (S3) — the move itself is marked first ("You moved to
+    // Runs"), as the PayAI chat marks it; then the Guide's card.
+    const moved = host.state.turns[host.state.turns.length - 2];
+    check(!host._pendingGuide && host.state.turns.length === n + 2 && last.kind === "gcard" && last.screen === "payruns"
+          && moved.kind === "context" && moved.live === true,
+          "… and is applied once the screen is grounded (after the moved-screen block)");
     check(!String(host.turnMarkup(fieldsTurn)).includes("lrn-gfield"),
           "… the treatment cards are now one quiet line (another screen)");
     host.state.screen = "treatment";

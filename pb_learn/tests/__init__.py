@@ -61,3 +61,5 @@ from . import test_learnrev_p5_s3d
 from . import test_learnrev_p5b
 # PAYAI CALM P1 — one calm chat: the header, no Guide panel, the cards.
 from . import test_payaicalm_p1
+# PAYAI CALM P2 — the calm details: Earlier fold, suggestion row, moved block.
+from . import test_payaicalm_p2
