@@ -2034,6 +2034,15 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         onWillUpdateProps((next) => {
             if ((next.screen || "") !== (this.props.screen || "")) {
                 this._noteScreen(next.screen);
+            } else if (next.place !== this.props.place) {
+                // PAYAI CALM P2 walk: the Guide arrived after a screen change
+                // and the live block at the foot grew (its strip, Fields (n)):
+                // keep the foot in view, unless the person scrolled up to read.
+                const msgs = this.state.messages;
+                const last = msgs[msgs.length - 1];
+                if (last && last.kind === "context" && last.live) {
+                    this._scrollToBottom();
+                }
             }
         });
         onWillUnmount(() => {
@@ -2264,6 +2273,9 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         const last = mine.length ? mine[mine.length - 1] : null;
         const html = h.suggestRowHTML(this.props.lang, {
             asked: mine.some((m) => m.screen !== undefined && (m.screen || "") === screen),
+            // A live block of choices (after a screen change, or the opening
+            // card after a reload) already offers them: never both at once.
+            choices: this.state.messages.some((m) => m.kind === "context" && m.live),
             last: last ? last.content : "",
             canAct: !!this.state.status.can_act,
             recording: !!(this.state.isRecording || this.state.micStarting || this.state.voiceBusy),
@@ -2316,6 +2328,9 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         if (last.kind === "context" && last.live) {
             last.screen = screen || null;
             last.label = this.props.helper.screenLabelPair();
+            // PAYAI CALM P2 walk: the block now offers another screen's
+            // choices — keep it in view (it grows with the Guide's strip).
+            this._scrollToBottom();
             return;
         }
         const lastScreen = [...msgs].reverse().find((m) => m.screen !== undefined);

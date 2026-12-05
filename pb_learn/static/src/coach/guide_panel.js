@@ -733,13 +733,16 @@ export function earlierHTML(group, turns, ui = {}) {
  *   last       the last thing the person asked (never offered again)
  *   suggest    this screen's own questions [{key, label}]
  *   canAct     PayAI may act for this person ("What can you do?")
+ *   choices    a block of choices is live in the stream (the opening card
+ *              after a reload, or "You moved to …" before anything is said
+ *              on the new screen) — it offers the choices, never both
  *   lesson     a lesson is in front;  recording  the microphone is open
  *   roomy      false: the stream would be left under MIN_STREAM_PX
  * Never "Screen guide" and never "Explain this screen" (owner decision D3).
  * "" when hidden or when there is nothing to offer (no empty row).
  */
 export function suggestRowHTML(ui = {}) {
-    if (!ui.asked || ui.lesson || ui.recording || ui.roomy === false) {
+    if (!ui.asked || ui.choices || ui.lesson || ui.recording || ui.roomy === false) {
         return "";
     }
     const last = norm(ui.last);

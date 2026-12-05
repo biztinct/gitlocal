@@ -146,6 +146,8 @@ async function t3(host) {
     const noAct = panel.suggestRowHTML({ asked: true, suggest: SUGGEST, canAct: false });
     check(rowChips(noAct).length === 4 && !noAct.includes("c-say"), "no PayAI: four of the screen's own questions");
     check(panel.suggestRowHTML({ asked: true, suggest: SUGGEST, canAct: true, lesson: true }) === "", "a lesson in front: no row");
+    check(panel.suggestRowHTML({ asked: true, suggest: SUGGEST, canAct: true, choices: true }) === "",
+          "a moved-screen / opening block is live: no row (never both sets of choices)");
     check(panel.suggestRowHTML({ asked: true, suggest: SUGGEST, canAct: true, recording: true }) === "", "recording: no row");
     check(panel.suggestRowHTML({ asked: true, suggest: SUGGEST, canAct: true, roomy: false }) === "", "no room: no row");
     check(panel.suggestRowHTML({ asked: true, suggest: [{ key: "whatpage", label: "What is this screen for?" }] }) === "",
@@ -186,6 +188,9 @@ async function t3(host) {
     const local = String(host.rowLocal);
     check(local.includes("lrn-srow") && !local.includes('data-key="whoapproves"') && !local.includes("c-say"),
           "… after a message on this screen: the row, without that question, without What can you do?");
+    host.state.turns.push({ id: "h3", kind: "context", live: true, screen: "payruns", label: { en: "x", vi: "x" } });
+    check(host.rowLocal === "", "… back on a screen after moving: the moved block offers the choices, the row waits");
+    host.state.turns.pop();
     host.state.lp = { station: "x", index: 0 };
     host.state.lpAsk = false;
     check(host.rowLocal === "", "… a lesson in front: no row");

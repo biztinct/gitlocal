@@ -1316,13 +1316,15 @@ export class CoachHost extends Component {
 
     /** S2 — the suggestion row above the typing box. `opts` comes from the
      *  stream that draws it: asked (the person sent something on this
-     *  screen), last (what they last asked), canAct, recording, roomy. */
+     *  screen), choices (a moved-screen / opening block is live), last (what
+     *  they last asked), canAct, recording, roomy. */
     _rowHTML(opts = {}) {
         if (!this.state.ready) {
             return "";
         }
         return suggestRowHTML({
             asked: !!opts.asked,
+            choices: !!opts.choices,
             last: opts.last || "",
             suggest: this._suggestList(),
             canAct: !!opts.canAct,
@@ -1346,6 +1348,7 @@ export class CoachHost extends Component {
         const mine = this.state.turns.filter((t) => t.kind === "person");
         const html = this._rowHTML({
             asked: mine.some((t) => (t.screen || "") === screen),
+            choices: this.state.turns.some((t) => t.kind === "context" && t.live),
             last: mine.length ? mine[mine.length - 1].text : "",
             roomy: this.state.rowRoom,
         });
@@ -1371,6 +1374,7 @@ export class CoachHost extends Component {
         if (last.kind === "context" && last.live) {
             last.screen = this.state.screen;
             last.label = this._labelPair();
+            this._scrollFallback();
             return;
         }
         const lastScreen = [...turns].reverse().find((t) => t.screen !== undefined);
