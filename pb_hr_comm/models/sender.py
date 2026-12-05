@@ -71,6 +71,10 @@ class PbHrCommAutomation(models.AbstractModel):
         ], order='send_at asc, id asc', limit=POST_CAP)
         sent, queued, skipped, would = 0, 0, 0, 0
         for post in due:
+            if post.wall_only:
+                if leg(self.env, 'wall publication %s' % post.id, lambda p=post: self._publish_wall(p)):
+                    sent += 1
+                continue
             if not on:
                 # THE WHOLE LEG IS UNDER THE SAVEPOINT, including the count
                 # (R131). Working out who WOULD have got it is a database read
@@ -104,6 +108,19 @@ class PbHrCommAutomation(models.AbstractModel):
                 counted(would, 'person', 'people'))
         return {'finished': sent, 'queued': queued, 'skipped': skipped,
                 'would': would, 'enabled': on, 'due': len(due)}
+
+    @api.model
+    def _publish_wall(self, post):
+        """Snapshot the approved audience without creating mail or requiring an email address."""
+        self.env.cr.execute('SELECT id FROM pb_hr_comm_post WHERE id=%s FOR UPDATE',[post.id])
+        post.invalidate_recordset(['state','send_at'])
+        if not post.wall_only or post.state != 'scheduled' or post.send_at > fields.Datetime.now():
+            return False
+        people=post._wall_audience()
+        self.env['pb.hr.comm.delivery'].sudo().create([{'post_id':post.id,'employee_id':p.id} for p in people])
+        post.sudo().write({'sent_at':fields.Datetime.now(),'sent_count':len(people)})
+        post._hc_move('sent', _('Published on the employee wall'))
+        return True
 
     @api.model
     def _deliver(self, post):

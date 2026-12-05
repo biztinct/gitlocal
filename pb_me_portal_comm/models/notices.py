@@ -204,8 +204,8 @@ class PbMeNotices(models.AbstractModel):
             self.env['pb.hr.comm.post'].sudo().browse(post_id).company_id in self.env.companies)
         return {
             'comment_count': Comment.search_count(domain),
-            'like_count': Reaction.search_count(domain),
-            'liked': bool(Reaction.search_count(domain + [('employee_id', '=', emp.id)])),
+            'like_count': Reaction.search_count(domain + [('emoji', '=', 'like')]),
+            'liked': bool(Reaction.search_count(domain + [('employee_id', '=', emp.id), ('emoji', '=', 'like')])),
             'comments': [{
                 'id': c.id, 'author': c.employee_id.name, 'body': c.body,
                 'ago': self._ago(c.create_date),
@@ -239,7 +239,9 @@ class PbMeNotices(models.AbstractModel):
             existing = Reaction.search([('post_id', '=', post_id), ('employee_id', '=', emp.id)])
             if action == 'like' and not existing:
                 Reaction.create({'post_id': post_id, 'employee_id': emp.id})
-            elif action == 'unlike':
+            elif action == 'like' and existing.emoji != 'like':
+                existing.emoji = 'like'
+            elif action == 'unlike' and existing.emoji == 'like':
                 existing.unlink()
         elif action == 'remove_comment':
             comment = self.env['pb.me.notice.comment'].sudo().search([('id', '=', comment_id), ('post_id', '=', post_id)])

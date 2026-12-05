@@ -153,6 +153,7 @@ RECURRENCE_LABEL = dict(RECURRENCES)
 #: the fields the edit window protects. Named once here because the write
 #: guard, the revision stamp and the "what changed" chatter line all read it.
 CONTENT_FIELDS = (
+    'wall_only', 'wall_kind', 'wall_date', 'wall_time', 'wall_location',
     'subject', 'body_html', 'poster_ids', 'template_id', 'audience_kind',
     'department_ids', 'job_ids', 'send_at', 'company_id', 'recurrence',
     'recur_until',

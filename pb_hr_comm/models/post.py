@@ -27,6 +27,7 @@ nobody can trust with four thousand mailboxes.
 """
 
 import logging
+import re
 
 from datetime import timedelta
 
@@ -78,6 +79,22 @@ class PbHrCommPost(models.Model):
         string='What it says', sanitize=True,
         help='The announcement itself. It goes out inside a Payobook card '
              'with the company name on it.')
+    wall_schedule = fields.Boolean(string="Schedule wall publication")
+    wall_only = fields.Boolean(string="Publish on the employee wall", default=False)
+    wall_kind = fields.Selection([('announcement','Announcement'),('event','Event'),('reminder','Reminder')],
+                                 default='announcement', required=True, string='Portal format')
+    wall_date = fields.Date(string='Calendar date')
+    wall_time = fields.Char(string='Local event time')
+    wall_location = fields.Char(string='Event location')
+
+    @api.constrains('wall_kind','wall_date','wall_time')
+    def _check_wall_calendar(self):
+        for post in self:
+            if post.state != 'draft' and post.wall_kind in ('event','reminder') and not post.wall_date:
+                raise ValidationError(_('Choose the event or reminder date.'))
+            if post.wall_time and not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',post.wall_time):
+                raise ValidationError(_('Enter a time in 24-hour format.'))
+
     poster_ids = fields.Many2many(
         'ir.attachment', 'pb_hr_comm_post_attachment_rel',
         'post_id', 'attachment_id', string='Poster',
@@ -263,10 +280,10 @@ class PbHrCommPost(models.Model):
                      self.country_id.name or _('this country'))
         return _('Everybody at %s', self.company_id.name or '')
 
-    @api.depends('to_email', 'to_chat')
+    @api.depends('to_email', 'to_chat', 'wall_only')
     def _compute_channels(self):
         for rec in self:
-            rec.channels = _('Email') if rec.to_email else _('Nothing yet')
+            rec.channels = _('Employee wall') if rec.wall_only else (_('Email') if rec.to_email else _('Nothing yet'))
 
     @api.depends('subject', 'send_at')
     def _compute_display_name(self):
@@ -355,14 +372,8 @@ class PbHrCommPost(models.Model):
         screen is a bug in a job (R76).
         """
         self.ensure_one()
-        Employee = self.env['hr.employee'].sudo()
         company_ids = self._audience_company_ids()
-        domain = [('active', '=', True), ('company_id', 'in', company_ids)]
-        if self.audience_kind == 'department':
-            domain.append(('department_id', 'in', self.department_ids.ids))
-        elif self.audience_kind == 'job':
-            domain.append(('job_id', 'in', self.job_ids.ids))
-        people = Employee.search(domain, order='id')
+        people = self._wall_audience()
 
         done = set()
         if skip_delivered:
@@ -391,6 +402,17 @@ class PbHrCommPost(models.Model):
             'capped': capped,
             'company_ids': company_ids,
         }
+
+    def _wall_audience(self):
+        self.ensure_one()
+        Employee = self.env['hr.employee'].sudo()
+        company_ids = self._audience_company_ids()
+        domain = [('active', '=', True), ('company_id', 'in', company_ids)]
+        if self.audience_kind == 'department':
+            domain.append(('department_id', 'in', self.department_ids.ids))
+        elif self.audience_kind == 'job':
+            domain.append(('job_id', 'in', self.job_ids.ids))
+        return Employee.search(domain, order='id')
 
     def _audience_company_ids(self):
         """Which companies the audience is drawn from.
@@ -586,9 +608,17 @@ class PbHrCommPost(models.Model):
             raise UserError(_("Write what it says first."))
         if not self.send_at:
             raise UserError(_("Say when it should go out."))
-        if self.send_at <= fields.Datetime.now():
+        if not self.wall_only and self.send_at <= fields.Datetime.now():
             raise UserError(_(
                 "That time has already passed. Pick when it should go out."))
+        if self.wall_only:
+            if self.wall_kind in ('event','reminder') and not self.wall_date:
+                raise UserError(_('Choose the calendar date first.'))
+            audience=self._wall_audience()
+            if not audience:
+                raise UserError(_('There are no employees in this audience.'))
+            self.sudo().write({'recipient_count':len(audience),'recipient_checked_on':fields.Datetime.now()})
+            return True
         found = self.expand_audience()
         if not found['with_email']:
             raise UserError(_(

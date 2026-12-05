@@ -122,6 +122,7 @@ class PbHrCommPostApproval(models.Model):
         return {
             'subject': (self.subject or '').strip(),
             'body': self._hc_body_fingerprint(),
+            'wall': [self.wall_only,self.wall_kind,str(self.wall_date or ''),self.wall_time or '',self.wall_location or ''],
             'send_at': fields.Datetime.to_string(self.send_at) or '',
             'audience': self.audience_kind or '',
             'departments': sorted(self.department_ids.ids),
