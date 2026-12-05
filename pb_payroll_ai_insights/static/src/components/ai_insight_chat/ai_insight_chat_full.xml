@@ -66,11 +66,7 @@
 
                                 <t t-if="msg.chart">
                                     <div class="payai-full-msg-chart">
-                                        <ChartRenderer chartConfig="msg.chart" height="'350px'"/>
-                                        <button class="payai-pin-btn"
-                                                t-on-click="() => this.pinToDashboard(msg.chart)">
-                                            <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-map-pin"/></svg> Pin to Dashboard
-                                        </button>
+                                        <ChatChart message="msg" analysis="richOf(msg.content)"/>
                                     </div>
                                 </t>
 

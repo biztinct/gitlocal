@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="pb_payroll_ai_insights.AiDashboard">
-        <div class="payai-dashboard">
+        <div class="payai-dashboard" t-att-class="{'payai-dash-embedded': props.embedded}">
             <!-- Header -->
             <div class="payai-dash-header">
                 <div class="payai-dash-header-left">
                     <h1 class="payai-dash-title"><i class="fa fa-bar-chart"/> PayAI Dashboard</h1>
-                    <span class="payai-dash-subtitle" t-esc="state.dashboardName"/>
+                    <span class="payai-dash-subtitle">Your pinned charts</span>
                 </div>
                 <div class="payai-dash-header-actions">
                     <button class="payai-dash-btn" t-on-click="openChat">
@@ -48,9 +48,11 @@
                 </div>
             </t>
 
+            <p t-elif="state.loadError" role="alert">Your charts could not be loaded. Select Refresh to try again.</p>
+
             <!-- Gridstack Widget Grid -->
             <t t-elif="state.widgets.length > 0">
-                <div class="grid-stack" t-ref="gridContainer">
+                <div class="grid-stack" t-ref="gridContainer" t-key="state.gridRevision">
                     <t t-foreach="state.widgets" t-as="widget" t-key="widget.id">
                         <div class="grid-stack-item"
                              t-att-data-widget-id="widget.id"
@@ -73,8 +75,7 @@
                                 <div class="payai-widget-body">
                                     <t t-if="widget.chart_config">
                                         <ChartRenderer chartConfig="widget.chart_config" height="'100%'"
-                                                       showToolbar="true"
-                                                       drillDownModel="'hr.employee'"/>
+                                                       showToolbar="true"/>
                                     </t>
                                     <t t-else="">
                                         <div class="payai-widget-empty">No chart data</div>

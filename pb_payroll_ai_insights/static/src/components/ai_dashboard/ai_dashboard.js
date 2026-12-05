@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, useRef, onMounted, onWillUnmount, onPatched } from "@odoo/owl";
+import { Component, useState, useRef, onMounted, onWillUnmount, useEffect } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
@@ -25,30 +25,20 @@ export class AiDashboard extends Component {
             dashboardId: null,
             dashboardName: "",
             widgets: [],
+            gridRevision: 0,
+            loadError: false,
             isLoading: true,
             copilotText: "",
             isCopilotLoading: false,
         });
 
-        this._gridNeedsInit = false;
-
-        onMounted(async () => {
-            await this._loadDashboard();
-            // Mark that grid needs init after OWL renders widget DOM
-            this._gridNeedsInit = true;
-        });
-
-        // onPatched fires AFTER OWL has finished rendering DOM updates.
-        // This is where Gridstack can safely find grid-stack-item elements.
-        onPatched(() => {
-            if (this._gridNeedsInit && this.state.widgets.length > 0) {
-                this._gridNeedsInit = false;
-                // Small delay to ensure DOM is fully painted
-                requestAnimationFrame(() => {
-                    setTimeout(() => this._initGridstack(), 50);
-                });
+        onMounted(() => this._loadDashboard());
+        useEffect((container) => {
+            if (container) {
+                this._initGridstack();
+                return () => this._destroyGrid();
             }
-        });
+        }, () => [this.gridRef.el]);
 
         onWillUnmount(() => {
             this._destroyGrid();
@@ -68,17 +58,6 @@ export class AiDashboard extends Component {
     }
 
     _initGridstack() {
-        if (!this.gridRef.el || typeof GridStack === "undefined") {
-            console.warn("Gridstack: container or library not available, retrying...");
-            setTimeout(() => this._initGridstack(), 200);
-            return;
-        }
-
-        // Don't re-init if already initialized
-        if (this.grid) {
-            this._destroyGrid();
-        }
-
         // Initialize Gridstack
         this.grid = GridStack.init({
             column: 12,
@@ -155,6 +134,7 @@ export class AiDashboard extends Component {
 
     async _loadDashboard() {
         this.state.isLoading = true;
+        this.state.loadError = false;
         try {
             const result = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.dashboard",
@@ -166,6 +146,7 @@ export class AiDashboard extends Component {
             this.state.dashboardName = result.name;
             this.state.widgets = result.widgets || [];
         } catch (error) {
+            this.state.loadError = true;
             console.error("Dashboard load error:", error);
         }
         this.state.isLoading = false;
@@ -188,7 +169,7 @@ export class AiDashboard extends Component {
                 kwargs: {},
             });
             this.state.widgets = this.state.widgets.filter(w => w.id !== widgetId);
-        this.notification.add(_t("Widget removed"), { type: "info" });
+            this.notification.add(_t("Widget removed"), { type: "info" });
         } catch (error) {
             console.error("Remove widget error:", error);
         }
@@ -223,9 +204,7 @@ export class AiDashboard extends Component {
             this.state.copilotText = "";
             this.notification.add(_t("Dashboard updated!"), { type: "success" });
 
-            // Flag for re-init after OWL re-renders
-            this._destroyGrid();
-            this._gridNeedsInit = true;
+            this.state.gridRevision++;
         } catch (error) {
             console.error("Copilot error:", error);
             this.notification.add(_t("Failed to generate. Check AI configuration."), { type: "danger" });
@@ -238,11 +217,24 @@ export class AiDashboard extends Component {
     }
 
     async refreshDashboard() {
-        this._destroyGrid();
         await this._loadDashboard();
-        this._gridNeedsInit = true;
-        this.notification.add(_t("Dashboard refreshed"), { type: "info" });
+
+        if (!this.state.loadError) this.notification.add(_t("Dashboard refreshed"), { type: "info" });
     }
 }
 
 registry.category("actions").add("payai_dashboard", AiDashboard);
+
+
+// Register with the premium Insights menu when that hub is installed.
+const dashboardGate = ["pb_payroll_ai_insights.group_payai_user"];
+registry.category("pb_insights_hub_lens").add("payai_dashboard", {
+    key: "payai_dashboard", icon: "barChart", label: _t("PayAI Dashboard"),
+    short: _t("PayAI Dashboard"), Component: AiDashboard, groups: dashboardGate,
+});
+registry.category("pb_hub_palette").add("payai_dashboard", {
+    id: "payai_dashboard", label: _t("PayAI Dashboard"), sublabel: _t("Pinned charts"),
+    icon: "barChart", group: _t("Insights"), groups: dashboardGate, requires: "payai_dashboard",
+    action: { xmlid: "pb_payroll_ai_insights.action_payai_dashboard" },
+    keywords: ["chart", "saved", "pinned", "dashboard"],
+});

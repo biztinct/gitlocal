@@ -1826,3 +1826,81 @@ msgstr "Lưu khóa của nhà cung cấp trước khi bật kết nối này."
 #: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
 msgid "Enable the connection before testing it."
 msgstr "Bật kết nối trước khi kiểm tra."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Expand chart"
+msgstr "Mở rộng biểu đồ"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Analysis"
+msgstr "Phân tích"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Collapse"
+msgstr "Thu gọn"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Chart plot"
+msgstr "Vùng biểu đồ"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Saved to PayAI Dashboard"
+msgstr "Đã lưu vào bảng điều khiển PayAI"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Pinned"
+msgstr "Đã ghim"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Pinning…"
+msgstr "Đang ghim…"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Pin to dashboard"
+msgstr "Ghim vào bảng điều khiển"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Chart details"
+msgstr "Chi tiết biểu đồ"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Could not pin this chart. Try again."
+msgstr "Không thể ghim biểu đồ này. Vui lòng thử lại."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Your pinned charts"
+msgstr "Biểu đồ bạn đã ghim"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Your charts could not be loaded. Select Refresh to try again."
+msgstr "Không thể tải biểu đồ của bạn. Chọn Làm mới để thử lại."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:0
+msgid "Pinned charts"
+msgstr "Biểu đồ đã ghim"

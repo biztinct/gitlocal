@@ -7,7 +7,8 @@
                 <t t-foreach="chartTypes" t-as="ct" t-key="ct.type">
                     <button t-att-class="'payai-chart-type-btn ' + (state.currentType === ct.type ? 'active' : '')"
                             t-on-click="() => this.switchChartType(ct.type)"
-                            t-att-title="ct.label">
+                            type="button" t-att-title="ct.label" t-att-aria-label="ct.label"
+                        t-att-aria-pressed="state.currentType === ct.type ? 'true' : 'false'">
                         <i t-att-class="ct.icon"/>
                     </button>
                 </t>
@@ -23,5 +24,36 @@
                 <i class="fa fa-mouse-pointer"/> Click chart element to view details
             </div>
         </div>
+    </t>
+    <t t-name="pb_payroll_ai_insights.ChatChart">
+        <ChartRenderer chartConfig="props.message.chart" drillDownModel="props.message.drillDownModel || ''"/>
+        <button type="button" t-ref="expand" class="payai-expand-chart" t-on-click="expand" aria-haspopup="dialog">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+            Expand chart
+        </button>
+    </t>
+
+    <t t-name="pb_payroll_ai_insights.ChartDetail">
+        <Dialog title="title" size="'xl'" contentClass="'payai-chart-detail'">
+            <div class="payai-detail-scroll" tabindex="0" aria-label="Chart plot">
+                <div class="payai-detail-plot" t-att-style="'min-width:' + plotWidth + 'px'">
+                    <ChartRenderer chartConfig="detailConfig" showToolbar="true" onTypeChange.bind="changeType"/>
+                </div>
+            </div>
+            <section t-if="props.analysis.length || props.message.insights?.length" class="payai-detail-analysis">
+                <h3>Analysis</h3>
+                <div class="payai-rich" t-if="props.analysis.length"><t t-set="rich" t-value="props.analysis"/><t t-call="pb_payroll_ai_insights.RichText"/></div>
+                <ul t-if="props.message.insights?.length"><li t-foreach="props.message.insights" t-as="item" t-key="item_index" t-esc="item"/></ul>
+            </section>
+            <t t-set-slot="footer">
+                <span role="status" class="payai-pin-status">
+                    <t t-if="view.pinned">Saved to PayAI Dashboard</t><t t-else="" t-esc="view.error"/>
+                </span>
+                <button type="button" class="payai-detail-secondary" t-on-click="props.close">Collapse</button>
+                <button type="button" class="payai-detail-primary" t-att-disabled="view.pinning || view.pinned" t-on-click="pin">
+                    <t t-if="view.pinned">Pinned</t><t t-elif="view.pinning">Pinning…</t><t t-else="">Pin to dashboard</t>
+                </button>
+            </t>
+        </Dialog>
     </t>
 </templates>

@@ -1,7 +1,9 @@
 /** @odoo-module **/
 
-import { Component, useRef, useState, onMounted, onWillUnmount, onPatched } from "@odoo/owl";
+import { Component, reactive, useRef, useState, onMounted, onWillUnmount, onPatched } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
+import { rpc } from "@web/core/network/rpc";
+import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 
 /**
@@ -20,6 +22,7 @@ export class ChartRenderer extends Component {
         chartId: { type: String, optional: true },
         showToolbar: { type: Boolean, optional: true },
         drillDownModel: { type: String, optional: true },
+        onTypeChange: { type: Function, optional: true },
     };
 
     setup() {
@@ -95,6 +98,7 @@ export class ChartRenderer extends Component {
 
     switchChartType(newType) {
         this.state.currentType = newType;
+        this.props.onTypeChange?.(newType);
         this.renderChart();
     }
 
@@ -178,5 +182,81 @@ export class ChartRenderer extends Component {
             this.chartInstance.destroy();
             this.chartInstance = null;
         }
+    }
+}
+
+
+class ChartDetail extends Component {
+    static template = "pb_payroll_ai_insights.ChartDetail";
+    static components = { Dialog, ChartRenderer };
+    static props = { message: Object, analysis: Array, view: Object, close: Function };
+
+    setup() {
+        this.view = useState(this.props.view);
+    }
+
+    get title() {
+        const text = this.props.message.chart.options?.plugins?.title?.text;
+        return (Array.isArray(text) ? text.join(" ") : text) || _t("Chart details");
+    }
+
+    get config() {
+        return { ...this.props.message.chart, type: this.view.type };
+    }
+
+    get detailConfig() {
+        const chart = this.config;
+        const options = chart.options || {};
+        const plugins = options.plugins || {};
+        return { ...chart, options: { ...options, plugins: { ...plugins,
+            title: { ...plugins.title, display: false } } } };
+    }
+
+    get plotWidth() {
+        const chart = this.config;
+        const labels = chart.data?.labels || [];
+        // Let dense category charts scroll within the plot, keeping navigation
+        // and the analysis within the viewport even on a phone.
+        if (chart.options?.indexAxis !== "y" && ["bar", "line"].includes(chart.type)) {
+            return Math.min(labels.length * 54, 12000);
+        }
+        return 0;
+    }
+
+    changeType(type) {
+        this.view.type = type;
+    }
+
+    async pin() {
+        if (this.view.pinning || this.view.pinned) return;
+        this.view.pinning = true;
+        this.view.error = "";
+        try {
+            await rpc("/web/dataset/call_kw", { model: "payroll.ai.dashboard",
+                method: "rpc_add_widget", args: [this.config, this.title], kwargs: {} }, { silent: true });
+            this.view.pinned = true;
+        } catch {
+            this.view.error = _t("Could not pin this chart. Try again.");
+        } finally {
+            this.view.pinning = false;
+        }
+    }
+}
+
+export class ChatChart extends Component {
+    static template = "pb_payroll_ai_insights.ChatChart";
+    static components = { ChartRenderer };
+    static props = { message: Object, analysis: Array };
+
+    setup() {
+        this.dialog = useService("dialog");
+        this.expandRef = useRef("expand");
+        this.view = reactive({ type: this.props.message.chart.type || "bar",
+            pinned: false, pinning: false, error: "" });
+    }
+
+    expand() {
+        this.dialog.add(ChartDetail, { message: this.props.message, analysis: this.props.analysis,
+            view: this.view }, { onClose: () => this.expandRef.el?.focus({ preventScroll: true }) });
     }
 }

@@ -624,6 +624,8 @@ export class CoachHost extends Component {
 
     // ------------------------------------------------------------- behaviour
     _onKey(ev) {
+        // A dialog above the helper owns its Escape and arrow keys.
+        if (document.querySelector(".o_dialog:not(.o_inactive_modal) .modal")) return;
         const typing = /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)
             || ev.target.isContentEditable;
         // LEARNREV P4 — a lesson in the panel: ← → move it, as in the Journey.

@@ -64,12 +64,50 @@
 .payai-drilldown-hint {
     text-align: center;
     font-size: 11px;
-    color: #94a3b8;
+    color: #475569;
     padding: 4px 0 2px;
-    opacity: 0.7;
 
     i {
         font-size: 10px;
         margin-right: 3px;
     }
+}
+
+.payai-expand-chart, .payai-detail-secondary, .payai-detail-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 36px; padding: 6px 13px; border-radius: 9px; border: 1px solid #cbc2ee;
+    font: 600 14px/1.4 Inter, system-ui, sans-serif; background: #fff; color: #4a3d96;
+    &:hover { background: #edeaf8; }
+    &:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
+}
+.payai-expand-chart { margin: 5px 0 0; }
+.payai-detail-primary {
+    background: #5a4bb0; border-color: #5a4bb0; color: white;
+    &:hover { background: #4a3d96; }
+    &:disabled { background: #edeaf8; color: #4a3d96; border-color: #cbc2ee; }
+}
+.modal-dialog:has(> .payai-chart-detail) { width: min(94vw, 1320px); max-width: none; }
+.payai-chart-detail {
+    font-family: Inter, system-ui, sans-serif; color: #1e1b2e;
+    .modal-header .modal-title { white-space: normal; overflow-wrap: anywhere; }
+    .modal-body { min-width: 0; }
+    .payai-detail-scroll { overflow-x: auto; container-type: inline-size; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .payai-detail-scroll:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
+    .payai-detail-plot { height: clamp(300px, 48vh, 530px); display: flex; }
+    .payai-chart-toolbar { position: sticky; left: 0; width: 100cqi; max-width: 100%; justify-content: flex-start; }
+    .payai-chart-type-btn { color: #475569; }
+    .payai-chart-type-btn.active, .payai-chart-type-btn:hover { color: #4a3d96; background: #edeaf8; }
+    .payai-chart-type-btn:focus-visible { outline: 2px solid #5a4bb0; }
+    .payai-detail-analysis { margin: 20px 0 0; overflow-wrap: anywhere; line-height: 1.55; }
+    .payai-detail-analysis h3 { font-size: 18px; font-weight: 700; }
+    .payai-detail-analysis ul { padding-left: 1.35em; }
+    .payai-detail-analysis li + li { margin-top: 5px; }
+    .payai-pin-status { color: #374151; margin-right: auto; }
+    .payai-pin-status:empty { display: none; }
+    .modal-footer { justify-content: flex-end !important; }
+}
+@media (max-width: 767px) {
+    .modal-dialog:has(> .payai-chart-detail) { width: 100%; }
+    .payai-chart-detail .modal-header .oi-arrow-left { width: 40px; flex: 0 0 40px; }
+    .payai-chart-detail .payai-detail-plot { height: 340px; }
 }

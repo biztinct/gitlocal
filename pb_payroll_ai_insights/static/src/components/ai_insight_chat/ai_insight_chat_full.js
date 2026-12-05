@@ -5,7 +5,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
-import { ChartRenderer } from "../chart_renderer/chart_renderer";
+import { ChatChart } from "../chart_renderer/chart_renderer";
 import { markerOf, richBlocks } from "./ai_insight_chat";
 
 /**
@@ -14,10 +14,9 @@ import { markerOf, richBlocks } from "./ai_insight_chat";
  */
 export class AiInsightChatFull extends Component {
     static template = "pb_payroll_ai_insights.AiInsightChatFull";
-    static components = { ChartRenderer };
+    static components = { ChatChart };
 
     setup() {
-        this.notification = useService("notification");
         this.action = useService("action");
         this.chatBodyRef = useRef("chatBody");
         this.inputRef = useRef("chatInput");
@@ -128,21 +127,6 @@ export class AiInsightChatFull extends Component {
             this.state.showSuggestions = true;
         } catch (error) {
             console.error("Clear error:", error);
-        }
-    }
-
-    async pinToDashboard(chartConfig) {
-        if (!chartConfig) return;
-        try {
-            await rpc("/web/dataset/call_kw", {
-                model: "payroll.ai.dashboard",
-                method: "rpc_add_widget",
-                args: [chartConfig],
-                kwargs: {},
-            });
-            this.notification.add(_t("Chart pinned to the dashboard."), { type: "success" });
-        } catch (error) {
-            this.notification.add(_t("Failed to pin chart"), { type: "danger" });
         }
     }
 

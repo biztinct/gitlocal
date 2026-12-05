@@ -328,3 +328,15 @@
         align-items: flex-start;
     }
 }
+
+.payai-dash-embedded {
+    width: 100%; min-width: 0; flex: 1; background: #f4f5f9;
+    font-family: Inter, system-ui, sans-serif;
+    .payai-dash-btn, .payai-copilot-btn { background: #5a4bb0; color: white; }
+    .payai-dash-btn:hover, .payai-copilot-btn:hover { background: #4a3d96; transform: none; }
+    .payai-dash-btn-outline { background: white; border-color: #cbc2ee; color: #4a3d96; }
+    .payai-dash-btn-outline:hover { background: #edeaf8; color: #4a3d96; }
+    .payai-chart-type-btn, .payai-widget-remove { color: #475569; }
+    .payai-drag-icon { color: #64748b; }
+    button:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
+}

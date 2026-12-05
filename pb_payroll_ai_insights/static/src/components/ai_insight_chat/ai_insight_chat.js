@@ -6,7 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
-import { ChartRenderer } from "../chart_renderer/chart_renderer";
+import { ChatChart } from "../chart_renderer/chart_renderer";
 // LEARN REFRESH step 1 — where the user is, as the hubs publish it, and the
 // hub door the "Show me" hand-off now goes through (both via pb_learn's
 // dependency on pb_hub).
@@ -669,7 +669,7 @@ function stableMarkup(owner, slot, value) {
  */
 export class AiInsightChat extends Component {
     static template = "pb_payroll_ai_insights.AiInsightChat";
-    static components = { ChartRenderer, PayaiRecMeter };
+    static components = { ChatChart, PayaiRecMeter };
     // LEARN v3. True only for the copy drawn inside the helper drawer.
     static embedded = false;
 
@@ -1122,23 +1122,6 @@ export class AiInsightChat extends Component {
         }
     }
 
-    // --- Pin to Dashboard ---
-
-    async pinToDashboard(chartConfig) {
-        if (!chartConfig) return;
-        try {
-            await rpc("/web/dataset/call_kw", {
-                model: "payroll.ai.dashboard",
-                method: "rpc_add_widget",
-                args: [chartConfig],
-                kwargs: {},
-            });
-            this.notification.add(_t("Chart pinned to dashboard!"), { type: "success" });
-        } catch (error) {
-            console.error("Pin to dashboard error:", error);
-            this.notification.add(_t("Failed to pin chart"), { type: "danger" });
-        }
-    }
 
     // ------------------------------------------------------------------
     // VOICE  (LEARNOS Phase 6; tap to talk since ONECHAT OC3)

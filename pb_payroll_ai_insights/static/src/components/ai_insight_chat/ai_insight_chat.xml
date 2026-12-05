@@ -147,14 +147,7 @@
                             <!-- Chart (if present) -->
                             <t t-if="msg.chart">
                                 <div class="payai-msg-chart">
-                                    <ChartRenderer chartConfig="msg.chart" height="'260px'"
-                                                   showToolbar="true"
-                                                   drillDownModel="msg.drillDownModel || ''"/>
-                                    <button class="payai-pin-btn"
-                                            t-on-click="() => this.pinToDashboard(msg.chart)"
-                                            title="Pin to Dashboard">
-                                        <i class="fa fa-thumb-tack"/> Pin to Dashboard
-                                    </button>
+                                    <ChatChart message="msg" analysis="richOf(msg.content)"/>
                                 </div>
                             </t>
 
@@ -355,14 +348,7 @@
                             <div class="payai-embed-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="msg.content"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
                             <t t-if="msg.chart">
                                 <div class="payai-embed-chart">
-                                    <ChartRenderer chartConfig="msg.chart" height="'220px'"
-                                                   showToolbar="true"
-                                                   drillDownModel="msg.drillDownModel || ''"/>
-                                    <button type="button" class="payai-embed-link"
-                                            t-on-click="() => this.pinToDashboard(msg.chart)">
-                                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-plus"/></svg>
-                                        <t t-esc="t('pinDashboard', 'Pin to dashboard')"/>
-                                    </button>
+                                    <ChatChart message="msg" analysis="richOf(msg.content)"/>
                                 </div>
                             </t>
                             <t t-if="msg.insights and msg.insights.length">
