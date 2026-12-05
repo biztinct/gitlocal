@@ -86,7 +86,7 @@
     &:hover { background: #4a3d96; }
     &:disabled { background: #edeaf8; color: #4a3d96; border-color: #cbc2ee; }
 }
-.modal-dialog:has(> .payai-chart-detail) { width: min(94vw, 1320px); max-width: none; }
+.modal-dialog:has(> .payai-chart-detail) { width: 94vw; max-width: 1320px; }
 .payai-chart-detail {
     font-family: Inter, system-ui, sans-serif; color: #1e1b2e;
     .modal-header .modal-title { white-space: normal; overflow-wrap: anywhere; }
