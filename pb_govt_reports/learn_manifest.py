@@ -267,7 +267,7 @@ MANIFESTS = {
                           "government offices.",
                     'vi': "Dòng nằm dưới tiêu đề trang. Nó cho bạn biết bạn đang xem báo cáo của "
                           "ai: công ty bạn đang làm việc, và quốc gia có các báo cáo đang hiển "
-                          "thị.\n\nTheo luật định nghĩa là do luật bắt buộc. Hồ sơ theo luật "
+                          "thị.\n\n\"Theo luật định\" nghĩa là do luật bắt buộc. Hồ sơ theo luật "
                           "định là các báo cáo mà luật yêu cầu công ty phải gửi cho cơ quan nhà "
                           "nước.",
                 },
