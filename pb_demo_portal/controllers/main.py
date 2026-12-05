@@ -28,7 +28,16 @@ class DemoPortal(http.Controller):
                 auth='public', website=True, methods=['GET', 'POST'], sitemap=False)
     def demo_register_form(self, **kw):
         # A stale form must never provision a user, send mail or replay its POST.
+        if request.httprequest.method == 'POST' and not self._allow_submission():
+            return self._rate_limit_response()
         return request.redirect('/demo/private', code=303)
+
+    def _allow_submission(self):
+        ip = request.httprequest.remote_addr or 'unknown'
+        return request.env['pb.demo.request.limit']._allow(hashlib.sha256(ip.encode()).hexdigest())
+
+    def _rate_limit_response(self):
+        return self._render_private_form(error=_("Too many requests. Please try again later."), status=429)
 
     def _captcha_ready(self):
         params = request.env['ir.config_parameter'].sudo()
@@ -54,12 +63,10 @@ class DemoPortal(http.Controller):
     @http.route('/demo/private/submit', type='http', auth='public', website=True,
                 methods=['POST'], csrf=True)
     def private_demo_submit(self, **post):
+        if not self._allow_submission():
+            return self._rate_limit_response()
         if not self._captcha_ready():
             return self._render_private_form(status=503)
-        ip = request.httprequest.remote_addr or 'unknown'
-        ip_key = hashlib.sha256(ip.encode()).hexdigest()
-        if not request.env['pb.demo.request.limit']._allow(ip_key):
-            return self._render_private_form(error=_("Too many requests. Please try again later."), status=429)
 
         values = {key: (post.get(key) or '').strip() for key in FIELD_LIMITS}
         if any(len(values[key]) > limit for key, limit in FIELD_LIMITS.items()):
@@ -78,7 +85,8 @@ class DemoPortal(http.Controller):
         if values['company_size'] and values['company_size'] not in COMPANY_SIZES:
             return self._render_private_form(values, _("Please choose a listed company size."), 400)
         token = post.get('recaptcha_token_response')
-        if not token or request.env['ir.http']._verify_recaptcha_token(ip, token, 'demo_request') != 'is_human':
+        if not token or request.env['ir.http']._verify_recaptcha_token(
+                request.httprequest.remote_addr, token, 'demo_request') != 'is_human':
             return self._render_private_form(values, _("Please retry the security check or email our team."), 403)
 
         # Only Sales can approve a walkthrough. Visitor text stays in the CRM.
