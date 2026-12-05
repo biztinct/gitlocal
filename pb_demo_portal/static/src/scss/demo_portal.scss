@@ -103,6 +103,7 @@ $pb-success: #2E7D4F;
     background: $pb-indigo; color: #fff; font-weight: 700; font-size: 15px;
     border: none; border-radius: 12px; cursor: pointer; text-decoration: none;
     &:hover { background: $pb-indigo-hover; color: #fff; }
+    &:focus-visible { outline: 3px solid $pb-indigo-deep; outline-offset: 3px; }
     &:disabled { opacity: .7; cursor: progress; }
 }
 .pbdemo-fine { text-align: center; font-size: 13px; color: $pb-muted; margin: 16px 0 0;
@@ -123,4 +124,10 @@ $pb-success: #2E7D4F;
         width: 13px; height: 24px; border: solid $pb-success; border-width: 0 4px 4px 0;
         transform: rotate(45deg);
     }
+}
+
+@media (max-width: 540px) {
+    .pbdemo-wrap { padding: 20px 12px; }
+    .pbdemo-pitch, .pbdemo-card { min-width: 0; padding: 24px 20px; }
+    .pbdemo-row { grid-template-columns: 1fr; gap: 0; }
 }
