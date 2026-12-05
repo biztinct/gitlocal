@@ -17,3 +17,10 @@
     button:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 3px; }
     .payai-provider-card [role="status"]:not(:empty) { margin-top: 8px; }
 }
+
+@media (max-width: 767px) {
+    .modal-content:has(> .payai-provider-settings) > .modal-header .oi-arrow-left {
+        width: 40px;
+        flex: 0 0 40px;
+    }
+}
