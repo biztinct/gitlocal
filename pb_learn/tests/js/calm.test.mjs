@@ -316,12 +316,15 @@ async function t9() {
     host.state.screen = "treatment";
     await host._loadGuide();
     const first = host._pushCard("gcard");
-    check(!!first && host.state.turns.length === 1, "the pill drops one Screen guide card");
+    const [divider] = host.state.turns;
+    check(!!first && host.state.turns.length === 2 && divider.kind === "context" && divider.live === false
+          && host._turnHTML(divider, {}).includes("lrn-tdivider"),
+          "the pill drops one Screen guide card, after the one-line divider that replaces the opening card");
     const again = host._pushCard("gcard");
-    check(again === first && host.state.turns.length === 1, "pressed again while it is the last turn: no second card");
+    check(again === first && host.state.turns.length === 2, "pressed again while it is the last turn: no second card");
     host.state.turns.push({ id: "h-x", kind: "person", text: "hi", screen: "treatment" });
     const second = host._pushCard("gcard");
-    check(second.id !== first.id && host.state.turns.length === 3, "after another turn: a new card at the foot");
+    check(second.id !== first.id && host.state.turns.length === 4, "after another turn: a new card at the foot (no second divider)");
     const oldHtml = host._turnHTML(first, {});
     check(oldHtml.includes("lrn-gold") && !oldHtml.includes("<button") && !oldHtml.includes("lrn-gcard"),
           "… the first one is now the quiet line");

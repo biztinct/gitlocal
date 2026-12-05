@@ -2079,6 +2079,13 @@ export class CoachHost extends Component {
             this._revealTurn(liveId, { pulse: true, field: opts.field });
             return lastTurn;
         }
+        if (!this._hasConversation()) {
+            // The first thing in the stream: the opening card gives way to
+            // the one-line "On: <screen>" divider, as a first message does.
+            this._pushTurn({ kind: "context", live: false, screen: this.state.screen,
+                             label: { en: this._inLang("en", () => this.screenLabel),
+                                      vi: this._inLang("vi", () => this.screenLabel) } });
+        }
         const turn = this._pushTurn({ kind, screen: this.state.screen, name: this._shortPlacePair() });
         if (turn && turn.id) {
             this._gLive[kind] = turn.id;
@@ -2190,6 +2197,17 @@ export class CoachHost extends Component {
         this._gQuery = box.value || "";
         const fields = (this.state.guide && this.state.guide.fields) || [];
         const root = box.closest(".lrn-gcard");
+        // While a word is typed the list keeps its full height: a card at the
+        // foot of the chat would otherwise shrink the stream and the browser
+        // would pull the scroll up under the person (B4 walk).
+        const list = root && root.querySelector(".lrn-gfields");
+        if (list) {
+            if (this._gQuery && !list.style.minHeight) {
+                list.style.minHeight = `${list.offsetHeight}px`;
+            } else if (!this._gQuery) {
+                list.style.minHeight = "";
+            }
+        }
         let shown = 0;
         for (const card of fields) {
             const row = root && root.querySelector(`.lrn-gfield[data-field="${card.key}"]`);

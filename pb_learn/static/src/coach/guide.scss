@@ -23,7 +23,10 @@
 .lrn-drawer.lrn-has-guide .lrn-stream { gap: 12px; }
 
 // -- the header (S1): mark · PayAI · place chip · (space) · pill · More · Close
-.lrn-dhead .lrn-dsp { flex: 1 1 auto; min-width: 4px; }
+// 6 px apart: at the docked 420 px a short place ("On: Runs") still fits
+// beside the worded pill (8 px squeezed it to "On: R…" in the B1 walk).
+.lrn-drawer .lrn-dhead { gap: 6px; }
+.lrn-dhead .lrn-dsp { flex: 1 1 auto; min-width: 0; }
 .lrn-dplace {
     display: inline-flex;
     align-items: center;
@@ -49,7 +52,7 @@
     gap: 6px;
     flex: 0 0 auto;
     height: 30px;
-    padding: 0 11px;
+    padding: 0 10px;
     border: 1px solid #CBC2EE;
     border-radius: 999px;
     background: #EDEAF8;
@@ -141,6 +144,7 @@
 .lrn-turn.gturn, .lrn-turn.gold { padding: 0; border: 0; background: transparent; }
 .lrn-gcard {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 14px;
     border: 1px solid #E4E1F2;
@@ -283,8 +287,16 @@
 }
 
 // ------------------------------------------------------- the opening card (S4)
-.lrn-ctx.lrn-open-ctx { padding: 2px 0; border: 0; background: transparent; }
-.lrn-open { display: grid; gap: 12px; }
+.lrn-ctx.lrn-open-ctx { min-width: 0; padding: 2px 0; border: 0; background: transparent; }
+// minmax(0, 1fr): the strip's one-line row text must ellipsize, not widen
+// the card past the drawer (seen in the B1 walk).
+.lrn-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+
+    > * { min-width: 0; }
+}
 .lrn-hello {
     display: grid;
     gap: 2px;
@@ -635,8 +647,12 @@
 // -- the lesson row, the words, the mistakes ---------------------------------
 .lrn-glesson {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
+    gap: 8px 9px;
+
+    // Never a two-line button (B3 walk): the row wraps instead.
+    .lrn-btn { flex: 0 0 auto; white-space: nowrap; }
 }
 .lrn-glessonic {
     display: grid;
@@ -651,7 +667,7 @@
     .lrn-ic { width: 16px; height: 16px; }
 }
 .lrn-glessontx {
-    flex: 1 1 auto;
+    flex: 1 1 120px;
     min-width: 0;
     display: flex;
     flex-direction: column;
