@@ -40,8 +40,10 @@ msgstr "AI"
 msgid "AI Chat Avatar"
 msgstr "Hình đại diện trò chuyện AI"
 
+#. odoo-javascript
 #. module: pb_payroll_ai_insights
 #: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__purpose__insights
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
 msgid "AI Insights"
 msgstr "Thông tin chi tiết về AI"
 
@@ -416,8 +418,10 @@ msgstr "Độ lệch %"
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
+#. odoo-javascript
 #. module: pb_payroll_ai_insights
 #: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__purpose__doc_ocr
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
 msgid "Document OCR"
 msgstr "Tài liệu OCR"
 
@@ -1678,3 +1682,147 @@ msgstr "Không có nhân viên đang hoạt động trong phạm vi đã chọn.
 #: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
 msgid "Active employees by work location. Total: %(count)s"
 msgstr "Nhân viên đang hoạt động theo địa điểm làm việc. Tổng số: %(count)s"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "AI providers"
+msgstr "Nhà cung cấp AI"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Manage the AI connection for PayAI chat and payroll questions."
+msgstr "Quản lý kết nối AI cho trò chuyện PayAI và các câu hỏi về bảng lương."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Manage the providers that read text from uploaded documents."
+msgstr "Quản lý nhà cung cấp đọc văn bản từ tài liệu tải lên."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Enable, pause and test the saved connections used across this workspace."
+msgstr "Bật, tạm dừng và kiểm tra các kết nối đã lưu dùng trong không gian làm việc này."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "The connections could not be loaded. Check your access and try again."
+msgstr "Không tải được các kết nối. Hãy kiểm tra quyền truy cập và thử lại."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Connection successful."
+msgstr "Kết nối thành công."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Connection failed. Check the provider credentials and availability."
+msgstr "Kết nối thất bại. Hãy kiểm tra thông tin xác thực và trạng thái nhà cung cấp."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Change saved."
+msgstr "Đã lưu thay đổi."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "The request could not be completed. Reopen the settings and try again."
+msgstr "Không thể hoàn tất yêu cầu. Hãy mở lại cài đặt và thử lại."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "To pause external AI, disable every external connection in both AI Insights and Document OCR. Chat can use a document provider as a fallback."
+msgstr "Để tạm dừng AI bên ngoài, hãy tắt mọi kết nối bên ngoài trong cả Phân tích AI và Nhận dạng văn bản tài liệu. Trò chuyện có thể dùng nhà cung cấp xử lý tài liệu làm phương án dự phòng."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Loading connections…"
+msgstr "Đang tải kết nối…"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "There are no configured connections for this purpose."
+msgstr "Chưa có kết nối nào được cấu hình cho mục đích này."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Enabled"
+msgstr "Đã bật"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Disabled"
+msgstr "Đã tắt"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Disable"
+msgstr "Tắt"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Enable"
+msgstr "Bật"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Test connection"
+msgstr "Kiểm tra kết nối"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Working…"
+msgstr "Đang xử lý…"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Only an administrator can manage AI providers."
+msgstr "Chỉ quản trị viên có thể quản lý nhà cung cấp AI."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Choose AI Insights or Document OCR."
+msgstr "Chọn Phân tích AI hoặc Nhận dạng văn bản tài liệu."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "This provider is unavailable. Reopen the settings."
+msgstr "Nhà cung cấp này không khả dụng. Hãy mở lại cài đặt."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Save a provider key before enabling this connection."
+msgstr "Lưu khóa của nhà cung cấp trước khi bật kết nối này."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Enable the connection before testing it."
+msgstr "Bật kết nối trước khi kiểm tra."

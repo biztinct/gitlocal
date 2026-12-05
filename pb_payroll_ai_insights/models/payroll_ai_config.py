@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 import base64
 import logging
 
@@ -142,6 +142,57 @@ class PayrollAIConfig(models.Model):
                               ('company_id', '=', company.id)], limit=1) \
                 or Cfg.search([('is_active', '=', True)], limit=1)
         return cfg
+
+    @api.model
+    def _settings_providers(self, purpose):
+        # Provider fallback is database-wide. Only administrators can change
+        # these shared connections, and the settings panel never reads a key
+        # into the browser.
+        if not (self.env.user.has_group('base.group_system')
+                or self.env.user.has_group('pb_payroll_ai_insights.group_payai_admin')):
+            raise AccessError(_('Only an administrator can manage AI providers.'))
+        if purpose not in ('insights', 'doc_ocr'):
+            raise UserError(_('Choose AI Insights or Document OCR.'))
+        return self.sudo().search([('purpose', '=', purpose)], order='id')
+
+    def _settings_ready(self):
+        self.ensure_one()
+        return self.provider_type in ('ollama', 'tesseract') or bool((self.api_key or '').strip())
+
+    @api.model
+    def settings_connections(self, purpose):
+        providers = self._settings_providers(purpose)
+        names = {'openai': 'OpenAI', 'anthropic': 'Anthropic', 'ollama': 'Ollama',
+                 'tesseract': 'Tesseract'}
+        return [{
+            'id': row.id, 'name': names.get(row.provider_type, row.provider_type),
+            'company': row.company_id.display_name, 'model': row.model_name or '',
+            'enabled': row.is_active, 'ready': row._settings_ready(),
+        } for row in providers if row.is_active or row._settings_ready()]
+
+    @api.model
+    def settings_change_connection(self, purpose, provider_id, enabled):
+        row = self._settings_providers(purpose).filtered(lambda r: r.id == provider_id)
+        if not row or type(enabled) is not bool:
+            raise UserError(_('This provider is unavailable. Reopen the settings.'))
+        if enabled and not row._settings_ready():
+            raise UserError(_('Save a provider key before enabling this connection.'))
+        row.write({'is_active': enabled})
+        return self.settings_connections(purpose)
+
+    @api.model
+    def settings_test_connection(self, purpose, provider_id):
+        row = self._settings_providers(purpose).filtered(lambda r: r.id == provider_id)
+        if not row or not row.is_active:
+            raise UserError(_('Enable the connection before testing it.'))
+        try:
+            provider = row.get_provider()
+            if row.provider_type == 'tesseract':
+                return bool(provider.is_available())
+            return bool(provider.test_connection()['success'])
+        except Exception:
+            # Provider errors may contain account information.
+            return False
 
     def get_provider_config_dict(self):
         """Return config as dict for provider factory."""

@@ -19,7 +19,7 @@
     # 19.0.3.13.0 — WDGAP QF1: daily alerts carry a company (record rule),
     # one open alert per thing (refreshed, auto-resolved), `home_alerts`
     # feeds Home's "PayAI noticed" card.
-    'version': '19.0.3.13.3',
+    'version': '19.0.3.13.4',
     'category': 'Human Resources/Payroll',
     'summary': 'AI-powered payroll analytics with conversational charts, dashboards, and insights',
     'description': """
@@ -113,6 +113,8 @@ Inspired by: Power BI Copilot, ThoughtSpot, Julius AI, Tableau Pulse, Zoho Zia
 
             # Global CSS
             'pb_payroll_ai_insights/static/src/css/payroll_ai_global.scss',
+
+            'pb_payroll_ai_insights/static/src/components/provider_settings/*',
 
             # Chart Renderer Component
             'pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js',

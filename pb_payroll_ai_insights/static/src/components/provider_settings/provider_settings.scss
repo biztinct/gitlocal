@@ -1,0 +1,19 @@
+.payai-provider-settings {
+    color: #1e1b2e;
+    font: 14px/1.5 Inter, system-ui, sans-serif;
+
+    .payai-provider-help, .payai-provider-card p { color: #475569; }
+    .payai-provider-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-top: 12px; }
+    .payai-provider-heading, .payai-provider-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .payai-provider-heading { justify-content: space-between; }
+    .payai-provider-heading strong { font-size: 16px; }
+    .payai-provider-card p { margin: 4px 0 12px; overflow-wrap: anywhere; }
+    .payai-provider-state { border-radius: 20px; padding: 2px 9px; background: #f1f5f9; color: #475569; }
+    .payai-provider-state.enabled { color: #23653e; background: #e4f3ea; }
+    .payai-provider-actions button { border: 1px solid #cbc2ee; background: white; color: #4a3d96; font-weight: 600; border-radius: 9px; padding: 7px 13px; }
+    .payai-provider-actions button:hover { background: #edeaf8; }
+    .payai-provider-actions .payai-provider-toggle { background: #5a4bb0; border-color: #5a4bb0; color: white; }
+    .payai-provider-actions .payai-provider-toggle:hover { background: #4a3d96; }
+    button:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 3px; }
+    .payai-provider-card [role="status"]:not(:empty) { margin-top: 8px; }
+}

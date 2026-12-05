@@ -747,7 +747,7 @@ export class PbSettingsHub extends Component {
 
     get platformGroup() {
         if (!this.state.platform) return null;
-        const keys = ["company", "email", "nav", "form_builder", "payai_can_act"];
+        const keys = ["company", "email", "nav", "form_builder", "payai_providers", "payai_can_act"];
         return {key: "platform", icon: "settings", label: _t("Platform settings"),
             cats: this.categories.filter(c => keys.includes(c.key)).map(c => c.key === "form_builder"
                 ? {...c, cards: c.cards.filter(k => k.id === "form_builder")} : c)};

@@ -98,3 +98,22 @@ class TestP0Gates(TransactionCase):
                            'purpose': 'insights', 'is_active': True,
                            'api_key': 'k', 'company_id': self.env.company.id})
         self.assertEqual(Cfg.get_active_config(), chat)
+
+    def test_provider_settings_keep_credentials_server_side(self):
+        from odoo.exceptions import AccessError, UserError
+
+        configs = self.env['payroll.ai.config'].with_user(self.env.ref('base.user_admin'))
+        row = configs.create({'provider_type': 'openai', 'purpose': 'insights',
+                              'api_key': 'test-value', 'is_active': False})
+        saved = configs.settings_change_connection('insights', row.id, True)
+        entry = next(item for item in saved if item['id'] == row.id)
+        self.assertEqual(set(entry), {'id', 'name', 'company', 'model', 'enabled', 'ready'})
+        self.assertTrue(entry['enabled'])
+        with self.assertRaises(UserError):
+            configs.settings_change_connection('doc_ocr', row.id, False)
+        with self.assertRaises(AccessError):
+            configs.with_user(self.env.ref('base.public_user')).settings_change_connection(
+                'insights', row.id, False)
+        configs.settings_change_connection('insights', row.id, False)
+        self.assertFalse(row.is_active)
+        self.assertEqual(row.api_key, 'test-value')
