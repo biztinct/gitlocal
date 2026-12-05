@@ -37,7 +37,7 @@ comments, logs and these docs are exempt.
 | Phase | What | State |
 |---|---|---|
 | P1 | Structure: header, one scroll, Screen guide / Fields / Right now as chat cards, opening card, lesson mode | handover written 2026-12-05 |
-| P2 | Calm details: "Earlier" fold for history rows, suggestion row above the typing box, plan/receipt card polish, moved-screen choices, Learn lessons/tour text about the helper (EN + VI), close-out | to design after P1 report |
+| P2 | Calm details: Earlier fold, suggestion row, plan/receipt card looks, moved-screen choices, helper words + lesson/tour sentences (EN + VI) | built + tested 2026-12-05, see P2_REPORT.md |
 | Ship | Fable: bring onto `19.1`, `tools/release.sh`, live browser walk | after P2 (or after P1 if P1 stands alone cleanly) |
 
 Docs in this folder: `P1_HANDOVER.md`, `P1_REPORT.md` (agent writes), `PAYAICALM_LEDGER.md` (gotchas; every
