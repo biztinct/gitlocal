@@ -1012,7 +1012,9 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
     // so the outer one stands aside: one card, not a card in a card.
     &.ai[data-kind="guide"], &.ai[data-kind="note"], &.ai[data-kind="practice"],
     &.ai[data-kind="choose"], &.ai[data-kind="consent"], &.ai[data-kind="context"],
-    &.ai[data-kind="marker"] {
+    &.ai[data-kind="marker"],
+    // PAYAI CALM P1 — the Screen guide, Fields and Right now cards.
+    &.ai[data-kind="gcard"], &.ai[data-kind="gfields"], &.ai[data-kind="gnow"] {
         padding: 0;
         border: 0;
         background: transparent;

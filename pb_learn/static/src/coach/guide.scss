@@ -1,6 +1,12 @@
 /* =============================================================================
-   LEARNREV P2 — the Guide panel (six sections above the one chat), the dock,
-   the (i) beside a column and the field card it opens.
+   LEARNREV P2 → PAYAI CALM P1 — the Guide as cards in the one chat, the
+   helper's header (Screen guide pill, place chip), the status strip, the
+   opening card, the dock, the (i) beside a column and the field card it opens.
+
+   PAYAI CALM P1 (owner decision D1): ONE scroll. Nothing sits between the
+   header and the chat; the Guide's parts arrive IN the chat as cards (white,
+   1 px line, radius 16, padding 14, 12 px apart). The `.lrn-guide` element is
+   only the lesson playing in the drawer.
 
    Payobook palette only: indigo #5A4BB0 (soft #EDEAF8), ok #2E7D4F, warn
    #D97706, bad #DC2668, white cards, ink #241F52. Lucide icons from the
@@ -8,84 +14,185 @@
    under Reduce motion. Every min() lives inside a custom property (Sass).
    ========================================================================== */
 
-// ------------------------------------------------------------- the panel
+// ------------------------------------------------------------- the drawer
 .lrn-drawer.lrn-has-guide {
     --lrn-dw: min(480px, calc(100vw - 44px));
-    --lrn-guide-max: 58%;
 }
+// The stream: one scroll, cards 12 px apart.
+.lrn-drawer.lrn-has-guide .payai-embed-body,
+.lrn-drawer.lrn-has-guide .lrn-stream { gap: 12px; }
 
-// LEARNREV P5a (S6): once a message has been sent the Guide may take at most
-// 45 % of the panel, so the conversation always keeps more than half of it.
-// (A playing lesson sets its own larger share further down and wins.)
-.lrn-drawer.lrn-has-guide.lrn-convo:not(.lrn-lp-on) {
-    --lrn-guide-max: 40%;
+// -- the header (S1): mark · PayAI · place chip · (space) · pill · More · Close
+.lrn-dhead .lrn-dsp { flex: 1 1 auto; min-width: 4px; }
+.lrn-dplace {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 46%;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #F4F5FB;
+    font-size: 12px;
+    color: #64607E;
+    white-space: nowrap;
+    animation: lrn-xfade 180ms ease-out both;
+
+    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; color: #8A86A3; }
+    .lrn-dplacetx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    b { font-weight: 650; color: #241F52; }
 }
-
-.lrn-guide {
-    // Its own height, up to 58 % of the panel; the chat takes the rest and
-    // scrolls (a shrinkable Guide lost every pixel to the chat's long
-    // opening card — seen in the B1 walk).
+.lrn-gpill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     flex: 0 0 auto;
-    max-height: var(--lrn-guide-max, 58%);
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid #CBC2EE;
+    border-radius: 999px;
+    background: #EDEAF8;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #5A4BB0;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .16s, color .16s, border-color .16s;
+
+    .lrn-ic { width: 14px; height: 14px; }
+    &:hover { background: #5A4BB0; border-color: #5A4BB0; color: #fff; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
+}
+.lrn-dhead .lrn-lpask {
+    flex: 0 0 auto;
+    gap: 6px;
+    white-space: nowrap;
+    .lrn-ic { width: 14px; height: 14px; }
+}
+// A very narrow drawer: the pill keeps its icon (and its name as the
+// tooltip and the accessible label).
+@media (max-width: 359px) {
+    .lrn-gpill { width: 32px; padding: 0; justify-content: center; }
+    .lrn-gpilltx { display: none; }
+    .lrn-dplace { max-width: 38%; }
+}
+
+// -- the More menu's language row (S1)
+.lrn-menulang {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px;
+    padding: 4px 4px 8px 9px;
+    border-bottom: 1px solid #F1F0F7;
+
+    > .lrn-ic { width: 16px; height: 16px; flex: 0 0 auto; color: #5A4BB0; }
+}
+.lrn-langbtn {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #E4E1F2;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #241F52;
+    cursor: pointer;
+
+    .lrn-ic { width: 13px; height: 13px; }
+    &:hover, &:focus-visible { background: #EDEAF8; outline: none; }
+    &.on { background: #5A4BB0; border-color: #5A4BB0; color: #fff; }
+}
+
+// -- the status strip (S6): a paused lesson, or a walkthrough playing
+.lrn-dstrip {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border-bottom: 1px solid #ECEAF6;
+    background: #FAF9FE;
+    animation: lrn-g-in .16s ease-out;
+}
+
+// -- the lesson, alone in the drawer while it plays (S6)
+.lrn-guide {
+    flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 10px 12px 2px;
+    padding: 12px 14px 2px;
     background: #FAF9FE;
-    border-bottom: 1px solid #ECEAF6;
 }
+// The chat stays MOUNTED behind the lesson (a draft or a recording
+// survives); it is only hidden.
+.lrn-drawer.lrn-lp-on .payai-embed,
+.lrn-drawer.lrn-lp-on .lrn-dbody,
+.lrn-drawer.lrn-lp-on .lrn-dask { display: none !important; }
 
-.lrn-drawer.lrn-has-guide .payai-embed { flex: 1 1 0; min-height: 0; }
-.lrn-drawer.lrn-has-guide .lrn-dbody { flex: 1 1 0; min-height: 0; }
-
-.lrn-gsecs.busy .lrn-gsec[data-sec="now"] .lrn-gsecic { opacity: .55; }
-
-.lrn-gsec {
-    margin-bottom: 8px;
-    background: var(--vuf-surface, #fff);
+// ------------------------------------------------------------- the cards (S3)
+.lrn-turn.gturn, .lrn-turn.gold { padding: 0; border: 0; background: transparent; }
+.lrn-gcard {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
     border: 1px solid #E4E1F2;
-    border-radius: 12px;
-    transition: border-color .16s;
+    border-radius: 16px;
+    background: var(--vuf-surface, #fff);
+    font-size: 12.5px;
+    color: var(--vuf-ink, #1E1B2E);
+    animation: lrn-g-in .16s ease-out;
+    transition: box-shadow .3s, border-color .3s;
 
-    &.open { border-color: #DCD7F0; }
+    p { margin: 0; }
+    &.busy .lrn-gchic { opacity: .55; }
+    // Pressed again while already at the foot of the chat: glow once.
+    &.lrn-gpulse {
+        border-color: #5A4BB0;
+        box-shadow: 0 0 0 4px rgba(90, 75, 176, .16);
+    }
 }
-
-.lrn-gsech { margin: 0; font-size: inherit; }
-
-.lrn-gsecbtn {
+.lrn-gch {
     display: flex;
     align-items: center;
-    gap: 9px;
-    width: 100%;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 12px;
-    background: transparent;
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 750;
-    color: #241F52;
-    text-align: left;
-    cursor: pointer;
+    gap: 8px;
+    min-width: 0;
 
-    &:hover { background: #F6F5FC; }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: -2px; }
+    b {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 14px;
+        font-weight: 750;
+        color: #241F52;
+    }
+    .lrn-gaside {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #6B6787;
+    }
 }
-
-.lrn-gsecic {
+.lrn-gchic {
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     flex: 0 0 auto;
-    border-radius: 7px;
+    border-radius: 9px;
     background: #EDEAF8;
     color: #5A4BB0;
 
-    .lrn-ic { width: 14px; height: 14px; }
+    .lrn-ic { width: 15px; height: 15px; }
+    &.warn { background: #FDF0DD; color: #B45F06; }
 }
-
-.lrn-gsect { flex: 1 1 auto; min-width: 0; }
+.lrn-gpart .lrn-glabel:first-child { margin-top: 0; }
 
 .lrn-gbadge {
     min-width: 20px;
@@ -108,21 +215,186 @@
 
     .lrn-ic { width: 15px; height: 15px; }
 }
-.lrn-gsec.open .lrn-gchev { transform: rotate(180deg); }
-
-.lrn-gsecb {
-    padding: 0 12px 11px;
-    font-size: 12.5px;
-    color: var(--vuf-ink, #1E1B2E);
-    animation: lrn-g-in .16s ease-out;
-
-    &[hidden] { display: none; }
-    p { margin: 0 0 8px; }
-}
 
 @keyframes lrn-g-in {
     from { opacity: 0; transform: translateY(4px); }
     to   { opacity: 1; transform: none; }
+}
+
+// "More about this screen": the words and the mistakes, folded.
+.lrn-gmore {
+    border-top: 1px solid #F1F0F7;
+    padding-top: 8px;
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        list-style: none;
+        font-size: 12.5px;
+        font-weight: 650;
+        color: #5A4BB0;
+        cursor: pointer;
+
+        &::-webkit-details-marker { display: none; }
+        .lrn-ic { width: 14px; height: 14px; transition: transform .16s; }
+        &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; border-radius: 6px; }
+    }
+    &[open] summary .lrn-ic { transform: rotate(90deg); }
+}
+
+// The two links at the foot of the Screen guide card.
+.lrn-gfoot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding-top: 8px;
+    border-top: 1px solid #F1F0F7;
+}
+.lrn-glink {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #5A4BB0;
+    cursor: pointer;
+
+    .lrn-ic { width: 14px; height: 14px; }
+    &:hover, &:focus-visible { border-bottom-color: currentColor; outline: none; }
+}
+
+// An older card (another screen, or not the newest of its kind): one line.
+.lrn-gold {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 2px 4px;
+    font-size: 12px;
+    color: #6B6787;
+
+    .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; color: #8A86A3; }
+    span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+// ------------------------------------------------------- the opening card (S4)
+.lrn-ctx.lrn-open-ctx { padding: 2px 0; border: 0; background: transparent; }
+.lrn-open { display: grid; gap: 12px; }
+.lrn-hello {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    color: #241F52;
+
+    em { font-style: normal; color: #5A4BB0; }
+}
+.lrn-nowstrip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #FDF0DD;
+
+    .lrn-nowic { display: grid; place-items: center; color: #B45F06; flex: 0 0 auto; }
+    .lrn-nowic .lrn-ic { width: 17px; height: 17px; }
+    p {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        font-size: 12.5px;
+        color: #7A3D06;
+    }
+    p b { display: block; font-size: 13px; color: #241F52; }
+    p span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lrn-btn { flex: 0 0 auto; white-space: nowrap; }
+}
+.lrn-bigs { display: grid; gap: 8px; }
+.lrn-big {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #E4E1F2;
+    border-radius: 14px;
+    background: var(--vuf-surface, #fff);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s, background .16s, transform .16s;
+
+    &:hover { border-color: #5A4BB0; background: #F6F4FD; transform: translateY(-1px); }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
+}
+.lrn-bigic {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    background: #EDEAF8;
+    color: #5A4BB0;
+
+    .lrn-ic { width: 17px; height: 17px; }
+}
+.lrn-bigtx {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+
+    b { font-size: 13.5px; font-weight: 700; color: #241F52; }
+    small { font-size: 12px; color: #6B6787; }
+}
+.lrn-biggo { display: grid; place-items: center; color: #B5B1CC; flex: 0 0 auto; }
+.lrn-biggo .lrn-ic { width: 16px; height: 16px; }
+.lrn-oask { display: grid; gap: 6px; }
+.lrn-olabel { font-size: 11.5px; font-weight: 650; color: #8A86A3; }
+.lrn-ochips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lrn-ochip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 5px 11px;
+    border: 1px solid #E4E1F2;
+    border-radius: 999px;
+    background: var(--vuf-surface, #fff);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #241F52;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s, background .16s, color .16s;
+
+    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; color: #8A86A3; }
+    &:hover { border-color: #5A4BB0; background: #EDEAF8; color: #5A4BB0; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
+}
+// The promise, one small grey line under the opening card.
+.lrn-dpromise {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding: 0 2px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #8A86A3;
+
+    .lrn-ic { width: 13px; height: 13px; margin-top: 2px; flex: 0 0 auto; }
 }
 
 .lrn-glabel {
@@ -134,7 +406,7 @@
     color: #6B6787;
 }
 
-// -- 1. This screen -----------------------------------------------------------
+// -- You are here ----------------------------------------------------------------
 .lrn-gpurpose { font-size: 13px; line-height: 1.5; color: #241F52; }
 
 .lrn-gstrip { margin-top: 4px; }
@@ -197,7 +469,7 @@
     &.after { border-color: #5A4BB0; color: #5A4BB0; }
 }
 
-// -- 2. Right now ---------------------------------------------------------------
+// -- Right now ---------------------------------------------------------------
 .lrn-gtodo {
     display: grid;
     gap: 8px;
@@ -282,7 +554,7 @@
     50%      { opacity: .45; }
 }
 
-// -- 3. Fields ------------------------------------------------------------------
+// -- Fields ------------------------------------------------------------------
 .lrn-gfind {
     display: flex;
     align-items: center;
@@ -351,7 +623,7 @@
 }
 .lrn-gnomatch { margin: 4px 0 0; color: #6B6787; &[hidden] { display: none; } }
 
-// -- 4. Tasks -------------------------------------------------------------------
+// -- Show me how --------------------------------------------------------------
 .lrn-gtask {
     padding: 8px 0;
 
@@ -360,7 +632,7 @@
     .lrn-tchips { margin-top: 6px; }
 }
 
-// -- 5. Understand ----------------------------------------------------------------
+// -- the lesson row, the words, the mistakes ---------------------------------
 .lrn-glesson {
     display: flex;
     align-items: center;
@@ -412,69 +684,9 @@
     .lrn-ic { width: 14px; height: 14px; margin-top: 2px; flex: 0 0 auto; color: #D97706; }
 }
 
-// -- 6. Ask -------------------------------------------------------------------------
-.lrn-gask {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 14px 7px;
-    border-bottom: 1px solid #F1F0F7;
-    background: var(--vuf-surface, #fff);
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: #6B6787;
-
-    .lrn-ic { width: 13px; height: 13px; color: #5A4BB0; }
-}
-
-// ------------------------------------------------------------- folded (P3)
-// LEARNREV P3 (S8b): while a conversation is under way the five sections
-// show their titles only, and one quiet link opens them again.
-.lrn-gfolded .lrn-gsecs { gap: 0; }
-.lrn-gshow {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 4px 12px 8px;
-    padding: 4px 2px;
-    border: 0;
-    border-bottom: 1px solid transparent;
-    background: none;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    color: #5A4BB0;
-    cursor: pointer;
-
-    .lrn-ic { width: 13px; height: 13px; }
-    &:hover, &:focus-visible { border-bottom-color: currentColor; outline: none; }
-}
-// The header's "Guide · Component treatment": up to two lines at the docked
-// width (never cut to "Component …"), and the language pill on one line.
-.lrn-drawer.lrn-has-guide {
-    .lrn-dname { min-width: 0; }
-    .lrn-dname b {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        font-size: 13.5px;
-        line-height: 1.25;
-        white-space: normal;
-    }
-    .lrn-langpill { white-space: nowrap; }
-}
-
 // ------------------------------------------------------------- the dock
-// `.lrn-dhead .lrn-hbtn` sets display; match its specificity to hide it.
-.lrn-dhead .lrn-dockbtn { display: none; }
-
+// Docking exists from 1280 px; the More menu offers Dock / Float only there.
 @media (min-width: 1280px) {
-    .lrn-dhead .lrn-dockbtn { display: inline-flex; }
-
     body.lrn-docked {
         --lrn-dock-w: 420px;
 
@@ -706,17 +918,21 @@
 .lrn-lp-ratel { font-size: 11.5px; color: #6B6787; margin-right: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-    .lrn-gsecb, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i { animation: none; }
-    .lrn-gchev, .lrn-i, .lrn-gsec { transition: none; }
+    .lrn-gcard, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip, .lrn-dplace { animation: none; }
+    .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gpill, .lrn-big, .lrn-ochip, .lrn-gmore summary .lrn-ic { transition: none; }
+    .lrn-big:hover { transform: none; }
     body.lrn-docked .lrn-drawer { animation: none; }
 }
-.lrn-still .lrn-gsecb, .lrn-still .lrn-gfcard { animation: none; }
+.lrn-still {
+    .lrn-gcard, .lrn-gfcard, .lrn-dstrip, .lrn-dplace { animation: none; }
+    .lrn-gcard, .lrn-big, .lrn-ochip, .lrn-gpill { transition: none; }
+    .lrn-big:hover { transform: none; }
+}
 
 // ============================================================ LEARNREV P4
-// The lesson played INSIDE the Guide panel (coach/lesson_panel.js). One step,
-// four lines; the panel is the card, so nothing is drawn over the screen but
-// the dim around the real control (engine/spotlight.js PanelSpot).
-.lrn-drawer.lrn-lp-on { --lrn-guide-max: 80%; }
+// The lesson played INSIDE the drawer (coach/lesson_panel.js). One step, four
+// lines; the drawer is the card, so nothing is drawn over the screen but the
+// dim around the real control (engine/spotlight.js PanelSpot).
 
 .lrn-lp {
     display: flex;
@@ -822,7 +1038,8 @@
 // in (journey.js sets lrn-on-library, coach.js lrn-guide-on).
 body.lrn-on-library.lrn-guide-on .lrn-fab { display: none; }
 
-// S3 — a walkthrough running beside the Guide (Tasks section).
+// S3 — a walkthrough running beside the drawer, and (PAYAI CALM P1) a lesson
+// paused behind the chat: the status strip's one row.
 .lrn-gplaying {
     display: flex;
     align-items: center;

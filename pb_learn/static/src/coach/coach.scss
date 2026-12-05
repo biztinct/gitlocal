@@ -125,9 +125,9 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
 
     .lrn-dtitle {
         display: flex;
+        flex: 0 0 auto;
         align-items: center;
         gap: 7px;
-        margin-right: auto;
     }
     .lrn-ic { width: 17px; height: 17px; }
 }
@@ -601,20 +601,14 @@ body.lrn-one-helper .lrn-drawer.lrn-has-chat {
     .lrn-ic { width: 16px; height: 16px; }
 }
 
+/* PAYAI CALM P1 — always the helper's own name; where you are is the place
+   chip beside it (guide.scss). */
 .lrn-dname {
     display: flex;
-    flex-direction: column;
     min-width: 0;
     line-height: 1.25;
 
-    small {
-        overflow: hidden;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--vuf-muted, #6B7280);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
+    b { font-size: 15px; font-weight: 750; color: #241F52; white-space: nowrap; }
 }
 
 @media (max-width: 640px) {
@@ -731,7 +725,6 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
     to   { opacity: 1; transform: none; }
 }
 .lrn-dbody, .lrn-dplace { animation: lrn-xfade 180ms ease-out both; }
-.lrn-dplace { display: block; }
 
 .lrn-cline {
     font-weight: 600;
@@ -879,9 +872,11 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
    Declared LAST so it wins over the older drawer rules above it.
    ========================================================================== */
 
-/* -- header: Explain, language, More, Close -------------------------------- */
+/* -- header: More, Close (PAYAI CALM P1: the Screen guide pill and the place
+   chip are in guide.scss; language and dock / float moved into More) ------ */
 .lrn-dhead .lrn-hbtn {
     display: inline-grid;
+    flex: 0 0 auto;
     place-items: center;
     width: 32px;
     height: 32px;
@@ -890,17 +885,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
 
     .lrn-ic { width: 17px; height: 17px; }
 }
-.lrn-dhead .lrn-langpill {
-    height: 28px;
-    padding: 0 10px;
-    border: 1px solid #E4E1F2;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #5A4BB0;
-}
-.lrn-dhead .lrn-hbtn:focus-visible,
-.lrn-dhead .lrn-langpill:focus-visible {
+.lrn-dhead .lrn-hbtn:focus-visible {
     outline: 2px solid #5A4BB0;
     outline-offset: 2px;
 }
