@@ -1313,6 +1313,287 @@
           margin-left: auto;
         }
       }
+
+      .homeLayout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(255px, 0.88fr);
+        grid-template-areas: "wall side" "team side";
+        gap: 15px;
+        align-items: start;
+      }
+      .homeWall {
+        grid-area: wall;
+        padding: 17px 20px;
+      }
+      .homeTeam {
+        grid-area: team;
+        padding: 15px 20px;
+      }
+      .homeSide {
+        grid-area: side;
+      }
+      .homeWall .compose {
+        margin: 12px 0;
+        padding: 0;
+        border: 0;
+      }
+      .homeWall .compose .foot {
+        border: 0;
+        padding: 0;
+        margin-top: 6px;
+      }
+      .homeWall .post {
+        border: 0;
+        padding: 4px 0 0;
+      }
+      .homeWall .post .bodytext,
+      .homeWall .post h3,
+      .homeWall .praise {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .homeWall .post .bodytext {
+        margin-top: 6px;
+      }
+      .homeWall .postfoot {
+        margin-top: 8px;
+        padding-top: 7px;
+      }
+      .homeWall .praise {
+        padding: 6px 10px;
+        margin-top: 8px;
+      }
+      .homeDates {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px 0;
+        border-block: 1px solid var(--border);
+        margin-bottom: 7px;
+      }
+      .homeDates button {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        text-align: left;
+        border-radius: 9px;
+        min-width: 0;
+      }
+      .homeDates button > span:last-child {
+        min-width: 0;
+      }
+      .homeDates small,
+      .homeDates strong {
+        display: block;
+      }
+      .homeDates strong {
+        font-size: 13px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .serviceIcon {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 36px;
+        border-radius: 10px;
+        flex: none;
+      }
+      .indigo {
+        color: #504096;
+        background: #edeaf8;
+      }
+      .amber {
+        color: #8e4512;
+        background: #fff0cd;
+      }
+      .blue {
+        color: #315296;
+        background: #e5edff;
+      }
+      .slate {
+        color: #4c596d;
+        background: #edf0f4;
+      }
+      .teal {
+        color: #1c625f;
+        background: #def1ee;
+      }
+      .serviceIcon.green {
+        background: var(--mint);
+        color: var(--green);
+      }
+      .homeServices {
+        margin-top: 16px;
+        background: white;
+        padding: 15px 18px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .homeServices h2 {
+        font-size: 17px;
+        scroll-margin-top: 12px;
+        margin-bottom: 10px;
+      }
+      .serviceGrid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .service {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 5px;
+        border-radius: 9px;
+        min-width: 0;
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .service:hover,
+      .homeLayout a:not(.primary):hover {
+        background: var(--soft);
+      }
+      .service strong,
+      .service small {
+        display: block;
+      }
+      .service strong {
+        font-size: 13px;
+      }
+      .service small {
+        line-height: 1.3;
+      }
+      .homeTeam h2,
+      .homeSide h2 {
+        font-size: 18px;
+      }
+      .homeLayout a,
+      .heading a {
+        text-decoration: none;
+      }
+      .homeLayout a.btn:not(.primary),
+      .heading a.btn {
+        color: var(--indigo);
+      }
+      .homeLayout a.primary {
+        color: white;
+      }
+      .teamFaces {
+        display: flex;
+        margin: 6px 0;
+      }
+      .teamFaces .avatar {
+        width: 26px;
+        height: 26px;
+        font-size: 10px;
+        border: 2px solid white;
+        margin-right: -4px;
+      }
+      .approval {
+        padding: 8px 12px;
+        background: #fff3d0;
+        border-radius: 10px;
+        display: grid;
+        justify-items: end;
+        gap: 4px;
+      }
+      .approval .btn {
+        min-height: 28px;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+      .balance {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin: 15px 0;
+      }
+      .balance > span {
+        aspect-ratio: 1;
+        width: 72px;
+        border-radius: 50%;
+        border: 2px solid #bde0c9;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        color: var(--green);
+      }
+      .balance b {
+        font-size: 23px;
+        line-height: 1.1;
+      }
+      .homePay {
+        background: var(--soft);
+      }
+      .homePay h2 {
+        margin: 16px 0 5px;
+      }
+      .homeBack {
+        margin-top: 12px;
+      }
+      .homeBack + .heading {
+        padding-top: 8px;
+      }
+      @media (max-width: 960px) {
+        .serviceGrid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 759px) {
+        .homeLayout {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: "wall" "team" "side";
+        }
+        .homeSide {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .homeSide .panel,
+        .homeWall,
+        .homeTeam,
+        .homeServices {
+          padding: 12px;
+        }
+        .homeSide .balance {
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        .serviceGrid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .homeDates button {
+          padding: 1px;
+        }
+        .service {
+          align-items: flex-start;
+        }
+        .homeLayout .heading {
+          padding: 12px 0;
+        }
+        .homeSide .row {
+          flex-wrap: wrap;
+        }
+        .homeSide a.link {
+          padding: 2px;
+        }
+        .homeDates small {
+          font-size: 11px;
+        }
+        .homeDates .serviceIcon {
+          width: 26px;
+          height: 30px;
+        }
+      }
+      @media (max-width: 350px) {
+        .homeSide,
+        .homeDates {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1348,19 +1629,32 @@
         plus: '<path d="M12 5v14M5 12h14"/>',
         users:
           '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>',
+        user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        receipt:
+          '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M12 17.5v-11"/>',
+        file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+        fileText:
+          '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/>',
         settings:
           '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/>',
         link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
         calendar:
           '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        banknote:
+          '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
         clock:
           '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
         activity:
           '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+        plane:
+          '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
         inbox:
           '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
         home: '<path d="M3 9.2 12 3l9 6.2"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/><path d="M9 21v-6h6v6"/>',
         send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+        calculator:
+          '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
         pencil:
           '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
         smilePlus:
@@ -1369,9 +1663,14 @@
         award:
           '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
         undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+        laptop:
+          '<rect width="18" height="12" x="3" y="4" rx="2"/><path d="M2 20h20"/>',
         arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
         globe:
           '<circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20Z"/><path d="M2 12h20"/>',
+        userCheck:
+          '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
         bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
         megaphone:
           '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
@@ -1379,6 +1678,8 @@
           '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
         coffee:
           '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+        listChecks:
+          '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
         layoutGrid:
           '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
       };
@@ -1578,6 +1879,8 @@
       } catch {
         db = { posts: seed() };
       }
+      let fullWall = false,
+        homeIndex = 0;
       let view = "portal",
         feed = "All",
         inboxFilter = "All",
@@ -1792,7 +2095,7 @@
       function header() {
         document.title =
           {
-            portal: "The wall",
+            portal: fullWall ? "The wall" : "My home",
             inbox: "Community inbox",
             plan: "Publishing calendar",
             studio: "Publishing studio",
@@ -1859,6 +2162,8 @@
       function nav(v) {
         closeDrawer();
         view = v;
+        fullWall = false;
+        homeIndex = 0;
         thread = replyTo = picker = "";
         render();
         window.scrollTo(0, 0);
@@ -1866,7 +2171,10 @@
       function render() {
         publishDue();
         header();
-        if (view === "portal") portal();
+        if (view === "portal") {
+          if (fullWall) portal();
+          else home();
+        }
         if (view === "inbox") inbox();
         if (view === "plan") plan();
         if (view === "studio") studio();
@@ -1936,6 +2244,9 @@
           .filter((p) => feed === "All" || p.type === feed)
           .sort((a, b) => b.activity - a.activity);
         main.innerHTML =
+          '<div class="homeBack">' +
+          btn("nav", "Back to My home", "back", "link", "portal") +
+          "</div>" +
           heading(
             "My home",
             "The wall",
@@ -1967,18 +2278,8 @@
               ic("chevron") +
               "</button>"
             : "") +
-          '<section class="card compose" aria-label="Write on the wall"><div class="row">' +
-          avatar(people[0]) +
-          '<button class="prompt" data-a="compose" data-id="Update">What would you like to share, Alex?</button></div><div class="foot">' +
-          btn("compose", "Write a post", "pencil", "action", "Update") +
-          btn(
-            "compose",
-            "Give appreciation",
-            "award",
-            "action",
-            "Appreciation",
-          ) +
-          '</div></section><div class="toolbar section"><h2>Wall feed</h2></div>' +
+          composer() +
+          '<div class="toolbar section"><h2>Wall feed</h2></div>' +
           filterBar(
             "feed",
             [
@@ -2023,6 +2324,271 @@
           ) +
           "</section></aside></div>";
       }
+      const homeServices = [
+        ["Profile", "Details and changes", "user", "indigo", "/my/profile"],
+        [
+          "Documents",
+          "Certificates, IDs and permits",
+          "file",
+          "amber",
+          "/my/documents",
+        ],
+        [
+          "Tax Sheet",
+          "Your tax, period by period",
+          "calculator",
+          "slate",
+          "/my/taxsheet",
+        ],
+        [
+          "My Things",
+          "Laptop, phone and accounts",
+          "laptop",
+          "blue",
+          "/my/assets",
+        ],
+        [
+          "My requests",
+          "Track what you’ve asked for",
+          "listChecks",
+          "teal",
+          "/my/requests",
+        ],
+        [
+          "Expenses",
+          "Claim back what you paid",
+          "receipt",
+          "green",
+          "/my/expenses",
+        ],
+        [
+          "My details",
+          "Family, ID papers and bank account",
+          "userCheck",
+          "indigo",
+          "/my/details",
+        ],
+        [
+          "Certificates",
+          "Employment and salary certificates",
+          "fileText",
+          "blue",
+          "/my/certificates",
+        ],
+        [
+          "Tax details",
+          "Your tax number and choices",
+          "shield",
+          "green",
+          "/my/tax",
+        ],
+        [
+          "Tax certificates",
+          "Your year-end tax certificates",
+          "fileText",
+          "indigo",
+          "/my/tax-certificates",
+        ],
+      ];
+      const timeServices = [
+        [
+          "Clock in / out",
+          "Start and end your day",
+          "clock",
+          "green",
+          "/my/work/clock",
+        ],
+        [
+          "My Schedule",
+          "This week and next",
+          "calendar",
+          "indigo",
+          "/my/work/schedule",
+        ],
+        [
+          "My Timesheet",
+          "Scheduled and worked hours",
+          "clock",
+          "blue",
+          "/my/work/timesheet",
+        ],
+        [
+          "Project time",
+          "Your hours by project",
+          "listChecks",
+          "indigo",
+          "/my/project-time",
+        ],
+        [
+          "My Overtime",
+          "Recorded and approved hours",
+          "clock",
+          "amber",
+          "/my/work/overtime",
+        ],
+        [
+          "Public holidays",
+          "Upcoming non-working days",
+          "sun",
+          "teal",
+          "/my/holidays",
+        ],
+        [
+          "Business trips",
+          "Request a trip and follow its status",
+          "plane",
+          "teal",
+          "/my/trips",
+        ],
+      ];
+      function portalHref(path) {
+        return location.protocol === "file:"
+          ? "https://payobook.com" + path
+          : path;
+      }
+      function portalLink(path, label, cls = "link") {
+        return (
+          '<a class="' +
+          cls +
+          '" href="' +
+          portalHref(path) +
+          '" target="_blank" rel="noopener">' +
+          E(label) +
+          '<span class="sr"> (opens the live portal in a new tab)</span></a>'
+        );
+      }
+      function shortcuts(id, title, items) {
+        return (
+          '<section class="homeServices" aria-labelledby="' +
+          id +
+          '"><h2 tabindex="-1" id="' +
+          id +
+          '">' +
+          title +
+          '</h2><div class="serviceGrid">' +
+          items
+            .map(
+              ([name, desc, icon, tone, path]) =>
+                '<a class="service" href="' +
+                portalHref(path) +
+                '" target="_blank" rel="noopener"><span class="serviceIcon ' +
+                tone +
+                '">' +
+                ic(icon) +
+                "</span><span><strong>" +
+                E(name) +
+                "</strong><small>" +
+                E(desc) +
+                '</small><span class="sr"> Opens the live portal in a new tab.</span></span></a>',
+            )
+            .join("") +
+          "</div></section>"
+        );
+      }
+      function composer() {
+        return (
+          '<section class="card compose" aria-label="Write on the wall"><div class="row">' +
+          avatar(people[0]) +
+          '<button class="prompt" data-a="compose" data-id="Update">What would you like to share, Alex?</button></div><div class="foot">' +
+          btn("compose", "Write a post", "pencil", "action", "Update") +
+          btn(
+            "compose",
+            "Give appreciation",
+            "award",
+            "action",
+            "Appreciation",
+          ) +
+          "</div></section>"
+        );
+      }
+      function homePreview() {
+        const posts = portalPosts()
+            .sort((a, b) => b.activity - a.activity)
+            .slice(0, 3),
+          dates = upcoming(),
+          event = dates.find((p) => p.type === "Event"),
+          reminder = dates.find((p) => p.type === "Reminder");
+        homeIndex = Math.min(homeIndex, Math.max(0, posts.length - 1));
+        const p = posts[homeIndex];
+        return (
+          '<section class="card homeWall"><div class="row between wraprow"><div><div class="eyebrow">Together at work</div><h2>Company wall</h2></div>' +
+          btn("wall", "Open full wall", "arrowUpRight", "btn") +
+          "</div>" +
+          composer() +
+          '<div class="homeDates">' +
+          [event, reminder]
+            .filter(Boolean)
+            .map(
+              (p) =>
+                '<button data-a="detail" data-id="' +
+                E(p.id) +
+                '"><span class="serviceIcon ' +
+                (p.type === "Event" ? "indigo" : "amber") +
+                '">' +
+                ic(typeIcons[p.type]) +
+                "</span><span><small>" +
+                E(p.type + " · " + shortDate(p.date)) +
+                "</small><strong>" +
+                E(p.title) +
+                "</strong></span></button>",
+            )
+            .join("") +
+          "</div>" +
+          (p
+            ? '<div class="row between"><span class="label">Recent conversations</span><div class="row"><small>' +
+              (homeIndex + 1) +
+              " of " +
+              posts.length +
+              "</small>" +
+              iconButton(
+                "cycle",
+                "Previous conversation",
+                "chevronLeft",
+                "-1",
+              ) +
+              iconButton("cycle", "Next conversation", "chevron", "1") +
+              "</div></div>" +
+              postCard(p, false, true)
+            : empty(
+                "Start the conversation",
+                "Share an update or thank a colleague above.",
+              )) +
+          "</section>"
+        );
+      }
+      function home() {
+        main.innerHTML =
+          heading(
+            "My portal",
+            "My home",
+            "Your conversations, team and everyday shortcuts.",
+            '<div class="row wraprow"><a class="btn" href="#my-shortcuts">' +
+              ic("layoutGrid") +
+              'My shortcuts</a><a class="btn" href="#time-shortcuts">' +
+              ic("clock") +
+              "Time</a></div>",
+          ) +
+          '<div class="homeLayout">' +
+          homePreview() +
+          '<section class="card homeTeam"><div class="row between"><h2>My Team</h2>' +
+          portalLink("/my/team", "Open my team") +
+          '</div><div class="row between wraprow"><div><div class="teamFaces">' +
+          [people[1], people[2], people[3]].map(avatar).join("") +
+          '</div><strong>3 people report to you</strong></div><div class="approval"><strong>1 approval waiting for you</strong>' +
+          portalLink("/my/team/approvals", "Review approvals", "btn primary") +
+          '</div></div></section><aside class="homeSide stack"><section class="card panel"><div class="eyebrow">' +
+          ic("sun") +
+          ' Time off</div><h2>Leave balance</h2><div class="balance"><span><b>39</b><small>days left</small></span><small>None taken yet<br>1 request waiting</small></div>' +
+          portalLink("/my/work/leave", "Request time off", "btn") +
+          '</section><section class="card panel homePay"><div class="row between"><span class="eyebrow">' +
+          ic("banknote") +
+          " Pay</span>" +
+          portalLink("/my/payslips", "All payslips") +
+          '</div><h2>No payslips yet</h2><p class="muted">Your first payslip appears here once payroll runs.</p></section></aside></div>' +
+          shortcuts("my-shortcuts", "My shortcuts", homeServices) +
+          shortcuts("time-shortcuts", "Time", timeServices);
+      }
+
       function monthGrid() {
         const y = calendarMonth.getFullYear(),
           m = calendarMonth.getMonth(),
@@ -2136,8 +2702,8 @@
       function calendarBody() {
         return monthGrid() + '<div class="todayline">' + dayList() + "</div>";
       }
-      function postCard(p, expanded = false) {
-        const isOpen = expanded || thread === p.id,
+      function postCard(p, expanded = false, compact = false) {
+        const isOpen = !compact && (expanded || thread === p.id),
           replies = p.comments.length;
         const title =
           p.type === "Appreciation" ? "Thank you, " + p.recipient : p.title;
@@ -3066,6 +3632,7 @@
           });
           db.posts.unshift(p);
           save();
+          homeIndex = 0;
           feed = "All";
           closeDrawer();
           render();
@@ -3131,6 +3698,19 @@
             calendarDay = "";
             nav(id);
             break;
+          case "wall":
+            fullWall = true;
+            thread = picker = replyTo = "";
+            render();
+            window.scrollTo(0, 0);
+            break;
+          case "cycle": {
+            const count = Math.min(3, portalPosts().length);
+            if (count) homeIndex = (homeIndex + Number(id) + count) % count;
+            thread = picker = replyTo = "";
+            render();
+            break;
+          }
           case "compose":
             showComposer(id);
             break;
@@ -3195,6 +3775,12 @@
             break;
           }
           case "thread":
+            if (view === "portal" && !fullWall && !drawer.open) {
+              replyTo = "";
+              openDetail(id);
+              drawer.querySelector("textarea")?.focus();
+              break;
+            }
             thread =
               thread === id && view === "portal" && !drawer.open ? "" : id;
             replyTo = "";
