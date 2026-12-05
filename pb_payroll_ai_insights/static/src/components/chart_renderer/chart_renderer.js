@@ -235,6 +235,7 @@ class ChartDetail extends Component {
             await rpc("/web/dataset/call_kw", { model: "payroll.ai.dashboard",
                 method: "rpc_add_widget", args: [this.config, this.title], kwargs: {} }, { silent: true });
             this.view.pinned = true;
+            this.env.bus.trigger("payai:chart-pinned");
         } catch {
             this.view.error = _t("Could not pin this chart. Try again.");
         } finally {

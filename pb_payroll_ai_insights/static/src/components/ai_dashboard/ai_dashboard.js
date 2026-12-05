@@ -2,7 +2,7 @@
 
 import { Component, useState, useRef, onMounted, onWillUnmount, useEffect } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { ChartRenderer } from "../chart_renderer/chart_renderer";
@@ -32,6 +32,7 @@ export class AiDashboard extends Component {
             isCopilotLoading: false,
         });
 
+        useBus(this.env.bus, "payai:chart-pinned", () => this._loadDashboard());
         onMounted(() => this._loadDashboard());
         useEffect((container) => {
             if (container) {
@@ -61,6 +62,7 @@ export class AiDashboard extends Component {
         // Initialize Gridstack
         this.grid = GridStack.init({
             column: 12,
+            columnOpts: { breakpoints: [{ w: 640, c: 1 }] },
             cellHeight: 80,
             margin: 10,
             animate: true,
@@ -97,7 +99,8 @@ export class AiDashboard extends Component {
     }
 
     async _savePositions() {
-        if (!this.grid) return;
+        // Narrow screens stack charts for reading. Keep the desktop layout on the server.
+        if (!this.grid || this.grid.getColumn() === 1) return;
 
         const items = this.grid.getGridItems();
         const positions = [];
