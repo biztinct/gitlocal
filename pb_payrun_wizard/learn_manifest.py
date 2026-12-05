@@ -68,6 +68,44 @@ MANIFESTS = {
                           "đã tính giữ chương trình lương mà nó đã được tính theo.",
                 },
                 'anchor': 'pw-scheme',
+                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
+                'plain': {
+                    'en': "First choose which group of staff you want to pay. In Payobook each group is "
+                          "called a payroll scheme.\n\nA scheme holds the rules for that group: who is "
+                          "in it, how their pay is worked out, and what money they are paid in (for "
+                          "example đồng or dollars). When you choose a scheme, the system makes payslips "
+                          "for the people in that group only. If your company has just one scheme, it is "
+                          "chosen for you.",
+                    'vi': "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi "
+                          "nhóm được gọi là một chương trình lương.\n\nMột chương trình lương chứa các "
+                          "quy tắc cho nhóm đó: ai thuộc nhóm, lương của họ được tính thế nào, và họ "
+                          "được trả bằng loại tiền nào (ví dụ đồng hay đô la). Khi bạn chọn một chương "
+                          "trình lương, hệ thống chỉ tạo phiếu lương cho những người trong nhóm đó. Nếu "
+                          "công ty bạn chỉ có một chương trình lương, hệ thống chọn sẵn cho bạn.",
+                },
+                'example': {
+                    'en': "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. "
+                          "\"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office "
+                          "for December, choose Vietnam office staff. Afterwards, do the same again for "
+                          "Singapore sales.",
+                    'vi': "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được "
+                          "trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả "
+                          "lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. "
+                          "Sau đó, làm lại như vậy cho Kinh doanh Singapore.",
+                },
+                'example_short': {
+                    'en': "Vietnam office staff, the group you are paying this time.",
+                    'vi': "Nhân viên văn phòng Việt Nam, nhóm bạn trả lương lần này.",
+                },
+                'note_kind': 'mistake',
+                'note': {
+                    'en': "Check you chose the right group before you go on. After the pay has been "
+                          "worked out, you cannot change the scheme. You would have to start a new pay "
+                          "run.",
+                    'vi': "Hãy kiểm tra bạn đã chọn đúng nhóm trước khi đi tiếp. Sau khi lương đã được "
+                          "tính, bạn không đổi được chương trình lương nữa. Bạn sẽ phải bắt đầu một đợt "
+                          "lương mới.",
+                },
             },
             {
                 'key': 'batch_name', 'field': 'name',
@@ -88,6 +126,35 @@ MANIFESTS = {
                     'vi': "Chỉ tên mọi người đọc thay đổi; không có gì được tính lại.",
                 },
                 'anchor': 'pw-scope',
+                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
+                'plain': {
+                    'en': "This is the name of the pay run. People will see this name on the Pay runs "
+                          "board, and the person who checks payroll will see it too.\n\nThe system "
+                          "writes a name for you, using the group of staff and the month. You can change "
+                          "it if you want.",
+                    'vi': "Đây là tên của đợt lương. Mọi người sẽ thấy tên này trên bảng Các đợt lương, "
+                          "và người kiểm tra lương cũng sẽ thấy nó.\n\nHệ thống viết sẵn một cái tên cho "
+                          "bạn, dựa trên nhóm nhân viên và tháng. Bạn có thể đổi nếu muốn.",
+                },
+                'example': {
+                    'en': "The system writes \"Vietnam office staff · December 2026\". This month you "
+                          "are also paying a bonus separately. For that second pay run, change the name "
+                          "to \"Vietnam office staff · December 2026 bonus\", so nobody mixes the two up.",
+                    'vi': "Hệ thống viết \"Nhân viên văn phòng Việt Nam · Tháng 12 năm 2026\". Tháng này "
+                          "bạn còn trả một khoản thưởng riêng. Với đợt lương thứ hai đó, hãy đổi tên "
+                          "thành \"Nhân viên văn phòng Việt Nam · Thưởng tháng 12 năm 2026\", để không "
+                          "ai nhầm hai đợt với nhau.",
+                },
+                'example_short': {
+                    'en': "Vietnam office staff · December 2026, the name the system writes for you.",
+                    'vi': "Nhân viên văn phòng Việt Nam · Tháng 12 năm 2026, tên hệ thống viết sẵn cho "
+                          "bạn.",
+                },
+                'note_kind': 'know',
+                'note': {
+                    'en': "The name is only a label. Changing it does not change anyone's pay.",
+                    'vi': "Tên chỉ là một cái nhãn. Đổi tên không làm thay đổi lương của ai cả.",
+                },
             },
             {
                 'key': 'date_from', 'field': 'date_start',
@@ -112,6 +179,38 @@ MANIFESTS = {
                           "khi tính: đợt lương đã tính giữ nguyên ngày của nó.",
                 },
                 'anchor': 'pw-scope',
+                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
+                'plain': {
+                    'en': "The first day you are paying staff for. Most companies pay for a whole "
+                          "calendar month, so this is the 1st of the month.\n\nSome companies count the "
+                          "month differently, for example from the 26th of one month to the 25th of the "
+                          "next. Then this is the 26th. The system fills it in for you.",
+                    'vi': "Ngày đầu tiên mà bạn trả lương cho nhân viên. Hầu hết các công ty trả lương "
+                          "theo trọn một tháng dương lịch, nên đây là ngày mùng 1 của tháng.\n\nMột số "
+                          "công ty tính tháng theo cách khác, ví dụ từ ngày 26 tháng này đến ngày 25 "
+                          "tháng sau. Khi đó, đây là ngày 26. Hệ thống điền sẵn cho bạn.",
+                },
+                'example': {
+                    'en': "You are paying December. From is 1 December 2026. If your company counts from "
+                          "the 26th, From is 26 November 2026.",
+                    'vi': "Bạn đang trả lương tháng 12. Từ là ngày 1/12/2026. Nếu công ty bạn tính từ "
+                          "ngày 26, Từ là ngày 26/11/2026.",
+                },
+                'example_short': {
+                    'en': "1 Dec 2026, the first day you are paying for.",
+                    'vi': "Ngày 1/12/2026, ngày đầu tiên của kỳ bạn trả lương.",
+                },
+                'fill': '2026-12-01',
+                'note_kind': 'mistake',
+                'note': {
+                    'en': "Check this date before the pay is worked out, because you cannot change it "
+                          "afterwards. If the date is wrong, staff are paid for the wrong days. For "
+                          "example, a person who started in the middle of the month could be paid for "
+                          "days before they joined.",
+                    'vi': "Hãy kiểm tra ngày này trước khi tính lương, vì sau đó bạn không đổi được nữa. "
+                          "Nếu ngày bị sai, nhân viên sẽ được trả lương cho sai ngày. Ví dụ, một người "
+                          "bắt đầu đi làm giữa tháng có thể được trả cả những ngày trước khi họ vào làm.",
+                },
             },
             {
                 'key': 'date_to', 'field': 'date_end',
@@ -137,6 +236,37 @@ MANIFESTS = {
                           "lương được tính vào. Hãy đặt trước khi tính.",
                 },
                 'anchor': 'pw-scope',
+                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
+                'plain': {
+                    'en': "The last day you are paying staff for. For a whole calendar month this is the "
+                          "last day of the month.\n\nThis date also tells the system which month the pay "
+                          "run belongs to. That is how it knows to show it under December and not "
+                          "November.",
+                    'vi': "Ngày cuối cùng mà bạn trả lương cho nhân viên. Với trọn một tháng dương lịch, "
+                          "đây là ngày cuối cùng của tháng.\n\nNgày này còn cho hệ thống biết đợt lương "
+                          "thuộc về tháng nào. Nhờ vậy hệ thống biết phải xếp nó vào tháng 12 chứ không "
+                          "phải tháng 11.",
+                },
+                'example': {
+                    'en': "You are paying December. To is 31 December 2026. If your company counts from "
+                          "the 26th to the 25th, To is 25 December 2026, and the pay run still counts as "
+                          "December.",
+                    'vi': "Bạn đang trả lương tháng 12. Đến là ngày 31/12/2026. Nếu công ty bạn tính từ "
+                          "ngày 26 đến ngày 25, Đến là ngày 25/12/2026, và đợt lương vẫn được tính là "
+                          "tháng 12.",
+                },
+                'example_short': {
+                    'en': "31 Dec 2026, the last day you are paying for.",
+                    'vi': "Ngày 31/12/2026, ngày cuối cùng của kỳ bạn trả lương.",
+                },
+                'fill': '2026-12-31',
+                'note_kind': 'mistake',
+                'note': {
+                    'en': "Do not leave last month's date here. The pay run would then be shown under "
+                          "the wrong month, and people looking for December's pay would not find it.",
+                    'vi': "Đừng để nguyên ngày của tháng trước ở đây. Khi đó đợt lương sẽ bị xếp vào sai "
+                          "tháng, và những ai tìm lương tháng 12 sẽ không thấy nó.",
+                },
             },
             {
                 'key': 'pay_data_mode', 'derived': True,
@@ -169,6 +299,56 @@ MANIFESTS = {
                           "lại tệp.",
                 },
                 'anchor': 'pw-paymode',
+                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
+                'plain': {
+                    'en': "You have added a spreadsheet with pay figures for this month. The system now "
+                          "asks one question: should it remember these figures for next month too, or "
+                          "use them this month only?\n\nThis matters because some figures stay the same "
+                          "every month, such as a person's wage, and some happen once, such as a bonus.",
+                    'vi': "Bạn đã thêm một bảng tính có các số liệu lương của tháng này. Giờ hệ thống "
+                          "hỏi bạn một câu: nó nên ghi nhớ các số liệu này cho cả tháng sau, hay chỉ "
+                          "dùng chúng cho tháng này thôi?\n\nĐiều này quan trọng vì có những số liệu "
+                          "tháng nào cũng giữ nguyên, như lương của một người, và có những số liệu chỉ "
+                          "có một lần, như một khoản thưởng.",
+                },
+                'example': {
+                    'en': "An's wage goes up from 15,000,000 ₫ to 16,000,000 ₫ in December, and it stays "
+                          "at 16,000,000 ₫ from now on. Choose Update Payobook. The system saves the new "
+                          "wage, and January uses it too. But if the spreadsheet only has a December "
+                          "bonus that will not be paid again, choose This run only.",
+                    'vi': "Lương của An tăng từ 15.000.000 ₫ lên 16.000.000 ₫ vào tháng 12, và giữ ở mức "
+                          "16.000.000 ₫ từ nay về sau. Hãy chọn Cập nhật Payobook. Hệ thống lưu mức "
+                          "lương mới, và tháng 1 cũng dùng mức đó. Nhưng nếu bảng tính chỉ có một khoản "
+                          "thưởng tháng 12 sẽ không trả lại nữa, hãy chọn Chỉ đợt này.",
+                },
+                'example_short': {
+                    'en': "Update Payobook for a pay rise that stays; This run only for a one-off bonus.",
+                    'vi': "Cập nhật Payobook cho một lần tăng lương lâu dài; Chỉ đợt này cho một khoản "
+                          "thưởng một lần.",
+                },
+                'values_when': {
+                    'update': {
+                        'en': "Use the figures this month and remember them. They are saved on each person's "
+                              "record, so next month starts with them.",
+                        'vi': "Dùng các số liệu cho tháng này và ghi nhớ chúng. Chúng được lưu vào hồ sơ của "
+                              "từng người, nên tháng sau bắt đầu với chúng.",
+                    },
+                    'once': {
+                        'en': "Use the figures this month and then forget them. Nothing is saved on anyone's "
+                              "record.",
+                        'vi': "Dùng các số liệu cho tháng này rồi bỏ đi. Không có gì được lưu vào hồ sơ của "
+                              "ai.",
+                    },
+                },
+                'note_kind': 'mistake',
+                'note': {
+                    'en': "Choosing This run only for a pay rise. Next month the system would go back to "
+                          "the old wage. If you chose wrongly, add the spreadsheet again and choose the "
+                          "other answer.",
+                    'vi': "Chọn Chỉ đợt này cho một lần tăng lương. Tháng sau hệ thống sẽ quay lại mức "
+                          "lương cũ. Nếu bạn đã chọn nhầm, hãy thêm lại bảng tính và chọn câu trả lời "
+                          "kia.",
+                },
             },
             {
                 'key': 'coverage', 'derived': True,
@@ -187,6 +367,32 @@ MANIFESTS = {
                           "động chạy lương không có họ.",
                 },
                 'anchor': 'pw-coverage',
+                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
+                'plain': {
+                    'en': "This tells you whether your spreadsheet has everyone in it. It compares the "
+                          "people being paid in this pay run with the names in your spreadsheet.\n\nIf "
+                          "someone is being paid but is not in the spreadsheet, the system shows you "
+                          "their name, with a button to add them.",
+                    'vi': "Phần này cho bạn biết bảng tính của bạn đã có đủ mọi người chưa. Nó so sánh "
+                          "những người được trả lương trong đợt lương này với các tên trong bảng tính "
+                          "của bạn.\n\nNếu có ai đó được trả lương nhưng không có trong bảng tính, hệ "
+                          "thống sẽ hiện tên họ, kèm một nút để thêm họ.",
+                },
+                'example': {
+                    'en': "48 people are being paid. Your spreadsheet has 45 names. Coverage shows 45 of "
+                          "48, and lists the 3 people who are missing. You can add them to the "
+                          "spreadsheet. Or, if you left them out on purpose, you can go on.",
+                    'vi': "Có 48 người được trả lương. Bảng tính của bạn có 45 tên. Mức bao phủ hiển thị "
+                          "45 trên 48, và liệt kê 3 người bị thiếu. Bạn có thể thêm họ vào bảng tính. "
+                          "Hoặc, nếu bạn cố ý để họ ra ngoài, bạn có thể đi tiếp.",
+                },
+                'note_kind': 'know',
+                'note': {
+                    'en': "Stop and decide here. If you go on, the system has no figures for those "
+                          "people this month.",
+                    'vi': "Hãy dừng lại và quyết định ở đây. Nếu bạn đi tiếp, hệ thống sẽ không có số "
+                          "liệu của những người đó trong tháng này.",
+                },
             },
             {
                 'key': 'need_review', 'derived': True,
@@ -207,6 +413,36 @@ MANIFESTS = {
                     'vi': "Chỉ xem. Mức thay đổi được đặt trong cài đặt bảng lương.",
                 },
                 'anchor': 'pw-pills',
+                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
+                'plain': {
+                    'en': "After the system works out everyone's pay, it checks for anything surprising, "
+                          "and shows you those payslips so you can look at them.\n\nIt finds a payslip "
+                          "surprising for one of two reasons. Either the person would receive nothing at "
+                          "all, or less than nothing. Or their pay is very different from last month: "
+                          "more than 30% higher or lower. (Your company can change the 30% in the "
+                          "payroll settings.)",
+                    'vi': "Sau khi hệ thống tính xong lương của mọi người, nó kiểm tra xem có gì bất "
+                          "thường không, và cho bạn xem những phiếu lương đó để bạn xem lại.\n\nHệ thống "
+                          "thấy một phiếu lương là bất thường vì một trong hai lý do. Hoặc người đó sẽ "
+                          "không nhận được đồng nào, thậm chí bị âm. Hoặc lương của họ khác rất nhiều so "
+                          "với tháng trước: cao hơn hoặc thấp hơn quá 30%. (Công ty bạn có thể đổi mức "
+                          "30% này trong cài đặt bảng lương.)",
+                },
+                'example': {
+                    'en': "Bình received 10,000,000 ₫ in November and 15,000,000 ₫ in December. That is "
+                          "half as much again, so the system shows you Bình's payslip. You open it and "
+                          "see a year-end bonus. That explains it, so you go on.",
+                    'vi': "Bình nhận 10.000.000 ₫ vào tháng 11 và 15.000.000 ₫ vào tháng 12. Tức là tăng "
+                          "thêm một nửa, nên hệ thống cho bạn xem phiếu lương của Bình. Bạn mở ra và "
+                          "thấy một khoản thưởng cuối năm. Vậy là có lý do, nên bạn đi tiếp.",
+                },
+                'note_kind': 'know',
+                'note': {
+                    'en': "This is not an error message. Most of the time the payslip is correct. The "
+                          "system is only asking: do you know why this changed?",
+                    'vi': "Đây không phải là thông báo lỗi. Phần lớn trường hợp, phiếu lương vẫn đúng. "
+                          "Hệ thống chỉ hỏi: bạn có biết vì sao nó thay đổi không?",
+                },
             },
         ],
         'actions': [
