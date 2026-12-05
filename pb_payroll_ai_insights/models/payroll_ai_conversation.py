@@ -46,13 +46,16 @@ rule) rather than only in a report:
 """
 
 from odoo import models, fields, api, _
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError
 import json
 import logging
 import re
 
 from .ai_redaction import _PERSON_RE
 from .payroll_ai_consent import VOICE_FLAG, flag_on
+
+# Advisory-lock namespace for "one first conversation per person".
+_SESSION_LOCK = 0x50414941  # 'PAIA'
 
 _logger = logging.getLogger(__name__)
 
@@ -168,18 +171,47 @@ class PayrollAIConversation(models.Model):
     def get_or_create_session(self, user_id=None):
         """Get active session for user or create new one."""
         user_id = user_id or self.env.user.id
-        session = self.search([
+        session = self._active_session(user_id)
+        if session:
+            return session
+
+        # First conversation for this person. The helper asks for its status
+        # and its history at the same moment, and each request used to make
+        # its own conversation: the markers went to one, a reload read the
+        # other (empty) one, and the person's earlier answers were gone.
+        # One creator at a time per person:
+        self.env.cr.execute(
+            "SELECT pg_advisory_xact_lock(%s, %s)", (_SESSION_LOCK, int(user_id)))
+        # The lock is held until the winner commits, but this transaction's
+        # snapshot (REPEATABLE READ) predates that commit and cannot see the
+        # winner's row. Look with a fresh cursor; if a conversation is there,
+        # have the request retried — the retry finds it in the search above.
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                "SELECT 1 FROM payroll_ai_conversation "
+                "WHERE user_id = %s AND state = 'active' LIMIT 1", (int(user_id),))
+            taken = cr.fetchone()
+        if taken and not self._active_session(user_id):
+            raise ConcurrencyError("PayAI conversation created concurrently")
+        return self.create({
+            'name': _('PayAI Chat'),
+            'user_id': user_id,
+        })
+
+    @api.model
+    def _active_session(self, user_id):
+        """The person's active conversation. Where an earlier race left two
+        (see `get_or_create_session`), the one that holds messages wins over
+        its empty twin, so the answers already given come back."""
+        sessions = self.search([
             ('user_id', '=', user_id),
             ('state', '=', 'active'),
-        ], limit=1, order='create_date desc')
-
-        if not session:
-            session = self.create({
-                'name': _('PayAI Chat'),
-                'user_id': user_id,
-            })
-
-        return session
+        ], limit=5, order='create_date desc, id desc')
+        if len(sessions) > 1:
+            for session in sessions:
+                if session.message_ids:
+                    return session
+        return sessions[:1]
 
     def add_message(self, role, content, chart_config=None, insights=None, intent=None,
                     card=None):

@@ -16,3 +16,5 @@ from . import test_onechat_voice
 # WDGAP QF1 — alerts per company, one per thing, Home reader.
 from . import test_wdgap_qf1_pulse
 from . import test_location_headcount
+# PAYAI CALM close-out — one conversation per person (no twin on first open).
+from . import test_one_session
