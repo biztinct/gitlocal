@@ -40,8 +40,8 @@ msgstr "AI"
 msgid "AI Chat Avatar"
 msgstr "Hình đại diện trò chuyện AI"
 
-#. odoo-javascript
 #. module: pb_payroll_ai_insights
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__purpose__insights
 #: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
 msgid "AI Insights"
@@ -418,8 +418,8 @@ msgstr "Độ lệch %"
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
-#. odoo-javascript
 #. module: pb_payroll_ai_insights
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__purpose__doc_ocr
 #: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
 msgid "Document OCR"
