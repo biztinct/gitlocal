@@ -72,3 +72,57 @@ export class PbNoticeNav extends Interaction {
 
 registry.category("public.interactions").add("pb_me_portal_comm.notice_rows", PbNoticeRows);
 registry.category("public.interactions").add("pb_me_portal_comm.notice_nav", PbNoticeNav);
+
+// Standalone home cards have different heights (for example when GPS details open).
+// Keep the server-rendered cards and their focus intact as their positions change.
+class HomeCards extends Interaction {
+    static selector = ".pbme-home .pbme-social:not(:has(.pbme-b-notices))";
+
+    start() {
+        this.cards = [...this.el.querySelectorAll(".pbme-social-main > .pbme-b, .pbme-social-side > .pbme-b")];
+        this.observer = new ResizeObserver(() => {
+            cancelAnimationFrame(this.frame);
+            this.frame = requestAnimationFrame(() => this.arrange());
+        });
+        this.observer.observe(this.el);
+        for (const card of this.cards) this.observer.observe(card);
+        this.arrange();
+    }
+
+    arrange() {
+        const cards = this.cards.filter(card => card.getClientRects().length);
+        if (!cards.length) return;
+        const width = this.el.clientWidth;
+        // Each column needs room for the seven-day schedule and the clock action.
+        const columns = Math.min(cards.length, width >= 1060 ? 3 : width >= 690 ? 2 : 1);
+        if (columns !== this.columns) {
+            this.columns = columns;
+            this.el.dataset.pbmeColumns = columns;
+            for (const card of this.cards) {
+                card.style.removeProperty("grid-column");
+                card.style.removeProperty("grid-row");
+            }
+        }
+        if (columns === 1) return;
+        const heights = cards.map(card => Math.ceil(card.getBoundingClientRect().height / 4));
+        const nextRow = Array(columns).fill(1);
+        cards.forEach((card, index) => {
+            const column = nextRow.indexOf(Math.min(...nextRow));
+            card.style.gridColumn = String(column + 1);
+            card.style.gridRow = nextRow[column] + " / span " + heights[index];
+            nextRow[column] += heights[index] + 4;
+        });
+    }
+
+    destroy() {
+        this.observer.disconnect();
+        cancelAnimationFrame(this.frame);
+        delete this.el.dataset.pbmeColumns;
+        for (const card of this.cards) {
+            card.style.removeProperty("grid-column");
+            card.style.removeProperty("grid-row");
+        }
+    }
+}
+
+registry.category("public.interactions").add("pb_me_portal_comm.home_cards", HomeCards);

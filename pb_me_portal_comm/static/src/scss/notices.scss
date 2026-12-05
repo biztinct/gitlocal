@@ -253,3 +253,15 @@
     .pbnb-social { padding: 0 16px 16px; }
     .pbnb-composer .pbme-btn { width: 100%; min-height: 44px; }
 }
+
+.pbme-home .pbme-social[data-pbme-columns] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    .pbme-social-main, .pbme-social-side { display: contents; }
+    .pbme-b { width: 100%; grid-column: auto; grid-row: auto; align-self: start; }
+    &[data-pbme-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    &[data-pbme-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    &:not([data-pbme-columns="1"]) { grid-auto-rows: 4px; row-gap: 0; }
+    &[data-pbme-columns="1"] .pbme-b-week { order: -1; }
+}
