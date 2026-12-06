@@ -41,6 +41,7 @@ MANIFESTS = {
         'fields': [
             {
                 'key': 'timeline', 'derived': True,
+                'info': False,
                 'column': {'en': "Timeline", 'vi': "Dòng thời gian"},
                 'from': _JS + ':lenses',
                 'how': {
@@ -108,6 +109,8 @@ MANIFESTS = {
             },
             {
                 'key': 'week_grid', 'derived': True,
+                'labels': [{'en': 'Hours grid', 'vi': 'Hours grid'}],
+                'info': False,
                 'column': {'en': "Week Grid", 'vi': "Lưới tuần"},
                 'from': _JS + ':lenses',
                 'how': {
@@ -168,6 +171,7 @@ MANIFESTS = {
             },
             {
                 'key': 'exceptions', 'derived': True,
+                'info': False,
                 'column': {'en': "Exceptions", 'vi': "Ngoại lệ"},
                 'from': _PY + ':get_hub_summary',
                 'how': {
@@ -182,7 +186,7 @@ MANIFESTS = {
                     'vi': "Chỉ xem. Số này giảm khi bạn sửa từng mục, và dải thông "
                           "báo phía trên biến mất khi về không.",
                 },
-                'anchor': 'wf-exceptions',
+                'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
                     'en': "An exception is a day that does not look right. The system finds them "
@@ -238,6 +242,7 @@ MANIFESTS = {
             },
             {
                 'key': 'import', 'derived': True,
+                'info': False,
                 'column': {'en': "Import", 'vi': "Nhập"},
                 'from': _JS + ':lenses',
                 'how': {
@@ -300,6 +305,7 @@ MANIFESTS = {
             },
             {
                 'key': 'time_clocks', 'derived': True,
+                'info': False,
                 'column': {'en': "Time clocks", 'vi': "Máy chấm công"},
                 'from': _CLOCK_JS + ':hero',
                 'how': {
@@ -318,7 +324,7 @@ MANIFESTS = {
                           "lương. Một ngày từ máy chỉ được thay đổi bằng một đề nghị "
                           "chỉnh sửa.",
                 },
-                'anchor': 'wf-clocks',
+                'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
                     'en': "The Time clocks tab is where the attendance machines come in. A time "
@@ -365,6 +371,8 @@ MANIFESTS = {
             },
             {
                 'key': 'import_modes', 'derived': True,
+                'target': ':root .pbaf-modes > .pbaf-mode:last-child',
+                'info': False,
                 'column': {'en': "Time-clock punches", 'vi': "Lượt chấm từ máy chấm công"},
                 'from': _CLOCK_IMPORT + ':import_modes',
                 'how': {

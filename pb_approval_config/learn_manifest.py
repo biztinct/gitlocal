@@ -44,6 +44,8 @@ MANIFESTS = {
         'fields': [
             {
                 'key': 'state', 'field': 'state',
+                'labels': [{'en': 'Awaiting your approval', 'vi': 'Chờ bạn phê duyệt'}, {'en': 'Stuck', 'vi': 'Đang kẹt'}, {'en': 'Sent back', 'vi': 'Đã trả lại'}, {'en': 'Done', 'vi': 'Hoàn tất'}, {'en': 'Approved', 'vi': 'Đã duyệt'}, {'en': 'Turned down', 'vi': 'Đã từ chối'}, {'en': 'Withdrawn', 'vi': 'Đã thu hồi'}],
+                'info': False,
                 'column': {'en': "Waiting for a decision", 'vi': "Đang chờ quyết định"},
                 'filled_by': {
                     'en': "Moved by the approval route: sent in, waiting at each step, "
@@ -287,6 +289,7 @@ MANIFESTS = {
             },
             {
                 'key': 'facts', 'field': 'facts',
+                'target': '.pbam-k',
                 'column': {'en': "The facts, as they were when it was sent in",
                            'vi': "Các dữ kiện, đúng như lúc yêu cầu được gửi đi"},
                 'filled_by': {
@@ -417,6 +420,8 @@ MANIFESTS = {
             },
             {
                 'key': 'route', 'derived': True,
+                'target': '.pbam-rt',
+                'info': False,
                 'column': {'en': "The route", 'vi': "Lộ trình"},
                 'from': _FACADE + ':_card',
                 'values': {
@@ -795,6 +800,7 @@ MANIFESTS = {
             },
             {
                 'key': 'needs_people', 'derived': True,
+                'info': False,
                 'column': {'en': "Needs people", 'vi': "Cần bổ sung người"},
                 'from': _MATRIX_PY + ':_gap_count',
                 'how': {
