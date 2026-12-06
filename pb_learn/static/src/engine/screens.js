@@ -3773,7 +3773,7 @@ export const SCREENS = {
         return `
             <div class="lrn-zhead"><span class="lrn-chip">${ic("grid")}${esc(tx(RUN.name))}</span><span class="lrn-push"></span>
                 <span class="lrn-strip" data-coach="rs-head">
-                    <button class="lrn-btn sm">${ic("grid")}${esc(tx(B("Pay runs", "Các đợt lương")))}</button>
+                    <button class="lrn-btn sm">${ic("grid")}${esc(tx(B("Payruns", "Các đợt lương")))}</button>
                     <button class="lrn-btn sm pri">${ic("download")}${esc(tx(B("Export to Excel", "Xuất ra Excel")))}</button>
                 </span></div>
             <div class="lrn-strip">

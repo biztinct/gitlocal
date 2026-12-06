@@ -10609,8 +10609,16 @@ const SCREEN_CTX = {
             "Hãy mở ngăn chi tiết của một dòng trước khi trả lời ai. Số ngày và tháng mà nó bao gồm nằm ở đó, không nằm trên dòng."),
     chips: ["retroq", "prorata", "whatpage"],
   },
+  results: {
+    name: B("Results", "Kết quả"),
+    places: ["pb_pay_hub:results"],
+    open: "pb_payrun_results.action_pb_payrun_results",
+    blurb: B("Read the calculated amounts for one pay run. Choose a row to open the payslip behind it.", "Bạn xem các khoản đã tính của một đợt lương. Chọn một dòng để mở phiếu lương tương ứng."),
+    next: B("Choose Payruns to find the period you need. Search for the employee or choose a department to narrow the rows.", "Bạn mở danh sách đợt lương để chọn kỳ cần xem. Tìm nhân viên hoặc chọn phòng ban để lọc các dòng."),
+    chips: ["whydiff", "netpay", "fixerror", "practice"],
+  },
   afterrun: {
-    places: ["pb_pay_hub:results", "pb_pay_hub:deliver", "pb_pay_hub:paycal", "pb_pay_hub:awards"],
+    places: ["pb_pay_hub:deliver", "pb_pay_hub:paycal", "pb_pay_hub:awards"],
     blurb: B("After the run: Results reads it as one grid, Pay out sends the bank file and payslips, Calendar keeps the month's dates, Awards adds one-off money.",
              "Sau đợt lương: Kết quả đọc nó trong một bảng, Chi trả gửi tệp ngân hàng và phiếu lương, Lịch lương giữ các mốc ngày của tháng, Thưởng thêm các khoản một lần."),
     next: B("On an approved run, prepare the bank file first. The payment release waits for it, and payslips are best sent once the money is released.",

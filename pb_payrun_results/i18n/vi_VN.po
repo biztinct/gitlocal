@@ -114,7 +114,7 @@ msgstr "Các thành phần tính toán của mỗi nhân viên ·"
 #. odoo-javascript
 #: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
 msgid "Export to Excel"
-msgstr "Xuất để Excel"
+msgstr "Xuất ra Excel"
 
 #. module: pb_payrun_results
 #. odoo-javascript
@@ -216,7 +216,7 @@ msgstr "Kỳ lương"
 #. odoo-javascript
 #: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
 msgid "Payruns"
-msgstr "Tính lương"
+msgstr "Các đợt lương"
 
 #. module: pb_payrun_results
 #. odoo-javascript

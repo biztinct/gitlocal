@@ -2086,6 +2086,20 @@
   "reason": "en_changed"
  },
  {
+  "id": "data:screenCtx.results.blurb",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.results.blurb",
+  "en": "Read the calculated amounts for one pay run. Choose a row to open the payslip behind it.",
+  "old_vi": "Bạn xem các khoản đã tính của một đợt lương. Chọn một dòng để mở phiếu lương tương ứng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:screenCtx.results.next",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.results.next",
+  "en": "Choose Payruns to find the period you need. Search for the employee or choose a department to narrow the rows.",
+  "old_vi": "Bạn mở danh sách đợt lương để chọn kỳ cần xem. Tìm nhân viên hoặc chọn phòng ban để lọc các dòng.",
+  "reason": "new"
+ },
+ {
   "id": "data:screenCtx.structures.name",
   "where": "docs/tutorial_poc/author/data.js · screenCtx.structures.name",
   "en": "Salary structures",

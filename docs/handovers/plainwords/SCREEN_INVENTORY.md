@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 79 screens. 19 have field cards (203 cards in total).
+Starting inventory from the product source. The Guide recognises 80 screens. 20 have field cards (212 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -27,6 +27,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Adjust › Proration | — | proration | No manifest | — |
 | Adjust › Retro | — | retro | No manifest | — |
 | Adjust: back pay and part months | — | adjust | No manifest | — |
+| Results | pb_payrun_results | results | 9 cards in the grid and run picker | — |
 | After the run: results, payments, calendar, awards | — | afterrun | No manifest | — |
 | Approval Matrix | pb_approval_config | matrix | 5 cards | — |
 | Approval Matrix — route builder | — | matrix_builder | No manifest | — |
@@ -166,7 +167,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Payroll · Past months | pb_retro | — | Unverified | — |
 | Payroll · Pay out | pb_payhub | afterrun | No manifest | — |
 | Payroll · Payslips | pb_payhub | payslips | 7 cards | — |
-| Payroll · Results | pb_payhub | afterrun | No manifest | — |
+| Payroll · Results | pb_payhub | results | 9 cards in the grid and run picker | — |
 | Payroll · Run | pb_payhub | runpayroll | 7 cards | — |
 | Payroll · Runs | pb_payhub | payruns | 7 cards | — |
 | Payroll · Settle | pb_payhub | fullfinal | No manifest | — |
@@ -328,7 +329,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Overtime ceilings | pb_workforce_workspace | — | Unverified | — |
 | Past-month re-work | pb_retro | — | Unverified | 88 |
 | Pay & Deliver | pb_pay_delivery | afterrun | No manifest | 46 |
-| Pay Run Results | pb_payrun_results | afterrun | No manifest | 37 |
+| Pay Run Results | pb_payrun_results | results | 9 cards in the grid and run picker | 37 |
 | Pay Runs | pb_payruns | payruns | 7 cards | 40 |
 | Pay scales | pb_pay_scales | paybands | No manifest | — |
 | PayAI Chat | pb_payroll_ai_insights | — | Unverified | 7 |

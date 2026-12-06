@@ -320,10 +320,14 @@ def check_files(screen_key, man, read, content, anchors, po_for):
         if label_source and (label_source not in tpl_text or raw_text(en_text) not in raw_text(tpl_text[label_source])):
             err('%s: %s "%s" is missing from its label source %s' % (where_, what, en_text, label_source))
             return
-        # OWL can print a quoted fallback when a data-driven heading is empty.
-        fallback = label_source and label_source.endswith('.xml') and re.search(
-            rf'''t-(?:esc|out)="[^"<>]*?\|\|\s*'{re.escape(en_text)}'\s*"''',
-            tpl_text[label_source],
+        # A literal placeholder is visible in an empty input. OWL can also
+        # display a quoted fallback for a heading supplied by the server.
+        fallback = label_source and label_source.endswith('.xml') and (
+            re.search(rf'\bplaceholder="{re.escape(en_text)}"', tpl_text[label_source])
+            or re.search(
+                rf'''t-(?:esc|out)="[^"<>]*?\|\|\s*'{re.escape(en_text)}'\s*"''',
+                tpl_text[label_source],
+            )
         )
         if norm(en_text) not in tpl_norm and not fallback:
             err('%s: %s "%s" is not in %s' % (where_, what, en_text, ', '.join(templates)))
@@ -514,6 +518,8 @@ def replica_region(src, screen_key):
 #: list is the decision, written down; a column missing for any other reason
 #: fails. (Generating the replicas from the screen definitions is P5.)
 REPLICA_ABSENT = {
+    'results': dict.fromkeys(('Status', 'Year', 'Period'),
+                             'The practice grid displays one run. These fields belong to the live run picker.'),
     'employees': dict.fromkeys(
         ('Cost centre', 'Joined', 'Phone', 'Contract dates', 'On record', 'Tax', 'Insurance', 'Advance', 'Safety group',
          'Documents', 'Timeline', 'uploaded documents', 'expiry required', 'Choose files or drop them here', 'Issue date (optional)', 'Expiry date', 'Remove', 'Upload', 'Cancel', 'View', 'Verify', 'Unverify', 'Existing ID and licence files', 'Load more',

@@ -28,13 +28,17 @@
 
       <!-- toolbar -->
       <div class="pbr-toolbar" t-if="state.data.columns and state.data.columns.length">
-        <input type="search" class="pbr-search" placeholder="Search employee…" t-att-value="state.filters.search" t-on-input="onSearch"/>
-        <select class="pbr-select sm" t-on-change="selectDept">
+        <span class="pbr-filter-control" data-coach="rs-employee-search">
+          <input type="search" class="pbr-search" placeholder="Search employee…" t-att-value="state.filters.search" t-on-input="onSearch"/>
+        </span>
+        <span class="pbr-filter-control" data-coach="rs-department">
+          <select class="pbr-select sm" t-on-change="selectDept">
           <option value="">All departments</option>
           <t t-foreach="state.data.departments or []" t-as="d" t-key="d.id">
             <option t-att-value="d.id" t-att-selected="d.id == state.filters.department_id" t-esc="d.name"/>
           </t>
-        </select>
+          </select>
+        </span>
         <button t-attf-class="pbr-chip {{ state.filters.with_variance ? 'on' : '' }}" data-coach="rs-compare" t-on-click="toggleVariance">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M21 7v6h-6"/></svg>
           vs previous run
@@ -154,7 +158,7 @@
           <!-- facet chip rows -->
           <div class="pbp-facets" t-if="state.picker.all.length">
             <div class="pbp-facet-grp" t-if="statusFacets.length > 1">
-              <span class="pbp-facet-lbl">Status</span>
+              <span class="pbp-facet-lbl" data-coach="rs-pick-status">Status</span>
               <button t-foreach="statusFacets" t-as="fc" t-key="fc.v"
                       t-attf-class="pbp-fchip {{ state.picker.f.status === fc.v ? 'on' : '' }}"
                       t-on-click="() => this.toggleFacet('status', fc.v)">
@@ -186,7 +190,7 @@
               </button>
             </div>
             <div class="pbp-facet-grp" t-if="yearFacets.length > 1">
-              <span class="pbp-facet-lbl">Year</span>
+              <span class="pbp-facet-lbl" data-coach="rs-pick-year">Year</span>
               <button t-foreach="yearFacets" t-as="fc" t-key="fc.v"
                       t-attf-class="pbp-fchip {{ state.picker.f.year === fc.v ? 'on' : '' }}"
                       t-on-click="() => this.toggleFacet('year', fc.v)">
@@ -194,7 +198,7 @@
               </button>
             </div>
             <div class="pbp-facet-grp pbp-period">
-              <span class="pbp-facet-lbl">Period</span>
+              <span class="pbp-facet-lbl" data-coach="rs-pick-period">Period</span>
               <button t-foreach="quickRanges" t-as="qr" t-key="qr.key"
                       t-attf-class="pbp-fchip {{ state.picker.f.range === qr.key ? 'on' : '' }}"
                       t-on-click="() => this.setRange(qr.key)"><t t-esc="qr.label"/></button>
