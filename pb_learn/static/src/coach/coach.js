@@ -39,7 +39,7 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 
-import { RT, T, tx, esc, ic, SP, reduced } from "../engine/runtime";
+import { RT, T, tx, esc, egHTML, ic, SP, reduced } from "../engine/runtime";
 /* The glossary hovercard (LEARNOS Phase 2). Answer blocks are the one
    place in the drawer that inserts authored prose RAW, so they are the
    one place `gtx` replaces `tx`. */
@@ -3571,7 +3571,9 @@ export class CoachHost extends Component {
         const plain = (html) => String(html || "").replace(/<[^>]*>/g, " ");
         const parts = [tx(a.label)];
         for (const b of a.blocks || []) {
-            if (b.kind === "source" || b.kind === "calc" || b.kind === "calc_kpi") {
+            // PLAINWORDS P2b — an Example is worked figures, which stay on
+            // screen (owner decision Q2), so it is not read aloud either.
+            if (b.kind === "source" || b.kind === "calc" || b.kind === "calc_kpi" || b.kind === "eg") {
                 continue;
             }
             if (b.kind === "steps") {
@@ -3612,6 +3614,11 @@ export class CoachHost extends Component {
                             >${ic("eye")}${esc(T("showMe"))}</button>` : ""}</li>`).join("")}</ol>`;
             case "warn":
                 return `<div class="lrn-cblock warn">${ic("alert-triangle")}<span>${body}</span></div>`;
+            case "eg":
+                // PLAINWORDS P2b — the worked example, in the field card's
+                // amber box. Escaped (an example carries no markup); English
+                // until it is translated (`tx` falls back to it).
+                return egHTML(tx(b.body), "lrn-cblock-eg");
             case "ok":
                 return `<div class="lrn-cblock ok">${ic("check-circle")}<span>${body}</span></div>`;
             case "refusal":

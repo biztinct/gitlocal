@@ -1234,6 +1234,11 @@ body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-conte
     &.press dd { font-weight: 650; color: #241F52; }
 }
 .lrn-lp-uses { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+// PLAINWORDS P2b — a step's Example: the field card's own amber box
+// (.lrn-fc-eg above), sized to the lines around it. Answers use the same box.
+.lrn-lp-eg { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; }
+.lrn-lp-eg + .lrn-lp-after { margin-top: 6px; }
+.lrn-cblock-eg { margin: 8px 0; font-size: 13px; line-height: 1.5; }
 .lrn-lp-note, .lrn-lp-tip, .lrn-lp-conseq {
     display: flex;
     flex-wrap: wrap;
