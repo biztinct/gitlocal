@@ -30,3 +30,5 @@ from . import test_p7_platform
 from . import test_backup_retention
 # UPDATES P3c — a new client's administrator approves its bank details.
 from . import test_p3c_bank_approver
+# SETTINGSFLOW P4 — a new tenant starts its Settings in First time.
+from . import test_settings_first_time

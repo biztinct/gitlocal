@@ -161,7 +161,7 @@ class TestInlineSections(TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestInlineEmail(TransactionCase):
-    """T5 (Send a test email to me) and T6 (the email warning rule, SF-R12)."""
+    """T5 (Send a test email to me) and T6 (the email warning rule, SF-R13 since P4)."""
 
     @classmethod
     def setUpClass(cls):
@@ -217,18 +217,27 @@ class TestInlineEmail(TransactionCase):
         self.assertEqual(result, {'ok': False, 'to': '', 'reason': 'Add an email address to your user first.'})
 
     # ------------------------------------------------------------------ T6
-    def test_t6_no_server_is_neutral_a_real_server_warns(self):
+    def test_t6_failures_warn_unless_the_site_is_quiet(self):
+        """SETTINGSFLOW P4 (SF-R13, replaces SF-R12): failures this week are amber with or without a
+        server; only a site marked quiet (`pb_settings.email_quiet`) stays calm, "Off on purpose"."""
         self.env['mail.mail'].create({'subject': 'SF P3 T6', 'body_html': '<p>x</p>',
                                       'email_to': 'nobody@example.invalid', 'state': 'exception'})
         with patch.dict(config.options, {'smtp_server': 'localhost'}):
             rows = self.PbSettings.step_facts(['email'])['facts']['email']
-        self.assertEqual(len(rows), 1, rows)
         self.assertEqual(rows[0]['value'], 'Not set up here')
         self.assertEqual(rows[0]['tone'], 'off')
-        self.assertFalse([r for r in rows if r.get('tone') == 'warn'])
+        self.assertEqual(len([r for r in rows if r.get('tone') == 'warn']), 1, rows)
         with patch.dict(config.options, {'smtp_server': ''}):
             rows = self.PbSettings.step_facts(['email'])['facts']['email']
         self.assertEqual(rows[0]['tone'], 'off')
+        self.assertEqual(len([r for r in rows if r.get('tone') == 'warn']), 1, rows)
+        # a quiet site: calm, whatever failed
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.email_quiet', '1')
+        with patch.dict(config.options, {'smtp_server': 'localhost'}):
+            rows = self.PbSettings.step_facts(['email'])['facts']['email']
+        self.assertEqual(rows[0]['value'], 'Off on purpose')
+        self.assertFalse([r for r in rows if r.get('tone') == 'warn'])
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.email_quiet', False)
         # a server named in the configuration file counts as a server
         with patch.dict(config.options, {'smtp_server': 'smtp.example.invalid'}):
             rows = self.PbSettings.step_facts(['email'])['facts']['email']

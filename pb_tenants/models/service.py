@@ -854,6 +854,8 @@ class PbTenants(models.AbstractModel):
             icp.set_param('database.secret', secrets.token_hex(16))
             icp.set_param('pb.tenant.slug', slug)
             say('Base URL locked to %s; database identity regenerated.' % url)
+            # SETTINGSFLOW P4: a new tenant starts its Settings in First time.
+            self._settings_first_time(env, say)
             company = env['res.company'].browse(1)
             vals = {'name': tenant.name}
             if tenant.admin_email:
@@ -1068,6 +1070,29 @@ class PbTenants(models.AbstractModel):
         say('Branding applied: %s. %s' % (title, blurb))
         return values
 
+    # ============================================ SETTINGSFLOW P4 — First time
+    #: The Settings page's own flags (pb_settings/models/setup_progress.py).
+    _SETTINGS_FLAGS = ('pb_settings.live', 'pb_settings.confirmed.')
+
+    @staticmethod
+    def _admin_first_screen(env):
+        """The new administrator's first screen: main Settings when the tenant
+        has it, else the payroll dashboard (None when neither is there)."""
+        return (env.ref('pb_settings.action_pb_settings_hub', raise_if_not_found=False)
+                or env.ref('pb_dashboard.action_pb_dashboard', raise_if_not_found=False))
+
+    def _settings_first_time(self, env, say):
+        """A clone must start NOT live: the template carries no live flag, and
+        every `pb_settings.live*` / `pb_settings.confirmed.*` parameter the
+        clone has is removed here anyway (belt and braces)."""
+        Param = env['ir.config_parameter'].sudo()
+        rows = Param.search(['|', ('key', '=like', self._SETTINGS_FLAGS[0] + '%'),
+                             ('key', '=like', self._SETTINGS_FLAGS[1] + '%')])
+        if rows:
+            rows.unlink()
+            say('Settings flags cleared: %s.' % len(rows))
+        return len(rows)
+
     def _step_admin(self, tenant, say):
         slug = tenant.slug
         password = 'Pb-' + secrets.token_urlsafe(9)
@@ -1089,7 +1114,10 @@ class PbTenants(models.AbstractModel):
             admin.partner_id.write({'active': True})
             # Without a home action Odoo drops the client into Discuss on first
             # login, which is a poor first impression of a payroll product.
-            home = env.ref('pb_dashboard.action_pb_dashboard', raise_if_not_found=False)
+            # SETTINGSFLOW P4: the new administrator starts on Settings in
+            # First time (needed-first steps, then Go live, which moves them
+            # to Home); the dashboard where Settings is not installed.
+            home = self._admin_first_screen(env)
             if home:
                 admin.write({'action_id': home.id})
             else:

@@ -80,8 +80,10 @@ export function useGuidedStudio(options) {
             focusField = opts.focus || "";
             state.turn++;
         },
-        next() { return studio.go(steps[studio.index + 1]?.key); },
-        back() { return studio.go(steps[studio.index - 1]?.key); },
+        // SETTINGSFLOW P4: `options.nextKey()` / `options.backKey()` (optional) name the step Next / Back go to
+        // (a screen whose rail folds some steps away); without them it is the neighbour in the list, as before.
+        next() { return studio.go(options.nextKey ? options.nextKey() : steps[studio.index + 1]?.key); },
+        back() { return studio.go(options.backKey ? options.backKey() : steps[studio.index - 1]?.key); },
         skipToEnd() { return studio.go(steps.at(-1).key); },
         primary() { return options.primary ? options.primary() : studio.next(); },
         exit() { return goBack(action, {xmlid:options.backXmlid}); },
@@ -207,7 +209,12 @@ export class GuidedStudio extends Component {
         "rootClass?", "header?", "showSaved?", "skip?", "kbdHint?", "backTitles?", "groups?", "railLabel?", "asideLabel?",
         "railCoach?", "asideCoach?", "asideClass?", "state?", "footer?", "toastClose?", "progressClass?",
         // SETTINGSFLOW P2 (index mode, standard §2.6). Every default leaves the other screens as they were.
-        "top?", "progress?", "eyebrow?", "filter?", "dotIcons?", "index?"];
+        "top?", "progress?", "eyebrow?", "filter?", "dotIcons?", "index?",
+        // SETTINGSFLOW P4 ("First time" on a Settings page). Absent = unchanged.
+        // `meter: {now, max, label}` replaces the "N of M steps done" count; `fold: {group, open, label, toggle}`
+        // draws that group's heading and a Show more / Fold away button where the group sits (the host's
+        // `filter` decides which of its steps are shown).
+        "meter?", "fold?"];
     icon = gsIcon;
     setup() {
         const ref = useRef("root");
@@ -236,7 +243,29 @@ export class GuidedStudio extends Component {
             .filter(Boolean).join(" ");
     }
     get railLabel() { return this.props.railLabel || _t("Steps"); }
-    get progress() { return _t("%(done)s of %(total)s steps done", {done:this.s.count,total:this.s.steps.length}); }
+    get progress() {
+        if (this.props.meter) return this.props.meter.label;
+        return _t("%(done)s of %(total)s steps done", {done:this.s.count,total:this.s.steps.length});
+    }
+    /** The top bar's meter: the step count, or the host's `meter`. */
+    get meter() {
+        const m = this.props.meter;
+        return m ? {now: m.now, max: m.max || 1} : {now: this.s.count, max: this.s.steps.length};
+    }
+    /** SETTINGSFLOW P4: the folded group's heading and button go just before the rail entry at `index` (or at
+     *  the end when `index` is the rail's length): the first entry after the group, once per rail. */
+    foldBefore(index) {
+        const fold = this.props.fold;
+        if (!fold) return false;
+        const all = this.s.steps;
+        const last = all.reduce((at, step, i) => step.group === fold.group ? i : at, -1);
+        if (last < 0) return false;
+        const rail = this.railSteps;
+        const here = index < rail.length ? all.indexOf(rail[index]) : Infinity;
+        const before = index > 0 ? all.indexOf(rail[index - 1]) : -1;
+        return here > last && before <= last;
+    }
+    get foldShown() { return Boolean(this.props.fold) && this.railSteps.some(step => step.group === this.props.fold.group); }
     get eyebrow() {
         if (this.props.eyebrow) return this.props.eyebrow;
         const n = this.dot(this.s.current, this.s.index), m = this.s.steps.length;

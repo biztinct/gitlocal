@@ -28,7 +28,7 @@
         </section>
       </div>
     </div>
-    <SettingsStudio t-else="" mode="'main'" steps="steps" groups="groupLabels" area.translate="Settings"
+    <SettingsStudio t-else="" mode="'main'" page="'main'" steps="steps" groups="groupLabels" area.translate="Settings"
                     name="companyName" initialStep="firstStepKey" onStep.bind="onStep"
                     openCard.bind="openStepCard" cardLock.bind="cardLock" tiles="tiles"
                     crumbs="[settingsWord]" registerStudio.bind="registerStudio">

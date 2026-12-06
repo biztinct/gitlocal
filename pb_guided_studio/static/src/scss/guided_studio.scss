@@ -336,6 +336,7 @@
     // Every rule hangs off a modifier only the index-mode props add, so the other screens are untouched.
     .pbgs-dot--ic svg { width: 15px; height: 15px; stroke-width: 2; }
     .pbgs-rail-top { padding: 0 0 8px; }
+    .pbgs-rail-top:empty { display: none; }   // P4: a screen whose rail-top has nothing to show in this mode
     &.pbgs--index .pbgs-steps {
         max-height: calc(100vh - 92px - var(--pbgs-chrome-top, 46px)); overflow-y: auto; overscroll-behavior: contain;
         scrollbar-width: thin; padding: 2px 4px 12px 2px; margin: -2px -4px 0 -2px;
@@ -345,6 +346,13 @@
     &.pbgs--index .pbgs-step { align-items: center; padding: 7px 10px; }
     &.pbgs--index .pbgs-step small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     &.pbgs--index .pbgs-step-t { flex: 1; }
+    // SETTINGSFLOW P4: a folded group's Show more / Fold away (prop `fold`), and the small ring (`GsRing`).
+    .pbgs-fold { border: 0; background: transparent; color: var(--pbgs-p); font-weight: 600; font-size: 12.5px; text-align: left;
+                 padding: 6px 10px 6px 47px; border-radius: 10px; width: 100%; }
+    .pbgs-fold:hover { background: #ECEDF6; }
+    .pbgs-mring { flex: none; display: block; }
+    .pbgs-mring-t { fill: none; stroke: var(--pbgs-line2); stroke-width: 5; }
+    .pbgs-mring-v { fill: none; stroke: var(--pbgs-ok); stroke-width: 5; stroke-linecap: round; transition: stroke-dasharray .4s; }
     // No top bar (a menu's Settings lens: the menu already shows where you are).
     &.pbgs--notop .pbgs-steps, &.pbgs--notop .pbgs-side { top: 20px; }
     &.pbgs--notop.pbgs--index .pbgs-steps { max-height: calc(100vh - 40px - var(--pbgs-chrome-top, 46px)); }
@@ -368,6 +376,7 @@
         .pbgs-grid, .pbgs-choices { grid-template-columns:minmax(0,1fr); }
         &.pbgs--index .pbgs-steps { max-height:none; overflow-y:visible; overflow-x:auto; margin:0; padding:3px; }
         &.pbgs--index .pbgs-rail-top { position:sticky; left:0; z-index:1; flex:0 0 auto; width:unquote("min(220px, 60vw)"); padding:0 6px 0 0; background:var(--pbgs-canvas); }
+        .pbgs-fold { width:auto; flex-shrink:0; white-space:nowrap; padding:6px 10px; }
     }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 }

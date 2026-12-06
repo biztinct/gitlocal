@@ -3109,3 +3109,281 @@ msgstr "máy chủ email từ chối địa chỉ của bạn"
 #: code:addons/pb_settings/models/inline_settings.py:0
 msgid "there is no sender address"
 msgstr "chưa có địa chỉ người gửi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(done)s of %(total)s needed done"
+msgstr "Đã xong %(done)s/%(total)s bước cần làm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s is live"
+msgstr "%s đã đi vào hoạt động"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s is set up"
+msgstr "%s đã thiết lập xong"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s marked as right"
+msgstr "Đã đánh dấu %s là đúng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s more ready with defaults"
+msgstr "%s mục khác đã sẵn sàng với mặc định"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Check and finish"
+msgstr "Kiểm tra và hoàn tất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Check and go live"
+msgstr "Kiểm tra và đi vào hoạt động"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Default"
+msgstr "Mặc định"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Default is ready"
+msgstr "Mặc định đã sẵn sàng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Done"
+msgstr "Xong"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Each area's own settings are next, whenever you are ready."
+msgstr "Tiếp theo là cài đặt riêng của từng mảng, khi bạn sẵn sàng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Email is off here. Open to set up a sender."
+msgstr "Email đang tắt ở đây. Mở để thiết lập người gửi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Everything needed is in. The rest works on defaults."
+msgstr "Đã có đủ những gì cần. Phần còn lại chạy theo mặc định."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Finish"
+msgstr "Hoàn tất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Finish setting up %s?"
+msgstr "Hoàn tất thiết lập %s?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Finish · %s"
+msgstr "Hoàn tất · %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "First time"
+msgstr "Lần đầu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Fold away"
+msgstr "Thu gọn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Go live"
+msgstr "Đi vào hoạt động"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Go live now?"
+msgstr "Đi vào hoạt động ngay?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Go to Home"
+msgstr "Về Trang chủ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "How this page is shown"
+msgstr "Cách hiển thị trang này"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Last step"
+msgstr "Bước cuối"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Later on"
+msgstr "Về sau"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needed first"
+msgstr "Cần làm trước"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needed first · %(done)s of %(total)s"
+msgstr "Cần làm trước · %(done)s/%(total)s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needed first · %s"
+msgstr "Cần làm trước · %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Next: %s"
+msgstr "Tiếp: %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Next: check and finish"
+msgstr "Tiếp: kiểm tra và hoàn tất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Next: check and go live"
+msgstr "Tiếp: kiểm tra và đi vào hoạt động"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Off on purpose"
+msgstr "Tắt có chủ ý"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "Only an administrator can change this."
+msgstr "Chỉ quản trị viên mới đổi được mục này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Only an administrator can do this."
+msgstr "Chỉ quản trị viên mới làm được việc này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "People can sign in and pay can be run. You can change anything later."
+msgstr ""
+"Mọi người có thể đăng nhập và có thể chạy lương. Bạn có thể đổi mọi thứ về "
+"sau."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready with a default · %s"
+msgstr "Sẵn sàng với mặc định · %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready with defaults · %s"
+msgstr "Sẵn sàng với mặc định · %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "See every setting"
+msgstr "Xem mọi cài đặt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Set up"
+msgstr "Đã thiết lập"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Show %s more"
+msgstr "Hiện thêm %s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "Some steps needed first are not done yet."
+msgstr "Vẫn còn bước cần làm trước chưa xong."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Still needed: %s."
+msgstr "Vẫn cần: %s."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "There is no such Settings page."
+msgstr "Không có trang Cài đặt này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "This is right"
+msgstr "Đã đúng"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "This step cannot be marked here."
+msgstr "Không thể đánh dấu bước này ở đây."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "To do"
+msgstr "Cần làm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "You can change anything later from this page."
+msgstr "Bạn có thể đổi mọi thứ về sau từ trang này."

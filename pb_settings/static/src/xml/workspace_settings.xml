@@ -2,7 +2,7 @@
  <t t-name="pb_settings.WorkspaceSettings">
   <!-- SETTINGSFLOW P2: the shared guided studio, one step per card (settings_studio.js).
        No top bar: the menu around it already shows where you are. -->
-  <SettingsStudio t-if="steps.length" mode="'menu'" steps="steps" groups="groups" area="area" name="area"
+  <SettingsStudio t-if="steps.length" mode="'menu'" page="props.workspace" steps="steps" groups="groups" area="area" name="area"
                   initialStep="firstStep" onStep.bind="remember" openCard.bind="open" top="false"
                   rootClass="'pbsf-menu'"/>
   <main t-else="" class="pbim pbst pbst-workspace"><div class="pbst-main"><p class="text-muted">No matching settings.</p></div></main>

@@ -8,3 +8,4 @@ from . import reset_password
 from . import native_sections
 from . import step_facts
 from . import inline_settings
+from . import setup_progress

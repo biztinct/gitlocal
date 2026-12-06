@@ -153,8 +153,10 @@ export function menuProbe(env, key) {
         return cards.length ? [{key: cat.key, groups: cat.groups, feature: cat.feature, cards}] : [];
     });
     const lens = MENU_LENS[key] ? MENU_LENS[key]() : false;
-    return {cats, present: cats.flatMap(c => c.cards.flatMap(card => card.needs)),
-        shortcuts: (shortcuts[key] || []).map(({xmlid, groups}) => ({xmlid, groups})), lens};
+    // P4: `key` names the menu's page, `lensKey` the lens card's step ref (setup_progress).
+    return {key, cats, present: cats.flatMap(c => c.cards.flatMap(card => card.needs)),
+        shortcuts: (shortcuts[key] || []).map(({xmlid, groups}) => ({xmlid, groups})), lens,
+        lensKey: {calendar: "connections", insights: "report_builder"}[key] || ""};
 }
 /** The lens card a menu's Settings page leads with (`resolveWorkspaceCards`). */
 const MENU_LENS = {

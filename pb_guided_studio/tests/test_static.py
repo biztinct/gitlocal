@@ -159,3 +159,33 @@ class TestGuidedStudioStatic(TransactionCase):
         self.assertIn('&.pbgs--notop .pbgs-steps', scss)
         # libsass cannot mix units inside a bare min(): one of those blanks every stylesheet (SF14)
         self.assertNotRegex(re.sub(r'unquote\("[^"]*"\)', '', scss), r'\bmin\(')
+
+    # -- SETTINGSFLOW P4: First time on a Settings page -------------------------------------------------------------
+
+    def test_29_first_time_parts_are_additive(self):
+        """T8: `meter`, `fold`, `nextKey` / `backKey`, `GsRing` and an optional second button on `GsDone` exist,
+        and without them the shell draws and moves exactly as before."""
+        js = (ROOT / 'static/src/js/guided_studio.js').read_text()
+        parts = (ROOT / 'static/src/js/parts.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        scss = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        props = re.search(r'static props = \[(.*?)\];', js, re.S)[1]
+        for prop in ('meter', 'fold'):
+            self.assertIn('"%s?"' % prop, props)
+        # Next / Back: the neighbour in the list unless the screen names another step
+        self.assertIn('options.nextKey ? options.nextKey() : steps[studio.index + 1]?.key', js)
+        self.assertIn('options.backKey ? options.backKey() : steps[studio.index - 1]?.key', js)
+        # the meter: the step count unless a `meter` is given
+        self.assertIn('return m ? {now: m.now, max: m.max || 1} : {now: this.s.count, max: this.s.steps.length};', js)
+        self.assertIn('if (this.props.meter) return this.props.meter.label;', js)
+        # the fold is drawn only when the prop is given (and never adds words of its own)
+        self.assertIn('if (!fold) return false;', js)
+        for block in re.findall(r'<t t-if="foldBefore\([^"]*\)">(.*?)</t>\n', xml):
+            self.assertNotRegex(re.sub(r'<[^>]+>', '', re.sub(r'"[^"]*"', '""', block)), r'\w')
+        self.assertIn('.pbgs-fold {', scss)
+        # the ring and the done card
+        self.assertIn('export class GsRing extends Component', parts)
+        self.assertIn('static props = ["title","line","backLabel","openLabel?","onBack","onOpen?"];', parts)
+        self.assertIn('<button t-if="props.openLabel" class="pbgs-btn pbgs-btn--out"', xml)
+        self.assertIn('<t t-name="pb_guided_studio.Ring">', xml)
+        self.assertIn('.pbgs-mring-v {', scss)

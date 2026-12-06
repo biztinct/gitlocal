@@ -147,7 +147,7 @@ class TestStepFacts(TransactionCase):
             for row in rows:
                 self.assertIsInstance(row['label'], str, ref)
                 self.assertTrue(row['value'] is False or isinstance(row['value'], str), (ref, row))
-                # P3 (SF-R12): "off" = neutral, e.g. no mail server on this database
+                # P3: "off" = neutral, e.g. no sender on this database (P4: or off on purpose)
                 self.assertIn(row.get('tone', ''), ('', 'warn', 'off'), ref)
         # Only Outgoing email may warn in P2.
         warned = {ref for ref, rows in answer['facts'].items() if any(r.get('tone') for r in rows)}
@@ -158,7 +158,8 @@ class TestStepFacts(TransactionCase):
                          'a basic internal user must not be told how the company sends email')
         self.env['mail.mail'].create({'subject': 'SF P2 T3', 'body_html': '<p>x</p>',
                                       'email_to': 'nobody@example.invalid', 'state': 'exception'})
-        # P3 (SF-R12): failures warn only where the database HAS an outgoing server.
+        # P4 (SF-R13): failures warn on every site that is not marked quiet (a server
+        # is named here so the rows below also carry its name).
         with patch.dict(config.options, {'smtp_server': 'smtp.example.invalid'}):
             rows = self._facts(self.admin, ['email'])['facts']['email']
         warn = [r for r in rows if r.get('tone') == 'warn']

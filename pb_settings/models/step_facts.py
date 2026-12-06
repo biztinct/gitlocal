@@ -17,9 +17,9 @@ The rules (ledger SF-R8), each of them deliberate:
     (`KeyError` from `self.env[model]`); a field this database does not have is
     skipped; nothing is guessed. An unknown ref is ignored.
   * **Amber only where the system already records a failure.** In P2 that is one
-    thing: outgoing emails that failed in the last seven days — and, since P3
-    (SF-R12), only on a database that HAS an outgoing server. A row may also be
-    `tone: "off"`: neutral, not working and not failing (no server at all).
+    thing: outgoing emails that failed in the last seven days — since P4
+    (SF-R13) on every site that is not marked quiet, server or not. A row may
+    also be `tone: "off"`: neutral, not working and not failing (no sender).
   * **Never raises to the client.** One provider failing costs that step its
     facts and nothing else (each runs in its own savepoint).
 
@@ -46,6 +46,10 @@ _LENS_PROBES = {('pb.report.builder', 'can_open')}
 
 #: The only warning P2 shows: failed outgoing emails within this many days.
 FAILED_MAIL_DAYS = 7
+
+#: SETTINGSFLOW P4 (SF-R13): `1` = this site's email is off on purpose (sudima,
+#: p0clone): no amber, the fact reads "Off on purpose".
+EMAIL_QUIET_KEY = 'pb_settings.email_quiet'
 
 #: Expected failures of one provider: the reader may not read it, a record went,
 #: or the model is not installed (`self.env[name]` raises KeyError).
@@ -157,6 +161,13 @@ class PbSettingsStepFacts(models.AbstractModel):
         reader holds one of its groups; a lens card when the hub has the lens.
         The same three checks, in one call, here.
         """
+        return {xmlid: bool(refs) for xmlid, refs in self._menu_refs(menus).items()}
+
+    def _menu_refs(self, menus):
+        """SETTINGSFLOW P4 — `{xmlid: {refs}}`: the step refs this menu's own
+        Settings page would draw for this reader (the checks described in
+        `_menus_with_steps`). A card's ref is `category/card`, a shortcut's its
+        action xmlid, the lens card's the probe's `lensKey`."""
         out = {}
         if not isinstance(menus, dict):
             return out
@@ -169,9 +180,11 @@ class PbSettingsStepFacts(models.AbstractModel):
         gates = self.resolve_gates(cats) if cats else {'categories': {}, 'cards': {}}
         present = self.resolve_actions(probes) if probes else {}
         for xmlid, spec in items:
-            ok = self._lens_open(spec.get('lens'))
+            refs = set()
+            if self._lens_open(spec.get('lens')):
+                refs.add(spec['lensKey'] if isinstance(spec.get('lensKey'), str) else 'lens')
             for cat in spec.get('cats') or []:
-                if ok or not isinstance(cat, dict) or not gates['categories'].get(cat.get('key')):
+                if not isinstance(cat, dict) or not gates['categories'].get(cat.get('key')):
                     continue
                 for card in cat.get('cards') or []:
                     if not isinstance(card, dict):
@@ -179,14 +192,13 @@ class PbSettingsStepFacts(models.AbstractModel):
                     needs = card.get('needs') or []
                     if (gates['cards'].get('%s:%s' % (cat.get('key'), card.get('id')))
                             and (not needs or any(present.get(x) for x in needs))):
-                        ok = True
-                        break
+                        refs.add('%s/%s' % (cat.get('key'), card.get('id')))
             for shortcut in spec.get('shortcuts') or []:
-                if ok or not isinstance(shortcut, dict):
+                if not isinstance(shortcut, dict):
                     continue
                 if present.get(shortcut.get('xmlid')) and self._holds_any(shortcut.get('groups')):
-                    ok = True
-            out[xmlid] = ok
+                    refs.add(shortcut.get('xmlid'))
+            out[xmlid] = refs
         return out
 
     def _holds_any(self, groups):
@@ -384,15 +396,24 @@ class PbSettingsStepFacts(models.AbstractModel):
         # anybody else gets an AccessError here and the step shows no facts.
         server = company.pb_outgoing_mail_server_id
         own = server and server.active
-        # SETTINGSFLOW P3 (SF-R12): no outgoing server on this database at all
-        # = silent on purpose (owner 2026-11-11). Neutral, never amber, and not
-        # counted on At a glance (tone "off").
-        if not own and not self.email_has_server():
-            return [self._row(self.env._('Sends with'), self.env._('Not set up here'), 'off')]
-        rows = [self._row(self.env._('Sends with'), server.name if own else self.env._("Payobook's mail")),
-                dict(self._row(self.env._('Emails come from'),
-                               server.from_filter if own else self.env['ir.mail_server']._get_default_from_address()),
-                     key='from')]
+        has_server = bool(own) or self.email_has_server()
+        # SETTINGSFLOW P4 (SF-R13, replaces SF-R12): amber whenever emails
+        # failed in the last seven days, server or not, unless this site is
+        # marked quiet (`pb_settings.email_quiet`): its email is off on purpose.
+        # The first row says whether a sender works here (`on`), so the step's
+        # lead line follows the truth.
+        quiet = self._param_on(EMAIL_QUIET_KEY, False)
+        if not has_server:
+            value = self.env._('Off on purpose') if quiet else self.env._('Not set up here')
+            rows = [dict(self._row(self.env._('Sends with'), value, 'off'), key='sender', on=False)]
+        else:
+            rows = [dict(self._row(self.env._('Sends with'), server.name if own else self.env._("Payobook's mail")),
+                         key='sender', on=True),
+                    dict(self._row(self.env._('Emails come from'),
+                                   server.from_filter if own else self.env['ir.mail_server']._get_default_from_address()),
+                         key='from')]
+        if quiet:
+            return rows
         since = fields.Datetime.now() - timedelta(days=FAILED_MAIL_DAYS)
         failed = self.env['mail.mail'].search_count([('state', '=', 'exception'), ('create_date', '>=', since)])
         if failed:

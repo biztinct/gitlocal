@@ -131,8 +131,46 @@
     .pbsf-pv-q { align-self: flex-end; max-width: 90%; background: var(--pbgs-p); color: #fff; padding: 6px 10px; border-radius: 12px 12px 3px 12px; }
     .pbsf-pv-a { align-self: flex-start; max-width: 90%; background: #fff; color: var(--pbgs-ink); padding: 6px 10px; border-radius: 12px 12px 12px 3px; }
 
+    // ------------------------------------------------ P4: First time
+    // the First time / Later on switch: a small two-button segment
+    .pbsf-modes {
+        display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--pbgs-line2);
+        border: 1px solid var(--pbgs-line); flex: none;
+    }
+    .pbsf-modes > button {
+        border: 0; background: transparent; border-radius: 7px; padding: 4px 11px; font-size: 12.5px; font-weight: 600;
+        color: var(--pbgs-muted); white-space: nowrap;
+    }
+    .pbsf-modes > button:hover { color: var(--pbgs-ink); }
+    .pbsf-modes > button.is-on { background: var(--pbgs-card); color: var(--pbgs-p); box-shadow: 0 1px 2px rgba(30, 27, 46, .12); }
+    .pbgs-rail-top .pbsf-modes { display: flex; margin-bottom: 8px; }
+    .pbgs-rail-top .pbsf-modes > button { flex: 1; }
+    // Check and go live: one row per step
+    .pbsf-checks { padding: 4px 18px; }
+    .pbsf-check { gap: 12px; min-width: 0; }
+    .pbsf-check > div { min-width: 0; }
+    .pbsf-check small { overflow-wrap: anywhere; }
+    .pbsf-check-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none;
+                     background: var(--pbgs-p-soft); color: var(--pbgs-p); }
+    .pbsf-pill { flex: none; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .pbsf-pill.is-ok { background: var(--pbgs-ok-soft); color: var(--pbgs-ok); }
+    .pbsf-pill.is-need { background: var(--pbgs-warn-soft); color: var(--pbgs-warn); }
+    .pbsf-pill.is-def { background: var(--pbgs-line2); color: var(--pbgs-muted); }
+    .pbsf-check > .pbgs-link { flex: none; }
+    .pbsf-golive svg { width: 16px; height: 16px; }
+    // side card: the ring beside the name
+    .pbsf-area-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; min-width: 0; }
+    .pbsf-area-top-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pbsf-area-top-t .pbsf-area-sub { margin-bottom: 0; }
+    .pbsf-area-card .pbgs-ready .is-n { color: var(--pbgs-muted); }
+    .pbsf-area-card .pbgs-ready .is-n .pbgs-link { color: var(--pbgs-ink); }
+    // a menu tile's ring
+    .pbsf-area > .pbgs-mring { width: 32px; height: 32px; }
+
     @media (max-width: 759px) {
         .pbsf-nums { grid-template-columns: minmax(0, 1fr); }
+        .pbsf-check { flex-wrap: wrap; }
+        .pbgs-rail-top .pbsf-modes { margin: 0 0 6px; }
         // SHELLMOVE SM19: a side card takes its content's width below 760px unless it stretches.
         .pbsf-area-card, .pbsf-where { align-self: stretch; min-width: 0; }
         .pbsf-search > span:not(.pbsf-kbd) { display: none; }

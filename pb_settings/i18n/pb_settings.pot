@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 15:27+0000\n"
-"PO-Revision-Date: 2026-12-06 15:27+0000\n"
+"POT-Creation-Date: 2026-12-06 18:36+0000\n"
+"PO-Revision-Date: 2026-12-06 18:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -31,6 +31,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "%(count)s settings · %(warn)s need attention"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(done)s of %(total)s needed done"
 msgstr ""
 
 #. module: pb_settings
@@ -69,6 +75,30 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/company_profile.js:0
 msgid "%s changes not saved yet"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s is live"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s is set up"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s marked as right"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s more ready with defaults"
 msgstr ""
 
 #. module: pb_settings
@@ -461,6 +491,7 @@ msgstr ""
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
 msgid "Change"
 msgstr ""
 
@@ -468,6 +499,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Changed back"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Check and finish"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Check and go live"
 msgstr ""
 
 #. module: pb_settings
@@ -862,6 +905,18 @@ msgid "Decide"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Default"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Default is ready"
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Demo people"
@@ -905,6 +960,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Done"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Draft work after the person taps Do it."
 msgstr ""
@@ -913,6 +974,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid "EMPLOYER DETAILS"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Each area's own settings are next, whenever you are ready."
 msgstr ""
 
 #. module: pb_settings
@@ -956,6 +1023,12 @@ msgstr ""
 #. module: pb_settings
 #: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_user
 msgid "Email / username"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Email is off here. Open to set up a sender."
 msgstr ""
 
 #. module: pb_settings
@@ -1094,6 +1167,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Everything needed is in. The rest works on defaults."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/company_profile.js:0
 msgid "Exactly as it should appear on a payslip."
 msgstr ""
@@ -1130,8 +1209,38 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Finish"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Finish setting up %s?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Finish · %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "First time"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
 msgid "Fix it"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Fold away"
 msgstr ""
 
 #. module: pb_settings
@@ -1187,6 +1296,24 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "From phone or computer"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Go live"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Go live now?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Go to Home"
 msgstr ""
 
 #. module: pb_settings
@@ -1407,6 +1534,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "How this page is shown"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "I have prepared the request. Send it?"
 msgstr ""
@@ -1576,6 +1709,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Last fetch"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Last step"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Later on"
 msgstr ""
 
 #. module: pb_settings
@@ -1825,6 +1970,24 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needed first"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needed first · %(done)s of %(total)s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needed first · %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid "Net pay"
 msgstr ""
@@ -1844,6 +2007,24 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "New questions go to"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Next: %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Next: check and finish"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Next: check and go live"
 msgstr ""
 
 #. module: pb_settings
@@ -1938,6 +2119,12 @@ msgid "Off"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Off on purpose"
+msgstr ""
+
+#. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid ""
@@ -1982,6 +2169,18 @@ msgstr ""
 msgid ""
 "Only a Tenant Administrator or Platform Administrator can configure outgoing"
 " email."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "Only an administrator can change this."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Only an administrator can do this."
 msgstr ""
 
 #. module: pb_settings
@@ -2280,6 +2479,12 @@ msgid "People ask in words. PayAI can act for them."
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "People can sign in and pay can be run. You can change anything later."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "People with a login"
@@ -2435,6 +2640,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid "Reading your company details…"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready with a default · %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready with defaults · %s"
 msgstr ""
 
 #. module: pb_settings
@@ -2673,6 +2890,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "See every setting"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "See your meetings beside leave and shifts."
 msgstr ""
@@ -2755,6 +2978,12 @@ msgstr ""
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Set up"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Set up once for everyone."
 msgstr ""
 
@@ -2812,6 +3041,12 @@ msgstr ""
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Show %s more"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Show example people?"
 msgstr ""
 
@@ -2855,6 +3090,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Six steps with one person's pay shown throughout."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "Some steps needed first are not done yet."
 msgstr ""
 
 #. module: pb_settings
@@ -2933,6 +3174,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Steps, forms and tasks you build yourself."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Still needed: %s."
 msgstr ""
 
 #. module: pb_settings
@@ -3211,6 +3458,12 @@ msgid "The top of a payslip"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "There is no such Settings page."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid ""
@@ -3245,6 +3498,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "This is right"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
 msgid "This menu has no active access configuration."
 msgstr ""
@@ -3270,9 +3529,21 @@ msgid "This part of Payobook is not switched on for your company."
 msgstr ""
 
 #. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "This step cannot be marked here."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Timesheets"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "To do"
 msgstr ""
 
 #. module: pb_settings
@@ -3790,6 +4061,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/workspace_settings.js:0
 msgid "Yearly claim limits"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "You can change anything later from this page."
 msgstr ""
 
 #. module: pb_settings
