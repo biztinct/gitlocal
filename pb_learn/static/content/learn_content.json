@@ -17321,8 +17321,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Open a row to change its route. A published change applies to new requests only.",
-            "vi": "Mở một dòng để đổi lộ trình. Thay đổi đã ban hành chỉ áp cho yêu cầu mới."
+            "en": "Open the row to work on its route. Publishing a revised route changes what happens to new requests. A request already sent in keeps its original route.",
+            "vi": "Bạn mở dòng để làm việc với lộ trình. Khi công bố lộ trình đã sửa, các yêu cầu mới sẽ theo lộ trình đó. Yêu cầu đã gửi vẫn giữ lộ trình ban đầu."
           },
           "anchor": "am-table",
           "body": "",
@@ -21885,7 +21885,7 @@
       ]
     },
     {
-      "action_tags": "",
+      "action_tags": "pb_approval_inbox",
       "blurb": {
         "en": "The one inbox: everything waiting for a decision, pay runs included, each with the route it travels.",
         "vi": "Hộp phê duyệt duy nhất: mọi thứ đang chờ quyết định, kể cả đợt lương, mỗi yêu cầu kèm lộ trình nó đi qua."
@@ -32757,13 +32757,13 @@
         {
           "duration_min": 10,
           "goal": {
-            "en": "Decide on a pay run the way somebody who will be asked about it decides — and know what each decision in the inbox does to the run.",
-            "vi": "Ra quyết định về một đợt lương theo cách của người sẽ bị hỏi lại về nó — và biết mỗi quyết định trong hộp phê duyệt tác động thế nào tới đợt lương."
+            "en": "Find a pay run that is waiting for you. Check the pay figures, then decide whether to approve it, return it for a correction or turn it down.",
+            "vi": "Tìm đợt lương đang chờ bạn duyệt. Kiểm tra số liệu rồi quyết định phê duyệt, trả lại để sửa hoặc từ chối đợt lương."
           },
           "key": "LA",
           "name": {
-            "en": "Approve like it's your signature",
-            "vi": "Phê duyệt như thể đó là chữ ký của bạn"
+            "en": "Review a pay run in your Inbox",
+            "vi": "Xem xét một đợt lương trong Hộp thư đến"
           },
           "quizzes": [
             {
@@ -32772,88 +32772,92 @@
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. A total that looks reasonable is not evidence that every payslip inside it is: 3,100,000 ₫ of extra overtime on one person sits comfortably inside a 2.7% move.",
-                    "vi": "Hãy nghĩ lại một chút. Tổng trông hợp lý không phải bằng chứng rằng từng phiếu bên trong đều hợp lý: 3.100.000 ₫ tăng ca thêm của một người nằm gọn trong mức biến động 2,7%."
+                    "en": "A small change in the total can hide a large change for one person. Check the individual overtime amounts before deciding.",
+                    "vi": "Tổng số tiền chỉ thay đổi ít nhưng số tiền của một người có thể thay đổi nhiều. Bạn cần kiểm tra các khoản làm thêm của từng người trước khi quyết định."
                   },
                   "label": {
-                    "en": "Approve — 2.7% against last month is well within normal",
-                    "vi": "Phê duyệt — 2,7% so với tháng trước là hoàn toàn bình thường"
+                    "en": "Approve because the total changed by only 2.7%.",
+                    "vi": "Phê duyệt vì tổng số tiền chỉ thay đổi 2,7%."
                   }
                 },
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Minutes of reading, then a decision you can explain. If something is off, Send it back returns the run to Draft with your note — fast to fix, nothing cancelled.",
-                    "vi": "Đúng vậy. Vài phút đọc, rồi một quyết định bạn giải thích được. Nếu có gì chưa ổn, Trả lại đưa đợt lương về Nháp kèm ghi chú của bạn — sửa nhanh, không có gì bị huỷ."
+                    "en": "That gives you a reason for your decision. For example, a note asking the preparer to check Hùng’s July hours identifies both the person and the figure to review.",
+                    "vi": "Như vậy bạn có căn cứ cho quyết định. Ví dụ, ghi rõ cần đối chiếu số giờ tháng 7 của Hùng sẽ giúp người lập biết phải kiểm tra ai và số liệu nào."
                   },
                   "label": {
-                    "en": "Open the payslips with the most overtime, then approve — or send it back with a note that names what to check",
-                    "vi": "Mở những phiếu nhiều tăng ca nhất, rồi phê duyệt — hoặc trả lại kèm ghi chú nêu rõ cần kiểm tra gì"
+                    "en": "Check the overtime on the payslips. Approve if the figures are right, or send it back with the detail that needs checking.",
+                    "vi": "Kiểm tra tiền làm thêm trên phiếu lương. Nếu số liệu đúng thì phê duyệt. Nếu còn điểm cần kiểm tra thì trả lại và ghi rõ chi tiết."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Turn it down CANCELS the run and every payslip in it — the preparer cannot just fix it, they have to make a new run. To have something checked, send it back with a note.",
-                    "vi": "Hãy nghĩ lại một chút. Từ chối sẽ HUỶ đợt lương và mọi phiếu lương trong đó — người lập không thể chỉ sửa, họ phải tạo một đợt mới. Muốn có người kiểm tra lại, hãy trả lại kèm ghi chú."
+                    "en": "Turning it down ends the run and cancels its payslips. When the preparer can fix the figures, Send it back gives them a draft to correct.",
+                    "vi": "Từ chối sẽ kết thúc đợt lương và hủy các phiếu lương. Khi người lập có thể sửa số liệu, Trả lại sẽ đưa đợt lương về Nháp để họ chỉnh sửa."
                   },
                   "label": {
-                    "en": "Turn it down so the preparer re-checks everything",
-                    "vi": "Từ chối để người lập kiểm tra lại toàn bộ"
+                    "en": "Turn it down so the preparer checks the amounts.",
+                    "vi": "Từ chối để người lập kiểm tra số tiền."
                   }
                 }
               ],
               "prompt": {
-                "en": "A pay run is your turn. It is 2.7% above last month, it contains overtime, nobody has opened the payslips, and payday is {{payDay}}. What do you do?",
-                "vi": "Một đợt lương đang đến lượt bạn. Nó cao hơn tháng trước 2,7%, có tăng ca, chưa ai mở các phiếu lương, và ngày trả lương là {{payDay}}. Bạn làm gì?"
+                "en": "The July pay run is waiting for you. Total take-home pay is 2.7% higher than in June. You know overtime has risen and have not yet checked the payslips. What do you do?",
+                "vi": "Đợt lương tháng 7 đang chờ bạn. Tổng lương thực nhận cao hơn tháng 6 là 2,7%. Bạn biết tiền làm thêm đã tăng và chưa kiểm tra các phiếu lương. Bạn sẽ làm gì?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "My turn is the only tab that is work for you: requests whose current step names you.",
-                "vi": "Đến lượt tôi là tab duy nhất là việc của bạn: những yêu cầu mà bước hiện tại ghi tên bạn."
+                "en": "Opening a request lets you read it. A decision is recorded when someone takes one of the decision actions.",
+                "vi": "Mở yêu cầu để đọc các chi tiết. Quyết định được ghi nhận khi người duyệt thực hiện một trong các thao tác quyết định."
               },
               "anchor": "ai-tabs",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan has a leave request and the July pay run waiting for her. Both appear in My approvals. She opens the pay run first.",
+                "vi": "Lan có một yêu cầu nghỉ phép và đợt lương tháng 7 đang chờ duyệt. Cả hai đều hiện ở Phê duyệt của tôi. Lan mở đợt lương trước."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Your Inbox",
+                "vi": "Hộp thư đến của bạn"
               },
               "lines": [],
               "look": {
-                "en": "The four tabs: My turn, All I can see, Sent back and Finished.",
-                "vi": "Bốn tab: Đến lượt tôi, Tất cả tôi xem được, Đã trả lại và Đã xong."
+                "en": "Open Home, then Inbox. The My approvals tab shows requests that need your decision.",
+                "vi": "Bạn mở Trang chủ rồi vào Hộp thư đến. Thẻ Phê duyệt của tôi hiển thị các yêu cầu đang chờ bạn quyết định."
               },
               "means": {
-                "en": "Home › Inbox holds every request waiting for a decision: pay runs, overtime, leave, hiring.",
-                "vi": "Trang chủ › Hộp thư chứa mọi yêu cầu đang chờ quyết định: đợt lương, tăng ca, nghỉ phép, tuyển dụng."
+                "en": "An approval request asks someone to check a piece of work before it goes ahead. A pay run is one example. The Inbox can also hold requests for leave or overtime.",
+                "vi": "Yêu cầu phê duyệt được gửi để nhờ ai đó kiểm tra một việc trước khi cho thực hiện. Đợt lương là một ví dụ. Hộp thư đến cũng có thể có yêu cầu nghỉ phép hoặc làm thêm giờ."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "My turn.",
-                "vi": "Đến lượt tôi."
+                "en": "My approvals.",
+                "vi": "Phê duyệt của tôi."
               },
               "screen": "approvals",
               "tip": {
-                "en": "Mine, My team and Everyone change what you can see, not what you can decide.",
-                "vi": "Của tôi, Nhóm của tôi và Tất cả mọi người đổi những gì bạn xem được, không đổi những gì bạn được quyết."
+                "en": "All I can see includes requests you can read even when somebody else is responsible for the decision.",
+                "vi": "Thẻ Tất cả tôi xem được có cả những yêu cầu bạn được đọc nhưng người khác chịu trách nhiệm quyết định."
               },
               "title": {
-                "en": "One inbox for everything",
-                "vi": "Một hộp cho mọi thứ"
+                "en": "Find a request waiting for you",
+                "vi": "Tìm yêu cầu đang chờ bạn"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only: it moves when someone decides, sends it back or withdraws it.",
-                "vi": "Chỉ xem: nó thay đổi khi có người quyết định, trả lại hoặc thu hồi."
+                "en": "Read the status before deciding what to do. If a request is waiting for your decision, open it to see the actions available to you.",
+                "vi": "Bạn đọc trạng thái trước khi quyết định cần làm gì. Nếu yêu cầu đang chờ bạn quyết định, hãy mở yêu cầu để xem mình có thể làm gì."
               },
               "anchor": "ai-card",
               "body": "",
@@ -32869,8 +32873,8 @@
               },
               "lines": [],
               "look": {
-                "en": "The July run's card: Your turn, who sent it in, and Waiting for Đặng Thu Hà.",
-                "vi": "Thẻ của đợt lương tháng 7: Đến lượt bạn, ai đã gửi, và Đang chờ Đặng Thu Hà."
+                "en": "Read the status on the card. Then read sent in by and Waiting for. The first names the person who submitted it. The second tells you who can move the request on.",
+                "vi": "Bạn đọc trạng thái trên thẻ, sau đó xem người gửi và mục Đang chờ. Dòng người gửi cho biết ai đã trình yêu cầu. Dòng Đang chờ cho biết hiện cần ai xử lý."
               },
               "means": {
                 "en": "Some things in Payobook need a yes from someone before they happen. A pay run is one of them. Asking for that yes is called a request. Saying yes is called approving it, and the person who decides is the one who approves.",
@@ -32883,8 +32887,8 @@
               "screen": "approvals",
               "tip": "",
               "title": {
-                "en": "Waiting for a decision, and for whom",
-                "vi": "Đang chờ quyết định, và chờ ai"
+                "en": "Check who sent it and who decides next",
+                "vi": "Xem ai đã gửi và ai cần quyết định tiếp"
               },
               "uses": [
                 {
@@ -32904,8 +32908,8 @@
             },
             {
               "affects": {
-                "en": "Read-only. A changed workflow applies to requests sent in after the change.",
-                "vi": "Chỉ xem. Luồng phê duyệt đã đổi áp dụng cho các yêu cầu được gửi sau khi đổi."
+                "en": "A decision changes the dot for that step. If a new version of the route is published later, this request still follows the version it started with.",
+                "vi": "Khi có quyết định, chấm của bước đó thay đổi. Nếu sau này có phiên bản lộ trình mới được công bố, yêu cầu này vẫn theo phiên bản ban đầu."
               },
               "anchor": "ai-route",
               "body": "",
@@ -32921,8 +32925,8 @@
               },
               "lines": [],
               "look": {
-                "en": "The dots under the card: done, now (yours), and next.",
-                "vi": "Các chấm dưới thẻ: đã xong, bây giờ (của bạn), và tiếp theo."
+                "en": "Read the dots in order. One shows the current step. The others show the steps already dealt with and any that come next.",
+                "vi": "Bạn đọc các chấm theo thứ tự. Một chấm cho biết bước hiện tại. Các chấm khác cho biết bước đã xử lý và bước còn ở phía sau."
               },
               "means": {
                 "en": "The route is the list of steps a request must pass, one after the other, before it is finished. Each step is a person or a group who must say yes, for example \"HR lead\" and then \"Finance approver\".",
@@ -32935,15 +32939,15 @@
               "screen": "approvals",
               "tip": "",
               "title": {
-                "en": "Payroll check → HR lead review → Finance approval",
-                "vi": "Kiểm tra bảng lương → Trưởng nhân sự soát xét → Tài chính phê duyệt"
+                "en": "Follow the steps on this request",
+                "vi": "Theo dõi các bước của yêu cầu này"
               },
               "visual": "pipeline"
             },
             {
               "affects": {
-                "en": "Never changes. If the pay run's figures move after it is sent in, the approval no longer covers them and cannot be carried out.",
-                "vi": "Không bao giờ thay đổi. Nếu số liệu của đợt lương thay đổi sau khi gửi, phê duyệt không còn áp dụng và không thể thực hiện."
+                "en": "If you are checking what somebody was asked to approve, read the figures in this section. They belong to the request as it was submitted. Later changes to the source record do not rewrite them here.",
+                "vi": "Nếu cần kiểm tra người duyệt đã được yêu cầu duyệt những gì, bạn đọc số liệu ở phần này. Đây là số liệu tại thời điểm gửi. Việc sửa hồ sơ gốc về sau không ghi đè các số đã lưu ở đây."
               },
               "anchor": "ai-facts",
               "body": "",
@@ -32959,8 +32963,8 @@
               },
               "lines": [],
               "look": {
-                "en": "The facts in the open request: net, gross, payslips, people, and the change against the last run.",
-                "vi": "Các dữ kiện trong yêu cầu đang mở: thực nhận, tổng thu nhập, số phiếu lương, số người, và mức thay đổi so với đợt trước."
+                "en": "Open the request and find the facts saved when it was sent in. Read the totals and the number of payslips before checking individual amounts.",
+                "vi": "Bạn mở yêu cầu và tìm phần dữ kiện đã lưu lúc gửi. Xem tổng số tiền và số phiếu lương trước khi kiểm tra từng khoản."
               },
               "means": {
                 "en": "A short list of the numbers that matter, taken at the moment the request was sent in. It shows the people deciding exactly what they are saying yes to. You see it when you open a card.",
@@ -32973,8 +32977,8 @@
               "screen": "approvals",
               "tip": "",
               "title": {
-                "en": "Frozen when it was sent in",
-                "vi": "Được giữ nguyên từ lúc gửi"
+                "en": "Read the figures that were submitted",
+                "vi": "Đọc số liệu tại thời điểm gửi"
               },
               "uses": [
                 {
@@ -32986,24 +32990,28 @@
             },
             {
               "affects": {
-                "en": "Need review catches big swings in take-home. A jump inside one line is yours to find.",
-                "vi": "Cần xem xét bắt được những thay đổi lớn về thực nhận. Một dòng tăng vọt là việc của bạn phải tìm ra."
+                "en": "Need review flags some changes in take-home pay. Two individual pay items can change while the amount the person takes home stays close to last month’s.",
+                "vi": "Cần xem xét đánh dấu một số thay đổi ở số tiền thực nhận. Có thể hai khoản riêng lẻ cùng thay đổi trong khi số tiền người đó thực nhận vẫn gần với tháng trước."
               },
               "anchor": "ps-list",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Hùng’s take-home pay is close to last month’s, but his overtime has gone up. Open his payslip and check that the hours behind the increase are right.",
+                "vi": "Lương thực nhận của Hùng gần bằng tháng trước nhưng tiền làm thêm đã tăng. Bạn mở phiếu của Hùng để kiểm tra số giờ làm thêm tạo ra khoản tăng đó."
+              },
               "kicker": {
                 "en": "The strategy",
                 "vi": "Cách làm"
               },
               "lines": [],
               "look": {
-                "en": "The payslip list of this run.",
-                "vi": "Danh sách phiếu lương của đợt này."
+                "en": "On Payslips, choose the run named in the request. Open a person’s payslip to read the amounts that make up their pay.",
+                "vi": "Ở màn hình Phiếu lương, bạn chọn đúng đợt ghi trong yêu cầu. Mở phiếu lương của một người để xem từng khoản dùng để tính lương."
               },
               "means": {
-                "en": "Open the payslips with the most overtime first, then sample two or three ordinary ones.",
-                "vi": "Mở trước những phiếu có nhiều tăng ca nhất, rồi xem thử hai ba phiếu bình thường."
+                "en": "Start with an amount you need to explain. If overtime has increased, check the overtime line against the hours that were approved.",
+                "vi": "Bạn bắt đầu từ khoản cần làm rõ. Nếu tiền làm thêm tăng, hãy đối chiếu dòng tiền làm thêm với số giờ đã được duyệt."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -33012,19 +33020,23 @@
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Nobody reads forty-eight payslips, and nobody should",
-                "vi": "Không ai đọc bốn mươi tám phiếu lương, và cũng không nên"
+                "en": "Open the payslips that need a closer look",
+                "vi": "Mở những phiếu lương cần kiểm tra kỹ"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "If you cannot finish that sentence, the gap is not small. It is unexamined.",
-                "vi": "Nếu bạn không nói trọn được câu đó, khoảng chênh không nhỏ. Nó chưa được xem xét."
+                "en": "If part of the increase is still unexplained, ask for that part to be checked before giving your approval.",
+                "vi": "Nếu vẫn chưa rõ nguyên nhân của một phần chênh lệch, bạn yêu cầu kiểm tra phần đó trước khi phê duyệt."
               },
               "anchor": "ps-breakdown",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "July’s take-home total is 612,480,000 ₫. June’s was 596,110,000 ₫. The difference is 16,370,000 ₫. An extra 3,100,000 ₫ of overtime for Hùng explains only part of that difference.",
+                "vi": "Tổng thực nhận tháng 7 là 612.480.000 ₫. Tháng 6 là 596.110.000 ₫. Chênh lệch là 16.370.000 ₫. Khoản tiền làm thêm của Hùng tăng 3.100.000 ₫ chỉ giải thích được một phần chênh lệch."
+              },
               "kicker": {
                 "en": "Before & after",
                 "vi": "Trước & sau"
@@ -33077,12 +33089,12 @@
                 }
               ],
               "look": {
-                "en": "The run, June against July.",
-                "vi": "Đợt lương, tháng 6 so với tháng 7."
+                "en": "Compare the two practice runs. Look at the total first, then check which people or pay items changed.",
+                "vi": "Bạn đối chiếu hai đợt lương trong bài thực hành. Xem tổng số tiền trước rồi kiểm tra có thay đổi ở những người hay khoản lương nào."
               },
               "means": {
-                "en": "July is 612,480,000 ₫ against June's 596,110,000 ₫: one more person, and Hùng's 3,100,000 ₫ more overtime.",
-                "vi": "Tháng 7 là 612.480.000 ₫ so với 596.110.000 ₫ của tháng 6: thêm một người, và tăng ca của Hùng nhiều hơn 3.100.000 ₫."
+                "en": "A larger total can have more than one cause. Someone may have joined, and someone already on the payroll may have earned more overtime. Check each part before deciding.",
+                "vi": "Tổng số tiền tăng có thể do nhiều nguyên nhân. Có thể công ty có người mới và một người đang làm việc cũng nhận thêm tiền làm thêm giờ. Bạn kiểm tra từng phần trước khi quyết định."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -33091,55 +33103,59 @@
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Explain the change, or you are not ready to sign",
-                "vi": "Giải thích được thay đổi, nếu không thì chưa sẵn sàng ký"
+                "en": "Explain a change between two months",
+                "vi": "Tìm nguyên nhân chênh lệch giữa hai tháng"
               },
               "visual": "morph"
             },
             {
               "affects": {
-                "en": "Fixed and sent in again, the run starts its route from the first step.",
-                "vi": "Sửa xong và gửi lại, đợt lương bắt đầu lộ trình từ bước đầu tiên."
+                "en": "A corrected pay run that is submitted again starts its approval route from the beginning.",
+                "vi": "Đợt lương đã sửa khi được gửi lại sẽ bắt đầu phê duyệt từ bước đầu tiên."
               },
               "anchor": "ai-sendback",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Your note could say “Please check Hùng’s July overtime against his approved hours. The overtime line is 3,100,000 ₫ higher than in June.”",
+                "vi": "Bạn có thể ghi “Vui lòng đối chiếu tiền làm thêm tháng 7 của Hùng với số giờ đã duyệt. Khoản làm thêm tăng 3.100.000 ₫ so với tháng 6.”"
+              },
               "kicker": {
                 "en": "If it needs fixing",
                 "vi": "Nếu cần sửa"
               },
               "lines": [],
               "look": {
-                "en": "Send it back, among the decisions.",
-                "vi": "Trả lại, trong số các quyết định."
+                "en": "Open Send it back. The form asks what should change. Name the payslip or pay item so the person who prepared it knows where to look.",
+                "vi": "Bạn mở Trả lại. Biểu mẫu hỏi cần sửa gì. Bạn ghi rõ phiếu lương hoặc khoản lương để người lập biết cần kiểm tra ở đâu."
               },
               "means": {
-                "en": "It asks What should change? The run goes back to Draft with your note on its card.",
-                "vi": "Nó hỏi Cần thay đổi điều gì? Đợt lương quay về Nháp kèm ghi chú của bạn trên thẻ."
+                "en": "When you send a pay run back, it goes back to Draft with the reason you gave. The preparer can correct it and submit it again.",
+                "vi": "Khi bạn trả lại đợt lương, đợt lương về trạng thái Nháp cùng lý do bạn đã ghi. Người lập có thể sửa rồi gửi lại."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Send it back, with a note that names what to check.",
-                "vi": "Trả lại, kèm ghi chú nêu rõ cần kiểm tra gì."
+                "en": "In the practice request, open Send it back to read the prompt.",
+                "vi": "Trong yêu cầu thực hành, bạn mở Trả lại để đọc lời nhắc."
               },
               "screen": "approvals",
               "tip": {
-                "en": "\"Payslip NV0031 — overtime is 382% of June; check the timesheet\" is a note. \"Wrong\" is not.",
-                "vi": "\"Phiếu NV0031 — tăng ca bằng 382% tháng 6; hãy kiểm tra bảng chấm công\" là một ghi chú. \"Sai rồi\" thì không."
+                "en": "Include the month and the information you want checked. That helps the preparer find the same figure you saw.",
+                "vi": "Bạn ghi tháng và thông tin cần đối chiếu để người lập tìm đúng con số bạn đang xem."
               },
               "title": {
-                "en": "Send it back — with a note someone can act on",
-                "vi": "Trả lại — kèm một ghi chú người khác làm theo được"
+                "en": "Return a pay run that needs a correction",
+                "vi": "Trả lại đợt lương cần sửa"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "It does not come back; a new run has to be made. When a fix is enough, send it back instead.",
-                "vi": "Nó không quay lại được; phải tạo đợt lương mới. Khi chỉ cần sửa, hãy trả lại thay vì từ chối."
+                "en": "The preparer can correct a returned draft. A rejected run has ended. If pay still needs to be prepared, it needs another run.",
+                "vi": "Người lập có thể sửa bản nháp đã được trả lại. Đợt bị từ chối thì đã kết thúc. Nếu vẫn cần tính lương, người lập phải dùng đợt khác."
               },
               "anchor": "ai-turndown",
               "body": "",
@@ -33147,18 +33163,22 @@
                 "en": "Affects the whole run: every payslip is cancelled together. Reversible: no — the run stays rejected. Verify first: that the run should not be paid at all, not just corrected.",
                 "vi": "Ảnh hưởng: cả đợt lương — mọi phiếu lương bị huỷ cùng lúc. Hoàn tác: không — đợt lương giữ trạng thái bị từ chối. Kiểm tra trước: đợt lương này thật sự không nên được trả, chứ không chỉ cần sửa."
               },
+              "eg": {
+                "en": "Two July runs were prepared for the same people by mistake. After checking which one is the duplicate, the reviewer can turn down that run and explain why.",
+                "vi": "Do nhầm lẫn, có hai đợt lương tháng 7 được lập cho cùng những người. Sau khi xác định đợt nào bị trùng, người duyệt có thể từ chối đợt đó và ghi rõ lý do."
+              },
               "kicker": {
                 "en": "The hard part",
                 "vi": "Phần khó"
               },
               "lines": [],
               "look": {
-                "en": "Turn it down.",
-                "vi": "Từ chối."
+                "en": "Turn it down asks you for a reason. Read the run name and pay period before using it.",
+                "vi": "Khi chọn Từ chối, bạn phải ghi lý do. Hãy đọc lại tên đợt và kỳ lương trước khi thực hiện."
               },
               "means": {
-                "en": "It asks Why? and ends the request. A pay run becomes Rejected and every payslip in it is cancelled.",
-                "vi": "Nó hỏi Vì sao? rồi chấm dứt yêu cầu. Đợt lương chuyển sang Đã từ chối và mọi phiếu lương trong đó bị huỷ."
+                "en": "Turning down a pay run ends the request. The run is marked Rejected and its payslips are cancelled.",
+                "vi": "Từ chối đợt lương sẽ kết thúc yêu cầu. Đợt lương được đánh dấu đã từ chối và các phiếu lương trong đợt bị hủy."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -33167,31 +33187,35 @@
               "screen": "approvals",
               "tip": "",
               "title": {
-                "en": "Turn it down ends it",
-                "vi": "Từ chối là chấm dứt"
+                "en": "Turn down a pay run that should end",
+                "vi": "Từ chối đợt lương cần dừng hẳn"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "The person who sent it in can withdraw it. A withdrawn pay run goes back to Draft, unchanged.",
-                "vi": "Người đã gửi có thể thu hồi. Đợt lương bị thu hồi quay về Nháp, không thay đổi gì."
+                "en": "When the sender withdraws a waiting pay run request, the run returns to Draft. The sender can check it before deciding whether to submit it again.",
+                "vi": "Khi người gửi thu hồi yêu cầu duyệt đợt lương đang chờ, đợt lương trở về Nháp. Người gửi có thể kiểm tra trước khi quyết định có gửi lại hay không."
               },
               "anchor": "ai-move",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan submitted July pay and then spotted a missing allowance. If Withdraw it is available on her request, she can take it back and check the draft.",
+                "vi": "Lan đã gửi đợt lương tháng 7 rồi mới phát hiện thiếu một khoản phụ cấp. Nếu yêu cầu của Lan có nút Thu hồi, Lan có thể rút lại để kiểm tra bản nháp."
+              },
               "kicker": {
                 "en": "Stuck?",
                 "vi": "Bị kẹt?"
               },
               "lines": [],
               "look": {
-                "en": "Move it to somebody else, and Withdraw it.",
-                "vi": "Chuyển cho người khác, và Thu hồi."
+                "en": "Read which actions are available to you. Move it to somebody else changes who handles the step. Withdraw it takes back a request you sent.",
+                "vi": "Bạn xem những thao tác mình được phép dùng. Chuyển cho người khác sẽ đổi người phụ trách bước hiện tại. Thu hồi sẽ rút lại yêu cầu do bạn gửi."
               },
               "means": {
-                "en": "Whoever looks after the workflow can move a step to another person, with a reason.",
-                "vi": "Người quản lý luồng phê duyệt có thể chuyển một bước cho người khác, kèm lý do."
+                "en": "When the step needs a different reviewer, a person allowed to move it selects the replacement and records a reason.",
+                "vi": "Khi cần đổi người duyệt, người có quyền chuyển bước sẽ chọn người thay và ghi lý do."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -33200,21 +33224,25 @@
               "screen": "approvals",
               "tip": "",
               "title": {
-                "en": "Move it to somebody else, or Withdraw it",
-                "vi": "Chuyển cho người khác, hoặc Thu hồi"
+                "en": "Change the reviewer or withdraw the request",
+                "vi": "Đổi người duyệt hoặc thu hồi yêu cầu"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Finance comes after you and reads totals. If a wrong line is going to be caught, this is one of the last places.",
-                "vi": "Tài chính duyệt sau bạn và chỉ đọc tổng. Nếu một dòng sai còn được phát hiện, đây là một trong những nơi cuối cùng."
+                "en": "An approved pay run can still be waiting for payment. Check its delivery steps separately if someone asks whether the money has reached staff.",
+                "vi": "Đợt lương đã được duyệt vẫn có thể đang chờ trả tiền. Nếu có người hỏi nhân viên đã nhận được tiền chưa, bạn kiểm tra riêng các bước thanh toán."
               },
               "anchor": "ai-approve",
               "body": "",
               "consequence": {
-                "en": "Affects the whole run: it moves to Finance approval. Reversible: stoppable, not undoable — a later step can still send it back or turn it down. Verify first: the overtime payslips opened, a few ordinary ones sampled, and a reason for the change.",
-                "vi": "Ảnh hưởng: cả đợt lương — nó chuyển sang Tài chính phê duyệt. Hoàn tác: chặn được, không xoá được — bước sau vẫn có thể trả lại hoặc từ chối. Kiểm tra trước: đã mở các phiếu có tăng ca, xem thử vài phiếu thường, và có lý do cho thay đổi."
+                "en": "Approving records who agreed and when. Another reviewer can still return a request at a later step. Your earlier decision stays in the history.",
+                "vi": "Phê duyệt sẽ ghi lại ai đã đồng ý và vào lúc nào. Người duyệt ở bước sau vẫn có thể trả lại yêu cầu. Quyết định trước đó của bạn vẫn còn trong lịch sử."
+              },
+              "eg": {
+                "en": "Hà checks Hùng’s hours against the approved record and is satisfied with the amount. She approves the HR step. Finance is next on this route, so the run is still waiting for a decision.",
+                "vi": "Hà đối chiếu số giờ của Hùng với bản đã được duyệt và thấy số tiền phù hợp. Hà duyệt bước Nhân sự. Lộ trình này còn bước Tài chính nên đợt lương vẫn chờ quyết định."
               },
               "kicker": {
                 "en": "Before you act",
@@ -33222,30 +33250,30 @@
               },
               "lines": [],
               "look": {
-                "en": "Approve.",
-                "vi": "Phê duyệt."
+                "en": "Read the facts, the current step and the name of the run once more. Approve records your decision on that request.",
+                "vi": "Bạn đọc lại dữ kiện, bước hiện tại và tên đợt lương. Nút Phê duyệt ghi nhận quyết định của bạn cho đúng yêu cầu đó."
               },
               "means": {
-                "en": "Approve records your name, the time and the facts above. All 48 payslips move one step closer to being paid.",
-                "vi": "Phê duyệt ghi lại tên bạn, thời điểm và các dữ kiện ở trên. Cả 48 phiếu lương tiến thêm một bước tới lúc được chi."
+                "en": "Your approval is recorded in the request history. If more decisions are needed, the request continues along its route.",
+                "vi": "Quyết định của bạn được ghi vào lịch sử yêu cầu. Nếu còn cần quyết định khác, yêu cầu sẽ tiếp tục theo lộ trình."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Approve, once you can explain the change on last month.",
-                "vi": "Phê duyệt, khi bạn đã giải thích được thay đổi so với tháng trước."
+                "en": "In the practice request, find Approve. On a real request, use it when you are ready to record your decision.",
+                "vi": "Trong yêu cầu thực hành, bạn tìm nút Phê duyệt. Với yêu cầu thật, chỉ dùng nút này khi bạn đã sẵn sàng ghi nhận quyết định."
               },
               "screen": "approvals",
               "tip": {
-                "en": "PayAI can record this for you, but only when you type APPROVE on its card. A tap or a spoken yes never counts.",
-                "vi": "PayAI có thể ghi nhận việc này cho bạn, nhưng chỉ khi bạn gõ DUYỆT trên thẻ của nó. Một cú chạm hay một câu nói đồng ý không bao giờ được tính."
+                "en": "If an amount still needs checking, give the preparer a specific question before approving the run.",
+                "vi": "Nếu còn số tiền cần đối chiếu, bạn hỏi người lập một câu cụ thể trước khi duyệt."
               },
               "tip_requires": "payai_decide",
               "title": {
-                "en": "Approving is a signature, and it moves real money",
-                "vi": "Phê duyệt là một chữ ký, và nó dịch chuyển tiền thật"
+                "en": "Record your approval",
+                "vi": "Ghi nhận quyết định phê duyệt"
               },
               "visual": "none"
             }
@@ -42138,8 +42166,8 @@
             },
             {
               "affects": {
-                "en": "Open a row to change its route. A published change applies to new requests only.",
-                "vi": "Mở một dòng để đổi lộ trình. Thay đổi đã ban hành chỉ áp cho yêu cầu mới."
+                "en": "Open the row to work on its route. Publishing a revised route changes what happens to new requests. A request already sent in keeps its original route.",
+                "vi": "Bạn mở dòng để làm việc với lộ trình. Khi công bố lộ trình đã sửa, các yêu cầu mới sẽ theo lộ trình đó. Yêu cầu đã gửi vẫn giữ lộ trình ban đầu."
               },
               "anchor": "am-table",
               "body": "",
@@ -45201,5 +45229,5 @@
       }
     }
   ],
-  "version": "42e5c92370a5"
+  "version": "67b4d3c09855"
 }

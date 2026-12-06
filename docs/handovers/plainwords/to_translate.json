@@ -2506,13 +2506,6 @@
   "reason": "new"
  },
  {
-  "id": "manifest:pb_approval_config:matrix.fields[version].example",
-  "where": "pb_approval_config/learn_manifest.py · matrix.fields[version].example",
-  "en": "The Pay run route was published as v1 in March 2026. In November 2026 you add a Finance approver step and publish it, and the row now shows v2. Pay runs sent in before that keep the v1 route. Pay runs sent in afterwards follow v2.",
-  "old_vi": "Lộ trình Kỳ lương được ban hành là v1 vào tháng 3/2026. Tháng 11/2026 bạn thêm bước Người duyệt tài chính và ban hành, và dòng giờ ghi v2. Các đợt lương đã gửi trước đó giữ lộ trình v1. Các đợt lương gửi sau đó đi theo v2.",
-  "reason": "new"
- },
- {
   "id": "manifest:pb_approval_config:matrix.fields[version].note",
   "where": "pb_approval_config/learn_manifest.py · matrix.fields[version].note",
   "en": "Every card in Approvals shows the version it follows, for example \"· v2\" after the route's name. That is why two requests of the same kind can show different steps.",

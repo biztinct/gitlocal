@@ -52,3 +52,13 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Review input changes → | Xem lại thay đổi từ tệp → |
 | This payroll only | Chỉ dùng cho đợt lương này |
 | Keep selected for future payrolls | Giữ các mục đã chọn cho những đợt lương sau |
+
+## Inbox and Approval Matrix
+
+| English shown on the screen | Vietnamese shown on the screen |
+|---|---|
+| My approvals | Phê duyệt của tôi |
+| All I can see | Tất cả tôi xem được |
+| Where this applies | Nơi áp dụng |
+| Needs people | Cần bổ sung người |
+| Try again now it is set up | Thử lại, giờ đã thiết lập xong |

@@ -539,7 +539,7 @@ export const SCREENS = {
         const mine = req[0];
         const other = req[1];
         const tabs = [
-            [B("My turn", "Đến lượt tôi"), inbox.tabs.mine],
+            [B("My approvals", "Phê duyệt của tôi"), inbox.tabs.mine],
             [B("All I can see", "Tất cả tôi xem được"), inbox.tabs.all],
             [B("Sent back", "Đã trả lại"), inbox.tabs.back],
             [B("Finished", "Đã xong"), inbox.tabs.done],

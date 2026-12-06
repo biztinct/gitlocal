@@ -48,12 +48,12 @@ MANIFESTS = {
                 'info': False,
                 'column': {'en': "Waiting for a decision", 'vi': "Đang chờ quyết định"},
                 'filled_by': {
-                    'en': "Moved by the approval route: sent in, waiting at each step, "
-                          "then approved and carried out, or sent back, turned down or "
-                          "withdrawn.",
-                    'vi': "Được lộ trình phê duyệt chuyển: được gửi, chờ ở từng bước, "
-                          "rồi được duyệt và thực hiện, hoặc bị trả lại, bị từ chối hay "
-                          "bị thu hồi.",
+                    'en': "This tells you where the request has got to since it was sent in. "
+                          "It changes as the people on its approval route make decisions. An "
+                          "approval route is the order in which people are asked to decide.",
+                    'vi': "Dòng này cho biết yêu cầu đang ở đâu kể từ khi được gửi đi. Trạng "
+                          "thái thay đổi khi những người trên lộ trình phê duyệt đưa ra quyết "
+                          "định. Lộ trình là thứ tự những người được hỏi ý kiến.",
                 },
                 # PLAINWORDS P2a: choices_when (all eight states) is with the plain help below.
                 'used_by': [
@@ -72,10 +72,11 @@ MANIFESTS = {
                      'ref': 'pb_payrun_wizard/models/pb_payrun_wizard.py:_batch_route'},
                 ],
                 'if_changed': {
-                    'en': "Read-only: it moves when someone decides, sends it back or "
-                          "withdraws it.",
-                    'vi': "Chỉ xem: nó thay đổi khi có người quyết định, trả lại hoặc "
-                          "thu hồi.",
+                    'en': "Read the status before deciding what to do. If a request is "
+                          "waiting for your decision, open it to see the actions available to "
+                          "you.",
+                    'vi': "Bạn đọc trạng thái trước khi quyết định cần làm gì. Nếu yêu cầu "
+                          "đang chờ bạn quyết định, hãy mở yêu cầu để xem mình có thể làm gì.",
                 },
                 'anchor': 'ai-card',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -178,10 +179,11 @@ MANIFESTS = {
                 'key': 'sent_in_by', 'field': 'submitter_uid',
                 'column': {'en': "sent in by", 'vi': "người gửi"},
                 'filled_by': {
-                    'en': "Whoever sent the request in; on a pay run, the person who "
-                          "pressed Submit for approval.",
-                    'vi': "Người đã gửi yêu cầu; với một đợt lương, đó là người đã bấm "
-                          "Gửi để phê duyệt.",
+                    'en': "This is the person who submitted this request. On a pay run, it is "
+                          "the person who pressed Submit for approval. It can be someone "
+                          "other than the person now being asked to approve it.",
+                    'vi': "Đây là người đã gửi yêu cầu. Với đợt lương, đó là người đã bấm Gửi "
+                          "để phê duyệt. Người gửi có thể khác với người hiện được mời duyệt.",
                 },
                 'used_by': [
                     {'label': {'en': "Who sent a run in, named on Home",
@@ -192,8 +194,12 @@ MANIFESTS = {
                      'ref': 'biz_approval_workflow/models/chain_shim.py:_chain_trail'},
                 ],
                 'if_changed': {
-                    'en': "Read-only. Whoever sent it in can withdraw it while it waits.",
-                    'vi': "Chỉ xem. Người đã gửi có thể thu hồi khi yêu cầu còn đang chờ.",
+                    'en': "The sender’s name stays with this request as it passes from one "
+                          "person to the next. Look at Waiting for to find out whose decision "
+                          "is needed now.",
+                    'vi': "Tên người gửi vẫn đi cùng yêu cầu khi yêu cầu chuyển từ người này "
+                          "sang người khác. Bạn xem mục Đang chờ để biết hiện cần ai quyết "
+                          "định.",
                 },
                 'anchor': 'ai-card',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -231,10 +237,11 @@ MANIFESTS = {
                 'key': 'due', 'field': 'due_at',
                 'column': {'en': "Due", 'vi': "Hạn"},
                 'filled_by': {
-                    'en': "Copied from the current step's deadline, when the workflow "
-                          "gives the step one.",
-                    'vi': "Được chép từ hạn của bước hiện tại, khi luồng phê duyệt đặt "
-                          "hạn cho bước đó.",
+                    'en': "When the current step has a deadline, you see it here. It tells "
+                          "the approver, the person who decides at this step, when the "
+                          "decision is due.",
+                    'vi': "Nếu bước hiện tại có hạn xử lý, hạn đó hiện ở đây để người duyệt "
+                          "biết khi nào cần đưa ra quyết định.",
                 },
                 'used_by': [
                     {'label': {'en': "Reminders sent before and after the deadline",
@@ -242,9 +249,10 @@ MANIFESTS = {
                      'ref': 'biz_approval_workflow/models/outbox.py:_deliver'},
                 ],
                 'if_changed': {
-                    'en': "Read-only here. Deadlines are set per step in the workflow.",
-                    'vi': "Chỉ xem ở đây. Hạn được đặt cho từng bước trong luồng phê "
-                          "duyệt.",
+                    'en': "You can read the deadline here. When the request moves to another "
+                          "step, check again because that step can have its own deadline.",
+                    'vi': "Bạn có thể xem hạn xử lý ở đây. Khi yêu cầu chuyển sang bước khác, "
+                          "hãy xem lại vì bước đó có thể có hạn riêng.",
                 },
                 'anchor': 'ai-card',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -293,12 +301,12 @@ MANIFESTS = {
                 'column': {'en': "The facts, as they were when it was sent in",
                            'vi': "Các dữ kiện, đúng như lúc yêu cầu được gửi đi"},
                 'filled_by': {
-                    'en': "Frozen when the request is sent in. For a pay run: net, "
-                          "gross, payslips, people, the change against the last run and "
-                          "whether it holds overtime.",
-                    'vi': "Được giữ nguyên từ lúc yêu cầu được gửi. Với một đợt lương: "
-                          "thực nhận, tổng thu nhập, số phiếu lương, số người, mức thay "
-                          "đổi so với đợt trước và có tăng ca hay không.",
+                    'en': "These details were saved when the request was submitted. On a pay "
+                          "run they let the reviewer see the pay figures that were sent for "
+                          "approval.",
+                    'vi': "Các chi tiết này được lưu khi yêu cầu được gửi. Với đợt lương, "
+                          "người duyệt dùng chúng để xem đúng những số liệu lương đã được "
+                          "trình duyệt.",
                 },
                 'used_by': [
                     {'label': {'en': "The facts in the open request",
@@ -306,11 +314,13 @@ MANIFESTS = {
                      'ref': _FACADE + ':_facts'},
                 ],
                 'if_changed': {
-                    'en': "Never changes. If the pay run's figures move after it is sent "
-                          "in, the approval no longer covers them and cannot be carried "
-                          "out.",
-                    'vi': "Không bao giờ thay đổi. Nếu số liệu của đợt lương thay đổi sau "
-                          "khi gửi, phê duyệt không còn áp dụng và không thể thực hiện.",
+                    'en': "If you are checking what somebody was asked to approve, read the "
+                          "figures in this section. They belong to the request as it was "
+                          "submitted. Later changes to the source record do not rewrite them "
+                          "here.",
+                    'vi': "Nếu cần kiểm tra người duyệt đã được yêu cầu duyệt những gì, bạn "
+                          "đọc số liệu ở phần này. Đây là số liệu tại thời điểm gửi. Việc sửa "
+                          "hồ sơ gốc về sau không ghi đè các số đã lưu ở đây.",
                 },
                 'anchor': 'ai-facts',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -365,16 +375,20 @@ MANIFESTS = {
                 'column': {'en': "Waiting for", 'vi': "Đang chờ"},
                 'from': _FACADE + ':_card',
                 'how': {
-                    'en': "The people who can decide the current step, or who is "
-                          "standing in for them.",
-                    'vi': "Những người có thể quyết định bước hiện tại, hoặc người đang "
-                          "làm thay họ.",
+                    'en': "This line shows whose decision the current step is waiting for. If "
+                          "somebody is standing in for the usual reviewer, check the name "
+                          "shown here before you chase the request.",
+                    'vi': "Dòng này cho biết bước hiện tại đang chờ ai quyết định. Nếu có "
+                          "người duyệt thay, bạn kiểm tra tên ở đây trước khi liên hệ hỏi "
+                          "tiến độ.",
                 },
                 'if_changed': {
-                    'en': "Read-only. Whoever looks after the workflow can move it to "
-                          "somebody else.",
-                    'vi': "Chỉ xem. Người phụ trách luồng phê duyệt có thể chuyển nó cho "
-                          "người khác.",
+                    'en': "As the request moves on, the next step may name a different "
+                          "person. If a step is stuck because nobody was found, the person "
+                          "who sets up approvals can check who should receive it.",
+                    'vi': "Khi yêu cầu chuyển bước, tên người chờ duyệt có thể thay đổi. Nếu "
+                          "bước bị kẹt vì chưa tìm được ai, người phụ trách thiết lập phê "
+                          "duyệt có thể kiểm tra xem cần giao cho ai.",
                 },
                 'anchor': 'ai-card',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -429,19 +443,23 @@ MANIFESTS = {
                     'current': {'en': "Waiting for a decision", 'vi': "Đang chờ quyết định"},
                     'next': {'en': "Not started", 'vi': "Chưa bắt đầu"},
                     'skipped': {'en': "Not needed", 'vi': "Không cần"},
-                    'bad': {'en': "Sent back or turned down", 'vi': "Bị trả lại hoặc từ chối"},
+                    'bad': {'en': "Sent back or stuck", 'vi': "Bị trả lại hoặc bị kẹt"},
                 },
                 'how': {
-                    'en': "One dot per step of the workflow the request was sent in "
-                          "under, in order.",
-                    'vi': "Mỗi bước của luồng phê duyệt mà yêu cầu được gửi theo là một "
-                          "chấm, theo thứ tự.",
+                    'en': "Read the dots in order. Each dot represents one step on the "
+                          "approval route saved with this request. Its colour tells you what "
+                          "has happened at that step.",
+                    'vi': "Bạn đọc các chấm theo thứ tự. Mỗi chấm là một bước trên lộ trình "
+                          "phê duyệt đã lưu cùng yêu cầu này. Màu chấm cho biết bước đó đang "
+                          "ở trạng thái nào.",
                 },
                 'if_changed': {
-                    'en': "Read-only. A changed workflow applies to requests sent in "
-                          "after the change.",
-                    'vi': "Chỉ xem. Luồng phê duyệt đã đổi áp dụng cho các yêu cầu được "
-                          "gửi sau khi đổi.",
+                    'en': "A decision changes the dot for that step. If a new version of the "
+                          "route is published later, this request still follows the version "
+                          "it started with.",
+                    'vi': "Khi có quyết định, chấm của bước đó thay đổi. Nếu sau này có phiên "
+                          "bản lộ trình mới được công bố, yêu cầu này vẫn theo phiên bản ban "
+                          "đầu.",
                 },
                 'anchor': 'ai-route',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -582,18 +600,20 @@ MANIFESTS = {
                            'vi': "Quy trình và lộ trình nó đi theo"},
                 'from': _MATRIX_PY + ':_matrix_row',
                 'how': {
-                    'en': "One row per process, grouped by area, with the steps of "
-                          "its published route in order, or its draft if none is "
-                          "published.",
-                    'vi': "Mỗi quy trình một dòng, nhóm theo mảng, kèm các bước của "
-                          "lộ trình đã ban hành theo thứ tự, hoặc bản nháp nếu chưa "
-                          "ban hành.",
+                    'en': "Each row is one kind of request, such as a pay run. Read across to "
+                          "see the steps in order. The row uses the published route when "
+                          "there is one. If only a draft exists, it shows that draft.",
+                    'vi': "Mỗi dòng là một loại yêu cầu, chẳng hạn một đợt lương. Bạn đọc "
+                          "ngang để xem thứ tự các bước. Khi đã có lộ trình được công bố, "
+                          "bảng hiện lộ trình đó. Nếu mới có bản nháp, bảng hiện bản nháp.",
                 },
                 'if_changed': {
-                    'en': "Open a row to change its route. A published change "
-                          "applies to new requests only.",
-                    'vi': "Mở một dòng để đổi lộ trình. Thay đổi đã ban hành chỉ áp "
-                          "cho yêu cầu mới.",
+                    'en': "Open the row to work on its route. Publishing a revised route "
+                          "changes what happens to new requests. A request already sent in "
+                          "keeps its original route.",
+                    'vi': "Bạn mở dòng để làm việc với lộ trình. Khi công bố lộ trình đã sửa, "
+                          "các yêu cầu mới sẽ theo lộ trình đó. Yêu cầu đã gửi vẫn giữ lộ "
+                          "trình ban đầu.",
                 },
                 'anchor': 'am-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -643,16 +663,20 @@ MANIFESTS = {
                 'column': {'en': "Applies to", 'vi': "Áp dụng cho"},
                 'from': _MATRIX_PY + ':_matrix_row',
                 'how': {
-                    'en': "Everywhere in your company, or one part of the business "
-                          "that has its own route. Exceptions are counted under it.",
-                    'vi': "Toàn công ty của bạn, hoặc một phần doanh nghiệp có lộ "
-                          "trình riêng. Các ngoại lệ được đếm bên dưới.",
+                    'en': "This tells you which part of the company the row covers. A route "
+                          "can cover the whole company or just one part. Under the main line "
+                          "you may also see how many parts have their own arrangements.",
+                    'vi': "Dòng này cho biết phạm vi áp dụng trong công ty. Một lộ trình có "
+                          "thể dùng cho cả công ty hoặc chỉ một bộ phận. Bên dưới có thể hiện "
+                          "số bộ phận có cách duyệt riêng.",
                 },
                 'if_changed': {
-                    'en': "Use the small \"Where this applies\" button on the row to "
-                          "give one part of the business its own route.",
-                    'vi': "Dùng nút nhỏ \"Nơi áp dụng\" trên dòng để cho một phần "
-                          "doanh nghiệp có lộ trình riêng.",
+                    'en': "Open Where this applies to read the arrangements for this row. The "
+                          "panel on the Approval Matrix lets you inspect them. Opening or "
+                          "closing it leaves the route as it was.",
+                    'vi': "Bạn mở Nơi áp dụng để xem cách duyệt của dòng này. Bảng "
+                          "bên trên Ma trận phê duyệt cho phép bạn xem các thiết lập. Mở hoặc "
+                          "đóng bảng không làm thay đổi lộ trình.",
                 },
                 'anchor': 'am-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -713,18 +737,20 @@ MANIFESTS = {
                                 'vi': "Quyết định cùng mục khác"},
                 },
                 'how': {
-                    'en': "In use once a route is published and every step has a "
-                          "person. Needs people when a step reaches somewhere nobody "
-                          "is named.",
-                    'vi': "Đang dùng khi lộ trình đã ban hành và mỗi bước đều có "
-                          "người. Cần bổ sung người khi một bước đến nơi chưa ai "
-                          "được ghi tên.",
+                    'en': "The status tells you whether the route for this kind of request is "
+                          "ready to use. A published route shows Needs people if a step "
+                          "reaches a part of the company where nobody is named to decide.",
+                    'vi': "Trạng thái cho biết lộ trình cho loại yêu cầu này đã sẵn sàng sử "
+                          "dụng chưa. Một lộ trình đã công bố sẽ báo Cần bổ sung người nếu có "
+                          "bước đến một bộ phận mà chưa có ai được chỉ định quyết định.",
                 },
                 'if_changed': {
-                    'en': "Read-only. Name the missing people, or publish a route, "
-                          "and it changes.",
-                    'vi': "Chỉ xem. Ghi tên người còn thiếu, hoặc ban hành một lộ "
-                          "trình, thì trạng thái sẽ đổi.",
+                    'en': "If a route needs an approver, name the person who decides at that "
+                          "step and check the status again. Opening the row by itself leaves "
+                          "the route as it was.",
+                    'vi': "Nếu lộ trình còn thiếu người duyệt, bạn chỉ định người có trách "
+                          "nhiệm quyết định ở bước đó rồi kiểm tra lại trạng thái. Chỉ mở "
+                          "dòng để xem thì lộ trình vẫn giữ nguyên.",
                 },
                 'anchor': 'am-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -802,20 +828,29 @@ MANIFESTS = {
                 'key': 'needs_people', 'derived': True,
                 'info': False,
                 'column': {'en': "Needs people", 'vi': "Cần bổ sung người"},
-                'from': _MATRIX_PY + ':_gap_count',
+                'from': _MATRIX_PY + ':get_matrix',
                 'how': {
-                    'en': "Counts the places a published route cannot find a person "
-                          "for. Requests that reach one of them stop and wait.",
-                    'vi': "Đếm những nơi mà lộ trình đã ban hành không tìm được "
-                          "người. Yêu cầu đến một nơi như vậy sẽ dừng lại chờ.",
+                    'en': "This counts kinds of request with a published route that still "
+                          "needs an approver. An approver is the person who decides at a "
+                          "step. If the pay run route is missing two people, it still counts "
+                          "once here. Press Needs people to see which rows are included.",
+                    'vi': "Đây là số loại yêu cầu có lộ trình đã công bố nhưng vẫn thiếu "
+                          "người duyệt. Người duyệt là người có trách nhiệm quyết định ở một "
+                          "bước. Dù lộ trình đợt lương thiếu hai người, ở đây vẫn chỉ tính "
+                          "một lần. Bạn bấm Cần bổ sung người để xem các dòng được tính.",
                 },
                 'if_changed': {
-                    'en': "Open People & backups and name somebody for each gap. "
-                          "Requests already stopped then move on.",
-                    'vi': "Mở Con người & người thay thế, rồi ghi tên một người cho "
-                          "mỗi chỗ thiếu. Các yêu cầu đã dừng sẽ đi tiếp.",
+                    'en': "After naming the missing person, check whether any other gaps "
+                          "remain on that route. If a request already stopped there, open the "
+                          "stuck request and use Try again now it is set up. This asks the "
+                          "system to find the reviewer again.",
+                    'vi': "Sau khi chỉ định người còn thiếu, bạn kiểm tra xem lộ trình còn "
+                          "thiếu ai nữa không. Nếu đã có yêu cầu bị kẹt ở bước đó, người phụ "
+                          "trách thiết lập mở yêu cầu rồi bấm Thử lại, giờ đã thiết lập xong. "
+                          "Hệ thống sẽ tìm lại người duyệt.",
                 },
-                'anchor': 'am-table',
+                'anchor': 'am-filters',
+                'target': '.pbim-chips:last-child > button:nth-child(4) > span:first-child',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
                     'en': "This warns you that requests can get stuck. It shows when a published "
@@ -869,16 +904,20 @@ MANIFESTS = {
                 'column': {'en': "Version", 'vi': "Phiên bản"},
                 'from': _MATRIX_PY + ':_matrix_row',
                 'how': {
-                    'en': "The number of the published route, or Draft while it has "
-                          "not been published.",
-                    'vi': "Số của lộ trình đã ban hành, hoặc Nháp khi chưa ban "
-                          "hành.",
+                    'en': "A number beside a route tells you which published version you are "
+                          "reading. Draft means the row has a working copy and no published "
+                          "version to show.",
+                    'vi': "Số bên cạnh lộ trình cho biết bạn đang xem phiên bản đã công bố "
+                          "nào. Nếu ghi Bản nháp thì dòng này có bản đang soạn và chưa có "
+                          "phiên bản đã công bố để hiển thị.",
                 },
                 'if_changed': {
-                    'en': "Read-only. Each publish adds one; the older version stays "
-                          "in History.",
-                    'vi': "Chỉ xem. Mỗi lần ban hành thêm một số; bản cũ vẫn nằm "
-                          "trong Lịch sử.",
+                    'en': "After a revised route is published, the row shows the published "
+                          "version number. An older request can still show its earlier number "
+                          "because it keeps the route it was sent in under.",
+                    'vi': "Khi công bố lộ trình đã sửa, dòng sẽ hiện số phiên bản đã công bố. "
+                          "Một yêu cầu cũ vẫn có thể hiện số trước đó vì yêu cầu giữ lộ trình "
+                          "đã dùng lúc gửi.",
                 },
                 'anchor': 'am-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -897,14 +936,13 @@ MANIFESTS = {
                           "ban hành, do ai và vào lúc nào.",
                 },
                 'example': {
-                    'en': "The Pay run route was published as v1 in March 2026. In November 2026 "
-                          "you add a Finance approver step and publish it, and the row now shows "
-                          "v2. Pay runs sent in before that keep the v1 route. Pay runs sent in "
-                          "afterwards follow v2.",
-                    'vi': "Lộ trình Kỳ lương được ban hành là v1 vào tháng 3/2026. Tháng 11/2026 "
-                          "bạn thêm bước Người duyệt tài chính và ban hành, và dòng giờ ghi v2. "
-                          "Các đợt lương đã gửi trước đó giữ lộ trình v1. Các đợt lương gửi sau "
-                          "đó đi theo v2.",
+                    'en': "Your pay run route shows v2. You add a finance approver, the "
+                          "person who checks the figures for Finance, then publish version 3. "
+                          "The matrix shows v3. A request submitted under v2 still shows v2.",
+                    'vi': "Lộ trình duyệt đợt lương đang ghi v2. Bạn thêm người duyệt tài "
+                          "chính, tức người kiểm tra số liệu thay mặt bộ phận Tài chính, rồi "
+                          "công bố phiên bản 3. Ma trận hiện v3. Yêu cầu đã gửi theo v2 vẫn "
+                          "hiện v2.",
                 },
                 'note_kind': 'know',
                 'note': {
