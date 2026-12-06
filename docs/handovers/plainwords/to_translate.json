@@ -1596,34 +1596,6 @@
   "reason": "new"
  },
  {
-  "id": "data:qa[netpay].blocks[0].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[netpay].blocks[0].v",
-  "en": "Net pay is the money that really reaches the person's bank account. It starts from gross pay, which is everything the person earned this month. Then every deduction is taken off: the person's share of insurance, and income tax (thuế TNCN). What is left is net pay.",
-  "old_vi": "Lương thực nhận là số tiền thật sự về tới tài khoản ngân hàng của nhân viên. Nó bằng tổng thu nhập — mọi thứ kiếm được trong tháng — trừ đi mọi khoản khấu trừ: phần bảo hiểm người lao động đóng và thuế TNCN.",
-  "reason": "en_changed"
- },
- {
-  "id": "data:qa[netpay].blocks[1].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[netpay].blocks[1].v",
-  "en": "An's gross pay is 16,000,000 ₫. 1,680,000 ₫ is taken off for insurance and 300,000 ₫ for income tax. An's net pay is 14,020,000 ₫.",
-  "old_vi": "",
-  "reason": "no_vi"
- },
- {
-  "id": "data:qa[netpay].blocks[2].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[netpay].blocks[2].v",
-  "en": "The company's own share of insurance is a cost on top. It is never taken out of net pay.",
-  "old_vi": "Phần bảo hiểm doanh nghiệp đóng là chi phí cộng thêm. Nó không bao giờ bị trừ vào thực nhận.",
-  "reason": "en_changed"
- },
- {
-  "id": "data:qa[netpay].blocks[3].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[netpay].blocks[3].v",
-  "en": "The payslip's gross pay, deduction and net pay lines.",
-  "old_vi": "Các dòng tổng thu nhập, khấu trừ và thực nhận trên phiếu lương.",
-  "reason": "new"
- },
- {
   "id": "data:qa[notaddup].blocks[0].v",
   "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[0].v",
   "en": "Almost always, one pay item (a component) is counted as the wrong kind: a working figure counted as pay, or a total counted twice. The pay run says so on its card: \"Figures do not add up\", with the size of the gap.",
