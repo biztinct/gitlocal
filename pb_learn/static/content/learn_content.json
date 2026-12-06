@@ -9338,7 +9338,7 @@
             {
               "anchor": "tr-head",
               "text": {
-                "en": "Open Mapping › Component treatment for that group of staff",
+                "en": "Open Mapping › Component treatment for that payroll scheme",
                 "vi": "Mở Ánh xạ › Xử lý thành phần của chương trình đó"
               }
             },
@@ -9387,7 +9387,7 @@
         },
         {
           "body": {
-            "en": "The pay run's balance check, and the group's Component treatment board.",
+            "en": "The pay run's balance check, and the scheme's Component treatment board.",
             "vi": "Phép kiểm tra cân đối của đợt lương, và bảng Xử lý thành phần của chương trình lương."
           },
           "capability": "any",
@@ -45122,5 +45122,5 @@
       }
     }
   ],
-  "version": "3eb7e4f1468b"
+  "version": "2c03e8865442"
 }

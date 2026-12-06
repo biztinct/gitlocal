@@ -441,12 +441,23 @@ def check_files(screen_key, man, read, content, anchors, po_for):
             clean = text
             for current in sorted(current_labels[lang], key=len, reverse=True):
                 clean = re.sub(re.escape(current), ' ', clean, flags=re.IGNORECASE)
+            for compound in NOT_RETIRED.get(lang, ()):
+                clean = re.sub(re.escape(compound), ' ', clean, flags=re.IGNORECASE)
             for word in words:
                 if re.search(r'(?<!\w)%s(?!\w)' % re.escape(word), clean,
                              flags=re.IGNORECASE):
                     err('retired label "%s" in %s (%s): %s'
                         % (word, src, lang, norm(text)[:140]))
     return errs
+
+
+#: PLAINWORDS P2b — longer words that CONTAIN a retired label but mean
+#: something else, so they are taken out before the retired-label search.
+#: "Tổng phụ cấp" is "the allowances' total" (a payslip line in the
+#: treatment field's own example), not the retired column "Tổng phụ"
+#: (Subtotal); it reached the lessons when field steps began to show the
+#: field's plain words.
+NOT_RETIRED = {'vi': ('Tổng phụ cấp',)}
 
 
 # ---------------------------------------------------------------- replicas

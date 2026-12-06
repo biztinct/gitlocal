@@ -12808,7 +12808,7 @@ const QA = [
       { k: "p", v: B("Almost always, one pay item (a component) is counted as the wrong kind: a working figure counted as pay, or a total counted twice. The pay run says so on its card: \"Figures do not add up\", with the size of the gap.",
                      "Gần như luôn là một thành phần bị xử lý sai: một con số trung gian bị tính như lương, hoặc một khoản tổng bị tính hai lần. Đợt lương báo điều đó bằng một dòng ở phía trên, kèm khoản chênh.") },
       { k: "steps", v: [
-        { t: B("Open Mapping › Component treatment for that group of staff", "Mở Ánh xạ › Xử lý thành phần của chương trình đó"), a: "tr-head" },
+        { t: B("Open Mapping › Component treatment for that payroll scheme", "Mở Ánh xạ › Xử lý thành phần của chương trình đó"), a: "tr-head" },
         { t: B("First deal with the rows under Needs your answer and Type says otherwise", "Xử lý Cần câu trả lời của bạn và Loại giá trị nói khác trước"), a: "tr-filters" },
         { t: B("Check each pay role, and tick Included in another total on a line whose parts are already added", "Kiểm tra từng vai trò trong lương; đánh dấu Đã tính trong một tổng khác cho dòng mà các phần của nó đã được cộng"), a: "tr-table" },
         { t: B("Save, then work the pay run out again", "Lưu, rồi tính lại đợt lương") },
@@ -12816,7 +12816,7 @@ const QA = [
       { k: "eg", v: B("Gross pay is 100,000,000 ₫ and deductions are 12,000,000 ₫, so net pay should be 88,000,000 ₫. The card says 90,000,000 ₫, a gap of 2,000,000 ₫. A phone allowance was paid but not counted as pay. You set its pay role correctly, save, and work the pay run out again.") },
       { k: "warn", v: B("Saving never changes a payslip already made. Until you work the pay run out again, it still shows the old figures.",
                         "Lưu không bao giờ viết lại phiếu lương. Cho tới khi đợt lương được tính lại, nó vẫn hiện số liệu cũ.") },
-      { k: "src", v: B("The pay run's balance check, and the group's Component treatment board.",
+      { k: "src", v: B("The pay run's balance check, and the scheme's Component treatment board.",
                        "Phép kiểm tra cân đối của đợt lương, và bảng Xử lý thành phần của chương trình lương.") },
     ],
   },

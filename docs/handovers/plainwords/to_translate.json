@@ -1591,7 +1591,7 @@
  {
   "id": "data:qa[notaddup].blocks[1].v[0].t",
   "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[1].v[0].t",
-  "en": "Open Mapping › Component treatment for that group of staff",
+  "en": "Open Mapping › Component treatment for that payroll scheme",
   "old_vi": "Mở Ánh xạ › Xử lý thành phần của chương trình đó",
   "reason": "en_changed"
  },
@@ -1629,13 +1629,6 @@
   "en": "Saving never changes a payslip already made. Until you work the pay run out again, it still shows the old figures.",
   "old_vi": "Lưu không bao giờ viết lại phiếu lương. Cho tới khi đợt lương được tính lại, nó vẫn hiện số liệu cũ.",
   "reason": "en_changed"
- },
- {
-  "id": "data:qa[notaddup].blocks[4].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[4].v",
-  "en": "The pay run's balance check, and the group's Component treatment board.",
-  "old_vi": "Phép kiểm tra cân đối của đợt lương, và bảng Xử lý thành phần của chương trình lương.",
-  "reason": "new"
  },
  {
   "id": "data:qa[payrollready].blocks[0].v",
