@@ -10,28 +10,22 @@ import { resolveLensAccess } from "@pb_hub/js/hub_gates";
 import { featureGate } from "@pb_hub/js/hub_features";
 import { openHub } from "@pb_hub/js/hub_nav";
 import { allCategories } from "./settings_hub";
+import { MENU_HOMES, isRetired, matches, openNativeSection } from "./settings_homes";
 
-// Keys refer to the effective registry after optional modules have registered
-// their overrides. A slash selects just one card within a shared category.
-const catalogue = {
-    home: ["announcements"],
-    calendar: ["calendars"],
-    pay: ["bank_layouts", "statutory"],
-    people: ["documents"],
-    hiring: ["hiring"],
-    workforce: ["workforce_workspace", "leave_kinds", "attendance_connectors", "attendance_calculation"],
-    expenses: [], insights: [],
-    compliance: ["statutory"],
-    talent: ["reviews", "voice/voice_library"],
-    learning: ["learning"],
-};
+// SETTINGSFLOW P1: which menu owns which card lives in ONE place,
+// settings_homes.js (SF-R2). Keys refer to the effective registry after
+// optional modules have registered their overrides; a slash selects just one
+// card within a shared category.
+const catalogue = Object.fromEntries(Object.entries(MENU_HOMES).map(([key, home]) => [key, home.refs]));
 const workspaceSections = {
     calendar: [[_t("My account"), ["connections"]], [_t("Company connections"), ["*"]]],
     hiring: [[_t("Assessment and offers"), ["hiring_criteria", "hiring_bgv_lines", "hiring_doc_lines"]],
         [_t("Recruitment"), ["*"]]],
     people: [[_t("Jobs and pay"), ["pb_org_structure.action_pb_org_jobs", "pb_pay_scales.action_pb_pay_scales", "pb_pay.action_pb_pay_band"]],
         [_t("Employee lifecycle"), ["*"]]],
-    workforce: [[_t("Overtime rules"), ["pb_hr_workforce.action_pb_ot_ceiling"]], [_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]]],
+    workforce: [[_t("Overtime rules"), ["pb_hr_workforce.action_pb_ot_ceiling"]], [_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]],
+        [_t("Self-service"), ["employee_self_service"]]],
+    home: [[_t("Announcements"), ["comm_templates", "comm_responsibles"]], [_t("Ask HR"), ["ask_hr"]]],
     expenses: [[_t("Travel policy"), ["pb_business_trip.action_pb_trip_policy", "pb_business_trip.action_pb_trip_expense_category"]],
         [_t("Claim rules"), ["*"]]],
     pay: [[_t("Payment and statutory rules"), ["*"]]],
@@ -81,13 +75,16 @@ export async function workspaceCards(env, orm, key, lenses = []) {
 }
 
 async function resolveWorkspaceCards(env, orm, key, lenses) {
+    const refs = catalogue[key] || [];
     const categories = allCategories().flatMap(cat => {
-        const cards = cat.cards.filter(card => catalogue[key].some(ref =>
-            ref === cat.key || ref === cat.key + "/" + card.id));
+        const cards = (cat.cards || []).filter(card => !isRetired(cat, card)
+            && refs.some(ref => matches(ref, cat, card)));
         return cards.length ? [{...cat, cards}] : [];
     });
     const extra = shortcuts[key] || [];
-    const xmlids = [...categories.flatMap(c => c.cards), ...extra].map(c => c.xmlid).filter(Boolean);
+    // A native settings card has no xmlid: its presence is its views (SF3).
+    const xmlids = [...categories.flatMap(c => c.cards), ...extra]
+        .flatMap(c => c.viewXmlids || (c.xmlid ? [c.xmlid] : []));
     const lensKey = {calendar: "connections", insights: "report_builder"}[key];
     const lens = lenses.find(l => l.key === lensKey);
     const [gates, present, allowed] = await Promise.all([
@@ -100,7 +97,8 @@ async function resolveWorkspaceCards(env, orm, key, lenses) {
     ]);
     const actions = registry.category("actions");
     const cards = categories.flatMap(cat => gates.categories[cat.key] ? cat.cards.filter(c =>
-        gates.cards[cat.key + ":" + c.id] && (c.tag ? actions.contains(c.tag) : present[c.xmlid])
+        gates.cards[cat.key + ":" + c.id] && (c.nativeSection ? c.viewXmlids.some(id => present[id])
+            : c.tag ? actions.contains(c.tag) : present[c.xmlid])
     ).map(c => ({...c, section: cat.label, feature: c.feature || cat.feature})) : []);
     for (const card of extra) if (present[card.xmlid] && allowed[card.id]) cards.push(card);
     if (lens && allowed[lens.key]) cards.unshift({
@@ -140,6 +138,7 @@ export class WorkspaceSettings extends Component {
     }
     open(card) {
         if (card.lens) return this.props.select(card.lens);
+        if (card.nativeSection) return openNativeSection(this.action, card);
         if (card.id === "attendance_connectors" && registry.category("actions").contains("pb_workforce_setup_studio")) {
             return openHub(this.action, {xmlid: "pb_workforce_setup.action_setup_studio", context: {pb_wfs_step: "clocks"}, back: this.props.back});
         }

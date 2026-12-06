@@ -8322,8 +8322,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Settings › Hiring › <b>Hiring set-up</b>, or <b>Set up hiring</b> on the board. The talent lead changes it without asking anyone.",
-            "vi": "Cài đặt › Tuyển dụng › <b>Thiết lập tuyển dụng</b>, hoặc nút <b>Thiết lập tuyển dụng</b> trên bảng. Trưởng nhóm tuyển dụng tự thay đổi, không cần hỏi ai."
+            "en": "Hiring › Settings › <b>Hiring set-up</b>, or <b>Set up hiring</b> on the board. The talent lead changes it without asking anyone.",
+            "vi": "Tuyển dụng › Cài đặt › <b>Thiết lập tuyển dụng</b>, hoặc nút <b>Thiết lập tuyển dụng</b> trên bảng. Trưởng nhóm tuyển dụng tự thay đổi, không cần hỏi ai."
           },
           "capability": "any",
           "kind": "p",
@@ -8361,8 +8361,8 @@
         },
         {
           "body": {
-            "en": "Settings › Hiring › Hiring set-up.",
-            "vi": "Cài đặt › Tuyển dụng › Thiết lập tuyển dụng."
+            "en": "Hiring › Settings › Hiring set-up.",
+            "vi": "Tuyển dụng › Cài đặt › Thiết lập tuyển dụng."
           },
           "capability": "any",
           "kind": "source",
@@ -9011,8 +9011,8 @@
         },
         {
           "body": {
-            "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it in Settings › Payroll defaults.",
-            "vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ở Cài đặt › Mặc định tính lương."
+            "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it in Settings › Pay run review.",
+            "vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ở Cài đặt › Soát xét đợt lương."
           },
           "capability": "any",
           "kind": "p",
@@ -25873,8 +25873,8 @@
           },
           "hr": {
             "line": {
-              "en": "Hiring set-up, Announcements, Journeys for joining, moving and leaving, and Documents: the wording and look of every letter.",
-              "vi": "Thiết lập tuyển dụng, Thông báo, Hành trình khi vào làm, chuyển vị trí và nghỉ việc, và Tài liệu: nội dung và giao diện của mọi lá thư."
+              "en": "Usually not shown: each menu has its own Settings page now. A card waits here only when its menu is not installed.",
+              "vi": "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một thẻ chỉ nằm ở đây khi menu của nó chưa được cài."
             },
             "name": {
               "en": "HR",
@@ -25913,8 +25913,8 @@
           },
           "payroll": {
             "line": {
-              "en": "Formula Engine, Salary Structures, Statutory and Payroll defaults: how pay is calculated.",
-              "vi": "Bộ máy công thức, Cấu trúc lương, Bảo hiểm & Thuế và Mặc định tính lương: cách tính lương."
+              "en": "Formula Studio, Attendance approvals and Pay run review: how pay is calculated and checked. Insurance & Tax and Bank layouts are in Payroll › Settings.",
+              "vi": "Xưởng công thức, Duyệt chấm công và Soát xét đợt lương: cách tính và kiểm tra lương. Bảo hiểm & Thuế và Mẫu tệp ngân hàng nằm ở Lương › Cài đặt."
             },
             "name": {
               "en": "Payroll",
@@ -31945,8 +31945,8 @@
           "vi": "Trưởng nhóm tuyển dụng và trưởng bộ phận tuyển dụng thay đổi trang này. Những người khác trong nhóm tuyển dụng đọc được."
         },
         "what": {
-          "en": "Settings › Hiring › Hiring set-up: cards for every part of hiring. Insights › Hiring: the numbers, with one sentence on top.",
-          "vi": "Cài đặt › Tuyển dụng › Thiết lập tuyển dụng: mỗi phần của việc tuyển dụng một thẻ. Phân tích › Tuyển dụng: các số liệu, với một câu tóm tắt ở trên."
+          "en": "Hiring › Settings › Hiring set-up: cards for every part of hiring. Insights › Hiring: the numbers, with one sentence on top.",
+          "vi": "Tuyển dụng › Cài đặt › Thiết lập tuyển dụng: mỗi phần của việc tuyển dụng một thẻ. Phân tích › Tuyển dụng: các số liệu, với một câu tóm tắt ở trên."
         },
         "when": {
           "en": "Before the first role, and whenever a stage name, a form or an email no longer fits.",
@@ -32257,8 +32257,8 @@
           "vi": "Quyền về thư để sửa nội dung. Xem trước thư mời còn cần quyền Tuyển dụng."
         },
         "what": {
-          "en": "Settings › HR › Documents: Hiring comes first in the gallery, Certificates further down. An offer letter is previewed with a real offer, in the candidate's language.",
-          "vi": "Cài đặt › Nhân sự › Tài liệu: Tuyển dụng đứng đầu thư viện, Giấy xác nhận ở phía dưới. Thư mời được xem trước với một lời mời thật, bằng ngôn ngữ của ứng viên."
+          "en": "People › Settings › Documents: Hiring comes first in the gallery, Certificates further down. An offer letter is previewed with a real offer, in the candidate's language.",
+          "vi": "Con người › Cài đặt › Tài liệu: Tuyển dụng đứng đầu thư viện, Giấy xác nhận ở phía dưới. Thư mời được xem trước với một lời mời thật, bằng ngôn ngữ của ứng viên."
         },
         "when": {
           "en": "Before the first offer in a new country, when pay lines change, and when employees ask for certificates in another language.",
@@ -33739,8 +33739,8 @@
               "moment_which": "",
               "screen": "runpayroll",
               "tip": {
-                "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it in Settings › Payroll defaults, under \"Flag a big change in take-home pay\".",
-                "vi": "Cờ so thực nhận với phiếu lương trước. Ngưỡng được đặt ở Cài đặt › Mặc định tính lương."
+                "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it in Settings › Pay run review, under \"Flag a big change in take-home pay\".",
+                "vi": "Cờ so thực nhận với phiếu lương trước. Ngưỡng được đặt ở Cài đặt › Soát xét đợt lương."
               },
               "title": {
                 "en": "One item that is fine, and one big change nobody flags",
@@ -39763,12 +39763,12 @@
           }
         ],
         "prereq": {
-          "en": "Payroll or HR access to Settings. A company on pay schemes needs no structures at all.",
-          "vi": "Quyền về lương hoặc nhân sự trong Cài đặt. Công ty dùng chương trình lương thì không cần cấu trúc nào."
+          "en": "Payroll or HR access. A company on pay schemes needs no structures at all.",
+          "vi": "Quyền về lương hoặc nhân sự. Công ty dùng chương trình lương thì không cần cấu trúc nào."
         },
         "what": {
-          "en": "Settings › Salary Structures. Each structure is a set of salary rules, with the rules and employees it covers. Rows open the structure.",
-          "vi": "Cài đặt › Cấu trúc lương. Mỗi cấu trúc là một bộ quy tắc lương, kèm số quy tắc và số nhân viên nó bao gồm. Mỗi dòng mở ra cấu trúc đó."
+          "en": "Salary structures are no longer listed in Settings, because a company on pay schemes needs none. Each structure is a set of salary rules, with the rules and employees it covers. Rows open the structure.",
+          "vi": "Cấu trúc lương không còn nằm trong Cài đặt, vì công ty dùng chương trình lương không cần cấu trúc nào. Mỗi cấu trúc là một bộ quy tắc lương, kèm số quy tắc và số nhân viên nó bao gồm. Mỗi dòng mở ra cấu trúc đó."
         },
         "when": {
           "en": "When you read an old payslip, when you move people onto a pay scheme, and when a payslip does not follow the scheme you expected.",
@@ -40357,8 +40357,8 @@
           }
         ],
         "prereq": {
-          "en": "Access to Settings › Statutory, and the decree open in front of you. This screen records a decision that was made somewhere else.",
-          "vi": "Quyền vào Cài đặt › Bảo hiểm & Thuế, và nghị định đang mở trước mặt bạn. Màn hình này ghi lại một quyết định đã được ra ở nơi khác."
+          "en": "Access to Payroll › Settings › Insurance & Tax, and the decree open in front of you. This screen records a decision that was made somewhere else.",
+          "vi": "Quyền vào Lương › Cài đặt › Bảo hiểm & Thuế, và nghị định đang mở trước mặt bạn. Màn hình này ghi lại một quyết định đã được ra ở nơi khác."
         },
         "what": {
           "en": "The company's active insurance policy and tax table. Who pays what, on which base, up to which ceiling, and from which date.",
@@ -43888,8 +43888,8 @@
               },
               "lines": [],
               "look": {
-                "en": "Documents, under Settings › HR: its title, the line under it and New document.",
-                "vi": "Tài liệu, trong Cài đặt › Nhân sự: tiêu đề, dòng chữ bên dưới và nút Tài liệu mới."
+                "en": "Documents, under People › Settings: its title, the line under it and New document.",
+                "vi": "Tài liệu, trong Con người › Cài đặt: tiêu đề, dòng chữ bên dưới và nút Tài liệu mới."
               },
               "means": {
                 "en": "Here HR changes the wording and the look of letters, adds details from the person's record, and checks them with a real person.",
@@ -44182,8 +44182,8 @@
           "vi": "Người quản trị thư và quản trị viên hệ thống. Các trường lương chỉ được in khi người lập thư được xem lương."
         },
         "what": {
-          "en": "Settings › HR › Documents. The gallery lists every letter by group. Open one: the fields on the left, the page in the middle, Preview and Page on the right.",
-          "vi": "Cài đặt › Nhân sự › Tài liệu. Thư viện liệt kê mọi lá thư theo nhóm. Mở một lá: các trường ở bên trái, trang giấy ở giữa, Xem trước và Trang ở bên phải."
+          "en": "People › Settings › Documents. The gallery lists every letter by group. Open one: the fields on the left, the page in the middle, Preview and Page on the right.",
+          "vi": "Con người › Cài đặt › Tài liệu. Thư viện liệt kê mọi lá thư theo nhóm. Mở một lá: các trường ở bên trái, trang giấy ở giữa, Xem trước và Trang ở bên phải."
         },
         "when": {
           "en": "When a letter's wording or the law behind it changes, when a company or country needs its own version, and before the first letter of a new kind.",
@@ -44207,8 +44207,8 @@
       "sidebar_key": "",
       "star": false,
       "summary": {
-        "en": "Settings › HR › Documents: every letter's wording and look, with fields from the person's record, paragraphs for some people only, and a real-person preview.",
-        "vi": "Cài đặt › Nhân sự › Tài liệu: nội dung và giao diện của mọi lá thư, với các trường từ hồ sơ của người nhận, những đoạn chỉ dành cho một số người, và bản xem trước với một người thật."
+        "en": "People › Settings › Documents: every letter's wording and look, with fields from the person's record, paragraphs for some people only, and a real-person preview.",
+        "vi": "Con người › Cài đặt › Tài liệu: nội dung và giao diện của mọi lá thư, với các trường từ hồ sơ của người nhận, những đoạn chỉ dành cho một số người, và bản xem trước với một người thật."
       }
     },
     {
@@ -45205,5 +45205,5 @@
       }
     }
   ],
-  "version": "0d8e461fb51d"
+  "version": "f2999581f267"
 }

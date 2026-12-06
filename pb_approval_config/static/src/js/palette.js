@@ -60,14 +60,11 @@ categories.add("approvals", {
         label: _t("Approval Matrix"),
         sub: _t("Every process that can need a sign-off, the route it "
                 + "follows, and where each one applies."),
-    }, {
-        id: "inbox",
-        xmlid: "pb_approval_config.action_pb_approval_inbox",
-        icon: "inbox",
-        label: _t("Approvals inbox"),
-        sub: _t("Everything waiting for a decision, from every part of the "
-                + "product."),
     }],
+    // SETTINGSFLOW P1 (owner 2026-12-06): the "Approvals inbox" card is
+    // retired from Settings. The inbox is a to-do list, not a setting; it
+    // stays reachable from Pay runs, Records, Statutory, Tenants, the fund
+    // board and the ⌘K row below.
 }, { sequence: 40 });
 
 // ================================================================== the ⌘K

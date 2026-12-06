@@ -528,8 +528,8 @@ msgstr "Thư"
 #. module: pb_lifecycle
 #. odoo-javascript
 #: code:addons/pb_lifecycle/static/src/js/lifecycle_palette.js:0
-msgid "Settings › HR"
-msgstr "Cài đặt › Nhân sự"
+msgid "People › Settings"
+msgstr "Con người › Cài đặt"
 
 #. module: pb_lifecycle
 #. odoo-javascript

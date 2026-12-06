@@ -3,7 +3,8 @@
  * The Lifecycle module's rows in the global ⌘K palette.
  *
  * NAV P2 (2026-10-21): the Lifecycle hub is retired. Its boards live in
- * People, Hiring and Talent; Journeys opens on its own and from Settings › HR.
+ * People, Hiring and Talent; Journeys opens on its own and from People › Settings
+ * (SETTINGSFLOW P1; it was Settings › HR).
  * The rows below open Journeys (`pb_journeys`) directly.
  *
  * Four entries, and they obey the two rules the seed file's header sets out:
@@ -29,7 +30,7 @@ import { SETTINGS_CATEGORIES } from "@pb_settings/js/settings_hub";
 
 const palette = registry.category("pb_hub_palette");
 // NAV P2: the Lifecycle hub is retired (its tag is a redirector). Journeys
-// opens on its own, from Settings › HR and from these rows.
+// opens on its own, from People › Settings and from these rows.
 const JOURNEYS_TAG = "pb_journeys";
 const ADMIN = ["pb_lifecycle.group_lifecycle_admin", "base.group_system"];
 const MANAGER = [
@@ -43,7 +44,7 @@ const MANAGER = [
 palette.add("lifecycle", {
     id: "lifecycle",
     label: _t("Journeys"),
-    sublabel: _t("Settings › HR"),
+    sublabel: _t("People › Settings"),
     icon: "refresh",
     groups: LIFECYCLE_GATE,
     action: { xmlid: JOURNEYS_XMLID },
@@ -51,9 +52,11 @@ palette.add("lifecycle", {
     keywords: ["lifecycle", "vòng đời", "hành trình"],
 }, { sequence: 2095 });
 
-// ------------------------------------------------- Settings › HR › Journeys
-// NAV P2: the journey board and its checklists are set-up work, so they sit
-// in the HR group of Settings. One card, so the category title opens it.
+// --------------------------------------------- People › Settings › Journeys
+// NAV P2: the journey board and its checklists are set-up work. SETTINGSFLOW
+// P1: the card's home is People › Settings, beside Journey checklists
+// (pb_settings/static/src/js/settings_homes.js); the main Settings draws it
+// only on a database without the People menu.
 registry.category(SETTINGS_CATEGORIES).add("journeys", {
     key: "journeys",
     group: "hr",

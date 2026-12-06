@@ -21,6 +21,7 @@ So these tests read the descriptor back out of the file and check every name in
 it against the database. They are the floor, not the proof: the live Chrome run
 is what shows the surface mounts (W10).
 """
+import os
 import re
 
 from odoo.modules.module import get_module_path
@@ -248,7 +249,8 @@ class TestSettingsDescriptor(TransactionCase):
 
     def test_no_python_style_implicit_string_concatenation(self):
         for fname in ('settings_hub.js', 'settings_palette.js',
-                      'company_profile.js'):
+                      'company_profile.js', 'settings_homes.js',
+                      'workspace_settings.js'):
             path = get_module_path('pb_settings') + '/static/src/js/' + fname
             with open(path, encoding='utf-8') as fh:
                 src = fh.read()
@@ -700,3 +702,165 @@ class TestSettingsGroupsNavP2(TransactionCase):
         arrival = src.split('_arrivalGroup() {', 1)[1].split('\n    }', 1)[0]
         self.assertIn('ctx.pb_lens', arrival)
         self.assertIn('groupOf(cat)', arrival)
+
+
+# ---------------------------------------------------------------------------
+# SETTINGSFLOW P1 — one home per setting (ledger SF-R1, SF-R2, SF-R3).
+# ---------------------------------------------------------------------------
+
+def _pb_js(module, rel):
+    with open(os.path.join(get_module_path(module), rel), encoding='utf-8') as fh:
+        return fh.read()
+
+
+_RE_HOME = re.compile(
+    r"""^\s{4}(\w+):\s*(hub|lens)\("(\w+)",\s*\[([^\]]*)\]\),\s*$""", re.M)
+_RE_REGISTERED = re.compile(
+    r"""(?:SETTINGS_CATEGORIES\)|["']pb_settings_category["']\)|\bcategories)"""
+    r"""\.add\(\s*["'](\w+)["']""")
+_RE_ANY_CARD_ID = re.compile(r"""\bid:\s*["'](\w+)["']""")
+
+
+def _homes():
+    """MENU_HOMES read back: {menu: (kind, probe, [refs])}."""
+    src = _pb_js('pb_settings', 'static/src/js/settings_homes.js')
+    body = src.split('export const MENU_HOMES = {', 1)[1].split('\n};', 1)[0]
+    return {menu: (kind, probe, re.findall(r'"([\w/]+)"', refs))
+            for menu, kind, probe, refs in _RE_HOME.findall(body)}
+
+
+def _retired():
+    src = _pb_js('pb_settings', 'static/src/js/settings_homes.js')
+    block = src.split('export const RETIRED = [', 1)[1].split('];', 1)[0]
+    return re.findall(r'"([\w/]+)"', block)
+
+
+def _category_sources():
+    """{category key: [source text of every file that registers it]}.
+
+    The shipped CATEGORIES, the native sections, and every module that adds
+    one to the soft registry. Read from the repository the module sits in.
+    """
+    found = {}
+    hub = _js()
+    body = hub.split('export const CATEGORIES = [', 1)[1].split('\n];', 1)[0]
+    for key in _RE_KEY.findall(body):
+        found.setdefault(key, []).append(body)
+    native = _pb_js('pb_settings', 'static/src/js/native_settings.js')
+    sections = native.split('const sections = {', 1)[1].split('\n};', 1)[0]
+    for key in re.findall(r'^\s{4}(\w+): \{', sections, re.M):
+        # A native card's id IS its key (native_settings.js registers it so).
+        found.setdefault(key, []).append('id: "%s"' % key)
+    root = os.path.dirname(get_module_path('pb_settings'))
+    for module in sorted(os.listdir(root)):
+        static = os.path.join(root, module, 'static', 'src')
+        if not os.path.isdir(static):
+            continue
+        for dirpath, _dirs, files in os.walk(static):
+            for name in files:
+                if not name.endswith('.js'):
+                    continue
+                with open(os.path.join(dirpath, name), encoding='utf-8') as fh:
+                    src = fh.read()
+                if 'SETTINGS_CATEGORIES' not in src and 'pb_settings_category' not in src:
+                    continue
+                for key in _RE_REGISTERED.findall(_code(src)):
+                    found.setdefault(key, []).append(src)
+    return found
+
+
+@tagged('post_install', '-at_install')
+class TestSettingsHomes(TransactionCase):
+    """Every setting has one home: its menu's Settings page, or the main one."""
+
+    def test_t0_the_list_parses_and_names_every_menu(self):
+        homes = _homes()
+        self.assertEqual(
+            sorted(homes),
+            sorted(['home', 'calendar', 'pay', 'people', 'hiring', 'workforce',
+                    'expenses', 'insights', 'compliance', 'talent', 'learning']),
+            "MENU_HOMES lost a menu, or a line no longer reads as hub(...)/lens(...)")
+        self.assertEqual(homes['workforce'][:2], ('lens', 'workspace_settings'))
+        for menu, (kind, probe, _refs) in homes.items():
+            if menu != 'workforce':
+                self.assertEqual(kind, 'hub', menu)
+        src = _code(_pb_js('pb_settings', 'static/src/js/settings_homes.js'))
+        # Asked at call time: the registries fill as modules load.
+        self.assertIn('present: () => registry.category("actions").contains(tag)', src)
+        self.assertIn('present: () => registry.category("pb_mission_lens").contains(key)', src)
+
+    def test_t1_every_ref_names_a_registered_category_or_card(self):
+        sources = _category_sources()
+        refs = [r for _k, _p, rs in _homes().values() for r in rs]
+        self.assertTrue(refs)
+        # A retired card is gone from its source on purpose (step 4), so only
+        # its category is checked: the belt must still name a real category.
+        for ref in _retired():
+            self.assertIn(ref.partition('/')[0], sources, ref)
+        for ref in refs:
+            key, _sep, card = ref.partition('/')
+            self.assertIn(key, sources,
+                          "%s names a Settings category nobody registers" % ref)
+            if card:
+                ids = {i for src in sources[key] for i in _RE_ANY_CARD_ID.findall(src)}
+                self.assertIn(card, ids,
+                              "%s names a card the category %s does not have"
+                              % (ref, key))
+
+    def test_t2_no_ref_has_two_homes(self):
+        seen = {}
+        for menu, (_k, _p, refs) in _homes().items():
+            for ref in refs:
+                self.assertNotIn(ref, seen, "%s is under %s and %s"
+                                 % (ref, seen.get(ref), menu))
+                seen[ref] = menu
+        for ref in _retired():
+            self.assertNotIn(ref, seen, "%s is retired AND owned by %s"
+                             % (ref, seen.get(ref)))
+
+    def test_t3_the_owner_decisions(self):
+        homes = _homes()
+        self.assertNotIn('statutory', homes['compliance'][2],
+                         "Insurance and tax lives in Payroll › Settings only")
+        self.assertIn('statutory', homes['pay'][2])
+        self.assertIn('employee_self_service', homes['workforce'][2])
+        self.assertIn('journeys', homes['people'][2])
+        self.assertIn('ask_hr', homes['home'][2])
+
+    def test_t4_the_menu_pages_read_the_one_list(self):
+        ws = _code(_pb_js('pb_settings', 'static/src/js/workspace_settings.js'))
+        self.assertRegex(ws, r'import \{[^}]*\bMENU_HOMES\b[^}]*\} from "\./settings_homes"')
+        self.assertNotRegex(ws, r'const catalogue = \{',
+                            "a second, literal copy of who owns what (SF-R2)")
+        self.assertIn('openNativeSection(this.action, card)', ws)
+        self.assertIn('c.viewXmlids.some(id => present[id])', ws)
+        hub = _code(_js())
+        self.assertRegex(hub, r'import \{[^}]*\bmenuOwner\b[^}]*\} from "\./settings_homes"')
+        cards = hub.split('cardsOf(cat) {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('isRetired(cat, k)', cards)
+        self.assertIn('menuOwner(cat, k)', cards)
+        self.assertIn('openNativeSection(this.actionService, card)', hub)
+        manifest = _pb_js('pb_settings', '__manifest__.py')
+        self.assertLess(manifest.index("'pb_settings/static/src/js/settings_homes.js'"),
+                        manifest.index("'pb_settings/static/src/js/settings_hub.js'"))
+
+    def test_t5_the_four_retired_cards(self):
+        self.assertEqual(sorted(_retired()), sorted(
+            ['structures', 'payroll', 'approvals/inbox', 'voice/voice_actions']))
+        approvals = _code(_pb_js('pb_approval_config', 'static/src/js/palette.js'))
+        self.assertNotRegex(approvals, r'\bid:\s*"inbox"')
+        self.assertIn('palette.add("approval_inbox"', approvals,
+                      "the inbox keeps its ⌘K row")
+        voice_path = get_module_path('pb_voice')
+        if voice_path:
+            voice = _code(_pb_js('pb_voice', 'static/src/js/voice_palette.js'))
+            self.assertNotRegex(voice, r'\bid:\s*"voice_actions"')
+            self.assertIn('palette.add("voice_library"', voice)
+
+    def test_t6_a_remembered_group_that_is_gone_lands_on_the_first_group(self):
+        """`pbst.group.v1 = "hr"` after the HR group emptied (SF7): the page
+        opens on the first group, not on the group of the first category."""
+        resolve = _code(_js()).split('async _resolve() {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('const remembered = catKept && this.all.find(', resolve)
+        self.assertIn('.find((k) => k && usable.includes(k))', resolve)
+        self.assertIn('pick || usable[0] || ""', resolve)

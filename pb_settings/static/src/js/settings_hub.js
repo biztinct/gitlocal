@@ -52,6 +52,9 @@ import { HubBackChip, hubBack, openHub, railKeydown } from "@pb_hub/js/hub_nav";
 import { featureGate, featuresState } from "@pb_hub/js/hub_features";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { publishPlace, clearPlace } from "@pb_hub/js/hub_place";
+// SETTINGSFLOW P1: one home per setting. A card a menu's own Settings page
+// owns, or one the owner retired, is not drawn here (SF-R1, SF-R3).
+import { isRetired, menuOwner, openNativeSection } from "./settings_homes";
 
 /** localStorage: which category was open last. Namespaced and versioned.
  *  NAV P2: read once, to land a returning reader on that category's GROUP. */
@@ -544,14 +547,19 @@ export class PbSettingsHub extends Component {
         // all turned out to be absent: a remembered key is a preference, not a
         // permission.
         const first = this.categories[0];
-        if (!this.categories.some((c) => c.key === this.state.cat)) {
+        const catKept = this.categories.some((c) => c.key === this.state.cat);
+        if (!catKept) {
             this.state.cat = first ? first.key : "";
         }
         // NAV P2: the group on screen — the arrival's, else the remembered
         // one, else the group of the remembered category, else the first
         // group this persona has. Never a group they cannot use.
+        // SETTINGSFLOW P1: a remembered category that is no longer here (it
+        // moved to a menu's own Settings, or was retired) says nothing about
+        // the group either, so the page opens on the FIRST group rather than
+        // on the group of whichever category happens to be listed first.
         const usable = this.groups.map((g) => g.key);
-        const remembered = this.all.find((c) => c.key === this.state.cat);
+        const remembered = catKept && this.all.find((c) => c.key === this.state.cat);
         const pick = [this._arrivalGroup(), this.state.group,
                       remembered ? groupOf(remembered) : ""]
             .find((k) => k && usable.includes(k));
@@ -702,8 +710,16 @@ export class PbSettingsHub extends Component {
         return !!this.state.present[card.xmlid];
     }
 
+    /**
+     * The single choke point for what this page draws (`categories`,
+     * `groups`, `filteredCards` and `platformGroup` all come through here).
+     * SETTINGSFLOW P1: a retired card, and a card whose menu is installed and
+     * owns it, live elsewhere — see settings_homes.js. When that menu is not
+     * installed the card stays here, so it never vanishes from everywhere.
+     */
     cardsOf(cat) {
-        return (cat.cards || []).filter((k) => this._cardPresent(cat, k));
+        return (cat.cards || []).filter((k) => !isRetired(cat, k)
+            && !menuOwner(cat, k) && this._cardPresent(cat, k));
     }
 
     /**
@@ -893,11 +909,7 @@ export class PbSettingsHub extends Component {
             return;
         }
         if (card.nativeSection) {
-            return this.actionService.doAction({
-                type: "ir.actions.act_window", name: card.label, res_model: "res.config.settings",
-                views: [[false, "form"]], target: "current",
-                context: { form_view_ref: "base.res_config_settings_view_form", pb_settings_section: card.nativeSection },
-            });
+            return openNativeSection(this.actionService, card);
         }
         if (this._opening) { return; }
         this._opening = true;

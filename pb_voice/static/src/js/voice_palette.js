@@ -66,11 +66,8 @@ registry.category(SETTINGS_CATEGORIES).add("voice", {
         icon: "bookOpen",
         label: _t("Question library"),
         sub: _t("Switch questions off, change their words, or add your own."),
-    }, {
-        id: "voice_actions",
-        xmlid: "pb_voice.action_pb_voice_action",
-        icon: "listChecks",
-        label: _t("Action plans"),
-        sub: _t("What the company said it would do after each survey."),
     }],
+    // SETTINGSFLOW P1 (owner 2026-12-06): the "Action plans" card is retired
+    // from Settings; action plans live on the surveys board's Action plans tab.
+    // The question library's own home is Talent › Settings (settings_homes.js).
 }, { sequence: 60 });

@@ -51,7 +51,7 @@ caller's own user account and never accepted from the browser, and thirteen
 whitelisted fields on it. `pb.company.profile` is the whole guard; `res.company`
 gains the product's audit mixin so a change is recorded wherever it came from.
 """,
-    'version': '19.0.1.10.6',
+    'version': '19.0.1.10.7',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -88,6 +88,7 @@ gains the product's audit mixin so a change is recorded wherever it came from.
         'web.assets_backend': [
             'pb_settings/static/src/scss/settings_hub.scss',
             'pb_settings/static/src/scss/company_profile.scss',
+            'pb_settings/static/src/js/settings_homes.js',
             'pb_settings/static/src/js/settings_hub.js',
             'pb_settings/static/src/js/native_settings.js',
             'pb_settings/static/src/js/workspace_settings.js',
