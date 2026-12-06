@@ -71,3 +71,12 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Issue date (optional) | Ngày cấp (không bắt buộc) |
 | Choose files or drop them here | Chọn tệp hoặc thả tệp vào đây |
 | Existing ID and licence files | Tệp giấy tờ tùy thân và giấy phép đã có |
+
+## Home · Pulse
+
+| English shown on the screen | Vietnamese shown on the screen |
+|---|---|
+| Needs you | Cần bạn |
+| time-clock alerts | cảnh báo máy chấm công |
+| Inbox | Hộp thư |
+| People paid | Số người được trả lương |

@@ -32298,13 +32298,13 @@
         {
           "duration_min": 8,
           "goal": {
-            "en": "Read Pulse the way the first ten minutes of a payroll day needs it read — and know where everything else in Payobook lives.",
-            "vi": "Đọc tab Tổng quan theo đúng cách mười phút đầu của một ngày làm lương cần — và biết mọi thứ còn lại trong Payobook nằm ở đâu."
+            "en": "Find the work waiting for you, choose a month on the chart and check what its pay figures count.",
+            "vi": "Tìm việc đang chờ bạn, chọn tháng trên biểu đồ và xem các số liệu lương của tháng đó được tính như thế nào."
           },
           "key": "LW",
           "name": {
-            "en": "Welcome — Home and Pulse",
-            "vi": "Chào mừng — Trang chủ và Tổng quan"
+            "en": "Read your payroll month on Home",
+            "vi": "Xem tình hình lương trong tháng trên Trang chủ"
           },
           "quizzes": [
             {
@@ -32313,64 +32313,68 @@
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. A pay run waiting on you names itself in the headline: \"1 pay run needs your approval\". \"3 things\" counts the chips on the Needs you line — a settlement to check, a renewal to start, write-ups overdue.",
-                    "vi": "Hãy nghĩ lại một chút. Một đợt lương đang chờ bạn sẽ tự gọi tên trên dòng tiêu đề: \"1 đợt lương cần bạn phê duyệt\". \"3 việc\" đếm các nhãn trên dòng Cần bạn — một quyết toán cần kiểm tra, một hợp đồng cần gia hạn, các nhận xét phỏng vấn quá hạn."
+                    "en": "The leave button already counts all three requests. The headline counts the kinds of work shown underneath it.",
+                    "vi": "Nút nghỉ phép đã tính cả ba đơn. Tiêu đề đếm các loại việc xuất hiện bên dưới."
                   },
                   "label": {
-                    "en": "Three pay runs are waiting for my approval",
-                    "vi": "Có ba đợt lương đang chờ tôi phê duyệt"
+                    "en": "Two of the three leave requests.",
+                    "vi": "Hai trong số ba đơn nghỉ phép."
                   }
                 },
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Exactly. The headline counts the chips and the line names them — amber when they wait on you, red when they are late. Press one and you land on the right screen, with a Home chip to come back.",
-                    "vi": "Chính xác. Dòng tiêu đề đếm các nhãn, còn dòng Cần bạn gọi tên chúng — màu hổ phách khi đang chờ bạn, màu đỏ khi đã trễ. Bấm một nhãn là bạn tới đúng màn hình, kèm nhãn Trang chủ để quay lại."
+                    "en": "Each kind has its own button. The numbers on the buttons tell you how many items are waiting in each group.",
+                    "vi": "Mỗi loại có một nút riêng. Con số trên nút cho biết số việc đang chờ trong nhóm đó."
                   },
                   "label": {
-                    "en": "The Needs you line under the headline lists them; each chip opens the screen the work is on",
-                    "vi": "Dòng Cần bạn dưới tiêu đề liệt kê chúng; mỗi nhãn mở đúng màn hình chứa phần việc đó"
+                    "en": "Two kinds of work, leave requests and contract renewals.",
+                    "vi": "Hai loại việc là đơn nghỉ phép và hợp đồng cần gia hạn."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. The five steps say where the month is, and nothing in this headline says the pay run is late. Amber means waiting; only red means late.",
-                    "vi": "Hãy nghĩ lại một chút. Năm bước cho biết tháng đang ở đâu, và dòng tiêu đề này không nói đợt lương bị trễ. Màu hổ phách nghĩa là đang chờ; chỉ màu đỏ mới là trễ."
+                    "en": "Neither button in this example is for a pay run. Read the words beside each number to see what needs attention.",
+                    "vi": "Trong ví dụ này không có nút nào dành cho đợt lương. Bạn đọc tên việc cạnh mỗi con số để biết cần xử lý gì."
                   },
                   "label": {
-                    "en": "Payroll is behind schedule",
-                    "vi": "Công việc tính lương đang chậm tiến độ"
+                    "en": "Two late pay runs.",
+                    "vi": "Hai đợt lương bị trễ."
                   }
                 }
               ],
               "prompt": {
-                "en": "Pulse's headline reads <b>12 days to payday · 3 things need you</b>. Where is that work, and what is it?",
-                "vi": "Dòng tiêu đề của Tổng quan ghi <b>Còn 12 ngày tới ngày trả lương · 3 việc cần bạn</b>. Những việc đó ở đâu, và là việc gì?"
+                "en": "Needs you shows three leave requests and two contract renewals. There is no pay run waiting for your approval. What does “2 things need you” count?",
+                "vi": "Mục Cần bạn hiện ba đơn nghỉ phép và hai hợp đồng cần gia hạn. Không có đợt lương nào chờ bạn duyệt. Dòng báo có hai việc cần bạn đang đếm gì?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "The five steps show where the month is: Set up, Prepare, Approve, Pay, Deliver payslips.",
-                "vi": "Năm bước cho biết tháng đang ở đâu: Thiết lập, Chuẩn bị, Phê duyệt, Chi trả, Gửi phiếu lương."
+                "en": "Read the buttons below to find out which tasks make up that number. One kind of task can cover several requests.",
+                "vi": "Bạn đọc các nút bên dưới để biết con số đó gồm những loại việc nào. Một loại việc có thể gồm nhiều yêu cầu."
               },
               "anchor": "dash-hero",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Three leave requests and two contract renewals make two kinds of work. Needs you has one button for leave and one for renewals.",
+                "vi": "Ba đơn nghỉ phép và hai hợp đồng cần gia hạn là hai loại việc. Mục Cần bạn có một nút cho nghỉ phép và một nút cho gia hạn."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Start on Home",
+                "vi": "Bắt đầu từ Trang chủ"
               },
               "lines": [],
               "look": {
-                "en": "The headline: the days to payday, and what needs you.",
-                "vi": "Dòng tiêu đề: số ngày tới ngày trả lương, và việc gì cần bạn."
+                "en": "On Pulse, read the headline above Needs you. When a payday is set and still ahead, the headline shows how many days are left.",
+                "vi": "Trong Tổng quan, bạn đọc tiêu đề phía trên mục Cần bạn. Khi đã đặt ngày trả lương và ngày đó chưa qua, tiêu đề hiện số ngày còn lại."
               },
               "means": {
-                "en": "Home › Pulse is where payroll people land. The sentence under the headline names the runs.",
-                "vi": "Trang chủ › Tổng quan là nơi người làm lương bắt đầu. Câu dưới tiêu đề nêu tên các đợt lương."
+                "en": "If a pay run is waiting for your decision, the headline says so. Otherwise it can tell you how many kinds of work need attention.",
+                "vi": "Nếu có đợt lương đang chờ bạn duyệt, tiêu đề sẽ cho biết. Trong trường hợp khác, tiêu đề có thể hiện số loại việc cần xử lý."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -32378,26 +32382,26 @@
               "moment_which": "",
               "screen": "dashboard",
               "tip": {
-                "en": "Work only in hiring? You start on Hiring › Overview. Only an employee? You start on My Payobook.",
-                "vi": "Chỉ làm tuyển dụng? Bạn bắt đầu ở Tuyển dụng › Tổng quan. Chỉ là nhân viên? Bạn bắt đầu ở Sổ Payobook của tôi."
+                "en": "If the headline gives the current payroll step, read that step before choosing what to open.",
+                "vi": "Nếu tiêu đề hiện bước đang làm của kỳ lương, bạn đọc bước đó trước khi chọn việc muốn mở."
               },
               "title": {
-                "en": "Where payroll is, in one sentence",
-                "vi": "Lương đang ở đâu, trong một câu"
+                "en": "Read the headline for the current pay period",
+                "vi": "Đọc tiêu đề của kỳ lương hiện tại"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only. Press a chip to open the place where it is done.",
-                "vi": "Chỉ xem. Bấm vào một nhãn để mở nơi xử lý việc đó."
+                "en": "Press the button for the work you want to look at. You can read the details there before deciding what to do. Opening the list leaves the requests waiting for a decision.",
+                "vi": "Bạn bấm nút của loại việc muốn xem. Ở màn hình mở ra, bạn có thể đọc chi tiết trước khi quyết định cách xử lý. Chỉ mở danh sách thì các yêu cầu vẫn chờ quyết định."
               },
               "anchor": "dash-needs",
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "You open Home on Monday 14 December 2026. The row shows \"1 pay run to approve\", \"3 leave requests to approve\" and \"2 contract renewals to start\". You press the first button, and the December pay run opens for you to check. Then you press the leave button, and Approvals opens.",
-                "vi": "Bạn mở Trang chủ vào thứ Hai ngày 14/12/2026. Hàng này hiện \"1 đợt lương cần duyệt\", \"3 đơn nghỉ phép cần duyệt\" và \"2 hợp đồng cần bắt đầu gia hạn\". Bạn bấm nút đầu tiên, và đợt lương tháng 12 mở ra để bạn kiểm tra. Sau đó bạn bấm nút nghỉ phép, và màn hình Phê duyệt mở ra."
+                "en": "You open Home on Monday. Needs you shows three leave requests to approve and two contract renewals to start. Press the leave button to open Inbox and read the requests. The two contract renewals still have their own button on Home.",
+                "vi": "Bạn mở Trang chủ vào thứ Hai. Mục Cần bạn hiện ba đơn nghỉ phép cần duyệt và hai hợp đồng cần bắt đầu gia hạn. Bạn bấm nút đơn nghỉ phép để mở Hộp thư và đọc các yêu cầu. Hai hợp đồng cần gia hạn vẫn có nút riêng trên Trang chủ."
               },
               "field": "dashboard.needs_you",
               "kicker": {
@@ -32406,73 +32410,77 @@
               },
               "lines": [],
               "look": {
-                "en": "The Needs you line under the headline.",
-                "vi": "Dòng Cần bạn dưới tiêu đề."
+                "en": "Read the number and the words on each button in Needs you.",
+                "vi": "Bạn đọc cả con số và tên việc trên mỗi nút trong mục Cần bạn."
               },
               "means": {
-                "en": "A row of small buttons that shows what is waiting for you, like a to-do list. Each button is one kind of task, with how many there are, for example \"2 pay runs to approve\". To approve means to check something and say yes to it.",
-                "vi": "Một hàng nút nhỏ cho thấy những việc đang chờ bạn, giống một danh sách việc cần làm. Mỗi nút là một loại việc, kèm số lượng, ví dụ \"2 đợt lương cần duyệt\". Duyệt nghĩa là kiểm tra một việc rồi đồng ý với nó."
+                "en": "Needs you shows the kinds of work waiting for you. Each button gives a number. For example, “2 pay runs to approve” means two runs need a decision. The red button is for overdue interview notes.",
+                "vi": "Cần bạn cho biết những loại việc đang chờ bạn xử lý. Trên mỗi nút có một con số. Chẳng hạn, “2 đợt lương cần duyệt” nghĩa là có hai đợt đang chờ quyết định. Nút màu đỏ dành cho nhận xét phỏng vấn đã quá hạn."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A chip.",
-                "vi": "Một nhãn."
+                "en": "Choose the button for the work you want to check, such as leave requests.",
+                "vi": "Bạn chọn nút của loại việc cần xem, chẳng hạn đơn nghỉ phép."
               },
               "screen": "dashboard",
               "tip": "",
               "title": {
-                "en": "Each chip is one kind of work waiting",
-                "vi": "Mỗi nhãn là một loại việc đang chờ"
+                "en": "Find a task that needs your attention",
+                "vi": "Tìm việc đang chờ bạn xử lý"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "It opens Payroll on that run, with a Home chip to come back.",
-                "vi": "Nó mở trang Lương ngay tại đợt đó, kèm một nhãn Trang chủ để quay lại."
+                "en": "Opening a run lets you read its details before taking any decision.",
+                "vi": "Khi mở đợt lương, bạn có thể đọc chi tiết trước khi quyết định."
               },
               "anchor": "dash-runpayroll",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "November is finished and the December run is still being prepared. A button offering to continue December opens that run.",
+                "vi": "Tháng 11 đã xong, còn đợt lương tháng 12 đang được lập. Nút tiếp tục lập lương tháng 12 sẽ mở đợt tháng 12."
+              },
               "kicker": {
-                "en": "One button",
-                "vi": "Một nút"
+                "en": "Open a pay run",
+                "vi": "Mở đợt lương"
               },
               "lines": [],
               "look": {
-                "en": "The one solid button.",
-                "vi": "Nút đặc duy nhất."
+                "en": "Read the button near the headline. It might offer to review a named pay run, continue preparing one, start payroll or open the list of runs.",
+                "vi": "Bạn đọc nút gần tiêu đề. Nút có thể cho xem một đợt đang chờ duyệt, tiếp tục lập một đợt, bắt đầu tính lương hoặc mở danh sách đợt lương."
               },
               "means": {
-                "en": "It names the next act: Review a run waiting for you, Continue preparing one, or Start the month.",
-                "vi": "Nó nêu việc tiếp theo: Xem lại một đợt đang chờ bạn, Tiếp tục chuẩn bị một đợt, hoặc Bắt đầu tháng mới."
+                "en": "Home chooses the button from the current payroll work. Review opens a run waiting for you. Continue preparing opens work that has already started.",
+                "vi": "Trang chủ chọn nút theo tình hình kỳ lương. Nút xem xét mở đợt đang chờ bạn duyệt. Nút tiếp tục lập mở đợt đã bắt đầu."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "The button.",
-                "vi": "Nút đó."
+                "en": "Read the run name on the button before opening it.",
+                "vi": "Bạn đọc tên đợt lương trên nút trước khi mở."
               },
               "screen": "dashboard",
               "tip": {
-                "en": "The same work is on the menu. Home is a way in, never a second way of doing it.",
-                "vi": "Cùng việc đó cũng có trong menu. Trang chủ là một lối vào, không phải một cách làm thứ hai."
+                "en": "If you see Open pay runs, choose the run you need from the list.",
+                "vi": "Nếu thấy nút mở danh sách đợt lương, bạn mở danh sách rồi chọn đúng đợt cần xem."
               },
               "title": {
-                "en": "The button names the next act",
-                "vi": "Nút bấm nêu việc tiếp theo"
+                "en": "Check which pay run the main button opens",
+                "vi": "Xem nút chính sẽ mở đợt lương nào"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only. It follows the pay runs: change a run, and this changes with it.",
-                "vi": "Chỉ xem. Nó đi theo các đợt lương: một đợt lương thay đổi thì số này thay đổi theo."
+                "en": "Click a column or use the arrow keys to move between months. This changes the figures you are looking at. It leaves the payslips as they were.",
+                "vi": "Bạn bấm vào một cột hoặc dùng phím mũi tên để đổi tháng. Màn hình sẽ hiện số liệu của tháng bạn vừa chọn. Các phiếu lương vẫn giữ nguyên."
               },
               "anchor": "dash-period",
               "body": "",
@@ -32488,49 +32496,53 @@
               },
               "lines": [],
               "look": {
-                "en": "The chart: one column per month for the last twelve. The hollow one is this month.",
-                "vi": "Biểu đồ: mỗi tháng một cột cho mười hai tháng gần nhất. Cột rỗng là tháng này."
+                "en": "Find the month names under the chart. Each column belongs to one month.",
+                "vi": "Bạn tìm tên các tháng dưới biểu đồ. Mỗi cột ứng với một tháng."
               },
               "means": {
-                "en": "A bar chart of the last 12 months. Each column is one month, and its height shows how much was paid that month. Each pay run counts in the month it ends in.",
-                "vi": "Biểu đồ cột của 12 tháng gần nhất. Mỗi cột là một tháng, và chiều cao của cột cho biết tháng đó đã trả bao nhiêu. Mỗi đợt lương được tính vào tháng mà nó kết thúc."
+                "en": "Each column is one of the last 12 months, including the current month. A run belongs to the month it ends in. The buttons above the chart choose what its height means. Choose Net pay for take-home pay, or People for the number of people with payslips. Deductions are amounts taken from pay, such as tax. Employer cost is money paid by the company on top of gross pay, such as its share of insurance.",
+                "vi": "Mỗi cột là một trong 12 tháng gần nhất, tính cả tháng hiện tại. Mỗi đợt lương thuộc về tháng mà đợt đó kết thúc. Bạn dùng các nút trên biểu đồ để chọn ý nghĩa của chiều cao cột. Chọn Lương thực nhận để xem tiền thực nhận hoặc Số người để xem số người có phiếu lương. Khấu trừ là những khoản trừ khỏi lương, chẳng hạn tiền thuế. Chi phí doanh nghiệp là khoản công ty trả thêm ngoài lương trước khấu trừ, như phần bảo hiểm công ty đóng."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A column, or ← → on the chart, to choose the month.",
-                "vi": "Một cột, hoặc ← → trên biểu đồ, để chọn tháng."
+                "en": "Choose a column, or focus the chart and use the left and right arrow keys.",
+                "vi": "Bạn chọn một cột hoặc đưa con trỏ bàn phím vào biểu đồ rồi dùng phím mũi tên trái và phải."
               },
               "screen": "dashboard",
               "tip": "",
               "title": {
-                "en": "The chart is the month picker",
-                "vi": "Biểu đồ chính là ô chọn tháng"
+                "en": "Choose a month to read its figures",
+                "vi": "Chọn tháng để xem số liệu"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Each has its own 12-month line and its change on last month, in grey. A change is not a problem.",
-                "vi": "Mỗi con số có đường 12 tháng riêng và mức thay đổi so với tháng trước, màu xám. Thay đổi không phải là vấn đề."
+                "en": "The figures change when you choose another month. People paid counts someone once even if they have two payslips that month.",
+                "vi": "Các số liệu đổi theo tháng bạn chọn. Một người có hai phiếu lương trong tháng cũng chỉ được tính một lần trong Số người được trả lương."
               },
               "anchor": "dash-kpis",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "An has a payslip for an advance and another for the rest of November. Both are in November’s runs. Choosing November counts An once.",
+                "vi": "An có một phiếu tạm ứng và một phiếu cho phần lương còn lại của tháng 11. Cả hai đều thuộc đợt kết thúc trong tháng 11. Khi chọn tháng 11, bạn chỉ thấy An được tính một lần."
+              },
               "kicker": {
                 "en": "Reading the figures",
                 "vi": "Đọc các con số"
               },
               "lines": [],
               "look": {
-                "en": "People paid, Net pay, Average net per person and Total cost to the company.",
-                "vi": "Số người được trả lương, Lương thực nhận, Thực nhận bình quân mỗi người và Tổng chi phí của công ty."
+                "en": "Below the chart, find Net pay, People paid, Average net per person and Total cost to the company.",
+                "vi": "Bên dưới biểu đồ, bạn tìm Lương thực nhận, Số người được trả lương, Thực nhận bình quân mỗi người và Tổng chi phí của công ty."
               },
               "means": {
-                "en": "People paid counts each person once. Total cost adds what the company pays on top of gross pay.",
-                "vi": "Số người được trả lương đếm mỗi người một lần. Tổng chi phí cộng thêm phần công ty đóng trên tổng thu nhập."
+                "en": "Net pay is what remains after amounts such as tax are taken out. Total cost also includes amounts the company pays on top of the employee’s earnings, such as its share of insurance.",
+                "vi": "Lương thực nhận là phần còn lại sau khi trừ các khoản như thuế. Tổng chi phí còn gồm khoản công ty trả thêm ngoài thu nhập của nhân viên, chẳng hạn phần bảo hiểm công ty đóng."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -32538,19 +32550,19 @@
               "moment_which": "",
               "screen": "dashboard",
               "tip": {
-                "en": "These are the pay runs' own totals, so they match the payslips exactly.",
-                "vi": "Đây là chính tổng của các đợt lương, nên chúng khớp chính xác với phiếu lương."
+                "en": "Check the currency note before using the average. A run in another currency can add people to the count while its money is left out.",
+                "vi": "Bạn xem ghi chú về loại tiền trước khi dùng số bình quân. Đợt lương bằng loại tiền khác vẫn có thể làm tăng số người dù tiền của đợt đó không được cộng."
               },
               "title": {
-                "en": "Four figures for the month you chose",
-                "vi": "Bốn con số cho tháng bạn chọn"
+                "en": "Tell take-home pay from the cost to the company",
+                "vi": "Phân biệt tiền thực nhận và chi phí của công ty"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only. Open Formula Studio to change a scheme.",
-                "vi": "Chỉ xem. Hãy mở Xưởng công thức để thay đổi một chương trình lương."
+                "en": "Open Formula Studio to inspect the rules or their tests. For example, if a lunch allowance test failed, compare the amount the rule worked out with the amount in the example.",
+                "vi": "Bạn mở Xưởng công thức để xem các quy tắc hoặc phép thử. Chẳng hạn, nếu phép thử phụ cấp ăn trưa không đạt, bạn so số tiền quy tắc tính ra với số tiền trong ví dụ mẫu."
               },
               "anchor": "dash-formula",
               "body": "",
@@ -32561,57 +32573,61 @@
               },
               "field": "dashboard.pay_schemes",
               "kicker": {
-                "en": "What makes this product different",
-                "vi": "Điều làm sản phẩm này khác biệt"
+                "en": "Pay rules",
+                "vi": "Quy tắc tính lương"
               },
               "lines": [],
               "look": {
-                "en": "The Pay schemes card at the foot of Home.",
-                "vi": "Thẻ Chương trình lương ở cuối Trang chủ."
+                "en": "Find Pay schemes near the foot of Home. It shows the rules used to work out pay for groups of employees.",
+                "vi": "Bạn tìm mục Chương trình lương gần cuối Trang chủ. Mục này tóm tắt các bộ quy tắc dùng để tính lương cho từng nhóm nhân viên."
               },
               "means": {
-                "en": "A pay scheme is the rulebook for one group of staff. It says how each line of their pay is worked out. Every payslip is worked out by a pay scheme.",
-                "vi": "Chương trình lương là bộ quy tắc cho một nhóm nhân viên. Nó quy định từng dòng lương của họ được tính ra thế nào. Mọi phiếu lương đều được tính theo một chương trình lương."
+                "en": "A pay scheme is the set of rules used to work out pay for a group of employees. Home shows how many schemes are in use. Beside that number is the number of components across the schemes included here. A component is a line used to work out pay, such as a lunch allowance.",
+                "vi": "Chương trình lương là bộ quy tắc dùng để tính lương cho một nhóm nhân viên. Trang chủ cho biết có bao nhiêu chương trình đang hoạt động. Bên cạnh là tổng số thành phần của các chương trình được tính ở đây. Thành phần là một dòng dùng để tính lương, chẳng hạn phụ cấp ăn trưa."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Open Formula Studio, to take a scheme apart.",
-                "vi": "Mở Xưởng công thức, để bóc tách một chương trình lương."
+                "en": "Open Formula Studio if you need to inspect the rules behind the figures.",
+                "vi": "Bạn mở Xưởng công thức nếu cần xem các quy tắc tạo ra số liệu."
               },
               "screen": "dashboard",
               "tip": {
-                "en": "That is why \"why is my pay this number\" has an answer here.",
-                "vi": "Vì thế câu hỏi \"vì sao lương của tôi là con số này\" có câu trả lời ở đây."
+                "en": "A test uses an example employee. A failed test is a reason to compare the expected amount with the result.",
+                "vi": "Phép thử dùng một nhân viên ví dụ. Khi phép thử không đạt, bạn so số tiền dự kiến với kết quả tính được."
               },
               "title": {
-                "en": "Pay is computed from a rulebook you can read",
-                "vi": "Lương được tính từ một bộ quy tắc bạn đọc được"
+                "en": "Read the checks on your pay schemes",
+                "vi": "Xem kết quả kiểm tra chương trình lương"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "A tab you cannot see is one your access does not open. Its lesson still explains it.",
-                "vi": "Tab bạn không thấy là tab mà quyền của bạn không mở được. Bài học của nó vẫn giải thích nó."
+                "en": "Use the pages your account can open. Choosing a page changes what you are viewing.",
+                "vi": "Bạn dùng các trang tài khoản của mình có quyền mở. Chọn một trang sẽ đổi nội dung đang xem."
               },
               "anchor": "rep-nav",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "You want to check a phone number on an employee record. Open People, choose the employee and read Phone on their Profile.",
+                "vi": "Bạn muốn kiểm tra số điện thoại trong hồ sơ nhân viên. Hãy mở trang nhân viên, chọn người cần xem rồi đọc số điện thoại trong phần hồ sơ."
+              },
               "kicker": {
-                "en": "Where everything lives",
-                "vi": "Mọi thứ nằm ở đâu"
+                "en": "Find a page",
+                "vi": "Tìm trang cần dùng"
               },
               "lines": [],
               "look": {
-                "en": "The menu down the left, and the tabs on each page.",
-                "vi": "Trình đơn dọc bên trái, và các tab trên mỗi trang."
+                "en": "Read the page names in the menu. Inside each page, look for the tab for your task.",
+                "vi": "Bạn đọc tên các trang trong trình đơn. Khi vào một trang, bạn tìm thẻ dành cho công việc cần làm."
               },
               "means": {
-                "en": "Home, Payroll, People, Hiring, Workforce, Expenses, Insights, Compliance, Talent, Learning, Help and Settings.",
-                "vi": "Trang chủ, Lương, Con người, Tuyển dụng, Lực lượng lao động, Chi phí, Phân tích, Tuân thủ, Nhân tài, Học tập, Trợ giúp và Cài đặt."
+                "en": "Related tasks are grouped together. People holds employee records. Home brings together work from more than one area.",
+                "vi": "Các việc liên quan nằm cùng một chỗ. Trang Nhân sự chứa hồ sơ nhân viên. Trang chủ tập hợp công việc từ nhiều phần."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -32620,31 +32636,35 @@
               "screen": "dashboard",
               "tip": "",
               "title": {
-                "en": "Twelve pages on the menu, each with tabs",
-                "vi": "Mười hai trang trên menu, trang nào cũng có tab"
+                "en": "Use the menu to move to another part of Payobook",
+                "vi": "Dùng trình đơn để sang phần khác của Payobook"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "It answers questions about this screen, and opens a safe practice copy when you want to try a task first.",
-                "vi": "Nó trả lời câu hỏi về màn hình này, và mở một bản thực hành an toàn khi bạn muốn thử một việc trước."
+                "en": "You can read the explanation before deciding whether you need to open another page.",
+                "vi": "Bạn có thể đọc giải thích rồi quyết định có cần chuyển sang trang khác hay không."
               },
               "anchor": "",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Home shows People paid as 40. Open the guide and look for People paid to see why a second payslip can leave the count at 40.",
+                "vi": "Trang chủ hiện 40 người được trả lương. Bạn mở hướng dẫn và tìm mục Số người được trả lương để xem vì sao có thêm phiếu lương mà số người vẫn có thể là 40."
+              },
               "kicker": {
                 "en": "How to get help",
                 "vi": "Cách nhờ trợ giúp"
               },
               "lines": [],
               "look": {
-                "en": "The PayAI button in the bottom-right corner.",
-                "vi": "Nút PayAI ở góc dưới bên phải."
+                "en": "The Screen guide button at the top of PayAI says what the screen is for.",
+                "vi": "Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
               },
               "means": {
-                "en": "It opens PayAI on any screen. It knows which page and tab you are on. The Screen guide button at the top of PayAI says what the screen is for.",
-                "vi": "Nó mở PayAI trên bất kỳ màn hình nào. Nó biết bạn đang ở trang và tab nào. Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
+                "en": "The guide explains the screen you opened it from. It can help you read a label or find a lesson about that screen.",
+                "vi": "Hướng dẫn giải thích màn hình bạn vừa mở. Bạn có thể dùng hướng dẫn để hiểu một nhãn hoặc tìm bài học về màn hình đó."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -32652,35 +32672,39 @@
               "moment_which": "",
               "screen": "dashboard",
               "tip": {
-                "en": "Type, or speak if your company has turned voice on. It never invents a rate.",
-                "vi": "Bạn gõ chữ, hoặc nói nếu công ty bạn đã bật giọng nói. Nó không bao giờ bịa ra một tỷ lệ."
+                "en": "Name the number or button you are asking about so the question is clear.",
+                "vi": "Bạn nêu tên con số hoặc nút đang thắc mắc để câu hỏi rõ ràng."
               },
               "title": {
-                "en": "PayAI is on every screen",
-                "vi": "PayAI có trên mọi màn hình"
+                "en": "Open the guide for the screen you are reading",
+                "vi": "Mở hướng dẫn cho màn hình đang xem"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Nothing changes until you tap Do it. It only ever does what you could do yourself on the screen.",
-                "vi": "Không có gì thay đổi cho tới khi bạn chạm Thực hiện. Nó chỉ làm những gì bạn tự làm được trên màn hình."
+                "en": "When you confirm an action, Payobook checks again whether it can go ahead.",
+                "vi": "Khi bạn xác nhận thao tác, Payobook kiểm tra lại xem có thể thực hiện hay không."
               },
               "anchor": "",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "You asked about December. The plan names November. Read the month on the card and correct your request before confirming any action.",
+                "vi": "Bạn hỏi về tháng 12 nhưng kế hoạch lại ghi tháng 11. Bạn đọc tên tháng trên thẻ và sửa yêu cầu trước khi xác nhận thao tác."
+              },
               "kicker": {
                 "en": "Ask PayAI",
                 "vi": "Hỏi PayAI"
               },
               "lines": [],
               "look": {
-                "en": "The plan card PayAI shows before it acts.",
-                "vi": "Thẻ kế hoạch PayAI hiện ra trước khi làm."
+                "en": "When PayAI offers a plan, read the record and the action on the card.",
+                "vi": "Khi PayAI đưa ra kế hoạch, bạn đọc tên hồ sơ và thao tác ghi trên thẻ."
               },
               "means": {
-                "en": "Ask it to do something and it shows you the plan first.",
-                "vi": "Nhờ nó làm một việc và nó sẽ cho bạn xem kế hoạch trước."
+                "en": "The card lets you check the proposed action before confirming it. If the record or month is wrong, leave the plan unconfirmed.",
+                "vi": "Thẻ cho phép bạn xem thao tác được đề xuất trước khi xác nhận. Nếu sai hồ sơ hoặc sai tháng, bạn để kế hoạch ở trạng thái chưa xác nhận."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -32690,8 +32714,8 @@
               "screen": "dashboard",
               "tip": "",
               "title": {
-                "en": "Ask PayAI to do something, and read the plan first",
-                "vi": "Nhờ PayAI làm một việc, và đọc kế hoạch trước"
+                "en": "Read a proposed action before confirming it",
+                "vi": "Đọc việc được đề xuất trước khi xác nhận"
               },
               "visual": "none"
             }
@@ -45229,5 +45253,5 @@
       }
     }
   ],
-  "version": "67b4d3c09855"
+  "version": "e30ba9d56317"
 }
