@@ -41,6 +41,7 @@ MANIFESTS = {
         'fields': [
             {
                 'key': 'person', 'derived': True,
+                'target': ':root .rd-hcell.rd-c-id .lb',
                 'column': {'en': "Person", 'vi': "Người"},
                 'from': _GRID + ':IDENTITY_COLUMNS',
                 'how': {
@@ -88,6 +89,8 @@ MANIFESTS = {
             },
             {
                 'key': 'review', 'derived': True,
+                'target': '.rd-review-btn',
+                'info': False,
                 'column': {'en': "Review your changes", 'vi': "Xem lại thay đổi"},
                 'from': _DESK + ':preview_changes',
                 'how': {
@@ -149,6 +152,7 @@ MANIFESTS = {
             },
             {
                 'key': 'history', 'derived': True,
+                'info': False,
                 'column': {'en': "History", 'vi': "Lịch sử"},
                 'from': _DESK + ':get_history',
                 'how': {
@@ -209,6 +213,8 @@ MANIFESTS = {
             },
             {
                 'key': 'undo', 'derived': True,
+                'target': ':root .rd-hist .pbim-btn-sm, .rd-toast button',
+                'info': False,
                 'column': {'en': "Undo", 'vi': "Hoàn tác"},
                 'from': _DESK + ':undo_apply',
                 'how': {
@@ -267,6 +273,8 @@ MANIFESTS = {
             },
             {
                 'key': 'export', 'derived': True,
+                'target': '.rd-export > .pbim-btn:first-child',
+                'info': False,
                 'column': {'en': "Export with data", 'vi': "Xuất kèm dữ liệu"},
                 'from': _IO + ':export_records',
                 'how': {
@@ -320,6 +328,7 @@ MANIFESTS = {
             },
             {
                 'key': 'import', 'derived': True,
+                'labels': [{'en': 'Drop a records file, or click', 'vi': 'Thả tệp hồ sơ vào đây, hoặc bấm để chọn tệp'}],
                 'column': {'en': "Import a file", 'vi': "Nhập từ tệp"},
                 'from': _IO + ':import_peek',
                 'how': {

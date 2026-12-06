@@ -222,7 +222,7 @@ MANIFESTS = {
                     'vi': "Chỉ xem. Nó tiến lên khi bạn đi qua luồng có hướng dẫn; "
                           "một đợt dừng trước bước ghi thì chưa thay đổi gì.",
                 },
-                'anchor': 'im-pipe',
+                'anchor': 'im-batches',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
                     'en': "Status shows how far a batch has got. A batch is one load of pay "

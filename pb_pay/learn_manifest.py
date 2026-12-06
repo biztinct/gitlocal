@@ -82,8 +82,8 @@ MANIFESTS = {
                     'vi': "Đợt xét lương của Payobook Logistics có ngân sách cả năm là 120.000.000 ₫. "
                           "Minh có lương 20.000.000 ₫ một tháng. Bạn cho Minh tăng 5%, tức là thêm "
                           "1.000.000 ₫ mỗi tháng, nên một năm là 12.000.000 ₫. Khi cộng mức tăng của mọi "
-                          "người lại, tổng là 132.000.000 ₫ một năm. Thanh hiện 132 triệu ₫ trên 120 "
-                          "triệu ₫ và đã đầy. Mục Vượt ngân sách hiện trong Điều gì chặn duyệt, cho biết "
+                          "người lại, tổng là 132.000.000 ₫ một năm. Thanh hiện \"132triệu ₫ trên "
+                          "120triệu ₫\" và đã đầy. Mục Vượt ngân sách hiện trong Điều gì chặn duyệt, cho biết "
                           "đợt xét lương đề xuất nhiều hơn ngân sách 12.000.000 ₫.",
                 },
                 'note_kind': 'know',
@@ -177,6 +177,7 @@ MANIFESTS = {
             },
             {
                 'key': 'blockers', 'derived': True,
+                'target': '.pay-h',
                 'column': {'en': "What stops approval", 'vi': "Điều gì chặn duyệt"},
                 'from': _PY + ':_blockers',
                 'how': {
