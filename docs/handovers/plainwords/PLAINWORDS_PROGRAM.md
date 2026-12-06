@@ -48,10 +48,9 @@ part simply absent); plain language; motion with purpose; measured against the b
 ## Phases
 | Phase | What | State |
 |---|---|---|
-| P1 | Hover card, example line, pin, "show all help"; new content keys end to end; the 21 sample fields | handover 2026-12-06 |
-| P2a | Field text for the other 11 screens (71 fields), EN + VI, tone B — data only, branch `plainwords-text` | handover 2026-12-06 |
-| P2b | Lessons (50 / 416 steps) and answers (89) in tone B with examples, incl. the renderer support; PayAI live-answer style | after P1 lands |
-| P3 | Field help for forms that have none (Add employee, Workforce setup, Leave policies) | later |
-| Ship | Fable, after each phase | |
+| P1 + P1b | Hover card, example line, pin, one-time hint; 98 of 99 existing fields reachable | LIVE 2026-12-06 |
+| P2a | Plain text EN + VI for all 99 existing fields | LIVE 2026-12-06 |
+| P2b | Example on lesson steps and answers; L1, L2 and 24 answers in tone B; PayAI typed-answer style; translation tools | LIVE 2026-12-06 |
+| Codex | **Everything that remains** — help for all other screens, the old card lines, 48 lessons, 47 answers, corrections, all Vietnamese. Owner decision 2026-12-06. Handover: `CODEX_HANDOVER.md` | handed over |
 
 Ledger: `PLAINWORDS_LEDGER.md` (starts at W1; `docs/handovers/payaicalm/PAYAICALM_LEDGER.md` C1–C23 still bind).
