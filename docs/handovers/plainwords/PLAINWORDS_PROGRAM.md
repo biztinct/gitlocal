@@ -20,9 +20,11 @@ push, deploy or bump versions.
   it; explain every payroll word the moment it appears; an example with real-looking names, dates and amounts;
   name the common mistake and what happens; a sentence may be long if it carries one idea; never trim meaning to
   save room; Vietnamese written with the same care, not word for word.
-- D4 Tone: the owner asked for a SIMPLER tone than the first sample; `docs/design/plain-wording-sample.html` shows
-  A (first proposal) beside B (simpler still). **Pick pending** — until then B is the working default. Text for the
-  21 sample fields, lesson L2 and two answers: `docs/handovers/plainwords/sample_text.json`.
+- D4 Tone: **B, "simpler still"** — chosen by the owner 2026-12-06 from `docs/design/plain-wording-sample.html`
+  (A = first proposal, B = simpler). B is the standard for ALL text: every payroll word explained the moment it
+  appears, everyday words ("the people who check payroll", "thrown away", "group of staff"), one idea per sentence,
+  spoken to "you", comparisons where they help, round numbers in examples, nothing cut to save room. Exemplars:
+  `docs/handovers/plainwords/sample_text.json` (`.B` entries: 21 fields, lesson L2, two answers).
 - D5 Build mode: phased, in this session.
 - Standing: white-label (below), design mandate, Lucide icons, no emoji, no gradients, `#5A4BB0` primary, concise
   CHROME (buttons, labels) — the help TEXT itself is exempt from concision by D3.
@@ -47,7 +49,8 @@ part simply absent); plain language; motion with purpose; measured against the b
 | Phase | What | State |
 |---|---|---|
 | P1 | Hover card, example line, pin, "show all help"; new content keys end to end; the 21 sample fields | handover 2026-12-06 |
-| P2 | Rewrite: remaining 71 fields, 50 lessons, 89 answers (EN + VI), in batches; PayAI live-answer style | after tone pick |
+| P2a | Field text for the other 11 screens (71 fields), EN + VI, tone B — data only, branch `plainwords-text` | handover 2026-12-06 |
+| P2b | Lessons (50 / 416 steps) and answers (89) in tone B with examples, incl. the renderer support; PayAI live-answer style | after P1 lands |
 | P3 | Field help for forms that have none (Add employee, Workforce setup, Leave policies) | later |
 | Ship | Fable, after each phase | |
 
