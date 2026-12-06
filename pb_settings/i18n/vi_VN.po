@@ -2578,3 +2578,63 @@ msgstr "cần xem"
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "settings working"
 msgstr "cài đặt đang hoạt động"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Attendance approvals"
+msgstr "Duyệt chấm công"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Branding"
+msgstr "Thương hiệu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Employee self-service"
+msgstr "Nhân viên tự phục vụ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Zoho single sign-on"
+msgstr "Đăng nhập một lần bằng Zoho"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "No matching settings."
+msgstr "Không có cài đặt phù hợp."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "Manage menu access"
+msgstr "Quản lý quyền vào menu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "Roles and permissions"
+msgstr "Vai trò và quyền"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "Everyone with an internal login can see this menu."
+msgstr "Mọi người có tài khoản nội bộ đều thấy menu này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "This menu has no active access configuration."
+msgstr "Menu này chưa có cấu hình quyền truy cập."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Would you like to save your changes?"
+msgstr "Bạn có muốn lưu thay đổi không?"
