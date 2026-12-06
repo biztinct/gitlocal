@@ -1386,7 +1386,7 @@ export const SCREENS = {
     },
 
     /* --------------------------------------------------- Pay Run › Payslips
-       PayslipReview (pb_payslip_review): the run picker, four numbers, the
+       PayslipReview (pb_payslip_review): the run picker, five numbers, the
        numbered steps, the list, and one payslip open beside it. */
     payslips() {
         const t = PRACTICE.slipTotals;
@@ -1420,9 +1420,10 @@ export const SCREENS = {
                     <option>${esc(tx(B("Retail — June 2026", "Bán lẻ — Tháng 6/2026")))}</option>
                 </select>
             </div>
-            <div class="lrn-grid g4" data-coach="ps-kpis">
+            <div class="lrn-grid g5" data-coach="ps-kpis">
                 ${kpiTile("receipt", "", N(t.count), B("Payslips", "Phiếu lương"))}
                 ${kpiTile("alert-triangle", "", N(t.flagged), B("Need review", "Cần xem xét"))}
+                ${kpiTile("pause", "", N(t.held), B("On hold", "Đang giữ lương"))}
                 ${kpiTile("calculator", "", M(t.gross), B("Gross total", "Tổng thu nhập"))}
                 ${kpiTile("trending-up", "pos", M(t.net), B("Net total", "Tổng thực nhận"))}
             </div>

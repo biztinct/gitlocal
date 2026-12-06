@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 79 screens. 19 have field cards (201 cards in total).
+Starting inventory from the product source. The Guide recognises 79 screens. 19 have field cards (203 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -82,7 +82,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Pay run | pb_payruns | payrun_detail | 34 cards | — |
 | Payroll | pb_payhub | hub_pay | No manifest | — |
 | Payroll Report and Budget | — | reports | No manifest | — |
-| Payslips | pb_payslip_review | payslips | 5 cards | — |
+| Payslips | pb_payslip_review | payslips | 7 cards | — |
 | People | pb_people_hub | hub_people | No manifest | — |
 | Probation | — | probation | No manifest | — |
 | Pulse | pb_dashboard | dashboard | 7 cards | — |
@@ -165,7 +165,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Payroll · Loans | pb_loans | — | Unverified | — |
 | Payroll · Past months | pb_retro | — | Unverified | — |
 | Payroll · Pay out | pb_payhub | afterrun | No manifest | — |
-| Payroll · Payslips | pb_payhub | payslips | 5 cards | — |
+| Payroll · Payslips | pb_payhub | payslips | 7 cards | — |
 | Payroll · Results | pb_payhub | afterrun | No manifest | — |
 | Payroll · Run | pb_payhub | runpayroll | 7 cards | — |
 | Payroll · Runs | pb_payhub | payruns | 7 cards | — |
@@ -336,7 +336,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Payroll | pb_payhub | hub_pay | No manifest | 0 |
 | Payroll calendar | pb_comp_ben | afterrun | No manifest | 26 |
 | Payroll Report | pb_hr_workforce | reports | No manifest | 37 |
-| Payslips | pb_payslip_review | payslips | 5 cards | 14 |
+| Payslips | pb_payslip_review | payslips | 7 cards | 14 |
 | pb_application_sources | pb_formula_studio | — | Unverified | 44 |
 | pb_calendar_admin | pb_hiring | — | Unverified | 12 |
 | pb_goals_home | pb_goals | peoplemore | No manifest | 5 |

@@ -599,7 +599,7 @@ const PRACTICE = {
     { emp: EMP.trang, net: EMP.trang.netJul, state: "verify" },
     { emp: EMP.duc, net: EMP.duc.netJul, state: "verify" },
   ],
-  slipTotals: { count: 48, net: 612480000, gross: 691200000, flagged: 0 },
+  slipTotals: { count: 48, net: 612480000, gross: 691200000, flagged: 0, held: 0 },
 
   /* ------------------------------------------------------ Home › Inbox
      THE ONE INBOX. A pay run is one kind of request among many — leave,

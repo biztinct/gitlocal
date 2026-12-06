@@ -14571,8 +14571,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. A wrong line is fixed in the scheme or the pay data, then the run is recomputed.",
-            "vi": "Chỉ xem. Một dòng sai được sửa trong chương trình lương hoặc dữ liệu lương, rồi tính lại đợt lương."
+            "en": "Selecting another person opens that person’s figures. If an amount looks wrong, check the pay rule or the record that supplied it. After the payroll team corrects the source and calculates the payslip again, reopen it to check the same line.",
+            "vi": "Khi bạn chọn nhân viên khác, màn hình hiện các khoản lương của người đó. Nếu thấy số tiền có vẻ sai, bạn kiểm tra quy tắc tính khoản đó hoặc hồ sơ cung cấp số liệu. Sau khi bộ phận tiền lương sửa nguồn và tính lại phiếu, hãy mở lại để kiểm tra đúng dòng đó."
           },
           "anchor": "ps-breakdown",
           "body": "",
@@ -34457,13 +34457,13 @@
         {
           "duration_min": 6,
           "goal": {
-            "en": "Take one payslip apart line by line and be able to say, out loud, where every number came from.",
-            "vi": "Bóc tách một phiếu lương theo từng dòng và nói được thành lời mỗi con số đến từ đâu."
+            "en": "Choose the right period, read the amounts earned and taken out, and explain why take-home pay changed between two payslips.",
+            "vi": "Chọn đúng kỳ lương, đọc các khoản thu nhập và khoản bị trừ, rồi giải thích vì sao tiền thực nhận thay đổi giữa hai kỳ."
           },
           "key": "L3",
           "name": {
-            "en": "Read a payslip like an auditor",
-            "vi": "Đọc phiếu lương như một kiểm toán viên"
+            "en": "Read one person’s payslip",
+            "vi": "Đọc phiếu lương của một nhân viên"
           },
           "quizzes": [
             {
@@ -34472,118 +34472,130 @@
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. It is working exactly as the law describes. Contributions are charged on the insurance base, and overtime is not part of that base.",
-                    "vi": "Hãy nghĩ lại một chút. Nó đang chạy đúng như luật quy định. Bảo hiểm tính trên mức lương đóng bảo hiểm, và tăng ca không nằm trong mức đó."
+                    "en": "That is the extra overtime before tax. Take away the extra 45,000 ₫ in income tax to find the increase the person keeps.",
+                    "vi": "Đây là phần tiền làm thêm tăng trước thuế. Bạn trừ thêm 45.000 ₫ tiền thuế để biết phần thực nhận tăng bao nhiêu."
                   },
                   "label": {
-                    "en": "The insurance calculation is broken and should be reported",
-                    "vi": "Phần tính bảo hiểm bị lỗi và cần được báo lại"
+                    "en": "900,000 ₫ more",
+                    "vi": "Tăng 900.000 ₫"
                   }
                 },
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Insurance follows the contract, tax follows the month. This one fact explains most of the variance questions a payroll desk gets.",
-                    "vi": "Đúng vậy. Bảo hiểm bám theo hợp đồng, thuế bám theo tháng. Một điều đó thôi đã giải thích được phần lớn thắc mắc về biến động mà bộ phận lương nhận được."
+                    "en": "Yes. The extra 900,000 ₫ in overtime raises earnings. The extra 45,000 ₫ in tax is taken out, so the person keeps 855,000 ₫ more.",
+                    "vi": "Đúng rồi. Tiền làm thêm khiến thu nhập tăng 900.000 ₫. Trừ 45.000 ₫ tiền thuế tăng thêm thì thực nhận tăng 855.000 ₫."
                   },
                   "label": {
-                    "en": "Correct — insurance is charged on the registered base, which overtime does not change",
-                    "vi": "Đúng — bảo hiểm tính trên mức lương đóng BH đã đăng ký, mà tăng ca không làm thay đổi"
+                    "en": "855,000 ₫ more",
+                    "vi": "Tăng 855.000 ₫"
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. The insurance base is a figure declared in the contract. Payroll does not raise it to follow a busy month; changing it is an HR and legal decision.",
-                    "vi": "Hãy nghĩ lại một chút. Mức lương đóng bảo hiểm là con số khai báo theo hợp đồng. Bộ phận lương không nâng nó lên chỉ vì một tháng bận rộn; thay đổi nó là quyết định của nhân sự và pháp chế."
+                    "en": "Adding the extra tax would give that figure. Tax is taken out, so subtract 45,000 ₫ from the 900,000 ₫ in extra earnings.",
+                    "vi": "Nếu cộng thêm thuế thì sẽ ra số này. Thuế là khoản bị trừ nên bạn lấy 900.000 ₫ thu nhập tăng thêm trừ đi 45.000 ₫."
                   },
                   "label": {
-                    "en": "Their insurance base should be raised to match the higher earnings",
-                    "vi": "Cần nâng mức đóng bảo hiểm của họ cho khớp thu nhập cao hơn"
+                    "en": "945,000 ₫ more",
+                    "vi": "Tăng 945.000 ₫"
                   }
                 }
               ],
               "prompt": {
-                "en": "An employee's overtime doubled this month but their BHXH deduction is unchanged. What is the correct reading?",
-                "vi": "Tăng ca của một nhân viên tăng gấp đôi tháng này nhưng khoản khấu trừ BHXH không đổi. Cách hiểu đúng là gì?"
+                "en": "The example has 900,000 ₫ more overtime, 45,000 ₫ more income tax and the same insurance. How much more take-home pay does it show?",
+                "vi": "Trong ví dụ, tiền làm thêm tăng 900.000 ₫, thuế thu nhập tăng 45.000 ₫ và bảo hiểm giữ nguyên. Lương thực nhận tăng bao nhiêu?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "To compare two months, change this control rather than scrolling.",
-                "vi": "Muốn so hai tháng, hãy đổi ô này chứ không phải cuộn xuống."
+                "en": "Check the period first so you read the right payslip when the same person appears in several runs.",
+                "vi": "Bạn kiểm tra kỳ trước để mở đúng phiếu khi một nhân viên có mặt trong nhiều đợt lương."
               },
               "anchor": "ps-runsel",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "An asks about December. If the box still shows the November run, choose December before looking for An’s payslip.",
+                "vi": "An hỏi về lương tháng 12. Nếu ô đang hiện đợt tháng 11, bạn chọn đợt tháng 12 trước khi tìm phiếu của An."
+              },
               "kicker": {
-                "en": "Scope first",
-                "vi": "Phạm vi trước"
+                "en": "Choose a period",
+                "vi": "Chọn kỳ lương"
               },
               "lines": [],
               "look": {
-                "en": "The run selector at the top.",
-                "vi": "Ô chọn đợt lương ở trên cùng."
+                "en": "Read the name in the box at the top of Payslips. A pay run is a group of payslips prepared together for one pay period.",
+                "vi": "Bạn đọc tên trong ô ở đầu trang Phiếu lương. Một đợt lương gồm các phiếu được lập cùng nhau cho một kỳ."
               },
               "means": {
-                "en": "Every number, step and payslip under it belongs to the run it names.",
-                "vi": "Mọi con số, mọi bước và mọi phiếu lương bên dưới đều thuộc đợt lương mà ô đó ghi."
+                "en": "The totals and the list below are for the selected run. Pick another run to see its figures.",
+                "vi": "Các số tổng và danh sách bên dưới thuộc đợt đang chọn. Bạn chọn đợt khác để xem số liệu của đợt đó."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "The selector, to choose another run.",
-                "vi": "Ô chọn, để chọn một đợt lương khác."
+                "en": "Open the list at the top and choose the run you want to read.",
+                "vi": "Bạn mở danh sách ở đầu trang rồi chọn đợt lương muốn xem."
               },
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Everything below belongs to one run",
-                "vi": "Mọi thứ bên dưới thuộc về một đợt lương"
+                "en": "Check which pay run you are reading",
+                "vi": "Kiểm tra đợt lương đang xem"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "It is the same list the Run tab counted. Zero flags is not the same as checked.",
-                "vi": "Đó là cùng danh sách mà tab Chạy lương đã đếm. Không có cờ nào chưa có nghĩa là đã được kiểm tra."
+                "en": "Start with the reason shown for that person. A large increase may have an explanation such as a bonus.",
+                "vi": "Bạn bắt đầu từ lý do ghi cho người đó. Chẳng hạn, một khoản thưởng có thể giải thích vì sao lương tăng nhiều."
               },
               "anchor": "ps-kpis",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Bình has a year-end bonus. If his take-home pay goes from 10,000,000 ₫ to 15,000,000 ₫, it has risen by 50%. With the limit set at 30%, his payslip appears under Need review.",
+                "vi": "Bình có thưởng cuối năm. Nếu lương thực nhận tăng từ 10.000.000 ₫ lên 15.000.000 ₫ thì mức tăng là 50%. Khi công ty đặt ngưỡng 30%, phiếu của Bình sẽ xuất hiện trong mục Cần xem xét."
+              },
               "kicker": {
-                "en": "The numbers",
-                "vi": "Các con số"
+                "en": "Choose where to start",
+                "vi": "Chọn phiếu cần xem trước"
               },
               "lines": [],
               "look": {
-                "en": "Payslips, Need review, Gross total and Net total.",
-                "vi": "Phiếu lương, Cần xem xét, Tổng thu nhập và Tổng thực nhận."
+                "en": "Find Need review above the list. It counts payslips picked out for a closer look.",
+                "vi": "Bạn tìm mục Cần xem xét phía trên danh sách. Con số ở đây cho biết có bao nhiêu phiếu cần xem kỹ."
               },
               "means": {
-                "en": "Need review counts take-home at zero or below, or take-home that moved more than 30% on the person's last payslip.",
-                "vi": "Cần xem xét đếm thực nhận bằng không hoặc âm, hoặc thực nhận thay đổi hơn 30% so với phiếu lương trước của người đó."
+                "en": "A payslip counts here if its take-home pay is zero or below. It can also count if the change from an earlier payslip exceeds the company’s limit. Putting the person’s pay on hold also brings the payslip into this list. Take-home pay is the amount due after money such as tax has been taken out.",
+                "vi": "Một phiếu có thể xuất hiện ở đây khi lương thực nhận bằng không hoặc âm, thay đổi quá mức công ty đã đặt so với phiếu trước, hoặc đang bị giữ lương. Lương thực nhận là số tiền phải trả sau khi trừ các khoản như thuế."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
+              "press": {
+                "en": "Choose Need review and read the reason under the person’s name. Open their payslip to see the amounts behind it.",
+                "vi": "Bạn chọn Cần xem xét rồi đọc lý do bên dưới tên nhân viên. Mở phiếu của người đó để xem các khoản cụ thể."
+              },
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Need review: take-home at zero, or a big change",
-                "vi": "Cần xem xét: thực nhận bằng không, hoặc thay đổi lớn"
+                "en": "Read the reason under a name",
+                "vi": "Đọc lý do bên dưới tên nhân viên"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Payslips are approved as a run, never one by one: submit the run from the Runs board.",
-                "vi": "Phiếu lương được phê duyệt theo cả đợt, không bao giờ từng phiếu: hãy gửi đợt lương từ bảng Các đợt lương."
+                "en": "Choose a stage to narrow the list. Choose it again to remove that filter. To send a pay run for approval, open Runs and choose the run you want to send.",
+                "vi": "Bạn chọn một bước để lọc danh sách. Chọn lại bước đó để bỏ lọc. Muốn gửi duyệt một đợt lương, bạn mở danh sách đợt lương rồi chọn đúng đợt cần gửi."
               },
               "anchor": "ps-chips",
               "body": "",
@@ -34594,13 +34606,13 @@
               },
               "field": "payslips.status",
               "kicker": {
-                "en": "Where they are",
-                "vi": "Chúng đang ở đâu"
+                "en": "Find payslips at one stage",
+                "vi": "Tìm phiếu ở cùng một bước"
               },
               "lines": [],
               "look": {
-                "en": "The chips above the list.",
-                "vi": "Các nhãn phía trên danh sách."
+                "en": "Read Draft, Waiting for approval and Done above the list. Each shows how many payslips are at that stage.",
+                "vi": "Bạn đọc ba mục Nháp, Đang chờ phê duyệt và Hoàn tất phía trên danh sách. Mỗi mục cho biết số phiếu đang ở bước đó."
               },
               "means": {
                 "en": "A pay run is the job of paying one group of staff for one month. Each person in it has a payslip. This strip shows where the payslips have got to, in three steps: Draft, Waiting for approval and Done. Each step shows how many payslips are at it, and how many of those need review.",
@@ -34611,37 +34623,41 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A chip, to show only those payslips.",
-                "vi": "Một nhãn, để chỉ hiện những phiếu lương đó."
+                "en": "Choose Waiting for approval to see the payslips at that stage. Choose the same stage again to clear that choice.",
+                "vi": "Bạn chọn Đang chờ phê duyệt để xem những phiếu đang ở bước này. Chọn lại mục đó để bỏ lọc theo bước."
               },
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Approved together, as a pay run",
-                "vi": "Được duyệt cùng nhau, theo cả đợt lương"
+                "en": "Choose a stage above the list",
+                "vi": "Chọn một bước phía trên danh sách"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "While the run waits, its payslips are frozen, so what is approved is what is paid.",
-                "vi": "Trong lúc đợt lương chờ, các phiếu lương bị giữ nguyên, nên cái được duyệt chính là cái được chi."
+                "en": "You can read this person’s figures here. To find who is checking a run that is waiting, open the run on the Runs board.",
+                "vi": "Bạn có thể đọc số liệu của người này tại đây. Muốn biết ai đang kiểm tra một đợt chờ duyệt, bạn mở đợt đó trên bảng đợt lương."
               },
               "anchor": "ps-status",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "You pick An and the dates cover December. Waiting for approval means the December run still needs a decision, even though you can already read An’s amounts.",
+                "vi": "Bạn chọn An và thấy kỳ lương là tháng 12. Đang chờ phê duyệt nghĩa là đợt tháng 12 vẫn cần người duyệt, dù bạn đã đọc được các khoản lương của An."
+              },
               "kicker": {
-                "en": "One payslip",
-                "vi": "Một phiếu lương"
+                "en": "Open one payslip",
+                "vi": "Mở một phiếu lương"
               },
               "lines": [],
               "look": {
-                "en": "The stepper on one payslip.",
-                "vi": "Thanh bước trên một phiếu lương."
+                "en": "Select a person in the list. Read the name and dates above Salary breakdown. The stage is shown below the person’s name.",
+                "vi": "Bạn chọn một nhân viên trong danh sách. Đọc tên và ngày của kỳ lương phía trên phần chi tiết lương. Bên dưới tên có các bước của phiếu."
               },
               "means": {
-                "en": "It shows where this payslip is, and it has no button, on purpose.",
-                "vi": "Nó cho biết phiếu này đang ở đâu, và cố ý không có nút nào."
+                "en": "This part of the page shows the selected payslip. The stage tells you how far it has gone through approval. Approval is the decision about the whole pay run.",
+                "vi": "Phần này hiển thị phiếu lương đang chọn. Bạn có thể xem phiếu đã đến bước duyệt nào. Người duyệt quyết định cho cả đợt lương."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -34650,23 +34666,35 @@
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Its position, and no button to change it",
-                "vi": "Vị trí của nó, và không có nút nào để đổi"
+                "en": "Check the person, the dates and the stage",
+                "vi": "Kiểm tra tên, kỳ lương và bước hiện tại"
               },
               "visual": "none"
             },
             {
+              "affects": {
+                "en": "Some lines are totals that already include the lines above. Adding every line would count some money twice.",
+                "vi": "Một số dòng đã cộng sẵn các khoản ở trên. Nếu cộng tất cả các dòng, bạn sẽ tính trùng tiền."
+              },
               "anchor": "ps-breakdown",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "The practice payslip has 12,000,000 ₫ in basic pay, 780,000 ₫ in allowances and 1,500,000 ₫ in overtime. Together they make 14,280,000 ₫ before deductions.",
+                "vi": "Phiếu mẫu có 12.000.000 ₫ lương cơ bản, 780.000 ₫ phụ cấp và 1.500.000 ₫ tiền làm thêm. Cộng ba khoản được 14.280.000 ₫ trước khi khấu trừ."
+              },
               "kicker": {
-                "en": "The working",
-                "vi": "Phần tính toán"
+                "en": "Read the amounts",
+                "vi": "Đọc các khoản tiền"
               },
               "lines": [],
               "look": {
-                "en": "The salary breakdown, line by line, each with its code.",
-                "vi": "Bảng chi tiết lương, từng dòng, mỗi dòng kèm mã."
+                "en": "In Salary breakdown, read the name and amount on each line. A short code also identifies the pay rule used for that line.",
+                "vi": "Trong phần chi tiết lương, bạn đọc tên và số tiền trên từng dòng. Mỗi dòng còn có mã ngắn của quy tắc tính khoản đó."
+              },
+              "means": {
+                "en": "Gross pay is what the person earned before deductions. A deduction is money taken out of pay, such as income tax. Net pay is the amount the payslip says is due after those deductions.",
+                "vi": "Tổng thu nhập là số tiền nhân viên kiếm được trước khi khấu trừ. Khấu trừ là tiền trừ khỏi thu nhập, chẳng hạn thuế thu nhập. Lương thực nhận là số tiền phải trả theo phiếu sau khi trừ các khoản đó."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -34675,42 +34703,50 @@
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Gross to net, one line at a time",
-                "vi": "Từ tổng thu nhập tới thực nhận, từng dòng một"
+                "en": "Follow the calculation from earnings to take-home pay",
+                "vi": "Xem cách tính từ thu nhập đến thực nhận"
               },
               "variants": {
                 "VN": {
-                  "affects": {
-                    "en": "BHXH, BHYT, BHTN and thuế TNCN come off, leaving 12,919,000 ₫. Each line is a named rule.",
-                    "vi": "Trừ BHXH, BHYT, BHTN và thuế TNCN, còn lại 12.919.000 ₫. Mỗi dòng là một quy tắc có tên."
-                  },
-                  "means": {
-                    "en": "Mai's July: base 12,000,000, allowances 780,000 and overtime 1,500,000 make a gross of 14,280,000 ₫.",
-                    "vi": "Tháng 7 của Mai: lương cơ bản 12.000.000, phụ cấp 780.000 và tăng ca 1.500.000 thành tổng thu nhập 14.280.000 ₫."
+                  "tip": {
+                    "en": "The practice payslip is in Vietnamese đồng. Read the line labels to distinguish basic pay, allowances and overtime before checking their total.",
+                    "vi": "Phiếu mẫu dùng tiền đồng. Bạn đọc tên từng dòng để phân biệt lương cơ bản, phụ cấp và tiền làm thêm trước khi kiểm tra tổng thu nhập."
                   }
                 },
                 "generic": {
-                  "affects": {
-                    "en": "Insurance and tax come off, leaving her net pay. Each line is a named rule, not a typed number.",
-                    "vi": "Trừ bảo hiểm và thuế, còn lại lương thực nhận. Mỗi dòng là một quy tắc có tên, không phải một con số gõ tay."
-                  },
-                  "means": {
-                    "en": "Mai's July: base salary, allowances and overtime add up to her gross pay.",
-                    "vi": "Tháng 7 của Mai: lương cơ bản, phụ cấp và tăng ca cộng lại thành tổng thu nhập."
+                  "tip": {
+                    "en": "Read the currency and line names on the payslip you are checking. Your company may use different names for the amounts that make up earnings.",
+                    "vi": "Bạn đọc đơn vị tiền và tên dòng trên phiếu đang kiểm tra. Công ty bạn có thể dùng tên khác cho các khoản tạo thành thu nhập."
                   }
                 }
               },
               "visual": "calc"
             },
             {
+              "affects": {
+                "en": "A change to one deduction can change take-home pay even when another deduction stays the same.",
+                "vi": "Nếu một khoản bị trừ thay đổi thì tiền thực nhận có thể thay đổi, dù một khoản khấu trừ khác giữ nguyên."
+              },
               "anchor": "ps-breakdown",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "In the July example, insurance is 1,260,000 ₫ and income tax is 101,000 ₫. Taking both away from 14,280,000 ₫ leaves 12,919,000 ₫.",
+                "vi": "Trong ví dụ tháng 7, bảo hiểm là 1.260.000 ₫ và thuế thu nhập là 101.000 ₫. Lấy 14.280.000 ₫ trừ hai khoản này thì còn 12.919.000 ₫."
+              },
               "kicker": {
-                "en": "The one that surprises people",
-                "vi": "Điều khiến nhiều người bất ngờ"
+                "en": "Check a deduction",
+                "vi": "Kiểm tra một khoản bị trừ"
               },
               "lines": [],
+              "look": {
+                "en": "In the worked example, find the insurance and income tax amounts. Insurance and tax are separate deductions from this person’s earnings.",
+                "vi": "Trong ví dụ, bạn tìm số tiền bảo hiểm và thuế thu nhập. Đây là hai khoản riêng được trừ khỏi thu nhập của người này."
+              },
+              "means": {
+                "en": "Read each deduction on its own line. Your company’s payslip may use different names or show several kinds of insurance separately.",
+                "vi": "Bạn đọc riêng từng khoản bị trừ. Phiếu của công ty bạn có thể dùng tên khác hoặc ghi từng loại bảo hiểm trên một dòng riêng."
+              },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
@@ -34718,40 +34754,20 @@
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "Insurance is not always charged on what you earned",
-                "vi": "Bảo hiểm không phải lúc nào cũng tính trên số bạn kiếm được"
+                "en": "Compare the amounts taken out",
+                "vi": "Đối chiếu các khoản khấu trừ"
               },
               "variants": {
                 "VN": {
-                  "affects": {
-                    "en": "That is why 1,500,000 ₫ of overtime moved her tax and did not move her insurance.",
-                    "vi": "Vì vậy 1.500.000 ₫ tăng ca làm thay đổi thuế của cô ấy nhưng không làm bảo hiểm thay đổi."
-                  },
-                  "look": {
-                    "en": "The BHXH, BHYT and BHTN lines.",
-                    "vi": "Các dòng BHXH, BHYT và BHTN."
-                  },
-                  "means": {
-                    "en": "They are charged on the insurance base — for Mai, the 12,000,000 ₫ in her contract — not on gross.",
-                    "vi": "Chúng tính trên mức lương đóng bảo hiểm — với Mai là 12.000.000 ₫ ghi trong hợp đồng — không tính trên tổng thu nhập."
-                  },
                   "tip": {
-                    "en": "Say it as a sentence: insurance follows the contract, tax follows the month.",
-                    "vi": "Hãy nói thành một câu: bảo hiểm bám theo hợp đồng, thuế bám theo tháng."
+                    "en": "BHXH means social insurance, BHYT means health insurance and BHTN means unemployment insurance. In the practice example, the three amounts together make up the employee’s insurance deduction.",
+                    "vi": "BHXH là bảo hiểm xã hội, BHYT là bảo hiểm y tế, còn BHTN là bảo hiểm thất nghiệp. Trong ví dụ, ba khoản này cộng lại thành số tiền bảo hiểm trừ vào lương của nhân viên."
                   }
                 },
                 "generic": {
-                  "affects": {
-                    "en": "Then overtime moves tax without moving insurance. Your country's rules on Statutory say which base applies.",
-                    "vi": "Khi đó tăng ca làm thay đổi thuế mà không làm thay đổi bảo hiểm. Quy định của nước bạn ở mục Bảo hiểm & Thuế cho biết mức nào được áp dụng."
-                  },
-                  "look": {
-                    "en": "The insurance lines.",
-                    "vi": "Các dòng bảo hiểm."
-                  },
-                  "means": {
-                    "en": "Many schemes charge insurance on a base set in the contract, not on everything earned this month.",
-                    "vi": "Nhiều chương trình tính bảo hiểm trên một mức ghi trong hợp đồng, không phải trên mọi khoản kiếm được trong tháng."
+                  "tip": {
+                    "en": "Read the name of each deduction. If your payslip has separate insurance lines, check which ones belong to the employee before comparing the amounts taken out.",
+                    "vi": "Bạn đọc tên từng khoản bị trừ. Nếu phiếu có nhiều dòng bảo hiểm, hãy kiểm tra dòng nào là phần nhân viên đóng trước khi so các số tiền."
                   }
                 }
               },
@@ -34759,15 +34775,19 @@
             },
             {
               "affects": {
-                "en": "Once you can predict which lines move, you can review a run in the time one payslip used to take.",
-                "vi": "Khi bạn đoán được dòng nào sẽ thay đổi, bạn soát được cả một đợt lương trong thời gian trước kia chỉ đủ cho một phiếu."
+                "en": "On your own screen, use the run selector to open each period and choose the same employee both times.",
+                "vi": "Trên màn hình của mình, bạn chọn lần lượt từng đợt lương rồi mở đúng cùng một nhân viên ở cả hai kỳ."
               },
               "anchor": "ps-detail",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "In the example, overtime rises by 900,000 ₫ and income tax rises by 45,000 ₫. Insurance stays the same. The difference in take-home pay is 855,000 ₫.",
+                "vi": "Trong ví dụ, tiền làm thêm tăng 900.000 ₫ và thuế thu nhập tăng 45.000 ₫. Bảo hiểm giữ nguyên. Vì vậy lương thực nhận tăng 855.000 ₫."
+              },
               "kicker": {
-                "en": "Before & after",
-                "vi": "Trước & sau"
+                "en": "Compare two periods",
+                "vi": "So sánh hai kỳ"
               },
               "lines": [
                 {
@@ -34817,8 +34837,12 @@
                 }
               ],
               "look": {
-                "en": "Mai's payslip, June against July.",
-                "vi": "Phiếu lương của Mai, tháng 6 so với tháng 7."
+                "en": "Switch between June and July in the practice example. Read overtime, insurance and income tax for each month.",
+                "vi": "Bạn chuyển giữa tháng 6 và tháng 7 trong ví dụ. Đọc tiền làm thêm, bảo hiểm và thuế thu nhập của từng tháng."
+              },
+              "means": {
+                "en": "Match each line to the same line in the other month. Look at how much each amount changed and whether it adds to pay or takes money out.",
+                "vi": "Bạn so từng khoản với đúng khoản đó ở tháng kia. Xem số tiền thay đổi bao nhiêu và đó là khoản cộng vào lương hay khoản bị trừ."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -34827,20 +34851,20 @@
               "screen": "payslips",
               "tip": "",
               "title": {
-                "en": "The same employee, two months",
-                "vi": "Cùng một nhân viên, hai tháng"
+                "en": "Explain the difference between two payslips",
+                "vi": "Giải thích chênh lệch giữa hai phiếu lương"
               },
               "variants": {
                 "VN": {
-                  "means": {
-                    "en": "Toggle the two months: overtime and thuế TNCN move; insurance does not.",
-                    "vi": "Chuyển qua lại hai tháng: tăng ca và thuế TNCN thay đổi; bảo hiểm thì không."
+                  "tip": {
+                    "en": "In the example, PIT is short for personal income tax. Compare the tax amounts alongside overtime to see how much of the extra pay is left.",
+                    "vi": "Trong ví dụ, PIT là chữ viết tắt tiếng Anh của thuế thu nhập cá nhân. Bạn so tiền thuế cùng với tiền làm thêm để biết nhân viên còn được hưởng bao nhiêu trong phần tăng thêm."
                   }
                 },
                 "generic": {
-                  "means": {
-                    "en": "Toggle the two months and watch which lines move: the ones that follow the month, and the ones that follow the contract.",
-                    "vi": "Chuyển qua lại hai tháng và xem dòng nào thay đổi: dòng bám theo tháng, và dòng bám theo hợp đồng."
+                  "tip": {
+                    "en": "On each payslip, find the tax amount for that period. Use the amounts shown to explain the difference between the two months.",
+                    "vi": "Trên mỗi phiếu, bạn tìm số tiền thuế của kỳ đó. Dùng các số tiền trên hai phiếu để giải thích mức chênh lệch giữa hai tháng."
                   }
                 }
               },
@@ -35236,8 +35260,8 @@
             },
             {
               "affects": {
-                "en": "Read-only. A wrong line is fixed in the scheme or the pay data, then the run is recomputed.",
-                "vi": "Chỉ xem. Một dòng sai được sửa trong chương trình lương hoặc dữ liệu lương, rồi tính lại đợt lương."
+                "en": "Selecting another person opens that person’s figures. If an amount looks wrong, check the pay rule or the record that supplied it. After the payroll team corrects the source and calculates the payslip again, reopen it to check the same line.",
+                "vi": "Khi bạn chọn nhân viên khác, màn hình hiện các khoản lương của người đó. Nếu thấy số tiền có vẻ sai, bạn kiểm tra quy tắc tính khoản đó hoặc hồ sơ cung cấp số liệu. Sau khi bộ phận tiền lương sửa nguồn và tính lại phiếu, hãy mở lại để kiểm tra đúng dòng đó."
               },
               "anchor": "ps-breakdown",
               "body": "",
@@ -45276,5 +45300,5 @@
       }
     }
   ],
-  "version": "5beb79275bea"
+  "version": "11e92f21540b"
 }

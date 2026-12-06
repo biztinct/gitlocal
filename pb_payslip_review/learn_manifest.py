@@ -39,47 +39,20 @@ MANIFESTS = {
                 'column': {'en': "Need review", 'vi': "Cần xem xét"},
                 'from': 'pb_payslip_review/models/review_flags.py:pb_review_flags',
                 'how': {
-                    'en': "A payslip is flagged when take-home pay is zero or below, or "
-                          "moved more than the set share (30% unless changed) against "
-                          "the person's last payslip on the same scheme. The reason is "
-                          "written under the name.",
-                    'vi': "Một phiếu lương bị gắn cờ khi thực nhận bằng không hoặc âm, "
-                          "hoặc thay đổi quá mức đã đặt (30% nếu chưa đổi) so với phiếu "
-                          "lương trước của người đó trong cùng chương trình lương. Lý do "
-                          "được ghi dưới tên.",
+                    'en': 'The check compares take-home pay with the same person’s last eligible payslip under the same pay rules. It skips earlier refunds and cancelled payslips. A percentage change needs an earlier positive amount to compare against.',
+                    'vi': 'Hệ thống so lương thực nhận với phiếu gần nhất đủ điều kiện của cùng nhân viên, theo cùng quy tắc tính lương. Hệ thống bỏ qua phiếu hoàn trả và phiếu đã hủy. Muốn tính mức thay đổi theo phần trăm thì phiếu trước phải có số thực nhận lớn hơn không.',
                 },
                 'if_changed': {
-                    'en': "Read-only. A flag is a question, not an error: read the "
-                          "payslip, then sample a few ordinary ones too.",
-                    'vi': "Chỉ xem. Cờ là một câu hỏi, không phải một lỗi: hãy đọc phiếu "
-                          "lương đó, rồi lấy mẫu thêm vài phiếu bình thường.",
+                    'en': 'Choose Need review to show the payslips counted here. Read the reason under a name, then select the person to check their figures. Opening the payslip leaves its amounts and approval stage as they were.',
+                    'vi': 'Bạn chọn Cần xem xét để xem các phiếu được đếm ở đây. Đọc lý do bên dưới tên rồi chọn nhân viên để kiểm tra số tiền. Khi bạn mở phiếu, các khoản tiền và bước duyệt vẫn giữ nguyên.',
                 },
                 # LEARNREV P2: the "Need review" count in the glance strip is
                 # always drawn; ps-why appears only for a flagged payslip.
                 'anchor': 'ps-kpis',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
-                    'en': "A payslip is the page that shows one person's pay for the month. After the "
-                          "system works out everyone's pay, it looks for payslips that seem surprising. "
-                          "This number counts them, so you know which ones to look at first.\n\nA "
-                          "payslip counts here for one of these reasons. The person would receive "
-                          "nothing at all, or less than nothing. Or their take-home pay, which is the "
-                          "money they actually receive, is more than 30% higher or lower than on their "
-                          "last payslip in the same payroll scheme. A payroll scheme is the group of "
-                          "staff that is paid together under the same rules. If your company puts a "
-                          "person's pay on hold, that payslip is counted here too.\n\nThe reason is "
-                          "written under the person's name in the list. Press the number to see only "
-                          "these payslips.",
-                    'vi': "Phiếu lương là trang cho thấy lương trong tháng của một người. Sau khi hệ "
-                          "thống tính lương cho mọi người, nó tìm những phiếu lương có vẻ bất thường. Con "
-                          "số này đếm các phiếu đó, để bạn biết nên xem phiếu nào trước.\n\nMột phiếu "
-                          "lương được đếm ở đây vì một trong các lý do sau. Người đó sẽ không nhận được "
-                          "gì, hoặc nhận số âm. Hoặc lương thực nhận của họ, tức là số tiền họ thật sự "
-                          "nhận, cao hơn hay thấp hơn quá 30% so với phiếu lương trước của họ trong cùng "
-                          "chương trình lương. Chương trình lương là nhóm nhân viên được trả lương cùng "
-                          "nhau theo cùng quy tắc. Nếu công ty bạn giữ lại lương của một người, phiếu "
-                          "lương đó cũng được đếm ở đây.\n\nLý do được ghi dưới tên người đó trong danh "
-                          "sách. Bấm vào con số để chỉ xem những phiếu lương này.",
+                    'en': 'A payslip shows how one person’s pay was worked out for a period. Need review counts the payslips that deserve a closer look in the selected pay run. A pay run groups together payslips prepared for the same period.\n\nA payslip can count because take-home pay, the amount due after deductions, is zero or below. It can also count if that amount changed by more than the company’s limit since an earlier payslip. A deduction is money taken out of pay. The usual change limit is 30%. A payslip also counts when someone has put its pay on hold.\n\nChoose the number to see the payslips it counts. The reason appears under the person’s name.',
+                    'vi': 'Phiếu lương cho biết cách tính lương của một người trong một kỳ. Mục Cần xem xét đếm những phiếu cần xem kỹ trong đợt lương đang chọn. Một đợt lương gồm các phiếu được lập cho cùng một kỳ.\n\nPhiếu có thể xuất hiện ở đây khi lương thực nhận bằng không hoặc âm. Lương thực nhận là số phải trả sau khi trừ các khoản khấu trừ. Phiếu cũng có thể xuất hiện khi lương thực nhận thay đổi quá mức công ty đã đặt so với phiếu trước. Mức thường dùng là 30%. Nếu có người giữ lương, phiếu đó cũng được đếm.\n\nBạn chọn con số để xem các phiếu liên quan. Lý do xuất hiện dưới tên từng nhân viên.',
                 },
                 'example': {
                     'en': "Bình received 10,000,000 ₫ in November 2026 and 15,000,000 ₫ in December. "
@@ -94,16 +67,8 @@ MANIFESTS = {
                 },
                 'note_kind': 'know',
                 'note': {
-                    'en': "This is not an error message. Most flagged payslips are correct; the system "
-                          "is only asking whether you know why. A new joiner is never counted for a "
-                          "change, because they have no earlier payslip to compare with. Your company can "
-                          "change the 30%, or switch this check off with 0, in Settings under Pay run "
-                          "review.",
-                    'vi': "Đây không phải thông báo lỗi. Hầu hết phiếu lương bị gắn cờ đều đúng; hệ "
-                          "thống chỉ hỏi bạn có biết lý do không. Người mới vào làm không bao giờ bị đếm "
-                          "vì thay đổi, vì họ chưa có phiếu lương trước để so sánh. Công ty bạn có thể "
-                          "đổi mức 30%, hoặc tắt việc kiểm tra này bằng số 0, trong Cài đặt, mục Soát xét "
-                          "đợt lương.",
+                    'en': 'A review reason tells you where to start checking. A bonus can explain a large increase. If this is the person’s first payslip under these pay rules, there is no earlier amount to compare. A zero or negative amount can still be flagged.',
+                    'vi': 'Lý do hiển thị giúp bạn biết cần kiểm tra điều gì trước. Chẳng hạn, một khoản thưởng có thể giải thích vì sao lương tăng nhiều. Nếu đây là phiếu đầu tiên của người này theo các quy tắc lương đang dùng thì chưa có số trước đó để so. Phiếu vẫn có thể cần xem xét khi số thực nhận bằng không hoặc âm.',
                 },
             },
             {
@@ -116,17 +81,12 @@ MANIFESTS = {
                     'done': {'en': "Done", 'vi': "Hoàn tất"},
                 },
                 'how': {
-                    'en': "Each payslip follows its run: draft when computed, waiting "
-                          "once the run is submitted, done when the run is approved.",
-                    'vi': "Mỗi phiếu lương đi theo đợt lương của nó: nháp khi được tính, "
-                          "chờ khi đợt lương được gửi, hoàn tất khi đợt lương được phê "
-                          "duyệt.",
+                    'en': 'The strip groups the payslips in this run by their saved stage. In each group you can see how many payslips there are and how many have a reason for review.',
+                    'vi': 'Các bước phía trên danh sách gom phiếu của đợt này theo trạng thái đã lưu. Ở mỗi bước, bạn thấy số phiếu và số phiếu có lý do cần xem xét.',
                 },
                 'if_changed': {
-                    'en': "Payslips are approved as a run, never one by one: submit the "
-                          "run from the Runs board.",
-                    'vi': "Phiếu lương được phê duyệt theo cả đợt, không bao giờ từng "
-                          "phiếu: hãy gửi đợt lương từ bảng Các đợt lương.",
+                    'en': 'Choose a stage to narrow the list. Choose it again to remove that filter. To send a pay run for approval, open Runs and choose the run you want to send.',
+                    'vi': 'Bạn chọn một bước để lọc danh sách. Chọn lại bước đó để bỏ lọc. Muốn gửi duyệt một đợt lương, bạn mở danh sách đợt lương rồi chọn đúng đợt cần gửi.',
                 },
                 'anchor': 'ps-chips',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -195,28 +155,18 @@ MANIFESTS = {
                 'column': {'en': "Net total", 'vi': "Tổng thực nhận"},
                 'from': _PY + ':get_review_data',
                 'how': {
-                    'en': "The take-home pay of the payslips in this run, added up.",
-                    'vi': "Tổng thực nhận của các phiếu lương trong đợt này.",
+                    'en': 'The screen finds the take-home amount on each payslip in the run and adds the amounts it finds. It leaves out a missing amount. Choosing a name or a stage does not change which payslips supply this total.',
+                    'vi': 'Hệ thống tìm số thực nhận trên từng phiếu trong đợt rồi cộng các số tìm được. Nếu phiếu thiếu khoản này thì không có số để cộng. Chọn tên nhân viên hoặc bước duyệt không làm thay đổi các phiếu dùng để tính tổng.',
                 },
                 'if_changed': {
-                    'en': "Read-only. It follows the payslips.",
-                    'vi': "Chỉ xem. Nó thay đổi theo các phiếu lương.",
+                    'en': 'If a payslip is calculated again with a different take-home amount, the run total can change. To check one person’s share, select their payslip and read Net pay beside their name.',
+                    'vi': 'Nếu tính lại một phiếu và số thực nhận thay đổi thì số tổng của đợt cũng có thể đổi. Muốn xem phần của một nhân viên, bạn chọn phiếu của họ rồi đọc số thực nhận cạnh tên.',
                 },
                 'anchor': 'ps-kpis',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
-                    'en': "Net pay, or take-home pay, is the money a person really receives, after "
-                          "things such as tax and insurance have been taken out of their pay.\n\nNet "
-                          "total is the take-home pay on the payslips of this pay run, added together. "
-                          "The system adds it up for you. It always counts the whole pay run, even when "
-                          "you have filtered the list below.\n\nTo fit, the number is written short: M "
-                          "means million and B means billion. So ₫37.0M is about 37,000,000 ₫.",
-                    'vi': "Lương thực nhận là số tiền một người thật sự nhận được, sau khi các khoản như "
-                          "thuế và bảo hiểm đã bị trừ khỏi lương của họ.\n\nTổng thực nhận là tiền thực "
-                          "nhận trên các phiếu lương của đợt lương này, cộng lại với nhau. Hệ thống tự "
-                          "cộng cho bạn. Nó luôn tính cả đợt lương, kể cả khi bạn đã lọc danh sách bên "
-                          "dưới.\n\nĐể vừa chỗ, con số được viết gọn: M là triệu và B là tỷ. Vậy ₫37.0M "
-                          "là khoảng 37.000.000 ₫.",
+                    'en': 'Net pay is the amount the payslip says is due to a person after deductions. Deductions are money taken out of earnings, such as the employee’s share of insurance.\n\nNet total adds the take-home amounts found on the payslips in the selected run for the companies you have open. Filtering the list below leaves that total in place. For example, choosing Need review lets you read just those payslips while the total still covers the run.\n\nThe screen shortens large amounts. M means million and B means billion. A figure of ₫37.0M means about 37,000,000 ₫.',
+                    'vi': 'Lương thực nhận là số phải trả cho nhân viên theo phiếu lương sau khi khấu trừ. Khấu trừ là tiền trừ khỏi thu nhập, chẳng hạn phần bảo hiểm nhân viên phải đóng.\n\nTổng thực nhận cộng số thực nhận trên các phiếu thuộc đợt đang chọn, trong phạm vi các công ty bạn đang mở. Khi bạn lọc danh sách bên dưới, con số này vẫn giữ nguyên. Chẳng hạn, chọn Cần xem xét để chỉ đọc các phiếu cần kiểm tra, còn số tổng vẫn tính cho đợt lương.\n\nMàn hình viết gọn các số tiền lớn. M là triệu, B là tỷ. Nếu thấy ₫37.0M thì số tiền vào khoảng 37.000.000 ₫.',
                 },
                 'example': {
                     'en': "Three people are in the pay run. They will receive 12,000,000 ₫, 10,000,000 ₫ "
@@ -229,14 +179,8 @@ MANIFESTS = {
                 },
                 'note_kind': 'mistake',
                 'note': {
-                    'en': "You cannot fix this number here. If it looks wrong, one or more payslips are "
-                          "wrong. Start with the ones under Need review. Correct the rule or the pay "
-                          "figures behind the wrong payslip, then work out the pay run again, and this "
-                          "number corrects itself.",
-                    'vi': "Bạn không sửa được con số này ở đây. Nếu nó có vẻ sai, tức là một hay vài "
-                          "phiếu lương bị sai. Hãy bắt đầu từ các phiếu trong Cần xem xét. Sửa quy tắc "
-                          "hoặc số liệu lương đứng sau phiếu lương sai, rồi tính lại đợt lương, và con số "
-                          "này sẽ tự đúng lại.",
+                    'en': 'If the total surprises you, read the payslips that make it up. Check the selected run, the pay period and the take-home amounts. A total on a payslip tells you what was calculated. To check that money arrived, you need the payment record.',
+                    'vi': 'Nếu thấy tổng tiền khác dự kiến, bạn mở các phiếu tạo nên số tổng đó. Kiểm tra đợt lương đã chọn, kỳ lương và số thực nhận. Số trên phiếu cho biết kết quả tính lương. Muốn biết tiền đã về hay chưa, bạn cần kiểm tra chứng từ thanh toán.',
                 },
             },
             {
@@ -244,12 +188,12 @@ MANIFESTS = {
                 'column': {'en': "Gross total", 'vi': "Tổng thu nhập"},
                 'from': _PY + ':_slip_totals',
                 'how': {
-                    'en': "The gross pay of the payslips in this run, added up.",
-                    'vi': "Tổng thu nhập của các phiếu lương trong đợt này.",
+                    'en': 'Gross pay is earnings before deductions. The total adds the amounts marked as gross earnings on the payslips in this run for the companies you have open. A deduction is money taken out of pay.',
+                    'vi': 'Tổng thu nhập là thu nhập trước khi khấu trừ. Hệ thống cộng các dòng được xếp vào tổng thu nhập trên các phiếu của đợt này, trong phạm vi các công ty bạn đang mở. Khấu trừ là tiền trừ khỏi thu nhập.',
                 },
                 'if_changed': {
-                    'en': "Read-only. It follows the payslips.",
-                    'vi': "Chỉ xem. Nó thay đổi theo các phiếu lương.",
+                    'en': 'Selecting one person or narrowing the list keeps the total for the run on screen. To check one person’s earnings, choose their name and read Salary breakdown.',
+                    'vi': 'Khi bạn chọn một người hoặc lọc danh sách, màn hình vẫn hiện số tổng của đợt lương. Để kiểm tra thu nhập của một người, hãy chọn tên họ rồi đọc phần chi tiết lương.',
                 },
                 'anchor': 'ps-kpis',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -285,12 +229,8 @@ MANIFESTS = {
                 },
                 'note_kind': 'mistake',
                 'note': {
-                    'en': "Reading Gross total as the money that leaves the company's bank. Staff "
-                          "receive the Net total. The money taken out, such as tax and insurance, does "
-                          "not go to them.",
-                    'vi': "Hiểu Tổng thu nhập là số tiền rời khỏi tài khoản ngân hàng của công ty. Nhân "
-                          "viên nhận Tổng thực nhận. Số tiền bị trừ, như thuế và bảo hiểm, không đến tay "
-                          "họ.",
+                    'en': 'Gross total includes earnings before money is taken out for items such as tax. Net total shows the take-home amounts on the payslips. Payment is a separate step, so either total may already appear while the employees are still waiting to be paid.',
+                    'vi': 'Tổng thu nhập gồm các khoản được hưởng trước khi trừ những khoản như thuế. Tổng thực nhận cộng số phải trả cho nhân viên trên các phiếu lương. Việc thanh toán là một bước riêng nên cả hai số tổng đều có thể đã hiện khi nhân viên còn đang chờ nhận tiền.',
                 },
             },
             {
@@ -298,16 +238,12 @@ MANIFESTS = {
                 'column': {'en': "Salary breakdown", 'vi': "Chi tiết lương"},
                 'from': _PY + ':get_slip_detail',
                 'how': {
-                    'en': "Every line of the selected payslip with its code: the "
-                          "working behind its net pay.",
-                    'vi': "Mọi dòng của phiếu lương đang chọn kèm mã của nó: phần tính "
-                          "toán đứng sau lương thực nhận.",
+                    'en': 'Each line shows the saved amount for part of this person’s pay calculation. Read the line name, the short code beside it and the amount. A line can be an individual payment, a deduction or a total of other lines.',
+                    'vi': 'Mỗi dòng hiện số tiền đã lưu của một phần trong phép tính lương cho nhân viên này. Bạn đọc tên dòng, mã ngắn bên cạnh và số tiền. Một dòng có thể là khoản được hưởng, khoản bị trừ hoặc tổng của các dòng khác.',
                 },
                 'if_changed': {
-                    'en': "Read-only. A wrong line is fixed in the scheme or the pay "
-                          "data, then the run is recomputed.",
-                    'vi': "Chỉ xem. Một dòng sai được sửa trong chương trình lương hoặc "
-                          "dữ liệu lương, rồi tính lại đợt lương.",
+                    'en': 'Selecting another person opens that person’s figures. If an amount looks wrong, check the pay rule or the record that supplied it. After the payroll team corrects the source and calculates the payslip again, reopen it to check the same line.',
+                    'vi': 'Khi bạn chọn nhân viên khác, màn hình hiện các khoản lương của người đó. Nếu thấy số tiền có vẻ sai, bạn kiểm tra quy tắc tính khoản đó hoặc hồ sơ cung cấp số liệu. Sau khi bộ phận tiền lương sửa nguồn và tính lại phiếu, hãy mở lại để kiểm tra đúng dòng đó.',
                 },
                 'anchor': 'ps-breakdown',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -350,6 +286,66 @@ MANIFESTS = {
                           "hoặc là một quy tắc trong chương trình lương, hoặc là một số liệu trong dữ liệu "
                           "lương của tháng. Sửa chỗ đó, rồi tính lại đợt lương. Phiếu lương sẽ được tính "
                           "lại từ đầu.",
+                },
+            },
+            {
+                'key': 'payslip_count', 'derived': True,
+                'from': _PY + ':get_review_head',
+                'anchor': 'ps-kpis',
+                'note_kind': 'know',
+                'column': {
+                    'en': 'Payslips',
+                    'vi': 'Phiếu lương',
+                },
+                'plain': {
+                    'en': 'This is the number of payslips in the run you have selected for the companies you have open. A payslip shows how one person’s pay was worked out for one period. You can use this number to check how many payslips the run contains before you narrow the list.',
+                    'vi': 'Đây là số phiếu thuộc đợt lương đang chọn, trong phạm vi các công ty bạn đang mở. Mỗi phiếu cho biết cách tính lương của một người trong một kỳ. Bạn có thể xem con số này để biết đợt có bao nhiêu phiếu trước khi lọc danh sách.',
+                },
+                'example': {
+                    'en': 'The December run has 40 payslips. You choose Need review and the list shows three. Payslips still shows 40 because the other 37 belong to the same run.',
+                    'vi': 'Đợt lương tháng 12 có 40 phiếu. Bạn chọn Cần xem xét thì danh sách còn ba phiếu. Mục Phiếu lương vẫn hiện 40 vì 37 phiếu còn lại cũng thuộc đợt đó.',
+                },
+                'how': {
+                    'en': 'The screen counts the payslip records in the selected run. Each record counts once, including a payslip that has been rejected.',
+                    'vi': 'Hệ thống đếm các phiếu lương thuộc đợt đang chọn. Mỗi phiếu được tính một lần, kể cả phiếu đã bị từ chối.',
+                },
+                'if_changed': {
+                    'en': 'Choosing a different run loads its own count. Searching for an employee changes the list below and leaves the run count in place.',
+                    'vi': 'Khi bạn chọn đợt khác, hệ thống đếm phiếu của đợt vừa chọn. Tìm tên nhân viên chỉ đổi danh sách bên dưới, số phiếu của đợt vẫn giữ nguyên.',
+                },
+                'note': {
+                    'en': 'This number counts payslips. To check whether one person has a payslip here, look for their name in the list.',
+                    'vi': 'Con số này đếm phiếu lương. Muốn biết một người có phiếu trong đợt này hay không, bạn tìm tên người đó trong danh sách.',
+                },
+            },
+            {
+                'key': 'hold_count', 'derived': True,
+                'from': _PY + ':_held_ids',
+                'anchor': 'ps-kpis',
+                'note_kind': 'know',
+                'column': {
+                    'en': 'On hold',
+                    'vi': 'Đang giữ lương',
+                },
+                'plain': {
+                    'en': 'This number counts payslips where someone has asked payroll to hold back payment. The payslip stays in the pay run. While the hold is in place, the person is left out of the bank payment file and their payslip email waits.',
+                    'vi': 'Con số này đếm các phiếu đã có yêu cầu tạm giữ lương. Phiếu vẫn thuộc đợt lương. Trong thời gian giữ lương, nhân viên chưa được đưa vào tệp chuyển tiền qua ngân hàng và phiếu lương cũng chưa được gửi qua email.',
+                },
+                'example': {
+                    'en': 'The December run has 40 payslips and On hold shows one. Choose On hold to find that payslip. Open it to read the reason for the hold.',
+                    'vi': 'Đợt lương tháng 12 có 40 phiếu và mục Đang giữ lương hiện một phiếu. Bạn chọn Đang giữ lương để tìm phiếu đó rồi mở ra xem lý do.',
+                },
+                'how': {
+                    'en': 'The screen counts payslips in the selected run that still have a hold recorded. It checks for a hold separately from the stage of approval.',
+                    'vi': 'Hệ thống đếm các phiếu trong đợt đang chọn còn ghi nhận việc giữ lương. Việc kiểm tra giữ lương được thực hiện riêng với việc kiểm tra bước duyệt.',
+                },
+                'if_changed': {
+                    'en': 'Choose On hold to see just those payslips. Selecting this number changes the list. It leaves the hold on the person’s pay in place.',
+                    'vi': 'Bạn chọn Đang giữ lương để chỉ xem các phiếu liên quan. Thao tác này lọc danh sách. Lương của người đó vẫn đang bị giữ.',
+                },
+                'note': {
+                    'en': 'Releasing a hold allows the person to be included in a later bank file. The release itself does not transfer their money.',
+                    'vi': 'Khi bỏ giữ lương, nhân viên có thể được đưa vào tệp chuyển tiền lần sau. Thao tác bỏ giữ lương chưa chuyển tiền cho nhân viên.',
                 },
             },
         ],
