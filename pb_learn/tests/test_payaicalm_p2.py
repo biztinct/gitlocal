@@ -139,7 +139,8 @@ class TestPayaiCalmP2(TransactionCase):
         self.assertIn('"c-earlier"', self.coach.split('export const COACH_ACTIONS', 1)[1].split(']);', 1)[0])
         # The moved-screen block is the compact renderer, not the opening card.
         turn = self.coach.split('_turnHTML(t, opts) {', 1)[1].split('\n    }\n', 1)[0]
-        self.assertIn('this._movedHTML()', turn)
+        # PLAINWORDS P1b (S4b): the call passes the turn's opts since 60ffe0885 (C23).
+        self.assertIn('this._movedHTML(opts || {})', turn)
         self.assertIn('movedCardHTML(', self.coach)
         # cards.xml still extends the loop's message div (the fold is drawn
         # before the loop, never between it and its div).

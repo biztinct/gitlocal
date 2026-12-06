@@ -189,8 +189,11 @@ class TestPlainwordsP1(TransactionCase):
         coach = _read('pb_learn', 'static/src/coach/coach.js')
         actions = coach.split('export const COACH_ACTIONS', 1)[1].split(']);', 1)[0]
         self.assertIn('"c-helpall"', actions)
+        # PLAINWORDS P1b (S3): "?" opens PayAI again everywhere; it no longer
+        # lights the labels (that is only the More menu's item now).
         key = coach.split('_onKey(ev)', 1)[1].split('\n    }\n', 1)[0]
-        self.assertIn('this.guideOn && hasHelpOnPage()', key)
+        self.assertNotIn('toggleHelpAll()', key)
+        self.assertIn('ev.key === "?" && !typing && !this.state.open', key)
         menu = coach.split('get menuHTML()', 1)[1].split('\n    }\n', 1)[0]
         self.assertIn('this.guideOn && hasHelpOnPage()', menu)
         ground = coach.split('_ground(key) {', 1)[1].split('\n    }\n', 1)[0]

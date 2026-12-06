@@ -65,3 +65,5 @@ from . import test_payaicalm_p1
 from . import test_payaicalm_p2
 # PLAINWORDS P1 — field help at the label: hover card, line, pin, show all.
 from . import test_plainwords_p1
+# PLAINWORDS P1b — every field reachable at its label; "?" is PayAI's again.
+from . import test_plainwords_p1b

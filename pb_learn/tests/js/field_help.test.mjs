@@ -156,8 +156,9 @@ function t1() {
     RT.lang = "en";
     // White-label: none of the new chrome says the brand word.
     const keys = Object.keys(CONTENT.chrome).filter((k) => k.startsWith("fh"));
-    check(keys.length === 17 && keys.every((k) => CONTENT.chrome[k].en.trim() && CONTENT.chrome[k].vi.trim()
-          && CONTENT.chrome[k].en !== CONTENT.chrome[k].vi), "the 17 new words: EN and VI, both written", keys.length);
+    // P1b adds two (fhHint, fhGotIt: the one-time hint).
+    check(keys.length === 19 && keys.every((k) => CONTENT.chrome[k].en.trim() && CONTENT.chrome[k].vi.trim()
+          && CONTENT.chrome[k].en !== CONTENT.chrome[k].vi), "the 19 field-help words (P1 17 + P1b 2): EN and VI, both written", keys.length);
     check(!/odoo/i.test(keys.map((k) => `${CONTENT.chrome[k].en} ${CONTENT.chrome[k].vi}`).join(" ") + html + vh),
           "no brand word in a card or a new word");
 }
@@ -624,25 +625,29 @@ async function t7b() {
     check(COACH_ACTIONS.has("c-helpall"), "COACH_ACTIONS has c-helpall (the menu item)");
     page();
     startLayer();
-    // T8 — the ? key.
+    // T8 — the ? key. PLAINWORDS P1b (S3): "?" opens PayAI on every screen
+    // again, field help or not; it never lights the labels.
     const key = (extra) => Object.assign({ key: "?", target: doc.body, preventDefault() { this.dp = true; },
                                            stopPropagation() { this.sp = true; } }, extra);
+    const realToggle = host.toggle;
+    let opens = 0;
+    host.toggle = () => { opens += 1; };
+    host.state.open = false;
     let ev = key();
     host._onKey(ev);
-    check(info.helpAllOn() && doc.body.classList.contains("lrn-help-all") && ev.dp && !ev.sp,
-          "? lights every label with help (and swallows nothing)");
-    host._onKey(key());
-    check(!info.helpAllOn(), "? again puts the light out");
+    check(opens === 1 && !info.helpAllOn() && ev.dp && !ev.sp,
+          "P1b: ? on a screen with field help opens PayAI (lights nothing, swallows nothing)");
     host._onKey(key({ target: doc.getElementById("bn") }));
-    check(!info.helpAllOn(), "? while typing in a box: nothing");
-    host._onKey(key({ ctrlKey: true }));
-    host._onKey(key({ metaKey: true }));
-    host._onKey(key({ altKey: true }));
-    check(!info.helpAllOn(), "? with Ctrl / Cmd / Alt: nothing");
+    check(opens === 1, "? while typing in a box: nothing");
+    host.state.open = true;
+    host._onKey(key());
+    check(opens === 1 && !info.helpAllOn(), "PayAI already open: ? does nothing more");
+    host.toggle = realToggle;
     host.state.open = true;
     host.menu.open = true;
     const menu = String(host.menuHTML);
     check(menu.includes('data-act="c-helpall"') && menu.includes(E("fhShowAll")), "PayAI's More menu: Show field help");
+    check(!menu.includes("lrn-kbd"), "P1b: the menu item no longer shows a ? shortcut");
     host.onClick({ target: { closest: (s) => (s === "[data-act]" ? { dataset: { act: "c-helpall" }, closest: () => null } : null) },
                    preventDefault() {} });
     check(info.helpAllOn(), "… pressing it lights the labels");
@@ -673,6 +678,297 @@ async function t7b() {
     host.state.open = true;
     host.menu.open = true;
     check(!String(host.menuHTML).includes("c-helpall"), "a screen with no field help: no menu item");
+}
+
+
+// =================================================================== P1b
+/** Pay runs-like board: many cards, each with the same labels; a stage chip
+ *  that is a button; a warning sentence with a number; a page-level box. */
+function board(n) {
+    let cards = "";
+    for (let i = 0; i < n; i += 1) {
+        cards += `<div class="pk-card" data-coach="pk-card"><span class="pk-chip pk-st-draft">Draft</span>`
+            + `<span class="pbr-lbl">Net</span><b>1</b><span class="pbr-lbl">Gross pay</span>`
+            + `<div class="pk-warn"><span>${i + 2} payslips have no source data</span></div>`
+            + `<button class="pk-go"><span>Waiting on you</span></button></div>`;
+    }
+    doc.body.innerHTML = `<div class="o_action_manager"><div data-coach="pk-list">${cards}</div>`
+        + `<input class="pk-search" placeholder="Search"/><span class="other">Net</span></div>`;
+}
+
+const PB_FIELDS = [
+    { key: "net", column: "Net pay", columns: ["Net pay", "Thực nhận"], labels: ["Net", "Thực"], anchor: "pk-card",
+      plain: "What staff receive.", example: "37,000,000 ₫." },
+    { key: "gross", column: "Gross", columns: ["Gross", "Tổng thu nhập"], labels: ["Gross pay"], anchor: "pk-card",
+      plain: "Before deductions.", example: "16,000,000 ₫." },
+    { key: "unsourced", column: "payslips have no source data", labels: ["{n} payslips have no source data"],
+      anchor: "pk-card", plain: "A warning.", example: "3 payslips." },
+    { key: "stage", column: "Where it is", anchor: "pk-card", target: ".pk-chip", info: false,
+      plain: "Three stops.", example: "Draft." },
+    { key: "waiting_on_you", column: "Waiting on you", anchor: "pk-card", plain: "Your turn.", example: "You approve." },
+    { key: "search", column: "Find a run", target: ":root input.pk-search", plain: "Type a name.", example: "December." },
+];
+
+function t10() {
+    console.log("T10 (P1b) the finder: labels, target, every place, the cap");
+    // wordMatcher: exact (case aside), {n} = any number.
+    const m = info.wordMatcher(["Net pay", "{n} payslips have no source data"]);
+    check(m("net pay") && !m("net pay total") && m("3 payslips have no source data") && m("1,204 payslips have no source data")
+          && !m("payslips have no source data") && !m("three payslips have no source data"),
+          "wordMatcher: exact words, and {n} stands for a number only");
+    const money = info.wordMatcher(["Figures do not add up (gap {n})"]);
+    check(money("figures do not add up (gap ₫1,200,000)") && money("figures do not add up (gap 1.200.000 ₫)")
+          && money("figures do not add up (gap s$12.50)") && !money("figures do not add up (gap )")
+          && !money("figures do not add up (gap none)"), "{n} carries its currency sign either side, but needs a digit");
+    // The anchor IS the label (a button reading "Contract").
+    doc.body.innerHTML = `<div class="o_action_manager"><button class="ppl-contract" data-coach="pe-rowcontract">Contract</button>`
+        + `<button class="ppl-contract" data-coach="pe-rowcontract">Contract</button></div>`;
+    const rc = info.injectInfo(doc, [{ key: "contract_button", column: "Contract", anchor: "pe-rowcontract", info: false }], () => {});
+    const cbs = doc.querySelectorAll('[data-lrn-fhl="contract_button"]');
+    check(rc.marked === 2 && cbs.length === 2 && cbs[0].tagName === "BUTTON" && !cbs[0].querySelector(".lrn-i")
+          && !cbs[0].hasAttribute("tabindex"), "an anchor that carries the words itself is the label (both rows; a button keeps its own tab stop)");
+    // A chip inside a tab button: no tab stop of its own; focusing the tab opens its card.
+    doc.body.innerHTML = `<div class="o_action_manager"><div data-coach="wf-time"><button class="tab" id="tb"><span>Timeline</span><span class="n">3</span></button></div></div>`;
+    info.injectInfo(doc, [{ key: "timeline", column: "Timeline", anchor: "wf-time", info: false }], () => {});
+    const tl = doc.querySelector('[data-lrn-fhl="timeline"]');
+    check(tl && tl.tagName === "SPAN" && tl.classList.contains("lrn-fhl-bare") && !tl.hasAttribute("tabindex")
+          && !doc.querySelector(".lrn-i"), "info: False on a label inside a tab: marked bare, no (i), no extra tab stop");
+    check(info.spellings({ column: "Net pay", columns: ["Net pay", "Thực nhận"], labels: ["Net", "Thực"] }).join("|")
+          === "Net pay|Thực nhận|Net|Thực", "spellings: the column (EN, VI) then the labels, once each");
+    board(3);
+    const live = (k) => doc.querySelectorAll(`[data-lrn-fhl="${k}"]`);
+    let r = info.injectInfo(doc, PB_FIELDS, () => {});
+    check(live("net").length === 3 && Array.from(live("net")).every((e) => e.textContent.startsWith("Net")),
+          "labels: the card says Net where the column is Net pay — all 3 cards marked");
+    check(!doc.querySelector(".other").classList.contains("lrn-fhl"), "… only inside the anchor (a Net elsewhere is not the field)");
+    check(live("gross").length === 3, "labels: Gross pay");
+    check(live("unsourced").length === 3 && live("unsourced")[1].textContent.startsWith("3 payslips"),
+          "a label with {n}: the warning with its number, in every card");
+    check(live("waiting_on_you").length === 3, "the column's own words inside a button: marked in every card");
+    const wBtn = live("waiting_on_you")[0];
+    const wi = wBtn.querySelector(".lrn-i");
+    check(wi && wi.tagName === "SPAN" && wi.getAttribute("role") === "button" && !wBtn.querySelector("button"),
+          "… with a span (i), never a second button inside a button");
+    const chips = live("stage");
+    check(chips.length === 3 && Array.from(chips).every((c) => c.classList.contains("pk-chip")),
+          "target inside the anchor: each card's stage chip");
+    check(Array.from(chips).every((c) => !c.querySelector(".lrn-i") && c.classList.contains("lrn-fhl-bare")
+          && c.getAttribute("tabindex") === "0"), "a chip target (info: False): no (i) inside, marked itself and reachable by Tab");
+    const box = doc.querySelector("input.pk-search");
+    check(box.getAttribute("data-lrn-fhl") === "search" && box.classList.contains("lrn-fhl-bare")
+          && !box.querySelector(".lrn-i") && !box.hasAttribute("tabindex"),
+          "a :root target: a box on the page, marked, never an (i) inside an input, no extra tab stop");
+    check(r.missing.length === 0 && r.marked === 3 * 5 + 1, "every field found; 16 places", JSON.stringify(r));
+    // Idempotent.
+    const nI = doc.querySelectorAll(".lrn-i").length;
+    r = info.injectInfo(doc, PB_FIELDS, () => {});
+    check(r.added === 0 && r.present === r.marked && doc.querySelectorAll(".lrn-i").length === nI,
+          "a second run adds nothing (idempotent)", JSON.stringify(r));
+    // Words win over the target: a field whose words match ignores its target.
+    board(1);
+    info.injectInfo(doc, [Object.assign({}, PB_FIELDS[0], { target: ".pk-chip" })], () => {});
+    check(live("net").length === 1 && live("net")[0].tagName === "SPAN" && !live("net")[0].classList.contains("pk-chip"),
+          "words first: the target is used only when no words match");
+    // A field with neither anchor nor target is skipped; a target nothing matches is missing.
+    r = info.injectInfo(doc, [{ key: "x", column: "X" }, { key: "y", column: "Y", target: ".nothing" }], () => {});
+    check(!r.marked && JSON.stringify(r.missing) === '["y"]', "no anchor and no target: skipped; a target with no element: missing");
+    // A broken selector never throws.
+    r = info.injectInfo(doc, [{ key: "z", column: "Z", target: "div[[" }], () => {});
+    check(JSON.stringify(r.missing) === '["z"]', "a broken selector: missing, no error");
+    // The cap.
+    board(70);
+    r = info.injectInfo(doc, PB_FIELDS.slice(0, 1), () => {});
+    check(live("net").length === info.MAX_PER_FIELD && info.MAX_PER_FIELD === 60, "70 cards: at most 60 places for one field", live("net").length);
+    // An element already held by one field stays that field's.
+    board(1);
+    info.injectInfo(doc, [PB_FIELDS[3], Object.assign({}, PB_FIELDS[3], { key: "stage2" })], () => {});
+    check(live("stage").length === 1 && live("stage2").length === 0, "one element, one field");
+    // The field list changes: every place of a dropped field is unmarked.
+    board(2);
+    const lay = new info.InfoLayer(doc, () => PB_FIELDS, () => {});
+    lay.run();
+    check(live("stage").length === 2 && live("net").length === 2, "(before: two cards marked)");
+    lay.getFields = () => PB_FIELDS.filter((f) => f.key !== "stage" && f.key !== "net");
+    lay.run();
+    const chip = doc.querySelector(".pk-chip");
+    check(!live("stage").length && !live("net").length && !doc.querySelector('.lrn-i[data-learn-field="net"]')
+          && !chip.hasAttribute("tabindex") && !chip.classList.contains("lrn-fhl-bare") && !chip.hasAttribute("aria-description"),
+          "a field leaving the list: every place unmarked, the added tab stop removed");
+    check(typeof lay.last.ms === "number", "each run is timed (layer.last.ms)");
+    // Cost: 54 cards × 6 fields (node's small DOM is far slower than a browser).
+    board(54);
+    const big = new info.InfoLayer(doc, () => PB_FIELDS, () => {});
+    big.run();
+    const t0 = Date.now();
+    for (let i = 0; i < 5; i += 1) {
+        big.run();
+    }
+    console.log(`   (node: 54 cards, 6 fields, a re-run takes ~${((Date.now() - t0) / 5).toFixed(1)} ms in the test DOM)`);
+    check(doc.querySelectorAll('[data-lrn-fhl="net"]').length === 54, "54 cards: all 54 Net labels marked");
+    // removeInfo with no list: everything goes.
+    info.removeInfo(doc);
+    check(!doc.querySelector(".lrn-fhl") && !doc.querySelector(".lrn-i") && !doc.querySelector("[data-lrn-fhl-tab]"),
+          "removeInfo: no mark, no (i), no added tab stop left");
+}
+
+async function t11() {
+    console.log("T11 (P1b) every place opens its own card; a chip by keyboard");
+    board(3);
+    info._resetForTest();
+    const opened2 = [];
+    const card = (k) => PB_FIELDS.find((f) => f.key === k);
+    const lay = new info.InfoLayer(doc, () => PB_FIELDS, (key, btn, how) => {
+        opened2.push([key, (how && how.via) || "click"]);
+        info.openFieldCard(btn, card(key), { via: (how && how.via) || "click", onAction: () => {} });
+    }, { blocked: () => false, user: 7 });
+    lay.start();
+    const nets = doc.querySelectorAll('[data-lrn-fhl="net"]');
+    doc.fire("mousemove", nets[2]);
+    doc.fire("mouseover", nets[2]);
+    await sleep(360);
+    check(info.fieldCardOpen() && info.cardState().key === "net" && info.cardState().el === nets[2]
+          && nets[2].classList.contains("lrn-fhl-on") && !nets[0].classList.contains("lrn-fhl-on"),
+          "hover on the THIRD card's Net: its card opens there (not at the first card)");
+    doc.fire("mouseout", nets[2], { relatedTarget: nets[1] });
+    doc.fire("mousemove", nets[1]);
+    doc.fire("mouseover", nets[1]);
+    await sleep(120);
+    check(info.fieldCardOpen() && info.cardState().el === nets[1] && nets[1].classList.contains("lrn-fhl-on")
+          && !nets[2].classList.contains("lrn-fhl-on"), "moving to the next card's Net: the card follows (80 ms)");
+    info.closeFieldCard(false);
+    // Click on the second card's (i) while the first one's card is open: it moves, stays open.
+    doc.fire("click", nets[0].querySelector(".lrn-i"));
+    doc.fire("click", nets[1].querySelector(".lrn-i"));
+    check(info.fieldCardOpen() && info.cardState().el === nets[1], "a press on another card's (i): the card moves there and stays open");
+    doc.fire("click", nets[1].querySelector(".lrn-i"));
+    check(!info.fieldCardOpen(), "… a second press on that (i) closes it");
+    // A tab whose label is marked bare: focusing the TAB opens the card.
+    const tabDiv = doc.createElement("div");
+    tabDiv.setAttribute("data-coach", "pk-card");
+    tabDiv.innerHTML = `<button class="tabx" id="tabx"><span>Waiting on you</span></button>`;
+    doc.querySelector(".o_action_manager").appendChild(tabDiv);
+    lay.getFields = () => PB_FIELDS.map((f) => (f.key === "waiting_on_you" ? Object.assign({}, f, { info: false }) : f));
+    info.removeInfo(doc);
+    lay.run();
+    const tabx = doc.getElementById("tabx");
+    tabx.focus();
+    doc.fire("focusin", tabx);
+    check(info.fieldCardOpen() && info.cardState().key === "waiting_on_you" && info.cardState().via === "kbd",
+          "focus on a tab whose label has help (no (i)): its card opens");
+    doc.body.focus();
+    doc.fire("focusout", tabx);
+    await sleep(10);
+    check(!info.fieldCardOpen(), "… and leaving the tab closes it");
+    lay.getFields = () => PB_FIELDS;
+    info.removeInfo(doc);
+    lay.run();
+    // A chip with no (i): keyboard focus opens its card, leaving closes it.
+    const chip = doc.querySelectorAll('[data-lrn-fhl="stage"]')[1];
+    chip.focus();
+    doc.fire("focusin", chip);
+    check(info.fieldCardOpen() && info.cardState().key === "stage" && info.cardState().via === "kbd"
+          && info.cardState().el === chip, "Tab onto a chip: its card opens (keyboard reach, no (i) needed)");
+    doc.body.focus();
+    doc.fire("focusout", chip);
+    await sleep(10);
+    check(!info.fieldCardOpen(), "Tab away: the card closes");
+    chip.focus();
+    doc.fire("focusin", chip);
+    const esc = doc.fire("keydown", chip, { key: "Escape" });
+    check(!info.fieldCardOpen() && esc.immediateStopped && doc.activeElement === chip, "Escape closes it and focus stays on the chip");
+    let pressed = 0;
+    chip.addEventListener("click", () => { pressed += 1; });
+    const ck = doc.fire("click", chip);
+    check(pressed === 1 && !ck.defaultPrevented && !info.fieldCardOpen(), "a press on the chip itself is the chip's own (W2)");
+    // Hover on a chip.
+    doc.fire("mousemove", chip);
+    doc.fire("mouseover", chip);
+    await sleep(360);
+    check(info.fieldCardOpen() && info.cardState().key === "stage", "hover on a chip opens its card");
+    info.closeFieldCard(false);
+    // A touch screen: a tap on a chip that is not a button opens its card;
+    // a tap on a marked label inside a button keeps doing the button's job.
+    HOVERLESS = true;
+    const tap = doc.fire("click", chip);
+    check(info.fieldCardOpen() && info.cardState().key === "stage" && tap.defaultPrevented,
+          "touch: a tap on a chip (no (i), not a button) opens its card");
+    doc.fire("click", chip);
+    check(!info.fieldCardOpen(), "touch: a second tap closes it");
+    lay.getFields = () => PB_FIELDS.map((f) => (f.key === "waiting_on_you" ? Object.assign({}, f, { info: false }) : f));
+    info.removeInfo(doc);
+    lay.run();
+    const inBtn = doc.querySelector('.pk-go [data-lrn-fhl="waiting_on_you"]');
+    let went = 0;
+    inBtn.closest("button").addEventListener("click", () => { went += 1; });
+    const tap2 = doc.fire("click", inBtn);
+    check(!info.fieldCardOpen() && went === 1 && !tap2.defaultPrevented, "touch: a tap on a marked label inside a button is the button's");
+    HOVERLESS = false;
+    lay.getFields = () => PB_FIELDS;
+    lay.stop();
+}
+
+async function t12() {
+    console.log("T12 (P1b S3) the one-time hint");
+    const store = {};
+    window.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+    board(2);
+    info._resetForTest();
+    const card = (k) => PB_FIELDS.find((f) => f.key === k);
+    const mk = (user, blocked = () => false) => new info.InfoLayer(doc, () => PB_FIELDS, (key, btn, how) => {
+        info.openFieldCard(btn, card(key), { via: (how && how.via) || "click", onAction: () => {} });
+    }, { blocked, user });
+    // No mark visible on screen (zero size): no hint yet.
+    let lay = mk(5);
+    lay.start();
+    check(!info.fieldHint(), "no dotted label visible yet: no hint");
+    for (const el of doc.querySelectorAll(".pbr-lbl")) {
+        el.rect = { left: 40, top: 100, width: 60, height: 18 };
+    }
+    lay.run();
+    const hint = info.fieldHint();
+    check(hint && hint.getAttribute("role") === "status" && hint.textContent.includes(T("fhHint"))
+          && hint.querySelector("[data-fhhint]").textContent === T("fhGotIt"),
+          "first screen with help: the hint, with Got it", hint && hint.textContent);
+    check(hint.style.top === "126px" && hint.style.left === "40px", "… under the first dotted label when there is no room above it (top bar)", `${hint.style.top} ${hint.style.left}`);
+    for (const el of doc.querySelectorAll(".pbr-lbl")) {
+        el.rect = { left: 40, top: 400, width: 60, height: 18 };
+    }
+    lay.run();
+    check(hint.style.top === "328px", "… and ABOVE it when there is room, so it never covers the label's box", hint.style.top);
+    lay.run();
+    check(doc.querySelectorAll(".lrn-fh-hint").length === 1, "a re-run never makes a second one");
+    doc.fire("click", hint.querySelector("[data-fhhint]"));
+    check(!info.fieldHint() && store[`${info.HINT_STORE}.5`] === "1", "Got it: gone, and remembered for this person");
+    lay.stop();
+    lay = mk(5);
+    lay.start();
+    check(!info.fieldHint(), "the same person on another screen: never again");
+    lay.stop();
+    // Another person: shown; their first card opened ends it too.
+    lay = mk(6);
+    lay.start();
+    check(info.fieldHint(), "another person in this browser: shown to them");
+    doc.fire("click", doc.querySelector('[data-lrn-fhl="net"] .lrn-i'));
+    check(!info.fieldHint() && store[`${info.HINT_STORE}.6`] === "1", "… and the first card they open ends it for good");
+    info.closeFieldCard(false);
+    lay.stop();
+    // A lesson in front: not shown. Storage that throws: shown, no error.
+    lay = mk(8, () => true);
+    lay.start();
+    check(!info.fieldHint(), "a lesson or walkthrough in front: no hint");
+    lay.stop();
+    window.localStorage = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
+    lay = mk(9);
+    lay.start();
+    check(!!info.fieldHint(), "storage blocked (a private window): shown, nothing breaks");
+    doc.fire("click", info.fieldHint().querySelector("[data-fhhint]"));
+    check(!info.fieldHint(), "… and Got it still closes it");
+    lay.stop();
+    lay = mk(9);
+    lay.start();
+    lay.stop();
+    check(!info.fieldHint(), "the layer stopping (screen change, Guide off) takes the hint away");
+    window.localStorage = { getItem: () => null, setItem: () => {} };
 }
 
 // =================================================================== T9
@@ -712,4 +1008,7 @@ t6();
 t7();
 await t7b();
 t9();
+t10();
+await t11();
+await t12();
 summary();
