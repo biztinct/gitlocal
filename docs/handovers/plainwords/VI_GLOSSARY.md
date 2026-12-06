@@ -14,3 +14,21 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Structure | Cấu trúc | bộ quy tắc tính lương |
 | Contract dates | Thời hạn hợp đồng | ngày bắt đầu và ngày kết thúc hợp đồng |
 | On record | Trong hồ sơ | số hợp đồng và số phiếu lương của người này |
+
+## Joining
+
+| English label | Vietnamese on the screen | Meaning in the help |
+|---|---|---|
+| What they sent | Thông tin đã gửi | những thông tin người sắp vào làm đã gửi |
+| Emergency contact | Người liên hệ khẩn cấp | người cần gọi nếu có sự cố ở nơi làm việc |
+| UAN and ESI numbers | Số UAN và ESI | số của quỹ tích lũy cho lúc nghỉ hưu và số bảo hiểm nhân viên ở Ấn Độ |
+| PTKP status | Tình trạng PTKP | hoàn cảnh gia đình dùng để tính phần thu nhập được miễn thuế ở Indonesia |
+
+## Pay run
+
+| English label | Vietnamese on the open pay run | Meaning in the help |
+|---|---|---|
+| Take-home | Thực nhận | tiền nhân viên nhận sau khi trừ các khoản |
+| Deductions | Khấu trừ | các khoản trừ vào lương, chẳng hạn tiền thuế |
+| Company contributions | Phần công ty đóng | khoản công ty trả thêm ngoài tiền nhân viên được hưởng |
+| Who signs it off | Ai ký duyệt | những người cần đồng ý với đợt lương |

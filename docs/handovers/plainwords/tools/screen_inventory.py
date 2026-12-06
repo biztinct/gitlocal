@@ -115,7 +115,7 @@ def inventory():
                 counts[name] = labels(template)
                 if name in PRIORITY:
                     rows.append(("Priority screen", PRIORITY[name], module,
-                                 "employees" if "Employee360" in name else "joining" if name == "pb_joining.Board" else "", counts[name]))
+                                 "employees" if "Employee360" in name else "joining" if name == "pb_joining.Board" else "payrun_detail" if name == "pb_payruns.PayrunScreen" else "", counts[name]))
                 for panel in template.iter():
                     if panel.get("role") == "dialog" or OVERLAY.search(panel.get("class", "")):
                         if name == "pb_joining.Board" and panel.get("class") == "jnb-drawer":
@@ -176,6 +176,8 @@ def render():
                 help_status = "No dedicated cards at first audit · recheck on screen"
                 if name == PRIORITY["pb_employee_vault.Employee360Drawer"]:
                     help_status = f"{profile_tiles} Profile tiles · other tabs awaiting help"
+                elif key == "payrun_detail" and key in cards:
+                    help_status = f"{cards[key][1]} cards · browser coverage in batch report"
                 elif key == "joining":
                     n = joining_panel if "side panel" in name else joining_board
                     help_status = f"{n} cards · browser coverage in batch report"

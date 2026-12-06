@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 78 screens. 18 have field cards (133 cards in total).
+Starting inventory from the product source. The Guide recognises 79 screens. 19 have field cards (167 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -13,7 +13,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 |---|---|---|---|---:|
 | Joining | pb_joining | joining | 9 cards · browser coverage in batch report | 70 |
 | Joining · Joiner side panel | pb_joining | joining | 15 cards · browser coverage in batch report | 60 |
-| Pay run · Run details | pb_payruns | — | No dedicated cards at first audit · recheck on screen | 63 |
+| Pay run · Run details | pb_payruns | payrun_detail | 34 cards · browser coverage in batch report | 63 |
 | People · Employee side panel | pb_employee_vault | employees | 10 Profile tiles · other tabs awaiting help | 13 |
 
 ## Guide screen
@@ -79,6 +79,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Overtime | — | wfovertime | No manifest | — |
 | Pay bands and fairness | — | paybands | No manifest | — |
 | Pay review and pay changes | pb_pay | payreview | 4 cards | — |
+| Pay run | pb_payruns | payrun_detail | 34 cards | — |
 | Payroll | pb_payhub | hub_pay | No manifest | — |
 | Payroll Report and Budget | — | reports | No manifest | — |
 | Payslips | pb_payslip_review | payslips | 5 cards | — |

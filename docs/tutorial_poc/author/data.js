@@ -10506,6 +10506,15 @@ const SCREEN_CTX = {
     chips: ["howrun", "affectrun", "needreview", "checkfinal", "practice"],
   },
 
+  payrun_detail: {
+    name: B("Pay run", "Đợt lương"),
+    models: ["hr.payslip.run"],
+    blurb: B("Check the money and the people on this pay run. The five steps at the top show how far the run has got.",
+             "Bạn xem số tiền và người được trả lương trong đợt này. Năm bước ở đầu trang cho biết đợt lương đang ở đâu."),
+    next: B("Read the checks before you send the run for approval. If it has already been approved, look at Pay and Send payslips to see what still needs doing.",
+            "Trước khi gửi duyệt đợt lương, bạn đọc từng mục kiểm tra. Nếu đợt lương đã được duyệt, hãy xem bước Chi trả và Gửi phiếu lương để biết còn phải làm gì."),
+    chips: [],
+  },
   payruns: {
     places: ["pb_pay_hub:runs"],
     blurb: B("Every pay run on one board: Draft, Waiting for approval and Done, and who each waiting run is with.",

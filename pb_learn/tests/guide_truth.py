@@ -213,6 +213,9 @@ def po_lookup(po, english):
     """The Vietnamese a screen shows for `english`, or None. An exact
     (normalised) msgid first; else a msgid that CONTAINS it, because template
     text with inline markup is extracted as one merged term."""
+    # A standalone label wins over an older form label wrapped in markup.
+    if english in po:
+        return norm(po[english])
     want = norm(english)
     merged = None
     for msgid, msgstr in po.items():

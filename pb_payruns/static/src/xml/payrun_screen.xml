@@ -51,7 +51,7 @@
           <!-- PRS P3 (R8): a top-up says so; a regular run shows nothing. -->
           <!-- WDGAP PR-D: …and an Extra run, with its own icon. -->
           <span t-if="header.kind" t-attf-class="chip kind-{{ header.kind.key }}" t-att-title="header.kind.hint"><span class="ic" t-out="icon(header.kind.key === 'extra' ? 'userPlus' : 'plus', 14)"/><t t-esc="header.kind.label"/></span>
-          <span class="chip"><span class="ic" t-out="icon('calendar', 14)"/><t t-esc="workDatesChip"/></span>
+          <span class="chip" data-coach="run-work-dates"><span class="ic" t-out="icon('calendar', 14)"/><t t-esc="workDatesChip"/></span>
           <span t-if="header.scheme" class="chip" t-att-title="header.scheme"><span class="ic" t-out="icon('layers', 14)"/><span class="chip-t" t-esc="header.scheme"/></span>
           <span class="chip"><span class="ic" t-out="icon('users', 14)"/><t t-esc="peopleChip"/></span>
           <span class="chip"><span class="ic" t-out="icon('wallet', 14)"/><t t-esc="paidInChip"/></span>
@@ -109,7 +109,7 @@
               </button>
             </div>
           </div>
-          <button t-if="primary" type="button" class="pb-btn primary" t-att-disabled="state.busy"
+          <button t-if="primary" t-attf-data-coach="run-primary-{{primary.kind}}" type="button" class="pb-btn primary" t-att-disabled="state.busy"
                   t-on-click="pressPrimary" t-attf-title="{{keyHint}} + Enter">
             <span class="ic" t-out="icon(primaryIcon, 16)"/><t t-esc="primary.label"/>
             <span t-if="primary.warn" class="prs-badge" t-esc="warnBadge"/>
@@ -159,10 +159,10 @@
         <p t-esc="emptyText"/>
         <div class="facts">
           <span t-if="header.scheme" class="chip"><span class="ic" t-out="icon('layers', 14)"/><t t-esc="header.scheme"/></span>
-          <span class="chip"><span class="ic" t-out="icon('calendar', 14)"/><t t-esc="workDatesChip"/></span>
+          <span class="chip" data-coach="run-work-dates"><span class="ic" t-out="icon('calendar', 14)"/><t t-esc="workDatesChip"/></span>
           <span class="chip"><span class="ic" t-out="icon('userCheck', 14)"/><t t-esc="data.route.note"/></span>
         </div>
-        <button t-if="primary" type="button" class="pb-btn primary" t-on-click="pressPrimary">
+        <button t-if="primary" t-attf-data-coach="run-primary-{{primary.kind}}" type="button" class="pb-btn primary" t-on-click="pressPrimary">
           <span class="ic" t-out="icon(primaryIcon, 16)"/><t t-esc="primary.label"/>
         </button>
         <p t-else="" class="muted">You cannot make payslips on this run. Ask whoever runs payroll.</p>
@@ -204,7 +204,7 @@
               <div><b t-esc="data.checks.title"/><small t-esc="data.checks.sub"/></div>
             </div>
             <t t-foreach="checkItems" t-as="item" t-key="item.key">
-              <div t-attf-class="check {{item.tone}}" t-attf-style="animation-delay: {{item_index * 90}}ms">
+              <div t-attf-data-coach="run-check-{{item.key}}" t-attf-class="check {{item.tone}}" t-attf-style="animation-delay: {{item_index * 90}}ms">
                 <span class="tick"><span t-attf-class="ic {{item.tone === 'pending' ? 'spin' : ''}}" t-out="icon(tickIcon(item), 13)"/></span>
                 <div class="grow">
                   <b t-esc="item.title"/><small t-esc="item.detail"/>

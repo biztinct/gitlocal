@@ -88,6 +88,8 @@ class TestPlainwordsP1b(TransactionCase):
         self.assertEqual(gt.coverage(mans)[-1], f'coverage ALL: {len(fields)} of {len(fields)} fields have plain + example (100%)')
 
     def test_04_the_gate_checks_the_new_keys(self):
+        catalogue = {'<span>Deductions</span>': 'Các khoản khấu trừ', 'Deductions': 'Khấu trừ'}
+        self.assertEqual(gt.po_lookup(catalogue, 'Deductions'), 'Khấu trừ')
         base = {'key': 'x', 'derived': True, 'column': PAIR('X', 'X')}
 
         def errs(**extra):

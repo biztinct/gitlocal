@@ -2004,6 +2004,11 @@
       "desc": "The Contracts button in the Employees head: every contract on its own board (a door inside Employees since c9e5f2ee4).",
       "reserved": true
     },
+    "run-work-dates": {
+      "screen": "payrun_detail",
+      "file": "pb_payruns/static/src/xml/payrun_screen.xml",
+      "desc": "The work dates on the open pay run."
+    },
     "joining-board": {
       "screen": "joining",
       "file": "pb_joining/static/src/xml/joining_board.xml",
@@ -2543,6 +2548,16 @@
     }
   },
   "pattern": {
+    "run-check-": {
+      "screen": "payrun_detail",
+      "file": "pb_payruns/static/src/xml/payrun_screen.xml",
+      "desc": "One line of the open pay run’s checks."
+    },
+    "run-primary-": {
+      "screen": "payrun_detail",
+      "file": "pb_payruns/static/src/xml/payrun_screen.xml",
+      "desc": "The main action offered at the current stage of the open pay run."
+    },
     "joining-item-": {
       "screen": "joining",
       "file": "pb_joining/static/src/xml/joining_board.xml",

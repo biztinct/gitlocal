@@ -853,6 +853,20 @@ let layer = null;
  * PLAINWORDS P1: also owns the delegated hover / focus listeners while it
  * runs. `opts.blocked()`: a walkthrough, a lesson in front — hover waits.
  */
+export function affectsFieldSurface(record, actionRoot) {
+    if (actionRoot.contains(record.target)) {
+        return true;
+    }
+    // Some product drawers are rendered into the body, outside the action.
+    // Ignore the Guide's own dialogs so opening help never schedules itself.
+    const productDialog = '[role="dialog"]:not(.lrn-fieldcard):not(.lrn-coachhost [role="dialog"])';
+    if (record.target.closest?.(productDialog)) {
+        return true;
+    }
+    return [...record.addedNodes, ...record.removedNodes].some((node) =>
+        node.matches?.(productDialog) || node.querySelector?.(productDialog));
+}
+
 export class InfoLayer {
     constructor(doc, getFields, onOpen, opts = {}) {
         this.doc = doc;
@@ -913,11 +927,14 @@ export class InfoLayer {
         if (!root) {
             return;
         }
-        this.observer = new MutationObserver(() => {
+        this.observer = new MutationObserver((records) => {
+            if (!records.some((r) => affectsFieldSurface(r, root))) {
+                return;
+            }
             clearTimeout(this.timer);
             this.timer = setTimeout(() => this.run(), DEBOUNCE_MS);
         });
-        this.observer.observe(root, { childList: true, subtree: true });
+        this.observer.observe(this.doc.body, { childList: true, subtree: true });
     }
 
     stop() {

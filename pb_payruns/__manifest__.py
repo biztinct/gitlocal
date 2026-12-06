@@ -30,7 +30,7 @@
     # 3.6.0: WDGAP PR-D — a third kind of run, "Extra run" (new selection
     # value only; keys regular/topup unchanged): board tag, quick look line,
     # header chip; an Extra run is compared with nothing.
-    'version': '19.0.3.6.1',
+    'version': '19.0.3.6.2',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -33,7 +33,7 @@ NO_OWN_STATION = {
     # the Design a letter lesson (L45), whose station is the gallery's.
     'docdesigner': 'docstudio',
     # no lesson yet: the drawer says so and opens the lesson map
-    'wftimeoff': '', 'wfovertime': '', 'joining': '',
+    'wftimeoff': '', 'wfovertime': '', 'joining': '', 'payrun_detail': '',
     # CLOCK-3: a lens inside Time — its step is in Time's lesson (L21) and it
     # has its own walkthrough (sc_wfclocks), no lesson of its own yet
     'wfclocks': '',
@@ -76,7 +76,7 @@ class TestLearnrevLessonDoor(TransactionCase):
         # 64: DOCSTUDIO (2026-11-26) added seven: six with a station of their
         # own (reportbuilder, excellayout, reportpdf, docstudio, offerletters,
         # contractdocs) and the designer, listed above (docdesigner).
-        self.assertEqual(len(content), 65, 'the content screen count moved: review the list')
+        self.assertEqual(len(content), 66, 'the content screen count moved: review the list')
         missing = sorted(k for k in content if k not in stations)
         self.assertEqual(missing, sorted(NO_OWN_STATION))
 

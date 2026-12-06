@@ -82,6 +82,12 @@ const STAGE = {
 // =================================================================== T1
 function t1() {
     console.log("T1 the card: order and absence");
+    const outsideAction = { contains: () => false };
+    const productDrawer = { matches: () => true };
+    check(info.affectsFieldSurface({ target: {}, addedNodes: [productDrawer], removedNodes: [] }, outsideAction),
+          "showing a product drawer outside the action refreshes the fields");
+    check(!info.affectsFieldSurface({ target: {}, addedNodes: [], removedNodes: [] }, outsideAction),
+          "unrelated body changes leave the fields alone");
     const status = { column: "Not sent yet", use_heading: true };
     check(info.fieldTitle(status, { textContent: " Đã gửi " }) === "Đã gửi", "a repeated status uses the words on this row");
     check(info.fieldTitle(status, null) === "Not sent yet", "a field without a visible heading uses its column");
