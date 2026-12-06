@@ -70,11 +70,11 @@
             <button t-attf-class="pev-tab {{ state.tab === 'pay' ? 'on' : '' }}" t-on-click="() => this.setTab('pay')">
               <t t-out="ic('banknote',15)"/> Pay &amp; tax
             </button>
-            <button t-attf-class="pev-tab {{ state.tab === 'documents' ? 'on' : '' }}" t-on-click="() => this.setTab('documents')">
+            <button data-coach="pe-doc-tab" t-attf-class="pev-tab {{ state.tab === 'documents' ? 'on' : '' }}" t-on-click="() => this.setTab('documents')">
               <t t-out="ic('fileText',15)"/> Documents
               <span class="pev-tab-c" t-if="(d.documents || []).length" t-esc="d.documents.length"/>
             </button>
-            <button t-attf-class="pev-tab {{ state.tab === 'timeline' ? 'on' : '' }}" t-on-click="() => this.setTab('timeline')">
+            <button data-coach="pe-history-tab" t-attf-class="pev-tab {{ state.tab === 'timeline' ? 'on' : '' }}" t-on-click="() => this.setTab('timeline')">
               <t t-out="ic('history',15)"/> Timeline
               <span class="pev-tab-c" t-if="d.timeline_total" t-esc="d.timeline_total"/>
             </button>
@@ -261,8 +261,8 @@
                         </div>
                         <div class="pev-doc-actions">
                           <a class="pev-mini" t-att-href="doc.view_url" target="_blank"><t t-out="ic('external',14)"/> View</a>
-                          <button class="pev-mini" t-if="!doc.verified" t-att-disabled="state.busy" t-on-click="() => this.verify(doc, true)"><t t-out="ic('check',14)"/> Verify</button>
-                          <button class="pev-mini" t-if="doc.verified" t-att-disabled="state.busy" t-on-click="() => this.verify(doc, false)"><t t-out="ic('shield',14)"/> Unverify</button>
+                          <button data-coach="pe-doc-verify" class="pev-mini" t-if="!doc.verified" t-att-disabled="state.busy" t-on-click="() => this.verify(doc, true)"><t t-out="ic('check',14)"/> Verify</button>
+                          <button data-coach="pe-doc-unverify" class="pev-mini" t-if="doc.verified" t-att-disabled="state.busy" t-on-click="() => this.verify(doc, false)"><t t-out="ic('shield',14)"/> Unverify</button>
                           <button class="pev-mini danger" t-if="d.can_manage" t-att-disabled="state.busy" t-on-click="() => this.del(doc)"><t t-out="ic('trash',14)"/></button>
                         </div>
                       </div>

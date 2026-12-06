@@ -62,3 +62,12 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Where this applies | Nơi áp dụng |
 | Needs people | Cần bổ sung người |
 | Try again now it is set up | Thử lại, giờ đã thiết lập xong |
+
+## People · Documents and Timeline
+
+| English shown on the screen | Vietnamese shown on the screen |
+|---|---|
+| Documents | Tài liệu |
+| Issue date (optional) | Ngày cấp (không bắt buộc) |
+| Choose files or drop them here | Chọn tệp hoặc thả tệp vào đây |
+| Existing ID and licence files | Tệp giấy tờ tùy thân và giấy phép đã có |

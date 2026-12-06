@@ -1415,3 +1415,51 @@ msgstr "Kiểm tra"
 #: code:addons/pb_employee_vault/models/employee_details.py:0
 msgid "ESI number"
 msgstr "Số ESI (bảo hiểm Ấn Độ)"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "uploaded documents"
+msgstr "tài liệu đã tải lên"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Choose files or drop them here"
+msgstr "Chọn tệp hoặc thả tệp vào đây"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Issue date (optional)"
+msgstr "Ngày cấp (không bắt buộc)"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Expiry date"
+msgstr "Ngày hết hạn"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Remove"
+msgstr "Bỏ khỏi danh sách"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Upload"
+msgstr "Tải lên"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Existing ID and licence files"
+msgstr "Tệp giấy tờ tùy thân và giấy phép đã có"

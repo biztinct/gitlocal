@@ -515,7 +515,8 @@ def replica_region(src, screen_key):
 #: fails. (Generating the replicas from the screen definitions is P5.)
 REPLICA_ABSENT = {
     'employees': dict.fromkeys(
-        ('Cost centre', 'Joined', 'Phone', 'Contract dates', 'On record', 'Tax', 'Insurance', 'Advance', 'Safety group'),
+        ('Cost centre', 'Joined', 'Phone', 'Contract dates', 'On record', 'Tax', 'Insurance', 'Advance', 'Safety group',
+         'Documents', 'Timeline', 'uploaded documents', 'expiry required', 'Choose files or drop them here', 'Issue date (optional)', 'Expiry date', 'Remove', 'Upload', 'Cancel', 'View', 'Verify', 'Unverify', 'Existing ID and licence files', 'Load more'),
         "The practice roster opens a contract. These labels belong to the separate employee profile panel.",
     ),
     'wftime': {

@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 79 screens. 19 have field cards (173 cards in total).
+Starting inventory from the product source. The Guide recognises 79 screens. 19 have field cards (188 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -14,7 +14,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Joining | pb_joining | joining | 9 cards · browser coverage in batch report | 70 |
 | Joining · Joiner side panel | pb_joining | joining | 15 cards · browser coverage in batch report | 60 |
 | Pay run · Run details | pb_payruns | payrun_detail | 34 cards · browser coverage in batch report | 63 |
-| People · Employee side panel | pb_employee_vault | employees | 16 employee panel cards · other tabs awaiting help | 13 |
+| People · Employee side panel | pb_employee_vault | employees | 31 employee panel cards across Profile, Documents and Timeline · other tabs awaiting help | 13 |
 
 ## Guide screen
 
@@ -42,7 +42,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Design a letter | — | docstudio | No manifest | — |
 | Design the PDF of a report | — | reportpdf | No manifest | — |
 | Documents — the designer | — | docdesigner | No manifest | — |
-| Employees and contracts | pb_people | employees | 23 cards | — |
+| Employees and contracts | pb_people | employees | 38 cards | — |
 | Exits and final settlement | — | exits | No manifest | — |
 | Expenses | pb_expenses_hub | hub_expenses | No manifest | — |
 | Explorer | — | explorer | No manifest | — |
@@ -173,7 +173,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | People · Agency staff | pb_agency_staff | — | Unverified | — |
 | People · Assets | pb_assets | peoplemore | No manifest | — |
 | People · Contracts | pb_contract_lifecycle | contractends | No manifest | — |
-| People · Employees | pb_people_hub | employees | 23 cards | — |
+| People · Employees | pb_people_hub | employees | 38 cards | — |
 | People · Exits | pb_offboarding | exits | No manifest | — |
 | People · Family | pb_me_details | — | Unverified | — |
 | People · Jobs | pb_org_structure | — | Unverified | — |

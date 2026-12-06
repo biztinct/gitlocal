@@ -2550,6 +2550,26 @@
       "screen": "contractdocs",
       "file": "pb_doc_contracts/static/src/xml/contract_doc.xml",
       "desc": "The contract document sheet: the finished contract on paper (two languages side by side on the Vietnam and Indonesia copies)."
+    },
+    "pe-doc-tab": {
+      "screen": "employees",
+      "file": "pb_employee_vault/static/src/xml/employee_360.xml",
+      "desc": "Documents tab in the employee panel."
+    },
+    "pe-history-tab": {
+      "screen": "employees",
+      "file": "pb_employee_vault/static/src/xml/employee_360.xml",
+      "desc": "Timeline tab in the employee panel."
+    },
+    "pe-doc-verify": {
+      "screen": "employees",
+      "file": "pb_employee_vault/static/src/xml/employee_360.xml",
+      "desc": "Verify button in the employee panel."
+    },
+    "pe-doc-unverify": {
+      "screen": "employees",
+      "file": "pb_employee_vault/static/src/xml/employee_360.xml",
+      "desc": "Unverify button in the employee panel."
     }
   },
   "pattern": {

@@ -825,6 +825,379 @@ MANIFESTS = {
                                   'which group applies.',
                             'vi': 'Khi bộ phận nhân sự đã lưu nhóm khác trong hồ sơ nhân viên, bạn mở lại bảng để xem '
                                   'nhóm đang áp dụng.'}},
+            {'key': 'profile_docs_tab',
+             'column': {'en': 'Documents', 'vi': 'Tài liệu'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:get_employee_documents',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer [data-coach="pe-doc-tab"]',
+             'plain': {'en': 'Open the files kept for this employee. They are grouped by what they are for, so you can '
+                             'find the right place to put a new file or check one already there.',
+                       'vi': 'Bạn mở các tệp đã lưu cho nhân viên này. Các tệp được xếp theo mục đích để bạn dễ tìm đúng '
+                             'chỗ thêm tệp hoặc kiểm tra giấy tờ đã có.'},
+             'example': {'en': 'Lan gives you a new licence. Open her employee panel, choose Documents and find the '
+                               'category for that licence before choosing the file.',
+                         'vi': 'Lan nộp giấy phép mới. Bạn mở bảng thông tin của Lan, chọn mục giấy tờ và tìm đúng nhóm '
+                               'giấy phép trước khi chọn tệp.'},
+             'note': {'en': 'An empty category gives you somewhere to upload a file. It does not tell you that the '
+                            'employee owes the company a document.',
+                      'vi': 'Nhóm đang trống là nơi bạn có thể tải tệp lên. Chỉ nhìn nhóm trống thì chưa thể kết luận '
+                            'nhân viên còn thiếu giấy tờ.'},
+             'how': {'en': 'The tab lists the documents stored against the employee you opened. It also shows separate '
+                           'links to older ID and licence files when they are available to you.',
+                     'vi': 'Thẻ liệt kê giấy tờ đã lưu trong hồ sơ người đang xem. Nếu bạn có quyền xem giấy tờ tùy thân '
+                           'hoặc giấy phép lái xe đã lưu theo cách cũ, các tệp đó có liên kết riêng.'},
+             'if_changed': {'en': 'After you upload a file successfully, look for its name under the category you chose.',
+                            'vi': 'Khi tải tệp lên thành công, bạn tìm tên tệp trong nhóm đã chọn.'}},
+            {'key': 'profile_timeline_tab',
+             'column': {'en': 'Timeline', 'vi': 'Dòng thời gian'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/employee_timeline.py:_collect',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer [data-coach="pe-history-tab"]',
+             'plain': {'en': 'Open the history kept for this employee. You can see recorded changes to their details and '
+                             'contracts, along with bank or approval history when those records are available.',
+                       'vi': 'Bạn mở lịch sử đã ghi cho nhân viên này. Ở đây có thể có thay đổi thông tin cá nhân, hợp '
+                             'đồng, tài khoản ngân hàng hoặc các bước duyệt nếu hồ sơ có ghi nhận.'},
+             'example': {'en': 'You want to check when Lan’s contract started. Open Timeline and find the contract entry '
+                               'among her other dated changes.',
+                         'vi': 'Bạn muốn kiểm tra hợp đồng của Lan bắt đầu khi nào. Hãy mở dòng thời gian rồi tìm mục '
+                               'hợp đồng trong các thay đổi có ghi ngày của Lan.'},
+             'note': {'en': 'Some details depend on what your account is allowed to see. An empty history means the '
+                            'panel has no entry to show for this employee.',
+                      'vi': 'Một số chi tiết phụ thuộc vào quyền xem của tài khoản. Lịch sử trống có nghĩa là bảng chưa '
+                            'có mục nào để hiển thị cho nhân viên này.'},
+             'how': {'en': 'The panel brings together the recorded events for this person and sorts the dated entries '
+                           'with the newest first.',
+                     'vi': 'Bảng tập hợp những sự việc đã ghi cho người này và xếp các mục có ngày từ mới đến cũ.'},
+             'if_changed': {'en': 'When a new change is recorded, reopen the history to see where it falls among the '
+                                  'other entries.',
+                            'vi': 'Khi có thay đổi mới được ghi nhận, bạn mở lại lịch sử để xem thay đổi đó nằm ở đâu '
+                                  'trong danh sách.'}},
+            {'key': 'profile_doc_total',
+             'column': {'en': 'uploaded documents', 'vi': 'tài liệu đã tải lên'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:_documents_for',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-document-summary',
+             'plain': {'en': 'This is the number of files uploaded into this employee’s document categories. It counts '
+                             'the files already saved, including any that still need to be checked.',
+                       'vi': 'Đây là số tệp đã tải lên các nhóm giấy tờ của nhân viên này. Con số tính những tệp đã lưu, '
+                             'kể cả tệp chưa được kiểm tra.'},
+             'example': {'en': 'An has two files under identity documents and one under qualifications. The total is '
+                               'three even if several other categories are empty.',
+                         'vi': 'An có hai tệp giấy tờ tùy thân và một tệp văn bằng. Tổng là ba tệp dù các nhóm khác đang '
+                               'trống.'},
+             'note': {'en': 'Older ID and licence files have their own links below the categories. Those links are '
+                            'separate from this count.',
+                      'vi': 'Tệp giấy tờ tùy thân và giấy phép lái xe lưu theo cách cũ có liên kết riêng bên dưới. Chúng '
+                            'không nằm trong tổng này.'},
+             'how': {'en': 'The panel counts the uploaded document records for the person whose name is on the open '
+                           'panel.',
+                     'vi': 'Bảng đếm các hồ sơ tệp đã tải lên cho đúng người có tên trên bảng đang mở.'},
+             'if_changed': {'en': 'Selecting a file on your computer leaves this total as it is. The total changes after '
+                                  'the upload succeeds.',
+                            'vi': 'Khi chỉ mới chọn tệp trên máy, tổng số vẫn giữ nguyên. Tổng sẽ đổi sau khi tải lên '
+                                  'thành công.'}},
+            {'key': 'profile_doc_required',
+             'column': {'en': 'expiry required', 'vi': 'yêu cầu hết hạn'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:vault_upload_batch',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-cathead .cr',
+             'plain': {'en': 'Each file you add to this category needs its own expiry date. That is the last date the '
+                             'document is valid. Read it from the document before uploading.',
+                       'vi': 'Mỗi tệp thêm vào nhóm này cần có ngày hết hạn riêng, tức ngày cuối cùng giấy tờ còn hiệu '
+                             'lực. Bạn xem ngày trên giấy tờ trước khi tải lên.'},
+             'example': {'en': 'You select two licences with different expiry dates. Enter the date printed on each '
+                               'licence beside its own file name.',
+                         'vi': 'Bạn chọn hai giấy phép có ngày hết hạn khác nhau. Hãy nhập ngày ghi trên từng giấy phép '
+                               'vào đúng dòng tên tệp tương ứng.'},
+             'note': {'en': 'If one file in your selection is missing its required date, the selection cannot be '
+                            'uploaded yet.',
+                      'vi': 'Nếu một tệp trong nhóm bạn đang chọn chưa có ngày hết hạn bắt buộc, bạn chưa thể tải nhóm '
+                            'tệp đó lên.'},
+             'how': {'en': 'The document category sets this requirement. The upload checks each selected file against '
+                           'the category you chose.',
+                     'vi': 'Quy định này thuộc về nhóm giấy tờ. Khi tải lên, hệ thống kiểm tra từng tệp theo nhóm bạn đã '
+                           'chọn.'},
+             'if_changed': {'en': 'Filling in the missing date lets you continue once the other files and dates also '
+                                  'pass the checks.',
+                            'vi': 'Sau khi điền ngày còn thiếu, bạn có thể tiếp tục nếu những tệp và ngày còn lại cũng '
+                                  'hợp lệ.'}},
+            {'key': 'profile_doc_pick',
+             'column': {'en': 'Choose files or drop them here', 'vi': 'Chọn tệp hoặc thả tệp vào đây'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/static/src/js/employee_360.js:stageFiles',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-drop > span',
+             'plain': {'en': 'Choose files from your computer or drop them into the box for the right category. You get '
+                             'a list of the files to check before uploading them to this employee’s record.',
+                       'vi': 'Bạn chọn tệp trên máy hoặc thả vào ô của đúng nhóm giấy tờ. Màn hình sẽ liệt kê các tệp để '
+                             'bạn kiểm tra trước khi tải lên hồ sơ của nhân viên.'},
+             'example': {'en': 'Lan gives you a certificate as a PDF. Drop it into the qualifications category, check '
+                               'its name and add the dates printed on it.',
+                         'vi': 'Lan gửi chứng chỉ dạng PDF. Bạn thả tệp vào nhóm văn bằng, kiểm tra tên tệp và nhập các '
+                               'ngày ghi trên chứng chỉ.'},
+             'note': {'en': 'Choose JPG, PNG or PDF files. Each file can be up to 10 MB. One selection can contain up to '
+                            '20 files and up to 50 MB in total.',
+                      'vi': 'Bạn chọn tệp JPG, PNG hoặc PDF. Mỗi tệp tối đa 10 MB. Một lần chọn được tối đa 20 tệp, tổng '
+                            'dung lượng không quá 50 MB.'},
+             'how': {'en': 'The selection belongs to the category where you dropped the files or opened the file picker.',
+                     'vi': 'Các tệp đã chọn thuộc nhóm mà bạn vừa thả tệp vào hoặc bấm để chọn tệp.'},
+             'if_changed': {'en': 'Choosing files opens a list for checking. Use Upload after the list and its dates are '
+                                  'right.',
+                            'vi': 'Khi bạn chọn tệp, danh sách hiện ra để kiểm tra. Khi danh sách và các ngày đã đúng, '
+                                  'bạn bấm Tải lên.'}},
+            {'key': 'profile_doc_issue',
+             'column': {'en': 'Issue date (optional)', 'vi': 'Ngày cấp (không bắt buộc)'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:vault_upload_batch',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-upload-dates label:first-child',
+             'plain': {'en': 'If the document says when it was issued, you can enter that date beside this file. It is '
+                             'the date on the document, which may be much earlier than the day you upload it.',
+                       'vi': 'Nếu giấy tờ ghi ngày cấp, bạn có thể nhập ngày đó bên cạnh tệp. Đây là ngày in trên giấy '
+                             'tờ, có thể sớm hơn nhiều so với ngày tải lên.'},
+             'example': {'en': 'An gives you a certificate in December. It says it was issued on 18 November. Enter 18 '
+                               'November as the issue date.',
+                         'vi': 'An nộp chứng chỉ vào tháng 12. Trên chứng chỉ ghi cấp ngày 18/11. Bạn điền 18/11 vào ô '
+                               'ngày cấp.'},
+             'note': {'en': 'You can leave this date empty. If you enter both dates, the expiry date must be on or after '
+                            'the issue date.',
+                      'vi': 'Bạn có thể để trống ngày cấp. Nếu nhập cả hai ngày, ngày hết hạn phải bằng hoặc sau ngày '
+                            'cấp.'},
+             'how': {'en': 'The date you enter is saved with this particular document when the upload succeeds.',
+                     'vi': 'Ngày bạn nhập sẽ được lưu cùng đúng giấy tờ này khi tải lên thành công.'},
+             'if_changed': {'en': 'Changing the date in this row before uploading changes only the date you are about to '
+                                  'save for this file.',
+                            'vi': 'Nếu sửa ngày trước khi tải lên, bạn chỉ sửa ngày sắp lưu cho tệp trên dòng này.'}},
+            {'key': 'profile_doc_expiry',
+             'column': {'en': 'Expiry date', 'vi': 'Ngày hết hạn'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:vault_upload_batch',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-upload-dates label:nth-child(2)',
+             'use_heading': True,
+             'plain': {'en': 'Enter the last day this document is valid. Some categories require the date for every file '
+                             'and others let you leave it empty. Read the word beside the date box for this file.',
+                       'vi': 'Bạn nhập ngày cuối cùng giấy tờ còn hiệu lực. Có nhóm bắt buộc điền ngày cho từng tệp, có '
+                             'nhóm cho phép để trống. Hãy xem ghi chú cạnh ô ngày của tệp này.'},
+             'example': {'en': 'A licence is valid until 30 June 2027. Enter 30 June 2027 even if you are uploading the '
+                               'file in December 2026.',
+                         'vi': 'Giấy phép có hiệu lực đến ngày 30/6/2027. Bạn nhập ngày 30/6/2027 dù tải lên vào tháng '
+                               '12/2026.'},
+             'note': {'en': 'If you also enter an issue date, the expiry date can be the same day or later. Check the '
+                            'year if the upload says the dates are out of order.',
+                      'vi': 'Nếu có cả ngày cấp, ngày hết hạn có thể cùng ngày hoặc muộn hơn. Nếu hệ thống báo sai thứ '
+                            'tự ngày, bạn kiểm tra lại cả năm.'},
+             'how': {'en': 'The saved expiry date is used to show how much time the document has left.',
+                     'vi': 'Ngày hết hạn đã lưu được dùng để hiển thị giấy tờ còn hiệu lực bao lâu.'},
+             'if_changed': {'en': 'Changing this date before uploading changes the date the employee’s document will '
+                                  'show after it is saved.',
+                            'vi': 'Nếu sửa ngày này trước khi tải lên, giấy tờ trong hồ sơ nhân viên sẽ hiện ngày mới '
+                                  'sau khi được lưu.'}},
+            {'key': 'profile_doc_remove',
+             'column': {'en': 'Remove', 'vi': 'Bỏ khỏi danh sách'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/static/src/js/employee_360.js:removeUploadFile',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-upload-name button',
+             'plain': {'en': 'Take this file out of the selection you are preparing. Use it if you picked the wrong scan '
+                             'or included the same paper twice.',
+                       'vi': 'Bạn bỏ tệp này khỏi danh sách đang chuẩn bị tải lên. Dùng nút này nếu chọn nhầm bản quét '
+                             'hoặc chọn cùng một giấy tờ hai lần.'},
+             'example': {'en': 'You select a licence and an unrelated receipt. Press Remove beside the receipt and keep '
+                               'the licence in the selection.',
+                         'vi': 'Bạn chọn một giấy phép cùng một biên lai không liên quan. Hãy bấm bỏ ở dòng biên lai để '
+                               'giữ lại giấy phép trong danh sách.'},
+             'note': {'en': 'Check the name on the same row as the button. Files already stored in the employee’s record '
+                            'are separate from this list.',
+                      'vi': 'Bạn kiểm tra tên tệp trên cùng dòng với nút. Những tệp đã lưu trong hồ sơ nhân viên nằm '
+                            'riêng với danh sách đang chọn.'},
+             'how': {'en': 'The button removes the selected row and its dates from the pending upload.',
+                     'vi': 'Nút này bỏ dòng đã chọn cùng các ngày trên dòng khỏi danh sách chờ tải lên.'},
+             'if_changed': {'en': 'If you remove the wrong file, choose it again and check its dates before uploading.',
+                            'vi': 'Nếu bỏ nhầm tệp, bạn chọn lại tệp đó và kiểm tra ngày trước khi tải lên.'}},
+            {'key': 'profile_doc_upload',
+             'column': {'en': 'Upload', 'vi': 'Tải lên'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:vault_upload_batch',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-upload-buttons button[type=submit]',
+             'use_heading': True,
+             'plain': {'en': 'Save the selected files to this employee’s record under the category you chose. The number '
+                             'on the button is how many files you are about to upload together.',
+                       'vi': 'Bạn lưu các tệp đã chọn vào đúng nhóm giấy tờ trong hồ sơ của nhân viên này. Số trên nút '
+                             'cho biết bao nhiêu tệp sẽ được tải lên cùng lúc.'},
+             'example': {'en': 'You have selected two certificates. Check both names and dates. Press Upload to save '
+                               'both in the employee’s qualifications category.',
+                         'vi': 'Bạn đã chọn hai chứng chỉ. Hãy kiểm tra tên và ngày của cả hai rồi bấm Tải lên để lưu '
+                               'vào nhóm văn bằng của nhân viên.'},
+             'note': {'en': 'If an upload fails, read the message and correct the problem before trying again. The panel '
+                            'keeps your selection available to retry.',
+                      'vi': 'Nếu tải lên không thành công, bạn đọc thông báo và sửa lỗi trước khi thử lại. Bảng giữ lại '
+                            'danh sách tệp đã chọn để bạn có thể thử lại.'},
+             'how': {'en': 'The system checks the files and required dates before saving the selection together.',
+                     'vi': 'Hệ thống kiểm tra các tệp và ngày bắt buộc trước khi lưu cả nhóm đã chọn.'},
+             'if_changed': {'en': 'After a successful upload, the files appear under this category. You can open a file '
+                                  'there to check the copy that was saved.',
+                            'vi': 'Khi tải lên thành công, các tệp hiện trong nhóm này. Bạn có thể mở tệp tại đó để kiểm '
+                                  'tra bản đã lưu.'}},
+            {'key': 'profile_doc_cancel',
+             'column': {'en': 'Cancel', 'vi': 'Hủy'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/static/src/js/employee_360.js:uploadSelected',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-upload-buttons button[type=button]',
+             'plain': {'en': 'Close the list of files you were preparing to upload. Use Cancel if you have chosen the '
+                             'wrong employee or category and want to start again.',
+                       'vi': 'Bạn đóng danh sách tệp đang chuẩn bị tải lên. Dùng Hủy nếu chọn nhầm nhân viên hoặc nhóm '
+                             'giấy tờ và muốn chọn lại.'},
+             'example': {'en': 'You picked a licence while looking at An’s record, then realised it belongs to Lan. '
+                               'Cancel this selection and open Lan’s record before choosing it again.',
+                         'vi': 'Bạn chọn giấy phép khi đang xem hồ sơ An rồi nhận ra giấy đó thuộc về Lan. Hãy hủy lượt '
+                               'chọn, mở hồ sơ Lan rồi chọn lại tệp.'},
+             'note': {'en': 'Cancel applies to the pending files and dates in this selection. Your original files stay '
+                            'on your computer.',
+                      'vi': 'Hủy áp dụng cho các tệp và ngày đang chờ trong lượt chọn này. Tệp gốc vẫn ở trên máy của '
+                            'bạn.'},
+             'how': {'en': 'This button closes the pending upload form before files are saved.',
+                     'vi': 'Nút này đóng biểu mẫu chờ tải lên trước khi lưu các tệp.'},
+             'if_changed': {'en': 'To add any of those files later, select them again under the correct category.',
+                            'vi': 'Muốn thêm tệp sau đó, bạn chọn lại tệp trong đúng nhóm giấy tờ.'}},
+            {'key': 'profile_doc_view',
+             'column': {'en': 'View', 'vi': 'Chế độ xem'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:_doc_payload',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-doc-actions a',
+             'plain': {'en': 'Open the saved file on this document’s row in a separate browser tab. Check the employee '
+                             'and file name before you open it.',
+                       'vi': 'Bạn mở tệp đã lưu trên dòng giấy tờ này trong một thẻ trình duyệt riêng. Hãy kiểm tra tên '
+                             'nhân viên và tên tệp trước khi mở.'},
+             'example': {'en': 'Two certificates are on Lan’s record. Press View on the newer certificate to read that '
+                               'specific file.',
+                         'vi': 'Hồ sơ Lan có hai chứng chỉ. Bạn bấm Xem trên dòng chứng chỉ mới hơn để mở đúng tệp đó.'},
+             'note': {'en': 'Opening the file and marking it verified are separate actions. You can read the file first '
+                            'and then return to decide whether to verify it.',
+                      'vi': 'Mở tệp và xác nhận đã kiểm tra là hai thao tác riêng. Bạn có thể xem tệp trước rồi quay lại '
+                            'quyết định có xác nhận hay không.'},
+             'how': {'en': 'The link belongs to the attachment saved for the document on this row.',
+                     'vi': 'Liên kết mở tệp đính kèm đã lưu cho giấy tờ trên dòng này.'},
+             'if_changed': {'en': 'Opening a file leaves its name, dates and verification status as they were.',
+                            'vi': 'Mở tệp để xem không làm thay đổi tên, ngày hoặc trạng thái xác nhận của giấy tờ.'}},
+            {'key': 'profile_doc_verify',
+             'column': {'en': 'Verify', 'vi': 'Xác minh'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/employee_document.py:action_verify',
+             'note_kind': 'know',
+             'plain': {'en': 'After checking the document, mark it as verified. The record keeps the name of the account '
+                             'that verified it and the time the check was recorded.',
+                       'vi': 'Sau khi kiểm tra giấy tờ, bạn đánh dấu đã xác minh. Hồ sơ lưu người thực hiện và thời điểm '
+                             'ghi nhận việc xác minh.'},
+             'example': {'en': 'Lan’s licence shows the same name and expiry date as her record. After checking the '
+                               'copy, the HR reviewer presses Verify on that licence.',
+                         'vi': 'Tên và ngày hết hạn trên giấy phép của Lan khớp với hồ sơ. Sau khi đối chiếu bản đã lưu, '
+                               'người phụ trách nhân sự bấm Xác minh trên dòng giấy phép.'},
+             'note': {'en': 'Verification records a person’s check. The expiry date is tracked separately, so a verified '
+                            'document can still expire.',
+                      'vi': 'Trạng thái xác minh ghi nhận việc một người đã kiểm tra. Ngày hết hạn được theo dõi riêng '
+                            'nên giấy tờ đã xác minh vẫn có thể hết hạn.'},
+             'how': {'en': 'The system records who pressed Verify and when they did it.',
+                     'vi': 'Hệ thống ghi người đã bấm Xác minh và thời điểm thực hiện.'},
+             'if_changed': {'en': 'The shield shows the document as verified. Unverify is then available if the check '
+                                  'needs to be withdrawn.',
+                            'vi': 'Biểu tượng khiên cho biết giấy tờ đã xác minh. Nút bỏ xác minh sẽ xuất hiện để có thể '
+                                  'thu lại xác nhận khi cần.'},
+             'target': ':root .pev-drawer [data-coach="pe-doc-verify"]'},
+            {'key': 'profile_doc_unverify',
+             'column': {'en': 'Unverify', 'vi': 'Hủy xác minh'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/employee_document.py:action_unverify',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer [data-coach="pe-doc-unverify"]',
+             'plain': {'en': 'Remove the verification mark from this document if it needs checking again. The document '
+                             'stays on the employee’s record.',
+                       'vi': 'Bạn bỏ dấu xác minh của giấy tờ này nếu cần kiểm tra lại. Giấy tờ vẫn nằm trong hồ sơ nhân '
+                             'viên.'},
+             'example': {'en': 'A licence was marked verified before the reviewer noticed the name was different. Use '
+                               'Unverify on that licence while the difference is investigated.',
+                         'vi': 'Giấy phép đã được xác minh nhưng sau đó người kiểm tra nhận thấy tên không khớp. Bạn bỏ '
+                               'xác minh trên dòng giấy phép đó trong lúc làm rõ.'},
+             'note': {'en': 'This clears the recorded verifier and verification time for the document. Use View if you '
+                            'only want to read the saved file.',
+                      'vi': 'Thao tác này xóa thông tin người xác minh và thời điểm xác minh của giấy tờ. Nếu chỉ muốn '
+                            'đọc bản đã lưu, bạn bấm Xem.'},
+             'how': {'en': 'The button applies to the document named on the same row.',
+                     'vi': 'Nút này áp dụng cho giấy tờ trên cùng dòng.'},
+             'if_changed': {'en': 'After you remove the mark, the file can be verified again following a new check.',
+                            'vi': 'Sau khi bỏ dấu xác minh, bạn có thể xác minh lại tệp sau lần kiểm tra mới.'}},
+            {'key': 'profile_doc_legacy',
+             'column': {'en': 'Existing ID and licence files', 'vi': 'Tệp giấy tờ tùy thân và giấy phép đã có'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:_legacy_documents_for',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-legacy-docs h4',
+             'plain': {'en': "Use these links to download a copy of an ID or driving licence "
+                             "already saved directly on this employee’s record. You can find "
+                             "the earlier copy here even if the document categories above are "
+                             "empty.",
+                       'vi': "Bạn dùng các liên kết này để tải về bản giấy tờ tùy thân hoặc "
+                             "giấy phép lái xe đã lưu trực tiếp trong hồ sơ nhân viên. Bạn "
+                             "vẫn tìm được bản cũ ở đây ngay cả khi các nhóm tài liệu phía "
+                             "trên còn trống."},
+             'example': {'en': "An’s driving licence was saved on his employee record before "
+                               "anyone uploaded a file into the categories above. Press "
+                               "Driving licence to download that earlier copy.",
+                         'vi': "Giấy phép lái xe của An đã được lưu trong hồ sơ trước khi có "
+                               "ai tải tệp lên các nhóm phía trên. Bạn bấm vào liên kết giấy "
+                               "phép lái xe để tải bản đã lưu đó về."},
+             'note': {'en': 'The panel only shows a link when a file is present and your account can see that field.',
+                      'vi': 'Bảng chỉ hiện liên kết khi đã có tệp và tài khoản của bạn được phép xem mục tương ứng.'},
+             'how': {'en': 'The panel reads the existing employee file and makes a link to it. It keeps the older file '
+                           'in its original place.',
+                     'vi': 'Bảng đọc tệp có sẵn trong hồ sơ nhân viên rồi tạo liên kết đến tệp. Tệp cũ vẫn nằm ở vị trí '
+                           'ban đầu.'},
+             'if_changed': {'en': 'Opening the link retrieves the existing file. It does not add another upload to the '
+                                  'total above.',
+                            'vi': 'Mở liên kết sẽ lấy tệp đã có. Thao tác này không làm tăng số tệp đã tải lên bên '
+                                  'trên.'}},
+            {'key': 'profile_timeline_more',
+             'column': {'en': 'Load more', 'vi': 'Tải thêm'},
+             'derived': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/pb_people_360.py:get_timeline_page',
+             'note_kind': 'know',
+             'target': ':root .pev-drawer .pev-tl-more button',
+             'plain': {'en': 'Show the next entries in this employee’s history. The list starts with the most recent '
+                             'dated entries, so use this button when you want to look further back.',
+                       'vi': 'Bạn xem tiếp các mục trong lịch sử của nhân viên này. Những mục có ngày gần nhất nằm đầu '
+                             'danh sách. Bạn bấm nút này khi muốn xem xa hơn về trước.'},
+             'example': {'en': 'The panel has shown 100 of 125 entries. Press Load more to bring the remaining 25 into '
+                               'the list.',
+                         'vi': 'Bảng đang hiện 100 trong 125 mục. Bạn bấm Tải thêm để xem 25 mục còn lại.'},
+             'note': {'en': 'Loading more history is a reading action. It leaves the employee’s records as they were.',
+                      'vi': 'Tải thêm là thao tác để xem lịch sử. Hồ sơ nhân viên vẫn giữ nguyên.'},
+             'how': {'en': 'The panel asks for the next group after the entries it already shows. One group can contain '
+                           'up to 100 entries.',
+                     'vi': 'Bảng lấy nhóm tiếp theo sau các mục đang hiển thị. Mỗi nhóm có tối đa 100 mục.'},
+             'if_changed': {'en': 'After the last entries have loaded, the button disappears.',
+                            'vi': 'Khi đã tải hết các mục cuối cùng, nút sẽ biến mất.'}},
         ],
         # The screen's buttons (Contract, Select, Add employee, Bulk update) act
         # in the browser or open other screens; none calls a server method of
