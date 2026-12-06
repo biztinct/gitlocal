@@ -999,6 +999,8 @@ MANIFESTS['mapping'] = {
         },
         {
             'key': 'source_order', 'derived': True,
+            'target': ':root .pbcdesk-actions > .pbim-btn:first-child',
+            'info': False,
             'column': {'en': "Source order", 'vi': "Thứ tự nguồn"},
             'from': 'pb_hr_payroll_formula/models/formula_config.py:_PRIORITY_LANES',
             'values': {
@@ -1141,6 +1143,8 @@ MANIFESTS['mapping'] = {
         },
         {
             'key': 'storage', 'field': 'is_contract_component',
+            'target': 'button[role=tab]:nth-child(2)',
+            'info': False,
             'column': {'en': "Contract storage", 'vi': "Lưu trữ hợp đồng"},
             'filled_by': {
                 'en': "Chosen here or at import: keep the value on each person's "
@@ -1258,10 +1262,13 @@ MANIFESTS['mapping'] = {
 _ST = 'pb_formula_studio/static/src/xml/studio.xml'
 _SX = 'pb_formula_studio/static/src/xml/studio_experience.xml'
 _SX_JS = 'pb_formula_studio/static/src/js/studio_experience.js'
+# PLAINWORDS P1b: the Grid view draws "Formula" as a row label inside
+# data-coach="grid-canvas" (the field's anchor there).
+_GRID = 'pb_formula_studio/static/src/xml/grid_studio.xml'
 
 MANIFESTS['formula'] = {
     'model': 'hr.formula.rule',
-    'templates': [_SX, _ST, _SX_JS],
+    'templates': [_SX, _ST, _SX_JS, _GRID],
     'purpose': {
         'en': "Read and change one pay scheme's rulebook: every payslip line is a "
               "named component with a formula you can read.",
@@ -1281,6 +1288,7 @@ MANIFESTS['formula'] = {
     'fields': [
         {
             'key': 'component', 'field': 'name',
+            'target': ':root [data-coach=fs-components] .t, .g2-corner',
             'column': {'en': "Component", 'vi': "Thành phần"},
             'filled_by': {
                 'en': "Typed when the component is added, or read from the column "
@@ -1439,6 +1447,7 @@ MANIFESTS['formula'] = {
         },
         {
             'key': 'formula', 'field': 'excel_formula',
+            'target': ':root .ed-label-row > .ed-label, .ce-label-row > .ce-label',
             'column': {'en': "Formula", 'vi': "Công thức"},
             'filled_by': {
                 'en': "Written in the editor in spreadsheet style, such as "
@@ -1471,7 +1480,7 @@ MANIFESTS['formula'] = {
             },
             # Cards view only: no header in the default Table view, so no (i);
             # the card is in the Guide's Fields section.
-            'anchor': '',
+            'anchor': 'grid-canvas',
             # PLAINWORDS P2a — plain help (tone B).
             'plain': {
                 'en': "A formula is a small sum that tells the system how to work out a "
@@ -1535,7 +1544,7 @@ MANIFESTS['formula'] = {
                 'en': "Read-only. Change the formula to change it.",
                 'vi': "Chỉ xem. Hãy sửa công thức để thay đổi nó.",
             },
-            'anchor': '',
+            'anchor': 'fs-deps',
             # PLAINWORDS P2a — plain help (tone B).
             'plain': {
                 'en': "This lists every component that a formula reads. In other words, the "
@@ -1575,6 +1584,7 @@ MANIFESTS['formula'] = {
         _treatment_field('value_kind', anchor='sx-table'),
         {
             'key': 'preview', 'derived': True,
+            'target': ':root [data-coach=fs-preview] .t',
             'column': {'en': "Preview value", 'vi': "Giá trị xem trước"},
             'from': 'pb_formula_studio/models/pb_formula_studio.py:compute_preview',
             'how': {
@@ -1626,6 +1636,7 @@ MANIFESTS['formula'] = {
         },
         {
             'key': 'on_payslip', 'field': 'appears_on_payslip',
+            'target': ':root .ce-sec-h:first-child + .ce-grid2 + .ce-toggles > .ce-tog:first-child, .g2-bulkpop > .g2-bulk-f:nth-of-type(3)',
             'column': {'en': "Appears on payslip", 'vi': "Xuất hiện trên phiếu lương"},
             'filled_by': {
                 'en': "Ticked when the component is added; untick it for working "

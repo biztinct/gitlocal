@@ -46,6 +46,7 @@ MANIFESTS = {
         'fields': [
             {
                 'key': 'filings', 'derived': True,
+                'target': ':root .gov-board .pbim-h1, .gov-board .pbim-panel:not(.gov-forms) > .pbim-panel-h > .pbim-h2',
                 'column': {'en': "Government Reports", 'vi': "Báo cáo chính phủ"},
                 'from': _PY + ':_CATALOG',
                 'how': {
@@ -242,6 +243,7 @@ MANIFESTS = {
             },
             {
                 'key': 'company_line', 'derived': True,
+                'target': '.pbim-sub',
                 'column': {'en': "Statutory filings for",
                            'vi': "Hồ sơ theo luật định cho"},
                 'from': _PY + ':get_govt_reports_data',

@@ -81,7 +81,7 @@ MANIFESTS = {
                           "và thất nghiệp (BHTN).",
                 },
                 'if_changed': _READ_ONLY,
-                'anchor': 'st-rates',
+                'anchor': 'st-effective',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
                     'en': "In Vietnam the law says part of each person's pay must go into three "
@@ -296,6 +296,7 @@ MANIFESTS = {
             },
             {
                 'key': 'brackets', 'derived': True,
+                'target': ':root .sta-cols > .pbim-panel:nth-child(2) > .pbim-panel-h > .pbim-h2',
                 'column': {'en': "Tax brackets", 'vi': "Bậc thuế"},
                 'from': _PY + ':get_statutory_data',
                 'how': {
