@@ -32,6 +32,17 @@
 
    Keyboard: the (i) is a real <button>; focus returns to it on Escape. The
    card's tabs move with the arrow keys.
+
+   PLAINWORDS P1b — every field reachable where it shows. A manifest field
+   may add `labels` (other spellings its label uses on screen; `{n}` stands
+   for a number) and `target` (a selector for the element that IS the field
+   when no words match: inside the anchor, or page-wide with `:root `), and
+   `info: False` (mark the element itself — a chip, a tab, a button — with no
+   (i) inside; hover, keyboard focus and, on a touch screen, a tap on a chip
+   that is not a button open its card). Every place a field shows is marked
+   (one per card or row, at most MAX_PER_FIELD). A one-time hint by the first
+   dotted label says the labels have help ("Got it", or the first card
+   opened, ends it for good).
    ========================================================================== */
 import { T, ic, SP, esc, reduced } from "../engine/runtime";
 import { closeGlossary, glossaryOpen } from "../engine/glossary";
