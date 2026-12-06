@@ -13,6 +13,7 @@
        ==================================================================== -->
   <t t-name="pb_leave_setup.PbLeaveKinds">
     <div class="pbim pbim-page pblk" t-att-class="{ 'pblk--embedded': props.embedded }">
+      <div t-if="hasBack" class="pblk-back"><HubBackChip back="backDoor" tone="'light'"/></div>
 
       <div t-if="!state.loaded" class="pbim-busy">
         <div class="pbim-spin"/><span>Reading the kinds of leave…</span>

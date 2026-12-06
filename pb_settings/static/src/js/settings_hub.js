@@ -649,8 +649,13 @@ export class PbSettingsHub extends Component {
      *  which of them this reader may open (the left menu's rule). */
     get tiles() {
         const words = areaWords();
+        // SETTINGSFLOW P3 (SF21): with what the menu's page would hold, so the
+        // server hides a menu whose Settings page has no step for this reader
+        // (`menuProbe`, registered by workspace_settings.js: it imports this file).
+        const probe = registry.category("pb_settings_menu_probe").get("describe", null);
         return Object.entries(MENU_HOMES).filter(([key, home]) => MENU_DOORS[key] && home.present())
             .map(([key]) => ({ key, name: words[key].name, lead: words[key].lead, xmlid: MENU_DOORS[key].xmlid,
+                               menu: probe ? probe(this.env, key) : null,
                                open: () => this.openMenuSettings(key) }));
     }
 

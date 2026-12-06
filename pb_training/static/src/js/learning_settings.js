@@ -23,6 +23,7 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { PbRequiredSettings } from "@pb_training/js/required_settings";
+import { HubBackChip, hubBack, returnCrumb } from "@pb_hub/js/hub_nav";
 
 export const SETTINGS_TAB_KEY = "pb_settings_tab";
 
@@ -36,10 +37,11 @@ const TABS = [
 
 export class PbLearningSettings extends Component {
     static template = "pb_training.PbLearningSettings";
-    static components = { PbRequiredSettings };
+    static components = { PbRequiredSettings, HubBackChip };
     static props = ["*"];
 
     setup() {
+        this.backDoor = hubBack(this.props);
         this.orm = useService("orm");
         this.notif = useService("notification");
         this.tabs = TABS;
@@ -53,6 +55,12 @@ export class PbLearningSettings extends Component {
     }
 
     ic(n, s = 16) { return ic(n, s); }
+
+    // SETTINGSFLOW P3 (SF20): opened from a menu's Settings page, the way back names that page.
+    get hasBack() {
+        const door = this.backDoor;
+        return Boolean(door) && (!door.fromStack || Boolean(returnCrumb(this.env.config?.breadcrumbs, door)));
+    }
 
     async load() {
         this.state.failed = false;

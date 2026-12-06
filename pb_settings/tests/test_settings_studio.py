@@ -10,7 +10,10 @@ import json
 import os
 import re
 
+from unittest.mock import patch
+
 from odoo.modules.module import get_module_path
+from odoo.tools import config
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo.addons.pb_settings.models import step_facts as facts_module
@@ -144,7 +147,8 @@ class TestStepFacts(TransactionCase):
             for row in rows:
                 self.assertIsInstance(row['label'], str, ref)
                 self.assertTrue(row['value'] is False or isinstance(row['value'], str), (ref, row))
-                self.assertIn(row.get('tone', ''), ('', 'warn'), ref)
+                # P3 (SF-R12): "off" = neutral, e.g. no mail server on this database
+                self.assertIn(row.get('tone', ''), ('', 'warn', 'off'), ref)
         # Only Outgoing email may warn in P2.
         warned = {ref for ref, rows in answer['facts'].items() if any(r.get('tone') for r in rows)}
         self.assertLessEqual(warned, {'email'})
@@ -154,7 +158,9 @@ class TestStepFacts(TransactionCase):
                          'a basic internal user must not be told how the company sends email')
         self.env['mail.mail'].create({'subject': 'SF P2 T3', 'body_html': '<p>x</p>',
                                       'email_to': 'nobody@example.invalid', 'state': 'exception'})
-        rows = self._facts(self.admin, ['email'])['facts']['email']
+        # P3 (SF-R12): failures warn only where the database HAS an outgoing server.
+        with patch.dict(config.options, {'smtp_server': 'smtp.example.invalid'}):
+            rows = self._facts(self.admin, ['email'])['facts']['email']
         warn = [r for r in rows if r.get('tone') == 'warn']
         self.assertEqual(len(warn), 1, rows)
         self.assertIn('failed this week', warn[0]['value'])

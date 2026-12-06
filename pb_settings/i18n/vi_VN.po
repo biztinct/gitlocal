@@ -2638,3 +2638,474 @@ msgstr "Menu này chưa có cấu hình quyền truy cập."
 #: code:addons/pb_settings/static/src/js/native_settings.js:0
 msgid "Would you like to save your changes?"
 msgstr "Bạn có muốn lưu thay đổi không?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s changed"
+msgstr "Đã đổi %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "0 = off"
+msgstr "0 = tắt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "A limit you typed."
+msgstr "Mức bạn tự nhập."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "A pay run cannot start while any week waits."
+msgstr "Không thể bắt đầu đợt lương khi còn tuần chờ duyệt."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "Add an email address to your user first."
+msgstr "Hãy thêm địa chỉ email cho tài khoản của bạn trước."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Anyone in HR can pick it up"
+msgstr "Bất kỳ ai trong Nhân sự đều có thể nhận"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Approved weeks only"
+msgstr "Chỉ tuần đã duyệt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Big changes only."
+msgstr "Chỉ thay đổi lớn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Book Friday off for me"
+msgstr "Đặt nghỉ thứ Sáu cho tôi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Booked and sent to your manager."
+msgstr "Đã đặt và gửi cho quản lý của bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Both off"
+msgstr "Cả hai đều tắt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Buttons staff see on their own page"
+msgstr "Các nút nhân viên thấy trên trang của mình"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Catches most unusual changes."
+msgstr "Bắt được hầu hết thay đổi bất thường."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Catches small changes. More payslips to check."
+msgstr "Bắt cả thay đổi nhỏ. Nhiều phiếu lương phải xem hơn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Change"
+msgstr "Đổi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Changed back"
+msgstr "Đã đổi lại"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Clock in and out"
+msgstr "Chấm công vào và ra"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Could not send: %s. Open the server settings to fix it."
+msgstr "Không gửi được: %s. Mở cài đặt máy chủ để sửa."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Draft work after the person taps Do it."
+msgstr "Soạn sẵn việc sau khi người dùng bấm Làm đi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Emails come from"
+msgstr "Email gửi từ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Every recorded hour"
+msgstr "Mọi giờ đã ghi nhận"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Example"
+msgstr "Ví dụ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "For prepare requests only. Decisions need typing."
+msgstr "Chỉ cho yêu cầu chuẩn bị. Quyết định phải gõ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "From"
+msgstr "Từ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "From phone or computer"
+msgstr "Từ điện thoại hoặc máy tính"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Goes to %s"
+msgstr "Chuyển đến %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "HR team queue"
+msgstr "Hàng chờ của Nhân sự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Here is how many days you have left. Book it from Time."
+msgstr "Đây là số ngày bạn còn lại. Đặt nghỉ ở mục Thời gian."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Hours against projects each week"
+msgstr "Giờ làm cho từng dự án mỗi tuần"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Hours, days and overtime from approved weeks."
+msgstr "Giờ, ngày công và tăng ca từ các tuần đã duyệt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "I have prepared the request. Send it?"
+msgstr "Tôi đã chuẩn bị yêu cầu. Gửi chứ?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "It can finish tasks without a second check."
+msgstr "PayAI có thể hoàn tất việc mà không cần kiểm tra lần hai."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Let PayAI decide for people?"
+msgstr "Cho PayAI quyết định thay mọi người?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Mark a payslip when take-home pay moves more than"
+msgstr "Gắn cờ phiếu lương khi thực nhận thay đổi hơn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "More options"
+msgstr "Thêm tùy chọn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "New questions go to"
+msgstr "Câu hỏi mới chuyển đến"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Nobody called \"%s\" here."
+msgstr "Không có ai tên \"%s\" ở đây."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Not saved. Try again."
+msgstr "Chưa lưu. Hãy thử lại."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Not set up here"
+msgstr "Chưa thiết lập ở đây"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "One named person"
+msgstr "Một người cụ thể"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Only very large changes."
+msgstr "Chỉ thay đổi rất lớn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Only zero pay and holds are marked."
+msgstr "Chỉ gắn cờ lương bằng không và lương bị giữ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Open screens and show figures. Changes nothing."
+msgstr "Mở màn hình và cho xem số liệu. Không thay đổi gì."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Other…"
+msgstr "Khác…"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Pay reads every recorded hour"
+msgstr "Lương đọc mọi giờ đã ghi nhận"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "PayAI will only answer questions."
+msgstr "PayAI chỉ trả lời câu hỏi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Payslips marked Need review"
+msgstr "Phiếu lương được gắn Cần xem lại"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Pick a person, or choose the HR team queue"
+msgstr "Chọn một người, hoặc chọn hàng chờ của Nhân sự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Record an approver's decision once they type it."
+msgstr "Ghi lại quyết định của người duyệt khi họ gõ xác nhận."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Record project time"
+msgstr "Ghi giờ theo dự án"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Saved"
+msgstr "Đã lưu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Send a test email to me"
+msgstr "Gửi email thử cho tôi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Sending…"
+msgstr "Đang gửi…"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Sent to %s. Check your inbox."
+msgstr "Đã gửi đến %s. Hãy kiểm tra hộp thư."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Spoken \"go ahead\" counts"
+msgstr "Câu nói \"tiến hành đi\" được tính"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Staff see neither button"
+msgstr "Nhân viên không thấy nút nào"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Stop a pay run while weeks wait"
+msgstr "Dừng đợt lương khi còn tuần chờ duyệt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Stop pay runs until weeks are approved?"
+msgstr "Dừng các đợt lương cho đến khi tuần được duyệt?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Subject: Test email from %s"
+msgstr "Tiêu đề: Email thử từ %s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "Test email from %(company)s"
+msgstr "Email thử từ %(company)s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "The HR team queue"
+msgstr "Hàng chờ của Nhân sự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "They get every new question first"
+msgstr "Họ nhận mọi câu hỏi mới trước tiên"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "This is a test from %(company)s. Your email settings work."
+msgstr "Đây là email thử từ %(company)s. Cài đặt email của bạn hoạt động."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Turn on"
+msgstr "Bật"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Type a name"
+msgstr "Gõ một cái tên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Type a whole number, 0 or more."
+msgstr "Gõ một số nguyên, từ 0 trở lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Unapproved weeks are left out of pay"
+msgstr "Tuần chưa duyệt không được tính vào lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "When is my contract renewed?"
+msgstr "Khi nào hợp đồng của tôi được gia hạn?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Your own: %s"
+msgstr "Mức riêng: %s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "no mail server is set up here"
+msgstr "chưa có máy chủ email nào ở đây"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "the HR team queue"
+msgstr "hàng chờ của Nhân sự"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server did not answer"
+msgstr "máy chủ email không phản hồi"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "the mail server did not take the email"
+msgstr "máy chủ email không nhận email"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server refused the sender address"
+msgstr "máy chủ email từ chối địa chỉ người gửi"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server refused the sign-in"
+msgstr "máy chủ email từ chối đăng nhập"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server refused your address"
+msgstr "máy chủ email từ chối địa chỉ của bạn"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "there is no sender address"
+msgstr "chưa có địa chỉ người gửi"

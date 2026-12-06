@@ -3339,3 +3339,9 @@ msgstr "Sebuah posisi sudah terisi"
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 msgid "When everybody a role asked for has joined."
 msgstr "Saat semua orang yang dibutuhkan sebuah posisi sudah bergabung."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "← Calendar settings"
+msgstr "← Pengaturan Kalender"

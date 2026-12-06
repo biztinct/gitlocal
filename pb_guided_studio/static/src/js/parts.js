@@ -7,6 +7,13 @@ export class GsChoiceTiles extends Component {
     static template = "pb_guided_studio.Choices";
     static props = ["options","value","onChange","usual?","disabled?"];
 }
+/** SETTINGSFLOW P3 — one on/off row: a title, an optional one-line meaning and a real switch
+ *  (role="switch"). New part: nothing else in the shell uses it, so no other screen changes. */
+export class GsSwitchRow extends Component {
+    static template = "pb_guided_studio.SwitchRow";
+    static props = ["label","value","onChange","line?","disabled?","saved?"];
+    icon = gsIcon;
+}
 export class GsBigNumber extends Component {
     static template = "pb_guided_studio.BigNumber";
     static props = ["label","value","suffix","onChange","disabled?","step?","error?"];

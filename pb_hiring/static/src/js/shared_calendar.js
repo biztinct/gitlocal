@@ -8,6 +8,7 @@ import { patch } from "@web/core/utils/patch";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { HubShell } from "@pb_hub/js/hub_shell";
+import { HubBackChip, hubBack, openHub, returnCrumb } from "@pb_hub/js/hub_nav";
 import { SETTINGS_CATEGORIES } from "@pb_settings/js/settings_hub";
 import { COMP_GATE } from "@pb_comp_ben/js/comp_ben_palette";
 import { PbPaycalBoard } from "@pb_comp_ben/js/paycal_board";
@@ -290,8 +291,12 @@ export class CalendarHub extends Component {
 registry.category("actions").add("pb_shared_calendar", CalendarHub);
 class CalendarAdmin extends Component {
     static template = "pb_hiring.CalendarAdmin"; static props = { "*": true };
+    static components = { HubBackChip };
     setup() {
         this.orm = useService("orm"); this.actions = useService("action");
+        // SETTINGSFLOW P3 (SF20): the way back names the page this was opened from
+        // (Calendar › Settings since P1), as every other screen opened from Settings does.
+        this.backDoor = hubBack(this.props);
         this.state = useState({ providers: [], error: "", loading: true });
         onWillStart(() => this.load());
     }
@@ -314,7 +319,12 @@ class CalendarAdmin extends Component {
         } catch (e) { p.error = e.data?.message || _t("Could not save. Please try again."); }
         finally { p.busy = false; }
     }
-    back() { return this.actions.doAction("pb_settings.action_pb_settings_hub", { additionalContext: { pb_lens: "integrations" } }); }
+    get hasBack() {
+        const door = this.backDoor;
+        return !door.fromStack || Boolean(returnCrumb(this.env.config?.breadcrumbs, door));
+    }
+    /** Opened with no way back (a direct link): Calendar › Settings, its home since P1. */
+    back() { return openHub(this.actions, { tag: "pb_shared_calendar", lens: "workspace_settings" }); }
 
 }
 registry.category("actions").add("pb_calendar_admin", CalendarAdmin);

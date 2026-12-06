@@ -35,7 +35,8 @@
 </t>
 <t t-name="pb_hiring.CalendarAdmin">
   <div class="pbcal pbim pbcal-admin">
-    <button class="pbim-btn pbcal-back" t-on-click="back">← Settings</button>
+    <div t-if="hasBack" class="pbcal-back"><HubBackChip back="backDoor" tone="'light'"/></div>
+    <button t-else="" class="pbim-btn pbcal-back" t-on-click="back">← Calendar settings</button>
     <h1>Calendar providers</h1>
     <p class="pbcal-muted">Set up Google and Microsoft for your organisation. Each person signs in to their own account from Calendar → Connect.</p>
     <p t-if="state.loading" role="status">Loading providers…</p>

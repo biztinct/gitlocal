@@ -10,6 +10,8 @@
 // ===========================================================================
 
 .pbim.pblk {
+    // SETTINGSFLOW P3 (SF20): the way back to the page this was opened from
+    .pblk-back { max-width: 1240px; margin: 0 auto 10px; }
     // ---------------------------------------------------------------- header
     .pblk-head {
         display: flex; align-items: flex-start; justify-content: space-between;

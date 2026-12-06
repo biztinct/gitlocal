@@ -37,7 +37,15 @@ class HrPayslipRun(models.Model):
 
     @api.model
     def pb_review_change_pct(self):
-        """The threshold in percent; 0 switches the change flag off."""
+        """The threshold in percent; 0 switches the change flag off.
+
+        SETTINGSFLOW P3: `pb_review_pct` in the context answers instead of the
+        saved value, so Settings › Pay run review can show what a limit WOULD
+        mark without saving it (it asks once with 0). Reading only.
+        """
+        asked = self.env.context.get('pb_review_pct')
+        if isinstance(asked, (int, float)) and not isinstance(asked, bool) and asked >= 0:
+            return float(asked)
         raw = self.env['ir.config_parameter'].sudo().get_param(
             CHANGE_PARAM, str(DEFAULT_CHANGE_PCT))
         try:

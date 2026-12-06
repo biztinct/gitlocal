@@ -22,6 +22,7 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { useFilterKit, pbfIcon } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
+import { HubBackChip, hubBack, returnCrumb } from "@pb_hub/js/hub_nav";
 
 const PAGE = 60;
 const GLANCE_FILTERS = {
@@ -54,13 +55,19 @@ function blankKind(board) {
 
 export class PbLeaveKinds extends Component {
     static template = "pb_leave_setup.PbLeaveKinds";
-    static components = { PbFilterLayout };
+    static components = { PbFilterLayout, HubBackChip };
     static props = ["*"];
+    // SETTINGSFLOW P3 (SF20): opened from a menu's Settings page, the way back names that page.
+    get hasBack() {
+        const door = this.backDoor;
+        return !this.props.embedded && Boolean(door) && (!door.fromStack || Boolean(returnCrumb(this.env.config?.breadcrumbs, door)));
+    }
 
     get stepsLabel() { return _t("Where every kind of leave is"); }
     get searchLabel() { return _t("Find a kind of leave…"); }
 
     setup() {
+        this.backDoor = hubBack(this.props);
         this.action = useService("action");
         this.orm = useService("orm");
         this.notif = useService("notification");

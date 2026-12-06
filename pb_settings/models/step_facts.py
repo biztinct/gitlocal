@@ -17,7 +17,9 @@ The rules (ledger SF-R8), each of them deliberate:
     (`KeyError` from `self.env[model]`); a field this database does not have is
     skipped; nothing is guessed. An unknown ref is ignored.
   * **Amber only where the system already records a failure.** In P2 that is one
-    thing: outgoing emails that failed in the last seven days.
+    thing: outgoing emails that failed in the last seven days — and, since P3
+    (SF-R12), only on a database that HAS an outgoing server. A row may also be
+    `tone: "off"`: neutral, not working and not failing (no server at all).
   * **Never raises to the client.** One provider failing costs that step its
     facts and nothing else (each runs in its own savepoint).
 
@@ -28,14 +30,19 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, MissingError
+from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.tools.misc import format_date, formatLang
+
+from .native_sections import INLINE_SECTIONS
 
 _logger = logging.getLogger(__name__)
 
 #: A bound on lists the caller controls.
 _MAX_REFS = 80
 _MAX_HUBS = 20
+
+#: SETTINGSFLOW P3 (SF21): the lens probes `_lens_open` may ask, by name.
+_LENS_PROBES = {('pb.report.builder', 'can_open')}
 
 #: The only warning P2 shows: failed outgoing emails within this many days.
 FAILED_MAIL_DAYS = 7
@@ -50,8 +57,14 @@ class PbSettingsStepFacts(models.AbstractModel):
 
     # ------------------------------------------------------------ the call
     @api.model
-    def step_facts(self, refs=None, hubs=None):
-        """`{"facts": {ref: [{label, value, tone?}]}, "hubs": {xmlid: bool}}`."""
+    def step_facts(self, refs=None, hubs=None, menus=None, sections=None):
+        """`{"facts": {ref: [{label, value, tone?}]}, "hubs": {xmlid: bool}}`.
+
+        SETTINGSFLOW P3: with `menus` (see `_menus_with_steps`) a menu counts
+        as open only when its Settings page also has a step for this reader;
+        with `sections` the answer carries `"values": {section: {field: value}}`
+        for the inline steps (`res.config.settings.pb_read_section`, platform
+        administrators only — anybody else simply gets no values)."""
         facts = {}
         for ref in (refs or [])[:_MAX_REFS]:
             if not isinstance(ref, str):
@@ -70,7 +83,141 @@ class PbSettingsStepFacts(models.AbstractModel):
             rows = [row for row in (rows or []) if row]
             if rows:
                 facts[ref] = rows
-        return {'facts': facts, 'hubs': self._hubs_open(hubs)}
+        open_hubs = self._hubs_open(hubs)
+        if menus:
+            with_steps = self._menus_with_steps(menus)
+            open_hubs = {xmlid: ok and with_steps.get(xmlid, True) for xmlid, ok in open_hubs.items()}
+        return {'facts': facts, 'hubs': open_hubs, 'values': self._section_values(sections)}
+
+    def _section_values(self, sections):
+        values = {}
+        if not sections or not isinstance(sections, (list, tuple)):
+            return values
+        if not self.env.user.has_group('base.group_system'):
+            return values
+        Settings = self.env['res.config.settings']
+        for section in sections[:len(INLINE_SECTIONS)]:
+            if not isinstance(section, str) or section not in INLINE_SECTIONS:
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    values[section] = Settings.pb_read_section(section)
+            except _SKIP + (ValidationError,):
+                continue
+            except Exception:                               # noqa: BLE001
+                _logger.info('pb_settings: no values for %s', section, exc_info=True)
+        return values
+
+    # ------------------------------------------------------------ SETTINGSFLOW P3
+    @api.model
+    def review_preview(self):
+        """What each Pay run review limit would mark on the latest pay run.
+
+        `{"run": name, "always": n, "changes": [abs % …]}` or `{}` when the
+        reader can see no pay run with payslips (or the review module is not
+        here). Read with `pb_review_flags` itself — the function both review
+        screens count with — asked ONCE with the change limit set to zero
+        (`pb_review_pct` in the context), so:
+
+          * `always` = payslips it marks whatever the limit (zero pay, on hold);
+          * `changes` = every other payslip's take-home change on the previous
+            one, in percent.
+
+        For a limit L the screen shows `always + count(change > L)` (L = 0 is
+        Off: `always` only) — exactly what `pb_review_flags` would mark at L.
+        Under the reader's own rights: a run they cannot read is not found.
+        """
+        Run = self.env['hr.payslip.run'] if 'hr.payslip.run' in self.env else None
+        if Run is None or not hasattr(Run, 'pb_review_flags'):
+            return {}
+        try:
+            run = Run.search([('slip_ids', '!=', False)], order='date_end desc, id desc', limit=1)
+            if not run:
+                return {}
+            flags = run.with_context(pb_review_pct=0).pb_review_flags()
+        except _SKIP:
+            return {}
+        always = sum(1 for row in flags.values() if row.get('flag'))
+        changes = sorted(round(abs(row['change_pct']), 2) for row in flags.values()
+                         if not row.get('flag') and row.get('change_pct') is not None)
+        return {'run': run.name or '', 'always': always, 'changes': changes}
+
+    def _menus_with_steps(self, menus):
+        """SETTINGSFLOW P3 (SF21) — `{xmlid: bool}`: does this menu's own
+        Settings page have at least one step for this reader?
+
+        `menus` is what the main page already knows about each menu, built from
+        the same lists the menu page itself reads (`workspace_settings.js`):
+
+            {xmlid: {"cats": [<resolve_gates payload>], "present": [xmlids],
+                     "shortcuts": [{"xmlid", "groups"}], "lens": bool}}
+
+        The menu page keeps a category card when `resolve_gates` allows it and
+        its action / view resolves; a shortcut when its action resolves and the
+        reader holds one of its groups; a lens card when the hub has the lens.
+        The same three checks, in one call, here.
+        """
+        out = {}
+        if not isinstance(menus, dict):
+            return out
+        items = [(xmlid, spec) for xmlid, spec in list(menus.items())[:_MAX_HUBS]
+                 if isinstance(xmlid, str) and isinstance(spec, dict)]
+        cats = [cat for _xmlid, spec in items for cat in (spec.get('cats') or []) if isinstance(cat, dict)]
+        probes = [x for _xmlid, spec in items for x in (spec.get('present') or []) if isinstance(x, str)]
+        probes += [s.get('xmlid') for _xmlid, spec in items for s in (spec.get('shortcuts') or [])
+                   if isinstance(s, dict) and isinstance(s.get('xmlid'), str)]
+        gates = self.resolve_gates(cats) if cats else {'categories': {}, 'cards': {}}
+        present = self.resolve_actions(probes) if probes else {}
+        for xmlid, spec in items:
+            ok = self._lens_open(spec.get('lens'))
+            for cat in spec.get('cats') or []:
+                if ok or not isinstance(cat, dict) or not gates['categories'].get(cat.get('key')):
+                    continue
+                for card in cat.get('cards') or []:
+                    if not isinstance(card, dict):
+                        continue
+                    needs = card.get('needs') or []
+                    if (gates['cards'].get('%s:%s' % (cat.get('key'), card.get('id')))
+                            and (not needs or any(present.get(x) for x in needs))):
+                        ok = True
+                        break
+            for shortcut in spec.get('shortcuts') or []:
+                if ok or not isinstance(shortcut, dict):
+                    continue
+                if present.get(shortcut.get('xmlid')) and self._holds_any(shortcut.get('groups')):
+                    ok = True
+            out[xmlid] = ok
+        return out
+
+    def _holds_any(self, groups):
+        """The menu page's own rule for a shortcut or a lens (`resolveLensAccess`):
+        no groups named = everybody; else any one held. A group this database
+        does not have is not held (the browser's `user.hasGroup` answers no)."""
+        names = [g for g in (groups or []) if isinstance(g, str) and '.' in g]
+        if not names:
+            return True
+        return any(self.env.ref(g, raise_if_not_found=False) and self.env.user.has_group(g) for g in names)
+
+    def _lens_open(self, lens):
+        """A menu's lens card (Calendar's Personal connections, Insights' Report
+        definitions): `True`/`False` as the page decided it, or `{groups, probe}`.
+        Only the probes listed in `_LENS_PROBES` are asked; any other probe is
+        not asked and does not hide the lens (the menu page asks it itself)."""
+        if not isinstance(lens, dict):
+            return bool(lens)
+        if not self._holds_any(lens.get('groups')):
+            return False
+        probe = lens.get('probe')
+        if not isinstance(probe, dict):
+            return True
+        key = (probe.get('model'), probe.get('method'))
+        if key not in _LENS_PROBES or key[0] not in self.env:
+            return True
+        try:
+            with self.env.cr.savepoint():
+                return bool(getattr(self.env[key[0]], key[1])())
+        except _SKIP:
+            return False
 
     # ------------------------------------------------------------ the menus
     def _hubs_open(self, xmlids):
@@ -237,8 +384,15 @@ class PbSettingsStepFacts(models.AbstractModel):
         # anybody else gets an AccessError here and the step shows no facts.
         server = company.pb_outgoing_mail_server_id
         own = server and server.active
-        rows = [self._row(self.env._('Sends with'),
-                          (server.from_filter or server.name) if own else self.env._("Payobook's mail"))]
+        # SETTINGSFLOW P3 (SF-R12): no outgoing server on this database at all
+        # = silent on purpose (owner 2026-11-11). Neutral, never amber, and not
+        # counted on At a glance (tone "off").
+        if not own and not self.email_has_server():
+            return [self._row(self.env._('Sends with'), self.env._('Not set up here'), 'off')]
+        rows = [self._row(self.env._('Sends with'), server.name if own else self.env._("Payobook's mail")),
+                dict(self._row(self.env._('Emails come from'),
+                               server.from_filter if own else self.env['ir.mail_server']._get_default_from_address()),
+                     key='from')]
         since = fields.Datetime.now() - timedelta(days=FAILED_MAIL_DAYS)
         failed = self.env['mail.mail'].search_count([('state', '=', 'exception'), ('create_date', '>=', since)])
         if failed:

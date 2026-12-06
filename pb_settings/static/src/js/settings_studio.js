@@ -16,14 +16,21 @@
  *     the plain meaning is the QUESTION;
  *   * every fact is read on the server under the reader's own rights, once per
  *     page (`pb.settings.step_facts`), and left out when it cannot be read;
- *   * nothing is answered here: every step opens its own screen (P3 brings
- *     inline answers).
+ *   * P3: a few small settings are answered right on their step
+ *     (`settings_inline.js`, ledger SF-R11); every other step opens its own
+ *     screen. An inline step keeps its Open button as "More options".
  */
 import { Component, onMounted, useEffect, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { gsIcon } from "@pb_guided_studio/js/icons";
+import { INLINE, SettingsInline, factsHidden, inlineSummary } from "./settings_inline";
+
+/** A saved value as `pb_save_section` takes it back (a person -> their id). */
+function plain(value) {
+    return value && typeof value === "object" ? value.id || false : value;
+}
 
 /** One step's words: the question, ONE lead line, and where it shows. */
 function W(q, lead, used = []) { return { q, lead, used }; }
@@ -260,7 +267,7 @@ export function makeStep(raw) {
 
 export class SettingsStudio extends Component {
     static template = "pb_settings.SettingsStudio";
-    static components = { GuidedStudio };
+    static components = { GuidedStudio, SettingsInline };
     static props = {
         mode: String,                          // "main" | "menu"
         steps: Array,                          // makeStep(...) results, in rail order
@@ -282,7 +289,9 @@ export class SettingsStudio extends Component {
     setup() {
         this.orm = useService("orm");
         this.icon = gsIcon;
-        this.state = useState({ query: "", facts: null, hubs: null });
+        // P3: `values` = {section: {field: value}} of the inline steps (pb_read_section),
+        // `saved` = the control that just saved, `errors` = {ref: the server's message}.
+        this.state = useState({ query: "", facts: null, hubs: null, values: {}, saved: null, errors: {} });
         this.studio = useGuidedStudio({
             steps: this.props.steps,
             status: (key) => this.status(key),
@@ -316,22 +325,98 @@ export class SettingsStudio extends Component {
     // ------------------------------------------------------------ facts
     async loadFacts() {
         const refs = this.props.steps.map((s) => s.ref).filter(Boolean);
-        const hubs = (this.props.tiles || []).map((t) => t.xmlid);
+        const tiles = this.props.tiles || [];
+        const hubs = tiles.map((t) => t.xmlid);
+        // SF21: what each menu's Settings page would hold, so a menu with no step
+        // for this reader gets no tile (answered in the same call).
+        const menus = Object.fromEntries(tiles.filter((t) => t.menu).map((t) => [t.xmlid, t.menu]));
+        const sections = this.inlineSections(this.props.steps);
         try {
-            const answer = await this.orm.call("pb.settings", "step_facts", [refs], { hubs });
+            const answer = await this.orm.call("pb.settings", "step_facts", [refs], { hubs, menus, sections });
             this.state.facts = answer.facts || {};
             this.state.hubs = answer.hubs || {};
+            this.state.values = answer.values || {};
         } catch (error) {
             // A page without facts still works: question, lead and Open.
             console.warn("pb_settings: no live facts", error);
             this.state.facts = {};
             this.state.hubs = {};
+            this.state.values = {};
+        }
+    }
+
+    // ------------------------------------------------------------ P3: inline steps
+    inlineSections(steps) {
+        return [...new Set(steps.map((s) => INLINE[s.ref]?.section).filter(Boolean))];
+    }
+    /** The step's inline spec, or null: an inline step whose values could not be
+     *  read (not an administrator, or the module is not here) stays a P2 step. */
+    inline(step) {
+        const spec = step && INLINE[step.ref];
+        if (!spec) return null;
+        if (!spec.section || this.loading) return spec;
+        return this.state.values[spec.section] ? spec : null;
+    }
+    valuesOf(step) {
+        const spec = INLINE[step.ref];
+        return (spec && spec.section && this.state.values[spec.section]) || null;
+    }
+    showFacts(step) { return !factsHidden(this.inline(step)); }
+    savedField(step) { return this.state.saved && this.state.saved.ref === step.ref ? this.state.saved.field : null; }
+
+    /** One inline change: saved the moment it is pressed (pb_save_section),
+     *  shown at once, put back if the server refuses, then read back with the
+     *  step's facts. A toast offers Undo, which saves the previous value back. */
+    async save(step, changes, field, display = null, undo = false) {
+        const spec = INLINE[step.ref];
+        if (!spec || !spec.section) return false;
+        const section = spec.section;
+        const before = { ...(this.state.values[section] || {}) };
+        const previous = Object.fromEntries(Object.keys(changes).map((k) => [k, plain(before[k])]));
+        const shownBefore = Object.fromEntries(Object.keys(changes).map((k) => [k, before[k]]));
+        // `display` = how a changed value reads on screen (a person as {id, display_name}).
+        this.state.values[section] = { ...before, ...changes, ...(display || {}) };
+        delete this.state.errors[step.ref];
+        try {
+            await this.orm.call("res.config.settings", "pb_save_section", [section, changes]);
+        } catch (error) {
+            this.state.values[section] = before;
+            this.state.errors[step.ref] = (error && error.data && error.data.message) || _t("Not saved. Try again.");
+            return false;
+        }
+        this.state.saved = { ref: step.ref, field };
+        this.studio.later("inline-saved", 2600, () => { this.state.saved = null; });
+        if (undo) {
+            this.studio.toast(_t("Changed back"), { kind: "ok" });
+        } else {
+            this.studio.toast(_t("%s changed", step.title), { kind: "ok",
+                action: { label: _t("Undo"), icon: "undo", run: () => this.save(step, previous, field, shownBefore, true) } });
+        }
+        await this.refreshStep(step);
+        return true;
+    }
+
+    /** The step's facts and values, read again after a save (one call). */
+    async refreshStep(step) {
+        const spec = INLINE[step.ref];
+        try {
+            await this.studio.ask("refresh:" + step.ref, (...a) => this.orm.call(...a),
+                ["pb.settings", "step_facts", [[step.ref]], { sections: spec && spec.section ? [spec.section] : [] }],
+                (answer) => {
+                    const rows = (answer.facts || {})[step.ref];
+                    if (rows) this.state.facts[step.ref] = rows; else delete this.state.facts[step.ref];
+                    Object.assign(this.state.values, answer.values || {});
+                });
+        } catch (error) {
+            console.warn("pb_settings: could not read the step again", error);
         }
     }
 
     get loading() { return this.state.facts === null; }
     rows(step) { return (this.state.facts && this.state.facts[step.ref]) || []; }
     warnRow(step) { return this.rows(step).find((r) => r.tone === "warn") || null; }
+    /** A neutral step (P3, SF-R12): not working, not failing — e.g. no mail server here. */
+    offRow(step) { return this.rows(step).find((r) => r.tone === "off") || null; }
     value(row) { return row.value || _t("Not set"); }
 
     status(key) {
@@ -344,6 +429,8 @@ export class SettingsStudio extends Component {
         }
         const warn = this.warnRow(step);
         if (warn) return { state: "warn", text: warn.value };
+        const values = this.inline(step) && this.valuesOf(step);
+        if (values) return { state: "idle", text: inlineSummary(INLINE[step.ref], values) };
         const first = this.rows(step)[0];
         if (first) return { state: "idle", text: _t("%(label)s: %(value)s", { label: first.label, value: this.value(first) }) };
         return { state: "idle", text: step.lead };
@@ -381,7 +468,7 @@ export class SettingsStudio extends Component {
     get sideLabel() { return this.props.mode === "main" ? _t("Workspace") : _t("This area"); }
 
     lock(card) { return this.props.cardLock ? this.props.cardLock(card.card) : ""; }
-    openLabel(card) { return _t("Open %s", card.label); }
+    openLabel(card) { return this.inline(this.current) ? _t("More options") : _t("Open %s", card.label); }
     open(card) { return this.props.openCard(card.card, this.current); }
     jump(step) {
         this.state.query = "";
@@ -396,8 +483,10 @@ export class SettingsStudio extends Component {
     }
     get glanceNumbers() {
         const warn = this.warnSteps.length;
+        // A neutral step (no mail server here, SF-R12) is neither working nor failing.
+        const off = this.settingSteps.filter((s) => !this.warnRow(s) && this.offRow(s)).length;
         return [
-            { key: "ok", value: this.loading ? "" : String(this.settingSteps.length - warn), label: _t("settings working") },
+            { key: "ok", value: this.loading ? "" : String(this.settingSteps.length - warn - off), label: _t("settings working") },
             { key: "warn", value: this.loading ? "" : String(warn), label: _t("need attention"), tone: warn ? "warn" : "" },
             { key: "menus", value: this.state.hubs === null ? "" : String(this.tiles.length), label: _t("menus with their own Settings") },
         ];

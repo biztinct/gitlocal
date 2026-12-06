@@ -86,6 +86,51 @@
     .pbsf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .pbsf-chips > span { padding: 3px 10px; border-radius: 99px; background: #383261; color: #ECEAF6; font-size: 12px; }
 
+    // ------------------------------------------------ P3: a setting answered on its step
+    .pbsf-inline { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .pbsf-inline--attendance, .pbsf-inline--ess, .pbsf-inline--payai { gap: 0; padding-top: 10px; padding-bottom: 6px; }
+    .pbsf-inline-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+    .pbsf-inline-h .pbgs-lab { overflow-wrap: anywhere; }
+    .pbsf-saved { display: inline-flex; align-items: center; gap: 4px; color: var(--pbgs-ok); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .pbsf-inline-err { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; padding: 9px 12px; border-radius: 10px;
+                       background: var(--pbgs-err-soft); color: var(--pbgs-err); font-size: 13px; overflow-wrap: anywhere; }
+    .pbsf-inline-err > svg { flex: none; margin-top: 2px; }
+    .pbsf-other { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 13px; color: var(--pbgs-muted); }
+    .pbsf-other input { width: 84px; padding: 6px 10px; border: 1px solid var(--pbgs-line); border-radius: 9px; background: var(--pbgs-card); color: var(--pbgs-ink); }
+    .pbsf-other input:focus { border-color: var(--pbgs-p); outline: 0; box-shadow: 0 0 0 3px var(--pbgs-p-soft); }
+    .pbsf-other > b { color: var(--pbgs-ink); font-weight: 600; }
+    .pbsf-other > small { color: var(--pbgs-faint); }
+    .pbsf-other.is-bad input { border-color: var(--pbgs-err); }
+    .pbsf-other.is-bad > small { color: var(--pbgs-err); }
+    .pbsf-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pbsf-person > img, .pbsf-person-b > img { border-radius: 50%; flex: none; object-fit: cover; }
+    .pbsf-person > b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .pbsf-picker { display: flex; flex-direction: column; gap: 8px; }
+    .pbsf-pick-hint { margin: 0; color: var(--pbgs-muted); font-size: 13px; overflow-wrap: anywhere; }
+    .pbsf-people { display: flex; flex-direction: column; gap: 2px; }
+    .pbsf-person-b { display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: transparent;
+                     border-radius: 9px; padding: 6px 8px; color: var(--pbgs-ink); min-width: 0; }
+    .pbsf-person-b > span { overflow-wrap: anywhere; min-width: 0; }
+    .pbsf-person-b:hover, .pbsf-person-b[aria-selected="true"] { background: var(--pbgs-p-soft); }
+    .pbsf-test { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .pbsf-test-out { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+    .pbsf-test-out > svg { flex: none; margin-top: 2px; }
+    .pbsf-test-out.is-ok { color: var(--pbgs-ok); }
+    .pbsf-test-out.is-bad { color: var(--pbgs-warn); }
+    // the right column's picture (inside the dark "Where this shows" card)
+    .pbsf-pv { background: #383261; border-radius: 10px; padding: 12px; display: flex; gap: 8px; color: #ECEAF6; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+    .pbsf-pv--col { flex-direction: column; gap: 4px; }
+    .pbsf-pv b { color: #fff; }
+    .pbsf-pv small { color: #C9C3EA; font-size: 12px; }
+    .pbsf-pv .pbgs-lab { color: #C9C3EA; }
+    .pbsf-pv-faint { opacity: .8; }
+    .pbsf-pv-big { font: 800 26px/1.1 var(--pbgs-display); color: #fff; font-variant-numeric: tabular-nums; }
+    .pbsf-pv-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbsf-pv-chip { padding: 3px 10px; border-radius: 99px; background: var(--pbgs-p); color: #fff; font-size: 12px; }
+    .pbsf-pv-chip.is-off { background: transparent; color: #9C95C6; border: 1px dashed #6E66A3; text-decoration: line-through; }
+    .pbsf-pv-q { align-self: flex-end; max-width: 90%; background: var(--pbgs-p); color: #fff; padding: 6px 10px; border-radius: 12px 12px 3px 12px; }
+    .pbsf-pv-a { align-self: flex-start; max-width: 90%; background: #fff; color: var(--pbgs-ink); padding: 6px 10px; border-radius: 12px 12px 12px 3px; }
+
     @media (max-width: 759px) {
         .pbsf-nums { grid-template-columns: minmax(0, 1fr); }
         // SHELLMOVE SM19: a side card takes its content's width below 760px unless it stretches.

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- =========================================== SETTINGSFLOW P3: a small setting answered on its step
+       place="main": the controls in the middle column. place="side": the "Where this shows" picture.
+       Comments use `=` rules: a doubled hyphen inside an XML comment breaks the whole file (W22). -->
+  <t t-name="pb_settings.SettingsInline">
+    <t t-set="kind" t-value="props.spec.kind"/>
+
+    <!-- ===================================== the middle column -->
+    <t t-if="props.place === 'main'">
+      <section t-attf-class="pbgs-card pbsf-inline pbsf-inline--{{kind}}" t-att-data-inline="kind" t-att-aria-busy="loading ? 'true' : 'false'">
+
+        <t t-if="kind === 'email'">
+          <div class="pbsf-test">
+            <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="state.testing" t-on-click="() => this.sendTest()">
+              <t t-out="icon(state.testing ? 'loader' : 'send', 15)"/><t t-if="state.testing">Sending…</t><t t-else="">Send a test email to me</t>
+            </button>
+            <p t-if="state.test" t-attf-class="pbsf-test-out {{state.test.ok ? 'is-ok' : 'is-bad'}}" role="status">
+              <t t-out="icon(state.test.ok ? 'checkCircle' : 'triangleAlert', 15)"/><span t-esc="testWords"/>
+            </p>
+          </div>
+        </t>
+
+        <t t-elif="loading">
+          <div class="pbsf-fact"><span class="pbgs-skel pbsf-skel-l"/><span class="pbgs-skel pbsf-skel-v"/></div>
+          <div class="pbsf-fact"><span class="pbgs-skel pbsf-skel-l"/><span class="pbgs-skel pbsf-skel-v"/></div>
+        </t>
+
+        <t t-elif="kind === 'review'">
+          <div class="pbsf-inline-h">
+            <span class="pbgs-lab">Mark a payslip when take-home pay moves more than</span>
+            <span t-if="saved('pb_review_change_pct')" class="pbsf-saved" role="status"><t t-out="icon('check', 13)"/>Saved</span>
+          </div>
+          <GsChoiceTiles options="reviewTiles" value="reviewValue" usual="'30'" onChange.bind="pickReview"/>
+          <label t-attf-class="pbsf-other {{state.otherBad ? 'is-bad' : ''}}">
+            <span>Other…</span>
+            <input type="number" min="0" step="1" inputmode="numeric" t-att-value="state.other" t-att-aria-invalid="state.otherBad ? 'true' : false"
+                   t-on-input="onOtherInput" t-on-keydown="onOtherKey" t-on-change="() => this.commitOther()"/>
+            <b>%</b>
+            <small t-if="state.otherBad" role="alert">Type a whole number, 0 or more.</small>
+            <small t-else="">0 = off</small>
+          </label>
+        </t>
+
+        <t t-elif="kind === 'attendance'">
+          <div class="pbsf-inline-h"><span class="pbgs-lab" t-esc="company"/></div>
+          <GsSwitchRow label.translate="Pay reads approved weeks only" line.translate="Hours, days and overtime from approved weeks."
+                       value="v.pb_timesheet_payroll" saved="saved('pb_timesheet_payroll')"
+                       onChange="(on) => this.toggleAttendance('pb_timesheet_payroll', on)"/>
+          <GsSwitchRow label.translate="Stop a pay run while weeks wait" line.translate="A pay run cannot start while any week waits."
+                       value="v.pb_timesheet_block_run" saved="saved('pb_timesheet_block_run')"
+                       onChange="(on) => this.toggleAttendance('pb_timesheet_block_run', on)"/>
+        </t>
+
+        <t t-elif="kind === 'ess'">
+          <div class="pbsf-inline-h"><span class="pbgs-lab" t-esc="company"/></div>
+          <GsSwitchRow t-if="has('pb_ess_portal_clock')" label.translate="Clock in and out" line.translate="From phone or computer"
+                       value="v.pb_ess_portal_clock" saved="saved('pb_ess_portal_clock')"
+                       onChange="(on) => this.toggle('pb_ess_portal_clock', on)"/>
+          <GsSwitchRow t-if="has('pb_me_project_time_enabled')" label.translate="Record project time" line.translate="Hours against projects each week"
+                       value="v.pb_me_project_time_enabled" saved="saved('pb_me_project_time_enabled')"
+                       onChange="(on) => this.toggle('pb_me_project_time_enabled', on)"/>
+        </t>
+
+        <t t-elif="kind === 'askhr'">
+          <div class="pbsf-inline-h">
+            <span class="pbgs-lab">New questions go to</span>
+            <span t-if="saved('pb_ask_hr_owner_id')" class="pbsf-saved" role="status"><t t-out="icon('check', 13)"/>Saved</span>
+          </div>
+          <GsChoiceTiles options="askTiles" value="askValue" usual="'queue'" onChange.bind="pickAsk"/>
+          <div t-if="owner and !state.picking" class="pbsf-person">
+            <img t-att-src="avatar(owner.id)" alt="" width="32" height="32"/>
+            <b t-esc="owner.display_name"/>
+            <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="() => this.changePerson()">Change</button>
+          </div>
+          <div t-if="picking" class="pbsf-picker">
+            <label class="pbsf-find">
+              <t t-out="icon('search', 14)"/>
+              <input type="search" placeholder="Type a name" aria-label="Type a name" autocomplete="off"
+                     t-att-value="state.term" t-on-input="onTerm"/>
+            </label>
+            <p t-if="!owner" class="pbsf-pick-hint" role="status">Pick a person, or choose the HR team queue</p>
+            <div t-if="state.people and state.people.length" class="pbsf-people" role="listbox" aria-label="People">
+              <button t-foreach="state.people" t-as="person" t-key="person.id" type="button" role="option" class="pbsf-person-b"
+                      t-att-aria-selected="owner and owner.id === person.id ? 'true' : 'false'" t-on-click="() => this.choose(person)">
+                <img t-att-src="person.avatar_url" alt="" width="28" height="28"/><span t-esc="person.name"/>
+              </button>
+            </div>
+            <p t-elif="state.people" class="pbsf-pick-hint" t-esc="noPerson"/>
+          </div>
+        </t>
+
+        <t t-elif="kind === 'payai'">
+          <t t-foreach="tiers" t-as="tier" t-key="tier.field">
+            <GsSwitchRow t-if="has(tier.field)" label="tier.label" line="tier.line" value="v[tier.field]" saved="saved(tier.field)"
+                         onChange="(on) => this.togglePayai(tier.field, on)"/>
+          </t>
+          <GsSwitchRow t-if="hasVoice" label.translate="Spoken &quot;go ahead&quot; counts" line.translate="For prepare requests only. Decisions need typing."
+                       value="v.payai_voice_go_ahead" saved="saved('payai_voice_go_ahead')"
+                       onChange="(on) => this.togglePayai('payai_voice_go_ahead', on)"/>
+        </t>
+
+        <p t-if="props.error" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="props.error"/></p>
+      </section>
+    </t>
+
+    <!-- ===================================== the right column: what it looks like -->
+    <t t-elif="!loading or kind === 'email'">
+      <div t-if="kind === 'review' and reviewCount !== null" class="pbsf-pv pbsf-pv--col">
+        <span class="pbsf-pv-big" t-esc="reviewCount"/>
+        <small>Payslips marked Need review</small>
+        <small class="pbsf-pv-faint" t-esc="state.preview.run"/>
+      </div>
+      <div t-elif="kind === 'attendance'" class="pbsf-pv"><span t-if="v.pb_timesheet_payroll">Unapproved weeks are left out of pay</span><span t-else="">Pay reads every recorded hour</span></div>
+      <div t-elif="kind === 'ess'" class="pbsf-pv pbsf-pv--col">
+        <b>My Payobook</b>
+        <div class="pbsf-pv-row">
+          <span t-attf-class="pbsf-pv-chip {{v.pb_ess_portal_clock ? '' : 'is-off'}}">Clock in</span>
+          <span t-attf-class="pbsf-pv-chip {{v.pb_me_project_time_enabled ? '' : 'is-off'}}">Project time</span>
+        </div>
+        <small t-if="v.pb_ess_portal_clock or v.pb_me_project_time_enabled">Buttons staff see on their own page</small>
+        <small t-else="">Staff see neither button</small>
+      </div>
+      <div t-elif="kind === 'askhr'" class="pbsf-pv pbsf-pv--col">
+        <span class="pbsf-pv-q">When is my contract renewed?</span>
+        <small t-esc="goesTo"/>
+      </div>
+      <div t-elif="kind === 'payai'" class="pbsf-pv pbsf-pv--col">
+        <span class="pbgs-lab">Example</span>
+        <span class="pbsf-pv-q">Book Friday off for me</span>
+        <span class="pbsf-pv-a" t-esc="payaiAnswer"/>
+      </div>
+      <div t-elif="kind === 'email' and sender" class="pbsf-pv pbsf-pv--col">
+        <small>From</small><b t-esc="sender"/>
+        <small t-esc="testSubject"/>
+      </div>
+    </t>
+  </t>
+
+</templates>

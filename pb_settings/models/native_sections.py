@@ -9,6 +9,11 @@ SECTIONS = {
     'pay_run_review': ('pb_review_change_pct',),
     'employee_self_service': ('pb_ess_portal_clock', 'pb_me_project_time_enabled'),
     'ask_hr': ('pb_ask_hr_owner_id',),
+    # SETTINGSFLOW P3: answered right on the Settings step. Company fields
+    # (`related='company_id.…'` on the settings model), saved like
+    # attendance_approvals with ONE company.write — never a second store.
+    'payai_can_act': ('payai_tier_look', 'payai_tier_prepare', 'payai_tier_decide',
+                      'payai_voice_go_ahead'),
     'zoho_sso': ('pb_zoho_sso_enabled', 'pb_zoho_sso_client_id',
                  'pb_zoho_sso_client_secret', 'pb_zoho_sso_accounts_url',
                  'pb_zoho_sso_auto_link_email', 'pb_zoho_sso_allowed_domains',
@@ -18,15 +23,57 @@ SECTIONS = {
                  'biz_debrand_loader_logo', 'biz_debrand_loader_logo_url'),
 }
 
+#: SETTINGSFLOW P3 — the sections the guided Settings page answers in place
+#: (ledger SF-R11). Only these may be READ back by `pb_read_section`: Zoho
+#: single sign-on carries a secret and Branding changes every screen, so they
+#: stay "facts + Open" and their values never travel to the browser this way.
+INLINE_SECTIONS = ('attendance_approvals', 'pay_run_review', 'employee_self_service',
+                   'ask_hr', 'payai_can_act')
+
+#: Sections whose fields are company fields, written in one `company.write`.
+COMPANY_SECTIONS = ('attendance_approvals', 'payai_can_act')
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
+    def _pb_section_guard(self):
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(_("Only platform administrators can change these settings."))
+
+    @api.model
+    def pb_read_section(self, section):
+        """SETTINGSFLOW P3 — `{field: value}` of one inline section, for the
+        current company, exactly as the settings form would show it.
+
+        Read through the settings model's own `default_get` (which runs every
+        module's `get_values`), so the place a value is stored — a company
+        field, a per-company parameter, a system parameter — is never second-
+        guessed here. A many2one comes back as `{id, display_name}` (or False),
+        a boolean as a boolean, anything else as the field's own value.
+        """
+        self._pb_section_guard()
+        if not isinstance(section, str) or section not in INLINE_SECTIONS:
+            raise ValidationError(_("This field does not belong to the selected settings section."))
+        names = [name for name in SECTIONS[section] if name in self._fields]
+        defaults = self.default_get(names + ['company_id'])
+        wizard = self.new({key: value for key, value in defaults.items()
+                           if key in names or key == 'company_id'})
+        out = {}
+        for name in names:
+            field, value = self._fields[name], wizard[name]
+            if field.type == 'many2one':
+                out[name] = {'id': value.id, 'display_name': value.display_name} if value else False
+            elif field.type == 'boolean':
+                out[name] = bool(value)
+            else:
+                out[name] = value
+        return out
+
     @api.model
     def pb_save_section(self, section, changes):
         """Apply only edited controls, without running unrelated module setup hooks."""
-        if not self.env.user.has_group('base.group_system'):
-            raise AccessError(_("Only platform administrators can change these settings."))
+        self._pb_section_guard()
         if (not isinstance(section, str) or section not in SECTIONS or not isinstance(changes, dict)
                 or not changes.keys() <= set(SECTIONS[section]) & self._fields.keys()):
             raise ValidationError(_("This field does not belong to the selected settings section."))
@@ -34,8 +81,8 @@ class ResConfigSettings(models.TransientModel):
             return True
         company = self.env.company
         params = self.env['ir.config_parameter']
-        if section == 'attendance_approvals':
-            company.write(changes)
+        if section in COMPANY_SECTIONS:
+            company.write({name: bool(value) for name, value in changes.items()})
             return True
         wizard = self.new(changes)
         for name in changes:

@@ -28,6 +28,8 @@
     max-width: 880px; margin: 0 auto; padding: 22px 28px 48px;
     display: flex; flex-direction: column; gap: 14px;
 }
+// SETTINGSFLOW P3 (SF20): the way back to the page this was opened from
+.pbls-back { display: flex; }
 .pbls-hero {
     background: var(--pbls-soft); border: 1px solid #DCD6F2; border-radius: 16px;
     padding: 18px 22px; animation: pbls-rise .25s ease both;

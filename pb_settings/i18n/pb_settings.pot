@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 13:40+0000\n"
-"PO-Revision-Date: 2026-12-06 13:40+0000\n"
+"POT-Creation-Date: 2026-12-06 15:27+0000\n"
+"PO-Revision-Date: 2026-12-06 15:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -61,6 +61,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%s changed"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/company_profile.js:0
 msgid "%s changes not saved yet"
 msgstr ""
@@ -69,6 +75,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid "%s must be written as text."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "0 = off"
 msgstr ""
 
 #. module: pb_settings
@@ -96,6 +108,19 @@ msgid "A letter"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "A limit you typed."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "A pay run cannot start while any week waits."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/reset_password.py:0
 msgid "A reset password link was sent by email"
@@ -117,6 +142,12 @@ msgstr ""
 #. module: pb_settings
 #: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__enabled
 msgid "Active — allow outgoing email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "Add an email address to your user first."
 msgstr ""
 
 #. module: pb_settings
@@ -207,6 +238,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Anyone in HR can pick it up"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Applicants board"
 msgstr ""
@@ -221,6 +258,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Approved claims are paid"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Approved weeks only"
 msgstr ""
 
 #. module: pb_settings
@@ -304,8 +347,32 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Big changes only."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Billing"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Book Friday off for me"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Booked and sent to your manager."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Both off"
 msgstr ""
 
 #. module: pb_settings
@@ -340,6 +407,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Buttons staff see on their own page"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Calendar"
 msgstr ""
@@ -368,9 +441,33 @@ msgid "Cannot send email: user %s has no email address."
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Catches most unusual changes."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Catches small changes. More payslips to check."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Categories"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Change"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Changed back"
 msgstr ""
 
 #. module: pb_settings
@@ -444,9 +541,18 @@ msgid "Claim rules"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "Clock in"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Clock in and out"
 msgstr ""
 
 #. module: pb_settings
@@ -649,6 +755,12 @@ msgid ""
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Could not send: %s. Open the server settings to fix it."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Countries"
@@ -742,8 +854,10 @@ msgid "Dear"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Decide"
 msgstr ""
 
@@ -787,6 +901,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Do you pay by grade and step?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Draft work after the person taps Do it."
 msgstr ""
 
 #. module: pb_settings
@@ -836,6 +956,12 @@ msgstr ""
 #. module: pb_settings
 #: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_user
 msgid "Email / username"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Emails come from"
 msgstr ""
 
 #. module: pb_settings
@@ -937,6 +1063,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Every recorded hour"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Every screen"
 msgstr ""
@@ -964,6 +1096,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/company_profile.js:0
 msgid "Exactly as it should appear on a payslip."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Example"
 msgstr ""
 
 #. module: pb_settings
@@ -1015,6 +1153,12 @@ msgid "For platform administrators only."
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "For prepare requests only. Decisions need typing."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Forms"
@@ -1031,6 +1175,18 @@ msgstr ""
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Formula Studio"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "From"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "From phone or computer"
 msgstr ""
 
 #. module: pb_settings
@@ -1065,6 +1221,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Goes to %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 msgid "Got it"
 msgstr ""
@@ -1095,8 +1257,20 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "HR team queue"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Heads every payslip, letter and the sign-in page."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Here is how many days you have left. Book it from Time."
 msgstr ""
 
 #. module: pb_settings
@@ -1125,8 +1299,20 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Hours against projects each week"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Hours and work rules by age."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Hours, days and overtime from approved weeks."
 msgstr ""
 
 #. module: pb_settings
@@ -1220,6 +1406,12 @@ msgid "How people reach you"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "I have prepared the request. Send it?"
+msgstr ""
+
+#. module: pb_settings
 #: model:ir.model.fields,field_description:pb_settings.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:pb_settings.field_mail_mail__id
 #: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__id
@@ -1296,6 +1488,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Is your own calendar connected?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "It can finish tasks without a second check."
 msgstr ""
 
 #. module: pb_settings
@@ -1441,6 +1639,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Let PayAI decide for people?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
@@ -1486,8 +1690,10 @@ msgid "Logo"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Look"
 msgstr ""
 
@@ -1540,8 +1746,20 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Mark a payslip when take-home pay moves more than"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Marked \"Need review\" when take-home pay moves this much."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "More options"
 msgstr ""
 
 #. module: pb_settings
@@ -1553,6 +1771,7 @@ msgstr ""
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "My Payobook"
 msgstr ""
 
@@ -1623,8 +1842,26 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "New questions go to"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
 msgid "No matching settings."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Nobody called \"%s\" here."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Not saved. Try again."
 msgstr ""
 
 #. module: pb_settings
@@ -1632,6 +1869,12 @@ msgstr ""
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid "Not set"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Not set up here"
 msgstr ""
 
 #. module: pb_settings
@@ -1673,8 +1916,10 @@ msgid "Nothing was sent to save."
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Nothing yet"
 msgstr ""
 
@@ -1685,8 +1930,10 @@ msgid "Notification"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Off"
 msgstr ""
 
@@ -1712,6 +1959,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "One named person"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "One owner per country."
 msgstr ""
@@ -1724,6 +1977,7 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
 #: code:addons/pb_settings/models/outgoing_email.py:0
 msgid ""
 "Only a Tenant Administrator or Platform Administrator can configure outgoing"
@@ -1744,8 +1998,21 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
 #: code:addons/pb_settings/models/native_sections.py:0
 msgid "Only platform administrators can change these settings."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Only very large changes."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Only zero pay and holds are marked."
 msgstr ""
 
 #. module: pb_settings
@@ -1758,6 +2025,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Open questions"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Open screens and show figures. Changes nothing."
 msgstr ""
 
 #. module: pb_settings
@@ -1776,6 +2049,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 msgid "Original application settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Other…"
 msgstr ""
 
 #. module: pb_settings
@@ -1848,9 +2127,17 @@ msgid "Pay bands"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "Pay reads approved weeks only"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Pay reads every recorded hour"
 msgstr ""
 
 #. module: pb_settings
@@ -1916,6 +2203,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "PayAI will only answer questions."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/workspace_settings.js:0
 msgid "Payment and statutory rules"
 msgstr ""
@@ -1963,6 +2256,12 @@ msgid "Payslips"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Payslips marked Need review"
+msgstr ""
+
+#. module: pb_settings
 #: model:ir.model.fields,field_description:pb_settings.field_res_company__pb_outgoing_mail_server_id
 msgid "Pb Outgoing Mail Server"
 msgstr ""
@@ -1970,6 +2269,7 @@ msgstr ""
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "People"
 msgstr ""
 
@@ -2019,6 +2319,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid "Pick %s from the list."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Pick a person, or choose the HR team queue"
 msgstr ""
 
 #. module: pb_settings
@@ -2077,8 +2383,10 @@ msgid "Post code"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Prepare"
 msgstr ""
 
@@ -2103,8 +2411,11 @@ msgid "Product name"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "Project time"
 msgstr ""
 
@@ -2142,6 +2453,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid "Recent changes"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Record an approver's decision once they type it."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Record project time"
 msgstr ""
 
 #. module: pb_settings
@@ -2289,6 +2612,12 @@ msgid "Save"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Saved"
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Saved reports"
@@ -2355,6 +2684,12 @@ msgid "Self-service"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Send a test email to me"
+msgstr ""
+
+#. module: pb_settings
 #: model:ir.model,website_form_label:pb_settings.model_mail_mail
 msgid "Send an E-mail"
 msgstr ""
@@ -2371,9 +2706,21 @@ msgid "Sending"
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Sending…"
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Sends with"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Sent to %s. Check your inbox."
 msgstr ""
 
 #. module: pb_settings
@@ -2517,6 +2864,18 @@ msgid "Something went wrong. Please try again."
 msgstr ""
 
 #. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Spoken \"go ahead\" counts"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Staff see neither button"
+msgstr ""
+
+#. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Stages"
@@ -2578,6 +2937,18 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Stop a pay run while weeks wait"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Stop pay runs until weeks are approved?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/company_profile.js:0
 msgid "Street"
 msgstr ""
@@ -2592,6 +2963,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 msgid "Structures, rules and the employees each one covers."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Subject: Test email from %s"
 msgstr ""
 
 #. module: pb_settings
@@ -2677,6 +3054,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "Test email from %(company)s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid ""
 "That does not look like an email address. It needs an @ in it and no spaces."
@@ -2712,6 +3095,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "The HR lead of each company, unless you name someone."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "The HR team queue"
 msgstr ""
 
 #. module: pb_settings
@@ -2832,6 +3221,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "They get every new question first"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "This area"
 msgstr ""
@@ -2840,6 +3235,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/native_sections.py:0
 msgid "This field does not belong to the selected settings section."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "This is a test from %(company)s. Your email settings work."
 msgstr ""
 
 #. module: pb_settings
@@ -2896,6 +3297,36 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/workspace_settings.js:0
 msgid "Trip expense categories"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Turn on"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Type a name"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Type a whole number, 0 or more."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Unapproved weeks are left out of pay"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Undo"
 msgstr ""
 
 #. module: pb_settings
@@ -3069,6 +3500,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "When does a goal year run?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "When is my contract renewed?"
 msgstr ""
 
 #. module: pb_settings
@@ -3443,6 +3880,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Your own: %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Your pay schemes and the formula behind each."
 msgstr ""
@@ -3503,6 +3946,12 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "no mail server is set up here"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid "none"
 msgstr ""
@@ -3517,4 +3966,48 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid "somebody"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "the HR team queue"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server did not answer"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "the mail server did not take the email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server refused the sender address"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server refused the sign-in"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "the mail server refused your address"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+msgid "there is no sender address"
 msgstr ""

@@ -76,6 +76,12 @@
       <b t-esc="option.title"/><small t-esc="option.line"/><span t-if="props.usual === option.value" class="pbgs-usual">Usual choice</span>
     </button>
   </div></t>
+  <t t-name="pb_guided_studio.SwitchRow"><div t-attf-class="pbgs-sw {{props.value ? 'is-on' : ''}}">
+    <span class="pbgs-sw-t"><b t-esc="props.label"/><small t-if="props.line" t-esc="props.line"/></span>
+    <span t-if="props.saved" class="pbgs-sw-saved" role="status"><t t-out="icon('check',13)"/>Saved</span>
+    <button type="button" role="switch" class="pbgs-sw-b" t-att-aria-checked="props.value ? 'true' : 'false'" t-att-aria-label="props.label"
+      t-att-disabled="props.disabled" t-on-click="() => props.onChange(!props.value)"/>
+  </div></t>
   <t t-name="pb_guided_studio.BigNumber"><label t-attf-class="pbgs-big {{props.error ? 'is-bad' : ''}}"><span class="pbgs-lab" t-esc="props.label"/>
     <span><input type="number" min="0" t-att-aria-invalid="props.error ? 'true' : false" t-att-step="props.step || 0.5" t-att-value="props.value" t-att-disabled="props.disabled" t-on-input="ev => props.onChange(ev.target.value)"/><small t-esc="props.suffix"/></span><small t-if="props.error" role="alert" t-esc="props.error"/></label></t>
   <t t-name="pb_guided_studio.Checklist"><div class="pbgs-checks"><div t-foreach="props.rows" t-as="row" t-key="row_index" t-attf-class="pbgs-check is-{{row.kind}}">

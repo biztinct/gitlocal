@@ -22777,3 +22777,9 @@ msgstr "Một vị trí đã tuyển đủ"
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 msgid "When everybody a role asked for has joined."
 msgstr "Khi tất cả những người cần tuyển cho một vị trí đã vào làm."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "← Calendar settings"
+msgstr "← Cài đặt Lịch"

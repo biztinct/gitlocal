@@ -6,3 +6,4 @@ from . import test_outgoing_email
 from . import test_reset_password
 from . import test_native_sections
 from . import test_settings_studio
+from . import test_settings_inline

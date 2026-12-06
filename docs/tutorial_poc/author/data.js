@@ -3779,8 +3779,8 @@ const LESSONS = {
         affects: B("The check only looks at the total each person takes home. It does not look at each line of the payslip. So one line can jump a lot while the total moves only a little, and nothing warns you.",
                    "Cờ không thấy được mức tăng vọt bên trong một dòng: tăng ca của Hùng bằng 382% của tháng 6, nhưng thực nhận chỉ tăng 26%."),
         eg: B("Hùng's overtime went from 800,000 ₫ in November to 3,000,000 ₫ in December, almost four times as much. But his take-home pay only rose from 12,000,000 ₫ to 14,200,000 ₫, about 18%. That is under 30%, so he is on no list. Opening the biggest changes yourself is how you catch this."),
-        tip: B("The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it in Settings › Pay run review, under \"Flag a big change in take-home pay\".",
-               "Cờ so thực nhận với phiếu lương trước. Ngưỡng được đặt ở Cài đặt › Soát xét đợt lương."),
+        tip: B("The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it. You change it right on the Settings › Pay run review step.",
+               "Cờ so thực nhận với phiếu lương trước. Bạn đổi ngưỡng ngay tại bước Cài đặt › Soát xét đợt lương."),
       },
       {
         screen: "payruns", anchor: "rep-pipeline", moment: { kind: "pipeline", chain: "payrun" },
@@ -11629,8 +11629,8 @@ const SCREEN_CTX = {
     },
     blurb: B("Where Payobook is set up for your company: how pay is calculated, who can do what, and what is connected.",
              "Nơi Payobook được thiết lập cho công ty bạn: cách tính lương, ai được làm gì, và những hệ thống nào đã kết nối."),
-    next: B("Start at At a glance, or type in Find a setting. Each step shows what is set now; Open changes it, and Back brings you here.",
-            "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Mỗi bước cho thấy giá trị hiện tại; Mở để thay đổi, và Quay lại đưa bạn về đây."),
+    next: B("Start at At a glance, or type in Find a setting. Small settings change right on their step, with Undo. Open shows the full screen, and Back brings you here.",
+            "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Cài đặt nhỏ đổi ngay tại bước của nó, có Hoàn tác. Mở để xem toàn màn hình, và Quay lại đưa bạn về đây."),
     chips: ["whatpage", "whatnext"],
   },
   /* LEARN REFRESH step 3 — Mapping is not a hub on the rail, but it is a page
@@ -11726,8 +11726,8 @@ const QA = [
     blocks: [
       { k: "p", v: B("Need review counts what you should look at before you send the pay run on. On Payroll › Run it adds up four kinds. First, payslips where the person gets nothing, or less than nothing. Second, payslips whose take-home pay, the money the person really receives, changed by more than 30% since that person's last payslip in the same group. Someone who just joined has no last payslip, so they are never counted for this. Third, people the system could not make a payslip for, such as someone with no running contract (a contract that has started and not ended). Fourth, people in your file who are not in Payobook yet: they are listed, not paid. Problems in the file itself are counted too.",
                      "Ở Lương › Chạy lương, nó cộng bốn thứ: phiếu lương có thực nhận bằng không hoặc âm; phiếu có thực nhận thay đổi hơn 30% so với phiếu trước của cùng người trong cùng chương trình — người mới vào chưa có phiếu trước nên không bao giờ bị gắn cờ vì điều này; những người Payobook không tạo được phiếu lương (ví dụ không có hợp đồng hiệu lực trong kỳ); và những người có trong tệp dữ liệu lương mà chưa có trong Payobook — được liệt kê, không được trả lương.") },
-      { k: "p", v: B("On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it in Settings › Pay run review.",
-                     "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ở Cài đặt › Soát xét đợt lương.") },
+      { k: "p", v: B("On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it right on the Settings › Pay run review step.",
+                     "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ngay tại bước Cài đặt › Soát xét đợt lương.") },
       { k: "eg", v: B("Bình took home 10,000,000 ₫ in November and 15,000,000 ₫ in December. That is 50% more, which is over 30%, so his payslip is counted in Need review. You open it and see a year-end bonus. That explains it, so you go on.") },
       { k: "warn", v: B("The check only looks at the total each person takes home. It does not look at each line. Trần Văn Hùng's overtime was almost four times June's, but his take-home rose only 26%. That is under 30%, so he is on no list. Finding that is the job of the person who checks.",
                         "Nó đọc thực nhận, không đọc từng dòng. Tăng ca của Trần Văn Hùng bằng 382% tháng 6 chỉ làm thực nhận tăng 26% — dưới ngưỡng, không nằm trong danh sách nào. Nhận ra điều đó là việc của người soát xét.") },

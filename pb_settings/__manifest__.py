@@ -51,7 +51,7 @@ caller's own user account and never accepted from the browser, and thirteen
 whitelisted fields on it. `pb.company.profile` is the whole guard; `res.company`
 gains the product's audit mixin so a change is recorded wherever it came from.
 """,
-    'version': '19.0.1.11.0',
+    'version': '19.0.1.12.0',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -91,6 +91,7 @@ gains the product's audit mixin so a change is recorded wherever it came from.
             'pb_settings/static/src/scss/company_profile.scss',
             'pb_settings/static/src/scss/settings_studio.scss',
             'pb_settings/static/src/js/settings_homes.js',
+            'pb_settings/static/src/js/settings_inline.js',
             'pb_settings/static/src/js/settings_studio.js',
             'pb_settings/static/src/js/settings_hub.js',
             'pb_settings/static/src/js/native_settings.js',
@@ -98,6 +99,7 @@ gains the product's audit mixin so a change is recorded wherever it came from.
             'pb_settings/static/src/js/company_profile.js',
             'pb_settings/static/src/js/settings_palette.js',
             'pb_settings/static/src/xml/settings_studio.xml',
+            'pb_settings/static/src/xml/settings_inline.xml',
             'pb_settings/static/src/xml/settings_hub.xml',
             'pb_settings/static/src/xml/workspace_settings.xml',
             'pb_settings/static/src/xml/company_profile.xml',

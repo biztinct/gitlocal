@@ -134,6 +134,40 @@ async function resolveWorkspaceCards(env, orm, key, lenses) {
 }
 
 /**
+ * SETTINGSFLOW P3 (SF21) — what this menu's Settings page would hold, for the
+ * main Settings' At a glance, WITHOUT opening the menu: the same lists
+ * `resolveWorkspaceCards` reads, checked on the server in the page's one
+ * `step_facts` call (`_menus_with_steps`). What only the browser can know is
+ * decided here: a cockpit card whose screen is not loaded, a feature switched
+ * off, and the menu's lens card.
+ */
+export function menuProbe(env, key) {
+    const refs = catalogue[key] || [];
+    const actions = registry.category("actions");
+    const shown = (feature) => !featureGate(env, feature || "").locked && featureGate(env, feature || "").shown;
+    const cats = allCategories().flatMap(cat => {
+        const cards = (cat.cards || []).filter(card => !isRetired(cat, card) && refs.some(ref => matches(ref, cat, card))
+            && shown(card.feature || cat.feature) && (card.nativeSection || !card.tag || actions.contains(card.tag)))
+            .map(card => ({id: card.id, tag: card.tag, xmlid: card.xmlid, feature: card.feature,
+                needs: card.nativeSection ? card.viewXmlids : card.tag ? [] : [card.xmlid || ""]}));
+        return cards.length ? [{key: cat.key, groups: cat.groups, feature: cat.feature, cards}] : [];
+    });
+    const lens = MENU_LENS[key] ? MENU_LENS[key]() : false;
+    return {cats, present: cats.flatMap(c => c.cards.flatMap(card => card.needs)),
+        shortcuts: (shortcuts[key] || []).map(({xmlid, groups}) => ({xmlid, groups})), lens};
+}
+/** The lens card a menu's Settings page leads with (`resolveWorkspaceCards`). */
+const MENU_LENS = {
+    // Calendar's "Connect" lens has no gate of its own.
+    calendar: () => registry.category("actions").contains("pb_shared_calendar"),
+    insights: () => {
+        const lens = registry.category("pb_insights_hub_lens").get("report_builder", null);
+        return lens ? {groups: lens.groups || [], probe: lens.probe || null} : false;
+    },
+};
+registry.category("pb_settings_menu_probe").add("describe", menuProbe);
+
+/**
  * A menu's own Settings page (SETTINGSFLOW P2): the shared guided studio, one
  * step per card, grouped by the menu's sections in their fixed order. Every
  * Open still goes through `open(card)` below, unchanged (Workforce patches it).

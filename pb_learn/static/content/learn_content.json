@@ -9033,8 +9033,8 @@
         },
         {
           "body": {
-            "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it in Settings › Pay run review.",
-            "vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ở Cài đặt › Soát xét đợt lương."
+            "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it right on the Settings › Pay run review step.",
+            "vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ngay tại bước Cài đặt › Soát xét đợt lương."
           },
           "capability": "any",
           "kind": "p",
@@ -26009,8 +26009,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Start at At a glance, or type in Find a setting. Each step shows what is set now; Open changes it, and Back brings you here.",
-        "vi": "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Mỗi bước cho thấy giá trị hiện tại; Mở để thay đổi, và Quay lại đưa bạn về đây."
+        "en": "Start at At a glance, or type in Find a setting. Small settings change right on their step, with Undo. Open shows the full screen, and Back brings you here.",
+        "vi": "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Cài đặt nhỏ đổi ngay tại bước của nó, có Hoàn tác. Mở để xem toàn màn hình, và Quay lại đưa bạn về đây."
       },
       "open": "",
       "places": [],
@@ -33817,8 +33817,8 @@
               "moment_which": "",
               "screen": "runpayroll",
               "tip": {
-                "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it in Settings › Pay run review, under \"Flag a big change in take-home pay\".",
-                "vi": "Cờ so thực nhận với phiếu lương trước. Ngưỡng được đặt ở Cài đặt › Soát xét đợt lương."
+                "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it. You change it right on the Settings › Pay run review step.",
+                "vi": "Cờ so thực nhận với phiếu lương trước. Bạn đổi ngưỡng ngay tại bước Cài đặt › Soát xét đợt lương."
               },
               "title": {
                 "en": "One item that is fine, and one big change nobody flags",
@@ -45023,5 +45023,5 @@
       }
     }
   ],
-  "version": "2f3e8ee35edf"
+  "version": "3d716d8c955f"
 }

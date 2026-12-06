@@ -9,6 +9,7 @@
   <t t-name="pb_training.PbLearningSettings">
     <div class="pbim pbls">
       <div class="pbls-wrap">
+        <div t-if="hasBack" class="pbls-back"><HubBackChip back="backDoor" tone="'light'"/></div>
 
         <t t-if="!state.loaded">
           <div class="pbls-hero pbls-skel" aria-busy="true">
