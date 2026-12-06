@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
   <t t-name="pb_joining.Board">
-    <section class="pbim jnb" t-on-keydown="onKey">
+    <section class="pbim jnb" data-coach="joining-board" t-on-keydown="onKey">
       <div t-if="!state.head?.allowed" class="jnb-empty"><t t-out="ic('lock',28)"/><h2>Joining is looked after by the hiring team</h2></div>
       <t t-else="">
         <header class="jnb-head">
@@ -46,15 +46,15 @@
               <section t-if="d.state !== 'added'" class="jnb-strip"><p t-esc="linkText"/>
                 <div t-if="d.can_link" class="jnb-inline">
                   <button t-if="d.link.mode === 'email'" class="pbim-btn outline" t-att-disabled="state.busy" t-on-click="() => this.link('send_again')">Send again</button>
-                  <button class="pbim-btn outline" t-att-disabled="state.busy" t-on-click="() => this.link('copy_link')"><t t-out="ic('link',14)"/> Copy link</button>
-                  <button class="pbim-btn ghost" t-on-click="() => this.link('show_code')"><t t-out="ic('keyRound',14)"/> Show a code</button>
+                  <button class="pbim-btn outline" t-att-disabled="state.busy" data-coach="joining-copy" t-on-click="() => this.link('copy_link')"><t t-out="ic('link',14)"/> Copy link</button>
+                  <button class="pbim-btn ghost" data-coach="joining-code" t-on-click="() => this.link('show_code')"><t t-out="ic('keyRound',14)"/> Show a code</button>
                 </div>
                 <div t-if="state.code" class="jnb-code"><strong t-esc="codeLabel"/> · works for 48 hours, once <button class="pbim-btn ghost" t-on-click="copyCode">Copy</button><small>Send the link and the code separately.</small></div>
                 <small t-if="d.link.opened_at">Opened <t t-esc="d.link.opened_at"/> · last seen <t t-esc="d.link.last_seen_at"/></small>
                 <small t-if="d.link.remind_count">Reminded <t t-esc="d.link.remind_count"/> times</small>
               </section>
               <h3>What they sent</h3>
-              <section t-foreach="d.items" t-as="item" t-key="item.key" class="jnb-item">
+              <section t-foreach="d.items" t-as="item" t-key="item.key" t-attf-data-coach="joining-item-{{item.key}}" class="jnb-item">
                 <div class="jnb-item-head"><span class="jnb-icon"><t t-out="ic(item.icon || 'fileText')"/></span><b t-esc="item.label"/><span t-if="item.source" class="jnb-chip is-teal" t-esc="item.source"/><small t-attf-class="jnb-status is-{{item.state}}" t-esc="itemState(item)"/></div>
                 <t t-if="d.can_manage">
                   <dl t-if="item.fields.length"><t t-foreach="item.fields" t-as="f" t-key="f.key"><dt t-esc="f.label"/><dd><t t-esc="state.clear[item.key + '/' + f.key] || f.value"/><button t-if="f.masked" class="pbim-btn ghost" title="Show for 30 seconds" aria-label="Show for 30 seconds" t-on-click="() => this.reveal(item,f)"><t t-out="ic('eye',14)"/></button></dd></t></dl>
@@ -75,7 +75,7 @@
               <t t-if="d.state === 'added'"><p><t t-esc="d.name"/> is an employee.</p><button class="pbim-btn outline" t-att-disabled="state.busy" t-on-click="openJoiners">Open in Joiners</button></t>
               <p t-elif="d.foot.approval_waiting">Waiting for approval of the hire</p>
               <t t-elif="d.state === 'to_check' and d.can_manage"><div class="jnb-inline"><button class="pbim-btn outline" t-att-disabled="state.busy" t-on-click="() => this.review('accept_all')">Accept everything</button><button class="pbim-btn primary" t-att-disabled="!d.foot.can_add || state.busy" t-on-click="addEmployee"><t t-out="ic('userPlus')"/> Add as employee</button></div><small>Accepting saves nothing yet. The details go into the employee record only when you press Add in the next screen.</small></t>
-              <t t-elif="['invited','filling'].includes(d.state)"><p t-if="d.foot.waiting_for_person">Waiting for <t t-esc="d.name.split(' ')[0]"/> to fix <t t-esc="d.foot.waiting_for_person"/> thing(s).</p><div t-if="d.can_link" class="jnb-inline"><button class="pbim-btn outline" t-att-disabled="state.busy" t-on-click="() => this.link('remind_now')">Send a reminder now</button><button class="pbim-btn ghost" t-on-click="() => this.link('copy_link')">Copy link</button></div></t>
+              <t t-elif="['invited','filling'].includes(d.state)"><p t-if="d.foot.waiting_for_person">Waiting for <t t-esc="d.name.split(' ')[0]"/> to fix <t t-esc="d.foot.waiting_for_person"/> thing(s).</p><div t-if="d.can_link" class="jnb-inline"><button class="pbim-btn outline" t-att-disabled="state.busy" t-on-click="() => this.link('remind_now')">Send a reminder now</button><button class="pbim-btn ghost" data-coach="joining-copy" t-on-click="() => this.link('copy_link')">Copy link</button></div></t>
             </footer>
           </t>
           <form t-else="" class="jnb-form jnb-body" t-on-submit.prevent="submitForm">

@@ -709,6 +709,11 @@ function hostOf(el) {
     return up && up.closest ? up.closest(HOST_SEL) : null;
 }
 
+// Country-specific headings and status words can vary for each occurrence.
+export function fieldTitle(card, header) {
+    return (card.use_heading && header && (header.textContent || "").trim()) || card.column;
+}
+
 /* Mark one place and give it its (i) (once). True when something was added. */
 function layOne(doc, header, card, onOpen) {
     markHeader(header, card.key);
@@ -728,7 +733,7 @@ function layOne(doc, header, card, onOpen) {
         if (!header.hasAttribute("aria-label") && !header.hasAttribute("data-lrn-fhl-aria")
                 && !["INPUT", "SELECT", "TEXTAREA"].includes(tag)) {
             header.setAttribute("data-lrn-fhl-aria", "1");
-            header.setAttribute("aria-description", `${T("explainField")}${SP}${card.column}`);
+            header.setAttribute("aria-description", `${T("explainField")}${SP}${fieldTitle(card, header)}`);
         }
         if (fresh) {
             noteDefault(controlFor(header));
@@ -758,7 +763,7 @@ function layOne(doc, header, card, onOpen) {
     }
     btn.className = "lrn-i";
     btn.setAttribute("data-learn-field", card.key);
-    const label = `${T("explainField")}${SP}${card.column}`;
+    const label = `${T("explainField")}${SP}${fieldTitle(card, header)}`;
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
     btn.innerHTML = ic("info");
@@ -1115,8 +1120,9 @@ function draw() {
     const control = header ? controlFor(header) : null;
     const nav = mode === "dock" ? navFor(cardKey) : null;
     el.dataset.key = cardKey;
-    el.setAttribute("aria-label", (cardData && cardData.column) || "");
-    el.innerHTML = fieldCardHTML(cardData, {
+    const displayed = { ...cardData, column: fieldTitle(cardData, cardHeader) };
+    el.setAttribute("aria-label", displayed.column || "");
+    el.innerHTML = fieldCardHTML(displayed, {
         floating: true,
         pinned,
         watch: !!cardOpts.watch,

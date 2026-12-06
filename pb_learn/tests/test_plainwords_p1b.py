@@ -27,10 +27,10 @@ from .test_payaicalm_p1 import _code, _read
 
 PAIR = lambda en, vi: {'en': en, 'vi': vi}  # noqa: E731
 
-#: The 14 modules whose manifests carry the 99 fields (17 screens).
+#: Modules with help that can be opened on the product screen.
 MODULES = ('pb_payruns', 'pb_payrun_wizard', 'pb_people', 'pb_approval_config', 'pb_clock',
            'pb_dashboard', 'pb_formula_studio', 'pb_govt_reports', 'pb_import', 'pb_pay',
-           'pb_payslip_review', 'pb_records', 'pb_statutory', 'pb_time_hub')
+           'pb_payslip_review', 'pb_records', 'pb_statutory', 'pb_time_hub', 'pb_joining')
 
 
 def _manifests():
@@ -56,7 +56,7 @@ class TestPlainwordsP1b(TransactionCase):
         man = {'model': None, 'fields': [
             {'key': 'net', 'derived': True, 'column': PAIR('Net pay', 'Thực nhận'),
              'labels': [PAIR('Net', 'Thực'), PAIR('{n} payslips', '{n} phiếu lương')],
-             'target': ' :root .pbr-sub ', 'info': False,
+             'target': ' :root .pbr-sub ', 'info': False, 'use_heading': True,
              'how': PAIR('Added up.', 'Cộng lại.')},
             {'key': 'bare', 'derived': True, 'column': PAIR('Bare', 'Trống'),
              'how': PAIR('Only how.', 'Chỉ cách.'), 'info': True},
@@ -69,7 +69,8 @@ class TestPlainwordsP1b(TransactionCase):
             self.assertEqual(net['labels'], ['Net', 'Thực', '{n} payslips', '{n} phiếu lương'])
             self.assertEqual(net['target'], ':root .pbr-sub')
             self.assertIs(net['info'], False)
-            for key in ('labels', 'target', 'info'):
+            self.assertIs(net['use_heading'], True)
+            for key in ('labels', 'target', 'info', 'use_heading'):
                 self.assertNotIn(key, cards['bare'])
 
     # ------------------------------------------------------------------ T3

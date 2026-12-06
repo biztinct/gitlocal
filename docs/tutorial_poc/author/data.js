@@ -10891,6 +10891,14 @@ const SCREEN_CTX = {
             "Hãy đọc câu ở trên cùng, rồi phần <b>Ai đã chờ lâu nhất</b>. Ai bị kẹt ở đó cần được chuyển hôm nay."),
     chips: ["hiringnumbers", "whatpage"],
   },
+  joining: {
+    name: B("Joining", "Gia nhập"),
+    places: ["pb_people_hub:joining", "pb_hiring_hub:joining"],
+    blurb: B("See who is getting ready to start work and which details they have sent.", "Xem ai đang chuẩn bị vào làm và họ đã gửi những thông tin gì."),
+    next: B("Open a person’s card. Under What they sent, read the status beside each section before you decide what to check or ask for.",
+            "Bạn mở thẻ của một người. Ở mục Thông tin đã gửi, hãy đọc trạng thái từng phần để biết cần kiểm tra hoặc hỏi thêm điều gì."),
+    chips: [],
+  },
   joiners: {
     places: ["pb_people_hub:newjoiners"],
     blurb: B("New joiners: everyone starting soon, their buddy, and what is still to prepare.",
@@ -11207,6 +11215,7 @@ const SCREEN_CTX = {
                    "Mọi máy tính, điện thoại, thẻ và tài khoản công ty đã cấp, và ai đang giữ.")],
         // NAV P2 — the four boards that were on Lifecycle. Praise and Goals
         // moved to Talent; the Announce calendar to Home › Announce.
+        joining: [B("Joining", "Gia nhập"), B("See who is getting ready to start work and which details they have sent.", "Xem ai đang chuẩn bị vào làm và họ đã gửi những thông tin gì.")],
         newjoiners: [B("Joiners", "Người mới"),
                      B("New joiners: everyone starting soon, their buddy, their first days and what is still to prepare.",
                        "Nhân viên mới: những người sắp bắt đầu, người hướng dẫn, những ngày đầu và việc còn phải chuẩn bị.")],
@@ -11250,6 +11259,7 @@ const SCREEN_CTX = {
         offers: [B("Offers", "Lời mời"),
                  B("Every offer, its papers, its check and its joining date.",
                    "Mọi lời mời, giấy tờ, kiểm tra lý lịch và ngày vào làm của nó.")],
+        joining: [B("Joining", "Gia nhập"), B("See who is getting ready to start work and which details they have sent.", "Xem ai đang chuẩn bị vào làm và họ đã gửi những thông tin gì.")],
         interviews: [B("Interviews", "Phỏng vấn"),
                      B("Every interview that is arranged, and the opinions still to come in.",
                        "Mọi buổi phỏng vấn đã được sắp xếp, và các ý kiến còn chưa gửi về.")],

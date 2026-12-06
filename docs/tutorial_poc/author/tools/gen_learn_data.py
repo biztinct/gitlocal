@@ -136,6 +136,7 @@ SCREEN_ACTION_TAGS = {
     # The Runs board grounds by its place (Pay Run › Runs); the tag covers the
     # standalone door /bizapp/action-pb_payruns, which showed no Guide (LR80).
     'payruns': 'pb_payruns',
+    'joining': 'pb_joining_board',
     # ORG CHART (2026-11-05): People › Org chart grounds by its place
     # (pb_people_hub:orgchart); the tag covers the standalone door
     # pb_orgchart.action_pb_orgchart, which the sidebar does not carry.

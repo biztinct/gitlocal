@@ -498,6 +498,8 @@ class LearnGuide(models.AbstractModel):
         target = f.get('target')
         if isinstance(target, str) and target.strip():
             out['target'] = target.strip()
+        if f.get('use_heading') is True:
+            out['use_heading'] = True
         if f.get('info') is False:
             out['info'] = False
         return out

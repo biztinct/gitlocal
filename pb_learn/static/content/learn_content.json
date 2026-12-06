@@ -23230,6 +23230,34 @@
       ]
     },
     {
+      "action_tags": "pb_joining_board",
+      "blurb": {
+        "en": "See who is getting ready to start work and which details they have sent.",
+        "vi": "Xem ai đang chuẩn bị vào làm và họ đã gửi những thông tin gì."
+      },
+      "hub": null,
+      "key": "joining",
+      "live_fallback": "",
+      "models": [],
+      "name": {
+        "en": "Joining",
+        "vi": "Gia nhập"
+      },
+      "navs": [],
+      "next_step": {
+        "en": "Open a person’s card. Under What they sent, read the status beside each section before you decide what to check or ask for.",
+        "vi": "Bạn mở thẻ của một người. Ở mục Thông tin đã gửi, hãy đọc trạng thái từng phần để biết cần kiểm tra hoặc hỏi thêm điều gì."
+      },
+      "open": "",
+      "places": [
+        "pb_people_hub:joining",
+        "pb_hiring_hub:joining"
+      ],
+      "sequence": 430,
+      "sidebar_key": "",
+      "suggest": []
+    },
+    {
       "action_tags": "pb_onboarding_board",
       "blurb": {
         "en": "New joiners: everyone starting soon, their buddy, and what is still to prepare.",
@@ -23252,7 +23280,7 @@
       "places": [
         "pb_people_hub:newjoiners"
       ],
-      "sequence": 430,
+      "sequence": 440,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23301,7 +23329,7 @@
       "places": [
         "pb_people_hub:probation"
       ],
-      "sequence": 440,
+      "sequence": 450,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23350,7 +23378,7 @@
       "places": [
         "pb_talent_hub:pip"
       ],
-      "sequence": 450,
+      "sequence": 460,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23392,7 +23420,7 @@
       "places": [
         "pb_people_hub:contracts"
       ],
-      "sequence": 460,
+      "sequence": 470,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23441,7 +23469,7 @@
       "places": [
         "pb_people_hub:exits"
       ],
-      "sequence": 470,
+      "sequence": 480,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23490,7 +23518,7 @@
       "places": [
         "pb_workforce:today"
       ],
-      "sequence": 480,
+      "sequence": 490,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23539,7 +23567,7 @@
       "places": [
         "pb_workforce:time"
       ],
-      "sequence": 490,
+      "sequence": 500,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23581,7 +23609,7 @@
       "places": [
         "pb_workforce:time/clocks"
       ],
-      "sequence": 500,
+      "sequence": 510,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23616,7 +23644,7 @@
       "places": [
         "pb_workforce:timeoff"
       ],
-      "sequence": 510,
+      "sequence": 520,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23658,7 +23686,7 @@
       "places": [
         "pb_workforce:overtime"
       ],
-      "sequence": 520,
+      "sequence": 530,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23700,7 +23728,7 @@
       "places": [
         "pb_workforce:close"
       ],
-      "sequence": 530,
+      "sequence": 540,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23740,7 +23768,7 @@
       },
       "open": "pb_form_studio.action_pb_form_library",
       "places": [],
-      "sequence": 540,
+      "sequence": 550,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23775,7 +23803,7 @@
       "places": [
         "pb_insights_hub:report_builder"
       ],
-      "sequence": 550,
+      "sequence": 560,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23815,7 +23843,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 560,
+      "sequence": 570,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23855,7 +23883,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 570,
+      "sequence": 580,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23895,7 +23923,7 @@
       },
       "open": "pb_doc_studio.action_pb_doc_studio",
       "places": [],
-      "sequence": 580,
+      "sequence": 590,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23935,7 +23963,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 590,
+      "sequence": 600,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23975,7 +24003,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 600,
+      "sequence": 610,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24015,7 +24043,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 610,
+      "sequence": 620,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24055,7 +24083,7 @@
       },
       "open": "biz_access.action_pb_access_board",
       "places": [],
-      "sequence": 620,
+      "sequence": 630,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24095,7 +24123,7 @@
       },
       "open": "pb_govt_reports.action_pb_filing_flow",
       "places": [],
-      "sequence": 630,
+      "sequence": 640,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24139,7 +24167,7 @@
         "pb_compliance_hub:young",
         "pb_compliance_hub:audit"
       ],
-      "sequence": 640,
+      "sequence": 650,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24261,7 +24289,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 650,
+      "sequence": 660,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24444,7 +24472,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 660,
+      "sequence": 670,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24549,6 +24577,16 @@
               "vi": "Nghỉ việc"
             }
           },
+          "joining": {
+            "line": {
+              "en": "See who is getting ready to start work and which details they have sent.",
+              "vi": "Xem ai đang chuẩn bị vào làm và họ đã gửi những thông tin gì."
+            },
+            "name": {
+              "en": "Joining",
+              "vi": "Gia nhập"
+            }
+          },
           "newjoiners": {
             "line": {
               "en": "New joiners: everyone starting soon, their buddy, their first days and what is still to prepare.",
@@ -24637,7 +24675,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 670,
+      "sequence": 680,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24718,6 +24756,16 @@
               "vi": "Phỏng vấn"
             }
           },
+          "joining": {
+            "line": {
+              "en": "See who is getting ready to start work and which details they have sent.",
+              "vi": "Xem ai đang chuẩn bị vào làm và họ đã gửi những thông tin gì."
+            },
+            "name": {
+              "en": "Joining",
+              "vi": "Gia nhập"
+            }
+          },
           "offers": {
             "line": {
               "en": "Every offer, its papers, its check and its joining date.",
@@ -24756,7 +24804,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 680,
+      "sequence": 690,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24922,7 +24970,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 690,
+      "sequence": 700,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25004,7 +25052,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 700,
+      "sequence": 710,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25163,7 +25211,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 710,
+      "sequence": 720,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25265,7 +25313,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 720,
+      "sequence": 730,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25357,7 +25405,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 730,
+      "sequence": 740,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25536,7 +25584,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 740,
+      "sequence": 750,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25628,7 +25676,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 750,
+      "sequence": 760,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25914,7 +25962,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 760,
+      "sequence": 770,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26073,7 +26121,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 770,
+      "sequence": 780,
       "sidebar_key": "",
       "suggest": [
         {
@@ -45130,5 +45178,5 @@
       }
     }
   ],
-  "version": "ae1051d0d4c2"
+  "version": "3ca538995a85"
 }

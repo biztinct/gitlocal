@@ -2004,6 +2004,21 @@
       "desc": "The Contracts button in the Employees head: every contract on its own board (a door inside Employees since c9e5f2ee4).",
       "reserved": true
     },
+    "joining-board": {
+      "screen": "joining",
+      "file": "pb_joining/static/src/xml/joining_board.xml",
+      "desc": "Joining board and the joiner panel."
+    },
+    "joining-copy": {
+      "screen": "joining",
+      "file": "pb_joining/static/src/xml/joining_board.xml",
+      "desc": "Copy the current person’s joining link."
+    },
+    "joining-code": {
+      "screen": "joining",
+      "file": "pb_joining/static/src/xml/joining_board.xml",
+      "desc": "Show a new joining code for this person."
+    },
     "pe-profile-tiles": {
       "screen": "employees",
       "file": "pb_employee_vault/static/src/xml/employee_360.xml",
@@ -2528,6 +2543,11 @@
     }
   },
   "pattern": {
+    "joining-item-": {
+      "screen": "joining",
+      "file": "pb_joining/static/src/xml/joining_board.xml",
+      "desc": "One heading for each set of details requested from the person who is joining."
+    },
     "pp-tab-": {
       "screen": [
         "paybands",

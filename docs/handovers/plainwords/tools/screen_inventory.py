@@ -40,10 +40,14 @@ def inventory():
     screens = json.loads((ROOT / "pb_learn/static/content/learn_content.json").read_text())["screens"]
     help_by_key = {}
     profile_tiles = 0
+    joining_board = joining_panel = 0
     for manifest in ROOT.glob("*/learn_manifest.py"):
         for key, entry in runpy.run_path(str(manifest))["MANIFESTS"].items():
             if key == 'employees':
                 profile_tiles = sum(f.get('anchor') == 'pe-profile-tiles' for f in entry['fields'])
+            if key == 'joining':
+                joining_board = sum(f['key'] in {'soon', 'waiting', 'risk', 'pass', 'week', 'invited', 'filling', 'check', 'added'} for f in entry['fields'])
+                joining_panel = len(entry['fields']) - joining_board
             help_by_key[key] = (manifest.parent.name, len(entry["fields"]))
     keys_by_tag = {}
     keys_by_place = {}
@@ -111,11 +115,11 @@ def inventory():
                 counts[name] = labels(template)
                 if name in PRIORITY:
                     rows.append(("Priority screen", PRIORITY[name], module,
-                                 "employees" if "Employee360" in name else "", counts[name]))
+                                 "employees" if "Employee360" in name else "joining" if name == "pb_joining.Board" else "", counts[name]))
                 for panel in template.iter():
                     if panel.get("role") == "dialog" or OVERLAY.search(panel.get("class", "")):
                         if name == "pb_joining.Board" and panel.get("class") == "jnb-drawer":
-                            rows.append(("Priority screen", "Joining · Joiner side panel", module, "", labels(panel)))
+                            rows.append(("Priority screen", "Joining · Joiner side panel", module, "joining", labels(panel)))
                         title = panel.get("aria-label") or panel.get("class") or panel.tag
                         rows.append(("Panel or dialog", name + " · " + title, module, "", labels(panel)))
         for path in sorted((module_path / "static/src").rglob("*.js")):
@@ -148,11 +152,11 @@ def inventory():
         if place in tab_owners:
             kind, name, _, key, n = rows[index]
             rows[index] = (kind, name, tab_owners[place], key, n)
-    return rows, help_by_key, profile_tiles
+    return rows, help_by_key, profile_tiles, joining_board, joining_panel
 
 
 def render():
-    rows, cards, profile_tiles = inventory()
+    rows, cards, profile_tiles, joining_board, joining_panel = inventory()
     lines = ["# Screen inventory", "",
              "Starting inventory from the product source. The Guide recognises %d screens. %d have field cards (%d cards in total)." %
              (sum(row[0] == "Guide screen" for row in rows), len(cards), sum(value[1] for value in cards.values())),
@@ -172,6 +176,9 @@ def render():
                 help_status = "No dedicated cards at first audit · recheck on screen"
                 if name == PRIORITY["pb_employee_vault.Employee360Drawer"]:
                     help_status = f"{profile_tiles} Profile tiles · other tabs awaiting help"
+                elif key == "joining":
+                    n = joining_panel if "side panel" in name else joining_board
+                    help_status = f"{n} cards · browser coverage in batch report"
             values = (name, module, key, help_status, str(count) if count is not None else "")
             lines.append("| " + " | ".join(str(v or "—").replace("|", "\\|") for v in values) + " |")
         lines.append("")

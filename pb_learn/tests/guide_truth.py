@@ -290,7 +290,8 @@ def check_files(screen_key, man, read, content, anchors, po_for):
             err('template %s does not exist' % rel)
         else:
             tpl_text[rel] = src
-    tpl_norm = norm('\n'.join(tpl_text.values()))
+    tpl_norm = ' '.join(norm(src) if rel.endswith('.xml') else raw_text(src)
+                        for rel, src in tpl_text.items())
     # LEARNREV P3 (LR30): the same text with its tags KEPT. OWL translates
     # each text node on its own, so a header written `Included in<br/>another
     # total` is two terms and stays English on a Vietnamese screen, while the
@@ -299,19 +300,22 @@ def check_files(screen_key, man, read, content, anchors, po_for):
     tpl_raw = raw_text('\n'.join(tpl_text.values()))
     tpl_modules = sorted({rel.split('/', 1)[0] for rel in templates})
 
-    def vi_on_screen(english):
-        for module in tpl_modules:
+    def vi_on_screen(english, label_source=None):
+        for module in ([label_source.split('/')[0]] if label_source else tpl_modules):
             hit = po_lookup(po_for(module), english)
             if hit:
                 return hit
         return None
 
-    def on_screen(where_, what, pair, one_node=False):
+    def on_screen(where_, what, pair, one_node=False, label_source=None):
         """A header or button text: in the screen's files, in English, and its
         Vietnamese is exactly what the screen shows in Vietnamese. A column
         (`one_node`) must also be one text node in the template (LR30)."""
         en_text = pair.get('en')
         if not en_text or not tpl_text:
+            return
+        if label_source and (label_source not in tpl_text or raw_text(en_text) not in raw_text(tpl_text[label_source])):
+            err('%s: %s "%s" is missing from its label source %s' % (where_, what, en_text, label_source))
             return
         if norm(en_text) not in tpl_norm:
             err('%s: %s "%s" is not in %s' % (where_, what, en_text, ', '.join(templates)))
@@ -322,7 +326,7 @@ def check_files(screen_key, man, read, content, anchors, po_for):
                 'screen; write it as one text and wrap it with CSS (LR30)'
                 % (where_, what, en_text, ', '.join(templates)))
             return
-        vi = vi_on_screen(en_text)
+        vi = vi_on_screen(en_text, label_source)
         if not vi:
             err('%s: %s "%s" has no Vietnamese in %s' % (
                 where_, what, en_text,
@@ -395,7 +399,7 @@ def check_files(screen_key, man, read, content, anchors, po_for):
         for lang in ('en', 'vi'):
             if col.get(lang):
                 current_labels[lang].add(col[lang])
-        on_screen(fwhere, 'column', col, one_node=True)
+        on_screen(fwhere, 'column', col, one_node=True, label_source=f.get('label_source'))
         for msg in help_key_errors(f):
             err('%s: %s' % (fwhere, msg))
         if f.get('anchor') and not anchor_ok(f['anchor']):

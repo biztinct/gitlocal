@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 77 screens. 17 have field cards (109 cards in total).
+Starting inventory from the product source. The Guide recognises 78 screens. 18 have field cards (133 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -11,8 +11,8 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 
 | Screen | Module | Guide screen | Field help | Approx. labels |
 |---|---|---|---|---:|
-| Joining | pb_joining | — | No dedicated cards at first audit · recheck on screen | 70 |
-| Joining · Joiner side panel | pb_joining | — | No dedicated cards at first audit · recheck on screen | 60 |
+| Joining | pb_joining | joining | 9 cards · browser coverage in batch report | 70 |
+| Joining · Joiner side panel | pb_joining | joining | 15 cards · browser coverage in batch report | 60 |
 | Pay run · Run details | pb_payruns | — | No dedicated cards at first audit · recheck on screen | 63 |
 | People · Employee side panel | pb_employee_vault | employees | 10 Profile tiles · other tabs awaiting help | 13 |
 
@@ -66,6 +66,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Insights › Pulse | — | insights | No manifest | — |
 | Insights › Workforce | — | workforcean | No manifest | — |
 | Integrations: connections, fetch schedule, arrivals | — | integrations | No manifest | — |
+| Joining | pb_joining | joining | 24 cards | — |
 | Learning | pb_learning_hub | hub_learning | No manifest | — |
 | Mapping | pb_formula_studio | mapping | 6 cards | — |
 | Mapping | pb_formula_studio | hub_mapping | No manifest | — |
@@ -113,7 +114,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Help · Team | pb_learn | — | Unverified | — |
 | Hiring · Applicants | pb_hiring | — | Unverified | — |
 | Hiring · Interviews | pb_hiring | — | Unverified | — |
-| Hiring · Joining | pb_joining | — | Unverified | — |
+| Hiring · Joining | pb_joining | joining | 24 cards | — |
 | Hiring · Offers | pb_hiring | — | Unverified | — |
 | Hiring · Overview | pb_hiring | hiring | No manifest | — |
 | Hiring · Staff moves | pb_hiring_internal | — | Unverified | — |
@@ -176,7 +177,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | People · Family | pb_me_details | — | Unverified | — |
 | People · Jobs | pb_org_structure | — | Unverified | — |
 | People · Joiners | pb_onboarding | joiners | No manifest | — |
-| People · Joining | pb_joining | — | Unverified | — |
+| People · Joining | pb_joining | joining | 24 cards | — |
 | People · Location | pb_workseg | peoplemore | No manifest | — |
 | People · Org chart | pb_orgchart | orgchart | No manifest | — |
 | People · Pay | pb_pay | paybands | No manifest | — |
@@ -339,7 +340,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | pb_calendar_admin | pb_hiring | — | Unverified | 12 |
 | pb_goals_home | pb_goals | peoplemore | No manifest | 5 |
 | pb_hr_comm_home | pb_hr_comm | — | Unverified | 6 |
-| pb_joining_board | pb_joining | — | Unverified | 70 |
+| pb_joining_board | pb_joining | joining | 24 cards | 70 |
 | pb_onboard_wizard | pb_new_hire | — | Unverified | 0 |
 | pb_pip_board | pb_pip | growth | No manifest | 67 |
 | pb_tenancy_plan_usage | pb_tenancy | — | Unverified | 3 |

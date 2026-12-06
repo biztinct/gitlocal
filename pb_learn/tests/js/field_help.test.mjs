@@ -82,6 +82,10 @@ const STAGE = {
 // =================================================================== T1
 function t1() {
     console.log("T1 the card: order and absence");
+    const status = { column: "Not sent yet", use_heading: true };
+    check(info.fieldTitle(status, { textContent: " Đã gửi " }) === "Đã gửi", "a repeated status uses the words on this row");
+    check(info.fieldTitle(status, null) === "Not sent yet", "a field without a visible heading uses its column");
+    check(info.fieldTitle(FROM, { textContent: "December" }) === "From", "a regular field keeps its authored heading");
     const html = panel.fieldCardHTML(FROM, { floating: true, watch: true, canFill: true });
     const order = [at(html, 'class="lrn-fc-name"'), at(html, 'class="lrn-fc-plain"'), at(html, 'class="lrn-fc-eg"'),
                    at(html, 'role="tablist"'), at(html, 'class="lrn-fc-foot"')];
