@@ -501,12 +501,14 @@
     "sr-new": {
       "screen": "structures",
       "file": "pb_structures/static/src/xml/structures.xml",
-      "desc": "New structure. Present, and almost always the wrong control: new pay logic belongs in a formula configuration."
+      "desc": "New structure. Present, and almost always the wrong control: new pay logic belongs in a formula configuration.",
+      "reserved": true
     },
     "sr-kpis": {
       "screen": "structures",
       "file": "pb_structures/static/src/xml/structures.xml",
-      "desc": "Structures, Active, Draft, Deprecated (the three status figures filter the list), salary rules, employees covered and countries."
+      "desc": "Structures, Active, Draft, Deprecated (the three status figures filter the list), salary rules, employees covered and countries.",
+      "reserved": true
     },
     "sr-filters": {
       "screen": "structures",
