@@ -15286,8 +15286,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. Pick another sample under Preview for.",
-            "vi": "Chỉ xem. Hãy chọn nhân viên mẫu khác ở mục Xem trước cho."
+            "en": "Choose another employee under Preview for to compare the results for a different sample. To change the calculation itself, edit the relevant pay rule.",
+            "vi": "Bạn chọn nhân viên khác ở mục xem trước để đối chiếu kết quả của mẫu khác. Nếu cần thay đổi cách tính, hãy sửa quy tắc lương liên quan."
           },
           "anchor": "fs-preview",
           "body": "",
@@ -17391,8 +17391,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Reports use the new role from now on. Payslips already computed keep the old role until you recompute the run.",
-            "vi": "Từ giờ các báo cáo dùng vai trò mới. Các phiếu lương đã tính giữ vai trò cũ cho tới khi bạn tính lại đợt lương."
+            "en": "The next time the pay is calculated, each new payslip line records the role you chose. A payslip that has already been calculated keeps the role saved on its line until the slip is calculated again.",
+            "vi": "Lần tính lương tiếp theo, mỗi dòng mới trên phiếu sẽ ghi vai trò bạn đã chọn. Phiếu đã tính vẫn giữ vai trò đã lưu trên từng dòng cho đến khi được tính lại."
           },
           "anchor": "tr-col-role",
           "body": "",
@@ -17512,8 +17512,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Totals start or stop counting this line, so the same money is never counted twice. The line still shows on the payslip. Recompute the run to update payslips already computed.",
-            "vi": "Các tổng bắt đầu hoặc thôi tính dòng này, để cùng một khoản tiền không bao giờ bị tính hai lần. Dòng này vẫn hiện trên phiếu lương. Hãy tính lại đợt lương để cập nhật các phiếu lương đã tính."
+            "en": "Suppose the payslip lists two allowances and a total for both. Mark the two allowances as included in another total so the run can count the combined amount once. A line for take-home pay is always kept when the run adds up take-home pay. Calculate the slips again if an existing run needs the new setting.",
+            "vi": "Giả sử phiếu lương có hai khoản phụ cấp và một dòng tổng của cả hai. Bạn đánh dấu hai khoản là đã nằm trong một tổng khác để đợt lương chỉ cộng số tiền chung một lần. Khi cộng tiền thực nhận, hệ thống luôn giữ dòng tiền thực nhận. Nếu đợt lương hiện có cần dùng thiết lập mới, hãy tính lại các phiếu."
           },
           "anchor": "tr-col-rollup",
           "body": "",
@@ -39884,8 +39884,8 @@
             },
             {
               "affects": {
-                "en": "Read-only. Pick another sample under Preview for.",
-                "vi": "Chỉ xem. Hãy chọn nhân viên mẫu khác ở mục Xem trước cho."
+                "en": "Choose another employee under Preview for to compare the results for a different sample. To change the calculation itself, edit the relevant pay rule.",
+                "vi": "Bạn chọn nhân viên khác ở mục xem trước để đối chiếu kết quả của mẫu khác. Nếu cần thay đổi cách tính, hãy sửa quy tắc lương liên quan."
               },
               "anchor": "fs-preview",
               "body": "",
@@ -41496,8 +41496,8 @@
             },
             {
               "affects": {
-                "en": "The next pay run reads the new order. Payslips already computed keep their values until you recompute the run.",
-                "vi": "Đợt lương tiếp theo đọc theo thứ tự mới. Các phiếu lương đã tính giữ nguyên giá trị cho tới khi bạn tính lại đợt lương."
+                "en": "The next calculation uses the order you save. If you need an existing slip to use a different source, check the inputs and calculate that slip again.",
+                "vi": "Lần tính tiếp theo sẽ dùng thứ tự bạn đã lưu. Nếu muốn một phiếu đã có dùng nguồn khác, hãy kiểm tra dữ liệu đầu vào rồi tính lại phiếu đó."
               },
               "anchor": "md-list",
               "body": "",
@@ -41976,8 +41976,8 @@
             },
             {
               "affects": {
-                "en": "Totals start or stop counting this line, so the same money is never counted twice. The line still shows on the payslip. Recompute the run to update payslips already computed.",
-                "vi": "Các tổng bắt đầu hoặc thôi tính dòng này, để cùng một khoản tiền không bao giờ bị tính hai lần. Dòng này vẫn hiện trên phiếu lương. Hãy tính lại đợt lương để cập nhật các phiếu lương đã tính."
+                "en": "Suppose the payslip lists two allowances and a total for both. Mark the two allowances as included in another total so the run can count the combined amount once. A line for take-home pay is always kept when the run adds up take-home pay. Calculate the slips again if an existing run needs the new setting.",
+                "vi": "Giả sử phiếu lương có hai khoản phụ cấp và một dòng tổng của cả hai. Bạn đánh dấu hai khoản là đã nằm trong một tổng khác để đợt lương chỉ cộng số tiền chung một lần. Khi cộng tiền thực nhận, hệ thống luôn giữ dòng tiền thực nhận. Nếu đợt lương hiện có cần dùng thiết lập mới, hãy tính lại các phiếu."
               },
               "anchor": "tr-col-rollup",
               "body": "",
@@ -42032,8 +42032,8 @@
             },
             {
               "affects": {
-                "en": "New values are read the new way. Values already stored on payslips stay as they were until you recompute the run. Choosing a type that is not an amount sets its pay role to Information only.",
-                "vi": "Các giá trị mới được đọc theo cách mới. Các giá trị đã lưu trên phiếu lương giữ nguyên cho tới khi bạn tính lại đợt lương. Chọn một loại không phải số tiền sẽ đặt vai trò trong lương của nó thành Chỉ để tham khảo."
+                "en": "Choose the type that describes the value. A code such as 0017 needs to keep its first two zeros. A whole number or decimal can be used as an amount when its pay role calls for that. Hours, days and percentages can feed formulas, but cannot themselves be classed as money added to or taken off pay.",
+                "vi": "Bạn chọn kiểu phù hợp với giá trị. Chẳng hạn, mã 0017 cần giữ hai số không ở đầu. Số nguyên hoặc số thập phân có thể dùng như một khoản tiền nếu có vai trò tính lương phù hợp. Giờ, ngày và phần trăm có thể dùng trong công thức nhưng không thể tự mang vai trò là khoản tiền cộng vào hay trừ khỏi lương."
               },
               "anchor": "tr-col-kind",
               "body": "",
@@ -45454,5 +45454,5 @@
       }
     }
   ],
-  "version": "d700889a3dfb"
+  "version": "cc029fa75a04"
 }
