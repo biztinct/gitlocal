@@ -19,7 +19,7 @@ The translation ledger recorded 44 changed or newly reviewed entries. The remain
 
 ## Release status
 
-The changes in `3107e2c31` have passed the checks on the isolated copy and are on the main branch. The live release and its checks are pending the timing of the next maintenance window.
+The changes in `3107e2c31` shipped from the combined main branch at `a37d1ebe8` in release `pbrel-20261206-204838-96103`. Insurance and tax 19.0.1.5.2 was installed on payobook, payobook_template, p0clone, rize and sudima. All five upgrades recorded zero errors. All 216 deployed custom modules matched the released files and every installed version matched. In Chrome on the live demo, all seven English cards opened with examples. Vietnamese was checked on the isolated copy. No policy or employee record was changed.
 
 ## Three strongest passages
 
