@@ -13,6 +13,17 @@ REPORT = Path(__file__).resolve().parents[1] / "SCREEN_INVENTORY.md"
 ACTION = re.compile(r"""category\(\s*['"]actions['"]\s*\)\s*\.add\(\s*['"]([^'"]+)['"]\s*,\s*(\w+)""")
 CLASS = re.compile(r"""class\s+(\w+)[^{]*\{\s*static\s+template\s*=\s*['"]([^'"]+)""")
 OVERLAY = re.compile(r"(?:^|[-_ ])(?:drawer|modal|sheet)(?:$| )")
+HUB_REGISTRIES = {
+    "HOME_LENSES": "pb_home_hub", "PEOPLE_LENSES": "pb_people_hub",
+    "HIRING_LENSES": "pb_hiring_hub", "LEARNING_LENSES": "pb_learning_hub",
+    "PAY_LENSES": "pb_pay_hub", "MISSION_LENSES": "pb_workforce",
+    "INSIGHTS_LENSES": "pb_insights_hub", "TALENT_LENSES": "pb_talent_hub",
+    "EXPENSES_LENSES": "pb_expenses_hub", "LIFECYCLE_LENSES": "pb_lifecycle_hub",
+    "LEARN_LENSES": "learn_hub",
+}
+TAB_REGISTRATION = re.compile(
+    r"""category\(\s*(['"]?[\w]+['"]?)\s*\)\s*\.add\(\s*['"]([^'"]+)['"]\s*,(.*?)(?=\);)""", re.S
+)
 PRIORITY = {
     "pb_employee_vault.Employee360Drawer": "People · Employee side panel",
     "pb_joining.Board": "Joining",
@@ -39,20 +50,26 @@ def inventory():
     keys_by_action = {}
     for screen in screens:
         for tag in re.findall(r"[\w.]+", screen["action_tags"]):
-            keys_by_tag[tag] = screen["key"]
+            keys_by_tag.setdefault(tag, screen["key"])
         for place in screen["places"]:
-            keys_by_place[place] = screen["key"]
+            keys_by_place.setdefault(place, screen["key"])
         for action in screen["navs"]:
             keys_by_action[action] = screen["key"]
 
     rows = []
+    described_tabs = {}
+    tab_owners = {}
+    hub_names = {}
     for screen in screens:
         key = screen["key"]
         hub = screen.get("hub") or {}
         module = help_by_key.get(key, ("",))[0] or hub.get("xmlid", "").partition(".")[0]
         rows.append(("Guide screen", screen["name"]["en"], module, key, None))
+        if hub:
+            hub_names[hub["tag"]] = screen["name"]["en"]
         for tab, data in hub.get("tabs", {}).items():
             place = hub["tag"] + ":" + tab
+            described_tabs[place] = len(rows)
             rows.append(("Hub tab", screen["name"]["en"] + " · " + data["name"]["en"],
                          module, keys_by_place.get(place, ""), None))
 
@@ -102,12 +119,35 @@ def inventory():
                         title = panel.get("aria-label") or panel.get("class") or panel.tag
                         rows.append(("Panel or dialog", name + " · " + title, module, "", labels(panel)))
         for path in sorted((module_path / "static/src").rglob("*.js")):
-            source = path.read_text()
+            source = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
+            for registry, tab, body in TAB_REGISTRATION.findall(source):
+                registry = registry.strip("\"'")
+                hub = HUB_REGISTRIES.get(registry)
+                if not hub and registry.endswith("_lens"):
+                    hub = registry.removesuffix("_lens")
+                    hub = {"pb_payhub": "pb_pay_hub", "pb_mission": "pb_workforce", "pb_learn": "learn_hub"}.get(hub, hub)
+                if not hub:
+                    continue
+                place = hub + ":" + tab
+                tab_owners[place] = module
+                if place in described_tabs:
+                    continue
+                title = re.search(r"""\blabel:\s*_t\(\s*["']([^"']+)""", body)
+                tab_name = title.group(1) if title else tab
+                if place in ("pb_people_hub:joining", "pb_hiring_hub:joining"):
+                    tab_name = "Joining"
+                described_tabs[place] = len(rows)
+                rows.append(("Hub tab", hub_names.get(hub, hub) + " · " + tab_name,
+                             module, keys_by_place.get(place, ""), None))
             templates.update(CLASS.findall(source))
             actions.update(ACTION.findall(source))
         for tag in sorted(set(names) | set(actions)):
             template = templates.get(actions.get(tag))
             rows.append(("Client action", names.get(tag) or tag, module, keys_by_tag.get(tag, ""), counts.get(template)))
+    for place, index in described_tabs.items():
+        if place in tab_owners:
+            kind, name, _, key, n = rows[index]
+            rows[index] = (kind, name, tab_owners[place], key, n)
     return rows, help_by_key, profile_tiles
 
 

@@ -113,20 +113,24 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Help · Team | pb_learn | — | Unverified | — |
 | Hiring · Applicants | pb_hiring | — | Unverified | — |
 | Hiring · Interviews | pb_hiring | — | Unverified | — |
+| Hiring · Joining | pb_joining | — | Unverified | — |
 | Hiring · Offers | pb_hiring | — | Unverified | — |
 | Hiring · Overview | pb_hiring | hiring | No manifest | — |
+| Hiring · Staff moves | pb_hiring_internal | — | Unverified | — |
 | Hiring · Talent pool | pb_hiring | — | Unverified | — |
-| Home · Announce | pb_home_hub | peoplemore | No manifest | — |
-| Home · Ask HR | pb_home_hub | — | Unverified | — |
+| Home · Announce | pb_hr_comm | peoplemore | No manifest | — |
+| Home · Ask HR | pb_ask_hr | — | Unverified | — |
 | Home · Inbox | pb_home_hub | approvals | 6 cards | — |
+| Home · Policies | pb_me_payai | — | Unverified | — |
 | Home · Pulse | pb_home_hub | dashboard | 7 cards | — |
 | Home · Team | pb_home_hub | — | Unverified | — |
-| Home · Wall | pb_home_hub | peoplemore | No manifest | — |
+| Home · Wall | pb_rnr | peoplemore | No manifest | — |
 | Insights · Budget | pb_insights_hub | reports | No manifest | — |
-| Insights · Build a report | pb_insights_hub | reportbuilder | No manifest | — |
+| Insights · Build a report | pb_report_builder | reportbuilder | No manifest | — |
 | Insights · Explorer | pb_insights_hub | explorer | No manifest | — |
 | Insights · Goals | pb_insights_hub | — | Unverified | — |
 | Insights · Hiring | pb_insights_hub | hiringnumbers | No manifest | — |
+| Insights · PayAI Dashboard | pb_payroll_ai_insights | — | Unverified | — |
 | Insights · Payroll | pb_insights_hub | reports | No manifest | — |
 | Insights · Pulse | pb_insights_hub | insights | No manifest | — |
 | Insights · Training | pb_insights_hub | — | Unverified | — |
@@ -152,26 +156,36 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Mapping · Transformations | pb_formula_studio | mapping | 6 cards | — |
 | Mapping · Who is paid by what | pb_formula_studio | mapping | 6 cards | — |
 | Payroll · Adjust | pb_payhub | adjust | No manifest | — |
-| Payroll · Awards | pb_payhub | afterrun | No manifest | — |
-| Payroll · Calendar | pb_payhub | afterrun | No manifest | — |
+| Payroll · Awards | pb_comp_ben | afterrun | No manifest | — |
+| Payroll · Calendar | pb_hiring | afterrun | No manifest | — |
+| Payroll · Funds & tax | pb_fund_payments | — | Unverified | — |
 | Payroll · Inputs | pb_payhub | import | 4 cards | — |
+| Payroll · Loans | pb_loans | — | Unverified | — |
+| Payroll · Past months | pb_retro | — | Unverified | — |
 | Payroll · Pay out | pb_payhub | afterrun | No manifest | — |
 | Payroll · Payslips | pb_payhub | payslips | 5 cards | — |
 | Payroll · Results | pb_payhub | afterrun | No manifest | — |
 | Payroll · Run | pb_payhub | runpayroll | 7 cards | — |
 | Payroll · Runs | pb_payhub | payruns | 7 cards | — |
 | Payroll · Settle | pb_payhub | fullfinal | No manifest | — |
-| People · Assets | pb_people_hub | peoplemore | No manifest | — |
-| People · Contracts | pb_people_hub | contractends | No manifest | — |
+| People · Agency staff | pb_agency_staff | — | Unverified | — |
+| People · Assets | pb_assets | peoplemore | No manifest | — |
+| People · Contracts | pb_contract_lifecycle | contractends | No manifest | — |
 | People · Employees | pb_people_hub | employees | 17 cards | — |
-| People · Exits | pb_people_hub | exits | No manifest | — |
-| People · Joiners | pb_people_hub | joiners | No manifest | — |
-| People · Location | pb_people_hub | peoplemore | No manifest | — |
-| People · Org chart | pb_people_hub | orgchart | No manifest | — |
-| People · Pay | pb_people_hub | paybands | No manifest | — |
+| People · Exits | pb_offboarding | exits | No manifest | — |
+| People · Family | pb_me_details | — | Unverified | — |
+| People · Jobs | pb_org_structure | — | Unverified | — |
+| People · Joiners | pb_onboarding | joiners | No manifest | — |
+| People · Joining | pb_joining | — | Unverified | — |
+| People · Location | pb_workseg | peoplemore | No manifest | — |
+| People · Org chart | pb_orgchart | orgchart | No manifest | — |
+| People · Pay | pb_pay | paybands | No manifest | — |
+| People · People reports | pb_people_reports | — | Unverified | — |
 | People · Plan | pb_people_hub | decisionroom | No manifest | — |
-| People · Probation | pb_people_hub | probation | No manifest | — |
-| People · Records | pb_people_hub | records | 6 cards | — |
+| People · Privacy | pb_me_privacy | — | Unverified | — |
+| People · Probation | pb_probation | probation | No manifest | — |
+| People · Records | pb_records | records | 6 cards | — |
+| People · Updates | pb_updates | — | Unverified | — |
 | Settings · About Payobook | pb_settings | — | Unverified | — |
 | Settings · Access | pb_settings | — | Unverified | — |
 | Settings · Announcements | pb_settings | — | Unverified | — |
@@ -193,18 +207,26 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Settings · System | pb_settings | — | Unverified | — |
 | Settings · Vendors | pb_settings | — | Unverified | — |
 | Settings · Workflows | pb_settings | — | Unverified | — |
-| Talent · Goals | pb_talent_hub | peoplemore | No manifest | — |
-| Talent · Growth | pb_talent_hub | growth | No manifest | — |
-| Talent · Praise | pb_talent_hub | peoplemore | No manifest | — |
+| Talent · Conduct | pb_conduct | — | Unverified | — |
+| Talent · Goals | pb_goals | peoplemore | No manifest | — |
+| Talent · Growth | pb_pip | growth | No manifest | — |
+| Talent · Praise | pb_rnr | peoplemore | No manifest | — |
+| Talent · Voice | pb_voice | — | Unverified | — |
+| Workforce · Access | pb_workforce_workspace | — | Unverified | — |
 | Workforce · Approvals | pb_mission | — | Unverified | — |
+| Workforce · ceilings | pb_workforce_workspace | — | Unverified | — |
 | Workforce · Close | pb_mission | wfclose | No manifest | — |
-| Workforce · Field | pb_mission | — | Unverified | — |
-| Workforce · Holidays | pb_mission | — | Unverified | — |
+| Workforce · Field | pb_driver_checkin | — | Unverified | — |
+| Workforce · Holidays | pb_timeoff | — | Unverified | — |
+| Workforce · Insights | pb_mission | — | Unverified | — |
 | Workforce · Overtime | pb_mission | wfovertime | No manifest | — |
+| Workforce · Patterns | pb_shift_patterns | — | Unverified | — |
 | Workforce · Schedule | pb_mission | — | Unverified | — |
+| Workforce · Settings | pb_workforce_workspace | — | Unverified | — |
 | Workforce · Time | pb_mission | wftime | 6 cards | — |
 | Workforce · Time Off | pb_mission | wftimeoff | No manifest | — |
 | Workforce · Today | pb_mission | wftoday | No manifest | — |
+| Workforce · Workforce setup | pb_workforce_setup | — | Unverified | — |
 
 ## Client action
 
@@ -218,7 +240,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Analytics Explorer | pb_explorer | explorer | No manifest | 110 |
 | Announcements | pb_hr_comm | peoplemore | No manifest | 18 |
 | Application forms | pb_hiring | — | Unverified | 60 |
-| Approval Matrix | pb_approval_config | matrix_builder | No manifest | 48 |
+| Approval Matrix | pb_approval_config | matrix | 5 cards | 48 |
 | Approvals | pb_approval | — | Unverified | 0 |
 | Approvals | pb_approval_config | approvals | 6 cards | 42 |
 | Ask HR about someone in my team | pb_pip | — | Unverified | 12 |
@@ -246,13 +268,13 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Dashboard | pb_dashboard | dashboard | 7 cards | 51 |
 | Day one | pb_training | — | Unverified | 30 |
 | Decision Room | pb_decision_room | decisionroom | No manifest | 147 |
-| Documents | pb_doc_studio | offerletters | No manifest | 0 |
+| Documents | pb_doc_studio | docstudio | No manifest | 0 |
 | Employee | pb_people | — | Unverified | 9 |
 | Employee voice | pb_voice | — | Unverified | 41 |
 | Employees | pb_people | — | Unverified | 15 |
 | Exits | pb_offboarding | exits | No manifest | 49 |
 | Expenses | pb_expenses_hub | hub_expenses | No manifest | 0 |
-| Field check-in map | pb_driver_checkin | — | Unverified | — |
+| Field check-in map | pb_driver_checkin | — | Unverified | 2 |
 | Form builder | pb_form_studio | formbuilder | No manifest | 74 |
 | Form builder test screen | pb_form_studio | — | Unverified | 3 |
 | Form lines | pb_form_lines | — | Unverified | 35 |
@@ -265,7 +287,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Government Reports | pb_govt_reports | — | Unverified | 9 |
 | Group | pb_group | schemes | No manifest | 29 |
 | Help | pb_learn | hub_learn | No manifest | 0 |
-| Hiring | pb_hiring | hiring_request | No manifest | 196 |
+| Hiring | pb_hiring | hiringrole | No manifest | 196 |
 | Hiring | pb_hiring | hub_hiring | No manifest | 0 |
 | Hiring connections | pb_hiring | — | Unverified | 35 |
 | Hiring numbers | pb_hiring | hiringnumbers | No manifest | 36 |
@@ -277,7 +299,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Import Data | pb_import | import | 4 cards | 9 |
 | Import Formula Configuration | pb_import_advanced | — | Unverified | 27 |
 | Insights | pb_insights | — | Unverified | 29 |
-| Insights Hub | pb_insights_hub | hub_insights | No manifest | 0 |
+| Insights Hub | pb_insights_hub | reportbuilder | No manifest | 0 |
 | Insurance Policy | pb_statutory | — | Unverified | 8 |
 | Integrations | pb_integrations | — | Unverified | 16 |
 | Interactive Analytics Charts | pb_hr_payroll_base | — | Unverified | — |
@@ -291,10 +313,10 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Lifecycle | pb_lifecycle | — | Unverified | — |
 | LinkedIn Job Slots | pb_hiring | — | Unverified | 12 |
 | Loans and salary advances | pb_loans | — | Unverified | 72 |
-| Mapping | pb_formula_studio | hub_mapping | No manifest | 61 |
+| Mapping | pb_formula_studio | mapping | 6 cards | 61 |
 | Multi-sheet Excel Import | pb_import_advanced | — | Unverified | 16 |
 | My Payobook page | pb_form_studio_portal | — | Unverified | 92 |
-| New configuration | pb_blueprint | blueprint_rules | No manifest | 17 |
+| New configuration | pb_blueprint | blueprint | No manifest | 17 |
 | New Insurance Policy | pb_statutory | — | Unverified | 25 |
 | New joiners | pb_onboarding | joiners | No manifest | 32 |
 | New Structure | pb_structures | — | Unverified | 20 |
@@ -306,7 +328,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Pay & Deliver | pb_pay_delivery | afterrun | No manifest | 46 |
 | Pay Run Results | pb_payrun_results | afterrun | No manifest | 37 |
 | Pay Runs | pb_payruns | payruns | 7 cards | 40 |
-| Pay scales | pb_pay_scales | payreview | 4 cards | — |
+| Pay scales | pb_pay_scales | paybands | No manifest | — |
 | PayAI Chat | pb_payroll_ai_insights | — | Unverified | 7 |
 | PayAI Dashboard | pb_payroll_ai_insights | — | Unverified | 8 |
 | Payroll | pb_payhub | hub_pay | No manifest | 0 |
@@ -323,7 +345,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | pb_tenancy_plan_usage | pb_tenancy | — | Unverified | 3 |
 | pb_tenancy_whats_new | pb_tenancy | — | Unverified | 1 |
 | pb_workforce_setup | pb_workforce_setup | — | Unverified | 9 |
-| People | pb_people_hub | hub_people | No manifest | 0 |
+| People | pb_people_hub | contractdocs | No manifest | 0 |
 | Praise | pb_rnr | — | Unverified | 57 |
 | Prepare a filing | pb_form_lines | — | Unverified | 31 |
 | Probation | pb_probation | probation | No manifest | 71 |
@@ -333,7 +355,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Records Desk | pb_records | records | 6 cards | 28 |
 | Required training | pb_training | — | Unverified | 14 |
 | Retro Adjustments | pb_payrun_ledgers | adjust | No manifest | — |
-| Review component categories | pb_formula_studio | — | Unverified | — |
+| Review component categories | pb_formula_studio | — | Unverified | 16 |
 | Review forms | pb_review_forms | — | Unverified | 49 |
 | Run Payroll | pb_payrun_wizard | runpayroll | 7 cards | 63 |
 | Salary Structures | pb_structures | — | Unverified | 7 |
@@ -351,8 +373,8 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Tenants | pb_tenants | — | Unverified | 388 |
 | The recognition wall | pb_rnr | peoplemore | No manifest | 19 |
 | Theme Studio | biz_theme | — | Unverified | 46 |
-| Time | pb_time_hub | wfclocks | 5 cards | 2 |
-| Time clocks | pb_clock | hub_workforce | No manifest | — |
+| Time | pb_time_hub | wftime | 6 cards | 2 |
+| Time clocks | pb_clock | wfclose | No manifest | — |
 | Time Off | pb_timeoff | wftimeoff | No manifest | 34 |
 | Today | pb_today | wftoday | No manifest | 9 |
 | Training | pb_learn | — | Unverified | 1 |
@@ -360,11 +382,11 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Training numbers | pb_training | — | Unverified | 45 |
 | Updates | pb_updates | — | Unverified | 33 |
 | Vendors | pb_vendor_access | — | Unverified | 70 |
-| Waiting for my approval | pb_pay | payreview | 4 cards | 75 |
+| Waiting for my approval | pb_pay | paybands | No manifest | 75 |
 | Weekly Entry | pb_hr_workforce | wftime | 6 cards | 5 |
 | Where the numbers come from | pb_source_atlas | — | Unverified | 29 |
 | Workflow Studio | pb_lifecycle | — | Unverified | — |
-| Workforce | pb_mission | hub_workforce | No manifest | 4 |
+| Workforce | pb_mission | wfclose | No manifest | 4 |
 | Workforce Analytics | pb_demo | — | Unverified | 10 |
 | Workforce Insights | pb_workforce_insights | — | Unverified | 19 |
 | Workforce Planning Dashboard | pb_hr_workforce_planning | — | Unverified | 61 |
