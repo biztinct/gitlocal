@@ -1717,8 +1717,7 @@
     "wf-clocks": {
       "screen": "wfclocks",
       "file": "pb_clock/static/src/xml/clock_lens.xml",
-      "desc": "The Time clocks lens as a whole (CLOCK-3).",
-      "reserved": true
+      "desc": "The Time clocks lens as a whole (CLOCK-3)."
     },
     "wf-clocks-attn": {
       "screen": "wfclocks",
@@ -2005,6 +2004,11 @@
       "desc": "The Contracts button in the Employees head: every contract on its own board (a door inside Employees since c9e5f2ee4).",
       "reserved": true
     },
+    "pe-profile-tiles": {
+      "screen": "employees",
+      "file": "pb_employee_vault/static/src/xml/employee_360.xml",
+      "desc": "The profile summary inside the open employee panel."
+    },
     "pe-rowcontract": {
       "screen": "employees",
       "file": "pb_people/static/src/xml/people.xml",
@@ -2159,8 +2163,7 @@
     "md-inspector": {
       "screen": "mapping",
       "file": "pb_formula_studio/static/src/xml/connection_desk.xml",
-      "desc": "Mapping › Connections, the panel for the component picked: Contract storage, Value type and Pay role, saved with Save setup.",
-      "reserved": true
+      "desc": "Mapping › Connections, the panel for the component picked: Contract storage, Value type and Pay role, saved with Save setup."
     },
     "sx-table": {
       "screen": "formula",

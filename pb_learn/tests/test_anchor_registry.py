@@ -281,7 +281,10 @@ class TestAnchorRegistry(TransactionCase):
         reserved — otherwise the flag decays into a blanket exemption, which is
         the same as not having the check.
         """
-        referenced = set()
+        # Hover cards point at product anchors in the same way as lesson steps.
+        referenced = {field['anchor']
+                      for manifest in self.env['learn.guide']._manifests().values()
+                      for field in manifest.get('fields', []) if field.get('anchor')}
         for _lesson, step in lesson_steps(self.content):
             referenced |= {a for a in (step['anchor'], step['moment_from'],
                                        step['moment_to']) if a}

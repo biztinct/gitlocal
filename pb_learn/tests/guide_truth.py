@@ -502,6 +502,10 @@ def replica_region(src, screen_key):
 #: list is the decision, written down; a column missing for any other reason
 #: fails. (Generating the replicas from the screen definitions is P5.)
 REPLICA_ABSENT = {
+    'employees': dict.fromkeys(
+        ('Cost centre', 'Joined', 'Phone', 'Contract dates', 'On record'),
+        "The practice roster opens a contract. These labels belong to the separate employee profile panel.",
+    ),
     'wftime': {
         'Time-clock punches': "CLOCK-3: the practice copy draws Time's tabs; the "
                               "Import lens's mode cards (where this card is) have "

@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 77 screens. 17 have field cards (99 cards in total).
+Starting inventory from the product source. The Guide recognises 77 screens. 17 have field cards (109 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -14,7 +14,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Joining | pb_joining | — | No dedicated cards at first audit · recheck on screen | 70 |
 | Joining · Joiner side panel | pb_joining | — | No dedicated cards at first audit · recheck on screen | 60 |
 | Pay run · Run details | pb_payruns | — | No dedicated cards at first audit · recheck on screen | 63 |
-| People · Employee side panel | pb_employee_vault | employees | No dedicated cards at first audit · recheck on screen | 13 |
+| People · Employee side panel | pb_employee_vault | employees | 10 Profile tiles · other tabs awaiting help | 13 |
 
 ## Guide screen
 
@@ -42,7 +42,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Design a letter | — | docstudio | No manifest | — |
 | Design the PDF of a report | — | reportpdf | No manifest | — |
 | Documents — the designer | — | docdesigner | No manifest | — |
-| Employees and contracts | pb_people | employees | 7 cards | — |
+| Employees and contracts | pb_people | employees | 17 cards | — |
 | Exits and final settlement | — | exits | No manifest | — |
 | Expenses | pb_expenses_hub | hub_expenses | No manifest | — |
 | Explorer | — | explorer | No manifest | — |
@@ -163,7 +163,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Payroll · Settle | pb_payhub | fullfinal | No manifest | — |
 | People · Assets | pb_people_hub | peoplemore | No manifest | — |
 | People · Contracts | pb_people_hub | contractends | No manifest | — |
-| People · Employees | pb_people_hub | employees | 7 cards | — |
+| People · Employees | pb_people_hub | employees | 17 cards | — |
 | People · Exits | pb_people_hub | exits | No manifest | — |
 | People · Joiners | pb_people_hub | joiners | No manifest | — |
 | People · Location | pb_people_hub | peoplemore | No manifest | — |

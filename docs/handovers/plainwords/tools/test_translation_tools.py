@@ -104,6 +104,13 @@ try:
          ap.main([rows_file, '--repo', tmp, '--from', os.path.join(tmp, 'none.json'), '--dry-run']) == 0
          and ex.load_done(tmp) == done)
 
+    sample = "pair = {'en': 'Lan’s pay', 'vi': 'Lương của Lan'}; count = 2"
+    edit, = ap.plan_manifest('sample.py', sample, 'Lan’s pay', 'Tiền lương của Lan')
+    _, start, end, replacement = edit
+    case('curly apostrophe and accents preserve surrounding Python',
+         sample[:start] + replacement + sample[end:] ==
+         """pair = {'en': 'Lan’s pay', 'vi': "Tiền lương của Lan"}; count = 2""")
+
     print('T6 refusals')
     stale = {'id': look_id, 'vi': 'VI cũ.', 'en': 'Look at the card at the top. (an older English)'}
     applied, refused = ap.apply_rows([stale], repo=tmp)

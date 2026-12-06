@@ -176,6 +176,17 @@ def _offsets(src):
     return starts
 
 
+def literal_span(src, offsets, node):
+    """AST columns count UTF-8 bytes. Python slices count characters."""
+    def position(line, column):
+        start = offsets[line - 1]
+        raw = src[start:offsets[line]].encode('utf-8')
+        return start + len(raw[:column].decode('utf-8'))
+
+    start = position(node.lineno, node.col_offset)
+    return start, position(node.end_lineno, node.end_col_offset), start - offsets[node.lineno - 1]
+
+
 def plan_manifest(path, src, en, vi):
     tree = ast.parse(src)
     off = _offsets(src)
@@ -207,9 +218,10 @@ def plan_manifest(path, src, en, vi):
         return 'ambiguous: %d dicts share this English with different Vietnamese' % len(hits)
     edits = []
     for v in hits:
-        start = off[v.lineno - 1] + v.col_offset
-        end = off[v.end_lineno - 1] + v.end_col_offset
-        edits.append((path, start, end, _py_literal(vi, v.col_offset)))
+        if ast.literal_eval(v) == vi:
+            continue
+        start, end, indent = literal_span(src, off, v)
+        edits.append((path, start, end, _py_literal(vi, indent)))
     return edits
 
 

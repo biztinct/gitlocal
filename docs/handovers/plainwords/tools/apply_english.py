@@ -339,10 +339,9 @@ def plan_manifest_rows(rows, repo):
             refused.append((r, 'the English literal was not found in %s' % mod))
             continue
         for v in sorted(hits, key=lambda v: (v.lineno, v.col_offset), reverse=True):
-            s = off[v.lineno - 1] + v.col_offset
-            e = off[v.end_lineno - 1] + v.end_col_offset
+            s, e, indent = at.literal_span(src, off, v)
             src = src[:s] + at._py_literal(' '.join(en.split()) if '\n' not in en else en,
-                                           v.col_offset) + src[e:]
+                                           indent) + src[e:]
         ast.parse(src)
         texts[path] = src
         r = dict(r, _literals=len(hits))

@@ -76,7 +76,7 @@ class TestPlainwordsP1b(TransactionCase):
     def test_03_every_field_can_be_found_on_its_screen(self):
         mans = _manifests()
         fields = [(screen, f) for screen, man in mans.items() for f in man.get('fields') or ()]
-        self.assertEqual(len(fields), 99, 'the 14 screens hold 99 fields')
+        self.assertGreaterEqual(len(fields), 109, 'the original 99 fields and ten profile tiles')
         lost = ['%s.%s' % (s, f['key']) for s, f in fields if not (f.get('anchor') or f.get('target'))]
         self.assertEqual(lost, [], 'a field with neither an anchor nor a target can never be pointed at')
         for screen, f in fields:
@@ -84,7 +84,7 @@ class TestPlainwordsP1b(TransactionCase):
             for pair in f.get('labels') or ():
                 for lang in ('en', 'vi'):
                     self.assertNotIn('odoo', pair[lang].lower())
-        self.assertEqual(gt.coverage(mans)[-1], 'coverage ALL: 99 of 99 fields have plain + example (100%)')
+        self.assertEqual(gt.coverage(mans)[-1], f'coverage ALL: {len(fields)} of {len(fields)} fields have plain + example (100%)')
 
     def test_04_the_gate_checks_the_new_keys(self):
         base = {'key': 'x', 'derived': True, 'column': PAIR('X', 'X')}

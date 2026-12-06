@@ -28,8 +28,11 @@ def labels(element):
 def inventory():
     screens = json.loads((ROOT / "pb_learn/static/content/learn_content.json").read_text())["screens"]
     help_by_key = {}
+    profile_tiles = 0
     for manifest in ROOT.glob("*/learn_manifest.py"):
         for key, entry in runpy.run_path(str(manifest))["MANIFESTS"].items():
+            if key == 'employees':
+                profile_tiles = sum(f.get('anchor') == 'pe-profile-tiles' for f in entry['fields'])
             help_by_key[key] = (manifest.parent.name, len(entry["fields"]))
     keys_by_tag = {}
     keys_by_place = {}
@@ -105,11 +108,11 @@ def inventory():
         for tag in sorted(set(names) | set(actions)):
             template = templates.get(actions.get(tag))
             rows.append(("Client action", names.get(tag) or tag, module, keys_by_tag.get(tag, ""), counts.get(template)))
-    return rows, help_by_key
+    return rows, help_by_key, profile_tiles
 
 
 def render():
-    rows, cards = inventory()
+    rows, cards, profile_tiles = inventory()
     lines = ["# Screen inventory", "",
              "Starting inventory from the product source. The Guide recognises %d screens. %d have field cards (%d cards in total)." %
              (sum(row[0] == "Guide screen" for row in rows), len(cards), sum(value[1] for value in cards.values())),
@@ -127,6 +130,8 @@ def render():
             help_status = f"{cards[key][1]} cards" if key in cards else "No manifest" if key else "Unverified"
             if group == "Priority screen":
                 help_status = "No dedicated cards at first audit · recheck on screen"
+                if name == PRIORITY["pb_employee_vault.Employee360Drawer"]:
+                    help_status = f"{profile_tiles} Profile tiles · other tabs awaiting help"
             values = (name, module, key, help_status, str(count) if count is not None else "")
             lines.append("| " + " | ".join(str(v or "—").replace("|", "\\|") for v in values) + " |")
         lines.append("")

@@ -28,10 +28,24 @@
   "reason": "new"
  },
  {
+  "id": "chrome:fhGotIt",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhGotIt (edit by hand)",
+  "en": "Got it",
+  "old_vi": "Đã hiểu",
+  "reason": "new"
+ },
+ {
   "id": "chrome:fhHideAll",
   "where": "docs/tutorial_poc/author/data.js · I18N · fhHideAll (edit by hand)",
   "en": "Hide field help",
   "old_vi": "Ẩn trợ giúp các trường",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhHint",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhHint (edit by hand)",
+  "en": "Labels with a dotted line have help. Point at one.",
+  "old_vi": "Nhãn nào có gạch chấm bên dưới là có trợ giúp. Hãy trỏ vào một nhãn.",
   "reason": "new"
  },
  {
@@ -2233,6 +2247,27 @@
   "reason": "new"
  },
  {
+  "id": "manifest:pb_approval_config:approvals.fields[state].labels[1]",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].labels[1]",
+  "en": "Stuck",
+  "old_vi": "Đang kẹt",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].labels[5]",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].labels[5]",
+  "en": "Turned down",
+  "old_vi": "Đã từ chối",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].labels[6]",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].labels[6]",
+  "en": "Withdrawn",
+  "old_vi": "Đã thu hồi",
+  "reason": "new"
+ },
+ {
   "id": "manifest:pb_approval_config:approvals.fields[state].note",
   "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].note",
   "en": "Waiting for a Stuck request to sort itself out. It does not move by itself. Someone who sets up approvals must name the missing person, then open the request and press Try again now it is set up.",
@@ -3811,7 +3846,7 @@
   "id": "manifest:pb_pay:payreview.fields[budget].example",
   "where": "pb_pay/learn_manifest.py · payreview.fields[budget].example",
   "en": "The review for Payobook Logistics has a budget for the year of 120,000,000 ₫. Minh earns 20,000,000 ₫ a month. You give Minh a rise of 5%, which is 1,000,000 ₫ more a month, so 12,000,000 ₫ over a year. When you add up everyone's rises, they come to 132,000,000 ₫ a year. The bar shows \"132M ₫ of 120M ₫\" and is full. Over budget appears under What stops approval, saying the review proposes 12,000,000 ₫ more than its budget.",
-  "old_vi": "Đợt xét lương của Payobook Logistics có ngân sách cả năm là 120.000.000 ₫. Minh có lương 20.000.000 ₫ một tháng. Bạn cho Minh tăng 5%, tức là thêm 1.000.000 ₫ mỗi tháng, nên một năm là 12.000.000 ₫. Khi cộng mức tăng của mọi người lại, tổng là 132.000.000 ₫ một năm. Thanh hiện 132 triệu ₫ trên 120 triệu ₫ và đã đầy. Mục Vượt ngân sách hiện trong Điều gì chặn duyệt, cho biết đợt xét lương đề xuất nhiều hơn ngân sách 12.000.000 ₫.",
+  "old_vi": "Đợt xét lương của Payobook Logistics có ngân sách cả năm là 120.000.000 ₫. Minh có lương 20.000.000 ₫ một tháng. Bạn cho Minh tăng 5%, tức là thêm 1.000.000 ₫ mỗi tháng, nên một năm là 12.000.000 ₫. Khi cộng mức tăng của mọi người lại, tổng là 132.000.000 ₫ một năm. Thanh hiện \"132triệu ₫ trên 120triệu ₫\" và đã đầy. Mục Vượt ngân sách hiện trong Điều gì chặn duyệt, cho biết đợt xét lương đề xuất nhiều hơn ngân sách 12.000.000 ₫.",
   "reason": "new"
  },
  {
@@ -3901,22 +3936,36 @@
  {
   "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].example",
   "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].example",
-  "en": "48 people are being paid. Your spreadsheet has 45 names. Coverage shows 45 of 48, and lists the 3 people who are missing. You can add them to the spreadsheet. Or, if you left them out on purpose, you can go on.",
-  "old_vi": "Có 48 người được trả lương. Bảng tính của bạn có 45 tên. Mức bao phủ hiển thị 45 trên 48, và liệt kê 3 người bị thiếu. Bạn có thể thêm họ vào bảng tính. Hoặc, nếu bạn cố ý để họ ra ngoài, bạn có thể đi tiếp.",
+  "en": "Your payroll scheme expects 12 components from the spreadsheet. Your December file has columns for 9 of them. Coverage shows \"9 of 12 spreadsheet components are fed by this file\", and lists the 3 that are missing, for example Night shift hours. If nobody worked nights in December, that is fine and you can go on. If somebody did, add the column to your file and add the file again.",
+  "old_vi": "Chương trình lương của bạn cần 12 thành phần từ bảng tính. Tệp tháng 12 của bạn có cột cho 9 thành phần. Mức bao phủ cho biết 9 trên 12 thành phần lấy từ bảng tính đã có số liệu từ tệp này, và liệt kê 3 thành phần còn thiếu, ví dụ Giờ làm ca đêm. Nếu trong tháng 12 không ai làm ca đêm thì không sao, bạn có thể đi tiếp. Nếu có người làm, hãy thêm cột đó vào tệp rồi thêm lại tệp.",
   "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].how",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].how",
+  "en": "How many of the scheme's spreadsheet components have a column in this file. The ones with no column are listed and use their fallback values.",
+  "old_vi": "Bao nhiêu thành phần lấy từ bảng tính của chương trình lương có cột trong tệp này. Những thành phần không có cột được liệt kê và dùng giá trị dự phòng.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].if_changed",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].if_changed",
+  "en": "Read-only. Add the missing columns to the file and add the file again, or go on and let those components use their fallback values.",
+  "old_vi": "Chỉ xem. Hãy thêm các cột còn thiếu vào tệp rồi thêm lại tệp, hoặc đi tiếp và để các thành phần đó dùng giá trị dự phòng.",
+  "reason": "en_changed"
  },
  {
   "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].note",
   "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].note",
-  "en": "Stop and decide here. If you go on, the system has no figures for those people this month.",
-  "old_vi": "Hãy dừng lại và quyết định ở đây. Nếu bạn đi tiếp, hệ thống sẽ không có số liệu của những người đó trong tháng này.",
+  "en": "Thinking Coverage is about people. It is about columns. People in your file who cannot be matched to an employee are shown later, under Need review. Also watch for the line \"No employee code, name or email column was recognised\". It means the system cannot tell which row belongs to which person.",
+  "old_vi": "Tưởng rằng Mức bao phủ nói về con người. Nó nói về các cột. Những người trong tệp không khớp được với nhân viên nào sẽ hiện ra sau, ở phần Cần xem xét. Cũng hãy để ý dòng báo rằng không nhận ra cột mã nhân viên, tên hoặc email. Dòng đó nghĩa là hệ thống không biết hàng nào thuộc về ai.",
   "reason": "new"
  },
  {
   "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].plain",
   "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].plain",
-  "en": "This tells you whether your spreadsheet has everyone in it. It compares the people being paid in this pay run with the names in your spreadsheet.\n\nIf someone is being paid but is not in the spreadsheet, the system shows you their name, with a button to add them.",
-  "old_vi": "Phần này cho bạn biết bảng tính của bạn đã có đủ mọi người chưa. Nó so sánh những người được trả lương trong đợt lương này với các tên trong bảng tính của bạn.\n\nNếu có ai đó được trả lương nhưng không có trong bảng tính, hệ thống sẽ hiện tên họ, kèm một nút để thêm họ.",
+  "en": "This tells you whether your spreadsheet has all the columns the system needs. It does not count people. It counts pay items.\n\nSome pay items get their figure from your spreadsheet each month, for example overtime hours or a bonus. Payobook calls each of these a component. The system reads the headings at the top of your spreadsheet and looks for a column for each one. Coverage shows how many it found. Each one it found has a tick. Each one it could not find is listed with a warning sign.\n\nA component with no column is not left empty. The system uses its fallback value, which is the standard figure that was set up for that component.",
+  "old_vi": "Phần này cho bạn biết bảng tính của bạn đã có đủ các cột mà hệ thống cần hay chưa. Nó không đếm người. Nó đếm các khoản lương.\n\nMột số khoản lương lấy số liệu từ bảng tính của bạn mỗi tháng, ví dụ số giờ làm thêm hoặc tiền thưởng. Payobook gọi mỗi khoản như vậy là một thành phần. Hệ thống đọc các tiêu đề ở đầu bảng tính và tìm một cột cho từng thành phần. Mức bao phủ cho biết nó tìm được bao nhiêu. Thành phần nào tìm thấy thì có dấu tích. Thành phần nào không tìm thấy thì được liệt kê kèm dấu cảnh báo.\n\nThành phần không có cột sẽ không bị bỏ trống. Hệ thống dùng giá trị dự phòng của nó, tức là con số chuẩn đã được cài sẵn cho thành phần đó.",
   "reason": "new"
  },
  {
@@ -4074,6 +4123,13 @@
   "reason": "new"
  },
  {
+  "id": "manifest:pb_payruns:payruns.fields[balance].labels[0]",
+  "where": "pb_payruns/learn_manifest.py · payruns.fields[balance].labels[0]",
+  "en": "Figures do not add up (gap {n})",
+  "old_vi": "Số liệu không khớp (lệch {n})",
+  "reason": "new"
+ },
+ {
   "id": "manifest:pb_payruns:payruns.fields[balance].note",
   "where": "pb_payruns/learn_manifest.py · payruns.fields[balance].note",
   "en": "Go to Mapping › Component treatment. Find the payment that is in the wrong group and move it to the right one. Then compute the pay run again. Do this before you send the pay run to be checked.",
@@ -4204,6 +4260,20 @@
   "where": "pb_payruns/learn_manifest.py · payruns.fields[unsourced].example",
   "en": "48 people are in the pay run. Your December spreadsheet has only 45 names. The card says \"3 payslips have no source data\". The 3 missing people were paid as if they worked a normal month with no overtime.",
   "old_vi": "Đợt lương có 48 người. Bảng tính tháng 12 của bạn chỉ có 45 tên. Thẻ ghi \"3 phiếu lương không có dữ liệu nguồn\". 3 người bị thiếu đã được trả lương như thể họ làm một tháng bình thường, không làm thêm giờ.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payruns:payruns.fields[unsourced].labels[0]",
+  "where": "pb_payruns/learn_manifest.py · payruns.fields[unsourced].labels[0]",
+  "en": "{n} payslips have no source data",
+  "old_vi": "{n} phiếu lương không có dữ liệu nguồn",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payruns:payruns.fields[unsourced].labels[1]",
+  "where": "pb_payruns/learn_manifest.py · payruns.fields[unsourced].labels[1]",
+  "en": "1 payslip has no source data",
+  "old_vi": "1 phiếu lương không có dữ liệu nguồn",
   "reason": "new"
  },
  {
@@ -4564,6 +4634,13 @@
   "reason": "new"
  },
  {
+  "id": "manifest:pb_records:records.fields[import].labels[0]",
+  "where": "pb_records/learn_manifest.py · records.fields[import].labels[0]",
+  "en": "Drop a records file, or click",
+  "old_vi": "Thả tệp hồ sơ vào đây, hoặc bấm để chọn tệp",
+  "reason": "new"
+ },
+ {
   "id": "manifest:pb_records:records.fields[import].note",
   "where": "pb_records/learn_manifest.py · records.fields[import].note",
   "en": "Deleting the employee code column before you import. Rows are then matched by work email or by name. Two people with the same name cannot be told apart, so those rows are not matched. Keep the code column in the file.",
@@ -4897,6 +4974,13 @@
   "where": "pb_time_hub/learn_manifest.py · wftime.fields[week_grid].example",
   "en": "You choose Month for December 2026, and Show in each day: Recorded OT. Minh's line shows 2 on 3 December and 3 on 10 December, and a Period total of 5. Minh's cell for 15 December has a dot. You press it and read \"Missing check-out\".",
   "old_vi": "Bạn chọn Month cho tháng 12/2026, và ở Show in each day chọn Recorded OT. Dòng của Minh hiện 2 vào ngày 3/12 và 3 vào ngày 10/12, và Period total là 5. Ô ngày 15/12 của Minh có một chấm. Bạn bấm vào và đọc dòng \"Missing check-out\" (thiếu giờ ra).",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_time_hub:wftime.fields[week_grid].labels[0]",
+  "where": "pb_time_hub/learn_manifest.py · wftime.fields[week_grid].labels[0]",
+  "en": "Hours grid",
+  "old_vi": "Hours grid",
   "reason": "new"
  },
  {

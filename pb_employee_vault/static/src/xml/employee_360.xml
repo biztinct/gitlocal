@@ -93,7 +93,7 @@
                 </t>
               </div>
 
-              <div class="pev-grid">
+              <div class="pev-grid" data-coach="pe-profile-tiles">
                 <div class="pev-cell">
                   <span class="k"><t t-out="ic('banknote',14)"/> Monthly wage</span>
                   <span class="v" t-if="d.unmask_wage" t-esc="money(profile.contract and profile.contract.wage)"/>
