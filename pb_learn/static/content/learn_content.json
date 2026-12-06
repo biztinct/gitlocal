@@ -21696,8 +21696,8 @@
       "live_fallback": "",
       "models": [],
       "name": {
-        "en": "Salary structures, and when you need one",
-        "vi": "Cấu trúc lương, và khi nào bạn cần"
+        "en": "structures",
+        "vi": "structures"
       },
       "navs": [],
       "next_step": {
@@ -25898,8 +25898,8 @@
           },
           "hr": {
             "line": {
-              "en": "Usually not shown: each menu has its own Settings page now. A card waits here only when its menu is not installed.",
-              "vi": "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một thẻ chỉ nằm ở đây khi menu của nó chưa được cài."
+              "en": "Usually not shown: each menu has its own Settings page now. A step shows here only when its menu is not installed.",
+              "vi": "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một bước chỉ hiện ở đây khi menu của nó chưa được cài."
             },
             "name": {
               "en": "HR",
@@ -26009,8 +26009,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Pick one of the seven groups on the left. Most changes here affect the next pay run, so check them before month-end rather than during it.",
-        "vi": "Hãy chọn một trong bảy nhóm ở bên trái. Phần lớn thay đổi ở đây ảnh hưởng tới đợt lương kế tiếp, nên hãy kiểm tra trước kỳ cuối tháng chứ đừng làm giữa chừng."
+        "en": "Start at At a glance, or type in Find a setting. Each step shows what is set now; Open changes it, and Back brings you here.",
+        "vi": "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Mỗi bước cho thấy giá trị hiện tại; Mở để thay đổi, và Quay lại đưa bạn về đây."
       },
       "open": "",
       "places": [],
@@ -26203,7 +26203,8 @@
   "station_aliases": {
     "contracts": "employees",
     "proration": "adjust",
-    "retro": "adjust"
+    "retro": "adjust",
+    "structures": "formula"
   },
   "stations": [
     {
@@ -26560,7 +26561,7 @@
         "vi": "báo cáo nộp cơ quan, nộp báo cáo bảo hiểm hằng tháng, tạo hồ sơ, bảo hiểm xã hội"
       },
       "section": "payroll",
-      "sequence": 370,
+      "sequence": 360,
       "sidebar_key": "pb_sidebar.item_govt_reports",
       "star": true,
       "summary": {
@@ -26842,7 +26843,7 @@
         "vi": "xác minh ngân hàng, yêu cầu đổi ngân hàng, lao động chưa thành niên, nhật ký kiểm toán, ai đã sửa gì"
       },
       "section": "payroll",
-      "sequence": 380,
+      "sequence": 370,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -27163,7 +27164,7 @@
         "vi": "phân tích, tổng quan, diễn biến chi phí, lương thực chi, bình quân đầu người"
       },
       "section": "payroll",
-      "sequence": 300,
+      "sequence": 290,
       "sidebar_key": "pb_sidebar.item_analytics",
       "star": false,
       "summary": {
@@ -27487,7 +27488,7 @@
         "vi": "khám phá dữ liệu, chỉ tiêu, chia theo, so sánh chương trình lương, bộ lọc, giải thích biến động"
       },
       "section": "payroll",
-      "sequence": 310,
+      "sequence": 300,
       "sidebar_key": "pb_sidebar.item_explorer",
       "star": false,
       "summary": {
@@ -27777,7 +27778,7 @@
         "vi": "phân tích lực lượng lao động, nhân viên được trả lương, người vào, người nghỉ, chi phí bình quân"
       },
       "section": "payroll",
-      "sequence": 320,
+      "sequence": 310,
       "sidebar_key": "pb_sidebar.item_workforce_insights",
       "star": false,
       "summary": {
@@ -28103,7 +28104,7 @@
         "vi": "báo cáo lương, ngân sách, đúng nhịp, đang nóng lên, đã chi so với ngân sách"
       },
       "section": "payroll",
-      "sequence": 330,
+      "sequence": 320,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -28428,7 +28429,7 @@
         "vi": "tạo báo cáo, báo cáo của tôi, báo cáo riêng, trường, nhóm theo, tổng, chia sẻ báo cáo, excel"
       },
       "section": "payroll",
-      "sequence": 340,
+      "sequence": 330,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -28782,7 +28783,7 @@
         "vi": "mẫu excel của tôi, bộ báo cáo, tệp excel của tôi, điền vào mẫu, mẫu excel, tải về theo mẫu của tôi"
       },
       "section": "payroll",
-      "sequence": 350,
+      "sequence": 340,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -29132,7 +29133,7 @@
         "vi": "bản pdf của báo cáo, thiết kế bản pdf, in báo cáo, tiêu đề thư, độ rộng cột, nằm ngang, gửi dạng pdf"
       },
       "section": "payroll",
-      "sequence": 360,
+      "sequence": 350,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -29577,7 +29578,7 @@
         "vi": "tuyển dụng, mở một vị trí, đề xuất tuyển dụng, nhờ quản lý, vị trí mới, yêu cầu đã được đồng ý"
       },
       "section": "payroll",
-      "sequence": 390,
+      "sequence": 380,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -30057,7 +30058,7 @@
         "vi": "ứng viên, chuyển ứng viên, giai đoạn, danh sách chọn, chia sẻ ứng viên, phiếu đánh giá, so sánh ứng viên cuối, đăng tin vị trí, chờ nhận việc, xác nhận đã vào làm"
       },
       "section": "payroll",
-      "sequence": 400,
+      "sequence": 390,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -30390,7 +30391,7 @@
         "vi": "nhân viên mới, ngày đầu tiên, người đồng hành, nhận việc, sắp vào làm"
       },
       "section": "payroll",
-      "sequence": 410,
+      "sequence": 400,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -30686,7 +30687,7 @@
         "vi": "thử việc, hết thử việc, xác nhận chính thức, kéo dài thử việc"
       },
       "section": "payroll",
-      "sequence": 420,
+      "sequence": 410,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -30971,7 +30972,7 @@
         "vi": "kế hoạch phát triển, kèm cặp, kế hoạch cải thiện, mục tiêu có rủi ro"
       },
       "section": "payroll",
-      "sequence": 430,
+      "sequence": 420,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -31250,7 +31251,7 @@
         "vi": "hợp đồng sắp hết hạn, gia hạn hợp đồng, chuyển chính thức"
       },
       "section": "payroll",
-      "sequence": 440,
+      "sequence": 430,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -31583,7 +31584,7 @@
         "vi": "nghỉ việc, thôi việc, đơn nghỉ việc, bàn giao, quyết toán, ngày làm cuối"
       },
       "section": "payroll",
-      "sequence": 450,
+      "sequence": 440,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -31992,7 +31993,7 @@
         "vi": "thiết lập tuyển dụng, giai đoạn, cột, mẫu đơn ứng tuyển, phiếu đánh giá, email ứng viên, tự động hoá, đơn vị tuyển dụng, kênh đăng tin, số liệu tuyển dụng, số ngày tuyển"
       },
       "section": "payroll",
-      "sequence": 460,
+      "sequence": 450,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -32303,7 +32304,7 @@
         "vi": "thư mời làm việc, ngôn ngữ thư mời, thư cho ứng viên, giấy xác nhận, giấy xác nhận công tác, giấy xác nhận lương, bảng các khoản lương"
       },
       "section": "payroll",
-      "sequence": 470,
+      "sequence": 460,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -32786,7 +32787,7 @@
       "roles": [],
       "search": "",
       "section": "payroll",
-      "sequence": 210,
+      "sequence": 200,
       "sidebar_key": "pb_sidebar.item_dashboard",
       "star": true,
       "summary": {
@@ -33368,7 +33369,7 @@
       "roles": [],
       "search": "",
       "section": "payroll",
-      "sequence": 220,
+      "sequence": 210,
       "sidebar_key": "pb_sidebar.item_approvals",
       "star": true,
       "summary": {
@@ -36923,7 +36924,7 @@
         "vi": "nhân viên, hợp đồng, ngăn hợp đồng, sẵn sàng trả lương, thông tin ngân hàng, lương tháng"
       },
       "section": "payroll",
-      "sequence": 230,
+      "sequence": 220,
       "sidebar_key": "pb_sidebar.item_employees",
       "star": false,
       "summary": {
@@ -37399,7 +37400,7 @@
         "vi": "sơ đồ tổ chức, ai báo cáo cho ai, quản lý, đổi quản lý, cấp trên, nhóm, tái cơ cấu, lập kế hoạch"
       },
       "section": "payroll",
-      "sequence": 240,
+      "sequence": 230,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -37742,7 +37743,7 @@
         "vi": "khoảng lương, dải lương, công bằng, chênh lệch lương, ai được trả dưới khoảng lương"
       },
       "section": "payroll",
-      "sequence": 250,
+      "sequence": 240,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -38197,7 +38198,7 @@
         "vi": "xét lương, tăng lương, ai ký đợt xét lương, thay đổi lương"
       },
       "section": "payroll",
-      "sequence": 260,
+      "sequence": 250,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -38529,7 +38530,7 @@
         "vi": "phòng quyết định, kế hoạch năm sau, nếu như, kế hoạch nhân sự, chi phí chính xác"
       },
       "section": "payroll",
-      "sequence": 270,
+      "sequence": 260,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -38795,7 +38796,7 @@
         "vi": "bảng vinh danh, khen ngợi, cảm ơn, thông báo, tài sản, mục tiêu, nơi làm việc, địa điểm"
       },
       "section": "payroll",
-      "sequence": 280,
+      "sequence": 270,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -39114,7 +39115,7 @@
         "vi": "văn bản hợp đồng, hợp đồng lao động, in hợp đồng, hợp đồng pdf, hợp đồng song ngữ, nội dung mẫu, lưu vào tài liệu"
       },
       "section": "payroll",
-      "sequence": 290,
+      "sequence": 280,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -39611,284 +39612,6 @@
       "summary": {
         "en": "The rulebook, out in the open. Every payslip line is a named component with a formula you can read.",
         "vi": "Bộ quy tắc bày ra rõ ràng. Mỗi dòng phiếu lương là một thành phần có tên, với công thức bạn đọc được."
-      }
-    },
-    {
-      "after": "formula",
-      "duration_min": 6,
-      "icon": "layers",
-      "key": "structures",
-      "kind": "lesson",
-      "lessons": [
-        {
-          "duration_min": 6,
-          "goal": {
-            "en": "Know which one pays a person, the structure or the pay scheme, and read the Salary Structures screen.",
-            "vi": "Biết cái nào trả lương cho một người, cấu trúc hay chương trình lương, và đọc được màn hình Cấu trúc lương."
-          },
-          "key": "L33",
-          "name": {
-            "en": "Salary structures, and when you need one",
-            "vi": "Cấu trúc lương, và khi nào bạn cần"
-          },
-          "quizzes": [
-            {
-              "kind": "choice",
-              "options": [
-                {
-                  "correct": true,
-                  "feedback": {
-                    "en": "Yes. A structure on the contract wins. Clear it and recompute.",
-                    "vi": "Đúng vậy. Cấu trúc trên hợp đồng được ưu tiên. Hãy bỏ nó đi rồi tính lại."
-                  },
-                  "label": {
-                    "en": "Their contracts still name the old salary structure",
-                    "vi": "Hợp đồng của họ vẫn ghi cấu trúc lương cũ"
-                  }
-                },
-                {
-                  "correct": false,
-                  "feedback": {
-                    "en": "Let's rethink that. Nothing waits a day; the contract decides.",
-                    "vi": "Hãy nghĩ lại một chút. Không có gì phải chờ một ngày; hợp đồng quyết định."
-                  },
-                  "label": {
-                    "en": "The pay scheme needs a day to take effect",
-                    "vi": "Chương trình lương cần một ngày để có hiệu lực"
-                  }
-                }
-              ],
-              "prompt": {
-                "en": "You moved Retail onto a pay scheme, but July's payslips still follow the old rules. What is the likely cause?",
-                "vi": "Bạn đã chuyển Bán lẻ sang một chương trình lương, nhưng phiếu lương tháng 7 vẫn theo quy tắc cũ. Nguyên nhân có thể là gì?"
-              }
-            }
-          ],
-          "steps": [
-            {
-              "affects": {
-                "en": "The employees figure on that line counts the people whose contract names a structure.",
-                "vi": "Con số nhân viên trên dòng đó đếm những người có hợp đồng ghi một cấu trúc."
-              },
-              "anchor": "sr-kpis",
-              "body": "",
-              "consequence": "",
-              "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
-              },
-              "lines": [],
-              "look": {
-                "en": "The numbers line under Salary Structures, starting with Structures.",
-                "vi": "Dòng con số dưới Cấu trúc lương, bắt đầu bằng Cấu trúc."
-              },
-              "means": {
-                "en": "A structure is a set of salary rules: the older way of computing pay.",
-                "vi": "Một cấu trúc là một bộ quy tắc lương: cách tính lương thế hệ trước."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "screen": "structures",
-              "tip": "",
-              "title": {
-                "en": "The older way of computing pay",
-                "vi": "Cách tính lương thế hệ trước"
-              },
-              "visual": "none"
-            },
-            {
-              "affects": {
-                "en": "Here, five people on probation are still paid by this structure, not by a pay scheme.",
-                "vi": "Ở đây, năm người đang thử việc vẫn được trả lương theo cấu trúc này, không theo chương trình lương."
-              },
-              "anchor": "sr-roster",
-              "body": "",
-              "consequence": "",
-              "kicker": {
-                "en": "The rule",
-                "vi": "Nguyên tắc"
-              },
-              "lines": [],
-              "look": {
-                "en": "The VN Probation 2023 card: 9 rules, 5 employees.",
-                "vi": "Thẻ VN Probation 2023: 9 quy tắc, 5 nhân viên."
-              },
-              "means": {
-                "en": "A contract that names a structure is computed by its rules. A contract with none is paid by the person's pay scheme.",
-                "vi": "Hợp đồng ghi một cấu trúc thì được tính theo quy tắc của cấu trúc đó. Hợp đồng không có cấu trúc thì được trả theo chương trình lương của người đó."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "screen": "structures",
-              "tip": "",
-              "title": {
-                "en": "The contract decides",
-                "vi": "Hợp đồng quyết định"
-              },
-              "visual": "none"
-            },
-            {
-              "affects": {
-                "en": "When a payslip does not follow the scheme you expected, check this field first. To change an agreed amount from a particular day, open Change pay.",
-                "vi": "Khi một phiếu lương không theo chương trình bạn nghĩ, hãy xem trường này trước. Để đổi một khoản đã thỏa thuận kể từ một ngày cụ thể, hãy mở Thay đổi lương."
-              },
-              "anchor": "rep-cd-terms",
-              "body": "",
-              "consequence": "",
-              "kicker": {
-                "en": "Where to look",
-                "vi": "Xem ở đâu"
-              },
-              "lines": [],
-              "look": {
-                "en": "Salary structure on Mai's contract Terms. It shows —.",
-                "vi": "Cấu trúc lương trong Điều khoản hợp đồng của Mai. Ô này ghi —."
-              },
-              "means": {
-                "en": "No structure is named, so her pay scheme pays her.",
-                "vi": "Không có cấu trúc nào được ghi, nên chương trình lương trả lương cho chị."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "screen": "employees",
-              "tip": "",
-              "title": {
-                "en": "On the contract's Terms",
-                "vi": "Trên tab Điều khoản của hợp đồng"
-              },
-              "visual": "none"
-            },
-            {
-              "affects": {
-                "en": "Old payslips still point at it, and a report over those months still needs it.",
-                "vi": "Phiếu lương cũ vẫn trỏ tới nó, và báo cáo cho những tháng đó vẫn cần nó."
-              },
-              "anchor": "sr-kpis",
-              "body": "",
-              "consequence": "",
-              "kicker": {
-                "en": "Status",
-                "vi": "Trạng thái"
-              },
-              "lines": [],
-              "look": {
-                "en": "Active, Draft and Deprecated, on the numbers line.",
-                "vi": "Đang hoạt động, Nháp và Ngừng sử dụng, trên dòng con số."
-              },
-              "means": {
-                "en": "A structure nobody should start on is marked Deprecated, not deleted.",
-                "vi": "Một cấu trúc không ai nên dùng thêm được đánh dấu Ngừng sử dụng, chứ không xoá."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "press": {
-                "en": "Deprecated, to list only those. Press it again for all.",
-                "vi": "Ngừng sử dụng, để chỉ liệt kê những cấu trúc đó. Bấm lại để xem tất cả."
-              },
-              "screen": "structures",
-              "tip": "",
-              "title": {
-                "en": "Active, Draft, Deprecated",
-                "vi": "Đang hoạt động, Nháp, Ngừng sử dụng"
-              },
-              "visual": "none"
-            },
-            {
-              "affects": {
-                "en": "Build a pay scheme in Settings › Guided setup › New configuration instead.",
-                "vi": "Hãy dựng chương trình lương ở Cài đặt › Thiết lập có hướng dẫn › Cấu hình mới thay vào đó."
-              },
-              "anchor": "sr-new",
-              "body": "",
-              "consequence": "",
-              "kicker": {
-                "en": "A new one?",
-                "vi": "Tạo mới?"
-              },
-              "lines": [],
-              "look": {
-                "en": "New structure, at the top right.",
-                "vi": "Cấu trúc mới, ở góc trên bên phải."
-              },
-              "means": {
-                "en": "It still exists, but new pay logic belongs in a pay scheme.",
-                "vi": "Nút này vẫn còn, nhưng logic lương mới thuộc về chương trình lương."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "screen": "structures",
-              "tip": "",
-              "title": {
-                "en": "Most companies build a pay scheme instead",
-                "vi": "Phần lớn công ty dựng chương trình lương thay vào đó"
-              },
-              "visual": "none"
-            }
-          ]
-        }
-      ],
-      "line": "setup",
-      "name": {
-        "en": "Salary structures, and when you need one",
-        "vi": "Cấu trúc lương, và khi nào bạn cần"
-      },
-      "outline": {
-        "mistakes": [
-          {
-            "en": "Leaving a structure on the contracts of people you moved to a pay scheme. Their payslips keep following the structure's rules.",
-            "vi": "Để nguyên cấu trúc trên hợp đồng của những người đã chuyển sang chương trình lương. Phiếu lương của họ vẫn đi theo quy tắc của cấu trúc."
-          },
-          {
-            "en": "Adding new pay logic to a structure. A pay scheme cannot see it, and nobody on a scheme gets it.",
-            "vi": "Thêm logic lương mới vào một cấu trúc. Chương trình lương không thấy nó, và không ai trong chương trình nhận được nó."
-          },
-          {
-            "en": "Deleting a structure nobody uses today. Old payslips still point at it.",
-            "vi": "Xoá một cấu trúc hôm nay không ai dùng. Phiếu lương cũ vẫn trỏ tới nó."
-          }
-        ],
-        "prereq": {
-          "en": "Payroll or HR access. A company on pay schemes needs no structures at all.",
-          "vi": "Quyền về lương hoặc nhân sự. Công ty dùng chương trình lương thì không cần cấu trúc nào."
-        },
-        "what": {
-          "en": "Salary structures are no longer listed in Settings, because a company on pay schemes needs none. Each structure is a set of salary rules, with the rules and employees it covers. Rows open the structure.",
-          "vi": "Cấu trúc lương không còn nằm trong Cài đặt, vì công ty dùng chương trình lương không cần cấu trúc nào. Mỗi cấu trúc là một bộ quy tắc lương, kèm số quy tắc và số nhân viên nó bao gồm. Mỗi dòng mở ra cấu trúc đó."
-        },
-        "when": {
-          "en": "When you read an old payslip, when you move people onto a pay scheme, and when a payslip does not follow the scheme you expected.",
-          "vi": "Khi bạn đọc một phiếu lương cũ, khi chuyển mọi người sang một chương trình lương, và khi một phiếu lương không theo chương trình bạn nghĩ."
-        },
-        "why": {
-          "en": "A payslip is computed by the structure on the person's contract when it has one. Only a contract with no structure is paid by a pay scheme.",
-          "vi": "Phiếu lương được tính theo cấu trúc trên hợp đồng của người đó khi hợp đồng có cấu trúc. Chỉ hợp đồng không có cấu trúc mới được trả theo chương trình lương."
-        }
-      },
-      "required": false,
-      "roles": [
-        "officer"
-      ],
-      "search": {
-        "en": "salary structure, salary rules, structure or pay scheme, old payslips",
-        "vi": "cấu trúc lương, quy tắc lương, cấu trúc hay chương trình lương, phiếu lương cũ"
-      },
-      "section": "payroll",
-      "sequence": 90,
-      "sidebar_key": "pb_sidebar.item_structures",
-      "star": false,
-      "summary": {
-        "en": "The older way of computing a payslip, and the plain rule for when it still decides someone's pay.",
-        "vi": "Cách tính phiếu lương thế hệ trước, và quy tắc rõ ràng cho biết khi nào nó vẫn quyết định lương của một người."
       }
     },
     {
@@ -40472,7 +40195,7 @@
       "roles": [],
       "search": "",
       "section": "payroll",
-      "sequence": 100,
+      "sequence": 90,
       "sidebar_key": "pb_sidebar.item_statutory",
       "star": true,
       "summary": {
@@ -40798,7 +40521,7 @@
         "vi": "bộ kết nối, hệ thống được kết nối, đồng bộ, tự động lấy dữ liệu, lịch, hồ sơ đến"
       },
       "section": "payroll",
-      "sequence": 110,
+      "sequence": 100,
       "sidebar_key": "pb_sidebar.item_integrations",
       "star": false,
       "summary": {
@@ -41232,7 +40955,7 @@
         "vi": "chương trình lương mới, thiết lập lương, thiết lập có hướng dẫn"
       },
       "section": "payroll",
-      "sequence": 120,
+      "sequence": 110,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -41712,7 +41435,7 @@
         "vi": "ánh xạ, con số đến từ đâu, nguồn dữ liệu, cột bảng tính"
       },
       "section": "payroll",
-      "sequence": 130,
+      "sequence": 120,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -42131,7 +41854,7 @@
         "vi": "xử lý thành phần, số liệu không khớp, vai trò trong lương, thực nhận"
       },
       "section": "payroll",
-      "sequence": 140,
+      "sequence": 130,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -42534,7 +42257,7 @@
         "vi": "lộ trình phê duyệt, ai phê duyệt, đổi phê duyệt, ký duyệt"
       },
       "section": "payroll",
-      "sequence": 150,
+      "sequence": 140,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -42925,7 +42648,7 @@
         "vi": "cập nhật hàng loạt, sửa nhiều nhân viên cùng lúc, records desk, xuất và nhập"
       },
       "section": "payroll",
-      "sequence": 160,
+      "sequence": 150,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -43306,7 +43029,7 @@
         "vi": "tiền tệ, trả lương bằng đồng tiền khác, tỷ giá, tập đoàn, nhiều chương trình lương"
       },
       "section": "payroll",
-      "sequence": 170,
+      "sequence": 160,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -43635,7 +43358,7 @@
         "vi": "quyền truy cập, uỷ quyền, cấp quyền, bàn giao quyền khi vắng mặt, xem dưới góc nhìn"
       },
       "section": "payroll",
-      "sequence": 180,
+      "sequence": 170,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -43909,7 +43632,7 @@
         "vi": "trình tạo biểu mẫu, thêm trường, trường riêng, thông tin công ty, thư viện trường"
       },
       "section": "payroll",
-      "sequence": 190,
+      "sequence": 180,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -44298,7 +44021,7 @@
         "vi": "tài liệu, nội dung thư, thiết kế thư, mẫu thư, chỉ hiện khi, tiêu đề thư, chữ ký, phiên bản ngôn ngữ, bản sao cho công ty"
       },
       "section": "payroll",
-      "sequence": 200,
+      "sequence": 190,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -44590,7 +44313,7 @@
         "vi": "hôm nay, ai có mặt, ai đi trễ, cần bạn, duyệt tăng ca sạch"
       },
       "section": "payroll",
-      "sequence": 480,
+      "sequence": 470,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -44962,7 +44685,7 @@
         "vi": "chấm công, ngoại lệ chấm công, nghỉ phép, đơn nghỉ phép, duyệt tăng ca"
       },
       "section": "payroll",
-      "sequence": 490,
+      "sequence": 480,
       "sidebar_key": "",
       "star": false,
       "summary": {
@@ -45291,7 +45014,7 @@
         "vi": "chốt tuần, khoá tuần, gửi vào bảng lương, cờ chấm công"
       },
       "section": "payroll",
-      "sequence": 500,
+      "sequence": 490,
       "sidebar_key": "",
       "star": true,
       "summary": {
@@ -45300,5 +45023,5 @@
       }
     }
   ],
-  "version": "11e92f21540b"
+  "version": "43ab4565aaea"
 }

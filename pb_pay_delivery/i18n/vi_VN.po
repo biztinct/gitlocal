@@ -3530,8 +3530,8 @@ msgstr "Dấu phân cách"
 #. module: pb_pay_delivery
 #. odoo-javascript
 #: code:addons/pb_pay_delivery/static/src/js/bank_layouts_doors.js:0
-msgid "Settings"
-msgstr "Cài đặt"
+msgid "Payroll › Settings"
+msgstr "Lương › Cài đặt"
 
 #. module: pb_pay_delivery
 #. odoo-javascript

@@ -1,0 +1,3520 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pb_settings
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 13:40+0000\n"
+"PO-Revision-Date: 2026-12-06 13:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "%(count)s failed this week"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(count)s need attention"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(count)s settings · %(warn)s need attention"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(group)s · %(area)s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(label)s: %(value)s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(menu)s settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"%(state)s is not in %(country)s. Pick the country first, then the state or "
+"province."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "%s changes not saved yet"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "%s must be written as text."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "1 change not saved yet"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "A PNG or JPG under 4 MB. Drop one here, or choose a file."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "A company has to have a name."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "A letter"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "A reset password link was sent by email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "A statutory filing"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Access"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__enabled
+msgid "Active — allow outgoing email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Add employee"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"Adding, removing or re-grouping companies is done for you — ask whoever "
+"looks after this service."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Address"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Adds a \"Sign in with Zoho\" button."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_palette.js:0
+msgid "Admin"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "All optional. Mapping says where each value lands."
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__from_filter
+msgid "Allowed sender email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "An employee"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "An office computer uploads the clock-ins."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "And ask the manager whether it worked."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "And who here looks after each one."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Announcements"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Announcements, and who answers staff questions."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Answered before an offer is drafted."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Applicants board"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Apply page"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Approved claims are paid"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Are office time clocks connected?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Are the shifts and hours right?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Ask HR"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ask HR queue"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ask PayAI"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Ask Payobook"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Assessment and offers"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "At a glance"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Attendance"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Attendance approvals"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Bands"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Bank files"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Basic"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Billing"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Branding"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Build a new pay scheme, step by step?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Build a report once, reuse it."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Build and save reusable reports."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Business trips"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Calendar"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Calendars people connect."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Can people sign in with Zoho?"
+msgstr ""
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Cancel"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "Cannot send email: user %s has no email address."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Categories"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Check suggested shifts, then publish them."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Checklists"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Checks"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Choose a picture"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "Choose an active internal user in this company."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "Choose an email template for Users."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Choose how approved claims are reimbursed."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid ""
+"Choose whether employees at this company can clock in and record project "
+"time."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid ""
+"Choose who receives new questions for this company, or leave them in the HR "
+"queue."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "City"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Claim rules"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Clock in"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Clock in, and record project time."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Communications"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: model:ir.model,name:pb_settings.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Companies & Tenants"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Companies with a named person"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: model:ir.module.category,name:pb_settings.module_category_company
+#: model:res.groups.privilege,name:pb_settings.res_groups_privilege_company
+msgid "Company"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__company_name
+msgid "Company Name"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Company connections"
+msgstr ""
+
+#. module: pb_settings
+#: model:res.groups,name:pb_settings.group_company_editor
+msgid "Company details"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Company logo"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Company name"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid ""
+"Company settings for approved timesheets and blocking unapproved weeks."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Compliance"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configuration"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Configurations, components and shadow runs — the calculation itself."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configure goal cycles."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configure joiner, mover and leaver checklists."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configure scales and grades."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Configure the server used to send email from this site."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid ""
+"Configure this database’s OAuth client, account linking and login "
+"destination."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Connect"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Connect your own calendar."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Connected clocks"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid ""
+"Connection or sign-in failed. Check the SMTP settings and password. No email"
+" was sent."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Connection successful"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Connections"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Connectors, their field mappings and everything they have pulled."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Contracts"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Contribution rates, ceilings, tax brackets and actuals."
+msgstr ""
+
+#. module: pb_settings
+#: model:res.groups,comment:pb_settings.group_company_editor
+msgid ""
+"Correct this company's own name, address, contact details, tax and "
+"registration numbers and logo — the details that print on payslips, filings "
+"and letters. It cannot add or remove a company, change the currency, or "
+"reach anything belonging to the platform this runs on."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Countries"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Country"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Country packs, day one, reminders and reports."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Course administration"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Courses"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Courses a new person gets on day one."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Courses, reminders and day one."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Covers active now"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Currency"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Current goal year"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Daily allowances and how they are paid."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid ""
+"Database-wide threshold for flagging changes in take-home pay. Set to zero "
+"to switch it off."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Dear"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Decide"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Demo people"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Demo people to try things on. Remove any time."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Discard"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Dismiss"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_ir_mail_server__display_name
+#: model:ir.model.fields,field_description:pb_settings.field_mail_mail__display_name
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__display_name
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_profile__display_name
+#: model:ir.model.fields,field_description:pb_settings.field_pb_settings__display_name
+#: model:ir.model.fields,field_description:pb_settings.field_res_company__display_name
+#: model:ir.model.fields,field_description:pb_settings.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:pb_settings.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Do you pay by grade and step?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "EMPLOYER DETAILS"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Each line scored one to five."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Each menu's own Settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Each person's steps, with a date and a name."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Each rail entry, the surface behind it and who may see it."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid ""
+"Edit your company’s server, test the connection, and activate it when ready."
+" New servers start inactive."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Email"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_user
+msgid "Email / username"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Employee lifecycle"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Employee record"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Employee self-service"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Employee voice"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Employer"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid ""
+"Encrypted sign-in passed. No email was sent and activation was not changed."
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_encryption
+msgid "Encryption"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid ""
+"Enter one complete sender email address authorized by this mail provider."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Enter the SMTP server, username and sender email."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Enter the email server password."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Entries"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every company"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Every configuration, its columns and its formulas, full screen."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every menu"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Every payslip your people open begins with this block."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every person and every role points at one."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every screen"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "Everyone with an internal login can see this menu."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Everything a role, a candidate and a panel needs."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Everything is working"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Exactly as it should appear on a payslip."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Exits"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Expenses"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Field help"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Find a setting"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Fix it"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "For courses and certificates."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "For example %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "For platform administrators only."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Forms"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Formula Engine"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Formula Studio"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Goal templates"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Goal years"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Goals"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Goals, a few skills and how the result is worked out."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Goals, reviews and surveys."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Got it"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Group totals"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Groups"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Guided setup"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "HR"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Heads every payslip, letter and the sign-in page."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hiring"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hiring roles"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Home"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hotel, transport, meals and others."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hours and work rules by age."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hours, worked days and overtime for each pay run."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How are approved claims paid back?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How are worked hours counted?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "How claims are paid"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do shifts and working weeks run?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do you ask how a course went?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do you hire?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do your companies add up?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How does learning run?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How does the product look?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How is pay worked out?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How much can each person claim a year?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How much overtime is allowed?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How pay leaves the company and what the law takes."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "How people reach you"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_ir_mail_server__id
+#: model:ir.model.fields,field_description:pb_settings.field_mail_mail__id
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__id
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_profile__id
+#: model:ir.model.fields,field_description:pb_settings.field_pb_settings__id
+#: model:ir.model.fields,field_description:pb_settings.field_res_company__id
+#: model:ir.model.fields,field_description:pb_settings.field_res_config_settings__id
+#: model:ir.model.fields,field_description:pb_settings.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Import"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "In use"
+msgstr ""
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid ""
+"Inactive: this server will not send automatic email. Activate it only when "
+"you are ready."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Including https://"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Insights"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Insurance & Tax"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Insurance policies"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Insurance policies, tax tables and dependent relief."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Integrations"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Interviews"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Is your own calendar connected?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "It cannot change %(most)s or %(last)s."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "It cannot change %s."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Items"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Job boards"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Job structure"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Jobs"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Jobs and pay"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Joiners"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Joining page"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Journey checklists"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Kinds switched on"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Last fetch"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Layouts"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Learning"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Leave"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Leave and devices"
+msgstr ""
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Leave blank to keep the saved password"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,help:pb_settings.field_pb_company_mail_settings__smtp_pass
+msgid ""
+"Leave blank to keep the saved password. The saved password is never "
+"displayed."
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,help:pb_settings.field_pb_company_mail_settings__reset_template_id
+msgid "Leave empty to use the standard password reset email."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Leave requests"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Left menu"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Legal entities, their currency and their working calendar."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Letters"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Limits"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Limits by kind of expense."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Lines"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Live preview"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Live workflows"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Logo"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Look"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Looked after for you"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_ir_mail_server
+msgid "Mail Server"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain categories for trip costs."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain jobs and levels."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain rules for young workers."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain salary ranges by job level."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "Manage menu access"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Mapping"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Marked \"Need review\" when take-home pay moves this much."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Most companies use the calendar year."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My Payobook"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My Payobook › Ask HR"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "My account"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My learning"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My tasks"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Name and colour on every screen."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Name and logo"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Navigation"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Need a setting not shown above?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Net pay"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_pass
+msgid "New password"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "New questions from staff go here first."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "No matching settings."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Not set"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Not switched on for your company"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Nothing called \"%s\" here."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Nothing had changed, so nothing was saved."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid ""
+"Nothing has been changed here yet. When somebody does, it is\n"
+"              recorded — who, what and when."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Nothing here is available to you."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Nothing was sent to save."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Nothing yet"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "Notification"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Off"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid ""
+"Offer letters, confirmations and leavers' letters use this\n"
+"              letterhead."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Offers"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "On"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "One owner per country."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "One route per process."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid ""
+"Only a Tenant Administrator or Platform Administrator can configure outgoing"
+" email."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Only if your company uses grades."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Only needed when you run more than one company."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "Only platform administrators can change these settings."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Open %s"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Open questions"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Opens its full screen. Back brings you here."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Org chart"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Original application settings"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_mail_mail
+msgid "Outgoing Mails"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Outgoing email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: model:ir.actions.act_window,name:pb_settings.action_outgoing_email
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Outgoing email server"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Overtime Ceilings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Overtime rules"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "PAYSLIP"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__password_saved
+msgid "Password Saved"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_res_company__pb_reset_password_template_id
+msgid "Password reset email template"
+msgstr ""
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Password reset emails"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__reset_template_id
+msgid "Password reset template"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Password resets"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Pay bands"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Pay reads approved weeks only"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay run board"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay run review"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Pay run waits for every week"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay run › Pay"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay runs"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Pay scales"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Pay schemes in use"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Pay structures, their salary rules and category make-up."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "PayAI"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "PayAI may"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Payment and statutory rules"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_pb_settings
+msgid "Payobook settings hub"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Payobook's mail"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Payroll"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Payroll defaults"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Payroll settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Payslip emails"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Payslips"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_res_company__pb_outgoing_mail_server_id
+msgid "Pb Outgoing Mail Server"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "People"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "People ask in words. PayAI can act for them."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "People with a login"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Per role, in each language."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Per-diem policies"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Performance"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Personal connections"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Phone"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Pick %s from the list."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Pick the country before the state or province."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Plan"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid ""
+"Platform administration of the product name, theme colour, website and "
+"loading logo."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Platform settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Policies"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Policies in use"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Policies, rosters, patterns and working calendars."
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_port
+msgid "Port"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Post code"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Prepare"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid ""
+"Printed on letters, and used when this system writes to somebody on your "
+"behalf."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Processes with a route"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Product name"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Project time"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Questions switched on"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Rates last updated"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Reading your company details…"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready-made for each country. Check the rates."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready-made kinds for each country."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Recent changes"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Records, letters, jobs and pay ranges."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Recruitment"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Registered address"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Registration number"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Release notes, your plan and what you use."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Report definitions"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Reporting"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Reports you keep."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Required courses for each country."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid ""
+"Returns are checked against these. A wrong number here is a\n"
+"              rejected filing."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Reviews"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Roles"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "Roles and permissions"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Roles, people, and cover while someone is away."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Rules"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Rules that protect people."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Running now"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_host
+msgid "SMTP server"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields.selection,name:pb_settings.selection__pb_company_mail_settings__smtp_encryption__ssl
+msgid "SSL/TLS"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields.selection,name:pb_settings.selection__pb_company_mail_settings__smtp_encryption__starttls
+msgid "STARTTLS"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Safeguards"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Salary Structures"
+msgstr ""
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Save"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Saved reports"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Saved — %(most)s and %(last)s are updated."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Saved — %s is updated."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Saved."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Scales"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Schedules"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_hub.xml:0
+msgid "Search screens and actions"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_hub.xml:0
+msgid "Search screens and actions…"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sections"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "See your meetings beside leave and shifts."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Self-service"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,website_form_label:pb_settings.model_mail_mail
+msgid "Send an E-mail"
+msgstr ""
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Sender email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sending"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sends with"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__name
+msgid "Server name"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set annual expense allowances."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set daily travel allowances and payment channels."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set daily, weekly, fortnightly, monthly and annual overtime limits."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set starting goals for new goal sheets."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Set up once for everyone."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"Set when this account was created. Changing it would re-price every payslip "
+"already issued."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: code:addons/pb_settings/static/src/js/settings_palette.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+#: code:addons/pb_settings/static/src/xml/settings_hub.xml:0
+#: model:ir.actions.client,name:pb_settings.action_pb_settings_hub
+#: model:pb.sidebar.item,name:pb_settings.item_settings
+msgid "Settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid ""
+"Settings collects the surfaces that change how payroll is configured. Your "
+"account holds none of the groups that may change them."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Settings steps"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Seven guided steps, in order."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shift edges, unpaid breaks and lateness."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Shifts"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Show example people?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shown on the candidate's own page."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shows when an offer is outside the range."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Sidebar items"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Sidebar sections"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sign in with Zoho"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Sign-in page"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Six steps with one person's pay shown throughout."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Stages"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, emails and switches for every role."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, forms, countries and what a panel scores."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Standard days and paid holidays for pay."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Starting goals for each goal sheet."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "State or province"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Statutory"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Statutory reports"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Statutory rules"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Steps, forms and tasks you build yourself."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Street"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Street (second line)"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Structures, rules and the employees each one covers."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Surveys"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Switch off, reword or add your own."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "System"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Take-home pay moves more than"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Talent"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Tax and registration"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Tax number"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Tax tables"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Templates"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Templates, and who looks after them."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Tenant Mission Control — one platform, many databases."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Tenants"
+msgstr ""
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Test connection (no email)"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"That does not look like an email address. It needs an @ in it and no spaces."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "That file is not a picture we can read."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "That file is not a picture. Please choose a PNG or a JPG."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "That picture could not be read. Please try another one."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "That picture is too big. Please use one under 4 MB."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The HR lead of each company, unless you name someone."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The account PayAI thinks with."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "The address that goes on payslips, filings and letters."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"The address you sign in at, and its security certificate, are looked after "
+"for you."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "The blocks the rail entries are grouped into."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid ""
+"The details that print on payslips, filings and letters — and a preview of "
+"each one."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The law sets a cap. You can set a lower one."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The list for joiners, movers and leavers."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "The logo has to be a picture file."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "The native payroll configuration form — use the crumb to come back."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid ""
+"The numbers a statutory filing is checked against. Worth getting right once."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "The only home for connectors — Import deep-links into it."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "The organisational scope everything else is measured in."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The original screens, for platform administrators."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The payment file your bank takes."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "The payroll settings screen, reachable in the product at last."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "The review threshold must be zero or greater."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "The top of a payslip"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid ""
+"These are the details this system prints on your people's payslips,\n"
+"            on the returns you file, and on the letters it writes for you.\n"
+"            Change them here and every one of those follows."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "This area"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "This field does not belong to the selected settings section."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "This menu has no active access configuration."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"This page changes your company's name, address, contact details, tax and "
+"registration numbers and logo. It changes nothing else about your company."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "This page is not yours to change"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "This part of Payobook is not switched on for your company."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Timesheets"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Town hall, holiday notice and others, ready to copy."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Travel and claim rules."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Travel policy"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Trip expense categories"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Unfinished drafts"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Updates"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Use an encrypted SMTP connection with a valid port."
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Vendors"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Web address"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Website"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Weekly or monthly, to whoever you choose."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Weeks, shifts, leave and time clocks."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Welcome links"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What can staff do from their own page?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What do candidates answer?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What do interviewers score?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does a background check cover?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does a day of travel pay?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does a joiner learn first?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does each journey start with?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does the left menu show?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does the year-end review ask?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is a normal working week?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is new, and what is your plan?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is the salary range for each level?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is your company called?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What limits apply to young workers?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What may PayAI do for people?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What needs you, and where is everything?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "What the left rail offers, and in what order."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "What this company is called, everywhere it is printed."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "When does a goal year run?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "When should a payslip be checked?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Where this shows"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Where this shows up"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which AI service does PayAI use?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which address sends your emails?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which agencies and suppliers do you use?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which announcements are written once?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which bank pays your people?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which calendar services can people connect?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which companies are on this platform?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which country courses are required?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which extra fields does your company keep?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which goals does a new sheet start with?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which hours does pay read?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which insurance and tax tables apply?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which jobs and levels exist?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which joining and leaving steps are running?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which kinds of leave do people take?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which letters and certificates do you send?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which of your own processes run here?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which other systems send data here?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which papers does a joiner send?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which reports do you keep?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which rules does each person follow?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which shift patterns repeat?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which survey questions are ready to use?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which trip costs can be claimed?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who answers staff questions?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who can do what?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who gets the training numbers by email?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who is reminded, and when?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who looks after hiring in each country?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who sees each entry, and in what order."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who signs off what?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who writes announcements?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid ""
+"Wire any source — API feeds, spreadsheets, employee records — onto your "
+"payroll schemes."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "With pay, or paid separately."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Wording, languages and page design."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Worker or manager, and their policy."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Workflows"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Workforce"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Working days, rest days and repeating rosters."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Works already. Use your own server if you prefer."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Workspace"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Workspace settings here; each area keeps its own."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Would you like to save your changes?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Yearly claim limits"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "You cannot reset the password of an archived user."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Young worker rules"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"Your account is not attached to a company yet, so there are no company "
+"details to show. Ask whoever set your account up."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: code:addons/pb_settings/static/src/js/settings_palette.js:0
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+#: model:ir.actions.client,name:pb_settings.action_pb_company_profile
+msgid "Your company"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Your company details"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"Your company details can only be changed by somebody who administers this "
+"application. Ask whoever gives out roles here to give you the one that "
+"covers your company's own details."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Your company name"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_pb_company_profile
+msgid "Your company — the details a customer may correct themselves"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid ""
+"Your details, our example employee. Everything below redraws as you\n"
+"            type."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Your fields"
+msgstr ""
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_pb_company_mail_settings
+msgid "Your outgoing email server"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Your own fields, and the staff profile page."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Your own name, address, tax numbers and logo."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Your pay schemes and the formula behind each."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Yours sincerely,"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Zoho single sign-on"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "a new picture"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "a picture"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "access"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "additional permission groups grant access."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "changed"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "menus with their own Settings"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "need attention"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "none"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "settings working"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "somebody"
+msgstr ""

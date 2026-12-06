@@ -1356,8 +1356,8 @@ msgstr "Pemeriksaan pengaturan"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
-msgid "Settings"
-msgstr "Pengaturan"
+msgid "Workforce › Settings"
+msgstr "Tenaga Kerja › Pengaturan"
 
 #. module: pb_leave_setup
 #. odoo-javascript

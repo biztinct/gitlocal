@@ -47,6 +47,26 @@ export const MENU_HOMES = {
     learning: hub("pb_learning_hub", ["learning"]),
 };
 
+/**
+ * SETTINGSFLOW P2: the action each menu is opened with, so the main Settings'
+ * "At a glance" can offer a tile per menu (the server answers, in one call,
+ * which of them this reader may open: the left menu's own rule). Workforce is
+ * a mission: its Settings is the mission's lens, read from `pb_shell_lens`.
+ */
+export const MENU_DOORS = {
+    home: { xmlid: "pb_home_hub.action_pb_home_hub" },
+    calendar: { xmlid: "pb_hiring.action_shared_calendar" },
+    pay: { xmlid: "pb_payhub.action_pb_pay_hub" },
+    people: { xmlid: "pb_people_hub.action_pb_people_hub" },
+    hiring: { xmlid: "pb_hiring.action_pb_hiring_hub" },
+    workforce: { xmlid: "pb_mission.action_pb_workforce", lensKey: "pb_shell_lens" },
+    expenses: { xmlid: "pb_expenses_hub.action_pb_expenses_hub" },
+    insights: { xmlid: "pb_insights_hub.action_pb_insights_hub" },
+    compliance: { xmlid: "pb_compliance_hub.action_pb_compliance_hub" },
+    talent: { xmlid: "pb_talent_hub.action_pb_talent_hub" },
+    learning: { xmlid: "pb_learning_hub.action_pb_learning_hub" },
+};
+
 /** Salary structures, Payroll settings, Approvals inbox, Survey action plans. */
 export const RETIRED = ["structures", "payroll", "approvals/inbox", "voice/voice_actions"];
 

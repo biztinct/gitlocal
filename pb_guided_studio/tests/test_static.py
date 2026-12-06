@@ -126,3 +126,36 @@ class TestGuidedStudioStatic(TransactionCase):
         cur = scss.index('.pbgs-step.is-cur .pbgs-dot {')
         self.assertGreater(cur, scss.index('.pbgs-step.is-done .pbgs-dot {'))
         self.assertGreater(cur, scss.index('.pbgs-step.is-warn .pbgs-dot {'))
+
+    # -- SETTINGSFLOW P2: index mode (standard §2.6) ----------------------------------------------------------------
+
+    def test_28_index_mode_is_additive(self):
+        """T1: the six props and two slots exist, and with none of them given the shell draws exactly what it
+        drew before (top bar, progress meter, numbered dots, the whole step list, the built-in eyebrow)."""
+        js = (ROOT / 'static/src/js/guided_studio.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        scss = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        props = re.search(r'static props = \[(.*?)\];', js, re.S)[1]
+        for prop in ('top', 'progress', 'eyebrow', 'filter', 'dotIcons', 'index'):
+            self.assertIn('"%s?"' % prop, props)
+        for slot in ('rail-top', 'rail-empty'):
+            self.assertIn('t-slot="%s"' % slot, xml)
+        # defaults: absent props keep the old markup
+        self.assertIn('<header t-if="props.top !== false" class="pbgs-top">', xml)
+        self.assertIn('<div t-if="props.progress !== false" class="pbgs-prog">', xml)
+        self.assertIn('<span t-if="props.dotIcons" class="pbgs-dot pbgs-dot--ic">', xml)
+        self.assertIn('<t t-else=""><span class="pbgs-dot"><t t-if="s.state.step === step.key" t-esc="dot(step, step_index)"/>', xml)
+        self.assertIn('return keep ? this.s.steps.filter(step => keep(step)) : this.s.steps;', js)
+        self.assertIn('if (this.props.eyebrow) return this.props.eyebrow;', js)
+        self.assertIn('t-attf-class="pbim pbgs {{rootClass}}"', xml)
+        root = re.search(r'get rootClass\(\) \{(.*?)\n    \}', js, re.S)[1]
+        self.assertIn('this.props.rootClass || ""', root)
+        self.assertIn('this.props.index ? "pbgs--index" : ""', root)
+        # the number in a dot is the step's place in the whole list (unchanged without a filter)
+        self.assertIn('step.n ?? (this.props.filter ? this.s.steps.indexOf(step) : index) + 1', js)
+        # index-mode styling hangs off modifiers only; the rail's own rule is unchanged
+        self.assertIn('.pbgs-steps { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 2px; }', scss)
+        self.assertIn('&.pbgs--index .pbgs-steps {', scss)
+        self.assertIn('&.pbgs--notop .pbgs-steps', scss)
+        # libsass cannot mix units inside a bare min(): one of those blanks every stylesheet (SF14)
+        self.assertNotRegex(re.sub(r'unquote\("[^"]*"\)', '', scss), r'\bmin\(')

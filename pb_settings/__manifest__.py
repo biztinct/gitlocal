@@ -51,7 +51,7 @@ caller's own user account and never accepted from the browser, and thirteen
 whitelisted fields on it. `pb.company.profile` is the whole guard; `res.company`
 gains the product's audit mixin so a change is recorded wherever it came from.
 """,
-    'version': '19.0.1.10.7',
+    'version': '19.0.1.11.0',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -61,6 +61,7 @@ gains the product's audit mixin so a change is recorded wherever it came from.
         'auth_signup',
         'pb_hub',               # HubShell's back chip + openHub + the ⌘K registry
         'pb_import_kit',        # pbim tokens + the shared Lucide ic() registry
+        'pb_guided_studio',     # SETTINGSFLOW P2: the Settings pages are the shared guided studio
         # The three modules whose ACTIONS and GROUPS this hub names directly. The
         # five COCKPIT tags (Formula Studio, Structures, Statutory, Integrations,
         # Tenants) are deliberately NOT dependencies: they are probed at runtime,
@@ -88,12 +89,15 @@ gains the product's audit mixin so a change is recorded wherever it came from.
         'web.assets_backend': [
             'pb_settings/static/src/scss/settings_hub.scss',
             'pb_settings/static/src/scss/company_profile.scss',
+            'pb_settings/static/src/scss/settings_studio.scss',
             'pb_settings/static/src/js/settings_homes.js',
+            'pb_settings/static/src/js/settings_studio.js',
             'pb_settings/static/src/js/settings_hub.js',
             'pb_settings/static/src/js/native_settings.js',
             'pb_settings/static/src/js/workspace_settings.js',
             'pb_settings/static/src/js/company_profile.js',
             'pb_settings/static/src/js/settings_palette.js',
+            'pb_settings/static/src/xml/settings_studio.xml',
             'pb_settings/static/src/xml/settings_hub.xml',
             'pb_settings/static/src/xml/workspace_settings.xml',
             'pb_settings/static/src/xml/company_profile.xml',

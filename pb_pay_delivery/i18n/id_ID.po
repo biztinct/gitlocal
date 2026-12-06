@@ -1140,8 +1140,8 @@ msgstr "Pemisah"
 #. module: pb_pay_delivery
 #. odoo-javascript
 #: code:addons/pb_pay_delivery/static/src/js/bank_layouts_doors.js:0
-msgid "Settings"
-msgstr "Pengaturan"
+msgid "Payroll › Settings"
+msgstr "Penggajian › Pengaturan"
 
 #. module: pb_pay_delivery
 #. odoo-javascript

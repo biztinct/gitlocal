@@ -406,3 +406,2175 @@ msgstr "Hệ thống"
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 msgid "Connect"
 msgstr "Kết nối"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "%(count)s failed this week"
+msgstr "%(count)s email lỗi trong tuần này"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(count)s need attention"
+msgstr "%(count)s mục cần xem"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(count)s settings · %(warn)s need attention"
+msgstr "%(count)s cài đặt · %(warn)s cần xem"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(group)s · %(area)s"
+msgstr "%(group)s · %(area)s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(label)s: %(value)s"
+msgstr "%(label)s: %(value)s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(menu)s settings"
+msgstr "Cài đặt %(menu)s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Add employee"
+msgstr "Thêm nhân viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Adds a \"Sign in with Zoho\" button."
+msgstr "Thêm nút \"Đăng nhập bằng Zoho\"."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "All optional. Mapping says where each value lands."
+msgstr "Không bắt buộc. Ánh xạ cho biết mỗi giá trị đi về đâu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "An office computer uploads the clock-ins."
+msgstr "Một máy tính ở văn phòng tải lượt chấm công lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "And ask the manager whether it worked."
+msgstr "Và hỏi quản lý xem có hiệu quả không."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "And who here looks after each one."
+msgstr "Và ai ở đây phụ trách từng bên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Announcements"
+msgstr "Thông báo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Announcements, and who answers staff questions."
+msgstr "Thông báo, và ai trả lời câu hỏi của nhân viên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Answered before an offer is drafted."
+msgstr "Trả lời trước khi soạn thư mời."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Applicants board"
+msgstr "Bảng ứng viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Apply page"
+msgstr "Trang ứng tuyển"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Approved claims are paid"
+msgstr "Khoản đã duyệt được trả"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Are office time clocks connected?"
+msgstr "Máy chấm công văn phòng đã kết nối chưa?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Are the shifts and hours right?"
+msgstr "Ca và giờ làm đã đúng chưa?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Ask HR"
+msgstr "Hỏi Nhân sự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ask HR queue"
+msgstr "Hàng chờ Hỏi Nhân sự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ask PayAI"
+msgstr "Hỏi PayAI"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Ask Payobook"
+msgstr "Hỏi Payobook"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Assessment and offers"
+msgstr "Đánh giá và thư mời"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "At a glance"
+msgstr "Tổng quan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Attendance"
+msgstr "Chấm công"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Bands"
+msgstr "Khung lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Bank files"
+msgstr "Tệp ngân hàng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Billing"
+msgstr "Thanh toán"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Build a new pay scheme, step by step?"
+msgstr "Tạo chế độ lương mới, từng bước?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Build a report once, reuse it."
+msgstr "Tạo báo cáo một lần, dùng lại nhiều lần."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Build and save reusable reports."
+msgstr "Tạo và lưu các báo cáo dùng lại."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Business trips"
+msgstr "Công tác"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Calendar"
+msgstr "Lịch"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Calendars people connect."
+msgstr "Lịch mà mọi người kết nối."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Can people sign in with Zoho?"
+msgstr "Mọi người có thể đăng nhập bằng Zoho không?"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Categories"
+msgstr "Danh mục"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Check suggested shifts, then publish them."
+msgstr "Kiểm tra ca được gợi ý, rồi công bố."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Checklists"
+msgstr "Danh sách việc"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Checks"
+msgstr "Mục kiểm tra"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Choose how approved claims are reimbursed."
+msgstr "Chọn cách hoàn trả các khoản đã duyệt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Claim rules"
+msgstr "Quy định chi trả"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Clock in"
+msgstr "Chấm công vào"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Clock in, and record project time."
+msgstr "Chấm công, và ghi giờ làm dự án."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Communications"
+msgstr "Liên lạc"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Companies with a named person"
+msgstr "Công ty có người phụ trách"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Company connections"
+msgstr "Kết nối của công ty"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Compliance"
+msgstr "Tuân thủ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configuration"
+msgstr "Cấu hình"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configure goal cycles."
+msgstr "Cấu hình chu kỳ mục tiêu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configure joiner, mover and leaver checklists."
+msgstr "Cấu hình danh sách việc cho người mới, người chuyển và người nghỉ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Configure scales and grades."
+msgstr "Cấu hình thang và bậc lương."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Configure the server used to send email from this site."
+msgstr "Cấu hình máy chủ dùng để gửi email từ trang này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Connect your own calendar."
+msgstr "Kết nối lịch của bạn."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Connected clocks"
+msgstr "Máy chấm công đã kết nối"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Connections"
+msgstr "Kết nối"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Contracts"
+msgstr "Hợp đồng"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Countries"
+msgstr "Quốc gia"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Country"
+msgstr "Quốc gia"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Country packs, day one, reminders and reports."
+msgstr "Gói quốc gia, ngày đầu, nhắc nhở và báo cáo."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Course administration"
+msgstr "Quản lý khóa học"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Courses"
+msgstr "Khóa học"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Courses a new person gets on day one."
+msgstr "Khóa học người mới nhận vào ngày đầu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Courses, reminders and day one."
+msgstr "Khóa học, nhắc nhở và ngày đầu."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Covers active now"
+msgstr "Người thay thế đang có hiệu lực"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Currency"
+msgstr "Tiền tệ"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Current goal year"
+msgstr "Năm mục tiêu hiện tại"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Daily allowances and how they are paid."
+msgstr "Phụ cấp theo ngày và cách chi trả."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Decide"
+msgstr "Quyết định"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Demo people"
+msgstr "Người mẫu (demo)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Demo people to try things on. Remove any time."
+msgstr "Người mẫu để thử. Xóa bất cứ lúc nào."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Do you pay by grade and step?"
+msgstr "Bạn trả lương theo ngạch và bậc?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Each line scored one to five."
+msgstr "Mỗi dòng chấm từ một đến năm."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Each menu's own Settings"
+msgstr "Cài đặt riêng của từng menu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Each person's steps, with a date and a name."
+msgstr "Các bước của từng người, có ngày và người phụ trách."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Employee lifecycle"
+msgstr "Vòng đời nhân viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Employee record"
+msgstr "Hồ sơ nhân viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Employee voice"
+msgstr "Tiếng nói nhân viên"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Entries"
+msgstr "Mục"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every company"
+msgstr "Mọi công ty"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every menu"
+msgstr "Mọi menu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every person and every role points at one."
+msgstr "Mỗi người và mỗi vị trí đều gắn với một mục."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Every screen"
+msgstr "Mọi màn hình"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Everything a role, a candidate and a panel needs."
+msgstr "Mọi thứ một vị trí, một ứng viên và hội đồng cần."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Everything is working"
+msgstr "Mọi thứ đang hoạt động"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Exits"
+msgstr "Nghỉ việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Expenses"
+msgstr "Chi phí"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Field help"
+msgstr "Trợ giúp trường"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Find a setting"
+msgstr "Tìm một cài đặt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Fix it"
+msgstr "Sửa ngay"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "For courses and certificates."
+msgstr "Cho khóa học và chứng chỉ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "For platform administrators only."
+msgstr "Chỉ dành cho quản trị viên nền tảng."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Forms"
+msgstr "Biểu mẫu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Goal templates"
+msgstr "Mẫu mục tiêu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Goal years"
+msgstr "Năm mục tiêu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Goals"
+msgstr "Mục tiêu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Goals, a few skills and how the result is worked out."
+msgstr "Mục tiêu, vài kỹ năng và cách tính kết quả."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Goals, reviews and surveys."
+msgstr "Mục tiêu, đánh giá và khảo sát."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Got it"
+msgstr "Đã hiểu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Group totals"
+msgstr "Tổng của tập đoàn"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Groups"
+msgstr "Tập đoàn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Guided setup"
+msgstr "Thiết lập có hướng dẫn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Heads every payslip, letter and the sign-in page."
+msgstr "Đứng đầu mọi phiếu lương, thư và trang đăng nhập."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hiring"
+msgstr "Tuyển dụng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hiring roles"
+msgstr "Vị trí tuyển dụng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Home"
+msgstr "Trang chủ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hotel, transport, meals and others."
+msgstr "Khách sạn, đi lại, ăn uống và các khoản khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hours and work rules by age."
+msgstr "Giờ làm và quy định theo độ tuổi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Hours, worked days and overtime for each pay run."
+msgstr "Giờ làm, ngày công và tăng ca cho mỗi đợt lương."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How are approved claims paid back?"
+msgstr "Khoản đã duyệt được hoàn trả thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How are worked hours counted?"
+msgstr "Giờ làm được tính thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "How claims are paid"
+msgstr "Cách chi trả"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do shifts and working weeks run?"
+msgstr "Ca và tuần làm việc vận hành thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do you ask how a course went?"
+msgstr "Bạn hỏi ý kiến về khóa học thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do you hire?"
+msgstr "Bạn tuyển dụng thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do your companies add up?"
+msgstr "Các công ty của bạn được cộng gộp thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How does learning run?"
+msgstr "Việc học vận hành thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How does the product look?"
+msgstr "Sản phẩm trông như thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How is pay worked out?"
+msgstr "Lương được tính thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How much can each person claim a year?"
+msgstr "Mỗi người được chi tối đa bao nhiêu một năm?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How much overtime is allowed?"
+msgstr "Được tăng ca tối đa bao nhiêu?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How pay leaves the company and what the law takes."
+msgstr "Lương rời công ty thế nào và luật khấu trừ gì."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Import"
+msgstr "Nhập dữ liệu"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "In use"
+msgstr "Đang dùng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Insights"
+msgstr "Phân tích"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Insurance policies"
+msgstr "Chính sách bảo hiểm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Interviews"
+msgstr "Phỏng vấn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Is your own calendar connected?"
+msgstr "Lịch của bạn đã kết nối chưa?"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Items"
+msgstr "Mục"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Job boards"
+msgstr "Trang tuyển dụng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Job structure"
+msgstr "Cơ cấu công việc"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Jobs"
+msgstr "Công việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Jobs and pay"
+msgstr "Công việc và lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Joiners"
+msgstr "Người mới"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Joining page"
+msgstr "Trang nhận việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Journey checklists"
+msgstr "Danh sách việc theo hành trình"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Kinds switched on"
+msgstr "Loại đang bật"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Last fetch"
+msgstr "Lần lấy gần nhất"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Layouts"
+msgstr "Mẫu tệp"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Learning"
+msgstr "Học tập"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Leave"
+msgstr "Nghỉ phép"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Leave and devices"
+msgstr "Nghỉ phép và thiết bị"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Leave requests"
+msgstr "Đơn nghỉ phép"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Left menu"
+msgstr "Menu bên trái"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Letters"
+msgstr "Thư"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Limits"
+msgstr "Hạn mức"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Limits by kind of expense."
+msgstr "Hạn mức theo loại chi phí."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Lines"
+msgstr "Dòng"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Live workflows"
+msgstr "Quy trình đang chạy"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Look"
+msgstr "Xem"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain categories for trip costs."
+msgstr "Quản lý danh mục chi phí công tác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain jobs and levels."
+msgstr "Quản lý công việc và cấp bậc."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain rules for young workers."
+msgstr "Quản lý quy định cho lao động trẻ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Maintain salary ranges by job level."
+msgstr "Quản lý khung lương theo cấp bậc."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Marked \"Need review\" when take-home pay moves this much."
+msgstr "Đánh dấu \"Cần soát xét\" khi lương thực nhận thay đổi chừng này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Most companies use the calendar year."
+msgstr "Phần lớn công ty dùng năm dương lịch."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My Payobook"
+msgstr "My Payobook"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My Payobook › Ask HR"
+msgstr "My Payobook › Hỏi Nhân sự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "My account"
+msgstr "Tài khoản của tôi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My learning"
+msgstr "Việc học của tôi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "My tasks"
+msgstr "Việc của tôi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Name and colour on every screen."
+msgstr "Tên và màu trên mọi màn hình."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Need a setting not shown above?"
+msgstr "Cần một cài đặt không có ở trên?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "New questions from staff go here first."
+msgstr "Câu hỏi mới của nhân viên đến đây trước."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Not switched on for your company"
+msgstr "Chưa bật cho công ty của bạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Nothing called \"%s\" here."
+msgstr "Không có mục nào tên \"%s\" ở đây."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Nothing yet"
+msgstr "Chưa có gì"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Off"
+msgstr "Tắt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Offers"
+msgstr "Thư mời"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "On"
+msgstr "Bật"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "One owner per country."
+msgstr "Một người phụ trách mỗi quốc gia."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "One route per process."
+msgstr "Một luồng duyệt cho mỗi quy trình."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Only if your company uses grades."
+msgstr "Chỉ khi công ty dùng ngạch bậc."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Only needed when you run more than one company."
+msgstr "Chỉ cần khi bạn có nhiều hơn một công ty."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Open %s"
+msgstr "Mở %s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Open questions"
+msgstr "Câu hỏi đang mở"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Opens its full screen. Back brings you here."
+msgstr "Mở màn hình đầy đủ. Nút Quay lại đưa bạn về đây."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Org chart"
+msgstr "Sơ đồ tổ chức"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Original application settings"
+msgstr "Cài đặt ứng dụng gốc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Outgoing email"
+msgstr "Email gửi đi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: model:ir.actions.act_window,name:pb_settings.action_outgoing_email
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Outgoing email server"
+msgstr "Máy chủ email gửi đi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Overtime Ceilings"
+msgstr "Trần tăng ca"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Overtime rules"
+msgstr "Quy định tăng ca"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Password resets"
+msgstr "Đặt lại mật khẩu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Pay bands"
+msgstr "Khung lương"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Pay reads approved weeks only"
+msgstr "Lương chỉ đọc tuần đã duyệt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay run board"
+msgstr "Bảng đợt lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay run review"
+msgstr "Soát xét đợt lương"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Pay run waits for every week"
+msgstr "Đợt lương chờ đủ các tuần"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay run › Pay"
+msgstr "Đợt lương › Chi trả"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Pay runs"
+msgstr "Đợt lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Pay scales"
+msgstr "Thang lương"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Pay schemes in use"
+msgstr "Chế độ lương đang dùng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "PayAI"
+msgstr "PayAI"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "PayAI may"
+msgstr "PayAI được phép"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Payment and statutory rules"
+msgstr "Chi trả và quy định pháp lý"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Payobook's mail"
+msgstr "Email của Payobook"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Payslip emails"
+msgstr "Email phiếu lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Payslips"
+msgstr "Phiếu lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "People"
+msgstr "Con người"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "People ask in words. PayAI can act for them."
+msgstr "Mọi người hỏi bằng lời. PayAI có thể làm thay."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "People with a login"
+msgstr "Người có tài khoản đăng nhập"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Per role, in each language."
+msgstr "Theo vị trí, bằng từng ngôn ngữ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Per-diem policies"
+msgstr "Chính sách công tác phí"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Performance"
+msgstr "Hiệu suất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Personal connections"
+msgstr "Kết nối cá nhân"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Plan"
+msgstr "Gói"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Platform settings"
+msgstr "Cài đặt nền tảng"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Policies"
+msgstr "Chính sách"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Policies in use"
+msgstr "Chính sách đang dùng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Policies, rosters, patterns and working calendars."
+msgstr "Chính sách, lịch ca, mẫu ca và lịch làm việc."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Prepare"
+msgstr "Chuẩn bị"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Processes with a route"
+msgstr "Quy trình có luồng duyệt"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Product name"
+msgstr "Tên sản phẩm"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Project time"
+msgstr "Giờ làm dự án"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Questions switched on"
+msgstr "Câu hỏi đang bật"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Rates last updated"
+msgstr "Tỷ giá cập nhật lần cuối"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready-made for each country. Check the rates."
+msgstr "Có sẵn cho từng quốc gia. Hãy kiểm tra mức."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Ready-made kinds for each country."
+msgstr "Loại có sẵn cho từng quốc gia."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Records, letters, jobs and pay ranges."
+msgstr "Hồ sơ, thư, công việc và khung lương."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Recruitment"
+msgstr "Tuyển dụng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Release notes, your plan and what you use."
+msgstr "Ghi chú phát hành, gói của bạn và mức sử dụng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Report definitions"
+msgstr "Định nghĩa báo cáo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Reporting"
+msgstr "Báo cáo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Reports you keep."
+msgstr "Các báo cáo bạn lưu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Required courses for each country."
+msgstr "Khóa học bắt buộc theo từng quốc gia."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Reviews"
+msgstr "Đánh giá"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Roles"
+msgstr "Vị trí"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Roles, people, and cover while someone is away."
+msgstr "Vai trò, con người, và người thay khi ai đó vắng."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Rules"
+msgstr "Quy định"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Rules that protect people."
+msgstr "Quy định bảo vệ người lao động."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Running now"
+msgstr "Đang chạy"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Safeguards"
+msgstr "Bảo vệ"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Saved reports"
+msgstr "Báo cáo đã lưu"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Scales"
+msgstr "Thang lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Schedules"
+msgstr "Lịch làm việc"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sections"
+msgstr "Nhóm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "See your meetings beside leave and shifts."
+msgstr "Xem cuộc họp bên cạnh nghỉ phép và ca làm."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Self-service"
+msgstr "Tự phục vụ"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sending"
+msgstr "Gửi đi"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sends with"
+msgstr "Gửi bằng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set annual expense allowances."
+msgstr "Đặt hạn mức chi phí hằng năm."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set daily travel allowances and payment channels."
+msgstr "Đặt phụ cấp công tác theo ngày và kênh chi trả."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set daily, weekly, fortnightly, monthly and annual overtime limits."
+msgstr "Đặt hạn mức tăng ca theo ngày, tuần, hai tuần, tháng và năm."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set starting goals for new goal sheets."
+msgstr "Đặt mục tiêu ban đầu cho bảng mục tiêu mới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Set up once for everyone."
+msgstr "Thiết lập một lần cho mọi người."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Settings steps"
+msgstr "Các bước cài đặt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Seven guided steps, in order."
+msgstr "Bảy bước có hướng dẫn, theo thứ tự."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shift edges, unpaid breaks and lateness."
+msgstr "Đầu cuối ca, giờ nghỉ không lương và đi muộn."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Shifts"
+msgstr "Ca làm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Show example people?"
+msgstr "Hiển thị người mẫu?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shown on the candidate's own page."
+msgstr "Hiển thị trên trang riêng của ứng viên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shows when an offer is outside the range."
+msgstr "Báo khi thư mời nằm ngoài khung."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Sign in with Zoho"
+msgstr "Đăng nhập bằng Zoho"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Sign-in page"
+msgstr "Trang đăng nhập"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Six steps with one person's pay shown throughout."
+msgstr "Sáu bước, luôn hiển thị lương của một người."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Stages"
+msgstr "Giai đoạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, emails and switches for every role."
+msgstr "Giai đoạn, email và công tắc cho mọi vị trí."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, forms, countries and what a panel scores."
+msgstr "Giai đoạn, biểu mẫu, quốc gia và tiêu chí chấm điểm."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Standard days and paid holidays for pay."
+msgstr "Ngày công chuẩn và ngày lễ có lương."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Starting goals for each goal sheet."
+msgstr "Mục tiêu ban đầu cho mỗi bảng mục tiêu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Statutory reports"
+msgstr "Báo cáo pháp định"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Statutory rules"
+msgstr "Quy định pháp lý"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Steps, forms and tasks you build yourself."
+msgstr "Các bước, biểu mẫu và việc bạn tự xây dựng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Surveys"
+msgstr "Khảo sát"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Switch off, reword or add your own."
+msgstr "Tắt, sửa lời hoặc thêm câu của bạn."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Take-home pay moves more than"
+msgstr "Lương thực nhận thay đổi hơn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Talent"
+msgstr "Nhân tài"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Tax tables"
+msgstr "Biểu thuế"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Templates"
+msgstr "Mẫu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Templates, and who looks after them."
+msgstr "Mẫu, và ai phụ trách."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The HR lead of each company, unless you name someone."
+msgstr "Trưởng nhân sự của mỗi công ty, trừ khi bạn chỉ định người khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The account PayAI thinks with."
+msgstr "Tài khoản mà PayAI dùng để suy nghĩ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The law sets a cap. You can set a lower one."
+msgstr "Luật đặt mức trần. Bạn có thể đặt thấp hơn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The list for joiners, movers and leavers."
+msgstr "Danh sách cho người mới, người chuyển và người nghỉ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The original screens, for platform administrators."
+msgstr "Các màn hình gốc, dành cho quản trị viên nền tảng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "The payment file your bank takes."
+msgstr "Tệp thanh toán ngân hàng của bạn nhận."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "This area"
+msgstr "Khu vực này"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "This part of Payobook is not switched on for your company."
+msgstr "Phần này của Payobook chưa được bật cho công ty của bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Timesheets"
+msgstr "Bảng chấm công"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Town hall, holiday notice and others, ready to copy."
+msgstr "Họp toàn thể, thông báo nghỉ lễ và khác, sẵn để sao chép."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Travel and claim rules."
+msgstr "Quy định công tác và chi trả."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Travel policy"
+msgstr "Chính sách công tác"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Trip expense categories"
+msgstr "Danh mục chi phí công tác"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Unfinished drafts"
+msgstr "Bản nháp chưa xong"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Updates"
+msgstr "Cập nhật"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Vendors"
+msgstr "Nhà cung cấp"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Weekly or monthly, to whoever you choose."
+msgstr "Hằng tuần hoặc hằng tháng, gửi tới người bạn chọn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Weeks, shifts, leave and time clocks."
+msgstr "Tuần làm, ca, nghỉ phép và máy chấm công."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Welcome links"
+msgstr "Liên kết chào mừng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What can staff do from their own page?"
+msgstr "Nhân viên làm được gì từ trang riêng?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What do candidates answer?"
+msgstr "Ứng viên trả lời những gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What do interviewers score?"
+msgstr "Người phỏng vấn chấm điểm gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does a background check cover?"
+msgstr "Kiểm tra lý lịch gồm những gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does a day of travel pay?"
+msgstr "Một ngày công tác được trả bao nhiêu?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does a joiner learn first?"
+msgstr "Người mới học gì trước tiên?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does each journey start with?"
+msgstr "Mỗi hành trình bắt đầu bằng gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does the left menu show?"
+msgstr "Menu bên trái hiển thị gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What does the year-end review ask?"
+msgstr "Đánh giá cuối năm hỏi những gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is a normal working week?"
+msgstr "Một tuần làm việc bình thường là gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is new, and what is your plan?"
+msgstr "Có gì mới, và gói của bạn là gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is the salary range for each level?"
+msgstr "Khung lương của từng cấp là bao nhiêu?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What is your company called?"
+msgstr "Công ty của bạn tên là gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What limits apply to young workers?"
+msgstr "Lao động trẻ có những giới hạn nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What may PayAI do for people?"
+msgstr "PayAI được làm gì cho mọi người?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "What needs you, and where is everything?"
+msgstr "Điều gì cần bạn, và mọi thứ nằm ở đâu?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "When does a goal year run?"
+msgstr "Năm mục tiêu chạy từ khi nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "When should a payslip be checked?"
+msgstr "Khi nào phiếu lương cần được kiểm tra?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Where this shows"
+msgstr "Hiển thị ở đâu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which AI service does PayAI use?"
+msgstr "PayAI dùng dịch vụ AI nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which address sends your emails?"
+msgstr "Địa chỉ nào gửi email của bạn?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which agencies and suppliers do you use?"
+msgstr "Bạn dùng những đơn vị và nhà cung cấp nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which announcements are written once?"
+msgstr "Thông báo nào được soạn sẵn một lần?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which bank pays your people?"
+msgstr "Ngân hàng nào trả lương cho nhân viên?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which calendar services can people connect?"
+msgstr "Mọi người có thể kết nối dịch vụ lịch nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which companies are on this platform?"
+msgstr "Những công ty nào trên nền tảng này?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which country courses are required?"
+msgstr "Khóa học quốc gia nào là bắt buộc?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which extra fields does your company keep?"
+msgstr "Công ty bạn lưu thêm những trường nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which goals does a new sheet start with?"
+msgstr "Bảng mục tiêu mới bắt đầu với mục tiêu nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which hours does pay read?"
+msgstr "Lương đọc những giờ nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which insurance and tax tables apply?"
+msgstr "Áp dụng biểu bảo hiểm và thuế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which jobs and levels exist?"
+msgstr "Có những công việc và cấp bậc nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which joining and leaving steps are running?"
+msgstr "Những bước nhận việc và nghỉ việc nào đang chạy?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which kinds of leave do people take?"
+msgstr "Mọi người nghỉ những loại phép nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which letters and certificates do you send?"
+msgstr "Bạn gửi những thư và giấy xác nhận nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which of your own processes run here?"
+msgstr "Quy trình riêng nào của bạn chạy ở đây?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which other systems send data here?"
+msgstr "Hệ thống nào khác gửi dữ liệu vào đây?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which papers does a joiner send?"
+msgstr "Người mới nộp những giấy tờ nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which reports do you keep?"
+msgstr "Bạn lưu những báo cáo nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which rules does each person follow?"
+msgstr "Mỗi người theo quy định nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which shift patterns repeat?"
+msgstr "Mẫu ca nào lặp lại?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which survey questions are ready to use?"
+msgstr "Câu hỏi khảo sát nào sẵn sàng dùng?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Which trip costs can be claimed?"
+msgstr "Chi phí công tác nào được thanh toán?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who answers staff questions?"
+msgstr "Ai trả lời câu hỏi của nhân viên?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who can do what?"
+msgstr "Ai được làm gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who gets the training numbers by email?"
+msgstr "Ai nhận số liệu đào tạo qua email?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who is reminded, and when?"
+msgstr "Ai được nhắc, và khi nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who looks after hiring in each country?"
+msgstr "Ai phụ trách tuyển dụng ở từng quốc gia?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who sees each entry, and in what order."
+msgstr "Ai thấy từng mục, và theo thứ tự nào."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who signs off what?"
+msgstr "Ai duyệt việc gì?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Who writes announcements?"
+msgstr "Ai soạn thông báo?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "With pay, or paid separately."
+msgstr "Cùng lương, hoặc trả riêng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Wording, languages and page design."
+msgstr "Lời văn, ngôn ngữ và bố cục trang."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Worker or manager, and their policy."
+msgstr "Công nhân hay quản lý, và chính sách áp dụng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Workforce"
+msgstr "Lực lượng lao động"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Working days, rest days and repeating rosters."
+msgstr "Ngày làm, ngày nghỉ và lịch ca lặp lại."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Works already. Use your own server if you prefer."
+msgstr "Đã hoạt động sẵn. Dùng máy chủ riêng nếu bạn muốn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Workspace"
+msgstr "Không gian làm việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Workspace settings here; each area keeps its own."
+msgstr "Cài đặt chung ở đây; mỗi khu vực có cài đặt riêng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Yearly claim limits"
+msgstr "Hạn mức chi trả hằng năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Young worker rules"
+msgstr "Quy định lao động trẻ"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Your fields"
+msgstr "Trường của bạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Your own fields, and the staff profile page."
+msgstr "Trường riêng của bạn, và trang hồ sơ nhân viên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Your own name, address, tax numbers and logo."
+msgstr "Tên, địa chỉ, mã số thuế và logo của bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Your pay schemes and the formula behind each."
+msgstr "Các chế độ lương và công thức của từng chế độ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "menus with their own Settings"
+msgstr "menu có Cài đặt riêng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "need attention"
+msgstr "cần xem"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "settings working"
+msgstr "cài đặt đang hoạt động"

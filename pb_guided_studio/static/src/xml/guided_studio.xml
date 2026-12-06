@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
   <t t-name="pb_guided_studio.Studio">
-    <div t-ref="root" t-attf-class="pbim pbgs {{props.rootClass or ''}}">
-      <header class="pbgs-top">
+    <div t-ref="root" t-attf-class="pbim pbgs {{rootClass}}">
+      <header t-if="props.top !== false" class="pbgs-top">
         <t t-if="has('back')"><t t-slot="back"/></t>
         <button t-else="" class="pbgs-btn pbgs-btn--out pbgs-btn--sm" t-on-click="() => s.exit()"><t t-out="icon('back')"/><t t-esc="props.backLabel"/></button>
         <t t-if="has('crumb')"><t t-slot="crumb"/></t>
@@ -11,7 +11,7 @@
         <span class="pbgs-sp"/>
         <t t-if="!props.loading and !props.readonly">
           <span t-if="props.showSaved !== false" t-attf-class="pbgs-saved is-{{s.state.saved}}" aria-live="polite"><t t-if="s.state.saved === 'saved'" t-out="icon('check',14)"/><t t-esc="saved"/></span>
-          <div class="pbgs-prog"><b t-att-class="props.progressClass" t-esc="progress"/><div class="pbgs-bar" role="progressbar" aria-valuemin="0" t-att-aria-valuemax="s.steps.length" t-att-aria-valuenow="s.count" t-att-aria-valuetext="progress"><i t-att-style="'width:'+s.count/s.steps.length*100+'%'"/></div></div>
+          <div t-if="props.progress !== false" class="pbgs-prog"><b t-att-class="props.progressClass" t-esc="progress"/><div class="pbgs-bar" role="progressbar" aria-valuemin="0" t-att-aria-valuemax="s.steps.length" t-att-aria-valuenow="s.count" t-att-aria-valuetext="progress"><i t-att-style="'width:'+s.count/s.steps.length*100+'%'"/></div></div>
           <button t-if="skip.show" class="pbgs-btn pbgs-btn--sm" t-att-disabled="skip.disabled" t-att-title="skip.title" t-on-click="() => s.skipToEnd()"><t t-out="icon('zap')"/>Skip to the end</button>
         </t>
         <t t-slot="top-extra"/>
@@ -21,16 +21,19 @@
       <t t-elif="props.state"><t t-slot="state"/></t>
       <div t-else="" class="pbgs-work">
         <nav class="pbgs-steps" t-att-aria-label="railLabel" t-att-data-coach="props.railCoach">
-          <t t-foreach="s.steps" t-as="step" t-key="step.key">
+          <div t-if="has('rail-top')" class="pbgs-rail-top"><t t-slot="rail-top"/></div>
+          <t t-foreach="railSteps" t-as="step" t-key="step.key">
             <h3 t-if="heading(step, step_index)" t-esc="groupLabel(step.group)"/>
             <t t-set="status" t-value="s.status(step.key)"/>
             <button t-attf-class="pbgs-step is-{{status.state}} {{s.state.step === step.key ? 'is-cur' : ''}}"
                     t-att-aria-current="s.state.step === step.key ? 'step' : false" t-att-disabled="s.locked(step.key) or s.state.moving"
                     t-att-title="s.locked(step.key) ? step.lockHint : false" t-on-click="() => s.go(step.key)">
-              <span class="pbgs-dot"><t t-if="s.state.step === step.key" t-esc="dot(step, step_index)"/><t t-elif="status.state === 'warn'" t-out="icon('triangleAlert',14)"/><t t-elif="status.state === 'done'" t-out="icon('check',14)"/><t t-else="" t-esc="dot(step, step_index)"/></span>
+              <span t-if="props.dotIcons" class="pbgs-dot pbgs-dot--ic"><t t-if="status.state === 'warn' and s.state.step !== step.key" t-out="icon('triangleAlert',14)"/><t t-else="" t-out="icon(step.icon or 'circle',15)"/></span>
+              <t t-else=""><span class="pbgs-dot"><t t-if="s.state.step === step.key" t-esc="dot(step, step_index)"/><t t-elif="status.state === 'warn'" t-out="icon('triangleAlert',14)"/><t t-elif="status.state === 'done'" t-out="icon('check',14)"/><t t-else="" t-esc="dot(step, step_index)"/></span></t>
               <span class="pbgs-step-t"><b t-esc="step.title"/><small t-esc="status.text"/></span>
             </button>
           </t>
+          <t t-if="!railSteps.length and has('rail-empty')"><t t-slot="rail-empty"/></t>
         </nav>
         <main class="pbgs-stage">
           <div class="pbgs-step-in" t-key="s.current.key">

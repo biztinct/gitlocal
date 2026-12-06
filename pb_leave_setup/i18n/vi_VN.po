@@ -1341,8 +1341,8 @@ msgstr "Kiểm tra thiết lập"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
-msgid "Settings"
-msgstr "Cài đặt"
+msgid "Workforce › Settings"
+msgstr "Lực lượng lao động › Cài đặt"
 
 #. module: pb_leave_setup
 #. odoo-javascript

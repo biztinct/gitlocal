@@ -691,10 +691,16 @@ class TestSettingsGroupsNavP2(TransactionCase):
         self.assertIn('text-transform: uppercase', btn)
         self.assertNotIn('.pbst-nav__l { display: none; }', scss,
                          'R5: the rail keeps its labels on small laptops')
+        # SETTINGSFLOW P2 (owner-approved "Guided set-up" look): the page is the
+        # shared guided studio; the seven groups are the rail's HEADINGS, in
+        # their fixed order, one step per category under each.
         xml = open(get_module_path('pb_settings') + '/static/src/xml/settings_hub.xml',
                    encoding='utf-8').read()
-        self.assertIn('t-foreach="groups"', xml)
-        self.assertIn('t-foreach="currentGroup.cats"', xml)
+        self.assertIn('<SettingsStudio', xml)
+        self.assertIn('groups="groupLabels"', xml)
+        build = _code(_js()).split('_buildSteps() {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('for (const g of SETTINGS_GROUPS)', build)
+        self.assertIn('groupOf(c) === g.key', build)
 
     def test_an_old_category_deep_link_lands_on_its_group(self):
         src = _code(_js())

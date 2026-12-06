@@ -319,6 +319,23 @@
     .pbgs-between { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     .pbgs-step:disabled { opacity:.5; }
     .pbgs-checks, .pbgs-choice, .pbgs-card { overflow-wrap:anywhere; }
+    // ------------------------------------------------ index mode (standard §2.6, SETTINGSFLOW P2)
+    // A Settings page: many small steps, icons in the dots, a rail that scrolls on its own.
+    // Every rule hangs off a modifier only the index-mode props add, so the other screens are untouched.
+    .pbgs-dot--ic svg { width: 15px; height: 15px; stroke-width: 2; }
+    .pbgs-rail-top { padding: 0 0 8px; }
+    &.pbgs--index .pbgs-steps {
+        max-height: calc(100vh - 92px - var(--pbgs-chrome-top, 46px)); overflow-y: auto; overscroll-behavior: contain;
+        scrollbar-width: thin; padding: 2px 4px 12px 2px; margin: -2px -4px 0 -2px;
+    }
+    // "Find a setting" stays at the top while the rail scrolls under it.
+    &.pbgs--index .pbgs-rail-top { position: sticky; top: -2px; z-index: 1; background: var(--pbgs-canvas); padding-top: 2px; }
+    &.pbgs--index .pbgs-step { align-items: center; padding: 7px 10px; }
+    &.pbgs--index .pbgs-step small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    &.pbgs--index .pbgs-step-t { flex: 1; }
+    // No top bar (a menu's Settings lens: the menu already shows where you are).
+    &.pbgs--notop .pbgs-steps, &.pbgs--notop .pbgs-side { top: 20px; }
+    &.pbgs--notop.pbgs--index .pbgs-steps { max-height: calc(100vh - 40px - var(--pbgs-chrome-top, 46px)); }
     @media (max-width:1179px) {
         .pbgs-work { grid-template-columns:210px minmax(0,1fr); }
         .pbgs-side { position:static; max-height:none; overflow:visible; grid-column:2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
@@ -337,6 +354,8 @@
         .pbgs-btn--ghost { text-align:start; }
         .pbgs-top { position:static; padding:10px 12px; }
         .pbgs-grid, .pbgs-choices { grid-template-columns:minmax(0,1fr); }
+        &.pbgs--index .pbgs-steps { max-height:none; overflow-y:visible; overflow-x:auto; margin:0; padding:3px; }
+        &.pbgs--index .pbgs-rail-top { position:sticky; left:0; z-index:1; flex:0 0 auto; width:unquote("min(220px, 60vw)"); padding:0 6px 0 0; background:var(--pbgs-canvas); }
     }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 }

@@ -45,7 +45,7 @@ import { isMacOS } from "@web/core/browser/feature_detection";
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
-import { HubBackChip, hubBack, openHub, railKeydown } from "@pb_hub/js/hub_nav";
+import { HubBackChip, hubBack, openHub } from "@pb_hub/js/hub_nav";
 // FLEET P4. Which parts of the product this company has. The kit owns the
 // answer (and its fail-open rules) so this hub, the workspace rail and the
 // command palette cannot each decide it differently.
@@ -54,7 +54,11 @@ import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { publishPlace, clearPlace } from "@pb_hub/js/hub_place";
 // SETTINGSFLOW P1: one home per setting. A card a menu's own Settings page
 // owns, or one the owner retired, is not drawn here (SF-R1, SF-R3).
-import { isRetired, menuOwner, openNativeSection } from "./settings_homes";
+import { MENU_DOORS, MENU_HOMES, isRetired, menuOwner, openNativeSection } from "./settings_homes";
+// SETTINGSFLOW P2: the page is the shared guided studio in index mode; this
+// component keeps every rule about WHAT is shown (gates, presence, padlocks,
+// platform, arrival, remembered place) and hands the steps to it.
+import { SettingsStudio, areaWords, makeStep } from "./settings_studio";
 
 /** localStorage: which category was open last. Namespaced and versioned.
  *  NAV P2: read once, to land a returning reader on that category's GROUP. */
@@ -409,7 +413,7 @@ export function settingsActionXmlids() {
 
 export class PbSettingsHub extends Component {
     static template = "pb_settings.PbSettingsHub";
-    static components = { HubBackChip };
+    static components = { HubBackChip, SettingsStudio };
     static props = { action: { type: Object, optional: true }, "*": true };
 
     setup() {
@@ -442,7 +446,13 @@ export class PbSettingsHub extends Component {
         // this one or it did not.
         this.all = allCategories();
 
+        // SETTINGSFLOW P2: the step remembered last time, read BEFORE `_resolve`
+        // moves `state.cat` (a remembered "glance" is a step, not a category).
+        this._rememberedStep = this._restoreCat();
+        this._studio = null;
+        this.steps = [];
         this.state = useState({
+            step: "",
             resolved: false,
             filter: "",
             nativeMenus: null,
@@ -477,7 +487,7 @@ export class PbSettingsHub extends Component {
         // person — and a switch goes through `setCat`, the column's own click.
         useEffect(
             () => { this._publishPlace(); },
-            () => [this.state.cat, this.state.resolved, this.state.allowed,
+            () => [this.state.cat, this.state.step, this.state.resolved, this.state.allowed,
                    this.state.present],
         );
         onWillUnmount(() => clearPlace(this));
@@ -487,7 +497,11 @@ export class PbSettingsHub extends Component {
         // NAV P2: the "tabs" a learner reads are the seven rail groups now.
         // `switchTo` takes a group key, or a category key (mapped to its
         // group), so a lesson written against either still lands.
-        const group = this.currentGroup;
+        // SETTINGSFLOW P2 (SF12): the page is one step per category; the
+        // "tab" on screen is the current step's group, and `switchTo` moves
+        // to a category's own step, or to a group's first step.
+        const step = this.steps.find((s) => s.key === this.state.step);
+        const group = step ? this.groups.find((g) => g.key === step.group) : null;
         publishPlace(this, {
             tag: (this.props.action && this.props.action.tag) || "pb_settings_hub",
             hubKey: "settings",
@@ -564,7 +578,100 @@ export class PbSettingsHub extends Component {
                       remembered ? groupOf(remembered) : ""]
             .find((k) => k && usable.includes(k));
         this.state.group = pick || usable[0] || "";
+        // SETTINGSFLOW P2: the steps, built once (the gates cannot change while
+        // the page is open), and the step to open on.
+        this.steps = this._buildSteps();
+        this.state.step = this._firstStep();
     }
+
+    // ------------------------------------------------- SETTINGSFLOW P2: steps
+    /**
+     * At a glance, then one step per category this reader may use, in the rail
+     * groups' order, then (platform administrators only) the original
+     * application settings. A step's title is the category's label (SF-R7).
+     */
+    _buildSteps() {
+        const steps = [makeStep({ key: "glance", ref: "glance", title: _t("At a glance"),
+                                  icon: "layoutGrid", group: "", cards: [] })];
+        for (const g of SETTINGS_GROUPS) {
+            for (const cat of this.categories.filter((c) => groupOf(c) === g.key)) {
+                steps.push(makeStep({
+                    key: cat.key, ref: cat.key, cat: cat.key, title: cat.label, icon: cat.icon,
+                    group: g.key, sub: cat.blurb,
+                    cards: this.cardsOf(cat).map((k) => ({ id: k.id, label: k.label, card: k })),
+                }));
+            }
+        }
+        if (this.state.platform) {
+            steps.push(makeStep({ key: "native_apps", ref: "native_apps", title: _t("Original application settings"),
+                                  icon: "appWindow", group: "system", cards: [] }));
+        }
+        return steps;
+    }
+
+    /** The arrival's step (a category, or a group's first step), else the
+     *  remembered one if it is still listed, else At a glance. */
+    _firstStep() {
+        const keys = this.steps.map((s) => s.key);
+        const ctx = (this.props.action && this.props.action.context) || {};
+        const asked = ctx.pb_lens || "";
+        if (asked && keys.includes(asked)) { return asked; }
+        const group = asked && this._arrivalGroup();
+        const first = group && this.steps.find((s) => s.group === group);
+        if (first) { return first.key; }
+        if (keys.includes(this._rememberedStep)) { return this._rememberedStep; }
+        return "glance";
+    }
+
+    get groupLabels() {
+        return Object.fromEntries(SETTINGS_GROUPS.map((g) => [g.key, g.label]));
+    }
+
+    registerStudio(studio) { this._studio = studio; }
+
+    /** The studio moved to a step: remember it (and its group, as before). */
+    onStep(key) {
+        this.state.step = key;
+        const step = this.steps.find((s) => s.key === key);
+        if (step && step.cat) {
+            this.state.cat = step.cat;
+            this.state.group = step.group;
+        }
+        if (key === "native_apps") { this.loadNativeMenus(); }
+        try {
+            window.localStorage.setItem(STORAGE_KEY, key);
+            if (step && step.group) { window.localStorage.setItem(GROUP_STORAGE_KEY, step.group); }
+        } catch { /* private mode */ }
+        this._publishPlace();
+    }
+
+    /** One tile per menu that has its own Settings page here. The server says
+     *  which of them this reader may open (the left menu's rule). */
+    get tiles() {
+        const words = areaWords();
+        return Object.entries(MENU_HOMES).filter(([key, home]) => MENU_DOORS[key] && home.present())
+            .map(([key]) => ({ key, name: words[key].name, lead: words[key].lead, xmlid: MENU_DOORS[key].xmlid,
+                               open: () => this.openMenuSettings(key) }));
+    }
+
+    /** A menu's own Settings page, with the way back to At a glance. */
+    async openMenuSettings(key) {
+        if (this._opening) { return; }
+        this._opening = true;
+        try {
+            const door = MENU_DOORS[key];
+            await openHub(this.actionService, { xmlid: door.xmlid, lens: "workspace_settings",
+                                                lensKey: door.lensKey, back: this.backToSettings });
+        } finally {
+            this._opening = false;
+        }
+    }
+
+    get companyName() { return user.activeCompany?.name || ""; }
+    get settingsWord() { return _t("Settings"); }
+    /** A step's Open button: exactly the card's door as before (padlock, cockpit, native form). */
+    openStepCard(card) { return this.openCard(card); }
+    get firstStepKey() { return this.state.step || "glance"; }
 
     /**
      * WHO MAY SEE WHAT — ASKED OF THE SERVER (Rail C).
@@ -780,8 +887,8 @@ export class PbSettingsHub extends Component {
         return this.cardsOf(cat).filter(k => [cat.label,k.label,k.sub].join(" ").toLocaleLowerCase().includes(term));
     }
 
-    async loadNativeMenus(ev) {
-        if (ev.currentTarget.open && this.state.nativeMenus === null) {
+    async loadNativeMenus() {
+        if (this.state.nativeMenus === null) {
             this.state.nativeMenus = await this.orm.call("pb.settings", "application_settings", []);
         }
     }
@@ -796,29 +903,25 @@ export class PbSettingsHub extends Component {
         return [...apps].map(([app, rows]) => ({app, rows}));
     }
 
-    /** A rail CLICK handler. Takes a group key or a category key. */
+    /**
+     * Learn's `switchTo` (SF12). Takes a category key (that step), a group key
+     * (the group's first step), or "platform" (the first platform-only step).
+     * SETTINGSFLOW P2: the rail is steps now; this moves the studio.
+     */
     setGroup(key) {
-        this.state.filter = "";
-        if (key === "platform" && this.platformGroup) {
-            this.state.group = key;
-            this._publishPlace();
-            return;
-        }
-        let target = key;
-        if (!SETTINGS_GROUPS.some((g) => g.key === key)) {
+        let target = "";
+        if (this.steps.some((s) => s.key === key)) {
+            target = key;
+        } else if (key === "platform" && this.state.platform) {
+            target = (this.steps.find((s) => ["org", "native_apps"].includes(s.key)) || {}).key || "";
+        } else {
             const cat = this.all.find((c) => c.key === key);
-            target = cat ? groupOf(cat) : "";
+            const group = SETTINGS_GROUPS.some((g) => g.key === key) ? key : (cat ? groupOf(cat) : "");
+            target = (this.steps.find((s) => s.group === group) || {}).key || "";
         }
-        if (!this.groups.some((g) => g.key === target)) { return; }
-        if (this.state.group === target) { return; }
-        this.state.group = target;
-        this._publishPlace();
-        try { window.localStorage.setItem(GROUP_STORAGE_KEY, target); }
-        catch { /* private mode */ }
+        if (!target || target === this.state.step) { return; }
+        if (this._studio) { this._studio.go(target); } else { this.onStep(target); }
     }
-
-    /** Up / Down / Home / End walk the rail (NAV P1's shared helper). */
-    onRailKeydown(ev) { railKeydown(ev, ".pbst-nav__b"); }
 
     /**
      * A category with exactly ONE door is not a page, it is that door.

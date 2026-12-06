@@ -2183,7 +2183,13 @@ const GLOSSARY = {
    another station. The progress rows were migrated (pb_learn migration
    19.0.19.0.0); anything that still names an old key — a deep link, a
    bookmarked ⌘K row, an old chat's "Show me" — lands on the new station. */
-const STATION_ALIASES = { contracts: "employees", proration: "adjust", retro: "adjust" };
+/* SETTINGSFLOW P2 (ledger SF-R10) — `structures` (lesson L33, Salary
+   structures) is RETIRED: the owner removed the screen's only door, so the
+   lesson taught a screen nobody can reach. Its key lands on the pay scheme
+   station it pointed people to. Progress rows on the old key are left as they
+   are (the map counts stations, not rows), so nobody is told they started a
+   lesson they never opened. */
+const STATION_ALIASES = { contracts: "employees", proration: "adjust", retro: "adjust", structures: "formula" };
 
 const LINE_ORDER = ["overview", "payrun", "setup", "people", "lifecycle", "workforce", "insights", "compliance"];
 
@@ -2405,33 +2411,6 @@ const STATIONS = {
               "Đổi tên một thành phần mà công thức khác đang phụ thuộc. Bảng phụ thuộc liệt kê chúng, nên hãy đọc trước khi đổi tên. Một công thức mất đầu vào không phải lúc nào cũng báo lỗi rõ ràng."),
             B("Typing a statutory rate straight into a formula. A rate belongs in a named parameter. A hand-typed 8% is one nobody will remember to change.",
               "Gõ thẳng một tỷ lệ luật định vào công thức. Tỷ lệ nên nằm trong một tham số có tên. Một con số 8% gõ tay là con số không ai nhớ để sửa."),
-          ],
-        },
-      },
-      {
-        id: "structures", icon: "layers", mins: 6, after: "formula",
-        roles: ["officer"],
-        search: B("salary structure, salary rules, structure or pay scheme, old payslips",
-                  "cấu trúc lương, quy tắc lương, cấu trúc hay chương trình lương, phiếu lương cũ"),
-        title: B("Salary structures, and when you need one", "Cấu trúc lương, và khi nào bạn cần"),
-        desc: B("The older way of computing a payslip, and the plain rule for when it still decides someone's pay.",
-                "Cách tính phiếu lương thế hệ trước, và quy tắc rõ ràng cho biết khi nào nó vẫn quyết định lương của một người."),
-        outline: {
-          what: B("Salary structures are no longer listed in Settings, because a company on pay schemes needs none. Each structure is a set of salary rules, with the rules and employees it covers. Rows open the structure.",
-                  "Cấu trúc lương không còn nằm trong Cài đặt, vì công ty dùng chương trình lương không cần cấu trúc nào. Mỗi cấu trúc là một bộ quy tắc lương, kèm số quy tắc và số nhân viên nó bao gồm. Mỗi dòng mở ra cấu trúc đó."),
-          why: B("A payslip is computed by the structure on the person's contract when it has one. Only a contract with no structure is paid by a pay scheme.",
-                 "Phiếu lương được tính theo cấu trúc trên hợp đồng của người đó khi hợp đồng có cấu trúc. Chỉ hợp đồng không có cấu trúc mới được trả theo chương trình lương."),
-          when: B("When you read an old payslip, when you move people onto a pay scheme, and when a payslip does not follow the scheme you expected.",
-                  "Khi bạn đọc một phiếu lương cũ, khi chuyển mọi người sang một chương trình lương, và khi một phiếu lương không theo chương trình bạn nghĩ."),
-          prereq: B("Payroll or HR access. A company on pay schemes needs no structures at all.",
-                    "Quyền về lương hoặc nhân sự. Công ty dùng chương trình lương thì không cần cấu trúc nào."),
-          mistakes: [
-            B("Leaving a structure on the contracts of people you moved to a pay scheme. Their payslips keep following the structure's rules.",
-              "Để nguyên cấu trúc trên hợp đồng của những người đã chuyển sang chương trình lương. Phiếu lương của họ vẫn đi theo quy tắc của cấu trúc."),
-            B("Adding new pay logic to a structure. A pay scheme cannot see it, and nobody on a scheme gets it.",
-              "Thêm logic lương mới vào một cấu trúc. Chương trình lương không thấy nó, và không ai trong chương trình nhận được nó."),
-            B("Deleting a structure nobody uses today. Old payslips still point at it.",
-              "Xoá một cấu trúc hôm nay không ai dùng. Phiếu lương cũ vẫn trỏ tới nó."),
           ],
         },
       },
@@ -9008,97 +8987,6 @@ const LESSONS = {
     },
   },
 
-  L33: {
-    id: "L33", station: "structures", mins: 6,
-    title: B("Salary structures, and when you need one", "Cấu trúc lương, và khi nào bạn cần"),
-    goal: B("Know which one pays a person, the structure or the pay scheme, and read the Salary Structures screen.",
-            "Biết cái nào trả lương cho một người, cấu trúc hay chương trình lương, và đọc được màn hình Cấu trúc lương."),
-    /* LEARNREV P5b — four lines a step, 1:1 with the old steps. No manifest
-       for this screen yet; every step cites its template line. */
-    steps: [
-      {
-        screen: "structures", anchor: "sr-kpis",
-        /* source: pb_structures/static/src/xml/structures.xml:12 (numbers line :23, labels pb_structures/static/src/js/structures.js:55) */
-        kicker: B("What & why", "Là gì & vì sao"),
-        title: B("The older way of computing pay", "Cách tính lương thế hệ trước"),
-        look: B("The numbers line under Salary Structures, starting with Structures.",
-                "Dòng con số dưới Cấu trúc lương, bắt đầu bằng Cấu trúc."),
-        means: B("A structure is a set of salary rules: the older way of computing pay.",
-                 "Một cấu trúc là một bộ quy tắc lương: cách tính lương thế hệ trước."),
-        affects: B("The employees figure on that line counts the people whose contract names a structure.",
-                   "Con số nhân viên trên dòng đó đếm những người có hợp đồng ghi một cấu trúc."),
-      },
-      {
-        screen: "structures", anchor: "sr-roster",
-        /* source: pb_structures/static/src/xml/structures.xml:69 (rules · employees on each card) */
-        kicker: B("The rule", "Nguyên tắc"),
-        title: B("The contract decides", "Hợp đồng quyết định"),
-        look: B("The VN Probation 2023 card: 9 rules, 5 employees.",
-                "Thẻ VN Probation 2023: 9 quy tắc, 5 nhân viên."),
-        means: B("A contract that names a structure is computed by its rules. A contract with none is paid by the person's pay scheme.",
-                 "Hợp đồng ghi một cấu trúc thì được tính theo quy tắc của cấu trúc đó. Hợp đồng không có cấu trúc thì được trả theo chương trình lương của người đó."),
-        affects: B("Here, five people on probation are still paid by this structure, not by a pay scheme.",
-                   "Ở đây, năm người đang thử việc vẫn được trả lương theo cấu trúc này, không theo chương trình lương."),
-      },
-      {
-        screen: "employees", anchor: "rep-cd-terms",
-        /* source: pb_learn/static/src/engine/screens.js:620 (fixture pb_learn/static/src/engine/fixture.js:1149; product: pb_contract_lifecycle/static/src/xml/contractlife_board.xml:533, Terms pb_contracts/static/src/xml/contract_360.xml:230) */
-        kicker: B("Where to look", "Xem ở đâu"),
-        title: B("On the contract's Terms", "Trên tab Điều khoản của hợp đồng"),
-        look: B("Salary structure on Mai's contract Terms. It shows —.",
-                "Cấu trúc lương trong Điều khoản hợp đồng của Mai. Ô này ghi —."),
-        means: B("No structure is named, so her pay scheme pays her.",
-                 "Không có cấu trúc nào được ghi, nên chương trình lương trả lương cho chị."),
-        affects: B("When a payslip does not follow the scheme you expected, check this field first. To change an agreed amount from a particular day, open Change pay.",
-                   "Khi một phiếu lương không theo chương trình bạn nghĩ, hãy xem trường này trước. Để đổi một khoản đã thỏa thuận kể từ một ngày cụ thể, hãy mở Thay đổi lương."),
-      },
-      {
-        screen: "structures", anchor: "sr-kpis",
-        /* source: pb_structures/static/src/js/structures.js:56 (Active, Draft :57, Deprecated :58) */
-        kicker: B("Status", "Trạng thái"),
-        title: B("Active, Draft, Deprecated", "Đang hoạt động, Nháp, Ngừng sử dụng"),
-        look: B("Active, Draft and Deprecated, on the numbers line.",
-                "Đang hoạt động, Nháp và Ngừng sử dụng, trên dòng con số."),
-        means: B("A structure nobody should start on is marked Deprecated, not deleted.",
-                 "Một cấu trúc không ai nên dùng thêm được đánh dấu Ngừng sử dụng, chứ không xoá."),
-        affects: B("Old payslips still point at it, and a report over those months still needs it.",
-                   "Phiếu lương cũ vẫn trỏ tới nó, và báo cáo cho những tháng đó vẫn cần nó."),
-        press: B("Deprecated, to list only those. Press it again for all.",
-                 "Ngừng sử dụng, để chỉ liệt kê những cấu trúc đó. Bấm lại để xem tất cả."),
-      },
-      {
-        screen: "structures", anchor: "sr-new",
-        /* source: pb_structures/static/src/xml/structures.xml:16 */
-        kicker: B("A new one?", "Tạo mới?"),
-        title: B("Most companies build a pay scheme instead", "Phần lớn công ty dựng chương trình lương thay vào đó"),
-        look: B("New structure, at the top right.",
-                "Cấu trúc mới, ở góc trên bên phải."),
-        means: B("It still exists, but new pay logic belongs in a pay scheme.",
-                 "Nút này vẫn còn, nhưng logic lương mới thuộc về chương trình lương."),
-        affects: B("Build a pay scheme in Settings › Guided setup › New configuration instead.",
-                   "Hãy dựng chương trình lương ở Cài đặt › Thiết lập có hướng dẫn › Cấu hình mới thay vào đó."),
-      },
-    ],
-    quiz: {
-      question: B("You moved Retail onto a pay scheme, but July's payslips still follow the old rules. What is the likely cause?",
-                  "Bạn đã chuyển Bán lẻ sang một chương trình lương, nhưng phiếu lương tháng 7 vẫn theo quy tắc cũ. Nguyên nhân có thể là gì?"),
-      options: [
-        {
-          text: B("Their contracts still name the old salary structure", "Hợp đồng của họ vẫn ghi cấu trúc lương cũ"),
-          correct: true,
-          explanation: B("Yes. A structure on the contract wins. Clear it and recompute.",
-                         "Đúng vậy. Cấu trúc trên hợp đồng được ưu tiên. Hãy bỏ nó đi rồi tính lại."),
-        },
-        {
-          text: B("The pay scheme needs a day to take effect", "Chương trình lương cần một ngày để có hiệu lực"),
-          correct: false,
-          explanation: B("Let's rethink that. Nothing waits a day; the contract decides.",
-                         "Hãy nghĩ lại một chút. Không có gì phải chờ một ngày; hợp đồng quyết định."),
-        },
-      ],
-    },
-  },
-
   L34: {
     id: "L34", station: "integrations", mins: 7,
     title: B("Connections, fetch schedule and arrivals", "Kết nối, lịch lấy dữ liệu và hồ sơ đến"),
@@ -11657,11 +11545,12 @@ const SCREEN_CTX = {
     name: B("Settings", "Cài đặt"),
     hub: {
       tag: "pb_settings_hub", xmlid: "pb_settings.action_pb_settings_hub",
-      /* NAV P2 — the rail shows seven GROUPS; each lists its categories as
-         sections. The helper lists only what the page publishes (the
-         groups). The category keys below stay because deep links and screen
-         guides still name them (`pb_lens: "formula"`, "Settings › Formula
-         Engine") and the page lands each on its group. */
+      /* SETTINGSFLOW P2 — the page is a guided studio: At a glance, then one
+         step per category under the seven group headings. The helper lists
+         what the page publishes (the groups). The category keys below stay
+         because deep links and screen guides still name them (`pb_lens:
+         "formula"`, "Settings › Formula Engine") and the page opens on that
+         category's own step. */
       tabs: {
         company: [B("Company", "Công ty"),
                   B("Your company, Companies & Tenants, and Group.",
@@ -11673,8 +11562,8 @@ const SCREEN_CTX = {
                   B("Formula Studio, Attendance approvals and Pay run review: how pay is calculated and checked. Insurance & Tax and Bank layouts are in Payroll › Settings.",
                     "Xưởng công thức, Duyệt chấm công và Soát xét đợt lương: cách tính và kiểm tra lương. Bảo hiểm & Thuế và Mẫu tệp ngân hàng nằm ở Lương › Cài đặt.")],
         hr: [B("HR", "Nhân sự"),
-             B("Usually not shown: each menu has its own Settings page now. A card waits here only when its menu is not installed.",
-               "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một thẻ chỉ nằm ở đây khi menu của nó chưa được cài.")],
+             B("Usually not shown: each menu has its own Settings page now. A step shows here only when its menu is not installed.",
+               "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một bước chỉ hiện ở đây khi menu của nó chưa được cài.")],
         workflows: [B("Workflows", "Phê duyệt"),
                     B("Approvals: who signs off what, in which order.",
                       "Phê duyệt: ai phê duyệt việc gì, theo thứ tự nào.")],
@@ -11738,8 +11627,8 @@ const SCREEN_CTX = {
     },
     blurb: B("Where Payobook is set up for your company: how pay is calculated, who can do what, and what is connected.",
              "Nơi Payobook được thiết lập cho công ty bạn: cách tính lương, ai được làm gì, và những hệ thống nào đã kết nối."),
-    next: B("Pick one of the seven groups on the left. Most changes here affect the next pay run, so check them before month-end rather than during it.",
-            "Hãy chọn một trong bảy nhóm ở bên trái. Phần lớn thay đổi ở đây ảnh hưởng tới đợt lương kế tiếp, nên hãy kiểm tra trước kỳ cuối tháng chứ đừng làm giữa chừng."),
+    next: B("Start at At a glance, or type in Find a setting. Each step shows what is set now; Open changes it, and Back brings you here.",
+            "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Mỗi bước cho thấy giá trị hiện tại; Mở để thay đổi, và Quay lại đưa bạn về đây."),
     chips: ["whatpage", "whatnext"],
   },
   /* LEARN REFRESH step 3 — Mapping is not a hub on the rail, but it is a page

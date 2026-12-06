@@ -37,8 +37,9 @@ class TestRefreshPaths(TransactionCase):
 
     def test_03_retired_keys_land_on_their_new_station(self):
         aliases = self.content['station_aliases']
+        # SETTINGSFLOW P2 (SF-R10): `structures` (L33) retired onto the pay scheme station.
         self.assertEqual(aliases, {'contracts': 'employees', 'proration': 'adjust',
-                                   'retro': 'adjust'})
+                                   'retro': 'adjust', 'structures': 'formula'})
         Content = self.env['learn.content']
         for old, new in aliases.items():
             self.assertNotIn(old, self.keys)

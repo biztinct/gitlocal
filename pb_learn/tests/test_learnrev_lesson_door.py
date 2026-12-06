@@ -24,6 +24,9 @@ from .common import ADDON, load_content
 NO_OWN_STATION = {
     # retired stations, folded (`station_aliases`)
     'contracts': 'employees', 'proration': 'adjust', 'retro': 'adjust',
+    # SETTINGSFLOW P2 (SF-R10): Salary structures has no door any more; its
+    # lesson (L33) is retired and the key lands on the pay scheme station.
+    'structures': 'formula',
     # a step of another station's lesson is on this screen
     'importwizard': 'import', 'blueprint_rules': 'blueprint',
     'mapping_sheet': 'mapping', 'matrix_builder': 'matrix',

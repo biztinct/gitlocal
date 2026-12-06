@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { Component, markup, onWillStart, onWillUnmount, onMounted, useState, useSubEnv } from '@odoo/owl';
+import { Component, markup, onWillStart, onWillUnmount, onMounted, useState, useSubEnv, useEffect } from '@odoo/owl';
 import { _t } from "@web/core/l10n/translation";
 import { formatFloat } from '@web/core/utils/numbers';
 const { DateTime } = luxon;
@@ -19,8 +19,15 @@ import { HubBackChip, hubBack } from '@pb_hub/js/hub_nav';
 import { PbSettingsHub, SETTINGS_CATEGORIES } from '@pb_settings/js/settings_hub';
 
 import { WorkspaceSettings, WorkspaceAccess, workspaceCards } from "@pb_settings/js/workspace_settings";
+import { menuSettingsLabel } from "@pb_settings/js/settings_studio";
 
-function workforceBack(lens) { return {xmlid: "pb_mission.action_pb_workforce", label: _t("Workforce"), lensKey: "pb_shell_lens", lens}; }
+// SETTINGSFLOW P2: the way back from a screen opened in Workforce › Settings
+// says "Back to Workforce settings" (the mission's crumb is renamed while that
+// lens is open, below).
+function workforceBack(lens) {
+    return {xmlid: "pb_mission.action_pb_workforce", lensKey: "pb_shell_lens", lens,
+        label: lens === "workspace_settings" ? menuSettingsLabel(_t("Workforce")) : _t("Workforce")};
+}
 registry.category("pb_mission_lens").add("workspace_settings", {
     key: "workspace_settings", icon: "settings", label: _t("Settings"), Component: WorkspaceSettings,
     props: {workspace: "workforce", get label(){return _t("Workforce");}, get back(){return workforceBack("workspace_settings");}},
@@ -232,6 +239,15 @@ patch(PbMission.prototype,{
                 this.setLens(key);
             }};
         useSubEnv({pbWorkforce:this.workspaceEnv});
+        // SETTINGSFLOW P2: while Settings is the lens, the mission's crumb (the
+        // name a screen opened from here shows on its way back) is
+        // "Workforce settings"; on any other lens it is the action's own name.
+        const crumbConfig=this.env.config;
+        const crumbName=this.props.action?.name||_t("Workforce");
+        useEffect(lens=>{
+            if(!crumbConfig?.setDisplayName)return;
+            crumbConfig.setDisplayName(lens==='workspace_settings'?menuSettingsLabel(_t("Workforce")):crumbName);
+        },()=>[this.state.lens]);
         onWillStart(async()=>{
             Object.assign(this.workspace,await this.orm.call(MODEL,'preferences',[]));
             if(this.workspace.enabled && !this.props.action?.context?.pb_shell_lens && this.state.lens==='today' && this.state.allowed?.overview)this.state.lens='overview';

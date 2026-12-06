@@ -11,29 +11,53 @@ import { featureGate } from "@pb_hub/js/hub_features";
 import { openHub } from "@pb_hub/js/hub_nav";
 import { allCategories } from "./settings_hub";
 import { MENU_HOMES, isRetired, matches, openNativeSection } from "./settings_homes";
+import { SettingsStudio, makeStep, menuSettingsLabel } from "./settings_studio";
 
 // SETTINGSFLOW P1: which menu owns which card lives in ONE place,
 // settings_homes.js (SF-R2). Keys refer to the effective registry after
 // optional modules have registered their overrides; a slash selects just one
 // card within a shared category.
 const catalogue = Object.fromEntries(Object.entries(MENU_HOMES).map(([key, home]) => [key, home.refs]));
+// SETTINGSFLOW P2: the sections of each menu's Settings, IN THE ORDER THEY ARE
+// DRAWN, and the cards of each section in order (handover §4.3). A card whose
+// id is not listed goes to the section holding "*", else to the last section.
 const workspaceSections = {
-    calendar: [[_t("My account"), ["connections"]], [_t("Company connections"), ["*"]]],
-    hiring: [[_t("Assessment and offers"), ["hiring_criteria", "hiring_bgv_lines", "hiring_doc_lines"]],
-        [_t("Recruitment"), ["*"]]],
-    people: [[_t("Jobs and pay"), ["pb_org_structure.action_pb_org_jobs", "pb_pay_scales.action_pb_pay_scales", "pb_pay.action_pb_pay_band"]],
-        [_t("Employee lifecycle"), ["*"]]],
-    workforce: [[_t("Overtime rules"), ["pb_hr_workforce.action_pb_ot_ceiling"]], [_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]],
-        [_t("Self-service"), ["employee_self_service"]]],
     home: [[_t("Announcements"), ["comm_templates", "comm_responsibles"]], [_t("Ask HR"), ["ask_hr"]]],
+    calendar: [[_t("My account"), ["connections"]], [_t("Company connections"), ["*"]]],
+    pay: [[_t("Payment and statutory rules"), ["bank_layouts", "statutory", "*"]]],
+    people: [[_t("Jobs and pay"), ["pb_org_structure.action_pb_org_jobs", "pb_pay_scales.action_pb_pay_scales", "pb_pay.action_pb_pay_band"]],
+        [_t("Employee lifecycle"), ["doc_studio", "pb_lifecycle.action_journey_template", "journeys", "*"]]],
+    hiring: [[_t("Recruitment"), ["hiring_setup", "hiring_forms", "hiring_rules", "*"]],
+        [_t("Assessment and offers"), ["hiring_criteria", "hiring_bgv_lines", "hiring_doc_lines"]]],
+    workforce: [[_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]],
+        [_t("Self-service"), ["employee_self_service"]], [_t("Overtime rules"), ["pb_hr_workforce.action_pb_ot_ceiling"]]],
     expenses: [[_t("Travel policy"), ["pb_business_trip.action_pb_trip_policy", "pb_business_trip.action_pb_trip_expense_category"]],
-        [_t("Claim rules"), ["*"]]],
-    pay: [[_t("Payment and statutory rules"), ["*"]]],
+        [_t("Claim rules"), ["pb_expense_allowance.action_pb_expense_allowance", "pb_expense_payroll.action_pb_expense_pay_setup", "*"]]],
     insights: [[_t("Reporting"), ["*"]]],
     compliance: [[_t("Safeguards"), ["pb_young_worker.action_pb_young_worker_rule"]], [_t("Statutory rules"), ["*"]]],
-    talent: [[_t("Employee voice"), ["voice_library"]], [_t("Performance"), ["*"]]],
-    learning: [[_t("Course administration"), ["country_packs", "day_one"]], [_t("Communications"), ["*"]]],
+    talent: [[_t("Performance"), ["pb_goals.action_pb_goal_cycle", "pb_goals.action_pb_goal_template", "review_forms", "*"]],
+        [_t("Employee voice"), ["voice_library"]]],
+    learning: [[_t("Course administration"), ["country_packs", "day_one"]],
+        [_t("Communications"), ["reminders", "feedback", "report_pack", "*"]]],
 };
+
+/** [section index, place in the section] of one card on one menu's page. */
+export function cardPlace(workspace, card) {
+    const grouping = workspaceSections[workspace] || [];
+    let section = grouping.findIndex(([, ids]) => ids.includes(card.id));
+    if (section < 0) section = grouping.findIndex(([, ids]) => ids.includes("*"));
+    if (section < 0) section = grouping.length - 1;
+    if (section < 0) return [0, 0];
+    const ids = grouping[section][1];
+    const at = ids.indexOf(card.id);
+    return [section, at < 0 ? (ids.includes("*") ? ids.indexOf("*") : ids.length) : at];
+}
+
+/** The ref a card's words and facts are keyed by. */
+export function cardRef(card) {
+    if (card.lens) return card.lens;
+    return card.cat ? `${card.cat}/${card.id}` : card.id;
+}
 const system = "base.group_system";
 const payManager = "pb_pay.group_pay_manager";
 const expenseManagers = ["hr_expense.group_hr_expense_manager", "pb_hr_payroll_base.group_payroll_base_manager", "om_hr_payroll.group_hr_payroll_manager"];
@@ -99,7 +123,7 @@ async function resolveWorkspaceCards(env, orm, key, lenses) {
     const cards = categories.flatMap(cat => gates.categories[cat.key] ? cat.cards.filter(c =>
         gates.cards[cat.key + ":" + c.id] && (c.nativeSection ? c.viewXmlids.some(id => present[id])
             : c.tag ? actions.contains(c.tag) : present[c.xmlid])
-    ).map(c => ({...c, section: cat.label, feature: c.feature || cat.feature})) : []);
+    ).map(c => ({...c, section: cat.label, cat: cat.key, feature: c.feature || cat.feature})) : []);
     for (const card of extra) if (present[card.xmlid] && allowed[card.id]) cards.push(card);
     if (lens && allowed[lens.key]) cards.unshift({
         id: lens.key, lens: lens.key, icon: lens.icon, feature: lens.feature,
@@ -109,32 +133,51 @@ async function resolveWorkspaceCards(env, orm, key, lenses) {
     return cards.filter(c => !featureGate(env, c.feature || "").locked && featureGate(env, c.feature || "").shown);
 }
 
+/**
+ * A menu's own Settings page (SETTINGSFLOW P2): the shared guided studio, one
+ * step per card, grouped by the menu's sections in their fixed order. Every
+ * Open still goes through `open(card)` below, unchanged (Workforce patches it).
+ */
 export class WorkspaceSettings extends Component {
     static template = "pb_settings.WorkspaceSettings";
+    static components = { SettingsStudio };
     static props = ["*"];
     setup() {
         this.action = useService("action");
         this.orm = useService("orm");
-        this.state = useState({ search: "", cards: this.props.cards || [] });
+        this.state = useState({ cards: this.props.cards || [] });
         if (!this.props.cards) onWillStart(async () => {
             this.state.cards = await workspaceCards(this.env, this.orm, this.props.workspace);
         });
+        this._steps = null;
     }
     ic(name) { return ic(name, 18); }
-    get visibleCards() {
-        const term = this.state.search.trim().toLocaleLowerCase();
-        return this.state.cards.filter(c => (c.label + " " + c.sub).toLocaleLowerCase().includes(term));
+    get storageKey() { return `pbst.ws.${this.props.workspace}.step`; }
+    /** One step per card, in section order then card order. Built once. */
+    get steps() {
+        if (this._steps) return this._steps;
+        const grouping = workspaceSections[this.props.workspace] || [];
+        const placed = this.state.cards.map((card, i) => ({card, i, place: cardPlace(this.props.workspace, card)}));
+        placed.sort((a, b) => a.place[0] - b.place[0] || a.place[1] - b.place[1] || a.i - b.i);
+        this._groups = {};
+        this._steps = placed.map(({card, place}) => {
+            const group = String(place[0]);
+            this._groups[group] = String(grouping[place[0]]?.[0] || card.section || _t("Configuration"));
+            const ref = cardRef(card);
+            return makeStep({key: ref, ref, cat: card.cat, title: card.label, icon: card.icon, group, sub: card.sub,
+                cards: [{id: card.id, label: card.label, card}]});
+        });
+        return this._steps;
     }
-    get sections() {
-        const groups = new Map();
-        for (const card of this.visibleCards) {
-            const grouping = workspaceSections[this.props.workspace] || [];
-            const section = grouping.find(([, ids]) => ids.includes(card.id) || ids.includes("*"));
-            const name = String(section?.[0] || card.section || _t("Configuration"));
-            if (!groups.has(name)) groups.set(name, []);
-            groups.get(name).push(card);
-        }
-        return [...groups].map(([name, cards]) => ({name, cards}));
+    get groups() { this.steps; return this._groups; }
+    get area() { return String(this.props.label || ""); }
+    get firstStep() {
+        let remembered = "";
+        try { remembered = window.sessionStorage.getItem(this.storageKey) || ""; } catch { /* private mode */ }
+        return this.steps.some(s => s.key === remembered) ? remembered : (this.steps[0]?.key || "");
+    }
+    remember(key) {
+        try { window.sessionStorage.setItem(this.storageKey, key); } catch { /* private mode */ }
     }
     open(card) {
         if (card.lens) return this.props.select(card.lens);
@@ -153,7 +196,9 @@ patch(HubShell.prototype, {
             this.settingsConfig = {...config, lenses: config.lenses.map(l =>
                 l.key === "settings" ? {...l, icon: "settings", label: _t("Settings"), pinned: true} : l)};
         } else if (catalogue[config.key]) {
-            this.settingsLens = {key: "workspace_settings", label: _t("Settings"), title: _t("Workspace settings"),
+            // SETTINGSFLOW P2: the way back from a screen opened here names the
+            // menu ("Back to People settings"); the lens title is that crumb.
+            this.settingsLens = {key: "workspace_settings", label: _t("Settings"), title: menuSettingsLabel(config.brand.label),
                 icon: "settings", pinned: true, Component: WorkspaceSettings};
             this.settingsConfig = {...config, lenses: [...config.lenses.filter(l => l.key !== "access"),
                 this.settingsLens, ...config.lenses.filter(l => l.key === "access")]};
@@ -174,7 +219,7 @@ patch(HubShell.prototype, {
             const cards = await workspaceCards(this.env, this.orm, config.key, config.lenses);
             if (cards.length) {
                 this.settingsLens.props = {cards, workspace: config.key, label: config.brand.label, select: key => this.setLens(key),
-                    back: {label: config.brand.label, tag: this.props.action?.tag || this.actionService.currentController?.action?.tag, lens: this.settingsLens.key}};
+                    back: {label: menuSettingsLabel(config.brand.label), tag: this.props.action?.tag || this.actionService.currentController?.action?.tag, lens: this.settingsLens.key}};
             } else {
                 this.settingsConfig = {...config, lenses: config.lenses.filter(l => l !== this.settingsLens)};
             }

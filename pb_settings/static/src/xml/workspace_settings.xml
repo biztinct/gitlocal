@@ -1,22 +1,11 @@
 <templates xml:space="preserve">
  <t t-name="pb_settings.WorkspaceSettings">
-  <main class="pbim pbst pbst-workspace">
-   <div class="pbst-main">
-    <h1 class="pbst-h"><t t-esc="props.label"/> <span>settings</span></h1>
-    <input type="search" class="form-control mb-3" placeholder="Find a setting" aria-label="Find a setting" t-model="state.search"/>
-    <section class="pbst-sec" t-foreach="sections" t-as="section" t-key="section.name">
-    <h2 class="pbst-sec__h" t-esc="section.name"/>
-    <div class="pbst-cards">
-     <div t-foreach="section.cards" t-as="card" t-key="card.id" class="pbst-card">
-      <span class="pbst-card__ic" t-out="ic(card.icon)"/>
-      <span class="pbst-card__tx"><strong class="pbst-card__l" t-esc="card.label"/><span class="pbst-card__s" t-esc="card.sub"/></span>
-      <button type="button" class="pbim-btn primary pbst-go" t-att-title="card.label" t-on-click="() => this.open(card)">Open</button>
-     </div>
-    </div>
-    </section>
-    <p t-if="!visibleCards.length" class="text-muted">No matching settings.</p>
-   </div>
-  </main>
+  <!-- SETTINGSFLOW P2: the shared guided studio, one step per card (settings_studio.js).
+       No top bar: the menu around it already shows where you are. -->
+  <SettingsStudio t-if="steps.length" mode="'menu'" steps="steps" groups="groups" area="area" name="area"
+                  initialStep="firstStep" onStep.bind="remember" openCard.bind="open" top="false"
+                  rootClass="'pbsf-menu'"/>
+  <main t-else="" class="pbim pbst pbst-workspace"><div class="pbst-main"><p class="text-muted">No matching settings.</p></div></main>
  </t>
  <t t-name="pb_settings.WorkspaceAccess">
   <main class="pbim pbst"><div class="pbst-main">

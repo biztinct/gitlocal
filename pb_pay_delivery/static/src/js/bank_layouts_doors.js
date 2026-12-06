@@ -36,7 +36,7 @@ registry.category("pb_settings_category").add("bank_layouts", {
 registry.category("pb_hub_palette").add("pay_bank_layouts", {
     id: "pay_bank_layouts",
     label: _t("Bank layouts"),
-    sublabel: _t("Settings"),
+    sublabel: _t("Payroll › Settings"),
     icon: "landmark",
     groups: GATE,
     requires: "pb_bank_layouts",

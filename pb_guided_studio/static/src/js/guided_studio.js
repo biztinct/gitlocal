@@ -205,7 +205,9 @@ export class GuidedStudio extends Component {
     static template = "pb_guided_studio.Studio";
     static props = ["studio", "crumbs?", "backLabel?", "chip?", "readonly?", "readonlyAction?", "loading?", "slots?", "nextDisabled?",
         "rootClass?", "header?", "showSaved?", "skip?", "kbdHint?", "backTitles?", "groups?", "railLabel?", "asideLabel?",
-        "railCoach?", "asideCoach?", "asideClass?", "state?", "footer?", "toastClose?", "progressClass?"];
+        "railCoach?", "asideCoach?", "asideClass?", "state?", "footer?", "toastClose?", "progressClass?",
+        // SETTINGSFLOW P2 (index mode, standard §2.6). Every default leaves the other screens as they were.
+        "top?", "progress?", "eyebrow?", "filter?", "dotIcons?", "index?"];
     icon = gsIcon;
     setup() {
         const ref = useRef("root");
@@ -219,13 +221,24 @@ export class GuidedStudio extends Component {
         return this.props.groups || {required:_t("Required"),optional:_t("Optional, with defaults"),finish:_t("Finish")};
     }
     groupLabel(key) { return (key && this.groups[key]) || ""; }
-    heading(step, index) {
-        return Boolean(this.groupLabel(step.group)) && (!index || this.s.steps[index - 1].group !== step.group);
+    /** The steps the rail draws: all of them, or those `filter(step)` keeps. Headings follow the visible list. */
+    get railSteps() {
+        const keep = this.props.filter;
+        return keep ? this.s.steps.filter(step => keep(step)) : this.s.steps;
     }
-    dot(step, index) { return step.n ?? index + 1; }
+    heading(step, index) {
+        return Boolean(this.groupLabel(step.group)) && (!index || this.railSteps[index - 1].group !== step.group);
+    }
+    /** The number in a dot is the step's place in the whole list, even while a filter hides some. */
+    dot(step, index) { return step.n ?? (this.props.filter ? this.s.steps.indexOf(step) : index) + 1; }
+    get rootClass() {
+        return [this.props.rootClass || "", this.props.index ? "pbgs--index" : "", this.props.top === false ? "pbgs--notop" : ""]
+            .filter(Boolean).join(" ");
+    }
     get railLabel() { return this.props.railLabel || _t("Steps"); }
     get progress() { return _t("%(done)s of %(total)s steps done", {done:this.s.count,total:this.s.steps.length}); }
     get eyebrow() {
+        if (this.props.eyebrow) return this.props.eyebrow;
         const n = this.dot(this.s.current, this.s.index), m = this.s.steps.length;
         const group = this.groupLabel(this.s.current.group);
         return group ? _t("Step %(n)s of %(m)s · %(group)s", {n, m, group}) : _t("Step %(n)s of %(m)s", {n, m});

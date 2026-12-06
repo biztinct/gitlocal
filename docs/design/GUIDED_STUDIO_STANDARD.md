@@ -100,6 +100,20 @@ Two cards, always in this order.
 The example must use **the same sums the product will really use** (server side, or a helper shared with the
 server). A simulation that can disagree with the real result is a defect.
 
+### 2.6 Index mode (Settings pages)
+A Settings page (the main Settings, and every menu's own Settings) is an **index of many small things**, not one
+record. It uses the same three columns with these differences, and every other rule stands:
+- It may have **more than 8 steps** when the rail starts with a **"Find a setting"** box (shell slot `rail-top`;
+  `filter` hides steps that do not match; `rail-empty` says so when none do).
+- Steps are grouped by area (Company, Access… or the menu's own sections), not Required / Optional / Finish.
+- Dots show the step's **icon** (`dotIcons`), current = icon on indigo, needs attention = the warning triangle.
+- **No progress meter, no Save-and-continue footer, no Skip, no Saved tick** (`progress={false}`, `footer={false}`,
+  `skip={show:false}`, `showSaved={false}`). The eyebrow reads "<group> · <area>" (`eyebrow`).
+- The rail scrolls on its own when it is taller than the window (`index`).
+- Inside a menu (a lens of a hub that already shows where you are) the top bar is hidden (`top={false}`).
+- Side card 1 is the area (name, "N settings · M need attention", a jump to each warning); side card 2 (dark) is
+  "Where this shows". Live facts only (SETTINGSFLOW SF-R8).
+
 ## 3. Behaviour
 
 | Topic | Rule |

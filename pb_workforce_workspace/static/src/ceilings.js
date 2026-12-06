@@ -11,6 +11,7 @@ import { WfDrawer } from '@pb_wf_kit/js/wf_drawer';
 import { HubBackChip, hubBack, openHub } from '@pb_hub/js/hub_nav';
 import { ic } from '@pb_import_kit/js/import_icons';
 import { WorkspaceSettings } from '@pb_settings/js/workspace_settings';
+import { menuSettingsLabel } from '@pb_settings/js/settings_studio';
 import { PbSettingsHub } from '@pb_settings/js/settings_hub';
 import { WorkforcePanel } from './workspace';
 
@@ -25,7 +26,7 @@ export class OvertimeCeilings extends Component {
     setup(){
         this.orm=useService('orm');this.dialog=useService('dialog');this.notify=useService('notification');
         this.state=useState({loading:true,error:'',data:null,edit:null,saving:false,editError:'',dirty:false});
-        this.back=hubBack(this.props)||{xmlid:'pb_mission.action_pb_workforce',label:_t('Workforce'),lensKey:'pb_shell_lens',lens:'workspace_settings'};
+        this.back=hubBack(this.props)||{xmlid:'pb_mission.action_pb_workforce',label:menuSettingsLabel(_t('Workforce')),lensKey:'pb_shell_lens',lens:'workspace_settings'};
         this.editorRef=useRef('editor');
         useEffect(()=>{if(this.state.edit)this.editorRef.el?.querySelector('input')?.focus();},()=>[!!this.state.edit]);
         this.leaveGuard=()=>this.guard();

@@ -48,7 +48,7 @@ const palette = registry.category("pb_hub_palette");
 palette.add("wf_leave_kinds", {
     id: "wf_leave_kinds",
     label: _t("Kinds of leave"),
-    sublabel: _t("Settings"),
+    sublabel: _t("Workforce › Settings"),
     icon: "umbrella",
     groups: LEAVE_SETUP_GATE,
     requires: "pb_leave_kinds",
