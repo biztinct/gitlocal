@@ -57,8 +57,8 @@ Not pushed, not deployed, no manifest version bumps, no rebase. English only: no
 | Suite | Before | After |
 |---|---|---|
 | `pb_learn/tests/js/plainwords_p2b.test.mjs` (new, T3) | crashes on base (`egHTML` missing) | **29 / 0** |
-| `docs/tutorial_poc/author/tools/test_plainwords_p2b.py` (new, T1 T2 T4) | crashes on base (`english_only_problems` missing) | **0 failed** (36 checks) |
-| `docs/handovers/plainwords/tools/test_translation_tools.py` (new, T6) | tools absent | **0 failed** (19 checks) |
+| `docs/tutorial_poc/author/tools/test_plainwords_p2b.py` (new, T1 T2 T4) | crashes on base (`english_only_problems` missing) | **0 failed** (40 checks) |
+| `docs/handovers/plainwords/tools/test_translation_tools.py` (new, T6) | tools absent | **0 failed** (18 checks) |
 | `pb_payroll_ai_insights/tests/test_plainwords_prompt.py` (new, T5) | import fails on base (`PLAIN_ANSWER_RULES`) | 4 / 4 on the clone |
 | `test_step_shape.py` | 0 failed | 0 failed (1 case changed, see below) |
 | calm / calm2 / field_help / guide_panel / lesson_panel / library | 95 / 109 / 145 / 127 / 118 / 107, 0 failed | same |
