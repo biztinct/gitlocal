@@ -91,3 +91,26 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Edit | Sửa |
 | Save | Lưu |
 | Cancel | Huỷ |
+
+## Payroll · Payslips
+
+| English shown on the screen | Vietnamese shown on the screen |
+|---|---|
+| Payslips | Phiếu lương |
+| Need review | Cần xem xét |
+| On hold | Đang giữ lương |
+| Gross total | Tổng thu nhập |
+| Net total | Tổng thực nhận |
+| Salary breakdown | Chi tiết lương |
+
+## Insurance and tax
+
+| English shown on the screen | Vietnamese shown on the screen |
+|---|---|
+| Contributions | Khoản đóng |
+| Active insurance rates | Tỷ lệ bảo hiểm đang áp dụng |
+| Employee | Nhân viên |
+| Employer | Doanh nghiệp |
+| Ceiling | Mức trần |
+| Tax brackets | Bậc thuế |
+| Rate | Tỷ lệ |
