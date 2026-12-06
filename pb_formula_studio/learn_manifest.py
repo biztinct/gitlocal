@@ -77,20 +77,12 @@ MANIFESTS = {
                     'constant': {'en': "Fixed value", 'vi': "Giá trị cố định"},
                 },
                 'how': {
-                    'en': "Read from where the value arrives: a formula on this "
-                          "scheme, a connected system, the month's spreadsheet, the "
-                          "contract or a fixed value. The small grey chips beside it "
-                          "are values that actually arrived.",
-                    'vi': "Được đọc từ nơi giá trị đi vào: một công thức của chương "
-                          "trình lương, một hệ thống được kết nối, bảng tính của "
-                          "tháng, hợp đồng hoặc một giá trị cố định. Các nhãn xám nhỏ "
-                          "bên cạnh là những giá trị đã thực sự đi vào.",
+                    'en': 'Look along the row to see where this pay item gets its value. A lunch allowance might come from the contract, while overtime hours might come from the monthly spreadsheet. The small labels beside the source show examples of values received.',
+                    'vi': 'Bạn nhìn dọc theo dòng để biết khoản này lấy giá trị từ đâu. Phụ cấp ăn trưa có thể lấy từ hợp đồng, còn giờ tăng ca có thể lấy từ bảng tính tháng. Các nhãn nhỏ bên cạnh nguồn là ví dụ về những giá trị đã nhận.',
                 },
                 'if_changed': {
-                    'en': "Read-only here. Change where a value comes from in "
-                          "Mapping › Connections.",
-                    'vi': "Chỉ xem ở đây. Hãy đổi nơi một giá trị đến từ ở "
-                          "Ánh xạ › Liên kết.",
+                    'en': 'If an item needs to read from a different place, open Connections to check its sources. This column shows what has been set up for the item.',
+                    'vi': 'Nếu cần lấy giá trị từ nơi khác, bạn mở Liên kết để kiểm tra các nguồn. Cột này cho biết nguồn đã được thiết lập cho khoản đang xem.',
                 },
                 'anchor': 'tr-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -173,14 +165,8 @@ MANIFESTS = {
                 'column': {'en': "Report group", 'vi': "Nhóm báo cáo"},
                 'source_field': 'component_type_source',
                 'filled_by': {
-                    'en': "Filled from the pay role: Earnings, Deductions, Net pay, "
-                          "Employer costs or Information. Type a group of your own "
-                          "and it is kept; clear the box to go back to the "
-                          "automatic one.",
-                    'vi': "Được điền theo vai trò trong lương: Thu nhập, Khấu trừ, "
-                          "Lương thực nhận, Chi phí doanh nghiệp hoặc Thông tin. Nếu "
-                          "bạn tự gõ một nhóm, nhóm đó được giữ nguyên; xoá ô để "
-                          "quay về nhóm tự động.",
+                    'en': 'The heading comes from what the item does to pay. Earnings, for example, groups what a person earns. An item with a mixture of roles can be filed under Mixed. An item with no recognised role goes under Needs review. You can enter your own heading or clear the box to use the suggested one again.',
+                    'vi': 'Tiêu đề nhóm dựa vào cách khoản này được tính vào lương. Ví dụ, nhóm thu nhập tập hợp những khoản người lao động được hưởng. Khoản có nhiều vai trò có thể được xếp vào nhóm hỗn hợp. Khoản chưa xác định được vai trò nằm trong nhóm cần xem xét. Bạn có thể nhập tiêu đề riêng hoặc xóa nội dung ô để dùng lại tiêu đề gợi ý.',
                 },
                 'used_by': [
                     {'label': {'en': "The group shown on each payslip line",
@@ -196,12 +182,8 @@ MANIFESTS = {
                      'ref': 'pb_source_atlas/models/pb_source_atlas.py:_atlas_components'},
                 ],
                 'if_changed': {
-                    'en': "Only how components are grouped on screens and reports "
-                          "changes; no amount changes. Payslips already computed "
-                          "keep the old group until you recompute the run.",
-                    'vi': "Chỉ cách nhóm các thành phần trên màn hình và báo cáo thay "
-                          "đổi; không số tiền nào thay đổi. Các phiếu lương đã tính "
-                          "giữ nhóm cũ cho tới khi bạn tính lại đợt lương.",
+                    'en': 'Saving a new group changes the heading used for the item. For example, moving a phone allowance into an Allowances group leaves its amount the same. A slip already calculated keeps the group saved on its line until you calculate the slip again.',
+                    'vi': 'Lưu nhóm mới sẽ đổi tiêu đề dùng cho khoản này. Chẳng hạn, khi chuyển phụ cấp điện thoại sang nhóm Phụ cấp, số tiền vẫn giữ nguyên. Phiếu đã tính vẫn giữ tên nhóm đã lưu trên dòng đó cho đến khi bạn tính lại phiếu.',
                 },
                 'anchor': 'tr-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -264,15 +246,8 @@ MANIFESTS = {
                 'column': {'en': "Pay role", 'vi': "Vai trò trong lương"},
                 'source_field': 'net_role_source',
                 'filled_by': {
-                    'en': "Worked out from the scheme's own formulas when you press "
-                          "Re-classify from the formulas. A role you choose is marked "
-                          "Set by a person and is kept on every re-classify. Only an "
-                          "amount can be added to or taken off net pay.",
-                    'vi': "Được suy ra từ chính các công thức của chương trình lương "
-                          "khi bạn bấm Phân loại lại từ các công thức. Vai trò bạn tự "
-                          "chọn được đánh dấu là do một người đặt và được giữ nguyên "
-                          "mỗi lần phân loại lại. Chỉ một số tiền mới có thể được "
-                          "cộng vào hoặc trừ khỏi lương thực nhận.",
+                    'en': 'The pay formulas suggest what each item does to take-home pay. You can choose a different role yourself. Your choice stays when the formulas are checked again. Money, whole numbers and decimal numbers can carry a role that adds to pay or takes money off. For example, hours can help calculate overtime, but the hours themselves are information.',
+                    'vi': 'Các công thức lương gợi ý cách tính từng khoản vào tiền thực nhận. Bạn có thể tự chọn vai trò khác. Hệ thống giữ lựa chọn của bạn khi kiểm tra lại các công thức. Số tiền, số nguyên và số thập phân đều có thể mang vai trò cộng vào hoặc trừ khỏi lương. Ví dụ, số giờ dùng để tính tiền tăng ca, còn bản thân số giờ chỉ là thông tin.',
                 },
                 'used_by': [
                     {'label': {'en': "Every payslip line, when payslips are computed",
@@ -292,7 +267,7 @@ MANIFESTS = {
                      'via': _LINE_ROLE},
                     {'label': {'en': "The \"Figures don't add up\" check on Runs",
                                'vi': "Kiểm tra \"Số liệu không khớp\" ở Các đợt lương"},
-                     'ref': 'pb_payruns/models/hr_payslip_run.py:_compute_pb_totals',
+                     'ref': 'pb_payruns/models/hr_payslip_run.py:_pb_slip_totals',
                      'via': _LINE_ROLE},
                     {'label': {'en': "The figures on Home",
                                'vi': "Các số liệu trên Trang chủ"},
@@ -333,10 +308,8 @@ MANIFESTS = {
                      'ref': 'pb_source_atlas/models/pb_source_atlas.py:_atlas_components'},
                 ],
                 'if_changed': {
-                    'en': "Reports use the new role from now on. Payslips already "
-                          "computed keep the old role until you recompute the run.",
-                    'vi': "Từ giờ các báo cáo dùng vai trò mới. Các phiếu lương đã "
-                          "tính giữ vai trò cũ cho tới khi bạn tính lại đợt lương.",
+                    'en': 'The next time the pay is calculated, each new payslip line records the role you chose. A payslip that has already been calculated keeps the role saved on its line until the slip is calculated again.',
+                    'vi': 'Lần tính lương tiếp theo, mỗi dòng mới trên phiếu sẽ ghi vai trò bạn đã chọn. Phiếu đã tính vẫn giữ vai trò đã lưu trên từng dòng cho đến khi được tính lại.',
                 },
                 'anchor': 'tr-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -448,14 +421,8 @@ MANIFESTS = {
                            'vi': "Đã tính trong một tổng khác"},
                 'source_field': 'net_role_source',
                 'filled_by': {
-                    'en': "Ticked from the formulas when this amount is already "
-                          "counted inside another component, such as an allowance "
-                          "inside gross pay. Re-classify keeps a tick you changed "
-                          "yourself.",
-                    'vi': "Được đánh dấu theo các công thức khi số tiền này đã được "
-                          "tính bên trong một thành phần khác, như một khoản phụ cấp "
-                          "nằm trong tổng thu nhập. Phân loại lại giữ nguyên dấu bạn "
-                          "tự đổi.",
+                    'en': 'The formulas can show that one pay item already sits inside a larger total. For example, Total allowances may already include the meal allowance. If you set the tick yourself, checking the formulas again keeps your choice.',
+                    'vi': 'Từ công thức, hệ thống có thể nhận ra một khoản đã nằm trong một tổng lớn hơn. Chẳng hạn, Tổng phụ cấp có thể đã gồm tiền ăn trưa. Nếu bạn tự chỉnh dấu chọn, hệ thống sẽ giữ lựa chọn đó khi kiểm tra lại công thức.',
                 },
                 'used_by': [
                     {'label': {'en': "Every payslip line, when payslips are computed",
@@ -466,7 +433,7 @@ MANIFESTS = {
                     {'label': {'en': "Pay run totals: Gross, Deductions, Net",
                                'vi': "Tổng của đợt lương: Tổng thu nhập, Khấu trừ, "
                                      "Thực nhận"},
-                     'ref': 'pb_payruns/models/hr_payslip_run.py:_compute_pb_totals',
+                     'ref': 'pb_payruns/models/hr_payslip_run.py:_pb_slip_totals',
                      'via': _LINE_DETAIL},
                     {'label': {'en': "Gross, Deductions and Net on every payslip",
                                'vi': "Tổng thu nhập, Khấu trừ và Thực nhận trên mọi "
@@ -486,14 +453,8 @@ MANIFESTS = {
                      'via': _LINE_DETAIL},
                 ],
                 'if_changed': {
-                    'en': "Totals start or stop counting this line, so the same money "
-                          "is never counted twice. The line still shows on the "
-                          "payslip. Recompute the run to update payslips already "
-                          "computed.",
-                    'vi': "Các tổng bắt đầu hoặc thôi tính dòng này, để cùng một khoản "
-                          "tiền không bao giờ bị tính hai lần. Dòng này vẫn hiện trên "
-                          "phiếu lương. Hãy tính lại đợt lương để cập nhật các phiếu "
-                          "lương đã tính.",
+                    'en': 'Suppose the payslip lists two allowances and a total for both. Mark the two allowances as included in another total so the run can count the combined amount once. A line for take-home pay is always kept when the run adds up take-home pay. Calculate the slips again if an existing run needs the new setting.',
+                    'vi': 'Giả sử phiếu lương có hai khoản phụ cấp và một dòng tổng của cả hai. Bạn đánh dấu hai khoản là đã nằm trong một tổng khác để đợt lương chỉ cộng số tiền chung một lần. Khi cộng tiền thực nhận, hệ thống luôn giữ dòng tiền thực nhận. Nếu đợt lương hiện có cần dùng thiết lập mới, hãy tính lại các phiếu.',
                 },
                 'anchor': 'tr-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -553,12 +514,8 @@ MANIFESTS = {
                 'key': 'run_signal', 'field': 'payroll_signal',
                 'column': {'en': "Run signal", 'vi': "Tín hiệu cho đợt lương"},
                 'filled_by': {
-                    'en': "Suggested during setup from the component's name and "
-                          "sample values; you choose it here. Leave it blank for an "
-                          "ordinary pay component.",
-                    'vi': "Được gợi ý khi thiết lập, dựa trên tên và giá trị mẫu của "
-                          "thành phần; bạn chọn ở đây. Để trống với một thành phần "
-                          "lương bình thường.",
+                    'en': 'Look for the item that tells payroll whether a person still works here, or the item that holds their actual hours. The name and sample values help suggest which item to use. Leave this blank for ordinary earnings such as a meal allowance.',
+                    'vi': 'Bạn tìm mục cho biết nhân viên còn làm việc hay không hoặc mục ghi số giờ thực tế của họ. Tên và các giá trị mẫu giúp hệ thống gợi ý mục phù hợp. Với khoản thu nhập thông thường như phụ cấp ăn trưa, hãy để trống ô này.',
                 },
                 'used_by': [
                     {'label': {'en': "Run › who gets a payslip this month",
@@ -574,12 +531,8 @@ MANIFESTS = {
                      'ref': 'pb_workseg/models/pb_work_segment.py:_prorated_codes'},
                 ],
                 'if_changed': {
-                    'en': "The next pay run reads the new signal, and it can change "
-                          "who gets a payslip. Check the number of people in the run "
-                          "after you change it.",
-                    'vi': "Đợt lương tiếp theo đọc tín hiệu mới, và điều đó có thể "
-                          "thay đổi ai nhận phiếu lương. Hãy kiểm tra số người trong "
-                          "đợt lương sau khi bạn đổi.",
+                    'en': 'When payroll next decides who should have a slip, it can use the item you have chosen. Check the people included in the next run, especially anyone who left during the month.',
+                    'vi': 'Lần sau khi xác định ai cần có phiếu lương, hệ thống có thể dùng mục bạn đã chọn. Hãy kiểm tra danh sách người trong đợt tới, nhất là những người nghỉ việc trong tháng.',
                 },
                 'anchor': 'tr-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -659,14 +612,8 @@ MANIFESTS = {
                 'column': {'en': "Value type", 'vi': "Loại giá trị"},
                 'source_field': 'value_kind_source',
                 'filled_by': {
-                    'en': "Worked out when the scheme is imported, from the "
-                          "spreadsheet's values, its date and percentage formats and "
-                          "the formulas. New pay data can refine it when you "
-                          "re-classify. A type you choose is never overwritten.",
-                    'vi': "Được suy ra khi nhập chương trình lương, từ các giá trị "
-                          "trong bảng tính, định dạng ngày và phần trăm, và các công "
-                          "thức. Dữ liệu lương mới có thể chỉnh lại khi bạn phân loại "
-                          "lại. Loại bạn tự chọn không bao giờ bị ghi đè.",
+                    'en': 'The pay setup looks at sample values, spreadsheet formats and formulas to work out what each item holds. If an employee number has leading zeros, for example, check that its type keeps the whole code. A type you set yourself stays when the setup checks again.',
+                    'vi': 'Hệ thống xem giá trị mẫu, định dạng trong bảng tính và công thức để nhận biết kiểu dữ liệu của từng mục. Chẳng hạn, nếu mã nhân viên có số không ở đầu, bạn kiểm tra kiểu dữ liệu có giữ đủ mã hay không. Kiểu bạn tự chọn được giữ nguyên khi hệ thống kiểm tra lại.',
                 },
                 'used_by': [
                     {'label': {'en': "Which components become payslip lines",
@@ -696,14 +643,8 @@ MANIFESTS = {
                      'ref': 'pb_source_atlas/models/pb_source_atlas.py:_atlas_components'},
                 ],
                 'if_changed': {
-                    'en': "New values are read the new way. Values already stored on "
-                          "payslips stay as they were until you recompute the run. "
-                          "Choosing a type that is not an amount sets its pay role to "
-                          "Information only.",
-                    'vi': "Các giá trị mới được đọc theo cách mới. Các giá trị đã lưu "
-                          "trên phiếu lương giữ nguyên cho tới khi bạn tính lại đợt "
-                          "lương. Chọn một loại không phải số tiền sẽ đặt vai trò trong "
-                          "lương của nó thành Chỉ để tham khảo.",
+                    'en': 'Choose the type that describes the value. A code such as 0017 needs to keep its first two zeros. A whole number or decimal can be used as an amount when its pay role calls for that. Hours, days and percentages can feed formulas, but cannot themselves be classed as money added to or taken off pay.',
+                    'vi': 'Bạn chọn kiểu phù hợp với giá trị. Chẳng hạn, mã 0017 cần giữ hai số không ở đầu. Số nguyên hoặc số thập phân có thể dùng như một khoản tiền nếu có vai trò tính lương phù hợp. Giờ, ngày và phần trăm có thể dùng trong công thức nhưng không thể tự mang vai trò là khoản tiền cộng vào hay trừ khỏi lương.',
                 },
                 'anchor': 'tr-table',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -911,13 +852,8 @@ MANIFESTS['mapping'] = {
                 'rule': {'en': "Rule output", 'vi': "Đầu ra quy tắc"},
             },
             'how': {
-                'en': "Each chip is one place this component reads its value from, "
-                      "in order. A pay run takes the first one that supplies a "
-                      "value: zero and No count as supplied, a blank falls through "
-                      "to the next.",
-                'vi': "Mỗi nhãn là một nơi thành phần này đọc giá trị, theo thứ tự. "
-                      "Đợt lương lấy nơi đầu tiên có giá trị: số không và Không vẫn "
-                      "được tính là có giá trị, ô trống thì chuyển sang nơi tiếp theo.",
+                'en': 'Read the places under the pay item from first to last. If the first place has a value for this person, payroll uses it. A zero or a No is a value. A blank sends the search on to the next place.',
+                'vi': 'Bạn đọc các nguồn dưới từng khoản theo thứ tự từ đầu đến cuối. Nếu nguồn đầu tiên có giá trị cho người này, hệ thống sẽ dùng giá trị đó. Số không và câu trả lời Không đều là giá trị. Khi gặp ô trống, hệ thống mới tìm tiếp ở nguồn sau.',
             },
             'used_by': [
                 {'label': {'en': "Every pay run's input values",
@@ -927,10 +863,8 @@ MANIFESTS['mapping'] = {
                  'via': 'hr.formula.rule.declared_sources'},
             ],
             'if_changed': {
-                'en': "The next pay run reads the new order. Payslips already "
-                      "computed keep their values until you recompute the run.",
-                'vi': "Đợt lương tiếp theo đọc theo thứ tự mới. Các phiếu lương đã "
-                      "tính giữ nguyên giá trị cho tới khi bạn tính lại đợt lương.",
+                'en': 'The next calculation uses the order you save. If you need an existing slip to use a different source, check the inputs and calculate that slip again.',
+                'vi': 'Lần tính tiếp theo sẽ dùng thứ tự bạn đã lưu. Nếu muốn một phiếu đã có dùng nguồn khác, hãy kiểm tra dữ liệu đầu vào rồi tính lại phiếu đó.',
             },
             # LEARNREV P2 (LR23): Connections' component list.
             'anchor': 'md-list',
@@ -1010,20 +944,12 @@ MANIFESTS['mapping'] = {
                             'vi': "Hồ sơ nhân viên và hợp đồng"},
             },
             'how': {
-                'en': "One order for the whole scheme: which kind of source wins "
-                      "when more than one supplies a value. Values from the pay "
-                      "period itself always come last.",
-                'vi': "Một thứ tự cho cả chương trình lương: loại nguồn nào được "
-                      "dùng khi có nhiều nguồn cùng có giá trị. Giá trị từ chính kỳ "
-                      "lương luôn đứng cuối.",
+                'en': 'This is one order for the whole set of pay rules. If a connected system and a spreadsheet both supply a value for the same pay item, the source placed first gets the first chance to supply it. The value supplied by the pay period itself is tried last.',
+                'vi': 'Thứ tự này dùng cho cả bộ quy tắc lương. Nếu hệ thống kết nối và bảng tính đều có dữ liệu cho cùng một khoản, nguồn đứng trước sẽ được hỏi trước. Giá trị lấy từ chính kỳ lương được thử sau cùng.',
             },
             'if_changed': {
-                'en': "Every input component on the scheme reads in the new order "
-                      "from the next pay run. It does not run a connection or "
-                      "start a job.",
-                'vi': "Mọi thành phần đầu vào của chương trình lương đọc theo thứ "
-                      "tự mới từ đợt lương tiếp theo. Việc này không chạy một kết "
-                      "nối hay bắt đầu một tác vụ nào.",
+                'en': 'Read Review the impact before saving. It lists the items whose sources would change order. What a person is actually paid still depends on which sources have figures for them when payroll runs.',
+                'vi': 'Trước khi lưu, bạn xem phần đánh giá ảnh hưởng để biết mục nào sẽ đổi thứ tự nguồn. Số tiền thực tế của mỗi người còn phụ thuộc vào nguồn nào có dữ liệu của người đó khi tính lương.',
             },
             # PLAINWORDS P2a — plain help (tone B).
             'plain': {
@@ -1092,16 +1018,12 @@ MANIFESTS['mapping'] = {
             'column': {'en': "Sample value", 'vi': "Giá trị mẫu"},
             'from': 'pb_formula_studio/models/mapping_experience.py:mapping_workspace_data',
             'how': {
-                'en': "The value this component would take for one sample employee, "
-                      "worked out the way a pay run would. A preview only: nothing "
-                      "is saved.",
-                'vi': "Giá trị thành phần này sẽ có với một nhân viên mẫu, được tính "
-                      "theo cách một đợt lương sẽ tính. Chỉ là xem trước: không có "
-                      "gì được lưu.",
+                'en': 'Connections shows the result for the first sample saved with these pay rules. Look below the list for the sample’s name. If the rules have no sample, the screen says there are no sample values to show.',
+                'vi': 'Mục Liên kết hiển thị kết quả của mẫu đầu tiên được lưu cùng bộ quy tắc lương này. Bạn xem tên mẫu bên dưới danh sách. Nếu bộ quy tắc chưa có mẫu, màn hình sẽ báo không có giá trị mẫu để hiển thị.',
             },
             'if_changed': {
-                'en': "Read-only. It follows the sources and the sample you pick.",
-                'vi': "Chỉ xem. Nó thay đổi theo các nguồn và nhân viên mẫu bạn chọn.",
+                'en': 'Use the name below the list when you check a figure. The latest recorded run source beside an item can belong to a different employee. Reading either value here leaves the employee’s pay unchanged.',
+                'vi': 'Khi kiểm tra một con số, bạn xem tên mẫu dưới danh sách. Nguồn được ghi lại từ đợt lương gần nhất bên cạnh khoản này có thể thuộc về một nhân viên khác. Bạn có thể xem cả hai giá trị mà không làm thay đổi lương của nhân viên.',
             },
             'anchor': 'md-list',
             # PLAINWORDS P2a — plain help (tone B).
@@ -1147,12 +1069,8 @@ MANIFESTS['mapping'] = {
             'info': False,
             'column': {'en': "Contract storage", 'vi': "Lưu trữ hợp đồng"},
             'filled_by': {
-                'en': "Chosen here or at import: keep the value on each person's "
-                      "contract so a later pay run can read it back. Words go to a "
-                      "text component, numbers to an amount component.",
-                'vi': "Được chọn ở đây hoặc khi nhập: giữ giá trị trên hợp đồng của "
-                      "từng người để một đợt lương sau có thể đọc lại. Chữ được lưu "
-                      "vào thành phần dạng chữ, số được lưu vào thành phần số tiền.",
+                'en': 'Use contract storage for a value that should be kept with each person’s contract. Choose text for words or a code that must keep its first zero. Choose an amount for a number you will calculate with.',
+                'vi': 'Bạn dùng nơi lưu trên hợp đồng khi cần giữ một giá trị theo từng hợp đồng lao động. Chọn dạng chữ cho nội dung văn bản hoặc mã cần giữ số không đầu tiên. Chọn dạng số tiền cho giá trị dùng để tính toán.',
             },
             'used_by': [
                 {'label': {'en': "Every pay run's input values",
@@ -1168,10 +1086,8 @@ MANIFESTS['mapping'] = {
                  'ref': 'pb_contracts/models/pb_contract_360.py:_cd_is_filled_by_mapping'},
             ],
             'if_changed': {
-                'en': "Imports write the value to contracts from the next file on. "
-                      "Values already on contracts stay where they are.",
-                'vi': "Từ tệp tiếp theo, việc nhập sẽ ghi giá trị vào hợp đồng. Các "
-                      "giá trị đã có trên hợp đồng vẫn giữ nguyên.",
+                'en': 'Check the storage choice before the next import that writes values to contracts. Choosing a new place for future values leaves the values already saved on people’s contracts where they are.',
+                'vi': 'Bạn kiểm tra nơi lưu trước lần nhập dữ liệu có ghi giá trị vào hợp đồng. Khi bạn chọn nơi lưu mới cho dữ liệu sau này, các giá trị đã lưu trên hợp đồng vẫn ở chỗ cũ.',
             },
             'anchor': 'md-inspector',
             # PLAINWORDS P2a — plain help (tone B).
@@ -1291,10 +1207,8 @@ MANIFESTS['formula'] = {
             'target': ':root [data-coach=fs-components] .t, .g2-corner',
             'column': {'en': "Component", 'vi': "Thành phần"},
             'filled_by': {
-                'en': "Typed when the component is added, or read from the column "
-                      "heading when a spreadsheet scheme is imported.",
-                'vi': "Được gõ khi thêm thành phần, hoặc đọc từ tiêu đề cột khi nhập "
-                      "một chương trình lương từ bảng tính.",
+                'en': 'When you add a pay item, give it a name people will recognise, such as Lunch allowance. For an item brought in from a spreadsheet, the name can come from its column heading.',
+                'vi': 'Khi thêm khoản lương, bạn đặt tên dễ nhận ra, chẳng hạn Phụ cấp ăn trưa. Với khoản lấy từ bảng tính, tên có thể lấy từ tiêu đề cột.',
             },
             'used_by': [
                 {'label': {'en': "The name on each payslip line",
@@ -1303,10 +1217,8 @@ MANIFESTS['formula'] = {
                         '_create_payslip_lines_from_formulas'},
             ],
             'if_changed': {
-                'en': "Payslips computed after the change show the new name. "
-                      "Payslips already computed keep the old one.",
-                'vi': "Các phiếu lương tính sau thay đổi hiện tên mới. Các phiếu "
-                      "lương đã tính giữ tên cũ.",
+                'en': 'When a payslip line is created, it records the name in use at that time. Renaming the item leaves lines on slips already calculated with the names they were given.',
+                'vi': 'Khi tạo dòng phiếu lương, hệ thống ghi tên đang dùng lúc đó. Nếu bạn đổi tên khoản lương, các dòng đã tạo trên phiếu vẫn giữ tên cũ.',
             },
             # LEARNREV P2 (LR23): the default Table view's header row. The
             # Cards view's fs-* anchors are not on screen until Cards is picked.
@@ -1356,10 +1268,8 @@ MANIFESTS['formula'] = {
             'key': 'source', 'field': 'column_type',
             'column': {'en': "Source / calculation", 'vi': "Nguồn / phép tính"},
             'filled_by': {
-                'en': "Chosen when the component is added: an input that comes from "
-                      "a data source, a formula, or one fixed value for everyone.",
-                'vi': "Được chọn khi thêm thành phần: một đầu vào đến từ nguồn dữ "
-                      "liệu, một công thức, hoặc một giá trị cố định cho mọi người.",
+                'en': 'Choose how this pay item gets its answer. Hours might come from a file, overtime pay might be calculated from those hours, and a fixed allowance might use the same amount for everyone on these rules.',
+                'vi': 'Bạn chọn cách lấy giá trị cho khoản này. Số giờ có thể lấy từ tệp, tiền tăng ca có thể tính từ số giờ đó, còn phụ cấp cố định có thể dùng cùng một số tiền cho mọi người áp dụng bộ quy tắc này.',
             },
             'used_by': [
                 {'label': {'en': "How every payslip is computed",
@@ -1376,12 +1286,8 @@ MANIFESTS['formula'] = {
                         'classify_value_kinds'},
             ],
             'if_changed': {
-                'en': "The next pay run gets this value the new way: an input waits "
-                      "for a source, a formula is worked out, a fixed value is the "
-                      "same for everyone.",
-                'vi': "Đợt lương tiếp theo lấy giá trị này theo cách mới: đầu vào chờ "
-                      "nguồn, công thức được tính ra, giá trị cố định giống nhau cho "
-                      "mọi người.",
+                'en': 'On the next calculation, an input takes the value supplied for it. A formula works out the answer. A fixed value uses the amount entered in the rule. Check the preview after changing between them.',
+                'vi': 'Ở lần tính tiếp theo, đầu vào dùng giá trị được cung cấp, công thức tính ra kết quả, còn giá trị cố định dùng số đã nhập trong quy tắc. Sau khi đổi cách lấy giá trị, bạn kiểm tra phần xem trước.',
             },
             'anchor': 'sx-table',
             # PLAINWORDS P2a — plain help (tone B).
@@ -1450,12 +1356,8 @@ MANIFESTS['formula'] = {
             'target': ':root .ed-label-row > .ed-label, .ce-label-row > .ce-label',
             'column': {'en': "Formula", 'vi': "Công thức"},
             'filled_by': {
-                'en': "Written in the editor in spreadsheet style, such as "
-                      "=A1+B1*0.08, or brought in with the spreadsheet's own formula "
-                      "at import.",
-                'vi': "Được viết trong trình soạn theo kiểu bảng tính, như "
-                      "=A1+B1*0.08, hoặc lấy theo chính công thức của bảng tính khi "
-                      "nhập.",
+                'en': 'A formula tells payroll how to work out one pay item from other figures. You can write it in the editor or bring it in with a spreadsheet. For example, multiplying hours by an hourly rate gives pay for those hours.',
+                'vi': 'Công thức cho biết cách tính một khoản lương từ các số liệu khác. Bạn có thể viết công thức trong trình chỉnh sửa hoặc nhập từ bảng tính. Chẳng hạn, lấy số giờ nhân đơn giá một giờ sẽ ra tiền lương cho số giờ đó.',
             },
             'used_by': [
                 {'label': {'en': "How every payslip is computed",
@@ -1472,11 +1374,8 @@ MANIFESTS['formula'] = {
                         '_net_role_edges'},
             ],
             'if_changed': {
-                'en': "The next pay run computes with the new formula; test it "
-                      "against last period first. Payslips already computed are "
-                      "not rewritten.",
-                'vi': "Đợt lương tiếp theo tính theo công thức mới; hãy thử với kỳ "
-                      "trước trước đã. Các phiếu lương đã tính không bị viết lại.",
+                'en': 'Check the new result with a sample before you use the rule for payroll. The new formula is used when pay is next calculated. Saving the formula leaves previously calculated payslips as they were.',
+                'vi': 'Bạn kiểm tra kết quả mới bằng một mẫu trước khi dùng quy tắc để tính lương. Công thức mới sẽ được dùng ở lần tính tiếp theo. Việc lưu công thức giữ nguyên các phiếu lương đã tính.',
             },
             # Cards view only: no header in the default Table view, so no (i);
             # the card is in the Guide's Fields section.
@@ -1524,10 +1423,8 @@ MANIFESTS['formula'] = {
             'key': 'depends', 'field': 'formula_dependencies',
             'column': {'en': "Feeds from", 'vi': "Lấy từ"},
             'filled_by': {
-                'en': "Worked out from the formula each time it is saved: every "
-                      "component the formula reads.",
-                'vi': "Được suy ra từ công thức mỗi lần lưu: mọi thành phần mà công "
-                      "thức đọc.",
+                'en': 'When you save a formula, the screen lists the pay items that formula reads. For example, a formula that multiplies hours by an hourly rate needs both those figures.',
+                'vi': 'Khi lưu công thức, bạn sẽ thấy danh sách các mục công thức lấy giá trị. Ví dụ, công thức lấy số giờ nhân đơn giá một giờ sẽ cần cả hai giá trị này.',
             },
             'used_by': [
                 {'label': {'en': "The order components are computed in",
@@ -1541,8 +1438,8 @@ MANIFESTS['formula'] = {
                         'check_circular_references'},
             ],
             'if_changed': {
-                'en': "Read-only. Change the formula to change it.",
-                'vi': "Chỉ xem. Hãy sửa công thức để thay đổi nó.",
+                'en': 'Edit the formula if it should use another figure. Save it, then read this list again to check which figures it now uses.',
+                'vi': 'Nếu cần dùng con số khác, bạn sửa công thức rồi lưu. Sau đó xem lại danh sách này để kiểm tra công thức hiện dùng những số liệu nào.',
             },
             'anchor': 'fs-deps',
             # PLAINWORDS P2a — plain help (tone B).
@@ -1588,14 +1485,12 @@ MANIFESTS['formula'] = {
             'column': {'en': "Preview value", 'vi': "Giá trị xem trước"},
             'from': 'pb_formula_studio/models/pb_formula_studio.py:compute_preview',
             'how': {
-                'en': "The whole scheme worked out for one sample employee, line by "
-                      "line. A preview only: nothing is saved.",
-                'vi': "Toàn bộ chương trình lương được tính cho một nhân viên mẫu, "
-                      "từng dòng. Chỉ là xem trước: không có gì được lưu.",
+                'en': 'The preview works through the set of pay rules with one sample employee’s figures. It shows what each line would contain for that sample. Opening the preview does not create a payslip.',
+                'vi': 'Phần xem trước tính thử cả bộ quy tắc lương bằng số liệu của một nhân viên mẫu. Bạn xem được giá trị từng dòng của mẫu đó. Mở phần xem trước không tạo phiếu lương.',
             },
             'if_changed': {
-                'en': "Read-only. Pick another sample under Preview for.",
-                'vi': "Chỉ xem. Hãy chọn nhân viên mẫu khác ở mục Xem trước cho.",
+                'en': 'Choose another employee under Preview for to compare the results for a different sample. To change the calculation itself, edit the relevant pay rule.',
+                'vi': 'Bạn chọn nhân viên khác ở mục xem trước để đối chiếu kết quả của mẫu khác. Nếu cần thay đổi cách tính, hãy sửa quy tắc lương liên quan.',
             },
             'anchor': 'sx-table',
             # PLAINWORDS P2a — plain help (tone B).
@@ -1639,10 +1534,8 @@ MANIFESTS['formula'] = {
             'target': ':root .ce-sec-h:first-child + .ce-grid2 + .ce-toggles > .ce-tog:first-child, .g2-bulkpop > .g2-bulk-f:nth-of-type(3)',
             'column': {'en': "Appears on payslip", 'vi': "Xuất hiện trên phiếu lương"},
             'filled_by': {
-                'en': "Ticked when the component is added; untick it for working "
-                      "values nobody needs to read.",
-                'vi': "Được đánh dấu khi thêm thành phần; bỏ dấu với các giá trị "
-                      "trung gian không ai cần đọc.",
+                'en': 'When you edit a pay rule, look under Appearance for this box. Use it for a number that should have its own line on the payslip, such as a meal allowance. A daily rate used only to calculate another amount can stay off the slip.',
+                'vi': 'Khi sửa quy tắc tính lương, bạn tìm ô này trong mục Ngoại hình. Hãy đánh dấu cho số cần có dòng riêng trên phiếu lương, chẳng hạn phụ cấp ăn trưa. Đơn giá một ngày chỉ dùng để tính khoản khác thì có thể để ngoài phiếu.',
             },
             'used_by': [
                 {'label': {'en': "Lines printed on each payslip",
@@ -1654,30 +1547,13 @@ MANIFESTS['formula'] = {
                  'ref': 'pb_payrun_results/models/payrun_results.py:_columns'},
             ],
             'if_changed': {
-                'en': "Only whether the line is printed changes; the amount is still "
-                      "computed and counted.",
-                'vi': "Chỉ việc dòng đó có được in hay không thay đổi; số tiền vẫn "
-                      "được tính và cộng vào tổng.",
+                'en': 'When you clear this box, the next calculation skips this payslip line. Other formulas can still use its value. Totals that add up payslip lines can change because they no longer have this line to count.',
+                'vi': 'Khi bạn bỏ dấu, lần tính lương tiếp theo sẽ bỏ qua dòng này trên phiếu lương. Các công thức khác vẫn có thể dùng giá trị đó. Những số tổng được cộng từ các dòng phiếu lương có thể thay đổi vì không còn dòng này để cộng.',
             },
             # PLAINWORDS P2a — plain help (tone B).
             'plain': {
-                'en': "This tick decides whether a component becomes a line on the payslip. A "
-                      "component is one line of pay.\n\nTicked, the person sees it on their "
-                      "payslip, with its amount. Untick it for working values nobody needs to "
-                      "read, such as a daily rate used only inside another formula.\n\nAn "
-                      "unticked component is still worked out, and other formulas can still use "
-                      "it. But no payslip line is made for it. So it is also left out of the "
-                      "totals that add up payslip lines, such as the pay run's Gross. You find "
-                      "the tick when you edit a component, under Appearance.",
-                'vi': "Dấu này quyết định một thành phần có trở thành một dòng trên phiếu lương "
-                      "hay không. Một thành phần là một dòng lương.\n\nKhi được đánh dấu, người "
-                      "lao động thấy nó trên phiếu lương, kèm số tiền. Hãy bỏ dấu với các giá trị "
-                      "trung gian không ai cần đọc, như đơn giá một ngày chỉ dùng bên trong một "
-                      "công thức khác.\n\nThành phần bị bỏ dấu vẫn được tính, và các công thức "
-                      "khác vẫn dùng được nó. Nhưng không có dòng phiếu lương nào được tạo cho "
-                      "nó. Vì vậy nó cũng không có trong các tổng cộng từ dòng phiếu lương, như "
-                      "Tổng thu nhập của đợt lương. Bạn tìm thấy dấu này khi sửa một thành phần, "
-                      "ở mục Ngoại hình.",
+                'en': 'A pay rule can work out a number that another rule needs. For example, the pay for a day of unpaid leave may use a daily rate. You can leave the daily rate out of the payslip and still use it in that calculation.\n\nTick this box when a number should have a payslip line of its own. Clearing the box leaves that line out of the next calculation’s payslip and out of totals that add up those lines. Text, dates and reference codes such as an employee number cannot become payslip amounts, even when the box is ticked.',
+                'vi': 'Một quy tắc tính lương có thể tính ra con số mà quy tắc khác cần dùng. Ví dụ, để tính tiền nghỉ không lương một ngày, bạn có thể cần đơn giá một ngày. Phép tính vẫn dùng được đơn giá dù trên phiếu lương không có dòng đơn giá riêng.\n\nBạn đánh dấu ô này khi muốn một con số có dòng riêng trên phiếu lương. Bỏ dấu thì phiếu lương được tính lần sau sẽ không có dòng đó, nên các số tổng cộng từ các dòng cũng bỏ qua khoản này. Chữ, ngày tháng và mã như mã nhân viên không thể thành số tiền trên phiếu lương, kể cả khi đã đánh dấu.',
             },
             'example': {
                 'en': "Daily rate is the base salary divided by 26 working days: 15,600,000 ₫ ÷ "
