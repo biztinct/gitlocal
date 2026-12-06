@@ -16,13 +16,6 @@ _BOARD_JS = 'pb_payruns/static/src/js/payruns.js'
 # sentences for the translator), so the board's words live here too.
 _BOARD_PY = 'pb_payruns/models/pb_payruns.py'
 
-_RECOMPUTE = {
-    'en': "Read-only. It changes when the payslips change: recompute the run "
-          "after fixing the scheme.",
-    'vi': "Chỉ xem. Nó thay đổi khi phiếu lương thay đổi: hãy tính lại đợt lương "
-          "sau khi sửa chương trình lương.",
-}
-
 MANIFESTS = {
     'payruns': {
         'model': 'hr.payslip.run',
@@ -66,30 +59,22 @@ MANIFESTS = {
                     'cancel': {'en': "Rejected", 'vi': "Đã từ chối"},
                 },
                 'how': {
-                    'en': "A run is a draft once it is computed, waits for approval "
-                          "once it is submitted, and is done when the last approver "
-                          "signs it off. A rejected run leaves the board and is listed "
-                          "under it.",
-                    'vi': "Một đợt lương là bản nháp khi đã được tính, chờ phê duyệt khi "
-                          "đã được gửi, và hoàn tất khi người phê duyệt cuối cùng đồng ý. "
-                          "Đợt bị từ chối rời khỏi bảng và được liệt kê bên dưới.",
+                    'en': 'Look at the heading above the card. Draft is where you prepare the pay. Waiting for approval means someone has been asked to check it. Done means the run has been approved. You can look up a rejected run under Rejected pay runs when your filters include it.',
+                    'vi': 'Bạn xem tiêu đề phía trên thẻ. Ở cột Nháp, bạn chuẩn bị lương. Cột Đang chờ phê duyệt gồm những đợt đã gửi cho người kiểm tra. Hoàn tất nghĩa là đợt lương đã được duyệt. Bạn có thể xem lại đợt đã từ chối trong mục đợt lương bị từ chối nếu bộ lọc có chọn những đợt này.',
                 },
                 'used_by': [
-                    {'label': {'en': "Where this month's payroll is, on Home",
-                               'vi': "Kỳ lương tháng này đang ở đâu, trên Trang chủ"},
+                    {'label': {'en': 'Home uses the stage to show where pay runs have reached.',
+                               'vi': 'Trang chủ dùng trạng thái để cho biết các đợt lương đang ở bước nào.'},
                      'ref': 'pb_dashboard/models/home_data.py:_home_runs',
                      'via': 'hr.payslip.run.state'},
-                    {'label': {'en': "Whether a run may be paid",
-                               'vi': "Một đợt lương có được chi trả hay không"},
+                    {'label': {'en': 'Pay out checks whether the run has reached Done.',
+                               'vi': 'Mục Chi trả kiểm tra xem đợt lương đã hoàn tất hay chưa.'},
                      'ref': 'pb_pay_delivery/models/approval_common.py:run_is_approved',
                      'via': 'hr.payslip.run.state'},
                 ],
                 'if_changed': {
-                    'en': "Moves with Submit for approval, the approvers' decisions and "
-                          "Reject run, never by editing the run.",
-                    'vi': "Thay đổi khi bấm Gửi để phê duyệt, khi người phê duyệt quyết "
-                          "định và khi Từ chối đợt lương, không bao giờ bằng cách sửa "
-                          "đợt lương.",
+                    'en': 'When you send a draft for approval, follow its card to see who needs to check it. If it comes back for changes, read the reason before sending it again.',
+                    'vi': 'Khi gửi bản nháp để duyệt, bạn theo dõi thẻ để biết ai cần kiểm tra. Nếu đợt lương được trả lại để sửa, hãy đọc lý do trước khi gửi lại.',
                 },
                 'anchor': 'pk-steps',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
@@ -150,24 +135,25 @@ MANIFESTS = {
                 'key': 'net', 'field': 'pb_total_net',
                 'column': {'en': "Net pay", 'vi': "Thực nhận"},
                 'filled_by': {
-                    'en': "Added up from the payslips' net pay lines, by pay role, "
-                          "every time a payslip changes.",
-                    'vi': "Được cộng từ các dòng lương thực nhận của phiếu lương, theo "
-                          "vai trò trong lương, mỗi khi một phiếu lương thay đổi.",
+                    'en': 'Each payslip shows how much the employee is due to receive after money such as tax has been taken out. The board adds those take-home amounts from the payslips in this run, leaving out cancelled slips.',
+                    'vi': 'Mỗi phiếu lương ghi số tiền nhân viên sẽ nhận sau khi trừ các khoản như thuế. Bảng cộng tiền thực nhận trên các phiếu của đợt lương này và bỏ qua phiếu đã hủy.',
                 },
                 'used_by': [
-                    {'label': {'en': "The figures on Home",
-                               'vi': "Các số liệu trên Trang chủ"},
+                    {'label': {'en': 'Home uses this amount in its pay figures.',
+                               'vi': 'Trang chủ dùng số tiền này khi tổng hợp tiền lương.'},
                      'ref': 'pb_dashboard/models/home_data.py:_home_money'},
-                    {'label': {'en': "Payroll › Results",
-                               'vi': "Lương › Kết quả"},
+                    {'label': {'en': 'Results shows the take-home total for this run.',
+                               'vi': 'Mục Kết quả hiển thị tổng tiền thực nhận của đợt lương này.'},
                      'ref': 'pb_payrun_results/models/payrun_results.py:_run_card'},
-                    {'label': {'en': "Analytics Explorer", 'vi': "Khám phá dữ liệu"},
+                    {'label': {'en': 'Analytics Explorer records this amount for the run.', 'vi': 'Khám phá dữ liệu ghi nhận số tiền này cho đợt lương.'},
                      'ref': 'pb_explorer/models/pb_fact_builder.py:_build_chunk'},
-                    {'label': {'en': "Insights", 'vi': "Phân tích"},
+                    {'label': {'en': 'Insights uses this amount when it plots take-home pay.', 'vi': 'Mục Phân tích dùng số tiền này để vẽ biểu đồ tiền thực nhận.'},
                      'ref': 'pb_insights/models/pb_insights.py:_run_point'},
                 ],
-                'if_changed': _RECOMPUTE,
+                'if_changed': {
+                    'en': 'If the total looks wrong, open the run and compare the take-home amounts on its payslips. A change to those amounts changes the total on the card.',
+                    'vi': 'Nếu số tổng có vẻ sai, bạn mở đợt lương và đối chiếu tiền thực nhận trên các phiếu. Khi tiền thực nhận thay đổi, số tổng trên thẻ cũng thay đổi.',
+                },
                 'anchor': 'pk-card',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
@@ -205,19 +191,20 @@ MANIFESTS = {
                 'target': '.pbr-sub',
                 'column': {'en': "Gross", 'vi': "Tổng thu nhập"},
                 'filled_by': {
-                    'en': "Added up from the payslips' lines that add to net pay, "
-                          "counting a total once and not its parts.",
-                    'vi': "Được cộng từ các dòng cộng vào thực nhận của phiếu lương, "
-                          "tính một khoản tổng một lần chứ không tính các phần của nó.",
+                    'en': 'The board adds the pay marked as gross on the payslips. Gross means earnings before amounts such as tax are taken out. If those gross amounts add up to zero, the board uses basic pay plus allowances, such as a meal allowance, instead.',
+                    'vi': 'Bảng cộng các khoản được ghi là tổng thu nhập trên phiếu lương. Đây là thu nhập trước khi trừ các khoản như thuế. Nếu cộng lại bằng không, bảng dùng lương cơ bản cộng với phụ cấp, chẳng hạn phụ cấp ăn trưa.',
                 },
                 'used_by': [
-                    {'label': {'en': "The \"Figures do not add up\" check",
-                               'vi': "Kiểm tra \"Số liệu không khớp\""},
+                    {'label': {'en': 'The board uses earnings before deductions to check whether the figures add up.',
+                               'vi': 'Bảng dùng thu nhập trước khấu trừ để kiểm tra các số tổng có khớp nhau hay không.'},
                      'ref': 'pb_payruns/models/hr_payslip_run.py:_pb_set_balance'},
-                    {'label': {'en': "Insights", 'vi': "Phân tích"},
+                    {'label': {'en': 'Insights uses this total when it plots earnings before deductions.', 'vi': 'Mục Phân tích dùng số tổng này để vẽ biểu đồ thu nhập trước khấu trừ.'},
                      'ref': 'pb_insights/models/pb_insights.py:_run_point'},
                 ],
-                'if_changed': _RECOMPUTE,
+                'if_changed': {
+                    'en': 'Open the run to check which earnings its payslips include. When those earnings change, the board adds them up again.',
+                    'vi': 'Bạn mở đợt lương để xem phiếu lương đã tính những khoản thu nhập nào. Khi các khoản này thay đổi, bảng sẽ cộng lại.',
+                },
                 'anchor': 'pk-card',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
@@ -255,26 +242,26 @@ MANIFESTS = {
                 'target': ':root .pbr-hero .pbr-meta',
                 'column': {'en': "People", 'vi': "Nhân sự"},
                 'filled_by': {
-                    'en': "The number of payslips in the run that are not rejected.",
-                    'vi': "Số phiếu lương trong đợt không bị từ chối.",
+                    'en': 'The board counts one for each payslip in this run and leaves out cancelled slips. If someone has two slips in the same run, both count.',
+                    'vi': 'Bảng đếm từng phiếu lương trong đợt này và bỏ qua phiếu đã hủy. Nếu một người có hai phiếu trong cùng đợt, bảng tính cả hai.',
                 },
                 'used_by': [
-                    {'label': {'en': "Payroll › Results",
-                               'vi': "Lương › Kết quả"},
+                    {'label': {'en': 'Results uses this count on the card for the run.',
+                               'vi': 'Mục Kết quả dùng số đếm này trên thẻ của đợt lương.'},
                      'ref': 'pb_payrun_results/models/payrun_results.py:_run_card'},
-                    {'label': {'en': "The rounding allowance of the balance check",
-                               'vi': "Mức dung sai làm tròn của kiểm tra số liệu"},
+                    {'label': {'en': 'The check on the totals uses the number of slips to allow for rounding.',
+                               'vi': 'Khi kiểm tra các số tổng, hệ thống dựa vào số phiếu để tính mức chênh lệch cho phép do làm tròn.'},
                      'ref': 'pb_payruns/models/hr_payslip_run.py:_pb_set_balance'},
                 ],
-                'if_changed': _RECOMPUTE,
+                'if_changed': {
+                    'en': 'Adding a payslip increases the count by one. Cancelling a payslip takes one off. You can open the run to see whose payslips it contains.',
+                    'vi': 'Thêm một phiếu lương thì số đếm tăng một. Hủy một phiếu thì số đếm giảm một. Bạn mở đợt lương để xem có phiếu của những ai.',
+                },
                 'anchor': 'pk-card',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "The number of people who are being paid in this pay run. Each person has one "
-                          "payslip, which is the page that shows their pay. The system counts the "
-                          "payslips.",
-                    'vi': "Số người được trả lương trong đợt lương này. Mỗi người có một phiếu lương, là "
-                          "trang ghi lương của họ. Hệ thống đếm các phiếu lương.",
+                    'en': 'This is a count of payslips. For a run with one slip for each person, it tells you how many people the run covers. The board skips any slip that has been cancelled.',
+                    'vi': 'Đây là số phiếu lương. Khi mỗi người có một phiếu, con số này cho biết đợt lương có bao nhiêu người. Bảng bỏ qua các phiếu đã hủy.',
                 },
                 'example': {
                     'en': "You prepare December pay for 48 staff. One of them left the company in "
@@ -297,43 +284,26 @@ MANIFESTS = {
                 'labels': [{'en': 'Figures do not add up (gap {n})', 'vi': 'Số liệu không khớp (lệch {n})'}],
                 'column': {'en': "Figures do not add up", 'vi': "Số liệu không khớp"},
                 'filled_by': {
-                    'en': "Checked every time the totals are added up: gross minus "
-                          "deductions minus net pay should come to nothing, allowing "
-                          "for rounding.",
-                    'vi': "Được kiểm tra mỗi lần cộng tổng: tổng thu nhập trừ khấu trừ "
-                          "trừ thực nhận phải bằng không, có tính đến làm tròn.",
+                    'en': 'The board compares what staff earned, less what was taken out, with what the payslips say staff will receive. It allows a small difference for rounding. If the total take-home pay is zero, it skips this check.',
+                    'vi': 'Bảng lấy tổng thu nhập trừ các khoản đã khấu trừ rồi so với tổng thực nhận trên phiếu lương. Phép so sánh cho phép một mức chênh lệch nhỏ do làm tròn. Nếu tổng thực nhận bằng không, bảng bỏ qua bước kiểm tra này.',
                 },
                 'used_by': [
-                    {'label': {'en': "The figures on Home",
-                               'vi': "Các số liệu trên Trang chủ"},
+                    {'label': {'en': 'Home reads the same check when it gathers the pay figures.',
+                               'vi': 'Trang chủ đọc kết quả kiểm tra này khi tổng hợp số liệu lương.'},
                      'ref': 'pb_dashboard/models/home_data.py:_home_money'},
-                    {'label': {'en': "The run's card on this board",
-                               'vi': "Thẻ của đợt lương trên bảng này"},
-                     'ref': 'pb_payruns/models/pb_payruns.py:get_board_data'},
+                    {'label': {'en': 'The run’s card uses the check to show when the totals need a closer look.',
+                               'vi': 'Thẻ đợt lương dùng kết quả kiểm tra để báo khi bạn cần xem lại các số tổng.'},
+                     'ref': 'pb_payruns/models/pb_payruns.py:_board_cards'},
                 ],
                 'if_changed': {
-                    'en': "Read-only. Put the components counted under the wrong heading "
-                          "right in Mapping › Component treatment, then recompute the run.",
-                    'vi': "Chỉ xem. Hãy sửa các thành phần bị tính sai mục ở Ánh xạ › Xử "
-                          "lý thành phần, rồi tính lại đợt lương.",
+                    'en': 'Check the amounts on the payslips before changing a pay rule. If you find that a payment was counted under the wrong heading, correct the rule and calculate the run again.',
+                    'vi': 'Bạn kiểm tra các khoản trên phiếu lương trước khi sửa quy tắc tính lương. Nếu thấy một khoản được tính nhầm mục, hãy sửa quy tắc rồi tính lại đợt lương.',
                 },
                 'anchor': 'pk-card',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "This is a warning. It tells you the three totals on this pay run do not agree "
-                          "with each other, so something has been set up wrongly.\n\nHere is the rule "
-                          "the system checks. Take what staff earned (gross pay). Take away what was "
-                          "taken out (tax, insurance and so on). What is left should be exactly what "
-                          "they receive (net pay). If the sum does not work, you see this "
-                          "warning.\n\nNobody's money is missing. It means one kind of payment has been "
-                          "put in the wrong group when the totals were added up.",
-                    'vi': "Đây là một cảnh báo. Nó cho bạn biết ba con số tổng của đợt lương này không "
-                          "khớp với nhau, nên có chỗ nào đó đã được thiết lập sai.\n\nĐây là quy tắc hệ "
-                          "thống kiểm tra. Lấy số nhân viên làm ra (tổng thu nhập). Trừ đi các khoản đã "
-                          "khấu trừ (thuế, bảo hiểm và các khoản khác). Phần còn lại phải đúng bằng số "
-                          "họ nhận được (thực nhận). Nếu phép tính này không đúng, bạn sẽ thấy cảnh báo "
-                          "này.\n\nKhông ai bị mất tiền cả. Cảnh báo chỉ có nghĩa là một loại khoản tiền "
-                          "đã bị xếp nhầm nhóm khi cộng các con số tổng.",
+                    'en': 'The totals on this run differ by more than the screen allows. Start with what staff earned before deductions, such as tax. Subtract everything taken out. Compare what is left with the take-home pay on the slips. The gap in the warning is the difference between those two amounts.',
+                    'vi': 'Các số tổng của đợt lương lệch nhau quá mức cho phép. Bạn bắt đầu từ tổng thu nhập trước khi trừ các khoản như thuế. Trừ tất cả các khoản khấu trừ rồi so phần còn lại với tiền thực nhận trên phiếu lương. Cảnh báo ghi số chênh giữa hai khoản này.',
                 },
                 'example': {
                     'en': "Staff earned 100,000,000 ₫. 12,000,000 ₫ was taken out. So they should "
@@ -348,12 +318,8 @@ MANIFESTS = {
                 },
                 'note_kind': 'do',
                 'note': {
-                    'en': "Go to Mapping › Component treatment. Find the payment that is in the wrong "
-                          "group and move it to the right one. Then compute the pay run again. Do this "
-                          "before you send the pay run to be checked.",
-                    'vi': "Vào Ánh xạ › Xử lý thành phần. Tìm khoản tiền bị xếp nhầm nhóm và chuyển nó "
-                          "sang đúng nhóm. Sau đó tính lại đợt lương. Hãy làm việc này trước khi gửi đợt "
-                          "lương đi kiểm tra.",
+                    'en': 'Open the run and use its payslips to trace the difference before sending the run for approval. The warning gives you the size of the gap. You still need to find which amounts account for it.',
+                    'vi': 'Bạn mở đợt lương và đối chiếu các phiếu để tìm nguyên nhân trước khi gửi duyệt. Cảnh báo cho biết số tiền chênh lệch. Bạn cần tìm những khoản tạo ra số chênh đó.',
                 },
             },
             {
@@ -362,63 +328,35 @@ MANIFESTS = {
                 'column': {'en': "payslips have no source data",
                            'vi': "phiếu lương không có dữ liệu nguồn"},
                 'filled_by': {
-                    'en': "Counted when the totals are added up: payslips computed by a "
-                          "scheme that found none of their input values, so their "
-                          "figures are the scheme's defaults.",
-                    'vi': "Được đếm khi cộng tổng: các phiếu lương được tính theo chương "
-                          "trình lương mà không tìm thấy giá trị đầu vào nào, nên số liệu "
-                          "là giá trị mặc định của chương trình.",
+                    'en': 'The board counts payslips whose calculation recorded where it looked for figures and found none. Cancelled slips and older slips that never recorded this information are left out.',
+                    'vi': 'Bảng đếm những phiếu có ghi lại việc tìm dữ liệu để tính lương nhưng không lấy được giá trị nào. Phiếu đã hủy và phiếu cũ chưa từng ghi thông tin này không được tính.',
                 },
                 'used_by': [
-                    {'label': {'en': "The figures on Home",
-                               'vi': "Các số liệu trên Trang chủ"},
+                    {'label': {'en': 'Home reads this count when it gathers the pay figures.',
+                               'vi': 'Trang chủ đọc số phiếu này khi tổng hợp số liệu lương.'},
                      'ref': 'pb_dashboard/models/home_data.py:_home_money'},
-                    {'label': {'en': "The run's card on this board",
-                               'vi': "Thẻ của đợt lương trên bảng này"},
-                     'ref': 'pb_payruns/models/pb_payruns.py:get_board_data'},
+                    {'label': {'en': 'The run’s card uses the count to tell you how many slips need checking.',
+                               'vi': 'Thẻ đợt lương dùng số đếm này để báo có bao nhiêu phiếu cần kiểm tra.'},
+                     'ref': 'pb_payruns/models/pb_payruns.py:_board_cards'},
                 ],
                 'if_changed': {
-                    'en': "Read-only. Check the import, or Mapping › Connections, then "
-                          "recompute the run.",
-                    'vi': "Chỉ xem. Hãy kiểm tra dữ liệu nhập, hoặc Ánh xạ › Liên kết, "
-                          "rồi tính lại đợt lương.",
+                    'en': 'Check where this run gets its figures. If you use a pay file, check that it contains the missing employees for this period. After you correct the data, calculate the pay again so the board can check the new slips.',
+                    'vi': 'Bạn xem đợt lương lấy số liệu từ đâu. Nếu dùng tệp lương, hãy kiểm tra tệp của kỳ này có những nhân viên đang thiếu dữ liệu hay chưa. Sau khi sửa dữ liệu, hãy tính lại lương để bảng kiểm tra các phiếu mới.',
                 },
                 'anchor': 'pk-card',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "This is a warning with a number, for example \"3 payslips have no source "
-                          "data\".\n\nEvery month the system needs some facts about each person before "
-                          "it can work out their pay, such as how many days they worked or how many "
-                          "hours of overtime they did. These facts come from the spreadsheet you add, or "
-                          "from another system that is connected to Payobook.\n\nFor these people, the "
-                          "system found no facts at all. So it used a normal month instead. Their "
-                          "payslips were made, but they may be wrong.",
-                    'vi': "Đây là một cảnh báo kèm một con số, ví dụ \"3 phiếu lương không có dữ liệu "
-                          "nguồn\".\n\nMỗi tháng, hệ thống cần một số thông tin về từng người trước khi "
-                          "tính được lương của họ, như họ đã làm bao nhiêu ngày hay làm thêm bao nhiêu "
-                          "giờ. Những thông tin này lấy từ bảng tính bạn thêm vào, hoặc từ một hệ thống "
-                          "khác được kết nối với Payobook.\n\nVới những người này, hệ thống không tìm "
-                          "thấy thông tin nào cả. Vì vậy nó đã dùng một tháng bình thường để thay. Phiếu "
-                          "lương của họ đã được tạo, nhưng có thể bị sai.",
+                    'en': 'A payslip can show amounts even when the calculation found none of the figures it looked for. This warning tells you how many slips in the run have that problem. Check what each person should receive before sending the run for approval.',
+                    'vi': 'Phiếu lương vẫn có thể hiện số tiền dù khi tính lương không tìm được giá trị nào cần lấy. Cảnh báo cho biết có bao nhiêu phiếu trong đợt gặp tình trạng này. Bạn kiểm tra từng người đáng lẽ phải nhận bao nhiêu trước khi gửi duyệt.',
                 },
                 'example': {
-                    'en': "48 people are in the pay run. Your December spreadsheet has only 45 names. "
-                          "The card says \"3 payslips have no source data\". The 3 missing people were "
-                          "paid as if they worked a normal month with no overtime.",
-                    'vi': "Đợt lương có 48 người. Bảng tính tháng 12 của bạn chỉ có 45 tên. Thẻ ghi \"3 "
-                          "phiếu lương không có dữ liệu nguồn\". 3 người bị thiếu đã được trả lương như "
-                          "thể họ làm một tháng bình thường, không làm thêm giờ.",
+                    'en': 'The December run shows three slips with no source data. Lan opens one of them. She checks whether the December pay file includes that employee before relying on the amount shown.',
+                    'vi': 'Đợt lương tháng 12 có ba phiếu không có dữ liệu nguồn. Lan mở một phiếu và kiểm tra xem tệp lương tháng 12 có tên nhân viên đó hay chưa trước khi dùng số tiền trên phiếu.',
                 },
                 'note_kind': 'mistake',
                 'note': {
-                    'en': "Do not ignore this because the payslips look fine. They look fine only "
-                          "because the system used normal values. Check that your spreadsheet was added "
-                          "and has everyone in it. If the facts come from a connected system, check "
-                          "Mapping › Connections. Then compute the pay run again.",
-                    'vi': "Đừng bỏ qua cảnh báo này chỉ vì các phiếu lương trông vẫn ổn. Chúng trông ổn "
-                          "chỉ vì hệ thống đã dùng các giá trị bình thường. Hãy kiểm tra xem bảng tính "
-                          "đã được thêm vào chưa và có đủ mọi người không. Nếu thông tin lấy từ một hệ "
-                          "thống được kết nối, hãy kiểm tra Ánh xạ › Liên kết. Sau đó tính lại đợt lương.",
+                    'en': 'Check the source for this period even if the amount on a slip looks familiar. A familiar amount alone cannot tell you whether the calculation received the employee’s figures.',
+                    'vi': 'Dù số tiền trên phiếu trông quen thuộc, bạn vẫn nên kiểm tra nguồn dữ liệu của kỳ này. Chỉ nhìn số tiền thì chưa biết phép tính đã lấy được số liệu của nhân viên hay chưa.',
                 },
             },
             {
@@ -427,15 +365,12 @@ MANIFESTS = {
                 'column': {'en': "Waiting on you", 'vi': "Đang chờ bạn"},
                 'from': 'pb_payruns/models/hr_payslip_run.py:_pb_runs_awaiting',
                 'how': {
-                    'en': "The run is at an approval step that names you, or someone "
-                          "you are standing in for.",
-                    'vi': "Đợt lương đang ở một bước phê duyệt có tên bạn, hoặc tên "
-                          "người mà bạn đang làm thay.",
+                    'en': 'The run has reached a step where you can make a decision. The board also shows this label when you are the person currently covering that step for a colleague.',
+                    'vi': 'Đợt lương đã đến bước bạn có thể đưa ra quyết định. Bảng cũng hiện nhãn này khi bạn đang thay một đồng nghiệp phụ trách bước đó.',
                 },
                 'if_changed': {
-                    'en': "Read-only. Decide the run in Approvals and it moves on.",
-                    'vi': "Chỉ xem. Hãy quyết định đợt lương ở Phê duyệt và nó sẽ đi "
-                          "tiếp.",
+                    'en': 'Open the run to check the pay before you decide. After your decision, look at the card again to see where the run is and who, if anyone, needs to check it next.',
+                    'vi': 'Bạn mở đợt lương và kiểm tra các khoản trước khi quyết định. Sau đó, xem lại thẻ để biết đợt lương đang ở bước nào và còn ai cần kiểm tra tiếp hay không.',
                 },
                 'anchor': 'pk-route',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).

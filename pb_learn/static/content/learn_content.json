@@ -13670,8 +13670,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Moves with Submit for approval, the approvers' decisions and Reject run, never by editing the run.",
-            "vi": "Thay đổi khi bấm Gửi để phê duyệt, khi người phê duyệt quyết định và khi Từ chối đợt lương, không bao giờ bằng cách sửa đợt lương."
+            "en": "When you send a draft for approval, follow its card to see who needs to check it. If it comes back for changes, read the reason before sending it again.",
+            "vi": "Khi gửi bản nháp để duyệt, bạn theo dõi thẻ để biết ai cần kiểm tra. Nếu đợt lương được trả lại để sửa, hãy đọc lý do trước khi gửi lại."
           },
           "anchor": "pk-kpis",
           "body": "",
@@ -13710,12 +13710,12 @@
           },
           "uses": [
             {
-              "en": "Where this month's payroll is, on Home",
-              "vi": "Kỳ lương tháng này đang ở đâu, trên Trang chủ"
+              "en": "Home uses the stage to show where pay runs have reached.",
+              "vi": "Trang chủ dùng trạng thái để cho biết các đợt lương đang ở bước nào."
             },
             {
-              "en": "Whether a run may be paid",
-              "vi": "Một đợt lương có được chi trả hay không"
+              "en": "Pay out checks whether the run has reached Done.",
+              "vi": "Mục Chi trả kiểm tra xem đợt lương đã hoàn tất hay chưa."
             }
           ],
           "value": ""
@@ -14350,8 +14350,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Moves with Submit for approval, the approvers' decisions and Reject run, never by editing the run.",
-            "vi": "Thay đổi khi bấm Gửi để phê duyệt, khi người phê duyệt quyết định và khi Từ chối đợt lương, không bao giờ bằng cách sửa đợt lương."
+            "en": "When you send a draft for approval, follow its card to see who needs to check it. If it comes back for changes, read the reason before sending it again.",
+            "vi": "Khi gửi bản nháp để duyệt, bạn theo dõi thẻ để biết ai cần kiểm tra. Nếu đợt lương được trả lại để sửa, hãy đọc lý do trước khi gửi lại."
           },
           "anchor": "pk-steps",
           "body": "",
@@ -14386,12 +14386,12 @@
           },
           "uses": [
             {
-              "en": "Where this month's payroll is, on Home",
-              "vi": "Kỳ lương tháng này đang ở đâu, trên Trang chủ"
+              "en": "Home uses the stage to show where pay runs have reached.",
+              "vi": "Trang chủ dùng trạng thái để cho biết các đợt lương đang ở bước nào."
             },
             {
-              "en": "Whether a run may be paid",
-              "vi": "Một đợt lương có được chi trả hay không"
+              "en": "Pay out checks whether the run has reached Done.",
+              "vi": "Mục Chi trả kiểm tra xem đợt lương đã hoàn tất hay chưa."
             }
           ],
           "value": ""
@@ -14399,8 +14399,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. It changes when the payslips change: recompute the run after fixing the scheme.",
-            "vi": "Chỉ xem. Nó thay đổi khi phiếu lương thay đổi: hãy tính lại đợt lương sau khi sửa chương trình lương."
+            "en": "If the total looks wrong, open the run and compare the take-home amounts on its payslips. A change to those amounts changes the total on the card.",
+            "vi": "Nếu số tổng có vẻ sai, bạn mở đợt lương và đối chiếu tiền thực nhận trên các phiếu. Khi tiền thực nhận thay đổi, số tổng trên thẻ cũng thay đổi."
           },
           "anchor": "pk-card",
           "body": "",
@@ -14435,16 +14435,16 @@
           },
           "uses": [
             {
-              "en": "The figures on Home",
-              "vi": "Các số liệu trên Trang chủ"
+              "en": "Home uses this amount in its pay figures.",
+              "vi": "Trang chủ dùng số tiền này khi tổng hợp tiền lương."
             },
             {
-              "en": "Payroll › Results",
-              "vi": "Lương › Kết quả"
+              "en": "Results shows the take-home total for this run.",
+              "vi": "Mục Kết quả hiển thị tổng tiền thực nhận của đợt lương này."
             },
             {
-              "en": "Analytics Explorer",
-              "vi": "Khám phá dữ liệu"
+              "en": "Analytics Explorer records this amount for the run.",
+              "vi": "Khám phá dữ liệu ghi nhận số tiền này cho đợt lương."
             }
           ],
           "value": ""
@@ -34108,8 +34108,8 @@
             },
             {
               "affects": {
-                "en": "Moves with Submit for approval, the approvers' decisions and Reject run, never by editing the run.",
-                "vi": "Thay đổi khi bấm Gửi để phê duyệt, khi người phê duyệt quyết định và khi Từ chối đợt lương, không bao giờ bằng cách sửa đợt lương."
+                "en": "When you send a draft for approval, follow its card to see who needs to check it. If it comes back for changes, read the reason before sending it again.",
+                "vi": "Khi gửi bản nháp để duyệt, bạn theo dõi thẻ để biết ai cần kiểm tra. Nếu đợt lương được trả lại để sửa, hãy đọc lý do trước khi gửi lại."
               },
               "anchor": "pk-steps",
               "body": "",
@@ -34148,12 +34148,12 @@
               },
               "uses": [
                 {
-                  "en": "Where this month's payroll is, on Home",
-                  "vi": "Kỳ lương tháng này đang ở đâu, trên Trang chủ"
+                  "en": "Home uses the stage to show where pay runs have reached.",
+                  "vi": "Trang chủ dùng trạng thái để cho biết các đợt lương đang ở bước nào."
                 },
                 {
-                  "en": "Whether a run may be paid",
-                  "vi": "Một đợt lương có được chi trả hay không"
+                  "en": "Pay out checks whether the run has reached Done.",
+                  "vi": "Mục Chi trả kiểm tra xem đợt lương đã hoàn tất hay chưa."
                 }
               ],
               "visual": "none"
@@ -34237,8 +34237,8 @@
             },
             {
               "affects": {
-                "en": "Read-only. It changes when the payslips change: recompute the run after fixing the scheme.",
-                "vi": "Chỉ xem. Nó thay đổi khi phiếu lương thay đổi: hãy tính lại đợt lương sau khi sửa chương trình lương."
+                "en": "If the total looks wrong, open the run and compare the take-home amounts on its payslips. A change to those amounts changes the total on the card.",
+                "vi": "Nếu số tổng có vẻ sai, bạn mở đợt lương và đối chiếu tiền thực nhận trên các phiếu. Khi tiền thực nhận thay đổi, số tổng trên thẻ cũng thay đổi."
               },
               "anchor": "pk-card",
               "body": "",
@@ -34273,16 +34273,16 @@
               },
               "uses": [
                 {
-                  "en": "The figures on Home",
-                  "vi": "Các số liệu trên Trang chủ"
+                  "en": "Home uses this amount in its pay figures.",
+                  "vi": "Trang chủ dùng số tiền này khi tổng hợp tiền lương."
                 },
                 {
-                  "en": "Payroll › Results",
-                  "vi": "Lương › Kết quả"
+                  "en": "Results shows the take-home total for this run.",
+                  "vi": "Mục Kết quả hiển thị tổng tiền thực nhận của đợt lương này."
                 },
                 {
-                  "en": "Analytics Explorer",
-                  "vi": "Khám phá dữ liệu"
+                  "en": "Analytics Explorer records this amount for the run.",
+                  "vi": "Khám phá dữ liệu ghi nhận số tiền này cho đợt lương."
                 }
               ],
               "visual": "none"
@@ -45110,5 +45110,5 @@
       }
     }
   ],
-  "version": "03ffa6fffd0f"
+  "version": "797ba7dd4b99"
 }
