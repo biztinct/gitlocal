@@ -107,8 +107,7 @@
     "pw-paydata": {
       "screen": "runpayroll",
       "file": "pb_payrun_wizard/static/src/xml/payrun_wizard.xml",
-      "desc": "This month's pay data. The step that only appears when a scheme binds components to spreadsheet columns.",
-      "reserved": true
+      "desc": "This month's pay data. The step that only appears when a scheme binds components to spreadsheet columns."
     },
     "pw-paymode": {
       "screen": "runpayroll",

@@ -178,5 +178,24 @@ export function initial(name) {
  *  A bare identifier has no quote, so the parser stays oriented. */
 export const SP = " ";
 
+/** PLAINWORDS P2b — the amber Example box, exactly the field card's
+ *  (`.lrn-fc-eg`, guide.scss): the bulb, "EXAMPLE", the worked example, one
+ *  `<p>` per paragraph (a blank line parts them). `text` is the reader's
+ *  language already picked; it is ESCAPED here. Nothing at all when empty,
+ *  so a step or an answer without an example draws no box. Lives here, not
+ *  in a coach module, because the lesson card, the practice copy, the
+ *  walkthrough card and both answer streams all draw it, and this is the one
+ *  module every node suite loads for real. */
+export function egHTML(text, cls) {
+    const paras = String(text === null || text === undefined ? "" : text)
+        .split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    if (!paras.length) {
+        return "";
+    }
+    const extra = cls ? SP + cls : "";
+    return `<div class="lrn-fc-eg${extra}">${ic("lightbulb")}<div><b>${esc(T("fhExample"))}</b>${
+        paras.map((p) => `<p class="lrn-fc-egp">${esc(p)}</p>`).join("")}</div></div>`;
+}
+
 export const $ = (sel, root) => (root || document).querySelector(sel);
 export const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));

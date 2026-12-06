@@ -473,6 +473,12 @@ def leaves(data):
         if _pair(v) and (v.get('en') or '').strip():
             rows.append((section, where, v['en'], v.get('vi') or ''))
 
+    # PLAINWORDS P2b — an Example (`eg`) may be English only (`B("…")`, no
+    # `vi` key) until it is translated; its English is still measured.
+    def add_eg(section, where, v):
+        if isinstance(v, dict) and set(v) <= {'en', 'vi'} and (v.get('en') or '').strip():
+            rows.append((section, where, v['en'], v.get('vi') or ''))
+
     # chrome — a flat map of plain strings, one tree per language
     def chrome(en_tree, vi_tree, pfx=''):
         for k, v in en_tree.items():
@@ -503,11 +509,12 @@ def leaves(data):
     def four(section, w, s):
         for f in ('look', 'means', 'affects', 'press'):
             add(section, '%s.%s' % (w, f), s.get(f))
+        add_eg(section, '%s.eg' % w, s.get('eg'))
         for j, u in enumerate(s.get('uses') or ()):
             add(section, '%s.uses%d' % (w, j), u)
         for cc, v in (s.get('variants') or {}).items():
             for f, val in (v or {}).items():
-                add(section, '%s.%s.%s' % (w, cc, f), val)
+                (add_eg if f == 'eg' else add)(section, '%s.%s.%s' % (w, cc, f), val)
 
     for lk, L in data['lessons'].items():
         add('lessons', '%s.title' % lk, L['title'])
@@ -590,6 +597,8 @@ def leaves(data):
             if b['k'] == 'steps':
                 for j, s in enumerate(b['v'] or []):
                     add('intents', '%s.%sb%d.s%d' % (w, cap, i, j), s['t'])
+            elif b['k'] == 'eg':
+                add_eg('intents', '%s.%sb%d' % (w, cap, i), b.get('v'))
             else:
                 add('intents', '%s.%sb%d' % (w, cap, i), b.get('v'))
             add('intents', '%s.%sb%d.fallback' % (w, cap, i), b.get('liveFallback'))
@@ -784,6 +793,27 @@ def _compound_spans(text, compound):
     return [(m.start(), m.end()) for m in pat.finditer(text)]
 
 
+def field_line_wheres(data):
+    """PLAINWORDS P2b — the `where`s (as `leaves` names them) of the lines a
+    FIELD step takes from its screen manifest: "It means" (the first paragraph
+    of the field's plain words) and its Example. That text is written,
+    reviewed and gated with the field (pb_learn/tests/guide_truth.py) under
+    the owner's D3 ruling that a sentence may be long when it carries one
+    idea, so the hard length limit warns on it instead of failing the build.
+    Banned words still fail."""
+    out = set()
+    for lk, L in (data.get('lessons') or {}).items():
+        for i, st in enumerate(L.get('steps') or ()):
+            if st.get('field'):
+                out.update({'%s.s%d.means' % (lk, i), '%s.s%d.eg' % (lk, i)})
+    for sc in data.get('scenarios') or ():
+        for st in sc.get('steps') or ():
+            if (st.get('say') or {}).get('field') or st.get('field'):
+                w = '%s.%s' % (sc['key'], st['key'])
+                out.update({w + '.means', w + '.eg'})
+    return out
+
+
 def lint(data, warnings=False):
     """(failures, warns, readability, stats).
 
@@ -914,6 +944,7 @@ def lint(data, warnings=False):
 
     # ---- 3. sentence length --------------------------------------------
     readability = {}
+    from_field = field_line_wheres(data)
     for section, where, en, vi in rows:
         r = readability.setdefault(section, {
             'leaves': 0, 'sent_en': 0, 'words_en': 0, 'sent_vi': 0,
@@ -924,7 +955,12 @@ def lint(data, warnings=False):
             r['sent_en'] += 1
             r['words_en'] += n
             r['max'] = max(r['max'], n)
-            if n > HARD_WORDS:
+            if n > HARD_WORDS and where in from_field:
+                # The field's own text (see field_line_wheres): a warning.
+                r['warn'] += 1
+                warns.append('%s %s: %d words, from the field\'s plain text — "%s…"'
+                             % (section, where, n, s[:70]))
+            elif n > HARD_WORDS:
                 r['long'] += 1
                 failures.append(
                     '%s %s: %d-word sentence (limit %d) — "%s…"'

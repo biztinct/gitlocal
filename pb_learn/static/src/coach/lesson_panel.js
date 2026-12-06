@@ -26,7 +26,7 @@
    MINIFIER HAZARD (runtime.js): never a literal space straight after `}` in a
    template literal — SP instead.
    ========================================================================== */
-import { T, esc, ic, SP } from "../engine/runtime";
+import { T, egHTML, esc, ic, SP } from "../engine/runtime";
 
 /** The lines a step can carry, in the order the card draws them. */
 export const LINES = ["look", "means", "affects", "press"];
@@ -37,7 +37,8 @@ const LINE_COPY = {
     press: ["target", "lpPress"],
 };
 /** What a country variant may change. */
-export const VARIANT_FIELDS = ["look", "means", "affects", "press", "tip"];
+/** What a country variant may change (PLAINWORDS P2b: its Example too). */
+export const VARIANT_FIELDS = ["look", "means", "affects", "press", "tip", "eg"];
 
 /** The country a lesson speaks to: the open scheme's, else the company's. */
 export function pickCountry(company, scheme) {
@@ -63,6 +64,8 @@ export function stepView(step, country) {
         kicker: s.kicker || "",
         title: s.title || "",
         tip: v.tip || s.tip || "",
+        // PLAINWORDS P2b — the Example (a field step's is the field's own).
+        eg: v.eg || s.eg || "",
         consequence: s.consequence || "",
         uses: s.uses || [],
         field: s.field || "",
@@ -143,19 +146,30 @@ function noteHTML(note) {
  *   text(pair)       the reader's language; html(pair) for a legacy body
  *   note             {kind: practice|unreachable|loading|nothere} or null
  */
-/** The four lines alone (+ uses), as a `<dl>` — shared by the panel card and
- *  the practice copy's card in the Journey, so the two never disagree. */
+/** The four lines alone (+ uses), as a `<dl>` — shared by the panel card,
+ *  the practice copy's card in the Journey and the walkthrough card, so the
+ *  three never disagree.
+ *
+ *  PLAINWORDS P2b — a step with an Example (`eg`) draws the field card's
+ *  amber box right after "It affects". A `<dl>` may only hold term / detail
+ *  groups, so the list closes before the box and "Press" opens a second one
+ *  after it. No example ⇒ exactly the markup it always had. */
 export function linesHTML(view, ui) {
     const v = view || {};
     const uses = (v.uses || []).length
         ? `<div class="lrn-lp-uses">${v.uses.map((u) => `<span class="lrn-fc-chip use">${esc(ui.text(u))}</span>`).join("")}</div>`
         : "";
-    return `<dl class="lrn-lp-lines">${[
+    const head = [
         line("look", v.look, ui),
         line("means", v.means, Object.assign({}, ui, { legacy: v.legacy })),
         line("affects", v.affects, ui, uses),
-        line("press", v.press, ui),
-    ].join("")}</dl>`;
+    ].join("");
+    const press = line("press", v.press, ui);
+    const eg = v.eg ? egHTML(ui.text(v.eg), "lrn-lp-eg") : "";
+    if (!eg) {
+        return `<dl class="lrn-lp-lines">${head}${press}</dl>`;
+    }
+    return `<dl class="lrn-lp-lines">${head}</dl>${eg}${press ? `<dl class="lrn-lp-lines lrn-lp-after">${press}</dl>` : ""}`;
 }
 
 /** LEARNREV P5b — the reference a step's thumbs send through the field

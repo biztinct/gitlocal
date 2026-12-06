@@ -67,3 +67,5 @@ from . import test_payaicalm_p2
 from . import test_plainwords_p1
 # PLAINWORDS P1b — every field reachable at its label; "?" is PayAI's again.
 from . import test_plainwords_p1b
+# PLAINWORDS P2b — Examples in lessons and answers; the first tone-B rewrites.
+from . import test_plainwords_p2b

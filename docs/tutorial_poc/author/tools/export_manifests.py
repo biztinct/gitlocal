@@ -223,6 +223,10 @@ def export(repo=REPO):
                 'used_by': [u.get('label') or {} for u in f.get('used_by') or ()],
                 'if_changed': f.get('if_changed') or None,
                 'anchor': f.get('anchor') or '',
+                # PLAINWORDS P2b — a field step speaks the field's tone-B text:
+                # its plain words (first paragraph) and its worked example.
+                'plain': f.get('plain') or None,
+                'example': f.get('example') or None,
             }
         out[key] = {'module': man['_module'], 'model': model or '', 'fields': fields,
                     'checks': dict(man.get('checks') or {})}

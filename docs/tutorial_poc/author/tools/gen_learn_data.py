@@ -472,6 +472,19 @@ class Bi:
         """A LIST of prose leaves — a debrief, a mistakes list."""
         return [self.p('%s[%d]' % (where, i), v) for i, v in enumerate(values or [])]
 
+    def eg(self, where, value):
+        """PLAINWORDS P2b — an Example (`eg`): the ONE prose leaf that may
+        ship with English only. It is written in English first and translated
+        later (docs/handovers/plainwords/tools/export_for_translation.py), so
+        a missing Vietnamese is shipped as '' — the player falls back to the
+        English (runtime `tx`, server `_one`) — and is never counted as
+        untranslated. Empty English is refused by `english_only_problems`."""
+        en = (value or {}).get('en') if isinstance(value, dict) else ''
+        if not (en or '').strip():
+            return ''
+        self.leaves += 1
+        return {'en': en, 'vi': ((value or {}).get('vi') or '').strip()}
+
 
 class Xml:
     def __init__(self, title, note=None):
@@ -679,8 +692,10 @@ def _step_gates(sw, step):
 STEP_LINES = ('look', 'means', 'affects', 'press')
 #: The countries a step may speak to, and the one it falls back to.
 VARIANT_KEYS = ('VN', 'ID', 'IN', 'SG', 'generic')
-VARIANT_FIELDS = ('look', 'means', 'affects', 'press', 'tip')
+VARIANT_FIELDS = ('look', 'means', 'affects', 'press', 'tip', 'eg')
 FIELD_USES = 3
+#: PLAINWORDS P2b — the Example line: drawn after "It affects" as the amber box.
+EG_KEY = 'eg'
 
 
 def _product_anchors():
@@ -717,9 +732,25 @@ def _first(text):
     return hit.group(0) if hit else t
 
 
+def first_paragraph(text):
+    """The first paragraph of a plain text (paragraphs part on a blank
+    line), its whitespace folded — the WHOLE paragraph, not its first
+    sentence (PLAINWORDS P2b S2)."""
+    for para in re.split(r'\n\s*\n', str(text or '')):
+        para = ' '.join(para.split())
+        if para:
+            return para
+    return ''
+
+
 def fill_field_steps(data, manifests):
-    """Write `means` / `affects` / `uses` onto every field step, in place,
-    BEFORE the language gate runs, so the gate measures what ships."""
+    """Write `means` / `affects` / `uses` (and `eg`) onto every field step,
+    in place, BEFORE the language gate runs, so the gate measures what ships.
+
+    PLAINWORDS P2b S2: a field with `plain` words speaks them — "It means" is
+    the FIRST PARAGRAPH of `plain` and the Example is the field's `example`.
+    A field without them keeps the LEARNREV P4 line (first sentence of
+    help / how / filled_by)."""
     problems = []
 
     def fill(where, holder):
@@ -732,17 +763,26 @@ def fill_field_steps(data, manifests):
             problems.append('%s: field %r is not a field of any screen manifest '
                             '(want "<screen>.<field key>")' % (where, ref))
             return
-        for line in ('means', 'affects', 'uses'):
+        for line in ('means', 'affects', 'uses', EG_KEY):
             if holder.get(line):
                 problems.append('%s: a field step does not author %r — it comes '
                                 'from the field (%s)' % (where, line, ref))
-        src = f.get('help') if (f.get('help') or {}).get('en') else (
-            f.get('how') or f.get('filled_by'))
-        if not src or not src.get('en'):
-            problems.append('%s: %s has no help, how or filled_by to say what '
-                            'it means' % (where, ref))
-            return
-        holder['means'] = {'en': _first(src.get('en')), 'vi': _first(src.get('vi'))}
+        plain = f.get('plain') or {}
+        if (plain.get('en') or '').strip():
+            holder['means'] = {'en': first_paragraph(plain.get('en')),
+                               'vi': first_paragraph(plain.get('vi'))}
+            example = f.get('example') or {}
+            if (example.get('en') or '').strip():
+                holder[EG_KEY] = {'en': ' '.join(example['en'].split()),
+                                  'vi': ' '.join((example.get('vi') or '').split())}
+        else:
+            src = f.get('help') if (f.get('help') or {}).get('en') else (
+                f.get('how') or f.get('filled_by'))
+            if not src or not src.get('en'):
+                problems.append('%s: %s has no help, how or filled_by to say what '
+                                'it means' % (where, ref))
+                return
+            holder['means'] = {'en': _first(src.get('en')), 'vi': _first(src.get('vi'))}
         uses = [u for u in f.get('used_by') or () if u.get('en')][:FIELD_USES]
         if uses:
             holder['uses'] = [{'en': u['en'], 'vi': u.get('vi') or ''} for u in uses]
@@ -810,6 +850,10 @@ def _lines_node(bi, sw, holder):
     for line in STEP_LINES:
         if en_of(holder.get(line)):
             out[line] = bi.p('%s %s' % (sw, line), holder[line])
+    if holder.get(EG_KEY):
+        eg = bi.eg('%s eg' % sw, holder[EG_KEY])
+        if eg:
+            out[EG_KEY] = eg
     if holder.get('uses'):
         out['uses'] = [bi.p('%s uses %d' % (sw, j), u)
                        for j, u in enumerate(holder['uses'])]
@@ -817,10 +861,61 @@ def _lines_node(bi, sw, holder):
         out['field'] = holder['field']
     if holder.get('variants'):
         out['variants'] = {
-            k: {f: bi.p('%s variant %s %s' % (sw, k, f), v[f])
-                for f in VARIANT_FIELDS if en_of((v or {}).get(f))}
+            k: {f: (bi.eg if f == EG_KEY else bi.p)('%s variant %s %s' % (sw, k, f), v[f])
+                for f in VARIANT_FIELDS if _en_text((v or {}).get(f))}
             for k, v in sorted(holder['variants'].items())}
     return out
+
+
+def _en_text(v):
+    """The English of a pair OR of an English-only `B("…")` (an Example)."""
+    if isinstance(v, dict):
+        return v.get('en') or ''
+    return v if isinstance(v, str) else ''
+
+
+def english_only_problems(data):
+    """PLAINWORDS P2b — `B("…")` with ONE argument (English only) is allowed
+    for an Example and nowhere else.
+
+    In the dumped tree it is a dict whose only key is `en` (JSON drops the
+    undefined `vi`). Anywhere but an `eg` step key or an `eg` answer block's
+    `v` it would silently vanish (`en_of` reads it as empty) or reach a
+    Vietnamese reader in English, so it is refused by name. An Example must
+    carry English: an empty one is refused too."""
+    problems = []
+
+    def bad_eg(where, v):
+        if not (_en_text(v) or '').strip():
+            problems.append('%s: an Example needs its English (B("…") is empty)' % where)
+
+    def walk(node, path, eg_ok):
+        if isinstance(node, dict):
+            if set(node) == {'en'}:
+                if not eg_ok:
+                    problems.append('%s: English only — B("…") with one argument is '
+                                    'allowed for an Example (eg) only; give the '
+                                    'Vietnamese too' % path)
+                return
+            is_eg_block = node.get('k') == EG_KEY
+            for k, v in node.items():
+                here = '%s.%s' % (path, k)
+                if (k == EG_KEY or (is_eg_block and k == 'v')) and isinstance(v, dict):
+                    bad_eg(here, v)
+                    walk(v, here, True)
+                else:
+                    walk(v, here, False)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, '%s[%d]' % (path, i), False)
+
+    for key in ('lessons', 'scenarios', 'qa'):
+        walk(data.get(key), key, False)
+    # Everywhere else the content plane has no Example at all.
+    for key, node in data.items():
+        if key not in ('lessons', 'scenarios', 'qa'):
+            walk(node, key, False)
+    return problems
 
 
 def content_lesson(lkey, lesson, data, bi, product=None, problems=None):
@@ -1182,6 +1277,10 @@ def content_intents(data, bi, live, scenarios=None):
                     'capability': capability,
                     'kind': kind,
                     'body': ('' if kind == 'steps' or b.get('v') is None
+                             # PLAINWORDS P2b S3 — the Example block may ship
+                             # English only until it is translated.
+                             else bi.eg('%s block %d body' % (where, seq), b['v'])
+                             if kind == EG_KEY
                              else bi.p('%s block %d body' % (where, seq), b['v'])),
                     'live_fallback': bi.p('%s block %d live_fallback' % (where, seq),
                                           fallback),
@@ -1961,6 +2060,15 @@ def main():
     args = ap.parse_args()
 
     data = dump()
+
+    # PLAINWORDS P2b — English-only text is an Example's privilege.
+    eg_problems = english_only_problems(data)
+    if eg_problems:
+        print('ENGLISH ONLY: %d problem(s). Only an Example (eg) may wait for its '
+              'Vietnamese.' % len(eg_problems))
+        for p in eg_problems:
+            print('  %s' % p)
+        return 12
 
     # LEARNREV P4 — field steps take their "It means" / "It affects" from the
     # screen manifests, and they do it BEFORE the language gate, so the gate
