@@ -272,8 +272,8 @@ async function t3() {
         setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     });
     const $ = page();
-    const hA = doc.createElement("label"); hA.className = "lrn-hl"; hA.setAttribute("data-lrn-hl", "a");
-    const hB = doc.createElement("label"); hB.className = "lrn-hl"; hB.setAttribute("data-lrn-hl", "b");
+    const hA = doc.createElement("label"); hA.className = "lrn-fhl"; hA.setAttribute("data-lrn-fhl", "a");
+    const hB = doc.createElement("label"); hB.className = "lrn-fhl"; hB.setAttribute("data-lrn-fhl", "b");
     const card = doc.createElement("div"); card.className = "lrn-fieldcard";
     const inner = doc.createElement("p"); card.appendChild(inner);
     for (const el of [hA, hB, card]) { doc.body.appendChild(el); }
@@ -338,15 +338,16 @@ async function t3() {
     console.log("T3 hover on the page (real listeners, real timers)");
     page();
     startLayer();
-    const net = doc.querySelector('[data-lrn-hl="net"]');
-    check(net && net.classList.contains("lrn-hl") && net.querySelector(".lrn-i"), "the header is marked and keeps its (i)");
+    const net = doc.querySelector('[data-lrn-fhl="net"]');
+    check(net && net.classList.contains("lrn-fhl") && net.querySelector(".lrn-i"), "the header is marked and keeps its (i)");
     doc.activeElement = doc.body;
+    doc.fire("mousemove", net);
     doc.fire("mouseover", net);
     await sleep(360);
     check(info.fieldCardOpen() && info.cardState().key === "net" && info.cardState().via === "hover"
           && opened[0][1] === "hover", "resting on Net pay opens its card", JSON.stringify(opened));
     check(doc.activeElement === doc.body, "hover never moves focus");
-    check(net.classList.contains("lrn-hl-on"), "the label of the open card is highlighted");
+    check(net.classList.contains("lrn-fhl-on"), "the label of the open card is highlighted");
     const cardEl = doc.querySelector(".lrn-fieldcard");
     check(cardEl.innerHTML.includes("The money staff really receive.") && cardEl.innerHTML.includes(E("fhExample")),
           "… with its meaning and its example");
@@ -355,18 +356,35 @@ async function t3() {
     check(info.fieldCardOpen(), "into the card: still open");
     doc.fire("mouseout", cardEl, { relatedTarget: doc.body });
     await sleep(360);
-    check(!info.fieldCardOpen() && !net.classList.contains("lrn-hl-on"), "left both: closed, the highlight gone");
+    check(!info.fieldCardOpen() && !net.classList.contains("lrn-fhl-on"), "left both: closed, the highlight gone");
     BLOCKED = true;
+    doc.fire("mousemove", net);
     doc.fire("mouseover", net);
     await sleep(360);
     check(!info.fieldCardOpen(), "a lesson in front: hover does not open");
     BLOCKED = false;
+    await sleep(300);
+    doc.fire("mouseover", net);
+    await sleep(360);
+    check(!info.fieldCardOpen(), "a label sliding under a still pointer (no mousemove) opens nothing (walk W4)");
+    doc.fire("mouseout", net, { relatedTarget: doc.body });
+    await sleep(300);
+    doc.fire("mouseover", net);
+    doc.fire("mousemove", net);
+    await sleep(360);
+    check(info.fieldCardOpen() && info.cardState().key === "net",
+          "a one-step arrival (mouseover, then the move that made it) still opens");
+    info.closeFieldCard(false);
+    BLOCKED = true;
+    BLOCKED = false;
     HOVERLESS = true;
+    doc.fire("mousemove", net);
     doc.fire("mouseover", net);
     await sleep(360);
     check(!info.fieldCardOpen(), "touch-only: no hover logic");
     HOVERLESS = false;
     // Click on the (i) of a hover-opened card keeps it open (and toggles after).
+    doc.fire("mousemove", net);
     doc.fire("mouseover", net);
     await sleep(360);
     const iBtn = net.querySelector(".lrn-i");
@@ -475,7 +493,7 @@ async function t5() {
           "a choice inside a radiogroup: the line goes under the group");
     info.removeLine();
     layer.stop();
-    check(!doc.querySelector(".lrn-hl") && !doc.querySelector(".lrn-i"), "the layer stopped: no mark and no (i) left");
+    check(!doc.querySelector(".lrn-fhl") && !doc.querySelector(".lrn-i"), "the layer stopped: no mark and no (i) left");
 }
 
 // =================================================================== T6
@@ -503,7 +521,7 @@ function t6() {
     check(!info.canFill(Object.assign({}, FROM, { fill: "zz" }), sel) && info.canFill(Object.assign({}, FROM, { fill: "a" }), sel),
           "a select: only a value it has");
     // The card offers it, and the press sets the box through its own events.
-    const iBtn = doc.querySelector('[data-lrn-hl="date_from"] .lrn-i');
+    const iBtn = doc.querySelector('[data-lrn-fhl="date_from"] .lrn-i');
     doc.fire("click", iBtn);
     const cardEl = doc.querySelector(".lrn-fieldcard");
     const fill = cardEl.querySelector('[data-fc="fill"]');
@@ -520,7 +538,7 @@ function t6() {
     check(!cardEl.querySelector('[data-fc="fill"]') || df.value === "2026-12-01", "after filling, the card is drawn again");
     info.closeFieldCard(false);
     // Batch name: no fill value in the manifest → never offered.
-    doc.fire("click", doc.querySelector('[data-lrn-hl="batch_name"] .lrn-i'));
+    doc.fire("click", doc.querySelector('[data-lrn-fhl="batch_name"] .lrn-i'));
     check(!doc.querySelector(".lrn-fieldcard").querySelector('[data-fc="fill"]'), "Batch name (no fill): no button");
     info.closeFieldCard(false);
     layer.stop();
@@ -542,7 +560,7 @@ function t7() {
     const $ = page();
     startLayer();
     window.innerWidth = 1440;
-    doc.fire("click", doc.querySelector('[data-lrn-hl="date_from"] .lrn-i'));
+    doc.fire("click", doc.querySelector('[data-lrn-fhl="date_from"] .lrn-i'));
     const cardEl = doc.querySelector(".lrn-fieldcard");
     doc.fire("click", cardEl.querySelector('[data-fc="pin"]'));
     check(info.cardPinned() && cardEl.classList.contains("lrn-fc-docked") && doc.body.classList.contains("lrn-help-docked"),
@@ -552,7 +570,7 @@ function t7() {
     check(nav && cardEl.querySelector('[data-fc="prev"]') && cardEl.querySelector('[data-fc="next"]'),
           "docked: Previous field / Next field");
     doc.fire("click", cardEl.querySelector('[data-fc="next"]'));
-    check(info.cardState().key === "date_to" && info.cardPinned() && doc.querySelector('[data-lrn-hl="date_to"]').classList.contains("lrn-hl-on"),
+    check(info.cardState().key === "date_to" && info.cardPinned() && doc.querySelector('[data-lrn-fhl="date_to"]').classList.contains("lrn-fhl-on"),
           "Next field: the To card, still pinned, To highlighted on the page");
     doc.fire("click", doc.getElementById("th1"));
     check(info.fieldCardOpen(), "pinned: an outside click does not close it");
@@ -576,7 +594,7 @@ function t7() {
     const esc = doc.fire("keydown", doc.body, { key: "Escape" });
     check(!info.fieldCardOpen() && !info.cardPinned() && esc.immediateStopped, "Escape releases the pin and closes, first rung");
     // The pin pressed again releases it.
-    doc.fire("click", doc.querySelector('[data-lrn-hl="date_from"] .lrn-i'));
+    doc.fire("click", doc.querySelector('[data-lrn-fhl="date_from"] .lrn-i'));
     doc.fire("click", cardEl.querySelector('[data-fc="pin"]'));
     doc.fire("click", cardEl.querySelector('[data-fc="pin"]'));
     check(info.fieldCardOpen() && !info.cardPinned() && !cardEl.classList.contains("lrn-fc-docked"),
@@ -631,7 +649,7 @@ async function t7b() {
     host.menu.open = true;
     check(String(host.menuHTML).includes(E("fhHideAll")), "… and it then reads Hide field help");
     // A screen change: the pin, the line and the light go.
-    doc.fire("click", doc.querySelector('[data-lrn-hl="date_from"] .lrn-i'));
+    doc.fire("click", doc.querySelector('[data-lrn-fhl="date_from"] .lrn-i'));
     doc.fire("click", doc.querySelector('.lrn-fieldcard [data-fc="pin"]'));
     const df = doc.getElementById("df");
     df.focus();
@@ -671,6 +689,11 @@ function t9() {
     const c = info.placeCard({ anchor: low, control: { left: 100, top: 722, right: 300, bottom: 756, width: 200, height: 34 },
                                card: { h: 300 }, view });
     check(c.side === "above" && c.top === 392, "no room below: above the label", JSON.stringify(c));
+    // Neither below nor above fits: beside the label AND its box, never on the box.
+    const midH = { left: 400, top: 380, right: 480, bottom: 398, width: 80, height: 18 };
+    const midC = { left: 400, top: 402, right: 760, bottom: 436, width: 360, height: 34 };
+    const f = info.placeCard({ anchor: midH, control: midC, card: { h: 600 }, view });
+    check(f.side === "beside" && f.left >= 760 + 12, "no room below or above: beside, clear of the box", JSON.stringify(f));
     const right = { left: 1200, top: 150, right: 1240, bottom: 168, width: 40, height: 18 };
     const d = info.placeCard({ anchor: right, card: { h: 300 }, view, dock: 420 });
     check(d.left + d.width <= 1440 - 420 - 12, "PayAI docked (420 px): never under it", JSON.stringify(d));

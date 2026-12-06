@@ -769,7 +769,7 @@
 /* PLAINWORDS P1 (S4) — a label that has help: a faint dotted underline and
    the help cursor; its (i) stays, quieter, at full strength on hover / focus,
    on a touch screen and while "Show all help" is on. */
-.lrn-hl {
+.lrn-fhl {
     text-decoration: underline dotted #A9A4C8;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
@@ -778,24 +778,27 @@
     transition: background-color .16s, color .16s, box-shadow .16s;
 
     > .lrn-i { opacity: .55; }
-    &:hover > .lrn-i, > .lrn-i:focus-visible, &.lrn-hl-on > .lrn-i { opacity: 1; }
-    &:hover, &.lrn-hl-on { color: #43378A; text-decoration-color: #5A4BB0; }
+    &:hover > .lrn-i, > .lrn-i:focus-visible, &.lrn-fhl-on > .lrn-i { opacity: 1; }
+    &:hover, &.lrn-fhl-on { color: #43378A; text-decoration-color: #5A4BB0; }
 }
 @media (hover: none) {
-    .lrn-hl > .lrn-i { opacity: 1; }
+    .lrn-fhl > .lrn-i { opacity: 1; }
 }
 // "Show all help" (the ? key, PayAI's More menu): a tinted pill behind every
 // label with help. A box-shadow, not padding: nothing on the page moves.
-body.lrn-help-all .lrn-hl {
+body.lrn-help-all .lrn-fhl {
     background-color: #EEEBFA;
     box-shadow: 0 0 0 3px #EEEBFA;
     color: #43378A;
 
     > .lrn-i { opacity: 1; border-color: #5A4BB0; }
 }
+// A block-level label (a form's) is a pill too, not a full-width bar. Never a
+// table header: its width belongs to the table.
+body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-content; }
 // "Show me" without a walkthrough: one ring, once.
-.lrn-hl.lrn-hl-pulse { animation: lrn-hl-pulse 1.6s ease; }
-@keyframes lrn-hl-pulse {
+.lrn-fhl.lrn-fhl-pulse { animation: lrn-fhl-pulse 1.6s ease; }
+@keyframes lrn-fhl-pulse {
     0%, 100% { box-shadow: 0 0 0 0 transparent; }
     30%, 70% { box-shadow: 0 0 0 3px #5A4BB0; }
 }
@@ -846,7 +849,9 @@ body.lrn-help-all .lrn-hl {
         &:not(.has-pb-sidebar) .o_action_manager {
             padding-right: 360px;
         }
-        .lrn-fab { display: none; }
+        // PayAI's button stays reachable: it moves left of the panel (walk
+        // W3 — hiding it left no way to open PayAI while help was docked).
+        .lrn-fab { right: 384px; }
     }
     .lrn-fieldcard.lrn-fc-docked {
         top: var(--lrn-dock-top, 0px);
@@ -939,32 +944,35 @@ body.lrn-help-all .lrn-hl {
     color: #5A4BB0;
 }
 .lrn-fieldcard p, .lrn-gfcard p { margin: 0; }
-// The tabs: segmented, the open one underlined in the primary colour.
+// The tabs: soft segmented pills, the open one raised. They wrap to a second
+// line rather than clip: three English labels need ~390 px and the card has
+// ~340 (walk W1), and the Vietnamese ones are longer still.
 .lrn-fc-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
-    margin: 12px 0 8px;
-    border-bottom: 1px solid #E4E1F2;
-    overflow-x: auto;
-    scrollbar-width: none;
+    margin: 12px 0 10px;
+    padding: 3px;
+    border-radius: 12px;
+    background: #F5F4FA;
 }
 .lrn-fc-tab {
-    flex: 0 0 auto;
-    margin: 0 0 -1px;
-    padding: 6px 9px;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 5px 10px;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-radius: 9px;
     background: transparent;
     font: inherit;
     font-size: 12.5px;
     font-weight: 600;
-    white-space: nowrap;
+    line-height: 1.35;
     color: #5F5B78;
     cursor: pointer;
 
     &:hover { color: #43378A; }
-    &.on { color: #43378A; border-bottom-color: #5A4BB0; }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: -2px; border-radius: 6px 6px 0 0; }
+    &.on { background: #fff; color: #43378A; box-shadow: 0 1px 2px rgba(40, 30, 90, .12); }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 1px; }
 }
 .lrn-fc-pane, .lrn-fc-one {
     font-size: 13px;
@@ -1147,8 +1155,8 @@ body.lrn-help-all .lrn-hl {
 
 @media (prefers-reduced-motion: reduce) {
     .lrn-gcard, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip, .lrn-dplace { animation: none; }
-    .lrn-egline, .lrn-fh-toast, .lrn-hl.lrn-hl-pulse, .lrn-fieldcard.lrn-fc-docked.in { animation: none; }
-    .lrn-hl { transition: none; }
+    .lrn-egline, .lrn-fh-toast, .lrn-fhl.lrn-fhl-pulse, .lrn-fieldcard.lrn-fc-docked.in { animation: none; }
+    .lrn-fhl { transition: none; }
     .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gpill, .lrn-big, .lrn-ochip, .lrn-gmore summary .lrn-ic { transition: none; }
     .lrn-big:hover { transform: none; }
     body.lrn-docked .lrn-drawer { animation: none; }

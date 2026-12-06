@@ -11,7 +11,7 @@
    element (`[data-coach="…"]`), then the first header inside it whose words
    are the card's column (or, for a heading written just above its anchor,
    the heading right before it), append one small button and mark the header
-   `.lrn-hl` (dotted underline, `cursor: help`). Idempotent, and re-run after
+   `.lrn-fhl` (dotted underline, `cursor: help`). Idempotent, and re-run after
    the screen redraws — OWL replaces a table's header when its rows reload.
 
    THE CARD is one element on `document.body`. It opens on:
@@ -231,18 +231,24 @@ export function placeCard({ anchor, control = null, card = {}, view, dock = 0 })
     let top;
     let side = "below";
     const below = control || anchor;
+    // Beside: clear the label AND its box, so the box stays in view.
+    const by = control ? {
+        left: Math.min(anchor.left, control.left), right: Math.max(anchor.right, control.right),
+        top: Math.min(anchor.top, control.top), bottom: Math.max(anchor.bottom, control.bottom),
+    } : anchor;
+    by.height = by.bottom - by.top;
     if (vh - below.bottom > h + 16) {
         top = below.bottom + 8;
     } else if (anchor.top > h + 16) {
         top = anchor.top - h - 8;
         side = "above";
-    } else if (anchor.right + 12 + w < right) {
-        left = anchor.right + 12;
-        top = anchor.top + anchor.height / 2 - h / 2;
+    } else if (by.right + 12 + w < right) {
+        left = by.right + 12;
+        top = by.top + by.height / 2 - h / 2;
         side = "beside";
-    } else if (anchor.left - 12 - w > EDGE) {
-        left = anchor.left - 12 - w;
-        top = anchor.top + anchor.height / 2 - h / 2;
+    } else if (by.left - 12 - w > EDGE) {
+        left = by.left - 12 - w;
+        top = by.top + by.height / 2 - h / 2;
         side = "beside";
     } else {
         top = below.bottom + 8;
@@ -262,7 +268,7 @@ export function helpDockMode({ width, payaiDocked, pinned }) {
 
 // ------------------------------------------------------------- hover intent
 const closestOf = (el, sel) => (el && el.closest ? el.closest(sel) : null);
-const HL_SEL = ".lrn-hl[data-lrn-hl]";
+const HL_SEL = ".lrn-fhl[data-lrn-fhl]";
 
 /**
  * The pointer's intent, with injected timers (the test uses fake ones).
@@ -315,7 +321,7 @@ export class HoverIntent {
         if (!h) {
             return;
         }
-        const key = h.getAttribute("data-lrn-hl");
+        const key = h.getAttribute("data-lrn-fhl");
         const st = this.d.state();
         if (st.open && st.key === key) {
             this.cancelClose();
@@ -349,7 +355,7 @@ export class HoverIntent {
         if (related && ((h && h.contains(related)) || (card && card.contains(related)))) {
             return;
         }
-        if (h && this.pending === h.getAttribute("data-lrn-hl")) {
+        if (h && this.pending === h.getAttribute("data-lrn-fhl")) {
             this.cancelOpen();
         }
         const st = this.d.state();
@@ -358,7 +364,7 @@ export class HoverIntent {
         }
         // Into the card, or back onto the open card's own header: stay.
         const into = closestOf(related, HL_SEL);
-        if (closestOf(related, ".lrn-fieldcard") || (into && into.getAttribute("data-lrn-hl") === st.key)) {
+        if (closestOf(related, ".lrn-fieldcard") || (into && into.getAttribute("data-lrn-fhl") === st.key)) {
             return;
         }
         this.cancelClose();
@@ -375,7 +381,7 @@ export class HoverIntent {
 // ---------------------------------------------------------------- the (i)
 /**
  * Lay one (i) per field card that has an anchor and a visible header, and
- * mark the header `.lrn-hl` (PLAINWORDS P1). Returns {added, present,
+ * mark the header `.lrn-fhl` (PLAINWORDS P1). Returns {added, present,
  * missing: [keys with no header on screen]}. `onOpen(key, button)` runs on a
  * press; the press never reaches the header (a sortable column must not sort).
  */
@@ -445,10 +451,10 @@ export function injectInfo(doc, fields, onOpen) {
 
 function markHeader(header, key) {
     if (header.classList) {
-        header.classList.add("lrn-hl");
+        header.classList.add("lrn-fhl");
     }
     if (header.setAttribute) {
-        header.setAttribute("data-lrn-hl", key);
+        header.setAttribute("data-lrn-fhl", key);
     }
 }
 
@@ -460,9 +466,9 @@ export function removeInfo(doc, keep) {
         }
     }
     for (const el of Array.from(doc.querySelectorAll(HL_SEL))) {
-        if (!keep || !keep.includes(el.getAttribute("data-lrn-hl"))) {
-            el.classList.remove("lrn-hl", "lrn-hl-on", "lrn-hl-pulse");
-            el.removeAttribute("data-lrn-hl");
+        if (!keep || !keep.includes(el.getAttribute("data-lrn-fhl"))) {
+            el.classList.remove("lrn-fhl", "lrn-fhl-on", "lrn-fhl-pulse");
+            el.removeAttribute("data-lrn-fhl");
         }
     }
 }
@@ -470,7 +476,7 @@ export function removeInfo(doc, keep) {
 /** The marked header of a field on this page, or null. */
 export function helpHeader(key, doc) {
     const d = doc || document;
-    return key && d.querySelector ? d.querySelector(`.lrn-hl[data-lrn-hl="${key}"]`) : null;
+    return key && d.querySelector ? d.querySelector(`.lrn-fhl[data-lrn-fhl="${key}"]`) : null;
 }
 
 /** Is there any field help on this page? (`?` and the menu item ask.) */
@@ -606,11 +612,11 @@ export function cardPinned() {
 
 function setHighlight(header) {
     if (hlEl && hlEl !== header && hlEl.classList) {
-        hlEl.classList.remove("lrn-hl-on");
+        hlEl.classList.remove("lrn-fhl-on");
     }
     hlEl = header || null;
     if (hlEl && hlEl.classList) {
-        hlEl.classList.add("lrn-hl-on");
+        hlEl.classList.add("lrn-fhl-on");
     }
 }
 
@@ -871,10 +877,10 @@ export function showField(key) {
     if (target.scrollIntoView) {
         target.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
     }
-    header.classList.remove("lrn-hl-pulse");
+    header.classList.remove("lrn-fhl-pulse");
     void header.offsetWidth;
-    header.classList.add("lrn-hl-pulse");
-    setTimeout(() => header.classList.remove("lrn-hl-pulse"), 1700);
+    header.classList.add("lrn-fhl-pulse");
+    setTimeout(() => header.classList.remove("lrn-fhl-pulse"), 1700);
     return true;
 }
 
@@ -1115,6 +1121,28 @@ export function handleKey(ev) {
     }
 }
 
+/* When the pointer last really moved. A label can slide under a pointer that
+   is resting still (the line under a box pushes the form down); the browser
+   then reports a mouseover nobody made. Hover counts only right after a real
+   move (walk W4: focusing the scheme box opened the From card by itself). */
+let lastMove = -Infinity;
+export const MOVE_FRESH_MS = 250;
+
+/* A mouseover with no recent move waits here: the browser sends mouseover
+   BEFORE the mousemove of the same motion, so a real arrival is confirmed by
+   the move that follows on that element; a label that slid under a still
+   pointer never gets one. */
+let heldOver = null;
+
+export function handleMove(ev) {
+    lastMove = Date.now();
+    const held = heldOver;
+    heldOver = null;
+    if (held && ev && ev.target && (held === ev.target || (held.contains && held.contains(ev.target)))) {
+        hover.over(held);
+    }
+}
+
 export function handleOver(ev) {
     if (ev.target.closest && ev.target.closest(".lrn-gloss") && fieldCardOpen() && !pinned) {
         // A glossary card and a field card never show together.
@@ -1124,10 +1152,17 @@ export function handleOver(ev) {
     if (lineEl && lineEl.contains && lineEl.contains(ev.target)) {
         lineHover = true;
     }
+    if (Date.now() - lastMove > MOVE_FRESH_MS) {
+        heldOver = ev.target;
+        return;
+    }
     hover.over(ev.target);
 }
 
 export function handleOut(ev) {
+    if (heldOver && heldOver === ev.target) {
+        heldOver = null;
+    }
     if (lineEl && lineEl.contains && lineEl.contains(ev.target)
             && !(ev.relatedTarget && lineEl.contains(ev.relatedTarget))) {
         lineHover = false;
@@ -1154,7 +1189,7 @@ export function handleFocusIn(ev) {
         }
         return;
     }
-    const key = header.getAttribute("data-lrn-hl");
+    const key = header.getAttribute("data-lrn-fhl");
     const card = layer.card(key);
     const control = controlFor(header);
     noteDefault(control);
@@ -1186,6 +1221,7 @@ function install() {
     installed = true;
     document.addEventListener("click", handleClick, true);
     document.addEventListener("keydown", handleKey, true);
+    document.addEventListener("mousemove", handleMove, { capture: true, passive: true });
     document.addEventListener("mouseover", handleOver, true);
     document.addEventListener("mouseout", handleOut, true);
     document.addEventListener("focusin", handleFocusIn, true);
@@ -1238,5 +1274,6 @@ export function _resetForTest() {
     lineControl = null;
     lineHover = false;
     layer = null;
+    heldOver = null;
     hover.cancel();
 }
