@@ -93,9 +93,11 @@ case('a field step may not author its means',
      any('does not author' in p for p in problems))
 good = data['lessons']['LX']['steps'][0]
 pay_role = MAN['treatment']['fields']['pay_role']
-case('a field step means = the field help, first sentence',
-     good.get('means', {}).get('en') == gen._first(pay_role['help']['en'])
-     and good['means']['vi'] == gen._first(pay_role['help']['vi']))
+# PLAINWORDS P2b S2 — a field with plain words speaks them: "It means" is
+# the first PARAGRAPH of `plain` (was: the first sentence of the help).
+case('a field step means = the field\'s plain words, first paragraph',
+     good.get('means', {}).get('en') == gen.first_paragraph(pay_role['plain']['en'])
+     and good['means']['vi'] == gen.first_paragraph(pay_role['plain']['vi']))
 case('a field step affects = what changing it does',
      good.get('affects') == pay_role['if_changed'])
 case('a field step uses = the first three readers',
