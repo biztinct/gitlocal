@@ -151,6 +151,12 @@ msgid "Navigation"
 msgstr "Điều hướng"
 
 #. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "None built in for %s yet. Press This is right if you handle tax yourselves."
+msgstr "Chưa có sẵn biểu thuế cho %s. Bấm Đã đúng nếu công ty tự xử lý phần thuế."
+
+#. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:439
@@ -271,6 +277,12 @@ msgstr "Bảo hiểm & Thuế"
 #: code:addons/pb_settings/static/src/js/settings_hub.js:126
 msgid "Structures, rules and the employees each one covers."
 msgstr "Cấu trúc, quy tắc và nhân viên mỗi người bao gồm."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Tax tables for your country"
+msgstr "Biểu thuế cho quốc gia của bạn"
 
 #. module: pb_settings
 #. odoo-javascript

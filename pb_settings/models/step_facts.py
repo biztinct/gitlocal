@@ -462,7 +462,18 @@ class PbSettingsStepFacts(models.AbstractModel):
 
     def _fact_statutory(self):
         return [self._maybe(lambda: self._count_row('vietnam.insurance.policy', None, self.env._('Insurance policies'))),
-                self._maybe(lambda: self._count_row('hr.payroll.tax.table', [('state', '=', 'published')], self.env._('Tax tables')))]
+                self._maybe(lambda: self._count_row('hr.payroll.tax.table', [('state', '=', 'published')], self.env._('Tax tables'))),
+                self._maybe(self._fact_statutory_none)]
+
+    def _fact_statutory_none(self):
+        """SF-R17: no built-in tax tables for the company's country on this
+        database — say so, and what "This is right" means there."""
+        country = self.env.company.country_id
+        code = (country.code or '').upper()
+        if not code or self._country_has_tables(self.env['hr.payroll.tax.table'], code):
+            return None
+        line = self.env._("None built in for %s yet. Press This is right if you handle tax yourselves.", country.name)
+        return self._row(self.env._('Tax tables for your country'), line)
 
     # People
     def _fact_jobs(self):

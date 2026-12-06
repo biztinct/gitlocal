@@ -181,6 +181,11 @@ SCREEN_ACTION_TAGS = {
     'treatment': 'pb_mapping_studio',
     'blueprint_rules': 'pb_blueprint',
     'matrix_builder': 'pb_approval_matrix',
+    # SETTINGSFLOW P5 — Settings in First time is the same client action as
+    # Settings in Later on (one page, two modes). Declared AFTER hub_settings
+    # in SCREEN_CTX, so the live page always grounds on hub_settings; this is
+    # the practice copy's second view, detected by its owner's tag.
+    'hub_settings_first': 'pb_settings_hub',
     # LEARN REFRESH step 4 — the wider app. Every Lifecycle board (NAV P2:
     # now People, Hiring and Talent tabs), People › Pay and the Decision Room
     # are hub TABS and ground by their place; the

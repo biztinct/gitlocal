@@ -20,3 +20,5 @@ from . import test_location_headcount
 from . import test_one_session
 # PLAINWORDS P2b — PayAI answers typed questions in the plain style.
 from . import test_plainwords_prompt
+# SETTINGSFLOW P5 — the onboarding prompt knows First time.
+from . import test_settingsflow_p5

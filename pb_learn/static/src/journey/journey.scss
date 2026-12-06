@@ -2247,6 +2247,128 @@ body.lrn-spot-docked .lrn-screen { padding-bottom: 55vh; }
     .lrn-zlane, .lrn-zrule.added { animation: none; }
 }
 
+/* SETTINGSFLOW P5 — the guided Settings page (Later on and First time), on
+   the guided setup's three columns (.lrn-zbp). Only what that layout lacks.
+   After the block above on purpose: its 900px rule turns .lrn-zbprail into
+   three columns, which a rail with group headings cannot use. */
+.lrn-zsettop {
+    .lrn-seg { margin: 0; flex: 0 0 auto; }
+    .lrn-seg button { white-space: nowrap; }
+    .lrn-seg button[aria-pressed="true"] { background: var(--vuf-surface, #fff); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+}
+.lrn-zbprail.lrn-zsetrail {
+    button.lrn-zrailrow {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 12px;
+        text-align: left;
+        color: inherit;
+        cursor: pointer;
+        &.quiet { cursor: help; }
+        &.cur { background: var(--vuf-info-bg, #E8F0FB); }
+    }
+    .lrn-zsetrow .lrn-wdot { width: 18px; height: 18px; }
+}
+.lrn-zsetgh { margin-top: 8px; }
+.lrn-zsetfind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--vuf-line, #E5E7EB);
+    border-radius: var(--vuf-r-sm, 10px);
+    background: var(--vuf-surface, #fff);
+    font: inherit;
+    font-size: 12px;
+    color: var(--vuf-muted, #6B7280);
+    text-align: left;
+    cursor: help;
+}
+.lrn-zsetmore { justify-self: start; }
+.lrn-zsetq { margin: 4px 0 2px; font-size: 15px; }
+.lrn-zsetnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.lrn-zsetnum {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    &.warn b { color: var(--vuf-warn, #B45309); }
+}
+.lrn-zsetwarn {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    border-radius: var(--vuf-r-sm, 10px);
+    background: var(--vuf-warn-bg, #FDF3E2);
+    color: var(--vuf-warn, #B45309);
+    font-size: 12.5px;
+    .lrn-btn { margin-left: auto; }
+}
+.lrn-zsetwarnline { display: flex; align-items: center; gap: 6px; color: var(--vuf-warn, #B45309); font-size: 12px; }
+.lrn-ztile.lrn-zsettile {
+    flex-wrap: nowrap;
+    background: var(--vuf-surface, #fff);
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    > span { flex: 1 1 auto; min-width: 0; }
+    &.quiet { cursor: help; }
+}
+.lrn-zring {
+    flex: 0 0 auto;
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--vuf-line, #E5E7EB);
+    &.on {
+        border: 0;
+        background: conic-gradient(var(--vuf-ok, #10B981) var(--lrn-zring, 100%), var(--vuf-line, #E5E7EB) 0);
+        -webkit-mask: radial-gradient(circle, transparent 55%, #000 58%);
+        mask: radial-gradient(circle, transparent 55%, #000 58%);
+    }
+}
+.lrn-zsetside { display: grid; gap: 10px; }
+.lrn-zsetmeter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 8px;
+    .lrn-zring { width: 32px; height: 32px; }
+}
+.lrn-zsetcheck {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    font-size: 12px;
+    &.ok > .lrn-ic { color: var(--vuf-ok, #10B981); }
+}
+.lrn-zsetlive { display: grid; gap: 4px; justify-items: start; }
+.lrn-zsetok {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--vuf-ok, #10B981);
+    color: #fff;
+}
+@media (max-width: 900px) {
+    .lrn-zsetnums { grid-template-columns: minmax(0, 1fr); }
+    .lrn-zbprail.lrn-zsetrail { grid-template-columns: minmax(0, 1fr); }
+    .lrn-zsetside { position: static; }
+}
+
 /* =============================================================================
    LEARN REFRESH step 4 — the wider app's replicas (engine/screens.js).
    Prefix `lrn-y*` (checked free across pb_learn, LR16). Same tokens as the

@@ -1723,27 +1723,157 @@ export const SCREENS = {
     },
 
     /* ------------------------------------------------------------ Settings
-       A page of categories, not a row of tabs (pb_settings settings_hub.js),
-       grouped since NAV P2 into the seven rail groups: one titled section
-       per group, its categories as cards. The categories this practice
-       company has replicas for open them; the rest are drawn quiet. */
+       SETTINGSFLOW P5 — the guided main Settings (pb_settings
+       settings_studio.js), in Later on: the switch and the page title on top;
+       the rail on the left (Find a setting, At a glance, then each group's
+       steps in the product's words); At a glance in the middle (its three
+       numbers, the step that needs attention, one tile per menu with its own
+       Settings); the Workspace card on the right. A step or tile the practice
+       company has a replica for opens it; the rest are drawn quiet. */
     hub_settings() {
         const hub = MENU.find((h) => h.key === "settings");
+        const st = PRACTICE.settings;
+        const steps = setSteps(hub);
         const groups = hub.lenses.map((g) => {
-            const cards = (g.cats || []).map((l) => {
-                const card = l.card ? tx(l.card) : tx(l.label);
-                const attr = l.screen ? navAttr(l.screen)
-                    : quietAttr(tx(hub.label) + " › " + tx(g.label) + " › " + tx(l.label));
-                return `<button class="lrn-setcard ${l.screen ? "" : "quiet"}" ${attr}>
-                    <b>${esc(tx(l.label))}</b><span class="lrn-sub2">${esc(card)}</span></button>`;
-            }).join("");
-            return `<h3 class="lrn-setgroup">${esc(tx(g.label))}</h3><div class="lrn-setgrid">${cards}</div>`;
+            const rows = (g.cats || []).map((c) => setRailRow(hub, g, c, "", "")).join("");
+            return `<span class="lrn-zeyebrow lrn-zsetgh">${esc(tx(g.label))}</span>${rows}`;
         }).join("");
+        const working = steps.length - 1;
+        const nums = [[working, B("settings working", "cài đặt đang hoạt động"), ""],
+                      [1, B("need attention", "cần xem"), "warn"],
+                      [st.tiles.length, B("menus with their own Settings", "menu có Cài đặt riêng"), ""]]
+            .map(([n, label, tone]) => `<div class="lrn-panel lrn-zsetnum ${tone}"><b>${esc(N(n))}</b><span class="lrn-sub2">${
+                esc(tx(label))}</span></div>`).join("");
+        const failed = N(st.warn.count) + SP + tx(B("failed this week", "email lỗi trong tuần này"));
+        const tiles = st.tiles.map((t) => {
+            const ring = t.of ? setRing(t.done, t.of) : setRing(1, 1);
+            const words = t.of ? setNeededWords(t.done, t.of) : tx(B("Set up", "Đã thiết lập"));
+            const attr = t.screen ? navAttr(t.screen)
+                : quietAttr(tx(t.name) + " › " + tx(B("Settings", "Cài đặt")));
+            return `<button class="lrn-ztile lrn-zsettile ${t.screen ? "" : "quiet"}" ${attr}>${ring}<span><b>${
+                esc(tx(t.name))}</b><br><span class="lrn-sub2">${esc(words)}</span></span>${ic("chevron-right")}</button>`;
+        }).join("");
+        const summary = N(steps.length) + SP + tx(B("settings", "cài đặt")) + DOT + N(1) + SP + tx(B("need attention", "cần xem"));
         return `
-            <div data-coach="rep-settings">${groups}</div>
-            <p class="lrn-note">${esc(tx(B(
-                "A category with one card opens that card straight away — Formula Engine opens Formula Studio.",
-                "Mục nào chỉ có một thẻ thì mở thẳng thẻ đó — Bộ máy công thức mở Xưởng công thức.")))}</p>`;
+            <div class="lrn-zset" data-coach="rep-settings">
+                ${setTop(false)}
+                <div class="lrn-zbp">
+                    <nav class="lrn-zbprail lrn-zsetrail">
+                        ${setFind()}
+                        <button class="lrn-zrailrow cur"><span class="lrn-wdot">${ic("eye")}</span><span><b>${
+                            esc(tx(B("At a glance", "Tổng quan")))}</b></span></button>
+                        ${groups}
+                    </nav>
+                    <div class="lrn-zbpmain">
+                        <div class="lrn-zeyebrow">${esc(tx(B("At a glance", "Tổng quan")))}</div>
+                        <h3 class="lrn-zsetq">${esc(tx(B("What needs you, and where is everything?", "Điều gì cần bạn, và mọi thứ nằm ở đâu?")))}</h3>
+                        <p class="lrn-note">${esc(tx(B("Workspace settings here; each area keeps its own.", "Cài đặt chung ở đây; mỗi khu vực có cài đặt riêng.")))}</p>
+                        <div class="lrn-zsetnums">${nums}</div>
+                        <div class="lrn-zsetwarn">${ic("alert-triangle")}<span><b>${esc(tx(st.warn.step))}</b>:${SP}${esc(failed)}</span>
+                            <button class="lrn-btn sm quiet" ${quietAttr(tx(hub.label) + " › " + tx(B("System", "Hệ thống")) + " › " + tx(st.warn.step))}>${
+                                esc(tx(B("Fix it", "Sửa ngay")))}</button></div>
+                        <div class="lrn-zeyebrow">${esc(tx(B("Each menu's own Settings", "Cài đặt riêng của từng menu")))}</div>
+                        <div class="lrn-ztiles">${tiles}</div>
+                    </div>
+                    <aside class="lrn-panel lrn-zpay">
+                        <div class="lrn-zeyebrow">${esc(tx(B("Workspace", "Không gian làm việc")))}</div>
+                        <b>Hoa Sen Retail Co.</b>
+                        <span class="lrn-sub2">${esc(summary)}</span>
+                        <span class="lrn-zsetwarnline">${ic("alert-triangle")}${esc(tx(st.warn.step))}</span>
+                    </aside>
+                </div>
+            </div>`;
+    },
+
+    /* ------------------------------------------- Settings · First time
+       SETTINGSFLOW P5 — the mode a new company opens in (P4, ledger
+       SF-R14): the meter "n of m needed done" beside the switch; the rail's
+       three groups (Needed first, Ready with defaults folded behind "Show 16
+       more", Finish); the step that is still needed in the middle, with
+       This is right (it has no data rule) and "Next: …" in its footer. The
+       product shows Check and go live as the rail's last step and its done
+       card after Go live; a replica screen has no state behind it, so the
+       side column draws both at once and says which is which: Go live grey
+       with its reason, and the card it ends on, under "After Go live".
+       Nothing here saves anything. */
+    hub_settings_first() {
+        const hub = MENU.find((h) => h.key === "settings");
+        const f = PRACTICE.settings.first;
+        const steps = setSteps(hub);
+        const needed = steps.filter((x) => x.c.needed);
+        const isDone = (x) => f.done.includes(x.c.key);
+        const done = needed.filter(isDone).length;
+        const rest = steps.length - needed.length;
+        const open = needed.find((x) => x.c.key === f.open);
+        const next = needed[needed.indexOf(open) + 1];
+        const rows = needed.map((x) => setRailRow(hub, x.g, x.c,
+            x === open ? "cur" : isDone(x) ? "done" : "",
+            isDone(x) ? B("Done", "Xong") : B("Needed first", "Cần làm trước"))).join("");
+        const sideRows = needed.map((x) => `<div class="lrn-zsetcheck ${isDone(x) ? "ok" : ""}">${
+            isDone(x) ? ic("check-circle") : RING_EMPTY}<span>${esc(tx(x.c.label))}</span><span class="lrn-chip ${
+            isDone(x) ? "ok" : "warn"}">${esc(tx(isDone(x) ? B("Done", "Xong") : B("To do", "Cần làm")))}</span></div>`).join("");
+        const missing = needed.filter((x) => !isDone(x)).map((x) => tx(x.c.label)).join(", ");
+        const openCard = tx(B("Open", "Mở")) + SP + tx(open.c.card || open.c.label);
+        return `
+            <div class="lrn-zset" data-coach="rep-settings">
+                ${setTop(true, setNeededWords(done, needed.length))}
+                <div class="lrn-zbp">
+                    <nav class="lrn-zbprail lrn-zsetrail">
+                        <div class="lrn-zsetgroup" data-coach="rep-set-needed">
+                            <span class="lrn-zeyebrow lrn-zsetgh">${esc(tx(B("Needed first", "Cần làm trước")))}${DOT}${
+                                esc(setOf(done, needed.length))}</span>
+                            ${rows}
+                        </div>
+                        <span class="lrn-zeyebrow lrn-zsetgh">${esc(tx(B("Ready with defaults", "Sẵn sàng với mặc định")))}${DOT}${esc(N(rest))}</span>
+                        <button class="lrn-btn sm ghost lrn-zsetmore" data-coach="rep-set-more">${ic("chevron-down")}${
+                            esc(setCount(B("Show {n} more", "Hiện thêm {n}"), rest))}</button>
+                        <span class="lrn-zeyebrow lrn-zsetgh">${esc(tx(B("Finish", "Hoàn tất")))}</span>
+                        <div class="lrn-zrailrow"><span class="lrn-wdot">${ic("check-circle")}</span><span><b>${
+                            esc(tx(B("Check and go live", "Kiểm tra và đi vào hoạt động")))}</b><br><span class="lrn-sub2">${
+                            esc(tx(B("Last step", "Bước cuối")))}</span></span></div>
+                    </nav>
+                    <div class="lrn-zbpmain">
+                        <div class="lrn-zeyebrow">${esc(tx(open.g.label))}</div>
+                        <h3 class="lrn-zsetq">${esc(tx(f.question))}</h3>
+                        <p class="lrn-note">${esc(tx(f.lead))}</p>
+                        <div class="lrn-strip">
+                            <button class="lrn-btn sm pri" ${navAttr(open.c.screen)}>${esc(openCard)}</button>
+                            <button class="lrn-btn sm" data-coach="rep-set-right">${ic("check")}${
+                                esc(tx(B("This is right", "Đã đúng")))}</button>
+                        </div>
+                        <p class="lrn-note">${esc(tx(B("Opens its full screen. Back brings you here.",
+                            "Mở màn hình đầy đủ. Nút Quay lại đưa bạn về đây.")))}</p>
+                        <div class="lrn-zhead lrn-zfoot">
+                            <button class="lrn-btn sm ghost">${esc(tx(B("Back", "Quay lại")))}</button>
+                            <span class="lrn-push"></span>
+                            <button class="lrn-btn sm pri">${esc(tx(B("Next:", "Tiếp:")))}${SP}${esc(tx(next.c.label))}${ic("arrow-right")}</button>
+                        </div>
+                    </div>
+                    <aside class="lrn-zpay lrn-zsetside">
+                        <div class="lrn-panel" data-coach="rep-set-check">
+                            <div class="lrn-zeyebrow">${esc(tx(B("Finish", "Hoàn tất")))}${DOT}${esc(tx(B("Check and go live", "Kiểm tra và đi vào hoạt động")))}</div>
+                            <div class="lrn-zsetmeter">${setRing(done, needed.length)}<span><b>Hoa Sen Retail Co.</b><br><span class="lrn-sub2">${
+                                esc(setNeededWords(done, needed.length))}</span></span></div>
+                            ${sideRows}
+                            <div class="lrn-zsetcheck ok">${ic("check-circle")}<span>${esc(N(rest))}${SP}${
+                                esc(tx(B("more ready with defaults", "mục khác đã sẵn sàng với mặc định")))}</span></div>
+                            <p class="lrn-note">${esc(tx(B("Still needed:", "Vẫn cần:")))}${SP}${esc(missing)}.</p>
+                            <button class="lrn-btn sm pri" disabled="disabled">${esc(tx(B("Go live", "Đi vào hoạt động")))}</button>
+                        </div>
+                        <div class="lrn-panel lrn-zsetlive" data-coach="rep-set-live">
+                            <div class="lrn-zeyebrow">${esc(tx(B("After Go live", "Sau khi đi vào hoạt động")))}</div>
+                            <span class="lrn-zsetok">${ic("check")}</span>
+                            <b>Hoa Sen Retail Co.${SP}${esc(tx(B("is live", "đã đi vào hoạt động")))}</b>
+                            <span class="lrn-sub2">${esc(tx(B("Each area's own settings are next, whenever you are ready.",
+                                "Tiếp theo là cài đặt riêng của từng mảng, khi bạn sẵn sàng.")))}</span>
+                            <div class="lrn-strip">
+                                <button class="lrn-btn sm">${esc(tx(B("See every setting", "Xem mọi cài đặt")))}</button>
+                                <button class="lrn-btn sm pri">${esc(tx(B("Go to Home", "Về Trang chủ")))}</button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>`;
     },
 
     /* -------------------------------------------------- Salary Structures
@@ -4076,6 +4206,84 @@ const ATTR_WF_FIX = 'data-coach="rep-wf-fix"';
 const ATTR_WF_ASIS = 'data-coach="rep-wf-asis"';
 
 
+/* ------------------------------------------------- the Settings page parts
+   SETTINGSFLOW P5. Shared by `hub_settings` (Later on) and
+   `hub_settings_first` (First time). Words are the product's own
+   (pb_settings settings_studio.js / .xml and its vi_VN.po). */
+
+/* The switch. Its other side carries `data-nav`, so a press moves the
+   sandbox to the other mode — and in the new-company walkthrough, pressing
+   First time is the step's own click (rep-set-first). Held as constants for
+   the rjsmin reason ATTR_IMPMATCH gives. */
+const ATTR_SET_FIRST = 'data-coach="rep-set-first" data-nav="hub_settings_first"';
+const ATTR_SET_LATER = 'data-nav="hub_settings"';
+/* A needed step not done yet: the product draws an empty circle. */
+const RING_EMPTY = '<i class="lrn-zring"></i>';
+
+/** Every main Settings step, in rail order: [{g: group, c: step}]. */
+function setSteps(hub) {
+    const out = [];
+    for (const g of hub.lenses) {
+        for (const c of g.cats || []) {
+            out.push({ g, c });
+        }
+    }
+    return out;
+}
+
+/** A sentence with a count in it, in the reader's language ("{n}"). */
+function setCount(pair, n) {
+    return tx(pair).replace("{n}", N(n));
+}
+
+/** "3 of 4" / "3/4", as the product's rail heading writes it. */
+function setOf(done, total) {
+    return tx(B("{d} of {t}", "{d}/{t}")).replace("{d}", N(done)).replace("{t}", N(total));
+}
+
+/** "3 of 4 needed done" — the meter, the side card and a menu tile. */
+function setNeededWords(done, total) {
+    return tx(B("{d} of {t} needed done", "Đã xong {d}/{t} bước cần làm"))
+        .replace("{d}", N(done)).replace("{t}", N(total));
+}
+
+/** The small ring the product draws (GsRing): full when set up. */
+function setRing(done, total) {
+    const pct = total ? Math.round((100 * done) / total) : 100;
+    return `<i class="lrn-zring on" style="--lrn-zring:${pct}%"></i>`;
+}
+
+/** Title, the meter (First time only) and the First time / Later on switch. */
+function setTop(first, meter) {
+    const words = meter ? `<span class="lrn-chip b">${esc(meter)}</span>` : "";
+    return `<div class="lrn-zhead lrn-zsettop">
+        <h3>${ic("settings")}${esc(tx(B("Settings", "Cài đặt")))}</h3>${words}
+        <span class="lrn-push"></span>
+        <div class="lrn-seg" role="group" aria-label="${esc(tx(B("How this page is shown", "Cách trang này hiển thị")))}">
+            <button aria-pressed="${first}" ${first ? "" : ATTR_SET_FIRST}>${esc(tx(B("First time", "Lần đầu")))}</button>
+            <button aria-pressed="${!first}" ${first ? ATTR_SET_LATER : ""}>${esc(tx(B("Later on", "Về sau")))}</button>
+        </div>
+    </div>`;
+}
+
+/** Find a setting: a field in the product; drawn, and quiet, here. */
+function setFind() {
+    const place = tx(B("Settings", "Cài đặt")) + " › " + tx(B("Find a setting", "Tìm một cài đặt"));
+    return `<button class="lrn-zsetfind quiet" ${quietAttr(place)}>${ic("search")}<span>${
+        esc(tx(B("Find a setting", "Tìm một cài đặt")))}</span></button>`;
+}
+
+/** One step on the rail: opens its replica, or says where it lives. */
+function setRailRow(hub, g, c, state, status) {
+    const attr = c.screen ? navAttr(c.screen)
+        : quietAttr(tx(hub.label) + " › " + tx(g.label) + " › " + tx(c.label));
+    const sub = status ? tx(status) : c.card ? tx(c.card) : "";
+    const mark = state === "done" ? ic("check") : state === "cur" ? ic("arrow-right") : "";
+    return `<button class="lrn-zrailrow lrn-zsetrow ${state}${SP}${c.screen ? "" : "quiet"}" ${attr}>
+        <span class="lrn-wdot">${mark}</span><span><b>${esc(tx(c.label))}</b>${
+        sub ? `<br><span class="lrn-sub2">${esc(sub)}</span>` : ""}</span></button>`;
+}
+
 function bpTop(b) {
     return `<div class="lrn-zhead">
         <b>${esc(b.name)}</b><code class="lrn-faint">${esc(b.code)}</code>
@@ -4238,7 +4446,9 @@ export function screenTitle(id) {
     }
     const { hub, lens, cat } = placeOf(id);
     const tab = cat || lens;
-    return tab ? tx(hub.label) + " › " + tx(tab.label) : tx(hub.label);
+    // SETTINGSFLOW P5 — a menu's Settings tab names the step it opened.
+    const step = !cat && lens && lens.step ? " › " + tx(lens.step) : "";
+    return tab ? tx(hub.label) + " › " + tx(tab.label) + step : tx(hub.label);
 }
 
 export function shellHTML(screen, opts) {
@@ -4284,7 +4494,12 @@ export function shellHTML(screen, opts) {
             ? `<div class="lrn-subtabs">${here.lens.sub.map((s) => `<button class="lrn-lens ${
                 s.screen === screen ? "on" : ""}" ${navAttr(s.screen)}>${esc(tx(s.label))}</button>`).join("")}</div>`
             : "";
-        strip = `<div class="lrn-lensbar" role="tablist" data-coach="rep-tabs">${tabs}</div>${subs}`;
+        // SETTINGSFLOW P5 — a menu's Settings tab opens one of its steps:
+        // the crumb says which ("Payroll › Settings › Insurance & Tax").
+        const stepCrumb = here.lens && here.lens.step
+            ? `<div class="lrn-crumb"><span>${esc(tx(here.hub.label))}</span><span>›</span><span>${
+                esc(tx(here.lens.label))}</span><span>›</span><b>${esc(tx(here.lens.step))}</b></div>` : "";
+        strip = `<div class="lrn-lensbar" role="tablist" data-coach="rep-tabs">${tabs}</div>${subs}${stepCrumb}`;
     }
     const note = o.note
         ? `<div class="lrn-shellnote" role="status">${ic("info")}<span>${esc(o.note)}</span></div>` : "";

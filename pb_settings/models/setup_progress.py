@@ -8,7 +8,9 @@ are done, and whether a Settings page has gone live.
     `skipped` = needed steps the reader's page shows but whose rule they may
     not read (First time leaves them out rather than call them "ready").
   * `pb.settings.confirm_step(ref, on=True)` — "This is right" (and its Undo)
-    for a needed-first step that has no data rule.
+    for a needed-first step that has no data rule, or whose rule answers
+    'confirm' right now (SF-R17: Insurance & Tax where the company's country
+    has no published tax tables on this database).
   * `pb.settings.go_live(page, visible=None)` — "Go live" (main) / "Finish"
     (a menu). Refuses while a needed step is not done; for the main page moves
     every administrator whose first screen is Settings to Home.
@@ -154,7 +156,9 @@ class PbSettingsSetupProgress(models.AbstractModel):
             needed.append(ref)
             if state == 'confirm':
                 confirmable.append(ref)
-            if state is True or flags['confirmed'].get(ref):
+            # A "This is right" mark counts only while the step is confirmable:
+            # SF-R17 — once the country's tables exist, the data rule decides.
+            if state is True or (state == 'confirm' and flags['confirmed'].get(ref)):
                 done.append(ref)
         live_key = LIVE_KEY if page == 'main' else '%s.%s' % (LIVE_KEY, page)
         return {'needed': needed, 'done': done, 'confirmable': confirmable, 'skipped': skipped,
@@ -162,7 +166,8 @@ class PbSettingsSetupProgress(models.AbstractModel):
 
     def _rule_state(self, ref):
         """True / False from the step's data rule; 'confirm' for a step with no
-        rule; None when this reader cannot evaluate it (left out)."""
+        rule, or whose rule says the system cannot check it here (SF-R17); None
+        when this reader cannot evaluate it (left out)."""
         if not self._step_here(ref):
             return None
         method = _RULES.get(ref)
@@ -170,7 +175,8 @@ class PbSettingsSetupProgress(models.AbstractModel):
             return 'confirm'
         try:
             with self.env.cr.savepoint():
-                return bool(getattr(self, method)())
+                result = getattr(self, method)()
+            return 'confirm' if result == 'confirm' else bool(result)
         except _SKIP:
             return None
         except Exception:                                   # noqa: BLE001
@@ -236,20 +242,45 @@ class PbSettingsSetupProgress(models.AbstractModel):
             [('company_id', '=', company), ('layout_id', '!=', False)], limit=1))
 
     def _done_statutory(self):
-        """Published tax tables for the company's own country."""
+        """Published tax tables for the company's own country.
+
+        SF-R17 (owner 2026-12-07): when that country has NO published tax
+        table on this database at all — for any company, or the country is not
+        one the tables can name — the system has nothing to check, and the step
+        answers 'confirm': "This is right" says the company handles tax itself.
+        The company's own table is read under the reader's rights (SF-R8: a
+        reader who may not read tax tables is left out, as before); only then
+        is the "any company at all" question asked (`_country_has_tables`)."""
         code = (self.env.company.country_id.code or '').upper()
         if not code:
             return False
-        return bool(self.env['hr.payroll.tax.table'].search_count(
-            [('company_id', '=', self.env.company.id), ('country_code', '=', code),
-             ('state', '=', 'published')], limit=1))
+        Table = self.env['hr.payroll.tax.table']
+        if code in Table._fields['country_code'].get_values(self.env) and Table.search_count(
+                [('company_id', '=', self.env.company.id), ('country_code', '=', code),
+                 ('state', '=', 'published')], limit=1):
+            return True
+        return False if self._country_has_tables(Table, code) else 'confirm'
+
+    def _country_has_tables(self, Table, code):
+        """Any published tax table for `code` on this database, for ANY company
+        (SF-R17). Tax tables carry a company record rule, so a reader would only
+        see their own companies' tables: the question is asked with `sudo()` and
+        answered as a yes/no only — no record or company leaves this method. The
+        reader's own right to read tax tables is checked first (no right, no
+        answer: the step is left out, as SF-R8 has it)."""
+        Table.check_access('read')
+        if code not in Table._fields['country_code'].get_values(self.env):
+            return False
+        return bool(Table.sudo().search_count([('country_code', '=', code), ('state', '=', 'published')], limit=1))
 
     def _done_workforce_setup(self):
-        """The Workforce set-up studio records its own finish: the roster was
-        first published from it. Without that studio, a shift is enough."""
+        """SF-R17 (owner 2026-12-07): done when the Workforce set-up studio
+        recorded its own finish (the roster first published from it,
+        `pb_wfs_live_on`) OR at least one shift exists — a company that built
+        its shifts by hand has set Workforce up too."""
         company = self.env.company
-        if 'pb_wfs_live_on' in company._fields:
-            return bool(company.pb_wfs_live_on)
+        if 'pb_wfs_live_on' in company._fields and company.pb_wfs_live_on:
+            return True
         return bool(self.env['hr.shift.template'].search_count([], limit=1))
 
     def _done_leave_kinds(self):
@@ -290,9 +321,13 @@ class PbSettingsSetupProgress(models.AbstractModel):
     @api.model
     def confirm_step(self, ref, on=True):
         """"This is right" for one needed-first step (`on=False` is its Undo).
-        Only a needed step that has no data rule may be confirmed."""
+        Only a needed step the system cannot check may be confirmed: one with
+        no data rule, or whose rule answers 'confirm' right now (SF-R17)."""
         self._require_system()
-        if not isinstance(ref, str) or ref not in needed_refs() or ref in _RULES:
+        if not isinstance(ref, str) or ref not in needed_refs():
+            raise UserError(self.env._("This step cannot be marked here."))
+        # Undo only takes a mark away, so it is allowed whatever the rule says now.
+        if on and self._rule_state(ref) != 'confirm':
             raise UserError(self.env._("This step cannot be marked here."))
         # The permission is checked above; the flag itself is a system parameter.
         self.env['ir.config_parameter'].sudo().set_param(CONFIRMED_PREFIX + ref, self._stamp() if on else False)

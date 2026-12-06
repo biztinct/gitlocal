@@ -11577,16 +11577,20 @@ const SCREEN_CTX = {
     name: B("Settings", "Cài đặt"),
     hub: {
       tag: "pb_settings_hub", xmlid: "pb_settings.action_pb_settings_hub",
-      /* SETTINGSFLOW P2 — the page is a guided studio: At a glance, then one
-         step per category under the seven group headings. The helper lists
-         what the page publishes (the groups). The category keys below stay
-         because deep links and screen guides still name them (`pb_lens:
-         "formula"`, "Settings › Formula Engine") and the page opens on that
-         category's own step. */
+      /* SETTINGSFLOW P5 — the page publishes its rail GROUPS as its tabs
+         (settings_hub.js `_publishPlace`, SF12): Company, Access, Payroll,
+         HR, Workflows, Connect, System. HR shows only where a menu is not
+         installed (SF-R1). The helper lists only published keys, so "often"
+         names groups (SF17). The category keys below stay because the page
+         still takes them in an opening link (`pb_lens: "formula"` from the
+         Formula Studio guide's path) and opens on that category's own step.
+         Statutory, Salary Structures, Hiring, Announcements and Documents left
+         the main Settings in P1: they are not listed, so no link is offered
+         to a step that is not there. */
       tabs: {
         company: [B("Company", "Công ty"),
-                  B("Your company, Companies & Tenants, and Group.",
-                    "Công ty của bạn, Công ty & Đơn vị thuê bao, và Tập đoàn.")],
+                  B("Your company, AI providers and Group (and Companies & Tenants, for platform administrators).",
+                    "Công ty của bạn, Nhà cung cấp AI và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng).")],
         access: [B("Access", "Truy cập"),
                  B("Access & delegation, Navigation and Vendors: who can open what.",
                    "Quyền truy cập & bàn giao, Điều hướng và Nhà cung cấp: ai được mở những gì.")],
@@ -11597,25 +11601,19 @@ const SCREEN_CTX = {
              B("Usually not shown: each menu has its own Settings page now. A step shows here only when its menu is not installed.",
                "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một bước chỉ hiện ở đây khi menu của nó chưa được cài.")],
         workflows: [B("Workflows", "Phê duyệt"),
-                    B("Approvals: who signs off what, in which order.",
-                      "Phê duyệt: ai phê duyệt việc gì, theo thứ tự nào.")],
+                    B("Approvals (the Approval Matrix) and Workflow Studio: who signs off what, in which order.",
+                      "Phê duyệt (Ma trận phê duyệt) và Workflow Studio: ai phê duyệt việc gì, theo thứ tự nào.")],
         // NAV P2: the rail says CONNECT (INTEGRATIONS is too wide for it);
         // the tooltip and page header say Integrations.
         integrations: [B("Connect", "Kết nối"),
                        B("Integrations and Mapping: connected systems, how their fields map onto your schemes, and what they have sent.",
                          "Tích hợp và Ánh xạ: các hệ thống đã kết nối, cách ánh xạ trường dữ liệu vào chương trình lương, và những gì chúng đã gửi về.")],
         system: [B("System", "Hệ thống"),
-                 B("Guided setup, About Payobook, demo data and what PayAI may do.",
-                   "Thiết lập có hướng dẫn, Về Payobook, dữ liệu mẫu và những gì PayAI được làm.")],
+                 B("Guided setup, Outgoing email, Branding, Form builder, what PayAI may do, demo data and About Payobook.",
+                   "Thiết lập có hướng dẫn, Email gửi đi, Thương hiệu, Trình tạo biểu mẫu, những gì PayAI được làm, dữ liệu mẫu và Về Payobook.")],
         formula: [B("Formula Engine", "Bộ máy công thức"),
                   B("How pay is calculated: configurations, components and test runs.",
                     "Cách tính lương: cấu hình, thành phần lương và các lần chạy thử.")],
-        structures: [B("Salary Structures", "Cấu trúc lương"),
-                     B("The older salary structures, kept so past payslips can still be explained.",
-                       "Các cấu trúc lương thế hệ cũ, được giữ để phiếu lương cũ vẫn giải thích được.")],
-        statutory: [B("Statutory", "Bảo hiểm & Thuế"),
-                    B("Insurance rates, tax tables and family relief.",
-                      "Tỷ lệ bảo hiểm, biểu thuế và giảm trừ gia cảnh.")],
         org: [B("Companies & Tenants", "Công ty & Đơn vị thuê bao"),
               B("The companies this system runs payroll for.",
                 "Các công ty mà hệ thống này tính lương.")],
@@ -11631,16 +11629,6 @@ const SCREEN_CTX = {
         group: [B("Group", "Tập đoàn"),
                 B("Companies that belong together, and the currency they are added up in.",
                   "Các công ty cùng một tập đoàn, và đồng tiền dùng để cộng gộp số liệu.")],
-        hiring: [B("Hiring", "Tuyển dụng"),
-                 B("Hiring set-up: stages, application forms, scorecards, emails and who recruits where.",
-                   "Thiết lập tuyển dụng: giai đoạn, mẫu đơn ứng tuyển, phiếu đánh giá, email và ai tuyển ở đâu.")],
-        announcements: [B("Announcements", "Thông báo"),
-                        B("Settings for company announcements.",
-                          "Cài đặt cho thông báo của công ty.")],
-        // DOCSTUDIO F: the Documents card (pb_doc_studio, HR group).
-        documents: [B("Documents", "Tài liệu"),
-                    B("The wording, languages and look of every letter.",
-                      "Nội dung, ngôn ngữ và giao diện của mọi lá thư.")],
         vendors: [B("Vendors", "Nhà cung cấp"),
                   B("Outside firms and what they are allowed to see.",
                     "Các đơn vị bên ngoài và những gì họ được phép xem.")],
@@ -11652,16 +11640,27 @@ const SCREEN_CTX = {
                       "Nạp hoặc gỡ dữ liệu mẫu để thử nghiệm.")],
       },
       often: [
-        ["formula", B("Change how pay is calculated", "Thay đổi cách tính lương")],
-        ["approvals", B("Decide who signs off what", "Quyết định ai phê duyệt việc gì")],
+        ["payroll", B("Change how pay is calculated", "Thay đổi cách tính lương")],
+        ["workflows", B("Decide who signs off what", "Quyết định ai phê duyệt việc gì")],
         ["access", B("Give someone access", "Cấp quyền cho một người")],
       ],
     },
-    blurb: B("Where Payobook is set up for your company: how pay is calculated, who can do what, and what is connected.",
-             "Nơi Payobook được thiết lập cho công ty bạn: cách tính lương, ai được làm gì, và những hệ thống nào đã kết nối."),
-    next: B("Start at At a glance, or type in Find a setting. Small settings change right on their step, with Undo. Open shows the full screen, and Back brings you here.",
-            "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Cài đặt nhỏ đổi ngay tại bước của nó, có Hoàn tác. Mở để xem toàn màn hình, và Quay lại đưa bạn về đây."),
-    chips: ["whatpage", "whatnext"],
+    blurb: B("Where Payobook is set up for your company: how pay is calculated, who can do what, and what is connected. Each menu keeps its own settings on its Settings tab.",
+             "Nơi Payobook được thiết lập cho công ty bạn: cách tính lương, ai được làm gì, và những hệ thống nào đã kết nối. Mỗi menu giữ cài đặt riêng ở tab Cài đặt của nó."),
+    next: B("A new company starts in First time: answer the few steps marked Needed first, press This is right where nothing can be checked, then Check and go live. After that the page opens in Later on: start at At a glance, or type in Find a setting. The switch at the top moves between the two.",
+            "Một công ty mới bắt đầu ở chế độ Lần đầu: trả lời vài bước ghi Cần làm trước, bấm Đã đúng ở bước không thể tự kiểm tra, rồi Kiểm tra và đi vào hoạt động. Sau đó trang mở ở chế độ Về sau: bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Nút chuyển ở trên cùng đổi qua lại giữa hai chế độ."),
+    chips: ["newcompany", "whatpage", "whatnext"],
+  },
+  /* SETTINGSFLOW P5 — the Settings page in First time (P4): a practice
+     sub-screen of hub_settings. The real page is one action in two modes, so
+     the helper on the live page reads hub_settings; this entry is what the
+     practice copy's First time says about itself. */
+  hub_settings_first: {
+    blurb: B("Settings in First time: the few steps a new company answers first, the rest ready with defaults, then Check and go live.",
+             "Cài đặt ở chế độ Lần đầu: vài bước một công ty mới trả lời trước, phần còn lại đã sẵn sàng với mặc định, rồi Kiểm tra và đi vào hoạt động."),
+    next: B("Work down Needed first. Where nothing can be checked, such as Access & delegation, press This is right. When every needed step is Done, Go live is no longer grey.",
+            "Làm lần lượt các bước Cần làm trước. Ở bước không thể tự kiểm tra, như Quyền truy cập & bàn giao, hãy bấm Đã đúng. Khi mọi bước cần làm đều Xong, nút Đi vào hoạt động hết xám."),
+    chips: ["newcompany", "whatnext"],
   },
   /* LEARN REFRESH step 3 — Mapping is not a hub on the rail, but it is a page
      of tabs that says which tab is on screen (mapping_studio.js publishes
@@ -12114,13 +12113,13 @@ const QA = [
                      "Vì một hệ thống tính lương tự quyết thay bạn là hệ thống bạn không bảo vệ được. Mọi con số trên phiếu lương đều đến từ một thứ đã được ghi lại ở đây. Một thành phần trong cấu hình công thức, một tỷ lệ trên chính sách bảo hiểm, hoặc một trường được ánh xạ từ hệ thống đã kết nối.") },
       { k: "steps", v: [
         { t: B("Formula Engine — how each line is computed, for one division", "Bộ máy công thức — mỗi dòng được tính thế nào, cho một bộ phận"), a: "fs-components" },
-        { t: B("Statutory — the rates the law sets, for the whole company", "Bảo hiểm & Thuế — các tỷ lệ do luật định, cho cả công ty"), a: "st-rates" },
+        { t: B("Insurance & Tax, in Payroll › Settings — the rates the law sets, for the whole company", "Bảo hiểm & Thuế, ở Lương › Cài đặt — các tỷ lệ do luật định, cho cả công ty"), a: "st-rates" },
         { t: B("Integrations — how the inputs arrive without anybody retyping them", "Tích hợp — dữ liệu đầu vào về tới nơi mà không ai phải gõ lại"), a: "ig-roster" },
       ] },
       { k: "ok", v: B("Setup is done rarely and read often. Most of the time you are here to answer a question, not to change anything — and reading is always safe.",
                       "Thiết lập ít khi phải sửa nhưng thường xuyên phải đọc. Phần lớn thời gian bạn tới đây để trả lời một câu hỏi, không phải để thay đổi gì — và đọc thì luôn an toàn.") },
-      { k: "src", v: B("The Settings page: formula configurations, statutory policies and connectors.",
-                       "Trang Cài đặt: cấu hình công thức, chính sách bảo hiểm và các đầu nối.") },
+      { k: "src", v: B("Settings (Formula Engine and Integrations) and Payroll › Settings (Insurance & Tax).",
+                       "Cài đặt (Bộ máy công thức và Tích hợp) và Lương › Cài đặt (Bảo hiểm & Thuế).") },
     ],
   },
 
@@ -12650,6 +12649,39 @@ const QA = [
                      "Sáng đầu tiên, Lan thấy ba đơn nghỉ phép trong mục Cần bạn. Lan mở bài học về Trang chủ để hiểu con số này trước khi vào Hộp thư đọc các đơn.") },
       { k: "src", v: B("The opening screen of the welcome tour and the Home lesson in Help.",
                      "Màn hình đầu của lượt giới thiệu và bài học về Trang chủ trong phần Trợ giúp.") },
+    ],
+  },
+
+
+  /* SETTINGSFLOW P5 — the question a new company's administrator asks on
+     the page they land on (P4: new tenants land on Settings in First time).
+     Practise: the new-company walkthrough on the practice copy. */
+  {
+    id: "newcompany", screens: ["hub_settings", "hub_settings_first"],
+    label: B("How do I set up a new company?", "Làm sao để thiết lập một công ty mới?"),
+    match: ["how do i set up a new company", "set up my company", "new company setup", "first time settings",
+            "check and go live", "what is needed first", "this is right",
+            "thiet lap cong ty moi", "thiết lập công ty mới", "cai dat lan dau", "cài đặt lần đầu"],
+    try: "sc_newcompany",
+    blocks: [
+      { k: "p", v: B("A new company opens Settings in <b>First time</b>. It shows only the few steps marked <b>Needed first</b>: Your company, Access & delegation, Formula Engine and Approvals. Every other setting is folded away under <b>Ready with defaults</b>.",
+                     "Một công ty mới mở Cài đặt ở chế độ <b>Lần đầu</b>. Trang chỉ hiện vài bước ghi <b>Cần làm trước</b>: Công ty của bạn, Quyền truy cập & bàn giao, Bộ máy công thức và Phê duyệt. Mọi cài đặt khác được thu gọn dưới <b>Sẵn sàng với mặc định</b>.") },
+      { k: "steps", v: [
+        { t: B("Answer each Needed first step. A step turns Done when the system finds what it needs.",
+               "Trả lời từng bước Cần làm trước. Một bước thành Xong khi hệ thống tìm thấy thứ nó cần.") },
+        { t: B("Where the system cannot check, such as Access & delegation, look at it and press This is right.",
+               "Ở bước hệ thống không tự kiểm tra được, như Quyền truy cập & bàn giao, hãy xem lại rồi bấm Đã đúng.") },
+        { t: B("Open Check and go live. It lists what is done and what is left. Go live is grey until everything needed is done.",
+               "Mở Kiểm tra và đi vào hoạt động. Trang liệt kê việc đã xong và việc còn lại. Nút Đi vào hoạt động còn xám cho tới khi mọi việc cần làm đã xong.") },
+        { t: B("Press Go live, and say yes once more. The company is live.",
+               "Bấm Đi vào hoạt động, rồi xác nhận một lần nữa. Công ty đã đi vào hoạt động.") },
+      ] },
+      { k: "ok", v: B("After that, Settings opens in Later on. The switch at the top moves between First time and Later on. Each menu has its own Settings tab with its own steps.",
+                      "Sau đó, Cài đặt mở ở chế độ Về sau. Nút chuyển ở trên cùng đổi qua lại giữa Lần đầu và Về sau. Mỗi menu có tab Cài đặt riêng với các bước riêng.") },
+      { k: "warn", v: B("Only an administrator can press This is right and Go live.",
+                        "Chỉ quản trị viên mới bấm được Đã đúng và Đi vào hoạt động.") },
+      { k: "src", v: B("Settings in First time: Needed first, Ready with defaults and Check and go live.",
+                       "Cài đặt ở chế độ Lần đầu: Cần làm trước, Sẵn sàng với mặc định và Kiểm tra và đi vào hoạt động.") },
     ],
   },
 
@@ -13776,7 +13808,17 @@ const PRACTICE_ANCHORS = {
   "rep-tabs": "The replica's tab strip for the page being shown. Mirrors the product's hub tabs, in their order and words; tabs with no practice screen are drawn quiet and say so.",
   "rep-fs-stage": "The practice Formula Studio's stage badge and the Draft → Testing → Validated → Active chain drawn beside it. The product has the badge; the drawn chain is a teaching view.",
   "rep-fs-tools": "The practice panel that stands for Tools → Analyze → Simulate. In the product it is the Command Center overlay (fs-command opens it); here it is drawn open so a lesson can point at Simulate.",
-  "rep-settings": "The practice company's Settings page of categories. The product draws the same categories; only the four with practice screens open anything here.",
+  "rep-settings": "The practice company's guided Settings page, in either mode (Later on or First time). The product draws the same steps under the same group headings; only the steps with practice screens open anything here.",
+  /* SETTINGSFLOW P5 — the First time parts of the practice Settings page,
+     walked by sc_newcompany. Practice-only: the product's own Settings page
+     carries no data-coach anchors, and First time shows a new company's own
+     steps, not the practice company's. */
+  "rep-set-first": "The First time side of the practice Settings page's mode switch. Pressing it moves the practice copy to First time, as the product's switch does.",
+  "rep-set-needed": "The practice First time rail's Needed first group: Your company, Access & delegation, Formula Engine and Approvals, each Done or Needed first.",
+  "rep-set-right": "The practice This is right button on Access & delegation, the needed step the system cannot check. It saves nothing here; in the product it marks the step done, with Undo.",
+  "rep-set-more": "The practice Show 16 more button: the steps that are ready with defaults, folded away in First time.",
+  "rep-set-check": "The practice Check and go live card: what is done, what is left, and Go live greyed with its reason. The product shows this as the rail's last step; the practice copy draws it beside the step.",
+  "rep-set-live": "The practice card a company ends on after Go live (\"Hoa Sen Retail Co. is live\"), drawn under After Go live so the walkthrough can show it. Nothing goes live here.",
   /* LEARNOS Phase 5. The free-roam sandbox's watermark. It is drawn by
      `practiceShellHTML` with no condition in front of it — the honesty of that
      view is that the mark cannot be switched off by any state the Journey
@@ -14018,6 +14060,108 @@ const SCENARIOS = [
                      "Nó trả lời câu hỏi về màn hình này, và mở một bản thực hành an toàn khi bạn muốn thử một việc trước."),
           tip: B("Type, or speak if your company has turned voice on. That is the tour.",
                  "Bạn gõ chữ, hoặc nói nếu công ty bạn đã bật giọng nói. Vậy là xong một vòng Payobook."),
+        },
+      },
+    ],
+  },
+
+
+  /* ------------------------------------------------------- sc_newcompany
+     SETTINGSFLOW P5 — "Set up a new company". A new company's administrator
+     lands on Settings in First time (P4); this is the walk through it, beside
+     sc_welcome because it is the other first-login walk. TRY ONLY, on the
+     practice copy: on a live database the real page is already live and
+     First time shows its done card, and This is right and Go live write —
+     a walkthrough may never press them. One click (the switch, which saves
+     nothing), then five observes. */
+  {
+    key: "sc_newcompany",
+    icon: "settings",
+    line: "overview",
+    modes: ["try"],
+    screens: ["hub_settings", "hub_settings_first"],
+    name: B("Set up a new company", "Thiết lập một công ty mới"),
+    /* ONECHAT OC1 — what "let me practise …" is matched against: English,
+       Vietnamese with marks, Vietnamese without. Never on two scenarios. */
+    match: ["set up a new company", "new company setup", "first time settings", "check and go live",
+            "thiết lập công ty mới", "cài đặt lần đầu", "đi vào hoạt động",
+            "thiet lap cong ty moi", "cai dat lan dau", "di vao hoat dong"],
+    tagline: B("First time on Settings: the steps needed first, This is right, the defaults, and Check and go live.",
+               "Lần đầu ở Cài đặt: các bước cần làm trước, Đã đúng, phần mặc định, và Kiểm tra và đi vào hoạt động."),
+    entry: { screen: "hub_settings" },
+    steps: [
+      {
+        key: "switch", anchor: "rep-set-first", screen: "hub_settings", act: "click", guard: false,
+        say: {
+          kicker: B("Settings", "Cài đặt"),
+          title: B("Press First time", "Bấm Lần đầu"),
+          look: B("The switch at the top of Settings: First time and Later on.",
+                  "Nút chuyển ở trên cùng trang Cài đặt: Lần đầu và Về sau."),
+          means: B("A new company opens Settings in First time. After it goes live, Settings opens in Later on.",
+                   "Một công ty mới mở Cài đặt ở chế độ Lần đầu. Sau khi đi vào hoạt động, Cài đặt mở ở chế độ Về sau."),
+          affects: B("The switch only changes how the page is shown. It saves nothing.",
+                     "Nút chuyển chỉ đổi cách hiển thị trang. Nó không lưu gì."),
+        },
+      },
+      {
+        key: "needed", anchor: "rep-set-needed", screen: "hub_settings_first", act: "observe",
+        say: {
+          title: B("Four steps come first", "Bốn bước làm trước"),
+          look: B("Needed first: Your company, Access & delegation, Formula Engine and Approvals.",
+                  "Cần làm trước: Công ty của bạn, Quyền truy cập & bàn giao, Bộ máy công thức và Phê duyệt."),
+          means: B("These are the steps a company must answer before people can be paid. Each says Done or Needed first.",
+                   "Đây là những bước công ty phải trả lời trước khi trả lương được cho mọi người. Mỗi bước ghi Xong hoặc Cần làm trước."),
+          affects: B("A step is Done when the system finds what it needs, for example a pay scheme that is in use.",
+                     "Một bước là Xong khi hệ thống tìm thấy thứ nó cần, ví dụ một chương trình lương đang được dùng."),
+        },
+      },
+      {
+        key: "right", anchor: "rep-set-right", act: "observe",
+        say: {
+          title: B("This is right", "Đã đúng"),
+          look: B("The This is right button on Access & delegation.",
+                  "Nút Đã đúng ở bước Quyền truy cập & bàn giao."),
+          means: B("The system cannot check who should do what. So a person looks at it and presses This is right.",
+                   "Hệ thống không thể tự kiểm tra ai nên làm gì. Vì vậy một người xem lại rồi bấm Đã đúng."),
+          affects: B("The step becomes Done. Undo takes it back. Only an administrator can press it.",
+                     "Bước đó thành Xong. Hoàn tác sẽ lấy lại. Chỉ quản trị viên mới bấm được."),
+        },
+      },
+      {
+        key: "more", anchor: "rep-set-more", act: "observe",
+        say: {
+          title: B("The rest already works", "Phần còn lại đã chạy được"),
+          look: B("Ready with defaults, and the Show 16 more button.",
+                  "Sẵn sàng với mặc định, và nút Hiện thêm 16."),
+          means: B("Every other setting already has a sensible answer. They are folded away so they do not get in the way.",
+                   "Mọi cài đặt khác đã có sẵn một câu trả lời hợp lý. Chúng được thu gọn để không làm vướng."),
+          affects: B("Show 16 more lists them. You can change any of them now or later.",
+                     "Hiện thêm 16 sẽ liệt kê chúng. Bạn có thể đổi bất kỳ cài đặt nào, bây giờ hoặc về sau."),
+        },
+      },
+      {
+        key: "check", anchor: "rep-set-check", act: "observe",
+        say: {
+          title: B("Check and go live", "Kiểm tra và đi vào hoạt động"),
+          look: B("Check and go live: what is done, what is left, and the Go live button.",
+                  "Kiểm tra và đi vào hoạt động: việc gì đã xong, việc gì còn lại, và nút Đi vào hoạt động."),
+          means: B("Go live stays grey until every needed step is Done. The line above it says what is still needed.",
+                   "Nút Đi vào hoạt động còn xám cho tới khi mọi bước cần làm đều Xong. Dòng phía trên cho biết còn cần gì."),
+          affects: B("Here only Access & delegation is left. Press This is right on it, and Go live is ready.",
+                     "Ở đây chỉ còn Quyền truy cập & bàn giao. Bấm Đã đúng ở bước đó là có thể đi vào hoạt động."),
+        },
+      },
+      {
+        key: "live", anchor: "rep-set-live", act: "observe",
+        say: {
+          title: B("The company is live", "Công ty đã đi vào hoạt động"),
+          look: B("The card a company ends on after Go live.",
+                  "Thẻ mà một công ty nhìn thấy sau khi đi vào hoạt động."),
+          means: B("Go live asks once more first. Then people can sign in and pay can be run.",
+                   "Đi vào hoạt động sẽ hỏi lại một lần. Sau đó mọi người có thể đăng nhập và có thể chạy lương."),
+          affects: B("From then on Settings opens in Later on, at At a glance. Each menu's own Settings is next, whenever you are ready.",
+                     "Từ đó Cài đặt mở ở chế độ Về sau, tại Tổng quan. Tiếp theo là Cài đặt riêng của từng menu, khi bạn sẵn sàng."),
+          tip: B("Nothing goes live in this practice copy.", "Bản thực hành này không đưa gì vào hoạt động."),
         },
       },
     ],

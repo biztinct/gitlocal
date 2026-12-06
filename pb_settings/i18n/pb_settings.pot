@@ -2040,6 +2040,12 @@ msgid "Nobody called \"%s\" here."
 msgstr ""
 
 #. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "None built in for %s yet. Press This is right if you handle tax yourselves."
+msgstr ""
+
+#. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Not saved. Try again."
@@ -3266,6 +3272,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
 msgid "Tax tables"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Tax tables for your country"
 msgstr ""
 
 #. module: pb_settings

@@ -2214,6 +2214,41 @@ const PRACTICE = {
       [B("Praise", "Khen ngợi"), B("The thank-yous people give each other", "Những lời cảm ơn mọi người dành cho nhau")],
     ],
   },
+
+  /* ------------------------------------------------------------- Settings
+     SETTINGSFLOW P5 — the guided main Settings, both modes (pb_settings
+     settings_studio.js). The steps themselves are the MENU entry's `cats`;
+     this block holds what the page says about them for the practice company.
+
+     Later on: At a glance's three numbers (20 steps, one needs attention, so
+     19 working) and one tile per menu with its own Settings, each with its
+     ring words ("Set up", or "n of m needed done"). `screen` = a replica of
+     that menu's Settings exists; the rest are drawn quiet.
+
+     First time: the practice company as a new customer, three of the four
+     needed-first steps done; Access & delegation is the one left, and it has
+     no data rule, so it is confirmed with "This is right" (SF-R14). */
+  settings: {
+    warn: { step: B("Outgoing email", "Email gửi đi"), count: 2 },
+    tiles: [
+      { name: B("Payroll", "Lương"), screen: "statutory" },
+      { name: B("People", "Con người"), screen: "docstudio" },
+      { name: B("Hiring", "Tuyển dụng"), screen: "hiringsetup", done: 1, of: 2 },
+      { name: B("Workforce", "Lực lượng lao động"), done: 1, of: 2 },
+      { name: B("Home", "Trang chủ") },
+      { name: B("Talent", "Nhân tài") },
+      { name: B("Learning", "Học tập") },
+      { name: B("Calendar", "Lịch") },
+      { name: B("Expenses", "Chi phí") },
+      { name: B("Compliance", "Tuân thủ") },
+    ],
+    first: {
+      open: "access",
+      done: ["company", "formula", "approvals"],
+      question: B("Who can do what?", "Ai được làm gì?"),
+      lead: B("Roles, people, and cover while someone is away.", "Vai trò, con người, và người thay khi ai đó vắng."),
+    },
+  },
 };
 
 /* =============================================================================
@@ -2232,10 +2267,18 @@ const PRACTICE = {
    replica that pretended to open it would be a dead click. `sub` is a tab's
    own inner tabs (Payroll › Adjust has Retro and Proration).
 
-   Settings is not a row of tabs but a page of categories (pb_settings
-   settings_hub.js), grouped since NAV P2 into seven rail groups: its screens
-   open FROM that page, so the replica draws it as the `hub_settings` screen
-   and names the group and category a screen came from in the breadcrumb. */
+   Settings is not a row of tabs but a guided page (pb_settings
+   settings_studio.js, SETTINGSFLOW P2–P4): a rail of steps under the rail
+   groups, in two modes (First time / Later on). Its screens open FROM that
+   page, so the replica draws it as the `hub_settings` screen (Later on) and
+   `hub_settings_first` (First time, a SUB_SCREEN) and names the group and step
+   a screen came from in the breadcrumb.
+
+   SETTINGSFLOW P5 — each menu's own Settings is a tab of that menu
+   (`workspace_settings`, pb_settings workspace_settings.js). Where the
+   practice company has a replica of one of its steps, the tab opens it and
+   `step` names that step in the breadcrumb ("Payroll › Settings › Insurance
+   & Tax"); the rest of a menu's Settings is not drawn. */
 const MENU = [
   {
     key: "home", icon: "home", label: B("Home", "Trang chủ"), section: null,
@@ -2268,6 +2311,10 @@ const MENU = [
       { key: "settle", label: B("Settle", "Quyết toán"), screen: "fullfinal" },
       { key: "paycal", label: B("Calendar", "Lịch lương"), screen: "paycal" },
       { key: "awards", label: B("Awards", "Thưởng"), screen: "awards" },
+      /* SETTINGSFLOW P5 — Insurance & Tax left the main Settings for
+         Payroll › Settings in P1 (one home per setting). */
+      { key: "workspace_settings", label: B("Settings", "Cài đặt"), screen: "statutory",
+        step: B("Insurance & Tax", "Bảo hiểm & Thuế") },
     ],
   },
   {
@@ -2293,6 +2340,10 @@ const MENU = [
       { key: "probation", label: B("Probation", "Thử việc"), screen: "probation" },
       { key: "exits", label: B("Exits", "Nghỉ việc"), screen: "exits" },
       { key: "plan", label: B("Plan", "Kế hoạch"), screen: "decisionroom" },
+      /* SETTINGSFLOW P5 — Documents (pb_doc_studio) is on People › Settings
+         since P1. The gallery and its designer, with offer letters in it. */
+      { key: "workspace_settings", label: B("Settings", "Cài đặt"), screen: "docstudio",
+        also: ["docdesigner", "offerletters"], step: B("Documents", "Tài liệu") },
     ],
   },
   {
@@ -2303,6 +2354,9 @@ const MENU = [
       { key: "offers", label: B("Offers", "Lời mời") },
       { key: "interviews", label: B("Interviews", "Phỏng vấn") },
       { key: "bank", label: B("Talent pool", "Kho ứng viên") },
+      /* SETTINGSFLOW P5 — Hiring set-up is on Hiring › Settings since P1. */
+      { key: "workspace_settings", label: B("Settings", "Cài đặt"), screen: "hiringsetup",
+        step: B("Hiring set-up", "Thiết lập tuyển dụng") },
     ],
   },
   {
@@ -2393,57 +2447,62 @@ const MENU = [
   {
     key: "settings", icon: "settings", label: B("Settings", "Cài đặt"), section: null, page: true,
     screen: "hub_settings",
-    /* NAV P2 — seven groups, in the product's order; each lists its
-       categories (`cats`). A category with `screen` opens a replica; the rest
-       are drawn quiet. */
+    /* SETTINGSFLOW P5 — the guided main Settings (pb_settings
+       settings_studio.js): the rail groups in the product's order, each with
+       its steps (`cats`) in the product's words. A step keeps its category's
+       label (ledger SF-R7), and `card` is what its Open button opens. A step
+       with `screen` opens a replica; the rest are drawn quiet. `needed` marks
+       the four steps First time asks for first on the main page (P4, SF-R14),
+       in the server's order.
+
+       Only what affects the whole workspace is here (P1, SF-R1): Insurance &
+       Tax is on Payroll › Settings, Hiring set-up on Hiring › Settings,
+       Documents on People › Settings. Salary Structures and Payroll settings
+       are retired cards (SF-R3, SF-R10). Companies & Tenants is for platform
+       administrators only, and the practice company's reader is not one: 20
+       steps, 4 needed first, 16 ready with defaults. The HR group only
+       appears when a menu is not installed, so it is not drawn. */
     lenses: [
       { key: "company", label: B("Company", "Công ty"), cats: [
-        { key: "company", label: B("Your company", "Công ty của bạn") },
-        { key: "org", label: B("Companies & Tenants", "Công ty & Đơn vị thuê bao") },
+        { key: "company", label: B("Your company", "Công ty của bạn"), needed: true },
+        { key: "payai_providers", label: B("AI providers", "Nhà cung cấp AI") },
         { key: "group", label: B("Group", "Tập đoàn"), screen: "schemes" },
       ] },
       { key: "access", label: B("Access", "Truy cập"), cats: [
-        { key: "access", label: B("Access & delegation", "Quyền truy cập & uỷ quyền"), screen: "access" },
+        { key: "access", label: B("Access & delegation", "Quyền truy cập & bàn giao"), screen: "access",
+          needed: true },
         { key: "nav", label: B("Navigation", "Điều hướng") },
         { key: "vendors", label: B("Vendors", "Nhà cung cấp") },
       ] },
       { key: "payroll", label: B("Payroll", "Lương"), cats: [
         { key: "formula", label: B("Formula Engine", "Bộ máy công thức"), screen: "formula",
-          card: B("Formula Studio", "Xưởng công thức") },
-        { key: "structures", label: B("Salary Structures", "Cấu trúc lương"), screen: "structures" },
-        { key: "statutory", label: B("Statutory", "Bảo hiểm & Thuế"), screen: "statutory",
-          card: B("Insurance & Tax", "Bảo hiểm & Thuế") },
-        { key: "payroll", label: B("Payroll defaults", "Mặc định tính lương") },
-      ] },
-      { key: "hr", label: B("HR", "Nhân sự"), cats: [
-        { key: "hiring", label: B("Hiring", "Tuyển dụng"), screen: "hiringsetup",
-          card: B("Hiring set-up", "Thiết lập tuyển dụng") },
-        { key: "announcements", label: B("Announcements", "Thông báo") },
-        { key: "journeys", label: B("Journeys", "Hành trình") },
-        /* DOCSTUDIO F: the Documents card (pb_doc_studio settings_card.js,
-           group "hr"; letter administrators and system administrators). The
-           gallery and its designer, with offer letters in it since A1. */
-        { key: "documents", label: B("Documents", "Tài liệu"), screen: "docstudio",
-          also: ["docdesigner", "offerletters"] },
+          card: B("Formula Studio", "Xưởng công thức"), needed: true },
+        { key: "attendance_approvals", label: B("Attendance approvals", "Duyệt chấm công") },
+        { key: "pay_run_review", label: B("Pay run review", "Soát xét đợt lương") },
       ] },
       { key: "workflows", label: B("Workflows", "Phê duyệt"), cats: [
         { key: "approvals", label: B("Approvals", "Phê duyệt"), screen: "matrix",
-          card: B("Approval Matrix", "Ma trận phê duyệt") },
+          card: B("Approval Matrix", "Ma trận phê duyệt"), needed: true },
+        { key: "workflow_studio", label: B("Workflow Studio", "Workflow Studio") },
       ] },
       /* Integrations has two cards: its connectors and Mapping (whose tabs
          include Component treatment). Both replicas live under it. */
       { key: "integrations", label: B("Connect", "Kết nối"), cats: [
         { key: "integrations", label: B("Integrations", "Tích hợp"), screen: "integrations",
           also: ["mapping", "treatment"] },
+        { key: "zoho_sso", label: B("Zoho single sign-on", "Đăng nhập một lần bằng Zoho") },
       ] },
       { key: "system", label: B("System", "Hệ thống"), cats: [
         { key: "guided_setup", label: B("Guided setup", "Thiết lập có hướng dẫn"),
           card: B("New configuration", "Cấu hình mới"), screen: "blueprint" },
+        { key: "email", label: B("Outgoing email", "Email gửi đi") },
+        { key: "branding", label: B("Branding", "Thương hiệu") },
         /* FORM STUDIO (2026-11-20): the Form builder card (pb_form_studio
            settings_card.js, group "system"; administrators only). */
         { key: "form_builder", label: B("Form builder", "Trình tạo biểu mẫu"), screen: "formbuilder" },
-        { key: "about", label: B("About Payobook", "Về Payobook") },
+        { key: "payai_can_act", label: B("PayAI can act", "PayAI được làm") },
         { key: "demo_data", label: B("Demo data", "Dữ liệu mẫu") },
+        { key: "about", label: B("About Payobook", "Về Payobook") },
       ] },
     ],
   },
@@ -2516,6 +2575,13 @@ const SUB_SCREENS = {
   hiring_request: {
     owner: "hiring",
     label: B("Hiring — Open a role, and ask for its request", "Tuyển dụng — Mở một vị trí, và nhờ gửi đề xuất"),
+  },
+  /* SETTINGSFLOW P5 — the Settings page in First time: the mode a new
+     company opens in (P4). The switch at the top of either view moves
+     between the two, as it does in the product. */
+  hub_settings_first: {
+    owner: "hub_settings",
+    label: B("Settings — First time", "Cài đặt — Lần đầu"),
   },
   filing_flow: {
     owner: "govreports",

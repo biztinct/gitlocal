@@ -9173,6 +9173,114 @@
       "blocks": [
         {
           "body": {
+            "en": "A new company opens Settings in <b>First time</b>. It shows only the few steps marked <b>Needed first</b>: Your company, Access & delegation, Formula Engine and Approvals. Every other setting is folded away under <b>Ready with defaults</b>.",
+            "vi": "Một công ty mới mở Cài đặt ở chế độ <b>Lần đầu</b>. Trang chỉ hiện vài bước ghi <b>Cần làm trước</b>: Công ty của bạn, Quyền truy cập & bàn giao, Bộ máy công thức và Phê duyệt. Mọi cài đặt khác được thu gọn dưới <b>Sẵn sàng với mặc định</b>."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "",
+              "text": {
+                "en": "Answer each Needed first step. A step turns Done when the system finds what it needs.",
+                "vi": "Trả lời từng bước Cần làm trước. Một bước thành Xong khi hệ thống tìm thấy thứ nó cần."
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Where the system cannot check, such as Access & delegation, look at it and press This is right.",
+                "vi": "Ở bước hệ thống không tự kiểm tra được, như Quyền truy cập & bàn giao, hãy xem lại rồi bấm Đã đúng."
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Open Check and go live. It lists what is done and what is left. Go live is grey until everything needed is done.",
+                "vi": "Mở Kiểm tra và đi vào hoạt động. Trang liệt kê việc đã xong và việc còn lại. Nút Đi vào hoạt động còn xám cho tới khi mọi việc cần làm đã xong."
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Go live, and say yes once more. The company is live.",
+                "vi": "Bấm Đi vào hoạt động, rồi xác nhận một lần nữa. Công ty đã đi vào hoạt động."
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "After that, Settings opens in Later on. The switch at the top moves between First time and Later on. Each menu has its own Settings tab with its own steps.",
+            "vi": "Sau đó, Cài đặt mở ở chế độ Về sau. Nút chuyển ở trên cùng đổi qua lại giữa Lần đầu và Về sau. Mỗi menu có tab Cài đặt riêng với các bước riêng."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Only an administrator can press This is right and Go live.",
+            "vi": "Chỉ quản trị viên mới bấm được Đã đúng và Đi vào hoạt động."
+          },
+          "capability": "any",
+          "kind": "warn",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Settings in First time: Needed first, Ready with defaults and Check and go live.",
+            "vi": "Cài đặt ở chế độ Lần đầu: Cần làm trước, Sẵn sàng với mặc định và Kiểm tra và đi vào hoạt động."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "newcompany",
+      "label": {
+        "en": "How do I set up a new company?",
+        "vi": "Làm sao để thiết lập một công ty mới?"
+      },
+      "offer": true,
+      "phrases": [
+        "how do i set up a new company",
+        "set up my company",
+        "new company setup",
+        "first time settings",
+        "check and go live",
+        "what is needed first",
+        "this is right",
+        "thiet lap cong ty moi",
+        "thiết lập công ty mới",
+        "cai dat lan dau",
+        "cài đặt lần đầu",
+        "How do I set up a new company?",
+        "Làm sao để thiết lập một công ty mới?"
+      ],
+      "practice_key": "",
+      "screens": "hub_settings,hub_settings_first",
+      "show_me": [],
+      "simpler": "",
+      "try": "sc_newcompany",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
             "en": "People › <b>Joiners</b>. Each person's card, their buddy, and what is still to do before day one.",
             "vi": "Con người › <b>Người mới</b>. Thẻ của mỗi người, người đồng hành, và những gì còn phải làm trước ngày đầu."
           },
@@ -12121,8 +12229,8 @@
             {
               "anchor": "st-rates",
               "text": {
-                "en": "Statutory — the rates the law sets, for the whole company",
-                "vi": "Bảo hiểm & Thuế — các tỷ lệ do luật định, cho cả công ty"
+                "en": "Insurance & Tax, in Payroll › Settings — the rates the law sets, for the whole company",
+                "vi": "Bảo hiểm & Thuế, ở Lương › Cài đặt — các tỷ lệ do luật định, cho cả công ty"
               }
             },
             {
@@ -12146,8 +12254,8 @@
         },
         {
           "body": {
-            "en": "The Settings page: formula configurations, statutory policies and connectors.",
-            "vi": "Trang Cài đặt: cấu hình công thức, chính sách bảo hiểm và các đầu nối."
+            "en": "Settings (Formula Engine and Integrations) and Payroll › Settings (Insurance & Tax).",
+            "vi": "Cài đặt (Bộ máy công thức và Tích hợp) và Lương › Cài đặt (Bảo hiểm & Thuế)."
           },
           "capability": "any",
           "kind": "source",
@@ -13861,6 +13969,245 @@
       "tagline": {
         "en": "Pulse, a pay run, the Approvals inbox, the Formula Engine and PayAI — the whole product in one pass.",
         "vi": "Tổng quan, một đợt lương, hộp Phê duyệt, Bộ máy công thức và PayAI — toàn bộ sản phẩm trong một lượt."
+      }
+    },
+    {
+      "entry": {
+        "nav": "",
+        "screen": "hub_settings"
+      },
+      "icon": "settings",
+      "key": "sc_newcompany",
+      "line": "overview",
+      "modes": [
+        "try"
+      ],
+      "name": {
+        "en": "Set up a new company",
+        "vi": "Thiết lập một công ty mới"
+      },
+      "phrases": [
+        "set up a new company",
+        "new company setup",
+        "first time settings",
+        "check and go live",
+        "thiết lập công ty mới",
+        "cài đặt lần đầu",
+        "đi vào hoạt động",
+        "thiet lap cong ty moi",
+        "cai dat lan dau",
+        "di vao hoat dong",
+        "Set up a new company",
+        "Thiết lập một công ty mới"
+      ],
+      "retired": false,
+      "screens": [
+        "hub_settings",
+        "hub_settings_first"
+      ],
+      "steps": [
+        {
+          "act": "click",
+          "affects": {
+            "en": "The switch only changes how the page is shown. It saves nothing.",
+            "vi": "Nút chuyển chỉ đổi cách hiển thị trang. Nó không lưu gì."
+          },
+          "anchor": "rep-set-first",
+          "body": "",
+          "guard": false,
+          "key": "switch",
+          "kicker": {
+            "en": "Settings",
+            "vi": "Cài đặt"
+          },
+          "look": {
+            "en": "The switch at the top of Settings: First time and Later on.",
+            "vi": "Nút chuyển ở trên cùng trang Cài đặt: Lần đầu và Về sau."
+          },
+          "means": {
+            "en": "A new company opens Settings in First time. After it goes live, Settings opens in Later on.",
+            "vi": "Một công ty mới mở Cài đặt ở chế độ Lần đầu. Sau khi đi vào hoạt động, Cài đặt mở ở chế độ Về sau."
+          },
+          "modes": [
+            "try"
+          ],
+          "nav": "",
+          "screen": "hub_settings",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Press First time",
+            "vi": "Bấm Lần đầu"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "A step is Done when the system finds what it needs, for example a pay scheme that is in use.",
+            "vi": "Một bước là Xong khi hệ thống tìm thấy thứ nó cần, ví dụ một chương trình lương đang được dùng."
+          },
+          "anchor": "rep-set-needed",
+          "body": "",
+          "guard": false,
+          "key": "needed",
+          "kicker": "",
+          "look": {
+            "en": "Needed first: Your company, Access & delegation, Formula Engine and Approvals.",
+            "vi": "Cần làm trước: Công ty của bạn, Quyền truy cập & bàn giao, Bộ máy công thức và Phê duyệt."
+          },
+          "means": {
+            "en": "These are the steps a company must answer before people can be paid. Each says Done or Needed first.",
+            "vi": "Đây là những bước công ty phải trả lời trước khi trả lương được cho mọi người. Mỗi bước ghi Xong hoặc Cần làm trước."
+          },
+          "modes": [
+            "try"
+          ],
+          "nav": "",
+          "screen": "hub_settings_first",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Four steps come first",
+            "vi": "Bốn bước làm trước"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "The step becomes Done. Undo takes it back. Only an administrator can press it.",
+            "vi": "Bước đó thành Xong. Hoàn tác sẽ lấy lại. Chỉ quản trị viên mới bấm được."
+          },
+          "anchor": "rep-set-right",
+          "body": "",
+          "guard": false,
+          "key": "right",
+          "kicker": "",
+          "look": {
+            "en": "The This is right button on Access & delegation.",
+            "vi": "Nút Đã đúng ở bước Quyền truy cập & bàn giao."
+          },
+          "means": {
+            "en": "The system cannot check who should do what. So a person looks at it and presses This is right.",
+            "vi": "Hệ thống không thể tự kiểm tra ai nên làm gì. Vì vậy một người xem lại rồi bấm Đã đúng."
+          },
+          "modes": [
+            "try"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "This is right",
+            "vi": "Đã đúng"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Show 16 more lists them. You can change any of them now or later.",
+            "vi": "Hiện thêm 16 sẽ liệt kê chúng. Bạn có thể đổi bất kỳ cài đặt nào, bây giờ hoặc về sau."
+          },
+          "anchor": "rep-set-more",
+          "body": "",
+          "guard": false,
+          "key": "more",
+          "kicker": "",
+          "look": {
+            "en": "Ready with defaults, and the Show 16 more button.",
+            "vi": "Sẵn sàng với mặc định, và nút Hiện thêm 16."
+          },
+          "means": {
+            "en": "Every other setting already has a sensible answer. They are folded away so they do not get in the way.",
+            "vi": "Mọi cài đặt khác đã có sẵn một câu trả lời hợp lý. Chúng được thu gọn để không làm vướng."
+          },
+          "modes": [
+            "try"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "The rest already works",
+            "vi": "Phần còn lại đã chạy được"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Here only Access & delegation is left. Press This is right on it, and Go live is ready.",
+            "vi": "Ở đây chỉ còn Quyền truy cập & bàn giao. Bấm Đã đúng ở bước đó là có thể đi vào hoạt động."
+          },
+          "anchor": "rep-set-check",
+          "body": "",
+          "guard": false,
+          "key": "check",
+          "kicker": "",
+          "look": {
+            "en": "Check and go live: what is done, what is left, and the Go live button.",
+            "vi": "Kiểm tra và đi vào hoạt động: việc gì đã xong, việc gì còn lại, và nút Đi vào hoạt động."
+          },
+          "means": {
+            "en": "Go live stays grey until every needed step is Done. The line above it says what is still needed.",
+            "vi": "Nút Đi vào hoạt động còn xám cho tới khi mọi bước cần làm đều Xong. Dòng phía trên cho biết còn cần gì."
+          },
+          "modes": [
+            "try"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Check and go live",
+            "vi": "Kiểm tra và đi vào hoạt động"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "From then on Settings opens in Later on, at At a glance. Each menu's own Settings is next, whenever you are ready.",
+            "vi": "Từ đó Cài đặt mở ở chế độ Về sau, tại Tổng quan. Tiếp theo là Cài đặt riêng của từng menu, khi bạn sẵn sàng."
+          },
+          "anchor": "rep-set-live",
+          "body": "",
+          "guard": false,
+          "key": "live",
+          "kicker": "",
+          "look": {
+            "en": "The card a company ends on after Go live.",
+            "vi": "Thẻ mà một công ty nhìn thấy sau khi đi vào hoạt động."
+          },
+          "means": {
+            "en": "Go live asks once more first. Then people can sign in and pay can be run.",
+            "vi": "Đi vào hoạt động sẽ hỏi lại một lần. Sau đó mọi người có thể đăng nhập và có thể chạy lương."
+          },
+          "modes": [
+            "try"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": {
+            "en": "Nothing goes live in this practice copy.",
+            "vi": "Bản thực hành này không đưa gì vào hoạt động."
+          },
+          "title": {
+            "en": "The company is live",
+            "vi": "Công ty đã đi vào hoạt động"
+          },
+          "value": ""
+        }
+      ],
+      "tagline": {
+        "en": "First time on Settings: the steps needed first, This is right, the defaults, and Check and go live.",
+        "vi": "Lần đầu ở Cài đặt: các bước cần làm trước, Đã đúng, phần mặc định, và Kiểm tra và đi vào hoạt động."
       }
     },
     {
@@ -25832,21 +26179,21 @@
     {
       "action_tags": "pb_settings_hub",
       "blurb": {
-        "en": "Where Payobook is set up for your company: how pay is calculated, who can do what, and what is connected.",
-        "vi": "Nơi Payobook được thiết lập cho công ty bạn: cách tính lương, ai được làm gì, và những hệ thống nào đã kết nối."
+        "en": "Where Payobook is set up for your company: how pay is calculated, who can do what, and what is connected. Each menu keeps its own settings on its Settings tab.",
+        "vi": "Nơi Payobook được thiết lập cho công ty bạn: cách tính lương, ai được làm gì, và những hệ thống nào đã kết nối. Mỗi menu giữ cài đặt riêng ở tab Cài đặt của nó."
       },
       "hub": {
         "lens_key": "pb_lens",
         "often": [
           {
-            "lens": "formula",
+            "lens": "payroll",
             "text": {
               "en": "Change how pay is calculated",
               "vi": "Thay đổi cách tính lương"
             }
           },
           {
-            "lens": "approvals",
+            "lens": "workflows",
             "text": {
               "en": "Decide who signs off what",
               "vi": "Quyết định ai phê duyệt việc gì"
@@ -25881,16 +26228,6 @@
               "vi": "Truy cập"
             }
           },
-          "announcements": {
-            "line": {
-              "en": "Settings for company announcements.",
-              "vi": "Cài đặt cho thông báo của công ty."
-            },
-            "name": {
-              "en": "Announcements",
-              "vi": "Thông báo"
-            }
-          },
           "approvals": {
             "line": {
               "en": "Who signs off what, in which order.",
@@ -25903,8 +26240,8 @@
           },
           "company": {
             "line": {
-              "en": "Your company, Companies & Tenants, and Group.",
-              "vi": "Công ty của bạn, Công ty & Đơn vị thuê bao, và Tập đoàn."
+              "en": "Your company, AI providers and Group (and Companies & Tenants, for platform administrators).",
+              "vi": "Công ty của bạn, Nhà cung cấp AI và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng)."
             },
             "name": {
               "en": "Company",
@@ -25919,16 +26256,6 @@
             "name": {
               "en": "Demo data",
               "vi": "Dữ liệu mẫu"
-            }
-          },
-          "documents": {
-            "line": {
-              "en": "The wording, languages and look of every letter.",
-              "vi": "Nội dung, ngôn ngữ và giao diện của mọi lá thư."
-            },
-            "name": {
-              "en": "Documents",
-              "vi": "Tài liệu"
             }
           },
           "formula": {
@@ -25959,16 +26286,6 @@
             "name": {
               "en": "Guided setup",
               "vi": "Thiết lập có hướng dẫn"
-            }
-          },
-          "hiring": {
-            "line": {
-              "en": "Hiring set-up: stages, application forms, scorecards, emails and who recruits where.",
-              "vi": "Thiết lập tuyển dụng: giai đoạn, mẫu đơn ứng tuyển, phiếu đánh giá, email và ai tuyển ở đâu."
-            },
-            "name": {
-              "en": "Hiring",
-              "vi": "Tuyển dụng"
             }
           },
           "hr": {
@@ -26021,30 +26338,10 @@
               "vi": "Lương"
             }
           },
-          "statutory": {
-            "line": {
-              "en": "Insurance rates, tax tables and family relief.",
-              "vi": "Tỷ lệ bảo hiểm, biểu thuế và giảm trừ gia cảnh."
-            },
-            "name": {
-              "en": "Statutory",
-              "vi": "Bảo hiểm & Thuế"
-            }
-          },
-          "structures": {
-            "line": {
-              "en": "The older salary structures, kept so past payslips can still be explained.",
-              "vi": "Các cấu trúc lương thế hệ cũ, được giữ để phiếu lương cũ vẫn giải thích được."
-            },
-            "name": {
-              "en": "Salary Structures",
-              "vi": "Cấu trúc lương"
-            }
-          },
           "system": {
             "line": {
-              "en": "Guided setup, About Payobook, demo data and what PayAI may do.",
-              "vi": "Thiết lập có hướng dẫn, Về Payobook, dữ liệu mẫu và những gì PayAI được làm."
+              "en": "Guided setup, Outgoing email, Branding, Form builder, what PayAI may do, demo data and About Payobook.",
+              "vi": "Thiết lập có hướng dẫn, Email gửi đi, Thương hiệu, Trình tạo biểu mẫu, những gì PayAI được làm, dữ liệu mẫu và Về Payobook."
             },
             "name": {
               "en": "System",
@@ -26063,8 +26360,8 @@
           },
           "workflows": {
             "line": {
-              "en": "Approvals: who signs off what, in which order.",
-              "vi": "Phê duyệt: ai phê duyệt việc gì, theo thứ tự nào."
+              "en": "Approvals (the Approval Matrix) and Workflow Studio: who signs off what, in which order.",
+              "vi": "Phê duyệt (Ma trận phê duyệt) và Workflow Studio: ai phê duyệt việc gì, theo thứ tự nào."
             },
             "name": {
               "en": "Workflows",
@@ -26084,8 +26381,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Start at At a glance, or type in Find a setting. Small settings change right on their step, with Undo. Open shows the full screen, and Back brings you here.",
-        "vi": "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Cài đặt nhỏ đổi ngay tại bước của nó, có Hoàn tác. Mở để xem toàn màn hình, và Quay lại đưa bạn về đây."
+        "en": "A new company starts in First time: answer the few steps marked Needed first, press This is right where nothing can be checked, then Check and go live. After that the page opens in Later on: start at At a glance, or type in Find a setting. The switch at the top moves between the two.",
+        "vi": "Một công ty mới bắt đầu ở chế độ Lần đầu: trả lời vài bước ghi Cần làm trước, bấm Đã đúng ở bước không thể tự kiểm tra, rồi Kiểm tra và đi vào hoạt động. Sau đó trang mở ở chế độ Về sau: bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Nút chuyển ở trên cùng đổi qua lại giữa hai chế độ."
       },
       "open": "",
       "places": [],
@@ -26093,10 +26390,57 @@
       "sidebar_key": "",
       "suggest": [
         {
+          "key": "newcompany",
+          "label": {
+            "en": "How do I set up a new company?",
+            "vi": "Làm sao để thiết lập một công ty mới?"
+          }
+        },
+        {
           "key": "whatpage",
           "label": {
             "en": "What is this screen for?",
             "vi": "Màn hình này để làm gì?"
+          }
+        },
+        {
+          "key": "whatnext",
+          "label": {
+            "en": "What should I do next here?",
+            "vi": "Tôi nên làm gì tiếp theo ở đây?"
+          }
+        }
+      ]
+    },
+    {
+      "action_tags": "pb_settings_hub",
+      "blurb": {
+        "en": "Settings in First time: the few steps a new company answers first, the rest ready with defaults, then Check and go live.",
+        "vi": "Cài đặt ở chế độ Lần đầu: vài bước một công ty mới trả lời trước, phần còn lại đã sẵn sàng với mặc định, rồi Kiểm tra và đi vào hoạt động."
+      },
+      "hub": null,
+      "key": "hub_settings_first",
+      "live_fallback": "",
+      "models": [],
+      "name": {
+        "en": "Settings — First time",
+        "vi": "Cài đặt — Lần đầu"
+      },
+      "navs": [],
+      "next_step": {
+        "en": "Work down Needed first. Where nothing can be checked, such as Access & delegation, press This is right. When every needed step is Done, Go live is no longer grey.",
+        "vi": "Làm lần lượt các bước Cần làm trước. Ở bước không thể tự kiểm tra, như Quyền truy cập & bàn giao, hãy bấm Đã đúng. Khi mọi bước cần làm đều Xong, nút Đi vào hoạt động hết xám."
+      },
+      "open": "",
+      "places": [],
+      "sequence": 800,
+      "sidebar_key": "",
+      "suggest": [
+        {
+          "key": "newcompany",
+          "label": {
+            "en": "How do I set up a new company?",
+            "vi": "Làm sao để thiết lập một công ty mới?"
           }
         },
         {
@@ -26248,7 +26592,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 800,
+      "sequence": 810,
       "sidebar_key": "",
       "suggest": [
         {
@@ -45110,5 +45454,5 @@
       }
     }
   ],
-  "version": "797ba7dd4b99"
+  "version": "d700889a3dfb"
 }

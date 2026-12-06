@@ -233,7 +233,10 @@ class TestMarkExistingLive(_Base):
         self.assertIn("env['pb.settings']._mark_existing_live()", src)
         self.assertRegex(src, r'if not version:\s*\n\s*return')
         manifest = _src('__manifest__.py')
-        self.assertIn("'version': '19.0.1.13.0'", manifest)
+        # SETTINGSFLOW P5 bumped the module past 1.13.0: the migration still sits
+        # at or below the manifest version, so an upgrade from before P4 runs it.
+        version = re.search(r"'version': '([\d.]+)'", manifest).group(1)
+        self.assertGreaterEqual(tuple(map(int, version.split('.'))), (19, 0, 1, 13, 0))
 
 
 @tagged('post_install', '-at_install')

@@ -69,3 +69,5 @@ from . import test_plainwords_p1
 from . import test_plainwords_p1b
 # PLAINWORDS P2b — Examples in lessons and answers; the first tone-B rewrites.
 from . import test_plainwords_p2b
+# SETTINGSFLOW P5 — the practice copy of Settings, and every Settings place lessons name.
+from . import test_settingsflow_p5
