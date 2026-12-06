@@ -329,6 +329,7 @@ MANIFESTS = {
             },
             {
                 'key': 'contract_button', 'derived': True,
+                'info': False,
                 'column': {'en': "Contract", 'vi': "Hợp đồng"},
                 'from': _JS + ':openContract',
                 'how': {

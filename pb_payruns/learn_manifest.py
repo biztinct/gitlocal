@@ -54,6 +54,8 @@ MANIFESTS = {
         'fields': [
             {
                 'key': 'stage', 'derived': True,
+                'target': ':root .pbr-lh-t',
+                'info': False,
                 'column': {'en': "Where it is", 'vi': "Đang ở đâu"},
                 'from': 'pb_payruns/models/hr_payslip_run.py:PB_STATES',
                 'values': {
@@ -200,6 +202,7 @@ MANIFESTS = {
             },
             {
                 'key': 'gross', 'field': 'pb_total_gross',
+                'target': '.pbr-sub',
                 'column': {'en': "Gross", 'vi': "Tổng thu nhập"},
                 'filled_by': {
                     'en': "Added up from the payslips' lines that add to net pay, "
@@ -249,6 +252,7 @@ MANIFESTS = {
             },
             {
                 'key': 'people', 'field': 'pb_employee_count',
+                'target': ':root .pbr-hero .pbr-meta',
                 'column': {'en': "People", 'vi': "Nhân sự"},
                 'filled_by': {
                     'en': "The number of payslips in the run that are not rejected.",
@@ -290,6 +294,7 @@ MANIFESTS = {
             },
             {
                 'key': 'balance', 'field': 'pb_balance_ok',
+                'labels': [{'en': 'Figures do not add up (gap {n})', 'vi': 'Số liệu không khớp (lệch {n})'}],
                 'column': {'en': "Figures do not add up", 'vi': "Số liệu không khớp"},
                 'filled_by': {
                     'en': "Checked every time the totals are added up: gross minus "
@@ -353,6 +358,7 @@ MANIFESTS = {
             },
             {
                 'key': 'unsourced', 'field': 'pb_unsourced_count',
+                'labels': [{'en': '{n} payslips have no source data', 'vi': '{n} phiếu lương không có dữ liệu nguồn'}, {'en': '1 payslip has no source data', 'vi': '1 phiếu lương không có dữ liệu nguồn'}],
                 'column': {'en': "payslips have no source data",
                            'vi': "phiếu lương không có dữ liệu nguồn"},
                 'filled_by': {
@@ -417,6 +423,7 @@ MANIFESTS = {
             },
             {
                 'key': 'waiting_on_you', 'derived': True,
+                'target': '.who.me > b',
                 'column': {'en': "Waiting on you", 'vi': "Đang chờ bạn"},
                 'from': 'pb_payruns/models/hr_payslip_run.py:_pb_runs_awaiting',
                 'how': {

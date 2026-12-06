@@ -200,7 +200,6 @@ MANIFESTS = {
                     'en': "1 Dec 2026, the first day you are paying for.",
                     'vi': "Ngày 1/12/2026, ngày đầu tiên của kỳ bạn trả lương.",
                 },
-                'fill': '2026-12-01',
                 'note_kind': 'mistake',
                 'note': {
                     'en': "Check this date before the pay is worked out, because you cannot change it "
@@ -259,7 +258,6 @@ MANIFESTS = {
                     'en': "31 Dec 2026, the last day you are paying for.",
                     'vi': "Ngày 31/12/2026, ngày cuối cùng của kỳ bạn trả lương.",
                 },
-                'fill': '2026-12-31',
                 'note_kind': 'mistake',
                 'note': {
                     'en': "Do not leave last month's date here. The pay run would then be shown under "
@@ -352,6 +350,7 @@ MANIFESTS = {
             },
             {
                 'key': 'coverage', 'derived': True,
+                'target': 'h4',
                 'column': {'en': "Coverage", 'vi': "Mức bao phủ"},
                 'from': 'pb_payrun_wizard/models/pb_payrun_wizard.py:preflight_spreadsheet',
                 'how': {
@@ -396,6 +395,7 @@ MANIFESTS = {
             },
             {
                 'key': 'need_review', 'derived': True,
+                'target': '.pw-statpill:last-child > .l',
                 'column': {'en': "Need review", 'vi': "Cần xem xét"},
                 'from': 'pb_payslip_review/models/review_flags.py:pb_review_flags',
                 'how': {
