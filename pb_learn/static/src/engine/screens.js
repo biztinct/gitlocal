@@ -1214,10 +1214,10 @@ export const SCREENS = {
                     <div class="lrn-file">${ic("file-text")}<b>${esc(pd.file)}</b></div>
                     <!-- UPDATES P3a (D1): a pay data file is for its pay run only. -->
                     <div data-coach="pw-paymode">
-                        <h4>${esc(tx(B("What should these values do?", "Các giá trị này dùng để làm gì?")))}</h4>
+                        <h4>${esc(tx(B("Compute now. Choose what to keep afterwards.", "Tính lương ngay. Chọn thông tin cần giữ lại sau.")))}</h4>
                         <p class="lrn-note">${ic("info")}${esc(tx(B(
-                            "This file is used for this pay run only. To change employee, contract or bank records, use People › Updates.",
-                            "Tệp này chỉ dùng cho đợt trả lương này. Để thay đổi hồ sơ nhân viên, hợp đồng hoặc tài khoản ngân hàng, hãy dùng Nhân sự › Cập nhật.")))}</p>
+                            "The file supplies the figures for this pay run. After calculating the payslips, open Review input changes to check which changes you can keep for later.",
+                            "Tệp cung cấp số liệu cho đợt lương này. Sau khi tính phiếu lương, bạn mở Xem lại thay đổi từ tệp để xem những thay đổi nào có thể giữ lại cho kỳ sau.")))}</p>
                     </div>
                     <div class="lrn-strip">
                         <button class="lrn-btn ghost" data-coach="pw-skipsheet">${esc(tx(B("Run without a spreadsheet", "Chạy không cần bảng tính")))}</button>

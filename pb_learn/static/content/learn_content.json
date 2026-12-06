@@ -3889,21 +3889,23 @@
     },
     {
       "definition": {
-        "en": "Use the file's values once, for this run, and change nothing in Payobook except each person's manager, when the file has one. The other answer, Update Payobook, saves them onto people's records from now on.",
-        "vi": "Dùng các giá trị trong tệp một lần, cho đợt này, và không thay đổi gì trong Payobook trừ người quản lý của từng người, khi tệp có cột đó. Câu trả lời còn lại, Cập nhật Payobook, lưu chúng vào hồ sơ từ nay về sau."
+        "en": "In Review input changes, use this choice when a changed value is only for the payroll you have just calculated. For example, if An receives a December-only allowance, his December payslip uses it and his saved allowance stays as it was.",
+        "vi": "Khi xem lại thay đổi từ tệp, bạn chọn mục này nếu số liệu mới chỉ dùng cho đợt lương vừa tính. Ví dụ, nếu An chỉ nhận thêm phụ cấp trong tháng 12, phiếu lương tháng đó dùng số liệu mới còn mức phụ cấp trong hồ sơ vẫn giữ nguyên."
       },
       "key": "thisRunOnly",
       "match": {
         "en": [
+          "this payroll only",
           "this run only"
         ],
         "vi": [
+          "chỉ dùng cho đợt lương này",
           "chỉ đợt này"
         ]
       },
       "term": {
-        "en": "This run only",
-        "vi": "Chỉ đợt này"
+        "en": "This payroll only",
+        "vi": "Chỉ dùng cho đợt lương này"
       }
     },
     {
@@ -8531,15 +8533,15 @@
             {
               "anchor": "pw-paymode",
               "text": {
-                "en": "If the scheme reads a spreadsheet, load the file and choose Update Payobook or This run only",
-                "vi": "Nếu chương trình đọc bảng tính, tải tệp lên và chọn Cập nhật Payobook hoặc Chỉ đợt này"
+                "en": "If the pay rules use a spreadsheet, add the file for the month and check which pay items its columns supply.",
+                "vi": "Nếu quy tắc tính lương dùng bảng tính, bạn thêm tệp của tháng và xem các cột trong tệp cung cấp số liệu cho những khoản nào."
               }
             },
             {
               "anchor": "pw-result",
               "text": {
-                "en": "Compute. This makes one draft payslip per person and does nothing else",
-                "vi": "Tính. Bước này tạo mỗi người một phiếu lương nháp, và không làm gì khác"
+                "en": "Calculate the payslips. Open the results and check the people and amounts before submitting the run for approval.",
+                "vi": "Bạn tính phiếu lương rồi mở kết quả để kiểm tra người và số tiền trước khi gửi đợt lương đi duyệt."
               }
             },
             {
@@ -12183,8 +12185,8 @@
       "confidence_key": "run",
       "consequence": {
         "reversible": {
-          "en": "Yes. Drafts can be computed again or deleted, nothing is paid or sent, and nobody sees anything until the run is Done.",
-          "vi": "Được. Bản nháp có thể tính lại hoặc xoá, chưa có gì được chi hay gửi đi, và không ai thấy gì cho tới khi đợt lương Hoàn tất."
+          "en": "You can calculate the draft payslips again if you find a mistake. Calculating them leaves payment and delivery for later.",
+          "vi": "Nếu phát hiện sai sót, bạn có thể tính lại phiếu lương nháp. Việc trả tiền và gửi phiếu được thực hiện ở bước sau."
         },
         "scope": {
           "en": "July 2026 for the people Hoa Sen Retail — End-Month Payroll pays. 48 draft payslips are created; no other scheme and no other month is touched.",
@@ -12195,8 +12197,8 @@
           "vi": "Bạn sắp tính 48 phiếu lương"
         },
         "verify": {
-          "en": "That the pay scheme and the month are the ones you meant, and which answer you gave to \"What should these values do?\".",
-          "vi": "Rằng chương trình lương và tháng đúng là cái bạn định chạy, và bạn đã chọn câu trả lời nào cho \"Các giá trị này dùng để làm gì?\"."
+          "en": "Check the month and the group of people you mean to pay. If you are using a file, check that its headings match the pay items you need.",
+          "vi": "Bạn kiểm tra tháng lương và nhóm nhân viên cần trả lương. Nếu dùng tệp, hãy kiểm tra xem tiêu đề các cột có khớp với những khoản cần tính không."
         }
       },
       "did": [
@@ -13568,8 +13570,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Only a new run can use another scheme: a computed run keeps the scheme it was computed with.",
-            "vi": "Chỉ một đợt lương mới mới dùng được chương trình khác: đợt đã tính giữ chương trình lương mà nó đã được tính theo."
+            "en": "Before calculating pay, choose another set of rules if you picked the wrong one. Check the names in scope and the currency again. For an Extra run, choose the people again after changing the rules.",
+            "vi": "Trước khi tính lương, nếu đã chọn nhầm thì bạn chọn lại bộ quy tắc. Kiểm tra lại danh sách người và loại tiền. Với đợt lương thêm, bạn cần chọn lại người sau khi đổi bộ quy tắc."
           },
           "anchor": "pw-scheme",
           "body": "",
@@ -13608,16 +13610,16 @@
           },
           "uses": [
             {
-              "en": "The rulebook each payslip is computed by",
+              "en": "The rules used to calculate each payslip",
               "vi": "Bộ quy tắc dùng để tính mỗi phiếu lương"
             },
             {
-              "en": "The currency the run is priced in",
+              "en": "The currency shown for this run",
               "vi": "Loại tiền dùng cho đợt lương"
             },
             {
-              "en": "The division named on Home",
-              "vi": "Bộ phận được nêu trên Trang chủ"
+              "en": "The part of the company named on Home",
+              "vi": "Bộ phận có tên trên Trang chủ"
             }
           ],
           "value": ""
@@ -13866,8 +13868,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Only a new run can use another scheme: a computed run keeps the scheme it was computed with.",
-            "vi": "Chỉ một đợt lương mới mới dùng được chương trình khác: đợt đã tính giữ chương trình lương mà nó đã được tính theo."
+            "en": "Before calculating pay, choose another set of rules if you picked the wrong one. Check the names in scope and the currency again. For an Extra run, choose the people again after changing the rules.",
+            "vi": "Trước khi tính lương, nếu đã chọn nhầm thì bạn chọn lại bộ quy tắc. Kiểm tra lại danh sách người và loại tiền. Với đợt lương thêm, bạn cần chọn lại người sau khi đổi bộ quy tắc."
           },
           "anchor": "pw-scheme",
           "body": "",
@@ -13909,16 +13911,16 @@
           },
           "uses": [
             {
-              "en": "The rulebook each payslip is computed by",
+              "en": "The rules used to calculate each payslip",
               "vi": "Bộ quy tắc dùng để tính mỗi phiếu lương"
             },
             {
-              "en": "The currency the run is priced in",
+              "en": "The currency shown for this run",
               "vi": "Loại tiền dùng cho đợt lương"
             },
             {
-              "en": "The division named on Home",
-              "vi": "Bộ phận được nêu trên Trang chủ"
+              "en": "The part of the company named on Home",
+              "vi": "Bộ phận có tên trên Trang chủ"
             }
           ],
           "value": ""
@@ -14000,8 +14002,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "This run only changes nothing in Payobook except managers from the file.",
-            "vi": "Chỉ đợt này không thay đổi gì trong Payobook ngoài người quản lý từ tệp."
+            "en": "A regular spreadsheet can contain changes you can choose to keep. A monthly payroll workbook is for this month. A manager named in the file can update who the employee reports to.",
+            "vi": "Bảng tính thông thường có thể chứa thay đổi mà bạn được chọn giữ lại. Tệp lương tháng theo mẫu dùng cho tháng này. Thông tin quản lý trong tệp vẫn có thể cập nhật người mà nhân viên báo cáo trực tiếp."
           },
           "anchor": "pw-paymode",
           "body": "",
@@ -14012,12 +14014,12 @@
             "vi": "Bước 2 · Dữ liệu lương"
           },
           "look": {
-            "en": "What should these values do?",
-            "vi": "Các giá trị này dùng để làm gì?"
+            "en": "Compute now. Choose what to keep afterwards.",
+            "vi": "Tính lương ngay. Chọn thông tin cần giữ lại sau."
           },
           "means": {
-            "en": "Update Payobook saves the file's values onto people's records from now on. This run only uses them once.",
-            "vi": "Cập nhật Payobook lưu các giá trị của tệp vào hồ sơ từ nay về sau. Chỉ đợt này dùng chúng một lần."
+            "en": "The file supplies this month’s figures. After calculating the payslips, you can open Review input changes to see which figures came from the file.",
+            "vi": "Tệp cung cấp số liệu cho tháng này. Sau khi tính phiếu lương, bạn có thể mở Xem lại thay đổi từ tệp để xem những số liệu nào lấy từ tệp."
           },
           "modes": [
             "try"
@@ -14027,8 +14029,8 @@
           "timeout": 0,
           "tip": "",
           "title": {
-            "en": "Update Payobook, or This run only",
-            "vi": "Cập nhật Payobook, hoặc Chỉ đợt này"
+            "en": "Use the file for this pay run",
+            "vi": "Dùng tệp cho đợt lương này"
           },
           "value": ""
         },
@@ -17920,8 +17922,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Only a new run can use another scheme: a computed run keeps the scheme it was computed with.",
-            "vi": "Chỉ một đợt lương mới mới dùng được chương trình khác: đợt đã tính giữ chương trình lương mà nó đã được tính theo."
+            "en": "Before calculating pay, choose another set of rules if you picked the wrong one. Check the names in scope and the currency again. For an Extra run, choose the people again after changing the rules.",
+            "vi": "Trước khi tính lương, nếu đã chọn nhầm thì bạn chọn lại bộ quy tắc. Kiểm tra lại danh sách người và loại tiền. Với đợt lương thêm, bạn cần chọn lại người sau khi đổi bộ quy tắc."
           },
           "anchor": "pw-scheme",
           "body": "",
@@ -17961,16 +17963,16 @@
           },
           "uses": [
             {
-              "en": "The rulebook each payslip is computed by",
+              "en": "The rules used to calculate each payslip",
               "vi": "Bộ quy tắc dùng để tính mỗi phiếu lương"
             },
             {
-              "en": "The currency the run is priced in",
+              "en": "The currency shown for this run",
               "vi": "Loại tiền dùng cho đợt lương"
             },
             {
-              "en": "The division named on Home",
-              "vi": "Bộ phận được nêu trên Trang chủ"
+              "en": "The part of the company named on Home",
+              "vi": "Bộ phận có tên trên Trang chủ"
             }
           ],
           "value": ""
@@ -21029,8 +21031,8 @@
         "pb_payrun_wizard.action_pb_payrun_wizard"
       ],
       "next_step": {
-        "en": "Pick the pay scheme under \"Pay run for\" and check the month. If the scheme reads a spreadsheet, load the file and choose Update Payobook or This run only. Computing makes drafts only — nothing is paid, sent or approved.",
-        "vi": "Chọn chương trình lương trong mục \"Đợt lương cho\" và kiểm tra tháng. Nếu chương trình đọc một bảng tính, hãy tải tệp và chọn Cập nhật Payobook hoặc Chỉ đợt này. Tính chỉ tạo bản nháp — chưa có gì được chi, gửi hay phê duyệt."
+        "en": "Under Pay run for, choose the rules that apply to the people you want to pay. Check the month. If those rules use a spreadsheet, add this month’s file and check Coverage before calculating the payslips.",
+        "vi": "Trong mục Đợt lương cho, bạn chọn bộ quy tắc áp dụng cho những người muốn trả lương. Kiểm tra tháng. Nếu bộ quy tắc dùng bảng tính, bạn thêm tệp của tháng rồi xem Mức bao phủ trước khi tính phiếu lương."
       },
       "open": "",
       "places": [
@@ -33401,8 +33403,8 @@
             },
             {
               "affects": {
-                "en": "Only a new run can use another scheme: a computed run keeps the scheme it was computed with.",
-                "vi": "Chỉ một đợt lương mới mới dùng được chương trình khác: đợt đã tính giữ chương trình lương mà nó đã được tính theo."
+                "en": "Before calculating pay, choose another set of rules if you picked the wrong one. Check the names in scope and the currency again. For an Extra run, choose the people again after changing the rules.",
+                "vi": "Trước khi tính lương, nếu đã chọn nhầm thì bạn chọn lại bộ quy tắc. Kiểm tra lại danh sách người và loại tiền. Với đợt lương thêm, bạn cần chọn lại người sau khi đổi bộ quy tắc."
               },
               "anchor": "pw-scheme",
               "body": "",
@@ -33444,16 +33446,16 @@
               },
               "uses": [
                 {
-                  "en": "The rulebook each payslip is computed by",
+                  "en": "The rules used to calculate each payslip",
                   "vi": "Bộ quy tắc dùng để tính mỗi phiếu lương"
                 },
                 {
-                  "en": "The currency the run is priced in",
+                  "en": "The currency shown for this run",
                   "vi": "Loại tiền dùng cho đợt lương"
                 },
                 {
-                  "en": "The division named on Home",
-                  "vi": "Bộ phận được nêu trên Trang chủ"
+                  "en": "The part of the company named on Home",
+                  "vi": "Bộ phận có tên trên Trang chủ"
                 }
               ],
               "visual": "none"
@@ -33800,8 +33802,8 @@
             "vi": "Chọn nhầm chương trình lương. Cuối tháng là quyết toán cả tháng; Tạm ứng giữa tháng là trả trước một phần. Đó không phải hai cách nhìn của cùng một thứ."
           },
           {
-            "en": "Choosing Update Payobook for a one-off amount. That saves the value onto the person's records for every month after. A one-off bonus belongs in This run only.",
-            "vi": "Chọn Cập nhật Payobook cho một khoản chỉ có một lần. Làm vậy là lưu giá trị đó vào hồ sơ của người đó cho mọi tháng sau. Một khoản thưởng một lần thuộc về Chỉ đợt này."
+            "en": "Keeping a December-only allowance for future payrolls. When you review a regular spreadsheet, select that change and choose This payroll only if the allowance is just for December.",
+            "vi": "Giữ một khoản phụ cấp chỉ có trong tháng 12 cho các kỳ sau. Khi xem lại bảng tính thông thường, bạn chọn khoản thay đổi đó rồi bấm Chỉ dùng cho đợt lương này nếu phụ cấp chỉ áp dụng trong tháng 12."
           },
           {
             "en": "Reading \"Need review\" as \"nothing else to check\". It flags take-home pay that moved more than 30% on the person's last payslip — not a single line that jumped. Hùng's overtime nearly quadrupled and his take-home rose 26%, under the line.",
@@ -35114,53 +35116,47 @@
             },
             {
               "affects": {
-                "en": "Decided when you continue with the file. To change it, add the file again.",
-                "vi": "Được quyết định khi bạn tiếp tục với tệp. Muốn đổi, hãy thêm lại tệp."
+                "en": "Choosing to keep a change for future payrolls concerns the saved record. The payslips already calculated for this run keep their figures.",
+                "vi": "Lựa chọn giữ lại cho kỳ sau áp dụng cho hồ sơ đã lưu. Các phiếu lương đã tính trong đợt này vẫn giữ số liệu đã tính."
               },
               "anchor": "pw-paymode",
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "An's wage goes up from 15,000,000 ₫ to 16,000,000 ₫ in December, and it stays at 16,000,000 ₫ from now on. Choose Update Payobook. The system saves the new wage, and January uses it too. But if the spreadsheet only has a December bonus that will not be paid again, choose This run only.",
-                "vi": "Lương của An tăng từ 15.000.000 ₫ lên 16.000.000 ₫ vào tháng 12, và giữ ở mức 16.000.000 ₫ từ nay về sau. Hãy chọn Cập nhật Payobook. Hệ thống lưu mức lương mới, và tháng 1 cũng dùng mức đó. Nhưng nếu bảng tính chỉ có một khoản thưởng tháng 12 sẽ không trả lại nữa, hãy chọn Chỉ đợt này."
+                "en": "An usually receives a 500,000 ₫ allowance. His regular spreadsheet gives him 700,000 ₫ for December. His December payslip can use 700,000 ₫. If that increase is only for December, choose This payroll only for that change in the review.",
+                "vi": "An thường nhận 500.000 ₫ phụ cấp. Bảng tính thông thường ghi 700.000 ₫ cho tháng 12, nên phiếu lương tháng 12 của An có thể dùng 700.000 ₫. Nếu khoản tăng chỉ áp dụng trong tháng 12, khi xem lại bạn chọn Chỉ dùng cho đợt lương này cho riêng thay đổi đó."
               },
               "field": "runpayroll.pay_data_mode",
               "kicker": {
-                "en": "The same question, in Run",
-                "vi": "Cùng một câu hỏi, ở Chạy lương"
+                "en": "Using a file in Run payroll",
+                "vi": "Dùng tệp khi chạy lương"
               },
               "lines": [],
               "look": {
-                "en": "What should these values do? Two choices: Update Payobook, or This run only.",
-                "vi": "Các giá trị này dùng để làm gì? Hai lựa chọn: Cập nhật Payobook, hoặc Chỉ đợt này."
+                "en": "Compute now. Choose what to keep afterwards. This note sits beside the file you added.",
+                "vi": "Tính lương ngay. Chọn thông tin cần giữ lại sau. Lời nhắc này nằm cạnh phần thêm tệp."
               },
               "means": {
-                "en": "You have added a spreadsheet with pay figures for this month. The system now asks one question: should it remember these figures for next month too, or use them this month only?",
-                "vi": "Bạn đã thêm một bảng tính có các số liệu lương của tháng này. Giờ hệ thống hỏi bạn một câu: nó nên ghi nhớ các số liệu này cho cả tháng sau, hay chỉ dùng chúng cho tháng này thôi?"
+                "en": "Use this month’s spreadsheet to work out this month’s payslips. You can check the results before deciding whether to keep a change for later. After calculating pay, open Review input changes to compare the file with the saved records.",
+                "vi": "Bạn dùng bảng tính tháng này để tính phiếu lương tháng này. Bạn có thể kiểm tra kết quả rồi mới quyết định có giữ thay đổi cho kỳ sau hay không. Sau khi tính lương, bạn mở Xem lại thay đổi từ tệp để đối chiếu bảng tính với hồ sơ đã lưu."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "This run only, for a one-off file.",
-                "vi": "Chỉ đợt này, cho một tệp dùng một lần."
+                "en": "Read the note before continuing with the file.",
+                "vi": "Bạn đọc lời nhắc trước khi tiếp tục dùng tệp."
               },
               "screen": "runpayroll",
               "tip": {
-                "en": "Update Payobook saves the values onto employee and contract records. This run only uses them once.",
-                "vi": "Cập nhật Payobook lưu các giá trị vào hồ sơ nhân viên và hợp đồng. Chỉ đợt này dùng chúng một lần."
+                "en": "For example, a December bonus can stay on December’s payslip. Review input changes after calculating pay to check what the file supplied.",
+                "vi": "Ví dụ, một khoản thưởng tháng 12 có thể chỉ áp dụng cho phiếu lương tháng 12. Sau khi tính lương, bạn mở Xem lại thay đổi từ tệp để kiểm tra số liệu đã dùng."
               },
               "title": {
-                "en": "Update Payobook, or This run only",
-                "vi": "Cập nhật Payobook, hoặc Chỉ đợt này"
+                "en": "Use the file for this pay run",
+                "vi": "Dùng tệp cho đợt lương này"
               },
-              "uses": [
-                {
-                  "en": "Whether the file also updates records",
-                  "vi": "Tệp có cập nhật cả hồ sơ hay không"
-                }
-              ],
               "visual": "none"
             },
             {
@@ -42936,8 +42932,8 @@
             },
             {
               "affects": {
-                "en": "Only a new run can use another scheme: a computed run keeps the scheme it was computed with.",
-                "vi": "Chỉ một đợt lương mới mới dùng được chương trình khác: đợt đã tính giữ chương trình lương mà nó đã được tính theo."
+                "en": "Before calculating pay, choose another set of rules if you picked the wrong one. Check the names in scope and the currency again. For an Extra run, choose the people again after changing the rules.",
+                "vi": "Trước khi tính lương, nếu đã chọn nhầm thì bạn chọn lại bộ quy tắc. Kiểm tra lại danh sách người và loại tiền. Với đợt lương thêm, bạn cần chọn lại người sau khi đổi bộ quy tắc."
               },
               "anchor": "pw-scheme",
               "body": "",
@@ -42975,16 +42971,16 @@
               },
               "uses": [
                 {
-                  "en": "The rulebook each payslip is computed by",
+                  "en": "The rules used to calculate each payslip",
                   "vi": "Bộ quy tắc dùng để tính mỗi phiếu lương"
                 },
                 {
-                  "en": "The currency the run is priced in",
+                  "en": "The currency shown for this run",
                   "vi": "Loại tiền dùng cho đợt lương"
                 },
                 {
-                  "en": "The division named on Home",
-                  "vi": "Bộ phận được nêu trên Trang chủ"
+                  "en": "The part of the company named on Home",
+                  "vi": "Bộ phận có tên trên Trang chủ"
                 }
               ],
               "visual": "none"
@@ -45205,5 +45201,5 @@
       }
     }
   ],
-  "version": "f2999581f267"
+  "version": "42e5c92370a5"
 }

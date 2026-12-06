@@ -75,7 +75,7 @@
         </Dialog>
     </t>
     <t t-inherit="pb_payrun_wizard.PayrunWizard" t-inherit-mode="extension">
-        <xpath expr="//h4[hasclass('pw-modes-h')]" position="replace"><p class="pw-note"><b>Compute now. Choose what to keep afterwards.</b> Your file is used for this payroll. After computing, review mapped changes and decide what should carry into future payrolls. You can also decide later from the batch.</p></xpath>
+        <xpath expr="//h4[hasclass('pw-modes-h')]" position="replace"><p class="pw-note"><b data-coach="pw-paymode">Compute now. Choose what to keep afterwards.</b> Your file is used for this payroll. After computing, review mapped changes and decide what should carry into future payrolls. You can also decide later from the batch.</p></xpath>
         <xpath expr="//div[hasclass('pw-modes')]" position="replace"/>
         <xpath expr="//div[hasclass('pw-statpills')]" position="before">
             <div class="pir-entry" t-if="state.summary.sheet"><div><b>What changed in your workbook?</b><p>Compare mapped fields with the saved records, see Excel-only inputs, and choose what to keep for future payrolls. This review stays available on the batch.</p></div><button type="button" class="pw-btn primary" t-on-click="openInputChanges">Review input changes →</button></div>

@@ -43,3 +43,12 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Paid by | Trả lương theo | The name of the regular pay rules appears alongside this label. |
 | Advance | Tạm ứng | This label appeared when the employee had separate advance rules. |
 | Safety group | Nhóm an toàn | The number identifies the employee’s safety training group. |
+
+## Run payroll
+
+| English on Pay data and its review | Vietnamese on the same screen |
+|---|---|
+| Compute now. Choose what to keep afterwards. | Tính lương ngay. Chọn thông tin cần giữ lại sau. |
+| Review input changes → | Xem lại thay đổi từ tệp → |
+| This payroll only | Chỉ dùng cho đợt lương này |
+| Keep selected for future payrolls | Giữ các mục đã chọn cho những đợt lương sau |

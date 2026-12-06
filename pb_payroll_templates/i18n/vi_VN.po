@@ -18,3 +18,27 @@ msgstr ""
 #: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
 msgid "This month’s inputs. Saved records stay unchanged, except managers from the file."
 msgstr "Dữ liệu đầu vào tháng này. Hồ sơ đã lưu giữ nguyên, trừ người quản lý từ tệp."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Compute now. Choose what to keep afterwards."
+msgstr "Tính lương ngay. Chọn thông tin cần giữ lại sau."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Review input changes →"
+msgstr "Xem lại thay đổi từ tệp →"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "This payroll only"
+msgstr "Chỉ dùng cho đợt lương này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Keep selected for future payrolls"
+msgstr "Giữ các mục đã chọn cho những đợt lương sau"

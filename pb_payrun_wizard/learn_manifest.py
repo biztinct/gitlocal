@@ -14,18 +14,18 @@ _WZ_JS = 'pb_payrun_wizard/static/src/js/payrun_wizard.js'
 MANIFESTS = {
     'runpayroll': {
         'model': 'hr.payslip.run',
-        'templates': [_WZ, _WZ_JS],
+        'templates': [_WZ, _WZ_JS, 'pb_payroll_templates/static/src/run_input_review.xml'],
         'purpose': {
-            'en': "Start one month's pay run: pick the pay scheme, add the month's "
-                  "pay data, compute the payslips and read what needs a look.",
-            'vi': "Bắt đầu đợt lương của một tháng: chọn chương trình lương, thêm dữ "
-                  "liệu lương của tháng, tính phiếu lương và đọc những gì cần xem lại.",
+            'en': "Choose the rules for the people you are paying, add the month’s "
+                  "figures and calculate the payslips. Check anything marked for review.",
+            'vi': "Chọn bộ quy tắc cho những người cần trả lương, thêm số liệu "
+                  "trong tháng và tính phiếu lương. Kiểm tra từng mục được đánh dấu cần xem lại.",
         },
         'path': {'tag': 'pb_pay_hub', 'lens': 'run'},
         'before': [
             {'screen': 'mapping',
-             'why': {'en': "Every input the scheme reads is connected there.",
-                     'vi': "Mọi đầu vào mà chương trình lương đọc được nối ở đó."}},
+             'why': {'en': "Check where each pay item gets its figures.",
+                     'vi': "Kiểm tra xem từng khoản lương lấy số liệu từ đâu."}},
         ],
         'after': [
             {'screen': 'payslips',
@@ -40,32 +40,35 @@ MANIFESTS = {
                 'key': 'scheme', 'field': 'pb_formula_config_id',
                 'column': {'en': "Payroll scheme", 'vi': "Chương trình lương"},
                 'filled_by': {
-                    'en': "You pick it on the first step; with only one scheme it is "
-                          "picked for you. It decides who is paid, by which rulebook "
-                          "and in which currency.",
-                    'vi': "Bạn chọn ở bước đầu tiên; nếu chỉ có một chương trình lương "
-                          "thì hệ thống chọn sẵn. Nó quyết định ai được trả lương, theo "
-                          "bộ quy tắc nào và bằng loại tiền nào.",
+                    'en': "On the first step, choose the set of pay rules for the people you "
+                          "want to pay. This is called their payroll scheme. If there is just "
+                          "one choice, the screen selects it for you.",
+                    'vi': "Ở bước đầu, bạn chọn bộ quy tắc tính lương cho những người cần trả "
+                          "lương. Bộ quy tắc này gọi là chương trình lương. Nếu chỉ có một "
+                          "lựa chọn, màn hình sẽ chọn sẵn cho bạn.",
                 },
                 'used_by': [
-                    {'label': {'en': "The rulebook each payslip is computed by",
+                    {'label': {'en': "The rules used to calculate each payslip",
                                'vi': "Bộ quy tắc dùng để tính mỗi phiếu lương"},
                      'ref': 'pb_hr_payroll_formula/models/hr_payslip_formula.py:'
                             '_find_formula_config'},
-                    {'label': {'en': "The currency the run is priced in",
+                    {'label': {'en': "The currency shown for this run",
                                'vi': "Loại tiền dùng cho đợt lương"},
                      'ref': 'pb_payruns/models/hr_payslip_run.py:_pb_scheme_currency'},
-                    {'label': {'en': "The division named on Home",
-                               'vi': "Bộ phận được nêu trên Trang chủ"},
+                    {'label': {'en': "The part of the company named on Home",
+                               'vi': "Bộ phận có tên trên Trang chủ"},
                      'ref': 'pb_dashboard/models/home_data.py:_home_division'},
-                    {'label': {'en': "Analytics Explorer", 'vi': "Khám phá dữ liệu"},
+                    {'label': {'en': "Pay figures in Analytics Explorer", 'vi': "Số liệu lương trong Khám phá dữ liệu"},
                      'ref': 'pb_explorer/models/pb_fact_builder.py:_coverage'},
                 ],
                 'if_changed': {
-                    'en': "Only a new run can use another scheme: a computed run keeps "
-                          "the scheme it was computed with.",
-                    'vi': "Chỉ một đợt lương mới mới dùng được chương trình khác: đợt "
-                          "đã tính giữ chương trình lương mà nó đã được tính theo.",
+                    'en': "Before calculating pay, choose another set of rules if you picked "
+                          "the wrong one. Check the names in scope and the currency again. "
+                          "For an Extra run, choose the people again after changing the "
+                          "rules.",
+                    'vi': "Trước khi tính lương, nếu đã chọn nhầm thì bạn chọn lại bộ quy "
+                          "tắc. Kiểm tra lại danh sách người và loại tiền. Với đợt lương "
+                          "thêm, bạn cần chọn lại người sau khi đổi bộ quy tắc.",
                 },
                 'anchor': 'pw-scheme',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
@@ -111,19 +114,25 @@ MANIFESTS = {
                 'key': 'batch_name', 'field': 'name',
                 'column': {'en': "Batch name", 'vi': "Tên đợt"},
                 'filled_by': {
-                    'en': "Filled in from the scheme and the month. You can change it "
-                          "before you compute.",
-                    'vi': "Được điền sẵn theo chương trình lương và tháng. Bạn có thể "
-                          "đổi trước khi tính.",
+                    'en': "The screen suggests a name using the pay rules and the period you "
+                          "selected. If the box is open for editing, you can type a name that "
+                          "your colleagues will recognise on the Runs board. The demo keeps "
+                          "the suggested name.",
+                    'vi': "Màn hình gợi ý tên dựa trên bộ quy tắc lương và kỳ bạn chọn. Nếu ô "
+                          "tên cho phép sửa, bạn có thể nhập tên để đồng nghiệp dễ nhận ra "
+                          "trên bảng Các đợt lương. Ở bản trình diễn, tên gợi ý được giữ "
+                          "nguyên.",
                 },
                 'used_by': [
-                    {'label': {'en': "The run's card on the Runs board",
-                               'vi': "Thẻ của đợt lương trên bảng Các đợt lương"},
-                     'ref': 'pb_payruns/models/pb_payruns.py:get_board_data'},
+                    {'label': {'en': "The name on the Runs board",
+                               'vi': "Tên trên bảng Các đợt lương"},
+                     'ref': 'pb_payruns/models/pb_payruns.py:_board_cards'},
                 ],
                 'if_changed': {
-                    'en': "Only the name people read changes; nothing is recomputed.",
-                    'vi': "Chỉ tên mọi người đọc thay đổi; không có gì được tính lại.",
+                    'en': "Changing the name changes what people see on the run’s card. "
+                          "Renaming a run leaves the amounts on its payslips as they were.",
+                    'vi': "Đổi tên sẽ đổi dòng tên trên thẻ đợt lương. Các số tiền trên phiếu "
+                          "lương vẫn giữ nguyên khi bạn đổi tên.",
                 },
                 'anchor': 'pw-scope',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
@@ -160,9 +169,12 @@ MANIFESTS = {
                 'key': 'date_from', 'field': 'date_start',
                 'column': {'en': "From", 'vi': "Từ"},
                 'filled_by': {
-                    'en': "The first day of the month, or of the scheme's own cycle.",
-                    'vi': "Ngày đầu tiên của tháng, hoặc của chu kỳ riêng của chương "
-                          "trình lương.",
+                    'en': "From is the first day you are paying people for. The screen starts "
+                          "with dates for the pay period. Check the dates shown, especially "
+                          "if you opened the screen from a pay calendar.",
+                    'vi': "Từ là ngày đầu của khoảng thời gian bạn trả lương. Màn hình điền "
+                          "sẵn ngày theo kỳ lương. Bạn kiểm tra lại khoảng ngày, nhất là khi "
+                          "mở màn hình từ lịch trả lương.",
                 },
                 'used_by': [
                     {'label': {'en': "The days every payslip in the run covers",
@@ -170,13 +182,15 @@ MANIFESTS = {
                      'ref': 'pb_payrun_wizard/models/pb_payrun_wizard.py:prepare_run'},
                     {'label': {'en': "The period on the Runs board",
                                'vi': "Kỳ lương trên bảng Các đợt lương"},
-                     'ref': 'pb_payruns/models/pb_payruns.py:get_board_data'},
+                     'ref': 'pb_payruns/models/pb_payruns.py:_board_cards'},
                 ],
                 'if_changed': {
-                    'en': "Changes which days the payslips cover. Set it before you "
-                          "compute: a computed run keeps its dates.",
-                    'vi': "Thay đổi những ngày mà phiếu lương bao gồm. Hãy đặt trước "
-                          "khi tính: đợt lương đã tính giữ nguyên ngày của nó.",
+                    'en': "If you move the first day, check the people listed for the new "
+                          "period. Someone who left before the new start date may no longer "
+                          "belong on the run.",
+                    'vi': "Nếu dời ngày đầu kỳ, bạn kiểm tra danh sách người của kỳ mới. Một "
+                          "người đã nghỉ trước ngày bắt đầu mới có thể không còn thuộc đợt "
+                          "lương này.",
                 },
                 'anchor': 'pw-scope',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
@@ -215,10 +229,12 @@ MANIFESTS = {
                 'key': 'date_to', 'field': 'date_end',
                 'column': {'en': "To", 'vi': "Đến"},
                 'filled_by': {
-                    'en': "The last day of the month, or of the scheme's own cycle. "
-                          "It names the month the run belongs to.",
-                    'vi': "Ngày cuối cùng của tháng, hoặc của chu kỳ riêng của chương "
-                          "trình lương. Nó cho biết đợt lương thuộc về tháng nào.",
+                    'en': "To is the last day you are paying people for. For a full December "
+                          "calendar month, it is 31 December. Check the suggested day against "
+                          "the dates you intend to pay.",
+                    'vi': "Đến là ngày cuối của khoảng thời gian bạn trả lương. Nếu tính trọn "
+                          "tháng 12 theo lịch, ngày cuối là 31/12. Bạn đối chiếu ngày gợi ý "
+                          "với kỳ mình định trả lương.",
                 },
                 'used_by': [
                     {'label': {'en': "The month Home files the run under",
@@ -226,13 +242,15 @@ MANIFESTS = {
                      'ref': 'pb_dashboard/models/home_data.py:_home_months'},
                     {'label': {'en': "The month on the Runs board",
                                'vi': "Tháng trên bảng Các đợt lương"},
-                     'ref': 'pb_payruns/models/pb_payruns.py:get_board_data'},
+                     'ref': 'pb_payruns/models/pb_payruns.py:_board_cards'},
                 ],
                 'if_changed': {
-                    'en': "Changes which days the payslips cover and which month the "
-                          "run is counted in. Set it before you compute.",
-                    'vi': "Thay đổi những ngày mà phiếu lương bao gồm và tháng mà đợt "
-                          "lương được tính vào. Hãy đặt trước khi tính.",
+                    'en': "Moving the last day can change who belongs on the run. The Runs "
+                          "board also uses that date to group runs by month. A run ending on "
+                          "2 January appears under January.",
+                    'vi': "Dời ngày cuối kỳ có thể làm thay đổi danh sách người thuộc đợt "
+                          "lương. Bảng Các đợt lương cũng dùng ngày này để xếp đợt lương theo "
+                          "tháng. Đợt kết thúc ngày 2/1 sẽ nằm trong tháng 1.",
                 },
                 'anchor': 'pw-scope',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
@@ -266,106 +284,68 @@ MANIFESTS = {
                           "tháng, và những ai tìm lương tháng 12 sẽ không thấy nó.",
                 },
             },
-            {
-                'key': 'pay_data_mode', 'derived': True,
-                'column': {'en': "What should these values do?",
-                           'vi': "Các giá trị này dùng để làm gì?"},
-                'from': 'pb_payrun_wizard/static/src/js/payrun_wizard.js:SHEET_MODES',
-                'values': {
-                    'update': {'en': "Update Payobook", 'vi': "Cập nhật Payobook"},
-                    'once': {'en': "This run only", 'vi': "Chỉ đợt này"},
-                },
-                'how': {
-                    'en': "Asked when the scheme reads a spreadsheet. Update Payobook "
-                          "also saves the values to employee and contract records; This "
-                          "run only uses them for this run and saves nothing else.",
-                    'vi': "Được hỏi khi chương trình lương đọc một bảng tính. Cập nhật "
-                          "Payobook còn lưu các giá trị vào hồ sơ nhân viên và hợp đồng; "
-                          "Chỉ đợt này chỉ dùng chúng cho đợt lương này và không lưu gì "
-                          "khác.",
-                },
-                'used_by': [
-                    {'label': {'en': "Whether the file also updates records",
-                               'vi': "Tệp có cập nhật cả hồ sơ hay không"},
-                     'ref': 'pb_payrun_wizard/models/pb_payrun_wizard.py:attach_spreadsheet',
-                     'via': 'hr.payroll.import.batch.one_time'},
-                ],
-                'if_changed': {
-                    'en': "Decided when you continue with the file. To change it, add "
-                          "the file again.",
-                    'vi': "Được quyết định khi bạn tiếp tục với tệp. Muốn đổi, hãy thêm "
-                          "lại tệp.",
-                },
-                'anchor': 'pw-paymode',
-                # PLAINWORDS P1 — plain help (tone B, provisional; S2).
-                'plain': {
-                    'en': "You have added a spreadsheet with pay figures for this month. The system now "
-                          "asks one question: should it remember these figures for next month too, or "
-                          "use them this month only?\n\nThis matters because some figures stay the same "
-                          "every month, such as a person's wage, and some happen once, such as a bonus.",
-                    'vi': "Bạn đã thêm một bảng tính có các số liệu lương của tháng này. Giờ hệ thống "
-                          "hỏi bạn một câu: nó nên ghi nhớ các số liệu này cho cả tháng sau, hay chỉ "
-                          "dùng chúng cho tháng này thôi?\n\nĐiều này quan trọng vì có những số liệu "
-                          "tháng nào cũng giữ nguyên, như lương của một người, và có những số liệu chỉ "
-                          "có một lần, như một khoản thưởng.",
-                },
-                'example': {
-                    'en': "An's wage goes up from 15,000,000 ₫ to 16,000,000 ₫ in December, and it stays "
-                          "at 16,000,000 ₫ from now on. Choose Update Payobook. The system saves the new "
-                          "wage, and January uses it too. But if the spreadsheet only has a December "
-                          "bonus that will not be paid again, choose This run only.",
-                    'vi': "Lương của An tăng từ 15.000.000 ₫ lên 16.000.000 ₫ vào tháng 12, và giữ ở mức "
-                          "16.000.000 ₫ từ nay về sau. Hãy chọn Cập nhật Payobook. Hệ thống lưu mức "
-                          "lương mới, và tháng 1 cũng dùng mức đó. Nhưng nếu bảng tính chỉ có một khoản "
-                          "thưởng tháng 12 sẽ không trả lại nữa, hãy chọn Chỉ đợt này.",
-                },
-                'example_short': {
-                    'en': "Update Payobook for a pay rise that stays; This run only for a one-off bonus.",
-                    'vi': "Cập nhật Payobook cho một lần tăng lương lâu dài; Chỉ đợt này cho một khoản "
-                          "thưởng một lần.",
-                },
-                'values_when': {
-                    'update': {
-                        'en': "Use the figures this month and remember them. They are saved on each person's "
-                              "record, so next month starts with them.",
-                        'vi': "Dùng các số liệu cho tháng này và ghi nhớ chúng. Chúng được lưu vào hồ sơ của "
-                              "từng người, nên tháng sau bắt đầu với chúng.",
-                    },
-                    'once': {
-                        'en': "Use the figures this month and then forget them. Nothing is saved on anyone's "
-                              "record.",
-                        'vi': "Dùng các số liệu cho tháng này rồi bỏ đi. Không có gì được lưu vào hồ sơ của "
-                              "ai.",
-                    },
-                },
-                'note_kind': 'mistake',
-                'note': {
-                    'en': "Choosing This run only for a pay rise. Next month the system would go back to "
-                          "the old wage. If you chose wrongly, add the spreadsheet again and choose the "
-                          "other answer.",
-                    'vi': "Chọn Chỉ đợt này cho một lần tăng lương. Tháng sau hệ thống sẽ quay lại mức "
-                          "lương cũ. Nếu bạn đã chọn nhầm, hãy thêm lại bảng tính và chọn câu trả lời "
-                          "kia.",
-                },
-            },
+            {'key': 'pay_data_mode',
+             'derived': True,
+             'column': {'en': 'Compute now. Choose what to keep afterwards.',
+                        'vi': 'Tính lương ngay. Chọn thông tin cần giữ lại sau.'},
+             'label_source': 'pb_payroll_templates/static/src/run_input_review.xml',
+             'anchor': 'pw-paymode',
+             'target': ':root .pw-note > b[data-coach="pw-paymode"]',
+             'info': True,
+             'from': 'pb_payroll_templates/models/run_input_review.py:attach_spreadsheet',
+             'note_kind': 'know',
+             'plain': {'en': 'Use this month’s spreadsheet to work out this month’s payslips. You can check the '
+                             'results before deciding whether to keep a change for later. After calculating pay, '
+                             'open Review input changes to compare the file with the saved records.',
+                       'vi': 'Bạn dùng bảng tính tháng này để tính phiếu lương tháng này. Bạn có thể kiểm tra kết '
+                             'quả rồi mới quyết định có giữ thay đổi cho kỳ sau hay không. Sau khi tính lương, '
+                             'bạn mở Xem lại thay đổi từ tệp để đối chiếu bảng tính với hồ sơ đã lưu.'},
+             'example': {'en': 'An usually receives a 500,000 ₫ allowance. His regular spreadsheet gives him '
+                               '700,000 ₫ for December. His December payslip can use 700,000 ₫. If that increase '
+                               'is only for December, choose This payroll only for that change in the review.',
+                         'vi': 'An thường nhận 500.000 ₫ phụ cấp. Bảng tính thông thường ghi 700.000 ₫ cho tháng '
+                               '12, nên phiếu lương tháng 12 của An có thể dùng 700.000 ₫. Nếu khoản tăng chỉ áp '
+                               'dụng trong tháng 12, khi xem lại bạn chọn Chỉ dùng cho đợt lương này cho riêng '
+                               'thay đổi đó.'},
+             'how': {'en': 'After pay is calculated, the review shows which values in the file correspond to '
+                           'fields on saved records. On a regular spreadsheet, a person who can run payroll can '
+                           'select an eligible change to keep for future payrolls. It may need approval.',
+                     'vi': 'Sau khi tính lương, màn hình xem lại cho biết số liệu nào trong tệp tương ứng với '
+                           'từng mục trên hồ sơ đã lưu. Với bảng tính thông thường, người có quyền chạy lương có '
+                           'thể chọn giữ lại một thay đổi đủ điều kiện cho các đợt lương sau. Thay đổi đó có thể '
+                           'cần được duyệt.'},
+             'if_changed': {'en': 'Choosing to keep a change for future payrolls concerns the saved record. The '
+                                  'payslips already calculated for this run keep their figures.',
+                            'vi': 'Lựa chọn giữ lại cho kỳ sau áp dụng cho hồ sơ đã lưu. Các phiếu lương đã tính '
+                                  'trong đợt này vẫn giữ số liệu đã tính.'},
+             'note': {'en': 'A monthly payroll workbook has different rules. It supplies values for this month. '
+                            'To make a lasting change to employee, contract or bank details, use Employee & '
+                            'contract records. A manager named in the file can still update who the employee '
+                            'reports to.',
+                      'vi': 'Tệp lương tháng theo mẫu có quy tắc riêng. Tệp cung cấp số liệu cho tháng đang tính. '
+                            'Muốn thay đổi lâu dài thông tin nhân viên, hợp đồng hoặc ngân hàng, bạn cập nhật hồ '
+                            'sơ nhân viên và hợp đồng. Riêng thông tin quản lý trong tệp vẫn có thể cập nhật '
+                            'người mà nhân viên báo cáo trực tiếp.'}},
             {
                 'key': 'coverage', 'derived': True,
                 'column': {'en': "Coverage", 'vi': "Mức bao phủ"},
                 'from': 'pb_payrun_wizard/models/pb_payrun_wizard.py:preflight_spreadsheet',
                 'how': {
-                    'en': "How many of the scheme's spreadsheet components have a column in "
-                          "this file. The ones with no column are listed and use their "
-                          "fallback values.",
-                    'vi': "Bao nhiêu thành phần lấy từ bảng tính của chương trình lương có "
-                          "cột trong tệp này. Những thành phần không có cột được liệt kê và "
-                          "dùng giá trị dự phòng.",
+                    'en': "The screen reads the column headings in your file. For each pay "
+                          "item that takes its figures from a spreadsheet, it looks for a "
+                          "matching heading. A match adds one to the first number, whether "
+                          "the file covers five people or 500.",
+                    'vi': "Màn hình đọc tiêu đề cột trong tệp. Với mỗi khoản lương cần lấy số "
+                          "liệu từ bảng tính, hệ thống tìm một tiêu đề phù hợp. Mỗi lần tìm "
+                          "được thì số đầu tiên tăng một, dù tệp có 5 hay 500 người.",
                 },
                 'if_changed': {
-                    'en': "Read-only. Add the missing columns to the file and add the file "
-                          "again, or go on and let those components use their fallback "
-                          "values.",
-                    'vi': "Chỉ xem. Hãy thêm các cột còn thiếu vào tệp rồi thêm lại tệp, "
-                          "hoặc đi tiếp và để các thành phần đó dùng giá trị dự phòng.",
+                    'en': "If a heading is missing, check which amount the pay rules use in "
+                          "its place. To supply the figures from your file, add the column "
+                          "with a recognised heading and load the file again.",
+                    'vi': "Nếu thiếu tiêu đề, bạn kiểm tra xem quy tắc lương sẽ dùng giá trị "
+                          "nào thay thế. Muốn dùng số liệu trong tệp, bạn thêm cột với tiêu "
+                          "đề mà hệ thống nhận diện được rồi tải lại tệp.",
                 },
                 'anchor': 'pw-coverage',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
@@ -390,18 +370,15 @@ MANIFESTS = {
                           "trị dự phòng của nó, tức là con số chuẩn đã được cài sẵn cho thành phần đó.",
                 },
                 'example': {
-                    'en': "Your payroll scheme expects 12 components from the spreadsheet. Your "
-                          "December file has columns for 9 of them. Coverage shows \"9 of 12 "
-                          "spreadsheet components are fed by this file\", and lists the 3 that are "
-                          "missing, for example Night shift hours. If nobody worked nights in "
-                          "December, that is fine and you can go on. If somebody did, add the "
-                          "column to your file and add the file again.",
-                    'vi': "Chương trình lương của bạn cần 12 thành phần từ bảng tính. Tệp tháng 12 "
-                          "của bạn có cột cho 9 thành phần. Mức bao phủ cho biết 9 trên 12 thành phần "
-                          "lấy từ bảng tính đã có số liệu từ tệp này, và liệt kê 3 thành phần còn "
-                          "thiếu, ví dụ Giờ làm ca đêm. Nếu trong tháng 12 không ai làm ca đêm thì "
-                          "không sao, bạn có thể đi tiếp. Nếu có người làm, hãy thêm cột đó vào tệp "
-                          "rồi thêm lại tệp.",
+                    'en': "Your December pay rules expect 12 items from a spreadsheet. The "
+                          "file has matching headings for 9. Coverage shows 9 of 12 and lists "
+                          "the 3 missing items. One is Night shift hours. If people worked "
+                          "nights, add their hours under a matching heading and load the file "
+                          "again.",
+                    'vi': "Quy tắc lương tháng 12 cần 12 khoản lấy từ bảng tính. Tệp có tiêu "
+                          "đề phù hợp cho 9 khoản. Mục Mức bao phủ hiện 9 trên 12 và liệt kê "
+                          "3 khoản còn thiếu, trong đó có số giờ làm ca đêm. Nếu có người làm "
+                          "đêm, bạn thêm số giờ vào cột có tiêu đề phù hợp rồi tải lại tệp.",
                 },
                 'note_kind': 'mistake',
                 'note': {
@@ -422,18 +399,23 @@ MANIFESTS = {
                 'column': {'en': "Need review", 'vi': "Cần xem xét"},
                 'from': 'pb_payslip_review/models/review_flags.py:pb_review_flags',
                 'how': {
-                    'en': "A payslip is flagged when take-home pay is zero or below, or "
-                          "moved more than the set share (30% unless changed) against "
-                          "the person's last payslip on the same scheme. A flag is a "
-                          "question, not an error.",
-                    'vi': "Một phiếu lương bị gắn cờ khi thực nhận bằng không hoặc âm, "
-                          "hoặc thay đổi quá mức đã đặt (30% nếu chưa đổi) so với phiếu "
-                          "lương trước của người đó trong cùng chương trình lương. Cờ là "
-                          "một câu hỏi, không phải một lỗi.",
+                    'en': "The screen adds the payslips marked for a look, the problems it "
+                          "found while preparing pay, and people in the file it could not "
+                          "match. A payslip can be marked because the person would take home "
+                          "nothing, or because their take-home pay has changed more than the "
+                          "company’s review limit.",
+                    'vi': "Màn hình cộng số phiếu lương cần xem lại, số vấn đề gặp khi chuẩn "
+                          "bị lương và số người trong tệp chưa đối chiếu được với hồ sơ. Một "
+                          "phiếu có thể được đánh dấu vì người đó không có tiền thực nhận "
+                          "hoặc vì mức thực nhận thay đổi quá ngưỡng công ty đặt ra.",
                 },
                 'if_changed': {
-                    'en': "Read-only. The share is set in the payroll settings.",
-                    'vi': "Chỉ xem. Mức thay đổi được đặt trong cài đặt bảng lương.",
+                    'en': "You cannot type over this count. Check the reason beside each "
+                          "item. If a pay figure needs correcting, fix the information it "
+                          "came from and calculate the payslips again.",
+                    'vi': "Bạn không thể sửa trực tiếp con số này. Hãy xem lý do bên cạnh "
+                          "từng mục. Nếu một số tiền bị sai, bạn sửa thông tin dùng để tính "
+                          "số đó rồi tính lại phiếu lương.",
                 },
                 'anchor': 'pw-pills',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).

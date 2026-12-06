@@ -548,8 +548,8 @@
  {
   "id": "data:lessons.L1.steps[8].tip",
   "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].tip",
-  "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it in Settings › Payroll defaults, under \"Flag a big change in take-home pay\".",
-  "old_vi": "Cờ so thực nhận với phiếu lương trước. Ngưỡng được đặt ở Cài đặt › Mặc định tính lương.",
+  "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it in Settings › Pay run review, under \"Flag a big change in take-home pay\".",
+  "old_vi": "Cờ so thực nhận với phiếu lương trước. Ngưỡng được đặt ở Cài đặt › Soát xét đợt lương.",
   "reason": "en_changed"
  },
  {
@@ -1029,6 +1029,13 @@
   "reason": "en_changed"
  },
  {
+  "id": "data:lessons.L45.steps[0].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L45.steps[0].look",
+  "en": "Documents, under People › Settings: its title, the line under it and New document.",
+  "old_vi": "Tài liệu, trong Con người › Cài đặt: tiêu đề, dòng chữ bên dưới và nút Tài liệu mới.",
+  "reason": "en_changed"
+ },
+ {
   "id": "data:qa[affectrun].blocks[0].v",
   "where": "docs/tutorial_poc/author/data.js · qa[affectrun].blocks[0].v",
   "en": "No. When a pay run is waiting for approval, its payslips are locked, so nothing you do here changes them. What you do here only reaches pay runs that are still drafts.",
@@ -1442,6 +1449,20 @@
   "reason": "new"
  },
  {
+  "id": "data:qa[hiringsetup].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[hiringsetup].blocks[0].v",
+  "en": "Hiring › Settings › <b>Hiring set-up</b>, or <b>Set up hiring</b> on the board. The talent lead changes it without asking anyone.",
+  "old_vi": "Tuyển dụng › Cài đặt › <b>Thiết lập tuyển dụng</b>, hoặc nút <b>Thiết lập tuyển dụng</b> trên bảng. Trưởng nhóm tuyển dụng tự thay đổi, không cần hỏi ai.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[hiringsetup].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[hiringsetup].blocks[2].v",
+  "en": "Hiring › Settings › Hiring set-up.",
+  "old_vi": "Tuyển dụng › Cài đặt › Thiết lập tuyển dụng.",
+  "reason": "en_changed"
+ },
+ {
   "id": "data:qa[howmanyslips].blocks[0].v",
   "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].blocks[0].v",
   "en": "Not all of them. Start with Need review: payslips where the person takes home nothing or less, or where take-home pay moved more than 30% since the last payslip. Below that limit, you choose what to read.",
@@ -1542,8 +1563,8 @@
  {
   "id": "data:qa[needreview].blocks[1].v",
   "where": "docs/tutorial_poc/author/data.js · qa[needreview].blocks[1].v",
-  "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it in Settings › Payroll defaults.",
-  "old_vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ở Cài đặt › Mặc định tính lương.",
+  "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it in Settings › Pay run review.",
+  "old_vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ở Cài đặt › Soát xét đợt lương.",
   "reason": "en_changed"
  },
  {
@@ -2063,6 +2084,69 @@
   "en": "Open the pay run itself: one sentence says who has it now, and for which check",
   "old_vi": "Mở chính đợt lương là có một câu nói cả lộ trình và ai đang giữ nó",
   "reason": "new"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.hub.tabs.hr[1]",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.hr[1]",
+  "en": "Usually not shown: each menu has its own Settings page now. A card waits here only when its menu is not installed.",
+  "old_vi": "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một thẻ chỉ nằm ở đây khi menu của nó chưa được cài.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.hub.tabs.payroll[1]",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.payroll[1]",
+  "en": "Formula Studio, Attendance approvals and Pay run review: how pay is calculated and checked. Insurance & Tax and Bank layouts are in Payroll › Settings.",
+  "old_vi": "Xưởng công thức, Duyệt chấm công và Soát xét đợt lương: cách tính và kiểm tra lương. Bảo hiểm & Thuế và Mẫu tệp ngân hàng nằm ở Lương › Cài đặt.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.lifecycle.stations[hiringsetup].outline.what",
+  "where": "docs/tutorial_poc/author/data.js · stations.lifecycle.stations[hiringsetup].outline.what",
+  "en": "Hiring › Settings › Hiring set-up: cards for every part of hiring. Insights › Hiring: the numbers, with one sentence on top.",
+  "old_vi": "Tuyển dụng › Cài đặt › Thiết lập tuyển dụng: mỗi phần của việc tuyển dụng một thẻ. Phân tích › Tuyển dụng: các số liệu, với một câu tóm tắt ở trên.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.lifecycle.stations[offerletters].outline.what",
+  "where": "docs/tutorial_poc/author/data.js · stations.lifecycle.stations[offerletters].outline.what",
+  "en": "People › Settings › Documents: Hiring comes first in the gallery, Certificates further down. An offer letter is previewed with a real offer, in the candidate's language.",
+  "old_vi": "Con người › Cài đặt › Tài liệu: Tuyển dụng đứng đầu thư viện, Giấy xác nhận ở phía dưới. Thư mời được xem trước với một lời mời thật, bằng ngôn ngữ của ứng viên.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[docstudio].desc",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[docstudio].desc",
+  "en": "People › Settings › Documents: every letter's wording and look, with fields from the person's record, paragraphs for some people only, and a real-person preview.",
+  "old_vi": "Con người › Cài đặt › Tài liệu: nội dung và giao diện của mọi lá thư, với các trường từ hồ sơ của người nhận, những đoạn chỉ dành cho một số người, và bản xem trước với một người thật.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[docstudio].outline.what",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[docstudio].outline.what",
+  "en": "People › Settings › Documents. The gallery lists every letter by group. Open one: the fields on the left, the page in the middle, Preview and Page on the right.",
+  "old_vi": "Con người › Cài đặt › Tài liệu. Thư viện liệt kê mọi lá thư theo nhóm. Mở một lá: các trường ở bên trái, trang giấy ở giữa, Xem trước và Trang ở bên phải.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[statutory].outline.prereq",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[statutory].outline.prereq",
+  "en": "Access to Payroll › Settings › Insurance & Tax, and the decree open in front of you. This screen records a decision that was made somewhere else.",
+  "old_vi": "Quyền vào Lương › Cài đặt › Bảo hiểm & Thuế, và nghị định đang mở trước mặt bạn. Màn hình này ghi lại một quyết định đã được ra ở nơi khác.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[structures].outline.prereq",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[structures].outline.prereq",
+  "en": "Payroll or HR access. A company on pay schemes needs no structures at all.",
+  "old_vi": "Quyền về lương hoặc nhân sự. Công ty dùng chương trình lương thì không cần cấu trúc nào.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[structures].outline.what",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[structures].outline.what",
+  "en": "Salary structures are no longer listed in Settings, because a company on pay schemes needs none. Each structure is a set of salary rules, with the rules and employees it covers. Rows open the structure.",
+  "old_vi": "Cấu trúc lương không còn nằm trong Cài đặt, vì công ty dùng chương trình lương không cần cấu trúc nào. Mỗi cấu trúc là một bộ quy tắc lương, kèm số quy tắc và số nhân viên nó bao gồm. Mỗi dòng mở ra cấu trúc đó.",
+  "reason": "en_changed"
  },
  {
   "id": "manifest:pb_approval_config:approvals.fields[due].example",
@@ -3934,27 +4018,6 @@
   "reason": "new"
  },
  {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].example",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].example",
-  "en": "Your payroll scheme expects 12 components from the spreadsheet. Your December file has columns for 9 of them. Coverage shows \"9 of 12 spreadsheet components are fed by this file\", and lists the 3 that are missing, for example Night shift hours. If nobody worked nights in December, that is fine and you can go on. If somebody did, add the column to your file and add the file again.",
-  "old_vi": "Chương trình lương của bạn cần 12 thành phần từ bảng tính. Tệp tháng 12 của bạn có cột cho 9 thành phần. Mức bao phủ cho biết 9 trên 12 thành phần lấy từ bảng tính đã có số liệu từ tệp này, và liệt kê 3 thành phần còn thiếu, ví dụ Giờ làm ca đêm. Nếu trong tháng 12 không ai làm ca đêm thì không sao, bạn có thể đi tiếp. Nếu có người làm, hãy thêm cột đó vào tệp rồi thêm lại tệp.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].how",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].how",
-  "en": "How many of the scheme's spreadsheet components have a column in this file. The ones with no column are listed and use their fallback values.",
-  "old_vi": "Bao nhiêu thành phần lấy từ bảng tính của chương trình lương có cột trong tệp này. Những thành phần không có cột được liệt kê và dùng giá trị dự phòng.",
-  "reason": "en_changed"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].if_changed",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].if_changed",
-  "en": "Read-only. Add the missing columns to the file and add the file again, or go on and let those components use their fallback values.",
-  "old_vi": "Chỉ xem. Hãy thêm các cột còn thiếu vào tệp rồi thêm lại tệp, hoặc đi tiếp và để các thành phần đó dùng giá trị dự phòng.",
-  "reason": "en_changed"
- },
- {
   "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].note",
   "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].note",
   "en": "Thinking Coverage is about people. It is about columns. People in your file who cannot be matched to an employee are shown later, under Need review. Also watch for the line \"No employee code, name or email column was recognised\". It means the system cannot tell which row belongs to which person.",
@@ -4043,48 +4106,6 @@
   "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[need_review].plain",
   "en": "After the system works out everyone's pay, it checks for anything surprising, and shows you those payslips so you can look at them.\n\nIt finds a payslip surprising for one of two reasons. Either the person would receive nothing at all, or less than nothing. Or their pay is very different from last month: more than 30% higher or lower. (Your company can change the 30% in the payroll settings.)",
   "old_vi": "Sau khi hệ thống tính xong lương của mọi người, nó kiểm tra xem có gì bất thường không, và cho bạn xem những phiếu lương đó để bạn xem lại.\n\nHệ thống thấy một phiếu lương là bất thường vì một trong hai lý do. Hoặc người đó sẽ không nhận được đồng nào, thậm chí bị âm. Hoặc lương của họ khác rất nhiều so với tháng trước: cao hơn hoặc thấp hơn quá 30%. (Công ty bạn có thể đổi mức 30% này trong cài đặt bảng lương.)",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[pay_data_mode].example",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[pay_data_mode].example",
-  "en": "An's wage goes up from 15,000,000 ₫ to 16,000,000 ₫ in December, and it stays at 16,000,000 ₫ from now on. Choose Update Payobook. The system saves the new wage, and January uses it too. But if the spreadsheet only has a December bonus that will not be paid again, choose This run only.",
-  "old_vi": "Lương của An tăng từ 15.000.000 ₫ lên 16.000.000 ₫ vào tháng 12, và giữ ở mức 16.000.000 ₫ từ nay về sau. Hãy chọn Cập nhật Payobook. Hệ thống lưu mức lương mới, và tháng 1 cũng dùng mức đó. Nhưng nếu bảng tính chỉ có một khoản thưởng tháng 12 sẽ không trả lại nữa, hãy chọn Chỉ đợt này.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[pay_data_mode].example_short",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[pay_data_mode].example_short",
-  "en": "Update Payobook for a pay rise that stays; This run only for a one-off bonus.",
-  "old_vi": "Cập nhật Payobook cho một lần tăng lương lâu dài; Chỉ đợt này cho một khoản thưởng một lần.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[pay_data_mode].note",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[pay_data_mode].note",
-  "en": "Choosing This run only for a pay rise. Next month the system would go back to the old wage. If you chose wrongly, add the spreadsheet again and choose the other answer.",
-  "old_vi": "Chọn Chỉ đợt này cho một lần tăng lương. Tháng sau hệ thống sẽ quay lại mức lương cũ. Nếu bạn đã chọn nhầm, hãy thêm lại bảng tính và chọn câu trả lời kia.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[pay_data_mode].plain",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[pay_data_mode].plain",
-  "en": "You have added a spreadsheet with pay figures for this month. The system now asks one question: should it remember these figures for next month too, or use them this month only?\n\nThis matters because some figures stay the same every month, such as a person's wage, and some happen once, such as a bonus.",
-  "old_vi": "Bạn đã thêm một bảng tính có các số liệu lương của tháng này. Giờ hệ thống hỏi bạn một câu: nó nên ghi nhớ các số liệu này cho cả tháng sau, hay chỉ dùng chúng cho tháng này thôi?\n\nĐiều này quan trọng vì có những số liệu tháng nào cũng giữ nguyên, như lương của một người, và có những số liệu chỉ có một lần, như một khoản thưởng.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[pay_data_mode].values_when.once",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[pay_data_mode].values_when.once",
-  "en": "Use the figures this month and then forget them. Nothing is saved on anyone's record.",
-  "old_vi": "Dùng các số liệu cho tháng này rồi bỏ đi. Không có gì được lưu vào hồ sơ của ai.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_payrun_wizard:runpayroll.fields[pay_data_mode].values_when.update",
-  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[pay_data_mode].values_when.update",
-  "en": "Use the figures this month and remember them. They are saved on each person's record, so next month starts with them.",
-  "old_vi": "Dùng các số liệu cho tháng này và ghi nhớ chúng. Chúng được lưu vào hồ sơ của từng người, nên tháng sau bắt đầu với chúng.",
   "reason": "new"
  },
  {

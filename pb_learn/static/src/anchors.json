@@ -111,8 +111,8 @@
     },
     "pw-paymode": {
       "screen": "runpayroll",
-      "file": "pb_payrun_wizard/static/src/xml/payrun_wizard.xml",
-      "desc": "What should these values do — replace this month only, or update the record?"
+      "file": "pb_payroll_templates/static/src/run_input_review.xml",
+      "desc": "The note explaining when the file is used and when saved changes can be reviewed."
     },
     "pw-coverage": {
       "screen": "runpayroll",
