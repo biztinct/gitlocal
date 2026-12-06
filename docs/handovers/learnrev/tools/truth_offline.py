@@ -31,7 +31,8 @@ _PO = {}
 
 def po_for(module):
     if module not in _PO:
-        _PO[module] = gt.live_po(read_rel('%s/i18n/vi_VN.po' % module),
+        _PO[module] = gt.live_po(read_rel('%s/i18n/vi_VN.po' % module) or
+                                 read_rel('%s/i18n/vi.po' % module),
                                  read_rel('%s/i18n/%s.pot' % (module, module)))
     return _PO[module]
 

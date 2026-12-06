@@ -80,3 +80,14 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | time-clock alerts | cảnh báo máy chấm công |
 | Inbox | Hộp thư |
 | People paid | Số người được trả lương |
+
+## People · Personal · Identity
+
+| English shown on the screen | Vietnamese shown on the screen |
+|---|---|
+| Personal | Cá nhân |
+| Legal given name | Tên (theo giấy tờ) |
+| Legal family name | Họ (theo giấy tờ) |
+| Edit | Sửa |
+| Save | Lưu |
+| Cancel | Huỷ |

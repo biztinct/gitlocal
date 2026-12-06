@@ -616,12 +616,14 @@ msgstr "Tên pháp lý"
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_legal_first_name
 msgid "Legal given name"
 msgstr "Tên (theo giấy tờ)"
 
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_legal_last_name
 msgid "Legal family name"
 msgstr "Họ (theo giấy tờ)"
 
@@ -658,12 +660,14 @@ msgstr "Quốc tịch"
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_religion
 msgid "Religion"
 msgstr "Tôn giáo"
 
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_blood_type
 msgid "Blood type"
 msgstr "Nhóm máu"
 

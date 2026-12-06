@@ -29,7 +29,12 @@ MANIFESTS = {
         'model': None,
         'templates': [_XML, _JS, 'pb_employee_vault/static/src/xml/employee_360.xml',
                       'pb_scheme_map/static/src/xml/scheme_map.xml',
-                      'pb_training/models/pb_training_required.py'],
+                      'pb_training/models/pb_training_required.py',
+                      'pb_employee_vault/models/employee_details.py',
+                      'pb_employee_vault/models/payroll_profile.py',
+                      'hr/models/hr_employee.py', 'hr/i18n/hr.pot',
+                      'hr/models/hr_version.py',
+                      'pb_form_studio_people/models/premium_section.py'],
         'purpose': {
             'en': "Find an employee, check their bank and contract details, "
                   "and open their contract from the list.",
@@ -583,6 +588,7 @@ MANIFESTS = {
                                    'số đó.'},
              'from': 'pb_people/models/pb_people.py:get_employee_detail'},
             {'key': 'profile_structure',
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
              'column': {'en': 'Structure', 'vi': 'Cấu trúc'},
              'derived': True,
              'anchor': 'pe-profile-tiles',
@@ -1198,6 +1204,377 @@ MANIFESTS = {
                      'vi': 'Bảng lấy nhóm tiếp theo sau các mục đang hiển thị. Mỗi nhóm có tối đa 100 mục.'},
              'if_changed': {'en': 'After the last entries have loaded, the button disappears.',
                             'vi': 'Khi đã tải hết các mục cuối cùng, nút sẽ biến mất.'}},
+            {'key': 'profile_identity_legal_name',
+             'derived': True,
+             'column': {'en': 'Legal Name', 'vi': 'Tên pháp lý'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="legal_name"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the full name saved in the employee’s legal name field. When that field has no '
+                             'name of its own, the employee record starts it with the employee’s name. Check the '
+                             'spelling against the document you are using.',
+                       'vi': 'Đây là họ tên đầy đủ lưu ở mục tên pháp lý của nhân viên. Khi mục này chưa có tên riêng, '
+                             'hồ sơ ban đầu điền tên nhân viên vào đây. Bạn đối chiếu cách viết với giấy tờ đang '
+                             'dùng.'},
+             'example': {'en': 'The employee list says Mai. Her Legal name reads Nguyễn An Mai. When checking a '
+                               'document that gives her full name, read this line.',
+                         'vi': 'Danh sách nhân viên ghi Mai. Mục Tên pháp lý ghi Nguyễn An Mai. Khi đối chiếu một giấy '
+                               'tờ có đủ họ tên, bạn đọc dòng này.'},
+             'note': {'en': 'Seeing a name here does not tell you who checked the person’s papers. This line shows the '
+                            'saved name.',
+                      'vi': 'Dòng này cho biết tên đã lưu. Chỉ nhìn thấy tên ở đây chưa cho biết ai đã đối chiếu giấy '
+                            'tờ của nhân viên.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_pb_legal_first_name',
+             'derived': True,
+             'column': {'en': 'Legal given name', 'vi': 'Tên (theo giấy tờ)'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'pb_employee_vault/models/payroll_profile.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="pb_legal_first_name"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the given name entered separately in the employee record. Some records hold a '
+                             'full legal name as well. Use the separate name when you need to check which part was '
+                             'recorded as the given name.',
+                       'vi': 'Đây là phần tên được nhập riêng trong hồ sơ nhân viên. Một số hồ sơ còn có cả họ tên đầy '
+                             'đủ. Khi cần biết phần nào được lưu là tên, bạn xem dòng này.'},
+             'example': {'en': 'An employee’s full name is Nguyễn Mai. The separate given name reads Mai. Compare that '
+                               'entry with the given name on her document.',
+                         'vi': 'Một nhân viên có họ tên đầy đủ là Nguyễn Mai. Mục tên riêng ghi Mai. Bạn so mục này '
+                               'với phần tên trên giấy tờ của nhân viên.'},
+             'note': {'en': 'The panel reads the separately saved text. It does not split the full name into words to '
+                            'produce this line.',
+                      'vi': 'Bảng đọc phần tên đã lưu riêng. Hệ thống không tách từng chữ của họ tên đầy đủ để điền '
+                            'dòng này.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_pb_legal_last_name',
+             'derived': True,
+             'column': {'en': 'Legal family name', 'vi': 'Họ (theo giấy tờ)'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'pb_employee_vault/models/payroll_profile.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="pb_legal_last_name"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the family name recorded separately for this employee. A family name can contain '
+                             'more than one word. Read the whole entry when comparing it with an identity document.',
+                       'vi': 'Đây là phần họ được lưu riêng cho nhân viên này. Họ có thể gồm nhiều từ. Bạn đọc toàn bộ '
+                             'mục này khi đối chiếu với giấy tờ tùy thân.'},
+             'example': {'en': 'Mai’s employee record gives Nguyễn as her family name. In the Personal tab, Legal '
+                               'family name shows Nguyễn even if the name above the panel reads Mai.',
+                         'vi': 'Hồ sơ của Mai ghi họ Nguyễn. Trong thẻ Cá nhân, mục Họ (theo giấy tờ) hiện Nguyễn dù '
+                               'tên ở đầu bảng chỉ ghi Mai.'},
+             'note': {'en': 'The full legal name and the separately recorded family name can be checked on the same '
+                            'form.',
+                      'vi': 'Bạn có thể đối chiếu họ tên pháp lý đầy đủ với phần họ lưu riêng ngay trên cùng biểu '
+                            'mẫu.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_birthday',
+             'derived': True,
+             'column': {'en': 'Birthday', 'vi': 'Ngày sinh'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'hr/models/hr_employee.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="birthday"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the employee’s date of birth. Check the month as well as the day when comparing '
+                             'a date in another language or on another document.',
+                       'vi': 'Đây là ngày sinh của nhân viên. Khi đối chiếu giấy tờ hoặc màn hình dùng ngôn ngữ khác, '
+                             'bạn kiểm tra cả ngày lẫn tháng.'},
+             'example': {'en': 'Mai was born on 8 March 1995. If you are unsure whether 03/08 means March or August, '
+                               'open the date picker in Edit and check which month it shows.',
+                         'vi': 'Mai sinh ngày 8 tháng 3 năm 1995. Nếu chưa rõ 03/08 là tháng 3 hay tháng 8, bạn mở '
+                               'phần Sửa và xem tháng được chọn trong lịch.'},
+             'note': {'en': 'Show to all employees is a separate choice. Read it before changing which birthday '
+                            'information is visible to colleagues.',
+                      'vi': 'Hiển thị cho tất cả nhân viên là một lựa chọn riêng. Bạn đọc mục đó trước khi thay đổi '
+                            'thông tin sinh nhật mà đồng nghiệp có thể xem.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_place_of_birth',
+             'derived': True,
+             'column': {'en': 'Place of Birth', 'vi': 'Nơi sinh'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'hr/models/hr_employee.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="place_of_birth"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the place of birth written on the employee record. Read the recorded wording '
+                             'when you compare it with a document. An employee can be born in one place and live or '
+                             'work somewhere else.',
+                       'vi': 'Đây là nơi sinh ghi trong hồ sơ nhân viên. Khi đối chiếu với giấy tờ, bạn đọc đúng địa '
+                             'danh đã lưu. Một người có thể sinh ở một nơi và sinh sống hoặc làm việc tại nơi khác.'},
+             'example': {'en': 'Mai was born in Huế and now lives in Đà Nẵng. Her Place of birth reads Huế. Her '
+                               'current address belongs in the contact details.',
+                         'vi': 'Mai sinh ở Huế và hiện sống ở Đà Nẵng. Mục Nơi sinh của Mai ghi Huế. Địa chỉ hiện tại '
+                               'nằm ở phần thông tin liên hệ.'},
+             'note': {'en': 'Country of Birth is a separate field beside the place of birth. Check both if you need a '
+                            'city and a country.',
+                      'vi': 'Quốc gia nơi sinh là một mục riêng bên cạnh nơi sinh. Nếu cần cả thành phố và quốc gia, '
+                            'bạn kiểm tra cả hai mục.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_sex',
+             'derived': True,
+             'column': {'en': 'Gender', 'vi': 'Giới tính'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'hr/models/hr_version.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="sex"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the gender selected on the employee record. When you open Edit, the field offers '
+                             'the choices available for this record.',
+                       'vi': 'Đây là giới tính đã chọn trong hồ sơ nhân viên. Khi bạn mở phần Sửa, mục này cho biết '
+                             'các lựa chọn có thể dùng cho hồ sơ đang xem.'},
+             'example': {'en': 'If Gender is empty on An’s record, check the information needed for the record before '
+                               'selecting an entry.',
+                         'vi': 'Nếu mục Giới tính trong hồ sơ của An còn trống, bạn kiểm tra thông tin cần ghi trước '
+                               'khi chọn giá trị.'},
+             'note': {'en': 'The value comes from the saved choice. The employee’s name does not establish which entry '
+                            'to select.',
+                      'vi': 'Giá trị này lấy từ lựa chọn đã lưu. Tên nhân viên không đủ để xác định nên chọn mục nào.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_marital',
+             'derived': True,
+             'column': {'en': 'Marital Status', 'vi': 'Tình trạng hôn nhân'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'hr/models/hr_version.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="marital"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the marital status saved in the employee record. The panel shows the selected '
+                             'status as a word. The family section can also hold a spouse’s name, which is a separate '
+                             'entry.',
+                       'vi': 'Đây là tình trạng hôn nhân lưu trong hồ sơ nhân viên. Bảng hiện tên của trạng thái đã '
+                             'chọn. Phần gia đình còn có thể lưu tên vợ hoặc chồng ở một mục riêng.'},
+             'example': {'en': 'Mai’s record shows Married. If you need her spouse’s name, look in Family and '
+                               'emergency. The status alone does not name the person.',
+                         'vi': 'Hồ sơ Mai ghi đã kết hôn. Nếu cần tên vợ hoặc chồng của Mai, bạn xem phần gia đình và '
+                               'liên hệ khẩn cấp. Chỉ riêng tình trạng hôn nhân chưa cho biết tên người đó.'},
+             'note': {'en': 'Use the saved status when checking this record. A missing spouse name does not establish '
+                            'a different status.',
+                      'vi': 'Khi kiểm tra hồ sơ, bạn xem tình trạng đã lưu. Việc chưa điền tên vợ hoặc chồng không '
+                            'chứng minh tình trạng hôn nhân khác.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_country_id',
+             'derived': True,
+             'column': {'en': 'Nationality (Country)', 'vi': 'Quốc tịch'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'hr/models/hr_version.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="country_id"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This shows the country selected as the employee’s nationality. The employee can have a '
+                             'home address or work site in another country. Use the labelled field that matches the '
+                             'question you are checking.',
+                       'vi': 'Đây là quốc gia được chọn ở mục quốc tịch của nhân viên. Địa chỉ nhà hoặc nơi làm việc '
+                             'có thể thuộc nước khác. Bạn đọc đúng mục có tên tương ứng với thông tin cần kiểm tra.'},
+             'example': {'en': 'An’s nationality is Vietnamese and his current job is in Singapore. The nationality '
+                               'row shows Vietnam. Look at the job details separately to check his work location.',
+                         'vi': 'An có quốc tịch Việt Nam và hiện làm việc tại Singapore. Dòng quốc tịch hiện Việt Nam. '
+                               'Khi cần kiểm tra nơi làm việc, bạn xem riêng phần công việc.'},
+             'note': {'en': 'The row reads the country saved on the employee record. The panel does not decide '
+                            'nationality from the person’s name or address.',
+                      'vi': 'Dòng này đọc quốc gia lưu trong hồ sơ. Bảng không suy ra quốc tịch từ họ tên hoặc địa chỉ '
+                            'của nhân viên.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_pb_religion',
+             'derived': True,
+             'column': {'en': 'Religion', 'vi': 'Tôn giáo'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'pb_employee_vault/models/payroll_profile.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="pb_religion"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This optional field records the religion entered for this employee. Access to the field '
+                             'is restricted. An empty entry supplies no information about the person.',
+                       'vi': 'Mục không bắt buộc này ghi tôn giáo đã nhập cho nhân viên. Chỉ người có quyền mới xem '
+                             'được mục này. Nếu mục còn trống, hồ sơ chưa cung cấp thông tin đó.'},
+             'example': {'en': 'An HR manager opens an employee’s Personal tab. Religion is empty. The manager can see '
+                               'that no entry is displayed and has no basis here for recording a belief.',
+                         'vi': 'Quản lý nhân sự mở thẻ Cá nhân của một nhân viên và thấy mục Tôn giáo còn trống. Điều '
+                               'đó chỉ cho biết chưa có nội dung hiển thị. Hồ sơ không cho biết nên điền tôn giáo '
+                               'nào.'},
+             'note': {'en': 'The absence of this line tells you nothing about the employee’s beliefs. It can also be '
+                            'hidden by access restrictions.',
+                      'vi': 'Việc không thấy dòng này không cho biết tín ngưỡng của nhân viên. Dòng này cũng có thể bị '
+                            'ẩn do giới hạn quyền xem.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_pb_blood_type',
+             'derived': True,
+             'column': {'en': 'Blood type', 'vi': 'Nhóm máu'},
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'label_source': 'pb_employee_vault/models/payroll_profile.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="pb_blood_type"]) > label',
+             'note_kind': 'know',
+             'plain': {'en': 'This optional field records the blood type entered for this employee. Access to the '
+                             'field is restricted. An empty entry supplies no information about the person.',
+                       'vi': 'Mục không bắt buộc này ghi nhóm máu đã nhập cho nhân viên. Chỉ người có quyền mới xem '
+                             'được mục này. Nếu mục còn trống, hồ sơ chưa cung cấp thông tin đó.'},
+             'example': {'en': 'An HR manager opens the Personal tab and reads O+ beside Blood type. That is the text '
+                               'saved for this example employee.',
+                         'vi': 'Một quản lý nhân sự mở thẻ Cá nhân và thấy O+ cạnh mục Nhóm máu. Đó là nội dung đã lưu '
+                               'cho nhân viên trong ví dụ.'},
+             'note': {'en': 'The panel displays a recorded detail. It contains no test result or verification date for '
+                            'this entry.',
+                      'vi': 'Bảng hiện thông tin đã ghi trong hồ sơ. Riêng mục này không cung cấp kết quả xét nghiệm '
+                            'hoặc ngày xác minh.'},
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'},
+             'use_heading': False},
+            {'key': 'profile_identity_name',
+             'column': {'en': 'Employee Name', 'vi': 'Tên nhân viên'},
+             'plain': {'en': 'This is the name on the employee record you opened. Check it before changing personal '
+                             'details, especially when two employees have similar names.',
+                       'vi': 'Đây là tên trên hồ sơ nhân viên bạn đang mở. Bạn kiểm tra tên trước khi sửa thông tin cá '
+                             'nhân, nhất là khi có hai người gần trùng tên.'},
+             'example': {'en': 'Two employees are called Mai. Before changing a birthday, read the employee name and '
+                               'the rest of the identity details to make sure you opened the right record.',
+                         'vi': 'Hai nhân viên cùng tên Mai. Trước khi sửa ngày sinh, bạn đọc tên nhân viên và các '
+                               'thông tin nhận dạng khác để chắc chắn đang mở đúng hồ sơ.'},
+             'note_kind': 'know',
+             'note': {'en': 'The legal name has a separate field. Check that field when you need the full name '
+                            'recorded for official use.',
+                      'vi': 'Tên pháp lý có mục riêng. Bạn xem mục đó khi cần họ tên đầy đủ được ghi cho giấy tờ chính '
+                            'thức.'},
+             'derived': True,
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="name"]) > label',
+             'use_heading': False,
+             'label_source': 'hr/models/hr_employee.py',
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'}},
+            {'key': 'profile_identity_country_of_birth',
+             'column': {'en': 'Country of Birth', 'vi': 'Nơi sinh (quốc gia)'},
+             'plain': {'en': 'This is the country recorded for the employee’s birth. There is a separate '
+                             'place-of-birth field for the wording of the place, such as a city.',
+                       'vi': 'Đây là quốc gia nơi nhân viên sinh ra theo hồ sơ. Mục nơi sinh riêng có thể ghi địa danh '
+                             'cụ thể, chẳng hạn tên thành phố.'},
+             'example': {'en': 'Mai was born in Huế. Her place of birth can read Huế and her country of birth can read '
+                               'Vietnam. These are two separate entries.',
+                         'vi': 'Mai sinh tại Huế. Mục nơi sinh có thể ghi Huế, còn mục quốc gia nơi sinh có thể ghi '
+                               'Việt Nam. Đây là hai mục riêng.'},
+             'note_kind': 'know',
+             'note': {'en': 'Read Nationality separately when the question is about citizenship. The two countries can '
+                            'be different.',
+                      'vi': 'Khi cần kiểm tra quốc tịch, bạn xem riêng mục Quốc tịch. Quốc tịch và nước nơi sinh có '
+                            'thể khác nhau.'},
+             'derived': True,
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="country_of_birth"]) > label',
+             'use_heading': False,
+             'label_source': 'hr/models/hr_employee.py',
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'}},
+            {'key': 'profile_identity_birthday_public_display',
+             'column': {'en': 'Show to all employees', 'vi': 'Hiển thị cho tất cả nhân viên'},
+             'plain': {'en': 'This choice controls the birthday that the employee record makes available for public '
+                             'display. When the date of birth is saved and the box is selected, the public birthday '
+                             'contains the day and month.',
+                       'vi': 'Lựa chọn này quyết định thông tin sinh nhật mà hồ sơ cho phép hiển thị cho mọi nhân '
+                             'viên. Khi đã lưu ngày sinh và đánh dấu ô này, sinh nhật công khai gồm ngày và tháng.'},
+             'example': {'en': 'Mai’s birthday is 8 March 1995. With the box selected, her public birthday gives 8 '
+                               'March. Her birth year stays out of that public value.',
+                         'vi': 'Mai sinh ngày 8 tháng 3 năm 1995. Nếu đánh dấu ô này, sinh nhật công khai của Mai là '
+                               'ngày 8 tháng 3. Phần công khai không có năm sinh.'},
+             'note_kind': 'know',
+             'note': {'en': 'Clearing the choice hides the public birthday. It leaves the birth date stored in the '
+                            'employee record.',
+                      'vi': 'Bỏ dấu chọn sẽ ẩn sinh nhật công khai. Ngày sinh đã lưu trong hồ sơ nhân viên vẫn giữ '
+                            'nguyên.'},
+             'derived': True,
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="birthday_public_display"]) > label',
+             'use_heading': False,
+             'label_source': 'hr/models/hr_employee.py',
+             'how': {'en': 'Personal shows the value saved on this employee’s form. The fields you can see and change '
+                           'depend on your access.',
+                     'vi': 'Thẻ Cá nhân hiện giá trị đã lưu trên biểu mẫu của nhân viên này. Những mục bạn có thể xem '
+                           'và sửa phụ thuộc vào quyền truy cập của bạn.'},
+             'if_changed': {'en': 'If Edit is available, open it to make a correction. Save keeps your changes on this '
+                                  'employee’s record. Cancel leaves the previous entry in place.',
+                            'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
+                                  'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'}},
         ],
         # The screen's buttons (Contract, Select, Add employee, Bulk update) act
         # in the browser or open other screens; none calls a server method of
