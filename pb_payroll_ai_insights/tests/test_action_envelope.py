@@ -294,8 +294,7 @@ class TestActionEnvelope(TransactionCase):
         for question, lesson in (
                 ("Where do I see back pay for a raise dated last month?", 'L30'),
                 ("How do I send the bank file and payslips after approval?", 'L32'),
-                ("Where is the month's payroll budget?", 'L38'),
-                ("Do I need a salary structure if I use a pay scheme?", 'L33')):
+                ("Where is the month's payroll budget?", 'L38')):
             self.assertEqual(self.engine._lesson_handoff(question),
                              {'type': 'open_lesson', 'lesson': lesson,
                               'label': 'Show me'}, question)

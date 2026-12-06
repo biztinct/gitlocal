@@ -10606,6 +10606,8 @@ const SCREEN_CTX = {
   },
 
   structures: {
+    /* SETTINGSFLOW P2: its station (L33) is retired, so the screen names itself. */
+    name: B("Salary structures", "Cấu trúc lương"),
     open: "pb_structures.action_pb_structures",
     blurb: B("Salary structures: sets of salary rules. A contract that names one is computed by it; a contract with none is paid by a pay scheme.",
              "Cấu trúc lương: các bộ quy tắc lương. Hợp đồng ghi một cấu trúc thì được tính theo nó; hợp đồng không có cấu trúc thì được trả theo chương trình lương."),

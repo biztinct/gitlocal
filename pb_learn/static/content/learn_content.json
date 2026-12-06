@@ -21696,8 +21696,8 @@
       "live_fallback": "",
       "models": [],
       "name": {
-        "en": "structures",
-        "vi": "structures"
+        "en": "Salary structures",
+        "vi": "Cấu trúc lương"
       },
       "navs": [],
       "next_step": {
@@ -45023,5 +45023,5 @@
       }
     }
   ],
-  "version": "43ab4565aaea"
+  "version": "2f3e8ee35edf"
 }

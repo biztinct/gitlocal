@@ -1,7 +1,7 @@
 /**
  * LEARNREV P3 — the Library (the Learning page) and the drawer polish, in node.
  *
- *   T1  the Library from a fixture bootstrap: the real 50 stations of the
+ *   T1  the Library from a fixture bootstrap: the real 49 stations of the
  *       content plane, 3 role paths, progress for 5 — the Continue card's
  *       words, the path strip (= the required stations), the menu groups in
  *       MENU_ORDER (LEARNING L0: twelve, empty ones not drawn), every station exactly once, no row with more than three
@@ -108,7 +108,8 @@ function librarySuite() {
     // FORM STUDIO (2026-11-20): Settings › Form builder is the 44th;
     // DOCSTUDIO (2026-11-26) added six (reports, Excel layouts, PDFs, letters,
     // offer letters and certificates, contract documents): 50.
-    check(stations.length === 50, "the fixture has the 50 stations of the content plane", String(stations.length));
+    // SETTINGSFLOW P2: 50 -> 49, the Salary structures station (L33) is retired.
+    check(stations.length === 49, "the fixture has the 49 stations of the content plane", String(stations.length));
     check(rows.length === stations.length && new Set(rows).size === rows.length,
           "every station appears exactly once", `${rows.length} rows, ${new Set(rows).size} distinct`);
     const groups = Array.from(html.matchAll(/class="lrn-lib-group[^"]*" data-group="([a-z]+)"/g), (m) => m[1]);
