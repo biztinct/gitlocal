@@ -18,3 +18,5 @@ from . import test_wdgap_qf1_pulse
 from . import test_location_headcount
 # PAYAI CALM close-out — one conversation per person (no twin on first open).
 from . import test_one_session
+# PLAINWORDS P2b — PayAI answers typed questions in the plain style.
+from . import test_plainwords_prompt
