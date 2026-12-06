@@ -1239,6 +1239,10 @@ body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-conte
 .lrn-lp-eg { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; }
 .lrn-lp-eg + .lrn-lp-after { margin-top: 6px; }
 .lrn-cblock-eg { margin: 8px 0; font-size: 13px; line-height: 1.5; }
+// The field card resets its paragraphs by context (.lrn-fieldcard p); these two
+// surfaces need the same, or the browser's 16px paragraph gap pads the box.
+.lrn-lp-eg p, .lrn-cblock-eg p { margin: 0; }
+.lrn-lp-eg .lrn-fc-egp + .lrn-fc-egp, .lrn-cblock-eg .lrn-fc-egp + .lrn-fc-egp { margin-top: 6px; }
 .lrn-lp-note, .lrn-lp-tip, .lrn-lp-conseq {
     display: flex;
     flex-wrap: wrap;
