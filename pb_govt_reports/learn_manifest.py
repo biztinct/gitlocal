@@ -12,18 +12,15 @@ chooses a month. Every sentence in English and Vietnamese.
 _XML = 'pb_govt_reports/static/src/xml/govt_reports.xml'
 _JS = 'pb_govt_reports/static/src/js/govt_reports.js'
 _PY = 'pb_govt_reports/models/pb_govt_reports.py'
+_FORM_SECTION = 'pb_form_lines/models/fund_form.py'
 _FLOW = 'pb_govt_reports/models/pb_filing_flow.py'
 
 MANIFESTS = {
     'govreports': {
         'model': None,
-        'templates': [_XML, _JS],
-        'purpose': {
-            'en': "The government filings this company's country asks for, grouped "
-                  "by authority and ready to generate for one month.",
-            'vi': "Các báo cáo nộp cơ quan nhà nước mà quốc gia của công ty này yêu "
-                  "cầu, nhóm theo cơ quan và sẵn sàng kết xuất cho một tháng.",
-        },
+        'templates': [_XML, _JS, _FORM_SECTION],
+        'purpose': {'en': 'Find the reports and tax forms available for the company and country shown. Open the report you need and check its period before preparing a file.',
+                     'vi': 'Bạn tìm các báo cáo và tờ khai có sẵn cho công ty và quốc gia đang xem. Mở báo cáo cần dùng rồi kiểm tra kỳ trước khi lập tệp.'},
         'path': {'tag': 'pb_compliance_hub', 'lens': 'filings'},
         'before': [
             {'screen': 'payruns',
@@ -32,9 +29,8 @@ MANIFESTS = {
                      'vi': "Một báo cáo chỉ đọc các đợt lương đã được tính, nên hãy "
                            "hoàn tất các đợt lương của tháng trước."}},
             {'screen': 'statutory',
-             'why': {'en': "The insurance and tax rates the filings use are set here.",
-                     'vi': "Các tỷ lệ bảo hiểm và thuế mà báo cáo dùng được đặt ở "
-                           "đây."}},
+             'why': {'en': "Open Insurance and tax to read the policy and tax table shown for the company.",
+                     'vi': "Bạn mở Bảo hiểm và thuế để xem chính sách và bảng thuế đang hiển thị cho công ty."}},
         ],
         'after': [
             {'screen': 'filing_flow',
@@ -49,24 +45,15 @@ MANIFESTS = {
                 'target': ':root .gov-board .pbim-h1, .gov-board .pbim-panel:not(.gov-forms) > .pbim-panel-h > .pbim-h2',
                 'column': {'en': "Government Reports", 'vi': "Báo cáo chính phủ"},
                 'from': _PY + ':_CATALOG',
-                'how': {
-                    'en': "A fixed list for each country, grouped by authority. A tile "
-                          "shows only when the country's report tool is installed.",
-                    'vi': "Một danh sách cố định cho mỗi quốc gia, nhóm theo cơ quan. "
-                          "Biểu mẫu chỉ hiện khi công cụ báo cáo của quốc gia đó đã "
-                          "được cài.",
-                },
+                'how': {'en': 'The country shown at the top determines which reports can appear. The board groups the reports by the office that receives them. A separate group shows tax forms available for that country.',
+                     'vi': 'Quốc gia ghi ở đầu trang quyết định những báo cáo có thể xuất hiện. Các báo cáo được xếp theo cơ quan tiếp nhận. Các tờ khai thuế hiện trong một nhóm riêng nếu có biểu mẫu cho quốc gia đó.'},
                 'used_by': [
                     {'label': {'en': "The filing flow's first step",
                                'vi': "Bước đầu của quy trình nộp báo cáo"},
                      'ref': _FLOW + ':start', 'via': 'pb.govt.reports.groups'},
                 ],
-                'if_changed': {
-                    'en': "Read-only. A country with no tile is shown as coming soon; "
-                          "nothing on this board can add one.",
-                    'vi': "Chỉ xem. Quốc gia chưa có biểu mẫu được hiện là sắp ra "
-                          "mắt; không có gì trên bảng này thêm được biểu mẫu.",
-                },
+                'if_changed': {'en': 'Choose Generate beside the report you want to prepare. Check the company and dates on the next screen before you make the file. Opening a report leaves its figures and the company’s records unchanged.',
+                     'vi': 'Bạn chọn Tạo bên cạnh báo cáo cần lập. Trên màn hình tiếp theo, hãy kiểm tra công ty và kỳ báo cáo trước khi tạo tệp. Khi bạn mở báo cáo, số liệu và hồ sơ của công ty vẫn giữ nguyên.'},
                 'anchor': 'gr-grid',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -113,53 +100,18 @@ MANIFESTS = {
             {
                 # WDGAP S2-A — the tax returns of the form catalogue
                 'key': 'tax_returns', 'derived': True,
+                'label_source': _FORM_SECTION,
+                'target': ':root .gov-forms[data-section=tax] .pbim-h2',
                 'column': {'en': "Tax returns", 'vi': "Tờ khai thuế"},
                 'from': _PY + ':_forms_for',
-                'how': {
-                    'en': "The monthly tax returns this country has, filled from finished "
-                          "payslips through Form lines. Each says \"Check with your "
-                          "adviser before first filing\" until a payroll manager marks "
-                          "it accepted by the authority.",
-                    'vi': "Các tờ khai thuế hằng tháng của quốc gia này, lấy số liệu từ "
-                          "phiếu lương đã hoàn tất qua Dòng biểu mẫu. Mỗi tờ khai ghi "
-                          "\"Hãy hỏi ý kiến tư vấn trước lần nộp đầu tiên\" cho đến khi "
-                          "quản lý lương đánh dấu được cơ quan chấp nhận.",
-                },
-                'if_changed': {
-                    'en': "Prepare opens the steps: period, check, send for approval, "
-                          "download. Nothing is filed with the authority from here.",
-                    'vi': "Nút Lập mở các bước: kỳ, kiểm tra, gửi duyệt, tải xuống. "
-                          "Không có gì được nộp cho cơ quan từ đây.",
-                },
+                'how': {'en': 'Each card names a form available for the country shown. Read its name and choose Prepare to check the period it covers. For example, the Vietnam income tax declaration for periods from July 2026 is set up by quarter. One quarter is three months.',
+                     'vi': 'Mỗi thẻ ghi tên một biểu mẫu của quốc gia đang xem. Bạn đọc tên rồi chọn Lập để kiểm tra kỳ kê khai. Chẳng hạn, tờ khai thuế thu nhập cá nhân Việt Nam áp dụng từ tháng 7 năm 2026 được lập theo quý. Mỗi quý gồm ba tháng.'},
+                'if_changed': {'en': 'Choose Prepare to open that form. Check its period and figures before asking for approval. If the card says Pay items to choose on Form lines, open Form lines to see which amounts still need to be matched to a line.',
+                     'vi': 'Bạn chọn Lập để mở tờ khai. Kiểm tra kỳ và số liệu trước khi gửi duyệt. Nếu thẻ báo còn khoản lương cần chọn, hãy mở Dòng biểu mẫu để xem dòng nào còn thiếu khoản lương tương ứng.'},
                 'anchor': 'gr-forms',
                 # PLAINWORDS P2a — plain help (tone B).
-                'plain': {
-                    'en': "A tax return is a form a company sends to the tax office. It reports "
-                          "the income tax the company took out of its staff's pay. These cards "
-                          "are the tax returns Payobook can fill in for the country shown. There "
-                          "may be other groups below, such as Year-end and Fund files.\n\nThe "
-                          "figures come from finished payslips, meaning payslips that are done "
-                          "or paid. Form lines is where you tell the system which pay item goes "
-                          "on which line of the form. Prepare opens four steps: choose the "
-                          "period, check the figures, send it for approval, then download the "
-                          "files.\n\nUntil a payroll manager marks a return as accepted by the "
-                          "tax office, its card says Check with your adviser before first "
-                          "filing. An adviser is the accountant or tax expert who helps your "
-                          "company. You see these cards only if you have the payroll officer "
-                          "permission.",
-                    'vi': "Tờ khai thuế là biểu mẫu công ty gửi cho cơ quan thuế. Nó khai số "
-                          "thuế thu nhập mà công ty đã trừ vào lương của nhân viên. Các thẻ này "
-                          "là những tờ khai thuế Payobook có thể điền sẵn cho quốc gia đang hiển "
-                          "thị. Bên dưới có thể còn các nhóm khác, như Cuối năm và Tệp nộp "
-                          "quỹ.\n\nSố liệu lấy từ các phiếu lương đã hoàn tất, nghĩa là phiếu "
-                          "lương đã xong hoặc đã trả. Dòng biểu mẫu là nơi bạn cho hệ thống biết "
-                          "khoản lương nào đi vào dòng nào của tờ khai. Nút Lập mở bốn bước: "
-                          "chọn kỳ, kiểm tra số liệu, gửi duyệt, rồi tải tệp xuống.\n\nCho đến "
-                          "khi một quản lý lương đánh dấu tờ khai là đã được cơ quan thuế chấp "
-                          "nhận, thẻ của nó ghi Hãy hỏi ý kiến tư vấn trước lần nộp đầu tiên. "
-                          "Người tư vấn là kế toán hoặc chuyên gia thuế hỗ trợ công ty bạn. Bạn "
-                          "chỉ thấy các thẻ này nếu có quyền chuyên viên lương.",
-                },
+                'plain': {'en': 'A tax return is a form that tells the tax office about income tax taken out of employees’ pay. The cards here show the returns available for the country you are looking at. Read the form name before choosing Prepare. The period depends on the form.\n\nForm lines links items on finished payslips to the amounts on the form. If an item still needs choosing, the card tells you to check Form lines. Otherwise, a card can ask you to check with your adviser before the first filing. Your adviser is the person who helps your company with tax.\n\nAfter you choose Prepare, check the period and figures before sending the return for approval. Downloading an approved file gives you a copy to file with the tax office.',
+                     'vi': 'Tờ khai thuế cho cơ quan thuế biết số thuế thu nhập công ty đã khấu trừ từ lương nhân viên. Các thẻ ở đây là những tờ khai có sẵn cho quốc gia bạn đang xem. Bạn đọc tên biểu mẫu trước khi chọn Lập. Kỳ kê khai phụ thuộc vào từng biểu mẫu.\n\nMục Dòng biểu mẫu dùng để ghép các khoản trên phiếu lương đã hoàn tất với số liệu trên tờ khai. Nếu còn khoản cần chọn, thẻ nhắc bạn kiểm tra Dòng biểu mẫu. Trong trường hợp khác, thẻ có thể nhắc bạn hỏi người tư vấn trước lần nộp đầu tiên. Đây là người hỗ trợ công ty về thuế.\n\nSau khi chọn Lập, bạn kiểm tra kỳ và số liệu rồi mới gửi duyệt. Khi tải tệp đã duyệt về, bạn có bản để nộp cho cơ quan thuế.'},
                 'example': {
                     'en': "Payobook Logistics in Vietnam has the card Personal income tax "
                           "declaration 05/KK-TNCN (from July 2026, by quarter). After paying "
@@ -188,25 +140,15 @@ MANIFESTS = {
                 'key': 'country', 'derived': True,
                 'column': {'en': "Country", 'vi': "Quốc gia"},
                 'from': _PY + ':get_govt_reports_data',
-                'how': {
-                    'en': "The company's own country, plus any country its pay schemes "
-                          "are set up for. The chips show only when there is more "
-                          "than one.",
-                    'vi': "Quốc gia của chính công ty, cộng các quốc gia mà chương "
-                          "trình lương của công ty được thiết lập. Các nút chỉ hiện "
-                          "khi có nhiều hơn một.",
-                },
+                'how': {'en': 'The choices come from the company’s country and the countries of the pay rules set up for its staff. The Country buttons appear when there is more than one country to choose from.',
+                     'vi': 'Các lựa chọn dựa trên quốc gia của công ty và quốc gia của các bộ quy tắc lương đã lập cho nhân viên. Khi có nhiều quốc gia để chọn, màn hình mới hiện các nút Quốc gia.'},
                 'used_by': [
                     {'label': {'en': "Which filings the flow offers",
                                'vi': "Quy trình nộp báo cáo đưa ra những báo cáo nào"},
                      'ref': _FLOW + ':start', 'via': 'pb.govt.reports.country_code'},
                 ],
-                'if_changed': {
-                    'en': "Choosing a chip changes the list of filings, not the "
-                          "company or any data.",
-                    'vi': "Chọn một nút chỉ đổi danh sách báo cáo, không đổi công ty "
-                          "hay dữ liệu nào.",
-                },
+                'if_changed': {'en': 'Choose another country to see its reports and forms. You are still working in the same company. Check the company name before preparing a report.',
+                     'vi': 'Bạn chọn quốc gia khác để xem các báo cáo và biểu mẫu tương ứng. Công ty đang làm việc vẫn giữ nguyên. Hãy kiểm tra tên công ty trước khi lập báo cáo.'},
                 'anchor': 'gr-countries',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -247,18 +189,10 @@ MANIFESTS = {
                 'column': {'en': "Statutory filings for",
                            'vi': "Hồ sơ theo luật định cho"},
                 'from': _PY + ':get_govt_reports_data',
-                'how': {
-                    'en': "The company you are working in and the country whose "
-                          "filings are on show.",
-                    'vi': "Công ty bạn đang làm việc và quốc gia có các báo cáo đang "
-                          "hiển thị.",
-                },
-                'if_changed': {
-                    'en': "Read-only. Switch company from the company menu to see "
-                          "another company's filings.",
-                    'vi': "Chỉ xem. Hãy đổi công ty từ menu công ty để xem báo cáo của "
-                          "công ty khác.",
-                },
+                'how': {'en': 'The name comes from the company you are working in. The country beside it tells you which country’s reports the board is showing. Read both if you prepare reports for more than one company.',
+                     'vi': 'Tên ở đây là tên công ty bạn đang làm việc. Quốc gia bên cạnh cho biết màn hình đang hiện bộ báo cáo của nước nào. Nếu lập báo cáo cho nhiều công ty, bạn nên kiểm tra cả hai.'},
+                'if_changed': {'en': 'Use the company menu when you need to prepare a report for a different company. Choosing a different country on the board changes the reports you can see within the current company.',
+                     'vi': 'Khi cần lập báo cáo cho công ty khác, bạn chọn công ty trong trình đơn công ty. Chọn quốc gia khác trên trang chỉ thay đổi bộ báo cáo đang xem trong công ty hiện tại.'},
                 'anchor': 'gr-head',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -295,10 +229,8 @@ MANIFESTS = {
         'actions': [
             {'label': {'en': "Generate", 'vi': "Tạo"},
              'method': 'pb.filing.flow.start',
-             'effect': {'en': "Opens the filing flow with this report chosen and the "
-                              "month you picked. The file is made in its last step.",
-                        'vi': "Mở quy trình nộp báo cáo với báo cáo này đã chọn và "
-                              "tháng bạn đã chọn. Tệp được tạo ở bước cuối."},
+             'effect': {'en': 'Generate opens the report you chose. When it opens the guided steps for a date range, the dates start with the month of the company’s latest payslip. If there are no payslips, they start with the current month. When Generate opens a separate form instead, its dates come from the month on the board. Check the dates before creating the file.',
+                     'vi': 'Nút Tạo mở đúng báo cáo bạn chọn. Khi màn hình hướng dẫn yêu cầu một khoảng ngày, kỳ mặc định là tháng của phiếu lương gần nhất của công ty. Nếu chưa có phiếu lương, kỳ mặc định là tháng hiện tại. Khi nút Tạo mở một biểu mẫu riêng, ngày bắt đầu và kết thúc lấy theo tháng đang chọn trên trang báo cáo. Bạn kiểm tra lại ngày trước khi tạo tệp.'},
              'writes': False},
         ],
         'right_now': None,

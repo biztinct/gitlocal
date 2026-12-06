@@ -715,6 +715,11 @@
       "file": "pb_govt_reports/static/src/xml/govt_reports.xml",
       "desc": "The filings header, naming the company, its country and the month being filed for. The period control is a month, not a date range."
     },
+    "gr-forms": {
+      "screen": "govreports",
+      "file": "pb_govt_reports/static/src/xml/govt_reports.xml",
+      "desc": "The first group of forms available for this country. Each form opens from Prepare."
+    },
     "gr-countries": {
       "screen": "govreports",
       "file": "pb_govt_reports/static/src/xml/govt_reports.xml",

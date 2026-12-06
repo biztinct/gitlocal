@@ -7900,8 +7900,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Compliance › <b>Filings</b>. Find the insurance filing under Social Insurance, press <b>Generate</b>, check the scope, then Generate the files.",
-            "vi": "Tuân thủ › <b>Tờ khai</b>. Tìm báo cáo bảo hiểm trong nhóm Bảo hiểm xã hội, bấm <b>Tạo</b>, kiểm tra phạm vi, rồi Tạo các tệp."
+            "en": "Open Filings in Compliance. Find the group for the office that receives your insurance report, then read the report names. Choose the one that describes what you need to report. For example, Headcount Increase is for people being added.",
+            "vi": "Bạn mở Tờ khai trong phần Tuân thủ. Tìm nhóm của cơ quan tiếp nhận báo cáo bảo hiểm rồi đọc tên các báo cáo. Chọn báo cáo phù hợp với nội dung cần khai. Chẳng hạn, báo cáo tăng lao động dùng khi cần báo thêm người."
           },
           "capability": "any",
           "kind": "p",
@@ -7917,30 +7917,30 @@
             {
               "anchor": "",
               "text": {
-                "en": "Make sure every run for the month is done",
-                "vi": "Đảm bảo mọi đợt lương của tháng đã hoàn tất"
+                "en": "Check the company and which period you need to report. For a change in staff, check who joined or left in that period.",
+                "vi": "Bạn kiểm tra công ty và kỳ cần báo cáo. Nếu báo thay đổi lao động, hãy kiểm tra ai đã vào làm hoặc nghỉ việc trong kỳ."
               }
             },
             {
               "anchor": "gr-grid",
               "text": {
-                "en": "Press Generate on the filing's tile",
-                "vi": "Bấm Tạo trên ô của báo cáo"
+                "en": "Choose Generate beside the report name. The guided steps open with that report selected where those steps are available.",
+                "vi": "Bạn chọn Tạo cạnh tên báo cáo. Nếu báo cáo có phần hướng dẫn theo bước, phần hướng dẫn sẽ mở với tên báo cáo đã được chọn."
               }
             },
             {
               "anchor": "cp-gen-go",
               "text": {
-                "en": "Check company and month on Scope, then Generate",
-                "vi": "Kiểm tra công ty và tháng ở Phạm vi, rồi Tạo"
+                "en": "Read the dates on Scope, the step where you set what the report should include. Change the dates if they cover the wrong month. Check the other fields before generating the file.",
+                "vi": "Bạn đọc khoảng ngày trong phần Phạm vi. Đây là bước chọn những gì cần đưa vào báo cáo. Nếu sai tháng, hãy sửa ngày rồi kiểm tra các mục còn lại trước khi tạo tệp."
               }
             }
           ]
         },
         {
           "body": {
-            "en": "Generate sends nothing. You download the files and submit them yourself.",
-            "vi": "Tạo không gửi gì cả. Bạn tải tệp xuống và tự nộp."
+            "en": "If the report needs approval, wait for the person checking it before downloading. When you have the file, use your company’s process to submit it to the receiving office.",
+            "vi": "Nếu báo cáo cần phê duyệt, bạn chờ người phụ trách kiểm tra trước khi tải tệp. Sau khi có tệp, hãy làm theo quy trình của công ty để nộp cho cơ quan tiếp nhận."
           },
           "capability": "any",
           "kind": "warn",
@@ -7949,8 +7949,18 @@
         },
         {
           "body": {
-            "en": "Compliance › Filings and its Generate a filing flow.",
-            "vi": "Tuân thủ › Tờ khai và luồng Tạo hồ sơ."
+            "en": "Giang joined Payobook Logistics in October. Lan chooses Headcount Increase. Scope shows December because the company has a later payslip, so Lan changes the dates to October before checking Giang’s details.",
+            "vi": "Giang vào làm tại Payobook Logistics trong tháng 10. Lan chọn báo cáo tăng lao động. Phần Phạm vi hiện tháng 12 vì công ty có phiếu lương của kỳ sau. Lan đổi về tháng 10 trước khi kiểm tra thông tin của Giang."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "The report cards on Filings and the Scope and Generate steps in the guided report.",
+            "vi": "Các thẻ trong mục Tờ khai cùng bước Phạm vi và bước Tạo trong phần hướng dẫn lập báo cáo."
           },
           "capability": "any",
           "kind": "source",
@@ -11173,8 +11183,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Whichever ones your company's <b>country</b> has, and nothing else. The active company's country chooses the tiles, not what Payobook can produce. A Vietnamese company sees the BHXH forms and the labour-change declarations. A company somewhere else sees that country's set.",
-            "vi": "Đúng những biểu mẫu mà <b>quốc gia</b> của công ty bạn có, không hơn. Quốc gia của công ty đang hoạt động mới chọn ra các ô biểu mẫu, chứ không phải những gì Payobook có thể tạo ra. Một công ty Việt Nam thấy các mẫu BHXH và các tờ khai biến động lao động. Công ty ở nơi khác thấy bộ biểu mẫu của quốc gia đó."
+            "en": "Open Filings in Compliance. You can see the reports and tax forms available here for the company and country shown. A filing is a report that your company prepares for a government office. Read the name of the office above the group and the name of the report on its card.",
+            "vi": "Bạn mở Tờ khai trong phần Tuân thủ. Trang này hiển thị các báo cáo và biểu mẫu có sẵn cho công ty và quốc gia đang xem. Đây là các hồ sơ công ty lập để gửi cơ quan nhà nước. Bạn đọc tên cơ quan phía trên mỗi nhóm và tên báo cáo trên từng thẻ."
           },
           "capability": "any",
           "kind": "p",
@@ -11190,30 +11200,30 @@
             {
               "anchor": "gr-head",
               "text": {
-                "en": "Choose the month — the period control here is a month, not a date range",
-                "vi": "Chọn tháng — ô kỳ ở đây là một tháng, không phải một khoảng ngày"
+                "en": "Check the company name and the country. If you can choose between countries, select the one whose report you need.",
+                "vi": "Bạn kiểm tra tên công ty và quốc gia. Nếu có nhiều quốc gia để chọn, hãy chọn nước tiếp nhận báo cáo cần lập."
               }
             },
             {
               "anchor": "",
               "text": {
-                "en": "Check every run in that month has reached Done before generating anything — on Payroll › Runs, not here",
-                "vi": "Kiểm tra mọi đợt lương của tháng đó đã đạt Hoàn tất trước khi kết xuất bất cứ gì — ở Lương › Các đợt lương, không phải ở đây"
+                "en": "Find the report by its name. For a tax return, read which period the form covers. Some forms cover a quarter, which is three months.",
+                "vi": "Bạn tìm báo cáo theo tên. Với tờ khai thuế, hãy xem biểu mẫu dành cho kỳ nào. Một số biểu mẫu được lập theo quý, tức ba tháng."
               }
             },
             {
               "anchor": "gr-grid",
               "text": {
-                "en": "Generate the tile you need — it opens the company's existing wizard, prefilled",
-                "vi": "Kết xuất biểu mẫu bạn cần — nó mở đúng trình hướng dẫn sẵn có của công ty, đã điền sẵn"
+                "en": "Choose Prepare on a tax return or Generate on the report you need. Read the company and dates on the next screen before preparing a file.",
+                "vi": "Bạn chọn Lập trên tờ khai thuế hoặc Tạo trên báo cáo cần lập. Trước khi lập tệp, hãy kiểm tra công ty và khoảng ngày ở màn hình tiếp theo."
               }
             }
           ]
         },
         {
           "body": {
-            "en": "A filing built from a month whose runs are not all done is short by however many payslips are still moving. The authority will notice that, not Payobook.",
-            "vi": "Một báo cáo lập từ tháng mà các đợt lương chưa hoàn tất hết sẽ thiếu đúng bằng số phiếu lương còn đang đi trong quy trình. Bên phát hiện ra sẽ là cơ quan quản lý, không phải Payobook."
+            "en": "Read the dates on the open report before creating a file. Choosing an earlier month on the board can still open a guided report with the latest payslip month.",
+            "vi": "Trước khi tạo tệp, bạn đọc ngày trên báo cáo đang mở. Dù đã chọn tháng trước trên trang báo cáo, phần hướng dẫn vẫn có thể mở theo tháng của phiếu lương gần nhất."
           },
           "capability": "any",
           "kind": "warn",
@@ -11222,8 +11232,8 @@
         },
         {
           "body": {
-            "en": "\"Coming soon\" on a country means its payroll module is not INSTALLED here — not that the filings do not exist. Vietnam, Singapore, Thailand, Cambodia and Malaysia are all in the catalogue, and a country's tiles appear as soon as the module holding its wizard is installed. So that message is an installation question for whoever administers the system, not a limit of the product. Either way Payobook prepares the file — it does not submit it for you.",
-            "vi": "Dòng \"sắp có\" ở một quốc gia nghĩa là mô-đun tính lương của quốc gia đó chưa được CÀI ở đây — chứ không phải các biểu mẫu không tồn tại. Việt Nam, Singapore, Thái Lan, Campuchia và Malaysia đều có trong danh mục, và biểu mẫu của một quốc gia sẽ xuất hiện ngay khi mô-đun chứa trình lập báo cáo của nó được cài. Vậy nên thông báo đó là câu hỏi về cài đặt dành cho người quản trị hệ thống, không phải giới hạn của sản phẩm. Dù thế nào thì Payobook cũng chỉ lập tệp — chứ không nộp thay bạn."
+            "en": "Coming soon means there are no report cards available here for the selected country. If you need a form you cannot see, give the person who manages payroll the country and the form name.",
+            "vi": "Thông báo Sắp có nghĩa là trang này chưa có thẻ báo cáo cho quốc gia đang chọn. Nếu cần biểu mẫu mà chưa thấy, bạn cho người phụ trách tiền lương biết quốc gia và tên biểu mẫu."
           },
           "capability": "any",
           "kind": "p",
@@ -11232,8 +11242,18 @@
         },
         {
           "body": {
-            "en": "The country report catalogue behind this cockpit, and the active company's country.",
-            "vi": "Danh mục biểu mẫu theo quốc gia đứng sau màn hình này, và quốc gia của công ty đang hoạt động."
+            "en": "Lan wants the Vietnam personal income tax declaration for the last quarter of 2026. She opens the return that says it is prepared by quarter and checks that the period covers October, November and December.",
+            "vi": "Lan cần tờ khai thuế thu nhập cá nhân Việt Nam cho quý cuối năm 2026. Lan mở mẫu ghi kê khai theo quý và kiểm tra kỳ gồm tháng 10, tháng 11 và tháng 12."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "The country choices, report groups and form cards on Filings.",
+            "vi": "Các lựa chọn quốc gia, nhóm báo cáo và thẻ biểu mẫu trong mục Tờ khai."
           },
           "capability": "any",
           "kind": "source",
@@ -20907,8 +20927,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. Switch company from the company menu to see another company's filings.",
-            "vi": "Chỉ xem. Hãy đổi công ty từ menu công ty để xem báo cáo của công ty khác."
+            "en": "Use the company menu when you need to prepare a report for a different company. Choosing a different country on the board changes the reports you can see within the current company.",
+            "vi": "Khi cần lập báo cáo cho công ty khác, bạn chọn công ty trong trình đơn công ty. Chọn quốc gia khác trên trang chỉ thay đổi bộ báo cáo đang xem trong công ty hiện tại."
           },
           "anchor": "gr-head",
           "body": "",
@@ -20985,8 +21005,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. A country with no tile is shown as coming soon; nothing on this board can add one.",
-            "vi": "Chỉ xem. Quốc gia chưa có biểu mẫu được hiện là sắp ra mắt; không có gì trên bảng này thêm được biểu mẫu."
+            "en": "Choose Generate beside the report you want to prepare. Check the company and dates on the next screen before you make the file. Opening a report leaves its figures and the company’s records unchanged.",
+            "vi": "Bạn chọn Tạo bên cạnh báo cáo cần lập. Trên màn hình tiếp theo, hãy kiểm tra công ty và kỳ báo cáo trước khi tạo tệp. Khi bạn mở báo cáo, số liệu và hồ sơ của công ty vẫn giữ nguyên."
           },
           "anchor": "gr-grid",
           "body": "",
@@ -26217,13 +26237,13 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Find the filings your country asks for, generate one for a finished month, and know that Payobook prepares it and you send it.",
-            "vi": "Tìm các báo cáo mà quốc gia bạn yêu cầu, tạo một báo cáo cho một tháng đã xong, và biết Payobook chuẩn bị còn bạn là người nộp."
+            "en": "Find the right report for your company, check which dates it covers and see how to get the file you need to submit.",
+            "vi": "Tìm báo cáo dành cho công ty, kiểm tra kỳ báo cáo rồi xem cách lấy tệp để nộp cho cơ quan tiếp nhận."
           },
           "key": "L24",
           "name": {
-            "en": "File the month's government reports",
-            "vi": "Nộp các báo cáo nhà nước của tháng"
+            "en": "Prepare a government report",
+            "vi": "Lập báo cáo gửi cơ quan nhà nước"
           },
           "quizzes": [
             {
@@ -26232,48 +26252,48 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. The filing reads what has been computed; an unfinished run makes it short.",
-                    "vi": "Đúng vậy. Báo cáo đọc phần đã tính; một đợt còn dở khiến nó bị thiếu."
+                    "en": "Yes. The guided report uses the dates on Scope. Its starting dates can come from the latest payslip month.",
+                    "vi": "Đúng rồi. Báo cáo dùng khoảng ngày trong phần Phạm vi. Khoảng ngày ban đầu có thể lấy theo tháng của phiếu lương gần nhất."
                   },
                   "label": {
-                    "en": "Not yet — wait until every July run is done",
-                    "vi": "Chưa — chờ tới khi mọi đợt lương tháng 7 hoàn tất"
+                    "en": "Change the dates on Scope to 1 to 31 October, then check the report.",
+                    "vi": "Đổi ngày trong phần Phạm vi thành từ ngày 1 đến 31 tháng 10 rồi kiểm tra báo cáo."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Generate sends nothing, and a filing on an unfinished month has to be corrected later.",
-                    "vi": "Hãy nghĩ lại một chút. Tạo không gửi gì cả, và báo cáo lập trên một tháng chưa xong sẽ phải đính chính sau."
+                    "en": "Read the dates on Scope again. They still show December. Change them to the period you need before making the file.",
+                    "vi": "Bạn xem lại ngày trong phần Phạm vi. Khoảng ngày vẫn là tháng 12. Hãy đổi thành kỳ cần lập trước khi tạo tệp."
                   },
                   "label": {
-                    "en": "Yes — Generate sends it, so the sooner the better",
-                    "vi": "Có — Tạo là gửi đi, nên càng sớm càng tốt"
+                    "en": "Generate with the December dates because she chose October on the board.",
+                    "vi": "Giữ nguyên ngày tháng 12 rồi chọn Tạo vì Lan đã chọn tháng 10 ở trang trước."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. The filing is for the company, and F&B's people are in it too.",
-                    "vi": "Hãy nghĩ lại một chút. Báo cáo là của cả công ty, và nhân viên F&B cũng nằm trong đó."
+                    "en": "Changing a filename leaves the figures inside it untouched. Set the October dates before generating the report.",
+                    "vi": "Đổi tên tệp vẫn giữ nguyên số liệu bên trong. Bạn đặt khoảng ngày tháng 10 trước khi tạo báo cáo."
                   },
                   "label": {
-                    "en": "Yes — the filing only needs Retail's run",
-                    "vi": "Có — báo cáo chỉ cần đợt lương Bán lẻ"
+                    "en": "Download the December file and change its name to October.",
+                    "vi": "Tải tệp tháng 12 rồi đổi tên thành tháng 10."
                   }
                 }
               ],
               "prompt": {
-                "en": "July's F&B pay run is still waiting for approval. Should you generate July's insurance filing today?",
-                "vi": "Đợt lương tháng 7 của F&B vẫn đang chờ phê duyệt. Hôm nay bạn có nên tạo báo cáo bảo hiểm tháng 7 không?"
+                "en": "Lan needs an October report. Scope shows 1 to 31 December. What should she do?",
+                "vi": "Lan cần báo cáo tháng 10 nhưng phần Phạm vi hiện từ ngày 1 đến 31 tháng 12. Lan nên làm gì?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "Read-only. Switch company from the company menu to see another company's filings.",
-                "vi": "Chỉ xem. Hãy đổi công ty từ menu công ty để xem báo cáo của công ty khác."
+                "en": "Use the company menu when you need to prepare a report for a different company. Choosing a different country on the board changes the reports you can see within the current company.",
+                "vi": "Khi cần lập báo cáo cho công ty khác, bạn chọn công ty trong trình đơn công ty. Chọn quốc gia khác trên trang chỉ thay đổi bộ báo cáo đang xem trong công ty hiện tại."
               },
               "anchor": "gr-head",
               "body": "",
@@ -26284,13 +26304,13 @@
               },
               "field": "govreports.company_line",
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Check the company",
+                "vi": "Kiểm tra công ty"
               },
               "lines": [],
               "look": {
-                "en": "The line Statutory filings for, with the company and its country.",
-                "vi": "Dòng Hồ sơ theo luật định cho, kèm công ty và quốc gia của nó."
+                "en": "On Government Reports, read the company and country under Statutory filings for. Statutory means required by law.",
+                "vi": "Trên trang Báo cáo chính phủ, bạn đọc tên công ty và quốc gia bên dưới tiêu đề hồ sơ theo luật định. Theo luật định nghĩa là pháp luật yêu cầu."
               },
               "means": {
                 "en": "The line under the page title. It tells you whose reports you are looking at: the company you are working in, and the country whose reports are shown.",
@@ -26301,21 +26321,21 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "The month box beside it, to pick the month you are filing for.",
-                "vi": "Ô tháng bên cạnh, để chọn tháng bạn đang nộp báo cáo."
+                "en": "Open the month box if you want to choose another month on the board. Check the dates again when the report opens.",
+                "vi": "Bạn mở ô tháng nếu muốn chọn tháng khác trên trang. Khi báo cáo mở ra, hãy kiểm tra lại ngày bắt đầu và ngày kết thúc."
               },
               "screen": "govreports",
               "tip": "",
               "title": {
-                "en": "The filings the law asks of you",
-                "vi": "Các báo cáo pháp luật yêu cầu bạn"
+                "en": "Read the company and country together",
+                "vi": "Đọc cả tên công ty và quốc gia"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Choosing a chip changes the list of filings, not the company or any data.",
-                "vi": "Chọn một nút chỉ đổi danh sách báo cáo, không đổi công ty hay dữ liệu nào."
+                "en": "Choose another country to see its reports and forms. You are still working in the same company. Check the company name before preparing a report.",
+                "vi": "Bạn chọn quốc gia khác để xem các báo cáo và biểu mẫu tương ứng. Công ty đang làm việc vẫn giữ nguyên. Hãy kiểm tra tên công ty trước khi lập báo cáo."
               },
               "anchor": "gr-countries",
               "body": "",
@@ -26326,13 +26346,13 @@
               },
               "field": "govreports.country",
               "kicker": {
-                "en": "Which country",
-                "vi": "Quốc gia nào"
+                "en": "Choose a country",
+                "vi": "Chọn quốc gia"
               },
               "lines": [],
               "look": {
-                "en": "The Country chips, shown when your company pays in more than one country.",
-                "vi": "Các nhãn Quốc gia, chỉ hiện khi công ty bạn trả lương ở nhiều quốc gia."
+                "en": "Find Country above the reports. A pay scheme is the set of rules used to work out pay for a group of staff. The company and its pay schemes determine which countries you can choose.",
+                "vi": "Bạn tìm mục Quốc gia phía trên các báo cáo. Chương trình lương là bộ quy tắc tính lương cho một nhóm nhân viên. Các quốc gia có thể chọn dựa trên công ty và các chương trình lương của công ty."
               },
               "means": {
                 "en": "Each country has its own government reports. These buttons choose which country's reports the page shows.",
@@ -26343,14 +26363,14 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A country, to see its filings.",
-                "vi": "Một quốc gia, để xem các báo cáo của nó."
+                "en": "Choose a country to see the reports available for it. Check the heading before opening a report.",
+                "vi": "Bạn chọn một quốc gia để xem các báo cáo có sẵn. Kiểm tra tiêu đề trước khi mở báo cáo."
               },
               "screen": "govreports",
               "tip": "",
               "title": {
-                "en": "One country at a time",
-                "vi": "Mỗi lần một quốc gia"
+                "en": "See which reports are available for a country",
+                "vi": "Xem quốc gia có những báo cáo nào"
               },
               "uses": [
                 {
@@ -26362,8 +26382,8 @@
             },
             {
               "affects": {
-                "en": "Read-only. A country with no tile is shown as coming soon; nothing on this board can add one.",
-                "vi": "Chỉ xem. Quốc gia chưa có biểu mẫu được hiện là sắp ra mắt; không có gì trên bảng này thêm được biểu mẫu."
+                "en": "Choose Generate beside the report you want to prepare. Check the company and dates on the next screen before you make the file. Opening a report leaves its figures and the company’s records unchanged.",
+                "vi": "Bạn chọn Tạo bên cạnh báo cáo cần lập. Trên màn hình tiếp theo, hãy kiểm tra công ty và kỳ báo cáo trước khi tạo tệp. Khi bạn mở báo cáo, số liệu và hồ sơ của công ty vẫn giữ nguyên."
               },
               "anchor": "gr-grid",
               "body": "",
@@ -26374,13 +26394,13 @@
               },
               "field": "govreports.filings",
               "kicker": {
-                "en": "The tiles",
-                "vi": "Các ô"
+                "en": "Choose a report",
+                "vi": "Chọn báo cáo"
               },
               "lines": [],
               "look": {
-                "en": "The Government Reports tiles, grouped by the office that reads them. Each names its form.",
-                "vi": "Các ô Báo cáo chính phủ, nhóm theo cơ quan tiếp nhận. Mỗi ô ghi tên mẫu của nó."
+                "en": "Read the heading above each group and the name on each report card. Tax returns have a separate group when those forms are available.",
+                "vi": "Bạn đọc tiêu đề của từng nhóm rồi xem tên trên thẻ báo cáo. Nếu có tờ khai thuế, các tờ khai xuất hiện trong một nhóm riêng."
               },
               "means": {
                 "en": "These are the reports your company must send to government offices about its staff, for the country shown. Each card is one report. The cards are grouped by the office they go to.",
@@ -26391,14 +26411,14 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Generate on a tile, to start that filing.",
-                "vi": "Tạo trên một ô, để bắt đầu báo cáo đó."
+                "en": "Choose Generate beside the report you want. A tax return with a Prepare button has its own steps.",
+                "vi": "Bạn chọn Tạo cạnh báo cáo cần lập. Tờ khai thuế có nút Lập sẽ mở các bước riêng cho tờ khai đó."
               },
               "screen": "govreports",
               "tip": "",
               "title": {
-                "en": "Grouped by the office that reads them",
-                "vi": "Nhóm theo cơ quan tiếp nhận"
+                "en": "Find the office that receives your report",
+                "vi": "Tìm cơ quan tiếp nhận báo cáo"
               },
               "uses": [
                 {
@@ -26410,24 +26430,28 @@
             },
             {
               "affects": {
-                "en": "Scope asks only for what this filing needs. Questions that belong to other filings stay hidden.",
-                "vi": "Phạm vi chỉ hỏi những gì hồ sơ này cần. Các câu hỏi thuộc hồ sơ khác được ẩn đi."
+                "en": "The questions can differ between reports. Read the fields on the report you opened before deciding which people or dates to include.",
+                "vi": "Các báo cáo có thể hỏi những thông tin khác nhau. Bạn đọc các mục trên báo cáo đang mở trước khi chọn người hoặc kỳ báo cáo."
               },
               "anchor": "cp-gen-steps",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan wants to report two people who joined in December. She chooses Headcount Increase and checks that the next screen names that report before she chooses anyone.",
+                "vi": "Lan cần báo tăng hai người vào làm tháng 12. Lan chọn báo cáo tăng lao động rồi kiểm tra tên báo cáo trên màn hình tiếp theo trước khi chọn nhân viên."
+              },
               "kicker": {
-                "en": "Generate a filing",
-                "vi": "Tạo hồ sơ"
+                "en": "Open the report",
+                "vi": "Mở báo cáo"
               },
               "lines": [],
               "look": {
-                "en": "The three steps at the top: Choose the filing, Scope and Generate.",
-                "vi": "Ba bước ở trên cùng: Chọn hồ sơ, Phạm vi và Tạo."
+                "en": "In the guided report, read the steps at the top. Scope is where you choose which records and dates the report should cover.",
+                "vi": "Trong màn hình hướng dẫn, bạn đọc các bước phía trên. Phạm vi là nơi chọn hồ sơ và khoảng ngày cần đưa vào báo cáo."
               },
               "means": {
-                "en": "A tile's Generate lands you on Scope, with the filing already chosen.",
-                "vi": "Bấm Tạo trên một ô đưa bạn thẳng tới Phạm vi, với hồ sơ đã được chọn."
+                "en": "Choosing Generate on a report card brings its name into the guided steps. You can check the details of that report straight away.",
+                "vi": "Khi bạn chọn Tạo trên thẻ báo cáo, tên báo cáo được đưa vào phần hướng dẫn. Bạn có thể kiểm tra ngay các thông tin của báo cáo đó."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -26436,31 +26460,35 @@
               "screen": "filing_flow",
               "tip": "",
               "title": {
-                "en": "Choose the filing → Scope → Generate",
-                "vi": "Chọn hồ sơ → Phạm vi → Tạo"
+                "en": "See which report is already selected",
+                "vi": "Xem báo cáo nào đã được chọn"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "A month whose pay runs are not all done makes a filing that is short.",
-                "vi": "Một tháng mà các đợt lương chưa hoàn tất hết sẽ cho ra một hồ sơ bị thiếu."
+                "en": "The dates can differ from the month you selected on the board. Set the dates for the period you actually want before generating the file.",
+                "vi": "Khoảng ngày có thể khác tháng bạn đã chọn trên trang báo cáo. Trước khi tạo tệp, bạn đặt lại ngày cho đúng kỳ cần lập."
               },
               "anchor": "cp-generate",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan picks October on the board. The latest payslip ends in December, so Scope opens with 1 to 31 December. For her October report, she changes the dates to 1 to 31 October.",
+                "vi": "Lan chọn tháng 10 trên trang báo cáo. Phiếu lương mới nhất kết thúc vào tháng 12 nên phần Phạm vi hiện từ ngày 1 đến 31 tháng 12. Để lập báo cáo tháng 10, Lan đổi lại từ ngày 1 đến 31 tháng 10."
+              },
               "kicker": {
-                "en": "Scope",
-                "vi": "Phạm vi"
+                "en": "Check the dates",
+                "vi": "Kiểm tra ngày"
               },
               "lines": [],
               "look": {
-                "en": "The Scope section: the company and the period the filing covers.",
-                "vi": "Phần Phạm vi: công ty và khoảng thời gian mà hồ sơ bao gồm."
+                "en": "Find the company and period on Scope. If the report has a start and end date, read both.",
+                "vi": "Bạn tìm công ty và kỳ báo cáo trong phần Phạm vi. Nếu có ngày bắt đầu và ngày kết thúc, hãy đọc cả hai."
               },
               "means": {
-                "en": "The filing reads the pay runs of that company in that period.",
-                "vi": "Hồ sơ đọc các đợt lương của công ty đó trong khoảng thời gian đó."
+                "en": "A guided report with a date range starts with the month of the company’s latest payslip. If there are no payslips, it starts with the current month.",
+                "vi": "Báo cáo có hướng dẫn dùng khoảng ngày sẽ lấy tháng của phiếu lương gần nhất của công ty làm kỳ ban đầu. Nếu chưa có phiếu lương, kỳ ban đầu là tháng hiện tại."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -26469,45 +26497,49 @@
               "screen": "filing_flow",
               "tip": "",
               "title": {
-                "en": "The company and the month",
-                "vi": "Công ty và tháng"
+                "en": "Read the period on the report itself",
+                "vi": "Đọc kỳ ghi trên chính báo cáo"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "You submit the files yourself. If a sign-off is needed first, the screen says Sent for approval.",
-                "vi": "Bạn tự nộp các tệp. Nếu cần phê duyệt trước, màn hình sẽ ghi Đã gửi phê duyệt."
+                "en": "When the file is available, download it and follow your company’s process for submitting it to the office shown on the report.",
+                "vi": "Khi đã có tệp, bạn tải về rồi làm theo quy trình của công ty để nộp cho cơ quan ghi trên báo cáo."
               },
               "anchor": "cp-gen-go",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan downloads the December report. The file is ready for her to send through the receiving office’s filing service. Downloading it has not submitted it to that office.",
+                "vi": "Lan tải báo cáo tháng 12 về. Lan đã có tệp để gửi qua dịch vụ tiếp nhận hồ sơ của cơ quan. Việc tải về chưa nộp báo cáo cho cơ quan đó."
+              },
               "kicker": {
-                "en": "The action",
-                "vi": "Thao tác chính"
+                "en": "Get the file",
+                "vi": "Lấy tệp báo cáo"
               },
               "lines": [],
               "look": {
-                "en": "The Generate button at the foot of Scope.",
-                "vi": "Nút Tạo ở cuối bước Phạm vi."
+                "en": "At the foot of Scope, find Generate. Check the report name, company and period before choosing it.",
+                "vi": "Ở cuối phần Phạm vi, bạn tìm nút Tạo. Trước khi chọn, hãy kiểm tra tên báo cáo, công ty và kỳ báo cáo."
               },
               "means": {
-                "en": "It makes the files for you to download. Nothing is sent to any office.",
-                "vi": "Nó sinh ra các tệp để bạn tải xuống. Không có gì được gửi tới cơ quan nào."
+                "en": "Generate prepares the report for download. If the screen says it has been sent for approval, a person still needs to check it.",
+                "vi": "Nút Tạo lập báo cáo để tải về. Nếu màn hình cho biết báo cáo đã gửi duyệt thì vẫn còn người phải kiểm tra."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Generate, once the company and the month are right.",
-                "vi": "Tạo, khi công ty và tháng đã đúng."
+                "en": "Choose Generate when the details are right.",
+                "vi": "Bạn chọn Tạo sau khi đã kiểm tra các thông tin."
               },
               "screen": "filing_flow",
               "tip": "",
               "title": {
-                "en": "Generate makes files — you file them",
-                "vi": "Tạo sinh ra tệp — bạn là người nộp"
+                "en": "Check what happens after Generate",
+                "vi": "Xem kết quả sau khi chọn Tạo"
               },
               "visual": "none"
             }
@@ -45023,5 +45055,5 @@
       }
     }
   ],
-  "version": "3d716d8c955f"
+  "version": "d9d44dd4f895"
 }

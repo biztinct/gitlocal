@@ -1118,7 +1118,11 @@ export const SCREENS = {
         // correctly. `available` follows the selected country chip.
         const available = g.selected === 0;
         const body = available
-            ? `<div class="lrn-grid g2 top" data-coach="gr-grid">${groups}</div>`
+            ? `<div class="lrn-panel" data-coach="gr-forms">
+                <h3>${esc(tx(B("Tax returns", "Tờ khai thuế")))}</h3>
+                <div class="lrn-row"><span class="lrn-nm">${esc(tx(B("Personal income tax declaration", "Tờ khai thuế thu nhập cá nhân")))} · 05/KK-TNCN</span></div>
+               </div>
+               <div class="lrn-grid g2 top" data-coach="gr-grid">${groups}</div>`
             : `<div class="lrn-panel" data-coach="gr-empty">
                 <h3>${ic("globe")}${esc(tx(B("Coming soon", "Sắp có")))}</h3>
                 <p class="lrn-note">${esc(tx(B(

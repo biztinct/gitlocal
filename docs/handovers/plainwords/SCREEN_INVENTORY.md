@@ -286,7 +286,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Generate a filing | pb_govt_reports | filing_flow | No manifest | 13 |
 | Goal numbers | pb_goals | — | Unverified | 16 |
 | Goals | pb_goals | — | Unverified | 43 |
-| Government Reports | pb_govt_reports | — | Unverified | 9 |
+| Government Reports | pb_govt_reports | govreports | 4 cards · standalone board checked in both languages | 9 |
 | Group | pb_group | schemes | No manifest | 29 |
 | Help | pb_learn | hub_learn | No manifest | 0 |
 | Hiring | pb_hiring | hiringrole | No manifest | 196 |

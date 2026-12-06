@@ -548,8 +548,8 @@
  {
   "id": "data:lessons.L1.steps[8].tip",
   "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].tip",
-  "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it in Settings › Pay run review, under \"Flag a big change in take-home pay\".",
-  "old_vi": "Cờ so thực nhận với phiếu lương trước. Ngưỡng được đặt ở Cài đặt › Soát xét đợt lương.",
+  "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it. You change it right on the Settings › Pay run review step.",
+  "old_vi": "Cờ so thực nhận với phiếu lương trước. Bạn đổi ngưỡng ngay tại bước Cài đặt › Soát xét đợt lương.",
   "reason": "en_changed"
  },
  {
@@ -1570,8 +1570,8 @@
  {
   "id": "data:qa[needreview].blocks[1].v",
   "where": "docs/tutorial_poc/author/data.js · qa[needreview].blocks[1].v",
-  "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it in Settings › Pay run review.",
-  "old_vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ở Cài đặt › Soát xét đợt lương.",
+  "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it right on the Settings › Pay run review step.",
+  "old_vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ngay tại bước Cài đặt › Soát xét đợt lương.",
   "reason": "en_changed"
  },
  {
@@ -2067,8 +2067,8 @@
  {
   "id": "data:screenCtx.hub_settings.hub.tabs.hr[1]",
   "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.hr[1]",
-  "en": "Usually not shown: each menu has its own Settings page now. A card waits here only when its menu is not installed.",
-  "old_vi": "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một thẻ chỉ nằm ở đây khi menu của nó chưa được cài.",
+  "en": "Usually not shown: each menu has its own Settings page now. A step shows here only when its menu is not installed.",
+  "old_vi": "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một bước chỉ hiện ở đây khi menu của nó chưa được cài.",
   "reason": "en_changed"
  },
  {
@@ -2077,6 +2077,20 @@
   "en": "Formula Studio, Attendance approvals and Pay run review: how pay is calculated and checked. Insurance & Tax and Bank layouts are in Payroll › Settings.",
   "old_vi": "Xưởng công thức, Duyệt chấm công và Soát xét đợt lương: cách tính và kiểm tra lương. Bảo hiểm & Thuế và Mẫu tệp ngân hàng nằm ở Lương › Cài đặt.",
   "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.next",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.next",
+  "en": "Start at At a glance, or type in Find a setting. Small settings change right on their step, with Undo. Open shows the full screen, and Back brings you here.",
+  "old_vi": "Bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Cài đặt nhỏ đổi ngay tại bước của nó, có Hoàn tác. Mở để xem toàn màn hình, và Quay lại đưa bạn về đây.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.structures.name",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.structures.name",
+  "en": "Salary structures",
+  "old_vi": "Cấu trúc lương",
+  "reason": "new"
  },
  {
   "id": "data:stations.lifecycle.stations[hiringsetup].outline.what",
@@ -2111,20 +2125,6 @@
   "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[statutory].outline.prereq",
   "en": "Access to Payroll › Settings › Insurance & Tax, and the decree open in front of you. This screen records a decision that was made somewhere else.",
   "old_vi": "Quyền vào Lương › Cài đặt › Bảo hiểm & Thuế, và nghị định đang mở trước mặt bạn. Màn hình này ghi lại một quyết định đã được ra ở nơi khác.",
-  "reason": "en_changed"
- },
- {
-  "id": "data:stations.setup.stations[structures].outline.prereq",
-  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[structures].outline.prereq",
-  "en": "Payroll or HR access. A company on pay schemes needs no structures at all.",
-  "old_vi": "Quyền về lương hoặc nhân sự. Công ty dùng chương trình lương thì không cần cấu trúc nào.",
-  "reason": "en_changed"
- },
- {
-  "id": "data:stations.setup.stations[structures].outline.what",
-  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[structures].outline.what",
-  "en": "Salary structures are no longer listed in Settings, because a company on pay schemes needs none. Each structure is a set of salary rules, with the rules and employees it covers. Rows open the structure.",
-  "old_vi": "Cấu trúc lương không còn nằm trong Cài đặt, vì công ty dùng chương trình lương không cần cấu trúc nào. Mỗi cấu trúc là một bộ quy tắc lương, kèm số quy tắc và số nhân viên nó bao gồm. Mỗi dòng mở ra cấu trúc đó.",
   "reason": "en_changed"
  },
  {
@@ -3476,90 +3476,6 @@
   "where": "pb_formula_studio/learn_manifest.py · treatment.fields[value_kind].plain",
   "en": "This tells the system what kind of value a component holds, so it reads the value the right way. A component is one line of pay, such as the wage, the overtime hours or the tax.\n\nSome values are numbers, such as money, hours or a percentage. Others are not numbers at all, such as a bank account number, a place name or a date. The system calculates with numbers. It keeps everything else exactly as it arrived, and never turns it into a number.\n\nThe type decides two more things. Only a number can become a line on a payslip. And only money, or a plain number, can be added to or taken off net pay, the money a person takes home.\n\nThe system works the type out by itself, from the values and the formulas. A type you choose yourself is never changed by the system.",
   "old_vi": "Ô này cho hệ thống biết một thành phần chứa loại giá trị gì, để hệ thống đọc giá trị cho đúng. Một thành phần là một dòng lương, như lương cơ bản, số giờ tăng ca hay thuế.\n\nMột số giá trị là con số, như tiền, số giờ hay phần trăm. Những giá trị khác hoàn toàn không phải con số, như số tài khoản ngân hàng, tên một địa điểm hay một ngày. Hệ thống tính toán với con số. Mọi thứ khác được giữ đúng như khi đến, và không bao giờ bị đổi thành con số.\n\nLoại giá trị còn quyết định hai điều nữa. Chỉ con số mới trở thành một dòng trên phiếu lương. Và chỉ tiền, hoặc một con số thông thường, mới được cộng vào hay trừ khỏi lương thực nhận, tức số tiền một người mang về.\n\nHệ thống tự suy ra loại giá trị, từ các giá trị và các công thức. Loại bạn tự chọn sẽ không bao giờ bị hệ thống đổi.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[company_line].example",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[company_line].example",
-  "en": "You are working in Payobook Logistics, a company in Vietnam. The line reads: Statutory filings for Payobook Logistics · Vietnam. To make reports for another company, switch company first. The line then shows that company's name.",
-  "old_vi": "Bạn đang làm việc trong Payobook Logistics, một công ty ở Việt Nam. Dòng này ghi: Hồ sơ theo luật định cho Payobook Logistics · Vietnam. Để làm báo cáo cho công ty khác, hãy đổi công ty trước. Khi đó dòng này hiện tên công ty kia.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[company_line].note",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[company_line].note",
-  "en": "Each company sends its own reports. Before you make a file, check that this line names the company you mean.",
-  "old_vi": "Mỗi công ty nộp báo cáo riêng của mình. Trước khi tạo tệp, hãy kiểm tra dòng này có đúng tên công ty bạn muốn không.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[company_line].plain",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[company_line].plain",
-  "en": "The line under the page title. It tells you whose reports you are looking at: the company you are working in, and the country whose reports are shown.\n\nStatutory means required by law. Statutory filings are the reports the law says a company must send to government offices.",
-  "old_vi": "Dòng nằm dưới tiêu đề trang. Nó cho bạn biết bạn đang xem báo cáo của ai: công ty bạn đang làm việc, và quốc gia có các báo cáo đang hiển thị.\n\n\"Theo luật định\" nghĩa là do luật bắt buộc. Hồ sơ theo luật định là các báo cáo mà luật yêu cầu công ty phải gửi cho cơ quan nhà nước.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[country].example",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[country].example",
-  "en": "Payobook Logistics is a Vietnamese company, and it also pays a sales team in Singapore with a Singapore pay scheme. The page shows two buttons, Singapore and Vietnam. Press Singapore to see the Singapore reports. Press Vietnam to go back.",
-  "old_vi": "Payobook Logistics là công ty Việt Nam, và còn trả lương cho một nhóm kinh doanh ở Singapore bằng một chương trình lương Singapore. Trang hiển thị hai nút, Singapore và Vietnam. Bấm Singapore để xem báo cáo của Singapore. Bấm Vietnam để quay lại.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[country].note",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[country].note",
-  "en": "Choosing a country only changes the list of reports. It does not switch your company, and it changes no data.",
-  "old_vi": "Chọn một quốc gia chỉ đổi danh sách báo cáo. Nó không đổi công ty bạn đang làm việc, và không thay đổi dữ liệu nào.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[country].plain",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[country].plain",
-  "en": "Each country has its own government reports. These buttons choose which country's reports the page shows.\n\nThe list holds your company's own country, plus every country one of its pay schemes is set up for. A pay scheme is the set of pay rules for one group of staff. The buttons appear only when there is more than one country to choose from.",
-  "old_vi": "Mỗi quốc gia có các báo cáo nhà nước riêng. Các nút này chọn xem trang hiển thị báo cáo của quốc gia nào.\n\nDanh sách gồm quốc gia của chính công ty bạn, cộng mọi quốc gia mà một chương trình lương của công ty được thiết lập cho. Chương trình lương là bộ quy tắc tính lương cho một nhóm nhân viên. Các nút chỉ hiện khi có từ hai quốc gia trở lên để chọn.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[filings].example",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[filings].example",
-  "en": "Giang and Hà joined Payobook Logistics in December 2026, so the social insurance office must be told. You press Generate on Headcount Increase. In the next steps you set the dates 1 to 31 December 2026, and the system makes the file. You then hand the file in to the office yourself.",
-  "old_vi": "Giang và Hà vào làm ở Payobook Logistics trong tháng 12/2026, nên phải báo cho cơ quan bảo hiểm xã hội. Bạn bấm Tạo trên thẻ Báo tăng lao động. Ở các bước tiếp theo, bạn đặt ngày từ 1 đến 31/12/2026, và hệ thống tạo tệp. Sau đó bạn tự nộp tệp cho cơ quan.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[filings].note",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[filings].note",
-  "en": "Generate only makes a file. Nothing is sent to any government office from Payobook. Handing the file in is still your job.",
-  "old_vi": "Nút Tạo chỉ làm ra một tệp. Payobook không gửi gì cho bất kỳ cơ quan nhà nước nào. Việc nộp tệp vẫn là việc của bạn.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[filings].plain",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[filings].plain",
-  "en": "These are the reports your company must send to government offices about its staff, for the country shown. Each card is one report. The cards are grouped by the office they go to.\n\nFor Vietnam, the Social Insurance (BHXH) group holds reports for the social insurance office, such as Sickness & Maternity. The Labour Changes group holds Headcount Increase and Headcount Decrease, which tell the office who joined and who left. Each card shows the English name, with the official Vietnamese name under it.\n\nGenerate opens the steps that make the report's file. There you set the dates and choose the people, and the system fills the file in from the records in Payobook.",
-  "old_vi": "Đây là các báo cáo mà công ty bạn phải gửi cho cơ quan nhà nước về nhân viên của mình, theo quốc gia đang hiển thị. Mỗi thẻ là một báo cáo. Các thẻ được nhóm theo cơ quan nhận báo cáo.\n\nVới Việt Nam, nhóm Social Insurance (BHXH) gồm các báo cáo gửi cơ quan bảo hiểm xã hội, như BHXH630 · Ốm đau / Thai sản. Nhóm Labour Changes gồm Báo tăng lao động và Báo giảm lao động, để báo cho cơ quan biết ai mới vào làm và ai đã nghỉ. Mỗi thẻ ghi tên tiếng Anh, và tên chính thức bằng tiếng Việt ở bên dưới.\n\nNút Tạo mở các bước để làm ra tệp của báo cáo. Ở đó bạn đặt ngày và chọn người, rồi hệ thống điền tệp từ dữ liệu trong Payobook.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[tax_returns].example",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[tax_returns].example",
-  "en": "Payobook Logistics in Vietnam has the card Personal income tax declaration 05/KK-TNCN (from July 2026, by quarter). After paying staff for October, November and December 2026, you press Prepare. You choose that quarter, check the totals and send it for approval. Once it is approved, you download the file and hand it in to the tax office.",
-  "old_vi": "Payobook Logistics ở Việt Nam có thẻ Personal income tax declaration 05/KK-TNCN (Tờ khai thuế thu nhập cá nhân, theo quý từ tháng 7/2026). Sau khi trả lương tháng 10, 11 và 12/2026, bạn bấm Lập. Bạn chọn quý đó, kiểm tra các tổng số rồi gửi duyệt. Khi đã được duyệt, bạn tải tệp xuống và nộp cho cơ quan thuế.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[tax_returns].note",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[tax_returns].note",
-  "en": "Preparing a return while its card says Pay items to choose on Form lines. Some lines the form must have are not linked to any pay item yet, so their figures are missing. Press Form lines and choose them first.",
-  "old_vi": "Lập tờ khai khi thẻ của nó còn ghi Cần chọn khoản lương ở Dòng biểu mẫu. Một số dòng bắt buộc của tờ khai chưa được gắn với khoản lương nào, nên thiếu số liệu. Hãy bấm Dòng biểu mẫu và chọn chúng trước.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_govt_reports:govreports.fields[tax_returns].plain",
-  "where": "pb_govt_reports/learn_manifest.py · govreports.fields[tax_returns].plain",
-  "en": "A tax return is a form a company sends to the tax office. It reports the income tax the company took out of its staff's pay. These cards are the tax returns Payobook can fill in for the country shown. There may be other groups below, such as Year-end and Fund files.\n\nThe figures come from finished payslips, meaning payslips that are done or paid. Form lines is where you tell the system which pay item goes on which line of the form. Prepare opens four steps: choose the period, check the figures, send it for approval, then download the files.\n\nUntil a payroll manager marks a return as accepted by the tax office, its card says Check with your adviser before first filing. An adviser is the accountant or tax expert who helps your company. You see these cards only if you have the payroll officer permission.",
-  "old_vi": "Tờ khai thuế là biểu mẫu công ty gửi cho cơ quan thuế. Nó khai số thuế thu nhập mà công ty đã trừ vào lương của nhân viên. Các thẻ này là những tờ khai thuế Payobook có thể điền sẵn cho quốc gia đang hiển thị. Bên dưới có thể còn các nhóm khác, như Cuối năm và Tệp nộp quỹ.\n\nSố liệu lấy từ các phiếu lương đã hoàn tất, nghĩa là phiếu lương đã xong hoặc đã trả. Dòng biểu mẫu là nơi bạn cho hệ thống biết khoản lương nào đi vào dòng nào của tờ khai. Nút Lập mở bốn bước: chọn kỳ, kiểm tra số liệu, gửi duyệt, rồi tải tệp xuống.\n\nCho đến khi một quản lý lương đánh dấu tờ khai là đã được cơ quan thuế chấp nhận, thẻ của nó ghi Hãy hỏi ý kiến tư vấn trước lần nộp đầu tiên. Người tư vấn là kế toán hoặc chuyên gia thuế hỗ trợ công ty bạn. Bạn chỉ thấy các thẻ này nếu có quyền chuyên viên lương.",
   "reason": "new"
  },
  {
