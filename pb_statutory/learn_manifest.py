@@ -12,31 +12,23 @@ English and Vietnamese.
 _XML = 'pb_statutory/static/src/xml/statutory.xml'
 _JS = 'pb_statutory/static/src/js/statutory.js'
 _PY = 'pb_statutory/models/pb_statutory.py'
-_EMP = 'pb_hr_payroll_vietnam/models/hr_employee_vietnam.py'
 _ANALYTICS = 'pb_hr_payroll_vietnam/models/hr_formula_config_analytics_vietnam.py'
 _WIZ = 'pb_hr_payroll_vietnam/wizards/vietnam_insurance_analytics.py'
 _TAX = 'pb_hr_payroll_formula/models/payroll_tax_table.py'
 
-_READ_ONLY = {
-    'en': "Read-only here. To change a rate, add a new policy dated from the day the "
-          "change applies; never edit the one in force.",
-    'vi': "Chỉ xem ở đây. Muốn đổi một tỷ lệ, hãy thêm chính sách mới đề ngày bắt đầu "
-          "áp dụng; đừng bao giờ sửa chính sách đang có hiệu lực.",
-}
+_READ_ONLY = {'en': 'You can read the policy here. To record a change that begins on a different date, use Insurance policy to enter the new rates and their start date. Check the pay rules separately before relying on a new rate in a payslip.',
+                     'vi': 'Bạn xem chính sách ở đây. Nếu mức đóng thay đổi từ một ngày khác, hãy chọn Chính sách bảo hiểm để nhập tỷ lệ mới và ngày bắt đầu. Trước khi dùng phiếu lương tính theo mức mới, bạn cần kiểm tra riêng quy tắc tính lương.'}
 
 
 def _insurance_readers(field):
-    """The three places that turn a policy rate or ceiling into money."""
+    """The reports that read this policy value."""
     via = 'vietnam.insurance.policy.' + field
     return [
-        {'label': {'en': "The insurance cost on each employee",
-                   'vi': "Chi phí bảo hiểm trên từng nhân viên"},
-         'ref': _EMP + ':_compute_insurance_cost', 'via': via},
         {'label': {'en': "The contribution analysis",
                    'vi': "Phân tích đóng góp"},
          'ref': _WIZ + ':_compute_contribution_totals', 'via': via},
-        {'label': {'en': "The insurance totals on a pay scheme",
-                   'vi': "Tổng bảo hiểm trên một chương trình lương"},
+        {'label': {'en': "The insurance totals for staff paid under the same rules",
+                   'vi': "Tổng bảo hiểm của nhóm nhân viên được tính lương theo cùng quy tắc"},
          'ref': _ANALYTICS + ':_compute_insurance_data', 'via': via},
     ]
 
@@ -45,26 +37,18 @@ MANIFESTS = {
     'statutory': {
         'model': None,
         'templates': [_XML, _JS],
-        'purpose': {
-            'en': "The insurance rates and tax brackets in force for this company, and "
-                  "what the last pay run paid into them.",
-            'vi': "Các tỷ lệ bảo hiểm và bậc thuế đang hiệu lực của công ty này, và số "
-                  "tiền đợt lương gần nhất đã đóng vào đó.",
-        },
+        'purpose': {'en': 'Read the insurance policy and tax table shown here. Contributions shows insurance amounts recorded on payslips in the latest pay run.',
+                     'vi': 'Bạn xem chính sách bảo hiểm và bảng thuế đang hiển thị. Mục Khoản đóng cho biết các khoản bảo hiểm ghi trên phiếu của đợt lương gần nhất.'},
         'path': {'xmlid': 'pb_statutory.action_pb_statutory'},
         'before': [
             {'screen': 'structures',
-             'why': {'en': "The pay scheme holds the insurance and tax lines these "
-                           "rates feed.",
-                     'vi': "Chương trình lương chứa các dòng bảo hiểm và thuế mà các "
-                           "tỷ lệ này cung cấp số liệu."}},
+             'why': {'en': 'A pay scheme is the set of rules used to work out pay for a group of employees. Check its insurance and tax rules when you need to know how a payslip was calculated.',
+                     'vi': 'Chương trình lương là bộ quy tắc dùng để tính lương cho một nhóm nhân viên. Khi cần biết một phiếu lương được tính thế nào, bạn kiểm tra các quy tắc bảo hiểm và thuế của chương trình đó.'}},
         ],
         'after': [
             {'screen': 'govreports',
-             'why': {'en': "Once the rates are right, file the month's insurance "
-                           "report.",
-                     'vi': "Khi các tỷ lệ đã đúng, hãy nộp báo cáo bảo hiểm của "
-                           "tháng."}},
+             'why': {'en': 'Open Government reports to find the insurance report and check the period it covers.',
+                     'vi': 'Bạn mở Báo cáo cơ quan nhà nước để tìm báo cáo bảo hiểm và xem báo cáo dành cho kỳ nào.'}},
         ],
         'fields': [
             {
@@ -72,14 +56,8 @@ MANIFESTS = {
                 'column': {'en': "Active insurance rates",
                            'vi': "Tỷ lệ bảo hiểm đang áp dụng"},
                 'from': _PY + ':get_statutory_data',
-                'how': {
-                    'en': "The company's active policy with the latest effective date. "
-                          "One row each for social (BHXH), health (BHYT) and "
-                          "unemployment (BHTN) insurance.",
-                    'vi': "Chính sách đang bật của công ty có ngày hiệu lực mới nhất. "
-                          "Mỗi dòng là một loại: bảo hiểm xã hội (BHXH), y tế (BHYT) "
-                          "và thất nghiệp (BHTN).",
-                },
+                'how': {'en': 'The screen looks at active insurance policies for the companies you have open. It picks the one with the latest start date and shows that date above the table. Check the date if you are reviewing an earlier period.',
+                     'vi': 'Hệ thống tìm các chính sách bảo hiểm đang bật trong những công ty bạn đang mở. Chính sách có ngày bắt đầu muộn nhất được chọn. Ngày đó hiện phía trên bảng để bạn đối chiếu khi xem một kỳ trước.'},
                 'if_changed': _READ_ONLY,
                 'anchor': 'st-effective',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -140,13 +118,8 @@ MANIFESTS = {
                 'key': 'employee', 'derived': True,
                 'column': {'en': "Employee", 'vi': "Nhân viên"},
                 'from': _PY + ':get_statutory_data',
-                'how': {
-                    'en': "The share of a person's insured pay, up to the ceiling, "
-                          "that is taken from their own pay. Typed on the policy.",
-                    'vi': "Phần lương tính bảo hiểm của một người, tối đa bằng mức "
-                          "trần, được trừ vào lương của chính họ. Được nhập trên "
-                          "chính sách.",
-                },
+                'how': {'en': 'Read across from the kind of insurance you want to check. Employee shows the share assigned to the employee on the selected policy. The Total row adds the percentages in this column.',
+                     'vi': 'Bạn tìm dòng của loại bảo hiểm cần xem. Cột Nhân viên hiển thị tỷ lệ người lao động đóng theo chính sách đang chọn. Dòng Tổng cộng cho biết tổng các tỷ lệ trong cột này.'},
                 'used_by': _insurance_readers('si_employee_rate'),
                 'if_changed': _READ_ONLY,
                 'anchor': 'st-rates',
@@ -193,12 +166,8 @@ MANIFESTS = {
                 'key': 'employer', 'derived': True,
                 'column': {'en': "Employer", 'vi': "Doanh nghiệp"},
                 'from': _PY + ':get_statutory_data',
-                'how': {
-                    'en': "The share the company pays on top of the person's pay, on "
-                          "the same insured amount. Typed on the policy.",
-                    'vi': "Phần công ty đóng thêm, ngoài lương của người đó, trên cùng "
-                          "mức tính bảo hiểm. Được nhập trên chính sách.",
-                },
+                'how': {'en': 'On each insurance row, Employer shows the percentage assigned to the company in the selected policy. Read the Employee column on the same row to see the separate share assigned to the person.',
+                     'vi': 'Trên mỗi dòng bảo hiểm, cột Doanh nghiệp hiển thị tỷ lệ công ty đóng theo chính sách đang chọn. Bạn xem cột Nhân viên trên cùng dòng để biết phần của nhân viên.'},
                 'used_by': _insurance_readers('si_employer_rate'),
                 'if_changed': _READ_ONLY,
                 'anchor': 'st-rates',
@@ -245,13 +214,8 @@ MANIFESTS = {
                 'key': 'ceiling', 'derived': True,
                 'column': {'en': "Ceiling", 'vi': "Mức trần"},
                 'from': _PY + ':get_statutory_data',
-                'how': {
-                    'en': "The most pay that insurance is worked out on. Pay above it "
-                          "adds nothing to the contribution. Typed on the policy.",
-                    'vi': "Mức lương cao nhất dùng để tính bảo hiểm. Phần lương vượt "
-                          "mức này không làm tăng khoản đóng. Được nhập trên chính "
-                          "sách.",
-                },
+                'how': {'en': 'A ceiling is the highest salary amount used as the starting figure for that kind of insurance under the policy. Each insurance row has its own ceiling. Read the ceiling on the same row as the percentage you want to check.',
+                     'vi': 'Mức trần là số tiền lương cao nhất dùng làm căn cứ tính khoản bảo hiểm đó theo chính sách. Mỗi dòng bảo hiểm có mức trần riêng. Bạn xem mức trần trên cùng dòng với tỷ lệ cần kiểm tra.'},
                 'used_by': _insurance_readers('si_max_salary_ceiling'),
                 'if_changed': _READ_ONLY,
                 'anchor': 'st-rates',
@@ -299,14 +263,8 @@ MANIFESTS = {
                 'target': ':root .sta-cols > .pbim-panel:nth-child(2) > .pbim-panel-h > .pbim-h2',
                 'column': {'en': "Tax brackets", 'vi': "Bậc thuế"},
                 'from': _PY + ':get_statutory_data',
-                'how': {
-                    'en': "The tax table in force today for the tax country shown: "
-                          "the latest active Vietnam table, or the published country "
-                          "table whose dates cover today.",
-                    'vi': "Bảng thuế đang hiệu lực hôm nay của quốc gia thuế đang hiển "
-                          "thị: bảng Việt Nam đang bật mới nhất, hoặc bảng quốc gia đã "
-                          "phát hành có ngày bao gồm hôm nay.",
-                },
+                'how': {'en': 'A tax bracket is a range of income with a rate beside it. The screen looks for a published table for the selected country whose dates include today. For Vietnam it can also show the active Vietnam table with the latest tax year when it finds no such published table.',
+                     'vi': 'Bậc thuế là một khoảng thu nhập có thuế suất ghi bên cạnh. Hệ thống tìm bảng đã công bố cho quốc gia đang chọn và còn hiệu lực hôm nay. Riêng Việt Nam, nếu không tìm được bảng như vậy, hệ thống có thể hiện bảng Việt Nam đang bật có năm thuế mới nhất.'},
                 'used_by': [
                     {'label': {'en': "The payroll constants mapped to a bracket",
                                'vi': "Các hằng số lương gắn với một bậc thuế"},
@@ -317,12 +275,8 @@ MANIFESTS = {
                      'ref': _TAX + ':_validate_edition',
                      'via': 'hr.payroll.tax.band.income_to'},
                 ],
-                'if_changed': {
-                    'en': "Read-only here. A new table is added with Tax table; where "
-                          "approval is on, it waits for sign-off before it applies.",
-                    'vi': "Chỉ xem ở đây. Bảng mới được thêm bằng nút Bảng thuế; nếu "
-                          "có bật phê duyệt, bảng chờ được duyệt rồi mới áp dụng.",
-                },
+                'if_changed': {'en': 'Read the table name and the income limits before comparing two rates. Choosing another tax country can change which table appears. The figures already recorded on a payslip stay on that payslip.',
+                     'vi': 'Bạn đọc tên bảng và giới hạn thu nhập trước khi so hai thuế suất. Chọn quốc gia tính thuế khác có thể làm bảng hiển thị thay đổi. Các số đã ghi trên phiếu lương vẫn giữ nguyên trên phiếu đó.'},
                 'anchor': 'st-slabs',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -375,24 +329,16 @@ MANIFESTS = {
                 'key': 'rate', 'derived': True,
                 'column': {'en': "Rate", 'vi': "Tỷ lệ"},
                 'from': _PY + ':get_statutory_data',
-                'how': {
-                    'en': "The tax rate for the slice of income inside that bracket. "
-                          "Some countries apply one rate to the whole income instead.",
-                    'vi': "Thuế suất cho phần thu nhập nằm trong bậc đó. Một số quốc "
-                          "gia áp một mức thuế cho toàn bộ thu nhập.",
-                },
+                'how': {'en': 'The percentage belongs to the income range on that row. To understand what the percentage applies to, check the method used by the table. Some tables apply a rate to one slice of income. Others use a single rate for the whole amount.',
+                     'vi': 'Tỷ lệ phần trăm thuộc về khoảng thu nhập trên cùng dòng. Muốn biết tỷ lệ áp dụng cho số tiền nào, bạn kiểm tra phương pháp của bảng thuế. Có bảng tính riêng từng phần thu nhập. Có bảng dùng một tỷ lệ cho cả số tiền.'},
                 'used_by': [
                     {'label': {'en': "The payroll constants mapped to a bracket",
                                'vi': "Các hằng số lương gắn với một bậc thuế"},
                      'ref': _TAX + ':_values',
                      'via': 'hr.payroll.tax.band.tax_rate'},
                 ],
-                'if_changed': {
-                    'en': "Read-only here. Open the tax table to change a rate; the "
-                          "payroll constants mapped to it show if they no longer match.",
-                    'vi': "Chỉ xem ở đây. Hãy mở bảng thuế để đổi thuế suất; các hằng "
-                          "số lương gắn với nó sẽ báo nếu không còn khớp.",
-                },
+                'if_changed': {'en': 'Read the percentage here. If you are checking a person’s tax, open their payslip and the rules that calculated it before drawing a conclusion from this table.',
+                     'vi': 'Bạn xem tỷ lệ phần trăm tại đây. Nếu cần kiểm tra thuế của một nhân viên, hãy mở phiếu lương và xem quy tắc tính thuế của phiếu trước khi kết luận từ bảng này.'},
                 'anchor': 'st-slabs',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -422,31 +368,17 @@ MANIFESTS = {
                           "3.000.000 ₫, không tính trên cả 8.000.000 ₫.",
                 },
                 'note_kind': 'know',
-                'note': {
-                    'en': "With progressive brackets, a pay rise never leaves a person with less "
-                          "money. When their income moves into a higher bracket, only the money "
-                          "above the line pays the higher rate.",
-                    'vi': "Với bậc thuế lũy tiến, tăng lương không bao giờ khiến một người nhận "
-                          "ít tiền hơn. Khi thu nhập lên một bậc cao hơn, chỉ phần tiền vượt qua "
-                          "mốc đó mới chịu mức thuế cao hơn.",
-                },
+                'note': {'en': 'In a table that taxes income in slices, only the part of income inside a higher bracket is taxed at that bracket’s rate. The example here uses that method. If your table uses one rate on the whole income, check that method before applying the example.',
+                     'vi': 'Với bảng tính thuế theo từng phần thu nhập, chỉ phần nằm trong bậc cao hơn mới chịu thuế suất của bậc đó. Ví dụ ở đây dùng cách tính này. Nếu bảng của bạn dùng một thuế suất cho cả khoản thu nhập, hãy kiểm tra phương pháp trước khi áp dụng ví dụ.'},
             },
             {
                 'key': 'contributions', 'derived': True,
                 'column': {'en': "Contributions", 'vi': "Khoản đóng"},
                 'from': _PY + ':get_statutory_data',
-                'how': {
-                    'en': "The insurance lines of the latest pay run, added up: what "
-                          "was taken from people plus what the company paid.",
-                    'vi': "Các dòng bảo hiểm của đợt lương gần nhất, cộng lại: phần "
-                          "trừ vào lương người lao động cộng phần công ty đóng.",
-                },
-                'if_changed': {
-                    'en': "Read-only. It follows the latest pay run; recompute that "
-                          "run after a rate changes.",
-                    'vi': "Chỉ xem. Nó thay đổi theo đợt lương gần nhất; hãy tính lại "
-                          "đợt đó sau khi một tỷ lệ thay đổi.",
-                },
+                'how': {'en': 'The screen uses the pay run with the latest end date it can see. It adds the recognised insurance amounts on that run’s payslips for employees and for the company. A draft run can appear here.',
+                     'vi': 'Hệ thống chọn đợt lương có ngày kết thúc muộn nhất trong số các đợt có thể xem. Sau đó hệ thống cộng những khoản bảo hiểm nhận diện được trên các phiếu, gồm phần nhân viên và phần công ty. Đợt lương còn ở dạng nháp cũng có thể xuất hiện.'},
+                'if_changed': {'en': 'This figure comes from amounts already on payslips. Changing a percentage in the policy table does not update those amounts. If you are checking a difference, read the run name and the insurance lines on its payslips.',
+                     'vi': 'Con số này lấy từ các khoản đã ghi trên phiếu lương. Đổi tỷ lệ trong bảng chính sách không cập nhật các khoản đó. Nếu đang kiểm tra chênh lệch, bạn đọc tên đợt lương rồi xem từng dòng bảo hiểm trên các phiếu của đợt đó.'},
                 'anchor': 'st-kpis',
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -482,16 +414,8 @@ MANIFESTS = {
                           "Khoản đóng hiển thị ₫96.0M. M nghĩa là triệu.",
                 },
                 'note_kind': 'know',
-                'note': {
-                    'en': "It reads the pay run with the latest end date, even if that run is "
-                          "still a draft. If it shows ₫0 after you have run payroll, your pay "
-                          "scheme (the set of pay rules) names its insurance lines in a way this "
-                          "page does not recognise.",
-                    'vi': "Con số này đọc đợt lương có ngày kết thúc muộn nhất, kể cả khi đợt đó "
-                          "vẫn còn là nháp. Nếu nó hiện ₫0 sau khi bạn đã chạy lương, thì chương "
-                          "trình lương (bộ quy tắc tính lương) của bạn đặt tên các dòng bảo hiểm "
-                          "theo cách mà trang này không nhận ra.",
-                },
+                'note': {'en': 'The pay run with the latest end date may still be a draft. A zero here can also mean that the screen found no insurance lines it recognises. Check the run and its payslips before using this figure in a report.',
+                     'vi': 'Đợt lương có ngày kết thúc muộn nhất có thể vẫn còn ở dạng nháp. Số không ở đây cũng có thể do hệ thống chưa tìm thấy dòng bảo hiểm nào mà màn hình này nhận diện được. Bạn kiểm tra đợt lương và các phiếu trong đợt trước khi dùng con số này để lập báo cáo.'},
             },
         ],
         'actions': [
