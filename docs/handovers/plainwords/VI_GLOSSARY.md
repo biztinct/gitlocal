@@ -32,3 +32,14 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Deductions | Khấu trừ | các khoản trừ vào lương, chẳng hạn tiền thuế |
 | Company contributions | Phần công ty đóng | khoản công ty trả thêm ngoài tiền nhân viên được hưởng |
 | Who signs it off | Ai ký duyệt | những người cần đồng ý với đợt lương |
+
+## Employee side panel
+
+| English on the panel | Vietnamese wording | What the employee panel showed |
+|---|---|---|
+| Bank on file / Bank missing | đã có / còn thiếu số tài khoản ngân hàng | The Vietnamese panel translated Bank as Ngân hàng but kept the English status. |
+| PIT number | mã số thuế thu nhập cá nhân | The Vietnamese panel kept PIT number missing in English. |
+| SI | bảo hiểm xã hội (BHXH) | SI: Review required remained in English on the Vietnamese panel. |
+| Paid by | Trả lương theo | The name of the regular pay rules appears alongside this label. |
+| Advance | Tạm ứng | This label appeared when the employee had separate advance rules. |
+| Safety group | Nhóm an toàn | The number identifies the employee’s safety training group. |

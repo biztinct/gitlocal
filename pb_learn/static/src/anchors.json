@@ -2029,6 +2029,11 @@
       "file": "pb_employee_vault/static/src/xml/employee_360.xml",
       "desc": "The profile summary inside the open employee panel."
     },
+    "pe-safety-group": {
+      "screen": "employees",
+      "file": "pb_training/static/src/xml/safety_group_chip.xml",
+      "desc": "The safety training group in the employee panel header."
+    },
     "pe-rowcontract": {
       "screen": "employees",
       "file": "pb_people/static/src/xml/people.xml",

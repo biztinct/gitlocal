@@ -4438,13 +4438,6 @@
   "reason": "new"
  },
  {
-  "id": "manifest:pb_people:employees.fields[contract_button].example",
-  "where": "pb_people/learn_manifest.py · employees.fields[contract_button].example",
-  "en": "You want to check An's wage before you run payroll. You press Contract beside An's name. The contract opens at the side and shows the wage, the start date and the payroll scheme. You close it, and you are back on the list.",
-  "old_vi": "Bạn muốn kiểm tra lương của An trước khi chạy lương. Bạn bấm Hợp đồng cạnh tên An. Hợp đồng mở ra ở bên cạnh và cho thấy mức lương, ngày bắt đầu và chương trình lương. Bạn đóng lại, và bạn quay về danh sách.",
-  "reason": "new"
- },
- {
   "id": "manifest:pb_people:employees.fields[contract_button].note",
   "where": "pb_people/learn_manifest.py · employees.fields[contract_button].note",
   "en": "If you change something in the contract, press Save there. Nothing is saved until you do.",
@@ -4466,27 +4459,6 @@
   "reason": "new"
  },
  {
-  "id": "manifest:pb_people:employees.fields[expiring].note",
-  "where": "pb_people/learn_manifest.py · employees.fields[expiring].note",
-  "en": "Forgetting to renew. When a contract finishes, the person no longer has a running contract, so they are left out of the next pay run.",
-  "old_vi": "Quên gia hạn. Khi hợp đồng kết thúc, người đó không còn hợp đồng đang hiệu lực, nên họ bị bỏ ra khỏi đợt lương tiếp theo.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_people:employees.fields[expiring].plain",
-  "where": "pb_people/learn_manifest.py · employees.fields[expiring].plain",
-  "en": "The number of contracts that will finish in the next 30 days. Each of these people also has a note on their row that says how many days are left.\n\nIt is a reminder, so you have time to renew a contract before it finishes.",
-  "old_vi": "Số hợp đồng sẽ kết thúc trong 30 ngày tới. Dòng của mỗi người này còn có một ghi chú cho biết còn bao nhiêu ngày.\n\nĐây là lời nhắc, để bạn có thời gian gia hạn hợp đồng trước khi nó kết thúc.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_people:employees.fields[headcount].example",
-  "where": "pb_people/learn_manifest.py · employees.fields[headcount].example",
-  "en": "180 people work at head office and 95 at the warehouse. Headcount shows 275. The list shows 240 of them. Use the search box to find anyone else.",
-  "old_vi": "180 người làm ở văn phòng chính và 95 người ở nhà kho. Số lượng nhân sự hiển thị 275. Danh sách hiện 240 người trong số đó. Hãy dùng ô tìm kiếm để tìm những người còn lại.",
-  "reason": "new"
- },
- {
   "id": "manifest:pb_people:employees.fields[headcount].note",
   "where": "pb_people/learn_manifest.py · employees.fields[headcount].note",
   "en": "The number goes up when you add a new employee. It goes down when you archive someone who has left.",
@@ -4494,31 +4466,10 @@
   "reason": "new"
  },
  {
-  "id": "manifest:pb_people:employees.fields[headcount].plain",
-  "where": "pb_people/learn_manifest.py · employees.fields[headcount].plain",
-  "en": "The number of people who work for you now. It counts everyone in all your companies in Payobook.\n\nThe list under it shows only the first 240 people, to keep the page fast. The number still counts everybody.",
-  "old_vi": "Số người đang làm việc cho bạn hiện nay. Nó đếm mọi người trong tất cả các công ty của bạn trên Payobook.\n\nDanh sách bên dưới chỉ hiện 240 người đầu tiên, để trang chạy nhanh. Con số vẫn đếm đủ mọi người.",
-  "reason": "new"
- },
- {
   "id": "manifest:pb_people:employees.fields[not_ready].example",
   "where": "pb_people/learn_manifest.py · employees.fields[not_ready].example",
   "en": "The number is 4. You press it. You see Chi, who has no bank details, and Dũng, Giang and Hà, whose contracts have not started yet. You add Chi's bank account, and the number goes down to 3.",
   "old_vi": "Con số là 4. Bạn bấm vào. Bạn thấy Chi, người chưa có thông tin ngân hàng, và Dũng, Giang, Hà, những người có hợp đồng chưa bắt đầu. Bạn thêm tài khoản ngân hàng cho Chi, và con số giảm xuống 3.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_people:employees.fields[not_ready].note",
-  "where": "pb_people/learn_manifest.py · employees.fields[not_ready].note",
-  "en": "Do not run payroll before you have looked at this list. A person whose contract has not started will be left out, and will not be paid.",
-  "old_vi": "Đừng chạy lương trước khi xem danh sách này. Một người có hợp đồng chưa bắt đầu sẽ bị bỏ ra ngoài, và sẽ không được trả lương.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_people:employees.fields[not_ready].plain",
-  "where": "pb_people/learn_manifest.py · employees.fields[not_ready].plain",
-  "en": "The number of staff you cannot pay yet, because something is missing.\n\nTwo things must be in place before a person can be paid. First, a contract that has started, because the contract holds their wage. Second, their bank details, because that is where the money is sent. If either one is missing, the person is counted here.\n\nPress the number to see who they are. Press it again to see everyone.",
-  "old_vi": "Số nhân viên bạn chưa trả lương được, vì còn thiếu một thứ gì đó.\n\nCần có đủ hai thứ trước khi trả lương cho một người. Thứ nhất, một hợp đồng đã bắt đầu, vì hợp đồng ghi mức lương của họ. Thứ hai, thông tin ngân hàng của họ, vì tiền sẽ được chuyển vào đó. Nếu thiếu một trong hai, người đó được đếm ở đây.\n\nBấm vào con số để xem đó là những ai. Bấm lần nữa để xem lại mọi người.",
   "reason": "new"
  },
  {
@@ -4547,20 +4498,6 @@
   "where": "pb_people/learn_manifest.py · employees.fields[running].example",
   "en": "You have 275 staff. 268 have a contract in use today. 5 are new and their contracts start next month. 2 had contracts that finished last week. Running contracts shows 268.",
   "old_vi": "Bạn có 275 nhân viên. 268 người có hợp đồng đang dùng hôm nay. 5 người mới vào và hợp đồng của họ bắt đầu từ tháng sau. 2 người có hợp đồng đã kết thúc tuần trước. Hợp đồng đang hiệu lực hiển thị 268.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_people:employees.fields[running].note",
-  "where": "pb_people/learn_manifest.py · employees.fields[running].note",
-  "en": "Do not think everyone on the list will be paid. The other 7 people will not be paid until their contract starts or you renew it.",
-  "old_vi": "Đừng nghĩ rằng ai có trong danh sách cũng sẽ được trả lương. 7 người còn lại sẽ không được trả lương cho đến khi hợp đồng của họ bắt đầu hoặc bạn gia hạn nó.",
-  "reason": "new"
- },
- {
-  "id": "manifest:pb_people:employees.fields[running].plain",
-  "where": "pb_people/learn_manifest.py · employees.fields[running].plain",
-  "en": "A contract is the agreement between your company and one employee. It says when they start, when they finish, and what they are paid.\n\nA running contract is one that has started and has not finished. In other words, it is in use today. This number counts them. Press it to see the people.\n\nThis is important: when you run payroll, the system pays only the people who have a running contract.",
-  "old_vi": "Hợp đồng là thỏa thuận giữa công ty bạn và một nhân viên. Nó ghi khi nào họ bắt đầu, khi nào họ kết thúc, và họ được trả bao nhiêu.\n\nMột hợp đồng đang hiệu lực là hợp đồng đã bắt đầu và chưa kết thúc. Nói cách khác, nó đang được dùng hôm nay. Con số này đếm các hợp đồng đó. Bấm vào để xem những người có hợp đồng.\n\nĐiều này quan trọng: khi bạn chạy lương, hệ thống chỉ trả lương cho những người có hợp đồng đang hiệu lực.",
   "reason": "new"
  },
  {

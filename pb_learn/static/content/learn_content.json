@@ -36477,8 +36477,8 @@
             },
             {
               "affects": {
-                "en": "Read-only. It drops when a contract becomes running or bank details are added.",
-                "vi": "Chỉ xem. Con số giảm khi một hợp đồng trở thành đang hiệu lực hoặc khi thêm thông tin ngân hàng."
+                "en": "After both an account number and a running contract are on the record, the person leaves this count.",
+                "vi": "Khi hồ sơ đã có cả số tài khoản và hợp đồng đang hiệu lực, người đó không còn nằm trong số này."
               },
               "anchor": "pe-kpis",
               "body": "",
@@ -36498,8 +36498,8 @@
                 "vi": "Chưa sẵn sàng tính lương, trên dòng con số."
               },
               "means": {
-                "en": "The number of staff you cannot pay yet, because something is missing.",
-                "vi": "Số nhân viên bạn chưa trả lương được, vì còn thiếu một thứ gì đó."
+                "en": "This number tells you whose record needs a look before you prepare pay. The board checks whether the person has a bank account number and whether their current contract is running. Someone missing either or both counts once.",
+                "vi": "Con số này cho biết bạn cần xem lại hồ sơ của những ai trước khi chuẩn bị trả lương. Bảng kiểm tra xem từng người đã có số tài khoản ngân hàng chưa và hợp đồng hiện tại có đang hiệu lực không. Dù thiếu một hay cả hai điều kiện, mỗi người cũng chỉ được tính một lần."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -36562,15 +36562,15 @@
             },
             {
               "affects": {
-                "en": "Nothing is saved from the panel until you press Save there.",
-                "vi": "Không có gì được lưu từ khung đó cho đến khi bạn bấm Lưu ở đó."
+                "en": "Opening the contract leaves its terms alone. If you edit an amount or a date, check the person’s name before you save.",
+                "vi": "Khi mở hợp đồng để xem, các điều khoản vẫn giữ nguyên. Nếu sửa số tiền hoặc ngày tháng, bạn kiểm tra tên người trước khi lưu."
               },
               "anchor": "pe-rowcontract",
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "You want to check An's wage before you run payroll. You press Contract beside An's name. The contract opens at the side and shows the wage, the start date and the payroll scheme. You close it, and you are back on the list.",
-                "vi": "Bạn muốn kiểm tra lương của An trước khi chạy lương. Bạn bấm Hợp đồng cạnh tên An. Hợp đồng mở ra ở bên cạnh và cho thấy mức lương, ngày bắt đầu và chương trình lương. Bạn đóng lại, và bạn quay về danh sách."
+                "en": "You want to check An’s wage before you prepare December pay. Press Contract beside An’s name and read the wage on the agreement. Close the side panel to return to the same place in the list.",
+                "vi": "Bạn muốn kiểm tra mức lương của An trước khi tính lương tháng 12. Bạn bấm Hợp đồng cạnh tên An để xem mức lương ghi trong hợp đồng. Đóng bảng bên để quay lại đúng vị trí đang xem trong danh sách."
               },
               "field": "employees.contract_button",
               "kicker": {
@@ -45205,5 +45205,5 @@
       }
     }
   ],
-  "version": "97abc0bd18f1"
+  "version": "0d8e461fb51d"
 }

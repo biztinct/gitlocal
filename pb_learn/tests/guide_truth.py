@@ -320,7 +320,12 @@ def check_files(screen_key, man, read, content, anchors, po_for):
         if label_source and (label_source not in tpl_text or raw_text(en_text) not in raw_text(tpl_text[label_source])):
             err('%s: %s "%s" is missing from its label source %s' % (where_, what, en_text, label_source))
             return
-        if norm(en_text) not in tpl_norm:
+        # OWL can print a quoted fallback when a data-driven heading is empty.
+        fallback = label_source and label_source.endswith('.xml') and re.search(
+            rf'''t-(?:esc|out)="[^"<>]*?\|\|\s*'{re.escape(en_text)}'\s*"''',
+            tpl_text[label_source],
+        )
+        if norm(en_text) not in tpl_norm and not fallback:
             err('%s: %s "%s" is not in %s' % (where_, what, en_text, ', '.join(templates)))
             return
         if one_node and raw_text(en_text) not in tpl_raw:
@@ -510,7 +515,7 @@ def replica_region(src, screen_key):
 #: fails. (Generating the replicas from the screen definitions is P5.)
 REPLICA_ABSENT = {
     'employees': dict.fromkeys(
-        ('Cost centre', 'Joined', 'Phone', 'Contract dates', 'On record'),
+        ('Cost centre', 'Joined', 'Phone', 'Contract dates', 'On record', 'Tax', 'Insurance', 'Advance', 'Safety group'),
         "The practice roster opens a contract. These labels belong to the separate employee profile panel.",
     ),
     'wftime': {

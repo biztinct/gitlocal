@@ -44,7 +44,7 @@ def inventory():
     for manifest in ROOT.glob("*/learn_manifest.py"):
         for key, entry in runpy.run_path(str(manifest))["MANIFESTS"].items():
             if key == 'employees':
-                profile_tiles = sum(f.get('anchor') == 'pe-profile-tiles' for f in entry['fields'])
+                profile_tiles = sum(f['key'].startswith('profile_') for f in entry['fields'])
             if key == 'joining':
                 joining_board = sum(f['key'] in {'soon', 'waiting', 'risk', 'pass', 'week', 'invited', 'filling', 'check', 'added'} for f in entry['fields'])
                 joining_panel = len(entry['fields']) - joining_board
@@ -175,7 +175,7 @@ def render():
             if group == "Priority screen":
                 help_status = "No dedicated cards at first audit · recheck on screen"
                 if name == PRIORITY["pb_employee_vault.Employee360Drawer"]:
-                    help_status = f"{profile_tiles} Profile tiles · other tabs awaiting help"
+                    help_status = f"{profile_tiles} employee panel cards · other tabs awaiting help"
                 elif key == "payrun_detail" and key in cards:
                     help_status = f"{cards[key][1]} cards · browser coverage in batch report"
                 elif key == "joining":

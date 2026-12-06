@@ -10,7 +10,7 @@ screen's own to-do list. Every sentence in English and Vietnamese.
 
 _XML = 'pb_people/static/src/xml/people.xml'
 _JS = 'pb_people/static/src/js/people.js'
-_ROSTER = 'pb_people/models/pb_people.py:get_roster_data'
+_ROSTER = 'pb_people/models/pb_people.py:_roster_kpis'
 _BANK_READER = {
     'label': {'en': "Pay run: people with no bank account, on Home",
               'vi': "Đợt lương: người chưa có tài khoản ngân hàng, trên Trang chủ"},
@@ -27,11 +27,13 @@ _ELIGIBLE_READER = {
 MANIFESTS = {
     'employees': {
         'model': None,
-        'templates': [_XML, _JS, 'pb_employee_vault/static/src/xml/employee_360.xml'],
+        'templates': [_XML, _JS, 'pb_employee_vault/static/src/xml/employee_360.xml',
+                      'pb_scheme_map/static/src/xml/scheme_map.xml',
+                      'pb_training/models/pb_training_required.py'],
         'purpose': {
-            'en': "See everyone the company employs, whether each person can be paid, "
-                  "and open any contract from its row.",
-            'vi': "Xem mọi người công ty đang thuê, từng người có trả lương được không, "
+            'en': "Find an employee, check their bank and contract details, "
+                  "and open their contract from the list.",
+            'vi': "Tìm nhân viên, kiểm tra thông tin ngân hàng và hợp đồng, "
                   "và mở hợp đồng ngay từ dòng của họ.",
         },
         'path': {'tag': 'pb_people_hub', 'lens': 'employees'},
@@ -42,9 +44,9 @@ MANIFESTS = {
         ],
         'after': [
             {'screen': 'runpayroll',
-             'why': {'en': "Anyone who is not payroll-ready is computed in a run but not paid.",
-                     'vi': "Người chưa sẵn sàng tính lương vẫn được tính trong đợt lương "
-                           "nhưng không nhận được tiền."}},
+             'why': {'en': "Open the pay run to check who has a payslip for the dates you are paying.",
+                     'vi': "Mở đợt lương để xem ai có phiếu lương cho "
+                           "kỳ bạn đang tính."}},
         ],
         'fields': [
             {
@@ -52,34 +54,36 @@ MANIFESTS = {
                 'column': {'en': "Not payroll-ready", 'vi': "Chưa sẵn sàng tính lương"},
                 'from': _ROSTER,
                 'how': {
-                    'en': "Counts people with no running contract or no bank details. "
-                          "Press it to list only them; press it again for everyone.",
-                    'vi': "Đếm những người chưa có hợp đồng đang hiệu lực hoặc chưa có thông "
-                          "tin ngân hàng. Bấm vào để chỉ liệt kê họ; bấm lần nữa để xem "
-                          "mọi người.",
+                    'en': "The board checks two things for each active employee. Is there a "
+                          "bank account number on the record? Is the current contract "
+                          "running, meaning it has started and is still in use? It counts the "
+                          "employee once if either is missing.",
+                    'vi': "Với mỗi nhân viên đang làm việc, bảng kiểm tra hai điều. Hồ sơ đã "
+                          "có số tài khoản ngân hàng chưa? Hợp đồng hiện tại đã bắt đầu và "
+                          "vẫn có hiệu lực không? Nếu thiếu một trong hai, bảng tính người đó "
+                          "một lần.",
                 },
                 'if_changed': {
-                    'en': "Read-only. It drops when a contract becomes running or bank "
-                          "details are added.",
-                    'vi': "Chỉ xem. Con số giảm khi một hợp đồng trở thành đang hiệu lực "
-                          "hoặc khi thêm thông tin ngân hàng.",
+                    'en': "After both an account number and a running contract are on the "
+                          "record, the person leaves this count.",
+                    'vi': "Khi hồ sơ đã có cả số tài khoản và hợp đồng đang hiệu lực, người "
+                          "đó không còn nằm trong số này.",
                 },
                 'used_by': [_BANK_READER, _ELIGIBLE_READER],
                 'anchor': 'pe-kpis',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "The number of staff you cannot pay yet, because something is missing.\n\nTwo "
-                          "things must be in place before a person can be paid. First, a contract that "
-                          "has started, because the contract holds their wage. Second, their bank "
-                          "details, because that is where the money is sent. If either one is missing, "
-                          "the person is counted here.\n\nPress the number to see who they are. Press it "
-                          "again to see everyone.",
-                    'vi': "Số nhân viên bạn chưa trả lương được, vì còn thiếu một thứ gì đó.\n\nCần có "
-                          "đủ hai thứ trước khi trả lương cho một người. Thứ nhất, một hợp đồng đã bắt "
-                          "đầu, vì hợp đồng ghi mức lương của họ. Thứ hai, thông tin ngân hàng của họ, "
-                          "vì tiền sẽ được chuyển vào đó. Nếu thiếu một trong hai, người đó được đếm ở "
-                          "đây.\n\nBấm vào con số để xem đó là những ai. Bấm lần nữa để xem lại mọi "
-                          "người.",
+                    'en': "This number tells you whose record needs a look before you prepare "
+                          "pay. The board checks whether the person has a bank account number "
+                          "and whether their current contract is running. Someone missing "
+                          "either or both counts once.\n\nPress the number to see their "
+                          "names. Press it again to go back to everyone.",
+                    'vi': "Con số này cho biết bạn cần xem lại hồ sơ của những ai trước khi "
+                          "chuẩn bị trả lương. Bảng kiểm tra xem từng người đã có số tài "
+                          "khoản ngân hàng chưa và hợp đồng hiện tại có đang hiệu lực không. "
+                          "Dù thiếu một hay cả hai điều kiện, mỗi người cũng chỉ được tính "
+                          "một lần.\n\nBạn bấm vào số này để xem tên từng người. Bấm lần nữa "
+                          "để xem lại toàn bộ danh sách.",
                 },
                 'example': {
                     'en': "The number is 4. You press it. You see Chi, who has no bank details, and "
@@ -91,10 +95,12 @@ MANIFESTS = {
                 },
                 'note_kind': 'mistake',
                 'note': {
-                    'en': "Do not run payroll before you have looked at this list. A person whose "
-                          "contract has not started will be left out, and will not be paid.",
-                    'vi': "Đừng chạy lương trước khi xem danh sách này. Một người có hợp đồng chưa bắt "
-                          "đầu sẽ bị bỏ ra ngoài, và sẽ không được trả lương.",
+                    'en': "Use the list to find the missing detail. To check whether a person "
+                          "was included in a particular pay run, open that run and look for "
+                          "their payslip.",
+                    'vi': "Bạn xem danh sách để biết hồ sơ còn thiếu gì. Nếu muốn biết một "
+                          "người có nằm trong đợt lương cụ thể hay không, bạn mở đợt lương đó "
+                          "và tìm phiếu lương của họ.",
                 },
             },
             {
@@ -102,14 +108,19 @@ MANIFESTS = {
                 'column': {'en': "Payroll-ready", 'vi': "Sẵn sàng tính lương"},
                 'from': _ROSTER,
                 'how': {
-                    'en': "The share of people with bank details on file. A row's tick "
-                          "also needs a running contract, so this can read higher.",
-                    'vi': "Tỷ lệ người đã có thông tin ngân hàng. Dấu tích trên mỗi dòng còn "
-                          "cần hợp đồng đang hiệu lực, nên con số này có thể cao hơn.",
+                    'en': "The percentage uses one question for every active employee. Does "
+                          "their record have a bank account number? The tick beside a person "
+                          "also checks whether their contract is running.",
+                    'vi': "Tỷ lệ ở đây dựa trên một câu hỏi cho từng nhân viên đang làm việc. "
+                          "Hồ sơ của họ đã có số tài khoản ngân hàng chưa? Dấu tích cạnh tên "
+                          "từng người còn xét xem hợp đồng đã có hiệu lực chưa.",
                 },
                 'if_changed': {
-                    'en': "Read-only. It rises as bank details are added.",
-                    'vi': "Chỉ xem. Con số tăng khi thông tin ngân hàng được thêm vào.",
+                    'en': "Adding a missing account number can raise the percentage. Starting "
+                          "a contract alone does not change how many people have an account "
+                          "number.",
+                    'vi': "Bổ sung số tài khoản còn thiếu có thể làm tỷ lệ tăng. Chỉ riêng "
+                          "việc bắt đầu hợp đồng không làm thay đổi số người đã có tài khoản.",
                 },
                 'used_by': [_BANK_READER],
                 'anchor': 'pe-kpis',
@@ -141,31 +152,37 @@ MANIFESTS = {
                 'column': {'en': "Headcount", 'vi': "Số lượng nhân sự"},
                 'from': _ROSTER,
                 'how': {
-                    'en': "Everyone active in your companies, not only the people listed "
-                          "below. The list shows the first 240.",
-                    'vi': "Mọi người đang làm việc trong các công ty của bạn, không chỉ những "
-                          "người được liệt kê bên dưới. Danh sách hiển thị 240 người đầu.",
+                    'en': "The board counts active employee records in the companies you have "
+                          "selected. The list loads up to 60 people at a time. Filtering the "
+                          "list leaves this count alone.",
+                    'vi': "Bảng đếm hồ sơ nhân viên đang hoạt động trong các công ty bạn đã "
+                          "chọn. Danh sách tải tối đa 60 người mỗi lần. Khi bạn lọc danh "
+                          "sách, con số này vẫn giữ nguyên.",
                 },
                 'if_changed': {
-                    'en': "Read-only. Add an employee or archive one to change it.",
-                    'vi': "Chỉ xem. Hãy thêm hoặc lưu trữ một nhân viên để thay đổi nó.",
+                    'en': "An active employee you add counts here. When you archive the "
+                          "record of someone who has left, that record leaves the count.",
+                    'vi': "Khi thêm hồ sơ nhân viên đang làm việc, bạn sẽ thấy tổng số tăng "
+                          "lên. Khi bạn lưu trữ hồ sơ người đã nghỉ, hồ sơ đó không còn được "
+                          "tính.",
                 },
                 'anchor': 'pe-kpis',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "The number of people who work for you now. It counts everyone in all your "
-                          "companies in Payobook.\n\nThe list under it shows only the first 240 people, "
-                          "to keep the page fast. The number still counts everybody.",
-                    'vi': "Số người đang làm việc cho bạn hiện nay. Nó đếm mọi người trong tất cả các "
-                          "công ty của bạn trên Payobook.\n\nDanh sách bên dưới chỉ hiện 240 người đầu "
-                          "tiên, để trang chạy nhanh. Con số vẫn đếm đủ mọi người.",
+                    'en': "Headcount is the number of active employee records in the "
+                          "companies you are viewing. It tells you how many people are on the "
+                          "books, even if you are looking at just one team in the list.",
+                    'vi': "Số lượng nhân sự là số hồ sơ nhân viên đang hoạt động trong các "
+                          "công ty bạn đang xem. Con số này cho biết có bao nhiêu người trong "
+                          "danh sách nhân sự, kể cả khi bạn chỉ đang xem một nhóm.",
                 },
                 'example': {
-                    'en': "180 people work at head office and 95 at the warehouse. Headcount shows 275. "
-                          "The list shows 240 of them. Use the search box to find anyone else.",
-                    'vi': "180 người làm ở văn phòng chính và 95 người ở nhà kho. Số lượng nhân sự hiển "
-                          "thị 275. Danh sách hiện 240 người trong số đó. Hãy dùng ô tìm kiếm để tìm "
-                          "những người còn lại.",
+                    'en': "180 people work at head office and 95 at the warehouse. Headcount "
+                          "shows 275. The list first shows 60 people. Press Show 60 more for "
+                          "the next group, or search for the person you need.",
+                    'vi': "Có 180 người ở văn phòng chính và 95 người ở kho. Số lượng nhân sự "
+                          "là 275. Ban đầu danh sách hiện 60 người. Bạn bấm xem thêm 60 người "
+                          "để xem nhóm tiếp theo hoặc tìm theo tên người cần xem.",
                 },
                 'note_kind': 'know',
                 'note': {
@@ -180,37 +197,45 @@ MANIFESTS = {
                 'column': {'en': "Running contracts", 'vi': "Hợp đồng đang hiệu lực"},
                 'from': _ROSTER,
                 'how': {
-                    'en': "Contracts that are running now, counted over every contract. "
-                          "Press it to list the people who have one.",
-                    'vi': "Các hợp đồng đang hiệu lực, đếm trên mọi hợp đồng. Bấm vào để "
-                          "liệt kê những người có hợp đồng đó.",
+                    'en': "The board counts contracts marked as running in the companies you "
+                          "selected. A running contract is the agreement currently in use "
+                          "between the company and the employee. Press the number to list "
+                          "people whose current contract is running.",
+                    'vi': "Bảng đếm các hợp đồng đang có hiệu lực trong những công ty bạn "
+                          "chọn. Đây là thỏa thuận hiện đang áp dụng giữa công ty và nhân "
+                          "viên. Bạn bấm vào số này để xem những người có hợp đồng hiện tại "
+                          "đang hiệu lực.",
                 },
                 'if_changed': {
-                    'en': "Read-only. It follows each contract's status.",
-                    'vi': "Chỉ xem. Con số thay đổi theo trạng thái của từng hợp đồng.",
+                    'en': "Starting a contract can add it to the count. When a contract is "
+                          "marked as finished, it leaves the count.",
+                    'vi': "Khi hợp đồng bắt đầu có hiệu lực, con số có thể tăng. Hợp đồng "
+                          "được đánh dấu đã kết thúc sẽ không còn được tính.",
                 },
                 'used_by': [
                     _ELIGIBLE_READER,
                     {'label': {'en': "The Contracts board's running count",
                                'vi': "Số hợp đồng đang hiệu lực trên bảng Hợp đồng"},
-                     'ref': 'pb_contracts/models/pb_contracts.py:get_board',
+                     'ref': 'pb_contracts/models/pb_contracts.py:_step_domains',
                      'via': 'hr.contract.state'},
                 ],
                 'anchor': 'pe-kpis',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "A contract is the agreement between your company and one employee. It says "
-                          "when they start, when they finish, and what they are paid.\n\nA running "
-                          "contract is one that has started and has not finished. In other words, it is "
-                          "in use today. This number counts them. Press it to see the people.\n\nThis is "
-                          "important: when you run payroll, the system pays only the people who have a "
-                          "running contract.",
-                    'vi': "Hợp đồng là thỏa thuận giữa công ty bạn và một nhân viên. Nó ghi khi nào họ "
-                          "bắt đầu, khi nào họ kết thúc, và họ được trả bao nhiêu.\n\nMột hợp đồng đang "
-                          "hiệu lực là hợp đồng đã bắt đầu và chưa kết thúc. Nói cách khác, nó đang được "
-                          "dùng hôm nay. Con số này đếm các hợp đồng đó. Bấm vào để xem những người có "
-                          "hợp đồng.\n\nĐiều này quan trọng: khi bạn chạy lương, hệ thống chỉ trả lương "
-                          "cho những người có hợp đồng đang hiệu lực.",
+                    'en': "A contract is the agreement between your company and one employee. "
+                          "It says when they start, when they finish, and what they are "
+                          "paid.\n\nA running contract is one that has started and has not "
+                          "finished. This number counts contracts marked that way. Press it "
+                          "to see the people.\n\nIf you are preparing pay for an earlier "
+                          "month, check the contract dates for that month. Someone whose "
+                          "contract has since ended can still belong on that earlier pay run.",
+                    'vi': "Hợp đồng là thỏa thuận giữa công ty và một nhân viên. Trong đó có "
+                          "ngày bắt đầu, ngày kết thúc và mức lương của người đó.\n\nHợp đồng "
+                          "đang hiệu lực là hợp đồng đã bắt đầu và chưa kết thúc. Ô này đếm "
+                          "các hợp đồng đang được ghi nhận ở trạng thái đó. Bạn bấm vào để "
+                          "xem danh sách người.\n\nNếu đang làm lương cho một tháng trước "
+                          "đây, bạn hãy kiểm tra thời hạn hợp đồng trong tháng đó. Một người "
+                          "đã kết thúc hợp đồng vẫn có thể thuộc đợt lương của tháng trước.",
                 },
                 'example': {
                     'en': "You have 275 staff. 268 have a contract in use today. 5 are new and their "
@@ -222,11 +247,12 @@ MANIFESTS = {
                 },
                 'note_kind': 'mistake',
                 'note': {
-                    'en': "Do not think everyone on the list will be paid. The other 7 people will not "
-                          "be paid until their contract starts or you renew it.",
-                    'vi': "Đừng nghĩ rằng ai có trong danh sách cũng sẽ được trả lương. 7 người còn lại "
-                          "sẽ không được trả lương cho đến khi hợp đồng của họ bắt đầu hoặc bạn gia hạn "
-                          "nó.",
+                    'en': "If someone finished work last week, check which dates you are "
+                          "paying them for. Their contract can still cover work they did "
+                          "earlier in the month.",
+                    'vi': "Nếu một người nghỉ việc tuần trước, bạn xem lại mình đang trả "
+                          "lương cho những ngày nào. Hợp đồng của họ vẫn có thể bao gồm những "
+                          "ngày đã làm đầu tháng.",
                 },
             },
             {
@@ -235,32 +261,38 @@ MANIFESTS = {
                            'vi': "Hết hạn trong 30 ngày"},
                 'from': _ROSTER,
                 'how': {
-                    'en': "Running contracts whose end date falls in the next 30 days. "
-                          "Each person's row also shows the days left.",
-                    'vi': "Các hợp đồng đang hiệu lực có ngày kết thúc trong 30 ngày tới. "
-                          "Dòng của mỗi người cũng hiện số ngày còn lại.",
+                    'en': "The board looks at active employees whose current contract is "
+                          "running. It includes someone if their contract ends today or "
+                          "within the next 30 days. Press the number to see those people.",
+                    'vi': "Bảng xem những nhân viên đang làm việc theo hợp đồng hiện còn hiệu "
+                          "lực. Người có hợp đồng kết thúc hôm nay hoặc trong vòng 30 ngày "
+                          "tới được tính vào đây. Bạn bấm vào con số để xem danh sách.",
                 },
                 'if_changed': {
-                    'en': "Read-only. Renew or end the contract; the count follows its "
-                          "end date.",
-                    'vi': "Chỉ xem. Hãy gia hạn hoặc kết thúc hợp đồng; con số theo ngày "
-                          "kết thúc của nó.",
+                    'en': "If you extend a current contract beyond the next 30 days, the "
+                          "person leaves this count. A contract can also enter the count as "
+                          "its end date draws nearer.",
+                    'vi': "Nếu bạn gia hạn hợp đồng hiện tại đến sau 30 ngày tới, người đó "
+                          "không còn được tính ở đây. Khi ngày kết thúc đến gần, hợp đồng "
+                          "cũng có thể tự lọt vào khoảng 30 ngày này.",
                 },
                 'used_by': [
                     {'label': {'en': "The Contracts board's ending-soon count",
                                'vi': "Số hợp đồng sắp hết hạn trên bảng Hợp đồng"},
-                     'ref': 'pb_contracts/models/pb_contracts.py:get_board',
+                     'ref': 'pb_contracts/models/pb_contracts.py:_step_domains',
                      'via': 'hr.contract.date_end'},
                 ],
                 'anchor': 'pe-kpis',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "The number of contracts that will finish in the next 30 days. Each of these "
-                          "people also has a note on their row that says how many days are left.\n\nIt "
-                          "is a reminder, so you have time to renew a contract before it finishes.",
-                    'vi': "Số hợp đồng sẽ kết thúc trong 30 ngày tới. Dòng của mỗi người này còn có một "
-                          "ghi chú cho biết còn bao nhiêu ngày.\n\nĐây là lời nhắc, để bạn có thời gian "
-                          "gia hạn hợp đồng trước khi nó kết thúc.",
+                    'en': "These people have a current contract that ends today or within the "
+                          "next 30 days. The board counts only people whose contract is "
+                          "marked as running. Press the number to see who is coming up for "
+                          "renewal.",
+                    'vi': "Đây là những người có hợp đồng hiện tại sẽ kết thúc hôm nay hoặc "
+                          "trong 30 ngày tới. Bảng chỉ tính người có hợp đồng đang được ghi "
+                          "nhận là còn hiệu lực. Bạn bấm vào con số để xem sắp đến hạn xem "
+                          "xét gia hạn cho ai.",
                 },
                 'example': {
                     'en': "Today is 6 December. Lan's contract finishes on 20 December. That is 14 days "
@@ -273,10 +305,12 @@ MANIFESTS = {
                 },
                 'note_kind': 'mistake',
                 'note': {
-                    'en': "Forgetting to renew. When a contract finishes, the person no longer has a "
-                          "running contract, so they are left out of the next pay run.",
-                    'vi': "Quên gia hạn. Khi hợp đồng kết thúc, người đó không còn hợp đồng đang hiệu "
-                          "lực, nên họ bị bỏ ra khỏi đợt lương tiếp theo.",
+                    'en': "Check the end date with the person responsible for the agreement. "
+                          "If the person is staying and the agreement has been extended, "
+                          "update that date on their contract.",
+                    'vi': "Bạn xác nhận ngày kết thúc với người phụ trách hợp đồng. Nếu nhân "
+                          "viên tiếp tục làm việc và hai bên đã gia hạn, hãy cập nhật ngày "
+                          "kết thúc trên hợp đồng.",
                 },
             },
             {
@@ -284,14 +318,20 @@ MANIFESTS = {
                 'column': {'en': "Monthly wage", 'vi': "Lương hàng tháng"},
                 'from': _ROSTER,
                 'how': {
-                    'en': "The wages of all running contracts added up, shown in short "
-                          "form such as 1.2B.",
-                    'vi': "Tổng lương của mọi hợp đồng đang hiệu lực, hiển thị dạng rút "
-                          "gọn như 1,2B.",
+                    'en': "The board adds the wages on contracts that are running, meaning "
+                          "they have started and are still in use. It groups the amounts by "
+                          "currency so you can read each total in its own money.",
+                    'vi': "Bảng cộng mức lương ghi trên những hợp đồng đã bắt đầu và vẫn còn "
+                          "hiệu lực. Các số tiền được cộng riêng theo từng loại tiền để bạn "
+                          "đọc đúng tổng của mỗi loại.",
                 },
                 'if_changed': {
-                    'en': "Read-only. It follows the wage on each contract.",
-                    'vi': "Chỉ xem. Con số thay đổi theo mức lương trên từng hợp đồng.",
+                    'en': "Changing the wage on a running contract changes the total for that "
+                          "currency. A contract stops contributing when it is no longer "
+                          "running.",
+                    'vi': "Nếu mức lương trên một hợp đồng đang hiệu lực thay đổi, tổng của "
+                          "loại tiền đó cũng đổi. Khi hợp đồng hết hiệu lực, lương trên hợp "
+                          "đồng đó không còn được tính.",
                 },
                 'used_by': [
                     {'label': {'en': "The Contracts board's wage total",
@@ -333,14 +373,18 @@ MANIFESTS = {
                 'column': {'en': "Contract", 'vi': "Hợp đồng"},
                 'from': _JS + ':openContract',
                 'how': {
-                    'en': "Shown on a row when the person has a contract and you may open "
-                          "contracts. It opens that contract in a side panel.",
-                    'vi': "Hiện trên dòng khi người đó có hợp đồng và bạn được mở hợp đồng. "
-                          "Nó mở hợp đồng ấy trong một khung bên cạnh.",
+                    'en': "The button belongs to the person on that row. It appears when they "
+                          "have a contract and your account can open it. Press it to read "
+                          "that agreement beside the list.",
+                    'vi': "Nút này thuộc về người trên cùng dòng. Nút hiện khi người đó có "
+                          "hợp đồng và tài khoản của bạn được phép mở. Bạn bấm vào để đọc "
+                          "thỏa thuận ngay cạnh danh sách.",
                 },
                 'if_changed': {
-                    'en': "Nothing is saved from the panel until you press Save there.",
-                    'vi': "Không có gì được lưu từ khung đó cho đến khi bạn bấm Lưu ở đó.",
+                    'en': "Opening the contract leaves its terms alone. If you edit an amount "
+                          "or a date, check the person’s name before you save.",
+                    'vi': "Khi mở hợp đồng để xem, các điều khoản vẫn giữ nguyên. Nếu sửa số "
+                          "tiền hoặc ngày tháng, bạn kiểm tra tên người trước khi lưu.",
                 },
                 'anchor': 'pe-rowcontract',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
@@ -355,12 +399,12 @@ MANIFESTS = {
                           "xem hợp đồng.",
                 },
                 'example': {
-                    'en': "You want to check An's wage before you run payroll. You press Contract beside "
-                          "An's name. The contract opens at the side and shows the wage, the start date "
-                          "and the payroll scheme. You close it, and you are back on the list.",
-                    'vi': "Bạn muốn kiểm tra lương của An trước khi chạy lương. Bạn bấm Hợp đồng cạnh "
-                          "tên An. Hợp đồng mở ra ở bên cạnh và cho thấy mức lương, ngày bắt đầu và "
-                          "chương trình lương. Bạn đóng lại, và bạn quay về danh sách.",
+                    'en': "You want to check An’s wage before you prepare December pay. Press "
+                          "Contract beside An’s name and read the wage on the agreement. "
+                          "Close the side panel to return to the same place in the list.",
+                    'vi': "Bạn muốn kiểm tra mức lương của An trước khi tính lương tháng 12. "
+                          "Bạn bấm Hợp đồng cạnh tên An để xem mức lương ghi trong hợp đồng. "
+                          "Đóng bảng bên để quay lại đúng vị trí đang xem trong danh sách.",
                 },
                 'note_kind': 'know',
                 'note': {
@@ -610,6 +654,177 @@ MANIFESTS = {
                              'vi': 'Nếu bạn thêm một hợp đồng cho người này, số hợp đồng sẽ tăng. Số phiếu lương '
                                    'được đếm riêng.'},
              'from': 'pb_people/models/pb_people.py:get_employee_detail'},
+            {'key': 'profile_bank',
+             'derived': True,
+             'column': {'en': 'Bank', 'vi': 'Ngân hàng'},
+             'target': ':root .pev-stats .pev-stat:nth-child(1)',
+             'use_heading': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_people/models/pb_people.py:get_employee_detail',
+             'note_kind': 'know',
+             'plain': {'en': 'This tells you whether this employee has a bank account number saved. If it says Bank '
+                             'missing, open their bank details to check what still needs filling in.',
+                       'vi': 'Dòng này cho biết hồ sơ nhân viên đã có số tài khoản ngân hàng chưa. Nếu thấy báo thiếu, '
+                             'bạn mở phần thông tin ngân hàng của người đó để xem cần bổ sung gì.'},
+             'example': {'en': 'An has a bank name on his record but the account number is blank. His panel still says '
+                               'Bank missing.',
+                         'vi': 'Hồ sơ của An đã có tên ngân hàng nhưng còn trống số tài khoản. Bảng thông tin của An vẫn '
+                               'báo thiếu.'},
+             'note': {'en': 'A number on file can still contain a typing mistake. Check it against the details the '
+                            'employee gave you before using it to pay them.',
+                      'vi': 'Số tài khoản đã lưu vẫn có thể bị nhập sai. Trước khi chuyển lương, bạn đối chiếu số đó với '
+                            'thông tin nhân viên cung cấp.'},
+             'how': {'en': 'The panel looks for an account number on this employee’s record.',
+                     'vi': 'Bảng kiểm tra xem trên hồ sơ của người này đã có số tài khoản chưa.'},
+             'if_changed': {'en': 'Save the missing account number and reopen the panel to see Bank on file.',
+                            'vi': 'Sau khi lưu số tài khoản còn thiếu, bạn mở lại bảng để xem trạng thái đã có thông tin '
+                                  'tài khoản.'}},
+            {'key': 'profile_tax',
+             'derived': True,
+             'column': {'en': 'Tax', 'vi': 'Thuế'},
+             'target': ':root .pev-stats .pev-stat:nth-child(2)',
+             'use_heading': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/employee_vietnam.py:_e360_vietnam',
+             'note_kind': 'know',
+             'plain': {'en': 'For an employee on Vietnam payroll, PIT means personal income tax. This line tells you '
+                             'whether the panel can find their tax number. For other employees the Tax line shows the '
+                             'tax setting on their record.',
+                       'vi': 'Với nhân viên tính lương tại Việt Nam, đây là mã số thuế thu nhập cá nhân. Dòng này cho '
+                             'biết bảng có đọc được mã số thuế của người đó hay không. Với nhân viên khác, dòng Thuế '
+                             'hiển thị theo thiết lập thuế trong hồ sơ.'},
+             'example': {'en': 'Lan has a tax number, but it has not been entered on her Vietnam payroll record. Her '
+                               'panel says PIT number missing.',
+                         'vi': 'Lan đã có mã số thuế nhưng hồ sơ lương tại Việt Nam của Lan chưa ghi số đó. Bảng vẫn báo '
+                               'thiếu mã số thuế.'},
+             'note': {'en': 'If you cannot see tax numbers with your account, ask someone who can see them to check '
+                            'before you enter the number again.',
+                      'vi': 'Nếu tài khoản của bạn không xem được mã số thuế, hãy nhờ người có quyền xem kiểm tra trước '
+                            'khi nhập lại.'},
+             'how': {'en': 'For Vietnam, the panel checks the personal income tax number that your account can read on '
+                           'this employee.',
+                     'vi': 'Đối với Việt Nam, bảng kiểm tra mã số thuế thu nhập cá nhân mà tài khoản của bạn được phép '
+                           'đọc trong hồ sơ nhân viên.'},
+             'if_changed': {'en': 'Once the number is saved, someone with access to the field can see the status change '
+                                  'when they reopen the panel.',
+                            'vi': 'Sau khi lưu mã số thuế, người có quyền xem mục này sẽ thấy trạng thái thay đổi khi mở '
+                                  'lại bảng.'}},
+            {'key': 'profile_insurance',
+             'derived': True,
+             'column': {'en': 'Insurance', 'vi': 'Bảo hiểm'},
+             'target': ':root .pev-stats .pev-stat:nth-child(3)',
+             'use_heading': True,
+             'label_source': 'pb_employee_vault/static/src/xml/employee_360.xml',
+             'from': 'pb_employee_vault/models/employee_vietnam.py:_e360_vietnam',
+             'note_kind': 'know',
+             'plain': {'en': 'For an employee on Vietnam payroll, SI means social insurance. This line shows whether the '
+                             'employee’s current contract says they take part. Review required means the panel could not '
+                             'establish a single answer for today. For other employees, Insurance follows the setting on '
+                             'the employee record.',
+                       'vi': 'Với nhân viên tính lương tại Việt Nam, BHXH là bảo hiểm xã hội. Dòng này cho biết theo hợp '
+                             'đồng hiện tại, nhân viên có tham gia BHXH hay không. Khi dòng này báo cần kiểm tra lại, bảng chưa tìm '
+                             'được một câu trả lời rõ ràng cho ngày hôm nay. Với nhân viên khác, mục Bảo hiểm hiển thị '
+                             'theo thiết lập trong hồ sơ nhân viên.'},
+             'example': {'en': 'Minh has one current contract. It says Yes for social insurance. His status shows Yes '
+                               'even if his insurance number has yet to be recorded.',
+                         'vi': 'Minh có một hợp đồng đang hiệu lực. Hợp đồng ghi Có ở mục bảo hiểm xã hội. Trạng thái '
+                               'của Minh hiện Có dù hồ sơ chưa ghi số bảo hiểm.'},
+             'note': {'en': 'Review required can mean there are two current contracts or the setting is missing. Check '
+                            'the contract before treating the person as enrolled or excluded.',
+                      'vi': 'Khi cần xem lại, có thể đang có hai hợp đồng cùng hiệu lực hoặc hợp đồng còn thiếu thông '
+                            'tin. Bạn kiểm tra hợp đồng trước khi kết luận người đó có tham gia hay không.'},
+             'how': {'en': 'For Vietnam, the panel looks for one running contract covering today and one confirmed Yes '
+                           'or No for social insurance on it.',
+                     'vi': 'Đối với Việt Nam, bảng tìm một hợp đồng đang có hiệu lực hôm nay và một câu trả lời Có hoặc '
+                           'Không đã xác nhận về BHXH trên hợp đồng đó.'},
+             'if_changed': {'en': 'After the contract setting is corrected, reopen the panel to check the answer.',
+                            'vi': 'Sau khi sửa thông tin trên hợp đồng, bạn mở lại bảng để xem câu trả lời.'}},
+            {'key': 'profile_paid_by',
+             'derived': True,
+             'column': {'en': 'Paid by', 'vi': 'Trả lương theo'},
+             'target': ':root .pev-head-extras .smp-paidby__row:first-child small',
+             'use_heading': True,
+             'label_source': 'pb_scheme_map/static/src/xml/scheme_map.xml',
+             'from': 'pb_scheme_map/models/pb_scheme_board.py:paid_by',
+             'note_kind': 'know',
+             'plain': {'en': 'Read this line to find the set of pay rules that applies to this person’s regular pay. '
+                             'That set of rules is called a payroll scheme. If the line says Not covered by any scheme, '
+                             'no set of rules was found for this person.',
+                       'vi': 'Bạn xem dòng này để biết bộ quy tắc nào áp dụng cho lương thường kỳ của người này. Bộ quy '
+                             'tắc đó gọi là chương trình lương. Nếu dòng này báo chưa thuộc chương trình nào, hệ thống '
+                             'chưa tìm thấy bộ quy tắc áp dụng cho người đó.'},
+             'example': {'en': 'The warehouse team uses a set of pay rules called Warehouse monthly. If those rules '
+                               'apply to An, you see Warehouse monthly beside Paid by on An’s record.',
+                         'vi': 'Đội kho dùng bộ quy tắc mang tên Lương tháng kho. Nếu An thuộc diện áp dụng, bạn sẽ thấy '
+                               'Lương tháng kho ở dòng Trả lương theo trong hồ sơ của An.'},
+             'note': {'en': 'This is the name of a set of rules. To see how much the person earned in a particular '
+                            'month, open their payslip for that month.',
+                      'vi': 'Đây là tên bộ quy tắc tính lương. Để xem người đó được hưởng bao nhiêu trong một tháng cụ '
+                            'thể, bạn mở phiếu lương của tháng đó.'},
+             'how': {'en': 'The panel uses the pay rules assigned to the person or to a group that covers them.',
+                     'vi': 'Bảng dùng bộ quy tắc lương được gán cho cá nhân hoặc cho nhóm có người đó.'},
+             'if_changed': {'en': 'If a different set of rules comes to apply to this person, the name shown here can '
+                                  'change.',
+                            'vi': 'Nếu người này chuyển sang áp dụng bộ quy tắc khác, tên hiển thị ở đây có thể thay '
+                                  'đổi.'}},
+            {'key': 'profile_advance',
+             'derived': True,
+             'column': {'en': 'Advance', 'vi': 'Tạm ứng'},
+             'target': ':root .pev-head-extras .smp-paidby__row:nth-child(2):not(.smp-paidby--warn) small',
+             'use_heading': True,
+             'label_source': 'pb_scheme_map/static/src/xml/scheme_map.xml',
+             'from': 'pb_scheme_map/models/pb_scheme_board.py:paid_by',
+             'note_kind': 'know',
+             'plain': {'en': 'An advance is pay prepared ahead of the usual payday. When a separate set of rules covers '
+                             'an advance for this employee, its name appears here under Paid by.',
+                       'vi': 'Tạm ứng là khoản lương được chuẩn bị trước ngày trả lương thường lệ. Khi nhân viên có bộ '
+                             'quy tắc riêng để tính tạm ứng, tên bộ quy tắc đó hiện bên dưới dòng Trả lương theo.'},
+             'example': {'en': 'Lan’s regular pay uses Office monthly. Her advance uses Office mid-month. You see Office '
+                               'monthly on the first line and Office mid-month beside Advance.',
+                         'vi': 'Lương thường kỳ của Lan dùng bộ Lương tháng văn phòng. Tạm ứng dùng bộ Tạm ứng giữa '
+                               'tháng. Dòng đầu hiện Lương tháng văn phòng, còn dòng Tạm ứng hiện Tạm ứng giữa tháng.'},
+             'note': {'en': 'Seeing a name here tells you which rules apply. To check an actual amount, look at the '
+                            'payslip for the advance.',
+                      'vi': 'Tên ở đây cho biết bộ quy tắc nào áp dụng. Để kiểm tra số tiền cụ thể, bạn xem phiếu lương '
+                            'của đợt tạm ứng.'},
+             'how': {'en': 'The panel checks for separate mid-month pay rules that cover this employee.',
+                     'vi': 'Bảng kiểm tra xem nhân viên này có thuộc bộ quy tắc riêng để tính lương giữa tháng không.'},
+             'if_changed': {'en': 'When there is no separate set of advance rules for the person, the panel leaves out '
+                                  'this line.',
+                            'vi': 'Nếu người này không có bộ quy tắc riêng để tính tạm ứng, bảng sẽ không hiện dòng '
+                                  'này.'}},
+            {'key': 'profile_safety',
+             'derived': True,
+             'column': {'en': 'Safety group', 'vi': 'Nhóm an toàn'},
+             'use_heading': True,
+             'anchor': 'pe-safety-group',
+             'target': ':root [data-coach="pe-safety-group"]',
+             'label_source': 'pb_training/models/pb_training_required.py',
+             'from': 'pb_training/models/pb_training_required.py:safety_chip',
+             'note_kind': 'know',
+             'plain': {'en': 'This is the group used for the employee’s safety training. If you see the words by '
+                             'default, the company is in Vietnam and no group has been chosen for this person. The panel '
+                             'uses group 4, Other workers, in that case.',
+                       'vi': 'Đây là nhóm dùng để xác định việc đào tạo an toàn cho nhân viên. Nếu thấy ghi theo mặc '
+                             'định thì công ty ở Việt Nam và chưa chọn nhóm riêng cho người này. Khi đó, bảng dùng nhóm '
+                             '4 dành cho những người lao động khác.'},
+             'example': {'en': 'Lan works for a company in Vietnam. Her employee record has no safety group, so her '
+                               'panel shows group 4 by default. When HR records group 2 for her, the panel shows group '
+                               '2.',
+                         'vi': 'Lan làm cho một công ty ở Việt Nam. Hồ sơ chưa ghi nhóm an toàn nên bảng hiện nhóm 4 '
+                               'theo mặc định. Khi bộ phận nhân sự ghi nhóm 2 vào hồ sơ của Lan, bảng sẽ hiện nhóm 2.'},
+             'note': {'en': 'The number identifies the group. To find out whether someone has finished their training, '
+                            'check their training record.',
+                      'vi': 'Con số cho biết nhân viên thuộc nhóm nào. Muốn biết họ đã hoàn thành khóa học chưa, bạn xem '
+                            'hồ sơ đào tạo của họ.'},
+             'how': {'en': 'The panel reads the safety group on the employee’s record. If that is blank, it checks which '
+                           'country the company is in.',
+                     'vi': 'Bảng đọc nhóm an toàn trong hồ sơ nhân viên. Nếu mục này còn trống, bảng xét quốc gia của '
+                           'công ty.'},
+             'if_changed': {'en': 'After HR saves a different group on the employee’s record, reopen the panel to check '
+                                  'which group applies.',
+                            'vi': 'Khi bộ phận nhân sự đã lưu nhóm khác trong hồ sơ nhân viên, bạn mở lại bảng để xem '
+                                  'nhóm đang áp dụng.'}},
         ],
         # The screen's buttons (Contract, Select, Add employee, Bulk update) act
         # in the browser or open other screens; none calls a server method of

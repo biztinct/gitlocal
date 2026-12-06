@@ -130,6 +130,21 @@ class TestGuideTruth(TransactionCase):
                                      po_for)
         self.assertFalse(errors, "\n" + "\n".join(errors))
 
+    def test_employee_status_fallback_must_still_exist_in_the_template(self):
+        manifest = self.manifests.get('employees', {})
+        field = next((f for f in manifest.get('fields', []) if f['key'] == 'profile_tax'), None)
+        if not field:
+            self.skipTest('Employee panel help is not installed')
+        source = field['label_source']
+
+        def without_tax_fallback(path):
+            text = read_rel(path)
+            return text.replace("|| 'Tax'", "|| 'Other'") if path == source else text
+
+        errors = gt.check_files('employees', manifest, without_tax_fallback,
+                                self.content, self.anchors, po_for)
+        self.assertTrue(any('field profile_tax: column "Tax"' in error for error in errors))
+
     def test_02b_practice_copies_say_what_the_screens_say(self):
         """LEARNREV P4 (S5) — every manifest column is in the practice copy,
         and every header the copy draws is on the real screen."""
