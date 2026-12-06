@@ -350,47 +350,70 @@ MANIFESTS = {
             },
             {
                 'key': 'coverage', 'derived': True,
-                'target': 'h4',
                 'column': {'en': "Coverage", 'vi': "Mức bao phủ"},
                 'from': 'pb_payrun_wizard/models/pb_payrun_wizard.py:preflight_spreadsheet',
                 'how': {
-                    'en': "How many of the people in this run the spreadsheet covers. "
-                          "The people it misses are named, with the door that adds them.",
-                    'vi': "Bảng tính bao phủ bao nhiêu người trong đợt lương này. Những "
-                          "người bị thiếu được nêu tên, kèm lối để thêm họ.",
+                    'en': "How many of the scheme's spreadsheet components have a column in "
+                          "this file. The ones with no column are listed and use their "
+                          "fallback values.",
+                    'vi': "Bao nhiêu thành phần lấy từ bảng tính của chương trình lương có "
+                          "cột trong tệp này. Những thành phần không có cột được liệt kê và "
+                          "dùng giá trị dự phòng.",
                 },
                 'if_changed': {
-                    'en': "Read-only. Add the missing people to the file, or run "
-                          "without them on purpose.",
-                    'vi': "Chỉ xem. Hãy thêm những người còn thiếu vào tệp, hoặc chủ "
-                          "động chạy lương không có họ.",
+                    'en': "Read-only. Add the missing columns to the file and add the file "
+                          "again, or go on and let those components use their fallback "
+                          "values.",
+                    'vi': "Chỉ xem. Hãy thêm các cột còn thiếu vào tệp rồi thêm lại tệp, "
+                          "hoặc đi tiếp và để các thành phần đó dùng giá trị dự phòng.",
                 },
                 'anchor': 'pw-coverage',
                 # PLAINWORDS P1 — plain help (tone B, provisional; S2).
                 'plain': {
-                    'en': "This tells you whether your spreadsheet has everyone in it. It compares the "
-                          "people being paid in this pay run with the names in your spreadsheet.\n\nIf "
-                          "someone is being paid but is not in the spreadsheet, the system shows you "
-                          "their name, with a button to add them.",
-                    'vi': "Phần này cho bạn biết bảng tính của bạn đã có đủ mọi người chưa. Nó so sánh "
-                          "những người được trả lương trong đợt lương này với các tên trong bảng tính "
-                          "của bạn.\n\nNếu có ai đó được trả lương nhưng không có trong bảng tính, hệ "
-                          "thống sẽ hiện tên họ, kèm một nút để thêm họ.",
+                    'en': "This tells you whether your spreadsheet has all the columns the system "
+                          "needs. It does not count people. It counts pay items.\n\nSome pay items "
+                          "get their figure from your spreadsheet each month, for example overtime "
+                          "hours or a bonus. Payobook calls each of these a component. The system "
+                          "reads the headings at the top of your spreadsheet and looks for a column "
+                          "for each one. Coverage shows how many it found. Each one it found has a "
+                          "tick. Each one it could not find is listed with a warning sign.\n\nA "
+                          "component with no column is not left empty. The system uses its fallback "
+                          "value, which is the standard figure that was set up for that component.",
+                    'vi': "Phần này cho bạn biết bảng tính của bạn đã có đủ các cột mà hệ thống cần "
+                          "hay chưa. Nó không đếm người. Nó đếm các khoản lương.\n\nMột số khoản "
+                          "lương lấy số liệu từ bảng tính của bạn mỗi tháng, ví dụ số giờ làm thêm "
+                          "hoặc tiền thưởng. Payobook gọi mỗi khoản như vậy là một thành phần. Hệ "
+                          "thống đọc các tiêu đề ở đầu bảng tính và tìm một cột cho từng thành phần. "
+                          "Mức bao phủ cho biết nó tìm được bao nhiêu. Thành phần nào tìm thấy thì có "
+                          "dấu tích. Thành phần nào không tìm thấy thì được liệt kê kèm dấu cảnh "
+                          "báo.\n\nThành phần không có cột sẽ không bị bỏ trống. Hệ thống dùng giá "
+                          "trị dự phòng của nó, tức là con số chuẩn đã được cài sẵn cho thành phần đó.",
                 },
                 'example': {
-                    'en': "48 people are being paid. Your spreadsheet has 45 names. Coverage shows 45 of "
-                          "48, and lists the 3 people who are missing. You can add them to the "
-                          "spreadsheet. Or, if you left them out on purpose, you can go on.",
-                    'vi': "Có 48 người được trả lương. Bảng tính của bạn có 45 tên. Mức bao phủ hiển thị "
-                          "45 trên 48, và liệt kê 3 người bị thiếu. Bạn có thể thêm họ vào bảng tính. "
-                          "Hoặc, nếu bạn cố ý để họ ra ngoài, bạn có thể đi tiếp.",
+                    'en': "Your payroll scheme expects 12 components from the spreadsheet. Your "
+                          "December file has columns for 9 of them. Coverage shows \"9 of 12 "
+                          "spreadsheet components are fed by this file\", and lists the 3 that are "
+                          "missing, for example Night shift hours. If nobody worked nights in "
+                          "December, that is fine and you can go on. If somebody did, add the "
+                          "column to your file and add the file again.",
+                    'vi': "Chương trình lương của bạn cần 12 thành phần từ bảng tính. Tệp tháng 12 "
+                          "của bạn có cột cho 9 thành phần. Mức bao phủ cho biết 9 trên 12 thành phần "
+                          "lấy từ bảng tính đã có số liệu từ tệp này, và liệt kê 3 thành phần còn "
+                          "thiếu, ví dụ Giờ làm ca đêm. Nếu trong tháng 12 không ai làm ca đêm thì "
+                          "không sao, bạn có thể đi tiếp. Nếu có người làm, hãy thêm cột đó vào tệp "
+                          "rồi thêm lại tệp.",
                 },
-                'note_kind': 'know',
+                'note_kind': 'mistake',
                 'note': {
-                    'en': "Stop and decide here. If you go on, the system has no figures for those "
-                          "people this month.",
-                    'vi': "Hãy dừng lại và quyết định ở đây. Nếu bạn đi tiếp, hệ thống sẽ không có số "
-                          "liệu của những người đó trong tháng này.",
+                    'en': "Thinking Coverage is about people. It is about columns. People in your "
+                          "file who cannot be matched to an employee are shown later, under Need "
+                          "review. Also watch for the line \"No employee code, name or email column "
+                          "was recognised\". It means the system cannot tell which row belongs to "
+                          "which person.",
+                    'vi': "Tưởng rằng Mức bao phủ nói về con người. Nó nói về các cột. Những người "
+                          "trong tệp không khớp được với nhân viên nào sẽ hiện ra sau, ở phần Cần "
+                          "xem xét. Cũng hãy để ý dòng báo rằng không nhận ra cột mã nhân viên, tên "
+                          "hoặc email. Dòng đó nghĩa là hệ thống không biết hàng nào thuộc về ai.",
                 },
             },
             {
