@@ -124,12 +124,44 @@ weakest fields in full — aim above the best.
   `docs/handovers/plainwords/tools/check_field_text.py`, node suites in `pb_learn/tests/js/`
   (`field_help` 198, `plainwords_p2b` 29, `calm` 95, `calm2` 109, `guide_panel` 127, `lesson_panel` 118,
   `library` 107) and `pb_payai_actions/tests/js/` (`client_fix` has 1 known failure).
-- **Translation tools:** `tools/export_for_translation.py` → `to_translate.json` (`{id, where, en, old_vi}`),
-  `tools/apply_translation.py` (takes `{id, vi}`; refuses a row whose `en` changed), round-trip test.
-- **Unverified drafts left by an interrupted run (2026-12-06, stopped by a usage limit before testing):**
-  `P2C_HANDOVER.md` (the plan for workstreams B–D below), `P2C_WRITER_BRIEF.md`, `tools/apply_english.py` (swap
-  the English of a `B()` pair in place, keep the Vietnamese), `tools/jargon_audit.py`. Useful, but test them
-  before relying on them.
+- **Tools** (`docs/handovers/plainwords/tools/`), all tested 2026-12-06:
+
+  | Tool | What it does | Tested by |
+  |---|---|---|
+  | `apply_english.py` | Rewrites ENGLISH in place and keeps the Vietnamese exactly as it is, in lessons, answers, walkthroughs and manifests. Adds an Example to a step (`…steps[3].eg`), a country variant, a walkthrough step, or after an answer block (`eg_after`). Refuses: a stale `old`, the brand word or "RIZE", a dropped `{{token}}`, an Example on a field step, any new key that is not an Example, an empty text. | `test_apply_english.py` — 34 checks; plus one real run through the generator and its `--check` |
+  | `jargon_audit.py` | Lists every use of a jargon word in English help, per unit (one step, one answer, one field), marked explained / NOT explained in that unit. Today: 929 units, 794 hits, 529 not explained — that list is the to-do for workstreams B and C. | run in every mode (`--only`, `--spec`, `--json`) |
+  | `export_for_translation.py` | Writes `to_translate.json`: every text with no Vietnamese, or whose English is new or changed since the pinned base and is not yet recorded as translated. Today: **714 rows** (data: 208 changed, 31 new, 40 with no Vietnamese; manifests: 28 changed, 391 new with the earlier builders' unreviewed Vietnamese; chrome: 16). | `test_translation_tools.py` — 0 failures |
+  | `apply_translation.py` | Writes `{id, vi}` rows back; refuses a row whose English changed since it was translated; records each row in `translated.json`. | same |
+  | `check_field_text.py` | Manifest field text: both languages present, no brand word, valid note kind, every value explained. | run on all manifests |
+
+  How to use them:
+  ```
+  T=docs/handovers/plainwords/tools
+  python3 $T/apply_english.py --list data:lessons.L3 > spec.json        # skeleton: id + today's English + empty "en"
+  python3 $T/apply_english.py --list "data:qa[whydiff]" --list manifest:pb_import
+  #   fill each "en"; a row left empty is kept as it is; add Example rows:
+  #   {"id": "data:lessons.L3.steps[0].eg", "en": "…"}      {"eg_after": "data:qa[whydiff].blocks[0]", "en": "…"}
+  python3 $T/jargon_audit.py --spec spec.json --only data:lessons.L3    # the audit AS IF the spec were applied
+  python3 $T/apply_english.py spec.json --check                         # temporary copy + the generator's gates
+  python3 $T/apply_english.py spec.json                                 # write
+  python3 docs/tutorial_poc/author/tools/gen_learn_data.py && python3 docs/tutorial_poc/author/tools/gen_learn_data.py --check
+  python3 $T/test_apply_english.py && python3 $T/test_translation_tools.py
+  # Vietnamese:
+  python3 $T/export_for_translation.py                                  # → to_translate.json
+  python3 $T/apply_translation.py rows.json                             # rows: [{"id", "vi", "en"}]; then commit translated.json
+  ```
+  Two things fixed while testing, so you do not meet them:
+  - **The translation export used to compare with `origin/19.1`.** Once the rewritten English was released there
+    it listed almost nothing, although the Vietnamese beside it was still the old one. It now compares with a
+    PINNED commit (the last one before the rewrite, `BASE` in the tool) and skips only what `translated.json`
+    records. A row comes back by itself if its English changes after it was translated. Reviewing a row that is
+    already right? Apply it unchanged — that records it.
+  - `jargon_audit.py --only data:lessons.L2` also took lessons L20–L29; a prefix now ends at a path boundary.
+  A manifest text can only be REWRITTEN by `apply_english.py` (new manifest keys and new fields are written by
+  hand in the manifest, in both languages or English first — then export lists them as having no Vietnamese).
+- `P2C_HANDOVER.md` (the plan for workstreams B–D) and `P2C_WRITER_BRIEF.md` (the brief for one writer per group
+  of screens: the rules, the register, the spec format) were written by the interrupted run and read through
+  since; the brief's spec format is the one the tested tool takes.
 
 ## 3. Workstream A — field help for every remaining screen (the owner's priority)
 The owner opened the employee side panel, the joiner panel and a pay run's own page, pointed at labels and found
@@ -181,7 +213,7 @@ sorts); 390 px touch; console clean; with the Guide switch off nothing shows. Ke
   should these values do?" (the templates add-on replaced the question with "Compute now. Choose what to keep
   afterwards" — point the help at what shows and rewrite it); PayAI's onboarding prompt (old pay-data choice,
   "My turn" → "My approvals") without weakening any safety rule.
-- Run a jargon audit over ALL English help (list in `P2C_HANDOVER.md`); fix or justify each hit.
+- Run `tools/jargon_audit.py` over ALL English help; fix or justify each NOT-explained hit (529 today).
 
 ## 5. Things found on the way that are NOT help text (report, do not fix unless the owner asks)
 Home's average net per person may count foreign-currency runs' people but not their money; the Payslips screen
@@ -191,16 +223,16 @@ Pay runs lane titles stay English in the Vietnamese UI; a few machine-translated
 `.po` files.
 
 ## 6. Workstream E — Vietnamese, for everything
-- Scope: every text exported by `export_for_translation.py` (279 lesson / answer rows from P2b today, plus all you
-  write in A–D). The 99 fields' `plain` / `example` / `note` already have Vietnamese written by the earlier
+- Scope: every text exported by `export_for_translation.py` (714 rows today, plus all you write in A–D). The 99 fields' `plain` / `example` / `note` already have Vietnamese written by the earlier
   builders and **never reviewed by a native speaker** — review and correct them in the same pass.
 - Standard: natural everyday Vietnamese a new payroll clerk understands; the same example, names and amounts; the
   SCREEN'S OWN Vietnamese words for every button, menu, tab and status (read them in each module's
   `i18n/vi_VN.po` and the manifests' existing `vi` strings — a button must be called the same thing in the help
   as on the screen); explain payroll terms the way tone B does; no English left inside a Vietnamese sentence
   except product names and what the screen prints in English.
-- Mechanics: export → translate into `{id, vi}` rows → `apply_translation.py` (it refuses stale rows) →
-  regenerate → gates. `pb_learn/i18n/vi_VN.po` must not shrink (ledger C6: run the vi overwrite guard after any
+- Mechanics: export → translate into `{id, vi, en}` rows → `apply_translation.py` (it refuses stale rows and
+  records the rest in `translated.json` — commit it) → regenerate → gates. The 391 manifest rows marked `new`
+  already carry Vietnamese: review each, correct or keep, and apply it either way so it is recorded. `pb_learn/i18n/vi_VN.po` must not shrink (ledger C6: run the vi overwrite guard after any
   regeneration). Keep a glossary file (`VI_GLOSSARY.md`: English term → the Vietnamese used, with the screen
   string it comes from) and apply it consistently.
 - The owner said not to worry about what Vietnamese users see in the meantime: ship English as soon as it is

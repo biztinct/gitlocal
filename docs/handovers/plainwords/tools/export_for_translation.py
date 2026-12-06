@@ -2,7 +2,7 @@
 """PLAINWORDS P2b (S6) — list every help text that needs Vietnamese, for Codex.
 
     python3 docs/handovers/plainwords/tools/export_for_translation.py
-    python3 docs/handovers/plainwords/tools/export_for_translation.py --base origin/19.1 --scope data
+    python3 docs/handovers/plainwords/tools/export_for_translation.py --scope data
     python3 docs/handovers/plainwords/tools/export_for_translation.py --out /tmp/rows.json
 
 Writes `docs/handovers/plainwords/to_translate.json` (or `--out`): a JSON list of
@@ -10,9 +10,21 @@ Writes `docs/handovers/plainwords/to_translate.json` (or `--out`): a JSON list o
     {"id": ..., "where": ..., "en": ..., "old_vi": ..., "reason": ...}
 
 one row for every user-facing text whose English is NEW or CHANGED since
-`--base` (default `origin/19.1`), or that has NO Vietnamese. `old_vi` is the
-Vietnamese it carries today (stale for a rewritten line, "" for a new one);
-`reason` is `no_vi`, `new` or `en_changed`. The translator returns `{id, vi}`
+`--base`, or that has NO Vietnamese — unless it is recorded as translated.
+`old_vi` is the Vietnamese it carries today (stale for a rewritten line, ""
+for a new one, the earlier builders' unreviewed Vietnamese for a `new` row
+that has some); `reason` is `no_vi`, `new` or `en_changed`.
+
+THE BASE IS PINNED, NOT `origin/19.1`. The base is the last commit BEFORE the
+PLAINWORDS rewrite began (`BASE` below). Comparing with `origin/19.1` listed
+nothing once the rewritten English was merged there, although its Vietnamese
+was still the old one.
+
+WHAT COUNTS AS DONE. `apply_translation.py` records every row it writes in
+`docs/handovers/plainwords/translated.json` (`{id: sha1 of the English}`). A
+row whose English still has that sha1 is not listed again; a row whose
+English changed after it was translated is listed again. Commit that file
+with the translation. The translator returns `{id, vi}`
 rows (optionally with the `en` they translated) to `apply_translation.py`.
 
 WHAT IS WALKED
@@ -32,6 +44,7 @@ WHAT IS WALKED
 Nothing here writes the source. Run it from anywhere; it needs node and git.
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -203,7 +216,35 @@ def where_of(uid):
     return '%s/learn_manifest.py · %s' % (mod, path)
 
 
-def rows_for(current, base):
+#: The last commit before the PLAINWORDS rewrite: the English whose Vietnamese
+#: was still its own translation.
+BASE = '60ffe0885ffaf03343424b9e6f0eccc747418196'
+#: {id: sha1(English)} of every text translated or reviewed since.
+DONE_REL = 'docs/handovers/plainwords/translated.json'
+
+
+def en_key(en):
+    """What `translated.json` stores for a text: sha1 of its folded English."""
+    return hashlib.sha1(' '.join(str(en or '').split()).encode('utf-8')).hexdigest()
+
+
+def load_done(repo=None):
+    path = os.path.join(repo or REPO, DONE_REL)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def save_done(done, repo=None):
+    path = os.path.join(repo or REPO, DONE_REL)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as fh:
+        json.dump(dict(sorted(done.items())), fh, ensure_ascii=False, indent=0)
+        fh.write('\n')
+
+
+def rows_for(current, base, done=None):
     """The rows: no Vietnamese, or English new / changed against `base`.
     `base` None means "no base to compare with": only missing Vietnamese."""
     rows = []
@@ -211,9 +252,13 @@ def rows_for(current, base):
     seen = {}
     for _uid, (b_en, b_vi) in (base or {}).items():
         seen.setdefault(norm(b_en), set()).add(norm(b_vi))
+    done = done or {}
     for uid, (en, vi) in current.items():
         if not (vi or '').strip():
             reason = 'no_vi'
+        elif done.get(uid) == en_key(en):
+            # Translated (or reviewed) for exactly this English.
+            continue
         elif base is None:
             continue
         elif uid not in base:
@@ -232,7 +277,13 @@ def rows_for(current, base):
     return rows
 
 
-def collect(repo=REPO, base_ref='origin/19.1', scope='all', author_dir=None):
+def collect(repo=REPO, base_ref=None, scope='all', author_dir=None, done=None):
+    """`base_ref` None = the pinned BASE; '' = no base (only missing
+    Vietnamese). `done` None = read translated.json of `repo`."""
+    if base_ref is None:
+        base_ref = BASE
+    if done is None:
+        done = load_done(repo)
     author_dir = author_dir or os.path.join(repo, AUTHOR_REL)
     current, base = {}, {}
     if scope in ('all', 'data'):
@@ -244,18 +295,19 @@ def collect(repo=REPO, base_ref='origin/19.1', scope='all', author_dir=None):
         current.update(manifest_units(repo))
         if base_ref and base is not None:
             base.update(manifest_units_at(repo, base_ref))
-    return rows_for(current, base if base_ref else None)
+    return rows_for(current, base if base_ref else None, done)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--base', default='origin/19.1',
-                    help='git ref to compare the English with ("" = only rows with no Vietnamese)')
+    ap.add_argument('--base', default=BASE,
+                    help='git ref to compare the English with (default: the pinned commit before '
+                         'the rewrite; "" = only rows with no Vietnamese)')
     ap.add_argument('--scope', choices=('all', 'data', 'manifests'), default='all')
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--repo', default=REPO)
     args = ap.parse_args(argv)
-    rows = collect(args.repo, args.base or None, args.scope)
+    rows = collect(args.repo, args.base, args.scope)
     rows.sort(key=lambda r: r['id'])
     with open(args.out, 'w', encoding='utf-8') as fh:
         json.dump(rows, fh, ensure_ascii=False, indent=1)

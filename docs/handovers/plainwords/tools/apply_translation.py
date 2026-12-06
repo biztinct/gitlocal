@@ -297,6 +297,17 @@ def main(argv=None):
         with open(args.exported, encoding='utf-8') as fh:
             exported = {r['id']: r for r in json.load(fh)}
     applied, refused = apply_rows(rows, args.repo, exported=exported, dry_run=args.dry_run)
+    if applied and not args.dry_run:
+        # Record what is now translated, so the export does not list it again
+        # until its English changes (export_for_translation.py, "WHAT COUNTS
+        # AS DONE").
+        now = dict(ex.manifest_units(args.repo))
+        now.update(ex.data_units(ex.dump_author(os.path.join(args.repo, ex.AUTHOR_REL))))
+        done = ex.load_done(args.repo)
+        for uid in applied:
+            if uid in now:
+                done[uid] = ex.en_key(now[uid][0])
+        ex.save_done(done, args.repo)
     print('%s %d row(s); refused %d' % ('would apply' if args.dry_run else 'applied',
                                          len(applied), len(refused)))
     for uid, why in refused:

@@ -1,10 +1,13 @@
-# PLAINWORDS P2c — brief for the sub-writers (one per group of screens)
+# PLAINWORDS — brief for a writer (one per group of screens)
+
+> Written for a lead that hands each group of screens to a separate writer and applies their specs itself.
+> A single builder can follow it too: write the spec, then apply it with `tools/apply_english.py`.
 
 You rewrite the ENGLISH help text of one group of Payobook screens in plain words. You do not edit any
 repository file: you write a JSON "spec" of new English, and the lead applies every spec, runs every gate
 across the whole and makes the commits. Worktree (read only for you):
-`/Users/adity/Documents/GitHub/gitlocal-worktrees/plainwords2`. Your output folder:
-`/private/tmp/claude-502/-Users-adity-Documents-GitHub-gitlocal/d53aec4a-cf8e-47c4-9d80-f526912cb449/scratchpad/p2c/specs/`.
+`<the repository checkout>`. Your output folder:
+`<a folder outside the repository>/specs/`.
 
 ## Hard rules
 - **Never edit, create or delete a file in the worktree or any repository.** No git command that writes
@@ -48,7 +51,7 @@ Read these first, they ARE the register: lessons **L1** and **L2** in
 ## Truth first (owner, binding)
 **Every sentence must describe what the screen really does.** Before writing a step / answer / field,
 read the code that draws it: the lesson step's `anchor` is a `data-coach="<anchor>"` attribute — find it
-with `grep -rn 'data-coach="<anchor>"' --include=*.xml --include=*.js /Users/adity/Documents/GitHub/gitlocal-worktrees/plainwords2/pb_*`
+with `grep -rn 'data-coach="<anchor>"' --include=*.xml --include=*.js <the repository checkout>/pb_*`
 (and `pb_learn/static/src/anchors.json` describes each anchor); the screen manifest
 `<module>/learn_manifest.py` lists its `templates`; read the JS / Python behind each button you name.
 Where you cannot establish what something does, write only what is certain and LIST it (notes file).
@@ -99,10 +102,10 @@ into an existing line of the same step / block.
 ## The spec format and the tool
 Get skeleton rows (id + today's English) for anything in your scope:
 ```
-cd /Users/adity/Documents/GitHub/gitlocal-worktrees/plainwords2
+cd <the repository checkout>
 python3 docs/handovers/plainwords/tools/apply_english.py --list data:lessons.L3. --list 'data:qa[whydiff]' \
     --list 'data:scenarios[sc_import]' --list data:screenCtx.import --list manifest:pb_import: \
-    > /private/tmp/claude-502/-Users-adity-Documents-GitHub-gitlocal/d53aec4a-cf8e-47c4-9d80-f526912cb449/scratchpad/p2c/specs/<GROUP>.json
+    > <a folder outside the repository>/specs/
 ```
 (note the trailing `.` in `data:lessons.L3.` so it does not also list L30–L39). Each row is
 `{"id": …, "old": "<English today>", "en": ""}`: put the new English in `en`; leave `en` empty to keep a

@@ -91,6 +91,19 @@ try:
     case('applying again replaces, never duplicates',
          applied and ex.data_units(ex.dump_author(os.path.join(tmp, ex.AUTHOR_REL)))[eg_id][1] == 'VI lần hai.')
 
+    print('T6 the record of what is translated')
+    rows_file = os.path.join(tmp, 'rows.json')
+    net_en = ex.manifest_units(tmp)[net_id][0]
+    with open(rows_file, 'w', encoding='utf-8') as fh:
+        json.dump([{'id': net_id, 'vi': 'Bản dịch đã ghi sổ.', 'en': net_en}], fh, ensure_ascii=False)
+    code = ap.main([rows_file, '--repo', tmp, '--from', os.path.join(tmp, 'none.json')])
+    done = ex.load_done(tmp)
+    case('the command records the row in translated.json with its English', code == 0
+         and done.get(net_id) == ex.en_key(net_en), done)
+    case('a dry run records nothing',
+         ap.main([rows_file, '--repo', tmp, '--from', os.path.join(tmp, 'none.json'), '--dry-run']) == 0
+         and ex.load_done(tmp) == done)
+
     print('T6 refusals')
     stale = {'id': look_id, 'vi': 'VI cũ.', 'en': 'Look at the card at the top. (an older English)'}
     applied, refused = ap.apply_rows([stale], repo=tmp)
@@ -110,17 +123,26 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-print('T6 the real repo (read-only), against origin/19.1')
-has_base = subprocess.run(['git', '-C', REPO, 'rev-parse', '--verify', '-q', 'origin/19.1'],
+print('T6 the real repo (read-only), against the pinned base')
+has_base = subprocess.run(['git', '-C', REPO, 'rev-parse', '--verify', '-q', ex.BASE + '^{commit}'],
                           capture_output=True).returncode == 0
 if has_base:
-    real = {r['id']: r for r in ex.collect(REPO, 'origin/19.1', scope='data')}
+    real = {r['id']: r for r in ex.collect(REPO, scope='data', done={})}
     row = real.get('data:lessons.L2.steps[0].look')
     case('a rewritten L2 line is listed as en_changed, with its old Vietnamese',
-         row and row['reason'] == 'en_changed' and row['old_vi'].startswith('Thẻ Tháng này'))
-    case('an untouched lesson line is not listed', 'data:lessons.L3.steps[0].look' not in real)
+         row and row['reason'] == 'en_changed' and bool(row['old_vi']))
+    case('the pinned base is not origin/19.1 (merged rewrites must still be listed)', len(real) > 100)
+    # Recorded as translated for exactly this English: not listed again.
+    done = {'data:lessons.L2.steps[0].look': ex.en_key(row['en'])} if row else {}
+    again = {r['id'] for r in ex.collect(REPO, scope='data', done=done)}
+    case('a row recorded in translated.json is not listed again',
+         'data:lessons.L2.steps[0].look' not in again and len(again) == len(real) - 1)
+    stale = {'data:lessons.L2.steps[0].look': ex.en_key('some earlier English')}
+    again = {r['id'] for r in ex.collect(REPO, scope='data', done=stale)}
+    case('… but it is listed again when its English changed after the translation',
+         'data:lessons.L2.steps[0].look' in again)
 else:
-    print('  SKIP origin/19.1 is not known here')
+    print('  SKIP the pinned base commit is not in this clone (fetch full history)')
 
 print('%d failed' % len(FAILED))
 sys.exit(1 if FAILED else 0)

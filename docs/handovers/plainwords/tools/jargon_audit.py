@@ -216,7 +216,11 @@ def main(argv=None):
     units = data_units(data)
     units.update(manifest_units(mans))
     if args.only:
-        units = {k: v for k, v in units.items() if any(k.startswith(p) for p in args.only)}
+        def under(k, p):
+            # A prefix ends at a path boundary: `data:lessons.L2` is lesson
+            # L2, never L20–L29; `manifest:pb_pay` is not `pb_payruns`.
+            return k == p or (k.startswith(p) and (k[len(p)] in '.[: (' or p[-1] in '.[:'))
+        units = {k: v for k, v in units.items() if any(under(k, p) for p in args.only)}
     rows = audit(units)
     bad = [r for r in rows if not r['explained']]
     by = {}
