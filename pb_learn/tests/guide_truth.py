@@ -56,6 +56,22 @@ def help_key_errors(f):
             for value in (f.get('values_when') or {}):
                 if value not in known:
                     out.append('values_when names "%s", which is not one of its values' % value)
+    # PLAINWORDS P1b — where the field shows: `labels` (more spellings of
+    # its label, each {en, vi}), `target` (a selector), `info` (a flag).
+    if 'labels' in f:
+        labels = f['labels']
+        if not isinstance(labels, (list, tuple)) or not labels:
+            out.append('labels must be a non-empty list of {en, vi}')
+        else:
+            for i, pair in enumerate(labels):
+                if not isinstance(pair, dict) or not all(
+                        isinstance(pair.get(lang), str) and pair.get(lang).strip()
+                        for lang in ('en', 'vi')):
+                    out.append('labels[%d] must be {en, vi} with both written' % i)
+    if 'target' in f and (not isinstance(f['target'], str) or not f['target'].strip()):
+        out.append('target must be a non-empty CSS selector string')
+    if 'info' in f and not isinstance(f['info'], bool):
+        out.append('info must be True or False')
     if 'fill' in f:
         fill = f['fill']
         if not isinstance(fill, str) or not fill.strip():

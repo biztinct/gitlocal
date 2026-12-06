@@ -429,6 +429,7 @@ class LearnGuide(models.AbstractModel):
                     'columns': [c for c in (text(col, 'en_US'), text(col, 'vi_VN')) if c],
                     'anchor': f.get('anchor') or '',
                     'if_changed': text(f.get('if_changed'), lang)}
+            card.update(self._place_keys(f))
             card.update(self._help_keys(f, lang))
             if f.get('derived'):
                 values_when = f.get('values_when') or {}
@@ -475,6 +476,31 @@ class LearnGuide(models.AbstractModel):
         # through, for a reader that wants to follow it.
         return [{'label': text(u.get('label'), lang), 'via': u.get('via') or ''}
                 for u in f.get('used_by') or ()]
+
+    @api.model
+    def _place_keys(self, f):
+        """PLAINWORDS P1b (S1) — where a field shows on its screen, beyond
+        its column's words: `labels` (other spellings the screen may use,
+        each `{en, vi}`; BOTH spellings travel whatever the person's language,
+        as `columns` do, because the screen may be drawn in either), `target`
+        (a CSS selector for the element that IS the field when no words
+        match) and `info: False` (mark the element itself, no (i) inside).
+        Absent when the manifest has none."""
+        out = {}
+        labels = []
+        for pair in f.get('labels') or ():
+            for lang in ('en_US', 'vi_VN'):
+                value = text(pair, lang) if isinstance(pair, dict) else ''
+                if value and value not in labels:
+                    labels.append(value)
+        if labels:
+            out['labels'] = labels
+        target = f.get('target')
+        if isinstance(target, str) and target.strip():
+            out['target'] = target.strip()
+        if f.get('info') is False:
+            out['info'] = False
+        return out
 
     @api.model
     def _help_keys(self, f, lang):

@@ -683,6 +683,8 @@ const I18N = {
     fhFilled: "Filled in: {v}",
     fhShowAll: "Show field help",
     fhHideAll: "Hide field help",
+    fhHint: "Labels with a dotted line have help. Point at one.",
+    fhGotIt: "Got it",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
        retired by PAYAI CALM P1.) -- */
@@ -1285,6 +1287,8 @@ const I18N = {
     fhFilled: "Đã điền: {v}",
     fhShowAll: "Hiện trợ giúp các trường",
     fhHideAll: "Ẩn trợ giúp các trường",
+    fhHint: "Nhãn nào có gạch chấm bên dưới là có trợ giúp. Hãy trỏ vào một nhãn.",
+    fhGotIt: "Đã hiểu",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
        retired by PAYAI CALM P1.) -- */

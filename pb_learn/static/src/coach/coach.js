@@ -673,17 +673,11 @@ export class CoachHost extends Component {
             }
             return;
         }
-        // PLAINWORDS P1 (S7) — "?" on a screen whose labels have help lights
-        // every one of them (and again puts the light out). Not while typing
-        // (a select counts), not with Ctrl / Cmd / Alt, and only with the
-        // Guide on — elsewhere "?" opens the helper as before.
-        const plainKey = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
-        if (ev.key === "?" && plainKey && !typing && ev.target.tagName !== "SELECT"
-                && this.guideOn && hasHelpOnPage()) {
-            ev.preventDefault();
-            toggleHelpAll();
-            this.menu.tick += 1;
-        } else if (ev.key === "?" && !typing && !this.state.open) {
+        // PLAINWORDS P1b (S3) — "?" opens PayAI on every screen again, as
+        // before P1 (owner-side default). "Show all help" lives only in
+        // PayAI's More menu; a one-time hint by the first dotted label tells
+        // people the labels have help (field_info.js `maybeHint`).
+        if (ev.key === "?" && !typing && !this.state.open) {
             ev.preventDefault();
             this.toggle();
         } else if (ev.key === "Escape" && this.state.open) {
@@ -2803,7 +2797,10 @@ export class CoachHost extends Component {
     }
 
     _startInfo() {
-        const fields = ((this.state.guide && this.state.guide.fields) || []).filter((f) => f.anchor);
+        // PLAINWORDS P1b — a field is found by its anchor (+ words) or by
+        // its own `target` selector.
+        const placed = (f) => !!(f.anchor || f.target);
+        const fields = ((this.state.guide && this.state.guide.fields) || []).filter(placed);
         if (!this.guideOn || !fields.length) {
             if (this._info) {
                 this._info.stop();
@@ -2815,11 +2812,12 @@ export class CoachHost extends Component {
         installFieldHelp();
         if (!this._info) {
             this._info = new InfoLayer(document,
-                () => ((this.state.guide && this.state.guide.fields) || []).filter((f) => f.anchor),
+                () => ((this.state.guide && this.state.guide.fields) || []).filter(placed),
                 (key, btn, how) => this._openFieldCard(key, btn, how),
                 // No hover card over a walkthrough's spotlight or a lesson
                 // in front (no pile-ups); the glossary card is checked there.
-                { blocked: () => !!(this.sc.state.active || this.lpFront) });
+                // `user`: the one-time hint is remembered per person.
+                { blocked: () => !!(this.sc.state.active || this.lpFront), user: user.userId });
         }
         // After the board has drawn: the anchor may still be loading.
         setTimeout(() => this._info && this.guideOn && this._info.start(), 0);
@@ -3850,7 +3848,7 @@ export class CoachHost extends Component {
         if (this.guideOn && hasHelpOnPage()) {
             const lit = helpAllOn();
             items.push(`<button type="button" role="menuitemcheckbox" aria-checked="${lit ? "true" : "false"}"
-                class="lrn-menuitem" data-act="c-helpall">${ic("help-circle")}<span>${esc(T(lit ? "fhHideAll" : "fhShowAll"))}</span><span class="lrn-kbd" aria-hidden="true">?</span></button>`);
+                class="lrn-menuitem" data-act="c-helpall">${ic("help-circle")}<span>${esc(T(lit ? "fhHideAll" : "fhShowAll"))}</span></button>`);
         }
         if (api && api.ttsSupported()) {
             const on = !!api.readAloudOn();

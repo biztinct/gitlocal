@@ -784,6 +784,10 @@
 @media (hover: none) {
     .lrn-fhl > .lrn-i { opacity: 1; }
 }
+/* PLAINWORDS P1b — a marked place with no (i) of its own (a small chip, a
+   box): the element itself carries the dotted line and the help cursor, and
+   shows a ring when the keyboard reaches it. */
+.lrn-fhl.lrn-fhl-bare:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
 // "Show all help" (the ? key, PayAI's More menu): a tinted pill behind every
 // label with help. A box-shadow, not padding: nothing on the page moves.
 body.lrn-help-all .lrn-fhl {
@@ -1131,15 +1135,41 @@ body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-conte
     transform: translateX(-50%);
     animation: lrn-fc-in .16s ease-out both;
 }
-// The "?" beside Show field help in PayAI's More menu.
-.lrn-kbd {
-    margin-left: auto;
-    padding: 0 5px;
+/* PLAINWORDS P1b (S3) — the one-time hint by the first dotted label: small,
+   quiet, white like the card, one line of words and "Got it". */
+.lrn-fh-hint {
+    position: fixed;
+    z-index: 1085;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 24px);
+    padding: 8px 8px 8px 12px;
     border: 1px solid #E4E1F2;
-    border-radius: 5px;
-    font-size: 11px;
+    border-radius: 12px;
+    background: #fff;
+    color: #3A3654;
+    font-size: 12.5px;
+    line-height: 1.4;
+    box-shadow: 0 10px 28px rgba(40, 30, 90, .12);
+    animation: lrn-fc-in .16s ease-out both;
+
+    > .lrn-ic { flex: none; width: 14px; height: 14px; color: #5A4BB0; }
+    > span { flex: 1 1 auto; }
+}
+.lrn-fh-hintok {
+    flex: none;
+    padding: 4px 10px;
+    border: 1px solid #CBC2EE;
+    border-radius: 8px;
+    background: #F6F4FD;
+    color: #43378A;
+    font-size: 12px;
     font-weight: 600;
-    color: #6B6787;
+    cursor: pointer;
+
+    &:hover { background: #EDEAF8; border-color: #5A4BB0; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
 }
 .lrn-fbthanks { font-size: 11px; font-weight: 650; color: #2E7D4F; }
 
@@ -1155,7 +1185,7 @@ body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-conte
 
 @media (prefers-reduced-motion: reduce) {
     .lrn-gcard, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip, .lrn-dplace { animation: none; }
-    .lrn-egline, .lrn-fh-toast, .lrn-fhl.lrn-fhl-pulse, .lrn-fieldcard.lrn-fc-docked.in { animation: none; }
+    .lrn-egline, .lrn-fh-toast, .lrn-fh-hint, .lrn-fhl.lrn-fhl-pulse, .lrn-fieldcard.lrn-fc-docked.in { animation: none; }
     .lrn-fhl { transition: none; }
     .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gpill, .lrn-big, .lrn-ochip, .lrn-gmore summary .lrn-ic { transition: none; }
     .lrn-big:hover { transform: none; }

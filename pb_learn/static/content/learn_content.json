@@ -457,9 +457,17 @@
       "en": "Filled in: {v}",
       "vi": "Đã điền: {v}"
     },
+    "fhGotIt": {
+      "en": "Got it",
+      "vi": "Đã hiểu"
+    },
     "fhHideAll": {
       "en": "Hide field help",
       "vi": "Ẩn trợ giúp các trường"
+    },
+    "fhHint": {
+      "en": "Labels with a dotted line have help. Point at one.",
+      "vi": "Nhãn nào có gạch chấm bên dưới là có trợ giúp. Hãy trỏ vào một nhãn."
     },
     "fhKeepOpen": {
       "en": "Keep open",
@@ -44628,5 +44636,5 @@
       }
     }
   ],
-  "version": "a82e45783de9"
+  "version": "ebe69cb93948"
 }

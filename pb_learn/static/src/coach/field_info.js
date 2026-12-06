@@ -33,7 +33,7 @@
    Keyboard: the (i) is a real <button>; focus returns to it on Escape. The
    card's tabs move with the arrow keys.
    ========================================================================== */
-import { T, ic, SP, reduced } from "../engine/runtime";
+import { T, ic, SP, esc, reduced } from "../engine/runtime";
 import { closeGlossary, glossaryOpen } from "../engine/glossary";
 import { fieldCardHTML, egLineHTML, fmt } from "./guide_panel";
 
@@ -49,6 +49,7 @@ export const DOCK_W = 360;
 /** Hover intent, in ms: rest to open, rest to switch, travel grace. */
 export const HOVER = { open: 320, switch: 80, grace: 320 };
 const DEBOUNCE_MS = 120;
+const now = () => (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now());
 const TOAST_MS = 2600;
 
 const QUOTE = String.fromCharCode(34);
@@ -77,42 +78,289 @@ export function headerText(el) {
     return norm(String((el && el.innerHTML) || "").replace(CONTROL_RE, " "));
 }
 
-/** The first header under `root` that reads exactly `column` (any of the
- *  given spellings — the English and the Vietnamese), or null. PLAINWORDS
- *  P1: when nothing inside matches, a heading written directly ABOVE the
- *  anchor (its previous sibling, e.g. "What should these values do?" over
- *  its choices) counts too. */
-export function findHeader(root, column) {
-    const wants = (Array.isArray(column) ? column : [column])
-        .map((c) => norm(c).toLowerCase()).filter(Boolean);
-    if (!root || !wants.length || !root.querySelectorAll) {
-        return null;
+/** At most this many places on one screen are marked for one field (one per
+ *  card or row: Pay runs draws 54 cards). */
+export const MAX_PER_FIELD = 60;
+
+/**
+ * PLAINWORDS P1b — a test for a header's words. `spellings` are the column in
+ * English and Vietnamese plus the manifest's `labels`; each is compared
+ * exactly (case aside). A spelling with `{n}` in it matches a number there,
+ * with whatever is written on it ("{n} payslips have no source data" reads
+ * "3 payslips have no source data"; "(gap {n})" reads "(gap ₫1,200,000)"):
+ * any short run of text holding at least one digit. Accepts a ready matcher.
+ */
+export function wordMatcher(spellings) {
+    if (typeof spellings === "function") {
+        return spellings;
     }
-    for (const el of Array.from(root.querySelectorAll(HEADER_SEL))) {
-        if (el.closest && el.closest(".lrn-coachhost, .lrn-fieldcard")) {
+    const exact = new Set();
+    const res = [];
+    for (const s of Array.isArray(spellings) ? spellings : [spellings]) {
+        const w = norm(s).toLowerCase();
+        if (!w) {
             continue;
         }
-        if (wants.includes(headerText(el).toLowerCase())) {
-            return el;
+        if (w.includes("{n}")) {
+            const body = w.split("{n}").map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^\\s]*?[0-9][^\\s]*?(?: ?[^\\s0-9a-z]{1,3})?");
+            res.push(new RegExp(`^${body}$`));
+        } else {
+            exact.add(w);
         }
     }
-    const above = root.previousElementSibling;
-    if (above && above.matches && above.matches("h2, h3, h4, label")
-            && wants.includes(headerText(above).toLowerCase())) {
-        return above;
+    const fn = (text) => {
+        const t = String(text || "").toLowerCase();
+        return !!t && (exact.has(t) || res.some((re) => re.test(t)));
+    };
+    fn.empty = !exact.size && !res.length;
+    // The first word of each spelling (its literal part): a label's element
+    // always holds a text node with this word, so only those are looked at.
+    fn.firsts = [];
+    for (const s of Array.isArray(spellings) ? spellings : [spellings]) {
+        const w = norm(s).toLowerCase().split("{n}").join(" ").trim().split(" ")[0];
+        if (w && !fn.firsts.includes(w)) {
+            fn.firsts.push(w);
+        }
     }
-    return null;
+    return fn;
 }
 
-function spellings(card) {
+/* A label's words are never longer than this (a whole sentence is not a
+   label); longer elements are not read at all. */
+const LONGEST = 240;
+const CONTROL_TAGS = new Set(["SELECT", "BUTTON", "TEXTAREA"]);
+const squash = (t) => String(t).replace(/’/g, "'").replace(/\s+/g, " ").trim();
+
+/* `headerText` without serialising HTML: the element's text nodes joined by
+   a space (a tag counts as a space there too), a box's or a button's words
+   left out. Same result, a fraction of the cost. */
+function wordsOf(el, raw) {
+    if (!el.firstElementChild) {
+        return squash(raw);
+    }
+    if (!el.childNodes) {
+        return headerText(el);
+    }
+    const parts = [];
+    const walk = (n) => {
+        for (const c of n.childNodes) {
+            if (c.nodeType === 3) {
+                parts.push(c.data);
+            } else if (c.nodeType === 1 && !CONTROL_TAGS.has(c.tagName) && c.tagName !== "svg") {
+                walk(c);
+            }
+        }
+    };
+    walk(el);
+    return squash(parts.join(" "));
+}
+
+/* The text nodes of one anchor (with their words in lower case), once per
+   run; null where the DOM has no TreeWalker (the node test's small DOM,
+   which takes the full scan below — same result). */
+const WORDS = Symbol("words");
+const TEXTS = Symbol("texts");
+function textNodes(root, cache) {
+    const doc = root.ownerDocument;
+    if (!doc || typeof doc.createTreeWalker !== "function" || typeof NodeFilter === "undefined") {
+        return null;
+    }
+    let per = cache && cache.get(TEXTS);
+    if (!per) {
+        per = new Map();
+        if (cache) {
+            cache.set(TEXTS, per);
+        }
+    }
+    if (per.has(root)) {
+        return per.get(root);
+    }
+    const out = [];
+    const own = ".lrn-coachhost, .lrn-fieldcard, .lrn-fh-hint";
+    if (!(root.closest && root.closest(own))) {
+        const mixed = !!root.querySelector(own);
+        const tw = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+            const d = n.data;
+            if (!d || !/\S/.test(d) || (mixed && n.parentElement && n.parentElement.closest(own))) {
+                continue;
+            }
+            out.push([n, d.toLowerCase().replace(/’/g, "'")]);
+        }
+    }
+    per.set(root, out);
+    return out;
+}
+
+/* The candidate headers of one anchor element with their words, worked out
+   once per injection run (several fields share an anchor; Pay runs has 54). */
+function candidates(root, cache) {
+    if (cache && cache.has(root)) {
+        return cache.get(root);
+    }
+    const out = [];
+    // Help's own surfaces are never a field's label: checked per element
+    // only when one of them is inside this anchor at all (closest() for
+    // every span of 54 cards is ~1 ms).
+    const own = ".lrn-coachhost, .lrn-fieldcard, .lrn-fh-hint";
+    if (root.closest && root.closest(own)) {
+        if (cache) {
+            cache.set(root, out);
+        }
+        return out;
+    }
+    const mixed = !!(root.querySelector && root.querySelector(own));
+    for (const el of Array.from(root.querySelectorAll(HEADER_SEL))) {
+        // Cheap first: no label is anywhere near this long, and the words
+        // of an element with no box or button inside are its textContent
+        // (reading innerHTML for every span of 54 cards cost ~8 ms).
+        const raw = el.textContent;
+        const known = typeof raw === "string";
+        if (known && (raw.length > LONGEST || !/\S/.test(raw))) {
+            continue;
+        }
+        if (mixed && el.closest && el.closest(own)) {
+            continue;
+        }
+        out.push([el, (known ? wordsOf(el, raw) : headerText(el)).toLowerCase()]);
+    }
+    if (cache) {
+        cache.set(root, out);
+    }
+    return out;
+}
+
+/**
+ * Every header under `root` whose words match (outermost only: a match inside
+ * another match is the same label). PLAINWORDS P1: when nothing inside
+ * matches, a heading written directly ABOVE the anchor (its previous sibling,
+ * e.g. "What should these values do?" over its choices) counts too.
+ */
+export function findHeaders(root, column, cache) {
+    const want = wordMatcher(column);
+    if (!root || want.empty || !root.querySelectorAll) {
+        return [];
+    }
+    let hits = [];
+    const texts = want.firsts && want.firsts.length ? textNodes(root, cache) : null;
+    if (texts) {
+        // Fast path (a real page): from each text node holding a spelling's
+        // first word, up through its header-like ancestors inside the anchor.
+        const seen = new Set();
+        const words = cache ? (cache.get(WORDS) || new Map()) : new Map();
+        if (cache) {
+            cache.set(WORDS, words);
+        }
+        for (const [node, low] of texts) {
+            if (!want.firsts.some((w) => low.includes(w))) {
+                continue;
+            }
+            for (let el = node.parentElement; el && el !== root; el = el.parentElement) {
+                if (seen.has(el)) {
+                    break;
+                }
+                seen.add(el);
+                if (!el.matches(HEADER_SEL)) {
+                    continue;
+                }
+                const raw = el.textContent || "";
+                if (raw.length > LONGEST) {
+                    break;
+                }
+                if (!words.has(el)) {
+                    words.set(el, wordsOf(el, raw).toLowerCase());
+                }
+                if (want(words.get(el))) {
+                    hits.push(el);
+                }
+            }
+        }
+        hits = hits.filter((h) => !hits.some((o) => o !== h && o.contains(h)));
+        hits.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+    } else {
+        for (const [el, text] of candidates(root, cache)) {
+            if (want(text) && !hits.some((h) => h.contains && h.contains(el))) {
+                hits.push(el);
+            }
+        }
+    }
+    if (!hits.length) {
+        const above = root.previousElementSibling;
+        const own = String(root.textContent || "");
+        if (above && above.matches && above.matches("h2, h3, h4, label")
+                && String(above.textContent || "").length <= LONGEST
+                && want(wordsOf(above, above.textContent || "").toLowerCase())) {
+            hits.push(above);
+        } else if (own.length <= LONGEST && root.matches && root.matches(`${HEADER_SEL}, button, a`)
+                && want(wordsOf(root, own).toLowerCase())) {
+            // PLAINWORDS P1b — the anchor IS the label (a button that reads
+            // "Contract"): it carries the words itself.
+            hits.push(root);
+        }
+    }
+    return hits;
+}
+
+/** The first header under `root` that reads exactly `column` (any of the
+ *  given spellings — the English and the Vietnamese), or null. */
+export function findHeader(root, column) {
+    return findHeaders(root, column)[0] || null;
+}
+
+/** Every spelling a field's label may have on screen: the column (EN, VI)
+ *  and the manifest's `labels` (PLAINWORDS P1b). */
+export function spellings(card) {
     const out = [card.column];
-    for (const c of card.columns || []) {
+    for (const c of [...(card.columns || []), ...(card.labels || [])]) {
         if (c && !out.includes(c)) {
             out.push(c);
         }
     }
     return out;
 }
+
+/**
+ * PLAINWORDS P1b — the elements a field's `target` selector names: inside
+ * each anchor element (the anchor itself counts when it matches), or across
+ * the whole page when the selector starts with `:root `. Help's own surfaces
+ * never count.
+ */
+export function targetEls(doc, anchors, target) {
+    const sel = String(target || "").trim();
+    if (!sel) {
+        return [];
+    }
+    const out = [];
+    const add = (el) => {
+        if (el && !out.includes(el) && !(el.closest && el.closest(".lrn-coachhost, .lrn-fieldcard, .lrn-fh-hint"))) {
+            out.push(el);
+        }
+    };
+    try {
+        if (sel.startsWith(":root ")) {
+            for (const el of Array.from(doc.querySelectorAll(sel.slice(6).trim()))) {
+                add(el);
+            }
+        } else {
+            for (const a of anchors) {
+                if (a.matches && a.matches(sel)) {
+                    add(a);
+                }
+                for (const el of Array.from(a.querySelectorAll(sel))) {
+                    add(el);
+                }
+            }
+        }
+    } catch {
+        return [];
+    }
+    return out;
+}
+
+/* A target that cannot hold an (i): a box, a picture. It is marked itself
+   (dotted, hoverable, focusable) and gets no (i) inside. */
+const NO_INFO_TAGS = ["INPUT", "SELECT", "TEXTAREA", "IMG", "HR", "BR", "SVG", "CANVAS", "IFRAME", "VIDEO"];
+const FOCUSABLE_TAGS = ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"];
 
 // ------------------------------------------------------------ the control
 /** What a header can label. A radiogroup / combobox / a button that opens a
@@ -297,6 +545,7 @@ export class HoverIntent {
         this._clear(this.openT);
         this.openT = null;
         this.pending = "";
+        this.pendingEl = null;
     }
 
     cancelClose() {
@@ -323,19 +572,23 @@ export class HoverIntent {
         }
         const key = h.getAttribute("data-lrn-fhl");
         const st = this.d.state();
-        if (st.open && st.key === key) {
+        // The open card's own place: stay. Another place of the same field
+        // (one per card on Pay runs): the card moves there, like a switch.
+        if (st.open && st.key === key && (!st.el || st.el === h)) {
             this.cancelClose();
             this.cancelOpen();
             return;
         }
-        if (this.pending === key || this.d.blocked()) {
+        if ((this.pending === key && this.pendingEl === h) || this.d.blocked()) {
             return;
         }
         this.cancelOpen();
         this.pending = key;
+        this.pendingEl = h;
         this.openT = this._set(() => {
             this.openT = null;
             this.pending = "";
+            this.pendingEl = null;
             if (!this.d.blocked()) {
                 this.cancelClose();
                 this.d.open(key, h);
@@ -355,7 +608,7 @@ export class HoverIntent {
         if (related && ((h && h.contains(related)) || (card && card.contains(related)))) {
             return;
         }
-        if (h && this.pending === h.getAttribute("data-lrn-fhl")) {
+        if (h && this.pending === h.getAttribute("data-lrn-fhl") && this.pendingEl === h) {
             this.cancelOpen();
         }
         const st = this.d.state();
@@ -386,75 +639,154 @@ export class HoverIntent {
  * press; the press never reaches the header (a sortable column must not sort).
  */
 export function injectInfo(doc, fields, onOpen) {
-    const out = { added: 0, present: 0, missing: [] };
+    const out = { added: 0, present: 0, missing: [], marked: 0 };
+    const cache = new Map();
     for (const card of fields || []) {
-        if (!card || !card.anchor || !card.key) {
+        if (!card || !card.key || !(card.anchor || card.target)) {
             continue;
         }
-        let header = null;
-        for (const anchor of Array.from(doc.querySelectorAll(`[data-coach="${card.anchor}"]`))) {
-            header = findHeader(anchor, spellings(card));
-            if (header) {
+        // PLAINWORDS P1b — every place the field shows (one per card or
+        // row), by its words first (the column, EN or VI, and `labels`),
+        // else by its `target` selector.
+        const anchors = card.anchor ? Array.from(doc.querySelectorAll(`[data-coach="${card.anchor}"]`)) : [];
+        const want = wordMatcher(spellings(card));
+        let headers = [];
+        for (const anchor of anchors) {
+            for (const h of findHeaders(anchor, want, cache)) {
+                if (!headers.includes(h)) {
+                    headers.push(h);
+                }
+            }
+            if (headers.length >= MAX_PER_FIELD) {
                 break;
             }
         }
-        if (!header) {
+        if (!headers.length && card.target) {
+            headers = targetEls(doc, anchors, card.target);
+        }
+        // An element another field already holds stays that field's.
+        headers = headers.filter((h) => {
+            const owner = h.getAttribute && h.getAttribute("data-lrn-fhl");
+            return !owner || owner === card.key;
+        }).slice(0, MAX_PER_FIELD);
+        if (!headers.length) {
             out.missing.push(card.key);
             continue;
         }
-        markHeader(header, card.key);
-        if (header.querySelector(`.lrn-i[data-learn-field="${card.key}"]`)) {
-            out.present += 1;
-            continue;
+        for (const header of headers) {
+            out.marked += 1;
+            if (layOne(doc, header, card, onOpen)) {
+                out.added += 1;
+            } else {
+                out.present += 1;
+            }
         }
-        // A label inside a clickable tile (a KPI button) cannot hold a second
-        // <button>: there the (i) is a span with the button role, reachable
-        // by Tab and pressed with Enter or Space.
-        const nested = !!(header.closest && header.closest("button, a, [role='button']"));
-        const btn = doc.createElement(nested ? "span" : "button");
-        if (nested) {
-            btn.setAttribute("role", "button");
-            btn.setAttribute("tabindex", "0");
-            btn.addEventListener("keydown", (ev) => {
-                if (ev.key === "Enter" || ev.key === " ") {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    onOpen(card.key, btn);
-                }
-            });
-        } else {
-            btn.type = "button";
-        }
-        btn.className = "lrn-i";
-        btn.setAttribute("data-learn-field", card.key);
-        const label = `${T("explainField")}${SP}${card.column}`;
-        btn.setAttribute("aria-label", label);
-        btn.setAttribute("title", label);
-        btn.innerHTML = ic("info");
-        const press = (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            onOpen(card.key, btn);
-        };
-        btn.addEventListener("click", press);
-        // A sortable header listens for the press on its own element; the
-        // button keeps the whole gesture to itself.
-        btn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
-        header.appendChild(btn);
-        out.added += 1;
-        // The box's value as the screen drew it ("Use the example" offers
-        // itself only while it is untouched).
-        noteDefault(controlFor(header));
     }
     return out;
+}
+
+/** Does this marked element carry no (i) of its own (a box, a picture, or a
+ *  field whose manifest says `info: False` — a small chip)? */
+function bareTarget(header, card) {
+    return card.info === false || NO_INFO_TAGS.includes(String(header.tagName || "").toUpperCase());
+}
+
+/* The button or link a marked place sits in (the keyboard stops there). */
+const HOST_SEL = "button, a[href], [role='button'], [role='tab']";
+function hostOf(el) {
+    const up = el && el.parentElement;
+    return up && up.closest ? up.closest(HOST_SEL) : null;
+}
+
+/* Mark one place and give it its (i) (once). True when something was added. */
+function layOne(doc, header, card, onOpen) {
+    markHeader(header, card.key);
+    if (bareTarget(header, card)) {
+        // Hover works on the element itself; a keyboard reaches it by Tab
+        // (focus opens the card, as a tooltip does).
+        const fresh = !header.classList.contains("lrn-fhl-bare");
+        header.classList.add("lrn-fhl-bare");
+        const tag = String(header.tagName || "").toUpperCase();
+        // Inside a button or a link, the keyboard already stops on that
+        // control; focusing it opens the card (handleFocusIn).
+        const host = hostOf(header);
+        if (!host && !FOCUSABLE_TAGS.includes(tag) && !header.hasAttribute("tabindex")) {
+            header.setAttribute("tabindex", "0");
+            header.setAttribute("data-lrn-fhl-tab", "1");
+        }
+        if (!header.hasAttribute("aria-label") && !header.hasAttribute("data-lrn-fhl-aria")
+                && !["INPUT", "SELECT", "TEXTAREA"].includes(tag)) {
+            header.setAttribute("data-lrn-fhl-aria", "1");
+            header.setAttribute("aria-description", `${T("explainField")}${SP}${card.column}`);
+        }
+        if (fresh) {
+            noteDefault(controlFor(header));
+        }
+        return fresh;
+    }
+    if (header.querySelector(`.lrn-i[data-learn-field="${card.key}"]`)) {
+        return false;
+    }
+    // A label inside a clickable tile (a KPI button) cannot hold a second
+    // <button>: there the (i) is a span with the button role, reachable
+    // by Tab and pressed with Enter or Space.
+    const nested = !!(header.closest && header.closest("button, a, [role='button']"));
+    const btn = doc.createElement(nested ? "span" : "button");
+    if (nested) {
+        btn.setAttribute("role", "button");
+        btn.setAttribute("tabindex", "0");
+        btn.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                ev.stopPropagation();
+                onOpen(card.key, btn);
+            }
+        });
+    } else {
+        btn.type = "button";
+    }
+    btn.className = "lrn-i";
+    btn.setAttribute("data-learn-field", card.key);
+    const label = `${T("explainField")}${SP}${card.column}`;
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+    btn.innerHTML = ic("info");
+    const press = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onOpen(card.key, btn);
+    };
+    btn.addEventListener("click", press);
+    // A sortable header listens for the press on its own element; the
+    // button keeps the whole gesture to itself.
+    btn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+    header.appendChild(btn);
+    // The box's value as the screen drew it ("Use the example" offers
+    // itself only while it is untouched).
+    noteDefault(controlFor(header));
+    return true;
 }
 
 function markHeader(header, key) {
     if (header.classList) {
         header.classList.add("lrn-fhl");
     }
-    if (header.setAttribute) {
+    if (header.setAttribute && header.getAttribute("data-lrn-fhl") !== key) {
         header.setAttribute("data-lrn-fhl", key);
+    }
+}
+
+/* Undo what marking added to an element. */
+function unmark(el) {
+    el.classList.remove("lrn-fhl", "lrn-fhl-on", "lrn-fhl-pulse", "lrn-fhl-bare");
+    el.removeAttribute("data-lrn-fhl");
+    if (el.getAttribute("data-lrn-fhl-tab")) {
+        el.removeAttribute("tabindex");
+        el.removeAttribute("data-lrn-fhl-tab");
+    }
+    if (el.getAttribute("data-lrn-fhl-aria")) {
+        el.removeAttribute("aria-description");
+        el.removeAttribute("data-lrn-fhl-aria");
     }
 }
 
@@ -467,16 +799,26 @@ export function removeInfo(doc, keep) {
     }
     for (const el of Array.from(doc.querySelectorAll(HL_SEL))) {
         if (!keep || !keep.includes(el.getAttribute("data-lrn-fhl"))) {
-            el.classList.remove("lrn-fhl", "lrn-fhl-on", "lrn-fhl-pulse");
-            el.removeAttribute("data-lrn-fhl");
+            unmark(el);
         }
     }
 }
 
-/** The marked header of a field on this page, or null. */
+/** The marked header of a field on this page, or null: the place the open
+ *  card belongs to when it is this field's (a field can show in many places),
+ *  else the first. */
 export function helpHeader(key, doc) {
     const d = doc || document;
+    if (key && key === cardKey && cardHeader && cardHeader.isConnected
+            && cardHeader.getAttribute && cardHeader.getAttribute("data-lrn-fhl") === key) {
+        return cardHeader;
+    }
     return key && d.querySelector ? d.querySelector(`.lrn-fhl[data-lrn-fhl="${key}"]`) : null;
+}
+
+/** The (i) of a marked place, or the place itself when it has none. */
+function pressTarget(header, key) {
+    return (header && header.querySelector(`.lrn-i[data-learn-field="${key}"]`)) || header || null;
 }
 
 /** Is there any field help on this page? (`?` and the menu item ask.) */
@@ -509,7 +851,12 @@ export class InfoLayer {
     run() {
         const fields = this.getFields() || [];
         removeInfo(this.doc, fields.map((f) => f.key));
+        const t0 = now();
         this.last = injectInfo(this.doc, fields, this.onOpen);
+        this.last.ms = now() - t0;
+        if (this.last.marked && layer === this) {
+            maybeHint();
+        }
         return this.last;
     }
 
@@ -523,10 +870,13 @@ export class InfoLayer {
         return (this.getFields() || []).filter((f) => helpHeader(f.key, this.doc));
     }
 
-    /** Open `key`'s card the way its (i) would (`via`: hover, focus, line). */
-    openKey(key, via) {
-        const header = helpHeader(key, this.doc);
-        const btn = header && header.querySelector(`.lrn-i[data-learn-field="${key}"]`);
+    /** Open `key`'s card the way its (i) would (`via`: hover, focus, line,
+     *  kbd). `at`: the marked place it was opened from (a field can show in
+     *  many places — the card goes by the one pointed at). */
+    openKey(key, via, at) {
+        const header = (at && at.isConnected !== false && at.getAttribute
+            && at.getAttribute("data-lrn-fhl") === key) ? at : helpHeader(key, this.doc);
+        const btn = pressTarget(header, key);
         if (btn) {
             this.onOpen(key, btn, { via });
         }
@@ -562,6 +912,7 @@ export class InfoLayer {
         }
         removeInfo(this.doc);
         if (layer === this) {
+            dismissHint(false);
             layer = null;
             hover.cancel();
             removeLine();
@@ -574,6 +925,8 @@ export class InfoLayer {
 // ---------------------------------------------------------------- the card
 let cardEl = null;
 let cardBtn = null;
+let cardHeader = null;
+let refocusing = null;
 let cardKey = "";
 let cardVia = "";
 let cardData = null;
@@ -602,7 +955,7 @@ export function fieldCardOpen() {
 
 /** The card's state, as the hover intent reads it. */
 export function cardState() {
-    return { open: fieldCardOpen(), key: cardKey, via: cardVia, pinned };
+    return { open: fieldCardOpen(), key: cardKey, via: cardVia, pinned, el: cardHeader };
 }
 
 /** Is the card kept open (pinned)? */
@@ -635,11 +988,16 @@ export function closeFieldCard(refocus) {
     const btn = cardBtn;
     const from = cardVia;
     cardBtn = null;
+    cardHeader = null;
     cardKey = "";
     cardVia = "";
     cardData = null;
     if (refocus && btn && btn.isConnected) {
+        // A marked place with no (i) opens its card on focus: this focus is
+        // the way back, not a new request.
+        refocusing = btn;
         btn.focus();
+        refocusing = null;
     }
     if (from === "line") {
         maybeDropLine();
@@ -663,6 +1021,27 @@ function payaiDocked() {
 function rectOf(el) {
     const r = el.getBoundingClientRect();
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+}
+
+/* A label's own box: the words (and its (i)), not the block it fills — a
+   full-width heading or line ("What stops approval") must not push the card
+   off as if the label were 1,200 px wide. */
+function labelRect(el) {
+    const box = rectOf(el);
+    try {
+        const doc = el.ownerDocument;
+        if (doc && doc.createRange && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(el.tagName)) {
+            const range = doc.createRange();
+            range.selectNodeContents(el);
+            const r = range.getBoundingClientRect();
+            if (r && r.width > 0 && r.height > 0) {
+                return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+            }
+        }
+    } catch {
+        // No range here: the element's box.
+    }
+    return box;
 }
 
 function unionRect(a, b) {
@@ -689,10 +1068,11 @@ function place() {
     const line = control && lineEl && lineEl.isConnected && lineEl.dataset.key === cardKey ? lineEl : null;
     const view = { w: window.innerWidth, h: window.innerHeight };
     // Width first: the height depends on it.
-    const at0 = placeCard({ anchor: rectOf(header), control: null, card: { h: 0 }, view, dock: dockWidth() });
+    const anchorRect = labelRect(header);
+    const at0 = placeCard({ anchor: anchorRect, control: null, card: { h: 0 }, view, dock: dockWidth() });
     cardEl.style.width = `${at0.width}px`;
     const at = placeCard({
-        anchor: rectOf(header),
+        anchor: anchorRect,
         control: control ? unionRect(rectOf(control), line ? rectOf(line) : null) : null,
         card: { h: cardEl.offsetHeight || 320 },
         view,
@@ -762,6 +1142,16 @@ export function openFieldCard(btn, card, opts = {}) {
     closeGlossary();
     const el = ensureCard();
     const via = opts.via || "click";
+    const at = closestOf(btn, HL_SEL);
+    if (fieldCardOpen() && cardKey === card.key && at && cardHeader && at !== cardHeader) {
+        // PLAINWORDS P1b — the same field in another place (another card on
+        // Pay runs): the open card moves there and stays open.
+        cardHeader = at;
+        cardBtn = btn;
+        cardVia = pinned ? cardVia : via;
+        draw();
+        return;
+    }
     if (fieldCardOpen() && cardKey === card.key) {
         if (via === "click" || via === "line") {
             if (cardVia === "hover" || cardVia === "focus") {
@@ -776,11 +1166,14 @@ export function openFieldCard(btn, card, opts = {}) {
         return;
     }
     const swap = fieldCardOpen();
+    // The first card a person opens: they found the help, the hint is done.
+    dismissHint(true);
     handler = opts.onAction || null;
     cardKey = card.key;
     cardData = card;
     cardOpts = { watch: !!opts.watch };
     cardBtn = btn;
+    cardHeader = at;
     // A pinned card keeps how it was opened (it is held open either way).
     cardVia = pinned && swap ? cardVia : via;
     el.hidden = false;
@@ -924,6 +1317,110 @@ export function toast(text) {
     toastT = setTimeout(() => toastEl && toastEl.remove(), TOAST_MS);
 }
 
+// ------------------------------------------- the one-time hint (P1b S3)
+/* The first time a person lands on a screen with field help, a small quiet
+   note by the first marked label says the dotted labels have help, with
+   "Got it". Never again after "Got it" or after the first card they open
+   (per person, in this browser; a blocked storage simply shows it again). */
+let hintEl = null;
+let hintAt = null;
+export const HINT_STORE = "pb_learn.fieldHelpHint";
+/* Never under the top bar. */
+const HINT_TOP_MIN = 56;
+
+function hintStoreKey() {
+    return `${HINT_STORE}.${(layer && layer.opts && layer.opts.user) || "0"}`;
+}
+
+/** Has this person seen the hint through (Got it, or a card opened)? */
+export function hintDone() {
+    try {
+        return window.localStorage.getItem(hintStoreKey()) === "1";
+    } catch {
+        return false;
+    }
+}
+
+/** The hint on the page, or null. */
+export function fieldHint() {
+    return hintEl && hintEl.isConnected ? hintEl : null;
+}
+
+function firstVisibleMark() {
+    const view = { w: window.innerWidth || 0, h: window.innerHeight || 0 };
+    for (const el of Array.from(document.querySelectorAll(HL_SEL))) {
+        const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if (r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < view.h) {
+            return el;
+        }
+    }
+    return null;
+}
+
+function placeHint() {
+    if (!fieldHint()) {
+        return;
+    }
+    if (!hintAt || !hintAt.isConnected) {
+        hintAt = firstVisibleMark();
+        if (!hintAt) {
+            return;
+        }
+    }
+    const r = hintAt.getBoundingClientRect();
+    const w = Math.min(320, (window.innerWidth || 360) - 2 * EDGE);
+    // Width first: the height (how many lines the words wrap to) follows it.
+    hintEl.style.width = `${w}px`;
+    const h = hintEl.offsetHeight || 64;
+    // Above the label first: below it sits the label's own box or value,
+    // which the hint must never cover (walk: it hid the scheme picker).
+    const above = r.top - h - 8;
+    const top = above >= HINT_TOP_MIN ? above : r.bottom + 8;
+    const left = Math.max(EDGE, Math.min(r.left, (window.innerWidth || 0) - w - EDGE));
+    hintEl.style.left = `${Math.round(left)}px`;
+    hintEl.style.top = `${Math.round(top)}px`;
+}
+
+/** Show the hint when it is due (the layer calls this after each run). */
+export function maybeHint() {
+    if (!layer || layer.blocked() || hintDone()) {
+        return null;
+    }
+    if (fieldHint()) {
+        placeHint();
+        return hintEl;
+    }
+    const at = firstVisibleMark();
+    if (!at) {
+        return null;
+    }
+    hintAt = at;
+    hintEl = document.createElement("div");
+    hintEl.className = "lrn-fh-hint";
+    hintEl.setAttribute("role", "status");
+    hintEl.innerHTML = `${ic("info")}<span>${esc(T("fhHint"))}</span>`
+        + `<button type="button" class="lrn-fh-hintok" data-fhhint="1">${esc(T("fhGotIt"))}</button>`;
+    document.body.appendChild(hintEl);
+    placeHint();
+    return hintEl;
+}
+
+/** Take the hint away; `remember`: never show it again for this person. */
+export function dismissHint(remember) {
+    if (remember && layer) {
+        try {
+            window.localStorage.setItem(hintStoreKey(), "1");
+        } catch {
+            // No storage (a private window): it may show again; harmless.
+        }
+    }
+    if (hintEl && hintEl.isConnected) {
+        hintEl.remove();
+    }
+    hintEl = null;
+    hintAt = null;
+}
+
 // ------------------------------------------------------- the line (S5)
 let lineEl = null;
 let lineControl = null;
@@ -1025,7 +1522,7 @@ function canHover() {
 }
 
 const hover = new HoverIntent({
-    open: (key) => layer && layer.openKey(key, "hover"),
+    open: (key, h) => layer && layer.openKey(key, "hover", h),
     close: () => closeFieldCard(false),
     state: () => cardState(),
     blocked: () => !layer || layer.blocked() || glossaryOpen(),
@@ -1049,12 +1546,28 @@ export function handleClick(ev) {
         selectTab(tab, false);
         return;
     }
+    if (t.closest && t.closest("[data-fhhint]")) {
+        ev.preventDefault();
+        dismissHint(true);
+        return;
+    }
     const eg = t.closest && t.closest("[data-fceg]");
     if (eg) {
         ev.preventDefault();
         if (layer) {
             layer.openKey(eg.getAttribute("data-fceg"), "line");
         }
+        return;
+    }
+    // PLAINWORDS P1b — a touch screen has no hover: a tap on a marked place
+    // with no (i) that does nothing of its own (a chip, a strip, a heading —
+    // not a button, a link or a box) opens its card. A tap on a button keeps
+    // doing the button's job; that field is in PayAI's field list.
+    const bare = !canHover() && layer && t.closest && t.closest(".lrn-fhl-bare[data-lrn-fhl]");
+    if (bare && !bare.matches(`${HOST_SEL}, input, select, textarea, label`) && !hostOf(bare)
+            && !(t !== bare && t.closest(`${HOST_SEL}, input, select, textarea`) && bare.contains(t.closest(`${HOST_SEL}, input, select, textarea`)))) {
+        ev.preventDefault();
+        layer.openKey(bare.getAttribute("data-lrn-fhl"), "click", bare);
         return;
     }
     if (!fieldCardOpen()) {
@@ -1182,6 +1695,14 @@ export function handleFocusIn(ev) {
     if (!layer || (t.closest && t.closest(".lrn-fieldcard, .lrn-egline, .lrn-coachhost"))) {
         return;
     }
+    // PLAINWORDS P1b — a marked place with no (i) (a chip, a box): reached
+    // by Tab, its card opens on keyboard focus, as a tooltip does.
+    const bare = t.classList && t.classList.contains("lrn-fhl-bare") && t.getAttribute("data-lrn-fhl") ? t
+        : (t.querySelector && t.matches && t.matches(HOST_SEL)
+           ? t.querySelector(".lrn-fhl-bare[data-lrn-fhl]") : null);
+    if (bare && refocusing !== t && keyboardFocus(t) && !layer.blocked()) {
+        layer.openKey(bare.getAttribute("data-lrn-fhl"), "kbd", bare);
+    }
     const header = headerForControl(t, layer.doc);
     if (!header) {
         if (egLine() && !(lineControl && lineControl.contains && lineControl.contains(t))) {
@@ -1203,9 +1724,31 @@ export function handleFocusIn(ev) {
     }
 }
 
-export function handleFocusOut() {
+export function handleFocusOut(ev) {
     // After the focus has landed (the related target is not always known).
     setTimeout(maybeDropLine, 0);
+    const from = ev && ev.target;
+    if (from && fieldCardOpen() && cardVia === "kbd" && !pinned
+            && (from === cardHeader || (from.contains && from.contains(cardHeader)))) {
+        setTimeout(() => {
+            const now = document.activeElement;
+            if (fieldCardOpen() && cardVia === "kbd" && !pinned && now !== cardHeader
+                    && !(now && hostOf(cardHeader) === now)
+                    && !(now && cardEl && cardEl.contains(now))) {
+                closeFieldCard(false);
+            }
+        }, 0);
+    }
+}
+
+/* Focus that came from the keyboard (a press of the mouse on a chip is the
+   chip's own business). */
+function keyboardFocus(el) {
+    try {
+        return el.matches(":focus-visible");
+    } catch {
+        return true;
+    }
 }
 
 /** The document listeners, once (the drawer calls it while the Guide is on,
@@ -1236,6 +1779,7 @@ function install() {
             closeFieldCard(false);
         }
     }, true);
+    window.addEventListener("scroll", () => placeHint(), { capture: true, passive: true });
     window.addEventListener("resize", () => {
         if (pinned) {
             syncHelpDock();
@@ -1265,6 +1809,8 @@ export function markFeedback(key, up) {
 export function _resetForTest() {
     cardEl = null;
     cardBtn = null;
+    cardHeader = null;
+    refocusing = null;
     cardKey = "";
     cardVia = "";
     cardData = null;
@@ -1275,5 +1821,7 @@ export function _resetForTest() {
     lineHover = false;
     layer = null;
     heldOver = null;
+    hintEl = null;
+    hintAt = null;
     hover.cancel();
 }
