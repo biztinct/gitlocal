@@ -49,7 +49,7 @@ def inventory():
                 joining_board = sum(f['key'] in {'soon', 'waiting', 'risk', 'pass', 'week', 'invited', 'filling', 'check', 'added'} for f in entry['fields'])
                 joining_panel = len(entry['fields']) - joining_board
             help_by_key[key] = (manifest.parent.name, len(entry["fields"]))
-    keys_by_tag = {}
+    keys_by_tag = {"pb_govt_reports": "govreports"}
     keys_by_place = {}
     keys_by_action = {}
     for screen in screens:
@@ -172,6 +172,12 @@ def render():
                       "|---|---|---|---|---:|"])
         for _, name, module, key, count in sorted(groups[group], key=lambda row: (row[1].casefold(), row[2])):
             help_status = f"{cards[key][1]} cards" if key in cards else "No manifest" if key else "Unverified"
+            if key == "results" and key in cards:
+                help_status = f"{cards[key][1]} cards in the grid and run picker"
+            if key == "govreports" and group == "Client action" and name == "Government Reports":
+                help_status = f"{cards[key][1]} cards · standalone board checked in both languages"
+            if key == "wftimeoff" and key in cards:
+                help_status = f"{cards[key][1]} cards for Apply for · other areas awaiting help"
             if group == "Priority screen":
                 help_status = "No dedicated cards at first audit · recheck on screen"
                 if name == PRIORITY["pb_employee_vault.Employee360Drawer"]:

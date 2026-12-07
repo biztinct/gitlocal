@@ -11042,10 +11042,11 @@ const SCREEN_CTX = {
   wftimeoff: {
     name: B("Time Off", "Nghỉ phép"),
     places: ["pb_workforce:timeoff"],
-    blurb: B("Time Off: leave waiting for a decision, and who is out today. Apply for files leave for someone who cannot.",
-             "Nghỉ phép: đơn nghỉ đang chờ quyết định, và ai nghỉ hôm nay. Đăng ký thay nộp đơn cho người không tự làm được."),
-    next: B("Decide the oldest request first; the pay run reads approved leave.",
-            "Hãy quyết định đơn cũ nhất trước; đợt lương đọc các ngày nghỉ đã duyệt."),
+    open: "pb_timeoff.action_pb_timeoff",
+    blurb: B("See who is away, read requests in the Approval queue and check how much leave each employee has left.",
+             "Bạn xem ai đang nghỉ, đọc các đơn trong Hàng chờ phê duyệt và kiểm tra số ngày phép còn lại của từng nhân viên."),
+    next: B("Choose Apply for to file a request for someone else. If the employee has already sent one, find the existing request and check its dates and status.",
+            "Bạn chọn Đăng ký thay để gửi đơn cho người khác. Nếu nhân viên đã gửi đơn, hãy tìm đơn hiện có để kiểm tra ngày nghỉ và trạng thái."),
     chips: ["approveot", "whatnext"],
   },
   wfovertime: {

@@ -118,3 +118,7 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 ## Time
 
 Hours grid is **Bảng giờ làm** on the Time tab. Timeline is **Dòng thời gian**. The weekly editing screen opens from **Edit weekly entries**.
+
+## Time Off
+
+Apply for is **Đăng ký thay**. The date range runs from **Từ** to **Đến**. **Gửi đơn nghỉ** files a new leave request. A request prepared from a returned one uses **Gửi duyệt**.

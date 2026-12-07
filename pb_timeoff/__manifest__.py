@@ -42,7 +42,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # A15, policy and line records only); four request checks follow the
     # policy's own numbers (max-request message, notice_from_days, maternity
     # length from the line, months lines in calendar days).
-    'version': '19.0.1.16.0',
+    'version': '19.0.1.16.1',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',

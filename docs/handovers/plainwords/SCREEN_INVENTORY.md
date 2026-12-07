@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 80 screens. 20 have field cards (212 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 21 have field cards (220 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -27,7 +27,6 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Adjust › Proration | — | proration | No manifest | — |
 | Adjust › Retro | — | retro | No manifest | — |
 | Adjust: back pay and part months | — | adjust | No manifest | — |
-| Results | pb_payrun_results | results | 9 cards in the grid and run picker | — |
 | After the run: results, payments, calendar, awards | — | afterrun | No manifest | — |
 | Approval Matrix | pb_approval_config | matrix | 5 cards | — |
 | Approval Matrix — route builder | — | matrix_builder | No manifest | — |
@@ -88,16 +87,18 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Probation | — | probation | No manifest | — |
 | Pulse | pb_dashboard | dashboard | 7 cards | — |
 | Records Desk | pb_records | records | 6 cards | — |
+| Results | pb_payrun_results | results | 9 cards in the grid and run picker | — |
 | Run | pb_payrun_wizard | runpayroll | 7 cards | — |
 | Runs | pb_payruns | payruns | 7 cards | — |
-| Salary structures, and when you need one | — | structures | No manifest | — |
+| Salary structures | — | structures | No manifest | — |
 | Schemes and currencies | — | schemes | No manifest | — |
 | Settings | pb_settings | hub_settings | No manifest | — |
+| Settings — First time | — | hub_settings_first | No manifest | — |
 | Statutory: insurance and tax | pb_statutory | statutory | 7 cards | — |
 | Talent | pb_talent_hub | hub_talent | No manifest | — |
 | The rest of People, Home and Talent | — | peoplemore | No manifest | — |
 | Time clocks | pb_clock | wfclocks | 5 cards | — |
-| Time Off | — | wftimeoff | No manifest | — |
+| Time Off | pb_timeoff | wftimeoff | 8 cards for Apply for · other areas awaiting help | — |
 | Time, time off and overtime | pb_time_hub | wftime | 6 cards | — |
 | Workforce | pb_mission | hub_workforce | No manifest | — |
 
@@ -191,22 +192,17 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | People · Updates | pb_updates | — | Unverified | — |
 | Settings · About Payobook | pb_settings | — | Unverified | — |
 | Settings · Access | pb_settings | — | Unverified | — |
-| Settings · Announcements | pb_settings | — | Unverified | — |
 | Settings · Approvals | pb_settings | — | Unverified | — |
 | Settings · Companies & Tenants | pb_settings | — | Unverified | — |
 | Settings · Company | pb_settings | — | Unverified | — |
 | Settings · Connect | pb_settings | — | Unverified | — |
 | Settings · Demo data | pb_settings | — | Unverified | — |
-| Settings · Documents | pb_settings | — | Unverified | — |
 | Settings · Formula Engine | pb_settings | — | Unverified | — |
 | Settings · Group | pb_settings | — | Unverified | — |
 | Settings · Guided setup | pb_settings | — | Unverified | — |
-| Settings · Hiring | pb_settings | — | Unverified | — |
 | Settings · HR | pb_settings | — | Unverified | — |
 | Settings · Navigation | pb_settings | — | Unverified | — |
 | Settings · Payroll | pb_settings | — | Unverified | — |
-| Settings · Salary Structures | pb_settings | — | Unverified | — |
-| Settings · Statutory | pb_settings | — | Unverified | — |
 | Settings · System | pb_settings | — | Unverified | — |
 | Settings · Vendors | pb_settings | — | Unverified | — |
 | Settings · Workflows | pb_settings | — | Unverified | — |
@@ -227,7 +223,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Workforce · Schedule | pb_mission | — | Unverified | — |
 | Workforce · Settings | pb_workforce_workspace | — | Unverified | — |
 | Workforce · Time | pb_mission | wftime | 6 cards | — |
-| Workforce · Time Off | pb_mission | wftimeoff | No manifest | — |
+| Workforce · Time Off | pb_mission | wftimeoff | 8 cards for Apply for · other areas awaiting help | — |
 | Workforce · Today | pb_mission | wftoday | No manifest | — |
 | Workforce · Workforce setup | pb_workforce_setup | — | Unverified | — |
 
@@ -364,7 +360,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Salary Structures | pb_structures | — | Unverified | 7 |
 | Same person? | pb_workseg | peoplemore | No manifest | 25 |
 | Schedule | pb_schedule | — | Unverified | 51 |
-| Settings | pb_settings | hub_settings | No manifest | 11 |
+| Settings | pb_settings | hub_settings | No manifest | 3 |
 | Shadow Parallel Run | pb_formula_studio | — | Unverified | 26 |
 | Shift patterns | pb_shift_patterns | — | Unverified | 72 |
 | Statutory | pb_statutory | statutory | 7 cards | 31 |
@@ -378,7 +374,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Theme Studio | biz_theme | — | Unverified | 46 |
 | Time | pb_time_hub | wftime | 6 cards | 2 |
 | Time clocks | pb_clock | wfclose | No manifest | — |
-| Time Off | pb_timeoff | wftimeoff | No manifest | 34 |
+| Time Off | pb_timeoff | wftimeoff | 8 cards for Apply for · other areas awaiting help | 34 |
 | Today | pb_today | wftoday | No manifest | 9 |
 | Training | pb_learn | — | Unverified | 1 |
 | Training | pb_training | hub_learning | No manifest | 100 |

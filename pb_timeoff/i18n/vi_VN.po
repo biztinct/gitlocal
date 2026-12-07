@@ -356,7 +356,7 @@ msgstr "Thời gian nghỉ — %s"
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "To"
-msgstr "Để"
+msgstr "Đến"
 
 #. module: pb_timeoff
 #. odoo-python
