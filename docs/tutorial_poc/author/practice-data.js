@@ -2103,7 +2103,8 @@ const PRACTICE = {
       { name: EMP.duc.name, kind: B("Late, no reason given", "Đi trễ, không có lý do"), day: B("Mon 27/07", "Th2 27/07") },
     ],
     handoff: [[B("Regular hours", "Giờ thông thường"), "1,824 h"], [B("Overtime", "Tăng ca"), "46 h"],
-              [B("Bonus hours", "Giờ thưởng"), "12 h"]],
+              [B("Bonus hours", "Giờ thưởng"), "12 h"],
+              [B("Est. gross", "Tổng thu nhập ước tính"), "94,100,000 ₫"]],
   },
 
   /* ----------------------------------------------- Settings › Access & delegation

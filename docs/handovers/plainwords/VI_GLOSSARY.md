@@ -126,3 +126,7 @@ Apply for is **Đăng ký thay**. The date range runs from **Từ** to **Đến*
 ## Overtime
 
 On the board, **chờ duyệt** counts requests and **gần hoặc vượt mức trần** counts people. The button **Giờ Thưởng** opens the review of hours above the limit. **Số giờ vượt giới hạn tối thiểu** filters individual requests by hours. **Tổng số giờ vượt giới hạn** adds those hours across the requests included in the review.
+
+## Workforce, Close
+
+**Chốt kỳ** is Close. **Chuyển giao tiền lương** contains the hours and **Tổng thu nhập ước tính**, the pay estimate. **Khóa tuần và gửi vào bảng lương** locks dates for the current company. **Phê duyệt nguyên trạng** records the review of a flag when the recorded hours are right.

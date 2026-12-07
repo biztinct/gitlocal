@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 22 have field cards (230 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 23 have field cards (236 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -32,7 +32,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Approval Matrix — route builder | — | matrix_builder | No manifest | — |
 | Bank checks, young workers, audit | — | compliancemore | No manifest | — |
 | Build your own report | — | reportbuilder | No manifest | — |
-| Close the week | — | wfclose | No manifest | — |
+| Close the week | pb_mission | wfclose | 6 handoff and lock cards · flags table awaiting help | — |
 | Compliance | pb_compliance_hub | hub_compliance | No manifest | — |
 | Component treatment | pb_formula_studio | treatment | 6 cards | — |
 | Contract | — | contracts | No manifest | — |
@@ -214,7 +214,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Workforce · Access | pb_workforce_workspace | — | Unverified | — |
 | Workforce · Approvals | pb_mission | — | Unverified | — |
 | Workforce · ceilings | pb_workforce_workspace | — | Unverified | — |
-| Workforce · Close | pb_mission | wfclose | No manifest | — |
+| Workforce · Close | pb_mission | wfclose | 6 handoff and lock cards · flags table awaiting help | — |
 | Workforce · Field | pb_driver_checkin | — | Unverified | — |
 | Workforce · Holidays | pb_timeoff | — | Unverified | — |
 | Workforce · Insights | pb_mission | — | Unverified | — |
@@ -373,7 +373,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | The recognition wall | pb_rnr | peoplemore | No manifest | 19 |
 | Theme Studio | biz_theme | — | Unverified | 46 |
 | Time | pb_time_hub | wftime | 6 cards | 2 |
-| Time clocks | pb_clock | wfclose | No manifest | — |
+| Time clocks | pb_clock | wfclose | 6 handoff and lock cards · flags table awaiting help | — |
 | Time Off | pb_timeoff | wftimeoff | 8 cards for Apply for · other areas awaiting help | 34 |
 | Today | pb_today | wftoday | No manifest | 9 |
 | Training | pb_learn | — | Unverified | 1 |
@@ -385,7 +385,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Weekly Entry | pb_hr_workforce | wftime | 6 cards | 5 |
 | Where the numbers come from | pb_source_atlas | — | Unverified | 29 |
 | Workflow Studio | pb_lifecycle | — | Unverified | — |
-| Workforce | pb_mission | wfclose | No manifest | 4 |
+| Workforce | pb_mission | wfclose | 6 handoff and lock cards · flags table awaiting help | 4 |
 | Workforce Analytics | pb_demo | — | Unverified | 10 |
 | Workforce Insights | pb_workforce_insights | — | Unverified | 19 |
 | Workforce Planning Dashboard | pb_hr_workforce_planning | — | Unverified | 61 |
