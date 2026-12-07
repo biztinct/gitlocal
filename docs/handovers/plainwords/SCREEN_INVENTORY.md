@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 26 have field cards (276 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 26 have field cards (278 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -97,7 +97,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Statutory: insurance and tax | pb_statutory | statutory | 7 cards | — |
 | Talent | pb_talent_hub | hub_talent | No manifest | — |
 | The rest of People, Home and Talent | — | peoplemore | No manifest | — |
-| Time clocks | pb_clock | wfclocks | 5 cards | — |
+| Time clocks | pb_clock | wfclocks | 7 cards for alerts, unmatched numbers, held punches, missing check-outs, machines, recent punches and settings · individual controls awaiting help | — |
 | Time Off | pb_timeoff | wftimeoff | 8 cards for Apply for · other areas awaiting help | — |
 | Time, time off and overtime | pb_time_hub | wftime | 6 cards | — |
 | Workforce | pb_mission | hub_workforce | No manifest | — |

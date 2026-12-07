@@ -20648,8 +20648,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Checked every 15 minutes; each line clears by itself once the problem is gone. A manager can mute a line for a week.",
-            "vi": "Được kiểm tra mỗi 15 phút; mỗi dòng tự biến mất khi vấn đề không còn. Quản lý có thể tắt một dòng trong một tuần."
+            "en": "An attendance manager can hide an alert for seven days. Hiding it gives you a quieter list while the underlying problem still needs checking. The line clears when a later check finds the problem has gone.",
+            "vi": "Quản lý chấm công có thể ẩn một cảnh báo trong bảy ngày. Khi cảnh báo bị ẩn, danh sách gọn hơn nhưng vấn đề vẫn cần được kiểm tra. Dòng cảnh báo sẽ biến mất sau khi hệ thống kiểm tra lại và thấy vấn đề đã hết."
           },
           "anchor": "wf-clocks-attn",
           "body": "",
@@ -45362,5 +45362,5 @@
       }
     }
   ],
-  "version": "ab80efcecee1"
+  "version": "1d2debf5059a"
 }

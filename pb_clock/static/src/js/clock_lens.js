@@ -104,7 +104,15 @@ export class ClockLens extends Component {
         onMounted(() => {
             // CLOCK-3: tell Learn's helper this is Time › Time clocks (the
             // inner tab of the Time lens of Mission Control)
-            if (this.props.embedded) { setPlaceSub("pb_workforce", "time", "clocks"); }
+            if (this.props.embedded) {
+                // The Workforce shell takes ownership after its children mount.
+                // Publish after that mount so a direct link keeps the clocks tab.
+                queueMicrotask(() => {
+                    if (this.rootRef.el?.isConnected) {
+                        setPlaceSub("pb_workforce", "time", "clocks");
+                    }
+                });
+            }
             this._poll = setInterval(() => {
                 this.state.tick += 1;
                 if (!document.hidden) { this.load({ silent: true }); }

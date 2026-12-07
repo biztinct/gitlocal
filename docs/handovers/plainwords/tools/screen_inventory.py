@@ -188,6 +188,8 @@ def render():
                 help_status = f"{cards[key][1]} handoff and lock cards · flags table awaiting help"
             if key == "wfovertime" and key in cards:
                 help_status = f"{cards[key][1]} cards across the board and Bonus Hours review"
+            if key == "wfclocks" and key in cards:
+                help_status = f"{cards[key][1]} cards for alerts, unmatched numbers, held punches, missing check-outs, machines, recent punches and settings · individual controls awaiting help"
             if key == "wftimeoff" and key in cards:
                 help_status = f"{cards[key][1]} cards for Apply for · other areas awaiting help"
             if group == "Priority screen":

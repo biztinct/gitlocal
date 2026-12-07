@@ -50,16 +50,10 @@ MANIFESTS = {
         ],
         'fields': [
             _f('attention', "Attention", "Cần chú ý", _ALERT + ':_items',
-               {'en': "One plain sentence per problem, with the door that fixes it: "
-                      "a machine that has not called in, a clock that is off, a day "
-                      "missing a check-out. Grey when nothing needs attention.",
-                'vi': "Mỗi vấn đề một câu, kèm nút mở đúng chỗ cần sửa: một máy chưa "
-                      "liên lạc, đồng hồ máy bị lệch, một ngày thiếu giờ ra. Màu xám "
-                      "khi không có gì cần chú ý."},
-               {'en': "Checked every 15 minutes; each line clears by itself once the "
-                      "problem is gone. A manager can mute a line for a week.",
-                'vi': "Được kiểm tra mỗi 15 phút; mỗi dòng tự biến mất khi vấn đề "
-                      "không còn. Quản lý có thể tắt một dòng trong một tuần."},
+               {'en': 'The attendance checks run every fifteen minutes. This list brings together the open alerts for the companies you can view. Open the line for the machine or day you want to check.',
+                'vi': 'Hệ thống kiểm tra chấm công mười lăm phút một lần. Danh sách tập hợp những cảnh báo đang mở tại các công ty bạn được xem. Bạn mở dòng của máy hoặc ngày cần kiểm tra.'},
+               {'en': 'An attendance manager can hide an alert for seven days. Hiding it gives you a quieter list while the underlying problem still needs checking. The line clears when a later check finds the problem has gone.',
+                'vi': 'Quản lý chấm công có thể ẩn một cảnh báo trong bảy ngày. Khi cảnh báo bị ẩn, danh sách gọn hơn nhưng vấn đề vẫn cần được kiểm tra. Dòng cảnh báo sẽ biến mất sau khi hệ thống kiểm tra lại và thấy vấn đề đã hết.'},
                anchor='wf-clocks-attn',
                # PLAINWORDS P2a — plain help (tone B).
                plain={
@@ -111,36 +105,35 @@ MANIFESTS = {
                }),
             _f('unknown', "Numbers that match nobody", "Mã chưa khớp với ai",
                _PY + ':_unknown',
-               {'en': "Numbers a machine sent that no person has as clock number, "
-                      "badge ID or ID number, with how many punches each one has.",
-                'vi': "Các số máy gửi về mà không ai có làm mã chấm công, mã thẻ hay "
-                      "số giấy tờ, kèm số lượt chấm của mỗi số."},
-               {'en': "Assigning a number to a person pairs everything it punched.",
-                'vi': "Gán một số cho một người sẽ ghép mọi lượt chấm của số đó."},
+               {'en': 'The list groups unmatched punches by the number sent by the machine. One number can have several punches. The dates show when the machine first and last sent a punch that is still unmatched.',
+                'vi': 'Danh sách nhóm các lượt chấm chưa khớp theo mã mà máy gửi. Một mã có thể có nhiều lượt chấm. Các ngày cho biết lần đầu và lần cuối máy gửi lượt chấm đến nay vẫn chưa khớp của mã đó.'},
+               {'en': 'Check the number against the employee’s record before assigning it. Assigning it links the unmatched punches for that number in the employee’s company and tries to put them into attendance days.',
+                'vi': 'Trước khi gán mã, bạn đối chiếu mã đó với hồ sơ nhân viên. Khi gán, hệ thống liên kết các lượt chấm chưa khớp của mã đó trong công ty của nhân viên rồi thử ghép chúng thành các ngày công.'},
                # PLAINWORDS P2a — plain help (tone B).
-               plain={
-                   'en': "Each person who uses a time clock has a number on the machine, for example "
-                         "1043. When they punch (tap the machine), it sends only that number and the "
-                         "time. The system then looks for the person who has that number as the clock "
-                         "number, badge ID or ID number on their employee record.\n\nThis table lists "
-                         "the numbers it could not match to anyone. For each number you see when it "
-                         "was first and last seen, and how many punches it has. The punches are not "
-                         "lost. They wait, and they become work days as soon as you match the number "
-                         "to a person.\n\nSometimes the system suggests a person in the Suggested "
-                         "column, for example when the numbers differ only by zeros at the front, "
-                         "such as 0042 and 42. Press the name to accept it. Match by employee codes "
-                         "matches every number that equals one person's badge ID or ID number.",
-                   'vi': "Mỗi người dùng máy chấm công có một mã số trên máy, ví dụ 1043. Khi họ "
-                         "chấm công (quẹt máy), máy chỉ gửi mã số đó và thời gian. Hệ thống sau đó tìm "
-                         "người có mã đó làm mã chấm công, mã thẻ hoặc số giấy tờ trong hồ sơ nhân "
-                         "viên.\n\nBảng này liệt kê những mã hệ thống không khớp được với ai. Với mỗi "
-                         "mã, bạn thấy lần đầu và lần cuối nó xuất hiện, và nó có bao nhiêu lượt "
-                         "chấm. Các lượt chấm không bị mất. Chúng nằm chờ, và trở thành ngày công "
-                         "ngay khi bạn gán mã cho một người.\n\nĐôi khi hệ thống gợi ý một người ở cột "
-                         "Gợi ý, ví dụ khi hai mã chỉ khác nhau ở các số 0 phía trước, như 0042 và "
-                         "42. Bấm vào tên để chấp nhận. Nút Khớp theo mã nhân viên sẽ khớp mọi mã "
-                         "trùng với mã thẻ hoặc số giấy tờ của đúng một người.",
-               },
+               plain={'en': 'Each time someone taps the machine, it sends a number and a time. The system tries to '
+                            'find the employee who uses that number as their clock number, badge number or employee '
+                            'identifier. This list shows numbers that still have punches without a matching employee.\n'
+                            '\n'
+                            'For each number, read when it was first and last seen and how many unmatched punches it '
+                            'has. Check the employee before accepting a suggested name. Leading zeros can make two '
+                            'numbers look different, and similar numbers can belong to different people.\n'
+                            '\n'
+                            'Match by employee codes checks numbers against the employee records. A number with more '
+                            'than one possible owner needs someone to identify the right person. After a match, check '
+                            'the resulting attendance. A punch may still be held if someone has already decided the '
+                            'hours for that day.',
+                      'vi': 'Mỗi khi một người chấm công, máy gửi mã và thời gian. Hệ thống tìm nhân viên dùng mã đó '
+                            'làm mã chấm công, mã thẻ hoặc mã định danh nhân viên. Danh sách này hiển thị những mã còn '
+                            'lượt chấm chưa tìm được nhân viên tương ứng.\n'
+                            '\n'
+                            'Với mỗi mã, bạn xem lần đầu và lần cuối máy gửi mã cùng số lượt chấm còn chưa khớp. Hãy '
+                            'kiểm tra đúng nhân viên trước khi chấp nhận tên gợi ý. Các số không ở đầu có thể làm hai '
+                            'mã trông khác nhau, còn hai mã giống nhau có thể liên quan đến hai người khác nhau.\n'
+                            '\n'
+                            'Chức năng ghép theo mã nhân viên đối chiếu mã trên máy với hồ sơ nhân viên. Nếu một mã có '
+                            'thể thuộc về nhiều người, cần có người xác định đúng nhân viên. Sau khi ghép, bạn xem lại '
+                            'kết quả chấm công. Một lượt chấm vẫn có thể bị giữ nếu giờ làm ngày đó đã được quyết '
+                            'định.'},
                example={
                    'en': "Chi starts at Payobook Logistics on Monday 7 December 2026. She is set up "
                          "on the warehouse machine as number 1043, but nobody types 1043 on her "
@@ -168,35 +161,27 @@ MANIFESTS = {
                          "của họ trước.",
                }),
             _f('held', "Punches on hold", "Lượt chấm công tạm giữ", _PY + ':_held',
-               {'en': "Punches that were not applied because a person already decided "
-                      "about that day: it is closed, under approval, corrected or "
-                      "typed in by hand.",
-                'vi': "Các lượt chấm chưa được áp dụng vì đã có người quyết định về "
-                      "ngày đó: ngày đã chốt, đang chờ duyệt, đã chỉnh sửa hoặc được "
-                      "nhập tay."},
-               {'en': "Fix this day opens a correction; nothing is changed until it "
-                      "is approved.",
-                'vi': "Sửa ngày này mở một đề nghị chỉnh sửa; không có gì thay đổi "
-                      "cho tới khi được duyệt."},
+               {'en': 'The list groups held punches by employee, work day and reason. A row can cover several punches. The heading counts the groups returned, up to 200, across the companies you can see.',
+                'vi': 'Danh sách nhóm các lượt chấm bị giữ theo nhân viên, ngày làm việc và lý do. Một dòng có thể gồm nhiều lượt chấm. Số ở đầu mục đếm các nhóm được hiển thị, tối đa 200 nhóm trong các công ty bạn được xem.'},
+               {'en': 'Read the reason beside the day before opening Fix this day. That action starts a correction for the employee and date. Enter the actual hours and check the draft before sending it for approval.',
+                'vi': 'Bạn đọc lý do bên cạnh ngày công trước khi mở mục sửa ngày đó. Thao tác này bắt đầu yêu cầu điều chỉnh cho đúng nhân viên và ngày. Bạn điền giờ thực tế rồi kiểm tra bản nháp trước khi gửi duyệt.'},
                # PLAINWORDS P2a — plain help (tone B).
-               plain={
-                   'en': "Normally punches turn into work days by themselves. The first punch of the "
-                         "day is the start, and the last punch is the end. But sometimes a person has "
-                         "already made a decision about that day. Then the system does not change the "
-                         "day. It keeps the new punches on hold instead.\n\nThis happens when the day "
-                         "is already closed, when its week has been approved or is waiting for "
-                         "approval, when a correction exists for that day, or when someone typed the "
-                         "hours in by hand. A correction is a request to change a day's hours. The Why "
-                         "column tells you which reason it is.",
-                   'vi': "Thông thường, lượt chấm tự trở thành ngày công. Lượt chấm đầu tiên trong "
-                         "ngày là giờ bắt đầu, lượt cuối cùng là giờ kết thúc. Nhưng đôi khi đã có "
-                         "người quyết định về ngày đó rồi. Khi đó hệ thống không thay đổi ngày ấy, mà "
-                         "tạm giữ các lượt chấm mới lại.\n\nViệc này xảy ra khi ngày đó đã chốt, khi "
-                         "tuần của nó đã được duyệt hoặc đang chờ duyệt, khi ngày đó đã có yêu cầu "
-                         "điều chỉnh, hoặc khi có người đã nhập tay giờ làm. Yêu cầu điều chỉnh là "
-                         "một đề nghị thay đổi giờ làm của một ngày. Cột Lý do cho bạn biết là lý do "
-                         "nào.",
-               },
+               plain={'en': 'A punch is a tap recorded by the attendance machine. When the system can safely use the '
+                            'taps, it pairs them into attendance days using the company’s clock settings. If a day is '
+                            'closed, corrected, entered by hand or already in the approval process, new punches can be '
+                            'held for someone to check.\n'
+                            '\n'
+                            'Read the employee, date, reason and number of punches on the row. If the recorded hours '
+                            'need changing, Fix this day starts a draft correction. Confirm the times with the '
+                            'employee, enter the correct hours and check the draft before sending it for approval.',
+                      'vi': 'Lượt chấm là một lần máy ghi nhận nhân viên chấm công. Khi có thể sử dụng các lượt chấm, '
+                            'hệ thống ghép chúng thành ngày công theo thiết lập chấm công của công ty. Nếu ngày đó đã '
+                            'chốt, đã được điều chỉnh, được nhập tay hoặc đã vào quy trình duyệt, lượt chấm mới có thể '
+                            'bị giữ lại để kiểm tra.\n'
+                            '\n'
+                            'Bạn xem tên nhân viên, ngày, lý do và số lượt chấm trên dòng. Nếu cần sửa giờ đã ghi, '
+                            'thao tác sửa ngày đó sẽ tạo bản nháp yêu cầu điều chỉnh. Bạn xác nhận thời gian với nhân '
+                            'viên, điền đúng giờ rồi kiểm tra bản nháp trước khi gửi duyệt.'},
                example={
                    'en': "Bình's hours for Tuesday 8 December 2026 were typed in by hand as 08:00 to "
                          "17:00. Later the machine sends Bình's punches for that day, 07:58 and 17:30. "
@@ -220,12 +205,10 @@ MANIFESTS = {
                }),
             _f('missing', "Days missing a check-out", "Ngày thiếu giờ ra",
                _PY + ':_missing_checkout',
-               {'en': "Someone punched in and not again until a later day. That day "
-                      "was closed at its check-in, 0 hours, so the later days count.",
-                'vi': "Một người chấm vào rồi không chấm lại cho tới một ngày sau. Ngày "
-                      "đó được đóng tại giờ vào, 0 giờ, để các ngày sau được tính."},
-               {'en': "Fix it with a correction before the week is closed.",
-                'vi': "Hãy sửa bằng một đề nghị chỉnh sửa trước khi chốt tuần."},
+               {'en': 'The list reads attendance days the clock closed at the original check-in time when it had no check-out. The total covers all matching records, and the list shows up to 200 of the newest.',
+                'vi': 'Danh sách lấy các ngày công mà hệ thống đã đóng ngay tại giờ chấm vào vì thiếu giờ ra. Tổng số tính tất cả bản ghi phù hợp, còn danh sách hiển thị tối đa 200 bản ghi mới nhất.'},
+               {'en': 'Confirm the employee’s actual finish time before asking for a correction. Check whether a correction is already on file for that person and date before starting another.',
+                'vi': 'Trước khi đề nghị điều chỉnh, bạn xác nhận giờ nhân viên thực sự kết thúc công việc. Kiểm tra xem người đó đã có yêu cầu điều chỉnh cho ngày đó hay chưa rồi mới lập yêu cầu mới.'},
                # PLAINWORDS P2a — plain help (tone B).
                plain={
                    'en': "A check-out is the punch a person makes when they leave work. This list "
@@ -264,14 +247,10 @@ MANIFESTS = {
                          "chốt tuần. Dòng nào hiện Đã gửi điều chỉnh là đã đang được xử lý.",
                }),
             _f('machines', "Machines", "Các máy", _PY + ':_devices',
-               {'en': "One card per machine: connected or silent since when, punches "
-                      "today, whether its clock is right, and history still arriving.",
-                'vi': "Mỗi máy một thẻ: đang kết nối hay im lặng từ lúc nào, lượt chấm "
-                      "hôm nay, đồng hồ máy có đúng không, và dữ liệu cũ còn đang gửi về."},
-               {'en': "A manager can resend a machine's punches or ignore a machine "
-                      "from its card.",
-                'vi': "Quản lý có thể yêu cầu máy gửi lại lượt chấm hoặc bỏ qua một máy "
-                      "từ thẻ của nó."},
+               {'en': 'The list reads the machines recorded in the companies you can see. Each machine’s count for today uses its own local day. An upload appears as a machine in this list once it holds a punch.',
+                'vi': 'Danh sách lấy các máy đã ghi nhận tại những công ty bạn được xem. Số lượt hôm nay của mỗi máy tính theo ngày tại địa phương của máy đó. Mục nhập từ tệp xuất hiện trong danh sách máy sau khi có lượt chấm.'},
+               {'en': 'Choose a machine to check its details and the punches it sent. A new or blocked terminal can appear in a separate section, so check there before deciding a machine is missing.',
+                'vi': 'Bạn chọn máy để xem thông tin và các lượt chấm nó đã gửi. Máy mới hoặc máy bị chặn có thể nằm ở mục riêng. Bạn kiểm tra mục đó trước khi kết luận thiếu máy.'},
                anchor='wf-clocks-machines',
                # PLAINWORDS P2a — plain help (tone B).
                plain={
@@ -316,6 +295,62 @@ MANIFESTS = {
                          "chấm đã có ở đây chỉ được giữ một lần, nên không có gì bị tính hai lần. Bỏ "
                          "qua máy này sẽ ngừng nhận lượt chấm của máy đó.",
                }),
+            {'key': 'recent',
+             'derived': True,
+             'column': {'en': 'Recent punches', 'vi': 'Lượt chấm gần đây'},
+             'from': 'pb_clock/models/clock_lens.py:_recent',
+             'how': {'en': 'The list reads punches in the chosen period and applies the machine, status or number '
+                           'you selected. It shows the newest first and loads up to 200 at a time.',
+                     'vi': 'Danh sách lấy lượt chấm trong kỳ đã chọn rồi lọc theo máy, trạng thái hoặc mã bạn chọn. '
+                           'Lượt mới nhất xuất hiện trước, mỗi lần tải tối đa 200 lượt.'},
+             'if_changed': {'en': 'Changing or clearing a filter changes the list you see. It leaves the underlying '
+                                  'punches and attendance records as they were.',
+                            'vi': 'Khi bạn đổi hoặc xóa bộ lọc, danh sách hiển thị sẽ thay đổi. Các lượt chấm và '
+                                  'bản ghi chấm công vẫn giữ nguyên.'},
+             'anchor': 'wf-clocks',
+             'plain': {'en': 'Use Recent punches to look up the taps sent by a machine. Choose a day or week and '
+                             'read the time and status beside the punch you are checking.',
+                       'vi': 'Bạn dùng Lượt chấm gần đây để tra những lần quẹt thẻ hoặc chấm công mà máy đã gửi. '
+                             'Chọn ngày hoặc tuần rồi đọc giờ và trạng thái bên cạnh lượt chấm cần kiểm tra.'},
+             'example': {'en': 'Mai says she tapped in this morning. Lan chooses today and the entrance machine, '
+                               'then looks for the time and number that Mai used.',
+                         'vi': 'Mai cho biết đã chấm vào sáng nay. Lan chọn hôm nay và máy ở lối vào rồi tìm giờ và '
+                               'mã mà Mai đã dùng.'},
+             'note_kind': 'know',
+             'note': {'en': 'A punch in the list shows a tap reached the system. Read its status before assuming it '
+                            'has been counted towards an attendance day.',
+                      'vi': 'Có lượt chấm trong danh sách nghĩa là hệ thống đã nhận được lần chấm đó. Bạn xem trạng '
+                            'thái trước khi cho rằng lượt chấm đã được tính vào ngày công.'}},
+            {'key': 'rules',
+             'derived': True,
+             'column': {'en': 'How punches become days', 'vi': 'Cách lượt chấm công thành ngày công'},
+             'from': 'pb_clock/models/clock_lens.py:_settings',
+             'how': {'en': 'These settings belong to the current company. Read the values shown here before '
+                           'comparing two attendance days from different companies.',
+                     'vi': 'Các thiết lập ở đây thuộc về công ty hiện tại. Bạn đọc các giá trị đang hiển thị trước '
+                           'khi so sánh hai ngày công của hai công ty khác nhau.'},
+             'if_changed': {'en': 'An attendance manager can save new settings. To apply a change to punches '
+                                  'already paired for a week, the screen offers a separate action to pair the week '
+                                  'again.',
+                            'vi': 'Quản lý chấm công có thể lưu thiết lập mới. Nếu cần áp dụng thay đổi cho các '
+                                  'lượt chấm đã ghép trong một tuần, màn hình có thao tác riêng để ghép lại tuần '
+                                  'đó.'},
+             'anchor': 'wf-clocks',
+             'plain': {'en': 'Open this section to check the rules your company uses to turn taps on a clock into '
+                             'attendance days. You can see how it handles closely spaced taps and the longest '
+                             'permitted span of a day.',
+                       'vi': 'Bạn mở mục này để xem quy tắc công ty dùng khi ghép các lượt chấm từ máy thành ngày '
+                             'công. Bạn có thể xem cách xử lý hai lượt chấm sát nhau và khoảng thời gian dài nhất '
+                             'được phép của một ngày công.'},
+             'example': {'en': 'Mai taps twice at the entrance a minute apart. Lan checks the company’s double-tap '
+                               'setting before treating the second tap as a check-out.',
+                         'vi': 'Mai chấm hai lần tại lối vào, cách nhau một phút. Lan kiểm tra thiết lập về hai '
+                               'lượt chấm sát nhau của công ty trước khi coi lượt thứ hai là chấm ra.'},
+             'note_kind': 'know',
+             'note': {'en': 'Check the company and week before re-pairing. Reading these rules lets you investigate '
+                            'a day without changing its attendance.',
+                      'vi': 'Trước khi ghép lại, bạn kiểm tra đúng công ty và tuần. Bạn có thể đọc quy tắc để tìm '
+                            'hiểu một ngày công mà vẫn giữ nguyên dữ liệu chấm công.'}},
         ],
         'actions': [],
         'right_now': None,
