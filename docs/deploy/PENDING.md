@@ -8,6 +8,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 |---|---|---|---|---|
 | People → Job help in English and Vietnamese | Ready after clone checks in both languages. Fifteen Job cards cover role, reporting, work contacts, hours, clock number and joining date. | Codex employee panel batch | People where installed, with the Learn source check | 8 December 2026 |
 | Settings in place, part 3c: Workflow Studio, Set up Workforce and Attendance connectors shown inside the Settings page | In preparation (Opus SETTINGSFLOW P8c). Remaining: build, local tests and walks, server test copy. | branch settingsflow | pb_settings, pb_workforce_setup, pb_lifecycle on all five databases | 8 December 2026 |
+| Contracts board and contract panel help | Nine bilingual cards, a lesson and an answer drafted. The private clone walk is pending. | Codex Contracts batch | Contracts and Learn where installed | 8 December 2026 |
 
 ## Released
 
