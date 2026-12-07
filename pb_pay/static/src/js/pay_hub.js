@@ -42,7 +42,7 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { HubBackChip, hubBack } from "@pb_hub/js/hub_nav";
-import { setPlaceSub } from "@pb_hub/js/hub_place";
+import { clearPlace, publishPlace, setPlaceSub } from "@pb_hub/js/hub_place";
 import { PbPayReview, PbPayChanges } from "@pb_pay/js/pay_review";
 import {
     axisSpan, bandAxis, binPeople, busiestBin, dodgeDots,
@@ -298,6 +298,7 @@ export class PbPayScreen extends Component {
         // or the write patches, the patch measures, and the screen spins.
         onPatched(() => this._measureTracks());
         onWillUnmount(() => {
+            if (!this.props.embedded) { clearPlace(this); }
             if (this._resize) { this._resize.disconnect(); }
             this._clearHoverTimers();
             if (this._unroll) { clearTimeout(this._unroll); this._unroll = null; }
@@ -322,12 +323,13 @@ export class PbPayScreen extends Component {
     /**
      * Inside the People hub, say which of the four tabs is showing, so the
      * learning helper can tell Bands from Review (LEARN REFRESH step 4, the
-     * precedent is the Pay Run hub's Adjust/Settle `onTab`). On its own the
-     * screen is not a hub lens and publishes nothing.
+     * precedent is the Pay Run hub's Adjust/Settle `onTab`). The standalone Pay action also has tabs, but owns its own place.
      */
     _publishTab() {
         if (this.props.embedded) {
             setPlaceSub("pb_people_hub", "pay", this.state.tab);
+        } else {
+            publishPlace(this, { tag: "pb_pay", lens: this.state.tab, ready: true });
         }
     }
 

@@ -10956,7 +10956,7 @@ const SCREEN_CTX = {
      `hiring_request` and `filing_flow` are second views in the practice
      company, like the step 3 ones. */
   paybands: {
-    places: ["pb_people_hub:pay/bands", "pb_people_hub:pay/fairness", "pb_people_hub:pay"],
+    places: ["pb_people_hub:pay/bands", "pb_people_hub:pay/fairness", "pb_people_hub:pay", "pb_pay:bands", "pb_pay:fairness"],
     blurb: B("Pay bands drawn as a picture, with everyone placed in them, and a check on whether pay is fair.",
              "Các khoảng lương vẽ thành hình, mọi người được đặt vào đó, cùng phép kiểm tra xem lương có công bằng không."),
     next: B("Read Worth knowing first: it names who is paid below or above their band. Nothing on this tab changes anybody's pay.",
@@ -10964,7 +10964,7 @@ const SCREEN_CTX = {
     chips: ["bandcheck", "whosignsreview", "whatpage"],
   },
   payreview: {
-    places: ["pb_people_hub:pay/review", "pb_people_hub:pay/changes"],
+    places: ["pb_people_hub:pay/review", "pb_people_hub:pay/changes", "pb_pay:review", "pb_pay:changes"],
     blurb: B("The yearly pay review: a worksheet inside a budget, calibrated and signed off step by step. Changes holds single pay changes.",
              "Đợt xét lương hằng năm: một bảng tính trong ngân sách, được cân chỉnh và duyệt từng bước. Thay đổi chứa các thay đổi lương lẻ."),
     next: B("Use the guidance, watch the budget meter, then open Calibration. Clear What stops approval before Send for approval.",

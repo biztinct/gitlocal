@@ -23235,7 +23235,9 @@
       "places": [
         "pb_people_hub:pay/bands",
         "pb_people_hub:pay/fairness",
-        "pb_people_hub:pay"
+        "pb_people_hub:pay",
+        "pb_pay:bands",
+        "pb_pay:fairness"
       ],
       "sequence": 360,
       "sidebar_key": "",
@@ -23285,7 +23287,9 @@
       "open": "",
       "places": [
         "pb_people_hub:pay/review",
-        "pb_people_hub:pay/changes"
+        "pb_people_hub:pay/changes",
+        "pb_pay:review",
+        "pb_pay:changes"
       ],
       "sequence": 370,
       "sidebar_key": "",
@@ -45412,5 +45416,5 @@
       }
     }
   ],
-  "version": "f3761d8eee04"
+  "version": "f5456be44ee4"
 }
