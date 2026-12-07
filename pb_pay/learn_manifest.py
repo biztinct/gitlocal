@@ -39,16 +39,12 @@ MANIFESTS = {
                 'column': {'en': "Budget", 'vi': "Ngân sách"},
                 'from': _PY + ':_card',
                 'how': {
-                    'en': "What the proposed rises add up to, against the budget set "
-                          "for the review. The bar turns over when it passes it.",
-                    'vi': "Tổng các mức tăng được đề xuất, so với ngân sách đã đặt "
-                          "cho đợt xét lương. Thanh báo vượt khi tổng vượt ngân sách.",
+                    'en': 'The review adds up a full year of each proposed monthly pay change. If the review has a budget, it shows that total beside the amount set aside.',
+                    'vi': 'Đợt xét lương cộng phần thay đổi lương tháng của từng người cho cả một năm. Nếu đợt xét có ngân sách, bạn sẽ thấy số tổng bên cạnh khoản tiền đã dành cho đợt này.',
                 },
                 'if_changed': {
-                    'en': "Read-only. It moves as you change rises on the rows; "
-                          "passing the budget is listed under What stops approval.",
-                    'vi': "Chỉ xem. Nó thay đổi khi bạn đổi mức tăng ở các dòng; "
-                          "việc vượt ngân sách được liệt kê trong Điều gì chặn duyệt.",
+                    'en': 'Changing a proposed monthly rise can change the annual total. If it takes the review over its budget, check What stops approval to see how much needs attention.',
+                    'vi': 'Đổi mức tăng lương tháng đề nghị có thể làm thay đổi số tổng cả năm. Nếu tổng vượt ngân sách, bạn xem Điều gì chặn duyệt để biết số tiền vượt.',
                 },
                 'anchor': 'pp-meters',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -104,15 +100,12 @@ MANIFESTS = {
                 'column': {'en': "Fairness", 'vi': "Công bằng"},
                 'from': _PY + ':open_review',
                 'how': {
-                    'en': "One sentence on whether the proposed rises treat people "
-                          "in the same position alike.",
-                    'vi': "Một câu cho biết các mức tăng được đề xuất có đối xử như "
-                          "nhau với những người cùng vị trí hay không.",
+                    'en': 'The review compares the middle pay of women and men using today’s pay, then repeats the comparison using the proposed pay. It compares people within levels where available, or within jobs when there are no levels.',
+                    'vi': 'Hệ thống so sánh mức lương ở giữa của nữ và nam theo lương hiện tại, rồi so lại theo lương đề nghị. Hệ thống so những người cùng cấp bậc nếu có cấp bậc, hoặc cùng vị trí nếu chưa có cấp bậc.',
                 },
                 'if_changed': {
-                    'en': "Read-only. It is worked out again each time you change "
-                          "a rise.",
-                    'vi': "Chỉ xem. Nó được tính lại mỗi khi bạn đổi một mức tăng.",
+                    'en': 'After a proposal changes, read the sentence again to see whether the measured gap grows, shrinks or stays about the same.',
+                    'vi': 'Sau khi đề nghị thay đổi, bạn đọc lại nhận xét để biết chênh lệch đo được tăng lên, thu hẹp hay gần như giữ nguyên.',
                 },
                 'anchor': 'pp-meters',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -181,15 +174,12 @@ MANIFESTS = {
                 'column': {'en': "What stops approval", 'vi': "Điều gì chặn duyệt"},
                 'from': _PY + ':_blockers',
                 'how': {
-                    'en': "Rows that break a limit, and the budget when it is "
-                          "passed. Each is written as a plain sentence.",
-                    'vi': "Các dòng vi phạm một giới hạn, và ngân sách khi bị vượt. "
-                          "Mỗi mục được viết thành một câu rõ ràng.",
+                    'en': 'The box groups blocking issues of the same kind. Beside each kind you see the number of affected rows and one example. Going over the review budget appears separately.',
+                    'vi': 'Mục này gộp các vấn đề cùng loại đang chặn phê duyệt. Bên cạnh mỗi loại có số dòng bị ảnh hưởng và một ví dụ. Nếu tổng vượt ngân sách, hệ thống hiện riêng phần vượt.',
                 },
                 'if_changed': {
-                    'en': "Read-only. Clear every item here before Send for "
-                          "approval.",
-                    'vi': "Chỉ xem. Hãy xử lý hết các mục ở đây trước khi Gửi duyệt.",
+                    'en': 'Correct each affected proposal, then check the list again. Clearing the last problem means that issue no longer holds up the review. Sending it still requires a separate action.',
+                    'vi': 'Bạn sửa từng đề nghị bị ảnh hưởng rồi kiểm tra lại danh sách. Khi vấn đề cuối cùng đã được xử lý, đợt xét không còn bị chặn vì vấn đề đó. Bạn vẫn cần chọn gửi duyệt.',
                 },
                 'anchor': 'pp-stops',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -244,16 +234,12 @@ MANIFESTS = {
                 'column': {'en': "Scores", 'vi': "Điểm đánh giá"},
                 'from': _PY + ':open_review',
                 'how': {
-                    'en': "How many people have no performance score yet; for them "
-                          "the guidance used the middle.",
-                    'vi': "Có bao nhiêu người chưa có điểm đánh giá; với họ, phần "
-                          "hướng dẫn đã dùng mức giữa.",
+                    'en': 'This counts people whose review row has no performance score. When the usual guidance is applied to an unscored row, it uses the middle rating to suggest a rise.',
+                    'vi': 'Mục này đếm những người chưa có điểm đánh giá trong đợt xét. Khi áp dụng hướng dẫn thông thường cho dòng chưa có điểm, hệ thống dùng mức đánh giá ở giữa để đề xuất mức tăng.',
                 },
                 'if_changed': {
-                    'en': "Read-only. Add the scores and the suggested rises are "
-                          "worked out again.",
-                    'vi': "Chỉ xem. Thêm điểm đánh giá và các mức tăng gợi ý sẽ "
-                          "được tính lại.",
+                    'en': 'When checking who still needs a score, read the filters as well. Once the filter counts have loaded, the number follows the other filters on the worksheet.',
+                    'vi': 'Khi kiểm tra ai còn thiếu điểm, bạn xem cả bộ lọc. Sau khi hệ thống tính xong số lượng theo bộ lọc, con số này sẽ theo các bộ lọc khác trên bảng.',
                 },
                 'anchor': 'pp-meters',
                 # PLAINWORDS P2a — plain help (tone B).

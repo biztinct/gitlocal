@@ -11938,8 +11938,8 @@
       "blocks": [
         {
           "body": {
-            "en": "A review goes Being written → With HR → With finance → With the CEO → Approved. Each can approve it or send it back with a reason.",
-            "vi": "Một đợt xét lương đi Đang soạn → Đang ở nhân sự → Đang ở tài chính → Đang ở tổng giám đốc → Đã duyệt. Mỗi người có thể duyệt hoặc trả lại kèm lý do."
+            "en": "Open the review and read the highlighted stage. Send for approval sends the draft to HR. Once HR approves, finance reviews it. The CEO gives the final approval.",
+            "vi": "Bạn mở đợt xét lương rồi xem bước được tô sáng. Gửi duyệt chuyển bản nháp đến nhân sự. Sau khi nhân sự duyệt, tài chính xem xét và tổng giám đốc là người duyệt cuối."
           },
           "capability": "any",
           "kind": "p",
@@ -11947,51 +11947,22 @@
           "steps": []
         },
         {
-          "body": "",
-          "capability": "any",
-          "kind": "steps",
-          "live_fallback": "",
-          "steps": [
-            {
-              "anchor": "pp-stops",
-              "text": {
-                "en": "Clear What stops approval",
-                "vi": "Xử lý Điều gì chặn duyệt"
-              }
-            },
-            {
-              "anchor": "pp-review-actions",
-              "text": {
-                "en": "Send for approval",
-                "vi": "Gửi duyệt"
-              }
-            },
-            {
-              "anchor": "",
-              "text": {
-                "en": "When it is Approved, press Apply",
-                "vi": "Khi Đã duyệt, bấm Áp dụng"
-              }
-            }
-          ]
-        },
-        {
           "body": {
-            "en": "Approved is not paid. Nothing reaches anyone's record until Apply.",
-            "vi": "Đã duyệt chưa phải là đã trả. Chưa có gì vào hồ sơ của ai cho tới khi Áp dụng."
+            "en": "If a reviewer sends it back, read the reason before editing and sending it again. Once the review is approved, someone with access can preview and apply the changes to open contracts.",
+            "vi": "Nếu người duyệt trả lại, bạn đọc lý do trước khi sửa rồi gửi lại. Sau khi đợt xét lương được duyệt, người có quyền có thể xem trước rồi áp dụng các thay đổi cho hợp đồng đang mở."
           },
           "capability": "any",
-          "kind": "warn",
+          "kind": "p",
           "live_fallback": "",
           "steps": []
         },
         {
           "body": {
-            "en": "People › Pay › Review, the review's stepper.",
-            "vi": "Con người › Lương › Xét lương, thanh các bước của đợt xét lương."
+            "en": "Lan sees With finance on Mai’s review. HR has approved it. Finance needs to decide next, followed by the CEO. Mai’s contract still shows her current wage until the approved change is applied.",
+            "vi": "Lan thấy Đang ở tài chính trên đợt xét lương của Mai. Nhân sự đã duyệt. Tiếp theo đến lượt tài chính, rồi tổng giám đốc. Hợp đồng của Mai vẫn ghi mức lương hiện tại cho đến khi mức lương mới đã duyệt được áp dụng."
           },
           "capability": "any",
-          "kind": "source",
+          "kind": "eg",
           "live_fallback": "",
           "steps": []
         }
@@ -18803,8 +18774,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. It moves as you change rises on the rows; passing the budget is listed under What stops approval.",
-            "vi": "Chỉ xem. Nó thay đổi khi bạn đổi mức tăng ở các dòng; việc vượt ngân sách được liệt kê trong Điều gì chặn duyệt."
+            "en": "Changing a proposed monthly rise can change the annual total. If it takes the review over its budget, check What stops approval to see how much needs attention.",
+            "vi": "Đổi mức tăng lương tháng đề nghị có thể làm thay đổi số tổng cả năm. Nếu tổng vượt ngân sách, bạn xem Điều gì chặn duyệt để biết số tiền vượt."
           },
           "anchor": "pp-meters",
           "body": "",
@@ -38168,8 +38139,8 @@
         {
           "duration_min": 9,
           "goal": {
-            "en": "Fill a pay review's worksheet, watch it against its budget, calibrate it, and know who signs it and what Apply does.",
-            "vi": "Điền bảng tính của đợt xét lương, theo dõi nó so với ngân sách, cân chỉnh, và biết ai phê duyệt và Áp dụng làm gì."
+            "en": "Read the proposed rises, check their cost and follow a review from its first draft to the change on an employee’s contract.",
+            "vi": "Bạn xem các mức tăng đề nghị, kiểm tra chi phí rồi theo dõi đợt xét lương từ bản nháp đến lúc mức lương trên hợp đồng được cập nhật."
           },
           "key": "L14",
           "name": {
@@ -38183,101 +38154,105 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Apply writes the new pay onto the records, and a pay run computed after that reads it.",
-                    "vi": "Đúng vậy. Áp dụng ghi lương mới vào hồ sơ, và đợt lương được tính sau đó sẽ đọc nó."
+                    "en": "Yes. If Mai’s contract is listed for a wage change, confirming Apply writes the new wage to it.",
+                    "vi": "Đúng. Nếu hợp đồng của Mai nằm trong danh sách đổi lương, xác nhận Áp dụng sẽ ghi mức lương mới vào hợp đồng."
                   },
                   "label": {
-                    "en": "Only after somebody presses Apply",
-                    "vi": "Chỉ sau khi có người bấm Áp dụng"
+                    "en": "Confirm Apply after checking the preview.",
+                    "vi": "Xác nhận Áp dụng sau khi kiểm tra phần xem trước."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Approved is the last signature. Nothing reaches a record until Apply.",
-                    "vi": "Hãy nghĩ lại một chút. Đã duyệt là chữ ký cuối cùng. Chưa có gì vào hồ sơ cho tới khi Áp dụng."
+                    "en": "The final approval records the decision. Someone with access still needs to check the preview and confirm Apply.",
+                    "vi": "Lần duyệt cuối ghi nhận quyết định. Người có quyền vẫn phải kiểm tra phần xem trước rồi xác nhận Áp dụng."
                   },
                   "label": {
-                    "en": "Yes — Approved means paid",
-                    "vi": "Có — Đã duyệt là đã trả"
+                    "en": "The CEO’s approval alone.",
+                    "vi": "Chỉ cần tổng giám đốc duyệt."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. A review is signed off and applied as one piece, for everyone in it.",
-                    "vi": "Hãy nghĩ lại một chút. Một đợt xét lương được duyệt và áp dụng như một khối, cho mọi người trong đó."
+                    "en": "Opening the row lets you compare proposed rises. Apply is the step that updates the contract.",
+                    "vi": "Mở dòng giúp bạn so sánh các mức tăng đề nghị. Bước Áp dụng mới cập nhật hợp đồng."
                   },
                   "label": {
-                    "en": "Only for the people the CEO looked at",
-                    "vi": "Chỉ với những người mà tổng giám đốc đã xem"
+                    "en": "Open Mai’s row in Calibration.",
+                    "vi": "Mở dòng của Mai trong Cân chỉnh."
                   }
                 }
               ],
               "prompt": {
-                "en": "The review says Approved. Will this month's pay run pay the new salaries?",
-                "vi": "Đợt xét lương báo Đã duyệt. Đợt lương tháng này có trả mức lương mới không?"
+                "en": "Mai’s review is approved. What changes her wage on her open contract?",
+                "vi": "Đợt xét lương của Mai đã được duyệt. Bước nào cập nhật mức lương trên hợp đồng đang mở của Mai?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "Set up guidance says what each score should earn. Every new review starts its rises from it.",
-                "vi": "Thiết lập hướng dẫn nói mỗi mức điểm nên được tăng bao nhiêu. Mọi đợt xét lương mới bắt đầu các mức tăng từ đó."
+                "en": "The budget and approval stage belong to the review you opened. Check its name before working on a rise.",
+                "vi": "Ngân sách và bước phê duyệt thuộc về đợt bạn đang mở. Bạn kiểm tra tên đợt trước khi sửa mức tăng."
               },
               "anchor": "pp-reviews",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan has two reviews open for discussion. She opens the warehouse review before looking up Mai’s proposed rise.",
+                "vi": "Lan có hai đợt xét lương đang được thảo luận. Lan mở đợt của bộ phận kho trước khi tìm mức tăng đề nghị cho Mai."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Pay reviews",
+                "vi": "Đợt xét lương"
               },
               "lines": [],
               "look": {
-                "en": "The Pay reviews card, with Set up guidance and New review.",
-                "vi": "Thẻ Đợt xét lương, với Thiết lập hướng dẫn và Đợt xét lương mới."
+                "en": "Open Pay reviews and read the review name before you open its worksheet.",
+                "vi": "Bạn mở Đợt xét lương và đọc tên đợt trước khi mở bảng tính."
               },
               "means": {
-                "en": "A review holds everyone's rise for the year in one worksheet, inside one budget.",
-                "vi": "Một đợt xét lương giữ mức tăng của mọi người trong năm trên một bảng tính, trong một ngân sách."
+                "en": "The worksheet holds the people included in that review and the rise proposed for each person.",
+                "vi": "Bảng tính liệt kê những người thuộc đợt này cùng mức tăng đề nghị cho từng người."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "New review, to start one.",
-                "vi": "Đợt xét lương mới, để bắt đầu một đợt."
-              },
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "One review, everybody's next year",
-                "vi": "Một đợt xét lương, năm sau của mọi người"
+                "en": "Choose the review you want to work on",
+                "vi": "Chọn đợt xét lương cần xem"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Each of them can approve it or Send back with a reason. A review sent back is written again.",
-                "vi": "Mỗi người có thể duyệt hoặc Trả lại kèm lý do. Đợt xét lương bị trả lại sẽ được soạn lại."
+                "en": "A reviewer can send the review back with a reason. Read that reason before editing the worksheet and sending it again.",
+                "vi": "Người duyệt có thể trả lại và nêu lý do. Bạn đọc lý do trước khi sửa bảng tính rồi gửi lại."
               },
               "anchor": "pp-stepper",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan sees With finance. HR has finished its step and finance still needs to decide before the review can reach the CEO.",
+                "vi": "Lan thấy Đang ở tài chính. Nhân sự đã duyệt xong và tài chính còn phải xem xét trước khi chuyển đến tổng giám đốc."
+              },
               "kicker": {
-                "en": "Who signs",
-                "vi": "Ai phê duyệt"
+                "en": "Approval",
+                "vi": "Phê duyệt"
               },
               "lines": [],
               "look": {
-                "en": "The steps across the open review: Being written, With HR, With finance, With the CEO, Approved, Applied.",
-                "vi": "Các bước ngang đợt xét lương đang mở: Đang soạn, Đang ở nhân sự, Đang ở tài chính, Đang ở tổng giám đốc, Đã duyệt, Đã áp dụng."
+                "en": "Read the highlighted stage at the top of the open review. With HR, With finance and With the CEO are three separate stages.",
+                "vi": "Bạn xem bước được tô sáng ở đầu đợt xét lương. Đang ở nhân sự, Đang ở tài chính và Đang ở tổng giám đốc là ba bước riêng."
               },
               "means": {
-                "en": "Send for approval hands the review to HR, then finance, then the CEO.",
-                "vi": "Gửi duyệt chuyển đợt xét lương cho nhân sự, rồi tài chính, rồi tổng giám đốc."
+                "en": "Send for approval sends the draft to HR. When HR approves, finance receives the review. The CEO gives the last approval.",
+                "vi": "Gửi duyệt chuyển bản nháp đến nhân sự. Sau khi nhân sự duyệt, bộ phận tài chính nhận đợt xét lương. Tổng giám đốc là người duyệt cuối."
               },
               "moment_chain": "review",
               "moment_from": "",
@@ -38286,89 +38261,89 @@
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "Being written → HR → finance → the CEO → Applied",
-                "vi": "Đang soạn → nhân sự → tài chính → tổng giám đốc → Đã áp dụng"
+                "en": "See who has the review now",
+                "vi": "Xem đợt xét lương đang ở bước nào"
               },
               "visual": "pipeline"
             },
             {
               "affects": {
-                "en": "The filters above find who is Not scored, who Stops approval and who is Paid below the band.",
-                "vi": "Bộ lọc phía trên tìm ai Chưa chấm điểm, ai Chặn duyệt và ai Được trả dưới khoảng lương."
+                "en": "A row can have guidance even when the person has no recorded score. Check the score itself before using it to explain a rise.",
+                "vi": "Một dòng vẫn có thể có mức hướng dẫn dù nhân viên chưa có điểm đánh giá. Trước khi giải thích mức tăng dựa trên điểm, bạn kiểm tra xem đã có điểm chưa."
               },
               "anchor": "pp-worksheet",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai’s row has a suggested rise but no score. Lan asks for Mai’s assessment before describing that rise as a reward for performance.",
+                "vi": "Dòng của Mai có mức tăng gợi ý nhưng chưa có điểm. Lan hỏi kết quả đánh giá của Mai trước khi giải thích rằng mức tăng đó dựa trên thành tích."
+              },
               "kicker": {
-                "en": "The worksheet",
+                "en": "Worksheet",
                 "vi": "Bảng tính"
               },
               "lines": [],
               "look": {
-                "en": "The worksheet columns: Score, In the band, Paid now, Guidance, Rise and New pay.",
-                "vi": "Các cột của bảng tính: Điểm đánh giá, Trong khoảng lương, Đang được trả, Hướng dẫn, Mức tăng và Lương mới."
+                "en": "Find the person’s row. Read Paid now, Guidance, Rise and New pay together.",
+                "vi": "Bạn tìm dòng của nhân viên rồi xem lần lượt lương đang trả, mức tăng theo hướng dẫn, mức tăng đề nghị và lương mới."
               },
               "means": {
-                "en": "Each row is one person: their score, where they sit in the band, the guidance and the rise you give.",
-                "vi": "Mỗi dòng là một người: điểm đánh giá, vị trí trong khoảng lương, hướng dẫn và mức tăng bạn đưa ra."
+                "en": "Guidance gives a starting point. Rise shows the proposed increase for this review. New pay shows what the person would earn with that increase.",
+                "vi": "Hướng dẫn đưa ra mức ban đầu. Mức tăng là phần tăng được đề nghị trong đợt này. Lương mới cho biết mức người đó sẽ hưởng nếu đề nghị được áp dụng."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Paid below the band, to see only those people.",
-                "vi": "Được trả dưới khoảng lương, để chỉ xem những người đó."
-              },
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "A row per person",
-                "vi": "Mỗi người một dòng"
+                "en": "Read one person’s proposed pay",
+                "vi": "Xem mức lương đề nghị cho một người"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Share out what is left spreads the rest of the budget. The Budget meter moves with every change.",
-                "vi": "Chia phần còn lại rải phần ngân sách còn dư. Thước đo Ngân sách thay đổi theo mỗi lần chỉnh."
+                "en": "After making the change, read the affected rises and check the budget again.",
+                "vi": "Sau khi chỉnh, bạn xem lại các mức tăng đã thay đổi rồi kiểm tra lại ngân sách."
               },
               "anchor": "pp-bulk",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan wants to change Mai and Hùng only. She selects their two rows before using the guidance and checks both amounts afterwards.",
+                "vi": "Lan chỉ muốn chỉnh mức tăng của Mai và Hùng. Lan chọn hai dòng đó trước khi dùng hướng dẫn rồi kiểm tra lại cả hai số tiền."
+              },
               "kicker": {
-                "en": "Filling it in",
-                "vi": "Điền vào"
+                "en": "Worksheet tools",
+                "vi": "Công cụ trên bảng tính"
               },
               "lines": [],
               "look": {
-                "en": "The tools beside the worksheet: Use the guidance, Add 1%, Take off 1% and Share out what is left.",
-                "vi": "Các công cụ cạnh bảng tính: Dùng hướng dẫn, Thêm 1%, Bớt 1% và Chia phần còn lại."
+                "en": "Check the selected rows before using Use the guidance or Add 1%. Read the page number when the worksheet has several pages.",
+                "vi": "Bạn kiểm tra các dòng đã chọn trước khi dùng Dùng hướng dẫn hoặc Thêm 1%. Nếu bảng tính có nhiều trang, hãy xem cả số trang."
               },
               "means": {
-                "en": "Use the guidance fills every rise from the scores. Add 1% and Take off 1% nudge the people you picked.",
-                "vi": "Dùng hướng dẫn điền mọi mức tăng theo điểm đánh giá. Thêm 1% và Bớt 1% chỉnh những người bạn đã chọn."
+                "en": "The tool uses the rows you picked. If you have picked none, it uses the rows on the current page.",
+                "vi": "Công cụ áp dụng cho những dòng bạn đã chọn. Nếu bạn chưa chọn dòng nào, công cụ áp dụng cho các dòng trên trang đang xem."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Use the guidance, to fill every rise at once.",
-                "vi": "Dùng hướng dẫn, để điền mọi mức tăng cùng lúc."
-              },
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "Start from the guidance",
-                "vi": "Bắt đầu từ hướng dẫn"
+                "en": "Check which people your change will reach",
+                "vi": "Kiểm tra những ai sẽ được chỉnh mức tăng"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only. It moves as you change rises on the rows; passing the budget is listed under What stops approval.",
-                "vi": "Chỉ xem. Nó thay đổi khi bạn đổi mức tăng ở các dòng; việc vượt ngân sách được liệt kê trong Điều gì chặn duyệt."
+                "en": "Changing a proposed monthly rise can change the annual total. If it takes the review over its budget, check What stops approval to see how much needs attention.",
+                "vi": "Đổi mức tăng lương tháng đề nghị có thể làm thay đổi số tổng cả năm. Nếu tổng vượt ngân sách, bạn xem Điều gì chặn duyệt để biết số tiền vượt."
               },
               "anchor": "rep-pr-budget",
               "body": "",
@@ -38379,13 +38354,13 @@
               },
               "field": "payreview.budget",
               "kicker": {
-                "en": "The budget",
+                "en": "Budget",
                 "vi": "Ngân sách"
               },
               "lines": [],
               "look": {
-                "en": "The Budget meter, as four rises go in: Mai 4%, Hùng 5% because he is below his band, Trang 2%, Đức 3%. It fills to 96%.",
-                "vi": "Thước đo Ngân sách, khi bốn mức tăng được thêm vào: Mai 4%, Hùng 5% vì anh dưới khoảng lương, Trang 2%, Đức 3%. Nó đầy tới 96%."
+                "en": "Read the cost of the proposed rises beside the review budget. Each monthly increase counts twelve times toward that cost.",
+                "vi": "Bạn xem chi phí của các mức tăng đề nghị bên cạnh ngân sách của đợt. Mỗi khoản tăng lương tháng được nhân với mười hai để tính chi phí cả năm."
               },
               "means": {
                 "en": "A pay review is the once-a-year job of deciding who gets a pay rise, and how much. A rise is the extra money a person will earn each month from now on.",
@@ -38398,51 +38373,52 @@
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "Watch the meter fill as the rises go in",
-                "vi": "Nhìn thước đo đầy dần khi thêm các mức tăng"
+                "en": "Compare the annual cost with the money set aside",
+                "vi": "So chi phí cả năm với ngân sách"
               },
               "visual": "meter"
             },
             {
               "affects": {
-                "en": "Trang has the top score and the smallest rise, so she is listed as worth a second look.",
-                "vi": "Trang có điểm cao nhất mà mức tăng nhỏ nhất, nên cô được liệt kê là đáng xem lại."
+                "en": "Read the reason and check the worksheet before deciding whether to change a rise.",
+                "vi": "Bạn đọc lý do và kiểm tra bảng tính trước khi quyết định có sửa mức tăng hay không."
               },
               "anchor": "pp-calibration",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan sees that Hùng’s rise is larger than those of colleagues with his score. She checks his current pay and the proposed increase before discussing it with his manager.",
+                "vi": "Lan thấy mức tăng của Hùng cao hơn các đồng nghiệp cùng điểm. Lan xem lương hiện tại và mức tăng đề nghị trước khi trao đổi với quản lý của Hùng."
+              },
               "kicker": {
                 "en": "Calibration",
                 "vi": "Cân chỉnh"
               },
               "lines": [],
               "look": {
-                "en": "Calibration, and Worth a second look under it.",
-                "vi": "Cân chỉnh, và Đáng xem lại bên dưới."
+                "en": "Open Calibration and read the reason beside each person in Worth a second look.",
+                "vi": "Bạn mở Cân chỉnh rồi đọc lý do bên cạnh từng người trong mục Đáng xem lại."
               },
               "means": {
-                "en": "Each rise is marked in line with the others, stands out, or breaks a limit.",
-                "vi": "Mỗi mức tăng được đánh dấu là ngang với những người khác, nổi bật, hay vượt giới hạn."
+                "en": "The review can flag a rise that is much larger than others for the same score. It also shows rises that break a limit.",
+                "vi": "Đợt xét lương có thể đánh dấu mức tăng cao hơn nhiều so với người có cùng điểm. Mức tăng vượt giới hạn cũng xuất hiện ở đây."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "screen": "payreview",
-              "tip": {
-                "en": "Trang is already above her band's middle, so a small rise can be right. Calibration asks the question; you answer it.",
-                "vi": "Trang đã ở trên điểm giữa khoảng lương của mình, nên mức tăng nhỏ có thể là đúng. Cân chỉnh đặt câu hỏi; bạn trả lời."
-              },
+              "tip": "",
               "title": {
-                "en": "Does anyone stand out?",
-                "vi": "Có ai nổi bật không?"
+                "en": "Find rises that need a closer look",
+                "vi": "Tìm mức tăng cần xem kỹ"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only. Clear every item here before Send for approval.",
-                "vi": "Chỉ xem. Hãy xử lý hết các mục ở đây trước khi Gửi duyệt."
+                "en": "Correct each affected proposal, then check the list again. Clearing the last problem means that issue no longer holds up the review. Sending it still requires a separate action.",
+                "vi": "Bạn sửa từng đề nghị bị ảnh hưởng rồi kiểm tra lại danh sách. Khi vấn đề cuối cùng đã được xử lý, đợt xét không còn bị chặn vì vấn đề đó. Bạn vẫn cần chọn gửi duyệt."
               },
               "anchor": "pp-stops",
               "body": "",
@@ -38453,13 +38429,13 @@
               },
               "field": "payreview.blockers",
               "kicker": {
-                "en": "Before you send it",
-                "vi": "Trước khi gửi"
+                "en": "Approval checks",
+                "vi": "Kiểm tra trước khi duyệt"
               },
               "lines": [],
               "look": {
-                "en": "What stops approval. In this review it lists nothing.",
-                "vi": "Điều gì chặn duyệt. Trong đợt xét lương này, nó không liệt kê gì."
+                "en": "Open What stops approval. Read the issue and the number of rows beside it. If the review is over budget, check the amount separately.",
+                "vi": "Bạn mở Điều gì chặn duyệt rồi đọc từng vấn đề cùng số dòng liên quan. Nếu chi phí vượt ngân sách, bạn xem riêng số tiền vượt."
               },
               "means": {
                 "en": "This box lists what must be fixed before the review can go to the people who approve it. While anything is listed here, Send for approval will not go through. When nothing is wrong, the box is not shown at all.",
@@ -38472,85 +38448,82 @@
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "What stops approval",
-                "vi": "Điều gì chặn duyệt"
+                "en": "Read what is stopping the review",
+                "vi": "Xem nguyên nhân khiến đợt xét lương chưa được duyệt"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "The next pay run reads the new pay. Take it back works for 24 hours after Apply.",
-                "vi": "Đợt lương kế tiếp sẽ đọc lương mới. Lấy lại dùng được trong 24 giờ sau khi Áp dụng."
+                "en": "A person without an open contract can be skipped. Paying employees is a separate payroll task.",
+                "vi": "Người không có hợp đồng đang mở có thể được bỏ qua. Việc trả tiền cho nhân viên do bộ phận lương thực hiện ở bước riêng."
               },
               "anchor": "pp-review-actions",
               "body": "",
-              "consequence": {
-                "en": "Affects everyone in the review, from the next pay run. Reversible: Take it back works for 24 hours after Apply. Verify first: the meter, and nothing left under What stops approval.",
-                "vi": "Ảnh hưởng: mọi người trong đợt xét lương, từ đợt lương kế tiếp. Hoàn tác: Lấy lại dùng được trong 24 giờ sau khi Áp dụng. Kiểm tra trước: thước đo, và mục Điều gì chặn duyệt không còn gì."
+              "consequence": "",
+              "eg": {
+                "en": "Mai has an open contract and Hùng’s contract has ended. Lan checks the preview for each person before she confirms the change to Mai’s contract.",
+                "vi": "Mai có hợp đồng đang mở, còn hợp đồng của Hùng đã kết thúc. Lan xem kết quả của từng người trước khi xác nhận cập nhật hợp đồng của Mai."
               },
               "kicker": {
-                "en": "The action",
-                "vi": "Thao tác chính"
+                "en": "Apply",
+                "vi": "Áp dụng"
               },
               "lines": [],
               "look": {
-                "en": "Apply, which shows once the last step has approved the review.",
-                "vi": "Áp dụng, nút hiện ra khi bước cuối đã duyệt đợt xét lương."
+                "en": "When the review is approved and you have access to Apply, open the preview. Read which contracts would change before confirming.",
+                "vi": "Khi đợt xét lương đã được duyệt và bạn có quyền Áp dụng, hãy mở phần xem trước. Bạn kiểm tra những hợp đồng sẽ đổi trước khi xác nhận."
               },
               "means": {
-                "en": "Apply first shows what it would change, then writes the new pay onto each person's contract.",
-                "vi": "Áp dụng cho thấy trước nó sẽ thay đổi gì, rồi ghi lương mới vào hợp đồng của từng người."
+                "en": "Approval records the final decision. Confirming Apply writes the new wages to the eligible open contracts shown in the preview.",
+                "vi": "Phê duyệt ghi nhận quyết định cuối cùng. Khi bạn xác nhận Áp dụng, hệ thống ghi mức lương mới vào các hợp đồng đang mở đủ điều kiện trong phần xem trước."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Apply, once the meter and What stops approval are clear.",
-                "vi": "Áp dụng, khi thước đo và mục Điều gì chặn duyệt đã ổn."
-              },
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "Approved is not paid — Apply is",
-                "vi": "Đã duyệt chưa phải là đã trả — Áp dụng mới là"
+                "en": "Preview the contract changes before applying them",
+                "vi": "Xem trước thay đổi trên hợp đồng trước khi áp dụng"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "It goes up the same ladder of sign-offs as a review.",
-                "vi": "Nó đi qua cùng các bước duyệt như một đợt xét lương."
+                "en": "Check the person’s name and the amount before sending the request for approval.",
+                "vi": "Bạn kiểm tra tên nhân viên và số tiền trước khi gửi đề nghị đi duyệt."
               },
               "anchor": "pp-tabs",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai has been promoted since the last review. Lan opens New pay change for Mai and records the proposed pay for her new role.",
+                "vi": "Mai được thăng chức sau đợt xét lương vừa rồi. Lan mở Thay đổi lương mới cho Mai và nhập mức lương đề nghị cho vị trí mới."
+              },
               "kicker": {
-                "en": "One person, one change",
-                "vi": "Một người, một thay đổi"
+                "en": "Changes",
+                "vi": "Thay đổi"
               },
               "lines": [],
               "look": {
-                "en": "The Changes tab, beside Review.",
-                "vi": "Tab Thay đổi, bên cạnh Xét lương."
+                "en": "Open Changes and find New pay change. Use this when you need to propose a change for an individual between reviews.",
+                "vi": "Bạn mở Thay đổi rồi tìm Thay đổi lương mới. Bạn dùng mục này khi cần đề nghị đổi lương cho riêng một người giữa hai đợt xét lương."
               },
               "means": {
-                "en": "A promotion, putting a mistake right, keeping up with the market: New pay change takes one person, a reason and the new pay.",
-                "vi": "Thăng chức, sửa một sai sót, theo kịp thị trường: Thay đổi lương mới nhận một người, một lý do và mức lương mới."
+                "en": "The individual request identifies the person, the reason and the proposed pay.",
+                "vi": "Đề nghị riêng ghi rõ nhân viên, lý do và mức lương đề nghị."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Changes, then New pay change.",
-                "vi": "Thay đổi, rồi Thay đổi lương mới."
-              },
               "screen": "payreview",
               "tip": "",
               "title": {
-                "en": "Changes, for everything between reviews",
-                "vi": "Thay đổi, cho mọi việc giữa hai đợt xét lương"
+                "en": "Start a pay change for one person",
+                "vi": "Đề nghị đổi lương cho một người"
               },
               "visual": "none"
             }
@@ -45439,5 +45412,5 @@
       }
     }
   ],
-  "version": "4c83f13b537b"
+  "version": "f3761d8eee04"
 }
