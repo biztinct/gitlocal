@@ -19,18 +19,14 @@ MANIFESTS = {
         'model': None,
         'templates': [_XML, _JS, _GRID],
         'purpose': {
-            'en': "Change the employee, contract and bank details your pay scheme reads, "
-                  "for one person or hundreds, with each change reviewed first.",
-            'vi': "Sửa thông tin nhân viên, hợp đồng và ngân hàng mà chương trình lương "
-                  "của bạn đọc, cho một người hay hàng trăm người, mỗi thay đổi đều "
-                  "được xem lại trước.",
+            'en': 'Review proposed changes to employee, contract and bank details. Master records lets you work on general details. You can also choose the fields linked to a particular set of pay rules.',
+            'vi': 'Bạn xem lại các thay đổi được đề nghị cho thông tin nhân viên, hợp đồng và ngân hàng. Hồ sơ gốc cho phép cập nhật các thông tin chung. Bạn cũng có thể chọn những mục gắn với một bộ quy tắc lương cụ thể.',
         },
         'path': {'tag': 'pb_people_hub', 'lens': 'records'},
         'before': [
             {'screen': 'mapping',
-             'why': {'en': "The desk offers only the fields your pay scheme maps.",
-                     'vi': "Bàn hồ sơ chỉ đưa ra các trường mà chương trình lương của bạn "
-                           "đã ánh xạ."}},
+             'why': {'en': 'When you select a set of pay rules, its connections determine which fields you can choose. Master records has its own list of fields.',
+                     'vi': 'Khi bạn chọn một bộ quy tắc lương, các liên kết của bộ đó xác định những mục thông tin có thể chọn. Hồ sơ gốc có danh sách riêng.'}},
         ],
         'after': [
             {'screen': 'approvals',
@@ -45,14 +41,12 @@ MANIFESTS = {
                 'column': {'en': "Person", 'vi': "Người"},
                 'from': _GRID + ':IDENTITY_COLUMNS',
                 'how': {
-                    'en': "The first column of the grid: one row for each person you "
-                          "picked, with their code and department beside the name.",
-                    'vi': "Cột đầu tiên của lưới: mỗi người bạn đã chọn một dòng, kèm "
-                          "mã và phòng ban cạnh tên.",
+                    'en': 'Each row shows one employee from the people found by your filters. Read Person, Code and Department together when two people have similar names.',
+                    'vi': 'Mỗi dòng hiển thị một nhân viên tìm được theo bộ lọc. Nếu hai người có tên giống nhau, bạn đọc cùng lúc tên, mã và phòng ban để phân biệt.',
                 },
                 'if_changed': {
-                    'en': "Read-only. Pick other people to add or remove rows.",
-                    'vi': "Chỉ xem. Hãy chọn người khác để thêm hoặc bớt dòng.",
+                    'en': 'Changing the search or the people filters changes which rows you see. To change a detail, find the right person first, then use the column for that detail.',
+                    'vi': 'Đổi từ tìm kiếm hoặc bộ lọc nhân viên sẽ thay đổi các dòng đang hiển thị. Muốn sửa thông tin, trước hết bạn tìm đúng người rồi dùng cột dành cho thông tin đó.',
                 },
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -94,16 +88,12 @@ MANIFESTS = {
                 'column': {'en': "Review your changes", 'vi': "Xem lại thay đổi"},
                 'from': _DESK + ':preview_changes',
                 'how': {
-                    'en': "Lists every value you typed with the old value beside the new "
-                          "one, and flags any the desk will refuse, before anything is sent.",
-                    'vi': "Liệt kê mọi giá trị bạn đã gõ với giá trị cũ cạnh giá trị mới, "
-                          "và đánh dấu những giá trị bàn hồ sơ sẽ từ chối, trước khi gửi.",
+                    'en': 'The review compares the values you entered with the values on the records. Read the old value, the proposed value and the reason beside any change the desk cannot accept.',
+                    'vi': 'Mục xem lại đối chiếu giá trị bạn nhập với giá trị trong hồ sơ. Bạn đọc giá trị cũ, giá trị đề nghị và lý do bên cạnh những thay đổi chưa thể chấp nhận.',
                 },
                 'if_changed': {
-                    'en': "Opening it changes nothing. Applying sends the changes along "
-                          "their approval route, or applies them at once if none is needed.",
-                    'vi': "Mở ra không thay đổi gì. Áp dụng sẽ gửi các thay đổi theo lộ "
-                          "trình phê duyệt, hoặc áp dụng ngay nếu không cần phê duyệt.",
+                    'en': 'Opening the review lets you check your work. When you choose Apply, read the response. An accepted change can take effect now or go to someone for approval.',
+                    'vi': 'Mở mục xem lại để kiểm tra những gì đã nhập. Khi chọn Áp dụng, bạn đọc thông báo kết quả. Thay đổi được chấp nhận có thể có hiệu lực ngay hoặc được chuyển cho người duyệt.',
                 },
                 'anchor': 'rd-review',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -156,21 +146,16 @@ MANIFESTS = {
                 'column': {'en': "History", 'vi': "Lịch sử"},
                 'from': _DESK + ':get_history',
                 'how': {
-                    'en': "Every change made from this desk, with who made it, when and "
-                          "the note they gave. A change still waiting for approval is listed too.",
-                    'vi': "Mọi thay đổi được thực hiện từ bàn này, kèm người thực hiện, "
-                          "thời gian và ghi chú của họ. Thay đổi còn chờ phê duyệt cũng "
-                          "được liệt kê.",
+                    'en': 'History shows the twenty most recent entries, newest first. Look for the person who submitted the change, its date and its status. A proposal waiting for approval can already be on the list.',
+                    'vi': 'Lịch sử hiển thị hai mươi lượt gần nhất, mới nhất ở trên. Bạn xem người gửi, ngày gửi và trạng thái. Đề nghị còn chờ duyệt cũng có thể xuất hiện trong danh sách.',
                 },
                 'if_changed': {
-                    'en': "Read-only. A new line appears each time a change is applied "
-                          "or undone.",
-                    'vi': "Chỉ xem. Một dòng mới xuất hiện mỗi khi một thay đổi được áp "
-                          "dụng hoặc hoàn tác.",
+                    'en': 'Submitting a change can add an entry before the values take effect. Read its status when you need to know whether the employee’s record has changed.',
+                    'vi': 'Khi bạn gửi thay đổi, Lịch sử có thể thêm một dòng trước khi giá trị có hiệu lực. Nếu cần biết hồ sơ nhân viên đã đổi hay chưa, hãy xem trạng thái của dòng đó.',
                 },
                 'used_by': [
-                    {'label': {'en': "Whether a change can still be undone",
-                               'vi': "Một thay đổi còn hoàn tác được hay không"},
+                    {'label': {'en': "Which earlier values can be restored",
+                               'vi': "Những giá trị cũ nào có thể khôi phục"},
                      'ref': _DESK + ':undo_apply',
                      'via': 'pb.records.apply.undone'},
                 ],
@@ -218,16 +203,12 @@ MANIFESTS = {
                 'column': {'en': "Undo", 'vi': "Hoàn tác"},
                 'from': _DESK + ':undo_apply',
                 'how': {
-                    'en': "Puts back the values a change replaced. A value someone else "
-                          "has changed since is left alone and reported.",
-                    'vi': "Đặt lại các giá trị mà một thay đổi đã thay thế. Giá trị mà "
-                          "người khác đã đổi sau đó sẽ được giữ nguyên và được báo lại.",
+                    'en': 'For a change that took effect, the desk reads the value that was there before and checks what is there now. It can restore a value only if it still matches the one that change wrote.',
+                    'vi': 'Với thay đổi đã có hiệu lực, hệ thống đọc giá trị trước đây và kiểm tra giá trị hiện tại. Chỉ khi giá trị hiện tại vẫn khớp với giá trị do lần thay đổi đó ghi vào thì mới có thể khôi phục.',
                 },
                 'if_changed': {
-                    'en': "The undo is itself recorded in History. A change still waiting "
-                          "for approval has nothing to undo yet.",
-                    'vi': "Chính việc hoàn tác cũng được ghi trong Lịch sử. Thay đổi còn "
-                          "chờ phê duyệt thì chưa có gì để hoàn tác.",
+                    'en': 'Read the result to see what was restored and what was skipped. If someone changed the detail again afterwards, their newer value stays in place.',
+                    'vi': 'Bạn đọc kết quả để biết giá trị nào đã khôi phục và giá trị nào bị bỏ qua. Nếu sau đó có người sửa cùng thông tin, giá trị mới hơn của họ được giữ lại.',
                 },
                 # PLAINWORDS P2a — plain help (tone B).
                 'plain': {
@@ -278,15 +259,12 @@ MANIFESTS = {
                 'column': {'en': "Export with data", 'vi': "Xuất kèm dữ liệu"},
                 'from': _IO + ':export_records',
                 'how': {
-                    'en': "Downloads the people and fields you picked as a spreadsheet "
-                          "you can edit and bring back.",
-                    'vi': "Tải về những người và trường bạn đã chọn dưới dạng bảng tính để "
-                          "bạn sửa rồi nhập lại.",
+                    'en': 'The workbook uses the people found by the current filters and the fields chosen for export. Export with data fills in their current values, so you have a starting point for your edits.',
+                    'vi': 'Tệp bảng tính dùng các nhân viên tìm được theo bộ lọc và các mục thông tin đã chọn để xuất. Xuất kèm dữ liệu điền sẵn giá trị hiện tại để bạn sửa từ đó.',
                 },
                 'if_changed': {
-                    'en': "Nothing changes in the system until you import the file back "
-                          "and apply it.",
-                    'vi': "Hệ thống không thay đổi gì cho đến khi bạn nhập lại tệp và áp dụng.",
+                    'en': 'Editing the downloaded file changes your copy. To propose those values for the employee records, bring the file back with Import a file and review its changes.',
+                    'vi': 'Khi sửa tệp đã tải xuống, bạn đang sửa bản sao. Muốn đề nghị cập nhật các giá trị đó vào hồ sơ nhân viên, bạn nhập lại tệp rồi xem các thay đổi.',
                 },
                 'anchor': 'rd-file',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -332,16 +310,12 @@ MANIFESTS = {
                 'column': {'en': "Import a file", 'vi': "Nhập từ tệp"},
                 'from': _IO + ':import_peek',
                 'how': {
-                    'en': "Reads a spreadsheet and lines its values up against your "
-                          "people, so you can review them like typed changes.",
-                    'vi': "Đọc một bảng tính và đối chiếu các giá trị với nhân viên của "
-                          "bạn, để bạn xem lại như các thay đổi tự gõ.",
+                    'en': 'The desk matches spreadsheet rows to employees and reads the columns you include. A blank cell is skipped. Review the rows that could not be matched before continuing.',
+                    'vi': 'Hệ thống đối chiếu từng dòng trong tệp với nhân viên và đọc những cột bạn đã chọn. Ô trống được bỏ qua. Trước khi tiếp tục, bạn kiểm tra các dòng chưa tìm được nhân viên phù hợp.',
                 },
                 'if_changed': {
-                    'en': "Reading the file writes nothing. Rows that match nobody are "
-                          "listed for you to fix.",
-                    'vi': "Đọc tệp không ghi gì cả. Các dòng không khớp với ai sẽ được "
-                          "liệt kê để bạn sửa.",
+                    'en': 'Opening a file prepares a preview. Read the proposed values and any problems there. The employee records change only when an accepted proposal takes effect.',
+                    'vi': 'Khi mở tệp, bạn sẽ thấy bản xem trước. Hãy đọc các giá trị được đề nghị và những vấn đề được báo. Hồ sơ nhân viên chỉ thay đổi khi đề nghị được chấp nhận và có hiệu lực.',
                 },
                 'anchor': 'rd-file',
                 # PLAINWORDS P2a — plain help (tone B).

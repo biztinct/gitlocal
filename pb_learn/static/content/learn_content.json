@@ -6715,8 +6715,8 @@
       "blocks": [
         {
           "body": {
-            "en": "People › <b>Records</b> — the Records Desk. It offers the employee, contract and bank fields your pay scheme reads, for one person or hundreds.",
-            "vi": "Con người › <b>Hồ sơ</b> — Bàn hồ sơ. Nó đưa ra các trường nhân viên, hợp đồng và ngân hàng mà chương trình lương của bạn đọc, cho một người hay hàng trăm người."
+            "en": "Open Records and select the people and fields you need. Read the employee code as well as the name when two people have similar names. Enter the new values in the grid, or use Import a file to prepare them from a spreadsheet.",
+            "vi": "Bạn mở Hồ sơ rồi chọn nhân viên và mục thông tin cần dùng. Nếu hai người có tên giống nhau, bạn xem cả mã nhân viên. Bạn nhập giá trị mới vào bảng hoặc chọn Nhập từ tệp để chuẩn bị thay đổi từ bảng tính."
           },
           "capability": "any",
           "kind": "p",
@@ -6724,58 +6724,29 @@
           "steps": []
         },
         {
-          "body": "",
-          "capability": "any",
-          "kind": "steps",
-          "live_fallback": "",
-          "steps": [
-            {
-              "anchor": "rd-scheme",
-              "text": {
-                "en": "Pick the scheme, then who and which fields",
-                "vi": "Chọn chương trình lương, rồi chọn ai và trường nào"
-              }
-            },
-            {
-              "anchor": "rd-file",
-              "text": {
-                "en": "Type into the grid, or Export with data, edit, and Import a file",
-                "vi": "Gõ vào lưới, hoặc Xuất kèm dữ liệu, sửa, rồi Nhập từ tệp"
-              }
-            },
-            {
-              "anchor": "rd-review",
-              "text": {
-                "en": "Open Review, read every change, then Apply",
-                "vi": "Mở Xem lại, đọc từng thay đổi, rồi Áp dụng"
-              }
-            }
-          ]
-        },
-        {
           "body": {
-            "en": "When your company has a route for bulk changes, Apply says Sent for approval and nothing changes until it is approved.",
-            "vi": "Khi công ty bạn có lộ trình cho thay đổi hàng loạt, Áp dụng sẽ báo Đã gửi phê duyệt và chưa có gì thay đổi cho tới khi được duyệt."
+            "en": "Open the review and compare each old value with the proposed one. Read any reason the desk gives for refusing a change. Choose Apply when you are ready, then check the response or History for its status.",
+            "vi": "Bạn mở phần xem lại và đối chiếu từng giá trị cũ với giá trị đề nghị. Nếu có thay đổi không được chấp nhận, hãy đọc lý do. Khi đã kiểm tra xong, bạn chọn Áp dụng rồi xem trạng thái trong thông báo kết quả hoặc Lịch sử."
           },
           "capability": "any",
-          "kind": "warn",
+          "kind": "p",
           "live_fallback": "",
           "steps": []
         },
         {
           "body": {
-            "en": "Every apply can be undone from History.",
-            "vi": "Mỗi lần áp dụng đều hoàn tác được trong Lịch sử."
+            "en": "Lan is moving Mai and Hùng to the warehouse. She checks both employee codes, enters the new department on their rows and reviews the two changes. If History says the proposal is waiting for approval, she checks again after the decision.",
+            "vi": "Lan đang chuyển Mai và Hùng sang bộ phận kho. Lan kiểm tra mã của cả hai, nhập phòng ban mới vào từng dòng rồi xem lại hai thay đổi. Nếu Lịch sử cho biết đề nghị còn chờ duyệt, Lan kiểm tra lại sau khi có quyết định."
           },
           "capability": "any",
-          "kind": "ok",
+          "kind": "eg",
           "live_fallback": "",
           "steps": []
         },
         {
           "body": {
-            "en": "The Records Desk (People › Records).",
-            "vi": "Records Desk (Con người › Hồ sơ)."
+            "en": "Records shows the people, fields, proposed changes and History.",
+            "vi": "Hồ sơ hiển thị nhân viên, các mục thông tin, những thay đổi được đề nghị và Lịch sử."
           },
           "capability": "any",
           "kind": "source",
@@ -42680,13 +42651,13 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Update employee, contract and bank fields for many people in the Records Desk, through the grid or a file, and know what Apply and Undo do.",
-            "vi": "Cập nhật các trường nhân viên, hợp đồng và ngân hàng cho nhiều người trong Bàn hồ sơ, qua lưới hoặc qua tệp, và biết Áp dụng và Hoàn tác làm gì."
+            "en": "Find the right people and fields, check the old and new values, and use History to see whether a change took effect.",
+            "vi": "Tìm đúng người và mục thông tin, đối chiếu giá trị cũ với giá trị mới rồi xem Lịch sử để biết thay đổi đã có hiệu lực chưa."
           },
           "key": "L11",
           "name": {
-            "en": "Change many people at once, safely",
-            "vi": "Sửa nhiều người cùng lúc, an toàn"
+            "en": "Review changes to several employee records",
+            "vi": "Kiểm tra thay đổi trên nhiều hồ sơ nhân viên"
           },
           "quizzes": [
             {
@@ -42695,64 +42666,68 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Sent for approval means the records still hold the old values. Once approved, the next computed run reads the new ones.",
-                    "vi": "Đúng vậy. Đã gửi phê duyệt nghĩa là hồ sơ vẫn giữ giá trị cũ. Khi được duyệt, đợt lương được tính tiếp theo sẽ đọc giá trị mới."
+                    "en": "Yes. The entry records the proposal. Its status tells you whether it is waiting, scheduled or already applied.",
+                    "vi": "Đúng. Dòng này ghi nhận đề nghị. Trạng thái cho biết đề nghị còn chờ, đã lên lịch hay đã áp dụng."
                   },
                   "label": {
-                    "en": "Not yet — nothing changes until it is approved",
-                    "vi": "Chưa — chưa có gì thay đổi cho tới khi được duyệt"
+                    "en": "They are still waiting. Check the status again after the decision.",
+                    "vi": "Vẫn còn chờ. Bạn kiểm tra lại trạng thái sau khi có quyết định."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Where a route covers bulk changes, Apply sends them for approval. The screen says which happened.",
-                    "vi": "Hãy nghĩ lại một chút. Khi có lộ trình áp cho thay đổi hàng loạt, Áp dụng gửi chúng đi phê duyệt. Màn hình nói rõ điều nào đã xảy ra."
+                    "en": "History can list a proposal before any employee values change. Read its status to see what has happened.",
+                    "vi": "Lịch sử có thể liệt kê đề nghị trước khi giá trị trong hồ sơ thay đổi. Bạn đọc trạng thái để biết đề nghị đã đến bước nào."
                   },
                   "label": {
-                    "en": "Yes — Apply saved them",
-                    "vi": "Có — Áp dụng đã lưu chúng"
+                    "en": "Yes, because the change appears in History.",
+                    "vi": "Rồi, vì thay đổi đã xuất hiện trong Lịch sử."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. The change goes and comes back as one piece. It is approved for all 40, or for none.",
-                    "vi": "Hãy nghĩ lại một chút. Thay đổi đi và về như một khối. Nó được duyệt cho cả 40 người, hoặc không ai cả."
+                    "en": "The number of people tells you how many the proposal covers. It does not say that one of their records was updated first.",
+                    "vi": "Số người cho biết đề nghị áp dụng cho bao nhiêu người. Con số đó không cho biết hồ sơ của một người đã được cập nhật trước."
                   },
                   "label": {
-                    "en": "Only for the people Đặng Thu Hà manages",
-                    "vi": "Chỉ với những người Đặng Thu Hà quản lý"
+                    "en": "The first employee was updated. Only the second waits.",
+                    "vi": "Người thứ nhất đã được cập nhật, chỉ người thứ hai còn chờ."
                   }
                 }
               ],
               "prompt": {
-                "en": "You applied a raise for 40 people and the desk says “Sent for approval — Đặng Thu Hà”. Will today's pay run pay the new salaries?",
-                "vi": "Bạn áp dụng tăng lương cho 40 người và bàn làm việc báo “Đã gửi phê duyệt — Đặng Thu Hà”. Đợt lương hôm nay có trả mức lương mới không?"
+                "en": "You sent a change to two employee records. History says it is waiting for approval. Have the proposed values taken effect?",
+                "vi": "Bạn đã gửi thay đổi cho hai hồ sơ nhân viên. Lịch sử báo còn chờ duyệt. Các giá trị đề nghị đã có hiệu lực chưa?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "Every change goes through Review first, and History keeps a way back from each one.",
-                "vi": "Mọi thay đổi đều qua bước Xem lại trước, và Lịch sử giữ đường quay lại cho từng thay đổi."
+                "en": "The changes wait for your review. You can check them together before sending them for approval or applying them.",
+                "vi": "Các thay đổi sẽ chờ bạn xem lại. Bạn có thể kiểm tra cùng lúc trước khi gửi duyệt hoặc áp dụng."
               },
               "anchor": "rd-head",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan needs to change the department for two people moving to the warehouse. She checks both employee codes before entering their new department.",
+                "vi": "Lan cần đổi phòng ban cho hai nhân viên chuyển sang kho. Lan kiểm tra mã của cả hai người trước khi nhập phòng ban mới."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Records",
+                "vi": "Hồ sơ"
               },
               "lines": [],
               "look": {
-                "en": "The Records Desk heading, and the line under it.",
-                "vi": "Tiêu đề Bàn hồ sơ, và dòng chữ bên dưới."
+                "en": "Open Records and check the people and fields in view. The name, code and department help you identify each person before editing a value.",
+                "vi": "Bạn mở Hồ sơ rồi xem những người và mục thông tin đang hiển thị. Tên, mã và phòng ban giúp bạn nhận diện đúng người trước khi sửa một giá trị."
               },
               "means": {
-                "en": "It updates the employee, contract and bank details your pay scheme reads, for one person or hundreds.",
-                "vi": "Nó cập nhật thông tin nhân viên, hợp đồng và ngân hàng mà chương trình lương của bạn đọc, cho một người hay hàng trăm người."
+                "en": "You can prepare changes for several employees together. Each value you enter belongs to the person on that row and the field at the top of that column.",
+                "vi": "Bạn có thể chuẩn bị thay đổi cho nhiều nhân viên cùng lúc. Mỗi giá trị bạn nhập thuộc về người ở dòng đó và mục thông tin ghi ở đầu cột."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -42761,67 +42736,35 @@
               "screen": "records",
               "tip": "",
               "title": {
-                "en": "One desk for every bulk change",
-                "vi": "Một bàn cho mọi thay đổi hàng loạt"
+                "en": "Decide which details you need to change",
+                "vi": "Xác định thông tin cần thay đổi"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "A field no scheme reads cannot change anyone's pay, so it is not here. Change the scheme and the fields change too.",
-                "vi": "Trường nào không chương trình nào đọc thì không đổi được lương của ai, nên không có ở đây. Đổi chương trình lương thì các trường cũng đổi theo."
+                "en": "Choosing a field makes its column available in the grid. To see the right rows as well, check the people filters.",
+                "vi": "Khi bạn chọn mục thông tin, bảng sẽ có cột tương ứng. Muốn xem đúng các dòng, bạn kiểm tra thêm bộ lọc nhân viên."
               },
               "anchor": "rd-scheme",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan wants to check an allowance used for Retail’s end-month pay. She checks the rule set first, then looks for the allowance among the fields it offers.",
+                "vi": "Lan muốn kiểm tra một khoản phụ cấp dùng cho lương cuối tháng của bộ phận bán lẻ. Lan kiểm tra bộ quy tắc trước rồi tìm phụ cấp trong danh sách mục thông tin của bộ đó."
+              },
               "kicker": {
-                "en": "Only mapped fields",
-                "vi": "Chỉ các trường đã ánh xạ"
+                "en": "Master records or pay rules",
+                "vi": "Hồ sơ gốc hoặc bộ quy tắc lương"
               },
               "lines": [],
               "look": {
-                "en": "The pay scheme pill at the top, and how many fields it maps.",
-                "vi": "Nhãn chương trình lương ở phía trên, và số trường nó ánh xạ."
+                "en": "Read the selection at the top of Records. Choose Master records for general employee, contract and bank details. Choose a named set of pay rules when you need the fields that set uses.",
+                "vi": "Bạn xem lựa chọn ở đầu mục Hồ sơ. Chọn Hồ sơ gốc cho thông tin chung của nhân viên, hợp đồng và ngân hàng. Chọn bộ quy tắc lương có tên cụ thể nếu cần những mục thông tin bộ đó sử dụng."
               },
               "means": {
-                "en": "The desk offers only the fields this scheme reads.",
-                "vi": "Bàn hồ sơ chỉ đưa ra các trường mà chương trình lương này đọc."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "screen": "records",
-              "tip": {
-                "en": "A scheme that maps nothing yet shows Open Mapping instead.",
-                "vi": "Chương trình lương chưa ánh xạ gì sẽ hiện Mở Ánh xạ thay vào đó."
-              },
-              "title": {
-                "en": "It offers what your pay scheme reads",
-                "vi": "Nó đưa ra những gì chương trình lương của bạn đọc"
-              },
-              "visual": "none"
-            },
-            {
-              "affects": {
-                "en": "Nothing is saved yet. Your edits wait for Review.",
-                "vi": "Chưa có gì được lưu. Các ô bạn sửa chờ bước Xem lại."
-              },
-              "anchor": "rep-rd-grid",
-              "body": "",
-              "consequence": "",
-              "kicker": {
-                "en": "On screen",
-                "vi": "Trên màn hình"
-              },
-              "lines": [],
-              "look": {
-                "en": "The grid: one row per person, one column per field. Edited cells are marked.",
-                "vi": "Lưới: mỗi người một dòng, mỗi trường một cột. Ô đã sửa được đánh dấu."
-              },
-              "means": {
-                "en": "Filter Who on the left, choose Fields across the top, then type into a cell.",
-                "vi": "Lọc Ai ở bên trái, chọn Trường ở phía trên, rồi gõ vào một ô."
+                "en": "Master records offers fields you can maintain independently of payroll. A named set of rules offers fields linked to those rules. Check the column name before you edit a value.",
+                "vi": "Hồ sơ gốc có các mục thông tin bạn có thể cập nhật độc lập với bảng lương. Khi chọn một bộ quy tắc lương, bạn sẽ thấy những mục liên kết với bộ đó. Hãy kiểm tra tên cột trước khi sửa giá trị."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -42830,15 +42773,52 @@
               "screen": "records",
               "tip": "",
               "title": {
-                "en": "Pick who, pick what, type",
-                "vi": "Chọn ai, chọn gì, rồi gõ"
+                "en": "Check which fields the desk offers",
+                "vi": "Kiểm tra các mục thông tin có thể chọn"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Nothing changes in the system until you import the file back and apply it.",
-                "vi": "Hệ thống không thay đổi gì cho đến khi bạn nhập lại tệp và áp dụng."
+                "en": "You can prepare several changes before opening the review. The review lets you check whose details each one would change.",
+                "vi": "Bạn có thể chuẩn bị nhiều thay đổi trước khi mở phần xem lại. Ở đó, bạn kiểm tra từng thay đổi sẽ áp dụng cho ai."
+              },
+              "anchor": "rep-rd-grid",
+              "body": "",
+              "consequence": "",
+              "eg": {
+                "en": "Two employees are named Mai. Lan finds the employee code on the transfer notice, follows that row and changes the department for the right Mai.",
+                "vi": "Hai nhân viên cùng tên Mai. Lan tìm mã nhân viên ghi trên thông báo điều chuyển, dò đúng dòng rồi sửa phòng ban cho đúng người."
+              },
+              "kicker": {
+                "en": "The grid",
+                "vi": "Bảng dữ liệu"
+              },
+              "lines": [],
+              "look": {
+                "en": "Follow the employee’s row across to the field you want to change. Check the column heading before typing. The grid marks the cells you have edited.",
+                "vi": "Bạn dò ngang dòng nhân viên đến mục cần sửa. Trước khi nhập, hãy đọc tên cột. Bảng đánh dấu các ô bạn đã sửa."
+              },
+              "means": {
+                "en": "An edited cell holds a proposed value. Compare it with the employee’s record in the review before treating the value as saved.",
+                "vi": "Ô đã sửa chứa giá trị bạn đề nghị. Bạn so với hồ sơ nhân viên trong phần xem lại trước khi coi giá trị đó là đã lưu."
+              },
+              "moment_chain": "",
+              "moment_from": "",
+              "moment_to": "",
+              "moment_which": "",
+              "screen": "records",
+              "tip": "",
+              "title": {
+                "en": "Enter the new value on the right row",
+                "vi": "Nhập giá trị mới trên đúng dòng"
+              },
+              "visual": "none"
+            },
+            {
+              "affects": {
+                "en": "Editing the downloaded file changes your copy. To propose those values for the employee records, bring the file back with Import a file and review its changes.",
+                "vi": "Khi sửa tệp đã tải xuống, bạn đang sửa bản sao. Muốn đề nghị cập nhật các giá trị đó vào hồ sơ nhân viên, bạn nhập lại tệp rồi xem các thay đổi."
               },
               "anchor": "rd-file",
               "body": "",
@@ -42849,13 +42829,13 @@
               },
               "field": "records.export",
               "kicker": {
-                "en": "Through a file",
-                "vi": "Qua một tệp"
+                "en": "Spreadsheet",
+                "vi": "Bảng tính"
               },
               "lines": [],
               "look": {
-                "en": "Export with data, among the file buttons at the top.",
-                "vi": "Xuất kèm dữ liệu, trong các nút tệp ở phía trên."
+                "en": "Choose Export with data if you need the current values in a spreadsheet. Check the people and fields you have selected before downloading.",
+                "vi": "Bạn chọn Xuất kèm dữ liệu nếu cần đưa giá trị hiện tại vào bảng tính. Trước khi tải, bạn kiểm tra những người và mục thông tin đã chọn."
               },
               "means": {
                 "en": "Export with data downloads a spreadsheet file (.xlsx) of the grid as it is now: the people your filters show, and the fields you picked, with their current values. One file holds up to 10,000 people.",
@@ -42865,21 +42845,22 @@
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "screen": "records",
-              "tip": {
-                "en": "Export blank template gives you the headings only.",
-                "vi": "Xuất mẫu trống chỉ cho bạn phần tiêu đề."
+              "press": {
+                "en": "Open the downloaded workbook and check the names and column headings before editing.",
+                "vi": "Bạn mở tệp đã tải rồi kiểm tra tên nhân viên và tiêu đề cột trước khi sửa."
               },
+              "screen": "records",
+              "tip": "",
               "title": {
-                "en": "Export, edit, import",
-                "vi": "Xuất, sửa, nhập"
+                "en": "Start with the values already on record",
+                "vi": "Bắt đầu từ giá trị đang có trong hồ sơ"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Reading the file writes nothing. Rows that match nobody are listed for you to fix.",
-                "vi": "Đọc tệp không ghi gì cả. Các dòng không khớp với ai sẽ được liệt kê để bạn sửa."
+                "en": "Opening a file prepares a preview. Read the proposed values and any problems there. The employee records change only when an accepted proposal takes effect.",
+                "vi": "Khi mở tệp, bạn sẽ thấy bản xem trước. Hãy đọc các giá trị được đề nghị và những vấn đề được báo. Hồ sơ nhân viên chỉ thay đổi khi đề nghị được chấp nhận và có hiệu lực."
               },
               "anchor": "rd-file",
               "body": "",
@@ -42890,13 +42871,13 @@
               },
               "field": "records.import",
               "kicker": {
-                "en": "Through a file",
-                "vi": "Qua một tệp"
+                "en": "Import a file",
+                "vi": "Nhập từ tệp"
               },
               "lines": [],
               "look": {
-                "en": "Import a file, beside the export.",
-                "vi": "Nhập từ tệp, ngay cạnh nút xuất."
+                "en": "Choose Import a file and read the preview. Check which rows matched employees and which columns the desk can read.",
+                "vi": "Bạn chọn Nhập từ tệp rồi đọc bản xem trước. Kiểm tra những dòng nào đã khớp với nhân viên và hệ thống đọc được các cột nào."
               },
               "means": {
                 "en": "Import a file brings a spreadsheet back into the desk. You can drop the file anywhere on the grid, or choose it. It takes .xlsx, .xlsm and .csv files up to 10 MB.",
@@ -42908,39 +42889,36 @@
               "moment_which": "",
               "screen": "records",
               "tip": {
-                "en": "Rows are matched by employee code, work email or name. Changes, Unmatched and Ignored columns are shown before anything happens.",
-                "vi": "Các dòng được khớp theo mã nhân viên, email công việc hoặc tên. Thay đổi, Chưa khớp và Cột bị bỏ qua được hiện ra trước khi có gì xảy ra."
+                "en": "If two people have the same name, use their employee codes in the file so you can tell them apart. A blank cell leaves that detail alone.",
+                "vi": "Nếu hai người cùng tên, bạn dùng mã nhân viên trong tệp để phân biệt. Ô trống giữ nguyên thông tin tương ứng."
               },
               "title": {
-                "en": "Bring the file back",
-                "vi": "Đưa tệp trở lại"
+                "en": "Check which employees the file matches",
+                "vi": "Kiểm tra tệp khớp với những nhân viên nào"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Opening it changes nothing. Applying sends the changes along their approval route, or applies them at once if none is needed.",
-                "vi": "Mở ra không thay đổi gì. Áp dụng sẽ gửi các thay đổi theo lộ trình phê duyệt, hoặc áp dụng ngay nếu không cần phê duyệt."
+                "en": "Opening the review lets you check your work. When you choose Apply, read the response. An accepted change can take effect now or go to someone for approval.",
+                "vi": "Mở mục xem lại để kiểm tra những gì đã nhập. Khi chọn Áp dụng, bạn đọc thông báo kết quả. Thay đổi được chấp nhận có thể có hiệu lực ngay hoặc được chuyển cho người duyệt."
               },
               "anchor": "rep-rd-reviewpanel",
               "body": "",
-              "consequence": {
-                "en": "Affects every person listed, from the next pay run. Reversible: yes — Undo, from History. Verify first: the count of people matches what you meant to change.",
-                "vi": "Ảnh hưởng: mọi người trong danh sách, từ đợt lương kế tiếp. Hoàn tác: có — Hoàn tác trong Lịch sử. Kiểm tra trước: số người khớp với số bạn định sửa."
-              },
+              "consequence": "",
               "eg": {
                 "en": "You change the department of An and Bình from Sales to Warehouse. For Chi you type a department called Stores, which does not exist. The button says Review 3 changes. The panel shows Sales → Warehouse for An and Bình, and marks Chi's line with the reason. The Apply button says Apply 2 · leave 1.",
                 "vi": "Bạn đổi phòng ban của An và Bình từ Kinh doanh sang Kho. Với Chi, bạn gõ một phòng ban tên Kho phụ, vốn không tồn tại. Nút ghi Xem lại 3 thay đổi. Bảng hiển thị Kinh doanh → Kho cho An và Bình, và đánh dấu dòng của Chi kèm lý do. Nút áp dụng ghi Áp dụng 2 · bỏ qua 1."
               },
               "field": "records.review",
               "kicker": {
-                "en": "Review",
-                "vi": "Xem lại"
+                "en": "Review your changes",
+                "vi": "Xem lại thay đổi"
               },
               "lines": [],
               "look": {
-                "en": "Review your changes, drawn open: each person, the field, and the old value beside the new one.",
-                "vi": "Xem lại thay đổi, đang mở sẵn: từng người, trường, và giá trị cũ cạnh giá trị mới."
+                "en": "Read the person, field and both values on each change. If a change cannot be accepted, read its reason before continuing.",
+                "vi": "Bạn đọc tên người, mục thông tin và hai giá trị trên từng dòng thay đổi. Nếu thay đổi chưa thể chấp nhận, hãy xem lý do trước khi tiếp tục."
               },
               "means": {
                 "en": "When you type new values in the grid, nothing is saved yet. This button, for example Review 3 changes, opens a panel that lists every change before it happens.",
@@ -42952,19 +42930,19 @@
               "moment_which": "",
               "screen": "records",
               "tip": {
-                "en": "When your company has a route for bulk changes, Apply says Sent for approval and names who has it.",
-                "vi": "Khi công ty bạn có lộ trình cho thay đổi hàng loạt, Áp dụng sẽ báo Đã gửi phê duyệt và ghi tên người đang giữ."
+                "en": "After choosing Apply, read the response. When it says the proposal is waiting for approval, check its progress in History.",
+                "vi": "Sau khi chọn Áp dụng, bạn đọc thông báo kết quả. Nếu đề nghị đang chờ duyệt, bạn theo dõi trong Lịch sử."
               },
               "title": {
-                "en": "Every change, from what to what",
-                "vi": "Mọi thay đổi, từ gì sang gì"
+                "en": "Compare the old value with the proposed one",
+                "vi": "Đối chiếu giá trị cũ và giá trị đề nghị"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "The undo is itself recorded in History. A change still waiting for approval has nothing to undo yet.",
-                "vi": "Chính việc hoàn tác cũng được ghi trong Lịch sử. Thay đổi còn chờ phê duyệt thì chưa có gì để hoàn tác."
+                "en": "Read the result to see what was restored and what was skipped. If someone changed the detail again afterwards, their newer value stays in place.",
+                "vi": "Bạn đọc kết quả để biết giá trị nào đã khôi phục và giá trị nào bị bỏ qua. Nếu sau đó có người sửa cùng thông tin, giá trị mới hơn của họ được giữ lại."
               },
               "anchor": "rd-history",
               "body": "",
@@ -42980,8 +42958,8 @@
               },
               "lines": [],
               "look": {
-                "en": "History, at the top: every apply, each with an Undo that never expires.",
-                "vi": "Lịch sử, ở phía trên: mọi lần áp dụng, mỗi lần có một nút Hoàn tác không bao giờ hết hạn."
+                "en": "Open History and find the entry by its date, note or reference. Look for its status before deciding whether you need to undo anything.",
+                "vi": "Bạn mở Lịch sử rồi tìm theo ngày, ghi chú hoặc mã tham chiếu. Trước khi quyết định có cần hoàn tác hay không, hãy xem trạng thái."
               },
               "means": {
                 "en": "Undo puts back the values that one change replaced. You find it beside each change in History, and on the small message that appears just after you apply.",
@@ -42991,15 +42969,14 @@
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "History, to see every change made from this desk.",
-                "vi": "Lịch sử, để xem mọi thay đổi được thực hiện từ bàn này."
-              },
               "screen": "records",
-              "tip": "",
+              "tip": {
+                "en": "A pending proposal has no saved value to restore. For an applied change, read the undo result to see which values were restored and which newer values were left in place.",
+                "vi": "Đề nghị còn chờ chưa có giá trị đã lưu để khôi phục. Với thay đổi đã áp dụng, bạn đọc kết quả hoàn tác để biết giá trị nào đã khôi phục và giá trị mới hơn nào được giữ lại."
+              },
               "title": {
-                "en": "Undo never expires",
-                "vi": "Hoàn tác không bao giờ hết hạn"
+                "en": "Check what happened before undoing a change",
+                "vi": "Kiểm tra kết quả trước khi hoàn tác"
               },
               "visual": "none"
             }
@@ -45462,5 +45439,5 @@
       }
     }
   ],
-  "version": "3d171895579b"
+  "version": "4c83f13b537b"
 }

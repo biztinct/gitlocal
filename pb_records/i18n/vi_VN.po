@@ -2270,3 +2270,9 @@ msgstr "Đang chờ người thứ hai. Chưa có ai khác được chỉ địn
 #: code:addons/pb_records/models/records_approval.py:0
 msgid "This login cannot approve bank details. One of the company's own people has to approve them."
 msgstr "Tài khoản đăng nhập này không thể phê duyệt tài khoản ngân hàng. Một người của chính công ty phải phê duyệt."
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/master_records.py:0
+msgid "Master records"
+msgstr "Hồ sơ gốc"

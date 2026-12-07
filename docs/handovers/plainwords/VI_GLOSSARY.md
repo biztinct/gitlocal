@@ -130,3 +130,7 @@ On the board, **chờ duyệt** counts requests and **gần hoặc vượt mức
 ## Workforce, Close
 
 **Chốt kỳ** is Close. **Chuyển giao tiền lương** contains the hours and **Tổng thu nhập ước tính**, the pay estimate. **Khóa tuần và gửi vào bảng lương** locks dates for the current company. **Phê duyệt nguyên trạng** records the review of a flag when the recorded hours are right.
+
+## Records
+
+**Hồ sơ gốc** is Master records, the general employee, contract and bank fields. **Xuất kèm dữ liệu** downloads the current values. **Nhập từ tệp** opens a file for review. **Xem lại thay đổi** lets the reader compare proposed values with the records.
