@@ -2042,6 +2042,12 @@ msgstr ""
 #. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+msgid "No tax table added for %s here yet. Press This is right if your pay schemes already work out tax."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
 msgid "None built in for %s yet. Press This is right if you handle tax yourselves."
 msgstr ""
 

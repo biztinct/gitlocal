@@ -462,17 +462,31 @@ class PbSettingsStepFacts(models.AbstractModel):
 
     def _fact_statutory(self):
         return [self._maybe(lambda: self._count_row('vietnam.insurance.policy', None, self.env._('Insurance policies'))),
-                self._maybe(lambda: self._count_row('hr.payroll.tax.table', [('state', '=', 'published')], self.env._('Tax tables'))),
+                self._maybe(self._fact_tax_tables),
                 self._maybe(self._fact_statutory_none)]
 
+    def _fact_tax_tables(self):
+        """Published tax tables, plus Vietnam's older active ones (the
+        Statutory screen lists both)."""
+        n = self.env['hr.payroll.tax.table'].search_count([('state', '=', 'published')])
+        if 'vietnam.tax.table' in self.env:
+            n += self.env['vietnam.tax.table'].search_count([('active', '=', True)])
+        return self._row(self.env._('Tax tables'), self._num(n))
+
     def _fact_statutory_none(self):
-        """SF-R17: no built-in tax tables for the company's country on this
-        database — say so, and what "This is right" means there."""
+        """SF-R17: no tax table for the company's country on this database —
+        say so, and what "This is right" means there. A country Payobook has
+        tax tables for (one the tables can name, or Vietnam) is not told "none
+        built in": its pay schemes may already work out tax (rize, sudima)."""
         country = self.env.company.country_id
         code = (country.code or '').upper()
-        if not code or self._country_has_tables(self.env['hr.payroll.tax.table'], code):
+        Table = self.env['hr.payroll.tax.table']
+        if not code or self._country_has_tables(Table, code):
             return None
-        line = self.env._("None built in for %s yet. Press This is right if you handle tax yourselves.", country.name)
+        if code == 'VN' or code in Table._fields['country_code'].get_values(self.env):
+            line = self.env._("No tax table added for %s here yet. Press This is right if your pay schemes already work out tax.", country.name)
+        else:
+            line = self.env._("None built in for %s yet. Press This is right if you handle tax yourselves.", country.name)
         return self._row(self.env._('Tax tables for your country'), line)
 
     # People

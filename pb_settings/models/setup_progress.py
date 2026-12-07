@@ -259,7 +259,23 @@ class PbSettingsSetupProgress(models.AbstractModel):
                 [('company_id', '=', self.env.company.id), ('country_code', '=', code),
                  ('state', '=', 'published')], limit=1):
             return True
+        if self._legacy_vn_tables(code, own=True):
+            return True
         return False if self._country_has_tables(Table, code) else 'confirm'
+
+    def _legacy_vn_tables(self, code, own):
+        """Vietnam's tax rates may live in the older `vietnam.tax.table` (the
+        Statutory screen lists both). `own=True`: an active one of THIS company,
+        under the reader's rights; `own=False`: any company, a yes/no only
+        (as `_country_has_tables`). Missed by P5 — payobook has three."""
+        if code != 'VN' or 'vietnam.tax.table' not in self.env:
+            return False
+        Legacy = self.env['vietnam.tax.table']
+        domain = [('active', '=', True)]
+        if own:
+            return bool(Legacy.search_count(domain + [('company_id', '=', self.env.company.id)], limit=1))
+        Legacy.check_access('read')
+        return bool(Legacy.sudo().search_count(domain, limit=1))
 
     def _country_has_tables(self, Table, code):
         """Any published tax table for `code` on this database, for ANY company
@@ -269,6 +285,8 @@ class PbSettingsSetupProgress(models.AbstractModel):
         reader's own right to read tax tables is checked first (no right, no
         answer: the step is left out, as SF-R8 has it)."""
         Table.check_access('read')
+        if self._legacy_vn_tables(code, own=False):
+            return True
         if code not in Table._fields['country_code'].get_values(self.env):
             return False
         return bool(Table.sudo().search_count([('country_code', '=', code), ('state', '=', 'published')], limit=1))

@@ -110,6 +110,29 @@ class TestSfR17(TransactionCase):
         self._publish(self._table(mine, 'VN'))
         self.assertIn(STAT, self._pay()['done'])
 
+    def test_r17_2c_vietnam_older_tables_count_and_wording(self):
+        """Vietnam's rates may live in the older Vietnam tax table (payobook has
+        three): this company's active one is done; with none anywhere the step is
+        confirmable but never says "none built in" (pay schemes work out tax)."""
+        self._need_tables()
+        if 'vietnam.tax.table' not in self.env:
+            self.skipTest('no Vietnam tax tables on this database')
+        self._set_country('base.vn')
+        self.env.cr.execute("UPDATE hr_payroll_tax_table SET state = 'draft' WHERE country_code = 'VN'")
+        self.env['hr.payroll.tax.table'].invalidate_model(['state'])
+        Legacy = self.env['vietnam.tax.table'].sudo()
+        Legacy.search([]).write({'active': False})
+        pay = self._pay()
+        self.assertIn(STAT, pay['confirmable'])
+        facts = self._settings().step_facts([STAT])['facts'].get(STAT) or []
+        values = ' '.join(str(row.get('value') or '') for row in facts)
+        self.assertIn('pay schemes already work out tax', values)
+        self.assertNotIn('None built in', values)
+        Legacy.create({'name': 'SF P5 VN', 'code': 'SFPFIVEVN', 'company_id': self.env.company.id})
+        pay = self._pay()
+        self.assertIn(STAT, pay['done'])
+        self.assertNotIn(STAT, pay['confirmable'])
+
     def test_r17_2b_an_old_mark_does_not_outlive_the_tables(self):
         """A "This is right" mark counts only while the step is confirmable."""
         self._need_tables()
