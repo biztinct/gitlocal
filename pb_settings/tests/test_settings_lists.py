@@ -272,8 +272,10 @@ class TestListsStatic(TransactionCase):
                     'pb_expense_allowance.action_pb_expense_allowance', 'pb_goals.action_pb_goal_cycle',
                     'voice/voice_library'):
             self.assertIn('"%s": { kind: "list"' % ref, block)
-        self.assertIn('group: { kind: "list", list: "rates", card: "rates"', block)
-        self.assertIn('org: { kind: "list", list: "companies", card: "companies"', block)
+        # P8b: the two lists are now TABS beside their builders (Group room, Tenants); the list spec is unchanged
+        self.assertIn('{ id: "rates", card: "rates", spec: { kind: "list", list: "rates", card: "rates"', block)
+        self.assertIn('{ id: "companies", card: "companies", spec: { kind: "list", list: "companies", card: "companies"',
+                      block)
         studio = _pb_js('pb_settings', 'static/src/xml/settings_studio.xml')
         self.assertIn('t-foreach="keptCards(step)"', studio)
         self.assertIn('t-foreach="moreCards(step)"', studio)

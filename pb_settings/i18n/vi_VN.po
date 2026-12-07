@@ -302,7 +302,7 @@ msgstr "Kiểm soát nhiệm vụ của người thuê - một nền tảng, nhi
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:188
 msgid "Tenants"
-msgstr "Người thuê nhà"
+msgstr "Đơn vị thuê bao"
 
 #. module: pb_settings
 #. odoo-javascript
@@ -5449,3 +5449,9 @@ msgstr "Thu gọn danh sách thành biểu tượng"
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Keep the full list of settings open"
 msgstr "Giữ mở toàn bộ danh sách cài đặt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Field library"
+msgstr "Thư viện trường dữ liệu"

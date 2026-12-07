@@ -27,7 +27,7 @@
         <button type="button" class="pbfb-btn light" t-att-disabled="!changeCount" t-on-click="() => this.openSheet('publish')">
           <t t-out="ic('upload',15)"/> <span>Publish</span>
         </button>
-        <button type="button" class="pbfb-btn ghost icon" title="Close the page builder" aria-label="Close the page builder" t-on-click="close">
+        <button t-if="!props.inSettings" type="button" class="pbfb-btn ghost icon" title="Close the page builder" aria-label="Close the page builder" t-on-click="close">
           <t t-out="ic('x',16)"/>
         </button>
       </div>

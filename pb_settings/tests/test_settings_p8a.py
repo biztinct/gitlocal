@@ -97,7 +97,9 @@ class TestP8aStatic(TransactionCase):
         self.assertIn('onError(', builder)
         # built ONCE per step (a fresh props object every repaint would redraw the whole screen)
         load = _block_after(code, '    async load() ')
-        self.assertIn('this.found = findBuilder(this.props.spec, this.props.step);', load)
+        # (P8b: a card with a padlock finds nothing, so the step goes back to facts + its padlock)
+        self.assertIn('this.found = this.cardLocked(this.props.spec.card) ? null : findBuilder(this.props.spec, this.props.step);',
+                      load)
         self.assertIn('if (!this.found) return this.props.unavailable();', load)
         # none of the screens writes the address bar or the action's own state
         for module, rel in _SCREEN_FILES:
@@ -126,8 +128,9 @@ class TestP8aStatic(TransactionCase):
     # ------------------------------------------------------------------ T3
     def test_t3_slim_list_only_for_builder_steps(self):
         code = _code(_src())
-        self.assertRegex(code, r'export const BUILDER_KINDS = \["builder"\];')
-        self.assertRegex(code, r'export const WIDE_KINDS = \[[^\]]*"builder"\];')
+        # P8b added "tabs" (a step whose screens are tabs) to both lists
+        self.assertRegex(code, r'export const BUILDER_KINDS = \["builder", "tabs"\];')
+        self.assertRegex(code, r'export const WIDE_KINDS = \[[^\]]*"builder", "tabs"\];')
         studio = _code(_src(_STUDIO_JS))
         self.assertIn('get builderStep()', studio)
         self.assertIn('BUILDER_KINDS.includes(spec.kind)', studio)
@@ -149,7 +152,8 @@ class TestP8aStatic(TransactionCase):
         self.assertIn('grid-template-columns: 240px minmax(0, 1fr);', part)
         self.assertIn('width: 260px;', part)
         # every slim-list rule hangs off `.pbsf--builder`, which only a builder step adds (other steps untouched)
-        for block in re.findall(r'@media[^{]*\{\s*([^{]+)\{', part):
+        # (P8b: only the two slim-list queries; P8b's own nested query is scoped to a screen inside Settings)
+        for block in re.findall(r'@media \((?:min-width: 1040px|max-width: 1039px)\)[^{]*\{\s*([^{]+)\{', part):
             self.assertIn('.pbsf.pbsf--builder', block)
         self.assertNotRegex(part, r'(?<!")min\((?!220px, 60vw\)")', 'libsass: a bare min() (SF14)')
 

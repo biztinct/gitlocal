@@ -6,8 +6,35 @@
        Comments use `=` rules: a doubled hyphen inside an XML comment breaks the whole file (W22). -->
   <t t-name="pb_settings.SettingsInPlace">
 
+    <!-- ===================================== P8b: a step with several screens, one tab each
+         (Integrations and Mapping; Form builder; Group and Exchange rates; Companies and Tenants). Each tab is an
+         ordinary in-place step drawn inside this one; a list tab keeps its quiet "More options" link. -->
+    <t t-if="props.place === 'main' and kind === 'tabs'">
+      <div class="pbsf-tabbed" t-if="currentTab">
+        <div class="pbsf-tabrow">
+          <div t-if="tabs.length > 1" class="pbsf-tabs" role="tablist" t-att-aria-label="props.step.title">
+            <button t-foreach="tabs" t-as="tab" t-key="tab.id" type="button" role="tab" t-att-data-tab="tab.id"
+                    t-att-class="{'is-on': currentTab.id === tab.id}" t-att-aria-selected="currentTab.id === tab.id ? 'true' : 'false'"
+                    t-on-click="() => this.pickTab(tab.id)" t-esc="tab.label"/>
+          </div>
+          <!-- the tab's Full screen door shares the tab row (its builder draws no bar of its own here) -->
+          <button t-if="currentTab.spec.kind === 'builder' and props.full" type="button" class="pbsf-full" t-att-title="fullTitle"
+                  t-on-click="tabFull(currentTab)">
+            <t t-out="icon('maximize', 14)"/><span>Full screen</span>
+          </button>
+        </div>
+        <SettingsInPlace t-key="'tab-' + currentTab.id" place="'main'" step="props.step" spec="currentTab.spec"
+                         values="props.values" rows="props.rows" studio="props.studio" save="props.save"
+                         savedField="props.savedField" error="props.error" refresh="props.refresh"
+                         unavailable="tabUnavailable" full="tabFull(currentTab)" lock="props.lock" bar="false"/>
+        <div t-if="currentTab.spec.kind === 'list' and currentTab.spec.more and props.full" class="pbsf-opens pbsf-opens--quiet">
+          <button type="button" class="pbgs-link pbsf-more" t-att-data-card="currentTab.card" t-on-click="tabFull(currentTab)">More options</button>
+        </div>
+      </div>
+    </t>
+
     <!-- ===================================== the middle column -->
-    <t t-if="props.place === 'main'">
+    <t t-elif="props.place === 'main'">
       <section t-attf-class="pbgs-card pbsf-inline pbsf-inplace pbsf-inplace--{{kind}}" t-att-data-inplace="kind">
 
         <!-- Your company -->
@@ -186,7 +213,7 @@
 
         <!-- P8a: a big screen shown inside the step (Pay scales, Journeys, Hiring set-up, Access, Vendors…) -->
         <t t-elif="kind === 'builder'">
-          <SettingsBuilder t-if="found" found="found" full="props.full"/>
+          <SettingsBuilder t-if="found" found="found" full="props.full" bar="props.bar !== false"/>
         </t>
 
         <!-- P7b: an existing component shown as it is (Country packs, Personal connections, AI providers) -->
@@ -300,7 +327,7 @@
   <!-- P8a: a big screen inside a Settings step, with its quiet Full screen door; if it cannot draw, a sentence instead -->
   <t t-name="pb_settings.SettingsBuilder">
     <div class="pbsf-bld">
-      <div t-if="props.full" class="pbsf-bld-bar">
+      <div t-if="props.full and props.bar !== false" class="pbsf-bld-bar">
         <button type="button" class="pbsf-full" t-att-title="fullTitle" t-on-click="() => props.full()">
           <t t-out="icon('maximize', 14)"/><span>Full screen</span>
         </button>

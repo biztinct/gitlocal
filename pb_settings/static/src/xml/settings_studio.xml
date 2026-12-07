@@ -112,7 +112,7 @@
                            values="inplaceValues(step)" rows="rows(step)" studio="studio" save.bind="save"
                            savedField="savedField(step)" error="state.errors[step.ref] or null"
                            refresh="() => this.refreshInPlace(step)" unavailable="() => this.inplaceUnavailable(step)"
-                           full="fullScreen(step)"/>
+                           full="fullScreen(step)" lock.bind="lock"/>
           <t t-slot="step-extra" step="step"/>
           <!-- P6 (SF-R18): a step changed in place has no Open button; "More options" is a quiet link,
                and only where the full screen holds extras. -->

@@ -14,13 +14,13 @@
           <div class="pbhr-empty-ic"><t t-out="ic('lock',28)"/></div>
           <h2>Application forms are for the hiring team</h2>
           <p t-esc="state.error"/>
-          <button class="pbim-btn ghost" t-on-click="openSetup"><t t-out="ic('back',14)"/> Back to Hiring set-up</button>
+          <button t-if="!props.inSettings" class="pbim-btn ghost" t-on-click="openSetup"><t t-out="ic('back',14)"/> Back to Hiring set-up</button>
         </div>
       </div>
       <div t-else="" class="pbhr-ff">
         <!-- ============ head ============ -->
         <div class="pbhr-head pbhr-ff-head">
-          <div class="pbhr-head-id">
+          <div t-if="!props.inSettings" class="pbhr-head-id">
             <button class="pbhr-linkish pbhr-ff-crumb" t-on-click="openSetup"><t t-out="ic('back',13)"/> Hiring set-up</button>
             <h1 class="pbim-h1">Application forms</h1>
             <p class="pbim-sub">The form a candidate fills in, written once and shown in English, Tiếng Việt and Bahasa Indonesia. Templates fill in new roles; every role keeps its own copy, so changing a template never changes a role's page.</p>

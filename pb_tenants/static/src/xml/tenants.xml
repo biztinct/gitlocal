@@ -8,7 +8,7 @@
     <!-- ================================================== FLEET ================================================== -->
     <div t-elif="state.view === 'fleet'" class="pbim-wrap tnx-fleet">
       <div class="tnx-head">
-        <div>
+        <div t-if="!props.inSettings">
           <HubBackChip t-if="back" back="back" tone="'light'"/>
           <div class="pbim-eyebrow"><t t-out="ic('building',13)"/> Platform · Admin</div>
           <h1 class="pbim-h1">Tenant Mission Control</h1>

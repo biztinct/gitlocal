@@ -51,7 +51,7 @@
 
         <!-- ========================== the header ========================== -->
         <div class="grp-head" data-coach="gp-head">
-          <div class="grp-head-id">
+          <div t-if="!props.inSettings" class="grp-head-id">
             <HubBackChip t-if="back" back="back" tone="'light'"/>
             <h2 class="grp-h">Your group</h2>
             <p class="grp-s">The companies, currency and divisions every report and plan will use.</p>

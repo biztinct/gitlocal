@@ -53,7 +53,11 @@ export class PolicyWizard extends Component {
         });
     }
     openPolicy() { const id = this.state.result && this.state.result.policy_id; if (id) this.action.doAction({ type: "ir.actions.client", tag: "pb_policy_detail", name: "Policy", params: { policy_id: id } }); }
-    close() { this.action.doAction("pb_statutory.action_pb_statutory", { clearBreadcrumbs: true }); }
+    close() {
+        // SETTINGSFLOW P8b: opened from a Settings step (`backToCaller`), back to that step, not the full screen
+        if (this.props.backToCaller && this.env.config && this.env.config.historyBack) { return this.env.config.historyBack(); }
+        this.action.doAction("pb_statutory.action_pb_statutory", { clearBreadcrumbs: true });
+    }
 }
 registry.category("actions").add("pb_policy_wizard", PolicyWizard);
 

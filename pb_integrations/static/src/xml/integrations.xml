@@ -11,7 +11,7 @@
       <div t-else="" class="pbim-wrap">
 
         <div class="ppl-head">
-          <div>
+          <div t-if="!props.inSettings">
             <!-- The return door, when a caller passed one (Import, the
                  connector cockpit, the Settings hub). Above the title because
                  that is where a user looks for "how do I get out". -->
