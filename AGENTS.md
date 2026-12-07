@@ -1,10 +1,16 @@
 # Repository operating instructions
 
+## First action in every work session
+
+Before starting requested work, Codex, Claude and other operators must fetch the current main branch and read the shared deployment log: `git fetch -q origin 19.1 && git show origin/19.1:docs/deploy/PENDING.md`. This includes resumed sessions and worktrees based on older commits. If the log cannot be read, say so before assuming the queue is clear.
+
+If anything is pending, make the first owner-facing update a plain-English list of what is waiting, why, and whether it is ready. During ordinary release hours, announce the ready releases and proceed under the owner's standing permission. Outside those hours, ask whether to deploy the named ready changes now or leave them queued. Wait for the owner's explicit answer before releasing outside hours. An owner hold or an unresolved test failure always stays in effect. Recheck the log before deploying so another session's work is preserved.
+
 For every code or configuration change:
 
 1. Commit relevant changes, excluding unrelated or concurrent-session work.
 2. Re-check the latest branch and deploy the latest combined repository state to every active environment and database in scope, preserving other sessions' changes.
-3. Test the deployed version. Include an end-to-end Chrome check for changes to user-facing behavior.
+3. Test changes on the isolated clone, including end-to-end Chrome checks. After a live release, use read-only availability and version checks.
 4. Report the commit, deployment targets and test results.
 5. Remove every PNG or screenshot created by the current test run. Preserve existing product assets, user images and unrelated files.
 
@@ -24,6 +30,16 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 - The repository is public: before every push, check what is staged for secrets and customer data
   (no customer spreadsheets, PDFs, `RIZE/` data or `outputs/` folders).
 
+## Sydney release hours and clone testing
+
+- Ordinary release hours are Monday–Friday from 1:00 am inclusive until 1:00 pm exclusive, and all day Saturday and Sunday, in Australia/Sydney. The owner has already authorized ready releases in these hours. Allow enough time for release and recovery before the window closes. Restore service promptly if a release encounters a problem.
+- Outside those hours the owner may authorize a specific release in the current conversation. Record the approval time and scope in the deployment log. Only for that invocation, pass `OWNER_APPROVED_RELEASE="$(git rev-parse HEAD)"` to the standard release command for the approved modules and databases. Never persist this setting or reuse a previous approval.
+- As soon as a change requires deployment, add it to the pending log on main, including any remaining checks. Update it when it becomes ready, is held, or is attempted. After verified release, move the entry to the history in the same log. Push log changes promptly even outside release hours. Preserve entries from other sessions. An empty log is not proof there are no unrecorded changes; reconcile it with the release and version records if they disagree.
+- Run functional tests, upgrades for testing, browser walkthroughs and test service starts, stops and restarts on the same server using a separately named clone application service bound to a private port. Pin it to the test database, use its own writable module files and data directory, disable scheduled jobs, and limit resource use. Start, restart and stop only that named test service. Leave the shared application and PostgreSQL services running. Use the clone-only procedure for testing. The normal release command writes to shared application files even when given a single database.
+- Claude sessions (owner decision, 7 December 2026): Claude tests on its own local copy on the owner's computer, which keeps Claude and Codex from competing for the server's test resources. For risky changes (styling or asset changes, upgrades that change existing data, changes that touch every client), Claude also runs a final check on its own separately named server clone service, with its own port and database name, before releasing. The local copy's base system can differ from the server's, so that final server check is required for those changes. Codex continues to use the server clone for all testing.
+- Keep clone email, external integrations and scheduled jobs disabled. Use private clone storage for uploads and test data. A test account with broad server access can still reach live data, so verify the database target before each upgrade.
+- This applies to all release routes and all changes to the shared service, including when only a clone database is selected.
+
 ## Active server scope and retention
 
 - SSH target: `Payobook19v2`. The only deployment addons directory is `/odoo/odoo-server/addons`; preserve standard Odoo addons supplied by the server's own checkout.
@@ -34,13 +50,13 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 
 ## Payobook UI standard
 
-All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the deployed result visually in Chrome, including drawers.
+All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the result on the clone in Chrome, including drawers.
 
 Every configuration screen follows [the guided studio standard](docs/design/GUIDED_STUDIO_STANDARD.md).
 
 ### Chrome visual checks
 
-- Open the deployed screen with a populated demo record. Visit each changed tab or drawer. Also check the empty state when the change affects how data is shown.
+- Open the screen on the clone with a populated demo record. Visit each changed tab or drawer. Also check the empty state when the change affects how data is shown.
 - Read the text on screen. Look for raw JSON, HTML tags, broken characters, technical field names and duplicate values. Check that useful values still appear with clear labels.
 - Inspect the rendered screen at desktop and phone widths. Check the reported width for screenshot defects. Look for clipped text, overlapping controls, uneven alignment, unexpected fonts and horizontal overflow. Scroll to the end of long sections.
 - Measure the contrast of the rendered text against its actual background, including faded labels. Require 4.5:1 for normal text and 3:1 for large text. Check primary actions at rest, on hover and with keyboard focus. Check that focus is visible.

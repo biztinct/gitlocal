@@ -25,6 +25,8 @@
 # =====================================================================
 set -uo pipefail
 TIER="$1"; STAGE="$2"; SYNC_CSV="$3"; UP_CSV="$4"; D="$5"
+. "$STAGE/.release/release_window.sh" || exit 2
+payobook_release_window_open || exit 2
 WHO="${WHO:-Claude}"; COMMIT="${COMMIT:-unknown}"
 DBS="${DBS:-payobook payobook_template p0clone rize sudima}"
 BACKUP="${BACKUP:-nightly}"; FRESH_DBS="${FRESH_DBS:-}"
@@ -51,6 +53,7 @@ host_of() { [ "$1" = payobook ] && echo payobook.com || echo "$1.payobook.com"; 
 
 exec 9>/tmp/payobook-studio-deploy.lock
 flock -w 600 9 || finish LOCK_FAILED 1
+payobook_release_window_open || { echo WINDOW_CLOSED > "$D/result"; touch "$D/done"; exit 2; }
 notes_clear() {
   tail -40 "$NOTES" | awk -v own="${1:-}" -F'|' '{
     who=$2; action=$3; gsub(/^[[:space:]]+|[[:space:]]+$/, "", action);
@@ -73,6 +76,12 @@ note START "${DOWN_EXPECT:-tier $TIER}" "tier=$TIER commit=$COMMIT backup=$BACKU
 SYNC="${SYNC_CSV//,/ }"
 for m in $SYNC; do [ -d "$STAGE/$m" ] || { log "MISSING $STAGE/$m"; finish "MISSING_$m" 1; }; done
 
+check_before_live_changes() {
+  payobook_release_window_open && return 0
+  log "Deferred before changing the live service: Sydney release window closed"
+  note DONE "deferred, no live changes" "Sydney release window closed"
+  echo WINDOW_CLOSED > "$D/result"; touch "$D/done"; exit 2
+}
 sync_files() {
   for m in $SYNC; do
     mkdir -p "$ADDONS/$m" && rsync -a --delete --chown=odoo:odoo --chmod=Du+rwx,Dgo+rx,Fu+rw,Fgo+r "$STAGE/$m/" "$ADDONS/$m/" || return 1
@@ -103,6 +112,7 @@ verify() {
 
 # ------------------------------------------------------------ looks: no stop
 if [ "$TIER" = looks ]; then
+  check_before_live_changes
   sync_files || finish COPY_FAILED 1; lap copy
   refresh_assets; lap assets
   verify; lap verify
@@ -141,9 +151,11 @@ lap snapshot
 
 # ------------------------------------------------------------ stop / copy / upgrade
 if [[ ",$UP_CSV," == *",+pb_joining,"* ]]; then
+  check_before_live_changes
   python3 "$STAGE/.release/joining/nginx.py" "$D/nginx-before" $DBS >> "$D/run.log" 2>&1 || finish NGINX_REDACTION_FAILED 1
   lap "joining redaction"
   while :; do
+    check_before_live_changes
     notes_clear " $WHO " || finish NOTES_BUSY 1
     idle=1
     for db in payobook rize sudima; do
@@ -155,6 +167,7 @@ if [[ ",$UP_CSV," == *",+pb_joining,"* ]]; then
     log "Waiting for fifteen minutes of inactivity"; sleep 30
   done
 fi
+check_before_live_changes
 TD=$(date +%s)
 service odoo-server stop
 for i in $(seq 1 30); do pgrep -f "[o]doo-server/odoo-bin" > /dev/null || break; sleep 1; done
