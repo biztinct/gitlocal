@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Payobook Demo Registration Portal',
-    'version': '19.0.1.7.1',
+    'version': '19.0.1.7.2',
     'category': 'Website',
     'summary': 'Private demo requests reviewed by Sales.',
     'author': 'Payobook',

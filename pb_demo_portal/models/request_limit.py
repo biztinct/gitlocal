@@ -27,8 +27,14 @@ class DemoRequestLimit(models.TransientModel):
                 """, [scope])
                 return cr.fetchone()[0]
 
+            # The address's own allowance first: an address past it never
+            # reaches the shared counter, so a handful of bot addresses can no
+            # longer use up the hour for real visitors (2026-12-07: four
+            # addresses sent ~300 posts an hour and held the shared cap).
+            if increment(ip_key) > 5:
+                return False
             total = increment('all')
-            allowed = total <= 120 and increment(ip_key) <= 5
+            allowed = total <= 120
             if total == 30:
                 report = self.env(cr=cr)['pb.demo.signup.report'].sudo()
                 recipients = report._notify_recipients()
