@@ -806,7 +806,20 @@ export class SettingsStudio extends Component {
     get sideLabel() { return this.props.mode === "main" ? _t("Workspace") : _t("This area"); }
 
     lock(card) { return this.props.cardLock ? this.props.cardLock(card.card) : ""; }
-    openLabel(card) { return this.inPlace(this.current) ? _t("More options") : _t("Open %s", card.label); }
+    openLabel(card) {
+        return this.inPlace(this.current) && !this.keptCards(this.current).includes(card) ? _t("More options") : _t("Open %s", card.label);
+    }
+    /** P7a: a step whose list is ONE of its cards (`card`: Group's Exchange rates, Companies & Tenants'
+     *  Companies) keeps the other cards (big builders, P8) as Open buttons; only the list's own card is
+     *  "More options". */
+    keptCards(step) {
+        const spec = this.inplace(step);
+        return spec && spec.card ? (step.cards || []).filter((c) => c.id !== spec.card) : [];
+    }
+    moreCards(step) {
+        const spec = this.inplace(step);
+        return spec && spec.card ? (step.cards || []).filter((c) => c.id === spec.card) : (step.cards || []);
+    }
     open(card) { return this.props.openCard(card.card, this.current); }
     jump(step) {
         this.state.query = "";

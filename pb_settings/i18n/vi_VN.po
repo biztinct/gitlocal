@@ -4138,3 +4138,549 @@ msgstr "Trung Quốc (.com.cn)"
 #: code:addons/pb_settings/static/src/js/settings_inplace.js:0
 msgid "Saudi Arabia (.sa)"
 msgstr "Ả Rập Xê Út (.sa)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%(what)s already has a limit for %(year)s. Change that one."
+msgstr "%(what)s đã có hạn mức cho năm %(year)s. Hãy sửa hạn mức đó."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s is this company's own money: it needs no rate."
+msgstr "%s là tiền tệ của chính công ty này: không cần tỷ giá."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "A company needs a name."
+msgstr "Công ty cần có tên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "A day"
+msgstr "Mỗi ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "A line for whoever reads this next"
+msgstr "Một dòng cho người đọc sau"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "A rate is above zero."
+msgstr "Tỷ giá phải lớn hơn 0."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a category, for example \"Visa fees\""
+msgstr "Thêm loại chi phí, ví dụ \"Phí thị thực\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a check, for example \"Past employers\""
+msgstr "Thêm mục kiểm tra, ví dụ \"Nơi làm việc trước\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a goal year, for example \"2027\""
+msgstr "Thêm năm mục tiêu, ví dụ \"2027\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a kind of expense, for example \"Taxi\""
+msgstr "Thêm loại chi phí, ví dụ \"Taxi\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a line, for example \"Communication\""
+msgstr "Thêm tiêu chí, ví dụ \"Giao tiếp\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a paper, for example \"Bank details\""
+msgstr "Thêm giấy tờ, ví dụ \"Thông tin ngân hàng\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a policy, for example \"Hanoi\""
+msgstr "Thêm chính sách, ví dụ \"Hà Nội\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a question, for example \"I know what is expected of me\""
+msgstr "Thêm câu hỏi, ví dụ \"Tôi biết mình cần làm gì\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add today's rate for a currency, for example \"USD\""
+msgstr "Thêm tỷ giá hôm nay cho một loại tiền, ví dụ \"USD\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added for everybody this year, switched off. Set the limit, then switch it on."
+msgstr "Đã thêm cho mọi người trong năm nay, đang tắt. Đặt hạn mức rồi bật lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added for the calendar year. Change the dates if yours runs differently."
+msgstr "Đã thêm theo năm dương lịch. Đổi ngày nếu năm của bạn khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added for today, copied from the last rate. Type today's figure."
+msgstr "Đã thêm cho hôm nay, chép từ tỷ giá gần nhất. Nhập tỷ giá hôm nay."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added, switched off. Set the rate, then switch it on."
+msgstr "Đã thêm, đang tắt. Đặt mức trả rồi bật lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Answered as"
+msgstr "Kiểu trả lời"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Any city"
+msgstr "Mọi thành phố"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Any country"
+msgstr "Mọi quốc gia"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Category"
+msgstr "Loại chi phí"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Choose a date."
+msgstr "Chọn một ngày."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Date"
+msgstr "Ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days to write"
+msgstr "Số ngày để viết"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Everybody"
+msgstr "Mọi người"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "For"
+msgstr "Áp dụng cho"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Goal year"
+msgstr "Năm mục tiêu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Half-way"
+msgstr "Giữa năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Highest"
+msgstr "Cao nhất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "It leaves this list and every pay band picture. Nobody's pay changes."
+msgstr "Khung này rời khỏi danh sách và mọi biểu đồ khung lương. Lương của không ai thay đổi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "It stops being used. Nothing is deleted."
+msgstr "Mục này ngừng được dùng. Không có gì bị xóa."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Job family"
+msgstr "Nhóm công việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Kind of expense"
+msgstr "Loại chi phí"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Limit"
+msgstr "Hạn mức"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Lowest"
+msgstr "Thấp nhất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Middle"
+msgstr "Giữa"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Must be answered"
+msgstr "Bắt buộc trả lời"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Must be sent"
+msgstr "Bắt buộc nộp"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Name a person for this company, for example \"Lan Nguyen\""
+msgstr "Chỉ định một người cho công ty này, ví dụ \"Nguyễn Lan\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No categories yet. Add the first one below."
+msgstr "Chưa có loại chi phí nào. Thêm loại đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No checks yet. Add the first one below."
+msgstr "Chưa có mục kiểm tra nào. Thêm mục đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No companies."
+msgstr "Không có công ty nào."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No currency %s is switched on here."
+msgstr "Không có loại tiền %s nào đang bật ở đây."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No exchange rates yet. Amounts stay in the money they were paid in."
+msgstr "Chưa có tỷ giá nào. Số tiền giữ nguyên theo loại tiền đã trả."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No goal years yet. Add the first one below."
+msgstr "Chưa có năm mục tiêu nào. Thêm năm đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No kind of expense is called \"%s\"."
+msgstr "Không có loại chi phí nào tên \"%s\"."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No limits yet, so claims are not checked. Add the first one below."
+msgstr "Chưa có hạn mức nào nên các khoản đề nghị không được kiểm tra. Thêm hạn mức đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No one with a login is called \"%s\". Type their full name."
+msgstr "Không có ai có tài khoản đăng nhập tên \"%s\". Nhập đầy đủ họ tên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No pay bands yet. Add the first ones under More options."
+msgstr "Chưa có khung lương nào. Thêm khung đầu tiên trong Tùy chọn khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No per-diem policies yet. Add the first one below."
+msgstr "Chưa có chính sách công tác phí nào. Thêm chính sách đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No questions yet. Add the first one below."
+msgstr "Chưa có câu hỏi nào. Thêm câu đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No scoring lines yet. Add the first one below."
+msgstr "Chưa có tiêu chí chấm điểm nào. Thêm tiêu chí đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Not needed"
+msgstr "Không cần"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Nothing is asked for yet. Add the first paper below."
+msgstr "Chưa yêu cầu giấy tờ nào. Thêm giấy tờ đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "One sentence"
+msgstr "Một câu"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Only a company's name and country are changed here."
+msgstr "Ở đây chỉ đổi được tên và quốc gia của công ty."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Options"
+msgstr "Các lựa chọn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Order"
+msgstr "Thứ tự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Paid with"
+msgstr "Trả qua"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Policy"
+msgstr "Chính sách"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Question"
+msgstr "Câu hỏi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Rate"
+msgstr "Tỷ giá"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Runs from"
+msgstr "Từ ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Runs to"
+msgstr "Đến ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Sent for approval."
+msgstr "Đã gửi đi phê duyệt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "That company is not there any more."
+msgstr "Công ty này không còn nữa."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "That line is not there any more."
+msgstr "Dòng này không còn nữa."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "The HR lead of each company looks after them. Name someone else below."
+msgstr "Trưởng nhân sự của mỗi công ty phụ trách. Chỉ định người khác bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Theme"
+msgstr "Chủ đề"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Value in %s"
+msgstr "Giá trị theo %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What a five looks like"
+msgstr "Thế nào là điểm năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What good looks like"
+msgstr "Thế nào là đạt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What is asked for"
+msgstr "Giấy tờ cần nộp"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What is checked"
+msgstr "Nội dung kiểm tra"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What is scored"
+msgstr "Tiêu chí chấm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What we need exactly"
+msgstr "Chính xác cần gì"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Who looks after them"
+msgstr "Người phụ trách"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Why"
+msgstr "Lý do"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Why this figure"
+msgstr "Lý do của con số này"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Year"
+msgstr "Năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Yes; No; Not sure"
+msgstr "Có; Không; Chưa chắc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "City"
+msgstr "Thành phố"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open %s?"
+msgstr "Mở %s?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "People can be given their goal sheets for it. One goal year is open at a time."
+msgstr "Có thể giao phiếu mục tiêu của năm này cho mọi người. Mỗi lúc chỉ mở một năm mục tiêu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open it"
+msgstr "Mở"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Move %s back to being set up?"
+msgstr "Đưa %s về trạng thái đang thiết lập?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Nobody's goal sheet changes."
+msgstr "Phiếu mục tiêu của không ai thay đổi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Move back"
+msgstr "Đưa về"

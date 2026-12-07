@@ -228,6 +228,19 @@ class TestGuidedStudioStatic(TransactionCase):
         # words: a literal per _t, no screen words, in the catalogue (test_22, test_23, test_26 cover them)
         self.assertIn('import { _t } from "@web/core/l10n/translation";', js)
 
+    def test_32_list_editor_date_and_optional_cells(self):
+        """SETTINGSFLOW P7a: a "date" cell (the browser's own date picker, "YYYY-MM-DD") and `optional` text or
+        date cells that may be left empty. Additive: a column without them behaves exactly as in P6."""
+        js = (ROOT / 'static/src/js/list_editor.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        template = re.search(r'<t t-name="pb_guided_studio.ListEditor">(.*?)</div></t>', xml, re.S)[1]
+        self.assertIn('<input t-elif="col.type === \'date\'" type="date"', template)
+        self.assertIn('date: "minmax(132px,.9fr)"', js)
+        self.assertIn('if (!value && !col.optional) {', js)
+        self.assertIn('_t("Choose a date.")', js)
+        # the text cell's own refusal is unchanged for a column that is not optional
+        self.assertIn('_t("This cannot be empty.")', js)
+
     def test_31_fields_and_list_editor_are_additive(self):
         """T9: the P6 parts are NEW names; the shell's existing parts and templates are unchanged, so Add employee,
         Leave policies and Workforce setup draw exactly what they drew before."""

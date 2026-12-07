@@ -108,9 +108,21 @@
           <t t-slot="step-extra" step="step"/>
           <!-- P6 (SF-R18): a step changed in place has no Open button; "More options" is a quiet link,
                and only where the full screen holds extras. -->
+          <!-- P7a: a list that is one card of several (Group, Companies & Tenants) keeps the others' Open buttons -->
+          <div t-if="inPlace(step) and keptCards(step).length" class="pbsf-opens">
+            <t t-foreach="keptCards(step)" t-as="card" t-key="card.id">
+              <div t-if="lock(card)" class="pbsf-lock">
+                <t t-out="icon('lock', 15)"/><span t-esc="lock(card)"/>
+                <button type="button" class="pbgs-btn pbgs-btn--out" t-att-title="card.label" t-on-click="() => this.open(card)">Ask Payobook</button>
+              </div>
+              <button t-else="" type="button" class="pbgs-btn pbgs-btn--out" t-att-data-card="card.id" t-on-click="() => this.open(card)">
+                <t t-esc="openLabel(card)"/><t t-out="icon('external', 14)"/>
+              </button>
+            </t>
+          </div>
           <div t-if="step.cards and step.cards.length and inPlace(step)" class="pbsf-opens pbsf-opens--quiet">
             <t t-if="showMore(step)">
-              <t t-foreach="step.cards" t-as="card" t-key="card.id">
+              <t t-foreach="moreCards(step)" t-as="card" t-key="card.id">
                 <button t-if="!lock(card)" type="button" class="pbgs-link pbsf-more" t-att-data-card="card.id" t-on-click="() => this.open(card)">
                   <t t-esc="openLabel(card)"/>
                 </button>

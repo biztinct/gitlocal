@@ -390,7 +390,7 @@
     .pbgs-lst-r { padding:6px 4px; border-top:1px solid var(--pbgs-line2); }
     .pbgs-lst-c { position:relative; min-width:0; display:flex; flex-direction:column; gap:2px; }
     .pbgs-lst-c--switch { align-items:flex-start; }
-    .pbgs-lst-r input[type="text"], .pbgs-lst-r input[type="number"], .pbgs-lst-r select { width:100%; min-width:0; padding:7px 9px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--pbgs-ink); }
+    .pbgs-lst-r input[type="text"], .pbgs-lst-r input[type="number"], .pbgs-lst-r input[type="date"], .pbgs-lst-r select { width:100%; min-width:0; padding:7px 9px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--pbgs-ink); }
     .pbgs-lst-r input:hover, .pbgs-lst-r select:hover { border-color:var(--pbgs-line); }
     .pbgs-lst-r input:focus, .pbgs-lst-r select:focus { border-color:var(--pbgs-p); background:var(--pbgs-card); outline:0; box-shadow:0 0 0 3px var(--pbgs-p-soft); }
     .pbgs-lst-c.is-bad input, .pbgs-lst-c.is-bad select { border-color:var(--pbgs-err); }
@@ -399,6 +399,7 @@
     .pbgs-lst-num small { color:var(--pbgs-muted); }
     .pbgs-lst-ro { padding:7px 9px; color:var(--pbgs-ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
     .pbgs-lst-r.is-off input[type="text"], .pbgs-lst-r.is-off .pbgs-lst-ro { color:var(--pbgs-muted); }
+    .pbgs-lst-r input[type="date"] { font-variant-numeric:tabular-nums; }
     .pbgs-lst-ok { position:absolute; top:4px; right:2px; color:var(--pbgs-ok); animation:pbgs-fade .2s; }
     .pbgs-lst-err { color:var(--pbgs-err); font-size:12px; padding:0 9px; }
     .pbgs-lst-rowerr { grid-column:1 / -1; }

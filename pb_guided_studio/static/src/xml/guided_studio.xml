@@ -153,6 +153,8 @@
           <span t-if="locked(row, col)" class="pbgs-lst-ro" t-esc="lockText(row, col) or text(row, col)"/>
           <input t-elif="col.type === 'text'" type="text" t-att-value="shown(row, col)" t-att-aria-label="cellLabel(row, col)" t-att-placeholder="col.placeholder or false"
                  autocomplete="off" t-att-aria-invalid="error(row, col) ? 'true' : false" t-on-change="(ev) => this.onChange(row, col, ev)" t-on-keydown="(ev) => this.onKey(row, col, ev)"/>
+          <input t-elif="col.type === 'date'" type="date" t-att-value="shown(row, col)" t-att-aria-label="cellLabel(row, col)"
+                 t-att-aria-invalid="error(row, col) ? 'true' : false" t-on-change="(ev) => this.onChange(row, col, ev)" t-on-keydown="(ev) => this.onKey(row, col, ev)"/>
           <span t-elif="col.type === 'number'" class="pbgs-lst-num">
             <input type="number" step="any" inputmode="decimal" t-att-min="col.min ?? 0" t-att-value="shown(row, col)" t-att-aria-label="cellLabel(row, col)"
                    t-att-placeholder="col.placeholder or false" t-att-aria-invalid="error(row, col) ? 'true' : false"

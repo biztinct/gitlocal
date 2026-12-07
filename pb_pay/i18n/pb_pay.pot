@@ -6305,3 +6305,33 @@ msgstr ""
 #: code:addons/pb_pay/static/src/xml/pay_review.xml:0
 msgid "will change"
 msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_bands.py:0
+msgid "Archive %s"
+msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_bands.py:0
+msgid "Archiving a band is asked first. Nothing was changed."
+msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_bands.py:0
+msgid "Bring back %s"
+msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "The band is archived. Nobody's pay changes"
+msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "The band is back in use"
+msgstr ""

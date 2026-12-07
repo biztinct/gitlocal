@@ -7,12 +7,15 @@
  * number cell when it is left or Enter is pressed, a choice or a switch at
  * once). Configure it with columns:
  *
- *   { key, label, type: "text" | "number" | "select" | "switch" | "static",
+ *   { key, label, type: "text" | "number" | "date" | "select" | "switch" | "static",
  *     options?: [{value, label}] | (row) => [{value, label}],   // select
  *     readonly?: (row) => false | "words shown instead",        // one row's cell is not editable
  *     ask?: (row, value) => null | {title, line, ok},            // asks first (e.g. switching off)
  *     show?: (row) => "words",                                    // static cells
- *     placeholder?, min?, suffix?, width? }
+ *     placeholder?, min?, suffix?, width?,
+ *     optional?: true }                                           // P7a: a text or date cell may be left empty
+ *
+ * A "date" cell (P7a) is the browser's own date picker; its value is "YYYY-MM-DD".
  *
  * and the screen's answers:
  *   onSave(row, key, value) -> true | false | "the server's plain message"
@@ -32,7 +35,8 @@ import { gsIcon } from "./icons";
 /** Rows per page ("Show more" asks for the next page). */
 export const GS_LIST_PAGE = 50;
 
-const WIDTH = { text: "minmax(140px,2fr)", select: "minmax(130px,1.2fr)", number: "96px", static: "minmax(72px,.8fr)", switch: "60px" };
+const WIDTH = { text: "minmax(140px,2fr)", select: "minmax(130px,1.2fr)", number: "96px", static: "minmax(72px,.8fr)", switch: "60px",
+    date: "minmax(132px,.9fr)" };
 
 export class GsListEditor extends Component {
     static template = "pb_guided_studio.ListEditor";
@@ -114,10 +118,10 @@ export class GsListEditor extends Component {
     onChange(row, col, ev) {
         const el = ev.target;
         let value = el.value;
-        if (col.type === "text") {
+        if (col.type === "text" || col.type === "date") {
             value = value.trim();
-            if (!value) {
-                this.state.errors[this.cell(row, col)] = _t("This cannot be empty.");
+            if (!value && !col.optional) {
+                this.state.errors[this.cell(row, col)] = col.type === "date" ? _t("Choose a date.") : _t("This cannot be empty.");
                 el.value = this.shown(row, col);
                 return;
             }

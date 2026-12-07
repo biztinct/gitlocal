@@ -217,3 +217,9 @@ msgstr "Ketik angka, %s atau lebih."
 #: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
 msgid "Upload a picture"
 msgstr "Unggah gambar"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Choose a date."
+msgstr "Pilih tanggal."

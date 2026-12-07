@@ -17,6 +17,9 @@ halves). Two steps need a small server answer of their own, and they live here:
     run time so this module needs no dependency on it). Read and written under
     the reader's own rights (ledger SF-R8): an attendance officer reads, an
     attendance manager writes, anybody else gets nothing.
+  * P7a: Companies — `company_list_save(company_id, changes)`: a company's name
+    or country, under the reader's own rights (see the method for why a
+    server half at all).
 """
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -38,6 +41,9 @@ SENDER_FIELDS = {
 OT_FIELDS = ('daily_cap', 'weekly_cap', 'biweekly_cap', 'monthly_cap', 'annual_cap', 'annual_cap_special')
 #: Hours a cap can physically hold (a day has 24 hours, a week 168, a fortnight 336).
 OT_MAX = {'daily_cap': 24.0, 'weekly_cap': 168.0, 'biweekly_cap': 336.0}
+
+#: SETTINGSFLOW P7a — what the Companies list may change on a company.
+COMPANY_LIST_FIELDS = ('name', 'country_id')
 
 
 class PbSettingsInPlace(models.AbstractModel):
@@ -185,3 +191,32 @@ class PbSettingsInPlace(models.AbstractModel):
             Ceiling.create(dict(start, company_id=company.id,
                                 name=self.env._("Overtime ceilings · %s", company.name)))
         return self.ot_ceiling()
+
+    # ------------------------------------------------------------ P7a: Companies & Tenants › Companies
+    @api.model
+    def company_list_save(self, company_id, changes):
+        """One company's name or country, from the Companies list (platform only).
+
+        The list READS `res.company` through the ORM; its writes come through
+        here only because the web client reloads the whole page after any
+        `res.company` write it sees itself (`reload_company_service`, ledger
+        SF53), which would swallow the "Saved" mark and the Undo toast. Written
+        under the reader's OWN rights — no sudo: the access list decides.
+        Returns the fresh row `{id, name, country_id, currency}`.
+        """
+        if not isinstance(changes, dict) or not changes or not set(changes) <= set(COMPANY_LIST_FIELDS):
+            raise ValidationError(self.env._("Only a company's name and country are changed here."))
+        values = {}
+        if 'name' in changes:
+            name = str(changes['name'] or '').strip()
+            if not name:
+                raise ValidationError(self.env._("A company needs a name."))
+            values['name'] = name
+        if 'country_id' in changes:
+            values['country_id'] = int(changes['country_id'] or 0) or False
+        company = self.env['res.company'].browse(int(company_id or 0)).exists()
+        if not company:
+            raise UserError(self.env._("That company is not there any more."))
+        company.write(values)
+        return {'id': company.id, 'name': company.name or '', 'country_id': company.country_id.id or 0,
+                'currency': company.currency_id.name or ''}

@@ -1775,3 +1775,83 @@ class PbPayBands(models.AbstractModel):
                for job, count in rows if job and job.id not in taken]
         out.sort(key=lambda j: -j['people'])
         return out[:MAX_ROWS * 4]
+
+    # ================================================== SETTINGSFLOW P7a
+    # People › Settings › Pay bands is a list edited row by row on the
+    # Settings page (ledger SF-R18). These three methods are its whole server
+    # half: the rows are read under the READER'S OWN RIGHTS (no sudo, ledger
+    # SF-R8) and narrowed to the bands this reader's companies use; every
+    # change goes through `save_band` / `set_band_active`, so a pay band
+    # change asks the same approval route it asks on the Pay Bands screen.
+    @api.model
+    def band_list(self, offset=0, limit=50, band_ids=None):
+        """`{allowed, can_write, rows, total, families, countries}`.
+
+        A row: `{id, family_id, family, level, country, currency, min, mid,
+        max, date_from, date_to, people}` (dates as `YYYY-MM-DD`, an open end
+        as ''). `band_ids` reads just those rows back after a change.
+        """
+        if not self._can_read():
+            return {'allowed': False, 'can_write': False, 'rows': [],
+                    'total': 0, 'families': [], 'countries': []}
+        Band = self.env['pb.pay.band']
+        companies = self._companies()
+        domain = ['|', ('company_ids', '=', False),
+                  ('company_ids', 'in', companies.ids or [0])]
+        if band_ids:
+            domain = [('id', 'in', [int(b) for b in band_ids])] + domain
+        limit = max(1, min(int(limit or 50), MAX_ROWS))
+        bands = Band.search(domain, offset=max(0, int(offset or 0)),
+                            limit=limit)
+        labels = dict(Band._fields['country_code']._description_selection(
+            self.env))
+        return {
+            'allowed': True,
+            'can_write': self._can_write(),
+            'total': Band.search_count(domain),
+            'rows': [{
+                'id': b.id, 'family_id': b.family_id.id,
+                'family': b.family_id.name or '', 'level': b.level,
+                'country': b.country_code or '',
+                'currency': b.currency_id.name or '',
+                'min': b.min_amount, 'mid': b.mid_amount, 'max': b.max_amount,
+                'date_from': fields.Date.to_string(b.date_from) or '',
+                'date_to': fields.Date.to_string(b.date_to) or '',
+                'people': b.people_count,
+            } for b in bands],
+            'families': [] if band_ids else [
+                {'id': f.id, 'name': f.name}
+                for f in self.env['pb.pay.family'].search([])],
+            'countries': [] if band_ids else [
+                {'code': code, 'label': labels.get(code, code)}
+                for code, _label in COUNTRIES],
+        }
+
+    @api.model
+    def set_band_active(self, band_id, active, confirmed=False):
+        """Archive a band, or bring it back (Undo). Never deletes.
+
+        Archiving needs `confirmed is True` (the page asks first); bringing
+        back does not. Asked of the same route as every other band change
+        (`band_active`).
+        """
+        self._require_write()
+        active = bool(active)
+        if not active and confirmed is not True:
+            raise UserError(_("Archiving a band is asked first. Nothing was changed."))
+        band = self.env['pb.pay.band'].sudo().with_context(
+            active_test=False).browse(int(band_id)).exists()
+        if not band:
+            raise UserError(_("That band no longer exists."))
+        held = self._bands_propose(
+            'band_active',
+            (_("Bring back %s") if active else _("Archive %s"))
+            % (band.display_name or ''),
+            payload={'band_id': band.id, 'active': active},
+            facts=self._band_facts(band, people=band.people_count),
+            target=band)
+        if held is not None:
+            return held
+        band.write({'active': active})
+        self.env['pb.pay.position'].sudo().recompute_all(self._companies().ids)
+        return {'ok': True}

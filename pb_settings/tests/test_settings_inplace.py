@@ -325,7 +325,7 @@ class TestInPlaceStatic(TransactionCase):
         words, same = _words()
         block = _block_after(_code(js), 'export const INPLACE = ')
         refs = re.findall(r'^\s{4}(?:"([^"]+)"|(\w+)):\s*\{\s*kind:\s*"(\w+)"(?:,\s*(?:section|list):\s*"(\w+)")?', block, re.M)
-        self.assertEqual(len(refs), 8, block)
+        self.assertEqual(len(refs), 21, block)     # P6: 8, P7a: +13 lists
         for quoted, bare, kind, extra in refs:
             ref = quoted or bare
             self.assertTrue(ref in words or ref in same, 'INPLACE ref %s is no step' % ref)

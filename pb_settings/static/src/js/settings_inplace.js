@@ -29,6 +29,18 @@
  * canWrite}, `columns(self)`, `save(self, row, key, value)` -> the new row,
  * optional `add(self, text)`, `remove(self, row)` / `restore(self, row)`,
  * `removeAsk(row)`, `addLabel()`, `empty()`. See the two below.
+ *
+ * SETTINGSFLOW P7a — twelve more lists. Pay bands go through the Pay Bands
+ * screen's own server half (`pb.pay.bands`: its rights check and its approval
+ * route — a held change says "Sent for approval" and leaves the row as it
+ * was). The other eleven are plain models with no server half of their own:
+ * `ormList` reads and writes them through the ORM under the reader's own
+ * rights (`has_access` for the read-only rows; access and record rules do the
+ * checking — nothing here uses sudo). An "On" column is the record's `active`
+ * (switching off asks first: that is the archive; Undo switches it back on).
+ * Nothing is ever deleted. A step that shares its place with a big builder
+ * (`card`: Group's Exchange rates, Companies & Tenants' Companies) keeps the
+ * builder's own Open button beside the list.
  */
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
@@ -52,6 +64,20 @@ export const INPLACE = {
     leave_kinds: { kind: "list", list: "leave", more: true },
     "leave_kinds/leave_kinds": { kind: "list", list: "leave", more: true },
     "pb_org_structure.action_pb_org_jobs": { kind: "list", list: "jobs", more: true },
+    // ---- P7a
+    "announcements/comm_responsibles": { kind: "list", list: "comm", more: true },
+    "pb_pay.action_pb_pay_band": { kind: "list", list: "bands", more: true },
+    "hiring/hiring_criteria": { kind: "list", list: "criteria", more: true },
+    "hiring/hiring_bgv_lines": { kind: "list", list: "bgv", more: true },
+    "hiring/hiring_doc_lines": { kind: "list", list: "joinerDocs", more: true },
+    "pb_business_trip.action_pb_trip_policy": { kind: "list", list: "perDiem", more: true },
+    "pb_business_trip.action_pb_trip_expense_category": { kind: "list", list: "tripCategories", more: true },
+    "pb_expense_allowance.action_pb_expense_allowance": { kind: "list", list: "claimLimits", more: true },
+    "pb_goals.action_pb_goal_cycle": { kind: "list", list: "goalYears", more: true },
+    "voice/voice_library": { kind: "list", list: "questions", more: true },
+    voice: { kind: "list", list: "questions", more: true },
+    group: { kind: "list", list: "rates", card: "rates", more: true },
+    org: { kind: "list", list: "companies", card: "companies", more: true },
 };
 
 /** The message of a refused call, in the server's own plain words. */
@@ -104,6 +130,151 @@ function leaveRow(kind) {
         pay: kind.pay || "unconfigured", funding: kind.funding || "unconfigured",
         payLabel: kind.pay_label || "", policy: Boolean(kind.policy),
     };
+}
+
+
+// ====================================================================== P7a: plain lists
+/** A refused value, shown under its cell in the same words a server refusal is. */
+function refuse(message) {
+    const error = new Error(message);
+    error.data = { message };
+    throw error;
+}
+/** A date cell's value: "YYYY-MM-DD", or false for an empty optional one. */
+function day(value, optional = false) {
+    const text = String(value || "").trim();
+    if (!text && optional) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(Date.parse(text))) refuse(_t("Choose a date."));
+    return text;
+}
+function today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function m2o(value) { return Array.isArray(value) ? value[0] : (value || 0); }
+function m2oName(value) { return Array.isArray(value) ? value[1] || "" : ""; }
+function activeCompanyId() { return user.activeCompany ? user.activeCompany.id : false; }
+function activeCompanyIds() { return (user.activeCompanies || []).map((c) => c.id); }
+/** One of `items` named `text`: the exact name, else the only one containing it. */
+function findByName(items, text, name = (i) => i.name) {
+    const want = String(text || "").trim().toLowerCase();
+    const exact = items.filter((i) => String(name(i) || "").toLowerCase() === want);
+    if (exact.length === 1) return exact[0];
+    const near = items.filter((i) => String(name(i) || "").toLowerCase().includes(want));
+    return near.length === 1 ? near[0] : null;
+}
+/** The reader's own rights on a model (access list + record rules), never widened. */
+async function rights(self, model) {
+    const [read, write] = await Promise.all([
+        self.orm.call(model, "has_access", [[], "read"]),
+        self.orm.call(model, "has_access", [[], "write"]),
+    ]);
+    return { read: Boolean(read), write: Boolean(write) };
+}
+/** A selection's choices in the model's own (translated) words. */
+async function choices(self, model, field) {
+    const info = await self.orm.call(model, "fields_get", [[field]], { attributes: ["selection"] });
+    return ((info[field] && info[field].selection) || []).map(([value, label]) => ({ value, label }));
+}
+/** A change the Pay Bands route holds for approval: said, not applied. */
+function held(answer) {
+    return answer && answer.pending ? { held: answer.message || _t("Sent for approval.") } : null;
+}
+const OFF_ASK = (name) => ({ title: _t("Switch off %s?", name), line: _t("It stops being used. Nothing is deleted."), ok: _t("Switch off") });
+const ON_COLUMN = () => ({ key: "on", label: _t("On"), type: "switch", ask: (row, value) => (value ? null : OFF_ASK(row.name)) });
+
+/**
+ * A plain list read and written through the ORM, under the reader's own
+ * rights. `cfg`: model, fields, order, row(record, self), vals(key, value,
+ * row, self), columns(self); optional domain(self), context(self),
+ * prepare(self) (the choices the columns need, read with the first page),
+ * create(self, text) (the new record's values), onOff (the "On" column is
+ * `active`; switched-off rows stay listed), save(self, row, key, value) (a
+ * server half instead of the ORM write), and the adapter's words.
+ */
+function ormList(cfg) {
+    const context = (self) => ({ ...(cfg.onOff ? { active_test: false } : {}), ...(cfg.context ? cfg.context(self) : {}) });
+    const reread = async (self, id) => {
+        const [record] = await self.orm.searchRead(cfg.model, [["id", "=", id]], cfg.fields, { context: context(self) });
+        if (!record) refuse(_t("That line is not there any more."));
+        return cfg.row(record, self);
+    };
+    const adapter = {
+        async load(self, offset) {
+            let can = null;
+            if (!offset) {
+                can = await rights(self, cfg.model);
+                if (!can.read) return null;
+                if (cfg.prepare) await cfg.prepare(self);
+            }
+            const domain = cfg.domain ? cfg.domain(self) : [];
+            const [records, total] = await Promise.all([
+                self.orm.searchRead(cfg.model, domain, cfg.fields,
+                    { offset, limit: GS_LIST_PAGE, order: cfg.order, context: context(self) }),
+                self.orm.searchCount(cfg.model, domain, { context: context(self) }),
+            ]);
+            return { rows: records.map((r) => cfg.row(r, self)), total, canWrite: can ? can.write : undefined };
+        },
+        columns: cfg.columns,
+        async save(self, row, key, value) {
+            if (cfg.save) return cfg.save(self, row, key, value);
+            if (cfg.onOff && key === "on") {
+                await self.orm.call(cfg.model, value ? "action_unarchive" : "action_archive", [[row.id]]);
+            } else {
+                await self.orm.write(cfg.model, [row.id], cfg.vals(key, value, row, self), { context: context(self) });
+            }
+            return reread(self, row.id);
+        },
+        addLabel: cfg.addLabel, addedLine: cfg.addedLine, empty: cfg.empty,
+        isOff: cfg.onOff ? (row) => !row.on : undefined,
+    };
+    if (cfg.create) {
+        adapter.add = async (self, text) => {
+            const [id] = await self.orm.create(cfg.model, [await cfg.create(self, text)], { context: context(self) });
+            return reread(self, id);
+        };
+    }
+    return adapter;
+}
+
+/** Hiring › What a panel scores on / What a background check covers / What a joiner is asked for. */
+function hiringLines(model, required, words) {
+    return ormList({
+        model, onOff: true, order: "sequence, id",
+        fields: ["name", "help_text", "active", ...(required ? ["required"] : [])],
+        row: (r) => ({ id: r.id, name: r.name || "", help: r.help_text || "", required: Boolean(r.required), on: Boolean(r.active) }),
+        vals: (key, value) => (key === "name" ? { name: value } : key === "help" ? { help_text: value || false } : { required: Boolean(value) }),
+        columns: () => [
+            { key: "name", label: words().name, type: "text" },
+            { key: "help", label: words().help, type: "text", optional: true, placeholder: words().helpHint },
+            ...(required ? [{ key: "required", label: words().required, type: "switch" }] : []),
+            ON_COLUMN(),
+        ],
+        create: (self, text) => ({ name: text, company_id: activeCompanyId() }),
+        addLabel: () => words().add, empty: () => words().empty,
+    });
+}
+
+function bandRow(b) {
+    return { id: b.id, name: `${b.family} · ${b.level}`, family_id: b.family_id, level: b.level, country: b.country,
+        currency: b.currency, min: b.min, mid: b.mid, max: b.max, from: b.date_from, to: b.date_to, people: b.people };
+}
+const BAND_FIELDS = { family_id: "family_id", level: "level", country: "country_code", min: "min_amount",
+    mid: "mid_amount", max: "max_amount", from: "date_from", to: "date_to" };
+
+const GOAL_FIELDS = ["name", "date_start", "date_end", "mid_year_date", "submission_days", "state"];
+function goalRow(r) {
+    return { id: r.id, name: r.name || "", start: r.date_start || "", end: r.date_end || "",
+        mid: r.mid_year_date || "", days: r.submission_days || 0, state: r.state };
+}
+const GOAL_VALS = (key, value) => ({ name: () => ({ name: value }), start: () => ({ date_start: day(value) }),
+    end: () => ({ date_end: day(value) }), mid: () => ({ mid_year_date: day(value, true) }),
+    days: () => ({ submission_days: Number(value) || 0 }) }[key])();
+
+/** The goal year a typed name means: the first four-digit year in it, else this year. */
+function goalYear(text) {
+    const hit = String(text || "").match(/\b(19|20)\d{2}\b/);
+    return hit ? Number(hit[0]) : new Date().getFullYear();
 }
 
 export const LISTS = {
@@ -197,6 +368,315 @@ export const LISTS = {
         addLabel: () => _t("Add a job, for example \"Warehouse lead\""),
         empty: () => _t("No jobs yet. Add the first one below."),
     },
+
+    // ------------------------------------------------ Home › Settings › Who looks after them
+    comm: ormList({
+        model: "pb.hr.comm.default", order: "company_id", fields: ["company_id", "user_id", "note"],
+        async prepare(self) {
+            self.state.lookup.users = await self.orm.searchRead("res.users", [["share", "=", false]],
+                ["name", "company_ids"], { order: "name", limit: 500 });
+        },
+        row: (r) => ({ id: r.id, name: m2oName(r.company_id), company_id: m2o(r.company_id),
+            user_id: m2o(r.user_id), person: m2oName(r.user_id), note: r.note || "" }),
+        vals: (key, value) => (key === "user_id" ? { user_id: Number(value) } : { note: value || false }),
+        columns: (self) => [
+            { key: "company", label: _t("Company"), type: "static", show: (row) => row.name },
+            { key: "user_id", label: _t("Who looks after them"), type: "select",
+                options: (row) => {
+                    const people = (self.state.lookup.users || []).filter((u) => (u.company_ids || []).includes(row.company_id));
+                    if (!people.some((u) => u.id === row.user_id)) people.unshift({ id: row.user_id, name: row.person });
+                    return people.map((u) => ({ value: u.id, label: u.name }));
+                } },
+            { key: "note", label: _t("Why"), type: "text", optional: true, placeholder: _t("A line for whoever reads this next") },
+        ],
+        async create(self, text) {
+            const person = findByName(self.state.lookup.users || [], text);
+            if (!person) refuse(_t("No one with a login is called \"%s\". Type their full name.", text));
+            return { company_id: activeCompanyId(), user_id: person.id };
+        },
+        addLabel: () => _t("Name a person for this company, for example \"Lan Nguyen\""),
+        empty: () => _t("The HR lead of each company looks after them. Name someone else below."),
+    }),
+    // ------------------------------------------------ People › Settings › Pay bands
+    bands: {
+        async load(self, offset) {
+            const answer = await self.orm.call("pb.pay.bands", "band_list", [offset, GS_LIST_PAGE]);
+            if (!answer.allowed) return null;
+            if (!offset) self.state.lookup.bands = { families: answer.families || [], countries: answer.countries || [] };
+            return { rows: (answer.rows || []).map(bandRow), total: answer.total || 0,
+                canWrite: offset ? undefined : Boolean(answer.can_write) };
+        },
+        columns(self) {
+            const look = self.state.lookup.bands || { families: [], countries: [] };
+            const amount = (key, label) => ({ key, label, type: "number", min: 0, width: "minmax(108px,1fr)" });
+            return [
+                { key: "family_id", label: _t("Job family"), type: "select", width: "minmax(110px,1.1fr)",
+                    options: look.families.map((f) => ({ value: f.id, label: f.name })) },
+                { key: "level", label: _t("Level"), type: "number", min: 1, width: "64px" },
+                { key: "country", label: _t("Country"), type: "select", width: "minmax(104px,1fr)",
+                    options: look.countries.map((c) => ({ value: c.code, label: c.label })) },
+                amount("min", _t("Lowest")), amount("mid", _t("Middle")), amount("max", _t("Highest")),
+                // the end of a band is set when its successor is written: under More options, with adding a band
+                { key: "from", label: _t("From"), type: "date", width: "140px" },
+                { key: "people", label: _t("People"), type: "static", width: "64px", show: (row) => String(row.people || 0) },
+            ];
+        },
+        async save(self, row, key, value) {
+            let v = value;
+            if (key === "from") v = day(value);
+            else if (key === "to") v = day(value, true);
+            else if (key === "family_id" || key === "level") v = Number(value) || 0;
+            else if (["min", "mid", "max"].includes(key)) v = Number(value) || 0;
+            const answer = await self.orm.call("pb.pay.bands", "save_band", [{ id: row.id, [BAND_FIELDS[key]]: v }]);
+            const wait = held(answer);
+            if (wait) return wait;
+            const fresh = await self.orm.call("pb.pay.bands", "band_list", [0, 1, [row.id]]);
+            return fresh.rows && fresh.rows.length ? bandRow(fresh.rows[0]) : row;
+        },
+        async remove(self, row) { return held(await self.orm.call("pb.pay.bands", "set_band_active", [row.id, false, true])); },
+        async restore(self, row) { return held(await self.orm.call("pb.pay.bands", "set_band_active", [row.id, true])); },
+        removeAsk: (row) => ({ title: _t("Archive %s?", row.name),
+            line: _t("It leaves this list and every pay band picture. Nobody's pay changes."), ok: _t("Archive") }),
+        removeLabel: () => _t("Archive"),
+        empty: () => _t("No pay bands yet. Add the first ones under More options."),
+    },
+    // ------------------------------------------------ Hiring › Settings
+    criteria: hiringLines("pb.hiring.criterion", false, () => ({
+        name: _t("What is scored"), help: _t("What a five looks like"), helpHint: _t("One sentence"),
+        add: _t("Add a line, for example \"Communication\""), empty: _t("No scoring lines yet. Add the first one below.") })),
+    bgv: hiringLines("pb.hiring.bgv.template", true, () => ({
+        name: _t("What is checked"), help: _t("What good looks like"), helpHint: _t("One sentence"), required: _t("Must be answered"),
+        add: _t("Add a check, for example \"Past employers\""), empty: _t("No checks yet. Add the first one below.") })),
+    joinerDocs: hiringLines("pb.hiring.doc.template", true, () => ({
+        name: _t("What is asked for"), help: _t("What we need exactly"), helpHint: _t("One sentence"), required: _t("Must be sent"),
+        add: _t("Add a paper, for example \"Bank details\""), empty: _t("Nothing is asked for yet. Add the first paper below.") })),
+    // ------------------------------------------------ Expenses › Settings › Per-diem policies
+    perDiem: ormList({
+        model: "pb.trip.policy", onOff: true, order: "country_id, city_tier, sequence",
+        fields: ["name", "country_id", "city_tier", "per_diem_rate", "currency_id", "per_diem_channel", "active"],
+        // no record rule on this model: the reader sees shared policies and their own companies' only
+        domain: () => ["|", ["company_id", "=", false], ["company_id", "in", activeCompanyIds()]],
+        async prepare(self) {
+            const [countries, currencies, tiers, channels] = await Promise.all([
+                self.orm.searchRead("res.country", [], ["name"], { order: "name" }),
+                self.orm.searchRead("res.currency", [], ["name"], { order: "name" }),
+                choices(self, "pb.trip.policy", "city_tier"),
+                choices(self, "pb.trip.policy", "per_diem_channel"),
+            ]);
+            self.state.lookup.perDiem = { countries, currencies, tiers, channels };
+        },
+        row: (r) => ({ id: r.id, name: r.name || "", country_id: m2o(r.country_id), tier: r.city_tier || "",
+            rate: r.per_diem_rate || 0, currency_id: m2o(r.currency_id), currency: m2oName(r.currency_id),
+            channel: r.per_diem_channel || "payroll", on: Boolean(r.active) }),
+        vals: (key, value) => ({
+            name: () => ({ name: value }), country_id: () => ({ country_id: Number(value) || false }),
+            tier: () => ({ city_tier: value || false }), rate: () => ({ per_diem_rate: Number(value) || 0 }),
+            currency_id: () => ({ currency_id: Number(value) || false }), channel: () => ({ per_diem_channel: value }) }[key])(),
+        columns(self) {
+            const look = self.state.lookup.perDiem || { countries: [], currencies: [], tiers: [], channels: [] };
+            return [
+                { key: "name", label: _t("Policy"), type: "text", width: "minmax(120px,2fr)" },
+                { key: "country_id", label: _t("Country"), type: "select",
+                    options: [{ value: 0, label: _t("Any country") }, ...look.countries.map((c) => ({ value: c.id, label: c.name }))] },
+                { key: "tier", label: _t("City"), type: "select", width: "minmax(110px,1fr)",
+                    options: [{ value: "", label: _t("Any city") }, ...look.tiers] },
+                { key: "rate", label: _t("A day"), type: "number", min: 0, width: "minmax(96px,.8fr)" },
+                { key: "currency_id", label: _t("Currency"), type: "select", width: "84px",
+                    options: (row) => {
+                        const list = look.currencies.map((c) => ({ value: c.id, label: c.name }));
+                        return list.some((o) => o.value === row.currency_id) ? list : [{ value: row.currency_id, label: row.currency }, ...list];
+                    } },
+                { key: "channel", label: _t("Paid with"), type: "select", options: look.channels },
+                ON_COLUMN(),
+            ];
+        },
+        // a new policy starts switched off, so no trip is paid a rate of nothing
+        create: (self, text) => ({ name: text, active: false, company_id: activeCompanyId() }),
+        addLabel: () => _t("Add a policy, for example \"Hanoi\""),
+        addedLine: () => _t("Added, switched off. Set the rate, then switch it on."),
+        empty: () => _t("No per-diem policies yet. Add the first one below."),
+    }),
+    // ------------------------------------------------ Expenses › Settings › Trip expense categories
+    tripCategories: ormList({
+        model: "pb.trip.expense.category", onOff: true, order: "sequence, name", fields: ["name", "sequence", "active"],
+        row: (r) => ({ id: r.id, name: r.name || "", sequence: r.sequence || 0, on: Boolean(r.active) }),
+        vals: (key, value) => (key === "name" ? { name: value } : { sequence: Number(value) || 0 }),
+        columns: () => [
+            { key: "name", label: _t("Category"), type: "text" },
+            { key: "sequence", label: _t("Order"), type: "number", min: 0, width: "84px" },
+            ON_COLUMN(),
+        ],
+        create: (self, text) => ({ name: text }),
+        addLabel: () => _t("Add a category, for example \"Visa fees\""),
+        empty: () => _t("No categories yet. Add the first one below."),
+    }),
+    // ------------------------------------------------ Expenses › Settings › Yearly claim limits
+    claimLimits: ormList({
+        model: "pb.expense.allowance", onOff: true, order: "year desc, product_id, employee_id, id desc",
+        fields: ["year", "product_id", "employee_id", "amount", "currency_id", "note", "active"],
+        async prepare(self) {
+            self.state.lookup.products = await self.orm.searchRead("product.product", [["can_be_expensed", "=", true]],
+                ["name"], { order: "name", limit: 300 });
+        },
+        row: (r) => ({ id: r.id, name: m2oName(r.product_id), year: r.year, product_id: m2o(r.product_id),
+            person: m2oName(r.employee_id), amount: r.amount || 0, currency: m2oName(r.currency_id),
+            note: r.note || "", on: Boolean(r.active) }),
+        vals: (key, value) => ({ year: () => ({ year: Number(value) || 0 }), product_id: () => ({ product_id: Number(value) }),
+            amount: () => ({ amount: Number(value) || 0 }), note: () => ({ note: value || false }) }[key])(),
+        columns: (self) => [
+            { key: "year", label: _t("Year"), type: "number", min: 2000, width: "84px" },
+            { key: "product_id", label: _t("Kind of expense"), type: "select",
+                options: (row) => {
+                    const list = (self.state.lookup.products || []).map((p) => ({ value: p.id, label: p.name }));
+                    return list.some((o) => o.value === row.product_id) ? list : [{ value: row.product_id, label: row.name }, ...list];
+                } },
+            { key: "person", label: _t("For"), type: "static", show: (row) => row.person || _t("Everybody") },
+            { key: "amount", label: _t("Limit"), type: "number", min: 0, width: "minmax(96px,1fr)" },
+            { key: "currency", label: _t("Currency"), type: "static", width: "72px", show: (row) => row.currency },
+            { key: "note", label: _t("Why this figure"), type: "text", optional: true },
+            ON_COLUMN(),
+        ],
+        async create(self, text) {
+            const product = findByName(self.state.lookup.products || [], text);
+            if (!product) refuse(_t("No kind of expense is called \"%s\".", text));
+            const year = new Date().getFullYear();
+            const twin = await self.orm.searchCount("pb.expense.allowance", [["company_id", "=", activeCompanyId()],
+                ["year", "=", year], ["product_id", "=", product.id], ["employee_id", "=", false]], { context: { active_test: false } });
+            if (twin) refuse(_t("%(what)s already has a limit for %(year)s. Change that one.", { what: product.name, year }));
+            // starts switched off: a limit of nothing would stop every claim of this kind
+            return { product_id: product.id, year, amount: 0, active: false, company_id: activeCompanyId() };
+        },
+        addLabel: () => _t("Add a kind of expense, for example \"Taxi\""),
+        addedLine: () => _t("Added for everybody this year, switched off. Set the limit, then switch it on."),
+        empty: () => _t("No limits yet, so claims are not checked. Add the first one below."),
+    }),
+    // ------------------------------------------------ Talent › Settings › Goal years
+    goalYears: ormList({
+        model: "pb.goal.cycle", order: "date_start desc, id desc",
+        fields: GOAL_FIELDS,
+        async prepare(self) { self.state.lookup.goalStates = await choices(self, "pb.goal.cycle", "state"); },
+        row: (r) => goalRow(r),
+        vals: GOAL_VALS,
+        columns: (self) => [
+            { key: "name", label: _t("Goal year"), type: "text" },
+            { key: "start", label: _t("Runs from"), type: "date" },
+            { key: "end", label: _t("Runs to"), type: "date" },
+            { key: "mid", label: _t("Half-way"), type: "date", optional: true },
+            { key: "days", label: _t("Days to write"), type: "number", min: 1, width: "88px" },
+            // Open / back to being set up: the goal year form's own buttons (one open year at a time is
+            // the model's rule). Closing freezes the year and stamps scores: it stays under More options.
+            { key: "state", label: _t("Status"), type: "select",
+                options: () => (self.state.lookup.goalStates || []).filter((s) => s.value !== "closed"),
+                readonly: (row) => (row.state === "closed"
+                    ? ((self.state.lookup.goalStates || []).find((s) => s.value === "closed") || {}).label || "" : false),
+                ask: (row, value) => (value === "open"
+                    ? { title: _t("Open %s?", row.name), line: _t("People can be given their goal sheets for it. One goal year is open at a time."), ok: _t("Open it") }
+                    : { title: _t("Move %s back to being set up?", row.name), line: _t("Nobody's goal sheet changes."), ok: _t("Move back") }) },
+        ],
+        save: async (self, row, key, value) => {
+            if (key === "state") {
+                await self.orm.call("pb.goal.cycle", value === "open" ? "action_open" : "action_back_to_draft", [[row.id]]);
+            } else {
+                await self.orm.write("pb.goal.cycle", [row.id], GOAL_VALS(key, value));
+            }
+            const [fresh] = await self.orm.searchRead("pb.goal.cycle", [["id", "=", row.id]], GOAL_FIELDS);
+            return goalRow(fresh);
+        },
+        create: (self, text) => {
+            const year = goalYear(text);
+            return { name: text, date_start: `${year}-01-01`, date_end: `${year}-12-31`, company_id: activeCompanyId() };
+        },
+        addLabel: () => _t("Add a goal year, for example \"2027\""),
+        addedLine: () => _t("Added for the calendar year. Change the dates if yours runs differently."),
+        empty: () => _t("No goal years yet. Add the first one below."),
+    }),
+    // ------------------------------------------------ Talent › Settings › Question library
+    questions: ormList({
+        model: "pb.voice.library", onOff: true, order: "sequence, id",
+        fields: ["text", "kind", "theme", "options", "active"],
+        async prepare(self) {
+            const [kinds, themes] = await Promise.all([choices(self, "pb.voice.library", "kind"), choices(self, "pb.voice.library", "theme")]);
+            self.state.lookup.voice = { kinds, themes };
+        },
+        row: (r) => ({ id: r.id, name: r.text || "", kind: r.kind, theme: r.theme,
+            options: String(r.options || "").split("\n").map((o) => o.trim()).filter(Boolean).join("; "), on: Boolean(r.active) }),
+        vals: (key, value) => ({ name: () => ({ text: value }), kind: () => ({ kind: value }), theme: () => ({ theme: value }),
+            options: () => ({ options: String(value || "").split(";").map((o) => o.trim()).filter(Boolean).join("\n") || false }) }[key])(),
+        columns: (self) => {
+            const look = self.state.lookup.voice || { kinds: [], themes: [] };
+            return [
+                { key: "name", label: _t("Question"), type: "text", width: "minmax(200px,3fr)" },
+                { key: "kind", label: _t("Answered as"), type: "select", options: look.kinds },
+                { key: "theme", label: _t("Theme"), type: "select", options: look.themes },
+                { key: "options", label: _t("Options"), type: "text", optional: true, placeholder: _t("Yes; No; Not sure"),
+                    readonly: (row) => (row.kind === "choice" ? false : _t("Not needed")) },
+                ON_COLUMN(),
+            ];
+        },
+        create: (self, text) => ({ text, company_id: activeCompanyId() }),
+        addLabel: () => _t("Add a question, for example \"I know what is expected of me\""),
+        empty: () => _t("No questions yet. Add the first one below."),
+    }),
+    // ------------------------------------------------ Main › Group › Exchange rates
+    rates: ormList({
+        model: "res.currency.rate", order: "name desc, id desc", fields: ["name", "currency_id", "inverse_company_rate"],
+        async prepare(self) {
+            const [companies, currencies] = await Promise.all([
+                self.orm.searchRead("res.company", [["id", "=", activeCompanyId()]], ["currency_id"]),
+                self.orm.searchRead("res.currency", [], ["name"], { order: "name" }),
+            ]);
+            const home = companies.length ? companies[0].currency_id : false;
+            self.state.lookup.rates = { home: m2oName(home), homeId: m2o(home), currencies };
+        },
+        row: (r) => ({ id: r.id, name: m2oName(r.currency_id), date: r.name || "", rate: r.inverse_company_rate || 0 }),
+        vals: (key, value) => {
+            if (key === "date") return { name: day(value) };
+            if (!(Number(value) > 0)) refuse(_t("A rate is above zero."));
+            return { inverse_company_rate: Number(value) };
+        },
+        columns: (self) => {
+            const home = (self.state.lookup.rates || {}).home || "";
+            return [
+                { key: "date", label: _t("Date"), type: "date" },
+                { key: "currency", label: _t("Currency"), type: "static", show: (row) => row.name },
+                { key: "rate", label: home ? _t("Value in %s", home) : _t("Rate"), type: "number", min: 0,
+                    width: "minmax(120px,1.4fr)" },
+            ];
+        },
+        async create(self, text) {
+            const look = self.state.lookup.rates || { currencies: [] };
+            const currency = findByName(look.currencies, text);
+            if (!currency) refuse(_t("No currency %s is switched on here.", text));
+            if (currency.id === look.homeId) refuse(_t("%s is this company's own money: it needs no rate.", currency.name));
+            const [last] = await self.orm.searchRead("res.currency.rate", [["currency_id", "=", currency.id]],
+                ["inverse_company_rate"], { order: "name desc", limit: 1 });
+            return { currency_id: currency.id, name: today(), inverse_company_rate: (last && last.inverse_company_rate) || 1 };
+        },
+        addLabel: () => _t("Add today's rate for a currency, for example \"USD\""),
+        addedLine: () => _t("Added for today, copied from the last rate. Type today's figure."),
+        empty: () => _t("No exchange rates yet. Amounts stay in the money they were paid in."),
+    }),
+    // ------------------------------------------------ Main › Companies & Tenants › Companies (platform only)
+    companies: ormList({
+        model: "res.company", order: "sequence, name", fields: ["name", "country_id", "currency_id"],
+        // every company this reader may open, not only the ones ticked in the company switcher
+        context: () => ({ allowed_company_ids: (user.allowedCompanies || []).map((c) => c.id) }),
+        async prepare(self) {
+            self.state.lookup.countries = await self.orm.searchRead("res.country", [], ["name"], { order: "name" });
+        },
+        row: (r) => ({ id: r.id, name: r.name || "", country_id: m2o(r.country_id), currency: m2oName(r.currency_id) }),
+        vals: (key, value) => (key === "name" ? { name: value } : { country_id: Number(value) || false }),
+        // the web client reloads the page after any res.company write it sees (SF53): saved through pb.settings
+        save: async (self, row, key, value) => self.orm.call("pb.settings", "company_list_save",
+            [row.id, key === "name" ? { name: value } : { country_id: Number(value) || false }]),
+        columns: (self) => [
+            { key: "name", label: _t("Company"), type: "text" },
+            { key: "country_id", label: _t("Country"), type: "select",
+                options: [{ value: 0, label: _t("Not set") }, ...(self.state.lookup.countries || []).map((c) => ({ value: c.id, label: c.name }))] },
+            { key: "currency", label: _t("Currency"), type: "static", show: (row) => row.currency },
+        ],
+        empty: () => _t("No companies."),
+    }),
 };
 
 function jobRow(job) {
@@ -234,7 +714,7 @@ export class SettingsInPlace extends Component {
         this.orm = useService("orm");
         this.icon = gsIcon;
         this.state = useState({ data: null, saved: null, errors: {}, busy: null, note: null,
-            rows: [], total: 0, canWrite: false, levels: [] });
+            rows: [], total: 0, canWrite: false, levels: [], lookup: {} });
         // the side picture reads the step's facts; only the middle loads
         onWillStart(() => (this.props.place === "main" ? this.load() : null));
     }
@@ -274,13 +754,20 @@ export class SettingsInPlace extends Component {
     async change(field, run, undo) {
         delete this.state.errors[field];
         this.state.busy = field;
+        let answer;
         try {
-            await run();
+            answer = await run();
         } catch (error) {
             this.state.errors[field] = refusal(error);
             return false;
         } finally {
             this.state.busy = null;
+        }
+        if (answer && answer.held) {
+            // P7a: the change waits for an approval: said in a toast, nothing to undo yet
+            this.props.studio.toast(answer.held, { kind: "info" });
+            this.props.refresh();
+            return "held";
         }
         this.state.saved = field;
         this.props.studio.later("inplace-saved", 2600, () => { this.state.saved = null; });
@@ -385,9 +872,16 @@ export class SettingsInPlace extends Component {
             const at = this.state.rows.findIndex((r) => r.id === row.id);
             if (at >= 0) this.state.rows[at] = fresh;
         };
+        // a held answer ({held}) leaves the row as it was
+        const apply = async (current, v) => {
+            const fresh = await this.list.save(this, current, key, v);
+            if (fresh && fresh.held) return fresh;
+            put(fresh);
+        };
         let refused = "";
-        const ok = await this.change(`${row.id}:${key}`, async () => put(await this.list.save(this, row, key, value)),
-            async () => put(await this.list.save(this, this.state.rows.find((r) => r.id === row.id) || row, key, before)));
+        const ok = await this.change(`${row.id}:${key}`, () => apply(row, value),
+            () => apply(this.state.rows.find((r) => r.id === row.id) || row, before));
+        if (ok === "held") return false;
         if (!ok) refused = this.state.errors[`${row.id}:${key}`];
         delete this.state.errors[`${row.id}:${key}`];
         return ok ? true : refused;
@@ -409,11 +903,16 @@ export class SettingsInPlace extends Component {
         return true;
     }
     async listRemove(row, quiet = false) {
+        let answer;
         try {
-            await this.list.remove(this, row);
+            answer = await this.list.remove(this, row);
         } catch (error) {
             if (quiet) this.props.studio.toast(refusal(error), { kind: "error" });
             return refusal(error);
+        }
+        if (answer && answer.held) {
+            this.props.studio.toast(answer.held, { kind: "info" });
+            return true;
         }
         const at = this.state.rows.findIndex((r) => r.id === row.id);
         if (at >= 0) this.state.rows.splice(at, 1);
@@ -423,7 +922,17 @@ export class SettingsInPlace extends Component {
         } else {
             this.props.studio.toast(_t("%s archived", row.name), { kind: "ok", action: this.list.restore ? {
                 label: _t("Undo"), icon: "undo", run: async () => {
-                    await this.list.restore(this, row);
+                    let back;
+                    try {
+                        back = await this.list.restore(this, row);
+                    } catch (error) {
+                        this.props.studio.toast(refusal(error), { kind: "error" });
+                        return;
+                    }
+                    if (back && back.held) {
+                        this.props.studio.toast(back.held, { kind: "info" });
+                        return;
+                    }
                     this.state.rows.splice(Math.max(0, at), 0, row);
                     this.state.total += 1;
                     this.props.studio.toast(_t("Changed back"), { kind: "ok" });

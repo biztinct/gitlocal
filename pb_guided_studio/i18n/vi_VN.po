@@ -217,3 +217,9 @@ msgstr "Nhập một số, từ %s trở lên."
 #: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
 msgid "Upload a picture"
 msgstr "Tải ảnh lên"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Choose a date."
+msgstr "Chọn một ngày."

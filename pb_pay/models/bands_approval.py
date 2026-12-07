@@ -58,6 +58,8 @@ class PbBandsProposal(models.Model):
         'guidance_cell': 'Change a guidance square',
         'guidance_default': 'Start a guidance grid',
         'limit': 'Change a pay review limit',
+        # SETTINGSFLOW P7a: archive / bring back, from Settings › Pay bands
+        'band_active': 'Archive or bring back a band',
     }
     _proposal_fact_specs = {
         'bands_changed': {'type': 'int', 'label': 'Bands changed'},
@@ -139,6 +141,10 @@ class PbBandsProposal(models.Model):
         elif self.kind == 'limit':
             for key, value in sorted((payload.get('values') or {}).items()):
                 rows.append((str(key), snapshot.get(key, ''), value))
+        elif self.kind == 'band_active':
+            rows.append((_('What happens'), '',
+                         _('The band is back in use') if payload.get('active')
+                         else _('The band is archived. Nobody\'s pay changes')))
         return rows
 
     # --------------------------------------------------------- the applies
@@ -183,6 +189,11 @@ class PbBandsProposal(models.Model):
 
     def _apply_guidance_default(self):
         return self._reviews().make_default_guidance()
+
+    def _apply_band_active(self):
+        p = self.payload()
+        # the person who proposed it was asked first; the approval is the second yes
+        return self._bands().set_band_active(p.get('band_id'), p.get('active'), confirmed=True)
 
     def _apply_limit(self):
         target = self._target()
