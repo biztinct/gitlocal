@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Settings in place, part 3b: formula studio, approvals, integrations and mapping, documents, insurance and tax, bank layouts, group, application forms, review forms, form builder, guided setup and tenants shown inside the Settings page | In preparation: building and local checks; then the server test copy | settingsflow branch | pb_settings and the screens' own modules; all five databases | 8 December 2026, 5:25 am (Opus SETTINGSFLOW P8b) |
+| Settings in place, part 3b: formula studio, approvals, integrations and mapping, documents, insurance and tax, bank layouts, group, application forms, review forms, form builder, guided setup and tenants shown inside the Settings page | Ready: local tests and walks passed; checked on Claude's server test copy (copy removed). Releasing now, in hours | [Ready version](https://github.com/biztinct/gitlocal/commit/6967d1f20) | pb_settings, pb_formula_studio, pb_approval_config, pb_integrations, pb_doc_studio, pb_statutory, pb_pay_delivery, pb_group, pb_hiring, pb_review_forms, pb_form_studio, pb_form_studio_portal, pb_blueprint, pb_tenants; all five databases (each where installed) | 8 December 2026, 7:05 am (Opus SETTINGSFLOW P8b) |
 
 ## Released
 
