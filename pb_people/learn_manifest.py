@@ -34,7 +34,9 @@ MANIFESTS = {
                       'pb_employee_vault/models/payroll_profile.py',
                       'hr/models/hr_employee.py', 'hr/i18n/hr.pot',
                       'hr/models/hr_version.py',
-                      'pb_form_studio_people/models/premium_section.py'],
+                      'pb_form_studio_people/models/premium_section.py',
+                      'pb_onboarding/models/hr_employee.py', 'pb_clock/models/hr_employee.py',
+                      'pb_hr_payroll_formula/models/hr_employee.py'],
         'purpose': {
             'en': "Find an employee, check their bank and contract details, "
                   "and open their contract from the list.",
@@ -1575,6 +1577,442 @@ MANIFESTS = {
                                   'employee’s record. Cancel leaves the previous entry in place.',
                             'vi': 'Nếu có nút Sửa, bạn bấm nút đó để chỉnh thông tin. Nút Lưu ghi thay đổi vào hồ sơ '
                                   'nhân viên này. Nếu bỏ thay đổi, thông tin cũ vẫn giữ nguyên.'}},
+            {'key': 'profile_job_job_id',
+             'derived': True,
+             'column': {'en': 'Job Position', 'vi': 'Vị trí công việc'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="job_id"]) > '
+                       'label',
+             'note_kind': 'know',
+             'from': 'hr/models/hr_version.py:_compute_job_title',
+             'plain': {'en': 'Which job is this employee assigned to? Choose the job from the list. Job Title lets you '
+                             'describe the role in the words this employee uses.',
+                       'vi': 'Nhân viên này được xếp vào công việc nào? Bạn chọn công việc trong danh sách. Ở mục Chức '
+                             'danh, bạn có thể ghi tên gọi cụ thể mà nhân viên dùng cho vai trò của mình.'},
+             'example': {'en': 'Mai and Hùng both hold the Accountant position. Mai’s job title can still say Senior '
+                               'Accountant.',
+                         'vi': 'Mai và Hùng cùng giữ vị trí Kế toán. Chức danh của Mai vẫn có thể là Kế toán viên cao '
+                               'cấp.'},
+             'example_short': {'en': 'Accountant', 'vi': 'Kế toán'},
+             'note': {'en': 'Selecting a different position can fill Job Title with the new position’s name. Read both '
+                            'fields before saving.',
+                      'vi': 'Khi chọn vị trí khác, mục Chức danh có thể được điền bằng tên vị trí mới. Bạn xem lại cả '
+                            'hai mục trước khi lưu.'},
+             'how': {'en': 'The position comes from the company’s list of jobs. The employee’s form keeps a link to the '
+                           'job you choose.',
+                     'vi': 'Vị trí được lấy từ danh sách công việc của công ty. Biểu mẫu nhân viên lưu liên kết đến công '
+                           'việc bạn chọn.'},
+             'if_changed': {'en': 'After selecting a different position, check Job Title again. Save when both the '
+                                  'position and title describe the person’s new role.',
+                            'vi': 'Sau khi chọn vị trí khác, bạn kiểm tra lại Chức danh. Chỉ lưu khi cả vị trí và chức '
+                                  'danh đều đúng với vai trò mới của nhân viên.'}},
+            {'key': 'profile_job_job_title',
+             'derived': True,
+             'column': {'en': 'Job Title', 'vi': 'Chức danh'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="job_title"]) > '
+                       'label',
+             'note_kind': 'know',
+             'from': 'hr/models/hr_version.py:_inverse_job_title',
+             'plain': {'en': 'This is the wording used for this employee’s role. It starts with the name of the selected '
+                             'job position, and you can enter a more specific title.',
+                       'vi': 'Đây là tên gọi cho vai trò của nhân viên này. Ban đầu mục này lấy tên vị trí công việc đã '
+                             'chọn. Bạn có thể nhập chức danh cụ thể hơn.'},
+             'example': {'en': 'Lan selects Accountant as the position and enters Senior Accountant as Mai’s title. Both '
+                               'names belong on the same employment record.',
+                         'vi': 'Lan chọn vị trí Kế toán và nhập chức danh Kế toán viên cao cấp cho Mai. Hai tên này cùng '
+                               'nằm trên một hồ sơ công tác.'},
+             'example_short': {'en': 'Senior Accountant', 'vi': 'Kế toán viên cao cấp'},
+             'note': {'en': 'Changing the title keeps the selected position. If you later choose a different position, '
+                            'check the title again.',
+                      'vi': 'Khi sửa chức danh, vị trí đã chọn vẫn giữ nguyên. Nếu sau đó chọn vị trí khác, bạn hãy kiểm '
+                            'tra lại chức danh.'},
+             'how': {'en': 'The position supplies a starting title. If you enter different wording, the form records it '
+                           'as this person’s own title.',
+                     'vi': 'Vị trí cung cấp tên ban đầu. Nếu bạn nhập tên khác, biểu mẫu ghi nhận đó là chức danh riêng '
+                           'của nhân viên này.'},
+             'if_changed': {'en': 'Save the wording you want on this person’s employment record. Other people holding '
+                                  'the same position keep their own titles.',
+                            'vi': 'Bạn lưu cách ghi chức danh mong muốn trên hồ sơ công tác của người này. Những người '
+                                  'khác cùng vị trí vẫn giữ chức danh của họ.'}},
+            {'key': 'profile_job_department_id',
+             'derived': True,
+             'column': {'en': 'Department', 'vi': 'Phòng ban'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> '
+                       '.o_field_widget[name="department_id"]) > label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'This is the department on the employment record you are viewing. Choose the team the '
+                             'person belongs to within the company.',
+                       'vi': 'Đây là phòng ban ghi trên hồ sơ công tác bạn đang xem. Bạn chọn phòng ban của nhân viên '
+                             'trong công ty.'},
+             'example': {'en': 'Mai works in Finance and helps Sales for a day. Lan checks whether Mai actually changed '
+                               'departments before editing her record.',
+                         'vi': 'Mai thuộc phòng Tài chính và sang hỗ trợ phòng Kinh doanh một ngày. Lan kiểm tra xem Mai '
+                               'có thực sự chuyển phòng ban hay không trước khi sửa hồ sơ.'},
+             'example_short': {'en': 'Finance', 'vi': 'Tài chính'},
+             'note': {'en': 'When a dated employment record is open, check the record named above the form before you '
+                            'save a department change.',
+                      'vi': 'Nếu đang mở hồ sơ công tác theo ngày, bạn kiểm tra tên hồ sơ phía trên biểu mẫu rồi mới lưu '
+                            'thay đổi phòng ban.'},
+             'how': {'en': 'The form reads the department selected on this employment record. The same company can have '
+                           'several departments with similar names.',
+                     'vi': 'Biểu mẫu đọc phòng ban đã chọn trên hồ sơ công tác này. Trong cùng công ty có thể có nhiều '
+                           'phòng ban có tên gần giống nhau.'},
+             'if_changed': {'en': 'After saving a transfer, reopen the same employment record and check the department '
+                                  'shown. Check the manager as well when reporting responsibilities have changed.',
+                            'vi': 'Sau khi lưu việc chuyển phòng ban, bạn mở lại đúng hồ sơ công tác rồi xem phòng ban '
+                                  'đang hiển thị. Nếu người phụ trách cũng đổi, hãy kiểm tra thêm mục Quản lý.'}},
+            {'key': 'profile_job_parent_id',
+             'derived': True,
+             'column': {'en': 'Manager', 'vi': 'Quản lý'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="parent_id"]) > '
+                       'label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'Choose the employee this person reports to. The name here records who manages this person '
+                             'directly.',
+                       'vi': 'Bạn chọn người mà nhân viên này báo cáo trực tiếp. Tên ở đây cho biết ai là quản lý trực '
+                             'tiếp của nhân viên.'},
+             'example': {'en': 'Mai reports to Lan, who reports to Hùng. On Mai’s record, the manager to choose is Lan.',
+                         'vi': 'Mai báo cáo cho Lan, còn Lan báo cáo cho Hùng. Trên hồ sơ của Mai, người quản lý cần '
+                               'chọn là Lan.'},
+             'example_short': {'en': 'Mai’s manager, Lan', 'vi': 'Lan, quản lý của Mai'},
+             'note': {'en': 'If you are checking who can approve a particular request, check the approval rules for that '
+                            'request as well.',
+                      'vi': 'Nếu cần biết ai được duyệt một yêu cầu cụ thể, bạn kiểm tra thêm quy tắc duyệt dành cho '
+                            'loại yêu cầu đó.'},
+             'how': {'en': 'The form links this employee to the colleague selected as their direct manager. That link '
+                           'tells the organisation chart who reports to whom.',
+                     'vi': 'Biểu mẫu liên kết nhân viên này với đồng nghiệp được chọn làm quản lý trực tiếp. Sơ đồ tổ '
+                           'chức dùng liên kết đó để thể hiện ai báo cáo cho ai.'},
+             'if_changed': {'en': 'When someone moves to a new manager, select that person on the employee’s own record. '
+                                  'Check the saved reporting line before updating anyone else.',
+                            'vi': 'Khi nhân viên đổi quản lý, bạn chọn quản lý mới trên hồ sơ của chính nhân viên đó. '
+                                  'Hãy kiểm tra quan hệ báo cáo đã lưu trước khi sửa hồ sơ của người khác.'}},
+            {'key': 'profile_job_work_location_id',
+             'derived': True,
+             'column': {'en': 'Work Location', 'vi': 'Vị trí làm việc'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> '
+                       '.o_field_widget[name="work_location_id"]) > label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'This identifies the employee’s work location at the selected work address. The address '
+                             'helps determine which locations the form offers.',
+                       'vi': 'Mục này xác định địa điểm làm việc của nhân viên tại địa chỉ công tác đã chọn. Danh sách '
+                             'địa điểm có thể chọn phụ thuộc vào địa chỉ đó.'},
+             'example': {'en': 'Mai’s work address is the main office. If two floors have been set up as locations '
+                               'there, Lan can choose the floor where Mai works.',
+                         'vi': 'Địa chỉ công tác của Mai là văn phòng chính. Nếu hai tầng ở đó đã được khai báo thành '
+                               'hai địa điểm, Lan có thể chọn tầng Mai làm việc.'},
+             'example_short': {'en': 'Main office, second floor', 'vi': 'Văn phòng chính, tầng hai'},
+             'note': {'en': 'If the location you expect is missing, check the work address on the employment record '
+                            'before choosing another location.',
+                      'vi': 'Nếu danh sách thiếu địa điểm bạn cần, hãy kiểm tra địa chỉ công tác trên hồ sơ trước khi '
+                            'chọn địa điểm khác.'},
+             'how': {'en': 'Each location can belong to a work address. The picker uses the address on this employment '
+                           'record to find matching locations.',
+                     'vi': 'Mỗi địa điểm có thể gắn với một địa chỉ công tác. Danh sách dùng địa chỉ trên hồ sơ công tác '
+                           'này để tìm địa điểm phù hợp.'},
+             'if_changed': {'en': 'After saving, check the selected location on the employee’s record. To record where '
+                                  'they work on a particular weekday, use the weekday fields when available.',
+                            'vi': 'Sau khi lưu, bạn kiểm tra địa điểm đã chọn trên hồ sơ nhân viên. Nếu cần ghi nơi họ '
+                                  'làm việc vào một thứ cụ thể trong tuần, hãy dùng các mục theo ngày trong tuần khi '
+                                  'có.'}},
+            {'key': 'profile_job_work_email',
+             'derived': True,
+             'column': {'en': 'Work Email', 'vi': 'Email công việc'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="work_email"]) '
+                       '> label',
+             'note_kind': 'know',
+             'from': 'hr/models/hr_employee.py:_inverse_work_contact_details',
+             'plain': {'en': 'Use the email address where colleagues can reach the employee about work. The Personal tab '
+                             'has a separate place for a private email address.',
+                       'vi': 'Bạn ghi địa chỉ email đồng nghiệp có thể dùng để liên hệ công việc với nhân viên. Thẻ Cá '
+                             'nhân có mục riêng cho địa chỉ email cá nhân.'},
+             'example': {'en': 'Mai changes her work email when she moves offices. Lan checks the address with Mai and '
+                               'updates Work Email, leaving her private email as it was.',
+                         'vi': 'Mai đổi email công việc khi chuyển văn phòng. Lan xác nhận địa chỉ với Mai rồi sửa mục '
+                               'Email công việc. Email cá nhân của Mai vẫn giữ nguyên.'},
+             'example_short': {'en': 'Mai’s company email address', 'vi': 'Địa chỉ email công ty cấp cho Mai'},
+             'note': {'en': 'When the employee has a work contact used only by them, saving the address also updates the '
+                            'email on that contact.',
+                      'vi': 'Nếu liên hệ công việc chỉ gắn với nhân viên này, khi bạn lưu địa chỉ mới, email trên liên '
+                            'hệ đó cũng được cập nhật.'},
+             'how': {'en': 'The employee’s own linked work contact can supply this address. A contact shared by several '
+                           'employees is handled differently, so check each employee’s record.',
+                     'vi': 'Địa chỉ này có thể được lấy từ liên hệ công việc riêng của nhân viên. Hệ thống xử lý khác '
+                           'khi một liên hệ gắn với nhiều nhân viên, vì vậy bạn nên kiểm tra từng hồ sơ.'},
+             'if_changed': {'en': 'After saving an address, check its spelling on the employee form before sending work '
+                                  'correspondence to it.',
+                            'vi': 'Sau khi lưu địa chỉ, bạn đối chiếu từng ký tự trên biểu mẫu nhân viên trước khi gửi '
+                                  'thư công việc đến địa chỉ đó.'}},
+            {'key': 'profile_job_work_phone',
+             'derived': True,
+             'column': {'en': 'Work Phone', 'vi': 'Điện thoại công ty'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="work_phone"]) '
+                       '> label',
+             'note_kind': 'know',
+             'from': 'hr/models/hr_employee.py:_inverse_work_contact_details',
+             'plain': {'en': 'This is the telephone number for reaching the employee at work. Work Mobile has a separate '
+                             'place for their work mobile number.',
+                       'vi': 'Đây là số điện thoại để liên lạc với nhân viên tại nơi làm việc. Mục Di động có chỗ riêng '
+                             'cho số điện thoại di động dùng cho công việc.'},
+             'example': {'en': 'Mai moves to a desk with a new phone number but keeps the same work mobile. Lan updates '
+                               'the desk number under Work Phone.',
+                         'vi': 'Mai chuyển sang bàn có số điện thoại mới nhưng vẫn giữ số di động công việc. Lan sửa số '
+                               'bàn ở mục Điện thoại công ty.'},
+             'example_short': {'en': 'The number for Mai’s desk', 'vi': 'Số điện thoại bàn của Mai'},
+             'note': {'en': 'If only this employee uses the linked work contact, saving Work Phone updates the phone on '
+                            'that contact as well.',
+                      'vi': 'Nếu chỉ nhân viên này dùng liên hệ công việc đã liên kết, khi bạn lưu số điện thoại công '
+                            'ty, số điện thoại trên liên hệ đó cũng thay đổi.'},
+             'how': {'en': 'The work phone can come from the employee’s linked work contact. A contact used by more than '
+                           'one employee is handled separately.',
+                     'vi': 'Số điện thoại công ty có thể lấy từ liên hệ công việc gắn với nhân viên. Hệ thống xử lý '
+                           'riêng trường hợp nhiều nhân viên dùng cùng một liên hệ.'},
+             'if_changed': {'en': 'After changing the desk number, read it back on the saved record. A move to a new '
+                                  'desk does not by itself tell you that the employee’s mobile has changed.',
+                            'vi': 'Sau khi đổi số điện thoại bàn, bạn đọc lại số trên hồ sơ đã lưu. Việc chuyển bàn chưa '
+                                  'cho biết số di động của nhân viên có đổi hay không.'}},
+            {'key': 'profile_job_mobile_phone',
+             'derived': True,
+             'column': {'en': 'Work Mobile', 'vi': 'Di động'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> '
+                       '.o_field_widget[name="mobile_phone"]) > label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'Enter the mobile number the employee uses for work. Use the private phone field on '
+                             'Personal when you need to record their personal contact number.',
+                       'vi': 'Bạn nhập số di động nhân viên dùng cho công việc. Nếu cần ghi số điện thoại cá nhân, hãy '
+                             'dùng mục điện thoại riêng trong thẻ Cá nhân.'},
+             'example': {'en': 'Hùng receives a new work SIM and keeps his personal number. Lan checks the new number '
+                               'with Hùng before entering it under Work Mobile.',
+                         'vi': 'Hùng nhận SIM công việc mới và vẫn giữ số cá nhân. Lan xác nhận số mới với Hùng trước '
+                               'khi nhập vào mục Di động.'},
+             'example_short': {'en': 'The number on Hùng’s work SIM', 'vi': 'Số trên SIM công việc của Hùng'},
+             'note': {'en': 'Check whether the number belongs to the employee or to a desk before choosing between Work '
+                            'Mobile and Work Phone.',
+                      'vi': 'Bạn kiểm tra đây là số di động của nhân viên hay số điện thoại bàn trước khi chọn mục Di '
+                            'động hoặc Điện thoại công ty.'},
+             'how': {'en': 'This number comes from the employee’s work mobile field. The employee form also keeps a '
+                           'separate work phone field.',
+                     'vi': 'Số này lấy từ mục di động công việc của nhân viên. Biểu mẫu có mục riêng cho số điện thoại '
+                           'công ty.'},
+             'if_changed': {'en': 'When the employee gets a new work mobile number, update this field and check the '
+                                  'saved number against the one they supplied.',
+                            'vi': 'Khi nhân viên có số di động công việc mới, bạn sửa mục này rồi đối chiếu số đã lưu '
+                                  'với số họ cung cấp.'}},
+            {'key': 'profile_job_address_id',
+             'derived': True,
+             'column': {'en': 'Work Address', 'vi': 'Địa chỉ làm việc'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="address_id"]) '
+                       '> label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:_pb_work_address_domain',
+             'plain': {'en': 'Choose the office or workplace address associated with this employment record. The list '
+                             'offers company addresses and workplaces set up for the companies you can access.',
+                       'vi': 'Bạn chọn địa chỉ văn phòng hoặc nơi làm việc gắn với hồ sơ công tác này. Danh sách gồm địa '
+                             'chỉ công ty và các nơi làm việc đã thiết lập cho những công ty bạn có quyền truy cập.'},
+             'example': {'en': 'Mai works at a branch office. Lan selects the branch address before choosing Mai’s work '
+                               'location at that address.',
+                         'vi': 'Mai làm việc tại văn phòng chi nhánh. Lan chọn địa chỉ chi nhánh rồi mới chọn vị trí làm '
+                               'việc của Mai tại địa chỉ đó.'},
+             'example_short': {'en': 'The branch office address', 'vi': 'Địa chỉ văn phòng chi nhánh'},
+             'note': {'en': 'Keep the employee’s home address under Personal. If the workplace you need is missing, '
+                            'check how that company’s offices and work locations were set up.',
+                      'vi': 'Bạn ghi địa chỉ nhà của nhân viên trong thẻ Cá nhân. Nếu thiếu nơi làm việc cần chọn, hãy '
+                            'kiểm tra cách công ty đã thiết lập văn phòng và địa điểm làm việc.'},
+             'how': {'en': 'The picker includes company office addresses and addresses linked to work locations. The '
+                           'addresses you can see depend on the companies you can access.',
+                     'vi': 'Danh sách cho chọn địa chỉ văn phòng công ty và địa chỉ gắn với địa điểm làm việc. Những địa '
+                           'chỉ bạn thấy phụ thuộc vào các công ty bạn được phép truy cập.'},
+             'if_changed': {'en': 'After selecting another address, check Work Location too. A location at the previous '
+                                  'address may be unavailable at the new one.',
+                            'vi': 'Sau khi chọn địa chỉ khác, bạn kiểm tra cả Vị trí làm việc. Địa điểm tại địa chỉ cũ '
+                                  'có thể không có trong danh sách của địa chỉ mới.'}},
+            {'key': 'profile_job_resource_calendar_id',
+             'derived': True,
+             'column': {'en': 'Working Hours', 'vi': 'Giờ làm việc'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> '
+                       '.o_field_widget[name="resource_calendar_id"]) > label',
+             'note_kind': 'know',
+             'from': 'hr/models/hr_version.py:_inverse_resource_calendar_id',
+             'plain': {'en': 'This is the working schedule assigned to the employment record. Choose the schedule that '
+                             'describes the employee’s expected working hours.',
+                       'vi': 'Đây là lịch làm việc gắn với hồ sơ công tác. Bạn chọn lịch quy định giờ làm việc dự kiến '
+                             'của nhân viên.'},
+             'example': {'en': 'Mai switches from five working days a week to four. Lan checks the hours on the new '
+                               'schedule and the employment record it belongs to before saving.',
+                         'vi': 'Mai chuyển từ làm năm ngày sang bốn ngày mỗi tuần. Trước khi lưu, Lan kiểm tra số giờ '
+                               'trong lịch mới và hồ sơ công tác áp dụng lịch đó.'},
+             'example_short': {'en': 'The four-day working schedule', 'vi': 'Lịch làm việc bốn ngày mỗi tuần'},
+             'note': {'en': 'For the current employment record, saving a different schedule also updates the employee’s '
+                            'working calendar. Recorded check-in times are a separate source of information.',
+                      'vi': 'Nếu đây là hồ sơ công tác hiện hành, khi bạn lưu lịch khác thì lịch làm việc hiện tại của '
+                            'nhân viên cũng đổi. Giờ chấm vào đã ghi nhận là một nguồn thông tin riêng.'},
+             'how': {'en': 'The form reads the working schedule attached to the selected employment record. The schedule '
+                           'describes expected working time.',
+                     'vi': 'Biểu mẫu lấy lịch làm việc gắn với hồ sơ công tác đã chọn. Lịch này quy định thời gian làm '
+                           'việc dự kiến.'},
+             'if_changed': {'en': 'Before saving a different schedule, check which employment record is open. A change '
+                                  'to the current record can affect the calendar used for the person now.',
+                            'vi': 'Trước khi lưu lịch khác, bạn kiểm tra hồ sơ công tác nào đang mở. Thay đổi trên hồ sơ '
+                                  'hiện hành có thể làm đổi lịch đang dùng cho nhân viên.'}},
+            {'key': 'profile_job_barcode',
+             'derived': True,
+             'column': {'en': 'Badge ID', 'vi': 'Mã số Thẻ'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="barcode"]) > '
+                       'label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'On the Job tab, RFID/Badge Number is the code used to identify the employee by their '
+                             'badge. Copy the code from the badge assigned to this person.',
+                       'vi': 'Trên thẻ Công việc, RFID/Badge Number là mã dùng để nhận diện nhân viên bằng thẻ. Bạn chép '
+                             'mã từ chiếc thẻ được cấp cho đúng nhân viên này.'},
+             'example': {'en': 'Lan has two badges on her desk. She checks which one was issued to Mai before entering '
+                               'its code on Mai’s record.',
+                         'vi': 'Lan có hai chiếc thẻ trên bàn. Cô kiểm tra thẻ nào được cấp cho Mai rồi mới nhập mã vào '
+                               'hồ sơ của Mai.'},
+             'example_short': {'en': 'The code on Mai’s badge', 'vi': 'Mã trên thẻ của Mai'},
+             'note': {'en': 'The form also has places for other identifiers when they are enabled. Check whether you '
+                            'were given a badge code or an employee number before typing it.',
+                      'vi': 'Biểu mẫu còn có các mục ghi mã khác nếu công ty dùng chúng. Trước khi nhập, bạn kiểm tra mã '
+                            'mình nhận được là mã thẻ hay mã nhân viên.'},
+             'how': {'en': 'The badge code is stored on the employee record. Copying the number from the badge helps you '
+                           'keep leading zeros and other characters.',
+                     'vi': 'Mã thẻ được lưu trên hồ sơ nhân viên. Chép trực tiếp từ thẻ giúp bạn giữ các số không ở đầu '
+                           'và những ký tự khác.'},
+             'if_changed': {'en': 'If a badge is replaced, read the new code back against the new badge after saving. '
+                                  'Check you opened the correct employee before replacing the old code.',
+                            'vi': 'Nếu thay thẻ, sau khi lưu bạn đối chiếu mã mới với thẻ mới. Hãy kiểm tra đúng hồ sơ '
+                                  'nhân viên trước khi thay mã cũ.'}},
+            {'key': 'profile_job_company_id',
+             'derived': True,
+             'column': {'en': 'Company', 'vi': 'Công ty'},
+             'label_source': 'hr/i18n/hr.pot',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="company_id"]) '
+                       '> label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'This is the company recorded for this employee. Check the company name as well as the '
+                             'person’s name when you look after staff from several companies.',
+                       'vi': 'Đây là công ty ghi trên hồ sơ nhân viên. Nếu phụ trách nhân viên của nhiều công ty, bạn '
+                             'kiểm tra cả tên công ty lẫn tên người đang xem.'},
+             'example': {'en': 'Two employees called Mai work for different companies. Lan checks Company before '
+                               'updating the work contacts for the person who asked for a correction.',
+                         'vi': 'Hai nhân viên cùng tên Mai làm cho hai công ty khác nhau. Lan kiểm tra mục Công ty trước '
+                               'khi sửa thông tin liên hệ công việc của người đã yêu cầu.'},
+             'example_short': {'en': 'The company named on Mai’s employment record',
+                               'vi': 'Công ty ghi trên hồ sơ công tác của Mai'},
+             'how': {'en': 'Job reads the company from the employee form. Department identifies the team within that '
+                           'company.',
+                     'vi': 'Thẻ Công việc lấy tên công ty từ biểu mẫu nhân viên. Mục Phòng ban cho biết nhân viên thuộc '
+                           'nhóm nào trong công ty đó.'},
+             'if_changed': {'en': 'A move between departments can take place within the same company. Check the reason '
+                                  'for the change before editing either field.',
+                            'vi': 'Nhân viên có thể chuyển phòng ban trong cùng công ty. Bạn kiểm tra lý do thay đổi '
+                                  'trước khi sửa một trong hai mục.'},
+             'note': {'en': 'If a move is between companies, check which employment record should carry the new company '
+                            'before saving anything.',
+                      'vi': 'Nếu nhân viên chuyển sang công ty khác, hãy kiểm tra hồ sơ công tác nào sẽ ghi công ty mới '
+                            'rồi mới lưu thay đổi.'}},
+            {'key': 'profile_job_buddy_id',
+             'derived': True,
+             'column': {'en': 'Buddy', 'vi': 'Người đồng hành'},
+             'label_source': 'pb_onboarding/models/hr_employee.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> .o_field_widget[name="buddy_id"]) > '
+                       'label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'Choose the colleague who will help this employee settle in during their first months. '
+                             'Another field records their direct manager.',
+                       'vi': 'Bạn chọn đồng nghiệp sẽ giúp nhân viên làm quen với công việc trong những tháng đầu. Người '
+                             'quản lý trực tiếp được ghi ở mục riêng.'},
+             'example': {'en': 'Mai reports to Lan. Hùng is showing Mai how the team works, so Lan enters Hùng as her '
+                               'buddy.',
+                         'vi': 'Mai báo cáo cho Lan. Hùng đang giúp Mai làm quen với cách làm việc của nhóm nên Lan chọn '
+                               'Hùng làm người đồng hành của Mai.'},
+             'example_short': {'en': 'Hùng, Mai’s buddy during her first month',
+                               'vi': 'Hùng, người đồng hành với Mai trong tháng đầu'},
+             'how': {'en': 'The entry links to a colleague’s employee record. Check the name before saving, especially '
+                           'if two people have the same first name.',
+                     'vi': 'Mục này liên kết với hồ sơ của một đồng nghiệp. Trước khi lưu, bạn kiểm tra tên người được '
+                           'chọn, nhất là khi có hai người trùng tên.'},
+             'if_changed': {'en': 'After saving another buddy, check the new name on the employee’s Job tab. You can '
+                                  'keep the same manager when the buddy changes.',
+                            'vi': 'Sau khi lưu người đồng hành mới, bạn kiểm tra lại tên trong thẻ Công việc. Khi đổi '
+                                  'người đồng hành, bạn vẫn có thể giữ nguyên quản lý.'},
+             'note': {'en': 'Before replacing a buddy, check whether the other colleague is taking over permanently or '
+                            'covering an absence. The employee record can also keep a separate stand-in buddy.',
+                      'vi': 'Trước khi thay người đồng hành, bạn kiểm tra đồng nghiệp mới sẽ đảm nhận lâu dài hay chỉ hỗ '
+                            'trợ trong thời gian người kia vắng mặt. Hồ sơ nhân viên có thể ghi riêng người đồng hành '
+                            'thay tạm.'}},
+            {'key': 'profile_job_pb_clock_code',
+             'derived': True,
+             'column': {'en': 'Clock number', 'vi': 'Mã chấm công'},
+             'label_source': 'pb_clock/models/hr_employee.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> '
+                       '.o_field_widget[name="pb_clock_code"]) > label',
+             'note_kind': 'know',
+             'from': 'pb_clock/models/hr_employee.py:_check_pb_clock_code_unique',
+             'plain': {'en': 'This is the employee’s number on the attendance machine. Use it when the number on the '
+                             'machine differs from their employee code.',
+                       'vi': 'Đây là mã của nhân viên trên máy chấm công. Bạn dùng mục này khi mã trên máy khác với mã '
+                             'nhân viên.'},
+             'example': {'en': 'Mai’s employee code is A042, but the attendance machine lists her as 2042. Lan checks '
+                               'the machine and enters 2042 here.',
+                         'vi': 'Mã nhân viên của Mai là A042 nhưng trên máy chấm công cô có mã 2042. Lan đối chiếu với '
+                               'máy rồi nhập 2042 vào đây.'},
+             'example_short': {'en': '2042 on the machine', 'vi': '2042 trên máy chấm công'},
+             'how': {'en': 'The screen stores the clock number on this employee. A number already assigned to another '
+                           'employee in the same company cannot be saved here.',
+                     'vi': 'Màn hình lưu mã chấm công vào hồ sơ nhân viên này. Bạn không thể lưu một mã đã được gán cho '
+                           'nhân viên khác trong cùng công ty.'},
+             'if_changed': {'en': 'If the system tells you the number belongs to someone else, check both records '
+                                  'against the machine before entering a different number.',
+                            'vi': 'Nếu hệ thống báo mã này thuộc về người khác, bạn đối chiếu cả hai hồ sơ với máy chấm '
+                                  'công trước khi nhập mã khác.'},
+             'note': {'en': 'When the machine uses the employee code itself, the separate clock number can stay empty.',
+                      'vi': 'Khi máy chấm công dùng chính mã nhân viên, bạn có thể để trống mục mã chấm công riêng.'}},
+            {'key': 'profile_job_date_of_joining',
+             'derived': True,
+             'column': {'en': 'Date of Joining', 'vi': 'Ngày của Gia nhập'},
+             'label_source': 'pb_hr_payroll_formula/models/hr_employee.py',
+             'target': ':root .pev-drawer .pb-workspace-section .pb-job-field:has(> '
+                       '.o_field_widget[name="date_of_joining"]) > label',
+             'note_kind': 'know',
+             'from': 'pb_form_studio_people/models/premium_section.py:get_view',
+             'plain': {'en': 'Enter the date the employee joined the company. Check the joining record when they have '
+                             'signed another contract since starting work.',
+                       'vi': 'Bạn nhập ngày nhân viên vào công ty. Nếu từ khi vào làm họ đã ký hợp đồng khác, bạn đối '
+                             'chiếu với hồ sơ nhận việc.'},
+             'example': {'en': 'Mai started in January and renewed her contract in July. Lan checks the January date '
+                               'when reviewing Date of Joining.',
+                         'vi': 'Mai bắt đầu làm từ tháng Một và ký gia hạn hợp đồng vào tháng Bảy. Khi xem ngày vào công '
+                               'ty, Lan đối chiếu với ngày trong tháng Một.'},
+             'example_short': {'en': '8 January, Mai’s first day with the company',
+                               'vi': 'Ngày 8 tháng 1, ngày đầu Mai làm tại công ty'},
+             'how': {'en': 'Job reads the date saved in the employee’s joining-date field. The contract has its own '
+                           'dates.',
+                     'vi': 'Thẻ Công việc đọc ngày đã lưu ở mục ngày vào làm của nhân viên. Hợp đồng có các ngày riêng.'},
+             'if_changed': {'en': 'If the recorded joining date is incorrect, check the original joining record before '
+                                  'correcting and saving the employee’s date.',
+                            'vi': 'Nếu ngày vào làm ghi sai, bạn đối chiếu với hồ sơ nhận việc ban đầu rồi mới sửa và '
+                                  'lưu ngày của nhân viên.'},
+             'note': {'en': 'A new contract can start after someone has already joined. Check which event the date '
+                            'describes before copying it into the form.',
+                      'vi': 'Hợp đồng mới có thể bắt đầu sau khi nhân viên đã vào công ty. Trước khi chép ngày vào biểu '
+                            'mẫu, bạn kiểm tra ngày đó gắn với sự kiện nào.'}},
         ],
         # The screen's buttons (Contract, Select, Add employee, Bulk update) act
         # in the browser or open other screens; none calls a server method of

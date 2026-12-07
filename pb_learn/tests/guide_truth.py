@@ -523,7 +523,9 @@ REPLICA_ABSENT = {
     'employees': dict.fromkeys(
         ('Cost centre', 'Joined', 'Phone', 'Contract dates', 'On record', 'Tax', 'Insurance', 'Advance', 'Safety group',
          'Documents', 'Timeline', 'uploaded documents', 'expiry required', 'Choose files or drop them here', 'Issue date (optional)', 'Expiry date', 'Remove', 'Upload', 'Cancel', 'View', 'Verify', 'Unverify', 'Existing ID and licence files', 'Load more',
-         'Legal Name', 'Legal given name', 'Legal family name', 'Birthday', 'Place of Birth', 'Gender', 'Marital Status', 'Nationality (Country)', 'Religion', 'Blood type', 'Employee Name', 'Country of Birth', 'Show to all employees'),
+         'Legal Name', 'Legal given name', 'Legal family name', 'Birthday', 'Place of Birth', 'Gender', 'Marital Status', 'Nationality (Country)', 'Religion', 'Blood type', 'Employee Name', 'Country of Birth', 'Show to all employees',
+         'Job Position', 'Job Title', 'Work Location', 'Work Email', 'Work Phone', 'Work Mobile',
+         'Work Address', 'Working Hours', 'Badge ID', 'Company', 'Buddy', 'Clock number', 'Date of Joining'),
         "The practice roster opens a contract. These labels belong to the separate employee profile panel.",
     ),
     'wftime': {

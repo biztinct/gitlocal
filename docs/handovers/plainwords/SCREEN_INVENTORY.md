@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 25 have field cards (251 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 25 have field cards (266 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -14,7 +14,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Joining | pb_joining | joining | 9 cards · browser coverage in batch report | 70 |
 | Joining · Joiner side panel | pb_joining | joining | 15 cards · browser coverage in batch report | 60 |
 | Pay run · Run details | pb_payruns | payrun_detail | 34 cards · browser coverage in batch report | 63 |
-| People · Employee side panel | pb_employee_vault | employees | 44 employee panel cards across Profile, Personal, Documents and Timeline · other tabs awaiting help | 13 |
+| People · Employee side panel | pb_employee_vault | employees | 59 employee panel cards across Profile, Personal, Job, Documents and Timeline · other fields and tabs awaiting help | 13 |
 
 ## Guide screen
 
@@ -42,7 +42,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Design a letter | — | docstudio | No manifest | — |
 | Design the PDF of a report | — | reportpdf | No manifest | — |
 | Documents — the designer | — | docdesigner | No manifest | — |
-| Employees and contracts | pb_people | employees | 51 cards | — |
+| Employees and contracts | pb_people | employees | 66 cards | — |
 | Exits and final settlement | — | exits | No manifest | — |
 | Expenses | pb_expenses_hub | hub_expenses | No manifest | — |
 | Explorer | — | explorer | No manifest | — |
@@ -175,7 +175,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | People · Agency staff | pb_agency_staff | — | Unverified | — |
 | People · Assets | pb_assets | peoplemore | No manifest | — |
 | People · Contracts | pb_contract_lifecycle | contractends | No manifest | — |
-| People · Employees | pb_people_hub | employees | 51 cards | — |
+| People · Employees | pb_people_hub | employees | 66 cards | — |
 | People · Exits | pb_offboarding | exits | No manifest | — |
 | People · Family | pb_me_details | — | Unverified | — |
 | People · Jobs | pb_org_structure | — | Unverified | — |

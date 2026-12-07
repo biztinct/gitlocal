@@ -189,7 +189,7 @@ def render():
             if group == "Priority screen":
                 help_status = "No dedicated cards at first audit · recheck on screen"
                 if name == PRIORITY["pb_employee_vault.Employee360Drawer"]:
-                    help_status = f"{profile_tiles} employee panel cards across Profile, Personal, Documents and Timeline · other tabs awaiting help"
+                    help_status = f"{profile_tiles} employee panel cards across Profile, Personal, Job, Documents and Timeline · other fields and tabs awaiting help"
                 elif key == "payrun_detail" and key in cards:
                     help_status = f"{cards[key][1]} cards · browser coverage in batch report"
                 elif key == "joining":
