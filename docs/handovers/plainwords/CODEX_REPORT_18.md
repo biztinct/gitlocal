@@ -16,7 +16,7 @@ The inventory now lists 81 guide screens, of which 21 have field cards. All 220 
 
 ## Release
 
-Commit d8f103cea combined the Time changes (ba72a78c1 and 44f858aff) with the new leave form help (11f6d9e3d). Release pbrel-20261207-100319-73628 installed Time Off 19.0.1.16.1, Time 19.0.1.6.3 and Learn 19.0.20.13.24 on Payobook, the template, the test clone, Rize and Sudima. All five upgrades finished with zero errors. All 216 deployed custom modules matched the release, and installed versions matched in all five databases. In live Chrome at 1,440 pixels, all six Time cards and their examples opened in PayAI. We opened all eight Apply for cards on the board or the form and read their tabs. The overtime answer appeared with its worked example. The live browser used English.
+Commit d8f103cea combined the Time changes (ba72a78c1 and 44f858aff) with the new leave form help (11f6d9e3d). Release pbrel-20261207-100319-73628 installed Time Off 19.0.1.16.1, Time 19.0.1.6.3 and Learn 19.0.20.13.24 on Payobook, the template, the test clone, Rize and Sudima. All five upgrades finished with zero errors. All 216 deployed custom modules matched the release, and installed versions matched in all five databases. In live Chrome at 1,440 pixels, all six Time cards and their examples opened in PayAI. We opened all eight Apply for cards on the board or the form and read their tabs. The overtime answer appeared with its worked example. The seven-step lesson showed seven examples and gave feedback on the quiz. The live browser used English.
 
 ## Three strongest passages
 
