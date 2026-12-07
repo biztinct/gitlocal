@@ -44998,7 +44998,7 @@
             {
               "affects": {
                 "en": "File leave creates the employee’s request with the details you entered. Check the result before filing another request for the same dates.",
-                "vi": "Nộp đơn nghỉ tạo yêu cầu cho nhân viên theo thông tin bạn nhập. Bạn kiểm tra kết quả trước khi lập thêm đơn cho cùng khoảng ngày."
+                "vi": "Nút Gửi đơn nghỉ tạo yêu cầu cho nhân viên theo thông tin bạn nhập. Bạn kiểm tra kết quả trước khi lập thêm đơn cho cùng khoảng ngày."
               },
               "anchor": "wf-timeoff",
               "body": "",
@@ -45026,7 +45026,7 @@
               "moment_which": "",
               "press": {
                 "en": "Read the name and dates once more before choosing File leave.",
-                "vi": "Bạn đọc lại tên và khoảng ngày trước khi chọn Nộp đơn nghỉ."
+                "vi": "Bạn đọc lại tên và khoảng ngày trước khi chọn Gửi đơn nghỉ."
               },
               "screen": "wftime",
               "tip": "",
@@ -45498,5 +45498,5 @@
       }
     }
   ],
-  "version": "1762966d353b"
+  "version": "45dce9a4bebf"
 }
