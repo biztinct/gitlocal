@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
-Follow the shared “Sydney release hours and clone testing” instructions before any test, deployment or service restart. The production checklist below is for a live release within the Sydney window. Use the isolated clone service for testing, including changes intended for just one database.
+On session start, follow “First action in every work session” in AGENTS.md. Read the latest deployment log and tell the owner about pending releases before beginning work. The shared Sydney release hours, weekend rule and one-release owner approval apply to the production checklist below. Use the isolated clone service for testing, including changes intended for just one database.
 
 ## 🚨 Live deploy contract — ONE production addons directory
 

@@ -1,5 +1,11 @@
 # Repository operating instructions
 
+## First action in every work session
+
+Before starting requested work, Codex, Claude and other operators must fetch the current main branch and read the shared deployment log: `git fetch -q origin 19.1 && git show origin/19.1:docs/deploy/PENDING.md`. This includes resumed sessions and worktrees based on older commits. If the log cannot be read, say so before assuming the queue is clear.
+
+If anything is pending, make the first owner-facing update a plain-English list of what is waiting, why, and whether it is ready. During ordinary release hours, announce the ready releases and proceed under the owner's standing permission. Outside those hours, ask whether to deploy the named ready changes now or leave them queued. Wait for the owner's explicit answer before releasing outside hours. An owner hold or an unresolved test failure always stays in effect. Recheck the log before deploying so another session's work is preserved.
+
 For every code or configuration change:
 
 1. Commit relevant changes, excluding unrelated or concurrent-session work.
@@ -26,7 +32,9 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 
 ## Sydney release hours and clone testing
 
-- Deploy to the shared live service only between 1:00 am and 1:00 pm Australia/Sydney. Allow enough time for the entire release and recovery before 1:00 pm. If it cannot fit, defer it to the next window. If a release encounters a problem, restore service promptly.
+- Ordinary release hours are Monday–Friday from 1:00 am inclusive until 1:00 pm exclusive, and all day Saturday and Sunday, in Australia/Sydney. The owner has already authorized ready releases in these hours. Allow enough time for release and recovery before the window closes. Restore service promptly if a release encounters a problem.
+- Outside those hours the owner may authorize a specific release in the current conversation. Record the approval time and scope in the deployment log. Only for that invocation, pass `OWNER_APPROVED_RELEASE="$(git rev-parse HEAD)"` to the standard release command for the approved modules and databases. Never persist this setting or reuse a previous approval.
+- As soon as a change requires deployment, add it to the pending log on main, including any remaining checks. Update it when it becomes ready, is held, or is attempted. After verified release, move the entry to the history in the same log. Push log changes promptly even outside release hours. Preserve entries from other sessions. An empty log is not proof there are no unrecorded changes; reconcile it with the release and version records if they disagree.
 - Run functional tests, upgrades for testing, browser walkthroughs and test service starts, stops and restarts on the same server using a separately named clone application service bound to a private port. Pin it to the test database, use its own writable module files and data directory, disable scheduled jobs, and limit resource use. Start, restart and stop only that named test service. Leave the shared application and PostgreSQL services running. Use the clone-only procedure for testing. The normal release command writes to shared application files even when given a single database.
 - Keep clone email, external integrations and scheduled jobs disabled. Use private clone storage for uploads and test data. A test account with broad server access can still reach live data, so verify the database target before each upgrade.
 - This applies to all release routes and all changes to the shared service, including when only a clone database is selected.

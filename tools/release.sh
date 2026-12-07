@@ -5,7 +5,6 @@ set -euo pipefail
 TIER=${1:?release tier required}; MODS=${2:?module list required}; UP=${3:-$MODS}; HOST=${HOST:-Payobook19v2}
 REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
 . "$REPO/ops/release_window.sh"
-payobook_release_window_open || exit 2
 case "$TIER" in looks|normal|risky) ;; *) echo "Expected looks, normal or risky" >&2; exit 2;; esac
 [ "$TIER" != looks ] || UP=-
 [[ "$MODS" =~ ^[a-z][a-z0-9_]*(,[a-z][a-z0-9_]*)*$ ]] || { echo "Invalid module list" >&2; exit 2; }
@@ -15,6 +14,7 @@ for entry in ${UP//,/ }; do
   [[ "$name" == - || ",$MODS," == *",$name,"* ]] || { echo "Upgrade module must be staged: $name" >&2; exit 2; }
 done
 COMMIT=$(git rev-parse HEAD)
+payobook_release_window_open || exit 2
 # Owner rule 2026-12-02: what goes live must already be on GitHub's main branch (19.1).
 git fetch -q origin 19.1 || { echo "Cannot reach GitHub to check 19.1" >&2; exit 2; }
 git merge-base --is-ancestor "$COMMIT" FETCH_HEAD || { echo "Refused: $COMMIT is not on origin/19.1. Rebase onto origin/19.1 and 'git push origin HEAD:19.1' first." >&2; exit 2; }
@@ -40,6 +40,7 @@ ssh "$HOST" "umask 077 && mkdir /tmp/$RUN-stage"
 rsync -az "$STAGE/" "$HOST:/tmp/$RUN-stage/"
 ssh "$HOST" "sudo chown -R root:root /tmp/$RUN-stage && sudo install -D -m 755 /tmp/$RUN-stage/.release/pb_release.sh /odoo/ops/pb_release.sh"
 args=(sudo systemd-run --collect "--unit=$RUN" "--setenv=WHO=${WHO:-Claude}" "--setenv=COMMIT=$COMMIT" "--setenv=BACKUP=${BACKUP:-nightly}" "--setenv=FRESH_DBS=${FRESH_DBS:-}")
+if [[ -n "${OWNER_APPROVED_RELEASE:-}" ]]; then args+=("--setenv=OWNER_APPROVED_RELEASE=$OWNER_APPROVED_RELEASE"); fi
 if [[ -n "${DBS:-}" ]]; then args+=("--setenv=DBS=$DBS"); fi
 args+=(/bin/bash /odoo/ops/pb_release.sh "$TIER" "/tmp/$RUN-stage" "$MODS" "$UP" "/tmp/$RUN")
 printf -v remote '%q ' "${args[@]}"
