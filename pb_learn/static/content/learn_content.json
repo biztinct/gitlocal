@@ -23923,8 +23923,8 @@
     {
       "action_tags": "pb_today",
       "blurb": {
-        "en": "Today: who is in, late, out or on leave, with the Needs you panel beside it.",
-        "vi": "Hôm nay: ai có mặt, đi trễ, vắng hoặc nghỉ phép, cùng khung Cần bạn bên cạnh."
+        "en": "Check who has arrived, checked out or taken approved leave for the selected day and department.",
+        "vi": "Bạn xem ai đã đến, đã chấm ra hoặc có đơn nghỉ đã duyệt trong ngày và phòng ban đang chọn."
       },
       "hub": null,
       "key": "wftoday",
@@ -23936,8 +23936,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Clear the Needs you panel: approve the clean overtime in one press, and open the rest one by one.",
-        "vi": "Hãy xử lý khung Cần bạn: duyệt phần tăng ca sạch trong một lần bấm, và mở từng việc còn lại."
+        "en": "Choose a count to see the people behind it. Check their shift times and attendance before following up about a late or missing check-in.",
+        "vi": "Bạn chọn một số đếm để xem những người được tính. Trước khi hỏi về lần chấm vào bị trễ hoặc còn thiếu, hãy kiểm tra giờ theo lịch và bản chấm công."
       },
       "open": "",
       "places": [
@@ -44383,8 +44383,8 @@
         {
           "duration_min": 6,
           "goal": {
-            "en": "Read Today at a glance, clear what the Needs you panel is holding, and know what clean overtime means.",
-            "vi": "Đọc nhanh tab Hôm nay, xử lý những gì khung Cần bạn đang giữ, và biết tăng ca sạch nghĩa là gì."
+            "en": "Read the day’s attendance, find the people behind each count and check which overtime requests can be approved together.",
+            "vi": "Bạn xem chấm công trong ngày, tìm những người được tính ở từng mục và kiểm tra những đơn tăng ca có thể duyệt cùng lúc."
           },
           "key": "L20",
           "name": {
@@ -44398,64 +44398,68 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Near a limit, not matching the grid, or on a closed day: those are yours to decide one by one.",
-                    "vi": "Đúng vậy. Gần giới hạn, không khớp lưới, hoặc rơi vào ngày đã đóng: những yêu cầu đó bạn phải quyết định từng cái."
+                    "en": "Yes. The action tries the eligible requests in turn. A request outside that group still needs its own decision.",
+                    "vi": "Đúng. Hệ thống lần lượt xử lý các đơn đủ điều kiện. Đơn ngoài nhóm đó vẫn cần được xem xét riêng."
                   },
                   "label": {
-                    "en": "They stay waiting — something about them needs a person to look",
-                    "vi": "Chúng vẫn chờ — có điều gì đó cần một người xem"
+                    "en": "Read how many were approved, then review the remaining requests.",
+                    "vi": "Xem có bao nhiêu đơn đã được duyệt rồi kiểm tra các đơn còn lại."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. The button approves exactly the number it says.",
-                    "vi": "Hãy nghĩ lại một chút. Nút đó duyệt đúng số lượng ghi trên nó."
+                    "en": "The number on the button covers only the requests included in that action. Check the result and remaining list.",
+                    "vi": "Số trên nút chỉ tính các đơn thuộc lần duyệt này. Bạn xem kết quả và danh sách còn lại."
                   },
                   "label": {
-                    "en": "They are approved too, a moment later",
-                    "vi": "Chúng cũng được duyệt, ngay sau đó"
+                    "en": "Assume all seven were approved.",
+                    "vi": "Coi như cả bảy đơn đều đã được duyệt."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Nothing is turned down for you; they wait.",
-                    "vi": "Hãy nghĩ lại một chút. Không có gì bị từ chối thay bạn; chúng chờ."
+                    "en": "A request left out of the group can still be waiting. Read it before deciding what to do.",
+                    "vi": "Đơn ngoài nhóm có thể vẫn đang chờ. Bạn đọc đơn trước khi quyết định cách xử lý."
                   },
                   "label": {
-                    "en": "They are turned down",
-                    "vi": "Chúng bị từ chối"
+                    "en": "Assume the other two were refused.",
+                    "vi": "Coi như hai đơn còn lại đã bị từ chối."
                   }
                 }
               ],
               "prompt": {
-                "en": "The panel offers Approve all 5 clean, and 7 overtime requests are waiting. What happens to the other 2?",
-                "vi": "Khung đề nghị Phê duyệt tất cả 5 sạch, trong khi có 7 yêu cầu tăng ca đang chờ. Hai yêu cầu còn lại thì sao?"
+                "en": "Seven overtime requests are waiting. The group approval offers five. What should you check after using it?",
+                "vi": "Có bảy đơn tăng ca đang chờ nhưng nút duyệt nhóm ghi năm đơn. Sau khi dùng nút này, bạn nên kiểm tra gì?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "Nothing changes here. It is a reading of today, and the list below shows the people behind each tile.",
-                "vi": "Ở đây không có gì thay đổi. Đây là bức tranh của hôm nay, và danh sách bên dưới cho thấy những người đứng sau mỗi ô."
+                "en": "Choose a count to see the names it includes. A search narrows that list while the total still covers the selected department.",
+                "vi": "Bạn chọn một số đếm để xem tên những người trong nhóm. Khi nhập từ khóa, danh sách sẽ thu hẹp nhưng tổng số vẫn tính cho phòng ban đã chọn."
               },
               "anchor": "wf-today",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai is on the schedule and has checked in. Hùng is on approved leave. Lan sees two people on the board from those records.",
+                "vi": "Mai có ca theo lịch và đã chấm vào. Hùng có đơn nghỉ đã duyệt. Từ những bản ghi này, Lan thấy hai người trên bảng."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Who is on the board",
+                "vi": "Những ai có trên bảng"
               },
               "lines": [],
               "look": {
-                "en": "The tiles On shift, Late, Not started, Checked out and On leave.",
-                "vi": "Các ô Theo ca, Trễ, Chưa bắt đầu, Đã về và Đang nghỉ phép."
+                "en": "Find the day and department in Workforce. Read the total on the board and the On shift, Checked out, Not started and On leave counts.",
+                "vi": "Bạn tìm ngày và phòng ban trong Lực lượng lao động. Sau đó xem số người trên bảng cùng các mục Theo ca, Đã về, Chưa bắt đầu và Đang nghỉ phép."
               },
               "means": {
-                "en": "Each tile counts the people in that state today. Board or Map shows the same people two ways.",
-                "vi": "Mỗi ô đếm số người ở trạng thái đó hôm nay. Bảng hoặc Bản đồ cho thấy cùng những người đó theo hai cách."
+                "en": "The board counts active employees with a published or completed shift, a check-in or approved leave on that day. A person can have several records and still count once.",
+                "vi": "Bảng đếm nhân viên đang làm việc có ca đã công bố hoặc hoàn tất, có lần chấm vào hoặc có đơn nghỉ đã duyệt trong ngày. Một người có thể có nhiều bản ghi nhưng chỉ được tính một lần."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -44464,68 +44468,72 @@
               "screen": "wftoday",
               "tip": "",
               "title": {
-                "en": "Who is in, today",
-                "vi": "Hôm nay ai có mặt"
+                "en": "Check which day and department you are viewing",
+                "vi": "Kiểm tra ngày và phòng ban đang xem"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "A shift nobody started is easier to cover this morning than to explain on Friday.",
-                "vi": "Một ca chưa ai bắt đầu thì sắp xếp người thay ngay sáng nay dễ hơn là giải thích vào thứ Sáu."
+                "en": "Read the attendance before calling the employee. Someone who arrived late and is now working can appear in both Late and On shift.",
+                "vi": "Bạn xem bản chấm công trước khi gọi cho nhân viên. Người đến trễ nhưng đã bắt đầu làm có thể xuất hiện trong cả mục Trễ lẫn mục Theo ca."
               },
               "anchor": "wf-today",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai is due at 08:00 and checks in at 08:09 with five minutes allowed. Hùng starts at 14:00. At 10:00 Lan checks Mai’s late arrival and leaves Hùng’s upcoming shift for later.",
+                "vi": "Mai vào ca lúc 8 giờ và chấm vào lúc 8 giờ 9 phút, trong khi công ty cho phép trễ năm phút. Hùng bắt đầu lúc 14 giờ. Lúc 10 giờ, Lan kiểm tra lần đến trễ của Mai và để ca sắp tới của Hùng đến sau."
+              },
               "kicker": {
-                "en": "Act early",
-                "vi": "Làm sớm"
+                "en": "Late and Not started",
+                "vi": "Trễ và Chưa bắt đầu"
               },
               "lines": [],
               "look": {
-                "en": "The Late and Not started tiles.",
-                "vi": "Các ô Trễ và Chưa bắt đầu."
+                "en": "Choose Late and read the person’s shift time. Then look at Not started and check whether the shifts shown are due to start yet.",
+                "vi": "Bạn chọn Trễ rồi đọc giờ bắt đầu ca của nhân viên. Tiếp theo, hãy xem Chưa bắt đầu và kiểm tra những ca trong danh sách đã đến giờ làm hay chưa."
               },
               "means": {
-                "en": "People late for their shift, and shifts nobody has started yet.",
-                "vi": "Những người đến trễ so với ca, và những ca chưa ai bắt đầu."
+                "en": "Late uses the company’s allowance for arriving after the scheduled start. Not started can include an afternoon shift when you check in the morning.",
+                "vi": "Mục Trễ có tính khoảng thời gian công ty cho phép đến muộn. Nếu xem vào buổi sáng, mục Chưa bắt đầu có thể bao gồm cả ca buổi chiều."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Late, to list only the people who are late.",
-                "vi": "Trễ, để chỉ liệt kê những người đi trễ."
-              },
               "screen": "wftoday",
               "tip": "",
               "title": {
-                "en": "Late and Not started are today's calls",
-                "vi": "Trễ và Chưa bắt đầu là việc cần gọi hôm nay"
+                "en": "Compare the arrival with the scheduled start",
+                "vi": "So giờ đến với giờ bắt đầu theo lịch"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "The tick on a card approves that request at once. The cross asks for a note, then refuses it.",
-                "vi": "Dấu tích trên một thẻ duyệt yêu cầu đó ngay. Dấu chéo hỏi một ghi chú, rồi từ chối yêu cầu."
+                "en": "Check the dates and hours on the request you intend to decide. Opening the panel lets you inspect what is waiting.",
+                "vi": "Bạn kiểm tra ngày và giờ trên đúng yêu cầu cần xử lý. Mở khung giúp bạn xem những việc đang chờ."
               },
               "anchor": "wf-needs",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai has asked for leave and Hùng has asked for overtime. Lan checks the employee and request type before reviewing either one.",
+                "vi": "Mai xin nghỉ còn Hùng xin tăng ca. Lan kiểm tra tên nhân viên và loại yêu cầu trước khi xem xét từng đơn."
+              },
               "kicker": {
                 "en": "Needs you",
                 "vi": "Cần bạn"
               },
               "lines": [],
               "look": {
-                "en": "The Needs you panel on the right, beside whichever tab you are on.",
-                "vi": "Khung Cần bạn ở bên phải, nằm cạnh bất kỳ tab nào bạn đang mở."
+                "en": "Open Needs you in Workforce. Read the type of request and the employee’s name before choosing an action.",
+                "vi": "Bạn mở Cần bạn trong Lực lượng lao động. Hãy đọc loại yêu cầu và tên nhân viên trước khi chọn thao tác."
               },
               "means": {
-                "en": "Everything waiting for your decision, grouped as Overtime, Trips, Attendance and Time off. My team or Organisation decides whose.",
-                "vi": "Mọi việc đang chờ bạn quyết định, chia nhóm Tăng ca, Công tác, Chấm công và Nghỉ phép. Đội của tôi hoặc Tổ chức quyết định là của ai."
+                "en": "This panel shows requests waiting for your attention. A request for time off and a request for overtime have different effects for the employee.",
+                "vi": "Khung này hiển thị các yêu cầu đang chờ bạn xử lý. Đơn nghỉ và đơn tăng ca có tác động khác nhau đối với nhân viên."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -44534,84 +44542,82 @@
               "screen": "wftoday",
               "tip": "",
               "title": {
-                "en": "The panel beside every Workforce tab",
-                "vi": "Khung nằm cạnh mọi tab của Lực lượng lao động"
+                "en": "Read the request before making a decision",
+                "vi": "Đọc yêu cầu trước khi quyết định"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Only those requests are approved in one press. Every other overtime request waits for your look.",
-                "vi": "Chỉ những yêu cầu đó được duyệt trong một lần bấm. Mọi yêu cầu tăng ca khác chờ bạn xem."
+                "en": "The system handles the requests one at a time. If it stops partway, read how many succeeded and check the requests that remain.",
+                "vi": "Hệ thống xử lý từng đơn. Nếu dừng giữa chừng, bạn xem có bao nhiêu đơn đã được duyệt rồi kiểm tra các đơn còn lại."
               },
               "anchor": "wf-clean",
               "body": "",
-              "consequence": {
-                "en": "Affects the clean requests listed — they reach payroll this week. Reversible: until the week is locked. Verify first: the count on the button is what you expected.",
-                "vi": "Ảnh hưởng: các yêu cầu sạch được liệt kê — chúng vào bảng lương tuần này. Hoàn tác: được, cho tới khi tuần bị khoá. Kiểm tra trước: con số trên nút đúng như bạn nghĩ."
+              "consequence": "",
+              "eg": {
+                "en": "Seven overtime requests are waiting and the button offers five. Lan checks the result after using it. She reviews the other two separately.",
+                "vi": "Có bảy đơn tăng ca đang chờ nhưng nút duyệt ghi năm đơn. Sau khi dùng nút, Lan xem kết quả rồi kiểm tra riêng hai đơn còn lại."
               },
               "kicker": {
-                "en": "One press",
-                "vi": "Một lần bấm"
+                "en": "Overtime approvals",
+                "vi": "Duyệt tăng ca"
               },
               "lines": [],
               "look": {
-                "en": "The clean overtime line at the foot of the panel, and the Approve all button under it.",
-                "vi": "Dòng tăng ca sạch ở cuối khung, và nút Phê duyệt tất cả bên dưới."
+                "en": "When the approval button appears for a group of overtime requests, read the number on it and compare it with the waiting list.",
+                "vi": "Khi có nút duyệt một nhóm đơn tăng ca, bạn xem số đơn trên nút rồi đối chiếu với danh sách đang chờ."
               },
               "means": {
-                "en": "Clean overtime has hours that match the grid, stays under every ceiling and falls on a day that is still open.",
-                "vi": "Tăng ca sạch là tăng ca có giờ khớp với lưới, nằm dưới mọi mức trần và rơi vào ngày còn mở."
+                "en": "The group is for overtime whose hours match the weekly entries, whose totals fit the limits and whose dates are open. Other requests can still need an individual decision.",
+                "vi": "Nhóm này dành cho các đơn tăng ca có số giờ khớp với bảng tuần, tổng giờ nằm trong giới hạn và ngày chưa khóa. Những yêu cầu khác có thể vẫn cần được duyệt riêng."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Approve all, once the count on the button is what you expected.",
-                "vi": "Phê duyệt tất cả, khi con số trên nút đúng như bạn nghĩ."
-              },
               "screen": "wftoday",
               "tip": "",
               "title": {
-                "en": "Approve all clean overtime",
-                "vi": "Duyệt tất cả tăng ca sạch"
+                "en": "Read how many requests the group action covers",
+                "vi": "Xem có bao nhiêu đơn được duyệt cùng lúc"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "What you decide on the earlier tabs is what Close hands to payroll.",
-                "vi": "Những gì bạn quyết định ở các tab trước là những gì Chốt kỳ chuyển cho bảng lương."
+                "en": "Check the correct person and date before asking for a correction. Read the updated record afterwards to see what changed.",
+                "vi": "Trước khi đề nghị điều chỉnh, bạn kiểm tra đúng tên nhân viên và ngày cần sửa. Sau đó xem lại bản ghi đã cập nhật để biết điều gì đã đổi."
               },
               "anchor": "rep-tabs",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai finished yesterday but her check-out is missing. Lan opens Time to check Mai’s record for yesterday before requesting a correction.",
+                "vi": "Mai đã kết thúc ca hôm qua nhưng bản ghi thiếu giờ ra. Lan mở Chấm công để kiểm tra bản ghi hôm qua của Mai rồi mới đề nghị điều chỉnh."
+              },
               "kicker": {
-                "en": "The week",
-                "vi": "Cả tuần"
+                "en": "Follow up",
+                "vi": "Kiểm tra tiếp"
               },
               "lines": [],
               "look": {
-                "en": "The tabs Today, Schedule, Time, Time Off, Overtime, Approvals and Close.",
-                "vi": "Các tab Hôm nay, Lịch ca, Chấm công, Nghỉ phép, Tăng ca, Phê duyệt và Chốt kỳ."
+                "en": "Use Today to read the day’s attendance. Open Time for an attendance issue or Close when you are checking the week before locking dates.",
+                "vi": "Bạn dùng Hôm nay để xem chấm công trong ngày. Nếu có vấn đề về chấm công, hãy mở Chấm công. Khi cần rà soát tuần trước khi khóa ngày, bạn mở Chốt kỳ."
               },
               "means": {
-                "en": "A manager's week runs left to right. Close, after Approvals, is where the week is locked for payroll.",
-                "vi": "Một tuần của quản lý đi từ trái sang phải. Chốt kỳ, sau Phê duyệt, là nơi tuần được khoá cho bảng lương."
+                "en": "Today groups people by what is recorded for the day. Time lets you investigate the attendance behind a person’s row.",
+                "vi": "Hôm nay phân nhóm theo những gì đã ghi nhận trong ngày. Chấm công giúp bạn kiểm tra bản ghi phía sau dòng của từng nhân viên."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "screen": "wftoday",
-              "tip": {
-                "en": "A tab you do not see is one your access does not open.",
-                "vi": "Tab nào bạn không thấy là tab quyền của bạn không mở được."
-              },
+              "tip": "",
               "title": {
-                "en": "Today, then Time, then Close",
-                "vi": "Hôm nay, rồi Chấm công, rồi Chốt kỳ"
+                "en": "Choose where to check the underlying record",
+                "vi": "Chọn nơi xem bản ghi cần kiểm tra"
               },
               "visual": "none"
             }
@@ -45401,5 +45407,5 @@
       }
     }
   ],
-  "version": "7b77870e47ce"
+  "version": "40e05b352ddf"
 }

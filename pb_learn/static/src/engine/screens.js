@@ -2582,12 +2582,14 @@ export const SCREENS = {
             <div class="lrn-ywf">
                 <div class="lrn-ywfmain">
                     <div class="lrn-zhead" data-coach="wf-today">
-                        <h3>${ic("sun")}${esc(N(t.tiles[0][1]))}${SP}${esc(tx(B("on the board", "trên bảng")))}</h3>
+                        <h3>${ic("sun")}${esc(N(t.total))}${SP}${esc(tx(B("on the board", "trên bảng")))}</h3>
+                        <span>${esc(tx(B("Updated", "Đã cập nhật")))} ${esc(t.updatedAt)}</span>
                         <span class="lrn-push"></span>
                         <span class="lrn-seg"><button aria-pressed="true">${esc(tx(B("Board", "Bảng")))}</button><button aria-pressed="false">${
                             esc(tx(B("Map", "Bản đồ")))}</button></span>
                     </div>
                     <div class="lrn-grid g5">${tiles}</div>
+                    <p>${esc(tx(B("Team pulse", "Chỉ số đội nhóm")))} · ${esc(N(t.pulseCount))} ${esc(tx(B("ratings", "lượt đánh giá")))} · ${esc(N(t.pulseAverage))}/5</p>
                     <p class="lrn-note">${esc(tx(B("Who is in, who is late and who is out — today, for the teams you look after.",
                         "Ai có mặt, ai đi trễ, ai vắng — hôm nay, cho các nhóm bạn phụ trách.")))}</p>
                 </div>

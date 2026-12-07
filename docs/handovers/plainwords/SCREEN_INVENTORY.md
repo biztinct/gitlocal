@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 23 have field cards (236 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 24 have field cards (246 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -20,7 +20,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 
 | Screen | Module | Guide screen | Field help | Approx. labels |
 |---|---|---|---|---:|
-| A day in Workforce | — | wftoday | No manifest | — |
+| A day in Workforce | pb_today | wftoday | 10 board, attendance count and rating cards · person panel and map controls awaiting help | — |
 | A role's board | — | hiringrole | No manifest | — |
 | Access and delegation | — | access | No manifest | — |
 | Add your own fields | — | formbuilder | No manifest | — |
@@ -224,7 +224,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Workforce · Settings | pb_workforce_workspace | — | Unverified | — |
 | Workforce · Time | pb_mission | wftime | 6 cards | — |
 | Workforce · Time Off | pb_mission | wftimeoff | 8 cards for Apply for · other areas awaiting help | — |
-| Workforce · Today | pb_mission | wftoday | No manifest | — |
+| Workforce · Today | pb_mission | wftoday | 10 board, attendance count and rating cards · person panel and map controls awaiting help | — |
 | Workforce · Workforce setup | pb_workforce_setup | — | Unverified | — |
 
 ## Client action
@@ -375,7 +375,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Time | pb_time_hub | wftime | 6 cards | 2 |
 | Time clocks | pb_clock | wfclose | 6 handoff and lock cards · flags table awaiting help | — |
 | Time Off | pb_timeoff | wftimeoff | 8 cards for Apply for · other areas awaiting help | 34 |
-| Today | pb_today | wftoday | No manifest | 9 |
+| Today | pb_today | wftoday | 10 board, attendance count and rating cards · person panel and map controls awaiting help | 9 |
 | Training | pb_learn | — | Unverified | 1 |
 | Training | pb_training | hub_learning | No manifest | 100 |
 | Training numbers | pb_training | — | Unverified | 45 |

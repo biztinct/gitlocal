@@ -176,6 +176,8 @@ def render():
                 help_status = f"{cards[key][1]} cards in the grid and run picker"
             if key == "govreports" and group == "Client action" and name == "Government Reports":
                 help_status = f"{cards[key][1]} cards · standalone board checked in both languages"
+            if key == "wftoday" and key in cards:
+                help_status = f"{cards[key][1]} board, attendance count and rating cards · person panel and map controls awaiting help"
             if key == "wfclose" and key in cards:
                 help_status = f"{cards[key][1]} handoff and lock cards · flags table awaiting help"
             if key == "wfovertime" and key in cards:

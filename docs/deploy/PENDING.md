@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Workforce Today help in English and Vietnamese | In preparation. Checking attendance counts, map and board views, ratings and the five-step lesson on the private clone. | Codex draft | Today and Learn on the active databases where installed | 8 December 2026 |
+| Workforce Today help in English and Vietnamese | Ready after clone checks. Ten help cards and all five lesson examples checked in both languages. Late can overlap another attendance count. | Codex Today batch | Today and Learn on the active databases where installed | 8 December 2026 |
 
 ## Released
 

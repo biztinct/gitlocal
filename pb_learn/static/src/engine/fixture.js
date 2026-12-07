@@ -2072,8 +2072,9 @@ const PRACTICE = {
 
   /* ----------------------------------------------- Workforce › Today */
   wftoday: {
+    total: 49, updatedAt: "09:15", pulseAverage: 4, pulseCount: 6,
     tiles: [[B("On shift", "Theo ca"), 38], [B("Late", "Trễ"), 3], [B("Not started", "Chưa bắt đầu"), 5],
-            [B("Checked out", "Đăng xuất"), 2], [B("On leave", "Đang nghỉ phép"), 4]],
+            [B("Checked out", "Đã về"), 2], [B("On leave", "Đang nghỉ phép"), 4]],
     needs: [
       [B("Leave requests", "Đơn nghỉ phép"), 2],
       [B("Overtime to approve", "Tăng ca cần duyệt"), 7],
