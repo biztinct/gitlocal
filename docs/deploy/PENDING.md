@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Settings in place, part 2b: Learning switches and country packs, how claims are paid, calendar connections and providers, young worker rules, support access, what's new and plan, AI providers, and three lists with a side panel (announcement templates, journey checklists, goal templates) changed on the Settings page | In preparation (Opus SETTINGSFLOW P7b). Remaining: build, tests, local walks, server test copy, then release in Sydney hours | branch `settingsflow` | pb_settings, pb_guided_studio, pb_payroll_ai_insights (all five databases) | 8 December 2026, 3:10 am |
+| Settings in place, part 2b: Learning switches and country packs, how claims are paid, calendar connections and providers, young worker rules, support access, what's new and plan, AI providers, and three lists with a side panel (announcement templates, journey checklists, goal templates) changed on the Settings page | Ready. Tests passed (no new failing test), local walks and Claude's server test copy checked (copy dropped). Releasing now, in Sydney hours | [fcb7c3547](https://github.com/biztinct/gitlocal/commit/fcb7c3547) | pb_settings, pb_guided_studio, pb_payroll_ai_insights (all five databases) | 8 December 2026, 3:52 am |
 
 ## Released
 
