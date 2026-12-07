@@ -308,7 +308,11 @@ export class PbStatutory extends Component {
             this.action.doAction({ type: "ir.actions.client", tag: "pb_tax_detail", name: "Tax table", params: { tax_id: table.id } });
         }
     }
-    newPolicy() { this.action.doAction({ type: "ir.actions.client", tag: "pb_policy_wizard", name: "New policy" }); }
+    newPolicy() {
+        // SETTINGSFLOW P8b: opened from a Settings step, the wizard's Done / close goes back to that step
+        this.action.doAction({ type: "ir.actions.client", tag: "pb_policy_wizard", name: "New policy" },
+                             this.props.inSettings ? { props: { backToCaller: true } } : {});
+    }
     newTax() { this.action.doAction({type: "ir.actions.act_window", name: _t("New country tax table"),
         res_model: "hr.payroll.tax.table", views: [[false, "form"]], target: "new",
         context: {default_country_code: this.state.taxCountry}}, {onClose: () => this.load()}); }

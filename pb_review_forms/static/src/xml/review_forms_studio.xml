@@ -27,7 +27,7 @@
       <div t-else="" class="pbim-wrap pbrf-st-wrap">
 
         <!-- ========================== the header ========================== -->
-        <div class="pbrf-st-head">
+        <div t-if="!props.inSettings" class="pbrf-st-head">
           <HubBackChip t-if="back" back="back" tone="'light'"/>
           <h2 class="pbrf-st-h">Review forms</h2>
           <p class="pbrf-st-s">One form for each goal year. The employee gives their own view first, then the manager answers and writes the overall comment.</p>

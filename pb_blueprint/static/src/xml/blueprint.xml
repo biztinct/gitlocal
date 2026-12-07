@@ -27,7 +27,7 @@
       </div>
       <t t-else="">
       <header class="pbbp-top">
-        <HubBackChip back="backChip" tone="'light'"/>
+        <HubBackChip t-if="!props.inSettings" back="backChip" tone="'light'"/>
 
         <div class="pbbp-crumb">
           <b t-if="created" t-esc="state.config.name"/>
@@ -53,7 +53,7 @@
           <t t-out="ic('table', 14)"/> Skip to the grid
         </button>
 
-        <button class="pbim-btn outline pbim-btn-sm pbbp-saveclose" t-on-click="saveAndClose">
+        <button t-if="created or !props.inSettings" class="pbim-btn outline pbim-btn-sm pbbp-saveclose" t-on-click="saveAndClose">
           <t t-if="created">Save &amp; close</t>
           <t t-else="">Close</t>
         </button>

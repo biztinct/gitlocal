@@ -5,8 +5,8 @@
   <t t-name="pb_form_studio.FieldLibrary">
     <div class="pbim pbim-page pbfb pbfb-lib">
       <div class="pbim-wrap">
-        <button type="button" class="pbfb-back" t-on-click="goBack"><t t-out="ic('back',14)"/> <span t-esc="backLabel"/></button>
-        <div class="pbfb-libtop">
+        <button t-if="!props.inSettings" type="button" class="pbfb-back" t-on-click="goBack"><t t-out="ic('back',14)"/> <span t-esc="backLabel"/></button>
+        <div t-if="!props.inSettings" class="pbfb-libtop">
           <span class="pbfb-libtop-ic" t-out="ic('wand',22)"/>
           <div>
             <h1>Form builder</h1>

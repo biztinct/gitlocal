@@ -15,7 +15,7 @@
                and one home for it now, and a name that describes the FURNITURE
                ("studio", "canvas") is a name the reader has to translate before
                it tells them anything. The technical id is untouched. -->
-          <div class="pbms-brand">
+          <div t-if="!props.inSettings" class="pbms-brand">
             <span class="pbms-brand__ic" t-out="ic('gitMerge', 18)"/>
             <span class="pbms-brand__t">Mapping</span>
           </div>

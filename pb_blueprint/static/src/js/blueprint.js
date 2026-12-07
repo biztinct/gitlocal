@@ -270,6 +270,9 @@ export class PbBlueprint extends Component {
      * (`web/static/src/core/browser/router.js:45-52, 345`.)
      */
     _rememberInUrl(configId) {
+        // SETTINGSFLOW P8b: inside a Settings step the address is the Settings page's own — never written here
+        // (a refresh comes back to the step; the journey resumes the draft from the server).
+        if (this.props.inSettings) return;
         try {
             // `mode` travels with the draft: a refresh in edit mode has to come
             // back in edit mode, or somebody who was changing an Active

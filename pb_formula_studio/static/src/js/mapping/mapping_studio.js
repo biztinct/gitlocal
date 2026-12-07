@@ -326,6 +326,9 @@ export class MappingStudio extends Component {
     }
 
     _publishPlace() {
+        // SETTINGSFLOW P8b: inside a Settings step the PAGE is Settings (it publishes its own place); the
+        // board must not take the helper's "where am I" over from it.
+        if (this.props.inSettings) return;
         publishPlace(this, {
             tag: (this.props.action && this.props.action.tag) || "pb_mapping_studio",
             hubKey: "mapping",

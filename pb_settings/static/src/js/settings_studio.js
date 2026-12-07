@@ -699,7 +699,11 @@ export class SettingsStudio extends Component {
         const cards = step.cards || [];
         const card = (spec && spec.card && cards.find((c) => c.id === spec.card)) || cards[0];
         if (!card || this.lock(card)) return undefined;
-        return () => this.open(card);
+        // P8b: a tab names its own card (`full(cardId)`); nothing named = the step's card, as in P8a
+        return (id) => {
+            const pick = (id && cards.find((c) => c.id === id)) || card;
+            return this.lock(pick) ? undefined : this.open(pick);
+        };
     }
     /** "More options": a quiet link, only where the full screen holds extras. */
     showMore(step) {

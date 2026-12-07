@@ -4,8 +4,8 @@
   <t t-name="pb_pay_delivery.PbBankLayouts">
     <div class="pbbl pbim">
       <div class="pbbl-hero">
-        <span class="pbbl-hero-ico" t-out="icon('landmark',22)"/>
-        <div class="pbbl-hero-txt">
+        <span t-if="!props.inSettings" class="pbbl-hero-ico" t-out="icon('landmark',22)"/>
+        <div t-if="!props.inSettings" class="pbbl-hero-txt">
           <h1>Bank layouts</h1>
           <p>The payment files each bank takes. Copy a layout Payobook ships and shape your copy to your bank's own template.</p>
         </div>

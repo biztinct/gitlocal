@@ -110,8 +110,7 @@ export const INPLACE = {
     "pb_goals.action_pb_goal_cycle": { kind: "list", list: "goalYears", more: true },
     "voice/voice_library": { kind: "list", list: "questions", more: true },
     voice: { kind: "list", list: "questions", more: true },
-    group: { kind: "list", list: "rates", card: "rates", more: true },
-    org: { kind: "list", list: "companies", card: "companies", more: true },
+    // Group's Exchange rates and Companies & Tenants' Companies: P8b made them TABS beside their builders (below)
     // ---- P7b
     "learning/report_pack": { kind: "learning", tab: "report_pack", more: true },
     "learning/reminders": { kind: "learning", tab: "reminders", more: true },
@@ -138,17 +137,50 @@ export const INPLACE = {
     access: { kind: "builder", embed: "access", more: false },
     nav: { kind: "builder", embed: "access", props: { startLens: "screens" }, more: false },
     vendors: { kind: "builder", embed: "vendors", more: false },
+    // ---- P8b: the builders that needed an "inside Settings" mode of their own (in their own modules)
+    formula: { kind: "builder", embed: "formula", more: false },
+    approvals: { kind: "builder", embed: "approvals", more: false },
+    documents: { kind: "builder", embed: "doc_studio", more: false },
+    "documents/doc_studio": { kind: "builder", embed: "doc_studio", more: false },
+    statutory: { kind: "builder", embed: "statutory", more: false },
+    "statutory/statutory": { kind: "builder", embed: "statutory", more: false },
+    bank_layouts: { kind: "builder", embed: "bank_layouts", more: false },
+    "bank_layouts/bank_layouts": { kind: "builder", embed: "bank_layouts", more: false },
+    "hiring/hiring_forms": { kind: "builder", embed: "hiring_forms", more: false },
+    reviews: { kind: "builder", embed: "review_forms", more: false },
+    "reviews/review_forms": { kind: "builder", embed: "review_forms", more: false },
+    guided_setup: { kind: "builder", embed: "blueprint", more: false },
+    // a category with several screens: one tab each (`tabs`, the About tabs are the precedent). A tab is a
+    // card of the step; its `spec` is an ordinary in-place spec (a builder, or a P7a list).
+    integrations: { kind: "tabs", more: false, tabs: [
+        { id: "integrations", card: "integrations", spec: { kind: "builder", embed: "integrations", card: "integrations", more: false } },
+        { id: "mapping", card: "mapping", spec: { kind: "builder", embed: "mapping", card: "mapping", more: false } },
+    ] },
+    form_builder: { kind: "tabs", more: false, tabs: [
+        { id: "fields", card: "form_builder", label: () => _t("Field library"),
+          spec: { kind: "builder", embed: "field_library", card: "form_builder", more: false } },
+        { id: "page", card: "my_payobook_page", spec: { kind: "builder", embed: "page_builder", card: "my_payobook_page", more: false } },
+    ] },
+    group: { kind: "tabs", more: false, tabs: [
+        { id: "group", card: "group", spec: { kind: "builder", embed: "group", card: "group", more: false } },
+        { id: "rates", card: "rates", spec: { kind: "list", list: "rates", card: "rates", more: true } },
+    ] },
+    org: { kind: "tabs", more: false, tabs: [
+        { id: "companies", card: "companies", spec: { kind: "list", list: "companies", card: "companies", more: true } },
+        { id: "tenants", card: "tenants", spec: { kind: "builder", embed: "tenants", card: "tenants", more: false } },
+    ] },
 };
 
 /** P7b: the in-place kinds that ask the shell for the wide middle (SF49). P8a: and the builders. */
-export const WIDE_KINDS = ["list", "ot", "embed", "about", "calendars", "learning", "builder"];
-/** P8a: the kinds that are a whole screen: the Settings list shrinks to icons and the side column goes. */
-export const BUILDER_KINDS = ["builder"];
+export const WIDE_KINDS = ["list", "ot", "embed", "about", "calendars", "learning", "builder", "tabs"];
+/** P8a: the kinds that are a whole screen: the Settings list shrinks to icons and the side column goes.
+ *  P8b: and a step whose screens are tabs (a list tab shares the slim list with its builder tabs). */
+export const BUILDER_KINDS = ["builder", "tabs"];
 
 /** P8a: a client action's component, or null (its module is not installed here). */
-function clientAction(tag) {
+function clientAction(tag, className = "") {
     const Component = registry.category("actions").get(tag, null);
-    return Component ? { Component } : null;
+    return Component ? { Component, className } : null;
 }
 
 /**
@@ -177,6 +209,22 @@ const BUILDERS = {
     // Access & delegation, and Navigation (the board's Screens lens)
     access: () => clientAction("pb_access_board"),
     vendors: () => clientAction("pb_vendors_board"),
+    // ---- P8b. Each screen hides its own page title on `inSettings` (its own module); `tall` screens fill a
+    // window-high frame and scroll inside it (they are workbenches, not pages: settings_studio.scss)
+    formula: () => clientAction("pb_formula_studio", "pbsf-embed--tall"),
+    approvals: () => clientAction("pb_approval_matrix"),
+    integrations: () => clientAction("pb_integrations"),
+    mapping: () => clientAction("pb_mapping_studio", "pbsf-embed--tall"),
+    doc_studio: () => clientAction("pb_doc_studio"),
+    statutory: () => clientAction("pb_statutory"),
+    bank_layouts: () => clientAction("pb_bank_layouts"),
+    group: () => clientAction("pb_group"),
+    hiring_forms: () => clientAction("pb_hiring_forms"),
+    review_forms: () => clientAction("pb_review_forms_studio"),
+    field_library: () => clientAction("pb_form_library"),
+    page_builder: () => clientAction("pb_page_builder", "pbsf-embed--tall"),
+    blueprint: () => clientAction("pb_blueprint"),
+    tenants: () => clientAction("pb_tenants"),
 };
 
 /**
@@ -481,7 +529,8 @@ export class SettingsEmbed extends Component {
 export class SettingsBuilder extends Component {
     static template = "pb_settings.SettingsBuilder";
     static components = { SettingsEmbed };
-    static props = { found: Object, full: { type: Function, optional: true } };
+    static props = { found: Object, full: { type: Function, optional: true },
+        bar: { type: Boolean, optional: true } };   // P8b: false = a tab row above already holds Full screen
     setup() {
         this.icon = gsIcon;
         this.state = useState({ failed: false });
@@ -1062,6 +1111,8 @@ export class SettingsInPlace extends Component {
         refresh: Function,                   // read the step's facts (and First time) again
         unavailable: Function,               // this reader may not look: the step goes back to facts + Open
         full: { type: Function, optional: true },   // P8a: a builder's "Full screen" door (the card's own screen)
+        lock: { type: Function, optional: true },   // P8b: a card's padlock sentence, or "" (the page's `lock`)
+        bar: { type: Boolean, optional: true },     // P8b: false = a builder tab: its Full screen sits in the tab row
     };
 
     setup() {
@@ -1070,7 +1121,9 @@ export class SettingsInPlace extends Component {
         this.state = useState({ data: null, saved: null, errors: {}, busy: null, note: null,
             rows: [], total: 0, canWrite: false, levels: [], lookup: {},
             // P7b: the open row panel, the About tab, the calendar client IDs waiting for their secret
-            panel: null, tab: "", drafts: {} });
+            panel: null, tab: "", drafts: {},
+            // P8b: tabs whose screen this reader may not look at (they leave the step)
+            gone: {} });
         this.action = useService("action");
         // P7b: the message editor's record (Templates' side panel), kept to save it with the panel's Save
         this.panelRoot = null;
@@ -1110,9 +1163,12 @@ export class SettingsInPlace extends Component {
             } else if (this.kind === "embed") {
                 if (!this.embeds.length) return this.props.unavailable();
             } else if (this.kind === "builder") {
-                // P8a: found once; a screen whose module is not here sends the step back to facts + Open
-                this.found = findBuilder(this.props.spec, this.props.step);
+                // P8a: found once; a screen whose module is not here sends the step back to facts + Open.
+                // P8b: so does a screen whose card carries a padlock (not switched on for this company)
+                this.found = this.cardLocked(this.props.spec.card) ? null : findBuilder(this.props.spec, this.props.step);
                 if (!this.found) return this.props.unavailable();
+            } else if (this.kind === "tabs") {
+                if (!this.tabs.length) return this.props.unavailable();
             } else if (this.kind === "list") {
                 const page = await this.list.load(this, 0);
                 if (!page) return this.props.unavailable();
@@ -1376,6 +1432,44 @@ export class SettingsInPlace extends Component {
             this.state.data.support = await this.orm.call("pb.tenancy", "support_set_allowed", [v]);
         };
         return this.change("support", () => apply(on), () => apply(!on));
+    }
+
+    // ------------------------------------------------------------ P8b: a step with several screens, as tabs
+    /** The step's card `id` (or its first card) carries a padlock for this company. */
+    cardLocked(id) {
+        const cards = this.props.step.cards || [];
+        const card = (id && cards.find((c) => c.id === id)) || cards[0];
+        return Boolean(card && this.props.lock && this.props.lock(card));
+    }
+    /** The tabs this reader gets: a tab whose card is not on the step (its module is not here, or a gate
+     *  keeps it out), carries a padlock, or whose screen refused the reader, is left out. */
+    get tabs() {
+        const cards = this.props.step.cards || [];
+        return (this.props.spec.tabs || []).map((t) => {
+            const card = cards.find((c) => c.id === t.card);
+            if (!card || this.state.gone[t.id] || this.cardLocked(t.card)) return null;
+            return { id: t.id, card: t.card, spec: t.spec, label: t.label ? t.label() : card.label };
+        }).filter(Boolean);
+    }
+    get currentTab() {
+        const tabs = this.tabs;
+        return tabs.find((t) => t.id === this.state.tab) || tabs[0] || null;
+    }
+    pickTab(id) { this.state.tab = id; }
+    /** A tab's screen may not be shown to this reader: the tab goes; the last one sends the step back. */
+    tabGone(id) {
+        this.state.gone[id] = true;
+        if (!this.tabs.length) this.props.unavailable();
+    }
+    /** A tab's Full screen door (a list tab: its "More options" link) opens that tab's own card. */
+    tabFull(tab) {
+        const full = this.props.full;
+        return full && tab ? () => full(tab.card) : undefined;
+    }
+    get fullTitle() { return _t("Open this screen on its own, full screen"); }
+    get tabUnavailable() {
+        const id = this.currentTab && this.currentTab.id;
+        return () => this.tabGone(id);
     }
 
     // ------------------------------------------------------------ P7b: embeds
@@ -1720,3 +1814,6 @@ export class SettingsInPlace extends Component {
         };
     }
 }
+
+// P8b: a tab of a several-screen step is an ordinary in-place step drawn inside this one
+SettingsInPlace.components = { ...SettingsInPlace.components, SettingsInPlace };

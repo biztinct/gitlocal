@@ -16,12 +16,12 @@
   <!-- ============================================================ gallery -->
   <t t-name="pb_doc_studio.Gallery">
     <div class="pbds-gallery">
-      <div class="pbds-top">
+      <div t-if="!props.inSettings" class="pbds-top">
         <HubBackChip t-if="back" back="back" tone="'light'"/>
       </div>
       <header class="pbds-hero" data-coach="ds-hero">
-        <span class="pbds-hero-ic" t-out="ic('fileText', 24)"/>
-        <div class="pbds-hero-t">
+        <span t-if="!props.inSettings" class="pbds-hero-ic" t-out="ic('fileText', 24)"/>
+        <div t-if="!props.inSettings" class="pbds-hero-t">
           <h1>Documents</h1>
           <p>The wording and the look of every letter Payobook prepares: change it, add details from the person's record, decide who sees which paragraph, and check it with a real person before anything is printed.</p>
         </div>

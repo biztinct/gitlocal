@@ -278,6 +278,38 @@
     .pbsf-embed--builder > .pbim.pbim-page { min-height: 0; height: auto; padding: 0; background: transparent; overflow: visible; }
     .pbsf-embed--builder .pbim-wrap { max-width: none; padding-left: 0; padding-right: 0; }
     .pbsf-embed--builder > .pbim.pbrb { height: auto; min-height: 0; }
+    // P8b: a step with several screens shows them as tabs (Integrations and Mapping, Form builder, Group,
+    // Companies and Tenants); the tab row sits on the canvas above the screen
+    // P8b: a screen whose title block is left out inside Settings keeps its actions on the right edge
+    .pbsf-embed--builder {
+        .ppl-head > .ppl-head-actions:first-child, .grp-head > .grp-head-actions:first-child,
+        .tnx-head > .tnx-head-actions:first-child { margin-left: auto; }
+        // the Approval matrix's hero holds only its two actions here: no empty card around them
+        .pbim-hero.pbam-hero { background: transparent; border: 0; box-shadow: none; padding: 0; }
+    }
+    // Documents: the gallery is a page (it flows in the step); the designer is a workbench (a window-high frame)
+    .pbsf-embed--builder > .pbds { background: transparent; height: auto; min-height: 0; overflow: visible; }
+    .pbsf-embed--builder > .pbds .pbds-gallery { max-width: none; padding: 0 0 24px; }
+    .pbsf-embed--builder > .pbds .pbds-hero { background: transparent; border: 0; box-shadow: none; padding: 0;
+                                                justify-content: flex-end; }
+    .pbsf-embed--builder > .pbds.pbds-is-designer { height: calc(100vh - 150px); min-height: 520px; overflow: hidden;
+                                                    border: 1px solid var(--pbgs-line); border-radius: 14px; }
+    // Bank layouts brings its own page padding and tinted background: the Settings page has its own
+    .pbsf-embed--builder > .pbbl.pbim { padding: 0; background: transparent; min-height: 0; overflow: visible; }
+    .pbsf-tabbed { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .pbsf-tabbed > .pbsf-opens { margin-top: 0; }
+    .pbsf-tabrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 32px; }
+    .pbsf-tabrow > .pbsf-full { margin-left: auto; }
+    // P8b: a workbench (Formula Studio, Mapping, the My Payobook page builder) fills a frame as high as the
+    // window and scrolls inside it, as it does on its own screen
+    .pbsf-embed--tall { position: relative; height: calc(100vh - 150px); min-height: 520px; overflow: hidden;
+                        border: 1px solid var(--pbgs-line); border-radius: 14px; background: var(--pbgs-card); }
+    .pbsf-embed--tall > .pbfs, .pbsf-embed--tall > .pbim.pbms { height: 100%; }
+    .pbsf-embed--tall > .pbfb.pbfb-overlay { position: absolute; inset: 0; z-index: 1; }
+    // the page builder's two side panels give the page in the middle more room than on its own screen
+    @media (min-width: 1101px) {   // below that the page builder is one column already (its own rule)
+        .pbsf-embed--tall > .pbfb.pbfb-overlay .pbfb-work { grid-template-columns: 248px minmax(0, 1fr) 264px; gap: 12px; padding: 12px; }
+    }
 }
 @media (min-width: 1040px) {
     .pbim.pbgs.pbsf.pbsf--builder {

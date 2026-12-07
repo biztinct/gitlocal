@@ -48,7 +48,7 @@
 
         <!-- ============================================ the hero -->
         <div class="pbim-hero pbam-hero" data-coach="am-hero">
-          <div class="pbim-hero-id">
+          <div t-if="!props.inSettings" class="pbim-hero-id">
             <div class="pbim-eyebrow">
               <t t-out="ic('stamp',13)"/> <span>Settings</span>
             </div>
