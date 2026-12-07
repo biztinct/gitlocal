@@ -183,7 +183,9 @@ export class PbAccessBoard extends Component {
         // protocol's key for that is `pb_lens` (pb_hub/js/hub_nav.js) — the
         // same key every other hub in the product reads, so nobody has to
         // learn a second vocabulary to deep-link into this one.
-        const asked = (this.props.action && this.props.action.context
+        // SETTINGSFLOW P8a: inside a Settings step there is no action; the
+        // step hands the lens over as a prop (Navigation = "screens").
+        const asked = this.props.startLens || (this.props.action && this.props.action.context
                        && this.props.action.context[LENS_CONTEXT_KEY]) || "";
         const landing = LENS_REGISTRY.some((l) => l.key === asked)
             ? asked : "roles";

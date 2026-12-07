@@ -59,7 +59,8 @@ patch(PbAccessBoard.prototype, {
             return () => { dialog.removeEventListener('keydown', trap); prior?.focus(); };
         }, () => [this.state.studioDialog]);
         if (!this.props.action?.context?.pb_edit_role) {
-            const asked = this.props.action?.context?.pb_lens;
+            // SETTINGSFLOW P8a: a Settings step hands the lens over as a prop (no action there)
+            const asked = this.props.startLens || this.props.action?.context?.pb_lens;
             this.state.lens = tabs.some(([key]) => key === asked) ? asked : 'people';
         }
     },

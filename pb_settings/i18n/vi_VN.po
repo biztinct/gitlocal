@@ -5401,3 +5401,51 @@ msgstr "Trường này không thuộc cách thanh toán yêu cầu hoàn chi."
 #: code:addons/pb_settings/models/inplace_settings.py:0
 msgid "Choose how approved claims are paid."
 msgstr "Chọn cách thanh toán các yêu cầu đã duyệt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Full screen"
+msgstr "Toàn màn hình"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "This screen could not be shown inside Settings."
+msgstr "Không thể hiển thị màn hình này trong Cài đặt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Open it full screen"
+msgstr "Mở toàn màn hình"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open this screen on its own, full screen"
+msgstr "Mở riêng màn hình này, toàn màn hình"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shrink list"
+msgstr "Thu gọn danh sách"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Keep list open"
+msgstr "Giữ danh sách mở"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Shrink the list to icons"
+msgstr "Thu gọn danh sách thành biểu tượng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Keep the full list of settings open"
+msgstr "Giữ mở toàn bộ danh sách cài đặt"

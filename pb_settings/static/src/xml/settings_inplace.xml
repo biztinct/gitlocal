@@ -184,6 +184,11 @@
           <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
         </t>
 
+        <!-- P8a: a big screen shown inside the step (Pay scales, Journeys, Hiring set-up, Access, Vendors…) -->
+        <t t-elif="kind === 'builder'">
+          <SettingsBuilder t-if="found" found="found" full="props.full"/>
+        </t>
+
         <!-- P7b: an existing component shown as it is (Country packs, Personal connections, AI providers) -->
         <t t-elif="kind === 'embed'">
           <t t-foreach="embeds" t-as="em" t-key="em.key">
@@ -290,6 +295,25 @@
       <button type="button" class="pbgs-link pbsf-more" t-on-click="() => this.openChecklist()">More options: emails, letters and questions</button>
     </t>
     <p t-if="state.panel.error" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="state.panel.error"/></p>
+  </t>
+
+  <!-- P8a: a big screen inside a Settings step, with its quiet Full screen door; if it cannot draw, a sentence instead -->
+  <t t-name="pb_settings.SettingsBuilder">
+    <div class="pbsf-bld">
+      <div t-if="props.full" class="pbsf-bld-bar">
+        <button type="button" class="pbsf-full" t-att-title="fullTitle" t-on-click="() => props.full()">
+          <t t-out="icon('maximize', 14)"/><span>Full screen</span>
+        </button>
+      </div>
+      <div t-if="state.failed" class="pbgs-hint pbgs-hint--warn pbsf-bld-fail" role="status">
+        <t t-out="icon('triangleAlert', 16)"/>
+        <span class="pbgs-hint-t"><span>This screen could not be shown inside Settings.</span>
+          <button t-if="props.full" type="button" class="pbgs-link" t-on-click="() => props.full()">Open it full screen</button>
+        </span>
+      </div>
+      <SettingsEmbed t-else="" Component="props.found.Component" props="props.found.props"
+                     className="'pbsf-embed--builder ' + (props.found.className or '')"/>
+    </div>
   </t>
 
   <t t-name="pb_settings.SettingsInPlace.skeleton">

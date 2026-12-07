@@ -257,3 +257,63 @@
     .pbsf-night { margin-bottom: 4px; }
     .pbsf-inplace--embed, .pbsf-inplace--about { padding: 12px 14px 14px; }
 }
+
+// SETTINGSFLOW P8a — a big screen (a builder) inside a Settings step. While one is open the step list shrinks to
+// icons (56px; hover or keyboard focus opens it OVER the page at 260px; "Keep list open" pins it at 240px) and
+// the side column goes. Under 1040px: one column, the list above as a strip. Only `.pbsf--builder` (added by the
+// Settings page itself) turns any of this on: every other screen on the shared shell is untouched.
+.pbim.pbgs.pbsf {
+    .pbsf-pinrow { display: none; }
+    .pbsf-pin { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 8px;
+                padding: 5px 8px; color: var(--pbgs-p); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .pbsf-pin:hover { background: var(--pbgs-p-soft); }
+    .pbsf-inplace--builder { padding: 0; border: 0; background: transparent; gap: 0; }
+    .pbsf-bld { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .pbsf-bld-bar { display: flex; justify-content: flex-end; margin-top: -6px; }
+    .pbsf-full { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 8px;
+                 padding: 4px 8px; color: #475569; font-size: 12.5px; font-weight: 600; }   // >= 4.5:1 on the canvas
+    .pbsf-full:hover { background: var(--pbgs-p-soft); color: var(--pbgs-p); }
+    .pbsf-bld-fail .pbgs-link { align-self: flex-start; }
+    // the screen keeps its own look; its page padding and height belong to the Settings page now
+    .pbsf-embed--builder > .pbim.pbim-page { min-height: 0; height: auto; padding: 0; background: transparent; overflow: visible; }
+    .pbsf-embed--builder .pbim-wrap { max-width: none; padding-left: 0; padding-right: 0; }
+    .pbsf-embed--builder > .pbim.pbrb { height: auto; min-height: 0; }
+}
+@media (min-width: 1040px) {
+    .pbim.pbgs.pbsf.pbsf--builder {
+        .pbgs-work { grid-template-columns: 56px minmax(0, 1fr); }
+        &.pbsf--pinned .pbgs-work { grid-template-columns: 240px minmax(0, 1fr); }
+        .pbgs-side { display: none; }
+        .pbsf-pinrow { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+        &:not(.pbsf--pinned) .pbgs-steps {
+            z-index: 30; width: 56px; border-radius: 14px; transition: width .18s, box-shadow .18s, background .18s;
+            margin: 0; padding: 2px 4px 12px;
+        }
+        &:not(.pbsf--pinned) .pbgs-steps:hover, &:not(.pbsf--pinned) .pbgs-steps:focus-within {
+            width: 260px; background: var(--pbgs-card); box-shadow: 0 12px 32px rgba(30, 27, 46, .16); padding: 8px;
+        }
+        &:not(.pbsf--pinned) .pbgs-steps:hover .pbgs-rail-top, &:not(.pbsf--pinned) .pbgs-steps:focus-within .pbgs-rail-top {
+            background: var(--pbgs-card);
+        }
+        &:not(.pbsf--pinned) .pbgs-steps:not(:hover):not(:focus-within) {
+            scrollbar-width: none;
+            .pbgs-step-t, h3, .pbsf-find, .pbgs-fold, .pbsf-nohit, .pbsf-modes, .pbsf-pin > span { display: none; }
+            .pbgs-step { justify-content: center; padding: 7px 0; }
+            .pbsf-pinrow { justify-content: center; }
+            .pbsf-pin { padding: 6px; }
+        }
+    }
+}
+@media (max-width: 1039px) {
+    .pbim.pbgs.pbsf.pbsf--builder {
+        .pbgs-work { grid-template-columns: minmax(0, 1fr); }
+        .pbgs-side { display: none; }
+        .pbgs-steps { display: flex; position: static; flex-direction: row; overflow-x: auto; overflow-y: visible;
+                      max-height: none; margin: 0; padding: 3px; }
+        .pbgs-steps h3, .pbgs-step-t small { display: none; }
+        .pbgs-step { width: auto; white-space: nowrap; flex-shrink: 0; align-items: center; }
+        .pbgs-rail-top { position: sticky; left: 0; z-index: 1; flex: 0 0 auto; width: unquote("min(220px, 60vw)");
+                         padding: 0 6px 0 0; background: var(--pbgs-canvas); }
+        .pbgs-fold { width: auto; flex-shrink: 0; white-space: nowrap; padding: 6px 10px; }
+    }
+}

@@ -22,6 +22,10 @@
  *   * P6 (ledger SF-R18): the steps that said "Open" are changed in place too
  *     (`settings_inplace.js`: fields, and lists edited row by row). "More
  *     options" is a quiet link, shown only where the full screen holds extras.
+ *   * P8a: a big screen (a builder) is shown inside its step. While one is
+ *     open the step list shrinks to icons (hover or keyboard focus opens it
+ *     over the page; "Keep list open" pins it, remembered per browser) and the
+ *     side column goes; under 1040 px the list sits above, as a strip.
  *
  * P4 — two modes on every Settings page (ledger SF-R14): **First time** (the
  * needed-first steps, then the rest folded away as "Ready with defaults", then
@@ -39,7 +43,13 @@ import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studi
 import { GsDone, GsRing } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { INLINE, SettingsInline, factsHidden, inlineSummary } from "./settings_inline";
-import { INPLACE, SettingsInPlace, WIDE_KINDS } from "./settings_inplace";
+import { BUILDER_KINDS, INPLACE, SettingsInPlace, WIDE_KINDS } from "./settings_inplace";
+
+/** P8a: "Keep list open", remembered per browser (never needed: the page works without it). */
+const PIN_KEY = "pbst.rail.pinned";
+function pinnedAtStart() {
+    try { return window.localStorage.getItem(PIN_KEY) === "1"; } catch { return false; }
+}
 
 /** P4: a step as First time shows it — the same step (words, facts, cards and
  *  its later changes, e.g. the email lead) under a First time group. */
@@ -315,7 +325,7 @@ export class SettingsStudio extends Component {
         // P4: `mode` "first" | "later"; `progress` = setup_progress's answer (null:
         // not known, the page is Later on only); `fold` = the defaults are shown.
         this.state = useState({ query: "", facts: null, hubs: null, values: {}, saved: null, errors: {},
-            mode: "later", progress: null, fold: false, busy: false, inplaceOff: {} });
+            mode: "later", progress: null, fold: false, busy: false, inplaceOff: {}, pinned: pinnedAtStart() });
         this.action = useService("action");
         // The Later on list is the host's; the shell's list is refilled in place by `applyMode`.
         this.later = this.props.steps;
@@ -330,7 +340,10 @@ export class SettingsStudio extends Component {
                 // P7b: an embedded screen saves on its own; leaving its step reads the step's facts and First time's
                 // done marks again (Country packs: a pack switched on is what makes the step done)
                 const left = this.rail.find((s) => s.key === from);
-                if (left && INPLACE[left.ref] && INPLACE[left.ref].kind === "embed") this.refreshInPlace(left);
+                // P8a: a builder too (it saves on its own, with its own buttons)
+                if (left && INPLACE[left.ref] && ["embed", ...BUILDER_KINDS].includes(INPLACE[left.ref].kind)) {
+                    this.refreshInPlace(left);
+                }
             },
             arrowsMove: true,
             // Later on: nothing to "save", Ctrl+Enter does nothing. First time: Next.
@@ -664,6 +677,29 @@ export class SettingsStudio extends Component {
     get wideStep() {
         const spec = this.inplace(this.current);
         return Boolean(spec && WIDE_KINDS.includes(spec.kind));
+    }
+    /** P8a: the step shows a whole screen: the list shrinks to icons, the side column goes. */
+    get builderStep() {
+        const spec = this.inplace(this.current);
+        return Boolean(spec && BUILDER_KINDS.includes(spec.kind));
+    }
+    get railClass() {
+        if (!this.builderStep) return "";
+        return this.state.pinned ? "pbsf--builder pbsf--pinned " : "pbsf--builder ";
+    }
+    togglePin() {
+        this.state.pinned = !this.state.pinned;
+        try { window.localStorage.setItem(PIN_KEY, this.state.pinned ? "1" : "0"); } catch { /* private mode */ }
+    }
+    get pinLabel() { return this.state.pinned ? _t("Shrink list") : _t("Keep list open"); }
+    get pinTitle() { return this.state.pinned ? _t("Shrink the list to icons") : _t("Keep the full list of settings open"); }
+    /** P8a: a builder's "Full screen" door: the step's card opened as before (its own screen, Back returns here). */
+    fullScreen(step) {
+        const spec = this.inplace(step);
+        const cards = step.cards || [];
+        const card = (spec && spec.card && cards.find((c) => c.id === spec.card)) || cards[0];
+        if (!card || this.lock(card)) return undefined;
+        return () => this.open(card);
     }
     /** "More options": a quiet link, only where the full screen holds extras. */
     showMore(step) {

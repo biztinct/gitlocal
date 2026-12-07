@@ -17,6 +17,7 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { useSortable } from "@web/core/utils/sortable_owl";
+import { registry } from "@web/core/registry";
 
 const TOAST_MS = 5000;
 
@@ -28,7 +29,8 @@ export class PbHiringSetup extends Component {
         this.orm = useService("orm");
         this.notif = useService("notification");
         this.action = useService("action");
-        if (this.env.config && this.env.config.setDisplayName) {
+        // SETTINGSFLOW P8a: inside a Settings step (`inSettings`) the page keeps its own name
+        if (!this.props.inSettings && this.env.config && this.env.config.setDisplayName) {
             this.env.config.setDisplayName(_t("Hiring set-up"));
         }
         this.state = useState({
@@ -429,3 +431,9 @@ export class PbHiringSetup extends Component {
 }
 
 // The legacy action is registered by hiring_hub.js so every entry keeps the rail.
+
+// SETTINGSFLOW P8a: Hiring › Settings shows this page inside its Hiring set-up
+// and Countries steps. pb_settings finds it here at run time (it never imports
+// pb_hiring); the step passes `embedded`, `inSettings` and, for Countries,
+// `setupFocus: "countries"`. Opened from the Hiring menu nothing changes.
+registry.category("pb_settings_embed").add("hiring_setup", { Component: PbHiringSetup });

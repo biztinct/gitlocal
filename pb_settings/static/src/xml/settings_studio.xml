@@ -10,7 +10,7 @@
     <GuidedStudio studio="studio" index="true" dotIcons="true" progress="meter ? true : false" meter="meter" showSaved="false"
                   skip="{show: false}" footer="firstTime and !doneCard" header="!doneCard" top="props.top !== false"
                   crumbs="props.crumbs or []" groups="railGroups" eyebrow="eyebrow" filter="filter" fold="fold"
-                  rootClass="'pbsf ' + (firstTime ? 'pbsf--first ' : '') + (wideStep ? 'pbgs--wide ' : '') + (props.rootClass or '')" railLabel.translate="Settings steps"
+                  rootClass="'pbsf ' + (firstTime ? 'pbsf--first ' : '') + (wideStep ? 'pbgs--wide ' : '') + railClass + (props.rootClass or '')" railLabel.translate="Settings steps"
                   asideLabel.translate="Where this shows">
       <t t-set-slot="back"><t t-slot="back"/></t>
       <t t-set-slot="top-extra">
@@ -19,6 +19,13 @@
       </t>
 
       <t t-set-slot="rail-top">
+        <!-- P8a: while a big screen is open the list is icons; this pins it open (remembered per browser) -->
+        <div t-if="builderStep" class="pbsf-pinrow">
+          <button type="button" class="pbsf-pin" t-att-aria-pressed="state.pinned ? 'true' : 'false'" t-att-title="pinTitle"
+                  t-att-aria-label="pinTitle" t-on-click="() => this.togglePin()">
+            <t t-out="icon(state.pinned ? 'shrink' : 'expand', 15)"/><span t-esc="pinLabel"/>
+          </button>
+        </div>
         <t t-if="props.mode !== 'main' and canSwitch" t-call="pb_settings.SettingsStudio.modes"/>
         <label t-if="!firstTime" class="pbsf-find">
           <t t-out="icon('search', 14)"/>
@@ -104,7 +111,8 @@
           <SettingsInPlace t-if="inplace(step)" t-key="'ip-' + step.key" place="'main'" step="step" spec="inplace(step)"
                            values="inplaceValues(step)" rows="rows(step)" studio="studio" save.bind="save"
                            savedField="savedField(step)" error="state.errors[step.ref] or null"
-                           refresh="() => this.refreshInPlace(step)" unavailable="() => this.inplaceUnavailable(step)"/>
+                           refresh="() => this.refreshInPlace(step)" unavailable="() => this.inplaceUnavailable(step)"
+                           full="fullScreen(step)"/>
           <t t-slot="step-extra" step="step"/>
           <!-- P6 (SF-R18): a step changed in place has no Open button; "More options" is a quiet link,
                and only where the full screen holds extras. -->

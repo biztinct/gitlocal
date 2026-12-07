@@ -63,8 +63,17 @@
  *   * three lists whose rows open a side panel (`GsRowPanel`): Templates (the
  *     message as HTML in the system's own editor, and posters), Journey checklists
  *     (the steps, a nested list) and Goal templates (the long text).
+ *
+ * SETTINGSFLOW P8a — the big screens inside the step (owner: "reuse, not
+ * rewrite"): Pay scales, Journeys, Report definitions, Hiring set-up and its
+ * Countries, Access & delegation, Navigation and Vendors are the SAME screens,
+ * mounted by `SettingsBuilder` (kind `builder`, found at run time through
+ * `findBuilder`). While one is open the Settings list shrinks to icons and the
+ * side column goes (settings_studio.js `builderStep`). Each screen keeps its
+ * own gate, its own server checks and its own messages; a screen that fails to
+ * draw shows a plain sentence and its "Full screen" door, never a broken page.
  */
-import { Component, onWillStart, useState, useSubEnv, xml } from "@odoo/owl";
+import { Component, onError, onWillStart, useState, useSubEnv, xml } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Record } from "@web/model/record";
 import { Field } from "@web/views/fields/field";
@@ -119,10 +128,74 @@ export const INPLACE = {
     "announcements/comm_templates": { kind: "list", list: "commTemplates", more: true },
     "pb_lifecycle.action_journey_template": { kind: "list", list: "journeys", more: true },
     "pb_goals.action_pb_goal_template": { kind: "list", list: "goalTemplates", more: true },
+    // ---- P8a: a big screen shown inside the step (`BUILDERS` below); the Settings list shrinks to icons
+    "pb_pay_scales.action_pb_pay_scales": { kind: "builder", embed: "pay_scales", more: false },
+    journeys: { kind: "builder", embed: "journeys", more: false },
+    "journeys/journeys": { kind: "builder", embed: "journeys", more: false },
+    report_builder: { kind: "builder", embed: "lens", more: false },
+    "hiring/hiring_setup": { kind: "builder", embed: "hiring_setup", more: false },
+    "hiring/hiring_rules": { kind: "builder", embed: "hiring_setup", props: { setupFocus: "countries" }, more: false },
+    access: { kind: "builder", embed: "access", more: false },
+    nav: { kind: "builder", embed: "access", props: { startLens: "screens" }, more: false },
+    vendors: { kind: "builder", embed: "vendors", more: false },
 };
 
-/** P7b: the in-place kinds that ask the shell for the wide middle (SF49). */
-export const WIDE_KINDS = ["list", "ot", "embed", "about", "calendars", "learning"];
+/** P7b: the in-place kinds that ask the shell for the wide middle (SF49). P8a: and the builders. */
+export const WIDE_KINDS = ["list", "ot", "embed", "about", "calendars", "learning", "builder"];
+/** P8a: the kinds that are a whole screen: the Settings list shrinks to icons and the side column goes. */
+export const BUILDER_KINDS = ["builder"];
+
+/** P8a: a client action's component, or null (its module is not installed here). */
+function clientAction(tag) {
+    const Component = registry.category("actions").get(tag, null);
+    return Component ? { Component } : null;
+}
+
+/**
+ * P8a — where each big screen is found, at run time (pb_settings never imports
+ * them). A module may also register its screen itself:
+ * `registry.category("pb_settings_embed").add("<embed name>", {Component, props?, className?})`
+ * — such an entry wins over this table. Each finder answers
+ * `{Component, props?, className?}` or null (the module is not installed, or
+ * its screen not loaded): the step then goes back to facts + Open.
+ */
+const BUILDERS = {
+    // People › Settings › Pay scales: the Pay screen's own Scales tab, without the Pay screen around it
+    pay_scales: () => {
+        const tab = registry.category("pb_pay_tabs").get("scales", null);
+        return tab && tab.Component ? { Component: tab.Component } : null;
+    },
+    // People › Settings › Journeys: the journeys board (its `embedded` mode drops its header and back chip)
+    journeys: () => clientAction("pb_journeys"),
+    // a menu's lens card (Insights › Report definitions): the lens's own component (workspace_settings.js)
+    lens: (step) => {
+        const card = ((step.cards || [])[0] || {}).card || {};
+        return card.embed && card.embed.Component ? card.embed : null;
+    },
+    // Hiring › Settings › Hiring set-up and Countries: only pb_hiring's own `pb_settings_embed` entry
+    hiring_setup: () => null,
+    // Access & delegation, and Navigation (the board's Screens lens)
+    access: () => clientAction("pb_access_board"),
+    vendors: () => clientAction("pb_vendors_board"),
+};
+
+/**
+ * P8a: the builder a step shows, or null. Its props always carry
+ * `embedded: true` (the hub-lens contract, W17: no page header the host
+ * already draws) and `inSettings: true` (inside a Settings step: no back
+ * chip, no page name, no address of its own), then the step's own start
+ * values (`spec.props`, e.g. the Screens lens). Built ONCE per step: a fresh
+ * props object on every repaint would redraw the whole screen (W21).
+ */
+export function findBuilder(spec, step) {
+    if (!spec || !spec.embed) return null;
+    const soft = registry.category("pb_settings_embed").get(spec.embed, null);
+    const finder = BUILDERS[spec.embed];
+    const found = soft && soft.Component ? soft : (finder ? finder(step) : null);
+    if (!found || !found.Component) return null;
+    return { key: spec.embed, Component: found.Component, className: found.className || "",
+        props: { ...(found.props || {}), embedded: true, inSettings: true, ...(spec.props || {}) } };
+}
 
 /** The message of a refused call, in the server's own plain words. */
 export function refusal(error) {
@@ -397,6 +470,27 @@ export class SettingsEmbed extends Component {
         const config = this.env.config || {};
         useSubEnv({ config: { ...config, breadcrumbs: [], setDisplayName: () => {} } });
     }
+}
+
+/**
+ * P8a: a big screen inside a Settings step (`SettingsEmbed` + a "Full screen"
+ * door in its top-right corner). If the screen throws while it starts or
+ * draws, the error stops here: the step says so in plain words and keeps the
+ * door, and the rest of the Settings page keeps working.
+ */
+export class SettingsBuilder extends Component {
+    static template = "pb_settings.SettingsBuilder";
+    static components = { SettingsEmbed };
+    static props = { found: Object, full: { type: Function, optional: true } };
+    setup() {
+        this.icon = gsIcon;
+        this.state = useState({ failed: false });
+        onError((error) => {
+            console.warn("pb_settings: this screen could not be shown inside Settings", error);
+            this.state.failed = true;
+        });
+    }
+    get fullTitle() { return _t("Open this screen on its own, full screen"); }
 }
 
 /** A text field of a row's side panel (Goal templates). */
@@ -954,7 +1048,7 @@ async function jobsHiring(self, rows) {
 
 export class SettingsInPlace extends Component {
     static template = "pb_settings.SettingsInPlace";
-    static components = { GsField, GsSwitchRow, GsListEditor, GsRowPanel, SettingsEmbed, Record, Field };
+    static components = { GsField, GsSwitchRow, GsListEditor, GsRowPanel, SettingsEmbed, SettingsBuilder, Record, Field };
     static props = {
         step: Object,
         spec: Object,
@@ -967,6 +1061,7 @@ export class SettingsInPlace extends Component {
         rows: Array,                         // the step's live facts
         refresh: Function,                   // read the step's facts (and First time) again
         unavailable: Function,               // this reader may not look: the step goes back to facts + Open
+        full: { type: Function, optional: true },   // P8a: a builder's "Full screen" door (the card's own screen)
     };
 
     setup() {
@@ -1014,6 +1109,10 @@ export class SettingsInPlace extends Component {
                 await this.loadAbout();
             } else if (this.kind === "embed") {
                 if (!this.embeds.length) return this.props.unavailable();
+            } else if (this.kind === "builder") {
+                // P8a: found once; a screen whose module is not here sends the step back to facts + Open
+                this.found = findBuilder(this.props.spec, this.props.step);
+                if (!this.found) return this.props.unavailable();
             } else if (this.kind === "list") {
                 const page = await this.list.load(this, 0);
                 if (!page) return this.props.unavailable();

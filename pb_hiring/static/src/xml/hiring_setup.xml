@@ -16,7 +16,8 @@
         </div>
       </div>
       <div t-else="" class="pbim-wrap">
-        <div class="pbhr-head">
+        <!-- SETTINGSFLOW P8a: inside a Settings step the step already names the page; its way out is the step's Full screen -->
+        <div t-if="!props.inSettings" class="pbhr-head">
           <div class="pbhr-head-id">
             <h1 class="pbim-h1">Hiring set-up</h1>
             <p class="pbim-sub">Everything a talent lead changes without a ticket: the stages, which columns a role shows, the forms, the scorecards, the emails and who does what.</p>
