@@ -114,3 +114,7 @@ Use the label that the employee sees when pointing out a tile. Use everyday Viet
 | Ceiling | Mức trần |
 | Tax brackets | Bậc thuế |
 | Rate | Tỷ lệ |
+
+## Time
+
+Hours grid is **Bảng giờ làm** on the Time tab. Timeline is **Dòng thời gian**. The weekly editing screen opens from **Edit weekly entries**.

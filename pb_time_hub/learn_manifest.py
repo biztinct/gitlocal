@@ -20,10 +20,8 @@ MANIFESTS = {
         'model': None,
         'templates': [_XML, _JS, _CLOCK_JS, _CLOCK_IMPORT],
         'purpose': {
-            'en': "See the hours worked for the week, as a timeline or a grid, "
-                  "and clear the entries that need a look before the week closes.",
-            'vi': "Xem giờ làm trong tuần, dạng dòng thời gian hoặc dạng lưới, và "
-                  "xử lý những mục cần xem trước khi chốt tuần.",
+            'en': 'Choose a week, fortnight or month to review attendance. Timeline groups the hours by date. Hours grid lets you follow one person across the period. Open Exceptions to check why a day needs attention.',
+            'vi': 'Bạn chọn một tuần, hai tuần hoặc một tháng để kiểm tra chấm công. Dòng thời gian nhóm số giờ theo ngày. Bảng giờ làm giúp bạn theo dõi một người trong cả kỳ. Mở Ngoại lệ để xem vì sao một ngày cần kiểm tra.',
         },
         'path': {'tag': 'pb_workforce', 'lens': 'time'},
         'before': [
@@ -45,17 +43,12 @@ MANIFESTS = {
                 'column': {'en': "Timeline", 'vi': "Dòng thời gian"},
                 'from': _JS + ':lenses',
                 'how': {
-                    'en': "One row per person for the chosen week, with a bar for "
-                          "each stretch worked and the regular and overtime hours "
-                          "added up.",
-                    'vi': "Mỗi người một dòng cho tuần đã chọn, mỗi quãng đã làm là "
-                          "một thanh, kèm tổng giờ thường và giờ tăng ca.",
+                    'en': 'Each tile is one date. It brings together attendance and recorded overtime for the people who match your filters. Choose Week, Fortnight or Month to set how much of the calendar you see.',
+                    'vi': 'Mỗi ô là một ngày. Các ô tổng hợp chấm công và giờ tăng ca đã ghi nhận của những người khớp với bộ lọc. Bạn chọn xem theo tuần, hai tuần hoặc tháng để thay đổi khoảng ngày trên lịch.',
                 },
                 'if_changed': {
-                    'en': "Read-only. Press a name to open that person's week and "
-                          "file a correction.",
-                    'vi': "Chỉ xem. Bấm vào một tên để mở tuần của người đó và gửi "
-                          "một đề nghị chỉnh sửa.",
+                    'en': 'Open a date to see the people with records for that day. Reading the calendar or opening its details leaves their hours as recorded. For hours grouped by employee, open Hours grid.',
+                    'vi': 'Bạn mở một ngày để xem những ai có dữ liệu hôm đó. Xem lịch hoặc mở chi tiết không làm thay đổi giờ đã ghi nhận. Để xem số giờ theo từng người, bạn mở Bảng giờ làm.',
                 },
                 'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -103,27 +96,22 @@ MANIFESTS = {
                     'vi': "Giờ tăng ca ghi nhận có cả phần tăng ca chưa ai duyệt, nên đó chưa "
                           "phải là giờ tăng ca sẽ được trả lương. Không có gì trên tab này làm "
                           "thay đổi giờ làm hay lương của ai. Muốn sửa một ngày, hãy bấm vào tên "
-                          "người đó ở tab Hours grid và gửi một đề nghị chỉnh sửa, tức là yêu cầu "
+                          "người đó ở tab Bảng giờ làm và gửi một đề nghị chỉnh sửa, tức là yêu cầu "
                           "thay đổi giờ làm của ngày đó.",
                 },
             },
             {
                 'key': 'week_grid', 'derived': True,
-                'labels': [{'en': 'Hours grid', 'vi': 'Hours grid'}],
                 'info': False,
-                'column': {'en': "Week Grid", 'vi': "Lưới tuần"},
+                'column': {'en': 'Hours grid', 'vi': 'Bảng giờ làm'},
                 'from': _JS + ':lenses',
                 'how': {
-                    'en': "The week as a table, one line per person and one column "
-                          "per day, where hours are entered and corrected.",
-                    'vi': "Tuần dưới dạng bảng, mỗi người một dòng và mỗi ngày một "
-                          "cột, nơi giờ làm được nhập và chỉnh sửa.",
+                    'en': 'Each row belongs to an employee. Choose which hours to show in each date column, then read across to Period total to see the sum for that person over the selected dates.',
+                    'vi': 'Mỗi dòng là một nhân viên. Bạn chọn loại giờ cần xem trong từng cột ngày, rồi đọc sang cột tổng cuối kỳ để biết tổng số giờ loại đó của người này trong khoảng ngày đã chọn.',
                 },
                 'if_changed': {
-                    'en': "This is where hours are typed in. A change here shows on "
-                          "the Timeline and in the Exceptions count.",
-                    'vi': "Đây là nơi nhập giờ làm. Thay đổi ở đây hiện trên Dòng "
-                          "thời gian và trong số Ngoại lệ.",
+                    'en': 'Choose a day in someone’s row to see the hours and records behind it. To enter or correct hours in the weekly entry screen, choose Edit weekly entries above the table.',
+                    'vi': 'Bạn chọn một ngày trên dòng nhân viên để xem số giờ cùng các bản ghi liên quan. Muốn nhập hoặc sửa giờ trên màn hình nhập liệu theo tuần, hãy chọn Edit weekly entries phía trên bảng.',
                 },
                 'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -138,7 +126,7 @@ MANIFESTS = {
                           "a cell to see the punches and any overtime requests behind it.\n\nThis "
                           "table only shows hours. To type hours in or change them, press Edit "
                           "weekly entries.",
-                    'vi': "Trên màn hình, tab này có tên Hours grid (lưới giờ). Đó là bảng giờ "
+                    'vi': "Trên màn hình, tab này có tên Bảng giờ làm. Đó là bảng giờ "
                           "làm của mọi người: mỗi người một dòng, mỗi ngày một cột, và cột "
                           "Period total (tổng cả kỳ) ở cuối. Dòng dưới cùng cộng tất cả những "
                           "người khớp với bộ lọc của bạn.\n\nÔ Show in each day chọn con số bảng "
@@ -175,16 +163,12 @@ MANIFESTS = {
                 'column': {'en': "Exceptions", 'vi': "Ngoại lệ"},
                 'from': _PY + ':get_hub_summary',
                 'how': {
-                    'en': "Counts the entries in the week that need a look: a missing "
-                          "punch in or out, a late start or an early departure.",
-                    'vi': "Đếm các mục trong tuần cần xem: thiếu chấm công vào hoặc "
-                          "ra, đi muộn hoặc về sớm.",
+                    'en': 'The number beside Exceptions counts issues found for the selected week and people. One missing clock-out, for example, means someone’s arrival was recorded but the workday is still open. Open the tab to check the entries behind the number.',
+                    'vi': 'Số cạnh mục Ngoại lệ là số vấn đề được phát hiện trong tuần ở những người đang xem. Ví dụ, thiếu giờ ra nghĩa là đã có giờ vào nhưng ngày làm việc vẫn chưa kết thúc trên hệ thống. Bạn mở mục này để xem các trường hợp đang được tính.',
                 },
                 'if_changed': {
-                    'en': "Read-only. The count drops as you fix each entry, and the "
-                          "banner above disappears at zero.",
-                    'vi': "Chỉ xem. Số này giảm khi bạn sửa từng mục, và dải thông "
-                          "báo phía trên biến mất khi về không.",
+                    'en': 'Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.',
+                    'vi': 'Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý.',
                 },
                 'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -246,16 +230,12 @@ MANIFESTS = {
                 'column': {'en': "Import", 'vi': "Nhập"},
                 'from': _JS + ':lenses',
                 'how': {
-                    'en': "Brings in hours from a file, step by step, and shows what "
-                          "was read before anything is saved.",
-                    'vi': "Nạp giờ làm từ một tệp, từng bước, và cho thấy những gì "
-                          "đã đọc được trước khi lưu bất cứ điều gì.",
+                    'en': 'Choose the kind of attendance file you have. The preview shows what can be read from the file and which rows need attention before you confirm the import.',
+                    'vi': 'Bạn chọn loại tệp chấm công đang có. Phần xem trước cho biết hệ thống đọc được gì và những dòng nào cần kiểm tra trước khi bạn xác nhận nhập.',
                 },
                 'if_changed': {
-                    'en': "Writes the hours you confirm into the week. Check the "
-                          "preview first.",
-                    'vi': "Ghi các giờ bạn xác nhận vào tuần. Hãy xem phần xem "
-                          "trước trước tiên.",
+                    'en': 'Check the dates, people and hours in the preview. Confirm only when the rows you intend to bring into attendance are ready.',
+                    'vi': 'Bạn đối chiếu ngày, nhân viên và số giờ ở phần xem trước. Chỉ xác nhận khi đã kiểm tra xong các dòng muốn đưa vào dữ liệu chấm công.',
                 },
                 'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -309,20 +289,12 @@ MANIFESTS = {
                 'column': {'en': "Time clocks", 'vi': "Máy chấm công"},
                 'from': _CLOCK_JS + ':hero',
                 'how': {
-                    'en': "The attendance machines and the punches they send. Each "
-                          "punch is paired into a work day, first punch in and last "
-                          "punch out, and a note at the top says what needs a person.",
-                    'vi': "Các máy chấm công và lượt chấm chúng gửi về. Mỗi lượt chấm "
-                          "được ghép thành một ngày làm việc, lượt đầu là giờ vào và "
-                          "lượt cuối là giờ ra, và một ghi chú ở đầu trang cho biết "
-                          "việc gì cần người xử lý.",
+                    'en': 'Time clocks shows the taps sent in by attendance machines. For a day with several taps, look at the first and last ones as well as any alert before you rely on the hours shown.',
+                    'vi': 'Mục Máy chấm công hiển thị các lượt chấm gửi từ máy. Với ngày có nhiều lượt chấm, bạn xem lượt đầu, lượt cuối và các cảnh báo trước khi dùng số giờ được hiển thị.',
                 },
                 'if_changed': {
-                    'en': "The days it pairs show in the Week Grid and go to payroll. "
-                          "A day from a machine is changed only with a correction.",
-                    'vi': "Các ngày được ghép hiện trong Lưới tuần và chuyển sang bảng "
-                          "lương. Một ngày từ máy chỉ được thay đổi bằng một đề nghị "
-                          "chỉnh sửa.",
+                    'en': 'The attendance day produced from those taps can appear in Hours grid. If someone forgot to tap, check what happened and send a correction for approval.',
+                    'vi': 'Ngày công tạo từ các lượt chấm này có thể xuất hiện trên Bảng giờ làm. Nếu nhân viên quên chấm công, bạn kiểm tra tình hình rồi gửi yêu cầu điều chỉnh để được duyệt.',
                 },
                 'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -376,18 +348,12 @@ MANIFESTS = {
                 'column': {'en': "Time-clock punches", 'vi': "Lượt chấm từ máy chấm công"},
                 'from': _CLOCK_IMPORT + ':import_modes',
                 'how': {
-                    'en': "On Import, the second card: a punch file from a machine or "
-                          "its program. The punches are paired for you, exactly like "
-                          "the ones a machine sends.",
-                    'vi': "Ở tab Nhập, thẻ thứ hai: một tệp lượt chấm từ máy hoặc "
-                          "chương trình của máy. Lượt chấm được ghép giúp bạn, giống "
-                          "hệt lượt chấm máy gửi về.",
+                    'en': 'Choose Time-clock punches for a file of individual taps from a machine or its software. These taps can then be paired into attendance days in the same way as taps received from a connected machine.',
+                    'vi': 'Bạn chọn Lượt chấm từ máy chấm công nếu tệp từ máy hoặc phần mềm chấm công ghi từng lượt chấm. Các lượt này có thể được ghép thành ngày công như lượt nhận từ máy đã kết nối.',
                 },
                 'if_changed': {
-                    'en': "Adds the punches to the time clocks; a punch already there "
-                          "is kept once.",
-                    'vi': "Thêm lượt chấm vào máy chấm công; một lượt chấm đã có chỉ "
-                          "được giữ một lần.",
+                    'en': 'Check the employee and time on the preview rows. When you confirm, a tap already recorded is kept once. Re-importing the same tap does not give the person a second arrival.',
+                    'vi': 'Bạn kiểm tra nhân viên và thời điểm chấm trên từng dòng xem trước. Khi xác nhận, lượt chấm đã có vẫn chỉ được ghi một lần. Nhập lại cùng một lượt không tạo thêm một giờ vào cho nhân viên.',
                 },
                 'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).

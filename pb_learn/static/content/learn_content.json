@@ -6383,8 +6383,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Two places. The <b>Needs you</b> panel approves all clean overtime in one press. Workforce › <b>Overtime</b> holds the queue for the rest.",
-            "vi": "Hai nơi. Khung <b>Cần bạn</b> duyệt tất cả tăng ca sạch trong một lần bấm. Lực lượng lao động › <b>Tăng ca</b> giữ hàng chờ cho phần còn lại."
+            "en": "Open Overtime in Workforce and find the request in the Approval queue. Read the name, date and hours together so you know exactly which request you are deciding.",
+            "vi": "Bạn mở Tăng ca trong Lực lượng lao động rồi tìm đơn ở hàng chờ phê duyệt. Hãy đọc cả tên nhân viên, ngày và số giờ để chắc chắn bạn đang xét đúng đơn."
           },
           "capability": "any",
           "kind": "p",
@@ -6398,32 +6398,52 @@
           "live_fallback": "",
           "steps": [
             {
-              "anchor": "wf-clean",
-              "text": {
-                "en": "Approve all N clean from the Needs you panel",
-                "vi": "Phê duyệt tất cả N sạch từ khung Cần bạn"
-              }
-            },
-            {
               "anchor": "wf-ot-queue",
               "text": {
-                "en": "Open the rest in Overtime's approval queue",
-                "vi": "Mở phần còn lại trong hàng chờ duyệt của tab Tăng ca"
+                "en": "Read the hours on the request. For ordinary overtime, check the share shown within the limit and any hours above it.",
+                "vi": "Bạn xem số giờ trên đơn. Với tăng ca thông thường, hãy đối chiếu số giờ trong hạn mức và số giờ vượt trần."
               }
             },
             {
               "anchor": "wf-ot-rules",
               "text": {
-                "en": "Read any near-the-limit mark before you approve",
-                "vi": "Đọc dấu gần giới hạn trước khi duyệt"
+                "en": "Check the limits for the company if a request is near a ceiling. A ceiling is the limit for one period, such as a month.",
+                "vi": "Nếu đơn sắp chạm trần, bạn xem lại giới hạn của công ty. Mức trần là giới hạn cho một kỳ, chẳng hạn một tháng."
+              }
+            },
+            {
+              "anchor": "wf-ot-queue",
+              "text": {
+                "en": "If you are the person who should decide this request and the details are right, choose Approve. The split is checked again at approval.",
+                "vi": "Nếu bạn là người cần duyệt đơn này và thông tin đã đúng, hãy chọn Phê duyệt. Hệ thống sẽ kiểm tra lại cách phân chia số giờ khi duyệt."
               }
             }
           ]
         },
         {
           "body": {
-            "en": "Workforce › Today's Needs you panel and Workforce › Overtime.",
-            "vi": "Khung Cần bạn ở Lực lượng lao động › Hôm nay và Lực lượng lao động › Tăng ca."
+            "en": "Hùng asks for three hours of ordinary overtime. When Lan approves the request, only one hour remains within the limit. The approved request records one hour within the limit and two above it.",
+            "vi": "Hùng xin tăng ca thông thường ba giờ. Khi Lan duyệt đơn, trong hạn mức chỉ còn một giờ. Đơn đã duyệt ghi một giờ trong hạn mức và hai giờ vượt trần."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Use the approved hours when you check the result. The earlier preview can differ if someone has approved another request in the meantime.",
+            "vi": "Bạn dùng số giờ trên đơn đã duyệt để kiểm tra kết quả. Số giờ xem trước đó có thể khác nếu trong thời gian chờ đã có đơn khác được duyệt."
+          },
+          "capability": "any",
+          "kind": "warn",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "The Approval queue and Overtime rules and ceilings on Overtime.",
+            "vi": "Hàng chờ phê duyệt và phần quy tắc, mức trần tăng ca trên trang Tăng ca."
           },
           "capability": "any",
           "kind": "source",
@@ -6452,8 +6472,8 @@
       "practice_key": "",
       "screens": "wftoday,wftime,wftimeoff,wfovertime,wfclose,hub_workforce",
       "show_me": [
-        "wf-clean",
-        "wf-ot-queue"
+        "wf-ot-queue",
+        "wf-ot-rules"
       ],
       "simpler": "",
       "try": "",
@@ -20533,8 +20553,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. The count drops as you fix each entry, and the banner above disappears at zero.",
-            "vi": "Chỉ xem. Số này giảm khi bạn sửa từng mục, và dải thông báo phía trên biến mất khi về không."
+            "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
+            "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
           },
           "anchor": "wf-time",
           "body": "",
@@ -20550,8 +20570,8 @@
             "vi": "Lực lượng lao động › Chấm công"
           },
           "look": {
-            "en": "The Exceptions tab, beside Timeline, Week Grid, Import and Time clocks.",
-            "vi": "Tab Ngoại lệ, bên cạnh Dòng thời gian, Lưới tuần, Nhập và Máy chấm công."
+            "en": "The Exceptions tab, beside Timeline, Hours grid, Import and Time clocks.",
+            "vi": "Tab Ngoại lệ, bên cạnh Dòng thời gian, Bảng giờ làm, Nhập và Máy chấm công."
           },
           "means": {
             "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
@@ -20568,8 +20588,8 @@
             "vi": "Tôi chỉ đọc. Lượt hướng dẫn này không duyệt gì."
           },
           "title": {
-            "en": "Timeline, Week Grid, Exceptions, Import, Time clocks",
-            "vi": "Dòng thời gian, Lưới tuần, Ngoại lệ, Nhập, Máy chấm công"
+            "en": "Timeline, Hours grid, Exceptions, Import, Time clocks",
+            "vi": "Dòng thời gian, Bảng giờ làm, Ngoại lệ, Nhập, Máy chấm công"
           },
           "value": ""
         },
@@ -44762,13 +44782,13 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Read the Time tab and its exceptions, decide leave requests, and approve overtime inside its limits.",
-            "vi": "Đọc tab Chấm công và các ngoại lệ, quyết định đơn nghỉ phép, và duyệt tăng ca trong giới hạn của nó."
+            "en": "Read the hours for a date, follow up a missing clock-out and check what a leave or overtime request is asking you to approve.",
+            "vi": "Xem giờ làm của một ngày, kiểm tra lượt chấm ra còn thiếu và đọc kỹ nội dung đơn nghỉ phép hoặc tăng ca trước khi duyệt."
           },
           "key": "L21",
           "name": {
-            "en": "Time, time off and overtime",
-            "vi": "Chấm công, nghỉ phép và tăng ca"
+            "en": "Check attendance, leave and overtime",
+            "vi": "Kiểm tra chấm công, nghỉ phép và tăng ca"
           },
           "quizzes": [
             {
@@ -44777,101 +44797,109 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. The mark is a warning, not a block. It tells you the next request may go past the limit.",
-                    "vi": "Đúng vậy. Dấu đó là lời cảnh báo, không phải điều chặn. Nó cho biết yêu cầu tiếp theo có thể vượt giới hạn."
+                    "en": "Yes. Read both parts of the approved request when checking how the hours were counted.",
+                    "vi": "Đúng. Bạn đọc cả hai phần của đơn đã duyệt để kiểm tra các giờ được tính thế nào."
                   },
                   "label": {
-                    "en": "It is paid this week and leaves him less room for the rest of the month",
-                    "vi": "Nó được trả trong tuần này và anh còn ít chỗ hơn cho phần còn lại của tháng"
+                    "en": "The hours within the limit and the hours above it.",
+                    "vi": "Số giờ trong hạn mức và số giờ vượt trần."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Near the limit can still be approved. Hours past the ceiling are kept as bonus hours.",
-                    "vi": "Hãy nghĩ lại một chút. Gần giới hạn vẫn duyệt được. Giờ vượt mức trần được giữ lại thành giờ thưởng."
+                    "en": "The request records hours. To check when someone will receive money, follow the pay run and its payment details.",
+                    "vi": "Đơn này ghi nhận số giờ. Để biết khi nào nhân viên nhận tiền, bạn theo dõi đợt lương và thông tin chi trả."
                   },
                   "label": {
-                    "en": "Nothing — marked requests cannot be approved",
-                    "vi": "Không gì cả — yêu cầu bị đánh dấu không duyệt được"
+                    "en": "The date his bank will transfer the money.",
+                    "vi": "Ngày ngân hàng chuyển tiền cho Hùng."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Approving adds to his total; nothing resets until the month ends.",
-                    "vi": "Hãy nghĩ lại một chút. Duyệt là cộng thêm vào tổng của anh; không có gì đặt lại cho tới hết tháng."
+                    "en": "The decision applies to Hùng’s request. Read the company’s limits separately under Overtime rules and ceilings.",
+                    "vi": "Quyết định này áp dụng cho đơn của Hùng. Bạn xem riêng giới hạn của công ty trong phần quy tắc và mức trần tăng ca."
                   },
                   "label": {
-                    "en": "It resets his monthly total",
-                    "vi": "Nó đặt lại tổng giờ tháng của anh"
+                    "en": "A new monthly limit for everyone.",
+                    "vi": "Một mức trần tháng mới cho tất cả mọi người."
                   }
                 }
               ],
               "prompt": {
-                "en": "Hùng's overtime is marked near the limit. What does approving it do?",
-                "vi": "Tăng ca của Hùng được đánh dấu gần giới hạn. Duyệt nó thì điều gì xảy ra?"
+                "en": "Hùng’s ordinary overtime request includes hours beyond a limit. What does approval record?",
+                "vi": "Đơn tăng ca thông thường của Hùng có giờ vượt giới hạn. Khi duyệt, hệ thống ghi nhận điều gì?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "The hours kept here are what Close hands to payroll at the end of the week.",
-                "vi": "Số giờ lưu ở đây là những gì Chốt kỳ chuyển cho bảng lương vào cuối tuần."
+                "en": "Changing between these views gives you another way to read the same period. The hours stay as recorded.",
+                "vi": "Chuyển cách xem giúp bạn đọc cùng kỳ chấm công theo một góc khác. Số giờ đã ghi nhận vẫn giữ nguyên."
               },
               "anchor": "wf-time",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan opens Wednesday on Timeline to see who has attendance records that day. To check Minh’s hours across the week, she opens Hours grid and finds his row.",
+                "vi": "Lan mở ngày thứ Tư trên Dòng thời gian để xem những ai có dữ liệu chấm công hôm đó. Để kiểm tra cả tuần của Minh, Lan mở Bảng giờ làm và tìm dòng của Minh."
+              },
               "kicker": {
                 "en": "Time",
                 "vi": "Chấm công"
               },
               "lines": [],
               "look": {
-                "en": "The five tabs Timeline, Week Grid, Exceptions, Import and Time clocks.",
-                "vi": "Năm tab Dòng thời gian, Lưới tuần, Ngoại lệ, Nhập và Máy chấm công."
+                "en": "Timeline puts the dates on a calendar. Hours grid puts each employee on a separate row, with a column for each date.",
+                "vi": "Dòng thời gian xếp các ngày trên lịch. Bảng giờ làm xếp mỗi nhân viên một dòng, mỗi ngày một cột."
               },
               "means": {
-                "en": "Timeline and Week Grid show the hours. Exceptions lists what needs a look. Import brings in hours from a file. Time clocks shows the attendance machines and their punches.",
-                "vi": "Dòng thời gian và Lưới tuần cho thấy số giờ. Ngoại lệ liệt kê những gì cần xem. Nhập đưa giờ làm vào từ một tệp. Máy chấm công cho thấy các máy chấm công và lượt chấm của chúng."
+                "en": "Choose the calendar to check what happened on one day across the team. Choose the table to follow one person across several dates.",
+                "vi": "Bạn chọn lịch khi cần kiểm tra cả nhóm trong một ngày. Chọn bảng khi cần theo dõi một người qua nhiều ngày."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Exceptions, to see what needs a look this week.",
-                "vi": "Ngoại lệ, để xem những gì cần xem trong tuần này."
+                "en": "Choose Exceptions when you want to see which records need checking for the week.",
+                "vi": "Bạn chọn Ngoại lệ khi muốn biết bản ghi nào trong tuần cần kiểm tra."
               },
               "screen": "wftime",
               "tip": "",
               "title": {
-                "en": "Five views of the hours worked",
-                "vi": "Năm cách xem giờ làm việc"
+                "en": "Find the day or person you need",
+                "vi": "Tìm ngày hoặc nhân viên cần xem"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Those work days are the hours the Week Grid shows and Close hands to payroll. A day from a machine is changed only with a correction.",
-                "vi": "Những ngày làm việc đó là số giờ Lưới tuần hiển thị và Chốt kỳ chuyển cho bảng lương. Một ngày từ máy chỉ được thay đổi bằng một đề nghị chỉnh sửa."
+                "en": "If a time is missing, check what actually happened before asking for the attendance record to be corrected.",
+                "vi": "Nếu thiếu một thời điểm, bạn hãy kiểm tra thực tế trước khi đề nghị chỉnh bản ghi chấm công."
               },
               "anchor": "wf-time",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Minh tapped in at 08:00 but forgot to tap when he left. Lan checks his departure time with him before asking for the missing clock-out to be added.",
+                "vi": "Minh chấm vào lúc 08:00 nhưng quên chấm ra. Lan xác nhận giờ về với Minh trước khi đề nghị bổ sung giờ ra."
+              },
               "kicker": {
                 "en": "Time clocks",
                 "vi": "Máy chấm công"
               },
               "lines": [],
               "look": {
-                "en": "The Time clocks tab, after Import. At its top, a short note says what needs a person, or Nothing needs attention.",
-                "vi": "Tab Máy chấm công, sau tab Nhập. Ở đầu trang, một ghi chú ngắn cho biết việc gì cần người xử lý, hoặc Không có gì cần chú ý."
+                "en": "Open Time clocks and read the notice at the top. It calls attention to things such as a clock that has stopped sending taps or a day with a missing clock-out.",
+                "vi": "Bạn mở Máy chấm công và đọc thông báo ở trên cùng. Thông báo cho biết những việc cần xem lại, chẳng hạn máy đã ngừng gửi lượt chấm hoặc có ngày thiếu giờ ra."
               },
               "means": {
-                "en": "Each punch a machine sends is paired into a work day: first punch in, last punch out. The note lists a machine that went quiet, a clock that is off or a day missing a check-out.",
-                "vi": "Mỗi lượt chấm máy gửi về được ghép thành một ngày làm việc: lượt đầu là giờ vào, lượt cuối là giờ ra. Ghi chú liệt kê một máy im lặng, đồng hồ máy bị lệch hoặc một ngày thiếu giờ ra."
+                "en": "A tap records a time against an employee. For a day paired from several taps, check the first and last times as well as any alert.",
+                "vi": "Mỗi lượt chấm ghi một thời điểm cho một nhân viên. Với ngày công ghép từ nhiều lượt chấm, bạn kiểm tra giờ đầu, giờ cuối và các cảnh báo."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -44880,15 +44908,15 @@
               "screen": "wftime",
               "tip": "",
               "title": {
-                "en": "Punches from the machines",
-                "vi": "Lượt chấm từ máy"
+                "en": "Read the taps behind a day’s hours",
+                "vi": "Xem các lượt chấm của một ngày công"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only. The count drops as you fix each entry, and the banner above disappears at zero.",
-                "vi": "Chỉ xem. Số này giảm khi bạn sửa từng mục, và dải thông báo phía trên biến mất khi về không."
+                "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
+                "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
               },
               "anchor": "rep-wf-exc",
               "body": "",
@@ -44904,8 +44932,8 @@
               },
               "lines": [],
               "look": {
-                "en": "The Exceptions tab and the number beside it.",
-                "vi": "Tab Ngoại lệ và con số bên cạnh."
+                "en": "Open Exceptions and read the employee, date and reason. The number beside the tab counts the issues found for the week.",
+                "vi": "Bạn mở Ngoại lệ và đọc tên nhân viên, ngày cùng lý do. Số bên cạnh mục này cho biết trong tuần có bao nhiêu trường hợp cần kiểm tra."
               },
               "means": {
                 "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
@@ -44917,146 +44945,162 @@
               "moment_which": "",
               "screen": "wftime",
               "tip": {
-                "en": "Left open, each one is still a flag on Close, and the week cannot be locked until it is answered.",
-                "vi": "Nếu để đó, mỗi ngoại lệ vẫn là một cờ cảnh báo ở Chốt kỳ, và tuần không khoá được cho tới khi nó được trả lời."
+                "en": "When a correction is waiting for approval, the original attendance still stands. Check the record again after approval to see whether the issue has cleared.",
+                "vi": "Khi yêu cầu điều chỉnh còn chờ duyệt, bản ghi chấm công gốc vẫn giữ nguyên. Sau khi được duyệt, bạn xem lại để biết vấn đề đã được xử lý chưa."
               },
               "title": {
-                "en": "Fix them now, or meet them on Close",
-                "vi": "Xử lý ngay, hoặc gặp lại ở Chốt kỳ"
+                "en": "Follow a correction until the record is right",
+                "vi": "Theo dõi yêu cầu điều chỉnh đến khi bản ghi đúng"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Once approved, the days count as leave when the pay run reads that month.",
-                "vi": "Khi được duyệt, các ngày đó được tính là nghỉ phép khi đợt lương đọc tháng đó."
+                "en": "Your decision applies to this request. Check its status afterwards if another person also needs to review it.",
+                "vi": "Quyết định của bạn áp dụng cho đơn đang mở. Hãy xem lại trạng thái sau đó nếu còn người khác cần duyệt."
               },
               "anchor": "wf-leave-queue",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai has asked to take annual leave from 12 to 14 August. Lan checks all three dates before she decides the request.",
+                "vi": "Mai xin nghỉ phép năm từ ngày 12 đến ngày 14 tháng 8. Lan kiểm tra đủ ba ngày trước khi quyết định."
+              },
               "kicker": {
                 "en": "Time Off",
                 "vi": "Nghỉ phép"
               },
               "lines": [],
               "look": {
-                "en": "The Approval queue on Time Off. Mai asks for three days in August.",
-                "vi": "Hàng chờ phê duyệt ở tab Nghỉ phép. Mai xin nghỉ ba ngày trong tháng 8."
+                "en": "Read the request in the Approval queue. Match the employee’s name, type of leave and dates to the request you mean to decide.",
+                "vi": "Bạn đọc đơn trong hàng chờ phê duyệt. Đối chiếu tên nhân viên, loại nghỉ và khoảng ngày để chắc chắn đang xét đúng đơn."
               },
               "means": {
-                "en": "Leave waiting for a decision, in date order, each with its leave type and number of days.",
-                "vi": "Đơn nghỉ chờ quyết định, theo thứ tự ngày, mỗi đơn kèm loại nghỉ phép và số ngày."
+                "en": "A request in this queue is waiting for someone to make a decision. Read the dates even if another request from the same person looks familiar.",
+                "vi": "Đơn trong hàng chờ đang đợi người phụ trách quyết định. Bạn vẫn nên đọc ngày dù đã từng gặp đơn tương tự của cùng nhân viên."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Approve on Mai's card, or Refuse to turn it down with a reason.",
-                "vi": "Phê duyệt trên thẻ của Mai, hoặc Từ chối kèm một lý do."
+                "en": "Use Approve or Refuse only after checking the request and the action you intend to take.",
+                "vi": "Bạn chỉ chọn Phê duyệt hoặc Từ chối sau khi đã kiểm tra đơn và xác định đúng quyết định."
               },
               "screen": "wftime",
               "tip": "",
               "title": {
-                "en": "The approval queue",
-                "vi": "Hàng chờ phê duyệt"
+                "en": "Check what the employee is asking for",
+                "vi": "Kiểm tra nội dung đơn nghỉ"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "The request is filed by you and waits in the Approval queue like any other.",
-                "vi": "Đơn được ghi là do bạn nộp và chờ trong Hàng chờ phê duyệt như mọi đơn khác."
+                "en": "File leave creates the employee’s request with the details you entered. Check the result before filing another request for the same dates.",
+                "vi": "Nộp đơn nghỉ tạo yêu cầu cho nhân viên theo thông tin bạn nhập. Bạn kiểm tra kết quả trước khi lập thêm đơn cho cùng khoảng ngày."
               },
               "anchor": "wf-timeoff",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Giang calls in sick and cannot use the app. Lan chooses Giang, selects the available sick leave type and checks that the request covers only the day Giang reported.",
+                "vi": "Giang báo ốm qua điện thoại và không dùng được ứng dụng. Lan chọn Giang, chọn loại nghỉ ốm đang có và kiểm tra đơn chỉ gồm ngày Giang đã báo."
+              },
               "kicker": {
-                "en": "For someone else",
+                "en": "Apply for",
                 "vi": "Đăng ký thay"
               },
               "lines": [],
               "look": {
-                "en": "The Apply for button at the top of Time Off.",
-                "vi": "Nút Đăng ký thay ở phía trên tab Nghỉ phép."
+                "en": "On Time Off, find Apply for. Use it when you need to file leave on behalf of an employee.",
+                "vi": "Trên trang Nghỉ phép, bạn tìm Đăng ký thay khi cần nộp đơn nghỉ cho một nhân viên."
               },
               "means": {
-                "en": "It files leave for somebody who cannot do it themselves, such as a person off sick with no phone.",
-                "vi": "Nó nộp đơn nghỉ cho người không tự làm được, như một người đang ốm và không có điện thoại."
+                "en": "Choose the employee first. Then choose the type of leave and enter the dates the employee needs.",
+                "vi": "Bạn chọn nhân viên trước, sau đó chọn loại nghỉ và nhập khoảng ngày nhân viên cần nghỉ."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Press Apply for, choose the employee, leave type and dates, then File leave.",
-                "vi": "Đăng ký thay, chọn nhân viên, loại nghỉ phép và ngày, rồi bấm Gửi đơn nghỉ."
+                "en": "Read the name and dates once more before choosing File leave.",
+                "vi": "Bạn đọc lại tên và khoảng ngày trước khi chọn Nộp đơn nghỉ."
               },
               "screen": "wftime",
               "tip": "",
               "title": {
-                "en": "Apply for someone, when they cannot",
-                "vi": "Đăng ký thay, khi họ không tự làm được"
+                "en": "File leave for the right person",
+                "vi": "Nộp đơn nghỉ đúng nhân viên"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Approving adds the hours to his month and year totals, so he has little room left this month.",
-                "vi": "Duyệt sẽ cộng số giờ vào tổng tháng và năm của anh, nên anh còn ít chỗ trong tháng này."
+                "en": "The approval records how the hours are split. It does not tell you the date when the person will receive money.",
+                "vi": "Khi duyệt, hệ thống ghi nhận cách phân chia số giờ. Thao tác này không cho biết ngày nhân viên sẽ nhận tiền."
               },
               "anchor": "wf-ot-queue",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Hùng asks for three hours. If one hour fits within the remaining limit, Lan checks how the other two are shown before deciding.",
+                "vi": "Hùng xin tăng ca ba giờ. Nếu giới hạn còn một giờ, Lan kiểm tra hai giờ còn lại được hiển thị thế nào trước khi duyệt."
+              },
               "kicker": {
                 "en": "Overtime",
                 "vi": "Tăng ca"
               },
               "lines": [],
               "look": {
-                "en": "The Approval queue on Overtime. Each card shows the day, the hours and two bars, M and Y.",
-                "vi": "Hàng chờ duyệt ở tab Tăng ca. Mỗi thẻ có ngày, số giờ và hai thanh M và Y."
+                "en": "Read the date and hours in the Overtime approval queue. The bars marked M and Y show usage for the month and the year.",
+                "vi": "Bạn đọc ngày và số giờ trong hàng chờ duyệt tăng ca. Hai thanh M và Y cho biết số giờ đã dùng trong tháng và trong năm."
               },
               "means": {
-                "en": "M and Y are this month's and this year's overtime against the ceiling. Hùng is close to his monthly ceiling.",
-                "vi": "M và Y là giờ tăng ca của tháng này và năm nay so với mức trần. Hùng đã gần mức trần của tháng."
+                "en": "A ceiling is the limit set for a period. The bars help you see how close the person is to that limit before deciding their request.",
+                "vi": "Mức trần là giới hạn đặt cho một kỳ. Các thanh giúp bạn xem người đó còn cách giới hạn bao xa trước khi quyết định."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Approve on a card, once you have read its bars.",
-                "vi": "Duyệt trên một thẻ, sau khi đã xem các thanh của nó."
+                "en": "Read the hours on the request and the proposed split before choosing Approve.",
+                "vi": "Bạn đọc số giờ trên đơn và cách phân chia dự kiến trước khi chọn Phê duyệt."
               },
               "screen": "wftime",
               "tip": "",
               "title": {
-                "en": "The overtime approval queue",
-                "vi": "Hàng chờ duyệt tăng ca"
+                "en": "Check the hours before approving them",
+                "vi": "Kiểm tra số giờ trước khi duyệt"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Hours past a ceiling are never lost. The card shows them as bonus hours before you approve.",
-                "vi": "Giờ vượt mức trần không bao giờ bị mất. Thẻ hiện chúng thành giờ thưởng trước khi bạn duyệt."
+                "en": "For ordinary overtime, approval records the hours within the applicable limits and any hours above them separately. Use those recorded figures when you review the request later.",
+                "vi": "Với tăng ca thông thường, khi duyệt, hệ thống ghi riêng số giờ trong giới hạn áp dụng và số giờ vượt giới hạn. Khi xem lại đơn, bạn dùng các số giờ đã ghi nhận đó."
               },
               "anchor": "wf-ot-rules",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Suppose only two hours remain under the applicable limit and Minh asks for four. Lan checks the two hours within the limit and the two above it. She still needs payroll to establish what will be paid.",
+                "vi": "Giả sử hạn mức áp dụng còn hai giờ và Minh xin tăng ca bốn giờ. Lan kiểm tra hai giờ trong hạn mức và hai giờ vượt trần. Số tiền được trả còn phải căn cứ vào việc tính lương."
+              },
               "kicker": {
-                "en": "The limits",
-                "vi": "Các giới hạn"
+                "en": "Overtime limits",
+                "vi": "Giới hạn tăng ca"
               },
               "lines": [],
               "look": {
-                "en": "The Overtime rules & ceilings panel, one card for each ceiling with its hours.",
-                "vi": "Khung Quy định và mức trần làm thêm giờ, mỗi mức trần một thẻ kèm số giờ."
+                "en": "Open Overtime rules and ceilings. Check the limits shown for the company and compare them with the hours on the request.",
+                "vi": "Bạn mở phần quy tắc và mức trần tăng ca. Đối chiếu các giới hạn của công ty với số giờ trên đơn."
               },
               "means": {
-                "en": "The limits your company works to, here 40 hours a month and 200 a year.",
-                "vi": "Các giới hạn công ty bạn áp dụng, ở đây là 40 giờ một tháng và 200 giờ một năm."
+                "en": "Several periods can have limits. A person may still have hours left for the year and already be close to a shorter limit.",
+                "vi": "Có thể có giới hạn cho nhiều kỳ. Nhân viên vẫn còn giờ trong hạn mức năm nhưng đã gần chạm trần của một kỳ ngắn hơn."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -45065,8 +45109,8 @@
               "screen": "wftime",
               "tip": "",
               "title": {
-                "en": "The monthly and yearly limits",
-                "vi": "Giới hạn theo tháng và theo năm"
+                "en": "Read the limits used for this request",
+                "vi": "Xem các giới hạn áp dụng cho đơn"
               },
               "visual": "none"
             }
@@ -45454,5 +45498,5 @@
       }
     }
   ],
-  "version": "cc029fa75a04"
+  "version": "1762966d353b"
 }

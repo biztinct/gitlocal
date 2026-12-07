@@ -211,3 +211,9 @@ msgstr "Mở máy chấm công →"
 #: code:addons/pb_time_hub/static/src/js/time_hub.js:0
 msgid "Review exceptions →"
 msgstr "Xem ngoại lệ →"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_hub.js:0
+msgid "Hours grid"
+msgstr "Bảng giờ làm"
