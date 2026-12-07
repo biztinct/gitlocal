@@ -6,13 +6,13 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Pay Bands help, lesson and answer in English and Vietnamese | Ready after private clone checks. Five cards, six lesson examples and one answer checked in both languages. | Codex Pay Bands batch | Pay and Learn where installed | 8 December 2026 |
-| People → Job help in English and Vietnamese | Nine cards drafted for roles, reporting and work contact details. Private clone checks pending. | Codex employee panel batch | People where installed | 8 December 2026 |
+| People → Job help in English and Vietnamese | Fifteen cards drafted for roles, reporting, work contacts, hours and contract dates. Private clone checks in progress. | Codex employee panel batch | People where installed | 8 December 2026 |
 
 ## Released
 
 | Change | Released in Sydney | Version and verification |
 |---|---|---|
+| Pay Bands help, lesson and answer | 8 December 2026, 7:50 am | [Released version](https://github.com/biztinct/gitlocal/commit/c0a5c7929b3140c489e2bae042938fadb0d0c676). Five database upgrades passed. Installed versions, files and three public login pages checked. |
 | Workforce Today help and lesson | 8 December 2026, 7:37 am | [Released version](https://github.com/biztinct/gitlocal/commit/5d79146b378b7745dd1629e4c77f745e6acb71f2). All five upgrades, file and version checks passed. The three public login pages responded. |
 | Settings in place, part 3b: formula studio, approvals, integrations and mapping, documents, insurance and tax, bank layouts, group, application forms, review forms, form builder (field library and My Payobook page), guided setup and tenants shown inside the Settings page; buttons inside these screens keep their own look | 8 December 2026, 7:12 am | [Released version](https://github.com/biztinct/gitlocal/commit/471653ce3). pb_settings 19.0.1.19.0, pb_formula_studio 19.0.1.218.4, pb_approval_config 19.0.1.10.6, pb_integrations 19.0.1.16.1, pb_doc_studio 19.0.1.5.1, pb_statutory 19.0.1.5.3, pb_pay_delivery 19.0.1.9.2, pb_group 19.0.2.1.3, pb_hiring 19.0.2.31.5, pb_review_forms 19.0.1.0.2, pb_form_studio 19.0.1.8.1, pb_form_studio_portal 19.0.1.3.1, pb_blueprint 19.0.1.11.10 on all five databases; pb_tenants 19.0.2.5.3 on payobook (the only one with it). Files identical (checked again after Codex's 7:17 am release), server log clean after the restart, payobook.com looked at (nothing pressed). |
 | Payroll Inputs help, lesson and answer | 8 December 2026, 7:24 am | [Released version](https://github.com/biztinct/gitlocal/commit/fb61516ed). All five upgrades, versions and file checks passed. The three public login pages responded. |
