@@ -8,6 +8,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 |---|---|---|---|---|
 | Settings in place, part 3c: Workflow Studio, Set up Workforce and Attendance connectors shown inside the Settings page | In preparation (Opus SETTINGSFLOW P8c). Remaining: build, local tests and walks, server test copy. | branch settingsflow | pb_settings, pb_workforce_setup, pb_lifecycle on all five databases | 8 December 2026 |
 | Contracts board and contract panel help | Ready after clone checks. Six board figures, four contract tabs, nine lesson examples and two answers checked in both languages. | Codex Contracts batch | Contracts, agreement form and Learn where installed | 8 December 2026 |
+| Workforce → Time clocks help in English and Vietnamese | Five existing cards revised. Two new cards cover Recent punches and How punches become days. Private clone checks pending. | Codex time clocks batch | Time clocks and Learn where installed | 8 December 2026 |
 
 ## Released
 
