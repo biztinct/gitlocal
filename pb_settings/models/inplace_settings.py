@@ -242,8 +242,16 @@ class PbSettingsInPlace(models.AbstractModel):
         `{company, can_write, paid_by, routes: [{value, label}], has_allow_over, allow_over,
         changed_words, waiting_words}`. The values are the pop-up's own defaults (the
         company's fields); `can_write` is the pop-up's own gate (`_pb_can_setup`).
+
+        A caller the pop-up's own access list refuses (a portal or public user:
+        the list grants internal users only) gets an AccessError before
+        anything is worked out — the step then goes back to facts + Open. The
+        answer names the claims waiting for the pay run and who last changed
+        the choice, so it is never given to somebody who could not open the
+        pop-up.
         """
         Setup = self._claims_setup()
+        Setup.check_access('create')
         values = Setup.default_get(list(Setup._fields))
         # the pop-up's own words ("Last changed by …", "2 approved claims … stay that way")
         draft = Setup.new({'paid_by': values.get('paid_by') or 'finance'})

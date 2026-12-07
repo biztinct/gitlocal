@@ -72,3 +72,59 @@ class TestSettingsJobs(TransactionCase):
                      lambda: Board.set_job_active(job.id, False)):
             with self.assertRaises(AccessError):
                 call()
+
+    # ------------------------------------------------ fixes from the independent review (2026-12-08)
+    def test_t8c_archiving_a_job_leaves_its_candidates_alone(self):
+        """Archive, then Undo: the job's candidates are exactly as before (the
+        hiring app's own job archive would have archived every one of them)."""
+        if 'hr.applicant' not in self.env:
+            self.skipTest('Hiring is not installed')
+        Board = self.env['pb.org.structure'].with_user(self.manager)
+        job = self.env['hr.job'].sudo().create({'name': 'SF fix candidates kept', 'company_id': self.co.id})
+        Applicant = self.env['hr.applicant'].sudo()
+        live = Applicant.create([{'partner_name': 'SF fix live %s' % i, 'job_id': job.id,
+                                  'company_id': self.co.id} for i in range(3)])
+        old = Applicant.create({'partner_name': 'SF fix refused', 'job_id': job.id, 'company_id': self.co.id})
+        old.active = False
+        Board.set_job_active(job.id, False)
+        job.invalidate_recordset()
+        (live | old).invalidate_recordset()
+        self.assertFalse(job.with_context(active_test=False).active)
+        self.assertTrue(all(live.with_context(active_test=False).mapped('active')))
+        self.assertFalse(old.with_context(active_test=False).active)
+        Board.set_job_active(job.id, True)
+        (live | old).invalidate_recordset()
+        self.assertTrue(job.active)
+        self.assertTrue(all(live.mapped('active')))
+        self.assertFalse(old.with_context(active_test=False).active)
+
+    def test_t8d_leavers_do_not_hold_a_job(self):
+        """The archive check counts what the list's People column shows: active
+        employees only. A job held only by leavers is archived."""
+        Board = self.env['pb.org.structure'].with_user(self.manager)
+        job = self.env['hr.job'].sudo().create({'name': 'SF fix leavers only', 'company_id': self.co.id})
+        leavers = self.env['hr.employee'].sudo().create([{'name': 'SF fix leaver %s' % i, 'job_id': job.id,
+                                                          'company_id': self.co.id} for i in range(2)])
+        leavers.write({'active': False})
+        job.invalidate_recordset()
+        self.assertEqual(Board._job_row(job, Board._band_of(job))['people'], 0)   # the list's People column
+        # the archive is a request of its own: nothing the list worked out is remembered
+        self.env.invalidate_all()
+        Board.set_job_active(job.id, False)
+        self.assertFalse(job.with_context(active_test=False).active)
+        Board.set_job_active(job.id, True)
+        self.env['hr.employee'].sudo().create({'name': 'SF fix holder', 'job_id': job.id, 'company_id': self.co.id})
+        with self.assertRaises(UserError):
+            Board.set_job_active(job.id, False)
+
+    def test_t8e_underscore_and_percent_are_plain_letters_in_a_name(self):
+        Board = self.env['pb.org.structure'].with_user(self.manager)
+        Board.add_job({'name': 'SF fix Sales Lead'})
+        Board.add_job({'name': '100 percent SF fix Remote'})
+        row = Board.add_job({'name': 'SF fix Sales_Lead'})           # "_" is not "any letter"
+        self.assertEqual(row['name'], 'SF fix Sales_Lead')
+        other = Board.add_job({'name': 'SF fix Other'})
+        renamed = Board.save_job(other['id'], {'name': '100% SF fix Remote'})   # "%" is not "anything"
+        self.assertEqual(renamed['name'], '100% SF fix Remote')
+        with self.assertRaises(UserError):
+            Board.add_job({'name': 'sf FIX sales_lead'})              # the same name, any case, still refused

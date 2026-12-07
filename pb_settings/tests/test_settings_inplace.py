@@ -90,12 +90,12 @@ class TestInPlaceSections(TransactionCase):
         answer = self.env['pb.settings'].with_user(self.admin).step_facts(['zoho_sso'], sections=['zoho_sso'])
         self.assertNotIn(_SECRET, json.dumps(answer, default=str))
         # a blank secret keeps the saved one (the box is never a way to clear it)
-        self.Settings.pb_save_section('zoho_sso', {'pb_zoho_sso_client_secret': '   '})
+        self.Settings.pb_save_section('zoho_sso', {'pb_zoho_sso_client_secret': '   '}, in_place=True)
         self.assertEqual(self.env['ir.config_parameter'].sudo().get_param('pb_zoho_sso.client_secret'), _SECRET)
         # a region outside the approved list is refused (the secret is posted there)
         with self.assertRaises(ValidationError):
-            self.Settings.pb_save_section('zoho_sso', {'pb_zoho_sso_accounts_url': 'https://evil.example'})
-        self.Settings.pb_save_section('zoho_sso', {'pb_zoho_sso_accounts_url': 'https://accounts.zoho.eu'})
+            self.Settings.pb_save_section('zoho_sso', {'pb_zoho_sso_accounts_url': 'https://evil.example'}, in_place=True)
+        self.Settings.pb_save_section('zoho_sso', {'pb_zoho_sso_accounts_url': 'https://accounts.zoho.eu'}, in_place=True)
         self.assertEqual(self.Settings.pb_read_section('zoho_sso')['pb_zoho_sso_accounts_url'], 'https://accounts.zoho.eu')
 
     def test_t2b_the_email_password_is_never_read_back(self):
@@ -149,9 +149,9 @@ class TestInPlaceSections(TransactionCase):
         self.assertNotIn(_PNG[:40], json.dumps(values))
         # what the step refuses
         with self.assertRaises(ValidationError):
-            self.Settings.pb_save_section('branding', {'biz_debrand_theme_color': 'blue'})
+            self.Settings.pb_save_section('branding', {'biz_debrand_theme_color': 'blue'}, in_place=True)
         with self.assertRaises(ValidationError):
-            self.Settings.pb_save_section('branding', {'biz_debrand_brand_name': '  '})
+            self.Settings.pb_save_section('branding', {'biz_debrand_brand_name': '  '}, in_place=True)
 
 
 @tagged('post_install', '-at_install')

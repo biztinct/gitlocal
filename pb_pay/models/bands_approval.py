@@ -23,12 +23,22 @@ import logging
 
 from odoo import _, api, models
 from odoo.exceptions import UserError
+from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
     role_step, route,
 )
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+#: Kind labels a person reads in their own language (the request's headline
+#: when it has no title, and the Approval Matrix's kind list). The shared
+#: approval layer returns `_proposal_kind_labels` as plain text; these are
+#: translated when they are shown (review fix 2026-12-08).
+KIND_WORDS = {
+    'band_active': _lt('Archive or bring back a band'),
+}
 
 BANDS_PROCESS_KEY = 'bands'
 
@@ -66,6 +76,21 @@ class PbBandsProposal(models.Model):
         'max_move_pct': {'type': 'decimal', 'label': 'Biggest move (%)'},
         'employees_affected': {'type': 'int', 'label': 'People in those bands'},
     }
+
+    # ------------------------------------------------------- kind labels, translated
+    def _proposal_kind_label(self, kind=None):
+        key = kind or self.kind
+        if key in KIND_WORDS:
+            return self.env._(KIND_WORDS[key])
+        return super()._proposal_kind_label(kind)
+
+    @api.model
+    def _approval_capabilities(self):
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+                         if row.get('key') in KIND_WORDS else row
+                         for row in caps.get('kinds') or []]
+        return caps
 
     # ------------------------------------------------------- the snapshot
     def _target(self):

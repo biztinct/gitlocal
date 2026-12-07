@@ -3,6 +3,7 @@ import { Component, onMounted, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { gsIcon } from "./icons";
 import { localization } from "@web/core/l10n/localization";
+import { gsParseNumber } from "./list_editor";
 
 export class GsChoiceTiles extends Component {
     static template = "pb_guided_studio.Choices";
@@ -72,7 +73,7 @@ export class GsField extends Component {
     icon = gsIcon;
     setup() {
         this.id = `pbgs-fld-${++fieldSeq}`;
-        this.state = useState({ replacing: false, secret: "" });
+        this.state = useState({ replacing: false, secret: "", bad: "" });
     }
     get type() { return this.props.type || "text"; }
     get shown() { return this.props.value === null || this.props.value === undefined || this.props.value === false ? "" : String(this.props.value); }
@@ -82,12 +83,18 @@ export class GsField extends Component {
     }
     parse(raw) {
         if (this.type !== "number") return raw.trim();
-        return raw.trim() === "" ? 0 : Number(raw);
+        return gsParseNumber(raw);
     }
+    /** The field's own refusal (a number the browser cannot read), else the screen's. */
+    get error() { return this.props.error || this.state.bad; }
     async commit(ev) {
         const el = ev.target;
+        this.state.bad = "";
         const value = this.parse(el.value);
-        if (this.type === "number" && !Number.isFinite(value)) {
+        // a typo ("40,5", "1.000.000") is refused in plain words and the saved value stays: never saved as 0
+        // or as another number (gsParseNumber)
+        if (this.type === "number" && (!Number.isFinite(value) || value < (this.props.min ?? 0))) {
+            this.state.bad = _t("Type a number, %s or more.", this.props.min ?? 0);
             el.value = this.shown;
             return;
         }
@@ -157,10 +164,17 @@ export class GsRowPanel extends Component {
     }
     get closeLabel() { return _t("Close"); }
     close() { if (!this.props.saving) this.props.onClose(); }
+    /** Escape closes the panel, except while a box, a choice or a text inside it is being edited: that Escape
+     *  belongs to the box (a list cell puts its value back) and the panel stays open with its unsaved changes;
+     *  the focus moves to the panel's title, so the next Escape closes it. */
     onKey(ev) {
-        if (ev.key === "Escape") {
-            ev.stopPropagation();
-            this.close();
+        if (ev.key !== "Escape") return;
+        ev.stopPropagation();
+        const t = ev.target;
+        if (t && t !== this.head.el && (t.isContentEditable || (t.closest && t.closest("input, textarea, select")))) {
+            this.head.el?.focus();
+            return;
         }
+        this.close();
     }
 }

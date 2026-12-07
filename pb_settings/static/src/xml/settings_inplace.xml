@@ -67,9 +67,9 @@
             <GsField label.translate="Website" value="v.biz_debrand_brand_website" placeholder="'https://'"
                      saved="saved('biz_debrand_brand_website')" onCommit="(v) => this.saveSection('biz_debrand_brand_website', v)"/>
           </div>
-          <GsField label.translate="Loading screen logo" type="'image'" preview="v.biz_debrand_loader_logo_url"
+          <GsField label.translate="Loading screen logo" type="'image'" preview="loaderPreview"
                    accept="'image/png,image/svg+xml'" line.translate="A wide picture on a clear background."
-                   saved="saved('biz_debrand_loader_logo')" onCommit="(v) => this.saveSection('biz_debrand_loader_logo', v, true)"/>
+                   saved="saved('biz_debrand_loader_logo')" onCommit="(v) => this.saveLoaderLogo(v)"/>
         </t>
 
         <!-- Zoho single sign-on -->

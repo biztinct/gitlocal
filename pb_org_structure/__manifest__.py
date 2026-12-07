@@ -28,7 +28,7 @@ laid out:
 Nothing here changes a payslip figure. No demo data, no email, nothing on
 until somebody sets it up.
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'category': 'Human Resources',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

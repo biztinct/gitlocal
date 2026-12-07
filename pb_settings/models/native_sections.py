@@ -117,17 +117,25 @@ class ResConfigSettings(models.TransientModel):
         return changes
 
     @api.model
-    def pb_save_section(self, section, changes):
-        """Apply only edited controls, without running unrelated module setup hooks."""
+    def pb_save_section(self, section, changes, in_place=False):
+        """Apply only edited controls, without running unrelated module setup hooks.
+
+        `in_place`: the change comes from a field drawn on the Settings page
+        itself (P6), whose checks (`_pb_section_clean`) apply — an empty secret
+        box keeps the saved secret, a Zoho region and a colour are checked, the
+        product keeps a name. The full native form (`native_settings.js`) does
+        not send it and saves exactly as before: clearing the Zoho client
+        secret there removes it."""
         self._pb_section_guard()
         if (not isinstance(section, str) or section not in SECTIONS or not isinstance(changes, dict)
                 or not changes.keys() <= set(SECTIONS[section]) & self._fields.keys()):
             raise ValidationError(_("This field does not belong to the selected settings section."))
         if not changes:
             return True
-        changes = self._pb_section_clean(section, changes)
-        if not changes:
-            return True
+        if in_place:
+            changes = self._pb_section_clean(section, changes)
+            if not changes:
+                return True
         company = self.env.company
         params = self.env['ir.config_parameter']
         if section in COMPANY_SECTIONS:

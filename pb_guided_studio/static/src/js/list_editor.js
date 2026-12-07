@@ -38,6 +38,18 @@ import { gsIcon } from "./icons";
 /** Rows per page ("Show more" asks for the next page). */
 export const GS_LIST_PAGE = 50;
 
+/**
+ * A typed number: digits with at most one "." before the decimals, and a leading "-". Anything else ("40,5",
+ * "1.000.000", "5 500 000", "12abc") is NaN, so it is refused in plain words and never saved as another number;
+ * an empty box is 0. Number boxes are text boxes (inputmode "decimal") read with this: a browser number box
+ * reports such text as "" (read as 0) or silently drops the characters it cannot use ("40,5" -> 405).
+ */
+export function gsParseNumber(raw) {
+    const text = String(raw ?? "").trim();
+    if (!text) return 0;
+    return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) ? Number(text) : NaN;
+}
+
 const WIDTH = { text: "minmax(140px,2fr)", select: "minmax(130px,1.2fr)", number: "96px", static: "minmax(72px,.8fr)", switch: "60px",
     date: "minmax(132px,.9fr)" };
 
@@ -131,7 +143,8 @@ export class GsListEditor extends Component {
                 return;
             }
         } else if (col.type === "number") {
-            value = value.trim() === "" ? 0 : Number(value);
+            // a typo ("40,5", "1.000.000") is refused, never saved as 0 or as another number (gsParseNumber)
+            value = gsParseNumber(value);
             if (!Number.isFinite(value) || (col.min !== undefined && value < col.min)) {
                 this.state.errors[this.cell(row, col)] = _t("Type a number, %s or more.", col.min ?? 0);
                 el.value = this.shown(row, col);

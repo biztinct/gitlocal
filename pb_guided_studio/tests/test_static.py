@@ -292,3 +292,43 @@ class TestGuidedStudioStatic(TransactionCase):
         self.assertIn('@media (max-width:699px)', scss)
         before = re.sub(r'<!--.*?-->', '', xml.split('<t t-name="pb_guided_studio.RowPanel">')[0], flags=re.S)
         self.assertNotIn('pbgs-rp', before)
+
+    def test_34_review_fixes_number_typos_and_panel_escape(self):
+        """SETTINGSFLOW review fixes (2026-12-08). (7) A typo in a number ("40,5", "1.000.000") is refused, never
+        saved as 0 or as another number: a browser number box reports such text as "" (read as 0) or silently
+        drops what it cannot use ("40,5" -> 405), so number cells and number fields are text boxes (inputmode
+        "decimal") read by one strict parser. (10) Escape inside the row panel closes it only when the focus is
+        not in a box: an Escape in a box belongs to the box, and the focus moves to the panel's title so the
+        next Escape closes it."""
+        js = (ROOT / 'static/src/js/list_editor.js').read_text()
+        parts = (ROOT / 'static/src/js/parts.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        # 7 — one strict parser: digits, one ".", a leading "-"; "" is 0
+        parser = js[js.index('export function gsParseNumber(raw) {'):]
+        parser = parser[:parser.index('\n}') + 2]
+        self.assertIn(r'/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) ? Number(text) : NaN', parser)
+        self.assertIn('if (!text) return 0;', parser)
+        number = js[js.index('} else if (col.type === "number") {'):js.index('if (String(value) === this.shown(row, col)) return;')]
+        self.assertIn('value = gsParseNumber(value);', number)
+        self.assertNotIn('? 0 : Number(value)', number)
+        self.assertIn('import { gsParseNumber } from "./list_editor";', parts)
+        self.assertIn('return gsParseNumber(raw);', parts)
+        commit = parts[parts.index('    async commit(ev) {'):parts.index('    onKey(ev) {', parts.index('    async commit(ev) {'))]
+        self.assertLess(commit.index('!Number.isFinite(value)'), commit.index('this.props.onCommit(value)'))
+        self.assertIn('this.state.bad = _t("Type a number, %s or more.", this.props.min ?? 0);', commit)
+        # no number box left in the list or the field: the browser never rewrites what was typed
+        listed = re.search(r'<t t-name="pb_guided_studio.ListEditor">(.*?)</div></t>', xml, re.S)[1]
+        field = re.search(r'<t t-name="pb_guided_studio.Field">(.*?)</div></t>', xml, re.S)[1]
+        for template in (listed, field):
+            self.assertNotIn('type="number"', template)
+            self.assertNotIn("t-att-type", template)
+            self.assertIn('inputmode', template)
+        self.assertNotIn('props.error', field)
+        self.assertIn('<small t-if="error" class="pbgs-fld-err" role="alert" t-esc="error"/>', field)
+        self.assertIn('get error() { return this.props.error || this.state.bad; }', parts)
+        # 10 — the row panel's Escape
+        panel = parts[parts.index('export class GsRowPanel'):]
+        on_key = panel[panel.index('    onKey(ev) {'):]
+        self.assertIn('t.isContentEditable || (t.closest && t.closest("input, textarea, select"))', on_key)
+        self.assertLess(on_key.index('this.head.el?.focus();'), on_key.index('this.close();'))
+        self.assertIn('<h2 t-ref="head" tabindex="-1"', xml)

@@ -6335,3 +6335,9 @@ msgstr ""
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "The band is back in use"
 msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Archive or bring back a band"
+msgstr ""

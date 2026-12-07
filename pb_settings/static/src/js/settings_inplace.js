@@ -293,6 +293,8 @@ function leaveRow(kind) {
         days: kind.days_per_year || 0,
         earning: kind.earning || "none", counted: Boolean(kind.counted),
         pay: kind.pay || "unconfigured", funding: kind.funding || "unconfigured",
+        // the paid share and the company's share, in % (Undo of a Pay change puts them back exactly)
+        pct: kind.pay_pct, employerPct: kind.employer_pct,
         payLabel: kind.pay_label || "", policy: Boolean(kind.policy),
     };
 }
@@ -587,7 +589,8 @@ export const LISTS = {
                         line: _t("People can no longer ask for it. Days already given stay."), ok: _t("Switch off") }) },
             ];
         },
-        async save(self, row, key, value) {
+        /** `was` (Undo only): the row as it was before the change, so who pays and the paid share come back too. */
+        async save(self, row, key, value, was = null) {
             let answer;
             if (key === "on") {
                 answer = await self.orm.call("pb.leave.setup", "set_active", [row.id, Boolean(value)]);
@@ -595,6 +598,12 @@ export const LISTS = {
                 answer = await self.orm.call("pb.leave.setup", "save_kind", [row.id, { name: value }]);
             } else if (key === "days") {
                 answer = await self.orm.call("pb.leave.setup", "save_kind", [row.id, { days_per_year: Number(value) || 0 }]);
+            } else if (key === "pay" && was) {
+                // Undo: the pay, who pays and both shares exactly as they were (not worked out from the changed row)
+                const vals = { pay: value, funding: was.funding };
+                if (was.pct !== undefined && was.pct !== null) vals.pay_pct = was.pct;
+                if (was.employerPct !== undefined && was.employerPct !== null) vals.employer_pct = was.employerPct;
+                answer = await self.orm.call("pb.leave.setup", "save_kind", [row.id, vals]);
             } else if (key === "pay") {
                 const funding = value === "paid" ? (["employer", "external", "mixed"].includes(row.funding) ? row.funding : "employer")
                     : value === "unpaid" ? "none" : "unconfigured";
@@ -1037,9 +1046,11 @@ export const LISTS = {
                 ON_COLUMN(),
             ];
         },
-        create: (self, text) => ({ name: text, company_id: activeCompanyId() }),
+        // starts switched off: the first switched-on checklist of a kind is the one new journeys use, so an empty
+        // new one would replace the real one the moment its "For" is set
+        create: (self, text) => ({ name: text, active: false, company_id: activeCompanyId() }),
         addLabel: () => _t("Add a checklist, for example \"Joining in Hanoi\""),
-        addedLine: () => _t("Added for joiners. Open it to add its steps."),
+        addedLine: () => _t("Added for joiners, switched off. Open it to add its steps, then switch it on."),
         empty: () => _t("No checklists yet. Add the first one below."),
         panel: { kind: "steps", model: "pb.journey.template", label: () => _t("Open the steps"),
             line: () => _t("Each step, who does it and when") },
@@ -1123,11 +1134,15 @@ export class SettingsInPlace extends Component {
             // P7b: the open row panel, the About tab, the calendar client IDs waiting for their secret
             panel: null, tab: "", drafts: {},
             // P8b: tabs whose screen this reader may not look at (they leave the step)
-            gone: {} });
+            gone: {},
+            // a replaced loading-screen logo keeps its address: a new mark makes the preview fetch it again
+            pictureBump: 0 });
         this.action = useService("action");
         // P7b: the message editor's record (Templates' side panel), kept to save it with the panel's Save
         this.panelRoot = null;
         this.messageHooks = { onRootLoaded: (root) => { this.panelRoot = root; } };
+        // ids of rows added here (Add), not read from a server page: the next page starts after the server's rows
+        this.addedIds = new Set();
         // the side picture reads the step's facts; only the middle loads
         onWillStart(() => (this.props.place === "main" ? this.load() : null));
     }
@@ -1244,6 +1259,17 @@ export class SettingsInPlace extends Component {
     get regions() { return ZOHO_REGIONS(); }
     get brandColor() { return this.v.biz_debrand_theme_color || "#5A4BB0"; }
     get brandName() { return this.v.biz_debrand_brand_name || "Payobook"; }
+    /** The loading-screen logo: the server keeps one address across uploads, so a replacement adds a mark. */
+    get loaderPreview() {
+        const url = this.v.biz_debrand_loader_logo_url || "";
+        if (!url || !this.state.pictureBump) return url;
+        return `${url}${url.includes("?") ? "&" : "?"}unique=${this.state.pictureBump}`;
+    }
+    async saveLoaderLogo(value) {
+        const ok = await this.saveSection("biz_debrand_loader_logo", value, true);
+        if (ok) this.state.pictureBump = Date.now();
+        return ok;
+    }
 
     // ------------------------------------------------------------ Demo data
     get demo() { return this.state.data || {}; }
@@ -1711,19 +1737,21 @@ export class SettingsInPlace extends Component {
     confirm(spec) { return this.props.studio.confirm(spec); }
     async listSave(row, key, value) {
         const before = row[key];
+        const was = { ...row };     // the whole row before the change: Undo puts back what the change moved
+
         const put = (fresh) => {
             const at = this.state.rows.findIndex((r) => r.id === row.id);
             if (at >= 0) this.state.rows[at] = fresh;
         };
         // a held answer ({held}) leaves the row as it was
-        const apply = async (current, v) => {
-            const fresh = await this.list.save(this, current, key, v);
+        const apply = async (current, v, previous = null) => {
+            const fresh = await this.list.save(this, current, key, v, previous);
             if (fresh && fresh.held) return fresh;
             put(fresh);
         };
         let refused = "";
         const ok = await this.change(`${row.id}:${key}`, () => apply(row, value),
-            () => apply(this.state.rows.find((r) => r.id === row.id) || row, before));
+            () => apply(this.state.rows.find((r) => r.id === row.id) || row, before, was));
         if (ok === "held") return false;
         if (!ok) refused = this.state.errors[`${row.id}:${key}`];
         delete this.state.errors[`${row.id}:${key}`];
@@ -1734,6 +1762,7 @@ export class SettingsInPlace extends Component {
             const row = await this.list.add(this, text);
             this.state.rows.push(row);
             this.state.total += 1;
+            this.addedIds.add(row.id);
         } catch (error) {
             return refusal(error);
         }
@@ -1760,6 +1789,7 @@ export class SettingsInPlace extends Component {
         const at = this.state.rows.findIndex((r) => r.id === row.id);
         if (at >= 0) this.state.rows.splice(at, 1);
         this.state.total = Math.max(0, this.state.total - 1);
+        const wasAdded = this.addedIds.delete(row.id);
         if (quiet) {
             this.props.studio.toast(_t("Changed back"), { kind: "ok" });
         } else {
@@ -1778,6 +1808,7 @@ export class SettingsInPlace extends Component {
                     }
                     this.state.rows.splice(Math.max(0, at), 0, row);
                     this.state.total += 1;
+                    if (wasAdded) this.addedIds.add(row.id);
                     this.props.studio.toast(_t("Changed back"), { kind: "ok" });
                     this.props.refresh();
                 } } : undefined });
@@ -1787,11 +1818,17 @@ export class SettingsInPlace extends Component {
     }
     async listMore() {
         try {
-            const page = await this.list.load(this, this.state.rows.length);
+            // the next page starts after the rows read from the server: a row added here may sort anywhere in
+            // the server's order, so counting it would skip one of the server's rows
+            const offset = this.state.rows.filter((r) => !this.addedIds.has(r.id)).length;
+            const page = await this.list.load(this, offset);
             if (page) {
                 const have = new Set(this.state.rows.map((r) => r.id));
+                // a row added here that the server now lists is one of its rows from now on
+                for (const r of page.rows) this.addedIds.delete(r.id);
                 this.state.rows.push(...page.rows.filter((r) => !have.has(r.id)));
-                this.state.total = page.total;
+                // an empty page means every row is here: "Show more" goes
+                this.state.total = page.rows.length ? page.total : this.state.rows.length;
             }
         } catch (error) {
             this.props.studio.toast(refusal(error), { kind: "error" });

@@ -6476,3 +6476,9 @@ msgstr "Khung lương được lưu trữ. Lương của không ai thay đổi"
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "The band is back in use"
 msgstr "Khung lương được dùng lại"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Archive or bring back a band"
+msgstr "Lưu trữ hoặc khôi phục khung lương"

@@ -739,7 +739,9 @@ export class SettingsStudio extends Component {
         this.state.values[section] = { ...before, ...changes, ...(display || {}) };
         delete this.state.errors[step.ref];
         try {
-            await this.orm.call("res.config.settings", "pb_save_section", [section, changes]);
+            // `in_place`: the Settings page's own checks (an empty secret box keeps the saved secret); the full native
+            // form does not send it and saves as it always did
+            await this.orm.call("res.config.settings", "pb_save_section", [section, changes], { in_place: true });
         } catch (error) {
             this.state.values[section] = before;
             this.state.errors[step.ref] = (error && error.data && error.data.message) || _t("Not saved. Try again.");

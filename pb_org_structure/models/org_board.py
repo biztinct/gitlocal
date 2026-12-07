@@ -18,7 +18,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import html2plaintext
+from odoo.tools import escape_psql, html2plaintext
 
 from . import org_common as oc
 from .cost_centre import _norm
@@ -285,8 +285,10 @@ class PbOrgStructure(models.AbstractModel):
         if not name:
             raise UserError(_("Give the job a name."))
         name = name[:128]
+        # `=ilike` hands its value to SQL ILIKE as a pattern: "_" and "%" in a
+        # typed name are escaped, so "Sales_Lead" never clashes with "Sales Lead"
         clash = self.env['hr.job'].sudo().with_context(active_test=False).search_count([
-            ('name', '=ilike', name), ('company_id', '=', company.id or False),
+            ('name', '=ilike', escape_psql(name)), ('company_id', '=', company.id or False),
             ('id', '!=', job.id if job else 0)])
         if clash:
             raise UserError(_("There is already a job called \"%s\".", name))
@@ -315,18 +317,36 @@ class PbOrgStructure(models.AbstractModel):
     def set_job_active(self, job_id, active):
         """SETTINGSFLOW P6 — archive a job (never delete it), or bring one
         back (Undo). A job somebody holds, or one with a hiring request still
-        open, is not archived: the list would lose a job people point at."""
+        open, is not archived: the list would lose a job people point at.
+
+        Only the job changes. The hiring app archives every candidate of a job
+        that is archived (`hr_recruitment` `hr.job.write`); here the
+        candidates who were active stay active, so the Hiring screens keep
+        them and Undo (bring back) has nothing else to restore."""
         oc.require_manage(self.env)
         job = self.env['hr.job'].sudo().with_context(active_test=False).browse(_as_id(job_id)).exists()
         if not job or job.company_id.id not in self._co_ids():
             raise UserError(_("That job is no longer there."))
+        keep = None
         if not active:
-            if job.no_of_employee:
+            # holders counted like the list's People column: active employees
+            # only (leavers keep their job but hold nothing)
+            if self.env['hr.employee'].sudo().with_context(active_test=True).search_count(
+                    [('job_id', '=', job.id)]):
                 raise UserError(_("People hold this job. Move them to another job first."))
             if 'pb.hiring.requisition' in self.env and self.env['pb.hiring.requisition'].sudo().search_count(
                     [('job_id', '=', job.id), ('state', 'in', ('setup', 'open'))]):
                 raise UserError(_("A hiring request for this job is still open. Close it first."))
+            if 'hr.applicant' in self.env:
+                keep = self.env['hr.applicant'].sudo().with_context(active_test=True).search(
+                    [('job_id', '=', job.id)])
         job.active = bool(active)
+        if keep:
+            # put back exactly the candidates the hiring app's cascade archived
+            keep.invalidate_recordset(['active'])
+            gone = keep.with_context(active_test=False).filtered(lambda a: not a.active)
+            if gone:
+                gone.write({'active': True})
         return {'id': job.id, 'active': job.active}
 
     @api.model

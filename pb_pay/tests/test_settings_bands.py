@@ -83,3 +83,25 @@ class TestSettingsBands(TransactionCase):
             self.assertEqual(proposal.payload(), {'active': False, 'band_id': self.band.id})
         else:
             self.assertFalse(self.band.active)
+
+    def test_band_active_kind_label_has_a_translation_path(self):
+        """Review fix (2026-12-08): the "Archive or bring back a band" request kind is read in the reader's
+        language — on the request (no title) and in the Approval Matrix's kind list — and its Vietnamese
+        reaches the server's catalogue (odoo-python, with an occurrence)."""
+        import os
+        from odoo.modules.module import get_module_path
+        from odoo.tools.translate import LazyGettext, PoFileReader
+        from odoo.addons.pb_pay.models.bands_approval import KIND_WORDS
+        Proposal = self.env['pb.bands.proposal']
+        self.assertIsInstance(KIND_WORDS['band_active'], LazyGettext)
+        self.assertEqual(Proposal._proposal_kind_label('band_active'), 'Archive or bring back a band')
+        kinds = {k['key']: k['label'] for k in Proposal._approval_capabilities()['kinds']}
+        self.assertEqual(kinds['band_active'], 'Archive or bring back a band')
+        self.assertIsInstance(kinds['band_active'], str)
+        self.assertEqual(kinds['save_band'], 'Save a band')          # the others unchanged
+        python = {}
+        with open(os.path.join(get_module_path('pb_pay'), 'i18n', 'vi_VN.po'), 'rb') as fh:
+            for row in PoFileReader(fh):
+                if row.get('type') == 'code' and row.get('value') and 'odoo-python' in row['comments']:
+                    python[row['src']] = row['value']
+        self.assertTrue(python.get('Archive or bring back a band'))

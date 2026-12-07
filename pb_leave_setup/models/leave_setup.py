@@ -311,6 +311,10 @@ class PbLeaveSetup(models.AbstractModel):
             'days_per_year': kind.pb_ls_days_per_year or 0.0,
             'pay': kind.pb_pay_treatment or 'unconfigured',
             'funding': kind.pb_pay_funding or 'unconfigured',
+            # the paid share and the company's share (%), so the Settings list's
+            # Undo of a Pay change can put them back exactly (review fix 2026-12-08)
+            'pay_pct': round((kind.pb_paid_fraction or 0.0) * 100, 2),
+            'employer_pct': round((kind.pb_employer_paid_fraction or 0.0) * 100, 2),
             'pay_label': self._pay_label(kind),
             'pay_open': (kind.pb_pay_treatment == 'unconfigured'
                          or kind.pb_pay_funding == 'unconfigured'),

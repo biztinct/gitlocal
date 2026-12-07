@@ -209,6 +209,7 @@ msgstr "Không được để trống."
 #. module: pb_guided_studio
 #. odoo-javascript
 #: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+#: code:addons/pb_guided_studio/static/src/js/parts.js:0
 msgid "Type a number, %s or more."
 msgstr "Nhập một số, từ %s trở lên."
 
