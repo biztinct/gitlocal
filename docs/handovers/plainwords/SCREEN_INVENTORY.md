@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 25 have field cards (266 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 26 have field cards (276 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -35,7 +35,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Close the week | pb_mission | wfclose | 6 handoff and lock cards · flags table awaiting help | — |
 | Compliance | pb_compliance_hub | hub_compliance | No manifest | — |
 | Component treatment | pb_formula_studio | treatment | 6 cards | — |
-| Contract | — | contracts | No manifest | — |
+| Contract | pb_contracts | contracts | 6 board figures and 4 contract panel tabs · individual terms awaiting help | — |
 | Contract documents per country | — | contractdocs | No manifest | — |
 | Contracts ending | — | contractends | No manifest | — |
 | Decision Room | — | decisionroom | No manifest | — |
@@ -258,11 +258,11 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Configure Templates | pb_payroll_templates | — | Unverified | 43 |
 | Connect an HR system | pb_integrations | — | Unverified | 33 |
 | Connector | pb_import_advanced | — | Unverified | 96 |
-| Contract | pb_contracts | — | Unverified | 6 |
+| Contract | pb_contracts | contracts | 6 board figures and 4 contract panel tabs · individual terms awaiting help | 6 |
 | Contract | pb_people_advanced | — | Unverified | 33 |
 | Contracts | pb_contract_lifecycle | contractends | No manifest | 50 |
-| Contracts | pb_contracts | — | Unverified | 12 |
-| Contracts | pb_people_hub | — | Unverified | — |
+| Contracts | pb_contracts | contracts | 6 board figures and 4 contract panel tabs · individual terms awaiting help | 12 |
+| Contracts | pb_people_hub | contracts | 6 board figures and 4 contract panel tabs · individual terms awaiting help | — |
 | Countries | pb_hiring | hiringsetup | No manifest | — |
 | Dashboard | pb_dashboard | dashboard | 7 cards | 51 |
 | Day one | pb_training | — | Unverified | 30 |
@@ -454,7 +454,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | pb_contract_lifecycle.PbContractLifeBoard · ctl-terms ctl-terms--modal | pb_contract_lifecycle | — | Unverified | 0 |
 | pb_contract_lifecycle.PbContractLifeBoard · pbim-modal ctl-modal | pb_contract_lifecycle | — | Unverified | 7 |
 | pb_contract_lifecycle.PbContractLifeBoard · pbim-modal ctl-modal | pb_contract_lifecycle | — | Unverified | 4 |
-| pb_contracts.Contract360Drawer · pbc-drawer | pb_contracts | — | Unverified | 26 |
+| pb_contracts.Contract360Drawer · pbc-drawer | pb_contracts | contracts | 4 contract panel tabs · individual terms awaiting help | 26 |
 | pb_decision_room.PbDecisionRoom · dr-dialog dr-dialog--tree | pb_decision_room | — | Unverified | 3 |
 | pb_doc_contracts.ContractDocSheet · Contract document | pb_doc_contracts | — | Unverified | 18 |
 | pb_doc_studio.Designer · Add a field | pb_doc_studio | — | Unverified | 3 |

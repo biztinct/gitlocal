@@ -121,7 +121,8 @@ def inventory():
                         if name == "pb_joining.Board" and panel.get("class") == "jnb-drawer":
                             rows.append(("Priority screen", "Joining · Joiner side panel", module, "joining", labels(panel)))
                         title = panel.get("aria-label") or panel.get("class") or panel.tag
-                        rows.append(("Panel or dialog", name + " · " + title, module, "", labels(panel)))
+                        key = "contracts" if name == "pb_contracts.Contract360Drawer" else ""
+                        rows.append(("Panel or dialog", name + " · " + title, module, key, labels(panel)))
         for path in sorted((module_path / "static/src").rglob("*.js")):
             source = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
             for registry, tab, body in TAB_REGISTRATION.findall(source):
@@ -176,6 +177,9 @@ def render():
                 help_status = f"{cards[key][1]} cards in the grid and run picker"
             if key == "govreports" and group == "Client action" and name == "Government Reports":
                 help_status = f"{cards[key][1]} cards · standalone board checked in both languages"
+            if key == "contracts" and key in cards:
+                help_status = ("4 contract panel tabs · individual terms awaiting help" if group == "Panel or dialog"
+                               else "6 board figures and 4 contract panel tabs · individual terms awaiting help")
             if key == "paybands" and key in cards:
                 help_status = f"{cards[key][1]} Worth knowing cards · band picture, controls and Fairness awaiting help"
             if key == "wftoday" and key in cards:

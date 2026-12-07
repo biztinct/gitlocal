@@ -1792,55 +1792,6 @@
   "reason": "en_changed"
  },
  {
-  "id": "data:qa[payrollready].blocks[0].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[payrollready].blocks[0].v",
-  "en": "Payroll-ready means two things are in place for a person: a running contract, which is a contract that has started and not ended, and bank details on file. If either is missing, the payslip can still be worked out, but the money does not arrive. When a row is not ready, point at its mark to see which one is missing.",
-  "old_vi": "Trên một DÒNG, nó nghĩa là có đủ cả hai thứ: một hợp đồng đang hiệu lực, và thông tin ngân hàng mà tệp chi lương dùng được. Thiếu một trong hai thì phiếu lương vẫn tính hoàn hảo và tiền vẫn không tới nơi. Dấu tích cho biết đang thiếu thứ nào — hãy rê chuột lên nó.",
-  "reason": "en_changed"
- },
- {
-  "id": "data:qa[payrollready].blocks[1].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[payrollready].blocks[1].v",
-  "en": "The Payroll-ready percentage at the top does not check the same thing. It only counts bank details, out of everyone. So it can say 100% while someone without a running contract is still missing from the pay run. Trust the rows, not the percentage.",
-  "old_vi": "Tỷ lệ phần trăm ở dải chỉ số KHÔNG dùng phép thử đó. Nó chỉ đếm thông tin ngân hàng, chia cho sĩ số — nên nó vẫn có thể hiện 100% trong khi một người đang ở hợp đồng nháp sẽ vắng mặt trong đợt lương. Dải chỉ số cho thấy xu hướng; các dòng mới cho câu trả lời.",
-  "reason": "en_changed"
- },
- {
-  "id": "data:qa[payrollready].blocks[2].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[payrollready].blocks[2].v",
-  "en": "This mistake shows up late. The pay run looks finished, the reports match, and the person tells you on {{payDay}}.",
-  "old_vi": "Đây là kiểu lỗi có khoảng cách dài nhất giữa nguyên nhân và triệu chứng: đợt lương trông đã xong, báo cáo vẫn khớp, và người đó báo cho bạn vào {{payDay}}.",
-  "reason": "en_changed"
- },
- {
-  "id": "data:qa[payrollready].blocks[3].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[payrollready].blocks[3].v",
-  "en": "Chi has a running contract but no bank account saved. Dũng has a bank account, but his contract starts next month. Both are counted in Not payroll-ready. You add Chi's bank account today. Dũng will be ready when his contract starts.",
-  "old_vi": "",
-  "reason": "no_vi"
- },
- {
-  "id": "data:qa[payrollready].blocks[4].v[0].t",
-  "where": "docs/tutorial_poc/author/data.js · qa[payrollready].blocks[4].v[0].t",
-  "en": "Press Not payroll-ready in the numbers at the top",
-  "old_vi": "Bấm Chưa sẵn sàng tính lương trên dòng con số",
-  "reason": "new"
- },
- {
-  "id": "data:qa[payrollready].blocks[4].v[1].t",
-  "where": "docs/tutorial_poc/author/data.js · qa[payrollready].blocks[4].v[1].t",
-  "en": "Read what each person is missing: the row says which one",
-  "old_vi": "Đọc từng người đang thiếu gì — dòng đó ghi rõ thiếu dữ kiện nào",
-  "reason": "new"
- },
- {
-  "id": "data:qa[payrollready].blocks[5].v",
-  "where": "docs/tutorial_poc/author/data.js · qa[payrollready].blocks[5].v",
-  "en": "The payroll-ready mark on the employee list, and the contract behind it.",
-  "old_vi": "Dấu sẵn sàng tính lương trên danh sách nhân viên, và hợp đồng đứng sau nó.",
-  "reason": "new"
- },
- {
   "id": "data:qa[reject].blocks[0].v",
   "where": "docs/tutorial_poc/author/data.js · qa[reject].blocks[0].v",
   "en": "The pay run is thrown away. Its state becomes Rejected, and every payslip in it is cancelled at the same time. It moves to the folded list called Rejected pay runs, under the board. It never comes back: to go on, you make a new pay run.",

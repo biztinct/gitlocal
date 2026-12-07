@@ -137,6 +137,7 @@ SCREEN_ACTION_TAGS = {
     # standalone door /bizapp/action-pb_payruns, which showed no Guide (LR80).
     'payruns': 'pb_payruns',
     'joining': 'pb_joining_board',
+    'contracts': 'pb_contracts,pb_contract_detail',
     'approvals': 'pb_approval_inbox',  # direct Inbox action outside the Home hub
     # ORG CHART (2026-11-05): People › Org chart grounds by its place
     # (pb_people_hub:orgchart); the tag covers the standalone door

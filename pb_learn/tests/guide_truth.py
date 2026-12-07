@@ -518,6 +518,8 @@ def replica_region(src, screen_key):
 #: list is the decision, written down; a column missing for any other reason
 #: fails. (Generating the replicas from the screen definitions is P5.)
 REPLICA_ABSENT = {
+    'contracts': dict.fromkeys(('Terms', 'Components', 'History', 'Agreement details'),
+                              'The Contracts practice board lists contracts. The employee lesson opens the separate contract panel.'),
     'results': dict.fromkeys(('Status', 'Year', 'Period'),
                              'The practice grid displays one run. These fields belong to the live run picker.'),
     'employees': dict.fromkeys(

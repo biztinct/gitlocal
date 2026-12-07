@@ -9,3 +9,71 @@ msgstr ""
 #: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
 msgid "Change pay"
 msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Running"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Expiring within 30 days"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Draft"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Expired"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Monthly wage"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Average wage"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Terms"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Components"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "History"
+msgstr ""

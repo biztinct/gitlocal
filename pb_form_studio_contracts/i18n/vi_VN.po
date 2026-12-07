@@ -253,3 +253,9 @@ msgstr "Lương hoặc hồ sơ pháp định phụ thuộc vào trường này.
 #: code:addons/pb_form_studio_contracts/models/standard_fields.py:0
 msgid "Payroll facts"
 msgstr "Dữ kiện tính lương"
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/xml/contract_workspace.xml:0
+msgid "Agreement details"
+msgstr "Chi tiết thỏa thuận"

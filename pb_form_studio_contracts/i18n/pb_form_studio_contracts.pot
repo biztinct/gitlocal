@@ -251,3 +251,9 @@ msgstr ""
 #: code:addons/pb_form_studio_contracts/models/contract_drawer.py:0
 msgid "name"
 msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/xml/contract_workspace.xml:0
+msgid "Agreement details"
+msgstr ""

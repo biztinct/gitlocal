@@ -7815,8 +7815,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Payroll computes from the contract, so it pays up to the day the contract ends and prorates the month around it. That is correct behaviour, and it is a surprise to everybody who was expecting a full month.",
-            "vi": "Hệ thống lương tính theo hợp đồng, nên nó trả tới đúng ngày hợp đồng kết thúc và tính phần tháng đó theo ngày công. Đó là hành vi đúng, và là điều bất ngờ với bất kỳ ai đang chờ một tháng lương đầy đủ."
+            "en": "Under Contracts, Expiring within 30 days counts running contracts with an end date from today through the next thirty days. Open the row and check its start date, end date and status.",
+            "vi": "Trong mục Hợp đồng, Hết hạn trong 30 ngày đếm các hợp đồng đang hiệu lực có ngày kết thúc từ hôm nay đến hết ngày thứ ba mươi kể từ hôm nay. Bạn mở dòng hợp đồng để xem ngày bắt đầu, ngày kết thúc và trạng thái."
           },
           "capability": "any",
           "kind": "p",
@@ -7825,18 +7825,8 @@
         },
         {
           "body": {
-            "en": "A renewal still in <b>draft</b> on the run date is worse. A draft contract pays nothing at all, so the person simply is not in the run. Draft is the state to hunt for in the week before payroll — press Draft on the numbers line.",
-            "vi": "Một hợp đồng gia hạn còn ở trạng thái <b>Nháp</b> vào ngày chạy lương thì còn tệ hơn. Hợp đồng nháp không trả gì cả, nên người đó đơn giản là không có trong đợt lương. Nháp là trạng thái cần lùng cho ra trong tuần trước kỳ lương."
-          },
-          "capability": "any",
-          "kind": "warn",
-          "live_fallback": "",
-          "steps": []
-        },
-        {
-          "body": {
-            "en": "Both cases are visible before the run and expensive after it. The Expiring within 30 days figure on this screen is a two-minute check; a missed renewal is a retro line next month and a conversation this one.",
-            "vi": "Cả hai trường hợp đều nhìn thấy được trước khi chạy lương và đều đắt sau đó. Con số Hết hạn trong 30 ngày trên màn hình này chỉ tốn hai phút; còn một lần quên gia hạn là một dòng hồi tố vào tháng sau và một cuộc trao đổi ngay tháng này."
+            "en": "If the contract ends during a pay period, check which contract covers each part of the period. Then open the relevant payslip and check the dates and pay actually calculated. A contract end date by itself does not establish the amount paid.",
+            "vi": "Nếu hợp đồng kết thúc giữa kỳ lương, bạn kiểm tra hợp đồng nào áp dụng cho từng phần của kỳ. Sau đó mở phiếu lương tương ứng để xem ngày và số tiền đã tính. Chỉ riêng ngày kết thúc hợp đồng chưa cho biết số tiền được trả."
           },
           "capability": "any",
           "kind": "p",
@@ -7845,11 +7835,11 @@
         },
         {
           "body": {
-            "en": "The contract's own period and state, and the Expiring within 30 days figure over the roster.",
-            "vi": "Thời hạn và trạng thái của chính hợp đồng, và con số Hết hạn trong 30 ngày trên danh sách."
+            "en": "Mai’s current contract ends on 15 June. Lan checks whether a renewal covers 16 June onward, then reads the June payslip before answering Mai’s question about the rest of the month.",
+            "vi": "Hợp đồng hiện tại của Mai kết thúc ngày 15 tháng 6. Lan kiểm tra xem có hợp đồng gia hạn áp dụng từ ngày 16 tháng 6 hay không rồi đọc phiếu lương tháng 6 trước khi trả lời Mai về phần còn lại của tháng."
           },
           "capability": "any",
-          "kind": "source",
+          "kind": "eg",
           "live_fallback": "",
           "steps": []
         }
@@ -9648,8 +9638,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Payroll-ready means two things are in place for a person: a running contract, which is a contract that has started and not ended, and bank details on file. If either is missing, the payslip can still be worked out, but the money does not arrive. When a row is not ready, point at its mark to see which one is missing.",
-            "vi": "Trên một DÒNG, nó nghĩa là có đủ cả hai thứ: một hợp đồng đang hiệu lực, và thông tin ngân hàng mà tệp chi lương dùng được. Thiếu một trong hai thì phiếu lương vẫn tính hoàn hảo và tiền vẫn không tới nơi. Dấu tích cho biết đang thiếu thứ nào — hãy rê chuột lên nó."
+            "en": "On Employees, the readiness mark on a person’s row checks for a running contract and a bank account number. Point to the warning to find which detail the board wants you to check.",
+            "vi": "Trên trang Nhân viên, dấu sẵn sàng ở từng dòng kiểm tra xem người đó có hợp đồng đang hiệu lực và số tài khoản ngân hàng hay chưa. Bạn đưa con trỏ đến cảnh báo để biết cần kiểm tra thông tin nào."
           },
           "capability": "any",
           "kind": "p",
@@ -9658,70 +9648,21 @@
         },
         {
           "body": {
-            "en": "The Payroll-ready percentage at the top does not check the same thing. It only counts bank details, out of everyone. So it can say 100% while someone without a running contract is still missing from the pay run. Trust the rows, not the percentage.",
-            "vi": "Tỷ lệ phần trăm ở dải chỉ số KHÔNG dùng phép thử đó. Nó chỉ đếm thông tin ngân hàng, chia cho sĩ số — nên nó vẫn có thể hiện 100% trong khi một người đang ở hợp đồng nháp sẽ vắng mặt trong đợt lương. Dải chỉ số cho thấy xu hướng; các dòng mới cho câu trả lời."
+            "en": "The Payroll-ready percentage above the list checks bank account numbers across active employees. A person with bank details can still have a warning on their row if the contract is not running.",
+            "vi": "Tỷ lệ sẵn sàng tính lương phía trên danh sách kiểm tra số tài khoản ngân hàng của các nhân viên đang làm việc. Người đã có thông tin ngân hàng vẫn có thể thấy cảnh báo trên dòng của mình nếu hợp đồng chưa ở trạng thái đang hiệu lực."
           },
           "capability": "any",
-          "kind": "warn",
+          "kind": "p",
           "live_fallback": "",
           "steps": []
         },
         {
           "body": {
-            "en": "This mistake shows up late. The pay run looks finished, the reports match, and the person tells you on {{payDay}}.",
-            "vi": "Đây là kiểu lỗi có khoảng cách dài nhất giữa nguyên nhân và triệu chứng: đợt lương trông đã xong, báo cáo vẫn khớp, và người đó báo cho bạn vào {{payDay}}."
-          },
-          "capability": "any",
-          "kind": "warn",
-          "live_fallback": "",
-          "steps": []
-        },
-        {
-          "body": {
-            "en": "Chi has a running contract but no bank account saved. Dũng has a bank account, but his contract starts next month. Both are counted in Not payroll-ready. You add Chi's bank account today. Dũng will be ready when his contract starts.",
-            "vi": ""
+            "en": "Mai has a bank account on file but her contract is still a draft. Lan can see Mai counted in the bank percentage and still find a warning when she checks Mai’s row. She opens the contract to check its status.",
+            "vi": "Mai đã có số tài khoản ngân hàng trên hồ sơ nhưng hợp đồng vẫn là bản nháp. Mai được tính vào tỷ lệ đã có tài khoản, còn dòng của Mai vẫn có cảnh báo. Lan mở hợp đồng để kiểm tra trạng thái."
           },
           "capability": "any",
           "kind": "eg",
-          "live_fallback": "",
-          "steps": []
-        },
-        {
-          "body": "",
-          "capability": "any",
-          "kind": "steps",
-          "live_fallback": "",
-          "steps": [
-            {
-              "anchor": "pe-kpis",
-              "text": {
-                "en": "Press Not payroll-ready in the numbers at the top",
-                "vi": "Bấm Chưa sẵn sàng tính lương trên dòng con số"
-              }
-            },
-            {
-              "anchor": "pe-roster",
-              "text": {
-                "en": "Read what each person is missing: the row says which one",
-                "vi": "Đọc từng người đang thiếu gì — dòng đó ghi rõ thiếu dữ kiện nào"
-              }
-            },
-            {
-              "anchor": "ct-roster",
-              "text": {
-                "en": "Fix it on the employee or the contract, not on the payslip afterwards",
-                "vi": "Sửa trên hồ sơ nhân viên hoặc hợp đồng, đừng sửa trên phiếu lương về sau"
-              }
-            }
-          ]
-        },
-        {
-          "body": {
-            "en": "The payroll-ready mark on the employee list, and the contract behind it.",
-            "vi": "Dấu sẵn sàng tính lương trên danh sách nhân viên, và hợp đồng đứng sau nó."
-          },
-          "capability": "any",
-          "kind": "source",
           "live_fallback": "",
           "steps": []
         }
@@ -22344,8 +22285,8 @@
     {
       "action_tags": "",
       "blurb": {
-        "en": "People › Employees: everyone the company employs, whether each can be paid, and a Contract button on every row.",
-        "vi": "Con người › Nhân viên: mọi người công ty đang thuê, từng người có trả lương được không, và nút Hợp đồng trên mỗi dòng."
+        "en": "Find an employee and check their payroll readiness. When Contract appears on a row, it opens the contract linked there.",
+        "vi": "Bạn tìm nhân viên để xem hồ sơ đã sẵn sàng tính lương hay chưa. Nếu trên dòng có nút Hợp đồng, bạn bấm nút để mở hợp đồng được liên kết."
       },
       "hub": null,
       "key": "employees",
@@ -22357,8 +22298,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Press Not payroll-ready, then read the warnings. A row is ready only with a running contract and bank details; anyone else computes and is not paid.",
-        "vi": "Hãy bấm Chưa sẵn sàng tính lương, rồi đọc các cảnh báo. Một dòng chỉ sẵn sàng khi có hợp đồng đang hiệu lực và thông tin ngân hàng; người khác vẫn được tính mà không nhận được tiền."
+        "en": "Choose Not payroll-ready, then check the warning on the employee’s row. It can point to a missing bank account number or a contract that is not running.",
+        "vi": "Bạn chọn Chưa sẵn sàng tính lương rồi xem cảnh báo trên dòng nhân viên. Cảnh báo có thể cho biết đang thiếu số tài khoản ngân hàng hoặc hợp đồng chưa ở trạng thái đang hiệu lực."
       },
       "open": "",
       "places": [
@@ -22405,10 +22346,10 @@
       ]
     },
     {
-      "action_tags": "",
+      "action_tags": "pb_contracts,pb_contract_detail",
       "blurb": {
-        "en": "A contract: its terms, the components it carries and where each comes from, and every change made to it.",
-        "vi": "Một hợp đồng: các điều khoản, các thành phần nó mang và mỗi thành phần đến từ đâu, cùng mọi thay đổi đã làm trên nó."
+        "en": "Find a contract on the board, then open it to read the agreed dates, pay items and recorded changes.",
+        "vi": "Bạn tìm hợp đồng trên bảng rồi mở hợp đồng để xem ngày đã thỏa thuận, các khoản lương và những thay đổi đã ghi."
       },
       "hub": null,
       "key": "contracts",
@@ -22422,8 +22363,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Read Components before answering a pay question: each amount says where it comes from. A draft contract pays nothing; a contract ending mid-month pays part of it.",
-        "vi": "Hãy đọc tab Thành phần trước khi trả lời một câu hỏi về lương: mỗi khoản ghi rõ nó đến từ đâu. Hợp đồng nháp không trả gì; hợp đồng kết thúc giữa tháng chỉ trả một phần tháng."
+        "en": "Choose Expiring within 30 days to find running contracts that end soon. Open one to check its dates. To see how those dates affected a pay run, check the payslip for that period.",
+        "vi": "Bạn chọn Hết hạn trong 30 ngày để tìm các hợp đồng đang hiệu lực sắp hết hạn. Mở hợp đồng để xem ngày. Muốn biết những ngày đó ảnh hưởng ra sao đến kỳ lương, bạn kiểm tra phiếu lương của kỳ tương ứng."
       },
       "open": "pb_people_hub.action_pb_people_contracts",
       "places": [
@@ -36860,8 +36801,8 @@
         {
           "duration_min": 8,
           "goal": {
-            "en": "Find who cannot be paid before a run, and read one person's contract from the drawer beside the list.",
-            "vi": "Tìm ra ai không thể trả lương trước một đợt, và đọc hợp đồng của một người từ ngăn ngay cạnh danh sách."
+            "en": "Check what an employee’s payroll warning means, then open the contract to read its terms, pay items and recorded changes.",
+            "vi": "Bạn kiểm tra ý nghĩa của cảnh báo trên dòng nhân viên rồi mở hợp đồng để xem điều khoản, các khoản lương và những thay đổi đã ghi."
           },
           "key": "L29",
           "name": {
@@ -36875,66 +36816,67 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Get his bank details in before the run; he computes either way.",
-                    "vi": "Đúng vậy. Hãy bổ sung thông tin ngân hàng của anh trước đợt lương; đằng nào anh cũng được tính."
+                    "en": "Yes. The warning identifies missing information on the employee record. To confirm a particular payment, check the pay run’s payment record as well.",
+                    "vi": "Đúng. Cảnh báo cho biết hồ sơ nhân viên đang thiếu thông tin. Nếu cần xác nhận một lần thanh toán cụ thể, bạn kiểm tra thêm bản ghi thanh toán của đợt lương."
                   },
                   "label": {
-                    "en": "No — a row is ready only with a running contract and bank details",
-                    "vi": "Không — một dòng chỉ sẵn sàng khi có hợp đồng đang hiệu lực và thông tin ngân hàng"
+                    "en": "Check the bank account on Đức’s employee record.",
+                    "vi": "Kiểm tra tài khoản ngân hàng trên hồ sơ nhân viên của Đức."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. The row decides, not the number; his warning names what is missing.",
-                    "vi": "Hãy nghĩ lại một chút. Dòng mới quyết định, không phải con số; cảnh báo của anh ghi rõ thiếu gì."
+                    "en": "A readiness figure describes the records counted on the board. It cannot confirm a transfer for Đức.",
+                    "vi": "Con số sẵn sàng phản ánh những hồ sơ được tính trên bảng. Nó chưa xác nhận có lần chuyển tiền cho Đức."
                   },
                   "label": {
-                    "en": "Yes — 98% means nearly everyone is fine",
-                    "vi": "Có — 98% nghĩa là gần như ai cũng ổn"
+                    "en": "Tell Đức his pay was transferred because most employees look ready.",
+                    "vi": "Báo Đức rằng tiền lương đã được chuyển vì hầu hết nhân viên đều có vẻ sẵn sàng."
                   }
                 }
               ],
               "prompt": {
-                "en": "Payroll-ready reads 98%. Đức's row shows a warning: No bank details. Will Đức be paid this month?",
-                "vi": "Sẵn sàng tính lương hiện 98%. Dòng của Đức có cảnh báo: chưa có thông tin ngân hàng. Tháng này Đức có nhận được lương không?"
+                "en": "Đức’s row shows a warning about missing bank details. What should Lan check first?",
+                "vi": "Dòng của Đức báo thiếu thông tin ngân hàng. Lan nên kiểm tra gì trước?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "Pressing a number narrows the list to those people. Pressing it again shows everyone.",
-                "vi": "Bấm một con số sẽ thu hẹp danh sách còn những người đó. Bấm lại để xem mọi người."
+                "en": "Use the total to understand the size of the group, then open the relevant rows before following up with individual employees.",
+                "vi": "Bạn dùng tổng số để biết nhóm có bao nhiêu người rồi mở những dòng liên quan trước khi liên hệ từng nhân viên."
               },
               "anchor": "pe-kpis",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan searches for Mai. Even if the list now shows only Mai, the headcount above it still includes other active employees in the selected companies.",
+                "vi": "Lan tìm tên Mai. Dù danh sách lúc này chỉ hiện Mai, tổng số bên trên vẫn bao gồm những nhân viên khác đang làm việc tại các công ty đã chọn."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Read the totals",
+                "vi": "Xem các số tổng"
               },
               "lines": [],
               "look": {
-                "en": "The numbers line: Headcount, Running contracts, Expiring within 30 days, New this month, Not payroll-ready, Monthly wage and Payroll-ready.",
-                "vi": "Dòng con số: Số lượng nhân sự, Hợp đồng đang hiệu lực, Hết hạn trong 30 ngày, Mới trong tháng này, Chưa sẵn sàng tính lương, Lương hàng tháng và Sẵn sàng tính lương."
+                "en": "Open Employees under People. Read Headcount and Not payroll-ready above the list.",
+                "vi": "Bạn mở Nhân viên trong mục Con người. Xem tổng số nhân viên và mục Chưa sẵn sàng tính lương phía trên danh sách."
               },
               "means": {
-                "en": "Each number counts everyone in your companies, not only the rows listed below.",
-                "vi": "Mỗi con số đếm mọi người trong các công ty của bạn, không chỉ các dòng bên dưới."
+                "en": "The employee figures cover the active employees in the companies you are viewing. Searching for a name narrows the list below.",
+                "vi": "Các số liệu nhân viên tính cho những người đang làm việc tại các công ty bạn đang xem. Khi tìm theo tên, danh sách bên dưới sẽ thu hẹp."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "screen": "employees",
-              "tip": {
-                "en": "Running contracts counts contracts, not people. Not payroll-ready checks contract and bank details; the Payroll-ready % counts bank details only, so the two can disagree.",
-                "vi": "Hợp đồng đang hiệu lực đếm hợp đồng, không đếm người. Chưa sẵn sàng tính lương kiểm tra cả hợp đồng và ngân hàng; tỷ lệ Sẵn sàng tính lương chỉ đếm thông tin ngân hàng, nên hai con số có thể khác nhau."
-              },
+              "tip": "",
               "title": {
-                "en": "The numbers line is the filter",
-                "vi": "Dòng con số chính là bộ lọc"
+                "en": "Start with the people included in the figures",
+                "vi": "Xem số liệu bao gồm những nhân viên nào"
               },
               "visual": "none"
             },
@@ -36952,13 +36894,13 @@
               },
               "field": "employees.not_ready",
               "kicker": {
-                "en": "Before a run",
-                "vi": "Trước đợt lương"
+                "en": "Check readiness",
+                "vi": "Kiểm tra điều kiện tính lương"
               },
               "lines": [],
               "look": {
-                "en": "Not payroll-ready, on the numbers line.",
-                "vi": "Chưa sẵn sàng tính lương, trên dòng con số."
+                "en": "Choose Not payroll-ready above the employee list. Read the warning on each row before deciding which record to open.",
+                "vi": "Bạn chọn Chưa sẵn sàng tính lương phía trên danh sách nhân viên. Đọc cảnh báo trên từng dòng rồi quyết định cần mở hồ sơ nào."
               },
               "means": {
                 "en": "This number tells you whose record needs a look before you prepare pay. The board checks whether the person has a bank account number and whether their current contract is running. Someone missing either or both counts once.",
@@ -36969,14 +36911,14 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Not payroll-ready, to list only those people. Press it again for everyone.",
-                "vi": "Chưa sẵn sàng tính lương, để chỉ liệt kê những người đó. Bấm lại để xem mọi người."
+                "en": "Choose the same figure again when you want to clear that selection.",
+                "vi": "Khi muốn bỏ lựa chọn này, bạn bấm lại vào cùng con số."
               },
               "screen": "employees",
               "tip": "",
               "title": {
-                "en": "Press Not payroll-ready",
-                "vi": "Bấm Chưa sẵn sàng tính lương"
+                "en": "Find the employees whose records need checking",
+                "vi": "Tìm những nhân viên cần kiểm tra hồ sơ"
               },
               "uses": [
                 {
@@ -36992,24 +36934,28 @@
             },
             {
               "affects": {
-                "en": "Đức has no bank details, so the pay run computes his payslip and cannot pay him.",
-                "vi": "Đức chưa có thông tin ngân hàng, nên đợt lương vẫn tính phiếu lương của anh nhưng không chi được tiền."
+                "en": "Investigate the item named on the row. To confirm whether a payment went through, check the payment record for the pay run.",
+                "vi": "Bạn kiểm tra thông tin được nêu trên dòng đó. Muốn xác nhận tiền đã chuyển hay chưa, hãy xem bản ghi thanh toán của đợt lương."
               },
               "anchor": "pe-roster",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Đức has a running contract but his row warns that bank details are missing. Lan checks how to add the correct bank account before preparing a transfer.",
+                "vi": "Đức có hợp đồng đang hiệu lực nhưng dòng của anh báo thiếu thông tin ngân hàng. Lan kiểm tra cách bổ sung đúng tài khoản trước khi chuẩn bị chuyển tiền."
+              },
               "kicker": {
-                "en": "One row each",
-                "vi": "Mỗi người một dòng"
+                "en": "Read one employee’s warning",
+                "vi": "Đọc cảnh báo của từng nhân viên"
               },
               "lines": [],
               "look": {
-                "en": "The tick or the warning at the end of each row. Hover the warning and it names what is missing.",
-                "vi": "Dấu tích hoặc dấu cảnh báo ở cuối mỗi dòng. Rê chuột lên dấu cảnh báo, nó ghi rõ thiếu gì."
+                "en": "Find the readiness mark on the employee’s row. Point to the warning to read what the screen found missing.",
+                "vi": "Bạn tìm dấu hiệu sẵn sàng trên dòng nhân viên. Đưa con trỏ đến cảnh báo để xem màn hình phát hiện thiếu thông tin nào."
               },
               "means": {
-                "en": "A row is ready only with a running contract and bank details.",
-                "vi": "Một dòng chỉ sẵn sàng khi có hợp đồng đang hiệu lực và thông tin ngân hàng."
+                "en": "The row checks for a running contract and a bank account number. This is a check on the employee record before payroll.",
+                "vi": "Dòng này kiểm tra xem nhân viên có hợp đồng đang hiệu lực và số tài khoản ngân hàng hay chưa. Đây là bước kiểm tra hồ sơ trước khi tính lương."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -37018,8 +36964,8 @@
               "screen": "employees",
               "tip": "",
               "title": {
-                "en": "The tick means two things",
-                "vi": "Dấu tích nghĩa là hai điều"
+                "en": "Check why the row shows a warning",
+                "vi": "Xem vì sao dòng nhân viên có cảnh báo"
               },
               "visual": "none"
             },
@@ -37037,13 +36983,13 @@
               },
               "field": "employees.contract_button",
               "kicker": {
-                "en": "The door",
-                "vi": "Lối vào"
+                "en": "Open the contract",
+                "vi": "Mở hợp đồng"
               },
               "lines": [],
               "look": {
-                "en": "The Contract button at the end of a row.",
-                "vi": "Nút Hợp đồng ở cuối một dòng."
+                "en": "If Contract appears on the employee’s row, use it to open the associated contract and read the name and dates in the panel.",
+                "vi": "Nếu có nút Hợp đồng trên dòng nhân viên, bạn dùng nút này để mở hợp đồng liên quan rồi xem tên và ngày trong khung."
               },
               "means": {
                 "en": "A button beside a person's name. Press it to see that person's contract.",
@@ -37054,77 +37000,78 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Contract, to open that person's contract without leaving the list.",
-                "vi": "Hợp đồng, để mở hợp đồng của người đó mà không rời danh sách."
+                "en": "Choose Contract on the row for the person you are checking.",
+                "vi": "Bạn chọn Hợp đồng trên dòng của đúng người cần kiểm tra."
               },
               "screen": "employees",
-              "tip": {
-                "en": "The Contracts button at the top opens every contract on its own board.",
-                "vi": "Nút Hợp đồng ở trên cùng mở mọi hợp đồng trên một bảng riêng."
-              },
+              "tip": "",
               "title": {
-                "en": "Contract, on the row",
-                "vi": "Hợp đồng, ngay trên dòng"
+                "en": "Use Contract beside the employee’s name",
+                "vi": "Dùng nút Hợp đồng cạnh tên nhân viên"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Switching a tab only changes what you read. Nothing is saved.",
-                "vi": "Chuyển tab chỉ đổi thứ bạn đang đọc. Không có gì được lưu."
+                "en": "Moving between the tabs lets you read another part of the same record.",
+                "vi": "Khi đổi thẻ, bạn xem được phần khác của cùng hồ sơ hợp đồng."
               },
               "anchor": "cd-tabs",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai asks when an allowance changed. Lan checks Mai’s name and contract, then opens History to look for the change.",
+                "vi": "Mai hỏi khoản phụ cấp thay đổi từ khi nào. Lan kiểm tra tên Mai và đúng hợp đồng rồi mở Lịch sử để tìm mục thay đổi."
+              },
               "kicker": {
-                "en": "The drawer",
-                "vi": "Ngăn hợp đồng"
+                "en": "Choose a contract tab",
+                "vi": "Chọn đúng thẻ cần xem"
               },
               "lines": [],
               "look": {
-                "en": "The three tabs under the header: Terms, Components and History.",
-                "vi": "Ba tab dưới phần đầu: Điều khoản, Thành phần và Lịch sử."
+                "en": "Open the contract panel. Find Terms for its agreement, Components for individual pay items and History for recorded changes.",
+                "vi": "Bạn mở khung hợp đồng. Chọn Điều khoản để xem thỏa thuận, Thành phần để xem từng khoản lương và Lịch sử để xem thay đổi đã ghi."
               },
               "means": {
-                "en": "The header says when the contract ends and its state. The tabs hold the rest.",
-                "vi": "Phần đầu cho biết khi nào hợp đồng kết thúc và trạng thái của nó. Các tab chứa phần còn lại."
+                "en": "All three tabs describe the contract you opened, so start with the contract name and the employee’s name in the header.",
+                "vi": "Cả ba thẻ đều nói về hợp đồng đang mở, vì vậy bạn xem tên hợp đồng và tên nhân viên ở đầu khung trước."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Terms, Components or History.",
-                "vi": "Điều khoản, Thành phần hoặc Lịch sử."
-              },
               "screen": "employees",
               "tip": "",
               "title": {
-                "en": "Terms, Components, History",
-                "vi": "Ba tab: Điều khoản, Thành phần, Lịch sử"
+                "en": "Use Terms, Components or History to answer different questions",
+                "vi": "Dùng Điều khoản, Thành phần hoặc Lịch sử tùy điều cần kiểm tra"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "The Monthly wage here is what the next pay run reads. Use Change pay to compare a raise and choose when it starts.",
-                "vi": "Lương hàng tháng ở đây là con số đợt lương kế tiếp sẽ đọc. Dùng Thay đổi lương để so sánh mức tăng và chọn ngày áp dụng."
+                "en": "When someone asks what was paid for part of a month, check which contract covered those dates and open the payslip for that period.",
+                "vi": "Khi có câu hỏi về tiền lương của một phần tháng, bạn kiểm tra hợp đồng áp dụng cho các ngày đó rồi mở phiếu lương của kỳ tương ứng."
               },
               "anchor": "rep-cd-terms",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Mai’s contract ends on 15 June. Lan checks for a renewal from 16 June before explaining the figures on the June payslip.",
+                "vi": "Hợp đồng của Mai hết hạn ngày 15 tháng 6. Lan kiểm tra xem có hợp đồng gia hạn từ ngày 16 tháng 6 hay không rồi mới giải thích số liệu trên phiếu lương tháng 6."
+              },
               "kicker": {
                 "en": "Terms",
                 "vi": "Điều khoản"
               },
               "lines": [],
               "look": {
-                "en": "The Terms tab: Monthly wage, Salary structure and the dates. A pencil marks what you may change.",
-                "vi": "Tab Điều khoản: Lương hàng tháng, Cấu trúc lương và ngày tháng. Biểu tượng bút chì đánh dấu chỗ bạn được sửa."
+                "en": "On Terms, read the dates and, if your access allows it, the wage recorded on the contract.",
+                "vi": "Trong Điều khoản, bạn xem các ngày trên hợp đồng. Nếu có quyền xem lương, hãy đọc cả mức lương đã ghi."
               },
               "means": {
-                "en": "Salary structure left empty means a pay scheme pays this person.",
-                "vi": "Cấu trúc lương để trống nghĩa là một chương trình lương trả cho người này."
+                "en": "A wage on the contract is an agreed amount. A payslip shows the calculation for a particular pay period.",
+                "vi": "Lương trên hợp đồng là mức đã thỏa thuận. Phiếu lương cho biết kết quả tính cho một kỳ lương cụ thể."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -37133,31 +37080,35 @@
               "screen": "employees",
               "tip": "",
               "title": {
-                "en": "The money and the dates",
-                "vi": "Tiền và ngày tháng"
+                "en": "Read the contract dates and wage together",
+                "vi": "Xem cả ngày hợp đồng lẫn mức lương"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "An amount fed each month can rightly read 0 here. The pay data file fills it on the run.",
-                "vi": "Một khoản được cấp mỗi tháng có thể hiện 0 ở đây là đúng. Tệp dữ liệu lương sẽ điền nó khi chạy lương."
+                "en": "Check the source before asking someone to change an amount. The contract and the pay run can supply different information.",
+                "vi": "Bạn kiểm tra nguồn trước khi đề nghị sửa một số tiền. Hợp đồng và đợt lương có thể cung cấp những thông tin khác nhau."
               },
               "anchor": "rep-cd-comps",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan wants to check a meal allowance for Mai. She reads its entry on the contract, then compares it with the allowance on the payslip in question.",
+                "vi": "Lan muốn kiểm tra phụ cấp ăn trưa của Mai. Cô đọc mục phụ cấp trên hợp đồng rồi đối chiếu với khoản ghi trên phiếu lương cần kiểm tra."
+              },
               "kicker": {
                 "en": "Components",
                 "vi": "Thành phần"
               },
               "lines": [],
               "look": {
-                "en": "Paid by, above the components, and the chip under each amount.",
-                "vi": "Trả lương theo, phía trên các thành phần, và nhãn dưới mỗi khoản."
+                "en": "Open Components, find the pay item you need and read its value and source together.",
+                "vi": "Bạn mở Thành phần, tìm khoản lương cần xem rồi đọc cả giá trị lẫn nguồn của khoản đó."
               },
               "means": {
-                "en": "Paid by names the person's own pay scheme. Change pay scheme changes it from a date; a change during a month starts with the next pay run. Each chip says Held on this contract, From a pay data file, or worked out by a formula.",
-                "vi": "Trả lương theo ghi chương trình lương riêng của người này. Đổi chương trình lương sẽ đổi nó từ một ngày; thay đổi giữa tháng bắt đầu từ kỳ lương sau. Mỗi nhãn ghi Lưu trên hợp đồng này, Từ tệp dữ liệu lương, hoặc do công thức tính ra."
+                "en": "A value can be held on this contract. The panel can also show an item expected by the pay rules when it has no saved contract value yet.",
+                "vi": "Giá trị có thể đã được lưu trên hợp đồng này. Khung cũng có thể hiển thị khoản mà quy tắc lương yêu cầu dù hợp đồng chưa lưu giá trị cho khoản đó."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -37166,31 +37117,35 @@
               "screen": "employees",
               "tip": "",
               "title": {
-                "en": "Every amount says where it comes from",
-                "vi": "Mỗi khoản đều ghi nó đến từ đâu"
+                "en": "Find where a pay item’s value comes from",
+                "vi": "Tìm nguồn giá trị của từng khoản lương"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Mai's wage went from 11,000,000 ₫ to 12,000,000 ₫ in January. This is where you prove it.",
-                "vi": "Lương của Mai từ 11.000.000 ₫ lên 12.000.000 ₫ vào tháng 1. Đây là nơi bạn chứng minh điều đó."
+                "en": "Read the date on the change before comparing it with a payslip. A history entry alone cannot establish what reached the employee’s bank.",
+                "vi": "Bạn đọc ngày thay đổi trước khi đối chiếu với phiếu lương. Chỉ riêng một mục lịch sử chưa xác nhận được số tiền đã vào tài khoản nhân viên."
               },
               "anchor": "rep-cd-history",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan finds an allowance change recorded in July. She opens the July payslip separately to check how much allowance was included.",
+                "vi": "Lan tìm được thay đổi phụ cấp ghi trong tháng 7. Cô mở riêng phiếu lương tháng 7 để kiểm tra số tiền phụ cấp đã được tính."
+              },
               "kicker": {
                 "en": "History",
                 "vi": "Lịch sử"
               },
               "lines": [],
               "look": {
-                "en": "The History tab: one line per change.",
-                "vi": "Tab Lịch sử: mỗi thay đổi một dòng."
+                "en": "Find History in the contract panel and look for the pay item or contract detail you want to trace.",
+                "vi": "Trong khung hợp đồng, bạn mở Lịch sử rồi tìm khoản lương hoặc thông tin hợp đồng cần xem lại."
               },
               "means": {
-                "en": "Each line says what changed, from what to what, when, and where it came from.",
-                "vi": "Mỗi dòng cho biết cái gì thay đổi, từ bao nhiêu thành bao nhiêu, khi nào, và đến từ đâu."
+                "en": "The panel brings available entries together and puts the latest ones first. It displays up to 120 entries.",
+                "vi": "Khung tập hợp các mục có sẵn rồi xếp mục mới nhất lên đầu. Khung hiển thị tối đa 120 mục."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -37199,45 +37154,45 @@
               "screen": "employees",
               "tip": "",
               "title": {
-                "en": "Every change, from and to",
-                "vi": "Mọi thay đổi, từ đâu tới đâu"
+                "en": "Check when a change was recorded",
+                "vi": "Kiểm tra thời điểm ghi nhận thay đổi"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Saving writes onto the contract the next pay run reads. A change that needs approval says Sent for approval instead.",
-                "vi": "Lưu sẽ ghi vào hợp đồng mà đợt lương kế tiếp đọc. Thay đổi nào cần phê duyệt sẽ báo Đã gửi phê duyệt."
+                "en": "Check whether the amount was saved, sent for approval or refused before telling the employee it has taken effect.",
+                "vi": "Trước khi báo cho nhân viên rằng mức mới đã có hiệu lực, bạn kiểm tra xem thay đổi đã được lưu, gửi đi duyệt hay bị từ chối."
               },
               "anchor": "cd-save",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan proposes a new allowance and the screen says it was sent for approval. She tells Mai the proposal is waiting for a decision and checks it again after approval.",
+                "vi": "Lan đề nghị mức phụ cấp mới và màn hình báo đã gửi đi duyệt. Cô cho Mai biết đề nghị đang chờ quyết định rồi kiểm tra lại sau khi được duyệt."
+              },
               "kicker": {
-                "en": "Saving",
-                "vi": "Lưu"
+                "en": "Check the result",
+                "vi": "Kiểm tra kết quả"
               },
               "lines": [],
               "look": {
-                "en": "The bar that slides up once you change something: Discard and Save 1 change.",
-                "vi": "Thanh trượt lên khi bạn thay đổi gì đó: Bỏ thay đổi và Lưu 1 thay đổi."
+                "en": "When you have permission to edit a contract, review your changes before choosing Save. Read the response on the screen.",
+                "vi": "Khi có quyền sửa hợp đồng, bạn rà lại những gì đã đổi trước khi chọn Lưu. Sau đó hãy đọc phản hồi trên màn hình."
               },
               "means": {
-                "en": "Your changes wait on screen until you save or discard them.",
-                "vi": "Các thay đổi của bạn chờ trên màn hình cho tới khi bạn lưu hoặc bỏ chúng."
+                "en": "The system checks the changes. Pay changes can go for approval when a route is in place. A change waiting for approval still needs a decision.",
+                "vi": "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Save 1 change, once the value is right.",
-                "vi": "Lưu 1 thay đổi, khi giá trị đã đúng."
-              },
               "screen": "employees",
               "tip": "",
               "title": {
-                "en": "Nothing is saved until Save",
-                "vi": "Chưa bấm Lưu thì chưa lưu gì"
+                "en": "Read what happened after Save",
+                "vi": "Đọc kết quả sau khi bấm Lưu"
               },
               "visual": "none"
             }
@@ -45407,5 +45362,5 @@
       }
     }
   ],
-  "version": "d11aedbc58b0"
+  "version": "ab80efcecee1"
 }
