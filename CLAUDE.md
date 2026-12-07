@@ -2,7 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 🚨 Deploy contract — ONE addons directory
+## Testing and live releases
+
+@AGENTS.md
+
+Follow the shared “Sydney release hours and clone testing” instructions before any test, deployment or service restart. The production checklist below is for a live release within the Sydney window. Use the isolated clone service for testing, including changes intended for just one database.
+
+## 🚨 Live deploy contract — ONE production addons directory
 
 **Every module deploys to `/odoo/odoo-server/addons` on the live server. Every
 module, custom ones included. There is no second addons directory.**
@@ -46,7 +52,7 @@ a fresh dump only for a truly dangerous change and only of the one DB changing
    `git -C /odoo/odoo-server ls-files addons | cut -d/ -f2 | sort -u` — that is
    the standard set; everything else is ours.
 5. **Check every active database**, not just one: `payobook`, `payobook_template`,
-   `p0clone`, `rize` — these four and no others. Upgrade modules where already
+   `p0clone`, `rize`, `sudima` — these five. Upgrade modules where already
    installed. **Never deploy to `abm` / abm.payobook.com (owner rule, 2026-10-22):
    it is archived and its database is gone from the server.** Do not restore,
    recreate or upgrade it unless the owner explicitly asks. Preserve

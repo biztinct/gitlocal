@@ -28,6 +28,7 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 
 - Deploy to the shared live service only between 1:00 am and 1:00 pm Australia/Sydney. Allow enough time for the entire release and recovery before 1:00 pm. If it cannot fit, defer it to the next window. If a release encounters a problem, restore service promptly.
 - Run functional tests, upgrades for testing, browser walkthroughs and test service starts, stops and restarts on the same server using a separately named clone application service bound to a private port. Pin it to the test database, use its own writable module files and data directory, disable scheduled jobs, and limit resource use. Start, restart and stop only that named test service. Leave the shared application and PostgreSQL services running. Use the clone-only procedure for testing. The normal release command writes to shared application files even when given a single database.
+- Keep clone email, external integrations and scheduled jobs disabled. Use private clone storage for uploads and test data. A test account with broad server access can still reach live data, so verify the database target before each upgrade.
 - This applies to all release routes and all changes to the shared service, including when only a clone database is selected.
 
 ## Active server scope and retention
