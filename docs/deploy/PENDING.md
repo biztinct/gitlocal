@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Settings in place, part 3a: the settings list shrinks to icons while a big screen is open; pay scales, journeys, report definitions, hiring set-up and countries, access and navigation, and vendors shown inside the Settings page | In preparation: building and local checks; then the server test copy | settingsflow branch | pb_settings, pb_guided_studio and the screens' own modules; all five databases | 8 December 2026, 4:20 am (Opus SETTINGSFLOW P8a) |
 
 ## Released
 
