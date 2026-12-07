@@ -34,10 +34,8 @@ MANIFESTS = {
         'model': 'hr.formula.rule',
         'templates': [_TR, _TR_JS],
         'purpose': {
-            'en': "Tell the pay scheme what each component is, so every pay run, "
-                  "payslip and report counts it the right way.",
-            'vi': "Cho chương trình lương biết mỗi thành phần là gì, để mọi đợt "
-                  "lương, phiếu lương và báo cáo đều tính nó đúng cách.",
+            'en': 'Use this board to tell the set of pay rules how each pay item should be counted. For example, it shows whether a meal allowance adds to take-home pay and whether another total already includes it.',
+            'vi': 'Trên bảng này, bạn cho biết bộ quy tắc lương cần tính từng khoản như thế nào. Ví dụ, bạn xem phụ cấp ăn trưa có cộng vào tiền thực nhận hay đã nằm trong một số tổng khác chưa.',
         },
         'path': {'tag': 'pb_mapping_studio', 'lens': 'treatment'},
         # LEARNREV P4 — the "Fix figures that do not add up" walkthrough's Try
@@ -819,10 +817,8 @@ MANIFESTS['mapping'] = {
     'model': 'hr.formula.rule',
     'templates': [_DESK, _DESK_JS],
     'purpose': {
-        'en': "Connect each input component to where its value comes from, and "
-              "decide how payroll keeps and reads it.",
-        'vi': "Nối mỗi thành phần đầu vào với nơi giá trị của nó đến từ, và quyết "
-              "định bảng lương lưu và đọc giá trị đó thế nào.",
+        'en': 'Choose where each pay item gets its value. For example, if hours can come from both a file and a connected time clock, the order here determines which source payroll tries first.',
+        'vi': 'Bạn chọn nơi lấy giá trị cho từng khoản. Ví dụ, nếu cả tệp và máy chấm công kết nối đều có số giờ, thứ tự ở đây quyết định nguồn nào được hỏi trước.',
     },
     'path': {'tag': 'pb_mapping_studio', 'lens': 'desk'},
     'before': [
@@ -1186,10 +1182,8 @@ MANIFESTS['formula'] = {
     'model': 'hr.formula.rule',
     'templates': [_SX, _ST, _SX_JS, _GRID],
     'purpose': {
-        'en': "Read and change one pay scheme's rulebook: every payslip line is a "
-              "named component with a formula you can read.",
-        'vi': "Đọc và thay đổi bộ quy tắc của một chương trình lương: mỗi dòng "
-              "phiếu lương là một thành phần có tên, kèm công thức bạn đọc được.",
+        'en': 'Open the set of pay rules for the group you want to check. You can see where a pay item gets its value, read its formula if it has one, and check the result for a sample employee.',
+        'vi': 'Bạn mở bộ quy tắc lương của nhóm cần kiểm tra. Tại đây, bạn xem từng khoản lấy giá trị ở đâu, đọc công thức nếu có và kiểm tra kết quả bằng số liệu của nhân viên mẫu.',
     },
     'path': {'tag': 'pb_settings_hub', 'lens': 'formula'},
     'after': [
