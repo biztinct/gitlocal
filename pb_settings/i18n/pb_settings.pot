@@ -5382,3 +5382,720 @@ msgstr ""
 #: code:addons/pb_settings/static/src/js/settings_inplace.js:0
 msgid "People can be given their goal sheets for it. One goal year is open at a time."
 msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Send the training pack by email"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "How often"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Weekly"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Monthly"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "For the week or the month that has just ended."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Who gets it"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Remind people about their courses"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Tell the manager after"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "days"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days late before their manager hears."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Tell the HR lead after"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days late before the HR lead hears."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Remind people before a certificate runs out"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Renewal window"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Most required courses in one morning"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ask people how a course was"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ask the manager whether it made a difference"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ask the manager after"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days after somebody finishes a course."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Put day-one courses on new joiners by themselves"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Type a time like 22:00."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In progress"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Finished"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Finished, time ran out"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Refused"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Link sent, not used"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Why it matters and what good looks like"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Key results, one per line"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Notes for the HR team"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Band"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "For example \"Under 15\""
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "From age"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Under age"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Hours a day"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Hours a week"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No overtime"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No night work"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No age bands for this company. Add them under More options."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Template"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Subject line"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "When to use it"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a template, for example \"Public holiday notice\""
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added. Open it to write the message."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No templates yet. Add the first one below."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open the message"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What it says, and its poster"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Checklist"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Steps"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a checklist, for example \"Joining in Hanoi\""
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added for joiners. Open it to add its steps."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No checklists yet. Add the first one below."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open the steps"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Each step, who does it and when"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "The goal, as it will be written"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Departments"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a template, for example \"Grow a region\""
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added, switched off. Open it to write why it matters, then switch it on."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No goal templates yet. Add the first one below."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open the details"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Why it matters, and its key results"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Email addresses, separated by commas. At most %s."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Google Calendar"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Microsoft 365"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Application setup needed"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Synchronisation paused"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ready for people to connect"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Now paste the matching client secret. Both are saved together."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "From the provider's developer console."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "This cannot be empty."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What's new"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Plan & usage"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Support access"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "When"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Who"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What happened"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Screens opened"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Every time they do, it is listed below: who, why and which screens."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Payobook support cannot open your data, even if you ask. Nobody at Payobook can switch this back on."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Switch support access off?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Payobook support can no longer open your data. A session running now ends at once."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s cannot be empty."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Take %s off this template?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Announcements already sent keep it. The file is not deleted."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Take it off"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Step"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Who does it"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days after"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Escalate after"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Blocks final pay"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Step added at the end. Journeys started from now on have it."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a step, for example \"Laptop ready\""
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No steps yet. Add the first one below."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Claims may go over the yearly limit"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Off: a claim over what is left of a limit is refused. On: it is sent, and its approvers see it is over."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Application client ID"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Application client secret"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Paste the secret from the provider"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Synchronisation is paused"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "People keep their connection. Nothing is copied while it is paused."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Payobook support may open your data when you ask"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Every time we have been in"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Payobook support has never opened your company's data."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Night starts at"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Young workers may not work from this time…"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Night ends at"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "…until this time."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Only the head of training can change these. You can read them."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Saving these connects nobody. Each person signs in to their own account from Calendar › Connect."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Newest first. Nobody, including Payobook, can remove a line from this list."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "There are no young worker rules for this company yet. They can be added under More options."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Age bands"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "What it says"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Poster"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "No poster. A picture or a PDF can go out with it."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a poster"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "More options: emails, letters and questions"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "About"
+msgstr ""
+
+#. module: pb_settings
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Expense claims are not installed here."
+msgstr ""
+
+#. module: pb_settings
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This field does not belong to how claims are paid."
+msgstr ""
+
+#. module: pb_settings
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose how approved claims are paid."
+msgstr ""

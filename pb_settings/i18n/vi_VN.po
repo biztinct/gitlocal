@@ -4684,3 +4684,720 @@ msgstr "Phiếu mục tiêu của không ai thay đổi."
 #: code:addons/pb_settings/static/src/js/settings_inplace.js:0
 msgid "Move back"
 msgstr "Đưa về"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Send the training pack by email"
+msgstr "Gửi báo cáo đào tạo qua email"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "How often"
+msgstr "Tần suất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Weekly"
+msgstr "Hằng tuần"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Monthly"
+msgstr "Hàng tháng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "For the week or the month that has just ended."
+msgstr "Cho tuần hoặc tháng vừa kết thúc."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Who gets it"
+msgstr "Ai nhận"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Remind people about their courses"
+msgstr "Nhắc mọi người về khóa học của họ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Tell the manager after"
+msgstr "Báo quản lý sau"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days late before their manager hears."
+msgstr "Số ngày trễ trước khi quản lý của họ được báo."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Tell the HR lead after"
+msgstr "Báo trưởng nhân sự sau"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days late before the HR lead hears."
+msgstr "Số ngày trễ trước khi trưởng nhân sự được báo."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Remind people before a certificate runs out"
+msgstr "Nhắc mọi người trước khi chứng chỉ hết hạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Renewal window"
+msgstr "Khoảng gia hạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Most required courses in one morning"
+msgstr "Số khóa bắt buộc tối đa trong một buổi sáng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ask people how a course was"
+msgstr "Hỏi mọi người khóa học thế nào"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ask the manager whether it made a difference"
+msgstr "Hỏi quản lý khóa học có tạo ra khác biệt không"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ask the manager after"
+msgstr "Hỏi quản lý sau"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days after somebody finishes a course."
+msgstr "Số ngày sau khi một người hoàn thành khóa học."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Put day-one courses on new joiners by themselves"
+msgstr "Tự giao khóa học ngày đầu cho người mới"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Type a time like 22:00."
+msgstr "Nhập giờ theo dạng 22:00."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In progress"
+msgstr "Đang tiến hành"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Finished"
+msgstr "Đã hoàn tất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Finished, time ran out"
+msgstr "Đã hoàn tất, hết thời gian"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Refused"
+msgstr "Đã từ chối"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Link sent, not used"
+msgstr "Đã gửi liên kết, chưa dùng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Why it matters and what good looks like"
+msgstr "Vì sao quan trọng và thế nào là tốt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Key results, one per line"
+msgstr "Kết quả then chốt, mỗi dòng một kết quả"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Notes for the HR team"
+msgstr "Ghi chú cho nhóm nhân sự"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Band"
+msgstr "Nhóm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "For example \"Under 15\""
+msgstr "Ví dụ \"Dưới 15 tuổi\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "From age"
+msgstr "Từ tuổi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Under age"
+msgstr "Dưới tuổi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Hours a day"
+msgstr "Giờ mỗi ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Hours a week"
+msgstr "Giờ mỗi tuần"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No overtime"
+msgstr "Không làm thêm giờ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No night work"
+msgstr "Không làm đêm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No age bands for this company. Add them under More options."
+msgstr "Công ty này chưa có nhóm tuổi. Thêm trong Tùy chọn khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Template"
+msgstr "Mẫu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Subject line"
+msgstr "Tiêu đề email"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "When to use it"
+msgstr "Khi nào dùng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a template, for example \"Public holiday notice\""
+msgstr "Thêm mẫu, ví dụ \"Thông báo nghỉ lễ\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added. Open it to write the message."
+msgstr "Đã thêm. Mở ra để viết nội dung."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No templates yet. Add the first one below."
+msgstr "Chưa có mẫu nào. Thêm mẫu đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open the message"
+msgstr "Mở nội dung"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What it says, and its poster"
+msgstr "Nội dung và áp phích"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Checklist"
+msgstr "Danh sách việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Steps"
+msgstr "Các bước"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a checklist, for example \"Joining in Hanoi\""
+msgstr "Thêm danh sách việc, ví dụ \"Nhận việc tại Hà Nội\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added for joiners. Open it to add its steps."
+msgstr "Đã thêm cho người mới. Mở ra để thêm các bước."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No checklists yet. Add the first one below."
+msgstr "Chưa có danh sách việc nào. Thêm danh sách đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open the steps"
+msgstr "Mở các bước"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Each step, who does it and when"
+msgstr "Từng bước, ai làm và khi nào"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "The goal, as it will be written"
+msgstr "Mục tiêu, đúng như sẽ được viết"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Departments"
+msgstr "Phòng ban"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a template, for example \"Grow a region\""
+msgstr "Thêm mẫu, ví dụ \"Phát triển một khu vực\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added, switched off. Open it to write why it matters, then switch it on."
+msgstr "Đã thêm, đang tắt. Mở ra để viết vì sao quan trọng, rồi bật lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No goal templates yet. Add the first one below."
+msgstr "Chưa có mẫu mục tiêu nào. Thêm mẫu đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Open the details"
+msgstr "Mở chi tiết"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Why it matters, and its key results"
+msgstr "Vì sao quan trọng và các kết quả then chốt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Email addresses, separated by commas. At most %s."
+msgstr "Các địa chỉ email, cách nhau bằng dấu phẩy. Tối đa %s."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Google Calendar"
+msgstr "Google Calendar"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Microsoft 365"
+msgstr "Microsoft 365"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Application setup needed"
+msgstr "Cần thiết lập ứng dụng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Synchronisation paused"
+msgstr "Đã tạm dừng đồng bộ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Ready for people to connect"
+msgstr "Sẵn sàng để mọi người kết nối"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Now paste the matching client secret. Both are saved together."
+msgstr "Giờ dán khóa bí mật tương ứng. Cả hai được lưu cùng lúc."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "From the provider's developer console."
+msgstr "Lấy từ trang dành cho nhà phát triển của nhà cung cấp."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "This cannot be empty."
+msgstr "Không được để trống."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What's new"
+msgstr "Có gì mới"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Plan & usage"
+msgstr "Gói và mức sử dụng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Support access"
+msgstr "Quyền truy cập hỗ trợ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "When"
+msgstr "Khi nào"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Who"
+msgstr "Ai"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "What happened"
+msgstr "Sự việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Screens opened"
+msgstr "Màn hình đã mở"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Every time they do, it is listed below: who, why and which screens."
+msgstr "Mỗi lần họ mở, đều được ghi bên dưới: ai, vì sao và những màn hình nào."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Payobook support cannot open your data, even if you ask. Nobody at Payobook can switch this back on."
+msgstr "Bộ phận hỗ trợ Payobook không thể mở dữ liệu của bạn, kể cả khi bạn yêu cầu. Không ai ở Payobook bật lại được."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Switch support access off?"
+msgstr "Tắt quyền truy cập hỗ trợ?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Payobook support can no longer open your data. A session running now ends at once."
+msgstr "Bộ phận hỗ trợ Payobook sẽ không mở được dữ liệu của bạn nữa. Phiên đang chạy sẽ kết thúc ngay."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s cannot be empty."
+msgstr "%s không được để trống."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Take %s off this template?"
+msgstr "Bỏ %s khỏi mẫu này?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Announcements already sent keep it. The file is not deleted."
+msgstr "Các thông báo đã gửi vẫn giữ tệp này. Tệp không bị xóa."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Take it off"
+msgstr "Bỏ ra"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Step"
+msgstr "Bước"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Who does it"
+msgstr "Ai làm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days after"
+msgstr "Sau số ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Escalate after"
+msgstr "Báo cấp trên sau"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Blocks final pay"
+msgstr "Chặn quyết toán cuối"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Step added at the end. Journeys started from now on have it."
+msgstr "Đã thêm bước vào cuối. Các hành trình bắt đầu từ giờ sẽ có bước này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a step, for example \"Laptop ready\""
+msgstr "Thêm bước, ví dụ \"Chuẩn bị máy tính\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No steps yet. Add the first one below."
+msgstr "Chưa có bước nào. Thêm bước đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Claims may go over the yearly limit"
+msgstr "Yêu cầu được phép vượt hạn mức năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Off: a claim over what is left of a limit is refused. On: it is sent, and its approvers see it is over."
+msgstr "Tắt: yêu cầu vượt phần hạn mức còn lại bị từ chối. Bật: yêu cầu được gửi và người duyệt thấy là đã vượt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Application client ID"
+msgstr "Mã ứng dụng (Client ID)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Application client secret"
+msgstr "Khóa bí mật ứng dụng (Client secret)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Paste the secret from the provider"
+msgstr "Dán khóa bí mật từ nhà cung cấp"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Synchronisation is paused"
+msgstr "Đang tạm dừng đồng bộ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "People keep their connection. Nothing is copied while it is paused."
+msgstr "Mọi người vẫn giữ kết nối. Khi tạm dừng, không có gì được sao chép."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Payobook support may open your data when you ask"
+msgstr "Bộ phận hỗ trợ Payobook được mở dữ liệu của bạn khi bạn yêu cầu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Every time we have been in"
+msgstr "Mọi lần chúng tôi đã truy cập"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Payobook support has never opened your company's data."
+msgstr "Bộ phận hỗ trợ Payobook chưa từng mở dữ liệu của công ty bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Night starts at"
+msgstr "Ban đêm bắt đầu lúc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Young workers may not work from this time…"
+msgstr "Lao động chưa thành niên không được làm việc từ giờ này…"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Night ends at"
+msgstr "Ban đêm kết thúc lúc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "…until this time."
+msgstr "…đến giờ này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Only the head of training can change these. You can read them."
+msgstr "Chỉ trưởng đào tạo mới thay đổi được các mục này. Bạn có thể xem."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Saving these connects nobody. Each person signs in to their own account from Calendar › Connect."
+msgstr "Lưu các mục này không kết nối ai cả. Mỗi người tự đăng nhập tài khoản của mình tại Lịch › Kết nối."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Newest first. Nobody, including Payobook, can remove a line from this list."
+msgstr "Mới nhất ở trên. Không ai, kể cả Payobook, xóa được dòng nào khỏi danh sách này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "There are no young worker rules for this company yet. They can be added under More options."
+msgstr "Công ty này chưa có quy định về lao động chưa thành niên. Có thể thêm trong Tùy chọn khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Age bands"
+msgstr "Nhóm tuổi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "What it says"
+msgstr "Nội dung"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Poster"
+msgstr "Áp phích"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "No poster. A picture or a PDF can go out with it."
+msgstr "Chưa có áp phích. Có thể gửi kèm một hình ảnh hoặc tệp PDF."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a poster"
+msgstr "Thêm áp phích"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "More options: emails, letters and questions"
+msgstr "Tùy chọn khác: email, thư và câu hỏi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "About"
+msgstr "Giới thiệu"
+
+#. module: pb_settings
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Expense claims are not installed here."
+msgstr "Yêu cầu hoàn chi chưa được cài đặt ở đây."
+
+#. module: pb_settings
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This field does not belong to how claims are paid."
+msgstr "Trường này không thuộc cách thanh toán yêu cầu hoàn chi."
+
+#. module: pb_settings
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose how approved claims are paid."
+msgstr "Chọn cách thanh toán các yêu cầu đã duyệt."

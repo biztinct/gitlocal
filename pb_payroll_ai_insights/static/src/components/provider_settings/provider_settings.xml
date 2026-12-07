@@ -2,6 +2,12 @@
 <templates xml:space="preserve">
     <t t-name="pb_payroll_ai_insights.ProviderSettings">
         <Dialog title="props.title" size="'md'" footer="false" bodyClass="'payai-provider-settings'">
+            <ProviderConnections purpose="props.purpose"/>
+        </Dialog>
+    </t>
+    <!-- SETTINGSFLOW P7b: the dialog's body, also shown in place on the Settings page -->
+    <t t-name="pb_payroll_ai_insights.ProviderConnections">
+        <div class="payai-provider-body">
             <p class="payai-provider-help">To pause external AI, disable every external connection in both AI Insights and Document OCR. Chat can use a document provider as a fallback.</p>
             <p t-if="state.loading" role="status">Loading connections…</p>
             <div t-elif="state.error" role="alert">
@@ -25,6 +31,6 @@
                 </div>
                 <div role="status" aria-live="polite"><span t-if="state.busy === row.id">Working…</span><span t-else="" t-esc="state.feedback[row.id]"/></div>
             </section>
-        </Dialog>
+        </div>
     </t>
 </templates>

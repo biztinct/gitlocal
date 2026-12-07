@@ -23,6 +23,9 @@
  *   onRemove(row) -> …, removeAsk(row) -> {title, line, ok}   (optional: archive, always asked first)
  *   onMore() -> Promise                             (optional: the next page; "Show more" while rows < total)
  *   confirm(spec) -> Promise<boolean>               (the shell's studio.confirm)
+ *   onOpen(row), openLabel, openRow                 (P7b, optional: a row opens a side panel — a trailing
+ *                                                    button on each row, and a click on the row's words;
+ *                                                    `openRow` = the key of the row whose panel is open)
  *
  * `readonly` draws every row as words (a reader without the right to change
  * them). The list scrolls sideways inside its card on a narrow screen, never
@@ -41,7 +44,8 @@ const WIDTH = { text: "minmax(140px,2fr)", select: "minmax(130px,1.2fr)", number
 export class GsListEditor extends Component {
     static template = "pb_guided_studio.ListEditor";
     static props = ["label","columns","rows","onSave","onAdd?","addLabel?","total?","onMore?","readonly?","empty?",
-        "onRemove?","removeAsk?","removeLabel?","confirm?","isOff?","rowKey?"];
+        "onRemove?","removeAsk?","removeLabel?","confirm?","isOff?","rowKey?",
+        "onOpen?","openLabel?","openRow?"];
     icon = gsIcon;
 
     setup() {
@@ -52,6 +56,7 @@ export class GsListEditor extends Component {
     get grid() {
         const widths = this.cols.map((c) => c.width || WIDTH[c.type] || WIDTH.text);
         if (this.props.onRemove && !this.props.readonly) widths.push("40px");
+        if (this.props.onOpen) widths.push("40px");
         return `--pbgs-lst-cols:${widths.join(" ")}`;
     }
     key(row) { return row[this.props.rowKey || "id"]; }
@@ -152,6 +157,14 @@ export class GsListEditor extends Component {
         if (!this.props.confirm || !(await this.props.confirm({ safe: "cancel", ...(spec || {}) }))) return;
         const answer = await this.props.onRemove(row);
         if (typeof answer === "string" && answer) this.state.errors[`${this.key(row)}:`] = answer;
+    }
+    // ---- P7b: a row that opens a side panel (GsRowPanel)
+    openTitle(row) { return `${this.props.openLabel || ""}: ${row[this.cols[0].key] || ""}`; }
+    isOpen(row) { return this.props.openRow !== undefined && this.props.openRow !== null && this.props.openRow === this.key(row); }
+    /** A click on the row's words (not on a box, a choice or a button) opens it too. */
+    rowClick(row, ev) {
+        if (!this.props.onOpen || ev.target.closest("input, select, textarea, button, a, label")) return;
+        this.props.onOpen(row);
     }
     removeTitle(row) { return this.props.removeLabel ? `${this.props.removeLabel}: ${row[this.cols[0].key] || ""}` : ""; }
 

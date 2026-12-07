@@ -1,5 +1,6 @@
 /** @odoo-module **/
-import { Component, useState } from "@odoo/owl";
+import { Component, onMounted, useRef, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { gsIcon } from "./icons";
 import { localization } from "@web/core/l10n/localization";
 
@@ -138,5 +139,28 @@ export class GsField extends Component {
             this.props.onCommit(data.slice(data.indexOf(",") + 1), file);
         };
         reader.readAsDataURL(file);
+    }
+}
+
+/** SETTINGSFLOW P7b — a side panel for ONE row of a list (the prototype's approval-matrix side panel): a title,
+ *  an optional line, the screen's content in the default slot, and — when `onSave` is given — Cancel / Save at the
+ *  foot (an optional `footer` slot sits beside them). The host wraps the list and the panel in
+ *  `<div class="pbgs-rp-wrap is-open">`: 340px beside the list on a wide screen, a drawer on a narrower one and a
+ *  full-width sheet under 700px (`wide`: 460px, for a list inside the panel). Escape or the cross closes it (`onClose`). New part: nothing else draws `.pbgs-rp`. */
+export class GsRowPanel extends Component {
+    static template = "pb_guided_studio.RowPanel";
+    static props = ["title","onClose","line?","eyebrow?","onSave?","saving?","canSave?","wide?","slots?"];
+    icon = gsIcon;
+    setup() {
+        this.head = useRef("head");
+        onMounted(() => this.head.el?.focus());
+    }
+    get closeLabel() { return _t("Close"); }
+    close() { if (!this.props.saving) this.props.onClose(); }
+    onKey(ev) {
+        if (ev.key === "Escape") {
+            ev.stopPropagation();
+            this.close();
+        }
     }
 }

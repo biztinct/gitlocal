@@ -11,3 +11,4 @@ from . import test_setup_progress
 from . import test_sf_r17
 from . import test_settings_inplace
 from . import test_settings_lists
+from . import test_settings_p7b

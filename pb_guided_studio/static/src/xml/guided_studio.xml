@@ -147,8 +147,9 @@
       <div class="pbgs-lst-h" role="row">
         <span t-foreach="cols" t-as="col" t-key="col.key" role="columnheader" t-esc="col.label"/>
         <span t-if="props.onRemove and !props.readonly" role="columnheader"><span class="pbgs-sr" t-esc="props.removeLabel"/></span>
+        <span t-if="props.onOpen" role="columnheader"><span class="pbgs-sr" t-esc="props.openLabel"/></span>
       </div>
-      <div t-foreach="props.rows" t-as="row" t-key="key(row)" t-attf-class="pbgs-lst-r {{off(row) ? 'is-off' : ''}}" role="row">
+      <div t-foreach="props.rows" t-as="row" t-key="key(row)" t-attf-class="pbgs-lst-r {{off(row) ? 'is-off' : ''}} {{props.onOpen ? 'pbgs-lst-r--opens' : ''}} {{isOpen(row) ? 'is-open' : ''}}" role="row" t-on-click="(ev) => this.rowClick(row, ev)">
         <div t-foreach="cols" t-as="col" t-key="col.key" t-attf-class="pbgs-lst-c pbgs-lst-c--{{col.type}} {{error(row, col) ? 'is-bad' : ''}}" role="cell" t-att-aria-busy="state.busy === cell(row, col) ? 'true' : 'false'">
           <span t-if="locked(row, col)" class="pbgs-lst-ro" t-esc="lockText(row, col) or text(row, col)"/>
           <input t-elif="col.type === 'text'" type="text" t-att-value="shown(row, col)" t-att-aria-label="cellLabel(row, col)" t-att-placeholder="col.placeholder or false"
@@ -172,6 +173,9 @@
         <div t-if="props.onRemove and !props.readonly" class="pbgs-lst-c" role="cell">
           <button type="button" class="pbgs-lst-x" t-att-aria-label="removeTitle(row)" t-att-title="removeTitle(row)" t-on-click="() => this.remove(row)" t-out="icon('archive',15)"/>
         </div>
+        <div t-if="props.onOpen" class="pbgs-lst-c" role="cell">
+          <button type="button" class="pbgs-lst-open" t-att-aria-label="openTitle(row)" t-att-title="openTitle(row)" t-att-aria-expanded="isOpen(row) ? 'true' : 'false'" t-on-click="() => props.onOpen(row)" t-out="icon('chevron',16)"/>
+        </div>
         <small t-if="rowError(row)" class="pbgs-lst-err pbgs-lst-rowerr" role="alert" t-esc="rowError(row)"/>
       </div>
       <p t-if="!props.rows.length" class="pbgs-lst-empty" t-esc="emptyWords"/>
@@ -184,4 +188,15 @@
     </div>
     <button t-if="more" type="button" class="pbgs-btn pbgs-btn--ghost pbgs-btn--sm pbgs-lst-more" t-att-disabled="state.more" t-on-click="() => this.showMore()" t-esc="moreLabel"/>
   </div></t>
+  <!-- SETTINGSFLOW P7b: a side panel for one row of a list (GsRowPanel, parts.js). New part. Wide screens: a 340px
+       column beside the list (the host wraps both in .pbgs-rp-wrap); narrower: a drawer; under 700px: a full-width sheet. -->
+  <t t-name="pb_guided_studio.RowPanel"><div class="pbgs-rp-scrim" t-on-click="() => this.close()"/><aside t-attf-class="pbgs-rp {{props.wide ? 'pbgs-rp--wide' : ''}}" role="dialog" t-att-aria-label="props.title" t-on-keydown="onKey">
+    <header class="pbgs-rp-h"><div class="pbgs-rp-t"><span t-if="props.eyebrow" class="pbgs-rp-eb" t-esc="props.eyebrow"/><h2 t-ref="head" tabindex="-1" t-esc="props.title"/><small t-if="props.line" t-esc="props.line"/></div>
+      <button type="button" class="pbgs-rp-x" t-att-aria-label="closeLabel" t-att-title="closeLabel" t-on-click="() => this.close()" t-out="icon('x',16)"/></header>
+    <div class="pbgs-rp-b"><t t-slot="default"/></div>
+    <footer t-if="props.onSave or props.slots and props.slots.footer" class="pbgs-rp-f"><t t-slot="footer"/><span class="pbgs-sp"/>
+      <t t-if="props.onSave"><button type="button" class="pbgs-btn pbgs-btn--ghost pbgs-btn--sm" t-att-disabled="props.saving" t-on-click="() => this.close()">Cancel</button>
+      <button type="button" class="pbgs-btn pbgs-btn--pri pbgs-btn--sm" t-att-disabled="props.saving or props.canSave === false" t-on-click="() => props.onSave()"><t t-out="icon(props.saving ? 'loader' : 'check',14)"/>Save</button></t>
+    </footer>
+  </aside></t>
 </templates>

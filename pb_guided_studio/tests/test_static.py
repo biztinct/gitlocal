@@ -266,3 +266,29 @@ class TestGuidedStudioStatic(TransactionCase):
         before = re.sub(r'<!--.*?-->', '', xml.split('<t t-name="pb_guided_studio.Field">')[0], flags=re.S)
         self.assertNotIn('pbgs-fld', before)
         self.assertNotIn('pbgs-lst', before)
+
+    def test_33_row_panel_is_additive(self):
+        """SETTINGSFLOW P7b: a list row may open a side panel (GsListEditor `onOpen`, `openLabel`, `openRow`) and the
+        panel itself is a new part (GsRowPanel): 340px beside the list, a drawer below 1240px, a full-width sheet
+        under 700px. Without `onOpen` the list draws exactly what it drew before."""
+        js = (ROOT / 'static/src/js/list_editor.js').read_text()
+        parts = (ROOT / 'static/src/js/parts.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        scss = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        props = re.search(r'static props = \[(.*?)\];', js, re.S)[1]
+        for prop in ('onOpen', 'openLabel', 'openRow'):
+            self.assertIn('"%s?"' % prop, props)
+        self.assertIn('if (this.props.onOpen) widths.push("40px");', js)
+        template = re.search(r'<t t-name="pb_guided_studio.ListEditor">(.*?)</div></t>', xml, re.S)[1]
+        self.assertIn('<div t-if="props.onOpen" class="pbgs-lst-c" role="cell">', template)
+        # a click on a box, a choice or a button is never taken for "open the row"
+        self.assertIn('ev.target.closest("input, select, textarea, button, a, label")', js)
+        self.assertIn('export class GsRowPanel extends Component', parts)
+        self.assertIn('<t t-name="pb_guided_studio.RowPanel">', xml)
+        panel = xml[xml.index('<t t-name="pb_guided_studio.RowPanel">'):]
+        self.assertIn('role="dialog"', panel)
+        self.assertIn('if (ev.key === "Escape")', parts)
+        self.assertIn('.pbgs-rp-wrap.is-open { display:grid; grid-template-columns:minmax(0,1fr) 340px;', scss)
+        self.assertIn('@media (max-width:699px)', scss)
+        before = re.sub(r'<!--.*?-->', '', xml.split('<t t-name="pb_guided_studio.RowPanel">')[0], flags=re.S)
+        self.assertNotIn('pbgs-rp', before)

@@ -20,6 +20,11 @@ halves). Two steps need a small server answer of their own, and they live here:
   * P7a: Companies — `company_list_save(company_id, changes)`: a company's name
     or country, under the reader's own rights (see the method for why a
     server half at all).
+  * P7b: How claims are paid — `claims_pay()` / `claims_pay_save(changes)`:
+    the current company's choice, read and saved THROUGH the existing pop-up's
+    transient (`pb.expense.pay.setup`, owned by pb_expense_payroll, probed at run
+    time), so its gate (`_pb_can_setup` + the reader's own companies, checked in
+    its `action_save`) is the gate here too.
 """
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -44,6 +49,9 @@ OT_MAX = {'daily_cap': 24.0, 'weekly_cap': 168.0, 'biweekly_cap': 336.0}
 
 #: SETTINGSFLOW P7a — what the Companies list may change on a company.
 COMPANY_LIST_FIELDS = ('name', 'country_id')
+
+#: SETTINGSFLOW P7b — what "How claims are paid" may change (fields of `pb.expense.pay.setup`).
+CLAIMS_PAY_FIELDS = ('paid_by', 'allow_over')
 
 
 class PbSettingsInPlace(models.AbstractModel):
@@ -220,3 +228,57 @@ class PbSettingsInPlace(models.AbstractModel):
         company.write(values)
         return {'id': company.id, 'name': company.name or '', 'country_id': company.country_id.id or 0,
                 'currency': company.currency_id.name or ''}
+
+    # ------------------------------------------------------------ P7b: Expenses › How claims are paid
+    def _claims_setup(self):
+        if 'pb.expense.pay.setup' not in self.env:
+            raise UserError(self.env._("Expense claims are not installed here."))
+        return self.env['pb.expense.pay.setup']
+
+    @api.model
+    def claims_pay(self):
+        """The current company's "How claims are paid", as the Settings step draws it.
+
+        `{company, can_write, paid_by, routes: [{value, label}], has_allow_over, allow_over,
+        changed_words, waiting_words}`. The values are the pop-up's own defaults (the
+        company's fields); `can_write` is the pop-up's own gate (`_pb_can_setup`).
+        """
+        Setup = self._claims_setup()
+        values = Setup.default_get(list(Setup._fields))
+        # the pop-up's own words ("Last changed by …", "2 approved claims … stay that way")
+        draft = Setup.new({'paid_by': values.get('paid_by') or 'finance'})
+        routes = Setup._fields['paid_by']._description_selection(self.env)
+        has_over = 'allow_over' in Setup._fields
+        return {
+            'company': self.env.company.name or '',
+            'can_write': bool(Setup._pb_can_setup()),
+            'paid_by': values.get('paid_by') or 'finance',
+            'routes': [{'value': value, 'label': label} for value, label in routes],
+            'has_allow_over': has_over,
+            'allow_over': bool(values.get('allow_over')) if has_over else False,
+            'changed_words': draft.changed_words or '',
+            'waiting_words': draft.waiting_words or '',
+        }
+
+    @api.model
+    def claims_pay_save(self, changes):
+        """Save the current company's choice through the pop-up's own `action_save`.
+
+        Only `paid_by` and `allow_over`; the other one keeps its current value. The
+        pop-up's gate refuses anybody who may not choose (an AccessError, in its own
+        words). Returns `claims_pay()` after the save.
+        """
+        Setup = self._claims_setup()
+        allowed = set(CLAIMS_PAY_FIELDS) if 'allow_over' in Setup._fields else {'paid_by'}
+        if not isinstance(changes, dict) or not changes or not set(changes) <= allowed:
+            raise ValidationError(self.env._("This field does not belong to how claims are paid."))
+        values = {key: value for key, value in Setup.default_get(list(Setup._fields)).items() if key in allowed}
+        if 'paid_by' in changes:
+            routes = dict(Setup._fields['paid_by']._description_selection(self.env))
+            if changes['paid_by'] not in routes:
+                raise ValidationError(self.env._("Choose how approved claims are paid."))
+            values['paid_by'] = changes['paid_by']
+        if 'allow_over' in changes:
+            values['allow_over'] = bool(changes['allow_over'])
+        Setup.create(values).action_save()
+        return self.claims_pay()

@@ -13,10 +13,14 @@ const purposes = [
       sub: _t("Manage the providers that read text from uploaded documents.") },
 ];
 
-class ProviderSettings extends Component {
-    static template = "pb_payroll_ai_insights.ProviderSettings";
-    static components = { Dialog };
-    static props = { purpose: String, title: String, close: Function };
+/**
+ * The connections of one purpose: enable / disable / test. SETTINGSFLOW P7b split it out of the dialog so the
+ * Settings page can show it in place (registered below as `pb_settings_embed` "payai_providers"); the dialog
+ * keeps drawing exactly the same body. Never reads a provider key into the browser (`settings_connections`).
+ */
+export class ProviderConnections extends Component {
+    static template = "pb_payroll_ai_insights.ProviderConnections";
+    static props = { purpose: String, "*": true };
 
     setup() {
         this.orm = useService("orm");
@@ -58,6 +62,12 @@ class ProviderSettings extends Component {
     }
 }
 
+class ProviderSettings extends Component {
+    static template = "pb_payroll_ai_insights.ProviderSettings";
+    static components = { Dialog, ProviderConnections };
+    static props = { purpose: String, title: String, close: Function };
+}
+
 for (const purpose of purposes) {
     registry.category("actions").add("payai_settings_" + purpose.id, (env) => {
         env.services.dialog.add(ProviderSettings, { purpose: purpose.id, title: String(purpose.label) });
@@ -70,3 +80,6 @@ registry.category("pb_settings_category").add("payai_providers", {
     groups: ["base.group_system", "pb_payroll_ai_insights.group_payai_admin"],
     cards: purposes.map(p => ({ ...p, tag: "payai_settings_" + p.id })),
 }, { sequence: 5 });
+
+// SETTINGSFLOW P7b: the Settings page shows the connections in place (no dialog), one block per purpose.
+registry.category("pb_settings_embed").add("payai_providers", { Component: ProviderConnections, purposes });

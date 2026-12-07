@@ -129,6 +129,8 @@ async function resolveWorkspaceCards(env, orm, key, lenses) {
         id: lens.key, lens: lens.key, icon: lens.icon, feature: lens.feature,
         label: key === "calendar" ? _t("Personal connections") : _t("Report definitions"),
         sub: key === "calendar" ? _t("Connect your own calendar.") : _t("Build and save reusable reports."),
+        // SETTINGSFLOW P7b: the lens's own component, so the Settings step can show it in place
+        embed: lens.Component ? {Component: lens.Component, props: {...(lens.props || {}), embedded: true}} : null,
     });
     return cards.filter(c => !featureGate(env, c.feature || "").locked && featureGate(env, c.feature || "").shown);
 }

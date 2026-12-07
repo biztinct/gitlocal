@@ -39,7 +39,7 @@ import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studi
 import { GsDone, GsRing } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { INLINE, SettingsInline, factsHidden, inlineSummary } from "./settings_inline";
-import { INPLACE, SettingsInPlace } from "./settings_inplace";
+import { INPLACE, SettingsInPlace, WIDE_KINDS } from "./settings_inplace";
 
 /** P4: a step as First time shows it — the same step (words, facts, cards and
  *  its later changes, e.g. the email lead) under a First time group. */
@@ -324,7 +324,14 @@ export class SettingsStudio extends Component {
             steps: this.rail,
             status: (key) => this.status(key),
             initialStep: this.props.initialStep,
-            onSelect: (key, from) => { if (key !== from) this.props.onStep?.(key); },
+            onSelect: (key, from) => {
+                if (key === from) return;
+                this.props.onStep?.(key);
+                // P7b: an embedded screen saves on its own; leaving its step reads the step's facts and First time's
+                // done marks again (Country packs: a pack switched on is what makes the step done)
+                const left = this.rail.find((s) => s.key === from);
+                if (left && INPLACE[left.ref] && INPLACE[left.ref].kind === "embed") this.refreshInPlace(left);
+            },
             arrowsMove: true,
             // Later on: nothing to "save", Ctrl+Enter does nothing. First time: Next.
             primary: () => (this.firstTime && !this.doneCard && this.current.key !== "finish" ? this.studio.next() : null),
@@ -652,10 +659,11 @@ export class SettingsStudio extends Component {
     }
     /** The step changes in place (P3 inline or P6 in place). */
     inPlace(step) { return this.inline(step) || this.inplace(step); }
-    /** P6: a list edited row by row (and the six overtime caps) gets the wide middle; the side cards go under it. */
+    /** P6: a list edited row by row (and the six overtime caps) gets the wide middle; the side cards go under it.
+     *  P7b: so do the embeds, About, Calendar providers and the Learning fields (`WIDE_KINDS`). */
     get wideStep() {
         const spec = this.inplace(this.current);
-        return Boolean(spec && (spec.kind === "list" || spec.kind === "ot"));
+        return Boolean(spec && WIDE_KINDS.includes(spec.kind));
     }
     /** "More options": a quiet link, only where the full screen holds extras. */
     showMore(step) {

@@ -216,3 +216,44 @@
         .pbsf-inline-h > .pbsf-muted { text-align: left; }
     }
 }
+
+// SETTINGSFLOW P7b — choices, embeds and lists with a side panel. An embedded screen keeps its own look; only
+// its page chrome (header, page padding) is taken away, because the Settings step already says where you are.
+.pbim.pbgs.pbsf {
+    .pbsf-sub-h { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pbgs-muted); }
+    .pbsf-ro-note { display: flex; align-items: center; gap: 6px; margin: 0; }
+    .pbsf-prov { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--pbgs-line2); border-radius: 12px; min-width: 0; }
+    .pbsf-prov-h { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pbsf-prov-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+                    background: var(--pbgs-p-soft); color: var(--pbgs-p-dark); font-weight: 800; }
+    .pbsf-prov-t { display: flex; flex-direction: column; min-width: 0; }
+    .pbsf-prov-t small { color: var(--pbgs-muted); }
+    .pbsf-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--pbgs-line); border-radius: 12px;
+                 background: var(--pbgs-soft); align-self: flex-start; max-width: 100%; }
+    .pbsf-tabs > button { border: 0; background: transparent; border-radius: 9px; padding: 6px 12px; color: var(--pbgs-muted); font-weight: 600; font-size: 13px; }
+    .pbsf-tabs > button.is-on { background: var(--pbgs-card); color: var(--pbgs-p-dark); box-shadow: 0 1px 2px rgba(30, 27, 46, .08); }
+    .pbsf-embed { min-width: 0; }
+    .pbsf-embed-h { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+    .pbsf-embed-h small { color: var(--pbgs-muted); }
+    .pbsf-embed .pbim.pbim-page { min-height: 0; padding: 0; background: transparent; overflow: visible; }
+    .pbsf-embed .pbim-wrap { max-width: none; }
+    .pbsf-embed .pbtn-wn-head { display: none; }              // What's new, Plan & usage: their own back chip and title
+    .pbsf-embed .pbcal { padding: 0; max-width: none; }
+    .pbsf-embed .pbcal > h1 { display: none; }                // Personal connections: "Your calendar connections"
+    .pbsf-embed .pbrq-wrap { padding: 0; max-width: none; }
+    .pbsf-embed.payai-provider-settings .payai-provider-card:first-of-type { margin-top: 8px; }
+    // AI providers: the help line once, under the first purpose only
+    .pbsf-embed.payai-provider-settings ~ .pbsf-embed.payai-provider-settings .payai-provider-help { display: none; }
+    .pbsf-pf { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
+    .pbsf-pf > span { font-size: 12.5px; font-weight: 600; color: var(--pbgs-muted); }
+    .pbsf-pf textarea { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--pbgs-line); border-radius: 10px;
+                          background: var(--pbgs-card); color: var(--pbgs-ink); font: inherit; resize: vertical; }
+    .pbsf-pf textarea:focus { border-color: var(--pbgs-p); outline: 0; box-shadow: 0 0 0 3px var(--pbgs-p-soft); }
+    .pbsf-html { border: 1px solid var(--pbgs-line); border-radius: 10px; background: var(--pbgs-card); padding: 8px 10px; min-height: 160px; min-width: 0; }
+    .pbsf-html .o_field_html { display: block; min-width: 0; }
+    .pbsf-poster { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 0; }
+    .pbsf-poster > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .pbsf-upload { align-self: flex-start; }
+    .pbsf-night { margin-bottom: 4px; }
+    .pbsf-inplace--embed, .pbsf-inplace--about { padding: 12px 14px 14px; }
+}

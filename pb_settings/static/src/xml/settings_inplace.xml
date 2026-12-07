@@ -105,9 +105,105 @@
           <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
         </t>
 
-        <!-- A list edited row by row -->
+        <!-- P7b: Learning (one tab of the Learning screen's switches) -->
+        <t t-elif="kind === 'learning'">
+          <t t-if="state.data">
+            <p t-if="!learnCanWrite" class="pbsf-muted pbsf-ro-note"><t t-out="icon('lock', 13)"/>Only the head of training can change these. You can read them.</p>
+            <t t-foreach="learningFields" t-as="lf" t-key="lf.key">
+              <GsSwitchRow t-if="lf.type === 'switch'" label="lf.label" line="learnLine(lf)" value="learnValue(lf.key)"
+                           disabled="!learnCanWrite or state.busy === lf.key" saved="saved(lf.key)" onChange="(on) => this.saveLearning(lf.key, on)"/>
+              <GsField t-else="" label="lf.label" type="lf.type" value="learnValue(lf.key)" options="lf.options" suffix="lf.suffix"
+                       min="lf.min" max="lf.max" step="1" placeholder="lf.placeholder" line="learnLine(lf)" readonly="!learnCanWrite"
+                       saved="saved(lf.key)" error="error(lf.key)" busy="state.busy === lf.key" onCommit="(v) => this.saveLearning(lf.key, v)"/>
+              <p t-if="lf.type === 'switch' and error(lf.key)" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="error(lf.key)"/></p>
+            </t>
+          </t>
+          <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
+        </t>
+
+        <!-- P7b: How claims are paid -->
+        <t t-elif="kind === 'claims'">
+          <t t-if="state.data">
+            <GsField label.translate="Approved claims are paid" type="'select'" options="state.data.routes" value="state.data.paid_by"
+                     readonly="!state.data.can_write" line="state.data.changed_words" saved="saved('paid_by')" error="error('paid_by')"
+                     busy="state.busy === 'paid_by'" onCommit="(v) => this.saveClaims('paid_by', v)"/>
+            <p t-if="state.data.waiting_words" class="pbsf-muted" t-esc="state.data.waiting_words"/>
+            <GsSwitchRow t-if="state.data.has_allow_over" label.translate="Claims may go over the yearly limit"
+                         line.translate="Off: a claim over what is left of a limit is refused. On: it is sent, and its approvers see it is over."
+                         value="state.data.allow_over" disabled="!state.data.can_write or state.busy === 'allow_over'" saved="saved('allow_over')"
+                         onChange="(on) => this.saveClaims('allow_over', on)"/>
+            <p t-if="error('allow_over')" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="error('allow_over')"/></p>
+          </t>
+          <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
+        </t>
+
+        <!-- P7b: Calendar providers (system only; the secret is sent, never read back) -->
+        <t t-elif="kind === 'calendars'">
+          <t t-if="state.data">
+            <div t-foreach="state.data.providers" t-as="p" t-key="p.key" class="pbsf-prov">
+              <div class="pbsf-prov-h">
+                <span class="pbsf-prov-ic" aria-hidden="true" t-esc="p.key === 'google' ? 'G' : 'M'"/>
+                <span class="pbsf-prov-t"><b t-esc="providerLabel(p)"/><small t-esc="providerState(p)"/></span>
+              </div>
+              <div class="pbsf-fields">
+                <GsField label.translate="Application client ID" value="calId(p)" line="calIdLine(p)" saved="saved(p.key + ':id')"
+                         error="error(p.key + ':id')" onCommit="(v) => this.saveCalId(p, v)"/>
+                <GsField label.translate="Application client secret" type="'secret'" isSet="p.secret_saved"
+                         placeholder.translate="Paste the secret from the provider" line.translate="Never shown again once saved."
+                         saved="saved(p.key + ':secret')" error="error(p.key + ':secret')" busy="state.busy === p.key + ':secret'"
+                         onCommit="(v) => this.saveCalSecret(p, v)"/>
+              </div>
+              <GsSwitchRow label.translate="Synchronisation is paused" line.translate="People keep their connection. Nothing is copied while it is paused."
+                           value="p.paused" disabled="state.busy === p.key + ':paused'" saved="saved(p.key + ':paused')"
+                           onChange="(on) => this.saveCalPaused(p, on)"/>
+              <p t-if="error(p.key + ':paused')" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="error(p.key + ':paused')"/></p>
+            </div>
+            <small class="pbsf-muted">Saving these connects nobody. Each person signs in to their own account from Calendar › Connect.</small>
+          </t>
+          <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
+        </t>
+
+        <!-- P7b: About (Support access, What's new, Plan & usage) -->
+        <t t-elif="kind === 'about'">
+          <t t-if="state.data">
+            <div t-if="aboutTabs.length > 1" class="pbsf-tabs" role="tablist" aria-label="About">
+              <button t-foreach="aboutTabs" t-as="tab" t-key="tab.id" type="button" role="tab" t-att-class="{'is-on': state.tab === tab.id}"
+                      t-att-aria-selected="state.tab === tab.id ? 'true' : 'false'" t-on-click="() => { this.state.tab = tab.id; }" t-esc="tab.label"/>
+            </div>
+            <t t-if="state.tab === 'support_access'">
+              <GsSwitchRow label.translate="Payobook support may open your data when you ask" line="supportLine"
+                           value="support.allowed" disabled="state.busy === 'support'" saved="saved('support')" onChange="(on) => this.saveSupport(on)"/>
+              <p t-if="error('support')" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="error('support')"/></p>
+              <div class="pbsf-sub-h">Every time we have been in</div>
+              <GsListEditor label.translate="Every time we have been in" columns="supportColumns" rows="supportRows" total="supportRows.length"
+                            readonly="true" onSave="() => false" empty.translate="Payobook support has never opened your company's data."/>
+              <small class="pbsf-muted">Newest first. Nobody, including Payobook, can remove a line from this list.</small>
+            </t>
+            <SettingsEmbed t-elif="aboutEmbed(state.tab)" t-key="'about-' + state.tab" Component="aboutEmbed(state.tab)" props="{}"/>
+          </t>
+          <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
+        </t>
+
+        <!-- P7b: an existing component shown as it is (Country packs, Personal connections, AI providers) -->
+        <t t-elif="kind === 'embed'">
+          <t t-foreach="embeds" t-as="em" t-key="em.key">
+            <div t-if="em.title" class="pbsf-embed-h"><b t-esc="em.title"/><small t-if="em.sub" t-esc="em.sub"/></div>
+            <SettingsEmbed Component="em.Component" props="em.props" className="em.className"/>
+          </t>
+        </t>
+
+        <!-- A list edited row by row (P7b: a row may open a side panel; Young worker rules: the night window first) -->
         <t t-elif="kind === 'list'">
-          <GsListEditor t-props="listProps"/>
+          <t t-if="props.spec.head === 'night'" t-call="pb_settings.SettingsInPlace.night"/>
+          <div t-attf-class="pbgs-rp-wrap {{state.panel ? 'is-open' : ''}}">
+            <GsListEditor t-props="listProps"/>
+            <GsRowPanel t-if="state.panel" t-key="'panel-' + state.panel.id + '-' + state.panel.n" title="panelTitle"
+                        eyebrow="props.step.title" line="panelSpec.line()" onClose="() => this.closePanel()"
+                        onSave="panelSaves ? () => this.panelSave() : undefined" saving="state.panel.saving"
+                        wide="state.panel.kind === 'steps'">
+              <t t-call="pb_settings.SettingsInPlace.panel"/>
+            </GsRowPanel>
+          </div>
         </t>
 
         <p t-if="state.note and kind !== 'demo'" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="state.note.text"/></p>
@@ -141,6 +237,59 @@
         <div t-foreach="props.rows" t-as="row" t-key="row_index" class="pbsf-pv-line"><span t-esc="row.label"/><b t-esc="row.value"/></div>
       </div>
     </t>
+  </t>
+
+  <!-- P7b: Young worker rules, the night window above the age bands -->
+  <t t-name="pb_settings.SettingsInPlace.night">
+    <div t-if="rule" class="pbsf-fields pbsf-night">
+      <GsField label.translate="Night starts at" value="nightValue('night_from')" placeholder="'22:00'" readonly="!state.canWrite"
+               line.translate="Young workers may not work from this time…" saved="saved('night_from')" error="error('night_from')"
+               busy="state.busy === 'night_from'" onCommit="(v) => this.saveNight('night_from', v)"/>
+      <GsField label.translate="Night ends at" value="nightValue('night_to')" placeholder="'06:00'" readonly="!state.canWrite"
+               line.translate="…until this time." saved="saved('night_to')" error="error('night_to')"
+               busy="state.busy === 'night_to'" onCommit="(v) => this.saveNight('night_to', v)"/>
+    </div>
+    <p t-elif="state.data" class="pbsf-muted">There are no young worker rules for this company yet. They can be added under More options.</p>
+    <div t-if="rule" class="pbsf-sub-h">Age bands</div>
+  </t>
+
+  <!-- P7b: what a row's side panel holds -->
+  <t t-name="pb_settings.SettingsInPlace.panel">
+    <t t-if="!state.panel.ready and !state.panel.error" t-call="pb_settings.SettingsInPlace.skeleton"/>
+    <t t-elif="state.panel.ready and state.panel.kind === 'text'">
+      <label t-foreach="panelFields" t-as="pf" t-key="pf.key" class="pbsf-pf">
+        <span t-esc="pf.label"/>
+        <textarea t-att-rows="pf.rows" t-att-value="state.panel.draft[pf.key]" t-att-disabled="listReadonly or state.panel.saving"
+                  t-on-input="(ev) => this.onPanelText(pf.key, ev)"/>
+      </label>
+    </t>
+    <t t-elif="state.panel.ready and state.panel.kind === 'message'">
+      <div class="pbsf-pf"><span>What it says</span>
+        <div class="pbsf-html">
+          <Record resModel="'pb.hr.comm.template'" resId="state.panel.id" fieldNames="['body_html']" mode="listReadonly ? 'readonly' : 'edit'"
+                  context="{active_test: false}" hooks="messageHooks" t-slot-scope="data">
+            <Field name="'body_html'" record="data.record"/>
+          </Record>
+        </div>
+      </div>
+      <div class="pbsf-pf"><span>Poster</span>
+        <div t-foreach="state.panel.posters" t-as="poster" t-key="poster.id" class="pbsf-poster">
+          <t t-out="icon(poster.mimetype and poster.mimetype.startsWith('image') ? 'image' : 'fileText', 15)"/><span t-esc="poster.name"/>
+          <button t-if="!listReadonly" type="button" class="pbgs-lst-x" t-att-aria-label="poster.name" t-att-title="poster.name"
+                  t-on-click="() => this.removePoster(poster)" t-out="icon('x', 14)"/>
+        </div>
+        <small t-if="!state.panel.posters.length" class="pbsf-muted">No poster. A picture or a PDF can go out with it.</small>
+        <label t-if="!listReadonly" class="pbgs-btn pbgs-btn--out pbgs-btn--sm pbsf-upload">
+          <t t-out="icon('upload', 14)"/>Add a poster
+          <input type="file" class="pbgs-sr" accept="image/*,application/pdf" t-on-change="(ev) => this.addPoster(ev)"/>
+        </label>
+      </div>
+    </t>
+    <t t-elif="state.panel.ready and state.panel.kind === 'steps'">
+      <GsListEditor t-props="stepProps"/>
+      <button type="button" class="pbgs-link pbsf-more" t-on-click="() => this.openChecklist()">More options: emails, letters and questions</button>
+    </t>
+    <p t-if="state.panel.error" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="state.panel.error"/></p>
   </t>
 
   <t t-name="pb_settings.SettingsInPlace.skeleton">
