@@ -234,6 +234,14 @@ class TestP8bStatic(TransactionCase):
         self.assertIn('.pbsf-embed--tall > .pbfb.pbfb-overlay { position: absolute; inset: 0; z-index: 1; }', part)
         self.assertIn('@media (min-width: 1101px)', part)
         self.assertNotIn(':has(', part)
+        # the shell's `button { font: inherit; color: inherit }` (0,2,1) is answered one notch above it, (0,2,2),
+        # and only inside a builder; never with a bare element selector that would reach the shell's own buttons
+        self.assertIn('$pbsf-in: ":where(.pbsf-embed--builder) div.pbim";', scss)
+        for line in scss.splitlines():
+            if line.startswith('#{$pbsf-in}'):
+                for sel in line.split('{', 1)[0].split(','):
+                    self.assertIn('#{$pbsf-in}', sel, line)
+        self.assertIn('#{$pbsf-in} button.pbim-btn { font-size: 13px; font-weight: 800; }', scss)
         self.assertNotRegex(part, r'(?<!")min\((?!220px, 60vw\)")', 'libsass: a bare min() (SF14)')
         # every P8b rule is scoped to a screen shown inside Settings
         for rule in re.findall(r'\n\s+(\.pbsf-embed[^{]*)\{', part):

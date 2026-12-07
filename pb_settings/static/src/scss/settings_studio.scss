@@ -311,6 +311,42 @@
         .pbsf-embed--tall > .pbfb.pbfb-overlay .pbfb-work { grid-template-columns: 248px minmax(0, 1fr) 264px; gap: 12px; padding: 12px; }
     }
 }
+// SETTINGSFLOW P8b — what the Settings shell's base rule takes from a screen shown inside it, given back.
+// The shell (pb_guided_studio, left untouched) says `.pbim.pbgs button, input, select { font: inherit; color:
+// inherit; }` — specificity (0,2,1). Inside a builder that beats every button rule the screens wrote at (0,2,0)
+// or less: their buttons went 14px / regular weight and took the colour of whatever they sat in (white on a pale
+// button in Mapping's dark bar, dark text on Documents' purple button). These rules restate the screens' OWN
+// values one notch above the shell, (0,2,2) via `div.pbim` and `:not(._)`, and below any variant or state rule
+// of the screens (0,3,0), so those still win. Scoped to `.pbsf-embed--builder`: no screen opened on its own,
+// and no other Settings step, is touched. Values = the computed values on each screen's own page (P8b walk).
+$pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
+// typed text keeps the ink colour (it took the pale colour of a search box's icon otherwise)
+#{$pbsf-in} input:not(._), #{$pbsf-in} select:not(._) { color: var(--pbim-ink, #1B1733); }
+// the shared kit (pb_import_kit): buttons, the small ones, filter chips, segment buttons, the quiet numbers
+#{$pbsf-in} button.pbim-btn { font-size: 13px; font-weight: 800; }
+#{$pbsf-in} button.pbim-btn.pbim-btn-sm { font-size: 11.5px; }
+#{$pbsf-in} button.pbim-fchip, #{$pbsf-in} button.pbim-segbtn { font-size: 12px; font-weight: 700; color: #475569; }
+#{$pbsf-in} button.pbim-gl { font-size: 12px; color: var(--pbim-muted, #64748B); }
+#{$pbsf-in} button.pbim-gl.is-amber { color: var(--pbim-amber, #B45309); }
+#{$pbsf-in} button.pbim-gl.is-rose { color: var(--pbim-rose, #BE123C); }
+// the filter kit (pb_filter_kit): tabs, the filters toggle, ghost buttons, quiet links
+#{$pbsf-in} button.pbf-tab { font-size: 13px; font-weight: 600; color: var(--pbf-mute, #64748B); }
+#{$pbsf-in} button.pbf-tab.on { color: var(--pbf-p, #5A4BB0); }
+#{$pbsf-in} button.pbf-toggle { font-size: 13px; font-weight: 600; color: var(--pbf-ink2, #475569); }
+#{$pbsf-in} button.pbf-toggle.on { color: var(--pbf-p-ink, #241F52); }
+#{$pbsf-in} button.pbf-btn { font-size: 12.5px; font-weight: 600; color: var(--pbf-ink2, #475569); }
+#{$pbsf-in} button.pbf-btn.pbf-btn--ghost { color: var(--pbf-mute, #64748B); }
+#{$pbsf-in} button.pbf-btn.pbf-btn--primary, #{$pbsf-in} button.pbf-btn.pbf-btn--danger-solid { color: #fff; }
+#{$pbsf-in} button.pbf-link { font-size: 12.5px; font-weight: 600; color: var(--pbf-p, #5A4BB0); }
+#{$pbsf-in} button.pbf-link.pbf-link--muted { font-weight: 500; color: var(--pbf-mute, #64748B); }
+// Mapping: the scheme picker on the dark bar, and the mode buttons
+#{$pbsf-in}.pbms .pbms-top button.pbim-btn:not(.primary) { color: #000; }
+#{$pbsf-in} button.pbms-mode { font-size: 11.5px; font-weight: 700; color: var(--pbim-muted, #64748B); }
+#{$pbsf-in} button.pbms-mode.on { color: #fff; }
+// Documents: its coloured buttons (its own page sets `button { font: inherit }` too, so sizes already match)
+#{$pbsf-in}.pbds button.pbds-btn.primary, #{$pbsf-in}.pbds button.pbds-btn.danger,
+#{$pbsf-in}.pbds button.pbds-chip-f.is-on { color: #fff; }
+#{$pbsf-in}.pbds button.pbds-chip-f.is-zero, #{$pbsf-in}.pbds button.pbds-kebab { color: #64748B; }
 @media (min-width: 1040px) {
     .pbim.pbgs.pbsf.pbsf--builder {
         .pbgs-work { grid-template-columns: 56px minmax(0, 1fr); }
