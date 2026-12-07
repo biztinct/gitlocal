@@ -93,6 +93,8 @@ case "$cmd" in
     rsync -az --delete --exclude=__pycache__ --exclude='*.pyc' "$STAGE"/ "$HOST:$ROOT/incoming/"
     { remote_script; cat <<EOF
 note START "claude_clone up | from \$SOURCE_DB | commit $COMMIT | upgrade $MODULES"
+# every START needs its DONE: tools/release.sh refuses to run while a START is open (NOTES_BUSY, SF52)
+trap 'note DONE "claude_clone up | stopped on an error, see \$ROOT/*.log"' ERR
 stop_unit
 sudo rm -rf "\$ROOT/addons" && sudo mv "\$ROOT/incoming" "\$ROOT/addons" && sudo chown -R odoo:odoo "\$ROOT/addons"
 sudo mkdir -p "\$ROOT/data" && sudo chown odoo:odoo "\$ROOT/data" "\$ROOT"
