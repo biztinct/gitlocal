@@ -1,3 +1,5 @@
+import re
+
 from odoo import _, api, models
 from odoo.exceptions import AccessError, ValidationError
 
@@ -23,12 +25,27 @@ SECTIONS = {
                  'biz_debrand_loader_logo', 'biz_debrand_loader_logo_url'),
 }
 
-#: SETTINGSFLOW P3 — the sections the guided Settings page answers in place
-#: (ledger SF-R11). Only these may be READ back by `pb_read_section`: Zoho
-#: single sign-on carries a secret and Branding changes every screen, so they
-#: stay "facts + Open" and their values never travel to the browser this way.
+#: SETTINGSFLOW P3 — the sections the guided Settings page answers in place.
+#: Only these may be READ back by `pb_read_section`. P6 (ledger SF-R18, which
+#: withdraws SF-R11) adds Zoho single sign-on and Branding: their values are
+#: read back too, but never a WRITE_ONLY field and never a picture's bytes.
 INLINE_SECTIONS = ('attendance_approvals', 'pay_run_review', 'employee_self_service',
-                   'ask_hr', 'payai_can_act')
+                   'ask_hr', 'payai_can_act', 'zoho_sso', 'branding')
+
+#: SETTINGSFLOW P6 — fields that are written but NEVER read back to the
+#: browser ("Set · Replace"). The read answers `<field>__set` (is a value
+#: saved?) in their place; an empty value sent to the save keeps the saved one.
+WRITE_ONLY = ('pb_zoho_sso_client_secret',)
+
+#: Never read: an upload whose bytes would travel as base64. Branding's
+#: preview is its address (`biz_debrand_loader_logo_url`), read like any field.
+NOT_READ = ('biz_debrand_loader_logo',)
+
+#: Read-only values shown beside a section (computed by the settings model).
+READ_EXTRA = {'zoho_sso': ('pb_zoho_sso_callback_url',)}
+
+#: A colour the product can use: `#rgb` or `#rrggbb`.
+_HEX = re.compile(r'^#(?:[0-9a-fA-F]{3}){1,2}$')
 
 #: Sections whose fields are company fields, written in one `company.write`.
 COMPANY_SECTIONS = ('attendance_approvals', 'payai_can_act')
@@ -55,11 +72,18 @@ class ResConfigSettings(models.TransientModel):
         self._pb_section_guard()
         if not isinstance(section, str) or section not in INLINE_SECTIONS:
             raise ValidationError(_("This field does not belong to the selected settings section."))
-        names = [name for name in SECTIONS[section] if name in self._fields]
+        names = [name for name in SECTIONS[section]
+                 if name in self._fields and name not in WRITE_ONLY and name not in NOT_READ]
         defaults = self.default_get(names + ['company_id'])
         wizard = self.new({key: value for key, value in defaults.items()
                            if key in names or key == 'company_id'})
         out = {}
+        params = self.env['ir.config_parameter'].sudo()
+        for name in SECTIONS[section]:
+            # P6: a secret is never read back — only whether one is saved.
+            if name in WRITE_ONLY and name in self._fields:
+                out[name + '__set'] = bool(params.get_param(self._fields[name].config_parameter))
+        names += [name for name in READ_EXTRA.get(section, ()) if name in self._fields]
         for name in names:
             field, value = self._fields[name], wizard[name]
             if field.type == 'many2one':
@@ -71,12 +95,37 @@ class ResConfigSettings(models.TransientModel):
         return out
 
     @api.model
+    def _pb_section_clean(self, section, changes):
+        """SETTINGSFLOW P6 — the checks a field answered on the Settings page
+        needs before it is stored (the native form had its own widgets)."""
+        changes = dict(changes)
+        for name in WRITE_ONLY:
+            # an empty secret keeps the saved one: it is never cleared by a blank box
+            if name in changes and not (isinstance(changes[name], str) and changes[name].strip()):
+                del changes[name]
+        if 'pb_zoho_sso_accounts_url' in changes and changes['pb_zoho_sso_accounts_url']:
+            from odoo.addons.pb_zoho_sso.models.res_config_settings import normalise_accounts_url
+            url = normalise_accounts_url(changes['pb_zoho_sso_accounts_url'])
+            if not url:
+                raise ValidationError(_("Choose one of the Zoho regions in the list."))
+            changes['pb_zoho_sso_accounts_url'] = url
+        color = changes.get('biz_debrand_theme_color')
+        if color and not _HEX.match(str(color).strip()):
+            raise ValidationError(_("Type a colour like #5A4BB0."))
+        if 'biz_debrand_brand_name' in changes and not (changes['biz_debrand_brand_name'] or '').strip():
+            raise ValidationError(_("The product needs a name."))
+        return changes
+
+    @api.model
     def pb_save_section(self, section, changes):
         """Apply only edited controls, without running unrelated module setup hooks."""
         self._pb_section_guard()
         if (not isinstance(section, str) or section not in SECTIONS or not isinstance(changes, dict)
                 or not changes.keys() <= set(SECTIONS[section]) & self._fields.keys()):
             raise ValidationError(_("This field does not belong to the selected settings section."))
+        if not changes:
+            return True
+        changes = self._pb_section_clean(section, changes)
         if not changes:
             return True
         company = self.env.company

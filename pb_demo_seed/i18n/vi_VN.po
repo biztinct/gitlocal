@@ -122,3 +122,27 @@ msgstr "người phê duyệt của bạn"
 #: code:addons/pb_demo_seed/static/src/js/demo_seed_settings.js:0
 msgid "Demo data"
 msgstr "Dữ liệu mẫu"
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/settings_step.py:0
+msgid "Only platform administrators can add or remove demo people."
+msgstr "Chỉ quản trị viên nền tảng mới có thể thêm hoặc xóa người mẫu."
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/settings_step.py:0
+msgid "Demo people are already in. Remove them first to start again."
+msgstr "Người mẫu đã có sẵn. Hãy xóa họ trước nếu muốn làm lại."
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/settings_step.py:0
+msgid "Removing demo people must be confirmed first."
+msgstr "Cần xác nhận trước khi xóa người mẫu."
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/settings_step.py:0
+msgid "There are no demo people to remove."
+msgstr "Không có người mẫu nào để xóa."

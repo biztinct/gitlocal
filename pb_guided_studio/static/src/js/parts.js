@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { Component } from "@odoo/owl";
+import { Component, useState } from "@odoo/owl";
 import { gsIcon } from "./icons";
 import { localization } from "@web/core/l10n/localization";
 
@@ -57,4 +57,86 @@ export class GsRing extends Component {
     get ratio() { return this.props.max ? Math.max(0, Math.min(1, this.props.value / this.props.max)) : 1; }
     get full() { return this.ratio >= 1; }
     get dash() { return `${(113.1 * this.ratio).toFixed(1)} 113.1`; }
+}
+
+let fieldSeq = 0;
+/** SETTINGSFLOW P6 — one setting answered as a field: text, number, select, colour, a write-only secret
+ *  ("Set · Replace": the saved value never comes back to the browser) or a picture with its preview.
+ *  `onCommit(value)` is called once per change (blur, Enter, a pick or an upload) and may return `false`
+ *  (or a promise of it) to put the box back. New part: nothing else in the shell draws `.pbgs-fld`. */
+export class GsField extends Component {
+    static template = "pb_guided_studio.Field";
+    static props = ["label","value?","onCommit","type?","line?","options?","placeholder?","saved?","error?","disabled?",
+        "suffix?","isSet?","preview?","accept?","min?","max?","step?","busy?","readonly?"];
+    icon = gsIcon;
+    setup() {
+        this.id = `pbgs-fld-${++fieldSeq}`;
+        this.state = useState({ replacing: false, secret: "" });
+    }
+    get type() { return this.props.type || "text"; }
+    get shown() { return this.props.value === null || this.props.value === undefined || this.props.value === false ? "" : String(this.props.value); }
+    get optionLabel() {
+        const hit = (this.props.options || []).find(o => String(o.value) === this.shown);
+        return hit ? hit.label : this.shown;
+    }
+    parse(raw) {
+        if (this.type !== "number") return raw.trim();
+        return raw.trim() === "" ? 0 : Number(raw);
+    }
+    async commit(ev) {
+        const el = ev.target;
+        const value = this.parse(el.value);
+        if (this.type === "number" && !Number.isFinite(value)) {
+            el.value = this.shown;
+            return;
+        }
+        if (String(value) === this.shown) return;
+        const ok = await this.props.onCommit(value);
+        if (ok === false && el.isConnected) el.value = this.shown;
+    }
+    onKey(ev) {
+        if (ev.key === "Enter" && ev.target.tagName === "INPUT") {
+            ev.preventDefault();
+            ev.target.blur();
+        } else if (ev.key === "Escape") {
+            ev.target.value = this.shown;
+        }
+    }
+    // ---- write-only secret
+    replace() {
+        this.state.replacing = true;
+        this.state.secret = "";
+    }
+    cancelSecret() {
+        this.state.replacing = false;
+        this.state.secret = "";
+    }
+    async saveSecret() {
+        const text = this.state.secret.trim();
+        if (!text) return;
+        const ok = await this.props.onCommit(text);
+        this.state.secret = "";
+        if (ok !== false) this.state.replacing = false;
+    }
+    onSecretInput(ev) { this.state.secret = ev.target.value; }
+    onSecretKey(ev) {
+        if (ev.key === "Enter") {
+            ev.preventDefault();
+            this.saveSecret();
+        } else if (ev.key === "Escape" && this.props.isSet) {
+            this.cancelSecret();
+        }
+    }
+    // ---- picture
+    onFile(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            const data = String(reader.result || "");
+            this.props.onCommit(data.slice(data.indexOf(",") + 1), file);
+        };
+        reader.readAsDataURL(file);
+    }
 }

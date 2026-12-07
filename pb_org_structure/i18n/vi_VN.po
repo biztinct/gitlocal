@@ -1599,3 +1599,27 @@ msgstr "nhóm này"
 #: code:addons/pb_org_structure/static/src/xml/org_board.xml:0
 msgid "to hire"
 msgstr "cần tuyển"
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "Give the job a name."
+msgstr "Hãy đặt tên cho chức danh."
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "There is already a job called \"%s\"."
+msgstr "Đã có chức danh tên \"%s\"."
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "People hold this job. Move them to another job first."
+msgstr "Đang có người giữ chức danh này. Hãy chuyển họ sang chức danh khác trước."
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "A hiring request for this job is still open. Close it first."
+msgstr "Yêu cầu tuyển dụng cho chức danh này vẫn đang mở. Hãy đóng nó trước."

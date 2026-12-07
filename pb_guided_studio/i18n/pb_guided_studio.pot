@@ -139,3 +139,81 @@ msgstr ""
 #: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
 msgid "Step %(n)s of %(m)s"
 msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Add"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Change picture"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Not set"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Nothing here yet."
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Off"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "On"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Replace"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Set"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Show more (%s left)"
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "This cannot be empty."
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Type a number, %s or more."
+msgstr ""
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Upload a picture"
+msgstr ""

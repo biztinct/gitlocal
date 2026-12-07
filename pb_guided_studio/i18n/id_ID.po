@@ -139,3 +139,81 @@ msgstr "Pilihan umum"
 #: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
 msgid "Step %(n)s of %(m)s"
 msgstr "Langkah %(n)s dari %(m)s"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Add"
+msgstr "Tambah"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Change picture"
+msgstr "Ganti gambar"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Not set"
+msgstr "Belum diatur"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Nothing here yet."
+msgstr "Belum ada apa-apa di sini."
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Off"
+msgstr "Mati"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "On"
+msgstr "Aktif"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Replace"
+msgstr "Ganti"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Save"
+msgstr "Simpan"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Set"
+msgstr "Sudah diatur"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Show more (%s left)"
+msgstr "Tampilkan lagi (sisa %s)"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "This cannot be empty."
+msgstr "Ini tidak boleh kosong."
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Type a number, %s or more."
+msgstr "Ketik angka, %s atau lebih."
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Upload a picture"
+msgstr "Unggah gambar"

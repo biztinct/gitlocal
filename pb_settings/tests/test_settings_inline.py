@@ -49,8 +49,9 @@ class TestInlineSections(TransactionCase):
 
     # ------------------------------------------------------------------ T1
     def test_t1_read_returns_what_save_wrote_for_this_company_only(self):
+        # SETTINGSFLOW P6 (SF-R18) adds Zoho single sign-on and Branding (tested in test_settings_inplace)
         self.assertEqual(set(INLINE_SECTIONS), {'attendance_approvals', 'pay_run_review', 'employee_self_service',
-                                                'ask_hr', 'payai_can_act'})
+                                                'ask_hr', 'payai_can_act', 'zoho_sso', 'branding'})
         # attendance approvals: company fields
         self._has('pb_timesheet_payroll', 'pb_timesheet_block_run')
         other_before = self._read('attendance_approvals', self.other)
@@ -100,7 +101,9 @@ class TestInlineSections(TransactionCase):
         self.assertEqual(self._read('payai_can_act'), values)
 
     def test_t1f_secret_sections_are_never_read_back(self):
-        for section in ('zoho_sso', 'branding', 'nope', None, 7):
+        # SETTINGSFLOW P6: zoho_sso and branding are read now, without their secret / picture bytes
+        # (test_settings_inplace T2, T3); anything that is not a section is still refused.
+        for section in ('nope', 'demo_data', None, 7):
             with self.assertRaises(ValidationError):
                 self.Settings.pb_read_section(section)
 
@@ -342,7 +345,8 @@ class TestSettingsInlineStatic(TransactionCase):
                 self.assertIn(section, INLINE_SECTIONS)
             else:
                 self.assertEqual(ref, 'email', 'only Outgoing email saves nothing')
-        # SF-R11: these stay facts + Open
+        # SF-R11 is withdrawn by SF-R18 (P6): Zoho, Branding and Demo data are changed in place, by
+        # settings_inplace.js (test_settings_inplace T10), not by this P3 layer
         for ref in ('zoho_sso', 'branding', 'demo_data'):
             self.assertNotRegex(block, r'\b%s\b' % ref)
         # every save goes through the one seam, with Undo

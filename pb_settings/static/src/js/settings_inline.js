@@ -11,16 +11,19 @@
  *     `res.config.settings.pb_save_section` — nothing here writes anything else;
  *   * values are read back with `pb_read_section` (inside the page's one
  *     `step_facts` call), so a value is always what the settings form shows;
- *   * Outgoing email keeps its server and password in its pop-up: this step only
- *     shows who sends and offers "Send a test email to me" (`pb.settings.email_test`).
+ *   * Outgoing email offers "Send a test email to me" (`pb.settings.email_test`)
+ *     and, P6 (ledger SF-R18), the company's own sender right here
+ *     (`pb.settings.email_sender` / `email_sender_save`, the pop-up's own wizard):
+ *     the password is write-only ("Set · Replace") and never comes back.
  *
- * Zoho single sign-on, Branding and Demo data stay "facts + Open" (SF-R11).
+ * P6 moves Zoho single sign-on, Branding, Demo data and the rest to
+ * `settings_inplace.js` (SF-R11 is withdrawn).
  */
 import { Component, onMounted, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
-import { GsChoiceTiles, GsSwitchRow } from "@pb_guided_studio/js/parts";
+import { GsChoiceTiles, GsField, GsSwitchRow } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 
 /** The Pay run review presets; the module's default (30) is the usual choice. */
@@ -41,7 +44,7 @@ export const INLINE = {
     ask_hr: { section: "ask_hr", kind: "askhr" },
     "ask_hr/ask_hr": { section: "ask_hr", kind: "askhr" },
     payai_can_act: { section: "payai_can_act", kind: "payai" },
-    email: { section: "", kind: "email" },
+    email: { section: "", kind: "email", more: true },
 };
 
 /** The kinds whose facts ARE the controls (the facts card would only repeat them). */
@@ -81,7 +84,7 @@ export function inlineSummary(spec, values) {
 
 export class SettingsInline extends Component {
     static template = "pb_settings.SettingsInline";
-    static components = { GsChoiceTiles, GsSwitchRow };
+    static components = { GsChoiceTiles, GsField, GsSwitchRow };
     static props = {
         step: Object,
         spec: Object,
@@ -92,15 +95,18 @@ export class SettingsInline extends Component {
         savedField: { optional: true },       // the control that just saved (its tick)
         error: { optional: true },            // the server's plain message for the last refused save
         place: String,                        // "main" | "side"
+        refresh: { type: Function, optional: true },   // P6: read the step's facts again
     };
 
     setup() {
         this.orm = useService("orm");
         this.icon = gsIcon;
         this.state = useState({ other: "", otherBad: false, named: false, term: "", people: null,
-            picking: false, test: null, testing: false, preview: null });
+            picking: false, test: null, testing: false, preview: null,
+            sender: null, draft: null, senderSaved: null, senderErrors: {}, senderBusy: null });
         onMounted(() => {
             if (this.props.place === "side" && this.props.spec.kind === "review") this.loadPreview();
+            if (this.props.place === "main" && this.props.spec.kind === "email") this.loadSender();
         });
     }
 
@@ -276,6 +282,89 @@ export class SettingsInline extends Component {
             this.state.testing = false;
         }
     }
+    // ------------------------------------------------------------ P6: the sender, in place
+    async loadSender() {
+        try {
+            const sender = await this.orm.call("pb.settings", "email_sender", []);
+            this.state.sender = sender;
+            if (!sender.exists) this.state.draft = { host: "", port: 465, security: "ssl", user: "", password: "", from: "" };
+        } catch {
+            this.state.sender = false;          // not theirs to change: the test button only
+        }
+    }
+    get securityOptions() {
+        return [{ value: "ssl", label: _t("SSL/TLS") }, { value: "starttls", label: _t("STARTTLS") }];
+    }
+    senderSaved(key) { return this.state.senderSaved === key; }
+    senderError(key) { return this.state.senderErrors[key] || ""; }
+    /** One field of an existing sender: saved at once, with Undo (never for the password). */
+    async saveSender(key, value) {
+        const before = this.state.sender[key];
+        const apply = async (v) => { this.state.sender = await this.orm.call("pb.settings", "email_sender_save", [{ [key]: v }]); };
+        delete this.state.senderErrors[key];
+        this.state.senderBusy = key;
+        try {
+            await apply(value);
+        } catch (error) {
+            this.state.senderErrors[key] = (error && error.data && error.data.message) || _t("Not saved. Try again.");
+            return false;
+        } finally {
+            this.state.senderBusy = null;
+        }
+        this.state.senderSaved = key;
+        this.props.studio.later("sender-saved", 2600, () => { this.state.senderSaved = null; });
+        const studio = this.props.studio;
+        studio.toast(_t("%s changed", this.props.step.title), { kind: "ok",
+            action: key === "password" ? undefined : { label: _t("Undo"), icon: "undo", run: async () => {
+                try {
+                    await apply(before);
+                    studio.toast(_t("Changed back"), { kind: "ok" });
+                } catch (error) {
+                    studio.toast((error && error.data && error.data.message) || _t("Not saved. Try again."), { kind: "error" });
+                }
+                this.props.refresh?.();
+            } } });
+        this.props.refresh?.();
+        return true;
+    }
+    async toggleSending(on) {
+        if (on) {
+            const ok = await this.props.studio.confirm({ title: _t("Send emails through this server?"),
+                line: _t("Send a test first if you have not. Emails that fail are listed here."),
+                ok: _t("Turn on"), safe: "cancel" });
+            if (!ok) return;
+        }
+        return this.saveSender("on", on);
+    }
+    onDraft(key, ev) {
+        this.state.draft[key] = ev.target.value;
+        delete this.state.senderErrors.add;
+    }
+    get draftReady() {
+        const d = this.state.draft;
+        return Boolean(d && d.host.trim() && d.user.trim() && d.from.trim() && d.password.trim() && Number(d.port));
+    }
+    /** A new sender: every field at once. It starts switched off (the wizard's own rule). */
+    async addSender() {
+        if (!this.draftReady || this.state.senderBusy) return;
+        const d = this.state.draft;
+        this.state.senderBusy = "add";
+        delete this.state.senderErrors.add;
+        try {
+            this.state.sender = await this.orm.call("pb.settings", "email_sender_save", [{
+                host: d.host, port: Number(d.port), security: d.security, user: d.user, password: d.password, from: d.from,
+            }]);
+            this.state.draft = null;
+            this.props.studio.toast(_t("Sender added. Send a test, then switch it on."), { kind: "ok" });
+            this.props.refresh?.();
+        } catch (error) {
+            this.state.senderErrors.add = (error && error.data && error.data.message) || _t("Not saved. Try again.");
+        } finally {
+            this.state.senderBusy = null;
+            if (this.state.draft) this.state.draft.password = "";
+        }
+    }
+
     get testWords() {
         const t = this.state.test;
         if (!t) return "";

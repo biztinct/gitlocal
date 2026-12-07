@@ -19,6 +19,9 @@
  *   * P3: a few small settings are answered right on their step
  *     (`settings_inline.js`, ledger SF-R11); every other step opens its own
  *     screen. An inline step keeps its Open button as "More options".
+ *   * P6 (ledger SF-R18): the steps that said "Open" are changed in place too
+ *     (`settings_inplace.js`: fields, and lists edited row by row). "More
+ *     options" is a quiet link, shown only where the full screen holds extras.
  *
  * P4 — two modes on every Settings page (ledger SF-R14): **First time** (the
  * needed-first steps, then the rest folded away as "Ready with defaults", then
@@ -36,6 +39,7 @@ import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studi
 import { GsDone, GsRing } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { INLINE, SettingsInline, factsHidden, inlineSummary } from "./settings_inline";
+import { INPLACE, SettingsInPlace } from "./settings_inplace";
 
 /** P4: a step as First time shows it — the same step (words, facts, cards and
  *  its later changes, e.g. the email lead) under a First time group. */
@@ -283,7 +287,7 @@ export function makeStep(raw) {
 
 export class SettingsStudio extends Component {
     static template = "pb_settings.SettingsStudio";
-    static components = { GuidedStudio, SettingsInline, GsDone, GsRing };
+    static components = { GuidedStudio, SettingsInline, SettingsInPlace, GsDone, GsRing };
     static props = {
         mode: String,                          // "main" | "menu"
         page: { type: String, optional: true },  // P4: "main" or the menu's key ("people", "pay"…)
@@ -311,7 +315,7 @@ export class SettingsStudio extends Component {
         // P4: `mode` "first" | "later"; `progress` = setup_progress's answer (null:
         // not known, the page is Later on only); `fold` = the defaults are shown.
         this.state = useState({ query: "", facts: null, hubs: null, values: {}, saved: null, errors: {},
-            mode: "later", progress: null, fold: false, busy: false });
+            mode: "later", progress: null, fold: false, busy: false, inplaceOff: {} });
         this.action = useService("action");
         // The Later on list is the host's; the shell's list is refilled in place by `applyMode`.
         this.later = this.props.steps;
@@ -381,7 +385,7 @@ export class SettingsStudio extends Component {
         if (!sender) return;
         for (const step of this.later) {
             if (step.ref === "email") {
-                step.lead = sender.on === false ? _t("Email is off here. Open to set up a sender.") : stepWords().email.lead;
+                step.lead = sender.on === false ? _t("Email is off here. Add a sender below.") : stepWords().email.lead;
             }
         }
     }
@@ -624,7 +628,39 @@ export class SettingsStudio extends Component {
 
     // ------------------------------------------------------------ P3: inline steps
     inlineSections(steps) {
-        return [...new Set(steps.map((s) => INLINE[s.ref]?.section).filter(Boolean))];
+        return [...new Set(steps.map((s) => INLINE[s.ref]?.section || INPLACE[s.ref]?.section).filter(Boolean))];
+    }
+    /** P6: the step's in-place spec, or null. A section step whose values could
+     *  not be read, or a step whose own read was refused (`inplaceOff`), stays
+     *  a P2 step (facts + Open) for this reader. */
+    inplace(step) {
+        const spec = step && INPLACE[step.ref];
+        if (!spec || this.state.inplaceOff[step.ref]) return null;
+        if (!spec.section || this.loading) return spec;
+        return this.state.values[spec.section] ? spec : null;
+    }
+    inplaceValues(step) {
+        const spec = INPLACE[step.ref];
+        return (spec && spec.section && this.state.values[spec.section]) || null;
+    }
+    /** The reader may not look at this step's values: back to facts + Open. */
+    inplaceUnavailable(step) { this.state.inplaceOff[step.ref] = true; }
+    /** After an in-place change: the step's facts, and First time's done marks. */
+    async refreshInPlace(step) {
+        await this.refreshStep(step);
+        if (this.state.progress) await this.loadProgress();
+    }
+    /** The step changes in place (P3 inline or P6 in place). */
+    inPlace(step) { return this.inline(step) || this.inplace(step); }
+    /** P6: a list edited row by row (and the six overtime caps) gets the wide middle; the side cards go under it. */
+    get wideStep() {
+        const spec = this.inplace(this.current);
+        return Boolean(spec && (spec.kind === "list" || spec.kind === "ot"));
+    }
+    /** "More options": a quiet link, only where the full screen holds extras. */
+    showMore(step) {
+        const spec = this.inPlace(step);
+        return !spec || spec.more !== false;
     }
     /** The step's inline spec, or null: an inline step whose values could not be
      *  read (not an administrator, or the module is not here) stays a P2 step. */
@@ -638,14 +674,14 @@ export class SettingsStudio extends Component {
         const spec = INLINE[step.ref];
         return (spec && spec.section && this.state.values[spec.section]) || null;
     }
-    showFacts(step) { return !factsHidden(this.inline(step)); }
+    showFacts(step) { return !factsHidden(this.inline(step)) && !this.inplace(step); }
     savedField(step) { return this.state.saved && this.state.saved.ref === step.ref ? this.state.saved.field : null; }
 
     /** One inline change: saved the moment it is pressed (pb_save_section),
      *  shown at once, put back if the server refuses, then read back with the
      *  step's facts. A toast offers Undo, which saves the previous value back. */
-    async save(step, changes, field, display = null, undo = false) {
-        const spec = INLINE[step.ref];
+    async save(step, changes, field, display = null, undo = false, noUndo = false) {
+        const spec = INLINE[step.ref] || INPLACE[step.ref];
         if (!spec || !spec.section) return false;
         const section = spec.section;
         const before = { ...(this.state.values[section] || {}) };
@@ -665,6 +701,9 @@ export class SettingsStudio extends Component {
         this.studio.later("inline-saved", 2600, () => { this.state.saved = null; });
         if (undo) {
             this.studio.toast(_t("Changed back"), { kind: "ok" });
+        } else if (noUndo) {
+            // P6: a secret or a picture: nothing earlier to put back
+            this.studio.toast(_t("%s changed", step.title), { kind: "ok" });
         } else {
             this.studio.toast(_t("%s changed", step.title), { kind: "ok",
                 action: { label: _t("Undo"), icon: "undo", run: () => this.save(step, previous, field, shownBefore, true) } });
@@ -675,7 +714,7 @@ export class SettingsStudio extends Component {
 
     /** The step's facts and values, read again after a save (one call). */
     async refreshStep(step) {
-        const spec = INLINE[step.ref];
+        const spec = INLINE[step.ref] || INPLACE[step.ref];
         try {
             await this.studio.ask("refresh:" + step.ref, (...a) => this.orm.call(...a),
                 ["pb.settings", "step_facts", [[step.ref]], { sections: spec && spec.section ? [spec.section] : [] }],
@@ -721,7 +760,8 @@ export class SettingsStudio extends Component {
         const warn = this.warnRow(step);
         if (warn) return { state: "warn", text: warn.value };
         const values = this.inline(step) && this.valuesOf(step);
-        if (values) return { state: "idle", text: inlineSummary(INLINE[step.ref], values) };
+        const said = values ? inlineSummary(INLINE[step.ref], values) : "";
+        if (said) return { state: "idle", text: said };
         const first = this.rows(step)[0];
         if (first) return { state: "idle", text: _t("%(label)s: %(value)s", { label: first.label, value: this.value(first) }) };
         return { state: "idle", text: step.lead };
@@ -766,7 +806,7 @@ export class SettingsStudio extends Component {
     get sideLabel() { return this.props.mode === "main" ? _t("Workspace") : _t("This area"); }
 
     lock(card) { return this.props.cardLock ? this.props.cardLock(card.card) : ""; }
-    openLabel(card) { return this.inline(this.current) ? _t("More options") : _t("Open %s", card.label); }
+    openLabel(card) { return this.inPlace(this.current) ? _t("More options") : _t("Open %s", card.label); }
     open(card) { return this.props.openCard(card.card, this.current); }
     jump(step) {
         this.state.query = "";

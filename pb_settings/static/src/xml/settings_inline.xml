@@ -12,6 +12,54 @@
       <section t-attf-class="pbgs-card pbsf-inline pbsf-inline--{{kind}}" t-att-data-inline="kind" t-att-aria-busy="loading ? 'true' : 'false'">
 
         <t t-if="kind === 'email'">
+          <!-- P6: the company's own sender, changed right here. The password is write-only. -->
+          <t t-if="state.sender and state.sender.exists">
+            <GsSwitchRow label.translate="Sending is on" line.translate="Emails leave through this server."
+                         value="state.sender.on" saved="senderSaved('on')" disabled="state.senderBusy === 'on'"
+                         onChange="(on) => this.toggleSending(on)"/>
+            <p t-if="senderError('on')" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="senderError('on')"/></p>
+            <div class="pbsf-fields">
+              <GsField label.translate="Server address" value="state.sender.host" placeholder="'smtp.example.com'" saved="senderSaved('host')"
+                       error="senderError('host')" busy="state.senderBusy === 'host'" onCommit="(v) => this.saveSender('host', v)"/>
+              <GsField label.translate="Port" type="'number'" value="state.sender.port" min="1" max="65535" step="1" saved="senderSaved('port')"
+                       error="senderError('port')" busy="state.senderBusy === 'port'" onCommit="(v) => this.saveSender('port', v)"/>
+              <GsField label.translate="Security" type="'select'" options="securityOptions" value="state.sender.security" saved="senderSaved('security')"
+                       error="senderError('security')" busy="state.senderBusy === 'security'" onCommit="(v) => this.saveSender('security', v)"/>
+              <GsField label.translate="User name" value="state.sender.user" saved="senderSaved('user')"
+                       error="senderError('user')" busy="state.senderBusy === 'user'" onCommit="(v) => this.saveSender('user', v)"/>
+              <GsField label.translate="Password" type="'secret'" isSet="state.sender.password_set" placeholder.translate="Type the new password"
+                       line.translate="Never shown again once saved." saved="senderSaved('password')" error="senderError('password')"
+                       busy="state.senderBusy === 'password'" onCommit="(v) => this.saveSender('password', v)"/>
+              <GsField label.translate="Emails come from" value="state.sender.from" placeholder="'hr@example.com'" saved="senderSaved('from')"
+                       error="senderError('from')" busy="state.senderBusy === 'from'" onCommit="(v) => this.saveSender('from', v)"/>
+            </div>
+          </t>
+          <form t-elif="state.draft" class="pbsf-sender-new" t-on-submit.prevent="() => this.addSender()">
+            <div class="pbsf-inline-h"><span class="pbgs-lab">Add a sender</span></div>
+            <div class="pbsf-fields">
+              <label class="pbgs-fld"><span class="pbgs-fld-l">Server address</span>
+                <input type="text" autocomplete="off" placeholder="smtp.example.com" t-att-value="state.draft.host" t-on-input="(ev) => this.onDraft('host', ev)"/></label>
+              <label class="pbgs-fld"><span class="pbgs-fld-l">Port</span>
+                <input type="number" min="1" max="65535" step="1" t-att-value="state.draft.port" t-on-input="(ev) => this.onDraft('port', ev)"/></label>
+              <label class="pbgs-fld"><span class="pbgs-fld-l">Security</span>
+                <select class="pbgs-fld-sel" t-on-change="(ev) => this.onDraft('security', ev)">
+                  <option t-foreach="securityOptions" t-as="option" t-key="option.value" t-att-value="option.value"
+                          t-att-selected="option.value === state.draft.security" t-esc="option.label"/>
+                </select></label>
+              <label class="pbgs-fld"><span class="pbgs-fld-l">User name</span>
+                <input type="text" autocomplete="off" t-att-value="state.draft.user" t-on-input="(ev) => this.onDraft('user', ev)"/></label>
+              <label class="pbgs-fld"><span class="pbgs-fld-l">Password</span>
+                <input type="password" autocomplete="new-password" t-att-value="state.draft.password" t-on-input="(ev) => this.onDraft('password', ev)"/></label>
+              <label class="pbgs-fld"><span class="pbgs-fld-l">Emails come from</span>
+                <input type="email" autocomplete="off" placeholder="hr@example.com" t-att-value="state.draft.from" t-on-input="(ev) => this.onDraft('from', ev)"/></label>
+            </div>
+            <div class="pbsf-sender-go">
+              <button type="submit" class="pbgs-btn pbgs-btn--pri" t-att-disabled="!draftReady or state.senderBusy">
+                <t t-out="icon(state.senderBusy === 'add' ? 'loader' : 'plus', 15)"/>Add sender</button>
+              <small class="pbsf-muted">New senders start switched off. Send a test, then switch it on.</small>
+            </div>
+            <p t-if="senderError('add')" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="senderError('add')"/></p>
+          </form>
           <div class="pbsf-test">
             <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="state.testing" t-on-click="() => this.sendTest()">
               <t t-out="icon(state.testing ? 'loader' : 'send', 15)"/><t t-if="state.testing">Sending…</t><t t-else="">Send a test email to me</t>

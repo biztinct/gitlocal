@@ -443,7 +443,10 @@ class PbSettingsStepFacts(models.AbstractModel):
         return [self._row(self.env._('PayAI may'), ' · '.join(tiers) if tiers else self.env._('Nothing yet'))]
 
     def _fact_demo_data(self):
-        return [self._count_row('pb.demo.record', [('model_name', '=', 'hr.employee'), ('gone', '=', False)], self.env._('Demo people'))]
+        # SETTINGSFLOW P6: `gone` is computed and cannot be searched, so the old
+        # count always failed (no fact). Count in Python; a few rows at most.
+        rows = self.env['pb.demo.record'].search([('model_name', '=', 'hr.employee')])
+        return [self._row(self.env._('Demo people'), self._num(len(rows.filtered(lambda r: not r.gone))))]
 
     # ====================================================== menu Settings
     # Home
@@ -545,7 +548,18 @@ class PbSettingsStepFacts(models.AbstractModel):
                 self._row(self.env._('Project time'), self._on_off(self._param_on('pb_me_project_time.enabled.%s' % company)))]
 
     def _fact_ot_ceilings(self):
-        return [self._count_row('pb.ot.ceiling', None, self.env._('Rules'))]
+        # SETTINGSFLOW P6: the caps that apply to THIS company (its own row,
+        # else the shared one), read under the reader's rights.
+        Ceiling = self.env['pb.ot.ceiling']
+        base = [('active', '=', True)]
+        row = (Ceiling.search(base + [('company_id', '=', self.env.company.id)], limit=1)
+               or Ceiling.search(base + [('company_id', '=', False)], limit=1))
+        if not row:
+            return [self._row(self.env._('Overtime'), self.env._('Not limited'))]
+        def hours(value):
+            return self.env._('%s h', '{:g}'.format(value)) if value else self.env._('Not limited')
+        return [self._row(self.env._('Each month'), hours(row.monthly_cap)),
+                self._row(self.env._('Each year'), hours(row.annual_cap))]
 
     def _fact_attendance_policies(self):
         return [self._count_row('pb.attendance.policy', [('state', '=', 'active')], self.env._('Policies in use'))]

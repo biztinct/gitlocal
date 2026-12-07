@@ -1548,3 +1548,27 @@ msgstr ""
 #: code:addons/pb_org_structure/static/src/xml/org_board.xml:0
 msgid "to hire"
 msgstr ""
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "Give the job a name."
+msgstr ""
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "There is already a job called \"%s\"."
+msgstr ""
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "People hold this job. Move them to another job first."
+msgstr ""
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "A hiring request for this job is still open. Close it first."
+msgstr ""

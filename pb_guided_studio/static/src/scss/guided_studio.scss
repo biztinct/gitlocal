@@ -356,11 +356,66 @@
     // No top bar (a menu's Settings lens: the menu already shows where you are).
     &.pbgs--notop .pbgs-steps, &.pbgs--notop .pbgs-side { top: 20px; }
     &.pbgs--notop.pbgs--index .pbgs-steps { max-height: calc(100vh - 40px - var(--pbgs-chrome-top, 46px)); }
+    // SETTINGSFLOW P6: a screen may ask for a wide middle (rootClass "pbgs--wide", e.g. a list edited row by row):
+    // the side cards move under the step, as they already do below 1180px. Without the class nothing changes.
+    &.pbgs--wide .pbgs-work { grid-template-columns: 236px minmax(0, 1fr); }
+    &.pbgs--wide .pbgs-side { position: static; max-height: none; overflow: visible; grid-column: 2; display: grid;
+                              grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    // SETTINGSFLOW P6: GsField (a new part; no other screen draws .pbgs-fld). Labels use the muted ink (>= 4.5:1).
+    .pbgs-fld { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .pbgs-fld-l { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; font-size:12.5px; font-weight:600; color:var(--pbgs-muted); }
+    .pbgs-fld-box { display:flex; align-items:center; gap:8px; min-width:0; }
+    .pbgs-fld-box > small { color:var(--pbgs-muted); white-space:nowrap; }
+    .pbgs-fld input:not([type="color"]):not([type="file"]), .pbgs-fld-sel { width:100%; min-width:0; padding:9px 12px; border:1px solid var(--pbgs-line); border-radius:10px; background:var(--pbgs-card); color:var(--pbgs-ink); }
+    .pbgs-fld--number input { max-width:140px; font-variant-numeric:tabular-nums; }
+    .pbgs-fld input:focus, .pbgs-fld-sel:focus { border-color:var(--pbgs-p); outline:0; box-shadow:0 0 0 3px var(--pbgs-p-soft); }
+    .pbgs-fld.is-bad input, .pbgs-fld.is-bad .pbgs-fld-sel { border-color:var(--pbgs-err); }
+    .pbgs-fld-color input[type="color"] { flex:none; width:40px; height:38px; padding:2px; border:1px solid var(--pbgs-line); border-radius:10px; background:var(--pbgs-card); cursor:pointer; }
+    .pbgs-fld-color input[type="text"] { max-width:140px; font-variant-numeric:tabular-nums; text-transform:uppercase; }
+    .pbgs-fld-secret { display:flex; align-items:center; flex-wrap:wrap; gap:10px; min-width:0; }
+    .pbgs-fld-secret .pbgs-fld-box { flex:1 1 200px; }
+    .pbgs-fld-set { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:99px; background:var(--pbgs-ok-soft); color:var(--pbgs-ok); font-size:12.5px; font-weight:600; }
+    .pbgs-fld-img { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .pbgs-fld-pic { width:56px; height:56px; border-radius:12px; border:1px solid var(--pbgs-line); background:var(--pbgs-soft); object-fit:contain; flex:none; }
+    .pbgs-fld-pic--none { display:grid; place-items:center; color:var(--pbgs-muted); }
+    .pbgs-fld-img label.is-off { opacity:.55; pointer-events:none; }
+    .pbgs-fld-ro { color:var(--pbgs-ink); font-weight:500; overflow-wrap:anywhere; }
+    .pbgs-fld-line { color:var(--pbgs-muted); }
+    .pbgs-fld-err { color:var(--pbgs-err); }
+    // SETTINGSFLOW P6: GsListEditor. The list scrolls sideways inside its card, never the page.
+    .pbgs-lst-wrap { min-width:0; }
+    .pbgs-lst { display:flex; flex-direction:column; overflow-x:auto; min-width:0; }
+    .pbgs-lst-h, .pbgs-lst-r { display:grid; grid-template-columns:var(--pbgs-lst-cols); gap:10px; align-items:center; min-width:480px; }
+    .pbgs-lst-h { padding:0 4px 8px; font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--pbgs-muted); }
+    .pbgs-lst-r { padding:6px 4px; border-top:1px solid var(--pbgs-line2); }
+    .pbgs-lst-c { position:relative; min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .pbgs-lst-c--switch { align-items:flex-start; }
+    .pbgs-lst-r input[type="text"], .pbgs-lst-r input[type="number"], .pbgs-lst-r select { width:100%; min-width:0; padding:7px 9px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--pbgs-ink); }
+    .pbgs-lst-r input:hover, .pbgs-lst-r select:hover { border-color:var(--pbgs-line); }
+    .pbgs-lst-r input:focus, .pbgs-lst-r select:focus { border-color:var(--pbgs-p); background:var(--pbgs-card); outline:0; box-shadow:0 0 0 3px var(--pbgs-p-soft); }
+    .pbgs-lst-c.is-bad input, .pbgs-lst-c.is-bad select { border-color:var(--pbgs-err); }
+    .pbgs-lst-num { display:flex; align-items:center; gap:4px; }
+    .pbgs-lst-num input { font-variant-numeric:tabular-nums; }
+    .pbgs-lst-num small { color:var(--pbgs-muted); }
+    .pbgs-lst-ro { padding:7px 9px; color:var(--pbgs-ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+    .pbgs-lst-r.is-off input[type="text"], .pbgs-lst-r.is-off .pbgs-lst-ro { color:var(--pbgs-muted); }
+    .pbgs-lst-ok { position:absolute; top:4px; right:2px; color:var(--pbgs-ok); animation:pbgs-fade .2s; }
+    .pbgs-lst-err { color:var(--pbgs-err); font-size:12px; padding:0 9px; }
+    .pbgs-lst-rowerr { grid-column:1 / -1; }
+    .pbgs-lst-x { display:grid; place-items:center; width:32px; height:32px; border:0; border-radius:8px; background:transparent; color:var(--pbgs-muted); }
+    .pbgs-lst-x:hover { background:var(--pbgs-err-soft); color:var(--pbgs-err); }
+    .pbgs-lst-empty { padding:14px 4px; color:var(--pbgs-muted); border-top:1px solid var(--pbgs-line2); }
+    .pbgs-lst-add { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 4px 2px; border-top:1px dashed var(--pbgs-line); min-width:480px; }
+    .pbgs-lst-add input { flex:1 1 240px; min-width:0; padding:8px 10px; border:1px dashed var(--pbgs-line); border-radius:8px; background:var(--pbgs-soft); color:var(--pbgs-ink); }
+    .pbgs-lst-add input:focus { border-style:solid; border-color:var(--pbgs-p); outline:0; box-shadow:0 0 0 3px var(--pbgs-p-soft); }
+    .pbgs-lst-add .pbgs-lst-err { flex-basis:100%; }
+    .pbgs-lst-more { margin-top:8px; }
     @media (max-width:1179px) {
         .pbgs-work { grid-template-columns:210px minmax(0,1fr); }
         .pbgs-side { position:static; max-height:none; overflow:visible; grid-column:2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
         // asideClass="'pbgs-side--one'": a side with ONE card keeps it at the full width of the column
         .pbgs-side.pbgs-side--one { grid-template-columns:minmax(0,1fr); }
+        &.pbgs--wide .pbgs-work { grid-template-columns:210px minmax(0,1fr); }
     }
     @media (max-width:759px) {
         .pbgs-work { grid-template-columns:minmax(0,1fr); padding:12px; gap:14px; }
@@ -368,6 +423,8 @@
         .pbgs-steps h3, .pbgs-step-t small, .pbgs-crumb-path, .pbgs-bar, .pbgs-nav-k { display:none; }
         .pbgs-step { width:auto; white-space:nowrap; flex-shrink:0; align-items:center; }
         .pbgs-side { display:flex; grid-column:auto; }
+        &.pbgs--wide .pbgs-work { grid-template-columns:minmax(0,1fr); }
+        &.pbgs--wide .pbgs-side { display:flex; grid-column:auto; }
         .pbgs-q h1 { font-size:22px; }
         .pbgs-stage .pbgs-btn, .pbgs-top .pbgs-btn { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
         .pbgs-crumb b { white-space:normal; overflow-wrap:anywhere; }

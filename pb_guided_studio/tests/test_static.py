@@ -189,3 +189,67 @@ class TestGuidedStudioStatic(TransactionCase):
         self.assertIn('<button t-if="props.openLabel" class="pbgs-btn pbgs-btn--out"', xml)
         self.assertIn('<t t-name="pb_guided_studio.Ring">', xml)
         self.assertIn('.pbgs-mring-v {', scss)
+
+    # -- SETTINGSFLOW P6: fields and the list editor ------------------------------------------------------------------
+
+    def test_30_list_editor_contract(self):
+        """T7: GsListEditor — add (Enter in the add row), edit one cell at a time, archive only after a confirm,
+        read-only rows for a reader without rights, an empty state, a message under the cell, pages of 50 with
+        "Show more", sideways scroll inside the card."""
+        js = (ROOT / 'static/src/js/list_editor.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        scss = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        manifest = ast.literal_eval((ROOT / '__manifest__.py').read_text())
+        self.assertIn('pb_guided_studio/static/src/js/list_editor.js', manifest['assets']['web.assets_backend'])
+        self.assertIn('export const GS_LIST_PAGE = 50;', js)
+        props = re.search(r'static props = \[(.*?)\];', js, re.S)[1]
+        for prop in ('label', 'columns', 'rows', 'onSave'):
+            self.assertIn('"%s"' % prop, props)
+        for prop in ('onAdd', 'addLabel', 'total', 'onMore', 'readonly', 'empty', 'onRemove', 'removeAsk', 'confirm', 'isOff'):
+            self.assertIn('"%s?"' % prop, props)
+        template = re.search(r'<t t-name="pb_guided_studio.ListEditor">(.*?)</div></t>', xml, re.S)[1]
+        # every column type the contract names
+        for kind in ('text', 'number', 'select', 'switch'):
+            self.assertIn("col.type === '%s'" % kind, template)
+        self.assertIn('t-if="locked(row, col)"', template)                       # read-only rows / static cells
+        self.assertIn('if (this.props.readonly || col.type === "static") return true;', js)
+        self.assertIn('t-on-keydown="onAddKey"', template)                         # Enter adds
+        self.assertIn('if (ev.key === "Enter") {', js)
+        self.assertIn('class="pbgs-lst-err" role="alert"', template)              # the message under the cell
+        self.assertIn('t-esc="emptyWords"', template)                              # empty state
+        self.assertIn('t-if="more"', template)                                     # Show more
+        self.assertIn('(this.props.total || 0) > this.props.rows.length', js)
+        # archive is asked first, always; a switch can ask first too
+        remove = re.search(r'async remove\(row\) \{(.*?)\n    \}', js, re.S)[1]
+        self.assertLess(remove.index('this.props.confirm'), remove.index('this.props.onRemove(row)'))
+        self.assertIn('const spec = col.ask(row, value);', js)
+        # sideways scroll inside the card, never the page
+        self.assertIn('.pbgs-lst { display:flex; flex-direction:column; overflow-x:auto; min-width:0; }', scss)
+        # words: a literal per _t, no screen words, in the catalogue (test_22, test_23, test_26 cover them)
+        self.assertIn('import { _t } from "@web/core/l10n/translation";', js)
+
+    def test_31_fields_and_list_editor_are_additive(self):
+        """T9: the P6 parts are NEW names; the shell's existing parts and templates are unchanged, so Add employee,
+        Leave policies and Workforce setup draw exactly what they drew before."""
+        parts = (ROOT / 'static/src/js/parts.js').read_text()
+        xml = (ROOT / 'static/src/xml/guided_studio.xml').read_text()
+        scss = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        self.assertIn('export class GsField extends Component', parts)
+        self.assertIn('<t t-name="pb_guided_studio.Field">', xml)
+        for kind in ('text', 'number', 'select', 'color', 'secret', 'image'):
+            self.assertIn("type === '%s'" % kind, xml)
+        # the write-only secret: a saved value is never drawn, only "Set" and Replace
+        field = re.search(r'<t t-name="pb_guided_studio.Field">(.*?)</div></t>', xml, re.S)[1]
+        secret = field[field.index("t-elif=\"type === 'secret'\""):field.index("t-elif=\"type === 'image'\"")]
+        self.assertNotIn('props.value', secret)
+        self.assertIn('type="password" autocomplete="new-password"', secret)
+        # the parts every other screen uses keep their exact props
+        self.assertIn('static props = ["options","value","onChange","usual?","disabled?"];', parts)
+        self.assertIn('static props = ["label","value","onChange","line?","disabled?","saved?"];', parts)
+        self.assertIn('static props = ["label","value","suffix","onChange","disabled?","step?","error?"];', parts)
+        # new styles hang off new class names only
+        for rule in re.findall(r'^    (\.pbgs-(?:fld|lst)[^{]*)\{', scss, re.M):
+            self.assertRegex(rule.strip(), r'^\.pbgs-(?:fld|lst)')
+        before = re.sub(r'<!--.*?-->', '', xml.split('<t t-name="pb_guided_studio.Field">')[0], flags=re.S)
+        self.assertNotIn('pbgs-fld', before)
+        self.assertNotIn('pbgs-lst', before)

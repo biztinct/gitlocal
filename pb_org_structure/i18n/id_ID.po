@@ -1600,3 +1600,27 @@ msgstr "tim ini"
 #: code:addons/pb_org_structure/static/src/xml/org_board.xml:0
 msgid "to hire"
 msgstr "perlu direkrut"
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "Give the job a name."
+msgstr "Beri nama jabatan."
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "There is already a job called \"%s\"."
+msgstr "Sudah ada jabatan bernama \"%s\"."
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "People hold this job. Move them to another job first."
+msgstr "Ada orang yang memegang jabatan ini. Pindahkan mereka ke jabatan lain dulu."
+
+#. module: pb_org_structure
+#. odoo-python
+#: code:addons/pb_org_structure/models/org_board.py:0
+msgid "A hiring request for this job is still open. Close it first."
+msgstr "Permintaan rekrutmen untuk jabatan ini masih terbuka. Tutup dulu."

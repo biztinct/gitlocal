@@ -188,3 +188,31 @@
     .pbsf-native-row:hover { background: var(--pbgs-p-soft); }
     .pbsf-native-row > svg { color: var(--pbgs-faint); }
 }
+
+// SETTINGSFLOW P6 — settings changed in place (fields, lists) and the quiet "More options" link.
+.pbim.pbgs.pbsf {
+    .pbsf-inplace { gap: 14px; }
+    .pbsf-inplace--list { padding: 10px 12px 12px; }
+    .pbsf-inline--email { gap: 14px; }
+    .pbsf-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 16px; min-width: 0; }
+    .pbsf-fields--3 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .pbsf-muted { color: var(--pbgs-muted); font-size: 12.5px; }
+    .pbsf-inline-h > .pbsf-muted { text-align: right; }
+    .pbsf-opens--quiet { gap: 14px; }
+    .pbsf-more { font-size: 13px; }
+    .pbsf-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12.5px; color: var(--pbgs-muted); }
+    .pbsf-copy > code { padding: 7px 10px; border-radius: 8px; background: var(--pbgs-line2); color: var(--pbgs-ink); font-size: 12.5px; overflow-wrap: anywhere; user-select: all; }
+    .pbsf-demo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .pbsf-demo > b { font: 800 22px/1.2 var(--pbgs-display); }
+    .pbsf-demo-b { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pbsf-sender-new { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+    .pbsf-sender-go { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .pbsf-pv-bar { display: flex; align-items: center; min-height: 34px; padding: 6px 12px; border-radius: 8px; color: #fff; }
+    .pbsf-pv-bar > b { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); overflow-wrap: anywhere; }
+    .pbsf-pv-line { display: flex; justify-content: space-between; gap: 10px; }
+    @media (max-width: 759px) {
+        .pbsf-fields, .pbsf-fields--3 { grid-template-columns: minmax(0, 1fr); }
+        .pbsf-inline-h { flex-wrap: wrap; }
+        .pbsf-inline-h > .pbsf-muted { text-align: left; }
+    }
+}

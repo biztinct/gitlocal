@@ -193,6 +193,7 @@ class PbOrgStructure(models.AbstractModel):
             'level_id': job.pb_level_id.id or 0,
             'team': job.department_id.display_name or '',
             'company': job.company_id.name or '',
+            'company_id': job.company_id.id or 0,
             'people': job.no_of_employee or 0,
             'to_hire': job.no_of_recruitment or 0,
             'band': band.get('band', ''),
@@ -254,6 +255,11 @@ class PbOrgStructure(models.AbstractModel):
         job = self._job(job_id)
         vals = vals or {}
         write = {}
+        if 'name' in vals:
+            # SETTINGSFLOW P6: People › Settings › Job structure renames a job in place.
+            name = self._job_name(vals.get('name'), job.company_id, job)
+            if name != job.name:
+                write['name'] = name
         if 'level_id' in vals:
             level = self.env['pb.job.level'].sudo().browse(
                 _as_id(vals['level_id'])).exists()
@@ -270,6 +276,79 @@ class PbOrgStructure(models.AbstractModel):
         if write:
             job.write(write)
         return self.get_job(job.id)
+
+    @api.model
+    def _job_name(self, raw, company, job=None):
+        """A job's name, trimmed; refused when empty or already taken in
+        that company (the list would show two jobs nobody can tell apart)."""
+        name = (raw or '').strip() if isinstance(raw, str) else ''
+        if not name:
+            raise UserError(_("Give the job a name."))
+        name = name[:128]
+        clash = self.env['hr.job'].sudo().with_context(active_test=False).search_count([
+            ('name', '=ilike', name), ('company_id', '=', company.id or False),
+            ('id', '!=', job.id if job else 0)])
+        if clash:
+            raise UserError(_("There is already a job called \"%s\".", name))
+        return name
+
+    @api.model
+    def add_job(self, vals):
+        """SETTINGSFLOW P6 — a new job in the CURRENT company, from People ›
+        Settings › Job structure ("Add a job"). Name, and optionally a level of
+        that company. Returns the new job's row, as the Jobs list shows it."""
+        oc.require_manage(self.env)
+        vals = vals or {}
+        company = self.env.company
+        if company.id not in self._co_ids():
+            raise UserError(_("Choose one of your companies."))
+        data = {'name': self._job_name(vals.get('name'), company), 'company_id': company.id}
+        if _as_id(vals.get('level_id')):
+            level = self.env['pb.job.level'].sudo().browse(_as_id(vals['level_id'])).exists()
+            if not level or (level.company_id and level.company_id != company):
+                raise UserError(_("Choose a level of this job's company."))
+            data['pb_level_id'] = level.id
+        job = self.env['hr.job'].sudo().create(data)
+        return self._job_row(job, self._band_of(job))
+
+    @api.model
+    def set_job_active(self, job_id, active):
+        """SETTINGSFLOW P6 — archive a job (never delete it), or bring one
+        back (Undo). A job somebody holds, or one with a hiring request still
+        open, is not archived: the list would lose a job people point at."""
+        oc.require_manage(self.env)
+        job = self.env['hr.job'].sudo().with_context(active_test=False).browse(_as_id(job_id)).exists()
+        if not job or job.company_id.id not in self._co_ids():
+            raise UserError(_("That job is no longer there."))
+        if not active:
+            if job.no_of_employee:
+                raise UserError(_("People hold this job. Move them to another job first."))
+            if 'pb.hiring.requisition' in self.env and self.env['pb.hiring.requisition'].sudo().search_count(
+                    [('job_id', '=', job.id), ('state', 'in', ('setup', 'open'))]):
+                raise UserError(_("A hiring request for this job is still open. Close it first."))
+        job.active = bool(active)
+        return {'id': job.id, 'active': job.active}
+
+    @api.model
+    def hiring_now(self, job_ids):
+        """SETTINGSFLOW P6 — `{job_id: open hiring requests}` for the Job
+        structure list's "Hiring now" column (Hiring shows a role while its
+        request is open). Empty when Hiring is not installed."""
+        oc.require_read(self.env)
+        if 'pb.hiring.requisition' not in self.env or not isinstance(job_ids, (list, tuple)):
+            return {}
+        ids = [_as_id(i) for i in job_ids[:200] if _as_id(i)]
+        rows = self.env['pb.hiring.requisition'].sudo()._read_group(
+            [('job_id', 'in', ids), ('state', '=', 'open'),
+             ('job_id.company_id', 'in', self._co_ids())], ['job_id'], ['__count'])
+        return {job.id: count for job, count in rows}
+
+    @api.model
+    def job_levels(self):
+        """The levels a job of the reader's companies may take (each with its
+        company, 0 = every company), for the Job structure list's Level column."""
+        oc.require_read(self.env)
+        return {'levels': self._level_rows(), 'can_manage': oc.can_manage(self.env)}
 
     # ============================================================== levels
     @api.model

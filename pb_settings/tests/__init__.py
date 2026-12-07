@@ -9,3 +9,4 @@ from . import test_settings_studio
 from . import test_settings_inline
 from . import test_setup_progress
 from . import test_sf_r17
+from . import test_settings_inplace

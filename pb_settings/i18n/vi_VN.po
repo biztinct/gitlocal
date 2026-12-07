@@ -3405,3 +3405,736 @@ msgstr "Cần làm"
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "You can change anything later from this page."
 msgstr "Bạn có thể đổi mọi thứ về sau từ trang này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s archived"
+msgstr "Đã lưu trữ %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s demo people"
+msgstr "%s người mẫu"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s h"
+msgstr "%s giờ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s open"
+msgstr "%s đang tuyển"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "A month"
+msgstr "Một tháng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "A wide picture on a clear background."
+msgstr "Ảnh ngang, nền trong suốt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "A year"
+msgstr "Một năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a job, for example \"Warehouse lead\""
+msgstr "Thêm chức danh, ví dụ \"Trưởng kho\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a kind, for example \"Study leave\""
+msgstr "Thêm loại nghỉ, ví dụ \"Nghỉ học tập\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Add a sender"
+msgstr "Thêm máy chủ gửi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Add demo people"
+msgstr "Thêm người mẫu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add demo people?"
+msgstr "Thêm người mẫu?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Add sender"
+msgstr "Thêm máy chủ gửi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added"
+msgstr "Đã thêm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Added, switched off. Decide its pay, then switch it on."
+msgstr "Đã thêm, đang tắt. Chọn cách trả lương rồi bật lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Adds a \"Sign in with Zoho\" button to the sign-in page."
+msgstr "Thêm nút \"Đăng nhập bằng Zoho\" vào trang đăng nhập."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Allowed email domains"
+msgstr "Tên miền email được phép"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Archive"
+msgstr "Lưu trữ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Archive %s?"
+msgstr "Lưu trữ %s?"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "Choose an active internal user in this company."
+msgstr "Chọn một người dùng nội bộ đang hoạt động trong công ty này."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "Choose one of the Zoho regions in the list."
+msgstr "Chọn một khu vực Zoho trong danh sách."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Client ID"
+msgstr "Mã ứng dụng (Client ID)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Client secret"
+msgstr "Khóa bí mật (Client secret)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Company name"
+msgstr "Tên công ty"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Days a year"
+msgstr "Số ngày mỗi năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Default: %s"
+msgstr "Mặc định: %s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Each month"
+msgstr "Mỗi tháng"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Each year"
+msgstr "Mỗi năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Email is off here. Add a sender below."
+msgstr "Email đang tắt ở đây. Thêm máy chủ gửi bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Emails leave through this server."
+msgstr "Email được gửi đi qua máy chủ này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Empty: every new person is approved by hand."
+msgstr "Để trống: mỗi người mới được duyệt thủ công."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Everything the demo added goes. Their logins are switched off, not deleted."
+msgstr "Mọi thứ bản mẫu đã thêm sẽ bị xóa. Tài khoản đăng nhập của họ được tắt, không bị xóa."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Five demo people and the records around them are added to %s."
+msgstr "Năm người mẫu và các hồ sơ liên quan được thêm vào %s."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Give Zoho this address"
+msgstr "Khai báo địa chỉ này với Zoho"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Given by HR"
+msgstr "Do Nhân sự cấp"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Hiring now"
+msgstr "Đang tuyển"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Hours of overtime at most. 0 = not limited."
+msgstr "Số giờ tăng ca tối đa. 0 = không giới hạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In one day"
+msgstr "Trong một ngày"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In one month"
+msgstr "Trong một tháng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In one week"
+msgstr "Trong một tuần"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In one year"
+msgstr "Trong một năm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In one year, special sectors"
+msgstr "Trong một năm, ngành đặc thù"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "In two weeks"
+msgstr "Trong hai tuần"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "It leaves this list and every picker. Nothing that names it changes."
+msgstr "Chức danh rời khỏi danh sách này và mọi ô chọn. Những gì đang ghi tên nó không thay đổi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Job"
+msgstr "Chức danh"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Kind"
+msgstr "Loại nghỉ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Level"
+msgstr "Cấp bậc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Link existing people by email"
+msgstr "Liên kết người đã có theo email"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Loading screen logo"
+msgstr "Logo màn hình tải"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Logo"
+msgstr "Logo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Main colour"
+msgstr "Màu chính"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Marked DEMO everywhere. Each button asks first."
+msgstr "Được đánh dấu DEMO ở mọi nơi. Mỗi nút đều hỏi trước."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Never shown again once saved."
+msgstr "Không bao giờ hiển thị lại sau khi lưu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "New senders start switched off. Send a test, then switch it on."
+msgstr "Máy chủ gửi mới bắt đầu ở trạng thái tắt. Gửi thử, rồi bật lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No"
+msgstr "Không"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No jobs yet. Add the first one below."
+msgstr "Chưa có chức danh nào. Thêm chức danh đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No kinds of leave yet. Add the first one below."
+msgstr "Chưa có loại nghỉ nào. Thêm loại đầu tiên bên dưới."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No level"
+msgstr "Chưa có cấp bậc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Not counted"
+msgstr "Không tính"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Not decided yet"
+msgstr "Chưa quyết định"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Not limited"
+msgstr "Không giới hạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "On payslips, letters and the sign-in page."
+msgstr "Trên phiếu lương, thư và trang đăng nhập."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Only for an allowed domain."
+msgstr "Chỉ với tên miền được phép."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "Only platform administrators can change these settings."
+msgstr "Chỉ quản trị viên nền tảng mới có thể đổi các cài đặt này."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/step_facts.py:0
+msgid "Overtime"
+msgstr "Tăng ca"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Overtime allowed"
+msgstr "Tăng ca được phép"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Overtime ceilings are not installed here."
+msgstr "Giới hạn tăng ca chưa được cài ở đây."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Overtime ceilings · %s"
+msgstr "Giới hạn tăng ca · %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Paid"
+msgstr "Có lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Partly paid"
+msgstr "Hưởng một phần lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Password"
+msgstr "Mật khẩu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Paste the secret from Zoho"
+msgstr "Dán khóa bí mật từ Zoho"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Paused"
+msgstr "Tạm dừng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Pay"
+msgstr "Lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "People can no longer ask for it. Days already given stay."
+msgstr "Mọi người không thể xin loại nghỉ này nữa. Số ngày đã cấp vẫn giữ nguyên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_port:
+msgid "Port"
+msgstr "Cổng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Remove %s demo people?"
+msgstr "Xóa %s người mẫu?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Remove demo people"
+msgstr "Xóa người mẫu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: model:ir.model.fields.selection,name:pb_settings.selection__pb_company_mail_settings__smtp_encryption__ssl:
+msgid "SSL/TLS"
+msgstr "SSL/TLS"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: model:ir.model.fields.selection,name:pb_settings.selection__pb_company_mail_settings__smtp_encryption__starttls:
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Security"
+msgstr "Bảo mật"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Send a test first if you have not. Emails that fail are listed here."
+msgstr "Hãy gửi thử trước nếu bạn chưa gửi. Email gửi lỗi sẽ hiện ở đây."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Send emails through this server?"
+msgstr "Gửi email qua máy chủ này?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+msgid "Sender added. Send a test, then switch it on."
+msgstr "Đã thêm máy chủ gửi. Gửi thử, rồi bật lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Sending is on"
+msgstr "Đang bật gửi email"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Server address"
+msgstr "Địa chỉ máy chủ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Set by your leave policy"
+msgstr "Theo chính sách nghỉ phép của bạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Shown on every screen and in emails."
+msgstr "Hiện trên mọi màn hình và trong email."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Sign in with Zoho is on"
+msgstr "Đang bật đăng nhập bằng Zoho"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Switch off"
+msgstr "Tắt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Switch off %s?"
+msgstr "Tắt %s?"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Tax number"
+msgstr "Mã số thuế"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "That is more hours than the period has (%s at most)."
+msgstr "Số giờ nhiều hơn thời gian của kỳ (tối đa %s)."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "The product needs a name."
+msgstr "Sản phẩm cần có tên."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "The review threshold must be zero or greater."
+msgstr "Ngưỡng soát xét phải từ 0 trở lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "The top of every screen"
+msgstr "Phần đầu của mọi màn hình"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This field does not belong to the outgoing email settings."
+msgstr "Trường này không thuộc cài đặt email gửi đi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This field does not belong to the overtime ceilings."
+msgstr "Trường này không thuộc giới hạn tăng ca."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "This field does not belong to the selected settings section."
+msgstr "Trường này không thuộc phần cài đặt đã chọn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Top of a payslip"
+msgstr "Phần đầu phiếu lương"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/native_sections.py:0
+msgid "Type a colour like #5A4BB0."
+msgstr "Nhập màu dạng #5A4BB0."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Type a number of hours, 0 or more."
+msgstr "Nhập số giờ, từ 0 trở lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Type the new password"
+msgstr "Nhập mật khẩu mới"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Type the port as a number, for example 465."
+msgstr "Nhập cổng bằng số, ví dụ 465."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Unpaid"
+msgstr "Không lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "User name"
+msgstr "Tên đăng nhập"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Website"
+msgstr "Trang web"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Zoho region"
+msgstr "Khu vực Zoho"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "h"
+msgstr "giờ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "hr@example.com"
+msgstr "hr@example.com"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "smtp.example.com"
+msgstr "smtp.example.com"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "United States / Global (.com)"
+msgstr "Hoa Kỳ / Toàn cầu (.com)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Europe (.eu)"
+msgstr "Châu Âu (.eu)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "India (.in)"
+msgstr "Ấn Độ (.in)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Australia (.com.au)"
+msgstr "Úc (.com.au)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Japan (.jp)"
+msgstr "Nhật Bản (.jp)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Canada (.ca)"
+msgstr "Canada (.ca)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "China (.com.cn)"
+msgstr "Trung Quốc (.com.cn)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Saudi Arabia (.sa)"
+msgstr "Ả Rập Xê Út (.sa)"

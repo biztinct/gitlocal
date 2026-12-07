@@ -307,6 +307,10 @@ class PbLeaveSetup(models.AbstractModel):
             'counted': bool(kind.requires_allocation),
             'earning': kind.pb_ls_earning or 'none',
             'earning_label': self._earning_label(kind),
+            # SETTINGSFLOW P6: the Kinds of leave step edits these in place
+            'days_per_year': kind.pb_ls_days_per_year or 0.0,
+            'pay': kind.pb_pay_treatment or 'unconfigured',
+            'funding': kind.pb_pay_funding or 'unconfigured',
             'pay_label': self._pay_label(kind),
             'pay_open': (kind.pb_pay_treatment == 'unconfigured'
                          or kind.pb_pay_funding == 'unconfigured'),

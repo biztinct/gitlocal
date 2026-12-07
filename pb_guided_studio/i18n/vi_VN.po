@@ -139,3 +139,81 @@ msgstr "Lựa chọn thường dùng"
 #: code:addons/pb_guided_studio/static/src/js/guided_studio.js:0
 msgid "Step %(n)s of %(m)s"
 msgstr "Bước %(n)s/%(m)s"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Add"
+msgstr "Thêm"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Change picture"
+msgstr "Đổi ảnh"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Nothing here yet."
+msgstr "Chưa có gì ở đây."
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Off"
+msgstr "Tắt"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "On"
+msgstr "Bật"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Replace"
+msgstr "Thay"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Save"
+msgstr "Lưu"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Set"
+msgstr "Đã đặt"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Show more (%s left)"
+msgstr "Xem thêm (còn %s)"
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "This cannot be empty."
+msgstr "Không được để trống."
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/js/list_editor.js:0
+msgid "Type a number, %s or more."
+msgstr "Nhập một số, từ %s trở lên."
+
+#. module: pb_guided_studio
+#. odoo-javascript
+#: code:addons/pb_guided_studio/static/src/xml/guided_studio.xml:0
+msgid "Upload a picture"
+msgstr "Tải ảnh lên"

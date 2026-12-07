@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- =========================================== SETTINGSFLOW P6: a step changed right here (SF-R18)
+       place="main": the fields or the list in the middle column. place="side": the "Where this shows" picture.
+       Comments use `=` rules: a doubled hyphen inside an XML comment breaks the whole file (W22). -->
+  <t t-name="pb_settings.SettingsInPlace">
+
+    <!-- ===================================== the middle column -->
+    <t t-if="props.place === 'main'">
+      <section t-attf-class="pbgs-card pbsf-inline pbsf-inplace pbsf-inplace--{{kind}}" t-att-data-inplace="kind">
+
+        <!-- Your company -->
+        <t t-if="kind === 'company'">
+          <t t-if="state.data">
+            <div class="pbsf-fields">
+              <GsField label.translate="Company name" value="state.data.name" saved="saved('name')" error="error('name')" busy="state.busy === 'name'"
+                       onCommit="(v) => this.saveCompany('name', v)"/>
+              <GsField label="state.data.vat_label" value="state.data.vat" saved="saved('vat')" error="error('vat')" busy="state.busy === 'vat'"
+                       onCommit="(v) => this.saveCompany('vat', v)"/>
+              <GsField label.translate="Country" type="'select'" options="countries" value="state.data.country_id ? '' + state.data.country_id : ''"
+                       saved="saved('country_id')" error="error('country_id')" busy="state.busy === 'country_id'"
+                       onCommit="(v) => this.saveCompany('country_id', v)"/>
+            </div>
+            <GsField label.translate="Logo" type="'image'" preview="logoPreview" accept="'image/png,image/jpeg,image/svg+xml,image/webp'"
+                     line.translate="On payslips, letters and the sign-in page." saved="saved('logo')" error="error('logo')" busy="state.busy === 'logo'"
+                     onCommit="(v) => this.saveCompany('logo', v)"/>
+          </t>
+          <t t-else="" t-call="pb_settings.SettingsInPlace.skeleton"/>
+        </t>
+
+        <!-- Branding -->
+        <t t-elif="kind === 'branding'">
+          <div class="pbsf-fields">
+            <GsField label.translate="Product name" value="v.biz_debrand_brand_name" saved="saved('biz_debrand_brand_name')"
+                     line.translate="Shown on every screen and in emails."
+                     onCommit="(v) => this.saveSection('biz_debrand_brand_name', v)"/>
+            <GsField label.translate="Main colour" type="'color'" value="v.biz_debrand_theme_color" placeholder="'#5A4BB0'"
+                     saved="saved('biz_debrand_theme_color')" onCommit="(v) => this.saveSection('biz_debrand_theme_color', v)"/>
+            <GsField label.translate="Website" value="v.biz_debrand_brand_website" placeholder="'https://'"
+                     saved="saved('biz_debrand_brand_website')" onCommit="(v) => this.saveSection('biz_debrand_brand_website', v)"/>
+          </div>
+          <GsField label.translate="Loading screen logo" type="'image'" preview="v.biz_debrand_loader_logo_url"
+                   accept="'image/png,image/svg+xml'" line.translate="A wide picture on a clear background."
+                   saved="saved('biz_debrand_loader_logo')" onCommit="(v) => this.saveSection('biz_debrand_loader_logo', v, true)"/>
+        </t>
+
+        <!-- Zoho single sign-on -->
+        <t t-elif="kind === 'zoho'">
+          <GsSwitchRow label.translate="Sign in with Zoho is on" line.translate="Adds a &quot;Sign in with Zoho&quot; button to the sign-in page."
+                       value="v.pb_zoho_sso_enabled" saved="saved('pb_zoho_sso_enabled')"
+                       onChange="(on) => this.saveSection('pb_zoho_sso_enabled', on)"/>
+          <div class="pbsf-fields">
+            <GsField label.translate="Client ID" value="v.pb_zoho_sso_client_id" saved="saved('pb_zoho_sso_client_id')"
+                     onCommit="(v) => this.saveSection('pb_zoho_sso_client_id', v)"/>
+            <GsField label.translate="Client secret" type="'secret'" isSet="v.pb_zoho_sso_client_secret__set" placeholder.translate="Paste the secret from Zoho"
+                     line.translate="Never shown again once saved." saved="saved('pb_zoho_sso_client_secret')"
+                     onCommit="(v) => this.saveSection('pb_zoho_sso_client_secret', v, true)"/>
+            <GsField label.translate="Zoho region" type="'select'" options="regions" value="v.pb_zoho_sso_accounts_url"
+                     saved="saved('pb_zoho_sso_accounts_url')" onCommit="(v) => this.saveSection('pb_zoho_sso_accounts_url', v)"/>
+            <GsField label.translate="Allowed email domains" value="v.pb_zoho_sso_allowed_domains" placeholder="'example.com, example.com.au'"
+                     line.translate="Empty: every new person is approved by hand." saved="saved('pb_zoho_sso_allowed_domains')"
+                     onCommit="(v) => this.saveSection('pb_zoho_sso_allowed_domains', v)"/>
+          </div>
+          <GsSwitchRow label.translate="Link existing people by email" line.translate="Only for an allowed domain."
+                       value="v.pb_zoho_sso_auto_link_email" saved="saved('pb_zoho_sso_auto_link_email')"
+                       onChange="(on) => this.saveSection('pb_zoho_sso_auto_link_email', on)"/>
+          <div t-if="v.pb_zoho_sso_callback_url" class="pbsf-copy">
+            <span>Give Zoho this address</span><code t-esc="v.pb_zoho_sso_callback_url"/>
+          </div>
+        </t>
+
+        <!-- Demo data -->
+        <t t-elif="kind === 'demo'">
+          <t t-if="state.data">
+            <div class="pbsf-demo">
+              <b class="pbgs-num" t-esc="demoPeople"/>
+              <div class="pbsf-demo-b">
+                <button t-if="!demo.world or !demo.world.loaded" type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy"
+                        t-on-click="() => this.demoAdd()"><t t-out="icon(state.busy === 'demo_add' ? 'loader' : 'userPlus', 15)"/>Add demo people</button>
+                <button t-else="" type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy"
+                        t-on-click="() => this.demoRemove()"><t t-out="icon(state.busy === 'demo_remove' ? 'loader' : 'userX', 15)"/>Remove demo people</button>
+              </div>
+            </div>
+            <small class="pbsf-muted">Marked DEMO everywhere. Each button asks first.</small>
+          </t>
+          <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
+          <p t-if="state.note" t-attf-class="pbsf-test-out {{state.note.ok ? 'is-ok' : 'is-bad'}}" role="status">
+            <t t-out="icon(state.note.ok ? 'checkCircle' : 'info', 15)"/><span t-esc="state.note.text"/>
+          </p>
+        </t>
+
+        <!-- Overtime ceilings -->
+        <t t-elif="kind === 'ot'">
+          <t t-if="state.data">
+            <div class="pbsf-inline-h"><span class="pbgs-lab" t-esc="state.data.company"/><small class="pbsf-muted">Hours of overtime at most. 0 = not limited.</small></div>
+            <div class="pbsf-fields pbsf-fields--3">
+              <t t-foreach="caps" t-as="cap" t-key="cap.key">
+                <GsField label="cap.label" type="'number'" value="state.data.caps[cap.key]" suffix.translate="h" min="0" step="0.5"
+                         line="capLine(cap.key)" readonly="!state.data.can_write" saved="saved(cap.key)" error="error(cap.key)"
+                         busy="state.busy === cap.key" onCommit="(v) => this.saveCap(cap.key, v)"/>
+              </t>
+            </div>
+          </t>
+          <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
+        </t>
+
+        <!-- A list edited row by row -->
+        <t t-elif="kind === 'list'">
+          <GsListEditor t-props="listProps"/>
+        </t>
+
+        <p t-if="state.note and kind !== 'demo'" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="state.note.text"/></p>
+        <p t-if="props.error" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="props.error"/></p>
+      </section>
+    </t>
+
+    <!-- ===================================== the right column: what it looks like -->
+    <t t-elif="kind === 'branding' and props.values">
+      <div class="pbsf-pv pbsf-pv--col">
+        <span class="pbsf-pv-bar" t-attf-style="background: {{brandColor}}"><b t-esc="brandName"/></span>
+        <small>The top of every screen</small>
+      </div>
+    </t>
+    <t t-elif="kind === 'zoho' and props.values">
+      <div class="pbsf-pv pbsf-pv--col">
+        <span t-if="v.pb_zoho_sso_enabled" class="pbsf-pv-chip">Sign in with Zoho</span>
+        <span t-else="" class="pbsf-pv-chip is-off">Sign in with Zoho</span>
+      </div>
+    </t>
+    <t t-elif="kind === 'company'">
+      <div t-if="props.rows.length" class="pbsf-pv pbsf-pv--col">
+        <small>Top of a payslip</small>
+        <b t-esc="props.rows[0].value"/>
+        <small t-if="props.rows[1] and props.rows[1].value" t-esc="props.rows[1].value"/>
+      </div>
+    </t>
+    <t t-elif="kind === 'ot'">
+      <div t-if="props.rows.length" class="pbsf-pv pbsf-pv--col">
+        <small>Overtime allowed</small>
+        <div t-foreach="props.rows" t-as="row" t-key="row_index" class="pbsf-pv-line"><span t-esc="row.label"/><b t-esc="row.value"/></div>
+      </div>
+    </t>
+  </t>
+
+  <t t-name="pb_settings.SettingsInPlace.skeleton">
+    <div class="pbsf-fact"><span class="pbgs-skel pbsf-skel-l"/><span class="pbgs-skel pbsf-skel-v"/></div>
+    <div class="pbsf-fact"><span class="pbgs-skel pbsf-skel-l"/><span class="pbgs-skel pbsf-skel-v"/></div>
+  </t>
+
+</templates>

@@ -316,7 +316,8 @@ class TestFirstTimeStatic(TransactionCase):
             self.assertIn('msgid "%s"' % word, pot, word)
             self.assertIn('msgid "%s"' % word, po, word)
         for word in ("Check and go live", "Check and finish", "Go live now?", "Needed first · %(done)s of %(total)s",
-                     "Show %s more", "Fold away", "Email is off here. Open to set up a sender.", "%s is live"):
+                     # P6 (SF-R18): the sender is added on the step itself, so the lead says so
+                     "Show %s more", "Fold away", "Email is off here. Add a sender below.", "%s is live"):
             self.assertIn(word, words)
         # the server's new words, and no vendor name in any of them
         server = _src('models/setup_progress.py') + _src('models/step_facts.py')
