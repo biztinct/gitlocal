@@ -999,7 +999,7 @@ msgstr "Thông báo"
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "Min bonus (h)"
-msgstr "Tiền thưởng tối thiểu (h)"
+msgstr "Số giờ vượt giới hạn tối thiểu"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_overtime_config__apply_monday
@@ -1235,7 +1235,7 @@ msgstr "Yêu cầu OT"
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "OT type"
-msgstr "loại OT"
+msgstr "Loại tăng ca"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields.selection,name:pb_hr_workforce.selection__hr_shift_planning__compliance_status__on_time
@@ -2312,7 +2312,7 @@ msgstr "đã chọn"
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "total bonus h"
-msgstr "tổng tiền thưởng h"
+msgstr "Tổng số giờ vượt giới hạn"
 
 #. module: pb_hr_workforce
 #. odoo-javascript

@@ -12,8 +12,8 @@
     svg { display: inline-block; vertical-align: middle; }
 
     // amber-forward token aliases (OT identity)
-    --p:   var(--pbim-amber, #D97706);
-    --ph:  #B45309;
+    --p:   #9A4608;
+    --ph:  #78350F;
     --soft: #FEF3C7;
     --line: var(--pbim-line, #E2E8F0);
     --muted: var(--pbim-muted, #64748B);
@@ -21,7 +21,7 @@
     --ink: var(--pbim-ink, #1B1733);
     --green: #2E7D4F; --green-s: #E3F2E9;
     --rose: #DC2668; --rose-s: #FCE7EF;
-    --amber: #D97706; --amber-s: #FEF3C7;
+    --amber: var(--p); --amber-s: #FEF3C7;
     --r: 14px; --r-sm: 10px;
     --sh: 0 8px 24px rgba(16,12,40,.07);
 
@@ -206,6 +206,7 @@
         &.ghost { background: #fff; color: var(--p); border-color: var(--line); &:hover { background: var(--soft); border-color: var(--p); } }
         &.bad { background: var(--rose); color: #fff; &:hover { filter: brightness(.94); } }
         &.bad.ghost { background: #fff; color: var(--rose); border-color: rgba(220,38,104,.3); &:hover { background: var(--rose-s); } }
+        &:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
         &.tiny { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
         &.block { width: 100%; justify-content: center; margin-top: 4px; }
         &[disabled] { opacity: .5; cursor: not-allowed; } }

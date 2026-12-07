@@ -176,6 +176,8 @@ def render():
                 help_status = f"{cards[key][1]} cards in the grid and run picker"
             if key == "govreports" and group == "Client action" and name == "Government Reports":
                 help_status = f"{cards[key][1]} cards · standalone board checked in both languages"
+            if key == "wfovertime" and key in cards:
+                help_status = f"{cards[key][1]} cards across the board and Bonus Hours review"
             if key == "wftimeoff" and key in cards:
                 help_status = f"{cards[key][1]} cards for Apply for · other areas awaiting help"
             if group == "Priority screen":

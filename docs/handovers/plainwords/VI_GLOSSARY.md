@@ -122,3 +122,7 @@ Hours grid is **Bảng giờ làm** on the Time tab. Timeline is **Dòng thời 
 ## Time Off
 
 Apply for is **Đăng ký thay**. The date range runs from **Từ** to **Đến**. **Gửi đơn nghỉ** files a new leave request. A request prepared from a returned one uses **Gửi duyệt**.
+
+## Overtime
+
+On the board, **chờ duyệt** counts requests and **gần hoặc vượt mức trần** counts people. The button **Giờ Thưởng** opens the review of hours above the limit. **Số giờ vượt giới hạn tối thiểu** filters individual requests by hours. **Tổng số giờ vượt giới hạn** adds those hours across the requests included in the review.

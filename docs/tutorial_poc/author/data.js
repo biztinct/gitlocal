@@ -11052,10 +11052,11 @@ const SCREEN_CTX = {
   wfovertime: {
     name: B("Overtime", "Tăng ca"),
     places: ["pb_workforce:overtime"],
-    blurb: B("Overtime: the approval queue, and the monthly and yearly limits it is checked against.",
-             "Tăng ca: hàng chờ duyệt, và các giới hạn theo tháng, theo năm mà nó được đối chiếu."),
-    next: B("Read any near-the-limit mark before you approve. Clean overtime can also be approved from the Needs you panel.",
-            "Hãy đọc dấu gần giới hạn trước khi duyệt. Tăng ca sạch cũng có thể được duyệt từ khung Cần bạn."),
+    open: "pb_hr_workforce.action_pb_ot_desk",
+    blurb: B("Read the overtime requests waiting for a decision. Check the date, the hours requested and how many fit within the employee’s limits.",
+             "Bạn xem các đơn tăng ca đang chờ quyết định. Hãy kiểm tra ngày tăng ca, số giờ xin làm thêm và số giờ còn trong giới hạn của nhân viên."),
+    next: B("Choose Pending approvals to find requests still waiting. If you have access to Bonus Hours, you can also check the hours above the limits on approved requests.",
+            "Bạn chọn Chờ duyệt để tìm các đơn còn chờ quyết định. Nếu có quyền xem Giờ Thưởng, bạn cũng có thể kiểm tra phần giờ vượt giới hạn trên các đơn đã duyệt."),
     chips: ["approveot", "whatnext"],
   },
   wfclose: {

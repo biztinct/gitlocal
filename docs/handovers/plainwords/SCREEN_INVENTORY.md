@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 21 have field cards (220 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 22 have field cards (230 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -76,7 +76,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | New joiners | — | joiners | No manifest | — |
 | Offer letters and certificates | — | offerletters | No manifest | — |
 | Org chart | — | orgchart | No manifest | — |
-| Overtime | — | wfovertime | No manifest | — |
+| Overtime | pb_hr_workforce | wfovertime | 10 cards across the board and Bonus Hours review | — |
 | Pay bands and fairness | — | paybands | No manifest | — |
 | Pay review and pay changes | pb_pay | payreview | 4 cards | — |
 | Pay run | pb_payruns | payrun_detail | 34 cards | — |
@@ -218,7 +218,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Workforce · Field | pb_driver_checkin | — | Unverified | — |
 | Workforce · Holidays | pb_timeoff | — | Unverified | — |
 | Workforce · Insights | pb_mission | — | Unverified | — |
-| Workforce · Overtime | pb_mission | wfovertime | No manifest | — |
+| Workforce · Overtime | pb_mission | wfovertime | 10 cards across the board and Bonus Hours review | — |
 | Workforce · Patterns | pb_shift_patterns | — | Unverified | — |
 | Workforce · Schedule | pb_mission | — | Unverified | — |
 | Workforce · Settings | pb_workforce_workspace | — | Unverified | — |
@@ -321,7 +321,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | New Structure | pb_structures | — | Unverified | 20 |
 | New Tax Table | pb_statutory | — | Unverified | 22 |
 | Org chart | pb_orgchart | orgchart | No manifest | 103 |
-| Overtime | pb_hr_workforce | wfovertime | No manifest | 36 |
+| Overtime | pb_hr_workforce | wfovertime | 10 cards across the board and Bonus Hours review | 36 |
 | Overtime ceilings | pb_workforce_workspace | — | Unverified | — |
 | Past-month re-work | pb_retro | — | Unverified | 88 |
 | Pay & Deliver | pb_pay_delivery | afterrun | No manifest | 46 |
