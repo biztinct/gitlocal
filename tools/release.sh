@@ -4,6 +4,8 @@
 set -euo pipefail
 TIER=${1:?release tier required}; MODS=${2:?module list required}; UP=${3:-$MODS}; HOST=${HOST:-Payobook19v2}
 REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
+. "$REPO/ops/release_window.sh"
+payobook_release_window_open || exit 2
 case "$TIER" in looks|normal|risky) ;; *) echo "Expected looks, normal or risky" >&2; exit 2;; esac
 [ "$TIER" != looks ] || UP=-
 [[ "$MODS" =~ ^[a-z][a-z0-9_]*(,[a-z][a-z0-9_]*)*$ ]] || { echo "Invalid module list" >&2; exit 2; }
@@ -30,9 +32,9 @@ for name in ${MODS//,/ }; do
   mkdir "$STAGE/$name"
   git archive "$COMMIT:$src" | tar -x -C "$STAGE/$name"
 done
-git diff --quiet HEAD -- ops/pb_release.sh ops/joining tools/release.sh || { echo "Commit release tool changes first" >&2; exit 2; }
+git diff --quiet HEAD -- ops/pb_release.sh ops/release_window.sh ops/joining tools/release.sh || { echo "Commit release tool changes first" >&2; exit 2; }
 mkdir "$STAGE/.release"
-git archive "$COMMIT:ops" pb_release.sh joining | tar -x -C "$STAGE/.release"
+git archive "$COMMIT:ops" pb_release.sh release_window.sh joining | tar -x -C "$STAGE/.release"
 RUN="pbrel-$(date -u +%Y%m%d-%H%M%S)-$$"
 ssh "$HOST" "umask 077 && mkdir /tmp/$RUN-stage"
 rsync -az "$STAGE/" "$HOST:/tmp/$RUN-stage/"

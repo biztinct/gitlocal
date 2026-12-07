@@ -4,7 +4,7 @@ For every code or configuration change:
 
 1. Commit relevant changes, excluding unrelated or concurrent-session work.
 2. Re-check the latest branch and deploy the latest combined repository state to every active environment and database in scope, preserving other sessions' changes.
-3. Test the deployed version. Include an end-to-end Chrome check for changes to user-facing behavior.
+3. Test changes on the dedicated clone, including end-to-end Chrome checks. After a live release, use read-only availability and version checks.
 4. Report the commit, deployment targets and test results.
 5. Remove every PNG or screenshot created by the current test run. Preserve existing product assets, user images and unrelated files.
 
@@ -24,6 +24,12 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 - The repository is public: before every push, check what is staged for secrets and customer data
   (no customer spreadsheets, PDFs, `RIZE/` data or `outputs/` folders).
 
+## Sydney release hours and clone testing
+
+- Deploy to the shared live service only between 1:00 am and 1:00 pm Australia/Sydney. Allow enough time for the entire release and recovery before 1:00 pm. If it cannot fit, defer it to the next window. If a release encounters a problem, restore service promptly.
+- Run functional tests, upgrades for testing, browser walkthroughs and test service starts, stops and restarts on the dedicated clone server. Verify its hostname, service and database first. A clone database on the production machine is not the dedicated clone server. If the separate host is unknown, ask the owner.
+- This applies to all release routes and all changes to the shared service, including when only a clone database is selected.
+
 ## Active server scope and retention
 
 - SSH target: `Payobook19v2`. The only deployment addons directory is `/odoo/odoo-server/addons`; preserve standard Odoo addons supplied by the server's own checkout.
@@ -34,13 +40,13 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 
 ## Payobook UI standard
 
-All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the deployed result visually in Chrome, including drawers.
+All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the result on the clone in Chrome, including drawers.
 
 Every configuration screen follows [the guided studio standard](docs/design/GUIDED_STUDIO_STANDARD.md).
 
 ### Chrome visual checks
 
-- Open the deployed screen with a populated demo record. Visit each changed tab or drawer. Also check the empty state when the change affects how data is shown.
+- Open the screen on the clone with a populated demo record. Visit each changed tab or drawer. Also check the empty state when the change affects how data is shown.
 - Read the text on screen. Look for raw JSON, HTML tags, broken characters, technical field names and duplicate values. Check that useful values still appear with clear labels.
 - Inspect the rendered screen at desktop and phone widths. Check the reported width for screenshot defects. Look for clipped text, overlapping controls, uneven alignment, unexpected fonts and horizontal overflow. Scroll to the end of long sections.
 - Measure the contrast of the rendered text against its actual background, including faded labels. Require 4.5:1 for normal text and 3:1 for large text. Check primary actions at rest, on hover and with keyboard focus. Check that focus is visible.
