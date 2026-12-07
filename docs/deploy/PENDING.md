@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Settings in place, part 3b: formula studio, approvals, integrations and mapping, documents, insurance and tax, bank layouts, group, application forms, review forms, form builder, guided setup and tenants shown inside the Settings page | In preparation: building and local checks; then the server test copy | settingsflow branch | pb_settings and the screens' own modules; all five databases | 8 December 2026, 5:25 am (Opus SETTINGSFLOW P8b) |
 
 ## Released
 
