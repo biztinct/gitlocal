@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Payroll Inputs help in English and Vietnamese | In preparation. Checking the four batch columns and the difference between a finished batch and a successful row on the private clone. | Codex draft | Payroll Inputs and Learn on the five active databases where installed | 8 December 2026 |
+| Payroll Inputs help in English and Vietnamese | Ready after clone checks. Four cards, the eight-step lesson and the import counts answer checked in both languages. | Codex Inputs batch | Payroll Inputs and Learn on the five active databases where installed | 8 December 2026 |
 | Settings in place, part 3b: formula studio, approvals, integrations and mapping, documents, insurance and tax, bank layouts, group, application forms, review forms, form builder, guided setup and tenants shown inside the Settings page | Ready: local tests and walks passed; checked on Claude's server test copy (copy removed). Releasing now, in hours | [Ready version](https://github.com/biztinct/gitlocal/commit/6967d1f20) | pb_settings, pb_formula_studio, pb_approval_config, pb_integrations, pb_doc_studio, pb_statutory, pb_pay_delivery, pb_group, pb_hiring, pb_review_forms, pb_form_studio, pb_form_studio_portal, pb_blueprint, pb_tenants; all five databases (each where installed) | 8 December 2026, 7:05 am (Opus SETTINGSFLOW P8b) |
 
 ## Released

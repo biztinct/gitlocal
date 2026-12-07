@@ -7237,8 +7237,8 @@
       "blocks": [
         {
           "body": {
-            "en": "<b>Rows loaded</b>: rows read from the file. <b>Matched</b>: tied to an existing employee. <b>New employees</b>: rows you chose to create as people. <b>Need attention</b>: rows the importer could not place — no matching employee, a duplicate, or a cell it could not read.",
-            "vi": "<b>Dòng đã nạp</b>: số dòng đọc được từ tệp. <b>Đã khớp</b>: gắn được với một nhân viên đã có. <b>Nhân viên mới</b>: các dòng bạn chọn tạo thành người mới. <b>Cần xử lý</b>: các dòng trình nhập liệu không xếp được — không tìm ra nhân viên khớp, bị lặp, hoặc có ô không đọc được."
+            "en": "Rows loaded counts the rows read into this batch. Matched counts the rows linked to existing employees. New employees counts rows marked for a new employee. One employee can appear on more than one row.",
+            "vi": "Dòng đã nạp là số dòng đã đọc vào đợt nhập này. Đã khớp là số dòng đã liên kết với nhân viên hiện có. Nhân viên mới là số dòng được đánh dấu dành cho nhân viên mới. Một nhân viên có thể xuất hiện trên nhiều dòng."
           },
           "capability": "any",
           "kind": "p",
@@ -7247,8 +7247,8 @@
         },
         {
           "body": {
-            "en": "There is no score on this screen. Read the counts: 46 of 48 matched still leaves two people. Resolve each with Match…, Retry or Skip — and Skip is right for a duplicate and quietly wrong for a person.",
-            "vi": "Màn hình này không có điểm số. Hãy đọc các con số: 46 trên 48 đã khớp vẫn còn hai con người. Xử lý từng dòng bằng Khớp…, Thử lại hoặc Bỏ qua — và Bỏ qua đúng với dòng lặp nhưng sai một cách âm thầm với một con người."
+            "en": "Need attention counts rows marked with an error. Open those rows and read the reason. Skipping a row marks it with an error and leaves it out of processing.",
+            "vi": "Cần xử lý là số dòng có lỗi. Bạn mở các dòng đó để đọc lý do. Nếu chọn bỏ qua, dòng đó được đánh dấu có lỗi và sẽ không được xử lý."
           },
           "capability": "any",
           "kind": "p",
@@ -7257,11 +7257,11 @@
         },
         {
           "body": {
-            "en": "The import wizard's review and validate steps.",
-            "vi": "Bước soát xét và bước kiểm tra của trình nhập liệu."
+            "en": "Lan loads 48 rows and sees 45 matched. She opens the other three to check their names and employee codes. Two rows can belong to the same person, so Lan checks the rows before reporting how many employees are affected.",
+            "vi": "Lan nạp 48 dòng và thấy 45 dòng đã khớp. Lan mở ba dòng còn lại để kiểm tra tên và mã nhân viên. Hai dòng có thể thuộc về cùng một người nên Lan xem từng dòng trước khi báo số nhân viên bị ảnh hưởng."
           },
           "capability": "any",
-          "kind": "source",
+          "kind": "eg",
           "live_fallback": "",
           "steps": []
         }
@@ -7291,8 +7291,8 @@
         "iw-fixrows"
       ],
       "simpler": {
-        "en": "Each row in your file is one person. The counts tell you how many were read, how many were matched to someone, and how many still need you. Every one that still needs you is somebody's pay.",
-        "vi": "Mỗi dòng trong tệp là một người. Các con số cho biết bao nhiêu dòng đã được đọc, bao nhiêu dòng đã khớp với một người, và bao nhiêu dòng còn cần bạn. Mỗi dòng còn cần bạn là tiền lương của một ai đó."
+        "en": "Read the figures as rows in this batch. If a row needs attention, open it to see the person and the reason.",
+        "vi": "Bạn đọc các con số theo số dòng trong đợt nhập này. Nếu có dòng cần xử lý, bạn mở dòng đó để xem tên nhân viên và lý do."
       },
       "try": "sc_import",
       "watch": "sc_import"
@@ -15657,8 +15657,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only. It moves forward as you work through the guided flow; a batch that stops before commit has changed nothing.",
-            "vi": "Chỉ xem. Nó tiến lên khi bạn đi qua luồng có hướng dẫn; một đợt dừng trước bước ghi thì chưa thay đổi gì."
+            "en": "Open the batch to check the results for individual people. If the stage changes to Done, check Errors again before relying on the figures.",
+            "vi": "Bạn mở đợt nhập để xem kết quả của từng người. Khi trạng thái chuyển sang Hoàn tất, hãy xem lại cột Lỗi trước khi sử dụng số liệu."
           },
           "anchor": "im-pipe",
           "body": "",
@@ -15675,8 +15675,8 @@
             "vi": "Sáu bước: Nháp, Đã tải, Đã khớp, Đã kiểm tra, Đang xử lý, Hoàn tất."
           },
           "means": {
-            "en": "Status shows how far a batch has got. A batch is one load of pay data, such as this month's file. It moves through six steps in order: Draft, Loaded, Matched, Validated, Processing and Done.",
-            "vi": "Trạng thái cho biết một đợt nhập đã đi đến đâu. Một đợt nhập là một lần nạp dữ liệu lương, ví dụ tệp của tháng này. Nó đi qua sáu bước theo thứ tự: Nháp, Đã tải, Đã khớp, Đã kiểm tra, Đang xử lý và Hoàn tất."
+            "en": "Status tells you which stage this batch has reached. Loaded means its data has been read. Matched means the matching step has run. Validated means the checks have run. Look at Errors as well: a checked batch can still contain rows that need attention.",
+            "vi": "Trạng thái cho biết đợt nhập đã đến bước nào. Đã tải nghĩa là dữ liệu đã được đọc. Đã khớp nghĩa là hệ thống đã chạy bước đối chiếu nhân viên. Đã kiểm tra nghĩa là hệ thống đã chạy các bước kiểm tra. Bạn xem thêm cột Lỗi vì đợt nhập đã kiểm tra vẫn có thể có dòng cần xử lý."
           },
           "modes": [
             "watch"
@@ -15694,8 +15694,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Read-only here. Fix the rows inside the batch; a row left in error is not written.",
-            "vi": "Ở đây chỉ xem. Hãy sửa các dòng trong đợt nhập; dòng còn lỗi sẽ không được ghi."
+            "en": "Open the batch and read the reason on the affected row. Once the row is checked again and its error status clears, it drops out of the count.",
+            "vi": "Bạn mở đợt nhập rồi đọc lý do trên dòng có lỗi. Khi dòng đó được kiểm tra lại và không còn ở trạng thái lỗi, mục Lỗi sẽ không còn tính dòng đó."
           },
           "anchor": "im-batches",
           "body": "",
@@ -15712,8 +15712,8 @@
             "vi": "Lô gần đây: mỗi lô kèm Dòng, Đã khớp và Lỗi."
           },
           "means": {
-            "en": "The number of rows in the batch that failed a check. A batch is one load of pay data, such as this month's file.",
-            "vi": "Số dòng trong đợt nhập không qua được bước kiểm tra. Một đợt nhập là một lần nạp dữ liệu lương, ví dụ tệp của tháng này."
+            "en": "Errors shows how many rows in this batch currently have an error. The number appears in red when at least one row needs attention. Open the batch and read the reason on each affected row. A missing value and a person the system could not identify call for different corrections.",
+            "vi": "Lỗi cho biết hiện có bao nhiêu dòng trong đợt nhập đang có lỗi. Khi có ít nhất một dòng cần kiểm tra, con số hiển thị màu đỏ. Bạn mở đợt nhập và đọc lý do ở từng dòng có lỗi. Thiếu giá trị và không tìm được nhân viên là hai trường hợp cần sửa theo cách khác nhau."
           },
           "modes": [
             "watch"
@@ -35315,8 +35315,8 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Get a month of attendance and overtime into Payobook, fix the rows that need you, and know what committing does.",
-            "vi": "Đưa chấm công và tăng ca của một tháng vào Payobook, sửa những dòng cần bạn, và biết việc ghi vào hệ thống sẽ làm gì."
+            "en": "Follow a file from its first load to the results. Read the counts, check who each row belongs to and see whether the import is waiting for approval.",
+            "vi": "Bạn theo dõi tệp từ lúc nạp đến khi có kết quả. Bạn đọc số dòng, kiểm tra từng dòng thuộc về ai và xem đợt nhập có đang chờ duyệt không."
           },
           "key": "L4",
           "name": {
@@ -35330,85 +35330,85 @@
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. The five rows are five people. Committing now means five payslips that are missing or wrong, found by the employees rather than by you.",
-                    "vi": "Hãy nghĩ lại một chút. Năm dòng đó là năm con người. Ghi vào hệ thống lúc này nghĩa là năm phiếu lương thiếu hoặc sai, và người phát hiện ra sẽ là nhân viên chứ không phải bạn."
+                    "en": "A high match count still leaves individual rows to check. Read the names and reasons on the five rows.",
+                    "vi": "Dù số dòng đã khớp cao, bạn vẫn cần kiểm tra từng dòng còn lại. Hãy đọc tên và lý do trên năm dòng này."
                   },
                   "label": {
-                    "en": "Commit — 45 of 50 is close enough and the deadline is today",
-                    "vi": "Ghi vào hệ thống — 45 trên 50 là đủ và hôm nay là hạn"
+                    "en": "Process now because most rows matched.",
+                    "vi": "Xử lý ngay vì phần lớn các dòng đã khớp."
                   }
                 },
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Each of those rows is a person. Every one of them is cheaper to fix now than as a retro line next month.",
-                    "vi": "Đúng vậy. Mỗi dòng đó là một con người. Xử lý ngay bây giờ luôn rẻ hơn một dòng hồi tố vào tháng sau."
+                    "en": "Yes. One person may appear on several rows. Checking the names, codes and reasons tells you what needs correcting.",
+                    "vi": "Đúng. Một người có thể xuất hiện trên nhiều dòng. Đọc tên, mã và lý do giúp bạn biết cần sửa gì."
                   },
                   "label": {
-                    "en": "Resolve the five rows first, then commit",
-                    "vi": "Xử lý năm dòng đó trước, rồi mới ghi vào hệ thống"
+                    "en": "Read the five rows and check which employees and amounts they belong to.",
+                    "vi": "Đọc năm dòng và kiểm tra từng dòng thuộc về nhân viên nào, với số tiền bao nhiêu."
                   }
                 },
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Skipping removes the rows from the batch, not the problem from the month. The count goes to zero because those people are no longer in the import at all.",
-                    "vi": "Hãy nghĩ lại một chút. Bỏ qua chỉ loại các dòng ra khỏi đợt nhập, không loại vấn đề ra khỏi tháng — con số về không vì những người đó không còn trong dữ liệu nhập nữa."
+                    "en": "Skip leaves a row out of processing. The row stays marked with an error and its pay figures are left out.",
+                    "vi": "Bỏ qua khiến dòng đó không được xử lý. Dòng vẫn có trạng thái lỗi và số liệu lương của dòng sẽ bị bỏ qua."
                   },
                   "label": {
-                    "en": "Skip the five rows so Need attention reaches zero",
-                    "vi": "Bỏ qua năm dòng đó để Cần xử lý về không"
+                    "en": "Skip all five so they stop counting as errors.",
+                    "vi": "Bỏ qua cả năm dòng để chúng không còn được tính là lỗi."
                   }
                 }
               ],
               "prompt": {
-                "en": "Rows loaded 50, Matched 45, Need attention 5, and the import cut-off is {{importCutoff}}. What do you do?",
-                "vi": "Dòng đã nạp 50, Đã khớp 45, Cần xử lý 5, và hạn nhập liệu là {{importCutoff}}. Bạn làm gì?"
+                "en": "You loaded 50 rows and five need attention. What should you check before processing the batch?",
+                "vi": "Bạn đã nạp 50 dòng và có năm dòng cần xử lý. Trước khi xử lý đợt nhập, bạn nên kiểm tra gì?"
               }
             }
           ],
           "steps": [
             {
               "affects": {
-                "en": "The tiles under it are one-off setup. This card is the one you use every month.",
-                "vi": "Các ô bên dưới là thiết lập một lần. Thẻ này là thẻ bạn dùng mỗi tháng."
+                "en": "Check the dates against the file before choosing Load & match. That step creates a batch to hold the rows you will review.",
+                "vi": "Trước khi chọn Tải và khớp, bạn đối chiếu ngày với tệp. Bước này tạo một đợt nhập để lưu các dòng bạn sắp kiểm tra."
               },
               "anchor": "im-cta",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan is loading November overtime in December. She checks that the dates cover November before loading the file.",
+                "vi": "Tháng 12, Lan nạp số giờ tăng ca của tháng 11. Trước khi nạp tệp, Lan kiểm tra kỳ đã chọn có bao gồm đúng các ngày trong tháng 11."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Payroll Inputs",
+                "vi": "Dữ liệu đầu vào"
               },
               "lines": [],
               "look": {
-                "en": "The Load this period's pay data card, and its Load pay data button.",
-                "vi": "Thẻ Tải dữ liệu lương của kỳ này, và nút Tải dữ liệu lương của nó."
+                "en": "Open Load pay data. Check the source, the pay rules you want to use and the start and end dates.",
+                "vi": "Bạn mở Tải dữ liệu lương rồi kiểm tra nguồn dữ liệu, bộ quy tắc lương và ngày bắt đầu, ngày kết thúc."
               },
               "means": {
-                "en": "It opens the guided flow for this month's numbers: upload the file, review matches, fix issues, then commit.",
-                "vi": "Nó mở luồng có hướng dẫn cho số liệu của tháng này: tải tệp lên, soát các dòng khớp, sửa lỗi, rồi ghi vào hệ thống."
+                "en": "The dates identify the period the figures cover. The pay rules tell the import how to read the values in the file.",
+                "vi": "Ngày bắt đầu và ngày kết thúc xác định kỳ của số liệu. Bộ quy tắc lương cho biết cách đọc các giá trị trong tệp."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Load pay data, to open the flow.",
-                "vi": "Tải dữ liệu lương, để mở luồng."
-              },
               "screen": "import",
               "tip": "",
               "title": {
-                "en": "“Load this period's pay data”",
-                "vi": "“Tải dữ liệu lương của kỳ này”"
+                "en": "Choose the period before loading the file",
+                "vi": "Chọn kỳ trước khi nạp tệp"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Read-only. It moves forward as you work through the guided flow; a batch that stops before commit has changed nothing.",
-                "vi": "Chỉ xem. Nó tiến lên khi bạn đi qua luồng có hướng dẫn; một đợt dừng trước bước ghi thì chưa thay đổi gì."
+                "en": "Open the batch to check the results for individual people. If the stage changes to Done, check Errors again before relying on the figures.",
+                "vi": "Bạn mở đợt nhập để xem kết quả của từng người. Khi trạng thái chuyển sang Hoàn tất, hãy xem lại cột Lỗi trước khi sử dụng số liệu."
               },
               "anchor": "im-pipe",
               "body": "",
@@ -35419,93 +35419,91 @@
               },
               "field": "import.status",
               "kicker": {
-                "en": "Where every batch is",
-                "vi": "Mỗi đợt nhập đang ở đâu"
+                "en": "Status",
+                "vi": "Trạng thái"
               },
               "lines": [],
               "look": {
-                "en": "The six steps: Draft, Loaded, Matched, Validated, Processing, Done.",
-                "vi": "Sáu bước: Nháp, Đã tải, Đã khớp, Đã kiểm tra, Đang xử lý, Hoàn tất."
+                "en": "On Inputs, find the batch and read its Status. Open a batch marked Done if the Errors column still shows rows that need checking.",
+                "vi": "Trong Dữ liệu đầu vào, bạn tìm đợt nhập rồi xem Trạng thái. Nếu đợt nhập đã Hoàn tất mà cột Lỗi vẫn có dòng, hãy mở đợt nhập để kiểm tra."
               },
               "means": {
-                "en": "Status shows how far a batch has got. A batch is one load of pay data, such as this month's file. It moves through six steps in order: Draft, Loaded, Matched, Validated, Processing and Done.",
-                "vi": "Trạng thái cho biết một đợt nhập đã đi đến đâu. Một đợt nhập là một lần nạp dữ liệu lương, ví dụ tệp của tháng này. Nó đi qua sáu bước theo thứ tự: Nháp, Đã tải, Đã khớp, Đã kiểm tra, Đang xử lý và Hoàn tất."
+                "en": "Status tells you which stage this batch has reached. Loaded means its data has been read. Matched means the matching step has run. Validated means the checks have run. Look at Errors as well: a checked batch can still contain rows that need attention.",
+                "vi": "Trạng thái cho biết đợt nhập đã đến bước nào. Đã tải nghĩa là dữ liệu đã được đọc. Đã khớp nghĩa là hệ thống đã chạy bước đối chiếu nhân viên. Đã kiểm tra nghĩa là hệ thống đã chạy các bước kiểm tra. Bạn xem thêm cột Lỗi vì đợt nhập đã kiểm tra vẫn có thể có dòng cần xử lý."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "A step, to list only the batches at it.",
-                "vi": "Một bước, để chỉ liệt kê các đợt nhập đang ở đó."
-              },
               "screen": "import",
-              "tip": {
-                "en": "You may load a bad file, look at it and walk away. A batch that stops before Done has changed nothing.",
-                "vi": "Bạn được phép tải một tệp sai, xem nó rồi bỏ đi. Một đợt nhập dừng trước Hoàn tất thì chưa thay đổi gì."
-              },
+              "tip": "",
               "title": {
-                "en": "Six steps, and only the last one wrote anything",
-                "vi": "Sáu bước, và chỉ bước cuối đã ghi dữ liệu"
+                "en": "Check the stage and the error count together",
+                "vi": "Xem cả trạng thái và số dòng lỗi"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Pay for part of a month is worked out against it. Lower it for a month with public holidays.",
-                "vi": "Lương cho một phần tháng được tính theo số ngày đó. Hãy giảm nó cho tháng có ngày nghỉ lễ."
+                "en": "Check the batch name before starting another load of the same file. The first load already has its own batch.",
+                "vi": "Trước khi nạp lại cùng tệp, bạn kiểm tra tên đợt nhập. Lần nạp đầu đã tạo một đợt riêng."
               },
               "anchor": "iw-steps",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan loads a file and then spots an unfamiliar name. She checks the row in the existing batch before deciding whether the file needs changing.",
+                "vi": "Lan nạp tệp xong thì thấy một tên lạ. Lan kiểm tra dòng đó trong đợt nhập đã tạo rồi mới quyết định có cần sửa tệp không."
+              },
               "kicker": {
-                "en": "The guided flow",
-                "vi": "Luồng có hướng dẫn"
+                "en": "Load and match",
+                "vi": "Tải và khớp"
               },
               "lines": [],
               "look": {
-                "en": "Step one, Source & file: the source, the Formula configuration, the period and Standard working days.",
-                "vi": "Bước một, Nguồn & tệp: nguồn, Cấu hình công thức, kỳ lương và Số ngày công chuẩn."
+                "en": "Follow the steps across the import window. After Load & match, read the figures on the review step.",
+                "vi": "Bạn xem các bước phía trên cửa sổ nhập liệu. Sau khi chọn Tải và khớp, hãy đọc các số liệu ở bước xem lại."
               },
               "means": {
-                "en": "Standard working days are the days a full month is paid against.",
-                "vi": "Số ngày công chuẩn là số ngày mà một tháng đủ được trả lương theo."
+                "en": "At this point the import has saved the batch and tried to match its rows. You can inspect the results before asking the system to process the pay figures.",
+                "vi": "Đến đây, hệ thống đã lưu đợt nhập và đã thử đối chiếu các dòng. Bạn có thể xem kết quả trước khi yêu cầu xử lý số liệu lương."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "screen": "importwizard",
-              "tip": {
-                "en": "Load & match then reads the file. Nothing is written yet.",
-                "vi": "Sau đó Tải và khớp sẽ đọc tệp. Chưa có gì được ghi."
-              },
+              "tip": "",
               "title": {
-                "en": "Source & file · Review & match · Validate · Commit",
-                "vi": "Nguồn & tệp · Xem xét và so khớp · Kiểm tra · Ghi vào hệ thống"
+                "en": "Find the rows saved for review",
+                "vi": "Xem các dòng đã lưu để kiểm tra"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "If Rows loaded is not your file's row count, a sheet was cut short.",
-                "vi": "Nếu Dòng đã nạp không bằng số dòng trong tệp của bạn, một trang tính đã bị cắt."
+                "en": "Read the name and employee code on the row before explaining whose pay figures need attention.",
+                "vi": "Trước khi báo số liệu lương của ai cần kiểm tra, bạn xem tên và mã nhân viên trên dòng đó."
               },
               "anchor": "iw-review",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan sees 50 rows and 45 matches. She checks the remaining five rows individually before counting the employees involved.",
+                "vi": "Lan thấy 50 dòng và 45 dòng đã khớp. Lan kiểm tra riêng năm dòng còn lại trước khi đếm số nhân viên liên quan."
+              },
               "kicker": {
-                "en": "The counts",
-                "vi": "Các con số đếm"
+                "en": "Review the counts",
+                "vi": "Xem số dòng"
               },
               "lines": [],
               "look": {
-                "en": "The four counts: Rows loaded 48, Matched 46, New employees 0, Need attention 2.",
-                "vi": "Bốn con số: Dòng đã nạp 48, Đã khớp 46, Nhân viên mới 0, Cần xử lý 2."
+                "en": "Read Rows loaded, Matched, New employees and Need attention. Then open the rows that need checking.",
+                "vi": "Bạn xem số dòng đã nạp, đã khớp, dành cho nhân viên mới và cần xử lý. Sau đó, hãy mở những dòng cần kiểm tra."
               },
               "means": {
-                "en": "Each row is a person. Need attention 2 is two people who would be missing or paid a wrong figure.",
-                "vi": "Mỗi dòng là một con người. Cần xử lý 2 là hai người sẽ bị thiếu hoặc bị trả theo con số sai."
+                "en": "Matched counts rows linked to existing employees. Two rows for the same person can both count. New employees counts rows marked for a new person.",
+                "vi": "Đã khớp đếm các dòng đã liên kết với nhân viên hiện có. Hai dòng của cùng một người có thể đều được tính. Nhân viên mới đếm các dòng được đánh dấu dành cho người mới."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -35514,85 +35512,82 @@
               "screen": "importwizard",
               "tip": "",
               "title": {
-                "en": "Read the counts — each row is a person",
-                "vi": "Đọc các con số — mỗi dòng là một con người"
+                "en": "Compare rows loaded with rows matched",
+                "vi": "So số dòng đã nạp với số dòng đã khớp"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Skip drops the row. That is right for a duplicate, and wrong for a person: they are left out of the run.",
-                "vi": "Bỏ qua loại dòng đó ra. Đúng với một dòng bị lặp, và sai với một con người: họ bị bỏ ra khỏi đợt lương."
+                "en": "A skipped row still counts under Errors. Check whether its pay figures are needed before choosing Skip.",
+                "vi": "Dòng bị bỏ qua vẫn được tính trong cột Lỗi. Trước khi chọn Bỏ qua, bạn kiểm tra xem còn cần các số liệu lương của dòng đó không."
               },
               "anchor": "iw-fixrows",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Two employees share a name. Lan checks the employee code against the file before matching the row to Mai.",
+                "vi": "Hai nhân viên trùng tên. Lan đối chiếu mã nhân viên với tệp trước khi liên kết dòng đó với Mai."
+              },
               "kicker": {
-                "en": "Fixing",
-                "vi": "Xử lý"
+                "en": "Match, retry or skip",
+                "vi": "Khớp, thử lại hoặc bỏ qua"
               },
               "lines": [],
               "look": {
-                "en": "Match…, Retry and Skip on each row under Resolve these before committing.",
-                "vi": "Khớp…, Thử lại và Bỏ qua trên mỗi dòng dưới Xử lý các mục này trước khi ghi vào hệ thống."
+                "en": "Find the row’s name and the reason shown beside it. Use Match when you have checked which employee the row belongs to.",
+                "vi": "Bạn xem tên và lý do bên cạnh dòng cần xử lý. Khi đã xác định đúng nhân viên, bạn dùng Khớp để chọn người đó."
               },
               "means": {
-                "en": "Match… points the row at the right employee, or Create as new employee. Retry reads it again after you fix the file.",
-                "vi": "Khớp… trỏ dòng tới đúng nhân viên, hoặc Tạo làm nhân viên mới. Thử lại đọc lại dòng đó sau khi bạn sửa tệp."
+                "en": "Retry resets the row for another check. Skip marks the row as skipped and leaves its values out of processing.",
+                "vi": "Thử lại đưa dòng về trạng thái để kiểm tra lại. Bỏ qua đánh dấu dòng đó và loại các giá trị của dòng khỏi bước xử lý."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Match…, to point the row at the right person.",
-                "vi": "Khớp…, để trỏ dòng tới đúng người."
-              },
               "screen": "importwizard",
               "tip": "",
               "title": {
-                "en": "Match…, Retry or Skip — and Skip has a cost",
-                "vi": "Khớp…, Thử lại hay Bỏ qua — và Bỏ qua có cái giá của nó"
+                "en": "Read the reason before fixing a row",
+                "vi": "Xem lý do trước khi sửa một dòng"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "The rows become the inputs the next compute reads. With Send for approval, nothing is written until it is approved.",
-                "vi": "Các dòng trở thành dữ liệu đầu vào cho lần tính tiếp theo. Với Gửi đi duyệt, chưa có gì được ghi cho tới khi được duyệt."
+                "en": "Check the result before telling the payroll team the figures are ready. Once processing finishes, read how many rows were processed and check any errors.",
+                "vi": "Trước khi báo cho bộ phận lương rằng số liệu đã sẵn sàng, bạn xem kết quả. Khi xử lý xong, hãy đọc số dòng đã xử lý và kiểm tra các lỗi còn lại."
               },
               "anchor": "iw-commit",
               "body": "",
-              "consequence": {
-                "en": "Affects the period this batch names, for every row it holds. Reversible: partly — you can import a correction, but a run already computed on these rows has to be computed again. Verify first: the period, that Need attention is zero, and that every Skip was a duplicate and not a person.",
-                "vi": "Ảnh hưởng: kỳ lương mà đợt nhập này ghi tên, với mọi dòng nó chứa. Hoàn tác: một phần — bạn có thể nhập một bản sửa, nhưng đợt lương đã tính trên các dòng này phải được tính lại. Kiểm tra trước: kỳ lương, mục Cần xử lý bằng không, và mọi lần Bỏ qua đều là dòng lặp chứ không phải một con người."
+              "consequence": "",
+              "eg": {
+                "en": "Lan sends a batch for approval and sees that it is pending. She tells payroll who needs to review it before they use the figures.",
+                "vi": "Lan gửi duyệt đợt nhập và thấy trạng thái chờ duyệt. Lan báo cho bộ phận lương biết ai cần xem xét trước khi họ sử dụng số liệu."
               },
               "kicker": {
-                "en": "The action",
-                "vi": "Thao tác chính"
+                "en": "Commit or request approval",
+                "vi": "Ghi dữ liệu hoặc gửi duyệt"
               },
               "lines": [],
               "look": {
-                "en": "The Commit import button. When an approval route covers pay data, it reads Send for approval.",
-                "vi": "Nút Ghi vào hệ thống. Khi lộ trình phê duyệt áp cho dữ liệu lương, nút ghi Gửi đi duyệt."
+                "en": "On the validation step, check the figures and read the final button. Its wording depends on the approval route for this batch.",
+                "vi": "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình duyệt áp dụng cho đợt nhập này."
               },
               "means": {
-                "en": "Everything before this was a preview. This press writes the rows into the period.",
-                "vi": "Mọi thứ trước bước này chỉ là xem trước. Lần bấm này ghi các dòng vào kỳ lương."
+                "en": "Some imports can be processed straight away. Others need someone to approve them. When the import is waiting, the result shows that approval is pending.",
+                "vi": "Một số đợt nhập có thể được xử lý ngay. Một số đợt cần người phê duyệt. Nếu đang chờ duyệt, kết quả sẽ cho biết đợt nhập chưa được duyệt xong."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Commit import, once Need attention is zero.",
-                "vi": "Ghi vào hệ thống, khi Cần xử lý đã về không."
-              },
               "screen": "importwizard",
               "tip": "",
               "title": {
-                "en": "Commit is the first thing here that writes",
-                "vi": "Ghi vào hệ thống là thao tác đầu tiên ở đây thực sự ghi dữ liệu"
+                "en": "Read what the final button will do",
+                "vi": "Xem nút cuối cùng sẽ thực hiện việc gì"
               },
               "visual": "none"
             },
@@ -35610,13 +35605,13 @@
               },
               "field": "runpayroll.pay_data_mode",
               "kicker": {
-                "en": "Using a file in Run payroll",
-                "vi": "Dùng tệp khi chạy lương"
+                "en": "Pay data for this run",
+                "vi": "Dữ liệu lương cho đợt này"
               },
               "lines": [],
               "look": {
-                "en": "Compute now. Choose what to keep afterwards. This note sits beside the file you added.",
-                "vi": "Tính lương ngay. Chọn thông tin cần giữ lại sau. Lời nhắc này nằm cạnh phần thêm tệp."
+                "en": "Read the pay data choice on the run. Check whether you are using the file for just this run before you continue.",
+                "vi": "Bạn đọc lựa chọn dữ liệu lương trên đợt lương. Trước khi tiếp tục, hãy kiểm tra xem tệp có chỉ dùng cho đợt này không."
               },
               "means": {
                 "en": "Use this month’s spreadsheet to work out this month’s payslips. You can check the results before deciding whether to keep a change for later. After calculating pay, open Review input changes to compare the file with the saved records.",
@@ -35626,18 +35621,11 @@
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Read the note before continuing with the file.",
-                "vi": "Bạn đọc lời nhắc trước khi tiếp tục dùng tệp."
-              },
               "screen": "runpayroll",
-              "tip": {
-                "en": "For example, a December bonus can stay on December’s payslip. Review input changes after calculating pay to check what the file supplied.",
-                "vi": "Ví dụ, một khoản thưởng tháng 12 có thể chỉ áp dụng cho phiếu lương tháng 12. Sau khi tính lương, bạn mở Xem lại thay đổi từ tệp để kiểm tra số liệu đã dùng."
-              },
+              "tip": "",
               "title": {
-                "en": "Use the file for this pay run",
-                "vi": "Dùng tệp cho đợt lương này"
+                "en": "Check how the run will use your file",
+                "vi": "Xem đợt lương sẽ dùng tệp thế nào"
               },
               "visual": "none"
             },
@@ -35655,13 +35643,13 @@
               },
               "field": "payslips.breakdown",
               "kicker": {
-                "en": "The rule this teaches",
-                "vi": "Nguyên tắc bài này dạy"
+                "en": "Payslip",
+                "vi": "Phiếu lương"
               },
               "lines": [],
               "look": {
-                "en": "The Salary breakdown of a payslip, where a wrong import shows up.",
-                "vi": "Chi tiết lương của một phiếu lương, nơi một lỗi nhập liệu lộ ra."
+                "en": "Open the payslip breakdown and find the item you supplied. Check the employee, the period and the amount against the file you loaded.",
+                "vi": "Bạn mở chi tiết phiếu lương rồi tìm khoản đã cung cấp. Đối chiếu tên nhân viên, kỳ lương và số tiền với tệp đã nạp."
               },
               "means": {
                 "en": "This is the payslip you picked in the list, line by line. It shows how the person's take-home pay was worked out.",
@@ -35672,13 +35660,10 @@
               "moment_to": "",
               "moment_which": "",
               "screen": "payslips",
-              "tip": {
-                "en": "Editing the payslip corrects the result and leaves the input wrong. The next compute brings the mistake back.",
-                "vi": "Sửa trên phiếu lương chỉ chỉnh kết quả và để nguyên đầu vào sai. Lần tính kế tiếp mang lỗi quay lại."
-              },
+              "tip": "",
               "title": {
-                "en": "Never fix an import on the payslips",
-                "vi": "Đừng bao giờ sửa lỗi nhập liệu trên phiếu lương"
+                "en": "Compare a payslip line with the source amount",
+                "vi": "So một dòng trên phiếu lương với số liệu gốc"
               },
               "visual": "none"
             }
@@ -45416,5 +45401,5 @@
       }
     }
   ],
-  "version": "f5456be44ee4"
+  "version": "7b77870e47ce"
 }

@@ -504,6 +504,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | pb_group.GroupDrawer · Your group | pb_group | — | Unverified | 17 |
 | pb_group.SuggestDrawer · Suggested divisions | pb_group | — | Unverified | 9 |
 | pb_group.VisibilityDrawer · Who sees what | pb_group | — | Unverified | 16 |
+| pb_guided_studio.RowPanel · aside | pb_guided_studio | — | Unverified | 4 |
 | pb_hiring.Connections · hc-wizard | pb_hiring | — | Unverified | 24 |
 | pb_hiring.F2Overlays · pbim-modal pbhr-dialog pbhr-f2-credit | pb_hiring | — | Unverified | 7 |
 | pb_hiring.P1Overlays · Close for now | pb_hiring | — | Unverified | 12 |
