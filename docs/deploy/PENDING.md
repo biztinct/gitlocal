@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Settings in place, part 1: company, email sender, branding, Zoho sign-on, demo data, overtime ceilings, kinds of leave and job structure changed right on the Settings page | In preparation. Local tests, browser checks and a server test-copy check still needed. | branch settingsflow | Settings, shared set-up screen and the modules behind each step, on the five active databases where installed | 7 December 2026 |
 | Pay Review help in English and Vietnamese | Clone checks passed. All four help cards appeared through People and when Pay Review opened directly, in English at desktop width and Vietnamese at phone width. Switching to Bands and back also selected the correct help. The nine-step lesson, quiz and approval answer passed the earlier clone checks. Awaiting live release. | [Help and lesson](https://github.com/biztinct/gitlocal/commit/f05a693c2), [direct route fix](https://github.com/biztinct/gitlocal/commit/9bba8b087) | Pay and Learn on the five active databases where installed | 7 December 2026 |
 
 ## Released
