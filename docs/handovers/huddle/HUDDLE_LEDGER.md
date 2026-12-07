@@ -121,3 +121,24 @@ The owner set a three-day retention period for a voice note whose write-up retur
 | G46 | Compare option 3 with populated data on each tab. The phone room bar belongs to Chat. The composer needs room for its message pill, microphone and send button. Use grouped white lists, the personal status beside the progress ring, and a month heading on Calendar. Keep task dates visible and membership actions accessible. |
 | G47 | Check the first render before a pinch and again after focusing a field. Size the standalone page inside its safe area, let long names shrink inside the flex layout, and use 16 px editable fields on phones while preserving pinch zoom. |
 | G48 | An invitation and the profile icon open the same photo editor. Store the photo on the Huddle profile, check current room membership on each download, and apply the current member’s sync update to the profile icon as well as the member list. |
+
+## 5. Huddle Next (added 2026-12-08) — owner decisions and test gotchas
+
+Study, mock-up (`docs/design/huddle-next-poc.html`) and a live file-reading test (`filetest/`) on 2026-12-08.
+Release 1 is `HUDDLE_FILES_HANDOVER.md`. Releases 2 (direction) and 3 (follow-through) are not yet written.
+
+| # | Owner decision (question cards, 2026-12-08) |
+|---|---|
+| O11 | Huddle may send uploaded files to the outside AI service. Read automatically unless the sender taps the lock; off the record and AI-off still mean never; a file can be forgotten later. Extends O2; reverses "The AI never reads attachments" (HUDDLE_DESIGN.md:120). |
+| O12 | Ask may keep past questions and answers per person. Reverses "not kept after the app is closed" (HUDDLE_DESIGN.md:315-316). For Release 2. |
+| O13 | Huddle may speak first: one private morning card a day per person (none on a quiet day) and the agenda when a meeting starts. It never posts in the shared chat by itself, apart from the one card under a file. For Release 3. |
+| O14 | Files are read by the everyday configured model (`gpt-4o-mini`) plus server-side checks. No stronger model. |
+
+| # | Gotcha (from the live test) |
+|---|---|
+| G49 | payobook has no `huddle`-purpose AI account and no Anthropic key; Huddle uses the active OpenAI `insights` row through the `get_active_config()` fallback. Direct PDF input is therefore unavailable: extract text first. |
+| G50 | The model will invent a quote now and then (it copied a team decision into a slide). Verify every quote against the stored text on the server before a row exists. |
+| G51 | The model shortens fancy place labels (`section "4. Payment"` became `Payment`). Use `page 3`, `slide 7`, `part 4`, `sheet Cash`. |
+| G52 | The model reads the other side's duty as the team's ("maintain 99.5% availability"), turns boilerplate into rows, and gets weekday dates wrong. The prompt lines and the server rules in HUDDLE_FILES_HANDOVER.md §5.5 exist for these. |
+| G53 | Clash detection raises false alarms (1 in 10 files on the everyday model, 4 on the stronger one). A clash needs a second yes/no check before anyone sees it. |
+| G54 | A scanned PDF gives 0 letters from `PyPDF2`. Say so on the card; the same page as a photo reads fine. `python-docx` and `python-pptx` are not on the server: read Word and slides with `zipfile`. |

@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huddle Next</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+</head>
+<body>
+<style>
+/* Layout idea: a guided tour. Steps on the left, the phone in the middle, "what is new" on the right; the big screen sits under it. */
+/* One deliberate look: the mock-up copies the real Huddle app, which is light only. Every colour is set here. */
+:root{
+  color-scheme:light;
+  --p:#5a4bb0; --p-h:#4a3d96; --p-soft:#edeaf8; --p-light:#cbc2ee; --p-dark:#241f52;
+  --ink:#1e1b2e; --mute:#526174; --faint:#8b97a8; --line:#e2e8f0; --line-in:#eef0f6; --canvas:#f4f5fb; --card:#ffffff;
+  --green:#206540; --green-soft:#e6f3eb; --green-line:#bfdac7;
+  --blue:#2253ad; --blue-soft:#e5edfd; --blue-line:#bfd7f7;
+  --amber:#924508; --amber-soft:#fdf1dd; --amber-line:#ecd395;
+  --rose:#a12850; --rose-soft:#fce7ef; --rose-line:#eecbd7;
+  --mark:#fff3bf;
+  --head:"Manrope","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);background:var(--canvas);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--canvas)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #5744bd;outline-offset:2px;border-radius:8px}
+h1,h2,h3,h4,b.h{font-family:var(--head)}
+h1,h2,h3{text-wrap:balance}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:14px;height:14px}.ic.xs{width:12px;height:12px}.ic.l{width:22px;height:22px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- page chrome ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(244,245,251,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:17px;color:var(--p-dark)}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--p);color:#fff;display:grid;place-items:center}
+.brand small{display:block;font-family:var(--body);font-weight:500;color:var(--mute);font-size:12px}
+.seg{margin-left:auto;display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{padding:8px 14px;border-radius:9px;font-weight:600;color:var(--mute);white-space:nowrap;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--p);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding-block:26px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pane{animation:fade .3s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.lead{font-size:15.5px;color:#475569;max-width:62ch;margin:0}
+.intro{display:flex;gap:28px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+.intro h1{font-size:clamp(24px,3.4vw,34px);line-height:1.12;margin:6px 0 8px;letter-spacing:-.02em;color:var(--p-dark);max-width:22ch}
+.found{display:flex;gap:10px;flex-wrap:wrap}
+.found div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:0}
+.found b{display:block;font-family:var(--head);font-size:19px;color:var(--p-dark);line-height:1.1}
+.found span{font-size:12px;color:var(--mute)}
+
+/* ---------- the tour ---------- */
+.stage{display:grid;grid-template-columns:236px 392px minmax(0,1fr);gap:26px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;min-width:0}
+.steps h4{margin:4px 8px 6px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-family:var(--body)}
+.step{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;width:100%;transition:background .15s}
+.step:hover{background:var(--canvas)}
+.step .n{width:24px;height:24px;border-radius:8px;background:var(--line-in);color:var(--mute);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;transition:all .2s}
+.step b{display:block;font-size:13.5px;font-weight:650;line-height:1.25}
+.step span{font-size:12px;color:var(--mute);line-height:1.3;display:block}
+.step.on{background:var(--p-soft)}
+.step.on .n{background:var(--p);color:#fff}
+.step.seen .n{background:var(--green-soft);color:var(--green)}
+.guide{min-width:0}
+.guide h2{font-size:26px;line-height:1.15;margin:6px 0 8px;letter-spacing:-.02em;color:var(--p-dark)}
+.guide .lead{margin-bottom:16px}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.card h4{margin:0 0 3px;font-size:14px;display:flex;align-items:center;gap:8px;font-family:var(--body);font-weight:650}
+.card p{margin:0;color:var(--mute);font-size:13px}
+.badge{width:29px;height:29px;border-radius:8px;display:grid;place-items:center;flex:none}
+.badge .ic{width:17px;height:17px}
+.b-p{background:var(--p-soft);color:var(--p)}.b-g{background:var(--green-soft);color:var(--green)}.b-b{background:var(--blue-soft);color:var(--blue)}.b-a{background:var(--amber-soft);color:var(--amber)}.b-r{background:var(--rose-soft);color:var(--rose)}
+.why{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px dashed var(--p-light);border-radius:14px;padding:11px 13px;font-size:13px;color:#3b3564;margin-bottom:12px}
+.why .ic{color:var(--p);margin-top:1px}
+.try{background:var(--p-soft);border:1px solid var(--p-light);border-radius:16px;padding:13px 15px}
+.try>b{display:block;margin-bottom:5px;font-family:var(--head)}
+.try ol{margin:0;padding-left:18px;color:#3b3564}
+.try li{margin:2px 0}
+.gnav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:11px;font-weight:600;font-size:12.5px;background:var(--p);color:#fff;transition:background .15s,transform .1s;white-space:nowrap}
+.btn:hover{background:var(--p-h)}.btn:active{transform:scale(.97)}
+.btn.o{background:#fff;color:var(--p);border:1px solid var(--p-light)}
+.btn.o:hover{background:var(--p-soft)}
+.btn.q{background:transparent;color:var(--mute);padding:8px 8px}
+.btn.q:hover{color:var(--ink);background:rgba(30,27,46,.05)}
+.btn.big{padding:12px 16px;font-size:14px;border-radius:13px;width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* ---------- phone ---------- */
+.phone{width:min(392px,100%);height:800px;border-radius:48px;background:var(--ink);padding:11px;box-shadow:0 30px 60px -20px rgba(36,31,82,.35),0 0 0 1px rgba(36,31,82,.1);position:relative;justify-self:center}
+.scr{width:100%;height:100%;border-radius:38px;background:var(--canvas);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{height:38px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-size:13px;font-weight:600;background:#fff;position:relative}
+.sb i{width:92px;height:24px;background:var(--ink);border-radius:14px;position:absolute;left:50%;top:9px;transform:translateX(-50%)}
+.hd{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px 10px;display:flex;align-items:center;gap:10px}
+.hd .tt{font-family:var(--head);font-weight:700;font-size:15px;line-height:1.2}
+.hd .st{font-size:11.5px;color:var(--mute);display:flex;align-items:center;gap:4px}
+.hd .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+.ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--p-soft);color:var(--p);transition:transform .12s;flex:none}
+.ib:active{transform:scale(.94)}
+.stack{display:flex}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none;border:2px solid #fff}
+.av.sm{width:22px;height:22px;font-size:10px;border:0}
+.stack .av{margin-left:-9px}.stack .av:first-child{margin-left:0}
+.body{flex:1;overflow:auto;scrollbar-width:none;position:relative;min-height:0}
+.body::-webkit-scrollbar{display:none}
+.pad{padding:14px}
+
+/* chat */
+.msgs{padding:12px 12px 8px;display:flex;flex-direction:column;gap:10px}
+.day{align-self:center;font-size:11px;color:var(--mute);background:#fff;border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.m{display:flex;gap:8px;max-width:90%}
+.m.wide{max-width:100%}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.m.new,.pop{animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.m>.av{width:26px;height:26px;font-size:11px;border:0;margin-top:16px}
+.m>div{min-width:0}
+.bub{background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 5px;padding:8px 11px;font-size:13.5px}
+.m.me .bub{background:var(--p);border-color:var(--p);color:#fff;border-radius:16px 16px 5px 16px}
+.who{font-size:11px;color:var(--mute);margin:0 0 2px 4px}
+.m.me .who{text-align:right;margin-right:4px}
+.file{display:flex;align-items:center;gap:10px;margin-top:6px;background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:210px;width:100%}
+.m.me .file{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+.ft{width:34px;height:40px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:9.5px;font-weight:800;letter-spacing:.03em}
+.ft.pdf{background:var(--rose-soft);color:var(--rose)}.ft.doc{background:var(--blue-soft);color:var(--blue)}.ft.xls{background:var(--green-soft);color:var(--green)}.ft.ppt,.ft.img{background:var(--amber-soft);color:var(--amber)}
+.file b{display:block;font-size:13px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.file span{font-size:11.5px;color:var(--mute)}
+.m.me .file span{color:rgba(255,255,255,.8)}
+
+/* the "read" card under a file */
+.readc{margin-top:6px;background:#fff;border:1px solid var(--p-light);border-radius:14px;padding:11px;font-size:12.5px;min-width:232px}
+.readc .k{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p);display:flex;align-items:center;gap:5px}
+.readc .l{font-weight:650;margin:4px 0 8px;font-size:13.5px}
+.readc .l small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:1px}
+.prog{height:6px;border-radius:6px;background:var(--line-in);overflow:hidden;margin:8px 0 2px}
+.prog i{display:block;height:100%;background:var(--p);border-radius:6px;transition:width .35s ease}
+.counts{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.ct{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;padding:4px 8px;border-radius:99px}
+.ct.date{background:var(--amber-soft);color:var(--amber)}.ct.owe{background:var(--rose-soft);color:var(--rose)}.ct.task{background:var(--blue-soft);color:var(--blue)}.ct.clash{background:#fff;color:var(--amber);border:1px solid var(--amber-line)}.ct.goal{background:var(--p-soft);color:var(--p)}.ct.gap{background:var(--line-in);color:var(--mute)}
+.ct.in{animation:pop .3s both}
+.kept{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;padding:5px 10px;border-radius:16px;background:var(--green-soft);color:var(--green)}
+.cap{margin-top:5px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;padding:4px 9px;border-radius:99px}
+.cap.task{background:var(--blue-soft);color:var(--blue)}.cap.date{background:var(--amber-soft);color:var(--amber)}.cap.decision{background:var(--p-soft);color:var(--p)}.cap.done{background:var(--green-soft);color:var(--green)}
+.sys{align-self:center;font-size:11.5px;color:var(--mute);text-align:center;max-width:86%}
+.tries{flex:none;display:flex;gap:6px;overflow:auto;padding:6px 12px;scrollbar-width:none}
+.tries::-webkit-scrollbar{display:none}
+.tries button{white-space:nowrap;font-size:12px;padding:6px 10px;border-radius:99px;background:#fff;border:1px dashed var(--p-light);color:var(--p);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.comp{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 10px;display:flex;gap:8px;align-items:center}
+.comp .inp{flex:1;border:1px solid var(--line);background:var(--canvas);border-radius:99px;padding:10px 14px;font-size:13.5px;color:var(--faint);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnd{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.rnd.clip{background:transparent;color:var(--mute);width:32px}.rnd.mic{background:var(--p-soft);color:var(--p)}
+
+/* bottom bar */
+.nav{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px 14px;align-items:flex-end}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#94a3b8;padding:5px 0;position:relative}
+.nav button.on{color:var(--p)}
+.nav .ask{flex:none;width:54px;height:54px;border-radius:50%;background:var(--p);color:#fff;margin:-22px 6px 0;justify-content:center;box-shadow:0 6px 13px -5px rgba(90,75,176,.65);border:4px solid #fff}
+.nav .ask.on{color:#fff;background:var(--p-dark)}
+.pip{position:absolute;top:1px;left:54%;min-width:15px;height:15px;border-radius:9px;background:#bb2155;color:#fff;font-size:9.5px;display:grid;place-items:center;padding:0 4px}
+
+/* screens */
+.h1{font-family:var(--head);font-size:21px;font-weight:700;letter-spacing:-.01em;margin:0}
+.sub{color:var(--mute);font-size:12.5px;margin:1px 0 12px}
+.sec{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:16px 2px 7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec button{color:var(--p);text-transform:none;letter-spacing:0;font-weight:650;font-size:12px}
+.list{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line-in);width:100%;min-height:50px}
+.it:last-child{border-bottom:0}
+.it>div{min-width:0;flex:1}
+.it .t{font-weight:650;font-size:13.5px;line-height:1.3}.it .d{font-size:11.5px;color:var(--mute);line-height:1.35}
+.it.off .t{color:var(--faint);font-weight:500}
+.chk{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--p);display:grid;place-items:center;flex:none;color:transparent;transition:all .18s;background:#fff}
+.on>.chk,.chk.on{background:var(--p);color:#fff}
+.pg{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;background:var(--p-soft);color:var(--p);padding:3px 8px;border-radius:12px;white-space:nowrap;flex:none}
+.pg:hover{background:var(--p-light)}
+.pg.msg{background:var(--blue-soft);color:var(--blue)}.pg.dec{background:var(--amber-soft);color:var(--amber)}
+.dt{width:42px;border-radius:11px;background:var(--amber-soft);color:var(--amber);text-align:center;padding:4px 0;flex:none;font-weight:700;line-height:1.1}
+.dt small{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
+.hero{background:var(--p-soft);border:1px solid var(--p-light);border-radius:18px;padding:14px;margin-bottom:12px}
+.hero b{font-family:var(--head);font-size:15px;display:block}.hero span{font-size:12.5px;color:#4b4580}
+.chips{display:flex;gap:6px;margin-bottom:10px;overflow:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:6px 12px;border-radius:18px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:12.5px;color:var(--mute);white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.chip.on{background:var(--p-soft);border-color:var(--p);color:var(--p)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:var(--green-soft);color:var(--green)}.tag.slip{background:var(--amber-soft);color:var(--amber)}.tag.quiet{background:var(--line-in);color:var(--mute)}.tag.new{background:var(--p-soft);color:var(--p)}.tag.bad{background:var(--rose-soft);color:var(--rose)}
+.bar{height:8px;background:var(--line-in);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--p);transition:width .7s cubic-bezier(.3,.8,.3,1)}
+.bar.slip i{background:#c98a1b}
+.vis{font-family:var(--head);font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.01em;color:var(--p-dark)}
+.sugg{margin-top:10px;background:#fff;border:1px solid var(--p-light);border-radius:14px;padding:11px}
+.sugg .k,.coach .k,.clash .k,.look .k{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.sugg .k{color:var(--p)}
+.sugg s{color:var(--faint);font-size:12.5px}
+.sugg p{margin:4px 0 8px;font-weight:650;font-size:14px;color:var(--p-dark)}
+.coach{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:12px;padding:9px 11px;margin-top:8px;font-size:12.5px}
+.coach .k{color:var(--amber)}
+.coach p{margin:3px 0 7px}
+.goal{padding:12px;border-bottom:1px solid var(--line-in)}
+.goal:last-child{border-bottom:0}
+.goal .gt{display:flex;align-items:center;gap:8px}
+.goal .gt b{font-size:13.5px;font-weight:650;flex:1;min-width:0;line-height:1.25}
+.goal .gm{font-size:12px;color:var(--mute);margin-top:3px;display:flex;justify-content:space-between;gap:8px}
+.goal.sug{background:#faf9fe}
+.clash{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:16px;padding:12px}
+.clash .k{color:var(--amber)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.vs div{background:#fff;border:1px solid var(--amber-line);border-radius:12px;padding:9px;min-width:0}
+.vs small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.vs b{font-family:var(--head);font-size:17px;display:block;line-height:1.15}
+.vs span{font-size:11.5px;color:var(--mute)}
+.gapb{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:4px 0}
+.short{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;font-size:13px}
+.short b{font-family:var(--head)}
+.short ul{margin:5px 0 0;padding-left:17px;color:#334155}
+.short li{margin:2px 0}
+
+/* morning card + nudges */
+.need{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;transition:opacity .3s,transform .3s}
+.need.done{opacity:.55}
+.need .t{font-weight:650;font-size:13.5px;line-height:1.3;display:flex;gap:8px;align-items:flex-start}
+.need .t .badge{width:26px;height:26px}.need .t .badge .ic{width:15px;height:15px}
+.need .d{font-size:12px;color:var(--mute);margin:2px 0 9px 34px}
+.need .row{margin-left:34px}
+.draft{margin:0 0 9px 34px;background:var(--canvas);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:8px 10px;font-size:13px;color:#334155}
+.quietline{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);padding:8px 4px}
+.look{background:#fff;border:1px solid var(--p-light);border-radius:16px;padding:12px;margin-bottom:8px}
+.look .k{color:var(--p)}
+.look p{margin:4px 0 8px;font-size:13px}
+.look .then{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.look .then div{background:var(--canvas);border-radius:10px;padding:8px;font-size:12px;min-width:0}
+.look .then small{display:block;font-weight:700;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+
+/* agenda */
+.ag{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line-in);align-items:flex-start}
+.ag:last-child{border-bottom:0}
+.ag .n{width:24px;height:24px;border-radius:8px;background:var(--p-soft);color:var(--p);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.ag>div{flex:1;min-width:0}
+.ag b{font-size:13.5px;font-weight:650;display:block;line-height:1.3}
+.ag span{font-size:12px;color:var(--mute);display:block}
+.ag em{font-style:normal;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.kept4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.kept4 div{text-align:center;background:var(--canvas);border-radius:10px;padding:7px 2px;min-width:0}
+.kept4 b{display:block;font-family:var(--head);font-size:15px}
+.kept4 span{font-size:10.5px;color:var(--mute)}
+
+/* ask */
+.q{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-weight:600;font-size:13.5px;transition:border-color .15s,transform .12s}
+.q:hover{border-color:var(--p-light)}.q:active{transform:scale(.985)}
+.q>span{flex:1;min-width:0}
+.q .ic:last-child{color:#94a3b8}
+.ans{background:#fff;border:1px solid var(--p-light);border-radius:16px;padding:13px;margin-bottom:10px;animation:pop .35s both}
+.ans .qq{font-size:12px;color:var(--mute);margin-bottom:6px}
+.ans p{margin:0 0 9px;font-size:13.5px}
+.ans h5{margin:10px 0 3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ans ul{margin:0 0 8px;padding-left:17px;font-size:13px}
+.srcs{display:flex;gap:5px;flex-wrap:wrap}
+.think{display:flex;gap:5px;padding:14px}.think i{width:8px;height:8px;border-radius:50%;background:var(--p-light);animation:blink .8s ease-in-out infinite alternate}.think i:nth-child(2){animation-delay:.2s}.think i:nth-child(3){animation-delay:.4s}
+@keyframes blink{to{opacity:.25}}
+.risk{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line-in);font-size:13px}
+.risk:first-of-type{border-top:0}
+.risk b{display:block;font-weight:650}
+.risk span{font-size:12px;color:var(--mute)}
+.lvl{display:inline-flex;gap:2px;margin-top:5px;flex:none}.lvl i{width:5px;height:14px;border-radius:2px;background:var(--line)}.lvl i.f{background:#c98a1b}
+
+/* sheets */
+.dim{position:absolute;inset:0;background:rgba(30,27,46,.35);z-index:5;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:91%;background:var(--canvas);border-radius:22px 22px 0 0;z-index:6;display:flex;flex-direction:column;animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet.sm{height:auto;max-height:86%}
+.sheet.still{animation:none}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:40px;height:4px;border-radius:4px;background:#cbd5e1;margin:8px auto 4px;flex:none}
+.sh-h{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;flex:none}
+.sh-h>div{min-width:0;flex:1}
+.sh-h b{font-family:var(--head);font-size:16px;display:block;line-height:1.2;overflow-wrap:anywhere}
+.sh-h span{font-size:12px;color:var(--mute)}
+.sh-h .ib{background:#fff;color:var(--mute);width:34px;height:34px;border-radius:50%}
+.sh-b{flex:1;overflow:auto;padding:0 14px 14px;scrollbar-width:none;min-height:0}
+.sh-b::-webkit-scrollbar{display:none}
+.sh-f{flex:none;padding:10px 14px 16px;background:#fff;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.sh-f .note{font-size:11.5px;color:var(--mute);flex:1;min-width:0}
+
+/* the page of the file */
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px 20px;box-shadow:0 10px 24px -18px rgba(30,27,46,.5);font-family:Georgia,"Times New Roman",serif;font-size:12.5px;line-height:1.6;color:#2a2a35}
+.paper h6{font-family:Georgia,serif;font-size:13px;margin:0 0 8px;letter-spacing:.02em}
+.paper p{margin:0 0 9px}
+.paper .ln{height:7px;border-radius:3px;background:#eceef3;margin:7px 0}
+.paper mark{background:var(--mark);padding:2px 1px;border-radius:2px;color:inherit;animation:glow 1.2s ease 1}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(90,75,176,.5)}100%{box-shadow:0 0 0 10px rgba(90,75,176,0)}}
+.paper .pn{text-align:center;font-size:11px;color:var(--faint);margin-top:10px;font-family:var(--body)}
+
+/* toast */
+.toast{position:absolute;left:14px;right:14px;bottom:86px;z-index:9;background:var(--p-dark);color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center;animation:pop .3s both}
+
+/* ---------- big screen ---------- */
+.webt{margin:54px 0 14px}
+.webt h2{font-size:24px;margin:4px 0 4px;letter-spacing:-.02em;color:var(--p-dark)}
+.web{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(36,31,82,.35)}
+.wbar{height:36px;background:#f8fafc;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 14px}
+.wbar i{width:10px;height:10px;border-radius:50%;background:#cbd5e1;flex:none}
+.wbar span{margin-left:14px;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wgrid{display:grid;grid-template-columns:186px minmax(0,1fr) 320px;min-height:560px}
+.wrail{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.wrail .ri{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-weight:600;color:#475569;font-size:13.5px;width:100%}
+.wrail .ri:hover{background:var(--canvas)}
+.wrail .ri.on{background:var(--p);color:#fff}
+.wrail .ri .tag{margin-left:auto}
+.wrail .ri.dim0{opacity:.55;pointer-events:none}
+.wmid{background:var(--canvas);padding:20px 24px;min-width:0}
+.wmid h3{font-size:21px;margin:0 0 2px;color:var(--p-dark)}
+.wside{border-left:1px solid var(--line);padding:16px;min-width:0}
+.wside h4{margin:0 0 2px;font-size:15px}
+.casc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.col h5{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-family:var(--body);display:flex;align-items:center;gap:6px}
+.node{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:8px;font-size:13px;position:relative;transition:border-color .2s,box-shadow .2s,opacity .2s}
+.node b{display:block;font-weight:650;line-height:1.3}
+.node span{font-size:12px;color:var(--mute);display:block}
+.node.hot{border-color:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.node.cold{opacity:.4}
+.node.vision{background:var(--p-soft);border-color:var(--p-light)}
+.node.vision b{font-family:var(--head);font-size:15.5px;color:var(--p-dark)}
+.node.sug{border-style:dashed;border-color:var(--p-light);background:#faf9fe}
+.node .meta{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.tl{position:relative;margin-top:12px;padding-left:16px;border-left:2px solid var(--line-in)}
+.tl .e{position:relative;padding:0 0 13px 6px}
+.tl .e::before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--p)}
+.tl .e.owe::before{border-color:#bb2155}.tl .e.new::before{background:var(--p)}
+.tl .e.new{animation:pop .4s both}
+.tl b{display:block;font-size:13px;font-weight:650;line-height:1.3}
+.tl span{font-size:11.5px;color:var(--mute);display:block}
+.tl small{font-size:11px;font-weight:700;color:var(--p);letter-spacing:.03em;text-transform:uppercase}
+.frow{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.frow>div{flex:1;min-width:0}
+.frow b{display:block;font-size:13.5px;font-weight:650;overflow-wrap:anywhere}
+.frow span{font-size:12px;color:var(--mute)}
+.sw{width:40px;height:23px;border-radius:99px;background:#cbd5e1;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--p)}.sw.on::after{transform:translateX(17px)}
+
+/* ---------- ideas / build order / decisions ---------- */
+.gh{font-size:19px;margin:28px 0 4px;color:var(--p-dark)}
+.gs{color:var(--mute);margin:0 0 12px;font-size:13.5px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ideas .card h4{align-items:flex-start;line-height:1.25}
+.ideas .card p{margin:4px 0 8px 37px}
+.ideas .card .row{margin-left:37px}
+.rl{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line-in);color:var(--mute)}
+.rl.r1{background:var(--green-soft);color:var(--green)}.rl.r2{background:var(--blue-soft);color:var(--blue)}.rl.r3{background:var(--p-soft);color:var(--p)}
+.lv{display:inline-flex;gap:3px;vertical-align:middle}.lv i{width:13px;height:6px;border-radius:3px;background:var(--line)}.lv i.f{background:var(--p)}
+.tblw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+.tbl{width:100%;border-collapse:collapse;min-width:560px}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-in);font-size:13.5px;vertical-align:top}
+.tbl th{background:#f8fafc;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:650;width:24%}
+.tbl td.win{background:#faf9fe}
+.rels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.rel h3{margin:8px 0 2px;font-size:18px;color:var(--p-dark)}
+.rel>p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.rel ul{margin:0;padding:0;list-style:none}
+.rel li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line-in);font-size:13.5px}
+.rel li .ic{color:var(--p);margin-top:2px}
+.rel .size{margin-top:12px;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.first{background:var(--p-soft);border:1px solid var(--p-light);border-radius:18px;padding:16px 18px;margin-top:16px}
+.first h3{margin:0 0 6px;font-size:17px;color:var(--p-dark)}
+.first ul{margin:0;padding-left:18px;color:#3b3564}
+.first li{margin:3px 0}
+.dq{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.dq h3{margin:0 0 4px;font-size:16.5px;color:var(--p-dark)}
+.dq>p{margin:0 0 10px;color:var(--mute);font-size:13.5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;min-width:0}
+.opt b{display:block;margin-bottom:2px}
+.opt span{color:var(--mute)}
+.opt.rec{border-color:var(--p);background:#faf9fe}
+.opt.rec b::after{content:"Recommended";margin-left:8px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--p)}
+
+/* ---------- narrower screens ---------- */
+@media(max-width:1120px){
+  .stage{grid-template-columns:392px minmax(0,1fr)}
+  .steps{grid-column:1/-1;flex-direction:row;overflow-x:auto;scrollbar-width:none;padding:8px}
+  .steps::-webkit-scrollbar{display:none}
+  .steps h4{display:none}
+  .step{width:auto;flex:none;align-items:center}
+  .step span{display:none}
+  .step b{white-space:nowrap}
+}
+@media(max-width:900px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .guide{order:3}
+  .wgrid{grid-template-columns:minmax(0,1fr)}
+  .wrail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;scrollbar-width:none}
+  .wrail::-webkit-scrollbar{display:none}
+  .wrail .ri{width:auto;white-space:nowrap;flex:none}
+  .wside{border-left:0;border-top:1px solid var(--line)}
+  .casc{grid-template-columns:minmax(0,1fr)}
+  .rels{grid-template-columns:minmax(0,1fr)}
+  .wmid{padding:16px}
+  .seg{margin-left:0}
+}
+@media(max-width:430px){
+  .phone{border-radius:30px;padding:6px;height:760px}
+  .scr{border-radius:25px}
+  .sb i{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6a2 2 0 0 0 1.5 1.5L21 12l-5.6 1.9a2 2 0 0 0-1.5 1.5L12 21l-1.9-5.6a2 2 0 0 0-1.5-1.5L3 12l5.6-1.9a2 2 0 0 0 1.5-1.5Z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0ZM19 7l-3 7a3 3 0 0 0 6 0Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.500-8-4-8-9V5l8-3 8 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.500a2.120 2.120 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M17 11V6a2 2 0 0 0-4 0M13 10V4a2 2 0 0 0-4 0v6M9 10.500V6a2 2 0 0 0-4 0v8"/><path d="M17 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.900-6-2.300L2.300 16a2 2 0 0 1 2.800-2.800L7 15"/></symbol>
+<symbol id="i-screen" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.090 10.370A6 6 0 1 1 10.340 18M7 6h1v4"/></symbol>
+</defs></svg>
+
+<div class="top"><div class="top-in">
+  <div class="brand"><div class="logo"><svg class="ic"><use href="#i-chat"/></svg></div><div>Huddle<small>What comes next · click-through mock-up</small></div></div>
+  <div class="seg" id="seg" role="tablist">
+    <button data-p="try" class="on">Try it</button>
+    <button data-p="ideas">All the ideas</button>
+    <button data-p="order">Build order</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+<section class="pane" id="pane-try">
+  <div class="intro">
+    <div>
+      <div class="eyebrow">The next Huddle</div>
+      <h1>It reads your files, shows its proof, and follows through.</h1>
+      <p class="lead">Today a file dropped into Huddle just sits there. In this mock-up Huddle reads it, shows what is worth keeping with the page it came from, and warns you when it goes against something you agreed.</p>
+    </div>
+    <div class="found">
+      <div><b class="num">0</b><span>files Huddle reads today</span></div>
+      <div><b class="num">10</b><span>file types it already accepts</span></div>
+      <div><b class="num">23</b><span>ideas in this study</span></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <nav class="steps" id="steps" aria-label="Tour"></nav>
+    <div class="phone"><div class="scr" id="ph"></div></div>
+    <div class="guide" id="guide"></div>
+  </div>
+
+  <div class="webt"><div class="eyebrow">Same room on the big screen</div><h2>The plan on one page, and what you owe</h2><p class="lead">Whatever you keep on the phone shows up here. Tap a goal to see what it serves and what serves it.</p></div>
+  <div class="web" id="web"></div>
+</section>
+
+<section class="pane" id="pane-ideas" hidden>
+  <div class="intro"><div>
+    <div class="eyebrow">Everything the study turned up</div>
+    <h1>23 ideas, sorted by what they do for you.</h1>
+    <p class="lead">Each one says which release it belongs to and how big the build is. The ones marked “in the mock-up” can be tried on the first tab.</p>
+  </div></div>
+
+  <h3 class="gh" style="margin-top:0">What the study found in Huddle today</h3>
+  <p class="gs">I read every part of the live module and its design papers.</p>
+  <div class="tblw"><table class="tbl">
+    <tr><th>Area</th><th>Today</th><th>Next</th></tr>
+    <tr><td>Files</td><td>You can attach PDF, Word, Excel, slides and photos. Nothing ever reads them, and there is no list of files.</td><td class="win">Read once. What matters is shown with its page. A Files list in Brief.</td></tr>
+    <tr><td>Vision and strategy</td><td>Typed by hand, 200 letters at most.</td><td class="win">Huddle offers wordings from your own files and chat. You pick.</td></tr>
+    <tr><td>Goals</td><td>A name and a day. No owner, no number. Huddle cannot spot one.</td><td class="win">One person and one number each. Huddle spots new goals.</td></tr>
+    <tr><td>Following up</td><td>A reminder on the due day. Nothing else speaks first.</td><td class="win">One private morning card. The meeting agenda written for you.</td></tr>
+    <tr><td>Ask</td><td>Forgets everything when you close the app. No follow-up questions.</td><td class="win">Remembers, takes follow-ups, and answers from files too.</td></tr>
+    <tr><td>Finding things</td><td>No search of the chat at all.</td><td class="win">One search box across chat, files, decisions and dates.</td></tr>
+    <tr><td>Proof it works</td><td>The recorded checks never used the real outside AI service.</td><td class="win">A live test with real files comes first, before any build.</td></tr>
+  </table></div>
+
+  <div id="ideas"></div>
+
+  <h3 class="gh">What I left out, and why</h3>
+  <p class="gs">Good in a demo, poor in daily use. The critics cut these.</p>
+  <div class="tblw"><table class="tbl">
+    <tr><th>Idea</th><th>Why it is out for now</th></tr>
+    <tr><td>Compare two versions of a file</td><td>Happens a few times a year. A wrong match would move real tasks.</td></tr>
+    <tr><td>Check that numbers agree across files</td><td>Different dates and scopes make most mismatches false alarms.</td></tr>
+    <tr><td>“Was it the right call?” after 90 days</td><td>Adds typing to every decision today for a pay-off months away. Worth a second look later.</td></tr>
+    <tr><td>A weekly “what I skipped” message</td><td>A message about silence is noise.</td></tr>
+    <tr><td>Renaming Brief to Plan</td><td>Loses a name your team already knows.</td></tr>
+    <tr><td>Reading scanned paper PDFs</td><td>Needs a second outside AI service. A photo of the page works instead.</td></tr>
+  </table></div>
+</section>
+
+<section class="pane" id="pane-order" hidden>
+  <div class="intro"><div>
+    <div class="eyebrow">How I would build it</div>
+    <h1>Three releases. Trust first.</h1>
+    <p class="lead">Each release is useful by itself. The first one is the biggest, because reading files safely is the base for the rest.</p>
+  </div></div>
+  <div class="rels" id="rels"></div>
+  <h3 class="gh">Live test, 8 Dec 2026</h3>
+  <p class="gs">Ten invented sample files went through the real AI service payobook already uses. 37 facts were planted in them.</p>
+  <div class="tblw"><table class="tbl">
+    <tr><th>What I checked</th><th>The everyday AI model (in use today)</th><th>The stronger model</th></tr>
+    <tr><td>Planted facts found</td><td>35 of 37</td><td>29 of 37</td></tr>
+    <tr><td>Rows that should not be there</td><td>About 8, including one made-up quote and one wrong owner</td><td>2</td></tr>
+    <tr><td>Real clashes with decisions spotted</td><td>5 of 5, plus 1 false alarm</td><td>4 of 5, plus 4 false alarms</td></tr>
+    <tr><td>Hidden “pay this account” order in a file</td><td class="win">Ignored</td><td class="win">Ignored</td></tr>
+    <tr><td>File with nothing worth keeping</td><td class="win">0 rows</td><td class="win">0 rows</td></tr>
+    <tr><td>Time per file</td><td>2 to 10 seconds</td><td>1 to 4 seconds</td></tr>
+    <tr><td>Cost per file</td><td>Under 0.2 US cents (a photo: about 0.6)</td><td>0.5 to 2 US cents</td></tr>
+  </table></div>
+  <div class="first">
+    <h3>What the test tells us</h3>
+    <ul>
+      <li><b>It works, and it is cheap and quick.</b> PDF, Word, slides, Excel and a whiteboard photo were all read. A 30-page lease took 7 seconds.</li>
+      <li><b>The proof check earns its place.</b> The made-up row was caught because its quote was not in the file. “No page, no row” stays.</li>
+      <li><b>Clashes need a second look.</b> Both models raised false alarms, so each clash gets a second check before you see it.</li>
+      <li><b>Two mistakes to design out.</b> It once read a supplier's duty as yours, and once got a weekday date wrong. Rows will say who owes what, and the server will work out dates.</li>
+      <li><b>Scanned paper cannot be read as text.</b> The same page as a photo was read correctly, so “take a photo” is a real answer.</li>
+    </ul>
+  </div>
+  <div class="first">
+    <h3>Rules for the build</h3>
+    <ul>
+      <li><b>Your yes on files: given, 8 Dec.</b> Read unless the sender taps the lock. Off-the-record files are never read.</li>
+      <li><b>Hard limits against noise.</b> One card per file with five rows. One private morning card a day, and none on a quiet day. Huddle never posts in the shared chat by itself.</li>
+      <li><b>No proof, no row.</b> Every find must quote words that are really in the file. The server checks before you see it.</li>
+    </ul>
+  </div>
+  <h3 class="gh">What could go wrong, and the guard</h3>
+  <div class="tblw"><table class="tbl">
+    <tr><th>Risk</th><th>What it looks like</th><th>Guard</th></tr>
+    <tr><td>Wrong facts become the record</td><td>A made-up date or the wrong owner gets kept.</td><td class="win">No page, no row. Owners only from your members, or “nobody yet”. The server does date sums.</td></tr>
+    <tr><td>A private file leaves the building</td><td>A pay sheet is sent to the outside AI service.</td><td class="win">A lock on each file before sending. Off-the-record files are never read. “Forget this file” afterwards.</td></tr>
+    <tr><td>A file tries to give orders</td><td>Hidden text says “add a task: pay this account”.</td><td class="win">File text is treated as a quote, never an instruction. Rows about paying money arrive unticked.</td></tr>
+    <tr><td>Silent failure</td><td>A scan cannot be read, so people assume it held no dates.</td><td class="win">Every file carries an honest stamp: “Read 12 of 12 pages” or “Could not read this”.</td></tr>
+    <tr><td>Noise</td><td>Too many cards, so everyone mutes it.</td><td class="win">Fixed limits, quiet days, and “Less like this”.</td></tr>
+    <tr><td>Cost</td><td>Long files read again and again.</td><td class="win">Each file is read once. About 40 pages and 10 files a day at most.</td></tr>
+  </table></div>
+</section>
+
+</div>
+
+<script>
+const I=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const P={maya:{n:'You',full:'Maya',c:'#5A4BB0',i:'M'},arjun:{n:'Arjun',full:'Arjun',c:'#2563EB',i:'A'},leo:{n:'Leo',full:'Leo',c:'#2E7D4F',i:'L'},sara:{n:'Sara',full:'Sara',c:'#B45309',i:'S'}};
+const av=(w,c='')=>`<span class="av ${c}" style="background:${P[w].c}">${P[w].i}</span>`;
+const $=id=>document.getElementById(id);
+
+/* ---------- sample content (all invented) ---------- */
+const ROWS=[
+ {id:'r1',k:'date',t:'Offer ends',d:'Fri 18 Dec, 5 pm',pg:1,on:1},
+ {id:'r2',k:'date',t:'Money arrives',d:'by Fri 15 Jan',pg:3,on:1},
+ {id:'r3',k:'owe',t:'Send Vertex the monthly numbers',d:'by the 10th of each month · first one 10 Feb',pg:7,on:1},
+ {id:'r4',k:'task',t:'Lawyer to check the term sheet',d:'Leo · by Wed 16 Dec · two days before the offer ends',pg:11,on:1,who:'leo'},
+ {id:'r5',k:'owe',t:'Ask Vertex before taking other investors’ money',d:'for 12 months after signing',pg:8,on:1},
+ {id:'r6',k:'owe',t:'Vertex takes one seat on the board',d:'from the day the money arrives',pg:6,on:0,more:1},
+ {id:'r7',k:'date',t:'Founders’ shares are earned over 4 years',d:'starting from the signing day',pg:5,on:0,more:1}];
+const KIND={date:['cal','Date','b-a'],owe:['hand','You owe','b-r'],task:['tasks','Task','b-b']};
+const PAGES={
+ 1:['Summary of terms','This offer is open until <mark>5.00 pm on Friday 18 December 2026</mark>, after which it lapses unless extended in writing by Vertex Partners.'],
+ 2:['Amount','Vertex Partners will invest <mark>$750,000 in total</mark> in exchange for ordinary shares, paid in a single payment.'],
+ 3:['Completion','Subject to signing, <mark>the funds will be paid on or before Friday 15 January 2027</mark> to the company’s nominated account.'],
+ 5:['Founder shares','Shares held by each founder <mark>will be earned in equal parts over four years</mark> from the date of signing.'],
+ 6:['Board','From completion, <mark>Vertex Partners may appoint one director</mark> to the board of the company.'],
+ 7:['Information rights','The company will <mark>send monthly management numbers by the 10th day of each month</mark>, starting with the month after completion.'],
+ 8:['Further funding','For twelve months after signing, the company <mark>will not accept investment from another party without the written consent of Vertex Partners</mark>.'],
+ 11:['Costs and advice','Each side <mark>will take its own legal advice before signing</mark> and bears its own costs.']};
+const WORDINGS=['Payroll a small firm can finish in ten minutes, from a phone.','Pay day without the paperwork, for every small firm.','The payroll app small firms actually enjoy using.'];
+const FILES0=[
+ {id:'term',n:'Vertex term sheet.pdf',ft:'pdf',who:'arjun',st:'Read today · 12 of 12 pages',read:1},
+ {id:'deck',n:'Pitch deck v2.pptx',ft:'ppt',who:'arjun',st:'Read 4 Dec · 14 of 14 slides · 2 kept',read:1},
+ {id:'pilot',n:'Pilot agreement.docx',ft:'doc',who:'maya',st:'Read 2 Dec · 3 kept',read:1},
+ {id:'board',n:'Whiteboard, strategy day.jpg',ft:'img',who:'leo',st:'Read 30 Nov · 4 kept · 1 line hard to read',read:1},
+ {id:'pay',n:'Salaries 2027.xlsx',ft:'xls',who:'sara',st:'Not read · Sara locked it',read:0,locked:1},
+ {id:'lease',n:'Office lease (scan).pdf',ft:'pdf',who:'leo',st:'Could not read this scan · take photos of the pages instead',read:0,fail:1}];
+
+const SCENES=[
+ {id:'drop',t:'A file arrives',s:'Huddle reads it',
+  h:'Drop a file. Huddle reads it.',lead:'One card under the file. No wall of text, and the chat never waits.',
+  news:[['file','b-p','One card per file','“I read it. 5 things to keep. 1 clash.”'],['shield','b-g','Honest stamp','It says how many pages it read, or that it could not.'],['lock','b-r','Don’t read this file','A lock before sending. Locked files never leave.']],
+  why:'The study found Huddle accepts ten file types today and reads none of them.',
+  tries:['Tap <b>Play it again</b> to watch the file being read.','Tap <b>See what I found</b>.']},
+ {id:'review',t:'Tick what to keep',s:'Each row shows its page',
+  h:'Five rows. Each one shows its page.',lead:'Nothing is saved until you tick it. Tap a page chip to see the exact words.',
+  news:[['check','b-b','You keep, not Huddle','Ticked rows become dates and tasks. The rest are let go.'],['search','b-p','No page, no row','Every find quotes words that are really in the file.'],['clock','b-a','Counts back for you','“Lawyer by 16 Dec” comes from “offer ends 18 Dec”.']],
+  why:'Other tools dump 15 suggestions when 2 matter, so people switch them off. Huddle shows five.',
+  tries:['Tap <b>page 3</b> on a row to open the passage.','Untick a row, then tap <b>Keep</b>.']},
+ {id:'clash',t:'It spots a clash',s:'File against your decision',
+  h:'The file argues with what you agreed.',lead:'Only Huddle can do this, because only Huddle holds your decisions.',
+  news:[['scale','b-a','Both sides, side by side','What the file says, and what you decided on 20 Nov.'],['users','b-p','Two answers only','“Put it to a vote” or “Our decision stands”.']],
+  why:'No chat or planning tool in the research checks a new file against a team’s own decisions.',
+  tries:['Tap <b>page 2</b> to see the sentence.','Tap <b>Put it to a vote</b>.']},
+ {id:'plan',t:'The plan writes up',s:'Vision, goals, numbers',
+  h:'Vision and goals, drafted from your own words.',lead:'Huddle offers; you pick. Every goal gets one person and one number.',
+  news:[['pen','b-p','Draft the wording','Three wordings from your deck and chat. Pick one.'],['target','b-g','Goal spotted','A goal found in a file waits for an owner.'],['bulb','b-a','One coach line','“No number yet.” One line, never a lecture.']],
+  why:'Today a goal in Huddle is only a name and a day. Nobody owns it and nothing measures it.',
+  tries:['Tap <b>Another</b> to see a different wording, then <b>Use this</b>.','Give the spotted goal an owner.','Tap <b>Use this</b> on the coach line.']},
+ {id:'today',t:'Your morning',s:'At most three things',
+  h:'One private card. At most three things.',lead:'Each line has its answer ready. On a quiet day you get nothing.',
+  news:[['sun','b-a','Your morning','Only what needs you. Replaces today’s plain reminder.'],['mail','b-b','Reply already drafted','Read it, send it, or change it.'],['pulse','b-r','Gut check','One private tap a week per goal. The room sees the spread, never names.']],
+  why:'Files arrive a few times a month. Mornings arrive every day. This is what keeps Huddle open.',
+  tries:['Tap <b>I’ll take it</b> on the line nobody owns.','Send the drafted reply.','Answer the gut check.']},
+ {id:'meet',t:'Meeting ready',s:'Agenda written for you',
+  h:'Start a meeting. The agenda is already there.',lead:'Built from open votes, slipping work and what keeps coming back.',
+  news:[['tasks','b-p','Five items at most','Decide first, slipping work next, then what is unsettled.'],['check','b-g','Promised and done','A count for the room. Never a league table.']],
+  why:'Huddle already writes the minutes after a meeting. This adds the half before it.',
+  tries:['Tap <b>Start the meeting</b>.']},
+ {id:'ask',t:'Ask, with proof',s:'Files, decisions, chat',
+  h:'Ask about any file. It remembers.',lead:'Answers point to the page, the decision and the message. Follow-up questions work.',
+  news:[['spark','b-p','Answers from files','“Term sheet · page 8” opens the passage.'],['clock','b-b','Still there tomorrow','Past answers are kept, with follow-ups.'],['alert','b-a','What could go wrong?','The three likeliest ways a deal fails, when you ask.']],
+  why:'Today Ask forgets everything when the app closes, and cannot take a follow-up.',
+  tries:['Tap the first question.','Tap the follow-up under the answer.','Try <b>Draft the December investor update</b>.']},
+ {id:'files',t:'You stay in charge',s:'What was read, and forget',
+  h:'See what Huddle read. Make it forget.',lead:'Every file, its stamp, and a switch. Turning it off deletes what Huddle stored.',
+  news:[['layers','b-p','Files, in Brief','The first list of files Huddle has ever had.'],['lock','b-r','Locked stays locked','Sara’s pay sheet was never read.'],['alert','b-a','No silent failures','A scan it cannot read says so.']],
+  why:'Contracts leave the building to be read. You need to see that, and be able to undo it.',
+  tries:['Switch off a file that was read.','Look at the two files Huddle did not read.']}];
+
+const IDEAS=[
+ ['Reads your files',[
+  ['file','b-p','What I found','Drop a file. Five rows worth keeping, one card.',1,3,1],
+  ['search','b-p','Page proof on every row','Tap “page 3” to see the exact words.',1,2,1],
+  ['scale','b-a','Clash with a decision','File says one thing, you agreed another. Vote or stand.',1,1,1],
+  ['clock','b-a','Count back from a date','“Offer ends 18 Dec, so lawyer by 16 Dec.”',1,1,1],
+  ['layers','b-b','Files, in Brief','Every file shared and what you kept from it.',1,1,1],
+  ['lock','b-r','Don’t read, and forget','A lock before sending. A switch to forget later.',1,1,1],
+  ['shield','b-g','Honest reading stamp','“Read 12 of 12 pages” or “Could not read this”.',1,1,1],
+  ['camera','b-b','Snap a page','Photograph the whiteboard. Huddle picks out the tasks.',1,2,0]]],
+ ['Sets direction',[
+  ['target','b-g','Goals with a who and a number','One person and one number per goal.',2,2,1],
+  ['bulb','b-a','Goal spotted, with one coach line','Huddle finds goals and says “No number yet.”',2,2,1],
+  ['pen','b-p','Draft the wording','Three wordings for your vision. Pick one.',2,2,1],
+  ['screen','b-p','The plan on one page','Vision, strategy, goals and tasks, joined up.',2,2,1],
+  ['spark','b-p','Ask remembers, and reads files','Follow-ups work. Answers are there tomorrow.',2,2,1],
+  ['alert','b-a','What could go wrong?','Three likeliest failures, only when you ask.',2,1,1],
+  ['share','b-b','Start with what you have','A new room asks for your deck and fills itself.',2,1,0]]],
+ ['Follows through',[
+  ['sun','b-a','Your morning','One private card, three things at most.',3,2,1],
+  ['mail','b-b','Reply already drafted','An unanswered question comes back with a draft.',3,2,1],
+  ['tasks','b-p','Agenda ready','Start a meeting and the agenda is written.',3,2,1],
+  ['bell','b-g','Catch me up, sharper','“You were asked” and “decided while you were away”.',3,1,0],
+  ['copy','b-b','Investor update','One tap drafts the month from the record.',3,2,1]]],
+ ['Things you may not have thought of',[
+  ['pulse','b-r','Gut check','“Will we make this?” Private taps, shared spread.',2,1,1],
+  ['search','b-b','Find','One box across chat, files, decisions and dates.',1,1,0],
+  ['users','b-g','Hand over','When someone leaves, pass on their tasks in one sheet.',3,1,0],
+  ['cal','b-a','Take it with you','Add a date to your own calendar. Download the record.',3,1,0],
+  ['lang','b-b','Your language','English or Vietnamese per person, with “See original”.',0,2,0],
+  ['coins','b-g','Months of cash','One figure from your plan, and what a hire does to it.',0,2,0],
+  ['screen','b-p','Strategy day','Big screen asks, every phone answers, all revealed at once.',0,3,0]]]];
+const RELS=[
+ ['r1','Release 1','It reads, and shows where','Files stop being dead ends.',['What I found, with page proof','Clash with a decision','Count back from a date','Files list, lock and forget','Honest reading stamp','Photos of whiteboards','Find'],3,'The biggest of the three'],
+ ['r2','Release 2','Direction','Vision, goals and Ask grow up.',['Goals with a who and a number','Goal spotted, with a coach line','Draft the wording','The plan on one page','Ask remembers and reads files','Gut check','Start with what you have'],3,'Large'],
+ ['r3','Release 3','Follow-through','Huddle speaks first, quietly.',['Your morning','Reply already drafted','Agenda ready','Catch me up, sharper','Investor update','Hand over · Take it with you'],2,'Many small pieces']];
+
+/* ---------- state ---------- */
+const S={scene:0,seen:{0:1},tab:'chat',sheet:null,page:null,back:null,
+ read:'found',rpage:12,ticks:Object.fromEntries(ROWS.map(r=>[r.id,r.on])),more:false,kept:null,
+ clash:'open',w:0,vision:'old',spot:null,spotOff:false,coach:false,
+ need:{},gut:null,met:false,ask:[],thinking:false,bseg:'plan',files:FILES0.map(f=>({...f})),toast:null,hot:null};
+let lastKey='',timer=null,toastT=null;
+
+function act(a,v){
+ const go=i=>{S.scene=i;S.seen[i]=1;S.sheet=null;S.page=null;const id=SCENES[i].id;
+  if(id==='drop'){S.tab='chat'}
+  if(id==='review'){S.tab='chat';if(!S.kept)S.sheet='review'}
+  if(id==='clash'){S.tab='chat';S.sheet='clash'}
+  if(id==='plan'){S.tab='brief';S.bseg='plan'}
+  if(id==='today'){S.tab='today'}
+  if(id==='meet'){S.tab='today';S.sheet='meet'}
+  if(id==='ask'){S.tab='ask'}
+  if(id==='files'){S.tab='brief';S.bseg='files'}};
+ const sceneOf=id=>SCENES.findIndex(s=>s.id===id);
+ const mark=id=>{const i=sceneOf(id);S.scene=i;S.seen[i]=1};
+ switch(a){
+  case 'scene':go(+v);break;
+  case 'next':go(Math.min(SCENES.length-1,S.scene+1));break;
+  case 'prev':go(Math.max(0,S.scene-1));break;
+  case 'tab':S.tab=v;S.sheet=null;S.page=null;
+   mark(v==='chat'?'drop':v==='today'?'today':v==='ask'?'ask':v==='brief'?(S.bseg==='files'?'files':'plan'):SCENES[S.scene].id);break;
+  case 'bseg':S.bseg=v;mark(v==='files'?'files':'plan');break;
+  case 'replay':S.read='reading';S.rpage=0;S.kept=null;S.ticks=Object.fromEntries(ROWS.map(r=>[r.id,r.on]));S.more=false;S.clash='open';S.need.offer=0;
+   clearInterval(timer);timer=setInterval(()=>{S.rpage+=2;if(S.rpage>=12){S.rpage=12;S.read='found';clearInterval(timer)}render()},330);break;
+  case 'open':S.sheet=v;S.page=null;if(v==='review')mark('review');if(v==='clash')mark('clash');if(v==='meet')mark('meet');break;
+  case 'close':if(S.page){S.page=null}else{S.sheet=null}break;
+  case 'page':S.page=+v;break;
+  case 'tick':S.ticks[v]=S.ticks[v]?0:1;break;
+  case 'more':S.more=true;break;
+  case 'keep':{const n=ROWS.filter(r=>S.ticks[r.id]).length;S.kept=n;S.sheet=null;S.page=null;S.read='kept';toast(`Kept ${n}. Calendar and tasks are updated.`);break}
+  case 'vote':S.clash='vote';S.sheet=null;S.page=null;toast('Vote opened. It closes in 48 hours.');break;
+  case 'stand':S.clash='stand';S.sheet=null;S.page=null;toast('Your decision stands. Huddle will not raise this again.');break;
+  case 'another':S.w=(S.w+1)%WORDINGS.length;break;
+  case 'usevision':S.vision='new';toast('Vision updated. The old wording is kept in its history.');break;
+  case 'novision':S.vision='skip';break;
+  case 'spot':S.spot=v;toast(`Goal kept. ${P[v].full==='Maya'?'You own':P[v].full+' owns'} it.`);break;
+  case 'spotoff':S.spotOff=true;break;
+  case 'coach':S.coach=true;toast('Number added to the goal.');break;
+  case 'need':S.need[v]=1;toast({price:'Marked done.',move:'Moved to tomorrow.',offer:'It is yours. Due Fri 18 Dec.',reply:'Sent to Sara.'}[v]||'Done.');if(v==='move')S.need.price=1;break;
+  case 'gut':S.gut=v;break;
+  case 'start':S.met=true;S.sheet=null;toast('Meeting started. Minutes will write themselves.');break;
+  case 'ask':if(S.thinking)break;S.thinking=true;render();setTimeout(()=>{S.thinking=false;S.ask.unshift(v);render();const b=document.querySelector('#ph .body');if(b)b.scrollTop=0},700);return;
+  case 'copy':{const t='December update: pilot live with 3 of 5 customers, $750,000 offer from Vertex under review, company registered.';try{navigator.clipboard.writeText(t).then(()=>{},()=>{})}catch(e){}toast('Copied as text.');break}
+  case 'sw':{const f=S.files.find(x=>x.id===v);if(f.locked||f.fail)break;f.read=f.read?0:1;f.st=f.read?'Read again just now':'Forgotten · what you kept stays';toast(f.read?'Huddle read it again.':'Forgotten. Huddle holds nothing from this file now.');break}
+  case 'hot':S.hot=S.hot===v?null:v;break;
+ }
+ render();
+}
+function toast(t){S.toast=t;clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;render()},2600)}
+
+/* ---------- phone ---------- */
+const pg=(n,label)=>`<button class="pg" data-a="page" data-v="${n}">${I('file','xs')}${label||'page '+n}</button>`;
+function chat(){
+ const rc=S.read==='reading'
+  ?`<div class="readc"><div class="k">${I('spark','s')}Reading</div><div class="l">Page ${Math.max(1,S.rpage)} of 12<small>You can keep chatting.</small></div><div class="prog"><i style="width:${S.rpage/12*100}%"></i></div></div>`
+  :S.read==='kept'
+  ?`<button class="kept" data-a="tab" data-v="today">${I('check','s')}Kept ${S.kept} from this file</button>${S.clash==='open'?`<div class="readc pop"><div class="k" style="color:var(--amber)">${I('scale','s')}1 clash still open</div><div class="row" style="margin-top:8px"><button class="btn" data-a="open" data-v="clash">See the clash</button></div></div>`:''}`
+  :`<div class="readc pop"><div class="k">${I('spark','s')}I read it · 12 of 12 pages</div><div class="l">5 things to keep. 1 clash.</div>
+     <div class="counts"><span class="ct clash">${I('scale','xs')}1 clash</span><span class="ct date">2 dates</span><span class="ct owe">2 you owe</span><span class="ct task">1 task</span></div>
+     <div class="row"><button class="btn" data-a="open" data-v="review">See what I found</button><button class="btn q" data-a="replay">${I('clock','s')}Play it again</button></div></div>`;
+ const vote=S.clash==='vote'?`<div class="sys pop">Vote open: raise $750,000 instead of $500,000? Closes Thu, 9:40 am.</div>`:S.clash==='stand'?`<div class="sys pop">Decision stands: seed round target is $500,000.</div>`:'';
+ return `<div class="hd">${av('maya')}<div><div class="tt">Founders</div><div class="st">${I('users','xs')}4 people · Huddle is reading</div></div><div class="sp"><span class="ib" title="Find">${I('search')}</span></div></div>
+ <div class="body"><div class="msgs">
+  <span class="day">Today</span>
+  <div class="m">${av('leo')}<div><div class="who">Leo</div><div class="bub">Registration papers went in this morning.<br><span class="cap done">${I('check','s')}Register the company · done</span></div></div></div>
+  <div class="m me"><div><div class="bub">Great. Any word from Vertex?</div></div></div>
+  <div class="m wide">${av('arjun')}<div><div class="who">Arjun</div><div class="bub">Kiran just sent the term sheet. Can everyone read it before Friday?
+    <div class="file"><span class="ft pdf">PDF</span><div><b>Vertex term sheet.pdf</b><span>12 pages · 1.2 MB</span></div></div></div>${rc}</div></div>
+  ${vote}
+ </div></div>
+ <div class="tries"><button data-a="open" data-v="review">${I('file','s')}Try: open what it found</button><button data-a="open" data-v="clash">${I('scale','s')}Try: see the clash</button></div>
+ <div class="comp"><span class="rnd clip">${I('clip')}</span><span class="rnd clip" title="Don’t read the next file">${I('lock')}</span><span class="inp">Message</span><span class="rnd mic">${I('mic')}</span></div>`;
+}
+function today(){
+ const n=S.need,offerShown=true;
+ const line=(id,ic,bc,t,d,body,btns)=>`<div class="need ${n[id]?'done':''}"><div class="t"><span class="badge ${bc}">${I(n[id]?'check':ic)}</span><span>${t}</span></div><div class="d">${d}</div>${n[id]?'':body+`<div class="row">${btns}</div>`}</div>`;
+ const left=['price','offer','reply'].filter(k=>!n[k]).length;
+ return `<div class="body"><div class="pad">
+  <h2 class="h1">Good morning, Maya</h2><div class="sub">${left?`${left} thing${left>1?'s':''} need${left>1?'':'s'} you today.`:'Nothing needs you. Enjoy the day.'}</div>
+  <div class="sec" style="margin-top:4px"><span>Your morning · only you see this</span></div>
+  ${line('price','tasks','b-b','Pricing page draft is due today','Launch the pilot · your task','',`<button class="btn" data-a="need" data-v="price">Done</button><button class="btn o" data-a="need" data-v="move">Move to tomorrow</button>`)}
+  ${line('offer','alert','b-a','Vertex’s offer ends Fri 18 Dec. Nobody owns the answer.',`From the term sheet · page 1`,'',`<button class="btn" data-a="need" data-v="offer">I’ll take it</button>${pg(1)}`)}
+  ${line('reply','mail','b-p','Sara asked you on Tuesday: OK to sign with the accountants?','No answer yet · reply drafted from what you said on Monday',`<div class="draft">Yes from me. Go with the second firm, as we said on Monday.</div>`,`<button class="btn" data-a="need" data-v="reply">Send</button><button class="btn o">Change it</button>`)}
+  <div class="quietline">${I('check','s')}6 other things are on track. Huddle stays quiet about them.</div>
+  <div class="sec"><span>This week</span></div>
+  <div class="look"><div class="k">${I('pulse','s')}Gut check · private</div><p><b>Will we raise the seed round by 15 Jan?</b></p>
+   ${S.gut?`<div class="kept4" style="grid-template-columns:repeat(3,1fr)"><div><b>${S.gut==='yes'?3:2}</b><span>yes</span></div><div><b>${S.gut==='unsure'?2:1}</b><span>not sure</span></div><div><b>${S.gut==='no'?1:0}</b><span>no</span></div></div><div class="quietline" style="padding-bottom:0">${I('lock','s')}The room sees this spread. Never who said what.</div>`
+    :`<div class="row"><button class="btn o" data-a="gut" data-v="yes">Yes</button><button class="btn o" data-a="gut" data-v="unsure">Not sure</button><button class="btn o" data-a="gut" data-v="no">No</button></div>`}</div>
+  <button class="q" data-a="open" data-v="meet"><span class="badge b-p">${I('tasks')}</span><span>Friday meeting<br><small style="font-weight:500;color:var(--mute)">${S.met?'Meeting in progress':'Agenda is ready · 5 items'}</small></span>${I('right')}</button>
+ </div></div>`;
+}
+function goalsData(){
+ return [
+  {id:'pilot',n:'Launch the pilot',who:'maya',m:'3 of 5 pilot customers live',p:60,tag:['ok','On track'],due:'15 Dec'},
+  {id:'seed',n:'Raise the seed round',who:'arjun',m:S.kept?'$0 of $500,000 · money due 15 Jan':'$0 of $500,000 in the bank',p:8,tag:S.clash==='vote'?['slip','Vote open']:['ok','On track'],due:'15 Jan'},
+  {id:'setup',n:'Set up the company',who:'leo',m:S.coach?'Bank account open by 14 Dec':null,p:50,tag:['quiet','Quiet 12 days'],due:'14 Dec'}];
+}
+function brief(){
+ const seg=`<div class="chips"><button class="chip ${S.bseg==='plan'?'on':''}" data-a="bseg" data-v="plan">${I('target','s')}Plan</button><button class="chip ${S.bseg==='files'?'on':''}" data-a="bseg" data-v="files">${I('layers','s')}Files</button><span class="chip">Decisions</span><span class="chip">Minutes</span></div>`;
+ if(S.bseg==='files'){
+  const nread=S.files.filter(f=>f.read).length;
+  return `<div class="body"><div class="pad"><h2 class="h1">Brief</h2><div class="sub">Huddle has read ${nread} of ${S.files.length} files in this room.</div>${seg}
+   ${S.files.map(f=>`<div class="frow"><span class="ft ${f.ft}">${f.ft==='img'?I('camera','s'):f.ft.toUpperCase()}</span><div><b>${f.n}</b><span style="${f.fail?'color:var(--amber)':''}">${f.locked?I('lock','xs')+' ':''}${f.id==='term'&&S.kept&&f.read&&f.st.startsWith('Read today')?f.st+' · '+S.kept+' kept':f.st}</span></div>
+    <button class="sw ${f.read?'on':''}" data-a="sw" data-v="${f.id}" role="switch" aria-checked="${!!f.read}" aria-label="Huddle may read ${f.n}" ${f.locked||f.fail?'disabled style="opacity:.4"':''}></button></div>`).join('')}
+   <div class="quietline">${I('shield','s')}Switching a file off deletes what Huddle stored from it. What you kept stays.</div>
+  </div></div>`;
+ }
+ const g=goalsData();
+ const vis=S.vision==='new'?WORDINGS[S.w]:'Make payroll simple for small firms.';
+ return `<div class="body"><div class="pad"><h2 class="h1">Brief</h2><div class="sub">Where you are going, and how it is going.</div>${seg}
+  <div class="hero"><div class="sec" style="margin:0 0 6px"><span>Vision</span>${S.vision==='new'?`<span class="tag ok">${I('check','xs')}Updated today</span>`:''}</div><div class="vis">${vis}</div>
+   ${S.vision==='old'?`<div class="sugg"><div class="k">${I('pen','s')}A sharper wording · ${S.w+1} of 3</div><p>${WORDINGS[S.w]}</p>
+     <div class="srcs" style="margin-bottom:9px"><span class="pg">${I('file','xs')}Pitch deck · slide 2</span><span class="pg msg">${I('chat','xs')}3 messages</span></div>
+     <div class="row"><button class="btn" data-a="usevision">Use this</button><button class="btn o" data-a="another">Another</button><button class="btn q" data-a="novision">Not now</button></div></div>`:''}</div>
+  <div class="sec"><span>Goals this quarter</span><span style="text-transform:none;letter-spacing:0;font-weight:500">one person · one number</span></div>
+  <div class="list">
+   ${g.map(x=>`<div class="goal"><div class="gt">${av(x.who,'sm')}<b>${x.n}</b><span class="tag ${x.tag[0]}">${x.tag[1]}</span></div>
+     ${x.m?`<div class="gm"><span>${x.m}</span><span>by ${x.due}</span></div><div class="bar ${x.tag[0]==='slip'?'slip':''}"><i style="width:${x.p}%"></i></div>`
+      :`<div class="coach"><div class="k">${I('bulb','s')}No number yet</div><p>Try: “Bank account open by 14 Dec”.</p><div class="row"><button class="btn" data-a="coach">Use this</button><button class="btn q">Write my own</button></div></div>`}</div>`).join('')}
+   ${S.spotOff?'':S.spot?`<div class="goal pop"><div class="gt">${av(S.spot,'sm')}<b>10 paying customers</b><span class="tag new">New</span></div><div class="gm"><span>0 of 10 · from the pitch deck</span><span>by 31 Mar</span></div><div class="bar"><i style="width:2%"></i></div></div>`
+    :`<div class="goal sug"><div class="gt"><span class="badge b-g" style="width:22px;height:22px">${I('target','xs')}</span><b>10 paying customers by 31 Mar</b><span class="tag new">Goal spotted</span></div>
+      <div class="gm"><span>Who owns it?</span><span class="pg">${I('file','xs')}Pitch deck · slide 9</span></div>
+      <div class="row" style="margin-top:8px">${Object.keys(P).map(k=>`<button data-a="spot" data-v="${k}" title="${P[k].full}" aria-label="${P[k].full} owns it">${av(k)}</button>`).join('')}<button class="btn q" data-a="spotoff">Not needed</button></div></div>`}
+  </div>
+ </div></div>`;
+}
+const ANS={
+ other:{q:'Can we take money from another investor?',a:'Not without asking Vertex first, for 12 months after signing. Your own target is still $500,000, and Arjun has a second investor call booked.',src:[['file','','Term sheet · page 8',8],['flag','dec','Decision · 20 Nov'],['chat','msg','Arjun · Tuesday']],f:['month','And what do we owe Vertex each month?']},
+ month:{q:'And what do we owe Vertex each month?',a:'The monthly numbers, by the 10th of each month. The first set is due 10 Feb. You kept this as a repeating date, and nobody owns it yet.',src:[['file','','Term sheet · page 7',7]],f:null},
+ wrong:{q:'What could go wrong with this deal?',risks:[['The offer lapses on 18 Dec before the lawyer finishes','Watch for: no lawyer booked by Friday',3,1],['You sign at $750,000 while the room still says $500,000','Watch for: the vote not closed by Thursday',2,2],['Monthly numbers to Vertex slip, because nobody owns them','Watch for: no owner by 15 Jan',2,7]],f:null},
+ update:{q:'Draft the December investor update',upd:1,f:null}};
+function ask(){
+ const card=k=>{const x=ANS[k];
+  if(x.upd)return `<div class="ans"><div class="qq">${x.q}</div><h5>Wins</h5><ul><li>Pilot live with 3 of 5 customers</li><li>Company registered on 8 Dec</li></ul><h5>Decided</h5><ul><li>Price per employee, charged monthly</li></ul><h5>Needs your help</h5><ul><li>Introductions to two more pilot firms</li></ul><div class="row"><button class="btn" data-a="copy">${I('copy','s')}Copy as text</button><span class="pg dec">${I('flag','xs')}4 decisions</span><span class="pg msg">${I('tasks','xs')}11 tasks</span></div></div>`;
+  if(x.risks)return `<div class="ans"><div class="qq">${x.q}</div>${x.risks.map(r=>`<div class="risk"><span class="lvl">${[1,2,3].map(i=>`<i class="${i<=r[2]?'f':''}"></i>`).join('')}</span><div><b>${r[0]}</b><span>${r[1]}</span></div>${pg(r[3])}</div>`).join('')}</div>`;
+  return `<div class="ans"><div class="qq">${x.q}</div><p>${x.a}</p><div class="srcs">${x.src.map(s=>s[3]?pg(s[3],s[2]):`<span class="pg ${s[1]}">${I(s[0],'xs')}${s[2]}</span>`).join('')}</div>${x.f&&!S.ask.includes(x.f[0])?`<button class="q" style="margin:10px 0 0" data-a="ask" data-v="${x.f[0]}">${I('spark','s')}<span>${x.f[1]}</span>${I('right')}</button>`:''}</div>`};
+ const starters=[['other','file'],['wrong','alert'],['update','copy']].filter(s=>!S.ask.includes(s[0]));
+ return `<div class="body"><div class="pad"><h2 class="h1">Ask</h2><div class="sub">Answers come from your chat, decisions and files.</div>
+  ${S.thinking?`<div class="ans"><div class="think"><i></i><i></i><i></i></div></div>`:''}
+  ${S.ask.map(card).join('')}
+  ${starters.length?`<div class="sec" style="margin-top:6px"><span>Try asking</span></div>`:''}
+  ${starters.map(s=>`<button class="q" data-a="ask" data-v="${s[0]}"><span class="badge b-p">${I(s[1])}</span><span>${ANS[s[0]].q}</span>${I('right')}</button>`).join('')}
+  <div class="sec"><span>Yesterday</span></div>
+  <div class="ans" style="animation:none;border-color:var(--line)"><div class="qq">When does the pilot start?</div><p>Tue 15 Dec, with 5 customers.</p><div class="srcs"><span class="pg dec">${I('flag','xs')}Decision · 28 Nov</span><span class="pg">${I('file','xs')}Pilot agreement · section 2</span></div></div>
+ </div></div>
+ <div class="comp"><span class="inp">Ask a follow-up…</span><span class="rnd mic">${I('mic')}</span></div>`;
+}
+function cal(){
+ const d=[['10','Dec','Company registration due','Thu · Leo · done'],['15','Dec','Pilot starts','Tue · 5 customers']];
+ if(S.kept&&S.ticks.r4)d.push(['16','Dec','Lawyer to check the term sheet','Wed · Leo · from the term sheet']);
+ if(S.kept&&S.ticks.r1)d.push(['18','Dec','Vertex’s offer ends','Fri · 5 pm · from the term sheet']);
+ if(S.kept&&S.ticks.r2)d.push(['15','Jan','Seed money arrives','Fri · from the term sheet']);
+ if(S.kept&&S.ticks.r3)d.push(['10','Feb','Monthly numbers to Vertex','Repeats on the 10th · nobody yet']);
+ return `<div class="body"><div class="pad"><h2 class="h1">Calendar</h2><div class="sub">${S.kept?'New dates from the term sheet are in.':'Open the term sheet and keep its dates to see them here.'}</div>
+ <div class="list">${d.map(x=>`<div class="it"><span class="dt"><small>${x[1]}</small>${x[0]}</span><div><div class="t">${x[2]}</div><div class="d">${x[3]}</div></div></div>`).join('')}</div>
+ ${S.kept?'':`<div class="row" style="margin-top:12px"><button class="btn" data-a="open" data-v="review">Open what Huddle found</button></div>`}</div></div>`;
+}
+function sheet(){
+ if(!S.sheet)return '';
+ const still=lastKey===S.sheet+'|'+(S.page||'')?'still':'';
+ if(S.page){const p=PAGES[S.page];
+  return `<div class="dim" data-a="close"></div><div class="sheet ${still}"><div class="grab"></div><div class="sh-h"><button class="ib" data-a="close" aria-label="Back">${I('left')}</button><div><b>Vertex term sheet.pdf</b><span>Page ${S.page} of 12 · the words Huddle used</span></div></div>
+   <div class="sh-b"><div class="paper"><h6>${S.page}. ${p[0]}</h6><div class="ln" style="width:92%"></div><div class="ln" style="width:78%"></div><p style="margin-top:10px">${p[1]}</p><div class="ln" style="width:96%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:64%"></div><div class="ln" style="width:90%;margin-top:14px"></div><div class="ln" style="width:72%"></div><div class="pn">${S.page}</div></div>
+   <div class="quietline">${I('shield','s')}Checked: these words are really on this page.</div></div></div>`}
+ if(S.sheet==='review'){
+  const rows=ROWS.filter(r=>!r.more||S.more),n=ROWS.filter(r=>S.ticks[r.id]).length;
+  return `<div class="dim" data-a="close"></div><div class="sheet ${still}"><div class="grab"></div><div class="sh-h"><span class="ft pdf">PDF</span><div><b>What I found</b><span>Vertex term sheet.pdf · read 12 of 12 pages</span></div><button class="ib" data-a="close" aria-label="Close">${I('x')}</button></div>
+  <div class="sh-b">
+   <div class="short"><b>In short</b><ul><li>Vertex offers $750,000. The offer ends Fri 18 Dec.</li><li>You would owe them monthly numbers and a say on new money.</li></ul></div>
+   ${S.clash==='open'?`<button class="clash" style="width:100%;margin-top:10px;display:block" data-a="open" data-v="clash"><div class="k">${I('scale','s')}Clashes with a decision</div><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span style="flex:1;font-weight:650;font-size:13.5px">The file says $750,000. You decided $500,000.</span>${I('right')}</div></button>`:`<div class="quietline">${I('check','s')}Clash answered: ${S.clash==='vote'?'put to a vote':'your decision stands'}.</div>`}
+   <div class="sec"><span>Worth keeping</span><span style="text-transform:none;letter-spacing:0;font-weight:500">tap a page to check</span></div>
+   <div class="list">${rows.map(r=>`<div class="it ${S.ticks[r.id]?'on':'off'}"><button class="chk ${S.ticks[r.id]?'on':''}" data-a="tick" data-v="${r.id}" role="checkbox" aria-checked="${!!S.ticks[r.id]}" aria-label="Keep: ${r.t}">${I('check','s')}</button><div><div class="t">${r.t}</div><div class="d"><span style="font-weight:650;color:var(--${r.k==='date'?'amber':r.k==='owe'?'rose':'blue'})">${KIND[r.k][1]}</span> · ${r.d}</div></div>${pg(r.pg)}</div>`).join('')}</div>
+   ${S.more?'':`<div class="row" style="margin-top:8px;justify-content:center"><button class="btn q" data-a="more">Show 2 more</button></div>`}
+  </div>
+  <div class="sh-f"><span class="note">Unticked rows are let go.</span><button class="btn" data-a="keep" ${n?'':'disabled'}>Keep ${n}</button></div></div>`}
+ if(S.sheet==='clash'){
+  return `<div class="dim" data-a="close"></div><div class="sheet sm ${still}"><div class="grab"></div><div class="sh-h"><span class="badge b-a">${I('scale')}</span><div><b>This clashes with what you decided</b><span>Vertex term sheet.pdf</span></div><button class="ib" data-a="close" aria-label="Close">${I('x')}</button></div>
+  <div class="sh-b"><div class="clash"><div class="k">${I('coins','s')}How much to raise</div>
+   <div class="vs"><div><small>The file says</small><b class="num">$750,000</b><span>Vertex invests, one payment</span><div style="margin-top:6px">${pg(2)}</div></div><div><small>You decided</small><b class="num">$500,000</b><span>20 Nov · 3 of 4 agreed</span><div style="margin-top:6px"><span class="pg dec">${I('flag','xs')}Decision</span></div></div></div>
+   ${S.clash==='open'?`<div class="row"><button class="btn" data-a="vote">Put it to a vote</button><button class="btn o" data-a="stand">Our decision stands</button></div>`:`<div class="quietline" style="padding:0">${I('check','s')}${S.clash==='vote'?'Vote open. It closes in 48 hours.':'Your decision stands.'}</div>`}</div>
+   <div class="quietline">${I('lock','s')}Huddle changed nothing. Only a vote can change a decision.</div></div></div>`}
+ if(S.sheet==='meet'){
+  const items=[];
+  if(S.clash!=='stand')items.push(['Decide: raise $750,000 or stay at $500,000',S.clash==='vote'?'Vote is open · 2 of 4 have answered':'From the term sheet · clash not answered yet','10 min']);
+  items.push(['Slipping: list of 10 pilot customers','Arjun · 7 days late · moved twice','5 min'],['Still not settled: yearly discount','Raised 3 times in chat, no decision','10 min'],['Nobody owns: monthly numbers to Vertex','First one due 10 Feb','3 min'],['Set up the company has been quiet','No message or task for 12 days','5 min']);
+  return `<div class="dim" data-a="close"></div><div class="sheet ${still}"><div class="grab"></div><div class="sh-h"><span class="badge b-p">${I('tasks')}</span><div><b>Friday meeting</b><span>Agenda written from this week’s record</span></div><button class="ib" data-a="close" aria-label="Close">${I('x')}</button></div>
+  <div class="sh-b"><div class="list">${items.slice(0,5).map((x,i)=>`<div class="ag"><span class="n">${i+1}</span><div><b>${x[0]}</b><span>${x[1]}</span></div><em>${x[2]}</em></div>`).join('')}</div>
+   <div class="sec"><span>Since last Friday</span></div><div class="box"><div class="kept4"><div><b>9</b><span>promised</span></div><div><b>7</b><span>done</span></div><div><b>1</b><span>late</span></div><div><b>1</b><span>moved</span></div></div></div>
+   <div class="quietline">${I('users','s')}Counted for the room. Never per person.</div></div>
+  <div class="sh-f"><span class="note">About ${items.slice(0,5).length*7-2} minutes.</span><button class="btn" data-a="start" ${S.met?'disabled':''}>${S.met?'Meeting started':'Start the meeting'}</button></div></div>`}
+ return '';
+}
+function phone(){
+ const b=document.querySelector('#ph .body'),sb=document.querySelector('#ph .sh-b');
+ const keep={b:b?b.scrollTop:0,sb:sb?sb.scrollTop:0,k:S.tab,sk:S.sheet+'|'+(S.page||'')};
+ const tabs=[['chat','chat','Chat'],['today','sun','Today'],['ask','spark','Ask'],['cal','cal','Calendar'],['brief','book','Brief']];
+ const scr={chat,today,ask,cal,brief}[S.tab]();
+ const pips={today:['price','offer','reply'].filter(k=>!S.need[k]).length,cal:S.kept?ROWS.filter(r=>S.ticks[r.id]&&r.k!=='owe'||S.ticks[r.id]&&r.id==='r3').length:0};
+ $('ph').innerHTML=`<div class="sb"><span>9:41</span><i></i><span>5G</span></div>${scr}
+  <div class="nav">${tabs.map(t=>`<button class="${t[0]==='ask'?'ask ':''}${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" aria-label="${t[2]}">${I(t[1],t[0]==='ask'?'l':'')}${t[0]==='ask'?'':t[2]}${pips[t[0]]?`<span class="pip">${pips[t[0]]}</span>`:''}</button>`).join('')}</div>
+  ${sheet()}${S.toast?`<div class="toast" role="status">${I('check','s')}${S.toast}</div>`:''}`;
+ const nb=document.querySelector('#ph .body'),nsb=document.querySelector('#ph .sh-b');
+ if(nb&&phone.k===S.tab)nb.scrollTop=keep.b;
+ if(nsb&&keep.sk===S.sheet+'|'+(S.page||''))nsb.scrollTop=keep.sb;
+ phone.k=S.tab;lastKey=S.sheet?S.sheet+'|'+(S.page||''):'';
+}
+
+/* ---------- tour + big screen ---------- */
+function tour(){
+ $('steps').innerHTML=`<h4>Eight things to try</h4>`+SCENES.map((s,i)=>`<button class="step ${i===S.scene?'on':S.seen[i]?'seen':''}" data-a="scene" data-v="${i}" ${i===S.scene?'aria-current="step"':''}><span class="n">${S.seen[i]&&i!==S.scene?I('check','s'):i+1}</span><span style="display:block"><b>${s.t}</b><span>${s.s}</span></span></button>`).join('');
+ const s=SCENES[S.scene];
+ $('guide').innerHTML=`<div class="eyebrow">${S.scene+1} of ${SCENES.length} · ${s.t}</div><h2>${s.h}</h2><p class="lead">${s.lead}</p>
+  <div class="news">${s.news.map(n=>`<div class="card"><h4><span class="badge ${n[1]}">${I(n[0])}</span>${n[2]}</h4><p>${n[3]}</p></div>`).join('')}</div>
+  <div class="why">${I('bulb')}<span>${s.why}</span></div>
+  <div class="try"><b>Try it on the phone</b><ol>${s.tries.map(t=>`<li>${t}</li>`).join('')}</ol></div>
+  <div class="gnav"><button class="btn o" data-a="prev" ${S.scene?'':'disabled'}>${I('left','s')}Back</button><button class="btn" data-a="next" ${S.scene<SCENES.length-1?'':'disabled'}>Next: ${S.scene<SCENES.length-1?SCENES[S.scene+1].t:'done'}${I('right','s')}</button></div>`;
+}
+function web(){
+ const g=goalsData();if(S.spot)g.push({id:'cust',n:'10 paying customers',who:S.spot,m:'0 of 10',p:2,tag:['new','New'],due:'31 Mar'});
+ const strat=[['s1','Win small firms first, one town at a time',['pilot','cust']],['s2','Raise enough for 18 months',['seed']],['s3','Keep the company lean and legal',['setup']]];
+ const tasks=[['Pricing page draft','maya','pilot',S.need.price?'Done':'Today'],['List of 10 pilot customers','arjun','pilot','7 days late'],['Investor deck, version 2','arjun','seed','Today'],['Open the bank account','sara','setup','Mon 14 Dec']];
+ if(S.kept&&S.ticks.r4)tasks.push(['Lawyer to check the term sheet','leo','seed','Wed 16 Dec']);
+ if(S.need.offer)tasks.push(['Answer Vertex’s offer','maya','seed','Fri 18 Dec']);
+ const h=S.hot,cls=(hit)=>h?(hit?'hot':'cold'):'';
+ const owes=[['15 Dec','Pilot starts with 5 customers','Pilot agreement · section 2','',0]];
+ if(S.kept){if(S.ticks.r1)owes.push(['18 Dec','Vertex’s offer ends, 5 pm','Term sheet · page 1','',1]);if(S.ticks.r2)owes.push(['15 Jan','Seed money arrives','Term sheet · page 3','',1]);if(S.ticks.r3)owes.push(['10 Feb','Monthly numbers to Vertex','Repeats monthly · page 7','owe',1]);if(S.ticks.r5)owes.push(['12 months','Ask Vertex before other investors’ money','Term sheet · page 8','owe',1])}
+ owes.push(['31 Mar','Pilot customers may leave with 30 days’ notice','Pilot agreement · section 6','owe',0]);
+ $('web').innerHTML=`<div class="wbar"><i></i><i></i><i></i><span>payobook.com/huddle · Founders</span></div><div class="wgrid">
+  <div class="wrail">${[['chat','Chat'],['sun','Today'],['target','Plan',1],['cal','Calendar'],['flag','Decisions'],['layers','Files'],['file','Minutes'],['spark','Ask']].map(r=>`<span class="ri ${r[2]?'on':''}">${I(r[0])}${r[1]}${r[1]==='Files'?'<span class="tag new">New</span>':''}</span>`).join('')}</div>
+  <div class="wmid"><h3>The plan on one page</h3><div class="sub" style="margin:0">Tap a goal to light up what it serves and what serves it.</div>
+   <div class="casc">
+    <div class="col"><h5>${I('flag','s')}Where you are going</h5>
+     <div class="node vision"><b>${S.vision==='new'?WORDINGS[S.w]:'Make payroll simple for small firms.'}</b>${S.vision==='new'?'<div class="meta"><span class="tag ok">Updated today</span></div>':''}</div>
+     ${strat.map(s=>`<div class="node ${cls(s[2].includes(h))}"><b>${s[1]}</b></div>`).join('')}</div>
+    <div class="col"><h5>${I('target','s')}Goals this quarter</h5>
+     ${g.map(x=>`<button class="node ${cls(h===x.id)}" style="display:block;width:100%" data-a="hot" data-v="${x.id}" aria-pressed="${h===x.id}"><b>${x.n}</b><span>${x.m||'No number yet'}</span><div class="bar ${x.tag[0]==='slip'?'slip':''}"><i style="width:${x.p}%"></i></div><div class="meta">${av(x.who,'sm')}<span class="tag ${x.tag[0]}">${x.tag[1]}</span>${x.id==='seed'&&S.gut?`<span class="tag quiet">${I('pulse','xs')}${S.gut==='yes'?'3 yes · 1 not sure':S.gut==='unsure'?'2 yes · 2 not sure':'2 yes · 1 not sure · 1 no'}</span>`:''}</div></button>`).join('')}
+     ${S.spot||S.spotOff?'':`<div class="node sug"><b>10 paying customers by 31 Mar</b><span>Goal spotted in the pitch deck · waiting for an owner</span></div>`}</div>
+    <div class="col"><h5>${I('tasks','s')}Next tasks</h5>
+     ${tasks.map(t=>`<div class="node ${cls(h===t[2])}"><b>${t[0]}</b><div class="meta">${av(t[1],'sm')}<span class="tag ${t[3].includes('late')?'bad':t[3]==='Done'?'ok':'quiet'}">${t[3]}</span></div></div>`).join('')}</div>
+   </div></div>
+  <div class="wside"><h4>What you owe, and when</h4><div class="sub" style="margin:0">Pulled from your files. Each line shows where it came from.</div>
+   <div class="tl">${owes.map(o=>`<div class="e ${o[3]} ${o[4]?'new':''}"><small>${o[0]}</small><b>${o[1]}</b><span>${o[2]}</span></div>`).join('')}</div>
+   ${S.kept?'':`<div class="why" style="margin-top:6px">${I('file')}<span>Keep rows from the term sheet on the phone and they appear here.</span></div>`}</div></div>`;
+}
+function statics(){
+ const n=IDEAS.reduce((a,g)=>a+g[1].length,0);
+ document.querySelectorAll('.found .num')[2].textContent=n;
+ document.querySelector('#pane-ideas h1').textContent=`${n} ideas, sorted by what they do for you.`;
+ const rl=r=>r?`<span class="rl r${r}">Release ${r}</span>`:`<span class="rl">Later</span>`;
+ $('ideas').innerHTML=IDEAS.map(g=>`<h3 class="gh">${g[0]}</h3><p class="gs">${g[1].length} ideas</p><div class="ideas">${g[1].map(c=>`<div class="card"><h4><span class="badge ${c[1]}">${I(c[0])}</span>${c[2]}</h4><p>${c[3]}</p><div class="row">${rl(c[4])}<span class="lv" title="Size of the build">${[1,2,3].map(i=>`<i class="${i<=c[5]?'f':''}"></i>`).join('')}</span>${c[6]?'<span class="rl r3">In the mock-up</span>':''}</div></div>`).join('')}</div>`).join('');
+ $('rels').innerHTML=RELS.map(r=>`<div class="rel"><span class="rl ${r[0]}">${r[1]}</span><h3>${r[2]}</h3><p>${r[3]}</p><ul>${r[4].map(x=>`<li>${I('check','s')}<span>${x}</span></li>`).join('')}</ul><div class="size"><span class="lv">${[1,2,3].map(i=>`<i class="${i<=r[5]?'f':''}"></i>`).join('')}</span>${r[6]}</div></div>`).join('');
+}
+function render(){phone();tour();web()}
+
+document.addEventListener('click',e=>{
+ const p=e.target.closest('#seg button');
+ if(p){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b===p));['try','ideas','order'].forEach(k=>$('pane-'+k).hidden=k!==p.dataset.p);window.scrollTo({top:0});return}
+ const b=e.target.closest('[data-a]');
+ if(b&&!b.disabled){e.preventDefault();act(b.dataset.a,b.dataset.v)}
+});
+statics();render();
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>act('replay'),500);
+</script>
+</body>
+</html>
