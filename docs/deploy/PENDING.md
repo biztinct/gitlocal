@@ -7,13 +7,13 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Settings in place, part 3c: Workflow Studio, Set up Workforce and Attendance connectors shown inside the Settings page | In preparation (Opus SETTINGSFLOW P8c). Remaining: build, local tests and walks, server test copy. | branch settingsflow | pb_settings, pb_workforce_setup, pb_lifecycle on all five databases | 8 December 2026 |
-| Contracts board and contract panel help | Ready after clone checks. Six board figures, four contract tabs, nine lesson examples and two answers checked in both languages. | Codex Contracts batch | Contracts, agreement form and Learn where installed | 8 December 2026 |
 | Workforce → Time clocks help in English and Vietnamese | Five existing cards revised. Two new cards cover Recent punches and How punches become days. Private clone checks pending. | Codex time clocks batch | Time clocks and Learn where installed | 8 December 2026 |
 
 ## Released
 
 | Change | Released in Sydney | Version and verification |
 |---|---|---|
+| Contracts board, contract panel, lesson and two answers | 8 December 2026, 8:20 am | [Released version](https://github.com/biztinct/gitlocal/commit/256e240343334f9cfc95d9af72fcaffebcf499ac). Five databases, installed versions, files and three public login pages checked. |
 | People → Job field help | 8 December 2026, 8:05 am | [Released version](https://github.com/biztinct/gitlocal/commit/e311a245f9bd4ff889241f4491ff18ed481125db). All five database upgrades, files, installed versions and three public login pages checked. |
 | Pay Bands help, lesson and answer | 8 December 2026, 7:50 am | [Released version](https://github.com/biztinct/gitlocal/commit/c0a5c7929b3140c489e2bae042938fadb0d0c676). Five database upgrades passed. Installed versions, files and three public login pages checked. |
 | Workforce Today help and lesson | 8 December 2026, 7:37 am | [Released version](https://github.com/biztinct/gitlocal/commit/5d79146b378b7745dd1629e4c77f745e6acb71f2). All five upgrades, file and version checks passed. The three public login pages responded. |
