@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Pay Bands help, lesson and answer in English and Vietnamese | Five Worth knowing cards drafted. Private clone checks in progress. | Codex Pay Bands batch | Pay and Learn where installed | 8 December 2026 |
+| Pay Bands help, lesson and answer in English and Vietnamese | Ready after private clone checks. Five cards, six lesson examples and one answer checked in both languages. | Codex Pay Bands batch | Pay and Learn where installed | 8 December 2026 |
 
 ## Released
 

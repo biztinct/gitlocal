@@ -509,7 +509,7 @@
                         </div>
                         <div class="pay-health">
                             <button t-foreach="state.board.health" t-as="card"
-                                    t-key="card.key"
+                                    t-key="card.key" t-att-data-pay-check="card.key"
                                     t-attf-class="pay-hc is-{{ card.tone }}"
                                     t-on-click="() => this.openHealth(card)">
                                 <div class="pay-hc-n" t-esc="card.count"/>

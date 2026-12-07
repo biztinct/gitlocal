@@ -1752,7 +1752,7 @@ const PRACTICE = {
       { k: B("Paid above the band", "Được trả trên khoảng lương"), v: 0, tone: "ok" },
       { k: B("Newer people paid more", "Người mới được trả cao hơn"), v: 0, tone: "ok" },
       { k: B("A manager paid less", "Quản lý được trả thấp hơn"), v: 0, tone: "ok" },
-      { k: B("How wide each band has become", "Mỗi khoảng lương đã rộng ra bao nhiêu"), v: "35%", tone: "ok" },
+      { k: B("How wide each band has become", "Mỗi khoảng lương đã rộng ra bao nhiêu"), v: 0, tone: "ok" },
     ],
     fairness: { gap: "3.1%", level: B("By level", "Theo cấp bậc") },
   },

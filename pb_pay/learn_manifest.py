@@ -11,6 +11,185 @@ _XML = 'pb_pay/static/src/xml/pay_review.xml'
 _PY = 'pb_pay/models/pb_pay_reviews.py'
 
 MANIFESTS = {
+    'paybands': {
+        'model': None,
+        'templates': ['pb_pay/static/src/xml/pay.xml', 'pb_pay/static/src/js/pay_hub.js',
+                      'pb_pay/models/pb_pay_bands.py'],
+        'purpose': {
+            'en': 'Compare contract wages with the ranges set for jobs, then open a check to see which people or bands it counted.',
+            'vi': 'Bạn so lương trên hợp đồng với khoảng lương đặt cho công việc, rồi mở từng mục kiểm tra để xem những người hoặc khoảng lương được tính.',
+        },
+        'path': {
+            'tag': 'pb_people_hub',
+            'lens': 'pay',
+        },
+        'before': [],
+        'after': [],
+        'fields': [
+            {
+                'key': 'below',
+                'derived': True,
+                'column': {
+                    'en': 'Paid below the band',
+                    'vi': 'Được trả dưới khoảng lương',
+                },
+                'anchor': 'pp-health',
+                'target': '.pay-hc[data-pay-check="below"] .pay-hc-l',
+                'note_kind': 'know',
+                'from': 'pb_pay/models/pb_pay_bands.py:_card_outside',
+                'plain': {
+                    'en': 'This counts employees whose pay is below the lowest amount in their assigned pay band. A pay band is the range the company has set for work at that level.',
+                    'vi': 'Mục này đếm những nhân viên có lương thấp hơn mức thấp nhất trong khoảng lương được xếp. Khoảng lương là khoảng tiền công ty đã đặt ra cho công việc ở cấp đó.',
+                },
+                'example': {
+                    'en': 'Mai earns 9 million đồng a month and her band starts at 10 million. She is 1 million below the band. Closing that difference for twelve months would cost 12 million đồng.',
+                    'vi': 'Mai hưởng lương 9 triệu đồng mỗi tháng, còn khoảng lương bắt đầu từ 10 triệu. Mai đang thấp hơn mức tối thiểu 1 triệu mỗi tháng. Bù phần chênh lệch này trong mười hai tháng sẽ tốn 12 triệu đồng.',
+                },
+                'how': {
+                    'en': 'The board compares pay with the lower edge of the band. For the yearly figure, it adds the monthly shortfalls and multiplies by twelve, keeping each company’s amounts together.',
+                    'vi': 'Bảng so mức lương với giới hạn dưới của khoảng lương. Để tính chi phí cả năm, bảng cộng phần thiếu mỗi tháng rồi nhân với mười hai, tính riêng cho từng công ty.',
+                },
+                'if_changed': {
+                    'en': 'Open the card to read the people and amounts behind the count. The yearly figure helps you discuss the cost before proposing a change.',
+                    'vi': 'Bạn mở thẻ để xem những người được tính và các số tiền liên quan. Chi phí cả năm giúp bạn cân nhắc trước khi đề nghị thay đổi.',
+                },
+                'note': {
+                    'en': 'Changing a band’s minimum can change this count while employees keep the same pay. Check both the current wage and the band before proposing a raise.',
+                    'vi': 'Đổi mức tối thiểu của khoảng lương có thể làm thay đổi số đếm dù lương nhân viên vẫn giữ nguyên. Trước khi đề nghị tăng lương, bạn kiểm tra cả mức lương hiện tại và khoảng lương.',
+                },
+            },
+            {
+                'key': 'above',
+                'derived': True,
+                'column': {
+                    'en': 'Paid above the band',
+                    'vi': 'Được trả trên khoảng lương',
+                },
+                'anchor': 'pp-health',
+                'target': '.pay-hc[data-pay-check="above"] .pay-hc-l',
+                'note_kind': 'know',
+                'from': 'pb_pay/models/pb_pay_bands.py:_card_outside',
+                'plain': {
+                    'en': 'This counts employees whose current pay is higher than the maximum in their assigned band. Open the card to compare the person’s pay with the upper amount.',
+                    'vi': 'Mục này đếm nhân viên có lương hiện tại cao hơn mức tối đa của khoảng lương được xếp. Bạn mở thẻ để đối chiếu lương của họ với mức cao nhất đó.',
+                },
+                'example': {
+                    'en': 'Hùng earns 18 million đồng a month. His band ends at 17 million. He appears here even if his pay has stayed the same since the last review.',
+                    'vi': 'Hùng có lương tháng 18 triệu đồng. Khoảng lương của Hùng có mức tối đa 17 triệu. Hùng vẫn xuất hiện ở đây dù lương chưa đổi từ đợt xét lương trước.',
+                },
+                'how': {
+                    'en': 'The board uses the people’s pay and the bands assigned to them. A person needs a band before their pay can be compared with its maximum.',
+                    'vi': 'Bảng dùng mức lương và khoảng lương được xếp cho từng người. Phải có khoảng lương mới so được lương của người đó với mức tối đa.',
+                },
+                'if_changed': {
+                    'en': 'Opening this card shows the people to check. It does not reduce anyone’s pay or change a contract.',
+                    'vi': 'Mở thẻ sẽ hiển thị những người cần kiểm tra. Lương và hợp đồng của họ vẫn giữ nguyên.',
+                },
+                'note': {
+                    'en': 'Read the job and band when a name appears. A wage above the range tells you what to investigate. You still need the reason for that person’s pay.',
+                    'vi': 'Khi thấy tên một người, bạn đọc cả chức danh và khoảng lương. Con số cho biết lương đang cao hơn khoảng đã đặt. Bạn vẫn cần tìm hiểu lý do người đó hưởng mức lương này.',
+                },
+            },
+            {
+                'key': 'compression',
+                'derived': True,
+                'column': {
+                    'en': 'Newer people paid more',
+                    'vi': 'Người mới được trả cao hơn',
+                },
+                'anchor': 'pp-health',
+                'target': '.pay-hc[data-pay-check="compression"] .pay-hc-l',
+                'note_kind': 'know',
+                'from': 'pb_pay/models/pb_pay_bands.py:_card_compression',
+                'plain': {
+                    'en': 'This counts people with less than twelve months of service whose pay exceeds the middle pay of longer-serving colleagues in the same job and company. The comparison needs at least three colleagues with thirty-six months of service or more.',
+                    'vi': 'Mục này đếm người làm chưa đủ mười hai tháng có lương cao hơn mức giữa của đồng nghiệp lâu năm cùng công việc và công ty. Cần có ít nhất ba đồng nghiệp đã làm từ ba mươi sáu tháng trở lên để đối chiếu.',
+                },
+                'example': {
+                    'en': 'Three experienced colleagues earn 11, 12 and 15 million đồng. The middle pay is 12 million. A new colleague in that job earning 13 million appears here.',
+                    'vi': 'Ba đồng nghiệp lâu năm hưởng lương 11, 12 và 15 triệu đồng. Mức giữa là 12 triệu. Đồng nghiệp mới làm cùng công việc và hưởng 13 triệu sẽ xuất hiện ở đây.',
+                },
+                'how': {
+                    'en': 'The board counts months from the start of the earliest contract still open for each person. It orders the longer-serving group’s wages and uses the middle value. When there are two middle wages, it takes their average.',
+                    'vi': 'Với mỗi người, bảng tính số tháng từ tháng bắt đầu của hợp đồng còn hiệu lực có ngày bắt đầu sớm nhất. Bảng xếp lương của nhóm lâu năm theo thứ tự rồi lấy giá trị ở giữa. Nếu có hai giá trị ở giữa, bảng lấy trung bình của hai mức lương đó.',
+                },
+                'if_changed': {
+                    'en': 'Open the card to see the newer employee’s wage and the comparison amount before discussing pay for the job.',
+                    'vi': 'Bạn mở thẻ để xem lương của nhân viên mới và mức dùng để đối chiếu trước khi bàn về lương của công việc đó.',
+                },
+                'note': {
+                    'en': 'A zero can mean there were too few longer-serving people to compare. It does not prove everyone doing the job receives similar pay.',
+                    'vi': 'Số không có thể do chưa đủ đồng nghiệp lâu năm để đối chiếu. Chỉ nhìn con số này chưa thể kết luận mọi người cùng công việc đều có lương gần bằng nhau.',
+                },
+            },
+            {
+                'key': 'inversion',
+                'derived': True,
+                'column': {
+                    'en': 'A manager paid less',
+                    'vi': 'Quản lý được trả thấp hơn',
+                },
+                'anchor': 'pp-health',
+                'target': '.pay-hc[data-pay-check="inversion"] .pay-hc-l',
+                'note_kind': 'know',
+                'from': 'pb_pay/models/pb_pay_bands.py:_card_inversion',
+                'plain': {
+                    'en': 'This counts pairs in which a manager earns less than someone who reports directly to them in the same company. It uses wages on open contracts.',
+                    'vi': 'Mục này đếm từng cặp mà quản lý có lương thấp hơn một cấp dưới trực tiếp trong cùng công ty. Mức lương lấy từ các hợp đồng đang mở.',
+                },
+                'example': {
+                    'en': 'Two members of Lan’s team earn more than Lan. The card can count two comparisons even though both involve the same manager.',
+                    'vi': 'Hai nhân viên do Lan trực tiếp quản lý đều có lương cao hơn Lan. Thẻ có thể tính hai cặp dù cả hai đều có cùng một quản lý.',
+                },
+                'how': {
+                    'en': 'For each direct reporting relationship, the board compares the employee’s wage with the manager’s wage. It leaves out pairs paid by different companies.',
+                    'vi': 'Với từng quan hệ quản lý trực tiếp, bảng so lương của nhân viên với lương của quản lý. Các cặp do hai công ty khác nhau trả lương được bỏ qua.',
+                },
+                'if_changed': {
+                    'en': 'Open the card to read which manager and team member form each pair. The comparison does not change the reporting relationship.',
+                    'vi': 'Bạn mở thẻ để xem quản lý và nhân viên trong từng cặp. Quan hệ báo cáo vẫn giữ nguyên.',
+                },
+                'note': {
+                    'en': 'People in specialist roles can have different pay agreements. Check both roles before treating a difference as a mistake.',
+                    'vi': 'Người làm công việc chuyên môn có thể có thỏa thuận lương khác. Bạn xem vai trò của cả hai người trước khi kết luận chênh lệch là sai sót.',
+                },
+            },
+            {
+                'key': 'spread',
+                'derived': True,
+                'column': {
+                    'en': 'How wide each band has become',
+                    'vi': 'Mỗi khoảng lương đã rộng ra bao nhiêu',
+                },
+                'anchor': 'pp-health',
+                'target': '.pay-hc[data-pay-check="spread"] .pay-hc-l',
+                'note_kind': 'know',
+                'from': 'pb_pay/models/pb_pay_bands.py:_card_spread',
+                'plain': {
+                    'en': 'This compares the highest and lowest contract wages recorded in each band. The count highlights bands where the difference reaches 100 percent of the lowest pay after rounding. Open the card to see the percentages for the bands compared.',
+                    'vi': 'Mục này so mức lương hợp đồng cao nhất và thấp nhất trong từng khoảng lương. Con số đếm những khoảng có chênh lệch đạt 100 phần trăm mức thấp nhất sau khi làm tròn. Bạn mở thẻ để xem tỷ lệ của từng khoảng được so sánh.',
+                },
+                'example': {
+                    'en': 'In one band the lowest wage is 10 million đồng and the highest is 20 million. The difference equals the whole of the lower wage, so the spread is 100 percent.',
+                    'vi': 'Trong một khoảng lương, mức thấp nhất là 10 triệu đồng và mức cao nhất là 20 triệu. Phần chênh lệch bằng toàn bộ mức lương thấp nhất nên tỷ lệ chênh lệch là 100 phần trăm.',
+                },
+                'how': {
+                    'en': 'The board needs at least two wages in a band and a positive lowest wage. It divides the difference between the highest and lowest by the lowest wage.',
+                    'vi': 'Bảng cần ít nhất hai mức lương trong cùng khoảng và mức thấp nhất phải lớn hơn không. Bảng lấy hiệu giữa mức cao nhất và thấp nhất rồi chia cho mức thấp nhất.',
+                },
+                'if_changed': {
+                    'en': 'The list can include bands with a smaller difference too. Read the percentage beside the band you want to check.',
+                    'vi': 'Danh sách còn có thể gồm những khoảng lương có mức chênh lệch nhỏ hơn. Bạn đọc tỷ lệ bên cạnh đúng khoảng lương cần xem.',
+                },
+                'note': {
+                    'en': 'The figures use what people earn. The maximum and minimum drawn on the band are the company’s intended range and can be different.',
+                    'vi': 'Các số liệu ở đây dùng lương nhân viên đang hưởng. Mức tối đa và tối thiểu vẽ trên khoảng lương là giới hạn công ty đặt ra nên có thể khác.',
+                },
+            },
+        ],
+        'actions': [],
+        'station': 'paybands',
+    },
     'payreview': {
         'model': None,
         'templates': [_XML],

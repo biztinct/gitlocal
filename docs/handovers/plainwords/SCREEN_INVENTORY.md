@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 24 have field cards (246 cards in total).
+Starting inventory from the product source. The Guide recognises 81 screens. 25 have field cards (251 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -77,7 +77,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Offer letters and certificates | — | offerletters | No manifest | — |
 | Org chart | — | orgchart | No manifest | — |
 | Overtime | pb_hr_workforce | wfovertime | 10 cards across the board and Bonus Hours review | — |
-| Pay bands and fairness | — | paybands | No manifest | — |
+| Pay bands and fairness | pb_pay | paybands | 5 Worth knowing cards · band picture, controls and Fairness awaiting help | — |
 | Pay review and pay changes | pb_pay | payreview | 4 cards | — |
 | Pay run | pb_payruns | payrun_detail | 34 cards | — |
 | Payroll | pb_payhub | hub_pay | No manifest | — |
@@ -183,7 +183,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | People · Joining | pb_joining | joining | 24 cards | — |
 | People · Location | pb_workseg | peoplemore | No manifest | — |
 | People · Org chart | pb_orgchart | orgchart | No manifest | — |
-| People · Pay | pb_pay | paybands | No manifest | — |
+| People · Pay | pb_pay | paybands | 5 Worth knowing cards · band picture, controls and Fairness awaiting help | — |
 | People · People reports | pb_people_reports | — | Unverified | — |
 | People · Plan | pb_people_hub | decisionroom | No manifest | — |
 | People · Privacy | pb_me_privacy | — | Unverified | — |
@@ -327,7 +327,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Pay & Deliver | pb_pay_delivery | afterrun | No manifest | 46 |
 | Pay Run Results | pb_payrun_results | results | 9 cards in the grid and run picker | 37 |
 | Pay Runs | pb_payruns | payruns | 7 cards | 40 |
-| Pay scales | pb_pay_scales | paybands | No manifest | — |
+| Pay scales | pb_pay_scales | paybands | 5 Worth knowing cards · band picture, controls and Fairness awaiting help | — |
 | PayAI Chat | pb_payroll_ai_insights | — | Unverified | 7 |
 | PayAI Dashboard | pb_payroll_ai_insights | — | Unverified | 8 |
 | Payroll | pb_payhub | hub_pay | No manifest | 0 |
@@ -381,7 +381,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Training numbers | pb_training | — | Unverified | 45 |
 | Updates | pb_updates | — | Unverified | 33 |
 | Vendors | pb_vendor_access | — | Unverified | 70 |
-| Waiting for my approval | pb_pay | paybands | No manifest | 75 |
+| Waiting for my approval | pb_pay | paybands | 5 Worth knowing cards · band picture, controls and Fairness awaiting help | 75 |
 | Weekly Entry | pb_hr_workforce | wftime | 6 cards | 5 |
 | Where the numbers come from | pb_source_atlas | — | Unverified | 29 |
 | Workflow Studio | pb_lifecycle | — | Unverified | — |

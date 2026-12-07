@@ -6483,8 +6483,8 @@
       "blocks": [
         {
           "body": {
-            "en": "People › Pay › <b>Bands</b>. The band picture puts every person in their band as a dot, and <b>Worth knowing</b> names who is below or above.",
-            "vi": "Con người › Lương › <b>Khoảng lương</b>. Bức tranh khoảng lương đặt mỗi người vào khoảng của họ thành một chấm, và <b>Đáng biết</b> nêu tên ai đang ở dưới hoặc ở trên."
+            "en": "Open People, choose Pay, then open <b>Bands</b>. Under <b>Worth knowing</b>, the two checks for wages below and above the band show how many people fall on each side.",
+            "vi": "Bạn mở Con người, chọn Lương rồi mở <b>Khoảng lương</b>. Trong phần <b>Đáng biết</b>, hai mục kiểm tra lương dưới và trên khoảng cho biết mỗi bên có bao nhiêu người."
           },
           "capability": "any",
           "kind": "p",
@@ -6500,40 +6500,40 @@
             {
               "anchor": "pp-health",
               "text": {
-                "en": "Read Worth knowing: Paid below the band, Paid above the band",
-                "vi": "Đọc Đáng biết: Được trả dưới khoảng lương, Được trả trên khoảng lương"
+                "en": "Open Paid below the band or Paid above the band to read the names and wages behind the count.",
+                "vi": "Bạn mở Được trả dưới khoảng lương hoặc Được trả trên khoảng lương để xem tên và lương của những người được tính."
               }
             },
             {
               "anchor": "pp-band-picture",
               "text": {
-                "en": "Find their dot on the band picture",
-                "vi": "Tìm chấm của họ trên bức tranh khoảng lương"
+                "en": "Find the person’s job on the chart and compare their dot with the ends of its band.",
+                "vi": "Bạn tìm công việc của người đó trên biểu đồ rồi đối chiếu dấu chấm của họ với hai đầu khoảng lương."
               }
             },
             {
               "anchor": "",
               "text": {
-                "en": "Raise them in the next pay review, or with a pay change",
-                "vi": "Nâng lương cho họ trong đợt xét lương tới, hoặc bằng một thay đổi lương"
+                "en": "Check the difference before deciding whether to propose a pay review or an individual pay change.",
+                "vi": "Bạn kiểm tra khoản chênh lệch trước khi quyết định có đề nghị xét lương hay điều chỉnh lương riêng cho người đó hay không."
               }
             }
           ]
         },
         {
           "body": {
-            "en": "Moving the band changes the picture, never anybody's pay.",
-            "vi": "Dời khoảng lương chỉ đổi bức tranh, không bao giờ đổi lương của ai."
+            "en": "For example, Mai earns 9 million đồng a month and her band starts at 10 million. The check shows a shortfall of 1 million a month. Opening it leaves her wage at 9 million.",
+            "vi": "Ví dụ, Mai nhận 9 triệu đồng mỗi tháng và khoảng lương bắt đầu từ 10 triệu. Mục kiểm tra cho thấy lương của Mai thấp hơn 1 triệu đồng mỗi tháng. Sau khi bạn mở mục này, lương của Mai vẫn là 9 triệu."
           },
           "capability": "any",
-          "kind": "warn",
+          "kind": "eg",
           "live_fallback": "",
           "steps": []
         },
         {
           "body": {
-            "en": "People › Pay, Bands tab.",
-            "vi": "Con người › Lương, tab Khoảng lương."
+            "en": "People › Pay › Bands, under Worth knowing.",
+            "vi": "Con người › Lương › Khoảng lương, phần Đáng biết."
           },
           "capability": "any",
           "kind": "source",
@@ -23215,8 +23215,8 @@
     {
       "action_tags": "pb_pay",
       "blurb": {
-        "en": "Pay bands drawn as a picture, with everyone placed in them, and a check on whether pay is fair.",
-        "vi": "Các khoảng lương vẽ thành hình, mọi người được đặt vào đó, cùng phép kiểm tra xem lương có công bằng không."
+        "en": "See where a person’s wage sits in the range for their job. Open Fairness to compare pay across groups.",
+        "vi": "Bạn xem mức lương của một người nằm ở đâu trong khoảng lương của công việc họ làm. Mở Công bằng để so sánh lương giữa các nhóm."
       },
       "hub": null,
       "key": "paybands",
@@ -23228,8 +23228,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Read Worth knowing first: it names who is paid below or above their band. Nothing on this tab changes anybody's pay.",
-        "vi": "Hãy đọc Đáng biết trước: nó nêu tên ai đang được trả dưới hoặc trên khoảng lương. Không có gì ở tab này thay đổi lương của ai."
+        "en": "Under Worth knowing, open Paid below the band or Paid above the band. Read the wage and the band limit before deciding whether to follow up.",
+        "vi": "Trong phần Đáng biết, bạn mở Được trả dưới khoảng lương hoặc Được trả trên khoảng lương. Hãy xem mức lương và giới hạn của khoảng lương trước khi quyết định có cần tìm hiểu thêm hay không."
       },
       "open": "",
       "places": [
@@ -37785,8 +37785,8 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Read a band picture, spot who is paid below their band, and know what the Bands and Fairness tabs never change.",
-            "vi": "Đọc bức tranh khoảng lương, nhận ra ai đang được trả dưới khoảng lương, và biết tab Khoảng lương và Công bằng không bao giờ thay đổi điều gì."
+            "en": "Find people whose wages fall outside the range for their job, check what the difference would cost and see which wages Fairness used.",
+            "vi": "Bạn tìm người có lương nằm ngoài khoảng của công việc, xem chi phí bù phần chênh lệch rồi kiểm tra mục Công bằng dùng số liệu lương nào."
           },
           "key": "L13",
           "name": {
@@ -37800,8 +37800,8 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. Bands describe pay; only Review and Changes change it, and both are signed off.",
-                    "vi": "Đúng vậy. Khoảng lương chỉ mô tả lương; chỉ Xét lương và Thay đổi mới thay đổi nó, và cả hai đều phải được duyệt."
+                    "en": "Yes. An approved increase needs to be applied to Hùng’s pay. You can use the band to work out the amount to propose.",
+                    "vi": "Đúng. Khoản tăng đã duyệt cần được áp dụng vào lương của Hùng. Bạn có thể dựa vào khoảng lương để tính số tiền cần đề nghị."
                   },
                   "label": {
                     "en": "A pay review or a pay change for him",
@@ -37811,8 +37811,8 @@
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Moving the band changes the picture, not his pay — he would look fine and still be paid the same.",
-                    "vi": "Hãy nghĩ lại một chút. Dời khoảng lương chỉ đổi bức tranh, không đổi lương của anh — trông thì ổn mà anh vẫn nhận như cũ."
+                    "en": "Moving the minimum changes where the shaded range starts. Hùng’s contract still has the same wage.",
+                    "vi": "Dời mức thấp nhất chỉ đổi vị trí bắt đầu phần tô màu. Lương ghi trên hợp đồng của Hùng vẫn như cũ."
                   },
                   "label": {
                     "en": "Dragging his band lower so he sits inside it",
@@ -37822,8 +37822,8 @@
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. Nothing here changes anybody's pay by itself. It shows you who to look at.",
-                    "vi": "Hãy nghĩ lại một chút. Không có gì ở đây tự thay đổi lương của ai. Nó chỉ cho bạn biết cần nhìn vào ai."
+                    "en": "The dot shows a difference to investigate. A person still needs to propose and apply any increase through the pay process.",
+                    "vi": "Dấu chấm cho biết có chênh lệch cần xem xét. Nếu cần tăng lương, vẫn phải có người đề nghị và áp dụng khoản tăng theo quy trình."
                   },
                   "label": {
                     "en": "Nothing — Payobook raises him on its own",
@@ -37840,24 +37840,28 @@
           "steps": [
             {
               "affects": {
-                "en": "Nothing on the first two tabs changes anybody's pay. This lesson reads them; the next one covers the other two.",
-                "vi": "Không có gì ở hai tab đầu thay đổi lương của ai. Bài này đọc hai tab đó; bài sau học hai tab còn lại."
+                "en": "Opening Bands lets you check the figures. The employee keeps their current wage.",
+                "vi": "Khi mở Khoảng lương, bạn có thể xem các con số. Nhân viên vẫn giữ nguyên mức lương hiện tại."
               },
               "anchor": "pp-tabs",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan wants to check whether Hùng earns less than the lowest amount for his job. She opens Bands and looks for his job on the chart.",
+                "vi": "Lan muốn biết lương của Hùng có thấp hơn mức thấp nhất của công việc anh đang làm hay không. Cô mở Khoảng lương rồi tìm công việc của Hùng trên biểu đồ."
+              },
               "kicker": {
-                "en": "What & why",
-                "vi": "Là gì & vì sao"
+                "en": "Find the right tab",
+                "vi": "Chọn đúng tab"
               },
               "lines": [],
               "look": {
-                "en": "The four tabs: Bands, Fairness, Review and Changes.",
-                "vi": "Bốn tab: Khoảng lương, Công bằng, Xét lương và Thay đổi."
+                "en": "Find Bands beside Fairness, Review and Changes. Open Bands to compare a person’s wage with the range set for their job.",
+                "vi": "Bạn tìm Khoảng lương bên cạnh Công bằng, Xét lương và Thay đổi. Mở Khoảng lương để so lương của một người với khoảng đã đặt cho công việc của họ."
               },
               "means": {
-                "en": "Bands and Fairness describe pay as it is. Review and Changes are where pay changes.",
-                "vi": "Khoảng lương và Công bằng mô tả lương như hiện tại. Xét lương và Thay đổi là nơi lương thay đổi."
+                "en": "The range gives you a lowest and highest amount to compare with the person’s wage. You can see where a wage falls before deciding whether it needs a review.",
+                "vi": "Khoảng lương cho bạn biết mức thấp nhất và cao nhất để đối chiếu với lương của nhân viên. Bạn có thể xem lương nằm ở đâu rồi mới quyết định có cần xét lại hay không."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -37866,197 +37870,193 @@
               "screen": "paybands",
               "tip": "",
               "title": {
-                "en": "People › Pay has four tabs",
-                "vi": "Con người › Lương có bốn tab"
+                "en": "Open Bands under People and Pay",
+                "vi": "Mở Khoảng lương trong Con người, mục Lương"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Nobody's pay moves here. A dot below its band is who a pay review looks at first.",
-                "vi": "Lương của không ai thay đổi ở đây. Chấm dưới khoảng lương là người mà đợt xét lương nhìn vào trước."
+                "en": "Open the person’s dot to check whose wage you are looking at before following up.",
+                "vi": "Bạn mở dấu chấm để kiểm tra lương đó là của ai trước khi tìm hiểu thêm."
               },
               "anchor": "pp-band-picture",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Hùng earns 9 million đồng a month and his band starts at 10 million. His dot sits to the left of the band because his wage is 1 million below its minimum.",
+                "vi": "Hùng nhận 9 triệu đồng mỗi tháng còn khoảng lương bắt đầu từ 10 triệu. Dấu chấm của anh nằm bên trái khoảng lương vì lương của anh thấp hơn mức thấp nhất 1 triệu đồng."
+              },
               "kicker": {
-                "en": "The picture",
-                "vi": "Bức tranh"
+                "en": "Read a person’s dot",
+                "vi": "Xem dấu chấm của nhân viên"
               },
               "lines": [],
               "look": {
-                "en": "The band picture. The shaded range is the band, the tick is its middle, each dot is a person.",
-                "vi": "Bức tranh khoảng lương. Phần tô màu là khoảng lương, vạch là điểm giữa, mỗi chấm là một người."
+                "en": "Find the shaded range beside the job. The mark inside it shows the middle. Each person’s dot sits at their wage.",
+                "vi": "Bạn tìm phần tô màu bên cạnh công việc. Vạch bên trong đánh dấu mức giữa. Dấu chấm của từng người nằm ở vị trí tương ứng với lương của họ."
               },
               "means": {
-                "en": "Trần Văn Hùng's dot sits left of his band, so he is paid below it. His band's row carries a 1 below chip.",
-                "vi": "Chấm của Trần Văn Hùng nằm bên trái khoảng lương, nên anh đang được trả dưới khoảng. Dòng đó có một nhãn đếm số người dưới khoảng."
+                "en": "A dot to the left of the shaded range means the person earns less than the band minimum. A dot to the right means they earn more than the maximum.",
+                "vi": "Nếu dấu chấm nằm bên trái phần tô màu thì lương của người đó thấp hơn mức thấp nhất. Nếu dấu chấm nằm bên phải thì lương cao hơn mức cao nhất."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "screen": "paybands",
-              "tip": {
-                "en": "Press a person's dot on the real screen and it names them. Dense rows fit a big family on one page.",
-                "vi": "Bấm vào chấm của một người trên màn hình thật để thấy tên. Dòng gọn giúp một nhóm lớn nằm vừa một trang."
-              },
+              "tip": "",
               "title": {
-                "en": "A range per job, a dot per person",
-                "vi": "Mỗi công việc một khoảng, mỗi người một chấm"
+                "en": "Compare the dot with both ends of the band",
+                "vi": "Đối chiếu dấu chấm với hai đầu khoảng lương"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Place a new hire suggests a starting salary inside the band. No button changes anybody's pay.",
-                "vi": "Xếp lương người mới gợi ý mức lương khởi điểm nằm trong khoảng. Không nút nào thay đổi lương của ai."
+                "en": "Reading a suggestion leaves existing employees on their current pay.",
+                "vi": "Sau khi bạn xem mức gợi ý, nhân viên hiện tại vẫn hưởng lương như cũ."
               },
               "anchor": "pp-bands-tools",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan is preparing an offer for a new colleague. She checks the suggested starting wage against the job’s range before discussing the offer.",
+                "vi": "Lan chuẩn bị đề nghị lương cho một đồng nghiệp mới. Cô đối chiếu mức khởi điểm gợi ý với khoảng lương của công việc rồi mới trao đổi về đề nghị đó."
+              },
               "kicker": {
-                "en": "The tools",
-                "vi": "Công cụ"
+                "en": "A starting salary",
+                "vi": "Mức lương khởi điểm"
               },
               "lines": [],
               "look": {
-                "en": "The four buttons above the bands: Work it out again, Export, Import and Place a new hire.",
-                "vi": "Bốn nút phía trên các khoảng lương: Tính lại, Xuất ra, Nhập vào và Xếp lương người mới."
+                "en": "Above the bands, find Place a new hire. Open it when you want to see where a proposed starting wage would sit.",
+                "vi": "Phía trên các khoảng lương, bạn tìm Xếp lương người mới. Mở mục này khi muốn xem mức lương khởi điểm dự kiến nằm ở đâu trong khoảng lương."
               },
               "means": {
-                "en": "Work it out again redraws the bands from what you pay today. Export and Import take them through a file.",
-                "vi": "Tính lại vẽ lại các khoảng lương từ mức bạn đang trả. Xuất ra và Nhập vào đưa chúng qua một tệp."
+                "en": "You can compare a starting salary with the range before making an offer.",
+                "vi": "Bạn có thể so mức lương khởi điểm với khoảng lương trước khi đưa ra đề nghị tuyển dụng."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "Place a new hire, to see where a starting salary would sit.",
-                "vi": "Xếp lương người mới, để xem mức lương khởi điểm sẽ nằm ở đâu."
-              },
-              "screen": "paybands",
-              "tip": {
-                "en": "No bands yet? The tab offers a set drawn from what you already pay. Nothing is saved until you press Use these.",
-                "vi": "Chưa có khoảng lương? Tab sẽ đưa ra một bộ vẽ từ mức bạn đang trả. Chưa có gì được lưu cho tới khi bạn bấm Dùng các khoảng này."
-              },
-              "title": {
-                "en": "Four buttons, none of them a pay rise",
-                "vi": "Bốn nút, không nút nào là tăng lương"
-              },
-              "visual": "none"
-            },
-            {
-              "affects": {
-                "en": "Only the band moves. Undo puts it back the way it was.",
-                "vi": "Chỉ khoảng lương thay đổi. Hoàn tác đưa nó về như cũ."
-              },
-              "anchor": "pp-band-picture",
-              "body": "",
-              "consequence": {
-                "en": "Affects the band only — nobody's pay moves until a review or a pay change. Reversible: yes, with Undo. Verify first: the cost shown while you hold the edge.",
-                "vi": "Ảnh hưởng: chỉ khoảng lương — lương của không ai thay đổi cho tới khi có đợt xét lương hoặc thay đổi lương. Hoàn tác: có, bằng Hoàn tác. Kiểm tra trước: chi phí hiện ra khi bạn giữ mép."
-              },
-              "kicker": {
-                "en": "Moving a band",
-                "vi": "Dời một khoảng lương"
-              },
-              "lines": [],
-              "look": {
-                "en": "A band's edge, while you hold it. The bar reads Let go to save it. Nothing has changed yet.",
-                "vi": "Mép của một khoảng lương, trong lúc bạn giữ nó. Thanh báo Thả tay ra để lưu. Chưa có gì thay đổi."
-              },
-              "means": {
-                "en": "While you hold the edge, the bar says what the move would cost. Letting go saves the band.",
-                "vi": "Trong lúc bạn giữ mép, thanh cho biết thay đổi đó tốn bao nhiêu. Thả tay là lưu khoảng lương."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "press": {
-                "en": "A band's edge, hold it and read the cost before you let go.",
-                "vi": "Mép của một khoảng lương, giữ và đọc chi phí trước khi thả tay."
-              },
               "screen": "paybands",
               "tip": "",
               "title": {
-                "en": "Drag an edge, read the cost, then let go",
-                "vi": "Kéo mép, đọc chi phí, rồi mới thả tay"
+                "en": "Try a starting salary for a new hire",
+                "vi": "Xem thử mức lương khởi điểm cho người mới"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Nothing changes from here. A count above zero is where a pay review looks first.",
-                "vi": "Không có gì thay đổi từ đây. Con số lớn hơn không là chỗ đợt xét lương nhìn vào trước."
+                "en": "Updating the range leaves the wages on individual contracts as they are.",
+                "vi": "Khi khoảng lương thay đổi, mức lương ghi trên hợp đồng của từng người vẫn giữ nguyên."
+              },
+              "anchor": "pp-band-picture",
+              "body": "",
+              "consequence": "",
+              "eg": {
+                "en": "Mai earns 9 million đồng a month. If she is the only person below a proposed minimum of 10 million, the estimate is 12 million đồng for a year.",
+                "vi": "Mai nhận 9 triệu đồng mỗi tháng. Nếu chỉ mình cô có lương thấp hơn mức tối thiểu dự kiến là 10 triệu thì chi phí ước tính cho cả năm là 12 triệu đồng."
+              },
+              "kicker": {
+                "en": "Change the range",
+                "vi": "Điều chỉnh khoảng lương"
+              },
+              "lines": [],
+              "look": {
+                "en": "As you drag the lower edge, read the estimate below the picture. It adds up the wages that would need to rise to meet the proposed minimum and shows a full year’s cost.",
+                "vi": "Khi kéo mép dưới, bạn xem chi phí ước tính bên dưới biểu đồ. Hệ thống cộng các khoản cần tăng để lương đạt mức thấp nhất dự kiến rồi tính chi phí cho cả năm."
+              },
+              "means": {
+                "en": "Holding the edge previews the change. Releasing it asks to change the band. If approval is required, the proposal goes for approval.",
+                "vi": "Khi còn giữ mép, bạn đang xem thử. Thả tay để đề nghị đổi khoảng lương. Nếu cần phê duyệt, đề nghị sẽ được gửi đi duyệt."
+              },
+              "moment_chain": "",
+              "moment_from": "",
+              "moment_to": "",
+              "moment_which": "",
+              "screen": "paybands",
+              "tip": "",
+              "title": {
+                "en": "Read the estimate while you hold the edge",
+                "vi": "Xem chi phí ước tính trong lúc giữ mép khoảng lương"
+              },
+              "visual": "none"
+            },
+            {
+              "affects": {
+                "en": "Open a check to see what went into its number before you decide whose pay needs a closer look.",
+                "vi": "Bạn mở mục cần kiểm tra để xem con số đó gồm những ai hoặc những khoảng nào rồi mới quyết định cần xem kỹ lương của người nào."
               },
               "anchor": "pp-health",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Two employees reporting to Mai each earn more than she does. A manager paid less counts two pairs even though both have the same manager.",
+                "vi": "Hai nhân viên do Mai trực tiếp quản lý đều nhận lương cao hơn Mai. Mục Quản lý được trả thấp hơn đếm hai cặp dù cả hai cùng có một quản lý."
+              },
               "kicker": {
                 "en": "Worth knowing",
                 "vi": "Đáng biết"
               },
               "lines": [],
               "look": {
-                "en": "The Worth knowing cards: Paid below the band, Paid above the band, Newer people paid more, A manager paid less, How wide each band has become.",
-                "vi": "Các thẻ Đáng biết: Được trả dưới khoảng lương, Được trả trên khoảng lương, Người mới được trả cao hơn, Quản lý được trả thấp hơn, Mỗi khoảng lương đã rộng ra bao nhiêu."
+                "en": "Under Worth knowing, open Paid below the band or Paid above the band to see whose wage falls outside the range.",
+                "vi": "Trong phần Đáng biết, bạn mở Được trả dưới khoảng lương hoặc Được trả trên khoảng lương để xem ai có lương nằm ngoài khoảng."
               },
               "means": {
-                "en": "Each card counts the people one question is about. Here one person is paid below the band.",
-                "vi": "Mỗi thẻ đếm những người mà một câu hỏi nói tới. Ở đây có một người được trả dưới khoảng lương."
+                "en": "Each check counts something different. A manager paid less counts pairs of people. How wide each band has become counts bands that meet its threshold.",
+                "vi": "Mỗi mục đếm một đối tượng khác nhau. Quản lý được trả thấp hơn đếm từng cặp quản lý và nhân viên. Mỗi khoảng lương đã rộng ra bao nhiêu đếm các khoảng đạt ngưỡng."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
-              "press": {
-                "en": "A card, to see who it is about.",
-                "vi": "Một thẻ, để xem nó nói về ai."
-              },
               "screen": "paybands",
               "tip": "",
               "title": {
-                "en": "Five checks, read for you",
-                "vi": "Năm phép kiểm tra, đã đọc sẵn cho bạn"
+                "en": "Open the check that answers your question",
+                "vi": "Mở đúng mục cần kiểm tra"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Nothing is stored. The figures are worked out from the pay actually paid, each time you open the tab.",
-                "vi": "Không có gì được lưu. Các con số được tính từ lương đã thực trả, mỗi lần bạn mở tab."
+                "en": "When sharing a figure, include the source shown on the screen so the reader knows which pay you compared.",
+                "vi": "Khi chia sẻ một con số, bạn ghi cả nguồn hiển thị trên màn hình để người đọc biết bạn đã so sánh những mức lương nào."
               },
               "anchor": "pp-fairness",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Lan reads that the figures come from open contracts. In her note she describes them as contract wages and leaves the amount actually paid for a separate payroll check.",
+                "vi": "Lan thấy số liệu lấy từ các hợp đồng đang hiệu lực. Trong ghi chú, cô ghi rõ đây là lương trên hợp đồng. Cô sẽ kiểm tra riêng bảng lương để biết số tiền đã trả."
+              },
               "kicker": {
-                "en": "Fairness",
-                "vi": "Công bằng"
+                "en": "Check the source of pay",
+                "vi": "Kiểm tra nguồn số liệu lương"
               },
               "lines": [],
               "look": {
-                "en": "The Fairness card: Pay gap by gender, across everybody.",
-                "vi": "Thẻ Công bằng: Chênh lệch lương theo giới, trên toàn bộ nhân sự."
+                "en": "Open Fairness and read the line that tells you which payroll month supplied the figures or whether the screen used open contracts.",
+                "vi": "Bạn mở Công bằng rồi đọc dòng cho biết số liệu lấy từ kỳ lương tháng nào hay từ các hợp đồng đang hiệu lực."
               },
               "means": {
-                "en": "On the Fairness tab the gap is then split By level, By division and Same job, different pay.",
-                "vi": "Ở tab Công bằng, khoảng chênh được chia tiếp Theo bậc, Theo khối và Cùng chức danh, khác lương."
+                "en": "When payroll figures are available, the screen uses pay from payroll. When there is no approved payroll to read, it uses the wages on open contracts.",
+                "vi": "Khi có số liệu bảng lương, màn hình dùng lương trong bảng đó. Khi chưa có bảng lương đã duyệt để đọc, hệ thống dùng mức lương trên các hợp đồng đang hiệu lực."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "screen": "paybands",
-              "tip": {
-                "en": "A number worked out each time can move tomorrow. Print the statement when you need to keep one.",
-                "vi": "Một con số tính lại mỗi lần có thể đổi vào ngày mai. Hãy bấm In báo cáo khi cần giữ lại."
-              },
+              "tip": "",
               "title": {
-                "en": "Worked out on open, never stored",
-                "vi": "Tính khi mở, không bao giờ lưu"
+                "en": "Find where the Fairness figures came from",
+                "vi": "Xem số liệu trong mục Công bằng lấy từ đâu"
               },
               "visual": "none"
             }
@@ -45407,5 +45407,5 @@
       }
     }
   ],
-  "version": "40e05b352ddf"
+  "version": "d11aedbc58b0"
 }
