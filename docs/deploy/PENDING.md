@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Pay Review help in English and Vietnamese | Held after clone checks. All four cards and their tabs worked through People → Pay → Review in English at 1,440 pixels and Vietnamese at 390 pixels. All nine lesson steps had examples, the quiz responded, and the approval answer included its example in both languages. Opening Pay Review directly showed help for Bands instead. Correct and retest that route before release. No pay changes were submitted or applied. | [Tested draft](https://github.com/biztinct/gitlocal/commit/f05a693c2b83b2668f888c5e89fd51563db37688) | Pay and Learn on the five active databases where installed | 7 December 2026 |
+| Pay Review help in English and Vietnamese | Clone checks passed. All four help cards appeared through People and when Pay Review opened directly, in English at desktop width and Vietnamese at phone width. Switching to Bands and back also selected the correct help. The nine-step lesson, quiz and approval answer passed the earlier clone checks. Awaiting live release. | [Help and lesson](https://github.com/biztinct/gitlocal/commit/f05a693c2), [direct route fix](https://github.com/biztinct/gitlocal/commit/9bba8b087) | Pay and Learn on the five active databases where installed | 7 December 2026 |
 
 ## Released
 
