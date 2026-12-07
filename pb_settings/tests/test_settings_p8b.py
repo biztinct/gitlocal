@@ -239,8 +239,9 @@ class TestP8bStatic(TransactionCase):
         self.assertIn('$pbsf-in: ":where(.pbsf-embed--builder) div.pbim";', scss)
         for line in scss.splitlines():
             if line.startswith('#{$pbsf-in}'):
-                for sel in line.split('{', 1)[0].split(','):
-                    self.assertIn('#{$pbsf-in}', sel, line)
+                for sel in line.split(' { ', 1)[0].split(','):
+                    if sel.strip():
+                        self.assertIn('#{$pbsf-in}', sel, line)
         self.assertIn('#{$pbsf-in} button.pbim-btn { font-size: 13px; font-weight: 800; }', scss)
         self.assertNotRegex(part, r'(?<!")min\((?!220px, 60vw\)")', 'libsass: a bare min() (SF14)')
         # every P8b rule is scoped to a screen shown inside Settings
