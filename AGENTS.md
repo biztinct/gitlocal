@@ -4,7 +4,7 @@ For every code or configuration change:
 
 1. Commit relevant changes, excluding unrelated or concurrent-session work.
 2. Re-check the latest branch and deploy the latest combined repository state to every active environment and database in scope, preserving other sessions' changes.
-3. Test changes on the dedicated clone, including end-to-end Chrome checks. After a live release, use read-only availability and version checks.
+3. Test changes on the isolated clone, including end-to-end Chrome checks. After a live release, use read-only availability and version checks.
 4. Report the commit, deployment targets and test results.
 5. Remove every PNG or screenshot created by the current test run. Preserve existing product assets, user images and unrelated files.
 
@@ -27,7 +27,7 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 ## Sydney release hours and clone testing
 
 - Deploy to the shared live service only between 1:00 am and 1:00 pm Australia/Sydney. Allow enough time for the entire release and recovery before 1:00 pm. If it cannot fit, defer it to the next window. If a release encounters a problem, restore service promptly.
-- Run functional tests, upgrades for testing, browser walkthroughs and test service starts, stops and restarts on the dedicated clone server. Verify its hostname, service and database first. A clone database on the production machine is not the dedicated clone server. If the separate host is unknown, ask the owner.
+- Run functional tests, upgrades for testing, browser walkthroughs and test service starts, stops and restarts on the same server using a separately named clone application service bound to a private port. Pin it to the test database, use its own writable module files and data directory, disable scheduled jobs, and limit resource use. Start, restart and stop only that named test service. Leave the shared application and PostgreSQL services running. Use the clone-only procedure for testing. The normal release command writes to shared application files even when given a single database.
 - This applies to all release routes and all changes to the shared service, including when only a clone database is selected.
 
 ## Active server scope and retention
