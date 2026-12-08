@@ -2485,7 +2485,7 @@ const MENU = [
       { key: "workflows", label: B("Workflows", "Phê duyệt"), cats: [
         { key: "approvals", label: B("Approvals", "Phê duyệt"), screen: "matrix",
           card: B("Approval Matrix", "Ma trận phê duyệt"), needed: true },
-        { key: "workflow_studio", label: B("Workflow Studio", "Workflow Studio") },
+        { key: "workflow_studio", label: B("Workflow Studio", "Xưởng quy trình") },
       ] },
       /* Integrations has two cards: its connectors and Mapping (whose tabs
          include Component treatment). Both replicas live under it. */
