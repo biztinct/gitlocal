@@ -219,3 +219,34 @@ The clone suite moved from 48 passes and one optional skip to 49 passes and the 
 The post-release Chrome walk repeated these checks on payobook.com, with zero console errors or warnings. The regular Payobook and Rize web apps opened. Only Payobook received the Huddle upgrade. Both temporary DEMO accounts and rooms were removed from their respective databases, and all screenshots from this run were deleted. No new AI calls or owner decisions.
 
 > 2026-12-03 23:03 UTC | Codex | NOTE | pb_huddle | payobook | 70410b079, pbrel-20261203-230018-87239 OK. Version 19.0.6.3.0, all 68 files identical, three jobs active, absent from the installed modules of the other four databases. Chrome verified the invitation photo flow at 390 and 1440 pixels, no console warnings or errors. Both regular web apps mounted. DEMO room, member and profile removed. 49 tests passed, one optional driver skip.
+
+## 8 December · File reading, paused before release
+
+P7a added the reader, membership checks, four privacy exclusions, evidence checks and member-controlled Keep. P7b added the file card, findings, source passage, decision comparison and Brief → Files. P7c revised the prompt and filters after the first full real-AI trial. The candidate is parked at `a3e31c770`. Its server and screen commits are `ad9b071ac` and `518a1d2f8`. Only pb_huddle product code changed.
+
+The baseline ran 50 tests with one clone routing failure and one optional browser-driver skip. With private database routing corrected and the browser fixtures isolated, the final suite ran 64 tests with 63 passes, one optional skip and zero failures. This includes cases 102–130. Two simultaneous HTTP requests for the same file produced one provider call.
+
+Chrome on the private copy checked W1–W7 at 390×844 and 1440×900. W1 kept selected PDF dates and opened them in Calendar. W2 opened a vote and kept a second agreed decision standing. W3 locked a staged file and explicitly read it later. W4 forgot a file and denied access to its passage. W5 showed the unreadable scan and the unticked photo findings. W6 left the usage count unchanged for an off-the-record upload. W7 preserved the file card offline and required a connection for its findings. The regular web app mounted at each width with a clean console. Measured label and action contrast ranged from 6.32:1 to 8.79:1. Test screenshots were removed.
+
+The owner approved the existing AI connection for one DEMO room on the private copy. Only invented files went to that connection. Three additional documents were saved from Word, PowerPoint and Excel. The reference trial found 35/37 facts, about eight unwanted suggestions and five genuine clashes with one false clash. In the full private trial the reader found 35/37 facts, seven unwanted suggestions and zero of five clashes. It showed zero unverified text quotations, misplaced quotations or wrong owners. All 13 extraction responses parsed. The scanned PDF required zero calls. Its photo is the version counted toward 37.
+
+| Invented file | Bytes | Seconds | Found / planted | Unwanted | Verified / expected clashes |
+|---|---:|---:|---:|---:|---:|
+| Vertex term sheet.pdf | 13,958 | 10.51 | 4/5 | 1 | 0/2 |
+| Pilot agreement.docx | 1,356 | 6.31 | 4/4 | 2 | 0/3 |
+| Pitch deck v2.pptx | 3,284 | 5.58 | 4/4 | 1 | 0/0 |
+| Plan 2027.xlsx | 6,246 | 5.96 | 4/4 | 1 | 0/0 |
+| Whiteboard.jpg | 69,897 | 4.65 | 4/4 | 0 | 0/0 |
+| Office lease.pdf | 35,219 | 7.23 | 6/6 | 0 | 0/0 |
+| Founders meeting notes.docx | 782 | 3.87 | 3/4 | 0 | 0/0 |
+| Hosting agreement.pdf | 4,658 | 6.21 | 3/3 | 2 | 0/0 |
+| Industry newsletter.txt | 421 | 1.38 | 0/0 | 0 | 0/0 |
+| Parking licence (scan).pdf | 58,819 | 0.05 | 0/3 | 0 | 0/0 |
+| Parking licence photo.jpg | 56,122 | 3.23 | 3/3 | 0 | 0/0 |
+| DEMO Review.docx | 26,487 | 2.00 | 1/1 | 0 | 0/0 |
+| DEMO Launch.pptx | 32,515 | 1.66 | 1/1 | 0 | 0/0 |
+| DEMO Returns.xlsx | 8,355 | 1.83 | 1/1 | 0 | 0/0 |
+
+A subsequent targeted run found two candidate contradictions in the term sheet. The confirmation call rejected both, so neither appeared. The revised filter on stored results retained 33/37 planted facts and three unwanted suggestions. That replay cannot verify the revised prompt or confirmation call. The room had used all 30 daily file calls. The next step when resumed is a fresh private trial after the daily limit resets.
+
+Provisional design score is 7/10. The source passage and Keep flow worked at both widths. The clash explanation takes the most reading, and the real trial missed decision changes. The owner paused before release. The overnight check was cancelled, the private UI service was stopped, and the saved AI connections on the clone are disabled. There is no release NOTE or deployment to any database for P7.

@@ -142,3 +142,6 @@ Release 1 is `HUDDLE_FILES_HANDOVER.md`. Releases 2 (direction) and 3 (follow-th
 | G52 | The model reads the other side's duty as the team's ("maintain 99.5% availability"), turns boilerplate into rows, and gets weekday dates wrong. The prompt lines and the server rules in HUDDLE_FILES_HANDOVER.md §5.5 exist for these. |
 | G53 | Clash detection raises false alarms (1 in 10 files on the everyday model, 4 on the stronger one). A clash needs a second yes/no check before anyone sees it. |
 | G54 | A scanned PDF gives 0 letters from `PyPDF2`. Say so on the card; the same page as a photo reads fine. `python-docx` and `python-pptx` are not on the server: read Word and slides with `zipfile`. |
+| G55 | On a postgres-owned private clone, an unpinned public HTTP request can return a false 404. Pin the database and use the clone procedure's empty database filter before comparing route results. |
+| G56 | The file reader can mistake a team decision for file evidence. Label the two inputs separately and require every text quotation to match a passage. Even a genuine difference can be lost in the second confirmation call. Test both calls together. |
+| G57 | A room's daily file budget includes clash confirmation calls. An offline replay measures filtering only. A fresh trial in the same room checks the whole pipeline after its local day changes. |
