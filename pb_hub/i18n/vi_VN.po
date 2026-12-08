@@ -372,6 +372,7 @@ msgstr "Phiếu lương"
 #: code:addons/pb_hub/static/src/js/hub_palette_entries.js:0
 #: code:addons/pb_hub/static/src/js/hub_palette_entries.js:133
 #: code:addons/pb_hub/static/src/js/hub_palette_entries.js:135
+#: code:addons/pb_hub/static/src/js/hub_nav.js:0
 msgid "People"
 msgstr "Con người"
 
@@ -464,6 +465,7 @@ msgstr "Tìm màn hình và hành động…"
 #. module: pb_hub
 #. odoo-javascript
 #: code:addons/pb_hub/static/src/xml/hub_shell.xml:0
+#: code:addons/pb_hub/static/src/js/hub_nav.js:0
 msgid "Settings"
 msgstr "Cài đặt"
 

@@ -190,6 +190,19 @@ export function goBack(actionService, back) {
 }
 
 /**
+ * SETTINGSFLOW tidy 3. A screen opened on its own (menu, address, Command K) has
+ * no earlier crumb, so the chip names the `pb_back.label` its ACTION RECORD
+ * carries — and an action's context is stored English ("Settings", "People"),
+ * never translated. The two words the action records use are named here, so a
+ * Vietnamese reader sees "Quay lại Cài đặt"; any other label is shown as given
+ * (labels written by code already come through `_t`).
+ */
+function backWord(label) {
+    const words = { Settings: _t("Settings"), People: _t("People") };
+    return (label && words[label]) || label;
+}
+
+/**
  * The return door, as a chip.
  *
  * <HubShell/> renders it in the command bar whenever the action it was opened
@@ -226,7 +239,7 @@ export class HubBackChip extends Component {
     get hasDestination() {
         return this.props.back.fromStack ? !!this.previous : !!(this.props.back.tag || this.props.back.xmlid);
     }
-    get label() { return this.previous?.name || this.props.back.label || _t("previous page"); }
+    get label() { return this.previous?.name || backWord(this.props.back.label) || _t("previous page"); }
 
     /** Translated here rather than interpolated in the template. */
     get title() { return _t("Back to %s", this.label); }
