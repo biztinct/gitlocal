@@ -15,3 +15,4 @@ from . import test_settings_p7b
 from . import test_settings_p8a
 from . import test_settings_p8b
 from . import test_review_fixes
+from . import test_settings_p8c

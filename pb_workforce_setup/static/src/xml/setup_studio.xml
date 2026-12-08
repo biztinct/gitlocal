@@ -17,7 +17,7 @@
     <t t-set-slot="back"><HubBackChip back="back" tone="'light'"/></t>
     <t t-set-slot="crumb">
       <div class="pbws-crumb">
-        <b>Workforce setup</b>
+        <b t-if="!props.inSettings">Workforce setup</b>
         <span t-if="data" class="pbws-crumb-co" t-esc="data.company.name"/>
       </div>
     </t>

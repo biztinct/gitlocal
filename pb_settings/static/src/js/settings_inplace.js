@@ -169,6 +169,14 @@ export const INPLACE = {
         { id: "companies", card: "companies", spec: { kind: "list", list: "companies", card: "companies", more: true } },
         { id: "tenants", card: "tenants", spec: { kind: "builder", embed: "tenants", card: "tenants", more: false } },
     ] },
+    // ---- P8c: Workflow Studio, and the Workforce set-up studio (itself a guided-studio shell). `keys: "own"` = while
+    // the screen is mounted, Alt+Up/Down and Ctrl/Cmd+Enter are the screen's, not the Settings page's (SF88).
+    // Attendance connectors is the same studio opened on its "Time clocks" step (as its Open did).
+    workflow_studio: { kind: "builder", embed: "workflow_studio", more: false },
+    workforce_workspace: { kind: "builder", embed: "workforce_setup", keys: "own", more: false },
+    "workforce_workspace/setup": { kind: "builder", embed: "workforce_setup", keys: "own", more: false },
+    attendance_connectors: { kind: "builder", embed: "workforce_setup", props: { startStep: "clocks" }, keys: "own", more: false },
+    "attendance_connectors/attendance_connectors": { kind: "builder", embed: "workforce_setup", props: { startStep: "clocks" }, keys: "own", more: false },
 };
 
 /** P7b: the in-place kinds that ask the shell for the wide middle (SF49). P8a: and the builders. */
@@ -225,6 +233,12 @@ const BUILDERS = {
     page_builder: () => clientAction("pb_page_builder", "pbsf-embed--tall"),
     blueprint: () => clientAction("pb_blueprint"),
     tenants: () => clientAction("pb_tenants"),
+    // ---- P8c. The Workforce set-up studio is itself a guided-studio shell: it sits in a window-high frame and the
+    // outer page's shell rules are kept away from it (settings_studio.scss, P8c). Its tag, never the old
+    // `pb_workforce_setup` (pb_workforce_setup's takeover maps that one; without the module it is the old panel).
+    workforce_setup: () => clientAction("pb_workforce_setup_studio", "pbsf-embed--tall pbsf-embed--studio"),
+    // Workflow Studio is an iframe app (pb_lifecycle): the frame keeps the iframe's own 600px minimum
+    workflow_studio: () => clientAction("pb_workflow_studio", "pbsf-embed--tall pbsf-embed--frame"),
 };
 
 /**

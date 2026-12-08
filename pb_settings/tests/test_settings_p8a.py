@@ -33,6 +33,12 @@ _BUILDERS = {
     'access': 'access',
     'nav': 'access',
     'vendors': 'vendors',
+    # P8c
+    'workflow_studio': 'workflow_studio',
+    'workforce_workspace': 'workforce_setup',
+    'workforce_workspace/setup': 'workforce_setup',
+    'attendance_connectors': 'workforce_setup',
+    'attendance_connectors/attendance_connectors': 'workforce_setup',
 }
 
 #: (module, file) of every screen shown inside a step: none of them may write the address bar
@@ -49,6 +55,8 @@ _SCREEN_FILES = [
     ('biz_access', 'static/src/js/access_board.js'),
     ('biz_access', 'static/src/js/access_studio.js'),
     ('pb_vendor_access', 'static/src/js/vendors_board.js'),
+    # P8c (not setup_studio.js: its optional `updateActionState?.(` calls are checked by test_settings_p8c instead)
+    ('pb_lifecycle', 'static/src/js/workflow_studio.js'),
 ]
 
 

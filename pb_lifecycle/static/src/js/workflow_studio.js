@@ -10,6 +10,22 @@ import { SETTINGS_CATEGORIES } from "@pb_settings/js/settings_hub";
 import { openHub } from "@pb_hub/js/hub_nav";
 import { WorkflowStrip } from "./workflow_strip";
 
+// SETTINGSFLOW P8c: inside a Settings step, the workflow open when a client screen was opened from here, handed back
+// ONCE when the step is shown again (Back from that screen). Ten minutes at most; only the message's own origin.
+const SETTINGS_ORIGIN_KEY = "pbsf.wfs.origin";
+const SETTINGS_ORIGIN_MS = 10 * 60 * 1000;
+function takeSettingsOrigin() {
+    let kept = null;
+    try {
+        const raw = window.sessionStorage.getItem(SETTINGS_ORIGIN_KEY);
+        window.sessionStorage.removeItem(SETTINGS_ORIGIN_KEY);
+        kept = raw ? JSON.parse(raw) : null;
+    } catch { kept = null; }
+    const fresh = kept && kept.origin && typeof kept.origin === "object" && Number(kept.at)
+        && Date.now() - Number(kept.at) >= 0 && Date.now() - Number(kept.at) < SETTINGS_ORIGIN_MS;
+    return fresh ? kept.origin : null;
+}
+
 export class WorkflowStudio extends Component {
     static props = ["*"];
     static template = xml`<iframe t-ref="frame" t-att-src="url" title="Workflow Studio" style="width:100%;height:100%;min-height:600px;border:0;flex:1;background:#f6f7fc"/>`;
@@ -27,12 +43,32 @@ export class WorkflowStudio extends Component {
             run: this.props.action?.context?.pb_workflow_run_id || "",
             task: this.props.action?.context?.pb_workflow_task_id || "",
             submission: this.props.action?.context?.pb_workflow_submission_id || ""});
+        if (this.props.inSettings) {
+            // SETTINGSFLOW P8c: inside a Settings step (no action): the workflow handed back after a door, and
+            // `settings=1` (the home page leaves out its hero: the step's question says it). Opened on its own the
+            // address is exactly as before.
+            const origin = takeSettingsOrigin();
+            if (origin) {
+                q.set("origin", JSON.stringify(origin));
+                q.set("workflow", origin.workflow || "");
+            }
+            q.set("settings", "1");
+        }
         this.url = "/pb_lifecycle/static/workflow/index.html?" + q;
         const receive = e => {
             if (e.origin !== location.origin || e.source !== this.frame.el?.contentWindow || e.data?.type !== "pb.workflow.open") return;
             const action = e.data.action;
             if (!action || !["ir.actions.act_window", "ir.actions.client"].includes(action.type)) return;
             const origin = e.data.origin;
+            if (origin && action.type === "ir.actions.client" && (this.props.inSettings || !this.props.action)) {
+                // SETTINGSFLOW P8c: inside a Settings step there is no action to write the origin into, and a
+                // `back` door would open Workflow Studio on its own (the current screen is the Settings page). The
+                // target's back chip names the Settings crumb; the origin waits here for the step's return.
+                try {
+                    window.sessionStorage.setItem(SETTINGS_ORIGIN_KEY, JSON.stringify({origin, at: Date.now()}));
+                } catch { /* private mode */ }
+                return openHub(this.action, {tag: action.tag, context: action.context || {}, clearBreadcrumbs: false});
+            }
             if (origin && action.type === "ir.actions.client") {
                 // Both the live controller and the fallback carry the exact workflow,
                 // selected step and view. Never infer an origin from the last workflow opened.

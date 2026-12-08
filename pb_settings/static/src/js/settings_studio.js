@@ -36,7 +36,7 @@
  * `pb.settings.setup_progress`. The shell's step list is the same array in both
  * modes, refilled in place when the mode changes (`applyMode`).
  */
-import { Component, onMounted, onWillStart, useEffect, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, useEffect, useState, useSubEnv } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
@@ -330,6 +330,11 @@ export class SettingsStudio extends Component {
         // The Later on list is the host's; the shell's list is refilled in place by `applyMode`.
         this.later = this.props.steps;
         this.rail = [...this.later];
+        // P8c: a screen shown inside a step that keeps unsaved work of its own (the Workforce set-up studio's step
+        // guards) registers how to keep it; every Settings move runs these first (rail, Next / Back, First time /
+        // Later on, Learn's switchTo). None registered = a move is exactly as before.
+        this.leaveGuards = new Set();
+        useSubEnv({ pbSettingsGuard: (fn) => { this.leaveGuards.add(fn); return () => this.leaveGuards.delete(fn); } });
         this.studio = useGuidedStudio({
             steps: this.rail,
             status: (key) => this.status(key),
@@ -351,6 +356,10 @@ export class SettingsStudio extends Component {
             nextKey: () => this.neighbour(1),
             backKey: () => this.neighbour(-1),
             scroll: "smooth",
+            // P8c: the screen's own guards run before the Settings step changes (a refused save stays)
+            onLeaveStep: () => (this.leaveGuards.size ? this.runLeaveGuards() : true),
+            // P8c: a screen with its own step keys owns them while it is mounted (`keys: "own"`, SF88)
+            inactive: () => this.ownKeys,
         });
         this.props.registerStudio?.(this.studio);
         onWillStart(() => this.loadProgress(true));
@@ -359,7 +368,8 @@ export class SettingsStudio extends Component {
         // view when the page opens on a remembered step and after a jump.
         useEffect(() => {
             requestAnimationFrame(() => {
-                const cur = this.studio.rootEl?.querySelector(".pbgs-steps .pbgs-step.is-cur");
+                // P8c: the page's OWN rail (a screen inside a step may be a shell with a rail of its own)
+                const cur = this.studio.rootEl?.querySelector(":scope > .pbgs-work > .pbgs-steps .pbgs-step.is-cur");
                 const rail = cur?.closest(".pbgs-steps");
                 if (!cur || !rail) return;
                 const box = rail.getBoundingClientRect(), at = cur.getBoundingClientRect();
@@ -501,8 +511,10 @@ export class SettingsStudio extends Component {
         }
     }
 
-    setMode(mode) {
+    async setMode(mode) {
         if (mode === this.state.mode) return;
+        // P8c: First time / Later on may change the step: a screen inside the step keeps its unsaved work first
+        if (this.leaveGuards.size && !(await this.runLeaveGuards())) return;
         try { window.sessionStorage.setItem(this.storageKey, mode); } catch { /* private mode */ }
         this.state.query = "";
         this.applyMode(mode);
@@ -682,6 +694,26 @@ export class SettingsStudio extends Component {
     get builderStep() {
         const spec = this.inplace(this.current);
         return Boolean(spec && BUILDER_KINDS.includes(spec.kind));
+    }
+    /** P8c: a screen with its own step keys (the Workforce set-up studio) owns Alt+arrows and Ctrl+Enter while
+     *  mounted. Deterministic, not focus-based: both shells listen on `window` and which runs first depends on
+     *  mount order (SF88). While it is still loading or failed (SF70) the Settings page keeps its keys, and so it
+     *  does while the focus is on the page's own controls outside the screen (its list, Full screen): the screen
+     *  takes only keys typed inside it or with nothing focused (the keys it would answer on its own screen). */
+    get ownKeys() {
+        const spec = this.inplace(this.current);
+        if (!spec || spec.keys !== "own") return false;
+        const frame = this.studio?.rootEl?.querySelector(".pbsf-embed--studio");
+        if (!frame || !frame.querySelector(":scope > .pbim.pbgs")) return false;
+        const at = document.activeElement;
+        return !at || at === document.body || at === document.documentElement || frame.contains(at);
+    }
+    /** P8c: the guards of the screens inside the step, in order; one refusal stops the move. */
+    async runLeaveGuards() {
+        for (const guard of [...this.leaveGuards]) {
+            if (!(await guard())) return false;
+        }
+        return true;
     }
     get railClass() {
         if (!this.builderStep) return "";

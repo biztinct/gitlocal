@@ -310,6 +310,30 @@
     @media (min-width: 1101px) {   // below that the page builder is one column already (its own rule)
         .pbsf-embed--tall > .pbfb.pbfb-overlay .pbfb-work { grid-template-columns: 248px minmax(0, 1fr) 264px; gap: 12px; padding: 12px; }
     }
+    // P8c: Workflow Studio (an iframe whose inline style asks for 600px): the frame never cuts it (600px + its 1px
+    // border top and bottom)
+    .pbsf-embed--frame { min-height: 602px; }
+    .pbsf-embed--frame > iframe { display: block; }
+    // P8c: the Workforce set-up studio is a guided-studio shell inside the Settings shell. The Settings root's shell
+    // modifiers (pbgs--index / --notop / --wide: guided_studio.scss) are DESCENDANT rules and reach the inner shell;
+    // give back the shell's BASE values and use its own narrow-window arrangement (its <=1179px values, the side
+    // card under the step) at every width from 760px. Below 760px the inner shell's own phone rules apply (these
+    // grid/rail rules stop there so they never beat them). No colour, no state (.is-cur / .is-done / .is-warn).
+    .pbsf-embed--studio > .pbim.pbgs.pbws { height: 100%; }
+    .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step { padding: 9px 10px; }
+    .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step-t { flex: 0 1 auto; }
+    // the crumb's bold title is left out inside Settings (the step's title names it): no separator before the company
+    .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-crumb-co::before { content: none; }
+    @media (min-width: 760px) {
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work { grid-template-columns: 210px minmax(0, 1fr); }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps { top: 72px; max-height: none;
+            overflow: visible; margin: 0; padding: 0; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step { align-items: flex-start; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step small { white-space: normal;
+            overflow: visible; text-overflow: clip; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-side { position: static; top: 72px; max-height: none;
+            overflow: visible; grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    }
 }
 // SETTINGSFLOW P8b — what the Settings shell's base rule takes from a screen shown inside it, given back.
 // The shell (pb_guided_studio, left untouched) says `.pbim.pbgs button, input, select { font: inherit; color:
@@ -348,22 +372,26 @@ $pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
 #{$pbsf-in}.pbds button.pbds-chip-f.is-on { color: #fff; }
 #{$pbsf-in}.pbds button.pbds-chip-f.is-zero, #{$pbsf-in}.pbds button.pbds-kebab { color: #64748B; }
 @media (min-width: 1040px) {
+    // P8c: every shell class is a CHILD of the Settings root (`> .pbgs-work > .pbgs-steps`): the shell template
+    // nests them so on every Settings page (same elements as before); a shell shown INSIDE a step (the Workforce
+    // set-up studio) no longer matches
     .pbim.pbgs.pbsf.pbsf--builder {
-        .pbgs-work { grid-template-columns: 56px minmax(0, 1fr); }
-        &.pbsf--pinned .pbgs-work { grid-template-columns: 240px minmax(0, 1fr); }
-        .pbgs-side { display: none; }
+        > .pbgs-work { grid-template-columns: 56px minmax(0, 1fr); }
+        &.pbsf--pinned > .pbgs-work { grid-template-columns: 240px minmax(0, 1fr); }
+        > .pbgs-work > .pbgs-side { display: none; }
         .pbsf-pinrow { display: flex; justify-content: flex-end; margin-bottom: 4px; }
-        &:not(.pbsf--pinned) .pbgs-steps {
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps {
             z-index: 30; width: 56px; border-radius: 14px; transition: width .18s, box-shadow .18s, background .18s;
             margin: 0; padding: 2px 4px 12px;
         }
-        &:not(.pbsf--pinned) .pbgs-steps:hover, &:not(.pbsf--pinned) .pbgs-steps:focus-within {
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:hover, &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:focus-within {
             width: 260px; background: var(--pbgs-card); box-shadow: 0 12px 32px rgba(30, 27, 46, .16); padding: 8px;
         }
-        &:not(.pbsf--pinned) .pbgs-steps:hover .pbgs-rail-top, &:not(.pbsf--pinned) .pbgs-steps:focus-within .pbgs-rail-top {
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:hover > .pbgs-rail-top,
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:focus-within > .pbgs-rail-top {
             background: var(--pbgs-card);
         }
-        &:not(.pbsf--pinned) .pbgs-steps:not(:hover):not(:focus-within) {
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:not(:hover):not(:focus-within) {
             scrollbar-width: none;
             .pbgs-step-t, h3, .pbsf-find, .pbgs-fold, .pbsf-nohit, .pbsf-modes, .pbsf-pin > span { display: none; }
             .pbgs-step { justify-content: center; padding: 7px 0; }
@@ -374,14 +402,14 @@ $pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
 }
 @media (max-width: 1039px) {
     .pbim.pbgs.pbsf.pbsf--builder {
-        .pbgs-work { grid-template-columns: minmax(0, 1fr); }
-        .pbgs-side { display: none; }
-        .pbgs-steps { display: flex; position: static; flex-direction: row; overflow-x: auto; overflow-y: visible;
+        > .pbgs-work { grid-template-columns: minmax(0, 1fr); }
+        > .pbgs-work > .pbgs-side { display: none; }
+        > .pbgs-work > .pbgs-steps { display: flex; position: static; flex-direction: row; overflow-x: auto; overflow-y: visible;
                       max-height: none; margin: 0; padding: 3px; }
-        .pbgs-steps h3, .pbgs-step-t small { display: none; }
-        .pbgs-step { width: auto; white-space: nowrap; flex-shrink: 0; align-items: center; }
-        .pbgs-rail-top { position: sticky; left: 0; z-index: 1; flex: 0 0 auto; width: unquote("min(220px, 60vw)");
+        > .pbgs-work > .pbgs-steps h3, > .pbgs-work > .pbgs-steps .pbgs-step-t small { display: none; }
+        > .pbgs-work > .pbgs-steps .pbgs-step { width: auto; white-space: nowrap; flex-shrink: 0; align-items: center; }
+        > .pbgs-work > .pbgs-steps .pbgs-rail-top { position: sticky; left: 0; z-index: 1; flex: 0 0 auto; width: unquote("min(220px, 60vw)");
                          padding: 0 6px 0 0; background: var(--pbgs-canvas); }
-        .pbgs-fold { width: auto; flex-shrink: 0; white-space: nowrap; padding: 6px 10px; }
+        > .pbgs-work > .pbgs-steps .pbgs-fold { width: auto; flex-shrink: 0; white-space: nowrap; padding: 6px 10px; }
     }
 }

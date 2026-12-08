@@ -20,7 +20,7 @@
  * the Undo path and the `api` handed to the steps (same names, same
  * signatures); `state.step` mirrors the shell's step in the same tick.
  */
-import { Component, onWillStart, useEffect, useExternalListener, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, useEffect, useExternalListener, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -39,6 +39,9 @@ import { PreviewPanel } from "./preview_panel";
 
 export const ACTION_XMLID = "pb_workforce_setup.action_setup_studio";
 const STEP_KEYS = ["shifts", "weeks", "people", "rules", "holidays", "clocks", "live"];
+// SETTINGSFLOW P8c: inside a Settings step the studio never reads or writes the address; the step the person
+// left is kept here instead, so the studio's own doors (and Back) come back to it
+const SETTINGS_STEP_KEY = "pbws.settings.step";
 // The old "Set up Workforce" screen's sections, for a door that still names
 // one (the old action tag and the Settings redirects open this studio, P5a).
 export const SECTION_STEP = {
@@ -180,10 +183,28 @@ export class SetupStudio extends Component {
             scroll: "smooth",
             arrowsMove: true,
             onLeaveStep: () => this.runGuards(),
-            onSelect: (key) => { this.state.step = key; },
+            onSelect: (key) => { this.state.step = key; this.keepSettingsStep(key); },
             primary: () => this.primary(),
             inactive: () => this.keysOff(),
         });
+        if (this.props.inSettings) {
+            // SETTINGSFLOW P8c, inside a Settings step: a move of the Settings page (another step, First time /
+            // Later on, the helper) runs this studio's step guards first, as its own moves do
+            if (this.env.pbSettingsGuard) {
+                const off = this.env.pbSettingsGuard(() => this.runGuards());
+                onWillUnmount(off);
+            }
+            // the Workforce menu's grouped tabs run it before switching tab (ceilings.js, workspace.js)
+            if (this.env.pbWorkforce) {
+                const guard = () => this.runGuards();
+                this.env.pbWorkforce.guard = guard;
+                onWillUnmount(() => {
+                    if (this.env.pbWorkforce?.guard === guard) {
+                        this.env.pbWorkforce.guard = null;
+                    }
+                });
+            }
+        }
         // Record the step in the action's state now, not only on a change:
         // the action service writes the URL from that state once mounted, and
         // without it a reload on `?step=weeks` loses the parameter (WS4).
@@ -214,6 +235,19 @@ export class SetupStudio extends Component {
 
     // ------------------------------------------------------------ the URL
     initialStep() {
+        if (this.props.inSettings) {
+            // inside a Settings step: never the address, never an action's context (SETTINGSFLOW P8c)
+            if (STEP_KEYS.includes(this.props.startStep)) {
+                return this.props.startStep;
+            }
+            let kept = "";
+            try {
+                kept = window.sessionStorage.getItem(SETTINGS_STEP_KEY) || "";
+            } catch {
+                // private mode
+            }
+            return STEP_KEYS.includes(kept) ? kept : null;
+        }
         const keys = STEP_KEYS;
         const ctx = this.props.action?.context || {};
         const cur = router.current || {};
@@ -228,6 +262,19 @@ export class SetupStudio extends Component {
             }
         }
         return null;
+    }
+
+    /** SETTINGSFLOW P8c: inside a Settings step (Set up Workforce, not Attendance connectors, which always opens
+     *  on its own step) the step the person is on is remembered for this browser tab. */
+    keepSettingsStep(key) {
+        if (!this.props.inSettings || this.props.startStep) {
+            return;
+        }
+        try {
+            window.sessionStorage.setItem(SETTINGS_STEP_KEY, key);
+        } catch {
+            // private mode
+        }
     }
 
     /** No step asked for: open on the first step that is not done yet, or on
