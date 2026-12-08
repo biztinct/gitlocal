@@ -695,3 +695,16 @@
 @keyframes pbnh-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes pbnh-pop { from { transform: scale(.3); } to { transform: scale(1); } }
 @keyframes pbnh-slide { from { transform: translateX(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+// SETTINGSFLOW tidy 2 (2026-12-09): this screen's own grey text reads at 4.5:1 or more (ledger SF94).
+// Measured before: section labels (`.pbnh-lab`), "optional" (`.pbnh-f i`) and "Not set" 2.64, the segmented
+// buttons 2.32, the selected way's line and the launch card's line 4.02, the pay scheme's small line 4.11,
+// grey chips 4.18, the question's lead 4.41. Both grey tokens move to the shell's quiet grey (`--pbgs-quiet`:
+// the kit's muted grey mixed 15% toward the ink, 4.88+ on every tint these words sit on). Colour only, no
+// markup (SF-R9). Built from the kit tokens, not from `--pbnh-muted`, so the declarations do not refer to
+// themselves. The Pay Builder block sets its own copies of these tokens and is not changed here.
+.pbim.pbnh {
+    --pbnh-quiet: color-mix(in srgb, var(--pbim-muted, #64748B) 85%, var(--pbim-text, #1E1B2E));
+    --pbnh-muted: var(--pbnh-quiet);
+    --pbnh-faint: var(--pbnh-quiet);
+}

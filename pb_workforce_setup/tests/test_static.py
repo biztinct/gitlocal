@@ -95,3 +95,34 @@ class TestSetupStatic(TransactionCase):
         js = _code(_src(HERE, 'static', 'src', 'js', 'setup_studio.js'))
         self.assertIn('registry.category("actions").add("pb_workforce_setup_studio"', js)
         self.assertNotIn('add("pb_workforce_setup",', js)
+
+
+    def test_tidy2_grey_text_reads_at_4_5(self):
+        """SETTINGSFLOW tidy 2 (ledger SF94): this screen's grey text tokens are the quiet grey, >= 4.5:1 on every
+        light background the words sit on (white, soft, canvas, line2, primary-soft, teal-soft, amber-soft, the rest
+        day grey), worked out from the tokens the way the browser mixes them. Colour only: the template is untouched."""
+        sheet = _src(HERE, 'static', 'src', 'scss', 'setup_studio.scss')
+        block = _code(sheet[sheet.index('// SETTINGSFLOW tidy 2 (2026-12-09)'):])
+        self.assertIn('--pbws-quiet: color-mix(in srgb, var(--pbim-muted, #64748B) 85%, var(--pbim-text, #1B1733));', block)
+        self.assertIn('--pbws-muted: var(--pbws-quiet);', block)
+        self.assertIn('--pbws-faint: var(--pbws-quiet);', block)
+        # only custom properties in the block: no rule that could move anything
+        body = block[block.index('{') + 1:block.rindex('}')]
+        for line in filter(None, (x.strip() for x in body.split(';'))):
+            self.assertTrue(line.startswith('--pbws-'), line)
+
+        def rgb(h):
+            return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+        def lum(c):
+            c = [x / 255 for x in c]
+            c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+        def ratio(a, b):
+            a, b = lum(a), lum(b)
+            return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+        quiet = [round(.85 * m + .15 * i) for m, i in zip(rgb('#64748B'), rgb('#1B1733'))]
+        for bg in ('#FFFFFF', '#FAFAFD', '#F4F5FB', '#F5F6FA', '#F6F7FB', '#EEF0F6', '#EDEAF8', '#E0F2F2', '#FDF1DD'):
+            self.assertGreaterEqual(ratio(quiet, rgb(bg)), 4.5, bg)

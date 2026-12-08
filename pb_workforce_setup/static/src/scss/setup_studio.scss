@@ -868,3 +868,15 @@
 @keyframes pbws-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes pbws-pop { from { transform: scale(.3); } to { transform: scale(1); } }
 @keyframes pbws-glow { 0% { box-shadow: 0 0 0 3px var(--pbim-primary-light, #CBC2EE); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+// SETTINGSFLOW tidy 2 (2026-12-09): this screen's own grey text reads at 4.5:1 or more (ledger SF94).
+// Measured before: `.pbws-faint` / "Not set" / the preview's foot line 2.64, table heads 2.54, day initials and
+// rest days 2.47, small chips and the segmented buttons 4.18, the question's lead 4.41, the launch card's lines
+// 4.02. Both grey tokens move to the shell's quiet grey (`--pbgs-quiet`: the kit's muted grey mixed 15% toward
+// the ink, 4.88+ on every tint these words sit on). Colour only, no markup (SF-R9). Built from the kit tokens,
+// not from `--pbws-muted`, so the two declarations below do not refer to themselves.
+.pbim.pbws {
+    --pbws-quiet: color-mix(in srgb, var(--pbim-muted, #64748B) 85%, var(--pbim-text, #1B1733));
+    --pbws-muted: var(--pbws-quiet);
+    --pbws-faint: var(--pbws-quiet);
+}
