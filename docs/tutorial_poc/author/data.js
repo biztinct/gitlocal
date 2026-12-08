@@ -10836,6 +10836,13 @@ const SCREEN_CTX = {
                   "Bạn chọn Chưa sẵn sàng tính lương rồi xem cảnh báo trên dòng nhân viên. Cảnh báo có thể cho biết đang thiếu số tài khoản ngân hàng hoặc hợp đồng chưa ở trạng thái đang hiệu lực."),
     chips: ["addperson", "payrollready", "whopays", "whosees", "whatnext"],
   },
+  newhire: {
+    name: B("Add employee", "Thêm nhân viên"),
+    open: "pb_new_hire.action_new_hire_studio",
+    blurb: B("Prepare a new employee’s details, from their first day to their contract and pay.", "Bạn chuẩn bị hồ sơ nhân viên mới, từ ngày đầu tiên đi làm đến hợp đồng và tiền lương."),
+    next: B("Start with the name and first day. You can enter a work email later if the person does not have one yet.", "Trước tiên, bạn nhập họ tên và ngày đầu tiên đi làm. Nếu người mới chưa có email công việc, bạn có thể bổ sung sau."),
+    chips: ["addperson"],
+  },
   contracts: {
     name: B("Contract", "Hợp đồng"),
     /* LEARN REFRESH step 1. Contracts is a door INSIDE People › Employees now

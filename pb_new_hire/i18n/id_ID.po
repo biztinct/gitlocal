@@ -5085,8 +5085,8 @@ msgstr "Pakai jumlah dari skala"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Used to send the welcome link before day one."
-msgstr "Dipakai untuk mengirim tautan sambutan sebelum hari pertama."
+msgid "Enter a personal email to receive the welcome link, or a phone number to keep on the employee record."
+msgstr "Masukkan email pribadi untuk menerima tautan sambutan, atau nomor telepon untuk disimpan dalam data karyawan."
 
 #. module: pb_new_hire
 #. odoo-javascript

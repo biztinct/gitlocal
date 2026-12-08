@@ -193,6 +193,7 @@ SCREEN_ACTION_TAGS = {
     # tags below cover the standalone door each one also has. Access &
     # delegation and the Generate a filing flow open full-page, so their tag
     # is how the helper knows they are on screen.
+    'newhire': 'pb_new_hire_studio',
     'paybands': 'pb_pay',
     'decisionroom': 'pb_decision_room',
     'hiring': 'pb_hiring_board',

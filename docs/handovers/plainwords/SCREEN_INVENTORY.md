@@ -1,6 +1,6 @@
 # Screen inventory
 
-Starting inventory from the product source. The Guide recognises 81 screens. 26 have field cards (278 cards in total).
+Starting inventory from the product source. The Guide recognises 82 screens. 27 have field cards (285 cards in total).
 
 The same screen can have several ways in. Rows should not be added together as a count of distinct screens.
 The approximate count covers controls and headings written directly in a template. Repeated and data-driven labels need a browser check.
@@ -23,6 +23,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | A day in Workforce | pb_today | wftoday | 10 board, attendance count and rating cards · person panel and map controls awaiting help | — |
 | A role's board | — | hiringrole | No manifest | — |
 | Access and delegation | — | access | No manifest | — |
+| Add employee | pb_new_hire | newhire | 7 cards on Who is joining · later steps awaiting help | — |
 | Add your own fields | — | formbuilder | No manifest | — |
 | Adjust › Proration | — | proration | No manifest | — |
 | Adjust › Retro | — | retro | No manifest | — |
@@ -232,7 +233,7 @@ Inline tabs, panels without a dialog role or a recognisable class, and employee 
 | Screen | Module | Guide screen | Field help | Approx. labels |
 |---|---|---|---|---:|
 | Access & delegation | biz_access | access | No manifest | 195 |
-| Add employee | pb_new_hire | — | Unverified | 8 |
+| Add employee | pb_new_hire | newhire | 7 cards on Who is joining · later steps awaiting help | 8 |
 | Add Employee | pb_people_advanced | — | Unverified | 54 |
 | Add Rule | pb_structures | — | Unverified | 20 |
 | Agency staff | pb_agency_staff | — | Unverified | 50 |

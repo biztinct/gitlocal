@@ -5085,8 +5085,8 @@ msgstr "Dùng mức theo thang lương"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Used to send the welcome link before day one."
-msgstr "Dùng để gửi đường dẫn chào mừng trước ngày đầu tiên."
+msgid "Enter a personal email to receive the welcome link, or a phone number to keep on the employee record."
+msgstr "Nhập email cá nhân để nhận liên kết chào mừng, hoặc số điện thoại để lưu vào hồ sơ nhân viên."
 
 #. module: pb_new_hire
 #. odoo-javascript

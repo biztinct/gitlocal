@@ -22346,6 +22346,39 @@
       ]
     },
     {
+      "action_tags": "pb_new_hire_studio",
+      "blurb": {
+        "en": "Prepare a new employee’s details, from their first day to their contract and pay.",
+        "vi": "Bạn chuẩn bị hồ sơ nhân viên mới, từ ngày đầu tiên đi làm đến hợp đồng và tiền lương."
+      },
+      "hub": null,
+      "key": "newhire",
+      "live_fallback": "",
+      "models": [],
+      "name": {
+        "en": "Add employee",
+        "vi": "Thêm nhân viên"
+      },
+      "navs": [],
+      "next_step": {
+        "en": "Start with the name and first day. You can enter a work email later if the person does not have one yet.",
+        "vi": "Trước tiên, bạn nhập họ tên và ngày đầu tiên đi làm. Nếu người mới chưa có email công việc, bạn có thể bổ sung sau."
+      },
+      "open": "pb_new_hire.action_new_hire_studio",
+      "places": [],
+      "sequence": 200,
+      "sidebar_key": "",
+      "suggest": [
+        {
+          "key": "addperson",
+          "label": {
+            "en": "How do I add a new employee?",
+            "vi": "Tôi thêm một nhân viên mới thế nào?"
+          }
+        }
+      ]
+    },
+    {
       "action_tags": "pb_contracts,pb_contract_detail",
       "blurb": {
         "en": "Find a contract on the board, then open it to read the agreed dates, pay items and recorded changes.",
@@ -22370,7 +22403,7 @@
       "places": [
         "detail:contract"
       ],
-      "sequence": 200,
+      "sequence": 210,
       "sidebar_key": "pb_sidebar.item_contracts",
       "suggest": [
         {
@@ -22426,7 +22459,7 @@
       "places": [
         "pb_people_hub:orgchart"
       ],
-      "sequence": 210,
+      "sequence": 220,
       "sidebar_key": "",
       "suggest": [
         {
@@ -22475,7 +22508,7 @@
       "places": [
         "pb_insights_hub:pulse"
       ],
-      "sequence": 220,
+      "sequence": 230,
       "sidebar_key": "pb_sidebar.item_analytics",
       "suggest": [
         {
@@ -22533,7 +22566,7 @@
       "places": [
         "pb_insights_hub:explorer"
       ],
-      "sequence": 230,
+      "sequence": 240,
       "sidebar_key": "pb_sidebar.item_explorer",
       "suggest": [
         {
@@ -22582,7 +22615,7 @@
       "places": [
         "pb_insights_hub:workforce"
       ],
-      "sequence": 240,
+      "sequence": 250,
       "sidebar_key": "pb_sidebar.item_workforce_insights",
       "suggest": [
         {
@@ -22632,7 +22665,7 @@
         "pb_insights_hub:payroll",
         "pb_insights_hub:budget"
       ],
-      "sequence": 250,
+      "sequence": 260,
       "sidebar_key": "",
       "suggest": [
         {
@@ -22681,7 +22714,7 @@
       "places": [
         "pb_compliance_hub:filings"
       ],
-      "sequence": 260,
+      "sequence": 270,
       "sidebar_key": "pb_sidebar.item_govt_reports",
       "suggest": [
         {
@@ -22730,7 +22763,7 @@
       },
       "open": "pb_blueprint.action_pb_blueprint",
       "places": [],
-      "sequence": 270,
+      "sequence": 280,
       "sidebar_key": "",
       "suggest": [
         {
@@ -22784,7 +22817,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 280,
+      "sequence": 290,
       "sidebar_key": "",
       "suggest": [
         {
@@ -22835,7 +22868,7 @@
         "pb_mapping_studio:scheme",
         "pb_mapping_studio:cycle"
       ],
-      "sequence": 290,
+      "sequence": 300,
       "sidebar_key": "",
       "suggest": [
         {
@@ -22889,7 +22922,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 300,
+      "sequence": 310,
       "sidebar_key": "",
       "suggest": [
         {
@@ -22931,7 +22964,7 @@
       "places": [
         "pb_mapping_studio:treatment"
       ],
-      "sequence": 310,
+      "sequence": 320,
       "sidebar_key": "",
       "suggest": [
         {
@@ -22980,7 +23013,7 @@
       },
       "open": "pb_approval_config.action_pb_approval_matrix",
       "places": [],
-      "sequence": 320,
+      "sequence": 330,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23034,7 +23067,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 330,
+      "sequence": 340,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23078,7 +23111,7 @@
       "places": [
         "pb_people_hub:records"
       ],
-      "sequence": 340,
+      "sequence": 350,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23127,7 +23160,7 @@
       },
       "open": "pb_group.action_pb_group",
       "places": [],
-      "sequence": 350,
+      "sequence": 360,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23180,7 +23213,7 @@
         "pb_pay:bands",
         "pb_pay:fairness"
       ],
-      "sequence": 360,
+      "sequence": 370,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23232,7 +23265,7 @@
         "pb_pay:review",
         "pb_pay:changes"
       ],
-      "sequence": 370,
+      "sequence": 380,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23281,7 +23314,7 @@
       "places": [
         "pb_people_hub:plan"
       ],
-      "sequence": 380,
+      "sequence": 390,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23335,7 +23368,7 @@
         "pb_talent_hub:praise",
         "pb_talent_hub:goals"
       ],
-      "sequence": 390,
+      "sequence": 400,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23377,7 +23410,7 @@
       "places": [
         "pb_hiring_hub:overview/role"
       ],
-      "sequence": 400,
+      "sequence": 410,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23433,7 +23466,7 @@
       "places": [
         "pb_hiring_hub:overview"
       ],
-      "sequence": 410,
+      "sequence": 420,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23487,7 +23520,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 420,
+      "sequence": 430,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23534,7 +23567,7 @@
       },
       "open": "pb_hiring.action_pb_hiring_setup",
       "places": [],
-      "sequence": 430,
+      "sequence": 440,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23576,7 +23609,7 @@
       "places": [
         "pb_insights_hub:hiring"
       ],
-      "sequence": 440,
+      "sequence": 450,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23619,7 +23652,7 @@
         "pb_people_hub:joining",
         "pb_hiring_hub:joining"
       ],
-      "sequence": 450,
+      "sequence": 460,
       "sidebar_key": "",
       "suggest": []
     },
@@ -23646,7 +23679,7 @@
       "places": [
         "pb_people_hub:newjoiners"
       ],
-      "sequence": 460,
+      "sequence": 470,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23695,7 +23728,7 @@
       "places": [
         "pb_people_hub:probation"
       ],
-      "sequence": 470,
+      "sequence": 480,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23744,7 +23777,7 @@
       "places": [
         "pb_talent_hub:pip"
       ],
-      "sequence": 480,
+      "sequence": 490,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23786,7 +23819,7 @@
       "places": [
         "pb_people_hub:contracts"
       ],
-      "sequence": 490,
+      "sequence": 500,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23835,7 +23868,7 @@
       "places": [
         "pb_people_hub:exits"
       ],
-      "sequence": 500,
+      "sequence": 510,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23884,7 +23917,7 @@
       "places": [
         "pb_workforce:today"
       ],
-      "sequence": 510,
+      "sequence": 520,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23933,7 +23966,7 @@
       "places": [
         "pb_workforce:time"
       ],
-      "sequence": 520,
+      "sequence": 530,
       "sidebar_key": "",
       "suggest": [
         {
@@ -23975,7 +24008,7 @@
       "places": [
         "pb_workforce:time/clocks"
       ],
-      "sequence": 530,
+      "sequence": 540,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24010,7 +24043,7 @@
       "places": [
         "pb_workforce:timeoff"
       ],
-      "sequence": 540,
+      "sequence": 550,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24052,7 +24085,7 @@
       "places": [
         "pb_workforce:overtime"
       ],
-      "sequence": 550,
+      "sequence": 560,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24094,7 +24127,7 @@
       "places": [
         "pb_workforce:close"
       ],
-      "sequence": 560,
+      "sequence": 570,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24134,7 +24167,7 @@
       },
       "open": "pb_form_studio.action_pb_form_library",
       "places": [],
-      "sequence": 570,
+      "sequence": 580,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24169,7 +24202,7 @@
       "places": [
         "pb_insights_hub:report_builder"
       ],
-      "sequence": 580,
+      "sequence": 590,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24209,7 +24242,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 590,
+      "sequence": 600,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24249,7 +24282,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 600,
+      "sequence": 610,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24289,7 +24322,7 @@
       },
       "open": "pb_doc_studio.action_pb_doc_studio",
       "places": [],
-      "sequence": 610,
+      "sequence": 620,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24329,7 +24362,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 620,
+      "sequence": 630,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24369,7 +24402,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 630,
+      "sequence": 640,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24409,7 +24442,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 640,
+      "sequence": 650,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24449,7 +24482,7 @@
       },
       "open": "biz_access.action_pb_access_board",
       "places": [],
-      "sequence": 650,
+      "sequence": 660,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24489,7 +24522,7 @@
       },
       "open": "pb_govt_reports.action_pb_filing_flow",
       "places": [],
-      "sequence": 660,
+      "sequence": 670,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24533,7 +24566,7 @@
         "pb_compliance_hub:young",
         "pb_compliance_hub:audit"
       ],
-      "sequence": 670,
+      "sequence": 680,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24655,7 +24688,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 680,
+      "sequence": 690,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24838,7 +24871,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 690,
+      "sequence": 700,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25041,7 +25074,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 700,
+      "sequence": 710,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25170,7 +25203,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 710,
+      "sequence": 720,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25336,7 +25369,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 720,
+      "sequence": 730,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25418,7 +25451,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 730,
+      "sequence": 740,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25577,7 +25610,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 740,
+      "sequence": 750,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25679,7 +25712,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 750,
+      "sequence": 760,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25771,7 +25804,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 760,
+      "sequence": 770,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25950,7 +25983,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 770,
+      "sequence": 780,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26042,7 +26075,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 780,
+      "sequence": 790,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26278,7 +26311,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 790,
+      "sequence": 800,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26325,7 +26358,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 800,
+      "sequence": 810,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26484,7 +26517,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 810,
+      "sequence": 820,
       "sidebar_key": "",
       "suggest": [
         {
@@ -45362,5 +45395,5 @@
       }
     }
   ],
-  "version": "c318018aad6f"
+  "version": "f936b0350315"
 }

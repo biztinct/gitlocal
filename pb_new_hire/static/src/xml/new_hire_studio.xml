@@ -195,7 +195,7 @@
           <span>Personal email or phone <i>optional</i></span>
           <input id="pbnh-f-personal" type="text" autocomplete="off" placeholder="Email or phone number" t-att-value="d.personal"
                  t-on-input="(ev) => this.onText('personal', ev)"/>
-          <span class="pbnh-why" style="color:var(--pbnh-muted);font-weight:500">Used to send the welcome link before day one.</span>
+          <span class="pbnh-why" style="color:var(--pbnh-muted);font-weight:500">Enter a personal email to receive the welcome link, or a phone number to keep on the employee record.</span>
         </label>
       </div>
     </div>

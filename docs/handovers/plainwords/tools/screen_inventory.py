@@ -173,6 +173,8 @@ def render():
                       "|---|---|---|---|---:|"])
         for _, name, module, key, count in sorted(groups[group], key=lambda row: (row[1].casefold(), row[2])):
             help_status = f"{cards[key][1]} cards" if key in cards else "No manifest" if key else "Unverified"
+            if key == "newhire" and key in cards:
+                help_status = f"{cards[key][1]} cards on Who is joining · later steps awaiting help"
             if key == "results" and key in cards:
                 help_status = f"{cards[key][1]} cards in the grid and run picker"
             if key == "govreports" and group == "Client action" and name == "Government Reports":

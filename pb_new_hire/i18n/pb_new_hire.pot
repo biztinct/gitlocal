@@ -5059,7 +5059,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Used to send the welcome link before day one."
+msgid "Enter a personal email to receive the welcome link, or a phone number to keep on the employee record."
 msgstr ""
 
 #. module: pb_new_hire

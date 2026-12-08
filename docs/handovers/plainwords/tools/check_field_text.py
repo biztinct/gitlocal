@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
 
 MODULES = ('pb_approval_config', 'pb_clock', 'pb_contracts', 'pb_dashboard', 'pb_formula_studio',
-           'pb_govt_reports', 'pb_import', 'pb_pay', 'pb_payslip_review',
+           'pb_govt_reports', 'pb_import', 'pb_new_hire', 'pb_pay', 'pb_payslip_review',
            'pb_records', 'pb_statutory', 'pb_time_hub', 'pb_people', 'pb_payrun_wizard', 'pb_payruns', 'pb_joining', 'pb_payrun_results', 'pb_timeoff', 'pb_hr_workforce', 'pb_mission', 'pb_today')
 REQUIRED = ('plain', 'example', 'note')
 OPTIONAL = ('example_short',)
