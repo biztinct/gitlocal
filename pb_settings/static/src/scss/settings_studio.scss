@@ -333,6 +333,37 @@
             overflow: visible; text-overflow: clip; }
         .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-side { position: static; top: 72px; max-height: none;
             overflow: visible; grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+        // the shift rows' own narrow-centre arrangement (setup_studio.scss, its <=1040px rules: name and summary on
+        // one line, the bar under them): inside Settings the middle is 250-840px wide at any window width, and the
+        // wide arrangement needs ~520px (it scrolled 50px sideways at 1280 with the Workforce dock open)
+        // (the list's own seven-column template only lines the rows up with the axis, which is hidden here; its fixed
+        // 200px name column would keep the list 22px too wide for a 250px middle)
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shifts { grid-template-columns: minmax(0, 1fr); }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px;
+            padding: 13px 18px; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-nm { grid-column: 1; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-shift-r { grid-column: 2; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-track { grid-column: 1 / -1; grid-row: 2; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-edit,
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-err--row { grid-column: 1 / -1; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-axis-wrap { display: none; }
+        // and its phone arrangement (its <=600px rules: name, then summary and Edit, then the bar) when the list itself
+        // is narrow - the Workforce menu's dock open at 1040-1279px leaves the middle 250-450px wide. Measured on the
+        // list (a container query, as the studio's own day cards do), not on the window
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shifts { container-type: inline-size; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift-r { flex-wrap: wrap; }
+        @container (max-width: 400px) {
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift { grid-template-columns: minmax(0, 1fr); }
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-nm,
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-shift-r,
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-track { grid-column: 1; grid-row: auto; }
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift-r { justify-content: space-between; }
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift .pbws-sum { text-align: left; }
+        }
+        // "Check and go live": the publish card's text keeps its 240px unless the middle is narrower, and its one
+        // large button may take two lines there (it was 40px too wide for a 250px middle)
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-launch-t { min-width: unquote("min(240px, 100%)"); }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-launch .pbws-btn--lg { white-space: normal; }
     }
 }
 // SETTINGSFLOW P8b — what the Settings shell's base rule takes from a screen shown inside it, given back.
