@@ -151,6 +151,14 @@ export class SharedCalendar extends Component {
     async newEvent() { await this.actions.doAction(await this.orm.call("pb.shared.calendar", "new_event", []), { onClose: () => this.load() }); }
     async payrollDates() { await this.actions.doAction(await this.orm.call("pb.shared.calendar", "payroll_dates_action", []), { onClose: () => this.load() }); }
     get providers() { return ["google", "microsoft"].map(key => ({ key, label: key === "google" ? "Google Calendar" : "Microsoft 365", status: this.state.caps.connections?.[key + "_calendar"] || "missing_credentials" })); }
+    /** The sign-in words of one provider, in the reader's language (SETTINGSFLOW tidy). */
+    signInWords(p) {
+        return p.key === "google"
+            ? { button: _t("Sign in with Google"), title: _t("Connect your Google account"),
+                go: _t("Continue to Google"), region: _t("Sign in to %s", p.label) }
+            : { button: _t("Sign in with Microsoft"), title: _t("Connect your Microsoft account"),
+                go: _t("Continue to Microsoft"), region: _t("Sign in to %s", p.label) };
+    }
     providerStatus(p) { return { sync_active: _t("Connected"), sync_stopped: _t("Not syncing"), sync_paused: _t("Paused by administrator"), missing_credentials: _t("Administrator setup required") }[p.status] || p.status; }
     async providerChange(p, op) {
         try {
@@ -325,6 +333,15 @@ class CalendarAdmin extends Component {
         finally { this.state.loading = false; }
     }
     label(p) { return p.key === "google" ? _t("Google Calendar") : _t("Microsoft 365"); }
+    /** The changing words of one provider's form, in the reader's language (SETTINGSFLOW tidy). */
+    adminWords(p) {
+        return {
+            status: p.configured ? (p.paused ? _t("Synchronisation paused") : _t("Ready for people to connect"))
+                : _t("Application setup required"),
+            secret: p.secret_saved ? _t("Saved securely · leave blank to keep") : _t("Enter the application client secret"),
+            save: p.busy ? _t("Saving…") : _t("Save settings"),
+        };
+    }
     reset(p) { Object.assign(p, this.draft(p.original)); }
     async save(p) {
         if (p.busy) return;

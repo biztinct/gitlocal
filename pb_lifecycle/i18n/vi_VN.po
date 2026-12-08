@@ -1477,7 +1477,7 @@ msgstr "Lịch làm việc của công ty không có ngày làm việc nào."
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_people.py:0
 msgid "Open Workflow Studio → My tasks to complete this step."
-msgstr "Mở Workflow Studio → Việc của tôi để hoàn thành bước này."
+msgstr "Mở Xưởng quy trình → Việc của tôi để hoàn thành bước này."
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -3292,7 +3292,7 @@ msgstr "Hãy tải lại bản nháp mới nhất trước khi ban hành."
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_studio.py:0
 msgid "Approval route for this custom Workflow Studio process."
-msgstr "Tuyến phê duyệt cho quy trình tùy chỉnh này trong Workflow Studio."
+msgstr "Tuyến phê duyệt cho quy trình tùy chỉnh này trong Xưởng quy trình."
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -3513,8 +3513,9 @@ msgstr "Màn hình cài đặt này không khả dụng."
 #. odoo-javascript
 #: code:addons/pb_lifecycle/models/workflow_studio.py:0
 #: code:addons/pb_lifecycle/static/src/js/workflow_studio.js:0
+#: model:ir.actions.client,name:pb_lifecycle.action_pb_workflow_studio
 msgid "Workflow Studio"
-msgstr "Workflow Studio"
+msgstr "Xưởng quy trình"
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -4118,7 +4119,7 @@ msgstr "đang ở chỗ %s"
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_models.py:0
 msgid "Use Workflow Studio to make this change."
-msgstr "Hãy dùng Workflow Studio để thực hiện thay đổi này."
+msgstr "Hãy dùng Xưởng quy trình để thực hiện thay đổi này."
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -4342,7 +4343,7 @@ msgstr "Việc trong quy trình do chính quy trình tạo ra."
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_models.py:0
 msgid "Manage this task in Workflow Studio so progress stays in sync."
-msgstr "Hãy quản lý việc này trong Workflow Studio để tiến độ luôn khớp."
+msgstr "Hãy quản lý việc này trong Xưởng quy trình để tiến độ luôn khớp."
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -4350,13 +4351,13 @@ msgstr "Hãy quản lý việc này trong Workflow Studio để tiến độ lu�
 msgid ""
 "Complete this step in Workflow Studio → My tasks so its required information is checked."
 msgstr ""
-"Hãy hoàn thành bước này trong Workflow Studio → Việc của tôi để thông tin bắt buộc được kiểm tra."
+"Hãy hoàn thành bước này trong Xưởng quy trình → Việc của tôi để thông tin bắt buộc được kiểm tra."
 
 #. module: pb_lifecycle
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_models.py:0
 msgid "Cancel or complete this task from Workflow Studio."
-msgstr "Hãy hủy hoặc hoàn thành việc này từ Workflow Studio."
+msgstr "Hãy hủy hoặc hoàn thành việc này từ Xưởng quy trình."
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -4388,7 +4389,7 @@ msgstr "“%s” đã không bắt đầu theo lịch"
 msgid ""
 "%(count)s records matched “%(name)s” at its scheduled start, more than the %(cap)s it may start at once, so it started none. Narrow its filters in Workflow Studio, or split it into smaller workflows."
 msgstr ""
-"Có %(count)s hồ sơ khớp với “%(name)s” vào giờ bắt đầu theo lịch, nhiều hơn mức %(cap)s có thể bắt đầu cùng lúc, nên không hồ sơ nào được bắt đầu. Hãy thu hẹp bộ lọc trong Workflow Studio, hoặc tách thành các quy trình nhỏ hơn."
+"Có %(count)s hồ sơ khớp với “%(name)s” vào giờ bắt đầu theo lịch, nhiều hơn mức %(cap)s có thể bắt đầu cùng lúc, nên không hồ sơ nào được bắt đầu. Hãy thu hẹp bộ lọc trong Xưởng quy trình, hoặc tách thành các quy trình nhỏ hơn."
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -7986,7 +7987,7 @@ msgstr "Đang lưu…"
 #. odoo-javascript
 #: code:addons/pb_lifecycle/static/workflow/app.js:0
 msgid "Open Workflow Studio inside Payobook to use this screen."
-msgstr "Hãy mở Workflow Studio trong Payobook để dùng màn hình này."
+msgstr "Hãy mở Xưởng quy trình trong Payobook để dùng màn hình này."
 
 #. module: pb_lifecycle
 #. odoo-javascript

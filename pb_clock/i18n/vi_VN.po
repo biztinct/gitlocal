@@ -3034,3 +3034,21 @@ msgstr "Chỉ có thể bật lại một máy tính đang tạm ngưng."
 #: code:addons/pb_clock/static/src/xml/clock_lens.xml:0
 msgid "Same number for two people"
 msgstr "Cùng một mã cho hai người"
+
+#. module: pb_clock
+#. odoo-javascript
+#: code:addons/pb_clock/static/src/js/connector_settings.js:0
+msgid "Attendance connectors"
+msgstr "Kết nối chấm công"
+
+#. module: pb_clock
+#. odoo-javascript
+#: code:addons/pb_clock/static/src/js/connector_settings.js:0
+msgid "Connect an office PC and follow its attendance uploads."
+msgstr "Kết nối một máy tính văn phòng và theo dõi các lần tải dữ liệu chấm công của máy đó."
+
+#. module: pb_clock
+#. odoo-javascript
+#: code:addons/pb_clock/static/src/js/connector_settings.js:0
+msgid "Guided Windows setup, secure IT invitations and connection health."
+msgstr "Hướng dẫn cài đặt trên Windows, lời mời an toàn cho bộ phận IT và tình trạng kết nối."

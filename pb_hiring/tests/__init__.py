@@ -32,3 +32,5 @@ from . import test_rfit_f1
 from . import test_rfit_f2
 from . import test_rfit_f3
 from . import test_rfit_f4
+# SETTINGSFLOW tidy: Settings step titles and Calendar connections in Vietnamese
+from . import test_tidy_vietnamese

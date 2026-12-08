@@ -4834,6 +4834,7 @@ msgstr " buổi phỏng vấn"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
 msgid "Saving…"
 msgstr "Đang lưu…"
 
@@ -22783,3 +22784,455 @@ msgstr "Khi tất cả những người cần tuyển cho một vị trí đã v
 #: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
 msgid "← Calendar settings"
 msgstr "← Cài đặt Lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Calendar providers"
+msgstr "Nhà cung cấp lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Set up Google and Microsoft for your organisation. Each person signs in to their own account from Calendar → Connect."
+msgstr "Thiết lập Google và Microsoft cho tổ chức của bạn. Mỗi người tự đăng nhập tài khoản của mình tại Lịch → Kết nối."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Loading providers…"
+msgstr "Đang tải nhà cung cấp…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Retry"
+msgstr "Thử lại"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Application client ID"
+msgstr "Mã ứng dụng (client ID)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Enter the application client ID"
+msgstr "Nhập mã ứng dụng (client ID)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Application client secret"
+msgstr "Khóa bí mật của ứng dụng (client secret)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Application credentials come from your provider’s developer console. These are not a personal email address or password."
+msgstr "Thông tin ứng dụng lấy từ trang dành cho nhà phát triển của nhà cung cấp. Đây không phải email hay mật khẩu cá nhân."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Pause synchronisation for this provider"
+msgstr "Tạm dừng đồng bộ với nhà cung cấp này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Discard changes"
+msgstr "Bỏ thay đổi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Saving application settings does not connect anyone’s account. People choose their own account and approve calendar access when they sign in. Payroll deadlines stay inside Payobook."
+msgstr "Lưu cài đặt ứng dụng không kết nối tài khoản của ai cả. Mỗi người tự chọn tài khoản và cho phép truy cập lịch khi đăng nhập. Các hạn chót tính lương vẫn chỉ nằm trong Payobook."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Synchronisation paused"
+msgstr "Đã tạm dừng đồng bộ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Ready for people to connect"
+msgstr "Sẵn sàng để mọi người kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Application setup required"
+msgstr "Cần thiết lập ứng dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Saved securely · leave blank to keep"
+msgstr "Đã lưu an toàn · để trống để giữ nguyên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Enter the application client secret"
+msgstr "Nhập khóa bí mật của ứng dụng (client secret)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Save settings"
+msgstr "Lưu cài đặt"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Settings saved."
+msgstr "Đã lưu cài đặt."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Could not save. Please try again."
+msgstr "Không lưu được. Vui lòng thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Could not load calendar providers. Please try again."
+msgstr "Không tải được nhà cung cấp lịch. Vui lòng thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Calendars"
+msgstr "Lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Google and Microsoft application setup. Each person connects their own account."
+msgstr "Thiết lập ứng dụng Google và Microsoft. Mỗi người tự kết nối tài khoản của mình."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Configure Google and Microsoft OAuth. This does not grant access to payroll or private meetings."
+msgstr "Thiết lập đăng nhập Google và Microsoft (OAuth). Việc này không cấp quyền xem bảng lương hay các cuộc họp riêng tư."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Your calendar connections"
+msgstr "Kết nối lịch của bạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Connect your primary Google or Microsoft calendar. Only meetings you organise or are invited to appear here. Payroll deadlines stay inside Payobook."
+msgstr "Kết nối lịch chính trên Google hoặc Microsoft của bạn. Chỉ các cuộc họp do bạn tổ chức hoặc được mời mới hiện ở đây. Các hạn chót tính lương vẫn chỉ nằm trong Payobook."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Automatic sync is retrying. You can also use Sync now."
+msgstr "Đồng bộ tự động đang thử lại. Bạn cũng có thể bấm Đồng bộ ngay."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Change notifications active · hourly recovery check. Updates usually appear within two minutes."
+msgstr "Đang bật thông báo thay đổi · kiểm tra khôi phục mỗi giờ. Thay đổi thường hiện trong vòng hai phút."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Preparing automatic change notifications…"
+msgstr "Đang chuẩn bị thông báo thay đổi tự động…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Your primary calendar · two-way sync"
+msgstr "Lịch chính của bạn · đồng bộ hai chiều"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Last synced:"
+msgstr "Đồng bộ lần cuối:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "This provider is not ready yet. Contact your administrator to enable calendar sign-in."
+msgstr "Nhà cung cấp này chưa sẵn sàng. Hãy liên hệ quản trị viên để bật đăng nhập lịch."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Sign-in unavailable"
+msgstr "Chưa thể đăng nhập"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Sync now"
+msgstr "Đồng bộ ngay"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Pause"
+msgstr "Tạm dừng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Resume"
+msgstr "Tiếp tục"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Continue to sign in with your email or user ID and password on your provider’s secure page. Your password is never stored here."
+msgstr "Tiếp tục đăng nhập bằng email hoặc tên người dùng và mật khẩu trên trang bảo mật của nhà cung cấp. Mật khẩu của bạn không bao giờ được lưu ở đây."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "You choose the account and approve calendar access. Meeting changes sync both ways. Payroll deadlines stay inside Payobook."
+msgstr "Bạn chọn tài khoản và cho phép truy cập lịch. Thay đổi cuộc họp được đồng bộ hai chiều. Các hạn chót tính lương vẫn chỉ nằm trong Payobook."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Check connection"
+msgstr "Kiểm tra kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Remove connection"
+msgstr "Gỡ kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Google connection verified."
+msgstr "Đã xác minh kết nối Google."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Primary calendar:"
+msgstr "Lịch chính:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Your primary Google calendar is connected. Google did not return a calendar name."
+msgstr "Lịch Google chính của bạn đã được kết nối. Google không trả về tên lịch."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "You can keep using this connection. To start fresh, choose Remove connection first."
+msgstr "Bạn có thể tiếp tục dùng kết nối này. Muốn bắt đầu lại, hãy chọn Gỡ kết nối trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Google sign-in is needed. Choose Sign in with Google to restore access."
+msgstr "Cần đăng nhập Google. Hãy chọn Đăng nhập bằng Google để khôi phục quyền truy cập."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Ask your administrator to check the Google Calendar application settings."
+msgstr "Hãy nhờ quản trị viên kiểm tra cài đặt ứng dụng Google Calendar."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "We could not verify access to Google right now. Your saved connection has been kept. Try again, or remove the connection to start fresh."
+msgstr "Hiện chưa xác minh được quyền truy cập Google. Kết nối đã lưu của bạn vẫn được giữ. Hãy thử lại, hoặc gỡ kết nối để bắt đầu lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "One active synchronisation per person prevents meetings being copied between Google and Microsoft. Shared or secondary external calendars are not imported by this connector. Pause keeps your saved connection. Remove connection stops Google synchronisation and forgets your connection in Payobook; existing meetings remain. You can also revoke the app's permission in your Google account."
+msgstr "Mỗi người chỉ đồng bộ một lịch cùng lúc để cuộc họp không bị chép qua lại giữa Google và Microsoft. Kết nối này không nhập các lịch dùng chung hoặc lịch phụ bên ngoài. Tạm dừng vẫn giữ kết nối đã lưu. Gỡ kết nối sẽ dừng đồng bộ Google và xóa kết nối của bạn trong Payobook; các cuộc họp hiện có vẫn còn. Bạn cũng có thể thu hồi quyền của ứng dụng trong tài khoản Google của mình."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Sign in with Google"
+msgstr "Đăng nhập bằng Google"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Connect your Google account"
+msgstr "Kết nối tài khoản Google của bạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Continue to Google"
+msgstr "Tiếp tục sang Google"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Sign in to %s"
+msgstr "Đăng nhập vào %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Sign in with Microsoft"
+msgstr "Đăng nhập bằng Microsoft"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Connect your Microsoft account"
+msgstr "Kết nối tài khoản Microsoft của bạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Continue to Microsoft"
+msgstr "Tiếp tục sang Microsoft"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Connected"
+msgstr "Đã kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Not syncing"
+msgstr "Không đồng bộ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Paused by administrator"
+msgstr "Quản trị viên đã tạm dừng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Administrator setup required"
+msgstr "Cần quản trị viên thiết lập"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Calendar could not load. Please retry."
+msgstr "Không tải được lịch. Vui lòng thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Could not check your Google connection. Please try again."
+msgstr "Không kiểm tra được kết nối Google của bạn. Vui lòng thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Could not open Google sign-in. Please try again."
+msgstr "Không mở được trang đăng nhập Google. Vui lòng thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Remove Google Calendar connection?"
+msgstr "Gỡ kết nối Google Calendar?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "This stops synchronisation and removes your saved Google connection from Payobook. Existing meetings stay in both calendars. You can then connect again; no other person's connection is affected."
+msgstr "Việc này dừng đồng bộ và xóa kết nối Google đã lưu của bạn khỏi Payobook. Các cuộc họp hiện có vẫn ở cả hai lịch. Sau đó bạn có thể kết nối lại; kết nối của người khác không bị ảnh hưởng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Connection removed. Choose Connect / reconnect when you are ready."
+msgstr "Đã gỡ kết nối. Hãy chọn Kết nối / kết nối lại khi bạn sẵn sàng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Could not remove your connection. Please try again."
+msgstr "Không gỡ được kết nối của bạn. Vui lòng thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Pause your other calendar connection first to avoid copying meetings between accounts."
+msgstr "Hãy tạm dừng kết nối lịch còn lại trước để cuộc họp không bị chép giữa các tài khoản."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Pause one calendar connection under Calendar → Connect before synchronising."
+msgstr "Hãy tạm dừng một kết nối lịch tại Lịch → Kết nối trước khi đồng bộ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Reconnect your calendar under Calendar → Connect to fetch the latest changes."
+msgstr "Hãy kết nối lại lịch tại Lịch → Kết nối để lấy các thay đổi mới nhất."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Ask an administrator to configure this provider in Settings → Connect → Calendars."
+msgstr "Hãy nhờ quản trị viên thiết lập nhà cung cấp này trong Cài đặt → Kết nối → Lịch."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Your calendar connection needs attention. Open Calendar → Connect to resume or reconnect."
+msgstr "Kết nối lịch của bạn cần được xử lý. Hãy mở Lịch → Kết nối để tiếp tục hoặc kết nối lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Your administrator has paused synchronisation."
+msgstr "Quản trị viên đã tạm dừng đồng bộ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "A calendar sync is already running. Please try Refresh again shortly."
+msgstr "Đang có một lần đồng bộ lịch chạy. Vui lòng bấm Làm mới lại sau ít phút."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Calendar synchronisation completed."
+msgstr "Đã đồng bộ lịch xong."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Calendar sync did not complete. Please check your connection."
+msgstr "Đồng bộ lịch chưa xong. Vui lòng kiểm tra kết nối."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Could not synchronise. Showing saved events. Check your connection under Calendar → Connect and try again."
+msgstr "Không đồng bộ được. Đang hiện các sự kiện đã lưu. Hãy kiểm tra kết nối tại Lịch → Kết nối rồi thử lại."
