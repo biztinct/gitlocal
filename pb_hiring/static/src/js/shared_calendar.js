@@ -48,7 +48,12 @@ export class SharedCalendar extends Component {
         this.notification = useService("notification"); this.dialog = useService("dialog");
         this.state = useState({ busy: true, error: "", events: [], caps: {}, date: DateTime.now().toISODate(),
             zone: "UTC", view: this.props.leaveOnly ? "month" : window.innerWidth < 700 ? "agenda" : "week", query: "", hidden: [], selected: null, truncated: false, syncing: "", refreshing: false, syncError: "", googleConnection: null, signIn: "" });
-        useExternalListener(window, "keydown", ev => { if (ev.key === "Escape") this.state.selected = null; });
+        useExternalListener(window, "keydown", ev => {
+            if (ev.key === "Escape" && this.state.selected) {
+                ev.stopPropagation();
+                this.state.selected = null;
+            }
+        }, { capture: true });
         // Automatic refresh reads the local feed; only the explicit Refresh
         // button contacts the provider. Leave open details and background tabs alone.
         onMounted(() => { this._refreshTimer = setInterval(() => {

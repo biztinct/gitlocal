@@ -76,3 +76,12 @@
     outline-offset: 2px;
   }
 }
+
+.pbcal:has(.pbcal-type), .pbcal:has(.pbcal-sources[aria-label]) {
+  .pbcal-muted, .pbcal-note, .pbcal-views button:not(.on),
+  .fc-col-header-cell-cushion { color: #4c5c78; }
+  .pbcal-drawer button:focus-visible {
+    outline: 2px solid #34267a;
+    outline-offset: 2px;
+  }
+}
