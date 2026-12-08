@@ -23236,3 +23236,15 @@ msgstr "Đồng bộ lịch chưa xong. Vui lòng kiểm tra kết nối."
 #: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
 msgid "Could not synchronise. Showing saved events. Check your connection under Calendar → Connect and try again."
 msgstr "Không đồng bộ được. Đang hiện các sự kiện đã lưu. Hãy kiểm tra kết nối tại Lịch → Kết nối rồi thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Google Calendar"
+msgstr "Google Calendar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Microsoft 365"
+msgstr "Microsoft 365"
