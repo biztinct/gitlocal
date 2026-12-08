@@ -127,6 +127,11 @@
       <p t-if="props.leaveOnly and !visible.length" role="status" class="pbcal-note">No approved leave matches these dates and filters.</p>
       <div t-if="state.view === 'agenda'" class="pbcal-agenda"><p t-if="!visible.length and !props.leaveOnly" class="pbcal-empty">No events match this date range and your filters.</p><button t-foreach="visible" t-as="event" t-key="event.key" t-att-class="'pbcal-agenda-row ' + event.source + (event.source === 'leave' ? ' pbcal-tone-' + event.tone : '')" t-on-click="() => { state.selected = event; }"><span><b t-esc="dateLabel(event)"/><small t-esc="when(event)"/></span><span><b t-esc="event.title"/><small t-esc="event.subtitle"/></span><span t-esc="source(event)"/></button></div>
       <CalendarGrid t-else="" t-key="state.date + state.view + state.zone" events="visible" date="state.date" zone="state.zone" view="state.view" isWeekendVisible="true" onSelect="(event) => { state.selected = event; }"/>
+      <div t-if="props.leaveOnly and state.view === 'month' and visible.length" class="pbcal-mobile-leaves">
+        <button t-foreach="visible" t-as="event" t-key="event.key" t-attf-class="pbcal-agenda-row pbcal-tone-{{event.tone}}" t-on-click="() => { state.selected = event; }">
+          <b t-esc="event.title"/><span><t t-esc="dateLabel(event)"/> · <t t-esc="when(event)"/></span>
+        </button>
+      </div>
       <p class="pbcal-note" t-if="state.caps.payroll and !props.interviewsOnly and !props.leaveOnly">Payroll shows the dates saved in Payroll planning and scheme calendar rules, plus deadlines shared with your payroll team. Add processing and approval dates using Manage payroll dates. A scheme without a saved calendar rule does not generate guessed dates.</p>
     </t>
   </t>

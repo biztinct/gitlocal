@@ -85,3 +85,22 @@
     outline-offset: 2px;
   }
 }
+
+.pbcal-mobile-leaves { display: none; }
+@media (max-width: 650px) {
+  .pbcal-mobile-leaves { display: grid; gap: 4px; margin-top: 12px; }
+  .pbcal .pbcal-mobile-leaves button { border-radius: 8px; padding: 12px; }
+  .pbcal-fullcalendar .fc-dayGridMonth-view .fc-daygrid-event.leave {
+    display: block;
+    padding: 2px;
+    overflow: hidden;
+    .fc-daygrid-event-dot, .fc-event-time { display: none; }
+    .fc-event-title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      line-height: 1.25;
+    }
+  }
+}
