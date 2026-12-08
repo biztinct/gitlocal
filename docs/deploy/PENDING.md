@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Contracts and Group in Vietnamese; clearer grey labels in Add employee and Workforce set-up; Learn practice says "Xưởng quy trình" for Workflow Studio (Opus SETTINGSFLOW tidy2) | In preparation: building and testing locally, then a server copy check (styling). | settingsflow branch, rebased on 9ad0516ec | pb_contracts, pb_group, pb_workforce_setup, pb_new_hire, pb_learn; all five databases where installed | 9 December 2026, 9:10 am |
 
 ## Released
 
