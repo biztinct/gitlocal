@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
   <t t-name="pb_hiring.LinkedInJobSlots">
-    <GuidedStudio studio="studio" crumbs="['Hiring','LinkedIn Job Slots']" backLabel="'Back to job boards'"
+    <!-- Replace the step as a unit when browser translation has wrapped its text nodes. -->
+    <GuidedStudio t-key="studio.current.key" studio="studio" crumbs="['Hiring','LinkedIn Job Slots']" backLabel="'Back to job boards'"
         rootClass="'pb-linkedin-slots'" showSaved="false" asideLabel="'Feed readiness'">
       <div t-if="state.error" class="pbgs-card pbgs-pad" role="alert" t-esc="state.error"/>
       <section t-if="state.guide" class="pbgs-card pbgs-pad pbgs-stack">

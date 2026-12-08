@@ -1,5 +1,6 @@
 /** @odoo-module **/
 import { Component, onWillStart, useState } from '@odoo/owl';
+import { router } from '@web/core/browser/router';
 import { registry } from '@web/core/registry';
 import { useService } from '@web/core/utils/hooks';
 import { _t } from '@web/core/l10n/translation';
@@ -22,6 +23,11 @@ class LinkedInJobSlots extends Component {
             ['activation', _t('Confirm activation'), _t('Has LinkedIn activated the source?'), _t('Record the status you see in LinkedIn Recruiter.')],
             ['roles', _t('Choose vacancies'), _t('Which roles should LinkedIn receive?'), _t('Include published roles from the Job boards workspace.')],
         ].map(([key, title, heading, lead]) => ({key, title, heading, lead, group: key === 'roles' ? 'finish' : 'required'}));
+        const route = router.current;
+        const action = this.props.action || {};
+        const sameAction = [action.id, action.xml_id, action.path].some(id => id && String(id) === String(route.action));
+        const requested = this.props.state?.step || (sameAction && route.step);
+        const requestedStep = steps.find(step => step.key === requested);
         this.studio = useGuidedStudio({
             steps, backXmlid: 'pb_hiring.action_job_boards',
             status: key => this.status(key),
@@ -32,7 +38,7 @@ class LinkedInJobSlots extends Component {
         onWillStart(async () => {
             try {
                 this.accept(await this.orm.call('pb.hiring', 'job_board_guide', ['linkedin']));
-                this.studio.select(steps.find(s => this.status(s.key).state !== 'done')?.key || 'roles');
+                this.studio.select(requestedStep?.key || steps.find(s => this.status(s.key).state !== 'done')?.key || 'roles');
             } catch (e) { this.state.error = e.data?.message || e.message; }
         });
     }

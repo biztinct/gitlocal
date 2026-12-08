@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| LinkedIn Careers feed navigation and direct links | Chrome reproduced the translated-page error. Private clone checks in progress. | LinkedIn feed navigation fix | pb_hiring 19.0.2.31.7 on all five active databases, combined with the pending Calendar change | 8 December 2026 |
 | Employee leave in Calendar, with a monthly leave tab and type labels | Ready for the next release window. Private clone upgrade passed. Chrome at 1440 and 390 px checked demo leave records 33 (two days) and 34 (hourly), distinct type colours, monthly grid, details, source request and empty state. Employee access and public-user refusal passed. | 3ed024824 | pb_hiring 19.0.2.31.6 on payobook, payobook_template, p0clone, rize and sudima | 8 December 2026 |
 | Settings in place, part 3c: Workflow Studio, Set up Workforce and Attendance connectors shown inside the Settings page | In preparation (Opus SETTINGSFLOW P8c). Remaining: build, local tests and walks, server test copy. | branch settingsflow | pb_settings, pb_workforce_setup, pb_lifecycle on all five databases | 8 December 2026 |
 | Add employee · Who is joining? | Ready for release. Seven cards and the corrected personal contact hint checked in English and Vietnamese on the private clone. | Codex Add employee help | Add employee and Learn where installed | Next authorised window, 9 December from 1 am Sydney |
