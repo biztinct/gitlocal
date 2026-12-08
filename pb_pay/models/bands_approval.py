@@ -37,6 +37,16 @@ _lt = LazyTranslate(__name__)
 #: approval layer returns `_proposal_kind_labels` as plain text; these are
 #: translated when they are shown (review fix 2026-12-08).
 KIND_WORDS = {
+    'move_edge': _lt('Move a band edge'),
+    'save_band': _lt('Save a band'),
+    'set_range': _lt('Put a band back'),
+    'link_job': _lt('Put a job in a band'),
+    'unlink_job': _lt('Take a job out of a band'),
+    'accept_suggestion': _lt('Accept the suggested bands'),
+    'import': _lt('Import bands from a spreadsheet'),
+    'guidance_cell': _lt('Change a guidance square'),
+    'guidance_default': _lt('Start a guidance grid'),
+    'limit': _lt('Change a pay review limit'),
     'band_active': _lt('Archive or bring back a band'),
 }
 

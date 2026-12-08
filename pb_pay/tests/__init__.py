@@ -11,3 +11,5 @@ from . import test_wf2p5a_pay
 from . import test_wdgap_qf4
 # SETTINGSFLOW P7a: Settings › Pay bands
 from . import test_settings_bands
+# SETTINGSFLOW tidy: every approval kind label in Vietnamese
+from . import test_tidy_kind_labels

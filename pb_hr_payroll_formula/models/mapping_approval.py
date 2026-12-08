@@ -28,6 +28,7 @@ it is written down in the phase report rather than half-done here.
 import logging
 
 from odoo import _, api, models
+from odoo.tools.translate import LazyTranslate
 from odoo.exceptions import UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
@@ -35,6 +36,20 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
 )
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+#: Kind labels a person reads in their own language (the request's headline
+#: when it has no title, and the Approval Matrix's kind list). The shared
+#: approval layer returns `_proposal_kind_labels` as plain text; these are
+#: translated when they are shown (SETTINGSFLOW tidy 2026-12-09, the
+#: pb_pay `band_active` pattern).
+KIND_WORDS = {
+    'schedule': _lt('Change the fetch schedule'),
+    'activate': _lt('Make mappings load-bearing'),
+    'fetch_fields': _lt('Fetch the source field list'),
+    'auto_map': _lt('Point a mapping at a component'),
+    'repair': _lt('Repair severed mappings'),
+}
 
 MAPPING_PROCESS_KEY = 'mappings'
 
@@ -60,6 +75,22 @@ class PbMappingProposal(models.Model):
         'auto_map': 'Point a mapping at a component',
         'repair': 'Repair severed mappings',
     }
+
+    # ------------------------------------------------------- kind labels, translated
+    def _proposal_kind_label(self, kind=None):
+        key = kind or self.kind
+        if key in KIND_WORDS:
+            return self.env._(KIND_WORDS[key])
+        return super()._proposal_kind_label(kind)
+
+    @api.model
+    def _approval_capabilities(self):
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+                         if row.get('key') in KIND_WORDS else row
+                         for row in caps.get('kinds') or []]
+        return caps
+
     _proposal_fact_specs = {
         'mappings_changed': {'type': 'int', 'label': 'Mappings changed'},
         'activations': {'type': 'int', 'label': 'Mappings switched on'},

@@ -30,6 +30,7 @@ msgstr "Đóng vì họ sắp nghỉ việc"
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/probation_review.py:0
+#: code:addons/pb_probation/models/verdict_approval.py:0
 msgid "Extended"
 msgstr "Được gia hạn"
 
@@ -46,8 +47,10 @@ msgid "Months with the company"
 msgstr "Số tháng làm việc tại công ty"
 
 #. module: pb_probation
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_probation/security/verdict_approval_rules.xml:0
+#: code:addons/pb_probation/models/verdict_approval.py:0
 msgid "Not passed"
 msgstr "Không đạt"
 

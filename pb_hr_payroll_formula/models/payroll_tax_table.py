@@ -11,10 +11,24 @@ import math
 
 from markupsafe import Markup, escape
 from odoo import _, api, fields, models
+from odoo.tools.translate import LazyTranslate
 from odoo.exceptions import UserError, ValidationError
 
 from .formula_legislation import _COUNTRY
 from .statutory_approval import PbStatutoryProposal
+
+_lt = LazyTranslate(__name__)
+
+#: Kind labels a person reads in their own language (the request's headline
+#: when it has no title, and the Approval Matrix's kind list). The shared
+#: approval layer returns `_proposal_kind_labels` as plain text; these are
+#: translated when they are shown (SETTINGSFLOW tidy 2026-12-09, the
+#: pb_pay `band_active` pattern).
+KIND_WORDS = {
+    'country_tax_publish': _lt('Publish country statutory table'),
+    'country_tax_refresh': _lt('Refresh mapped payroll constants'),
+}
+
 
 _APPLY_KEY = 'payroll_tax_apply'
 _APPLY_TOKEN = object()
@@ -449,6 +463,21 @@ class CountryTaxProposal(models.Model):
     _proposal_kind_labels = {**PbStatutoryProposal._proposal_kind_labels,
                              'country_tax_publish': 'Publish country statutory table',
                              'country_tax_refresh': 'Refresh mapped payroll constants'}
+
+    # ------------------------------------------------------- kind labels, translated
+    def _proposal_kind_label(self, kind=None):
+        key = kind or self.kind
+        if key in KIND_WORDS:
+            return self.env._(KIND_WORDS[key])
+        return super()._proposal_kind_label(kind)
+
+    @api.model
+    def _approval_capabilities(self):
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+                         if row.get('key') in KIND_WORDS else row
+                         for row in caps.get('kinds') or []]
+        return caps
 
     def _live_snapshot(self):
         if self.kind == 'country_tax_publish':

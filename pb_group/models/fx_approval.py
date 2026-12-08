@@ -25,6 +25,7 @@ switched off.
 import logging
 
 from odoo import _, api, models
+from odoo.tools.translate import LazyTranslate
 from odoo.exceptions import UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
@@ -32,6 +33,19 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
 )
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+#: Kind labels a person reads in their own language (the request's headline
+#: when it has no title, and the Approval Matrix's kind list). The shared
+#: approval layer returns `_proposal_kind_labels` as plain text; these are
+#: translated when they are shown (SETTINGSFLOW tidy 2026-12-09, the
+#: pb_pay `band_active` pattern).
+KIND_WORDS = {
+    'rate': _lt('Change an exchange rate'),
+    'policy': _lt("Change a group's money policy"),
+    'budget_upload': _lt('Upload a budget'),
+    'budget_expense': _lt('Add an expense to a budget'),
+}
 
 FX_PROCESS_KEY = 'fx'
 
@@ -56,6 +70,22 @@ class PbFxProposal(models.Model):
         'budget_upload': 'Upload a budget',
         'budget_expense': 'Add an expense to a budget',
     }
+
+    # ------------------------------------------------------- kind labels, translated
+    def _proposal_kind_label(self, kind=None):
+        key = kind or self.kind
+        if key in KIND_WORDS:
+            return self.env._(KIND_WORDS[key])
+        return super()._proposal_kind_label(kind)
+
+    @api.model
+    def _approval_capabilities(self):
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+                         if row.get('key') in KIND_WORDS else row
+                         for row in caps.get('kinds') or []]
+        return caps
+
     _proposal_fact_specs = {
         'rates_changed': {'type': 'int', 'label': 'Rates changed'},
         'budget_lines': {'type': 'int', 'label': 'Budget lines'},

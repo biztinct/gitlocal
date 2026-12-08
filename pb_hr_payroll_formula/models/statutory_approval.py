@@ -28,6 +28,7 @@ module that owns rate tables already.
 import logging
 
 from odoo import _, api, models
+from odoo.tools.translate import LazyTranslate
 from odoo.exceptions import UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
@@ -35,6 +36,25 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
 )
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+#: Kind labels a person reads in their own language (the request's headline
+#: when it has no title, and the Approval Matrix's kind list). The shared
+#: approval layer returns `_proposal_kind_labels` as plain text; these are
+#: translated when they are shown (SETTINGSFLOW tidy 2026-12-09, the
+#: pb_pay `band_active` pattern).
+KIND_WORDS = {
+    'policy_create': _lt('New insurance policy'),
+    'policy_edit': _lt('Change an insurance policy'),
+    'tax_table_create': _lt('New tax table'),
+    'tax_slabs': _lt('Rebuild the tax bands'),
+    'slab_edit': _lt('Change a tax band'),
+    'insurance_adjust': _lt('Apply an insurance adjustment'),
+    'pack_publish': _lt('Publish a legislation pack'),
+    'pack_apply': _lt('Apply a legislation pack'),
+    'rate_table_save': _lt('Save a rate table'),
+    'rate_table_delete': _lt('Delete a rate table'),
+}
 
 #: The catalogue row a statutory change is approved under.
 STATUTORY_PROCESS_KEY = 'statutory'
@@ -68,6 +88,22 @@ class PbStatutoryProposal(models.Model):
         'rate_table_save': 'Save a rate table',
         'rate_table_delete': 'Delete a rate table',
     }
+
+    # ------------------------------------------------------- kind labels, translated
+    def _proposal_kind_label(self, kind=None):
+        key = kind or self.kind
+        if key in KIND_WORDS:
+            return self.env._(KIND_WORDS[key])
+        return super()._proposal_kind_label(kind)
+
+    @api.model
+    def _approval_capabilities(self):
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+                         if row.get('key') in KIND_WORDS else row
+                         for row in caps.get('kinds') or []]
+        return caps
+
     _proposal_fact_specs = {
         'rows_changed': {'type': 'int', 'label': 'Rows changed'},
         'effective_date': {'type': 'char', 'label': 'Takes effect'},

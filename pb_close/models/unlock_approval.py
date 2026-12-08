@@ -20,6 +20,7 @@ the chatter note a reviewer reads is unchanged.
 import logging
 
 from odoo import _, api, models
+from odoo.tools.translate import LazyTranslate
 from odoo.exceptions import UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
@@ -27,6 +28,16 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
 )
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+#: Kind labels a person reads in their own language (the request's headline
+#: when it has no title, and the Approval Matrix's kind list). The shared
+#: approval layer returns `_proposal_kind_labels` as plain text; these are
+#: translated when they are shown (SETTINGSFLOW tidy 2026-12-09, the
+#: pb_pay `band_active` pattern).
+KIND_WORDS = {
+    'unlock': _lt('Reopen closed days'),
+}
 
 UNLOCK_PROCESS_KEY = 'unlock'
 
@@ -48,6 +59,22 @@ class PbUnlockProposal(models.Model):
     _proposal_prefix = 'UNL'
     _proposal_gate_groups = UNLOCK_GROUPS
     _proposal_kind_labels = {'unlock': 'Reopen closed days'}
+
+    # ------------------------------------------------------- kind labels, translated
+    def _proposal_kind_label(self, kind=None):
+        key = kind or self.kind
+        if key in KIND_WORDS:
+            return self.env._(KIND_WORDS[key])
+        return super()._proposal_kind_label(kind)
+
+    @api.model
+    def _approval_capabilities(self):
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+                         if row.get('key') in KIND_WORDS else row
+                         for row in caps.get('kinds') or []]
+        return caps
+
     _proposal_fact_specs = {
         'days': {'type': 'int', 'label': 'Days being reopened'},
         'days_in_closed_payroll': {

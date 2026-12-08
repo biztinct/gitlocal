@@ -786,3 +786,9 @@ msgstr "Nội dung"
 #. module: pb_close
 msgid "What happens"
 msgstr "Điều gì sẽ xảy ra"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reopen closed days"
+msgstr "Mở lại các ngày đã chốt"

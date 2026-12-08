@@ -27,6 +27,7 @@ tenant-module rule), so this route exists only where the fleet does.
 import logging
 
 from odoo import _, api, models
+from odoo.tools.translate import LazyTranslate
 from odoo.exceptions import UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
@@ -34,6 +35,24 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
 )
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+#: Kind labels a person reads in their own language (the request's headline
+#: when it has no title, and the Approval Matrix's kind list). The shared
+#: approval layer returns `_proposal_kind_labels` as plain text; these are
+#: translated when they are shown (SETTINGSFLOW tidy 2026-12-09, the
+#: pb_pay `band_active` pattern).
+KIND_WORDS = {
+    'suspend': _lt('Pause a customer'),
+    'schedule_deletion': _lt('Set the day their data may go'),
+    'offboard': _lt('Close a customer down'),
+    'rollout_start': _lt('Start a rollout'),
+    'rollout_abort': _lt('Stop a rollout'),
+    'set_plan': _lt('Change what a customer pays for'),
+    'features_bulk': _lt('Switch a feature across customers'),
+    'feature_save': _lt('Change a feature'),
+    'restore_staging': _lt('Restore a customer from a backup'),
+}
 
 TENANT_PROCESS_KEY = 'tenant'
 
@@ -68,6 +87,22 @@ class PbTenantProposal(models.Model):
         'feature_save': 'Change a feature',
         'restore_staging': 'Restore a customer from a backup',
     }
+
+    # ------------------------------------------------------- kind labels, translated
+    def _proposal_kind_label(self, kind=None):
+        key = kind or self.kind
+        if key in KIND_WORDS:
+            return self.env._(KIND_WORDS[key])
+        return super()._proposal_kind_label(kind)
+
+    @api.model
+    def _approval_capabilities(self):
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+                         if row.get('key') in KIND_WORDS else row
+                         for row in caps.get('kinds') or []]
+        return caps
+
     _proposal_fact_specs = {
         'kind': {'type': 'selection', 'label': 'What is being asked for'},
         'tenants_affected': {'type': 'int', 'label': 'Customers affected'},

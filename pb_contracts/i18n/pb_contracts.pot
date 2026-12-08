@@ -77,3 +77,9 @@ msgstr ""
 #: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
 msgid "History"
 msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Change a contract"
+msgstr ""

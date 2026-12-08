@@ -1986,3 +1986,9 @@ msgstr "Lý do kết thúc"
 #: model:ir.model.fields,field_description:pb_comp_ben.field_pb_benefit_cover_wizard__to_add
 msgid "Will be added"
 msgstr "Sẽ được thêm"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/month_approval.py:0
+msgid "Reopen a closed pay month"
+msgstr "Mở lại một tháng lương đã chốt"

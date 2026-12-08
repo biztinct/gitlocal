@@ -5923,6 +5923,7 @@ msgstr "Đã gửi phê duyệt."
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_reviews.py:0
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Start a guidance grid"
 msgstr "Tạo bảng hướng dẫn"
 
@@ -6482,3 +6483,57 @@ msgstr "Khung lương được dùng lại"
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Archive or bring back a band"
 msgstr "Lưu trữ hoặc khôi phục khung lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Move a band edge"
+msgstr "Dời ranh giới của một khoảng lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Save a band"
+msgstr "Lưu một khoảng lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Put a band back"
+msgstr "Khôi phục một khoảng lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Put a job in a band"
+msgstr "Đưa một chức danh vào khoảng lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Take a job out of a band"
+msgstr "Đưa một chức danh ra khỏi khoảng lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Accept the suggested bands"
+msgstr "Chấp nhận các khoảng lương được gợi ý"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Import bands from a spreadsheet"
+msgstr "Nhập khoảng lương từ bảng tính"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Change a guidance square"
+msgstr "Đổi một ô hướng dẫn"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Change a pay review limit"
+msgstr "Đổi giới hạn của đợt xét lương"

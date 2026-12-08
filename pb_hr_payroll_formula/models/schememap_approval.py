@@ -75,6 +75,16 @@ class PbSchemeMapProposal(models.Model):
         }
         return words.get(kind or self.kind) or super()._proposal_kind_label(kind)
 
+    @api.model
+    def _approval_capabilities(self):
+        """The Approval Matrix's kind list in the reader's language too
+        (SETTINGSFLOW tidy 2026-12-09): the same words as above."""
+        caps = super()._approval_capabilities()
+        caps['kinds'] = [dict(row, label=self._proposal_kind_label(row['key']))
+                         if row.get('key') in self._proposal_kind_labels else row
+                         for row in caps.get('kinds') or []]
+        return caps
+
     def _person_board(self):
         return self.env['pb.scheme.board'].sudo() \
             if 'pb.scheme.board' in self.env else None

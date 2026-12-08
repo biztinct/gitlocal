@@ -2150,3 +2150,27 @@ msgstr ""
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "— ticking it moves it here."
 msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Change an exchange rate"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Change a group's money policy"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Upload a budget"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Add an expense to a budget"
+msgstr ""

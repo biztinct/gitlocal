@@ -16320,3 +16320,123 @@ msgid ""
 "1 person in this file has another pay scheme of their own: %s. They are not "
 "changed."
 msgstr "1 người trong tệp này có chương trình lương riêng khác: %s. Người này không bị thay đổi."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "New insurance policy"
+msgstr "Hợp đồng bảo hiểm mới"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Change an insurance policy"
+msgstr "Đổi một hợp đồng bảo hiểm"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "New tax table"
+msgstr "Bảng thuế mới"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Rebuild the tax bands"
+msgstr "Dựng lại các bậc thuế"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Change a tax band"
+msgstr "Đổi một bậc thuế"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Apply an insurance adjustment"
+msgstr "Áp dụng một khoản điều chỉnh bảo hiểm"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Publish a legislation pack"
+msgstr "Ban hành một gói pháp luật"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Apply a legislation pack"
+msgstr "Áp dụng một gói pháp luật"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Save a rate table"
+msgstr "Lưu một bảng tỷ lệ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
+msgid "Delete a rate table"
+msgstr "Xóa một bảng tỷ lệ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Publish country statutory table"
+msgstr "Ban hành bảng theo luật của quốc gia"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Refresh mapped payroll constants"
+msgstr "Làm mới các hằng số lương đã ánh xạ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/demo_approval.py:0
+msgid "Load a demo world"
+msgstr "Nạp một bộ dữ liệu minh hoạ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/demo_approval.py:0
+msgid "Remove a demo world"
+msgstr "Gỡ một bộ dữ liệu minh hoạ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/demo_approval.py:0
+msgid "Generate the full demo world"
+msgstr "Tạo toàn bộ dữ liệu minh hoạ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
+msgid "Change the fetch schedule"
+msgstr "Đổi lịch lấy dữ liệu"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
+msgid "Make mappings load-bearing"
+msgstr "Đưa các ánh xạ vào dùng thật"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
+msgid "Fetch the source field list"
+msgstr "Lấy danh sách trường của nguồn"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
+msgid "Point a mapping at a component"
+msgstr "Trỏ một ánh xạ tới một thành phần lương"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
+msgid "Repair severed mappings"
+msgstr "Sửa các ánh xạ bị đứt"

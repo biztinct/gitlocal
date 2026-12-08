@@ -1919,3 +1919,57 @@ msgstr "Sao lưu · %s"
 #: code:addons/pb_tenants/static/src/xml/tenants.xml:0
 msgid "Numbers at a glance"
 msgstr "Số liệu nhanh"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Pause a customer"
+msgstr "Tạm dừng một khách hàng"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Set the day their data may go"
+msgstr "Đặt ngày dữ liệu của họ có thể bị xóa"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Close a customer down"
+msgstr "Đóng tài khoản của một khách hàng"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Start a rollout"
+msgstr "Bắt đầu một đợt triển khai"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Stop a rollout"
+msgstr "Dừng một đợt triển khai"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Change what a customer pays for"
+msgstr "Đổi những gì khách hàng trả tiền"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Switch a feature across customers"
+msgstr "Bật hoặc tắt một tính năng cho nhiều khách hàng"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Change a feature"
+msgstr "Đổi một tính năng"
+
+#. module: pb_tenants
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+msgid "Restore a customer from a backup"
+msgstr "Khôi phục một khách hàng từ bản sao lưu"

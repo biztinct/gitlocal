@@ -2474,3 +2474,27 @@ msgstr "Khi nào"
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "Which rate to use"
 msgstr "Dùng tỷ giá nào"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Change an exchange rate"
+msgstr "Đổi một tỷ giá"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Change a group's money policy"
+msgstr "Đổi chính sách tiền tệ của tập đoàn"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Upload a budget"
+msgstr "Tải ngân sách lên"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Add an expense to a budget"
+msgstr "Thêm một khoản chi vào ngân sách"

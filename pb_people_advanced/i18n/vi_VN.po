@@ -788,3 +788,15 @@ msgstr "Trang này chưa thiết lập việc thay đổi tài khoản ngân hà
 #: code:addons/pb_people_advanced/static/src/xml/onboard_wizard.xml:0
 msgid "Nothing is paid into this account until a second person approves it."
 msgstr "Chưa có khoản nào được trả vào tài khoản này cho đến khi người thứ hai phê duyệt."
+
+#. module: pb_people_advanced
+#. odoo-python
+#: code:addons/pb_people_advanced/models/newhire_approval.py:0
+msgid "Add somebody to the payroll"
+msgstr "Thêm một người vào bảng lương"
+
+#. module: pb_people_advanced
+#. odoo-python
+#: code:addons/pb_people_advanced/models/newhire_approval.py:0
+msgid "Give somebody a contract"
+msgstr "Lập hợp đồng cho một người"
