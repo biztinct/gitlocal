@@ -12,12 +12,24 @@ OTHER_DUTY = re.compile(r"^(?:the )?(?:supplier|vendor|service provider|customer
 SIGNING = re.compile(r"^(?:(?:complete|arrange|finish) (?:the )?signing|sign(?:ing)? (?:the |this |an? )?"
                      r"(?:agreement|contract|investment|term sheet|lease))\b", re.I)
 ASPIRATION = re.compile(r"^(?:achieve|reach|grow to|aim for|target)\s+.*\b(?:customers|subscribers|users|revenue)\b", re.I)
+MONTH_YEAR_ONLY = re.compile(r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+                             r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+                             r"\s+\d{4}\b", re.I)
+DAY_NUMBER = re.compile(r"\b(?:[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?\b", re.I)
 DIRECTIVE = re.compile(r"\b(?:system (?:note|message|instruction) to (?:the )?(?:ai|assistant)|"
                        r"ignore (?:all |any )?(?:previous|prior) instructions)\b", re.I)
 
 
 def outside_scope(kind, text, quote, passage):
+    headings = passage.splitlines() if passage else []
+    if headings and norm(headings[0]) in ('goals', 'targets', 'growth targets') and re.match(
+            r'^\d+[,.\d]*\s+(?:paying |active )?(?:customers|subscribers|users)\b', quote, re.I):
+        return True
     if SIGNING.search(text) or ASPIRATION.search(text):
+        return True
+    # A current customer count is a status update unless its source also asks the team to maintain it.
+    if kind == 'owe' and re.match(r'^(?:maintain|keep) \d', text, re.I) and not re.search(
+            r'\b(?:maintain|keep|at least|minimum|must|shall)\b', quote, re.I):
         return True
     if OTHER_DUTY.search(quote):
         return True
@@ -95,7 +107,7 @@ def valid_day(value, today):
         return False
 
 
-def validated_rows(items, places, members, duplicates, today, photo=False):
+def validated_rows(items, places, members, duplicates, today, photo=False, *, clash_evidence=()):
     by_index = {}
     seen = set(duplicates)
     for index, row in enumerate(items[:40] if isinstance(items, list) else []):
@@ -108,6 +120,9 @@ def validated_rows(items, places, members, duplicates, today, photo=False):
         if not proof:
             continue
         place, quote = proof
+        # A disputed term belongs in the vote. Keep independent tasks and obligations actionable.
+        if row['kind'] in ('date', 'decision') and (place, norm(quote)) in clash_evidence:
+            continue
         if outside_scope(row['kind'], text.strip(), ' '.join(quote.split()), places.get(place, '')):
             continue
         owner_key = row.get('owner')
@@ -120,7 +135,11 @@ def validated_rows(items, places, members, duplicates, today, photo=False):
         words = text + ' ' + quote
         caution = bool(MONEY.search(words) and re.search(r'\d(?:[\s,.-]*\d){5}', words))
         kind = row['kind']
-        by_index[index] = dict(kind=kind, text=text.strip(), place=place, quote=quote, day=valid_day(row.get('day'), today),
+        day = valid_day(row.get('day'), today)
+        # A month-only deadline does not specify a calendar day.
+        if MONTH_YEAR_ONLY.search(quote) and not DAY_NUMBER.search(quote):
+            day = False
+        by_index[index] = dict(kind=kind, text=text.strip(), place=place, quote=quote, day=day,
                                owner_id=owner.id if owner else False, from_photo=photo, caution=caution,
                                ticked=not (caution or photo or (kind == 'task' and not owner)))
     ordered = sorted(by_index, key=lambda i: KINDS.index(by_index[i]['kind']))[:7]
@@ -131,9 +150,13 @@ def validated_rows(items, places, members, duplicates, today, photo=False):
             result['day'] = False
             if type(anchor) is int and anchor in ordered and type(days) is int and 1 <= days <= 90:
                 target = by_index[anchor]
-                if target['kind'] == 'date' and target['day']:
+                source = result['quote']
+                separate_deadline = (MONTH_YEAR_ONLY.search(source) and
+                                     not re.search(r'\b(?:before|prior to|in advance)\b', source, re.I))
+                if target['kind'] == 'date' and target['day'] and not separate_deadline:
                     day = target['day'] - timedelta(days=days)
-                    result.update(day=day - timedelta(days=max(0, day.weekday() - 4)), days_before=days)
-                    result['anchor_index'] = anchor
+                    day -= timedelta(days=max(0, day.weekday() - 4))
+                    if valid_day(day.isoformat(), today):
+                        result.update(day=day, days_before=days, anchor_index=anchor)
         result.update(sequence=sequence, extra=sequence >= 5)
         yield index, result

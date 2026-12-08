@@ -15,6 +15,11 @@ export class DocumentsView extends ProfileView {
         const {date, owe, task, decision} = doc.counts;
         return date + owe + task + decision;
     }
+    clashSummary(row) {
+        const decision = this.rows("decision").find(d => d.id === row.decision_id);
+        const statement = text => (text || "").trimEnd().replace(/\.+$/, "");
+        return _t("The file says %s. You decided %s.", statement(row.text), statement(decision?.text));
+    }
     fileTotal(doc) {
         const names = {
             page: [_t("page"), _t("pages")], part: [_t("part"), _t("parts")], slide: [_t("slide"), _t("slides")],

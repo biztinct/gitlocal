@@ -129,6 +129,18 @@ class TestFiles(TransactionCase):
                      dict(self.row, anchor=0, days_before=2)]
             self.assertEqual(self.validate(items)[1]['day'], expected)
 
+    def test_month_only_deadline_and_goal_slide(self):
+        source = 'Hire a second engineer by February 2027'
+        quote = '50 paying customers by December 2027'
+        places = {'part 1': source, 'part 2': 'Goals\n' + quote}
+        row = dict(self.row, quote=source, day='2027-02-01')
+        self.assertFalse(self.validate([row], places)[0]['day'])
+        items = [dict(self.row, kind='date', text='Close the round', day='2027-01-15',
+                      quote='Close the round by 15 January 2027', place='part 3'),
+                 dict(row, anchor=0, days_before=90)]
+        self.assertFalse(self.validate(items, dict(places, **{'part 3': items[0]['quote']}))[1]['day'])
+        self.assertFalse(self.validate([dict(row, kind='date', text=quote, quote=quote, place='part 2')], places))
+
     def test_112_113_114_caution_order_cap_duplicate(self):
         quote = 'Please pay $9,500 to account 0044-1182.'
         flag = self.validate([dict(self.row, quote=quote)], {'part 1': quote})[0]
@@ -140,6 +152,17 @@ class TestFiles(TransactionCase):
         self.assertEqual(sum(r['extra'] for r in checked), 2)
         self.assertFalse(self.validate([self.row], duplicates=[self.row['text'].lower()]))
         self.assertEqual(len(self.validate([self.row]*2)), 1)
+
+    def test_confirmed_term_is_not_offered_to_keep_separately(self):
+        decision = self.api._op_decision_add(self.room, 'DEMO meeting on a different day')
+        clash = dict(self.row, decision_ref='d%s' % decision['id'], file_says=self.quote,
+                     new_text='DEMO agree to the meeting')
+        for reply, expected in [('**Yes.** The dates differ.', {'clash'}), ('No.', {'date'})]:
+            doc = self.post().doc_ids
+            answer = json.dumps(dict(rows=[dict(self.row, kind='date')], clashes=[clash]))
+            with patch.object(type(self.ai), '_call_doc', side_effect=[answer, reply]):
+                self.api._read_doc(doc)
+            self.assertEqual(set(doc.find_ids.mapped('kind')), expected)
 
     def test_115_118_clash_confirmation_vote_and_stand(self):
         decision = self.api._op_decision_add(self.room, 'DEMO do not arrange the bank meeting')

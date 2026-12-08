@@ -4173,7 +4173,7 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
-#: code:addons/pb_huddle/static/src/app/documents.xml:0
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "The file says %s. You decided %s."
 msgstr ""
 

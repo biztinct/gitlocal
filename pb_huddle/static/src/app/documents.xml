@@ -66,7 +66,7 @@
         <div t-if="s.docReview.summary" class="hud-short"><strong t-esc="_t('In short')"/><p t-esc="s.docReview.summary"/></div>
         <button t-foreach="foundRows.filter(r=>r.kind==='clash' and r.state==='new')" t-as="row" t-key="row.id" class="hud-clash-box" t-on-click="()=>this.showDocClash(row)">
           <strong><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'scale'"/></t><t t-esc="_t('Clashes with a decision')"/></strong>
-          <span t-esc="_t('The file says %s. You decided %s.',row.text,rows('decision').find(d=>d.id===row.decision_id)?.text || '')"/></button>
+          <span t-esc="clashSummary(row)"/></button>
         <t t-if="foundRows.some(r=>r.kind!=='clash')"><h3 t-esc="_t('Worth keeping')"/><div class="hud-group">
           <div class="hud-doc-row" t-foreach="foundRows.filter(r=>r.kind!=='clash' and (!r.extra or s.docMore))" t-as="row" t-key="row.id">
             <input type="checkbox" t-att-aria-label="_t('Keep %s',row.text)" t-att-checked="row.state==='kept' || (row.state==='new' and row.ticked)" t-att-disabled="s.busy || row.state!=='new'" t-on-change="()=>this.tickFinding(row)"/>
