@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Settings: the small step icons no longer show on top of the opened main menu | Ready (Claude, owner-reported 9 December 9:30 am). Colour/stacking only, one stylesheet rule. Checked on payobook.com with the rule applied in Claude's own browser only: opened main menu covers the step icons (0 of 182 test points show through, before: all of them); hovering the step list still opens it over the big screen (836 of 836). Scan of 14 menu screens found no other element above the main menu. Stylesheet compiles with the server's own libsass 0.22.0. | this commit | pb_settings 19.0.1.20.1 on all five databases | 9 December 2026 |
 | Contracts and Group in Vietnamese; clearer grey labels in Add employee and Workforce set-up; Learn practice says "Xưởng quy trình" for Workflow Studio (Opus SETTINGSFLOW tidy2) | In preparation: building and testing locally, then a server copy check (styling). | settingsflow branch, rebased on 9ad0516ec | pb_contracts, pb_group, pb_workforce_setup, pb_new_hire, pb_learn; all five databases where installed | 9 December 2026, 9:10 am |
 
 ## Released

@@ -411,12 +411,16 @@ $pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
         &.pbsf--pinned > .pbgs-work { grid-template-columns: 240px minmax(0, 1fr); }
         > .pbgs-work > .pbgs-side { display: none; }
         .pbsf-pinrow { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+        // Stacking (rail fix 2026-12-09): the app's main menu in rail mode is an absolute overlay at z-index 25 in the SAME stacking
+        // context (biz_theme `biz-rail-mode`). The slim list therefore rests BELOW it (24) and rises above the builder
+        // beside it (30) only while it is itself open — never while the main menu is hovered open (rule below), so
+        // the two overlays cannot cross. Before: a constant 30 drew the list's icons on top of the opened main menu.
         &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps {
-            z-index: 30; width: 56px; border-radius: 14px; transition: width .18s, box-shadow .18s, background .18s;
+            z-index: 24; width: 56px; border-radius: 14px; transition: width .18s, box-shadow .18s, background .18s;
             margin: 0; padding: 2px 4px 12px;
         }
         &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:hover, &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:focus-within {
-            width: 260px; background: var(--pbgs-card); box-shadow: 0 12px 32px rgba(30, 27, 46, .16); padding: 8px;
+            z-index: 30; width: 260px; background: var(--pbgs-card); box-shadow: 0 12px 32px rgba(30, 27, 46, .16); padding: 8px;
         }
         &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:hover > .pbgs-rail-top,
         &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:focus-within > .pbgs-rail-top {
@@ -430,6 +434,7 @@ $pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
             .pbsf-pin { padding: 6px; }
         }
     }
+    body:has(.biz-sidebar:hover) .pbim.pbgs.pbsf.pbsf--builder:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps { z-index: 24; }
 }
 @media (max-width: 1039px) {
     .pbim.pbgs.pbsf.pbsf--builder {
