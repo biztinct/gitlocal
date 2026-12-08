@@ -61,6 +61,7 @@ Every configuration screen follows [the guided studio standard](docs/design/GUID
 - Keep related settings and their examples together. Prefer editing in place on one page over repeated steps, tabs or drawers. Let users compare staff groups side by side when useful.
 - Show everyday choices first. Put less-used settings in clearly named expandable sections on the same page. Preserve Payobook's typography, colours and components.
 - A guided setup must help the user, not force extra navigation. For overtime policy editing, the owner requested a single-page design instead of the eight-step prototype.
+- Shared product screens must work for every tenant. Never hard-code a customer's name, unresolved client questions, rollout notes or project discussion into labels, help, banners or side panels. Show company-specific values only from that tenant's configured data. Keep implementation notes and client follow-up questions outside the product UI; use generic examples when they help explain a setting.
 
 ### Chrome visual checks
 

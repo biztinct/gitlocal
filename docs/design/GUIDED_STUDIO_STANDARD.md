@@ -21,6 +21,8 @@ solid primary button per bar), the word rule (concise, one decision per step) an
 
 ## 1. When this standard applies
 
+**Shared product wording.** Customer names, project notes, rollout explanations and unanswered client questions belong in review documents, not shared product screens. Help text must work for every tenant; tenant-specific values come from configuration. Generic worked examples are welcome when they explain a setting. Put overtime rules under **Workforce → Settings → Overtime rules**, beside **Overtime Ceilings**, rather than in a separate standalone navigation flow.
+
 **Owner refinement, 2026-12-09 — plain English and editing in place.** All wording must be easy for a novice to understand. Use short, familiar labels and small examples instead of technical explanations. Do not force a multi-step journey when related rules are easier to understand together. For everyday overtime policy editing, use one page with inline changes, staff groups side by side and a nearby worked example. Less-used settings may expand on the same page. This refinement takes precedence over the step-count and rail requirements below for that workflow; the existing visual, accessibility and calculation standards still apply.
 
 Use the Guided Studio when someone **sets up or changes ONE thing that takes more than one decision**: a policy, a
