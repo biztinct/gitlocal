@@ -30,7 +30,9 @@
     --pbnh-warn-soft: #FDF1DD;
     --pbnh-err: var(--pbim-rose, #DC2668);
     --pbnh-err-soft: var(--pbim-rose-soft, #FCE7EF);
-    --pbnh-teal: #0F8B8D;
+    // SETTINGSFLOW tidy 3 (2026-12-09): one shade deeper, same hue (181 degrees), so teal words read >= 4.5:1 on the
+    // teal tint (was #0F8B8D: 3.56 on #E0F2F2, 4.12 on white; now 4.95 / 5.72). Colour only.
+    --pbnh-teal: #0C7273;
     --pbnh-teal-soft: #E0F2F2;
     --pbnh-r: 14px;
     --pbnh-shadow: 0 1px 2px rgba(30, 27, 46, .05), 0 8px 24px rgba(30, 27, 46, .06);

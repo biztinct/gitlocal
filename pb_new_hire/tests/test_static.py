@@ -125,6 +125,34 @@ class TestNewHireStatic(TransactionCase):
         self.assertIn('add("pb_onboard_wizard", NewHireDoor, { force: true })', takeover)
 
 
+    def test_tidy3_teal_text_reads_at_4_5(self):
+        """SETTINGSFLOW tidy 3: the screen's teal (labels on the teal tint, "Usual", the team chip, "Straight away")
+        reads >= 4.5:1 on the teal tint and on the light backgrounds it sits on; same hue as before; colour only."""
+        sheet = _src(HERE, 'static', 'src', 'scss', 'new_hire_studio.scss')
+        found = re.findall(r'--pbnh-teal:\s*(#[0-9A-Fa-f]{6});', _code(sheet))
+        self.assertEqual(found, ['#0C7273'])
+
+        def rgb(h):
+            return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+        def lum(c):
+            c = [x / 255 for x in c]
+            c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+        def ratio(a, b):
+            a, b = lum(a), lum(b)
+            return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+        teal = rgb(found[0])
+        for bg in ('#FFFFFF', '#FAFAFD', '#F4F5FB', '#F5F6FA', '#E0F2F2'):
+            self.assertGreaterEqual(ratio(teal, rgb(bg)), 4.5, bg)
+        # same hue as the old #0F8B8D (181 degrees), only darker
+        import colorsys
+        old_h = colorsys.rgb_to_hls(*[x / 255 for x in rgb('#0F8B8D')])[0]
+        new_h = colorsys.rgb_to_hls(*[x / 255 for x in teal])[0]
+        self.assertAlmostEqual(old_h, new_h, delta=1 / 360)
+
     def test_tidy2_grey_text_reads_at_4_5(self):
         """SETTINGSFLOW tidy 2 (ledger SF94): this screen's grey text tokens are the quiet grey, >= 4.5:1 on every
         light background the words sit on (white, soft, canvas, line2, primary-soft, teal-soft, amber-soft, the rest
