@@ -14,195 +14,6 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_palette.js:0
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Your group"
-msgstr "Tập đoàn của bạn"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_palette.js:0
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.actions.act_window,name:pb_group.action_pb_exchange_rates
-msgid "Exchange rates"
-msgstr "Tỷ giá"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_palette.js:0
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.actions.act_window,name:pb_group.action_pb_division_records
-#: model_terms:ir.ui.view,arch_db:pb_group.view_pb_division_list
-msgid "Divisions"
-msgstr "Khối"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.model.fields,field_description:pb_group.field_pb_group__presentation_currency_id
-msgid "Group currency"
-msgstr "Đồng tiền của tập đoàn"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.model.fields,field_description:pb_group.field_pb_group__fx_policy
-msgid "How rates are picked"
-msgstr "Cách chọn tỷ giá"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.model.fields,field_description:pb_group.field_pb_group__fiscal_start_month
-msgid "Fiscal year starts in"
-msgstr "Năm tài chính bắt đầu từ"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Create your group"
-msgstr "Tạo tập đoàn của bạn"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Add a division"
-msgstr "Thêm một khối"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Attach a department"
-msgstr "Gắn một phòng ban"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Rate"
-msgstr "Có tỷ giá"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Older"
-msgstr "Tỷ giá cũ"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "None"
-msgstr "Chưa có"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "January"
-msgstr "Tháng 1"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "February"
-msgstr "Tháng 2"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "March"
-msgstr "Tháng 3"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "April"
-msgstr "Tháng 4"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "May"
-msgstr "Tháng 5"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "June"
-msgstr "Tháng 6"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "July"
-msgstr "Tháng 7"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "August"
-msgstr "Tháng 8"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "September"
-msgstr "Tháng 9"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "October"
-msgstr "Tháng 10"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "November"
-msgstr "Tháng 11"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "December"
-msgstr "Tháng 12"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Your group is saved."
-msgstr "Đã lưu tập đoàn của bạn."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Division saved."
-msgstr "Đã lưu khối."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Division added."
-msgstr "Đã thêm khối."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Department attached."
-msgstr "Đã gắn phòng ban."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_fx.py:0
-msgid ""
-"Nobody has told this system what one %(src)s is worth in %(dst)s in "
-"%(month)s, so these figures stay in %(src)s. Add an exchange rate and the "
-"group figure appears."
-msgstr ""
-"Chưa ai cho hệ thống biết 1 %(src)s bằng bao nhiêu %(dst)s trong %(month)s, "
-"nên các số này vẫn để bằng %(src)s. Thêm một tỷ giá và con số của tập đoàn "
-"sẽ hiện ra."
-
-#. module: pb_group
-#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "%(company)s pays joiners and leavers a full month, as before."
 msgstr ""
@@ -218,6 +29,19 @@ msgid ""
 msgstr ""
 "Từ kỳ trả lương tới, %(company)s sẽ trả cho người mới vào và người nghỉ việc"
 " theo đúng số ngày họ làm."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(count)s attached."
+msgstr "Đã gắn %(count)s."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid ""
+"%(count)s could not be attached — they may already be in this division."
+msgstr "Không gắn được %(count)s — có thể chúng đã nằm trong khối này."
 
 #. module: pb_group
 #. odoo-python
@@ -264,6 +88,52 @@ msgid "%(month)s: the newest rate is from %(date)s. Click to add one."
 msgstr "%(month)s: tỷ giá mới nhất là từ %(date)s. Bấm để thêm một tỷ giá."
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid ""
+"%(name)s has not been limited, so they see everything their companies "
+"already let them see."
+msgstr ""
+"%(name)s chưa bị giới hạn, nên vẫn thấy mọi thứ mà các công ty của họ đã cho"
+" phép."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(name)s is no longer limited."
+msgstr "%(name)s không còn bị giới hạn nữa."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "%(name)s sees %(what)s only — %(count)s of the group's companies."
+msgstr "%(name)s chỉ thấy %(what)s — %(count)s công ty của tập đoàn."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "%(name)s sees %(what)s only."
+msgstr "%(name)s chỉ thấy %(what)s."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "%(name)s sees every company in the group."
+msgstr "%(name)s thấy mọi công ty trong tập đoàn."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "%(name)s sees the %(what)s division only."
+msgstr "%(name)s chỉ thấy khối %(what)s."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "%(what)s only"
+msgstr "chỉ %(what)s"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid ", and the group reads in"
@@ -306,6 +176,16 @@ msgid "A rate from that month"
 msgstr "Tỷ giá của chính tháng đó"
 
 #. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__target_model
+msgid "About which kind of record"
+msgstr "Thuộc loại hồ sơ nào"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__target_id
+msgid "About which record"
+msgstr "Thuộc hồ sơ nào"
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__message_needaction
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__message_needaction
 msgid "Action Needed"
@@ -332,6 +212,12 @@ msgstr ""
 "Thêm một công ty vào tập đoàn và công tắc của công ty đó sẽ hiện ở đây."
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Add a division"
+msgstr "Thêm một khối"
+
+#. module: pb_group
 #: model_terms:ir.actions.act_window,help:pb_group.action_pb_exchange_rates
 msgid ""
 "Add a rate and every group figure that needs it appears. Until then, amounts"
@@ -339,6 +225,12 @@ msgid ""
 msgstr ""
 "Thêm một tỷ giá và mọi con số của tập đoàn cần đến nó sẽ hiện ra. Từ giờ tới"
 " lúc đó, các khoản vẫn để nguyên đồng tiền đã trả."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Add an expense to a budget"
+msgstr "Thêm một khoản chi vào ngân sách"
 
 #. module: pb_group
 #. odoo-javascript
@@ -357,6 +249,12 @@ msgstr "Quản trị"
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Already in"
 msgstr "Đã thuộc"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Amount"
+msgstr "Số tiền"
 
 #. module: pb_group
 #. odoo-javascript
@@ -399,10 +297,43 @@ msgid "Anything worth remembering about this group"
 msgstr "Điều gì đáng ghi nhớ về tập đoàn này"
 
 #. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__applied_at
+msgid "Applied At"
+msgstr "Áp dụng lúc"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__approval_request_id
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__approval_state
+msgid "Approval status"
+msgstr "Trạng thái phê duyệt"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Apr"
 msgstr "Thg 4"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "April"
+msgstr "Tháng 4"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "As %(name)s, you would see everything in %(count)s %(word)s."
+msgstr "Là %(name)s, bạn sẽ thấy mọi thứ trong %(count)s %(word)s."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "As %(name)s, you would see: %(what)s · %(count)s %(word)s."
+msgstr "Là %(name)s, bạn sẽ thấy: %(what)s · %(count)s %(word)s."
 
 #. module: pb_group
 #. odoo-javascript
@@ -415,6 +346,34 @@ msgstr "Nếu bạn cần xem, hãy đề nghị quản trị viên cấp quyề
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Ask an administrator to set the group up."
 msgstr "Hãy nhờ quản trị viên thiết lập tập đoàn."
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__user_id
+msgid "Asked by"
+msgstr "Người đề nghị"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__seat_user_ids
+msgid "Asked to decide"
+msgstr "Được đề nghị quyết định"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Assignments"
+msgstr "Phân công"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Attach a department"
+msgstr "Gắn một phòng ban"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Attach these"
+msgstr "Gắn các mục này"
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__message_attachment_count
@@ -430,9 +389,51 @@ msgstr "Thg 8"
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "August"
+msgstr "Tháng 8"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Budget lines"
+msgstr "Số dòng ngân sách"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"By default everybody sees whatever their companies already allow. Limit "
+"somebody here and every screen in this product follows — the group, who is "
+"paid by what, the Explorer, the Decision Room, assignments and pay."
+msgstr ""
+"Mặc định, mọi người thấy những gì công ty của họ đã cho phép. Giới hạn một "
+"người ở đây thì mọi màn hình trong sản phẩm này đều theo — tập đoàn, ai được"
+" trả lương theo phương án nào, Nhà thám hiểm, Phòng Quyết định, phân công và"
+" lương."
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Cancel"
 msgstr "Huỷ"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__applied
+msgid "Carried out"
+msgstr "Đã thực hiện"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Change a group's money policy"
+msgstr "Đổi chính sách tiền tệ của tập đoàn"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Change an exchange rate"
+msgstr "Đổi một tỷ giá"
 
 #. module: pb_group
 #. odoo-javascript
@@ -463,10 +464,21 @@ msgid "Companies in the group"
 msgstr "Các công ty trong tập đoàn"
 
 #. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_res_users__pb_vis_company_ids
+msgid "Companies they see"
+msgstr "Công ty họ thấy"
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__company_id
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__company_id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__company_id
 msgid "Company"
 msgstr "Công ty"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__country_id
+msgid "Country"
+msgstr "Quốc gia"
 
 #. module: pb_group
 #. odoo-javascript
@@ -475,8 +487,15 @@ msgid "Create them"
 msgstr "Tạo các khối này"
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Create your group"
+msgstr "Tạo tập đoàn của bạn"
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__create_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__create_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__create_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__create_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__create_uid
 msgid "Created by"
@@ -485,10 +504,23 @@ msgstr "Người tạo"
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__create_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__create_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__create_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__create_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__currency_id
+msgid "Currency"
+msgstr "Loại tiền"
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_res_currency_rate
+msgid "Currency Rate"
+msgstr "Tỷ giá"
 
 #. module: pb_group
 #. odoo-python
@@ -507,9 +539,27 @@ msgid "Dec"
 msgstr "Thg 12"
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "December"
+msgstr "Tháng 12"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Decision Room"
+msgstr "Phòng Quyết định"
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__department_id
 msgid "Department"
 msgstr "Phòng ban"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Department attached."
+msgstr "Đã gắn phòng ban."
 
 #. module: pb_group
 #: model:ir.model,name:pb_group.model_pb_division_link
@@ -537,11 +587,13 @@ msgstr "Các phòng ban trong khối"
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx__display_name
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_room__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_scoped__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__display_name
 #: model:ir.model.fields,field_description:pb_group.field_res_company__display_name
+#: model:ir.model.fields,field_description:pb_group.field_res_currency_rate__display_name
 #: model:ir.model.fields,field_description:pb_group.field_res_users__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -560,14 +612,40 @@ msgstr "Khối"
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Division added."
+msgstr "Đã thêm khối."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Division put away."
 msgstr "Đã cất khối đi."
 
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Division saved."
+msgstr "Đã lưu khối."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_palette.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.actions.act_window,name:pb_group.action_pb_division_records
+#: model_terms:ir.ui.view,arch_db:pb_group.view_pb_division_list
+msgid "Divisions"
+msgstr "Khối"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Divisions created from your departments."
 msgstr "Các khối được tạo từ phòng ban của bạn."
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_res_users__pb_vis_division_ids
+msgid "Divisions they see"
+msgstr "Khối họ thấy"
 
 #. module: pb_group
 #. odoo-javascript
@@ -595,10 +673,39 @@ msgid "Edit your group"
 msgstr "Sửa tập đoàn của bạn"
 
 #. module: pb_group
+#: model:ir.model.fields,help:pb_group.field_res_users__pb_vis_kind
+msgid "Empty when this person has not been limited to part of the group."
+msgstr "Để trống khi người này không bị giới hạn vào một phần của tập đoàn."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Every company in the group."
+msgstr "Mọi công ty trong tập đoàn."
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Every company in your group is paid in"
 msgstr "Mọi công ty trong tập đoàn của bạn đều trả lương bằng"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Every company of the group in one country."
+msgstr "Mọi công ty của tập đoàn trong một quốc gia."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"Everybody sees what their companies allow, exactly as they do today. Limit a"
+" division head to their division, or country HR to their country, and their "
+"screens narrow with no other change."
+msgstr ""
+"Mọi người thấy đúng những gì công ty của họ cho phép, y như hôm nay. Giới "
+"hạn một giám đốc khối vào khối của họ, hay nhân sự quốc gia vào quốc gia của"
+" họ, thì màn hình của họ hẹp lại mà không có thay đổi nào khác."
 
 #. module: pb_group
 #. odoo-javascript
@@ -607,10 +714,32 @@ msgid "Everybody whose department is not attached anywhere yet."
 msgstr "Tất cả những người có phòng ban chưa được gắn vào đâu cả."
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__all
+msgid "Everything"
+msgstr "Tất cả"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Exchange rate coverage by month"
 msgstr "Mức phủ tỷ giá theo tháng"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Exchange rate · %(currency)s · %(when)s"
+msgstr "Tỷ giá · %(currency)s · %(when)s"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_palette.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.actions.act_window,name:pb_group.action_pb_exchange_rates
+msgid "Exchange rates"
+msgstr "Tỷ giá"
 
 #. module: pb_group
 #: model:ir.model,name:pb_group.model_pb_fx
@@ -630,10 +759,58 @@ msgid "Exchange rates · %(src)s to %(dst)s · %(month)s %(year)s"
 msgstr "Tỷ giá · %(src)s sang %(dst)s · %(month)s %(year)s"
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Explorer"
+msgstr "Nhà thám hiểm"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__facts_json
+msgid "Facts (JSON)"
+msgstr "Dữ kiện (JSON)"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Feb"
 msgstr "Thg 2"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "February"
+msgstr "Tháng 2"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Finance approver"
+msgstr "Người duyệt tài chính"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Finance controller"
+msgstr "Kiểm soát tài chính"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Financial year"
+msgstr "Năm tài chính"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Financial year starts in month"
+msgstr "Năm tài chính bắt đầu từ tháng"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_group__fiscal_start_month
+msgid "Fiscal year starts in"
+msgstr "Năm tài chính bắt đầu từ"
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__message_follower_ids
@@ -687,6 +864,7 @@ msgstr "Hãy đặt tên cho tập đoàn trước đã."
 #. module: pb_group
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
 #: code:addons/pb_group/models/pb_group_room.py:0
 #: code:addons/pb_group/static/src/js/group_palette.js:0
 #: code:addons/pb_group/static/src/js/group_room.js:0
@@ -698,6 +876,13 @@ msgstr "Hãy đặt tên cho tập đoàn trước đã."
 #: model_terms:ir.ui.view,arch_db:pb_group.view_pb_group_form
 msgid "Group"
 msgstr "Tập đoàn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_group__presentation_currency_id
+msgid "Group currency"
+msgstr "Đồng tiền của tập đoàn"
 
 #. module: pb_group
 #: model:ir.actions.act_window,name:pb_group.action_pb_group_records
@@ -728,6 +913,11 @@ msgid "Has Message"
 msgstr "Có tin nhắn"
 
 #. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__title_text
+msgid "Headline"
+msgstr "Tiêu đề"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "History"
@@ -741,9 +931,27 @@ msgid "Home pays, the other entity is charged"
 msgstr "Nơi chính trả lương, pháp nhân kia được ghi chi phí"
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "How a split payment is treated"
+msgstr "Cách xử lý khoản chi trả tách"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "How exchange rates are picked"
+msgstr "Cách chọn tỷ giá"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__snapshot_json
+msgid "How it looked at the time (JSON)"
+msgstr "Tình trạng lúc đó (JSON)"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_group__fx_policy
+msgid "How rates are picked"
 msgstr "Cách chọn tỷ giá"
 
 #. module: pb_group
@@ -757,11 +965,13 @@ msgstr "Cách trả lương cho tháng bị chia"
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx__id
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_room__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_scoped__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__id
 #: model:ir.model.fields,field_description:pb_group.field_res_company__id
+#: model:ir.model.fields,field_description:pb_group.field_res_currency_rate__id
 #: model:ir.model.fields,field_description:pb_group.field_res_users__id
 msgid "ID"
 msgstr "ID"
@@ -794,6 +1004,12 @@ msgstr "Thg 1"
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "January"
+msgstr "Tháng 1"
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Joiners and leavers"
 msgstr "Người vào và người nghỉ"
@@ -807,12 +1023,25 @@ msgstr "Thg 7"
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "July"
+msgstr "Tháng 7"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Jun"
 msgstr "Thg 6"
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "June"
+msgstr "Tháng 6"
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__write_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__write_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__write_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__write_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__write_uid
 msgid "Last Updated by"
@@ -821,6 +1050,7 @@ msgstr "Cập nhật lần cuối bởi"
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__write_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__write_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__write_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__write_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__write_date
 msgid "Last Updated on"
@@ -834,9 +1064,33 @@ msgstr "Để trống để bắt đầu từ hôm nay."
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Lift it"
+msgstr "Bỏ giới hạn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Limit somebody"
+msgstr "Giới hạn một người"
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Mar"
 msgstr "Thg 3"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "March"
+msgstr "Tháng 3"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "May"
+msgstr "Tháng 5"
 
 #. module: pb_group
 #. odoo-javascript
@@ -863,6 +1117,12 @@ msgid "Messages"
 msgstr "Tin nhắn"
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Money policy · %s"
+msgstr "Chính sách tiền tệ · %s"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Name"
@@ -876,6 +1136,16 @@ msgid ""
 msgstr ""
 "Đặt tên tập đoàn, chọn các công ty, đồng tiền và cách chọn tỷ giá, rồi dựng "
 "các khối."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"No company matches this yet. They would see an empty screen with a sentence "
+"telling them to ask an administrator."
+msgstr ""
+"Chưa có công ty nào khớp. Họ sẽ thấy một màn hình trống kèm câu nhắn bảo họ "
+"hỏi quản trị viên."
 
 #. module: pb_group
 #. odoo-javascript
@@ -911,6 +1181,30 @@ msgstr ""
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "No rate, so the figures stay in their own money"
 msgstr "Chưa có tỷ giá, nên các con số vẫn để nguyên đồng tiền của mình"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_fx.py:0
+msgid ""
+"Nobody has told this system what one %(src)s is worth in %(dst)s in "
+"%(month)s, so these figures stay in %(src)s. Add an exchange rate and the "
+"group figure appears."
+msgstr ""
+"Chưa ai cho hệ thống biết 1 %(src)s bằng bao nhiêu %(dst)s trong %(month)s, "
+"nên các số này vẫn để bằng %(src)s. Thêm một tỷ giá và con số của tập đoàn "
+"sẽ hiện ra."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Nobody is limited yet"
+msgstr "Chưa ai bị giới hạn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "None"
+msgstr "Chưa có"
 
 #. module: pb_group
 #. odoo-javascript
@@ -983,6 +1277,12 @@ msgid "Nov"
 msgstr "Thg 11"
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "November"
+msgstr "Tháng 11"
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__message_needaction_counter
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__message_needaction_counter
 msgid "Number of Actions"
@@ -1014,6 +1314,60 @@ msgstr "Thg 10"
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "October"
+msgstr "Tháng 10"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Older"
+msgstr "Tỷ giá cũ"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "On"
+msgstr "Vào ngày"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "On every screen"
+msgstr "Trên mọi màn hình"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__company
+msgid "One company"
+msgstr "Một công ty"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__country
+msgid "One country"
+msgstr "Một quốc gia"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__division
+msgid "One division"
+msgstr "Một khối"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "One division, in whatever company it sits in."
+msgstr "Một khối, dù nó nằm ở công ty nào."
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid ""
 "One for each top-level department across your companies. Rename anything, "
@@ -1023,6 +1377,12 @@ msgstr ""
 "Mỗi phòng ban cấp cao nhất ở các công ty của bạn được đề xuất thành một "
 "khối. Bạn có thể đổi tên, tích hai cái để gộp lại, rồi tạo những khối bạn "
 "muốn. Chưa có gì được tạo cho tới khi bạn bấm nút."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "One legal entity."
+msgstr "Một pháp nhân."
 
 #. module: pb_group
 #. odoo-javascript
@@ -1047,10 +1407,21 @@ msgid "Optional"
 msgstr "Không bắt buộc"
 
 #. module: pb_group
+#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__note
+msgid "Optional. Why this person is limited to this."
+msgstr "Không bắt buộc. Vì sao người này bị giới hạn như vậy."
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Paid by the day"
 msgstr "Trả theo ngày"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Pay"
+msgstr "Lương"
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__people_count
@@ -1058,10 +1429,29 @@ msgid "People"
 msgstr "Số người"
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__user_id
+msgid "Person"
+msgstr "Người"
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "Pick a division and a department first."
 msgstr "Hãy chọn một khối và một phòng ban trước đã."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Pick a person"
+msgstr "Chọn một người"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Pick a person first."
+msgstr "Hãy chọn một người trước."
 
 #. module: pb_group
 #. odoo-python
@@ -1077,11 +1467,41 @@ msgstr "Hãy chọn một trong hai cách."
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Pick one…"
+msgstr "Chọn một…"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Pick somebody…"
+msgstr "Chọn một người…"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "Pick the company they see."
+msgstr "Chọn công ty họ được thấy."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "Pick the country they see."
+msgstr "Chọn quốc gia họ được thấy."
+
+#. module: pb_group
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Pick the currency the group reads in."
 msgstr "Hãy chọn đồng tiền mà tập đoàn đọc số."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "Pick the division they see."
+msgstr "Chọn khối họ được thấy."
 
 #. module: pb_group
 #. odoo-python
@@ -1092,9 +1512,48 @@ msgstr "Hãy chọn tháng bắt đầu năm tài chính của bạn."
 
 #. module: pb_group
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Pick the one they should see."
+msgstr "Chọn mục họ được thấy."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "Pick what this person should see."
+msgstr "Hãy chọn những gì người này được thấy."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Policy changed"
+msgstr "Chính sách thay đổi"
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_pb_fx_proposal
+msgid "Proposed rate, policy or budget change"
+msgstr "Đề xuất thay đổi tỷ giá, chính sách hoặc ngân sách"
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Put away"
 msgstr "Cất đi"
+
+#. module: pb_group
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Rate"
+msgstr "Có tỷ giá"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Rates changed"
+msgstr "Số tỷ giá thay đổi"
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__rating_ids
@@ -1113,6 +1572,22 @@ msgstr "Đọc lại tập đoàn"
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Reading your group…"
 msgstr "Đang đọc tập đoàn của bạn…"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Reads in"
+msgstr "Hiển thị theo"
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_pb_group_scoped
+msgid "Reads that honour who sees what"
+msgstr "Dữ liệu đọc ra theo đúng ai thấy được gì"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__name
+msgid "Reference"
+msgstr "Tham chiếu"
 
 #. module: pb_group
 #. odoo-javascript
@@ -1140,6 +1615,12 @@ msgstr "Lưu tập đoàn"
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Save what they see"
+msgstr "Lưu những gì họ thấy"
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Saved."
 msgstr "Đã lưu."
@@ -1152,15 +1633,44 @@ msgstr "Đã lưu. Mọi con số quy đổi giờ dùng tỷ giá đó."
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Saved. They see that from their next screen."
+msgstr "Đã lưu. Họ sẽ thấy điều đó từ màn hình kế tiếp."
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Search a department or a company"
 msgstr "Tìm một phòng ban hoặc một công ty"
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "See as them"
+msgstr "Xem như họ"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_res_users__pb_vis_kind
+msgid "Sees"
+msgstr "Thấy được"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Sent for approval."
+msgstr "Đã gửi phê duyệt."
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Sep"
 msgstr "Thg 9"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "September"
+msgstr "Tháng 9"
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__sequence
@@ -1193,6 +1703,11 @@ msgid "Split months: %(pattern)s."
 msgstr "Tháng bị chia: %(pattern)s."
 
 #. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Suggest divisions"
@@ -1209,6 +1724,12 @@ msgstr "Gợi ý các khối từ phòng ban của bạn"
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Suggested divisions"
 msgstr "Các khối được gợi ý"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Supplier"
+msgstr "Nhà cung cấp"
 
 #. module: pb_group
 #. odoo-javascript
@@ -1260,9 +1781,37 @@ msgstr "Khối này không còn ở đây nữa."
 
 #. module: pb_group
 #. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "That exchange rate no longer exists."
+msgstr "Tỷ giá đó không còn tồn tại."
+
+#. module: pb_group
+#. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "That group is no longer here."
 msgstr "Tập đoàn này không còn ở đây nữa."
+
+#. module: pb_group
+#: model:ir.model.constraint,message:pb_group.constraint_pb_group_visibility_user_uniq
+msgid ""
+"That person already has a row here. Change the one they have rather than "
+"adding a second."
+msgstr ""
+"Người này đã có một dòng ở đây. Hãy sửa dòng đang có thay vì thêm dòng thứ "
+"hai."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "That person is no longer here."
+msgstr "Người này không còn ở đây nữa."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "That preview could not be read."
+msgstr "Không đọc được bản xem trước."
 
 #. module: pb_group
 #. odoo-javascript
@@ -1409,6 +1958,15 @@ msgstr ""
 " con số này để biết một năm ở đây là gì."
 
 #. module: pb_group
+#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__user_id
+msgid ""
+"The person this applies to. Somebody with no row here sees whatever their "
+"companies already let them see."
+msgstr ""
+"Người mà giới hạn này áp dụng cho. Ai không có dòng ở đây sẽ thấy mọi thứ mà"
+" các công ty của họ đã cho phép."
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "The rate on or before the day the pay run ends."
@@ -1424,14 +1982,67 @@ msgstr "Tỷ giá vào ngày kết thúc kỳ trả lương"
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"There is nothing to pick yet. Add a division, or add a company to the group,"
+" and it appears here."
+msgstr ""
+"Chưa có gì để chọn. Hãy thêm một khối, hoặc thêm một công ty vào tập đoàn, "
+"rồi nó sẽ hiện ở đây."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__kind
+msgid "They see"
+msgstr "Họ thấy"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "This is where your group is set up"
 msgstr "Đây là nơi thiết lập tập đoàn của bạn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"This side shows exactly what they would see, on every screen, before you "
+"save anything."
+msgstr ""
+"Bên này cho thấy đúng những gì họ sẽ thấy, trên mọi màn hình, trước khi bạn "
+"lưu bất cứ điều gì."
+
+#. module: pb_group
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Tick at least one department first."
+msgstr "Hãy tích ít nhất một phòng ban trước."
 
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Tick at least one to create."
 msgstr "Hãy tích ít nhất một mục để tạo."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Tick everything shown"
+msgstr "Tích tất cả đang hiện"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Tick the departments you want"
+msgstr "Tích những phòng ban bạn muốn"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Total"
+msgstr "Tổng cộng"
 
 #. module: pb_group
 #. odoo-javascript
@@ -1452,9 +2063,41 @@ msgstr ""
 "lương tới."
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Untick everything shown"
+msgstr "Bỏ tích tất cả đang hiện"
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__date_to
 msgid "Until"
 msgstr "Đến ngày"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Upload a budget"
+msgstr "Tải ngân sách lên"
+
+#. module: pb_group
+#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__company_id
+msgid "Used when they see one company."
+msgstr "Dùng khi họ chỉ thấy một công ty."
+
+#. module: pb_group
+#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__country_id
+msgid "Used when they see one country."
+msgstr "Dùng khi họ chỉ thấy một quốc gia."
+
+#. module: pb_group
+#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__division_id
+msgid "Used when they see one division."
+msgstr "Dùng khi họ chỉ thấy một khối."
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_res_users
+msgid "User"
+msgstr "Người dùng"
 
 #. module: pb_group
 #. odoo-javascript
@@ -1479,10 +2122,47 @@ msgid "Website communication history"
 msgstr "Lịch sử trao đổi trên trang web"
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid ""
+"What %(name)s was limited to is no longer here, so they can see everything "
+"they could see before. Give them a new one."
+msgstr ""
+"Phạm vi giới hạn của %(name)s không còn nữa, nên họ lại thấy được mọi thứ "
+"như trước. Hãy đặt cho họ một phạm vi mới."
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__result_json
+msgid "What happened (JSON)"
+msgstr "Những gì đã xảy ra (JSON)"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__kind
+msgid "What is being asked for"
+msgstr "Nội dung đề nghị"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "What it is for"
+msgstr "Dùng cho việc gì"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__amount
+msgid "What it is worth"
+msgstr "Giá trị"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_palette.js:0
 msgid "What one currency is worth in another, by date."
 msgstr "Một đồng tiền bằng bao nhiêu đồng tiền khác, theo từng ngày."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "What the money was for"
+msgstr "Khoản tiền dùng cho việc gì"
 
 #. module: pb_group
 #: model_terms:ir.ui.view,arch_db:pb_group.view_pb_group_form
@@ -1506,6 +2186,17 @@ msgid "What this part of the business is called"
 msgstr "Tên gọi của mảng kinh doanh này"
 
 #. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__payload_json
+msgid "What was asked for (JSON)"
+msgstr "Nội dung đã đề nghị (JSON)"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "When"
+msgstr "Khi nào"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 #: model:ir.model.fields,help:pb_group.field_pb_group__split_pay_policy
@@ -1515,6 +2206,22 @@ msgid ""
 msgstr ""
 "Khi một người làm việc một phần của tháng ở công ty khác trong tập đoàn, mục"
 " này quyết định ai trả cho những ngày đó."
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__scope_label
+msgid "Where"
+msgstr "Ở đâu"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__scope_json
+msgid "Where it applies (JSON)"
+msgstr "Phạm vi áp dụng (JSON)"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Where it sits"
+msgstr "Khối này nằm ở đâu"
 
 #. module: pb_group
 #: model:ir.model.fields,help:pb_group.field_pb_group__fx_policy
@@ -1532,14 +2239,75 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Which one"
+msgstr "Cụ thể là"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "Which rate to use"
+msgstr "Dùng tỷ giá nào"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Who changed what, and when"
 msgstr "Ai đã đổi gì, và đổi khi nào"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Who is paid by what"
+msgstr "Ai được trả lương theo phương án nào"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__subject_json
+msgid "Who it is about (JSON)"
+msgstr "Liên quan đến ai (JSON)"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model,name:pb_group.model_pb_group_visibility
+msgid "Who sees what"
+msgstr "Ai thấy được gì"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__note
+#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__note
+msgid "Why"
+msgstr "Lý do"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__block_note
+msgid "Why it could not be carried out"
+msgstr "Lý do không thực hiện được"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Working out what they would see…"
+msgstr "Đang tính xem họ sẽ thấy gì…"
 
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Year starts in"
 msgstr "Năm bắt đầu từ"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "You are seeing %(what)s only."
+msgstr "Bạn chỉ đang thấy %(what)s."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "You are seeing the %(what)s division only."
+msgstr "Bạn chỉ đang thấy khối %(what)s."
 
 #. module: pb_group
 #. odoo-python
@@ -1550,6 +2318,12 @@ msgid ""
 msgstr ""
 "Bạn có thể xem tập đoàn, nhưng việc thiết lập là của quản trị viên. Hãy nhờ "
 "một người trong số họ thực hiện thay đổi."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "You can look at the group, but this is for an administrator."
+msgstr "Bạn có thể xem tập đoàn, nhưng phần này dành cho quản trị viên."
 
 #. module: pb_group
 #. odoo-javascript
@@ -1569,15 +2343,52 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_palette.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Your group"
+msgstr "Tập đoàn của bạn"
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Your group could not be read"
 msgstr "Không đọc được tập đoàn của bạn"
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Your group is saved."
+msgstr "Đã lưu tập đoàn của bạn."
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "and"
 msgstr "và"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "chosen"
+msgstr "phần đã chọn"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "companies"
+msgstr "công ty"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "company"
+msgstr "công ty"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "everything they already have"
+msgstr "mọi thứ họ đang có"
 
 #. module: pb_group
 #. odoo-javascript
@@ -1592,10 +2403,46 @@ msgid "in"
 msgstr "bằng"
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/fx_approval.py:0
+msgid "key"
+msgstr ""
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "more"
 msgstr "nữa"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "nothing yet — no company matches"
+msgstr "chưa có gì — không công ty nào khớp"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "of them move out of another division"
+msgstr "trong số đó chuyển ra khỏi khối khác"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "one company"
+msgstr "một công ty"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "one country"
+msgstr "một quốc gia"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "one division"
+msgstr "một khối"
 
 #. module: pb_group
 #. odoo-javascript
@@ -1633,6 +2480,31 @@ msgid "person"
 msgstr "người"
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "that company"
+msgstr "công ty đó"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "that country"
+msgstr "quốc gia đó"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "this person"
+msgstr "người này"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "ticked ·"
+msgstr "đã tích ·"
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "until"
@@ -1661,840 +2533,3 @@ msgstr "— thao tác này sẽ chuyển nó đi"
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "— ticking it moves it here."
 msgstr "— tích vào sẽ chuyển nó sang đây."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "%(count)s attached."
-msgstr "Đã gắn %(count)s."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid ""
-"%(count)s could not be attached — they may already be in this division."
-msgstr "Không gắn được %(count)s — có thể chúng đã nằm trong khối này."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid ""
-"%(name)s has not been limited, so they see everything their companies "
-"already let them see."
-msgstr ""
-"%(name)s chưa bị giới hạn, nên vẫn thấy mọi thứ mà các công ty của họ đã cho"
-" phép."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "%(name)s is no longer limited."
-msgstr "%(name)s không còn bị giới hạn nữa."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "%(name)s sees %(what)s only — %(count)s of the group's companies."
-msgstr "%(name)s chỉ thấy %(what)s — %(count)s công ty của tập đoàn."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "%(name)s sees %(what)s only."
-msgstr "%(name)s chỉ thấy %(what)s."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "%(name)s sees every company in the group."
-msgstr "%(name)s thấy mọi công ty trong tập đoàn."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "%(name)s sees the %(what)s division only."
-msgstr "%(name)s chỉ thấy khối %(what)s."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "%(what)s only"
-msgstr "chỉ %(what)s"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "As %(name)s, you would see everything in %(count)s %(word)s."
-msgstr "Là %(name)s, bạn sẽ thấy mọi thứ trong %(count)s %(word)s."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "As %(name)s, you would see: %(what)s · %(count)s %(word)s."
-msgstr "Là %(name)s, bạn sẽ thấy: %(what)s · %(count)s %(word)s."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Assignments"
-msgstr "Phân công"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Attach these"
-msgstr "Gắn các mục này"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid ""
-"By default everybody sees whatever their companies already allow. Limit "
-"somebody here and every screen in this product follows — the group, who is "
-"paid by what, the Explorer, the Decision Room, assignments and pay."
-msgstr ""
-"Mặc định, mọi người thấy những gì công ty của họ đã cho phép. Giới hạn một "
-"người ở đây thì mọi màn hình trong sản phẩm này đều theo — tập đoàn, ai được"
-" trả lương theo phương án nào, Nhà thám hiểm, Phòng Quyết định, phân công và"
-" lương."
-
-#. module: pb_group
-#: model:ir.model.fields,field_description:pb_group.field_res_users__pb_vis_company_ids
-msgid "Companies they see"
-msgstr "Công ty họ thấy"
-
-#. module: pb_group
-#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__country_id
-msgid "Country"
-msgstr "Quốc gia"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Decision Room"
-msgstr "Phòng Quyết định"
-
-#. module: pb_group
-#: model:ir.model.fields,field_description:pb_group.field_res_users__pb_vis_division_ids
-msgid "Divisions they see"
-msgstr "Khối họ thấy"
-
-#. module: pb_group
-#: model:ir.model.fields,help:pb_group.field_res_users__pb_vis_kind
-msgid "Empty when this person has not been limited to part of the group."
-msgstr "Để trống khi người này không bị giới hạn vào một phần của tập đoàn."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Every company in the group."
-msgstr "Mọi công ty trong tập đoàn."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Every company of the group in one country."
-msgstr "Mọi công ty của tập đoàn trong một quốc gia."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid ""
-"Everybody sees what their companies allow, exactly as they do today. Limit a"
-" division head to their division, or country HR to their country, and their "
-"screens narrow with no other change."
-msgstr ""
-"Mọi người thấy đúng những gì công ty của họ cho phép, y như hôm nay. Giới "
-"hạn một giám đốc khối vào khối của họ, hay nhân sự quốc gia vào quốc gia của"
-" họ, thì màn hình của họ hẹp lại mà không có thay đổi nào khác."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__all
-msgid "Everything"
-msgstr "Tất cả"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Explorer"
-msgstr "Nhà thám hiểm"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Lift it"
-msgstr "Bỏ giới hạn"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Limit somebody"
-msgstr "Giới hạn một người"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid ""
-"No company matches this yet. They would see an empty screen with a sentence "
-"telling them to ask an administrator."
-msgstr ""
-"Chưa có công ty nào khớp. Họ sẽ thấy một màn hình trống kèm câu nhắn bảo họ "
-"hỏi quản trị viên."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Nobody is limited yet"
-msgstr "Chưa ai bị giới hạn"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "On every screen"
-msgstr "Trên mọi màn hình"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__company
-msgid "One company"
-msgstr "Một công ty"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__country
-msgid "One country"
-msgstr "Một quốc gia"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-#: model:ir.model.fields.selection,name:pb_group.selection__pb_group_visibility__kind__division
-msgid "One division"
-msgstr "Một khối"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "One division, in whatever company it sits in."
-msgstr "Một khối, dù nó nằm ở công ty nào."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "One legal entity."
-msgstr "Một pháp nhân."
-
-#. module: pb_group
-#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__note
-msgid "Optional. Why this person is limited to this."
-msgstr "Không bắt buộc. Vì sao người này bị giới hạn như vậy."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Pay"
-msgstr "Lương"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__user_id
-msgid "Person"
-msgstr "Người"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Pick a person"
-msgstr "Chọn một người"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Pick a person first."
-msgstr "Hãy chọn một người trước."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Pick one…"
-msgstr "Chọn một…"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Pick somebody…"
-msgstr "Chọn một người…"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "Pick the company they see."
-msgstr "Chọn công ty họ được thấy."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "Pick the country they see."
-msgstr "Chọn quốc gia họ được thấy."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "Pick the division they see."
-msgstr "Chọn khối họ được thấy."
-
-#. module: pb_group
-#. odoo-javascript
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Pick the one they should see."
-msgstr "Chọn mục họ được thấy."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "Pick what this person should see."
-msgstr "Hãy chọn những gì người này được thấy."
-
-#. module: pb_group
-#: model:ir.model,name:pb_group.model_pb_group_scoped
-msgid "Reads that honour who sees what"
-msgstr "Dữ liệu đọc ra theo đúng ai thấy được gì"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Save what they see"
-msgstr "Lưu những gì họ thấy"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Saved. They see that from their next screen."
-msgstr "Đã lưu. Họ sẽ thấy điều đó từ màn hình kế tiếp."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "See as them"
-msgstr "Xem như họ"
-
-#. module: pb_group
-#: model:ir.model.fields,field_description:pb_group.field_res_users__pb_vis_kind
-msgid "Sees"
-msgstr "Thấy được"
-
-#. module: pb_group
-#: model:ir.model.constraint,message:pb_group.constraint_pb_group_visibility_user_uniq
-msgid ""
-"That person already has a row here. Change the one they have rather than "
-"adding a second."
-msgstr ""
-"Người này đã có một dòng ở đây. Hãy sửa dòng đang có thay vì thêm dòng thứ "
-"hai."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "That person is no longer here."
-msgstr "Người này không còn ở đây nữa."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "That preview could not be read."
-msgstr "Không đọc được bản xem trước."
-
-#. module: pb_group
-#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__user_id
-msgid ""
-"The person this applies to. Somebody with no row here sees whatever their "
-"companies already let them see."
-msgstr ""
-"Người mà giới hạn này áp dụng cho. Ai không có dòng ở đây sẽ thấy mọi thứ mà"
-" các công ty của họ đã cho phép."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid ""
-"There is nothing to pick yet. Add a division, or add a company to the group,"
-" and it appears here."
-msgstr ""
-"Chưa có gì để chọn. Hãy thêm một khối, hoặc thêm một công ty vào tập đoàn, "
-"rồi nó sẽ hiện ở đây."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__kind
-msgid "They see"
-msgstr "Họ thấy"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid ""
-"This side shows exactly what they would see, on every screen, before you "
-"save anything."
-msgstr ""
-"Bên này cho thấy đúng những gì họ sẽ thấy, trên mọi màn hình, trước khi bạn "
-"lưu bất cứ điều gì."
-
-#. module: pb_group
-#. odoo-javascript
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Tick at least one department first."
-msgstr "Hãy tích ít nhất một phòng ban trước."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Tick everything shown"
-msgstr "Tích tất cả đang hiện"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Tick the departments you want"
-msgstr "Tích những phòng ban bạn muốn"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Untick everything shown"
-msgstr "Bỏ tích tất cả đang hiện"
-
-#. module: pb_group
-#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__company_id
-msgid "Used when they see one company."
-msgstr "Dùng khi họ chỉ thấy một công ty."
-
-#. module: pb_group
-#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__country_id
-msgid "Used when they see one country."
-msgstr "Dùng khi họ chỉ thấy một quốc gia."
-
-#. module: pb_group
-#: model:ir.model.fields,help:pb_group.field_pb_group_visibility__division_id
-msgid "Used when they see one division."
-msgstr "Dùng khi họ chỉ thấy một khối."
-
-#. module: pb_group
-#: model:ir.model,name:pb_group.model_res_users
-msgid "User"
-msgstr "Người dùng"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid ""
-"What %(name)s was limited to is no longer here, so they can see everything "
-"they could see before. Give them a new one."
-msgstr ""
-"Phạm vi giới hạn của %(name)s không còn nữa, nên họ lại thấy được mọi thứ "
-"như trước. Hãy đặt cho họ một phạm vi mới."
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Which one"
-msgstr "Cụ thể là"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Who is paid by what"
-msgstr "Ai được trả lương theo phương án nào"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.model,name:pb_group.model_pb_group_visibility
-msgid "Who sees what"
-msgstr "Ai thấy được gì"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-#: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__note
-msgid "Why"
-msgstr "Lý do"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Working out what they would see…"
-msgstr "Đang tính xem họ sẽ thấy gì…"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "You are seeing %(what)s only."
-msgstr "Bạn chỉ đang thấy %(what)s."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "You are seeing the %(what)s division only."
-msgstr "Bạn chỉ đang thấy khối %(what)s."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "You can look at the group, but this is for an administrator."
-msgstr "Bạn có thể xem tập đoàn, nhưng phần này dành cho quản trị viên."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "chosen"
-msgstr "phần đã chọn"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "companies"
-msgstr "công ty"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "company"
-msgstr "công ty"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "everything they already have"
-msgstr "mọi thứ họ đang có"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "nothing yet — no company matches"
-msgstr "chưa có gì — không công ty nào khớp"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "of them move out of another division"
-msgstr "trong số đó chuyển ra khỏi khối khác"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "one company"
-msgstr "một công ty"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "one country"
-msgstr "một quốc gia"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "one division"
-msgstr "một khối"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "that company"
-msgstr "công ty đó"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "that country"
-msgstr "quốc gia đó"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "this person"
-msgstr "người này"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "ticked ·"
-msgstr "đã tích ·"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Where it sits"
-msgstr "Khối này nằm ở đâu"
-
-
-# ===================================================================
-#  Approval Matrix phase 7 — the doors whose press IS the change.
-# ===================================================================
-
-#. module: pb_group
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Amount"
-msgstr "Số tiền"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Budget lines"
-msgstr "Số dòng ngân sách"
-
-#. module: pb_group
-msgid "Country director"
-msgstr "Giám đốc quốc gia"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Exchange rate · %(currency)s · %(when)s"
-msgstr "Tỷ giá · %(currency)s · %(when)s"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Finance approver"
-msgstr "Người duyệt tài chính"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_group
-msgid "HR lead"
-msgstr "Trưởng nhân sự"
-
-#. module: pb_group
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
-
-#. module: pb_group
-msgid "Head of pay"
-msgstr "Trưởng bộ phận lương thưởng"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Money policy · %s"
-msgstr "Chính sách tiền tệ · %s"
-
-#. module: pb_group
-msgid "Payroll manager"
-msgstr "Trưởng bộ phận tiền lương"
-
-#. module: pb_group
-msgid "Platform owner"
-msgstr "Chủ sở hữu nền tảng"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Policy changed"
-msgstr "Chính sách thay đổi"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Rates changed"
-msgstr "Số tỷ giá thay đổi"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Sent for approval"
-msgstr "Đã gửi phê duyệt"
-
-#. module: pb_group
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
-
-#. module: pb_group
-#. odoo-javascript
-#: code:addons/pb_group/static/src/js/group_room.js:0
-msgid "Sent for approval."
-msgstr "Đã gửi phê duyệt."
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "That exchange rate no longer exists."
-msgstr "Tỷ giá đó không còn tồn tại."
-
-#. module: pb_group
-msgid "Their manager"
-msgstr "Quản lý của họ"
-
-#. module: pb_group
-msgid "Whole company"
-msgstr "Toàn công ty"
-
-#. module: pb_group
-msgid "Yes"
-msgstr "Có"
-
-#. module: pb_group
-msgid "its approver"
-msgstr "người phê duyệt của nó"
-
-#. module: pb_group
-msgid "your approver"
-msgstr "người phê duyệt của bạn"
-
-
-# ===================================================================
-#  Approval Matrix phase 7 — what the browser walk found.
-# ===================================================================
-
-#. module: pb_group
-msgid "About"
-msgstr "Về"
-
-#. module: pb_group
-msgid "Approvals"
-msgstr "Phê duyệt"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/tests/test_group.py:0
-msgid "Currency"
-msgstr "Loại tiền"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Financial year"
-msgstr "Năm tài chính"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Financial year starts in month"
-msgstr "Năm tài chính bắt đầu từ tháng"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "How a split payment is treated"
-msgstr "Cách xử lý khoản chi trả tách"
-
-#. module: pb_group
-msgid "On"
-msgstr "Vào ngày"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Reads in"
-msgstr "Hiển thị theo"
-
-#. module: pb_group
-msgid "Reason"
-msgstr "Lý do"
-
-#. module: pb_group
-msgid "See the request"
-msgstr "Xem yêu cầu"
-
-#. module: pb_group
-msgid "Status"
-msgstr "Trạng thái"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Supplier"
-msgstr "Nhà cung cấp"
-
-#. module: pb_group
-msgid "Team"
-msgstr "Nhóm"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Total"
-msgstr "Tổng cộng"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "What"
-msgstr "Nội dung"
-
-#. module: pb_group
-msgid "What happens"
-msgstr "Điều gì sẽ xảy ra"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "What it is for"
-msgstr "Dùng cho việc gì"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "What the money was for"
-msgstr "Khoản tiền dùng cho việc gì"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "When"
-msgstr "Khi nào"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/pb_group_room.py:0
-msgid "Which rate to use"
-msgstr "Dùng tỷ giá nào"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Change an exchange rate"
-msgstr "Đổi một tỷ giá"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Change a group's money policy"
-msgstr "Đổi chính sách tiền tệ của tập đoàn"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Upload a budget"
-msgstr "Tải ngân sách lên"
-
-#. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "Add an expense to a budget"
-msgstr "Thêm một khoản chi vào ngân sách"

@@ -47,6 +47,23 @@ KIND_WORDS = {
     'budget_expense': _lt('Add an expense to a budget'),
 }
 
+#: The Approval Matrix's condition words and a policy request's row names.
+#: The shared layer hands them out as plain text; marking them `_lt` puts
+#: them in the module's `.pot`, so the Vietnamese in vi_VN.po is not left
+#: obsolete (SETTINGSFLOW tidy 2, ledger SF90).
+FACT_WORDS = {
+    'rates_changed': _lt('Rates changed'),
+    'budget_lines': _lt('Budget lines'),
+    'amount_total': _lt('Amount'),
+    'policy_changed': _lt('Policy changed'),
+}
+POLICY_WORDS = {
+    'presentation_currency_id': _lt('Reads in'),
+    'fx_policy': _lt('Which rate to use'),
+    'fiscal_start_month': _lt('Financial year starts in month'),
+    'split_pay_policy': _lt('How a split payment is treated'),
+}
+
 FX_PROCESS_KEY = 'fx'
 
 #: What changing a rate or a group policy has always needed.
@@ -84,6 +101,9 @@ class PbFxProposal(models.Model):
         caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
                          if row.get('key') in KIND_WORDS else row
                          for row in caps.get('kinds') or []]
+        caps['facts'] = {key: dict(spec, label=self.env._(FACT_WORDS[key]))
+                         if key in FACT_WORDS else spec
+                         for key, spec in (caps.get('facts') or {}).items()}
         return caps
 
     _proposal_fact_specs = {
@@ -112,12 +132,7 @@ class PbFxProposal(models.Model):
         return {k: target[k] for k in sorted(values) if k in target._fields}
 
     # ------------------------------------------------------------ the rows
-    _POLICY_WORDS = {
-        'presentation_currency_id': 'Reads in',
-        'fx_policy': 'Which rate to use',
-        'fiscal_start_month': 'Financial year starts in month',
-        'split_pay_policy': 'How a split payment is treated',
-    }
+    _POLICY_WORDS = POLICY_WORDS
 
     def _proposal_rows(self):
         self.ensure_one()
@@ -142,7 +157,7 @@ class PbFxProposal(models.Model):
                 if key == 'presentation_currency_id':
                     before = self._row_label('res.currency', before)
                     after = self._row_label('res.currency', after)
-                rows.append((_(label), before, after))
+                rows.append((self.env._(label), before, after))
         elif self.kind == 'budget_upload':
             rows.append((_('What it is for'), '',
                          str(payload.get('budget_type') or '')))

@@ -41,6 +41,22 @@ KIND_WORDS = {
     'terms': _lt('Change a contract'),
 }
 
+#: The Approval Matrix's condition words and a request's row names. The
+#: shared layer hands them out as plain text; marking them `_lt` puts them in
+#: the module's `.pot`, so the Vietnamese in vi_VN.po is not left obsolete
+#: (SETTINGSFLOW tidy 2, ledger SF90).
+FACT_WORDS = {
+    'wage': _lt('New monthly pay'),
+    'touches_pay': _lt('Changes what they are paid'),
+    'components': _lt('Components changed'),
+}
+TERM_WORDS = {
+    'wage': _lt('Monthly pay'), 'date_start': _lt('Starts'),
+    'date_end': _lt('Ends'), 'struct_id': _lt('Salary structure'),
+    'state': _lt('Status'), 'structure_type_id': _lt('Kind of contract'),
+    'resource_calendar_id': _lt('Working hours'), 'name': _lt('Reference'),
+}
+
 CONTRACT_PROCESS_KEY = 'contract'
 
 #: What changing a contract has always needed — the drawer's own write gate.
@@ -81,6 +97,9 @@ class PbContractProposal(models.Model):
         caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
                          if row.get('key') in KIND_WORDS else row
                          for row in caps.get('kinds') or []]
+        caps['facts'] = {key: dict(spec, label=self.env._(FACT_WORDS[key]))
+                         if key in FACT_WORDS else spec
+                         for key, spec in (caps.get('facts') or {}).items()}
         return caps
 
     _proposal_fact_specs = {
@@ -117,12 +136,7 @@ class PbContractProposal(models.Model):
         return contract.employee_id.sudo().parent_id.user_id.ids
 
     # ------------------------------------------------------------ the rows
-    _TERM_WORDS = {
-        'wage': 'Monthly pay', 'date_start': 'Starts', 'date_end': 'Ends',
-        'struct_id': 'Salary structure', 'state': 'Status',
-        'structure_type_id': 'Kind of contract',
-        'resource_calendar_id': 'Working hours', 'name': 'Reference',
-    }
+    _TERM_WORDS = TERM_WORDS
 
     def _proposal_rows(self):
         self.ensure_one()
@@ -135,7 +149,8 @@ class PbContractProposal(models.Model):
                          contract.employee_id.display_name or ''))
             rows.append((_('Contract'), '', contract.display_name or ''))
         for key, value in sorted((payload.get('terms') or {}).items()):
-            rows.append((_(self._TERM_WORDS[key]) if key in self._TERM_WORDS
+            rows.append((self.env._(self._TERM_WORDS[key])
+                         if key in self._TERM_WORDS
                          else str(key), snapshot.get(key, ''), value))
         for line in (payload.get('components') or [])[:20]:
             if not isinstance(line, dict):
