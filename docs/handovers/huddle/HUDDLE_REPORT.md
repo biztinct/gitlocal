@@ -250,3 +250,48 @@ The owner approved the existing AI connection for one DEMO room on the private c
 A subsequent targeted run found two candidate contradictions in the term sheet. The confirmation call rejected both, so neither appeared. The revised filter on stored results retained 33/37 planted facts and three unwanted suggestions. That replay cannot verify the revised prompt or confirmation call. The room had used all 30 daily file calls. The next step when resumed is a fresh private trial after the daily limit resets.
 
 Provisional design score is 7/10. The source passage and Keep flow worked at both widths. The clash explanation takes the most reading, and the real trial missed decision changes. The owner paused before release. The overnight check was cancelled, the private UI service was stopped, and the saved AI connections on the clone are disabled. There is no release NOTE or deployment to any database for P7.
+
+## 9 December · File reading released on payobook.com
+
+Huddle reads files shared in Chat. **See what I found** opens the suggestions, and tapping a page, slide, part or sheet opens its source. A member chooses which items to keep. A proposed change to an agreed decision opens the existing decision review. Members can lock a staged file before sharing it and manage readings in Brief → Files.
+
+| Phase | Main-branch commit | Delivered |
+|---|---|---|
+| P7a | `bd03a6bf8` | Server models, file readers, privacy and membership checks, file AI entry point, validation, Keep, Forget, passage, clash and numbered tests 102–130 |
+| P7b | `21bdb30e5` | File cards, findings and sources, conflict review, per-file lock, room file list, offline states and English translation template |
+| P7c | `263993196`, `3a490555f` | Real-file trials, exact labels and evidence, independent confirmation, duplicate prevention, date checks and follow-up regressions |
+
+The full overnight trial used 19 calls on the private copy. It found 30/37 reference facts, offered five unwanted suggestions, and confirmed one of five known conflicts. The confirmation call missed two conflicting pilot terms and the model omitted the word “sheet” from the Excel label. Both left useful results out of the review sheet.
+
+The follow-up used ten real calls on the affected files in the same DEMO room. It tested the revised decision question, exact spreadsheet label and verbatim slide bullets. A disputed term now appears once for review. An independent task or obligation in the same file can still be kept. A replay of the same real answers through the final server checks removed two sales targets that the older fixture counts as facts, and removed an unsupported calendar day from a hiring task. No new outside calls were made for the replay. The full trial and targeted reruns used 29 of the room’s 30 calls for 9 December.
+
+The final results were **30/37 reference facts, one unwanted suggestion, three confirmed conflicts, zero false conflicts, zero wrong owners, zero unverified text quotations and zero misplaced quotations**. All three Office-saved documents yielded their intended date. All extraction responses parsed. A scanned PDF made zero calls and its photo yielded three facts. Photo findings are identified as such and start unticked. The older trial found 35/37, about eight unwanted suggestions and all five conflicts with one false conflict. The approved two-per-file limit makes four the most the new feature can show across the two conflict fixtures. The board-seat conflict was missed. The remaining unwanted suggestion interpreted a staffing forecast as a hiring task.
+
+Each row uses the latest actual run for its file. Byte counts and seconds are measured. Counts include the final deterministic replay. The office, image and PDF fixtures contained invented material.
+
+| Invented file | Bytes | Reading time (s) | Found / planted | Unwanted | Confirmed / expected conflicts |
+|---|---:|---:|---:|---:|---:|
+| Vertex term sheet.pdf | 13,958 | 12.81 | 4/5 | 0 | 1/2 |
+| Pilot agreement.docx | 1,356 | 12.57 | 3/4 | 0 | 2/3 |
+| Pitch deck v2.pptx | 3,284 | 10.46 | 2/4 | 0 | 0/0 |
+| Plan 2027.xlsx | 6,246 | 6.67 | 3/4 | 1 | 0/0 |
+| Whiteboard.jpg | 69,897 | 5.17 | 4/4 | 0 | 0/0 |
+| Office lease.pdf | 35,219 | 6.71 | 5/6 | 0 | 0/0 |
+| Founders meeting notes.docx | 782 | 4.41 | 3/4 | 0 | 0/0 |
+| Hosting agreement.pdf | 4,658 | 5.66 | 3/3 | 0 | 0/0 |
+| Industry newsletter.txt | 421 | 1.29 | 0/0 | 0 | 0/0 |
+| Parking licence (scan).pdf | 58,819 | 0.03 | 0/3 | 0 | 0/0 |
+| Parking licence photo.jpg | 56,122 | 3.73 | 3/3 | 0 | 0/0 |
+| DEMO Review.docx | 26,487 | 2.66 | 1/1 | 0 | 0/0 |
+| DEMO Launch.pptx | 32,515 | 2.40 | 1/1 | 0 | 0/0 |
+| DEMO Returns.xlsx | 8,355 | 8.17 | 1/1 | 0 | 0/0 |
+
+The final module suite ran 66 tests on the private server copy. **65 passed, one optional browser-driver test skipped, zero failures and zero errors.** The original baseline ran 50 cases with one clone-routing failure and the same optional skip. The routing case passed after the clone was pinned correctly. Automated checks mocked AI and push. Two simultaneous independent HTTP requests to read a single attachment triggered one mocked file call.
+
+At 390×844 and 1440×900, signed-in Chrome completed W1 (PDF passage, untick, Keep, Calendar), W2 (keep the current decision and open a vote on another file), W3 (lock before sending and read later), W4 (forget and refuse the previous passage), W5 (explain the scanned PDF and mark photo suggestions unticked), W6 (off-the-record upload left usage unchanged) and W7 (offline card with connection prompt). The ordinary web app mounted at both widths with a clean console. Checks found no horizontal overflow. Measured contrast for the primary action, helper text, source chip, hover and focus was 6.84:1, 6.32:1, 8.79:1, 8.75:1 and 8.75:1 respectively. The dedicated Chrome processes were closed and the test screenshots removed.
+
+**Decisions and scope.** The owner authorised real AI only for the invented files in one private DEMO room. The automated suite remained mocked and the clone’s saved AI connections stayed disabled. Targeted real-file reruns covered the changed prompts, and the final deterministic checks were replayed across the full set of real answers. Beyond pb_huddle, only the deployment log, handover report and ledger changed. G55–G60 record the findings. The source link, prospective Keep and lock behavior met the design. Self-score is 8/10. The comparison of two full decision statements takes the most reading, and the board-seat miss limits how much members can rely on automatic conflict detection.
+
+**Release.** `DBS=payobook tools/release.sh normal pb_huddle` returned OK for `a58adfebd`. A byte comparison matched all 75 deployed module files. Payobook reported version `19.0.7.0.0` with the sweep, hourly and alerts jobs active. Huddle was uninstalled on payobook_template, p0clone, rize and sudima. After the release, Chrome loaded the public sign-in paths for Huddle and the ordinary Payobook and Rize web apps. The signed-in functional checks ran on the private copy. All task-owned DEMO rooms were removed. No owner decision is pending.
+
+> 2026-12-08 17:36 UTC | Codex | NOTE | pb_huddle | payobook | P7 a58adfebd, release pbrel-20261208-173444-66161 OK. Version 19.0.7.0.0, 75 files matched, three jobs active, uninstalled on the other four databases. Private Chrome walks passed at both widths. Public availability checked in Chrome. DEMO rooms removed.
