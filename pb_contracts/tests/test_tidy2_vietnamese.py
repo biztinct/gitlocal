@@ -63,7 +63,7 @@ class Tidy2PoChecks:
                 if not occurrence.startswith('code:'):
                     continue
                 need = 'odoo-python' if occurrence.endswith('.py') else 'odoo-javascript'
-                if need not in e.flags:
+                if need not in (e.comment or ''):  # `#. odoo-python` is an extracted comment, not a `#,` flag
                     wrong.append('%s (%s)' % (e.msgid, need))
         self.assertFalse(wrong[:20], 'code entries without their flag')
         # T2: no product name leaks into a Vietnamese string
