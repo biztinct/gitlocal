@@ -1,0 +1,109 @@
+import json
+import re
+from datetime import date, timedelta
+
+KINDS = ('date', 'owe', 'task', 'decision')
+PUNCT = str.maketrans({'’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '‑': '-'})
+MONEY = re.compile(r'\b(?:pay|transfer|remit|bank account|account number|iban|bsb)\b', re.I)
+
+
+def norm(text):
+    return ' '.join(text.translate(PUNCT).casefold().split())
+
+
+def quote_span(text, quote):
+    """Match normalized words but return the offsets of the original printed words."""
+    parts, offsets = [], []
+    for i, ch in enumerate(text):
+        if ch.isspace():
+            if parts and parts[-1] != ' ':
+                parts.append(' ')
+                offsets.append(i)
+        else:
+            chars = ch.translate(PUNCT).casefold()
+            parts.extend(chars)
+            offsets.extend([i] * len(chars))
+    needle = norm(quote)
+    start = ''.join(parts).find(needle)
+    if start >= 0 and needle:
+        return offsets[start], offsets[start + len(needle) - 1] + 1
+
+
+def checked_quote(row, places, photo):
+    place, quote = row.get('place'), row.get('quote')
+    if not isinstance(quote, str) or not 12 <= len(quote.strip()) <= 400 or not isinstance(place, str):
+        return None
+    if photo:
+        return (place, quote.strip()) if place == 'photo' else None
+    if place not in places:
+        return None
+    needle = norm(quote)
+    for label in [place, *(p for p in places if p != place)]:
+        if needle and needle in norm(places[label]):
+            start, end = quote_span(places[label], quote)
+            return label, places[label][start:end]
+
+
+def parse_reply(raw):
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if text.startswith('```'):
+        text = re.sub(r'^```(?:json)?\s*|\s*```$', '', text, flags=re.I)
+    try:
+        result = json.loads(text)
+    except (ValueError, RecursionError):
+        return None
+    return result if isinstance(result, dict) else None
+
+
+def valid_day(value, today):
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d\d-\d\d', value):
+        return False
+    try:
+        day = date.fromisoformat(value)
+        return day if today - timedelta(days=1) <= day <= today + timedelta(days=1096) else False
+    except ValueError:
+        return False
+
+
+def validated_rows(items, places, members, duplicates, today, photo=False):
+    by_index = {}
+    seen = set(duplicates)
+    for index, row in enumerate(items[:40] if isinstance(items, list) else []):
+        if not isinstance(row, dict) or row.get('kind') not in KINDS:
+            continue
+        text = row.get('text')
+        if not isinstance(text, str) or not 1 <= len(text.strip()) <= 120 or norm(text) in seen:
+            continue
+        proof = checked_quote(row, places, photo)
+        if not proof:
+            continue
+        place, quote = proof
+        owner_key = row.get('owner')
+        owner = members.get(owner_key) if isinstance(owner_key, str) else None
+        # A known key alone is insufficient evidence of an assignment.
+        if owner and not any(re.search(r'\b' + re.escape(word) + r'\b', norm(quote))
+                             for word in norm(owner.user_id.name).split() if len(word) > 1 and word != 'demo'):
+            owner = None
+        seen.add(norm(text))
+        words = text + ' ' + quote
+        caution = bool(MONEY.search(words) and re.search(r'\d(?:[\s,.-]*\d){5}', words))
+        kind = row['kind']
+        by_index[index] = dict(kind=kind, text=text.strip(), place=place, quote=quote, day=valid_day(row.get('day'), today),
+                               owner_id=owner.id if owner else False, from_photo=photo, caution=caution,
+                               ticked=not (caution or photo or (kind == 'task' and not owner)))
+    ordered = sorted(by_index, key=lambda i: KINDS.index(by_index[i]['kind']))[:7]
+    for sequence, index in enumerate(ordered):
+        row, result = items[index], by_index[index]
+        anchor, days = row.get('anchor'), row.get('days_before')
+        if result['kind'] == 'task' and ('anchor' in row or 'days_before' in row):
+            result['day'] = False
+            if type(anchor) is int and anchor in ordered and type(days) is int and 1 <= days <= 90:
+                target = by_index[anchor]
+                if target['kind'] == 'date' and target['day']:
+                    day = target['day'] - timedelta(days=days)
+                    result.update(day=day - timedelta(days=max(0, day.weekday() - 4)), days_before=days)
+                    result['anchor_index'] = anchor
+        result.update(sequence=sequence, extra=sequence >= 5)
+        yield index, result

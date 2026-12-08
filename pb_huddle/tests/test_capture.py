@@ -57,16 +57,17 @@ class TestCapture(TransactionCase):
     def keep(self,card,action='keep',values=None,user=None):
         return self.op('capture_answer',user,capture_id=card['id'],action=action,values=values)
 
-    def test_54_three_provider_doors(self):
+    def test_54_127_four_provider_doors(self):
         calls=[]
         for path in (Path(__file__).resolve().parents[1]/'models').glob('*.py'):
             tree=ast.parse(path.read_text())
             for function in (node for node in ast.walk(tree) if isinstance(node,ast.FunctionDef)):
                 for node in ast.walk(function):
                     if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr in (
-                            'generate_chat','generate_tools','transcribe_audio'):
+                            'generate_chat','generate_tools','transcribe_audio','generate_vision'):
                         calls.append((path.name,function.name,node.func.attr))
         self.assertEqual(sorted(calls),[('ai.py','_call_audio','transcribe_audio'),('ai.py','_call_chat','generate_chat'),
+                                        ('ai.py','_call_doc','generate_chat'), ('ai.py','_call_doc','generate_vision'),
                                         ('ai.py','_call_tools','generate_tools')])
 
     def test_55_56_57_58_gate_failure_budget(self):
