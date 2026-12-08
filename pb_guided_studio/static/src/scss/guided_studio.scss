@@ -477,3 +477,16 @@
 @keyframes pbgs-turn { to { transform:rotate(360deg); } }
 @keyframes pbgs-pulse { 0%, 100% { opacity:1; } 50% { opacity:.45; } }
 @keyframes pbgs-toast-in { from { transform:translate(-50%, 10px); opacity:0; } to { transform:translate(-50%, 0); opacity:1; } }
+
+// SETTINGSFLOW tidy (2026-12-09): the shell's own small text reads at 4.5:1 or more on its background.
+// Measured before on Workforce setup, Add employee and Leave policies: the "to do" status line 4.41, the step
+// number 4.18, the rail's section headings 2.45, labels / "optional" / "not set" 2.64, the grey chip 4.18,
+// the ghost Back button 4.41. Colour only, no markup (SF-R9). `--pbgs-quiet` is the muted grey moved 15%
+// toward the ink: darker on a light page, lighter on a dark one (the Hiring board's dark theme).
+.pbim.pbgs {
+    --pbgs-quiet: color-mix(in srgb, var(--pbgs-muted) 85%, var(--pbgs-ink));
+
+    .pbgs-steps h3, .pbgs-dot, .pbgs-step small, .pbgs-step.is-soon small, .pbgs-btn--ghost, .pbgs-crumb-sep,
+    .pbgs-chip, .pbgs-f i, .pbgs-facts > b.is-no, .pbgs-lab, .pbgs-nav-k, .pbgs-ready .is-n, .pbgs-ring.is-empty > b,
+    .pbgs-choice small, .pbgs-sw-t small, .pbgs-check small, .pbgs-q p { color: var(--pbgs-quiet); }
+}

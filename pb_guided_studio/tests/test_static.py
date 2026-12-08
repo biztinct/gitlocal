@@ -332,3 +332,35 @@ class TestGuidedStudioStatic(TransactionCase):
         self.assertIn('t.isContentEditable || (t.closest && t.closest("input, textarea, select"))', on_key)
         self.assertLess(on_key.index('this.head.el?.focus();'), on_key.index('this.close();'))
         self.assertIn('<h2 t-ref="head" tabindex="-1"', xml)
+
+    def test_35_tidy_small_text_reads_at_4_5(self):
+        """SETTINGSFLOW tidy T3: the shell's small text colour is >= 4.5:1 on every light background it sits on
+        (white card, soft, canvas, line2, rail hover), worked out from the tokens the way the browser mixes them."""
+        sheet = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        block = sheet[sheet.index('// SETTINGSFLOW tidy (2026-12-09)'):]
+        self.assertIn('--pbgs-quiet: color-mix(in srgb, var(--pbgs-muted) 85%, var(--pbgs-ink));', block)
+        for sel in ('.pbgs-step small', '.pbgs-step.is-soon small', '.pbgs-steps h3', '.pbgs-dot', '.pbgs-lab'):
+            self.assertIn(sel, block)
+        self.assertIn('{ color: var(--pbgs-quiet); }', block)
+
+        def rgb(h):
+            return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+        def lum(c):
+            c = [x / 255 for x in c]
+            c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+        def ratio(a, b):
+            a, b = lum(a), lum(b)
+            return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+        muted = rgb(re.search(r'--pbgs-muted: var\(--pbim-muted, (#[0-9A-Fa-f]{6})\)', sheet)[1])
+        ink = rgb(re.search(r'--pbgs-ink: var\(--pbim-text, (#[0-9A-Fa-f]{6})\)', sheet)[1])
+        quiet = [round(.85 * m + .15 * i) for m, i in zip(muted, ink)]
+        for bg in ('#FFFFFF', '#FAFAFD', '#F4F5FB', '#EEF0F6', '#ECEDF6'):
+            self.assertGreaterEqual(ratio(quiet, rgb(bg)), 4.5, bg)
+        # the Hiring board's dark theme (muted #A5A8B8, text #D6D4E0 on #14131C / #1C1B26)
+        dark = [round(.85 * m + .15 * i) for m, i in zip(rgb('#A5A8B8'), rgb('#D6D4E0'))]
+        for bg in ('#14131C', '#1C1B26'):
+            self.assertGreaterEqual(ratio(dark, rgb(bg)), 4.5, bg)
