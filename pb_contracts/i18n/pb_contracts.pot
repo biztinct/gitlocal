@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Payobook 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:08+0000\n"
-"PO-Revision-Date: 2026-12-08 22:08+0000\n"
+"POT-Creation-Date: 2026-12-08 23:11+0000\n"
+"PO-Revision-Date: 2026-12-08 23:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -2147,12 +2147,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_contracts/static/src/xml/contracts.xml:0
 msgid "d"
-msgstr ""
-
-#. module: pb_contracts
-#. odoo-python
-#: code:addons/pb_contracts/models/contract_approval.py:0
-msgid "key"
 msgstr ""
 
 #. module: pb_contracts

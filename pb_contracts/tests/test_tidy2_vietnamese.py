@@ -87,9 +87,11 @@ class TestTidy2Vietnamese(TransactionCase, Tidy2PoChecks):
     def test_t1_sample_reaches_the_reader(self):
         vi = self.env(context=dict(self.env.context, lang='vi_VN'))
         # 1 + 2: the request rows and the Approval Matrix's condition words (python, marked `_lt`)
-        self.assertEqual(vi._(TERM_WORDS['wage']), 'Lương tháng')
+        # (a word is taken out of its dict first: a literal inside `_(...)` would be exported as a term, SF97)
+        wage, new_wage = TERM_WORDS['wage'], FACT_WORDS['wage']
+        self.assertEqual(vi._(wage), 'Lương tháng')
         facts = self.env['pb.contract.proposal'].with_context(lang='vi_VN')._approval_capabilities()['facts']
-        self.assertEqual(facts['wage']['label'], vi._(FACT_WORDS['wage']))
+        self.assertEqual(facts['wage']['label'], vi._(new_wage))
         self.assertNotEqual(facts['wage']['label'], 'New monthly pay')
         en = self.env['pb.contract.proposal'].with_context(lang='en_US')._approval_capabilities()['facts']
         self.assertEqual(en['wage']['label'], 'New monthly pay')

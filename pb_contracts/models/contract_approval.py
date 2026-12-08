@@ -92,12 +92,18 @@ class PbContractProposal(models.Model):
         return super()._proposal_kind_label(kind)
 
     @api.model
+    def _words(self, lazy):
+        """`self.env._` of a lazy word. A helper, so the translation export
+        does not take the `'key'` subscript for a term (ledger SF97)."""
+        return self.env._(lazy)
+
+    @api.model
     def _approval_capabilities(self):
         caps = super()._approval_capabilities()
-        caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
+        caps['kinds'] = [dict(row, label=self._words(KIND_WORDS[row['key']]))
                          if row.get('key') in KIND_WORDS else row
                          for row in caps.get('kinds') or []]
-        caps['facts'] = {key: dict(spec, label=self.env._(FACT_WORDS[key]))
+        caps['facts'] = {key: dict(spec, label=self._words(FACT_WORDS[key]))
                          if key in FACT_WORDS else spec
                          for key, spec in (caps.get('facts') or {}).items()}
         return caps

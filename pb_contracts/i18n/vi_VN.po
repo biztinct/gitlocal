@@ -2203,12 +2203,6 @@ msgid "d"
 msgstr "d"
 
 #. module: pb_contracts
-#. odoo-python
-#: code:addons/pb_contracts/models/contract_approval.py:0
-msgid "key"
-msgstr ""
-
-#. module: pb_contracts
 #. odoo-javascript
 #: code:addons/pb_contracts/static/src/xml/contracts.xml:0
 msgid "monthly"

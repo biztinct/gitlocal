@@ -87,10 +87,12 @@ class TestTidy2Vietnamese(TransactionCase, Tidy2PoChecks):
     def test_t1_sample_reaches_the_reader(self):
         vi = self.env(context=dict(self.env.context, lang='vi_VN'))
         # 1 + 2: a policy request's row name and the Approval Matrix's condition words (python, marked `_lt`)
-        self.assertEqual(vi._(POLICY_WORDS['presentation_currency_id']), 'Hiển thị theo')
+        # (a word is taken out of its dict first: a literal inside `_(...)` would be exported as a term, SF97)
+        reads_in, rates = POLICY_WORDS['presentation_currency_id'], FACT_WORDS['rates_changed']
+        self.assertEqual(vi._(reads_in), 'Hiển thị theo')
         caps = self.env['pb.fx.proposal'].with_context(lang='vi_VN')._approval_capabilities()
         self.assertEqual(caps['facts']['rates_changed']['label'], 'Số tỷ giá thay đổi')
-        self.assertEqual(caps['facts']['rates_changed']['label'], vi._(FACT_WORDS['rates_changed']))
+        self.assertEqual(caps['facts']['rates_changed']['label'], vi._(rates))
         en = self.env['pb.fx.proposal'].with_context(lang='en_US')._approval_capabilities()
         self.assertEqual(en['facts']['rates_changed']['label'], 'Rates changed')
         # 3 + 4: the Group room's words (browser catalogue)

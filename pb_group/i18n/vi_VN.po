@@ -2403,12 +2403,6 @@ msgid "in"
 msgstr "bằng"
 
 #. module: pb_group
-#. odoo-python
-#: code:addons/pb_group/models/fx_approval.py:0
-msgid "key"
-msgstr ""
-
-#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "more"
