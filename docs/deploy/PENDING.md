@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Vietnamese on the main screens (pay, budget, approvals, form builder, settings, access, close, government reports, insurance and tax, and others); clearer teal labels in Add employee; "Back to Settings" in Vietnamese (Opus SETTINGSFLOW tidy3) | In preparation | settingsflow branch | to be listed when ready; all five databases | 9 December 2026, 10:35 am |
 
 ## Released
 
