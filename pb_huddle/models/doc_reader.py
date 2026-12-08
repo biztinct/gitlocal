@@ -51,14 +51,18 @@ def _office(kind, raw):
         book.close()
 
 
-def read_places(kind, raw):
+def read_places(kind, raw, progress=None):
     unit = UNITS[kind]
     try:
         if kind == 'pdf':
             from PyPDF2 import PdfReader
             pages = PdfReader(io.BytesIO(raw)).pages
             total = len(pages)
-            entries = [('page %s' % (i + 1), pages[i].extract_text() or '') for i in range(min(40, total))]
+            entries = []
+            for index in range(min(40, total)):
+                entries.append(('page %s' % (index + 1), pages[index].extract_text() or ''))
+                if progress:
+                    progress(index + 1, total)
             if sum(len(t.strip()) for _, t in entries) < 200:
                 return unit, [], total
         elif kind == 'text':

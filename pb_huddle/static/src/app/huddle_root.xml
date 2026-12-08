@@ -77,6 +77,7 @@
                           <a t-else="" t-att-href="'/huddle/file/'+f.id" class="hud-attach" t-esc="f.name+' · '+Math.ceil(f.size/1024)+' KB'"/>
                         </t>
                       </div>
+                      <t t-foreach="(m.docs || []).map(id=>rows('doc').find(d=>d.id===id)).filter(d=>d)" t-as="doc" t-key="doc.id"><t t-call="pb_huddle.DocCard"/></t>
                       <small t-if="m.off_record and m.kind!=='voice'" t-esc="_t('Off the record')"/>
                       <small t-att-class="'hud-stamp '+(s.clock===m.id?'show':'')"><t t-if="m.edited" t-esc="_t('edited')"/> <t t-esc="dateTime(m.at,{hour:'numeric',minute:'2-digit'})"/></small>
                     </div>
@@ -99,7 +100,11 @@
                 <small t-if="s.room.ai_on and s.room.ai_resting and s.room.budget_day===todayKey" t-esc="_t('Huddle is resting its AI until tomorrow. Chat still works.')"/>
                 <small t-if="!s.room.ai_on" t-esc="_t('AI reading is off for this room')"/>
                 <div t-if="s.reply || s.edit" class="hud-quote"><span t-esc="(s.reply || s.edit).body"/><button t-on-click="()=>{s.reply=null;s.edit=null;s.draft=''}" t-esc="_t('Cancel')"/></div>
-                <span t-foreach="s.files" t-as="f" t-key="f.id" t-esc="f.name"/>
+                <div class="hud-staged-file" t-foreach="s.files" t-as="f" t-key="f.id">
+                  <b class="hud-type" t-esc="docType(f.name)"/><span><strong t-esc="f.name"/><small t-esc="_t('%s KB',Math.ceil(f.size/1024))"/></span>
+                  <button class="hud-stage-lock" t-att-aria-pressed="(s.locked || f.locked || !s.room.ai_on)?'true':'false'" t-att-disabled="s.locked || !s.room.ai_on" t-on-click="()=>f.locked=!f.locked">
+                    <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="_t(&quot;Don't read&quot;)"/></button>
+                  <button t-att-aria-label="_t('Remove %s',f.name)" t-on-click="()=>s.files=s.files.filter(file=>file.id!==f.id)"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'x'"/></t></button></div>
                 <t t-if="s.recording" t-call="pb_huddle.Recorder"/><div t-else="" class="hud-compose-row">
                   <input type="file" hidden="hidden" multiple="multiple" t-ref="file" t-on-change="pickFile"/>
 
@@ -119,6 +124,7 @@
           </main>
           <aside t-if="desktop" class="hud-numbers"><t t-call="pb_huddle.Numbers"/></aside>
         </div>
+        <div t-if="s.docNotice" class="hud-doc-notice" role="status" t-esc="s.docNotice"/>
         <div t-if="s.sheet" class="hud-overlay" t-on-click.self="close">
           <section class="hud-sheet" role="dialog" aria-modal="true" t-att-aria-label="_t('Huddle')">
             <button class="hud-close" t-on-click="close" t-att-aria-label="_t('Close')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'x'"/></t></button>
@@ -187,6 +193,7 @@
     <t t-elif="s.sheet==='profile'" t-call="pb_huddle.Profile"/>
     <t t-elif="['minutesWrite','minutesDetail'].includes(s.sheet)" t-call="pb_huddle.MinutesSheet"/>
     <t t-elif="['restoreCard','cardEdit','voteEdit'].includes(s.sheet)" t-call="pb_huddle.CaptureSheet"/>
+    <t t-elif="s.sheet.startsWith('doc')" t-call="pb_huddle.DocSheet"/>
     <t t-else="" t-call="pb_huddle.MemorySheet"/>
   </t>
 </templates>

@@ -1,0 +1,153 @@
+import { _t } from "@web/core/l10n/translation";
+import { ProfileView } from "@pb_huddle/app/profile";
+
+export class DocumentsView extends ProfileView {
+    get documents() {
+        return [...this.rows("doc")].sort((a,b) => b.id-a.id);
+    }
+    get currentDocument() {
+        return this.documents.find(doc => doc.id === this.s.docId);
+    }
+    get pendingDocuments() {
+        return this.documents.filter(doc => this.findCount(doc) || doc.counts.clash);
+    }
+    findCount(doc) {
+        const {date, owe, task, decision} = doc.counts;
+        return date + owe + task + decision;
+    }
+    fileTotal(doc) {
+        const names = {
+            page: [_t("page"), _t("pages")], part: [_t("part"), _t("parts")], slide: [_t("slide"), _t("slides")],
+            sheet: [_t("sheet"), _t("sheets")], photo: [_t("photo"), _t("photos")],
+        };
+        return _t("%s of %s %s", doc.places_read, doc.places_total, names[doc.unit][doc.places_total === 1 ? 0 : 1]);
+    }
+    fileStamp(doc) {
+        if (doc.state === "forgotten") return _t("Forgotten · what you kept stays");
+        if (doc.state === "old") return _t("Not read · sent before Huddle could read files");
+        if (doc.state === "private") return doc.locked_message ? _t("Not read") : _t("Not read · %s locked it", this.person(doc.sender_id)?.name || _t("The sender"));
+        if (doc.state === "unreadable") return doc.kind === "pdf" ? _t("Could not read this scan · take photos of the pages instead") : _t("Could not read this file.");
+        if (doc.state === "failed") return _t("Could not read this just now.");
+        if (doc.resting) return _t("Huddle will read this tomorrow.");
+        if (doc.state === "waiting" || doc.state === "reading") return doc.kind === "photo" ? _t("Reading this photo") : _t("Reading");
+        const when = doc.read_at && this.dateTime(doc.read_at,{year:"numeric",month:"numeric",day:"numeric"}) === this.dateTime(new Date().toISOString().slice(0,19),{year:"numeric",month:"numeric",day:"numeric"}) ? _t("Read today") : _t("Read");
+        return _t("%s · %s · %s kept", when, this.fileTotal(doc), doc.kept);
+    }
+    readingPlace(doc, progress) {
+        const labels = {page:_t("Page"), slide:_t("Slide"), part:_t("Part"), sheet:_t("Sheet")};
+        return _t("%s %s of %s", labels[doc.unit], progress.number, progress.total);
+    }
+    docTitle(doc) {
+        if (doc.state === "part") return _t("I read the first %s.", this.fileTotal(doc));
+        if (doc.state === "unreadable") return _t("Could not read this file. Take photos of the pages instead.");
+        if (doc.state === "private") return _t("Not read");
+        if (doc.state === "read" && !(this.findCount(doc) || doc.counts.clash || doc.kept)) return _t("I read it · nothing to keep.");
+        if (doc.state === "read") return _t("I read it · %s", this.fileTotal(doc));
+        return this.fileStamp(doc);
+    }
+    docChips(doc) {
+        const {clash, date, owe, task, decision} = doc.counts;
+        return [[clash, clash === 1 ? _t("1 clash") : _t("%s clashes", clash)], [date, date === 1 ? _t("1 date") : _t("%s dates", date)],
+            [owe,_t("%s you owe", owe)], [task,task === 1 ? _t("1 task") : _t("%s tasks",task)],
+            [decision,decision === 1 ? _t("1 decision") : _t("%s decisions",decision)]].filter(pair=>pair[0]);
+    }
+    docPermission(doc) {
+        return this.admin || doc.sender_id === this.s.me.id;
+    }
+    canReadFile(doc) {
+        return !this.s.offline && this.s.room.ai_on && !doc.locked_message && this.docPermission(doc)
+            && (doc.state !== "private" || doc.sender_id === this.s.me.id);
+    }
+    docType(name) {
+        return (name.split(".").pop() || "").slice(0,5).toUpperCase();
+    }
+    get foundRows() {
+        return this.s.docReview?.finds || [];
+    }
+    get tickedFinds() {
+        return this.foundRows.filter(r => r.state === "new" && r.ticked && r.kind !== "clash");
+    }
+    findKind(row) {
+        return {owe:_t("You owe"), task:_t("Task"), date:_t("Date"), decision:_t("Decision")}[row.kind];
+    }
+    async refreshDocument() {
+        const id = this.s.docId;
+        if (this.s.offline || !this.authorized || !id) return;
+        const seq = (this.docRequest || 0) + 1;
+        this.docRequest = seq;
+        const result = await this.act("doc_found", {doc_id:id});
+        if (seq === this.docRequest && !this.s.offline && this.s.docId === id && this.s.sheet?.startsWith("doc")) {
+            this.s.docReview = result || null;
+        }
+    }
+    async openDocument(doc, clash=false) {
+        this.open("docReview");
+        Object.assign(this.s,{docId:doc.id, docReview:null, docPassage:null, docMore:false, docClashId:null});
+        await this.refreshDocument();
+        if (clash && this.s.sheet === "docReview") {
+            const row = this.foundRows.find(r => r.kind === "clash" && r.state === "new");
+            if (row) this.showDocClash(row);
+        }
+    }
+    showDocClash(row) {
+        this.s.docClashId = row.id;
+        this.s.sheet = "docClash";
+    }
+    async openPassage(row) {
+        this.s.docReturn = this.s.sheet;
+        this.s.docPassage = null;
+        this.s.sheet = "docPassage";
+        const id = this.s.docId;
+        if (this.s.offline) return;
+        const result = await this.act("doc_passage",{find_id:row.id});
+        if (!this.s.offline && this.s.sheet === "docPassage" && this.s.docId === id) this.s.docPassage = result;
+    }
+    async tickFinding(row, day) {
+        if (this.s.busy) return;
+        this.s.busy = true;
+        try {
+            const result = await this.act("doc_tick",{find_id:row.id,ticked:day ? true : !row.ticked,...(day ? {day} : {})});
+            if (result && this.s.sheet === "docReview") this.s.docReview = result;
+        } finally { this.s.busy=false; }
+    }
+    async docAction(op, args, notice) {
+        if (this.s.busy || this.s.offline) return;
+        this.s.busy = true;
+        try {
+            const result = await this.act(op,args);
+            if (result) {
+                if (this.s.sheet?.startsWith("doc") || this.s.form?.docClash) this.close();
+                await this.sync();
+                if (notice) {
+                    this.s.docNotice=notice(result);
+                    clearTimeout(this.docNoticeTimer);
+                    this.docNoticeTimer=setTimeout(()=>{if (!this.dead) this.s.docNotice="";},4200);
+                }
+            }
+            return result;
+        } finally { this.s.busy=false; }
+    }
+    keepFindings() {
+        return this.docAction("doc_keep",{doc_id:this.s.docId},r => r.already ? _t("Already kept.") : _t("Kept %s. Calendar and tasks are updated.",r.kept));
+    }
+    toggleFile(doc, fromSwitch=false) {
+        if (["private","old","forgotten"].includes(doc.state) || (doc.state === "failed" && !fromSwitch)) {
+            return this.docAction("doc_read",{doc_id:doc.id});
+        }
+        return this.docAction("doc_forget",{doc_id:doc.id},()=>_t("Forgotten. Huddle holds nothing from this file now."));
+    }
+    standByDecision(row) {
+        return this.docAction("doc_clash",{find_id:row.id,action:"stand"},()=>_t("Your decision stands. Huddle will not raise this again."));
+    }
+    editClashVote(row) {
+        this.proposeVote(this.rows("decision").find(d=>d.id===row.decision_id));
+        this.s.form = {docClash:row.id,question:row.question,new_text:row.new_text};
+    }
+    async startVote() {
+        if (!this.s.form.docClash) return super.startVote();
+        const {docClash,question,new_text} = this.s.form;
+        const result = await this.docAction("doc_clash",{find_id:docClash,action:"vote",question,new_text},
+            ()=>_t("Vote opened. It closes in 48 hours."));
+        if (result) this.go("chat");
+    }
+}

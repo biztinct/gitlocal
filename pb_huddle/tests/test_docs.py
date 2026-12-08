@@ -230,6 +230,33 @@ class TestFiles(TransactionCase):
             self.api._sweep_docs()
             self.assertEqual(door.call_count, 3)
 
+    def test_gate_at_claim_call_and_passage(self):
+        doc = self.read()
+        for values in ({'ai_excluded': True}, {'off_record': True}, {'removed': True}):
+            with self.assertRaises(UserError):
+                doc.message_id.write(values)
+                self.api._op_doc_passage(self.room, doc.find_ids.id)
+            doc.message_id.write(dict.fromkeys(values, False))
+        self.actor.room_id.ai_on = False
+        with self.assertRaises(UserError):
+            self.api._op_doc_passage(self.room, doc.find_ids.id)
+        self.actor.room_id.ai_on = True
+        locked = self.post(files_private=True).doc_ids
+        forgotten = self.post().doc_ids
+        self.api._op_doc_forget(self.room, forgotten.id)
+        with patch.object(type(self.ai), '_call_doc') as door:
+            for item in (locked, forgotten):
+                self.api._op_doc_read(self.room, item.id, automatic=True)
+            door.assert_not_called()
+        pending = self.post().doc_ids
+        def turn_off(*args):
+            self.actor.room_id.ai_on = False
+            return 'part', [('part 1', self.quote)], 1
+        with patch('odoo.addons.pb_huddle.models.doc_api.read_places', side_effect=turn_off), patch.object(type(self.ai), '_call_doc') as door:
+            self.api._read_doc(pending)
+            door.assert_not_called()
+        self.assertEqual(pending.state, 'waiting')
+
     def test_126_129_photo_and_private_provider_logs(self):
         from PIL import Image
         import base64

@@ -3,14 +3,26 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Huddle\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:50+0000\n"
-"PO-Revision-Date: 2026-12-03 22:50+0000\n"
+"POT-Creation-Date: 2026-12-08 03:29+0000\n"
+"PO-Revision-Date: 2026-12-08 03:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s %s of %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.xml:0
+msgid "%s KB"
+msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
@@ -62,13 +74,39 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
-#: code:addons/pb_huddle/static/src/app/memory.js:0
-msgid "%s dates"
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s clashes"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "%s clashes still open"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "%s clashes."
 msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s dates"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "%s days before %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/memory.js:0
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "%s decisions"
 msgstr ""
 
@@ -152,6 +190,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s of %s %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 msgid "%s of %s agreed"
 msgstr ""
@@ -173,6 +217,12 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/memory.xml:3
 #: code:addons/pb_huddle/static/src/app/memory.xml:5
 msgid "%s of %s tasks done"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "%s of %s · the words Huddle used"
 msgstr ""
 
 #. module: pb_huddle
@@ -220,6 +270,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s tasks"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 msgid "%s tasks for you"
 msgstr ""
@@ -228,6 +284,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 msgid "%s tasks late in the team"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "%s things to keep."
 msgstr ""
 
 #. module: pb_huddle
@@ -255,9 +317,27 @@ msgid "%s votes"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s you owe"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/ask.py:0
 msgid "%s · %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/memory.xml:0
+msgid "%s · %s things to keep"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s · %s · %s kept"
 msgstr ""
 
 #. module: pb_huddle
@@ -280,13 +360,33 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "1 clash"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "1 clash still open"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "1 clash."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "1 date"
 msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "1 decision"
 msgstr ""
 
@@ -304,6 +404,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "1 task"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 msgid "1 task for you"
 msgstr ""
@@ -312,6 +418,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 msgid "1 task late in the team"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "1 thing to keep."
 msgstr ""
 
 #. module: pb_huddle
@@ -562,9 +674,20 @@ msgid "All tasks"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Already kept."
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/memory.py:0
 msgid "An agreed decision keeps its wording."
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__anchor_id
+msgid "Anchor"
 msgstr ""
 
 #. module: pb_huddle
@@ -634,6 +757,12 @@ msgid "Ask question"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "Ask the sender to read this file."
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_task__assigned_at
 msgid "Assigned At"
 msgstr ""
@@ -685,6 +814,22 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_capture__auto_pending
 msgid "Auto Pending"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_profile__avatar
+msgid "Avatar"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_profile__avatar_key
+msgid "Avatar Key"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Back"
 msgstr ""
 
 #. module: pb_huddle
@@ -763,6 +908,11 @@ msgid "Catch Up Since"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__caution
+msgid "Caution"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/capture.xml:9
 msgid "Change"
@@ -777,6 +927,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:9
 msgid "Change photo"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "Change the agreed decision?"
 msgstr ""
 
 #. module: pb_huddle
@@ -819,6 +975,18 @@ msgid "Chat"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Check this one"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Checked: these words are really on this page."
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/memory_api.py:0
 msgid "Choose a current goal."
@@ -828,6 +996,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/memory_api.py:0
 msgid "Choose a current room member."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Choose a day"
 msgstr ""
 
 #. module: pb_huddle
@@ -926,6 +1100,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "Choose something to keep."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/api.py:0
 msgid "Choose the files again."
 msgstr ""
@@ -940,6 +1120,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/memory_api.py:0
 msgid "Choose vision or strategy."
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_find__kind__clash
+msgid "Clash"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Clashes with a decision"
 msgstr ""
 
 #. module: pb_huddle
@@ -988,6 +1179,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Connect to see what Huddle found."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/history.js:0
 msgid "Copied"
 msgstr ""
@@ -1009,6 +1206,30 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:161
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:164
 msgid "Copy invite link"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Could not read this file."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Could not read this file. Take photos of the pages instead."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Could not read this just now."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Could not read this scan · take photos of the pages instead"
 msgstr ""
 
 #. module: pb_huddle
@@ -1140,6 +1361,7 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_alert__kind__date
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_capture__kind__date
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "Date"
 msgstr ""
 
@@ -1194,6 +1416,11 @@ msgid "Day Unclear"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__days_before
+msgid "Days Before"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/history.js:0
 msgid "Decided"
@@ -1221,6 +1448,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_vote__decision_id
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_alert__kind__decision
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_capture__kind__decision
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "Decision"
 msgstr ""
 
@@ -1306,6 +1534,14 @@ msgid "Display Name"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__doc_id
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_message__doc_ids
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_ai_budget__kind__doc
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_ai_log__kind__doc
+msgid "Doc"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:24
 msgid "Domain"
@@ -1314,6 +1550,12 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_profile__domains
 msgid "Domains"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.xml:0
+msgid "Don't read"
 msgstr ""
 
 #. module: pb_huddle
@@ -1493,6 +1735,11 @@ msgid "Expired"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__extra
+msgid "Extra"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_message__ai_state__failed
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_message__voice_state__failed
 msgid "Failed"
@@ -1504,8 +1751,32 @@ msgid "File streaming helper model for controllers"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "File unavailable"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.js:0
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Files"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Files shared in Chat appear here."
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_minutes__state__final
 msgid "Final"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__find_ids
+msgid "Find"
 msgstr ""
 
 #. module: pb_huddle
@@ -1524,6 +1795,33 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:16
 msgid "First name"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__state__forgotten
+msgid "Forgotten"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__forgotten_at
+msgid "Forgotten At"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__forgotten_by
+msgid "Forgotten By"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Forgotten · what you kept stays"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Forgotten. Huddle holds nothing from this file now."
 msgstr ""
 
 #. module: pb_huddle
@@ -1549,6 +1847,17 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/history.xml:29
 msgid "From"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__from_photo
+msgid "From Photo"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "From a photo"
 msgstr ""
 
 #. module: pb_huddle
@@ -1653,6 +1962,12 @@ msgid "Huddle alert"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Huddle changed nothing. Only a vote can change a decision."
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_ai_budget
 msgid "Huddle daily AI usage"
 msgstr ""
@@ -1668,8 +1983,24 @@ msgid "Huddle decision"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model,name:pb_huddle.model_pb_huddle_doc
+msgid "Huddle file"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model,name:pb_huddle.model_pb_huddle_find
+msgid "Huddle file suggestion"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_goal
 msgid "Huddle goal"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Huddle has read %s of %s files in this room."
 msgstr ""
 
 #. module: pb_huddle
@@ -1760,6 +2091,12 @@ msgid "Huddle vote answer"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Huddle will read this tomorrow."
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.actions.server,name:pb_huddle.cron_hourly_ir_actions_server
 msgid "Huddle: hourly"
 msgstr ""
@@ -1778,6 +2115,24 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/ask.py:0
 msgid "I can’t find that in this room."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "I read it · %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "I read it · nothing to keep."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "I read the first %s."
 msgstr ""
 
 #. module: pb_huddle
@@ -1838,6 +2193,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/history.js:0
 msgid "Ideas parked"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "In short"
 msgstr ""
 
 #. module: pb_huddle
@@ -1924,6 +2285,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Keep %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/capture.xml:29
 msgid "Keep after all"
 msgstr ""
@@ -1943,6 +2310,24 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_capture__state__kept
 msgid "Kept"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "Kept %(count)s from %(file)s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Kept %s from this file"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Kept %s. Calendar and tasks are updated."
 msgstr ""
 
 #. module: pb_huddle
@@ -2592,6 +2977,24 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Not read"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Not read · %s locked it"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Not read · sent before Huddle could read files"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:88
 msgid "Not sent · Try again"
 msgstr ""
@@ -2681,6 +3084,11 @@ msgid "Ok"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__state__old
+msgid "Old"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:144
 msgid "On"
@@ -2701,6 +3109,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/api.py:0
 msgid "Only the sender can change this message."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "Only the sender or a room admin can forget a file."
 msgstr ""
 
 #. module: pb_huddle
@@ -2753,14 +3167,37 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Opening the file…"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Opening the passage…"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.js:0
 msgid "Other"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Our decision stands"
 msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/push.py:0
 msgid "Overdue task"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_find__kind__owe
+msgid "Owe"
 msgstr ""
 
 #. module: pb_huddle
@@ -2772,6 +3209,12 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_push_device__p256dh
 msgid "P256Dh"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__unit__page
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Page"
 msgstr ""
 
 #. module: pb_huddle
@@ -2803,6 +3246,13 @@ msgid "Parking lot"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__state__part
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__unit__part
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Part"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_minutes__participant_ids
 msgid "Participant"
 msgstr ""
@@ -2824,6 +3274,11 @@ msgid "PayAI Configuration"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__kind__pdf
+msgid "Pdf"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_upload
 msgid "Pending Huddle upload"
 msgstr ""
@@ -2831,6 +3286,12 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_profile
 msgid "Personal Huddle profile"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__kind__photo
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__unit__photo
+msgid "Photo"
 msgstr ""
 
 #. module: pb_huddle
@@ -2843,6 +3304,26 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/capture_api.py:0
 msgid "Pick a day or choose No date."
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__place
+msgid "Place"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__places
+msgid "Places"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__places_read
+msgid "Places Read"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__places_total
+msgid "Places Total"
 msgstr ""
 
 #. module: pb_huddle
@@ -2875,6 +3356,11 @@ msgid "Pricing page draft is done"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__state__private
+msgid "Private"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:6
 #: code:addons/pb_huddle/static/src/app/profile.xml:7
@@ -2904,6 +3390,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/capture.xml:6
 #: code:addons/pb_huddle/static/src/app/capture.xml:27
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "Put it to a vote"
 msgstr ""
 
@@ -2927,14 +3414,51 @@ msgid "Queued"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__quote
+msgid "Quote"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_ai_budget__kind__read
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_ai_log__kind__read
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "Read"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Read %s"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__read_at
+msgid "Read At"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Read it now"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Read today"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_message__ai_state__reading
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "Reading"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Reading this photo"
 msgstr ""
 
 #. module: pb_huddle
@@ -3200,6 +3724,18 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "See the clash"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "See what I found"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/voice.xml:6
 msgid "Seek in voice note"
 msgstr ""
@@ -3234,6 +3770,16 @@ msgid "Send voice note"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__sender_id
+msgid "Sender"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__sender_locked
+msgid "Sender Locked"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:88
 #: code:addons/pb_huddle/static/src/app/voice.xml:37
@@ -3258,9 +3804,22 @@ msgid "Share"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__kind__sheet
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__unit__sheet
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Sheet"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.js:0
 msgid "Should we move the pilot to January?"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Show %s more"
 msgstr ""
 
 #. module: pb_huddle
@@ -3334,6 +3893,17 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_alert__state__skipped
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_message__voice_state__skipped
 msgid "Skipped"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__unit__slide
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Slide"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__kind__slides
+msgid "Slides"
 msgstr ""
 
 #. module: pb_huddle
@@ -3472,6 +4042,14 @@ msgid "Switch off"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid ""
+"Switching a file off deletes what Huddle stored from it. What you kept "
+"stays."
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_message__kind__system
 msgid "System"
 msgstr ""
@@ -3508,6 +4086,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_alert__kind__task
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_capture__kind__task
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_idea__state__task
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "Task"
 msgstr ""
 
@@ -3588,6 +4167,18 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "The file says"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "The file says %s. You decided %s."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_member__voice_lang__spoken
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:149
 msgid "The language spoken"
@@ -3597,6 +4188,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.xml:78
 msgid "The room’s memory, kept up to date from the chat"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "The sender"
 msgstr ""
 
 #. module: pb_huddle
@@ -3619,6 +4216,12 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.constraint,message:pb_huddle.constraint_pb_huddle_minutes_one_week
 msgid "These weekly minutes already exist."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "These words are unavailable."
 msgstr ""
 
 #. module: pb_huddle
@@ -3647,6 +4250,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "This clash is unavailable."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/memory_api.py:0
 msgid "This decision has been replaced."
 msgstr ""
@@ -3658,9 +4267,26 @@ msgid "This decision has changed or already has an open vote."
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.constraint,message:pb_huddle.constraint_pb_huddle_doc_unique_attachment
+msgid "This file already belongs to a message."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "This file cannot be read."
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/ir_binary.py:0
 msgid "This file is unavailable."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "This file was forgotten."
 msgstr ""
 
 #. module: pb_huddle
@@ -3741,6 +4367,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "This row is unavailable."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/capture_api.py:0
 msgid "This suggestion is unavailable."
 msgstr ""
@@ -3761,6 +4393,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.xml:62
 msgid "Thu"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__ticked
+msgid "Ticked"
 msgstr ""
 
 #. module: pb_huddle
@@ -3826,6 +4463,7 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:24
 #: code:addons/pb_huddle/static/src/app/voice.xml:26
 #: code:addons/pb_huddle/static/src/app/voice.xml:36
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "Try again"
 msgstr ""
 
@@ -3880,6 +4518,22 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/capture_api.py:0
 msgid "Undo is available on the day the task was finished."
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__unit
+msgid "Unit"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__state__unreadable
+msgid "Unreadable"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Unticked rows are let go."
 msgstr ""
 
 #. module: pb_huddle
@@ -4004,6 +4658,12 @@ msgid "Vote"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Vote opened. It closes in 48 hours."
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/capture_api.py:0
 msgid "Vote: %s"
@@ -4055,6 +4715,12 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/memory.xml:102
 #: code:addons/pb_huddle/static/src/app/memory.xml:103
 msgid "What"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "What I found"
 msgstr ""
 
 #. module: pb_huddle
@@ -4113,10 +4779,21 @@ msgid "Who is on track"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__kind__word
+msgid "Word"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 #: code:addons/pb_huddle/static/src/app/memory.xml:141
 msgid "Wording history"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "Worth keeping"
 msgstr ""
 
 #. module: pb_huddle
@@ -4184,14 +4861,38 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "You can keep chatting."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "You decided"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.xml:15
 msgid "You lead"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "You owe"
 msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/push.py:0
 msgid "You were mentioned"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Your decision stands. Huddle will not raise this again."
 msgstr ""
 
 #. module: pb_huddle
@@ -4233,6 +4934,78 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 msgid "next date tomorrow"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "nobody yet"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "page"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "pages"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "part"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "parts"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "photo"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "photos"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.xml:0
+msgid "read %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "sheet"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "sheets"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "slide"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "slides"
 msgstr ""
 
 #. module: pb_huddle

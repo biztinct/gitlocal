@@ -1,4 +1,4 @@
-import { ProfileView } from "@pb_huddle/app/profile";
+import { DocumentsView } from "@pb_huddle/app/documents";
 import { VoicePlayer } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
@@ -23,7 +23,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends ProfileView {
+export class HuddleRoot extends DocumentsView {
     static template = "pb_huddle.Root";
     static components = { VoicePlayer };
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
@@ -42,7 +42,7 @@ export class HuddleRoot extends ProfileView {
             place: "chat",
             sheet: "",
             draft: "",
-            files: [],
+            files: [], docProgress:{}, docReview:null, docPassage:null, docNotice:"", docId:null,
             locked: false,
             reply: null,
             edit: null,
@@ -82,6 +82,7 @@ export class HuddleRoot extends ProfileView {
             ["decisions", "flag", _t("Decisions")],
             ["vision", "target", _t("Vision and strategy")],
             ["minutes", "file", _t("Minutes")],
+            ["files", "layers", _t("Files")],
             this.tabs[2],
         ];
         this.examples = [
@@ -98,13 +99,20 @@ export class HuddleRoot extends ProfileView {
         this.uid = this.props.pageUserId || session.uid;
         this.prefix = "pb.huddle." + this.uid + ".";
         this.onAlert = () => this.refreshAccess();
-        this.onNet = () => this.refreshAccess();
+        this.onNet = async () => { await this.refreshAccess(); if (this.s.sheet?.startsWith("doc")) await this.refreshDocument(); };
         this.onOffline = () => {
+            this.s.docReview = null;
+            this.s.docPassage = null;
             this.s.offline = true;
             this.authorized = false;
         };
         this.onVisible = () => {
             if (!document.hidden) this.refreshAccess();
+        };
+        this.onFileProgress = (p) => {
+            if (this.authorized && !this.s.offline && this.s.room?.id === p.room) {
+                this.s.docProgress[p.doc] = {number:p.number, total:p.total};
+            }
         };
         this.onPoke = (payload) => {
             if (payload.room === this.s.room?.id && !document.hidden) this.sync();
@@ -156,6 +164,7 @@ export class HuddleRoot extends ProfileView {
             this.root.el.addEventListener("keydown", this.onActivity);
             this.bus = this.env.services.bus_service;
             this.bus?.subscribe("pb_huddle/poke", this.onPoke);
+            this.bus?.subscribe("pb_huddle/file_progress", this.onFileProgress);
             this.bus?.start?.().catch(() => {});
             this.poll = setInterval(() => {
                 if (document.hidden || !navigator.onLine) return;
@@ -173,6 +182,7 @@ export class HuddleRoot extends ProfileView {
             clearInterval(this.poll);
             clearTimeout(this.longPress);
             this.bus?.unsubscribe("pb_huddle/poke", this.onPoke);
+            this.bus?.unsubscribe("pb_huddle/file_progress", this.onFileProgress);
             window.removeEventListener("hashchange", this.onAlert);
             window.removeEventListener("online", this.onNet);
             window.removeEventListener("offline", this.onOffline);
@@ -261,6 +271,9 @@ export class HuddleRoot extends ProfileView {
         this.s.menu = null;
     }
     close() {
+        this.s.docReview = null;
+        this.s.docPassage = null;
+        this.s.docId = null;
         this.s.sheet = "";
         this.s.menu = null;
         this.s.error = "";
@@ -459,6 +472,10 @@ export class HuddleRoot extends ProfileView {
                 return;
             }
             const { changed, gone } = updates;
+            for (const row of changed.doc || []) {
+                if (row.state !== "waiting" && row.state !== "reading") delete this.s.docProgress[row.id];
+            }
+            for (const id of gone.doc || []) delete this.s.docProgress[id];
             for (const [model, key] of [
                 ["member", "members"],
                 ["message", "messages"],
@@ -499,6 +516,13 @@ export class HuddleRoot extends ProfileView {
             if (changed.room?.length) {
                 this.s.room = changed.room[0];
                 if (this.take && !this.s.room.ai_on) this.take.excluded = true;
+            }
+            if (this.s.sheet?.startsWith("doc") && (changed.doc || changed.find || gone.doc || changed.room)) {
+                if (!this.currentDocument || !this.s.room.ai_on || this.currentDocument.state === "forgotten") {
+                    this.s.docPassage = null;
+                    this.s.sheet = "docReview";
+                }
+                await this.refreshDocument();
             }
             this.s.cursor = updates.cursor;
             this.persist();
@@ -574,6 +598,7 @@ export class HuddleRoot extends ProfileView {
                 off_record: this.s.locked,
                 no_read: !this.s.room.ai_on,
                 attachment_ids: this.s.files.map((f) => f.id),
+                files_private: this.s.files.filter(f => f.locked).map(f => f.id),
             });
             save(this.key("outbox"), this.s.pending);
         }
@@ -601,6 +626,11 @@ export class HuddleRoot extends ProfileView {
                 const { failed, ...payload } = next;
                 const row = await call("post", { room_id: this.s.room.id, ...payload });
                 this.readLater(row);
+                const roomId = this.s.room.id;
+                for (const docId of row.docs || []) {
+                    call("doc_read", {room_id:roomId, doc_id:docId, automatic:true})
+                        .then(() => { if (!this.dead && this.s.room?.id === roomId) this.sync(); }).catch(() => {});
+                }
                 if (!this.s.messages.some((m) => m.id === row.id)) this.s.messages.push(row);
                 this.s.pending.shift();
                 save(this.key("outbox"), this.s.pending);
@@ -631,7 +661,7 @@ export class HuddleRoot extends ProfileView {
                 }
                 const result = await resp.json();
                 if (result.error) this.s.error = result.error;
-                else this.s.files.push(result);
+                else this.s.files.push({...result, size:file.size, locked:false});
             } catch {
                 this.s.error = _t("Couldn’t send this file. Try again.");
             }
