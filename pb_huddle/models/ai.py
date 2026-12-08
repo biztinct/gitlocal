@@ -30,7 +30,7 @@ TOOL = {'name': 'huddle_captures', 'description': 'Suggestions drawn from the su
                     'kind': {'type': 'string', 'enum': list(KINDS)}, 'day_unclear': {'type': 'boolean'},
                     **{k: {'type':'string'} for k in ('text','owner','day','time','task_ref','decision_ref','question','new_text')}
                 }}}}}}
-TIMEOUT = {'read': 20, 'language': 20, 'translate': 20, 'ask': 40, 'minutes': 60, 'voice': 90}
+TIMEOUT = {'read': 20, 'language': 20, 'translate': 20, 'ask': 40, 'minutes': 60, 'voice': 90, 'doc': 90}
 _private_call = ContextVar('huddle_private_provider_call', default=False)
 
 
@@ -150,6 +150,31 @@ class HuddleAI(models.AbstractModel):
             if stats is not None:
                 result = provider.generate_chat(messages, max_tokens=900, temperature=0.0)
                 stats.update(ok=isinstance(result,str), chars_out=len(result or ''))
+                return result
+        return None
+
+    def _call_doc(self, room, messages=None, prompt=None, images=None):
+        config = self._gate(room, 'doc')
+        if not config:
+            return None
+        try:
+            with _private_logs():
+                provider = get_provider(config.provider_type, dict(config.get_provider_config_dict(), timeout=TIMEOUT['doc']))
+                if not provider.is_available():
+                    return None
+                vision = not images or provider.supports_vision()
+        except Exception:
+            return None
+        if not vision:
+            raise NotImplementedError('File photos')
+        size = len(prompt or '') + sum(len(m['content']) for m in messages or [])
+        with self._usage(room, 'doc', size) as stats:
+            if stats is not None:
+                if images:
+                    result = provider.generate_vision(prompt, images, max_tokens=1200)
+                else:
+                    result = provider.generate_chat(messages, max_tokens=1800, temperature=0.0)
+                stats.update(ok=isinstance(result, str), chars_out=len(result) if isinstance(result, str) else 0)
                 return result
         return None
 

@@ -54,6 +54,16 @@
         <field name="model_id" ref="model_pb_huddle_capture"/>
         <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
     </record>
+    <record id="rule_doc" model="ir.rule">
+        <field name="name">Active membership for doc</field>
+        <field name="model_id" ref="model_pb_huddle_doc"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_find" model="ir.rule">
+        <field name="name">Active membership for find</field>
+        <field name="model_id" ref="model_pb_huddle_find"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
     <record id="rule_vote" model="ir.rule">
         <field name="name">Active membership for vote</field>
         <field name="model_id" ref="model_pb_huddle_vote"/>

@@ -332,7 +332,7 @@ class HuddleAPI(models.AbstractModel):
             self._system(actor, _('%s changed the room role for %s', actor.user_id.name, member.user_id.name))
         return self._ser_member(member)
 
-    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, **extra):
+    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, **extra):
         try:
             client_uid = str(UUID(client_uid))
         except (ValueError, AttributeError, TypeError):
@@ -359,13 +359,14 @@ class HuddleAPI(models.AbstractModel):
             attachment_ids=[Command.set(files)], **extra))
         pending.attachment_id.write({'res_model': row._name, 'res_id': row.id})
         pending.unlink()
+        self._register_docs(row, files_private)
         self._message_alerts(row)
         self._change(row)
         return row
 
-    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False):
+    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False):
         actor = self._member(room_id, lock=True)
-        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids, no_read=no_read))
+        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids, no_read=no_read, files_private=files_private))
 
     def _own_message(self, actor, message_id):
         row = self._in_room('message', message_id, actor)

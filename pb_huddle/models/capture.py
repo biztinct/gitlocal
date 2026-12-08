@@ -1,7 +1,7 @@
 from odoo import fields, models
 
 KINDS = ('task', 'date', 'decision', 'done', 'idea', 'vision', 'strategy', 'conflict')
-AI_KINDS = ('read', 'voice', 'language', 'ask', 'minutes', 'translate')
+AI_KINDS = ('read', 'voice', 'language', 'ask', 'minutes', 'translate', 'doc')
 
 
 class Capture(models.Model):
