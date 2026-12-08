@@ -57,18 +57,17 @@ MANIFESTS = {
                 },
                 # PLAINWORDS P2a: choices_when (all eight states) is with the plain help below.
                 'used_by': [
-                    {'label': {'en': "\"Waiting on you\" on the Runs board",
-                               'vi': "\"Đang chờ bạn\" trên bảng Các đợt lương"},
+                    {'label': {'en': '“Waiting on you” lists a pay run when the current approval step needs your decision.',
+                               'vi': 'Mục “Đang chờ bạn” liệt kê đợt lương khi đến lượt bạn quyết định ở bước duyệt hiện tại.'},
                      'ref': 'pb_payruns/models/hr_payslip_run.py:_pb_runs_awaiting'},
-                    {'label': {'en': "Where a run's approval has got to, on its card",
-                               'vi': "Việc phê duyệt một đợt lương đã đến đâu, trên thẻ "
-                                     "của nó"},
+                    {'label': {'en': 'The pay run card shows which approval step it has reached and who can decide next.',
+                               'vi': 'Thẻ đợt lương cho biết yêu cầu đã đến bước duyệt nào và ai có thể quyết định tiếp theo.'},
                      'ref': 'pb_payruns/models/pb_payruns.py:_approval_chip_data'},
-                    {'label': {'en': "The run's own approval status",
-                               'vi': "Trạng thái phê duyệt của chính đợt lương"},
+                    {'label': {'en': 'The pay run shows the status of its most recent approval request.',
+                               'vi': 'Đợt lương hiển thị trạng thái của yêu cầu phê duyệt gần nhất.'},
                      'ref': 'biz_approval_workflow/models/adapter.py:_compute_approval'},
-                    {'label': {'en': "The route shown after Compute",
-                               'vi': "Lộ trình hiện ra sau khi Tính lương"},
+                    {'label': {'en': 'After Compute, you can see whether the pay data file is waiting for approval and who holds it.',
+                               'vi': 'Sau khi chọn Tính lương, bạn có thể xem tệp dữ liệu lương có đang chờ duyệt hay không và ai đang giữ yêu cầu.'},
                      'ref': 'pb_payrun_wizard/models/pb_payrun_wizard.py:_batch_route'},
                 ],
                 'if_changed': {
@@ -186,11 +185,11 @@ MANIFESTS = {
                           "để phê duyệt. Người gửi có thể khác với người hiện được mời duyệt.",
                 },
                 'used_by': [
-                    {'label': {'en': "Who sent a run in, named on Home",
-                               'vi': "Ai đã gửi đợt lương, được nêu trên Trang chủ"},
+                    {'label': {'en': 'Home looks for the person who submitted the open request. If it cannot find a name, it shows who last changed the run.',
+                               'vi': 'Trang chủ tìm người đã gửi yêu cầu đang mở. Nếu không tìm được tên, trang sẽ hiện người sửa đợt lương gần nhất.'},
                      'ref': 'pb_dashboard/models/home_data.py:_home_submitter'},
-                    {'label': {'en': "The approval trail on the record",
-                               'vi': "Dấu vết phê duyệt trên hồ sơ"},
+                    {'label': {'en': 'The approval history starts with the person who sent the request and the time they sent it.',
+                               'vi': 'Lịch sử phê duyệt bắt đầu bằng tên người gửi yêu cầu và thời điểm họ gửi.'},
                      'ref': 'biz_approval_workflow/models/chain_shim.py:_chain_trail'},
                 ],
                 'if_changed': {
@@ -244,8 +243,8 @@ MANIFESTS = {
                           "biết khi nào cần đưa ra quyết định.",
                 },
                 'used_by': [
-                    {'label': {'en': "Reminders sent before and after the deadline",
-                               'vi': "Lời nhắc gửi trước và sau hạn"},
+                    {'label': {'en': 'When a reminder creates a task, the task uses the request’s due date. If the request has no due date, the task is due that day.',
+                               'vi': 'Khi lời nhắc tạo việc cần làm, hạn của việc đó là ngày đến hạn của yêu cầu. Nếu yêu cầu chưa có hạn, việc đó đến hạn ngay trong ngày.'},
                      'ref': 'biz_approval_workflow/models/outbox.py:_deliver'},
                 ],
                 'if_changed': {
@@ -309,8 +308,8 @@ MANIFESTS = {
                           "trình duyệt.",
                 },
                 'used_by': [
-                    {'label': {'en': "The facts in the open request",
-                               'vi': "Các dữ kiện trong yêu cầu đang mở"},
+                    {'label': {'en': 'Open the request to see the figures and details saved when it was sent.',
+                               'vi': 'Mở yêu cầu để xem các số liệu và thông tin đã lưu tại thời điểm gửi.'},
                      'ref': _FACADE + ':_facts'},
                 ],
                 'if_changed': {

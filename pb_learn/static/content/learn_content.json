@@ -17314,16 +17314,16 @@
           },
           "uses": [
             {
-              "en": "Every payslip line, when payslips are computed",
-              "vi": "Mọi dòng phiếu lương, khi phiếu lương được tính"
+              "en": "When the run calculates a payslip, it copies the item’s role onto the new line so the line can be counted in the right total.",
+              "vi": "Khi tính phiếu lương, hệ thống ghi vai trò của khoản lương lên dòng mới để cộng dòng đó vào đúng tổng."
             },
             {
-              "en": "Payslips made from imported pay data",
-              "vi": "Phiếu lương tạo từ dữ liệu lương được nhập"
+              "en": "Payslips prepared from a pay data file also keep the role on each line they create.",
+              "vi": "Phiếu lương lập từ tệp dữ liệu lương cũng ghi vai trò của khoản lương trên từng dòng được tạo."
             },
             {
-              "en": "Pay run totals: Gross, Deductions, Net",
-              "vi": "Tổng của đợt lương: Tổng thu nhập, Khấu trừ, Thực nhận"
+              "en": "The Runs board uses the role to put each line into the appropriate total, such as deductions or take-home pay.",
+              "vi": "Bảng Các đợt lương dùng vai trò để xếp từng dòng vào đúng tổng, chẳng hạn như tổng khấu trừ hoặc tiền thực lĩnh."
             }
           ],
           "value": ""
@@ -17435,16 +17435,16 @@
           },
           "uses": [
             {
-              "en": "Every payslip line, when payslips are computed",
-              "vi": "Mọi dòng phiếu lương, khi phiếu lương được tính"
+              "en": "Each new payslip line records whether its amount is already included in another line.",
+              "vi": "Mỗi dòng mới trên phiếu lương ghi nhận số tiền của nó đã nằm trong dòng khác hay chưa."
             },
             {
-              "en": "Pay run totals: Gross, Deductions, Net",
-              "vi": "Tổng của đợt lương: Tổng thu nhập, Khấu trừ, Thực nhận"
+              "en": "The run checks this mark before adding a payslip line into a total, so an allowance inside a larger amount can be counted once.",
+              "vi": "Đợt lương kiểm tra dấu này trước khi cộng một dòng vào tổng để khoản phụ cấp đã gộp trong một khoản lớn hơn chỉ được tính một lần."
             },
             {
-              "en": "Gross, Deductions and Net on every payslip",
-              "vi": "Tổng thu nhập, Khấu trừ và Thực nhận trên mọi phiếu lương"
+              "en": "When adding payslip amounts, the system checks whether another line already includes this amount.",
+              "vi": "Khi cộng các khoản trên phiếu lương, hệ thống kiểm tra xem số tiền này đã nằm trong một dòng khác hay chưa."
             }
           ],
           "value": ""
@@ -21277,8 +21277,8 @@
           },
           "uses": [
             {
-              "en": "The filing flow's first step",
-              "vi": "Bước đầu của quy trình nộp báo cáo"
+              "en": "The first step brings together the forms from the report groups shown on the board.",
+              "vi": "Bước đầu tiên tập hợp các biểu mẫu thuộc những nhóm báo cáo đang hiển thị trên bảng."
             }
           ],
           "value": ""
@@ -26665,8 +26665,8 @@
               },
               "uses": [
                 {
-                  "en": "Which filings the flow offers",
-                  "vi": "Quy trình nộp báo cáo đưa ra những báo cáo nào"
+                  "en": "When you start a filing, the first step lists the reports available for the selected country.",
+                  "vi": "Khi bạn bắt đầu lập hồ sơ, bước đầu tiên liệt kê các báo cáo có sẵn cho quốc gia đã chọn."
                 }
               ],
               "visual": "none"
@@ -26713,8 +26713,8 @@
               },
               "uses": [
                 {
-                  "en": "The filing flow's first step",
-                  "vi": "Bước đầu của quy trình nộp báo cáo"
+                  "en": "The first step brings together the forms from the report groups shown on the board.",
+                  "vi": "Bước đầu tiên tập hợp các biểu mẫu thuộc những nhóm báo cáo đang hiển thị trên bảng."
                 }
               ],
               "visual": "none"
@@ -33263,16 +33263,16 @@
               },
               "uses": [
                 {
-                  "en": "\"Waiting on you\" on the Runs board",
-                  "vi": "\"Đang chờ bạn\" trên bảng Các đợt lương"
+                  "en": "“Waiting on you” lists a pay run when the current approval step needs your decision.",
+                  "vi": "Mục “Đang chờ bạn” liệt kê đợt lương khi đến lượt bạn quyết định ở bước duyệt hiện tại."
                 },
                 {
-                  "en": "Where a run's approval has got to, on its card",
-                  "vi": "Việc phê duyệt một đợt lương đã đến đâu, trên thẻ của nó"
+                  "en": "The pay run card shows which approval step it has reached and who can decide next.",
+                  "vi": "Thẻ đợt lương cho biết yêu cầu đã đến bước duyệt nào và ai có thể quyết định tiếp theo."
                 },
                 {
-                  "en": "The run's own approval status",
-                  "vi": "Trạng thái phê duyệt của chính đợt lương"
+                  "en": "The pay run shows the status of its most recent approval request.",
+                  "vi": "Đợt lương hiển thị trạng thái của yêu cầu phê duyệt gần nhất."
                 }
               ],
               "visual": "none"
@@ -33353,8 +33353,8 @@
               },
               "uses": [
                 {
-                  "en": "The facts in the open request",
-                  "vi": "Các dữ kiện trong yêu cầu đang mở"
+                  "en": "Open the request to see the figures and details saved when it was sent.",
+                  "vi": "Mở yêu cầu để xem các số liệu và thông tin đã lưu tại thời điểm gửi."
                 }
               ],
               "visual": "none"
@@ -36922,12 +36922,12 @@
               },
               "uses": [
                 {
-                  "en": "Pay run: people with no bank account, on Home",
-                  "vi": "Đợt lương: người chưa có tài khoản ngân hàng, trên Trang chủ"
+                  "en": "Home checks the bank details on each employee’s record to find people in a pay run who have no account recorded.",
+                  "vi": "Trang chủ kiểm tra thông tin ngân hàng trên hồ sơ từng nhân viên để tìm người trong đợt lương chưa có tài khoản được ghi nhận."
                 },
                 {
-                  "en": "Who a new pay run includes",
-                  "vi": "Ai được đưa vào một đợt lương mới"
+                  "en": "When you start a pay run for a period, the company and contract dates help decide who can receive a payslip for that period.",
+                  "vi": "Khi bạn mở đợt lương cho một kỳ, hệ thống dựa vào công ty và thời hạn hợp đồng để xác định những ai có thể được lập phiếu lương cho kỳ đó."
                 }
               ],
               "visual": "none"
@@ -41394,8 +41394,8 @@
               },
               "uses": [
                 {
-                  "en": "Every pay run's input values",
-                  "vi": "Giá trị đầu vào của mọi đợt lương"
+                  "en": "When there is more than one place to look for a value, the pay run uses the order set for this pay setup.",
+                  "vi": "Khi có nhiều nơi để tìm một giá trị, đợt lương sử dụng thứ tự đã đặt cho cách tính lương này."
                 }
               ],
               "visual": "none"
@@ -41878,16 +41878,16 @@
               },
               "uses": [
                 {
-                  "en": "Every payslip line, when payslips are computed",
-                  "vi": "Mọi dòng phiếu lương, khi phiếu lương được tính"
+                  "en": "Each new payslip line records whether its amount is already included in another line.",
+                  "vi": "Mỗi dòng mới trên phiếu lương ghi nhận số tiền của nó đã nằm trong dòng khác hay chưa."
                 },
                 {
-                  "en": "Pay run totals: Gross, Deductions, Net",
-                  "vi": "Tổng của đợt lương: Tổng thu nhập, Khấu trừ, Thực nhận"
+                  "en": "The run checks this mark before adding a payslip line into a total, so an allowance inside a larger amount can be counted once.",
+                  "vi": "Đợt lương kiểm tra dấu này trước khi cộng một dòng vào tổng để khoản phụ cấp đã gộp trong một khoản lớn hơn chỉ được tính một lần."
                 },
                 {
-                  "en": "Gross, Deductions and Net on every payslip",
-                  "vi": "Tổng thu nhập, Khấu trừ và Thực nhận trên mọi phiếu lương"
+                  "en": "When adding payslip amounts, the system checks whether another line already includes this amount.",
+                  "vi": "Khi cộng các khoản trên phiếu lương, hệ thống kiểm tra xem số tiền này đã nằm trong một dòng khác hay chưa."
                 }
               ],
               "visual": "none"
@@ -41930,16 +41930,16 @@
               },
               "uses": [
                 {
-                  "en": "Which components become payslip lines",
-                  "vi": "Thành phần nào trở thành dòng phiếu lương"
+                  "en": "When a payslip is calculated, the type helps decide whether this item can appear as a numbered amount.",
+                  "vi": "Khi tính phiếu lương, loại giá trị giúp xác định mục này có thể xuất hiện dưới dạng một khoản bằng số hay không."
                 },
                 {
-                  "en": "Reading the month's spreadsheet",
-                  "vi": "Đọc bảng tính của tháng"
+                  "en": "The import uses the type to read each spreadsheet cell. An account number marked as a code keeps its zeros at the beginning.",
+                  "vi": "Khi nhập bảng tính, hệ thống đọc từng ô theo loại giá trị. Số tài khoản được đánh dấu là mã sẽ giữ các số 0 ở đầu."
                 },
                 {
-                  "en": "Payslips made from imported pay data",
-                  "vi": "Phiếu lương tạo từ dữ liệu lương được nhập"
+                  "en": "When a pay data file is turned into payslips, text items are skipped when creating lines for amounts.",
+                  "vi": "Khi lập phiếu lương từ tệp dữ liệu lương, hệ thống bỏ qua các mục văn bản lúc tạo các dòng số tiền."
                 }
               ],
               "visual": "none"
@@ -45362,5 +45362,5 @@
       }
     }
   ],
-  "version": "1d2debf5059a"
+  "version": "c318018aad6f"
 }

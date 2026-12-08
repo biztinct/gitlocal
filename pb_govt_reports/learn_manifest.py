@@ -48,8 +48,8 @@ MANIFESTS = {
                 'how': {'en': 'The country shown at the top determines which reports can appear. The board groups the reports by the office that receives them. A separate group shows tax forms available for that country.',
                      'vi': 'Quốc gia ghi ở đầu trang quyết định những báo cáo có thể xuất hiện. Các báo cáo được xếp theo cơ quan tiếp nhận. Các tờ khai thuế hiện trong một nhóm riêng nếu có biểu mẫu cho quốc gia đó.'},
                 'used_by': [
-                    {'label': {'en': "The filing flow's first step",
-                               'vi': "Bước đầu của quy trình nộp báo cáo"},
+                    {'label': {'en': "The first step brings together the forms from the report groups shown on the board.",
+                               'vi': "Bước đầu tiên tập hợp các biểu mẫu thuộc những nhóm báo cáo đang hiển thị trên bảng."},
                      'ref': _FLOW + ':start', 'via': 'pb.govt.reports.groups'},
                 ],
                 'if_changed': {'en': 'Choose Generate beside the report you want to prepare. Check the company and dates on the next screen before you make the file. Opening a report leaves its figures and the company’s records unchanged.',
@@ -143,8 +143,8 @@ MANIFESTS = {
                 'how': {'en': 'The choices come from the company’s country and the countries of the pay rules set up for its staff. The Country buttons appear when there is more than one country to choose from.',
                      'vi': 'Các lựa chọn dựa trên quốc gia của công ty và quốc gia của các bộ quy tắc lương đã lập cho nhân viên. Khi có nhiều quốc gia để chọn, màn hình mới hiện các nút Quốc gia.'},
                 'used_by': [
-                    {'label': {'en': "Which filings the flow offers",
-                               'vi': "Quy trình nộp báo cáo đưa ra những báo cáo nào"},
+                    {'label': {'en': 'When you start a filing, the first step lists the reports available for the selected country.',
+                               'vi': 'Khi bạn bắt đầu lập hồ sơ, bước đầu tiên liệt kê các báo cáo có sẵn cho quốc gia đã chọn.'},
                      'ref': _FLOW + ':start', 'via': 'pb.govt.reports.country_code'},
                 ],
                 'if_changed': {'en': 'Choose another country to see its reports and forms. You are still working in the same company. Check the company name before preparing a report.',

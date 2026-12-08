@@ -46,10 +46,11 @@ MANIFESTS = {
                        'tiền của công ty. Đợt lương dùng loại tiền khác vẫn được tính là một đợt, nhưng '
                        'số tiền của đợt đó không được cộng.'},
                 'used_by': [
-                    {'label': {'en': "The month's figures on Home",
-                               'vi': "Số liệu của tháng trên Trang chủ"},
+                    {'label': {'en': 'Home uses the net totals saved on pay runs to show the month’s net pay in the company currency.',
+                               'vi': 'Trang chủ lấy tổng thực lĩnh đã lưu của các đợt lương để hiển thị tiền thực lĩnh trong tháng theo đơn vị tiền tệ của công ty.'},
                      'ref': _DATA + ':_home_money'},
-                    {'label': {'en': "Insights", 'vi': "Phân tích"},
+                    {'label': {'en': 'Insights adds up net pay for each month so you can compare the latest month shown with the month before.',
+                               'vi': 'Mục Phân tích cộng tiền thực lĩnh theo từng tháng để bạn so sánh tháng gần nhất trên màn hình với tháng liền trước.'},
                      'ref': 'pb_insights/models/pb_insights.py:_hero'},
                 ],
                 'if_changed': {'en': 'Choose another month on the chart to see that month’s total. To check why a '

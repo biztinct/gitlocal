@@ -12,14 +12,14 @@ _XML = 'pb_people/static/src/xml/people.xml'
 _JS = 'pb_people/static/src/js/people.js'
 _ROSTER = 'pb_people/models/pb_people.py:_roster_kpis'
 _BANK_READER = {
-    'label': {'en': "Pay run: people with no bank account, on Home",
-              'vi': "Đợt lương: người chưa có tài khoản ngân hàng, trên Trang chủ"},
+    'label': {'en': 'Home checks the bank details on each employee’s record to find people in a pay run who have no account recorded.',
+              'vi': 'Trang chủ kiểm tra thông tin ngân hàng trên hồ sơ từng nhân viên để tìm người trong đợt lương chưa có tài khoản được ghi nhận.'},
     'ref': 'pb_dashboard/models/home_data.py:_home_bank_link',
     'via': 'hr.employee.account_number',
 }
 _ELIGIBLE_READER = {
-    'label': {'en': "Who a new pay run includes",
-              'vi': "Ai được đưa vào một đợt lương mới"},
+    'label': {'en': 'When you start a pay run for a period, the company and contract dates help decide who can receive a payslip for that period.',
+              'vi': 'Khi bạn mở đợt lương cho một kỳ, hệ thống dựa vào công ty và thời hạn hợp đồng để xác định những ai có thể được lập phiếu lương cho kỳ đó.'},
     'ref': 'pb_payrun_wizard/models/pb_payrun_wizard.py:_eligible_employees',
     'via': 'hr.contract.state',
 }
@@ -341,8 +341,8 @@ MANIFESTS = {
                           "đồng đó không còn được tính.",
                 },
                 'used_by': [
-                    {'label': {'en': "The Contracts board's wage total",
-                               'vi': "Tổng lương trên bảng Hợp đồng"},
+                    {'label': {'en': 'Contracts adds the wages on running contracts to show the total wage on the board.',
+                               'vi': 'Bảng Hợp đồng cộng tiền lương trên các hợp đồng đang có hiệu lực để hiển thị tổng lương.'},
                      'ref': 'pb_contracts/models/pb_contracts.py:get_board',
                      'via': 'hr.contract.wage'},
                 ],

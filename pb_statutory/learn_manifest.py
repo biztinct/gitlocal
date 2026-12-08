@@ -24,8 +24,8 @@ def _insurance_readers(field):
     """The reports that read this policy value."""
     via = 'vietnam.insurance.policy.' + field
     return [
-        {'label': {'en': "The contribution analysis",
-                   'vi': "Phân tích đóng góp"},
+        {'label': {'en': "The insurance report uses the employee and employer rates and the salary ceiling to calculate social insurance for enrolled employees.",
+                   'vi': "Báo cáo bảo hiểm dùng tỷ lệ đóng của người lao động và công ty cùng mức trần tiền lương để tính bảo hiểm xã hội cho nhân viên đã tham gia."},
          'ref': _WIZ + ':_compute_contribution_totals', 'via': via},
         {'label': {'en': "The insurance totals for staff paid under the same rules",
                    'vi': "Tổng bảo hiểm của nhóm nhân viên được tính lương theo cùng quy tắc"},
@@ -266,12 +266,12 @@ MANIFESTS = {
                 'how': {'en': 'A tax bracket is a range of income with a rate beside it. The screen looks for a published table for the selected country whose dates include today. For Vietnam it can also show the active Vietnam table with the latest tax year when it finds no such published table.',
                      'vi': 'Bậc thuế là một khoảng thu nhập có thuế suất ghi bên cạnh. Hệ thống tìm bảng đã công bố cho quốc gia đang chọn và còn hiệu lực hôm nay. Riêng Việt Nam, nếu không tìm được bảng như vậy, hệ thống có thể hiện bảng Việt Nam đang bật có năm thuế mới nhất.'},
                 'used_by': [
-                    {'label': {'en': "The payroll constants mapped to a bracket",
-                               'vi': "Các hằng số lương gắn với một bậc thuế"},
+                    {'label': {'en': 'Payroll can look up the income limit and tax rate for each numbered band in this table.',
+                               'vi': 'Bộ phận tính lương có thể tra mức thu nhập tối đa và thuế suất của từng bậc theo số thứ tự trong bảng này.'},
                      'ref': _TAX + ':_values',
                      'via': 'hr.payroll.tax.band.income_to'},
-                    {'label': {'en': "The check that brackets keep rising",
-                               'vi': "Kiểm tra các bậc thuế luôn tăng dần"},
+                    {'label': {'en': 'The table checks that the income limits rise from one band to the next. The last band uses zero to mean there is no upper limit.',
+                               'vi': 'Bảng kiểm tra để bảo đảm mức trần thu nhập tăng dần qua từng bậc. Bậc cuối dùng số 0 để thể hiện thu nhập không có giới hạn trên.'},
                      'ref': _TAX + ':_validate_edition',
                      'via': 'hr.payroll.tax.band.income_to'},
                 ],
@@ -332,8 +332,8 @@ MANIFESTS = {
                 'how': {'en': 'The percentage belongs to the income range on that row. To understand what the percentage applies to, check the method used by the table. Some tables apply a rate to one slice of income. Others use a single rate for the whole amount.',
                      'vi': 'Tỷ lệ phần trăm thuộc về khoảng thu nhập trên cùng dòng. Muốn biết tỷ lệ áp dụng cho số tiền nào, bạn kiểm tra phương pháp của bảng thuế. Có bảng tính riêng từng phần thu nhập. Có bảng dùng một tỷ lệ cho cả số tiền.'},
                 'used_by': [
-                    {'label': {'en': "The payroll constants mapped to a bracket",
-                               'vi': "Các hằng số lương gắn với một bậc thuế"},
+                    {'label': {'en': 'Payroll can look up the income limit and tax rate for each numbered band in this table.',
+                               'vi': 'Bộ phận tính lương có thể tra mức thu nhập tối đa và thuế suất của từng bậc theo số thứ tự trong bảng này.'},
                      'ref': _TAX + ':_values',
                      'via': 'hr.payroll.tax.band.tax_rate'},
                 ],

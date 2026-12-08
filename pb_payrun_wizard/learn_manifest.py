@@ -177,8 +177,8 @@ MANIFESTS = {
                           "mở màn hình từ lịch trả lương.",
                 },
                 'used_by': [
-                    {'label': {'en': "The days every payslip in the run covers",
-                               'vi': "Những ngày mà mọi phiếu lương trong đợt bao gồm"},
+                    {'label': {'en': "When you prepare the run, this becomes the start of its pay period.",
+                               'vi': "Khi bạn chuẩn bị đợt lương, ngày này trở thành ngày bắt đầu kỳ lương."},
                      'ref': 'pb_payrun_wizard/models/pb_payrun_wizard.py:prepare_run'},
                     {'label': {'en': "The period on the Runs board",
                                'vi': "Kỳ lương trên bảng Các đợt lương"},
@@ -237,8 +237,8 @@ MANIFESTS = {
                           "với kỳ mình định trả lương.",
                 },
                 'used_by': [
-                    {'label': {'en': "The month Home files the run under",
-                               'vi': "Tháng mà Trang chủ xếp đợt lương vào"},
+                    {'label': {'en': "Home uses the end date to decide which month a run belongs to.",
+                               'vi': "Trang chủ dùng ngày kết thúc để xác định đợt lương thuộc tháng nào."},
                      'ref': 'pb_dashboard/models/home_data.py:_home_months'},
                     {'label': {'en': "The month on the Runs board",
                                'vi': "Tháng trên bảng Các đợt lương"},
