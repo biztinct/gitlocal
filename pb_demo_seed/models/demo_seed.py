@@ -38,7 +38,7 @@ beside — never instead of — a world a profile built.
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 
 from odoo.addons.pb_hr_payroll_formula.models.demo_approval import (
     DEMO_WRITE, is_demo_db,
@@ -69,6 +69,18 @@ PROTECTED_MODELS = frozenset((
 #: is the part that matters, and keeps the history readable, which is the part
 #: somebody may still need.
 ARCHIVE_INSTEAD_OF_DELETE = frozenset(('res.users',))
+
+#: Demo records removed as the system's own administrator user.
+#:
+#: The stock Time Off module lets only a Time Off administrator delete a
+#: refused or approved request, and checks the PERSON pressing the button
+#: (`env.user`), not the elevated rights the walk already runs with — so a
+#: remover who may remove demo people but is not a Time Off administrator left
+#: the demo world's refused requests behind with "Refused Time-Off requests can
+#: only be deleted by Administrators" (SETTINGSFLOW tidy 2026-12-09). Only the
+#: records on THIS world's own register reach this: the walk below never looks
+#: anywhere else, so no request somebody really made can be deleted this way.
+UNLINK_AS_SYSTEM = frozenset(('hr.leave',))
 
 #: The register every record the PRODUCT made for a demo is written into.
 #:
@@ -624,6 +636,8 @@ class PbDemoSeed(models.Model):
                 continue
             if not record.exists():
                 continue
+            if row.model_name in UNLINK_AS_SYSTEM:
+                record = record.with_user(SUPERUSER_ID)
             try:
                 with self.env.cr.savepoint():
                     record.unlink()

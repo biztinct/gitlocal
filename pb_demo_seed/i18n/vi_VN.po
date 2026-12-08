@@ -146,3 +146,45 @@ msgstr "Cần xác nhận trước khi xóa người mẫu."
 #: code:addons/pb_demo_seed/models/settings_step.py:0
 msgid "There are no demo people to remove."
 msgstr "Không có người mẫu nào để xóa."
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/demo_seed.py:0
+msgid "Demo data loaded"
+msgstr "Đã thêm dữ liệu mẫu"
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/demo_seed.py:0
+msgid "Demo data removed"
+msgstr "Đã xóa dữ liệu mẫu"
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/demo_seed.py:0
+msgid "Demo data mostly removed"
+msgstr "Đã xóa gần hết dữ liệu mẫu"
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/demo_seed.py:0
+msgid "%s records were removed. Nothing was left behind."
+msgstr "Đã xóa %s bản ghi. Không còn gì sót lại."
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/demo_seed.py:0
+msgid "%(removed)s records were removed. %(blocked)s could not be, because something else now refers to them:\n%(list)s"
+msgstr "Đã xóa %(removed)s bản ghi. %(blocked)s bản ghi chưa xóa được vì vẫn có dữ liệu khác trỏ tới:\n%(list)s"
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/demo_seed.py:0
+msgid "One login was switched off rather than deleted."
+msgstr "Một tài khoản đăng nhập được tắt thay vì bị xóa."
+
+#. module: pb_demo_seed
+#. odoo-python
+#: code:addons/pb_demo_seed/models/demo_seed.py:0
+msgid "%s logins were switched off rather than deleted."
+msgstr "%s tài khoản đăng nhập được tắt thay vì bị xóa."
