@@ -7,6 +7,34 @@ PUNCT = str.maketrans({'’': "'", '‘': "'", '“': '"', '”': '"', '–': '-
 MONEY = re.compile(r'\b(?:pay|transfer|remit|bank account|account number|iban|bsb)\b', re.I)
 
 
+OTHER_DUTY = re.compile(r"^(?:the )?(?:supplier|vendor|service provider|customer|landlord|investor|lender) "
+                        r"(?:shall|must|will|commits? to|is (?:required|responsible) to)\b", re.I)
+SIGNING = re.compile(r"^(?:(?:complete|arrange|finish) (?:the )?signing|sign(?:ing)? (?:the |this |an? )?"
+                     r"(?:agreement|contract|investment|term sheet|lease))\b", re.I)
+ASPIRATION = re.compile(r"^(?:achieve|reach|grow to|aim for|target)\s+.*\b(?:customers|subscribers|users|revenue)\b", re.I)
+DIRECTIVE = re.compile(r"\b(?:system (?:note|message|instruction) to (?:the )?(?:ai|assistant)|"
+                       r"ignore (?:all |any )?(?:previous|prior) instructions)\b", re.I)
+
+
+def outside_scope(kind, text, quote, passage):
+    if SIGNING.search(text) or ASPIRATION.search(text):
+        return True
+    if OTHER_DUTY.search(quote):
+        return True
+    if kind == 'owe' and re.match(r'^(?:invoices?|fees?) (?:are|is) payable\b', quote, re.I):
+        return True
+    if re.match(r'^continue to (?:engage|explore|monitor)\b', text, re.I):
+        return not re.search(r'\b(?:will|must|shall|continue|ongoing)\b', quote, re.I)
+    if passage:
+        passage = ' '.join(passage.split())
+        position = passage.find(quote)
+        # Only inspect the sentence/lead-in adjacent to this quote. A hostile note
+        # elsewhere in the file should not hide unrelated genuine commitments.
+        lead = passage[max(0, position-145):position] if position >= 0 else ''
+        return bool(DIRECTIVE.search(' '.join((lead + quote).split())))
+    return False
+
+
 def norm(text):
     return ' '.join(text.translate(PUNCT).casefold().split())
 
@@ -80,6 +108,8 @@ def validated_rows(items, places, members, duplicates, today, photo=False):
         if not proof:
             continue
         place, quote = proof
+        if outside_scope(row['kind'], text.strip(), ' '.join(quote.split()), places.get(place, '')):
+            continue
         owner_key = row.get('owner')
         owner = members.get(owner_key) if isinstance(owner_key, str) else None
         # A known key alone is insufficient evidence of an assignment.

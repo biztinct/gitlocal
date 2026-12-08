@@ -1,7 +1,7 @@
 <templates xml:space="preserve">
   <t t-name="pb_huddle.DocCard">
     <section class="hud-doc-card" t-att-class="{quiet:['private','old','forgotten','unreadable'].includes(doc.state)}">
-      <t t-if="doc.kept and !['forgotten','private'].includes(doc.state)">
+      <t t-if="doc.kept and !findCount(doc) and !['forgotten','private'].includes(doc.state)">
         <button class="hud-doc-kept" t-on-click="()=>this.openDocument(doc)" t-esc="_t('Kept %s from this file',doc.kept)"/>
         <t t-if="doc.counts.clash"><small t-esc="doc.counts.clash===1?_t('1 clash still open'):_t('%s clashes still open',doc.counts.clash)"/>
           <button class="hud-doc-link" t-on-click="()=>this.openDocument(doc,true)" t-esc="_t('See the clash')"/></t>

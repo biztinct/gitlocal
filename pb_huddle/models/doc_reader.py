@@ -74,9 +74,9 @@ def read_places(kind, raw, progress=None):
             entries, total = _office(kind, raw)
         kept, left = [], TEXT_LIMIT
         for label, text in entries:
-            if len(text) > left and kept:
+            if len(text) > left:
                 break
-            kept.append((label, text[:left]))
+            kept.append((label, text))
             left -= len(kept[-1][1])
             if left <= 0:
                 break
