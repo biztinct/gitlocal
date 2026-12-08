@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Employee leave in Calendar, with a monthly leave tab and type labels | Private clone checks in progress. Outside the ordinary release window. | Calendar leave update | pb_hiring where installed across all five active databases | 8 December 2026 |
 | Settings in place, part 3c: Workflow Studio, Set up Workforce and Attendance connectors shown inside the Settings page | In preparation (Opus SETTINGSFLOW P8c). Remaining: build, local tests and walks, server test copy. | branch settingsflow | pb_settings, pb_workforce_setup, pb_lifecycle on all five databases | 8 December 2026 |
 | What it changes help on nine screens | Ready for release. Checked 101 English and Vietnamese entries on 33 fields in the private clone. | Codex field card review | Approvals, Home, Formula Studio, Government reports, People, Insurance and Tax, Run Payroll and Learn where installed | Owner requested the next safe window on 8 December. Earliest 9 December at 1 am Sydney. |
 | Workforce → Time clocks help in English and Vietnamese | Ready for the next combined release. All seven cards and all three help tabs checked in English and Vietnamese on the private clone. Fixed the direct link opening help for the wrong tab. | Codex time clocks batch | Time clocks and Learn where installed | Owner requested the next safe window on 8 December. Earliest 9 December at 1 am Sydney. |

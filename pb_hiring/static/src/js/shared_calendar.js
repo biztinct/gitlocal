@@ -32,7 +32,7 @@ class CalendarGrid extends Component {
             events: (_, done) => done(this.props.events.map(e => ({ id: e.key, title: e.title,
                 start: e.allday ? e.start.slice(0,10) : e.start.replace(" ","T") + "Z",
                 end: e.allday ? e.stop.slice(0,10) : e.stop.replace(" ","T") + "Z",
-                allDay: e.allday, classNames: ["pbcal-fc-event",e.source] }))),
+                allDay: e.allday, classNames: ["pbcal-fc-event", e.source, ...(e.source === "leave" ? ["pbcal-tone-" + e.tone] : [])] }))),
             eventClick: info => this.props.onSelect(this.props.events.find(e => e.key === info.event.id)),
             eventDidMount: info => { info.el.title = `${info.timeText || ""} ${info.event.title}`; },
         });
@@ -47,7 +47,7 @@ export class SharedCalendar extends Component {
         this.orm = useService("orm"); this.actions = useService("action");
         this.notification = useService("notification"); this.dialog = useService("dialog");
         this.state = useState({ busy: true, error: "", events: [], caps: {}, date: DateTime.now().toISODate(),
-            zone: "UTC", view: window.innerWidth < 700 ? "agenda" : "week", query: "", hidden: [], selected: null, truncated: false, syncing: "", refreshing: false, syncError: "", googleConnection: null, signIn: "" });
+            zone: "UTC", view: this.props.leaveOnly ? "month" : window.innerWidth < 700 ? "agenda" : "week", query: "", hidden: [], selected: null, truncated: false, syncing: "", refreshing: false, syncError: "", googleConnection: null, signIn: "" });
         useExternalListener(window, "keydown", ev => { if (ev.key === "Escape") this.state.selected = null; });
         // Automatic refresh reads the local feed; only the explicit Refresh
         // button contacts the provider. Leave open details and background tabs alone.
@@ -82,7 +82,7 @@ export class SharedCalendar extends Component {
         this.state.busy = true; this.state.error = ""; this.state.selected = null;
         try {
             const r = this.range;
-            const payload = await this.orm.call("pb.shared.calendar", "events", [r.start.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.end.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.start.toISODate(), r.end.toISODate()]);
+            const payload = await this.orm.call("pb.shared.calendar", "events", [r.start.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.end.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.start.toISODate(), r.end.toISODate(), Boolean(this.props.leaveOnly)]);
             if (generation !== this._generation) return;
             this.state.events = payload.events; this.state.truncated = payload.truncated;
             this.state.busy = false;
@@ -98,7 +98,7 @@ export class SharedCalendar extends Component {
             }
             const r = this.range;
             const [payload, caps] = await Promise.all([
-                this.orm.call("pb.shared.calendar", "events", [r.start.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.end.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.start.toISODate(), r.end.toISODate()]),
+                this.orm.call("pb.shared.calendar", "events", [r.start.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.end.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"), r.start.toISODate(), r.end.toISODate(), Boolean(this.props.leaveOnly)]),
                 this.orm.call("pb.shared.calendar", "capabilities", []),
             ]);
             if (generation === this._generation && !this.state.syncing && !this.state.refreshing) {
@@ -119,7 +119,18 @@ export class SharedCalendar extends Component {
     get visible() { const q = this.state.query.toLocaleLowerCase().trim(); return this.state.events.filter(e => (!this.props.interviewsOnly || e.source === "interviews") && (!this.props.payrollOnly || e.source === "payroll") && !this.state.hidden.includes(e.source) && (!q || `${e.title} ${e.subtitle} ${e.location}`.toLocaleLowerCase().includes(q))).sort((a,b) => this.stamp(a).toMillis() - this.stamp(b).toMillis()); }
     when(e) { return e.allday ? _t("All day") : this.stamp(e).toFormat("HH:mm") + "–" + this.stamp(e,true).toFormat("HH:mm"); }
     source(e) { return SOURCES[e.source]; }
-    dateLabel(e) { return this.stamp(e).toFormat("ccc, d LLL yyyy"); }
+    dateLabel(e) {
+        const first = this.stamp(e);
+        const last = this.stamp(e, true).minus({ milliseconds: 1 });
+        if (e.source === "leave" && !first.hasSame(last, "day")) {
+            return first.toFormat("d LLL yyyy") + " – " + last.toFormat("d LLL yyyy");
+        }
+        return first.toFormat("ccc, d LLL yyyy");
+    }
+    get leaveTypes() {
+        return [...new Map(this.state.events.filter(e => e.source === "leave")
+            .map(e => [e.leave_type, e])).values()].sort((a, b) => a.leave_type.localeCompare(b.leave_type));
+    }
     get days() {
         const { start, end } = this.range; const days = [];
         for (let d = start; d < end; d = d.plus({ days: 1 })) {
@@ -206,7 +217,7 @@ export class SharedCalendar extends Component {
         try {
             this.state.caps = await this.orm.call("pb.shared.calendar", "capabilities", []);
             const active = this.providers.filter(p => p.status === "sync_active");
-            if (!this.props.payrollOnly && !this.props.interviewsOnly && active.length === 1) {
+            if (!this.props.leaveOnly && !this.props.payrollOnly && !this.props.interviewsOnly && active.length === 1) {
                 await this.sync(active[0], { existingOnly: true });
             } else {
                 if (active.length > 1) this.state.syncError = _t("Pause one calendar connection under Calendar → Connect before synchronising.");
@@ -284,6 +295,7 @@ export class CalendarHub extends Component {
     static template = "pb_hiring.CalendarHub"; static components = { HubShell }; static props = { "*": true };
     setup() { this.config = { key: "calendar", brand: { label: _t("Calendar"), icon: "calendar" }, defaultLens: "calendar", lenses: [
         { key: "calendar", label: _t("My calendar"), icon: "calendar", Component: SharedCalendar },
+        { key: "leave", label: _t("Leave calendar"), icon: "umbrella", Component: SharedCalendar, props: { leaveOnly: true } },
         { key: "availability", label: _t("Find a time"), icon: "clock", Component: FindInterviewTime },
         { key: "connections", label: _t("Connect"), icon: "link", Component: SharedCalendar, props: { connectionsOnly: true } },
     ] }; }

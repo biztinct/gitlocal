@@ -55,3 +55,24 @@
 .pbcal-admin .pbcal-pause { display:flex; align-items:center; gap:9px; margin:20px 0; }
 .pbcal-signin h3 { font-size:18px; margin:0 0 12px; }
 @media(max-width:650px) { .pbcal-admin { padding:16px; } }
+
+.pbcal {
+  .pbcal-type { padding: 4px 10px; border-radius: 8px; font-weight: 600; }
+  @each $tone, $bg, $ink in (
+    (0, #fff3dd, #694807), (1, #e5f3ee, #155746),
+    (2, #e8efff, #244a89), (3, #f1eafa, #58367e),
+    (4, #ffe9ee, #81334b), (5, #def3f6, #145361),
+    (6, #faeadc, #77411d), (7, #eaf3da, #405b1f)
+  ) {
+    .pbcal-tone-#{$tone}, .pbcal-fullcalendar .leave.pbcal-tone-#{$tone} {
+      background-color: $bg;
+      color: $ink;
+      border-inline-start: 3px solid $ink;
+    }
+    .pbcal-agenda-row.pbcal-tone-#{$tone} small { color: $ink; }
+  }
+  .pbcal-fc-event:focus-visible, .pbcal-agenda-row:focus-visible {
+    outline: 2px solid #34267a;
+    outline-offset: 2px;
+  }
+}

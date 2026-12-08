@@ -84,14 +84,17 @@ class SharedCalendar(models.AbstractModel):
                               'microsoft': str(settings.pb_microsoft_last_sync) if settings.pb_microsoft_last_sync else False}}
 
     @api.model
-    def events(self, start, stop, local_start=None, local_stop=None):
+    def events(self, start, stop, local_start=None, local_stop=None, leave_only=False):
         self._require()
         first, last = self._range(start, stop)
         date_first = fields.Date.to_date(local_start) if local_start else first.date()
         date_last = fields.Date.to_date(local_stop) if local_stop else last.date()
         if abs((date_first - first.date()).days) > 1 or abs((date_last - last.date()).days) > 1:
             raise UserError(_('Calendar dates do not match the selected range.'))
-        out = []
+        leave_rows, leave_truncated = self._approved_leave(first, last, date_first, date_last)
+        if leave_only:
+            return {'events': leave_rows, 'truncated': leave_truncated}
+        out = leave_rows
         Interview = self.env['pb.hiring.interview']
         interviews = Interview.search([('start', '<', last), ('stop', '>', first),
             ('state', 'in', ['scheduled', 'done', 'no_show'])], order='start,id', limit=1001)
@@ -105,7 +108,7 @@ class SharedCalendar(models.AbstractModel):
         # Exclude ALL Hiring event copies, even interviews not readable to this
         # user, without looking up their names or IDs with sudo.
         events = self.env['calendar.event'].search([
-            ('applicant_id', '=', False),
+            ('applicant_id', '=', False), ('res_model', '!=', 'hr.leave'),
             '|', ('user_id', '=', self.env.uid), ('partner_ids', 'in', self.env.user.partner_id.ids),
             '|', '&', '&', ('allday', '=', False), ('start', '<', last), ('stop', '>', first),
             '&', '&', ('allday', '=', True), ('start_date', '<', date_last), ('stop_date', '>=', date_first)],
@@ -122,17 +125,7 @@ class SharedCalendar(models.AbstractModel):
                 'editable': own and not rec.recurrency,
                 'detail': _('Recurring series: manage this meeting in its calendar.') if rec.recurrency else
                           _('Only the organiser can edit this meeting.') if not own else ''})
-        truncated = len(interviews) > 1000 or len(events) > 1000
-        if 'hr.leave' in self.env and self.env['hr.leave'].has_access('read'):
-            leave = self.env['hr.leave'].search([('state', '=', 'validate'),
-                ('date_from', '<', last), ('date_to', '>', first)], limit=1001)
-            truncated |= len(leave) > 1000
-            for rec in leave[:1000]:
-                out.append({'key': 'leave:%s' % rec.id, 'source': 'leave',
-                    'title': _('Time off'), 'subtitle': rec.employee_id.name,
-                    'start': str(rec.date_from), 'stop': str(rec.date_to),
-                    'allday': False, 'location': '', 'status': '', 'editable': False,
-                    'detail': _('Approved time off. Manage this request in Time off.')})
+        truncated = leave_truncated or len(interviews) > 1000 or len(events) > 1000
         if self._payroll():
             deadlines = self.env['pb.payroll.calendar.date'].search([
                 ('date', '>=', date_first), ('date', '<', date_last)], limit=1001)
@@ -153,6 +146,36 @@ class SharedCalendar(models.AbstractModel):
                             _('Saved in Payroll planning. Open the source to view this month.')))
             out.extend(self._payroll_rules(date_first, date_last))
         return {'events': out, 'truncated': truncated}
+
+    def _approved_leave(self, first, last, date_first, date_last):
+        if 'hr.leave' not in self.env or not self.env['hr.leave'].has_access('read'):
+            return [], False
+        records = self.env['hr.leave'].search([
+            ('state', '=', 'validate'), ('company_id', 'in', self.env.companies.ids),
+            '|', '&', '&', ('leave_type_request_unit', '=', 'day'),
+            ('request_date_from', '<', date_last), ('request_date_to', '>=', date_first),
+            '&', '&', ('leave_type_request_unit', '!=', 'day'),
+            ('date_from', '<', last), ('date_to', '>', first),
+        ], order='date_from, id', limit=1001)
+        rows = []
+        officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
+        for rec in records[:1000]:
+            employee = rec.employee_id
+            show_type = officer or rec.user_id == self.env.user or employee.leave_manager_id == self.env.user
+            kind = rec.holiday_status_id if show_type else False
+            label = kind.name if kind else _('Time off')
+            all_day = rec.leave_type_request_unit == 'day'
+            rows.append({
+                'key': 'leave:%s' % rec.id, 'source': 'leave',
+                'title': _('%(employee)s · %(kind)s', employee=employee.name, kind=label),
+                'subtitle': rec.duration_display, 'leave_type': label,
+                'tone': ((kind.color or kind.id) % 8) if kind else 0,
+                'start': str(rec.request_date_from if all_day else rec.date_from),
+                'stop': str(rec.request_date_to + timedelta(days=1) if all_day else rec.date_to),
+                'allday': all_day, 'location': '', 'status': '', 'editable': False,
+                'detail': _('Approved time off.'),
+            })
+        return rows, len(records) > 1000
 
     def _date_row(self, key, name, day, subtitle, detail='', editable=False):
         return {'key': key, 'source': 'payroll', 'title': name, 'start': str(day),
