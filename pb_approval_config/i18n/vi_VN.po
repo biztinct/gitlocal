@@ -387,21 +387,6 @@ msgstr "Một dòng chỉ là"
 
 #. module: pb_approval_config
 #. odoo-javascript
-#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
-msgid ""
-"A setup workbook can fill this in for you: its approvals sheet becomes "
-"drafts, one per process, for this company only. People stay suggestions "
-"until a real account is chosen for each one. That door is being built; until"
-" it opens, a preset below is the quickest start."
-msgstr ""
-"Tệp thiết lập có thể điền giúp bạn phần này: trang phê duyệt trong tệp sẽ "
-"thành các bản nháp, mỗi quy trình một bản, và chỉ cho công ty này. Tên người"
-" vẫn chỉ là đề xuất cho đến khi chọn được tài khoản thật cho từng người. Cửa"
-" đó đang được làm; trong lúc chờ, một mẫu có sẵn bên dưới là cách bắt đầu "
-"nhanh nhất."
-
-#. module: pb_approval_config
-#. odoo-javascript
 #: code:addons/pb_approval_config/static/src/js/builder.js:0
 msgid "A step that applies in some cases and not others."
 msgstr "Một bước chỉ áp dụng trong vài trường hợp."
@@ -1411,12 +1396,6 @@ msgstr "Thanh toán lần cuối khi nghỉ việc"
 
 #. module: pb_approval_config
 #. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
-msgid "Give it a route of its own"
-msgstr "Giao cho nơi này một lộ trình riêng"
-
-#. module: pb_approval_config
-#. odoo-javascript
 #: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "Give it its own"
 msgstr "Giao người riêng"
@@ -1578,14 +1557,6 @@ msgstr "Loại yêu cầu"
 #: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
 msgid "Late"
 msgstr "Trễ"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
-msgid "Later changes to the company's route will not reach this one."
-msgstr ""
-"Những thay đổi sau này trên lộ trình của công ty sẽ không lan tới lộ trình "
-"này."
 
 #. module: pb_approval_config
 #: model:biz.approval.process,name:pb_approval_config.process_leave
@@ -2094,15 +2065,6 @@ msgstr "Một bộ phận"
 #. module: pb_approval_config
 #. odoo-javascript
 #: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
-msgid ""
-"One route, used in several places, with the people worked out per place."
-msgstr ""
-"Một lộ trình, dùng ở nhiều nơi, người duyệt được xác định riêng cho từng "
-"nơi."
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
 msgid "Only for here"
 msgstr "Chỉ riêng nơi này"
 
@@ -2328,12 +2290,6 @@ msgid "Platform"
 msgstr "Nền tảng"
 
 #. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
-msgid "Point it at another route"
-msgstr "Trỏ nơi này sang một lộ trình khác"
-
-#. module: pb_approval_config
 #: model:biz.approval.process,name:pb_approval_config.process_verdict
 msgid "Probation and growth-plan verdicts"
 msgstr "Kết luận thử việc và kế hoạch phát triển"
@@ -2466,16 +2422,6 @@ msgstr "Lý do"
 #: code:addons/pb_approval_config/static/src/xml/builder.xml:0
 msgid "Reason (kept in History)"
 msgstr "Lý do (lưu trong Lịch sử)"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
-msgid ""
-"Recommended. Each part of the business still gets its own people; only the "
-"shape of the route is shared."
-msgstr ""
-"Nên dùng. Mỗi bộ phận vẫn có người riêng; chỉ hình dạng lộ trình là dùng "
-"chung."
 
 #. module: pb_approval_config
 #. odoo-javascript
@@ -2904,12 +2850,6 @@ msgstr "Bắt đầu từ đầu"
 #: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
 msgid "Start from a route you already know"
 msgstr "Bắt đầu từ một lộ trình bạn đã quen"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
-msgid "Start from the route above and change it here."
-msgstr "Bắt đầu từ lộ trình ở trên rồi sửa lại tại đây."
 
 #. module: pb_approval_config
 #. odoo-javascript
@@ -3348,6 +3288,7 @@ msgstr "Lộ trình"
 #. odoo-javascript
 #: code:addons/pb_approval_config/static/src/xml/builder.xml:0
 #: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
+#: code:addons/pb_approval_config/models/inbox_facade.py:0
 msgid "The whole company"
 msgstr "Toàn công ty"
 
@@ -3471,36 +3412,6 @@ msgstr ""
 #: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
 msgid "This one is finished."
 msgstr "Mục này đã xong."
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/xml/scheme_panel.xml:0
-msgid ""
-"This place follows the route you choose, alongside everywhere else pointed "
-"at it. A change to that route reaches all of them at once."
-msgstr ""
-"Nơi này đi theo lộ trình bạn chọn, cùng với mọi nơi khác đang trỏ vào đó. "
-"Một thay đổi trên lộ trình đó sẽ tới tất cả cùng lúc."
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/xml/scheme_panel.xml:0
-msgid ""
-"This place follows whatever the rest of the company uses, and changes with "
-"it. Each part of the business still gets its own people."
-msgstr ""
-"Nơi này đi theo lộ trình mà phần còn lại của công ty đang dùng, và thay đổi "
-"cùng nó. Mỗi bộ phận vẫn có người riêng của mình."
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/xml/scheme_panel.xml:0
-msgid ""
-"This place gets a route only it uses. Later changes to the company's route "
-"will not reach it, and the Matrix shows it as an exception."
-msgstr ""
-"Nơi này có một lộ trình chỉ riêng nó dùng. Những thay đổi sau này trên lộ "
-"trình của công ty sẽ không tới nó, và Ma trận sẽ hiện nó như một ngoại lệ."
 
 #. module: pb_approval_config
 #. odoo-javascript
@@ -3668,12 +3579,6 @@ msgstr "Mở khoá một ngày đã khoá"
 #: code:addons/pb_approval_config/static/src/xml/builder.xml:0
 msgid "Use this"
 msgstr "Dùng lựa chọn này"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/scheme_panel.js:0
-msgid "Use whatever the rest of the company uses"
-msgstr "Dùng đúng lộ trình mà phần còn lại của công ty đang dùng"
 
 #. module: pb_approval_config
 #. odoo-javascript
@@ -4554,16 +4459,6 @@ msgid "withdrew it"
 msgstr "đã thu hồi"
 
 #. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
-msgid ""
-"·\n"
-"                  sent in by"
-msgstr ""
-"·\n"
-"                  người gửi"
-
-#. module: pb_approval_config
 #. odoo-python
 #: code:addons/pb_approval_config/models/inbox_facade.py:0
 msgid "%s payslip"
@@ -4619,12 +4514,6 @@ msgid "Everything I am part of"
 msgstr "Mọi việc tôi có liên quan"
 
 #. module: pb_approval_config
-#. odoo-python
-#: code:addons/pb_approval_config/models/inbox_facade.py:0
-msgid "The whole company"
-msgstr "Toàn công ty"
-
-#. module: pb_approval_config
 msgid ""
 "Only somebody who looks after approvals can see every request in the company."
 msgstr ""
@@ -4642,7 +4531,6 @@ msgstr "Việc này không còn chờ quyết định nữa."
 msgid "No step is waiting for a decision on this."
 msgstr "Không có bước nào đang chờ quyết định cho việc này."
 
-
 # ===================================================================
 #  Approval Matrix phase 7 — the doors whose press IS the change.
 # ===================================================================
@@ -4656,10 +4544,6 @@ msgstr "“%(who)s” ở cột %(column)s không phải là trách nhiệm mà 
 #: code:addons/pb_approval_config/models/matrix_import.py:0
 msgid "%(drafts)s draft route(s) made from %(rows)s row(s). Nothing is in force until somebody publishes it."
 msgstr "Đã tạo %(drafts)s lộ trình nháp từ %(rows)s dòng. Chưa có gì có hiệu lực cho đến khi được công bố."
-
-#. module: pb_approval_config
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
 
 #. module: pb_approval_config
 #. odoo-python
@@ -4722,18 +4606,6 @@ msgid "Reviewer"
 msgstr "Người rà soát"
 
 #. module: pb_approval_config
-msgid "Sent for approval"
-msgstr "Đã gửi phê duyệt"
-
-#. module: pb_approval_config
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
-
-#. module: pb_approval_config
-msgid "Sent for approval."
-msgstr "Đã gửi phê duyệt."
-
-#. module: pb_approval_config
 #. odoo-python
 #: code:addons/pb_approval_config/models/matrix_import.py:0
 msgid "Spreadsheets cannot be read on this server yet. Ask whoever looks after it to add the spreadsheet reader."
@@ -4785,22 +4657,9 @@ msgstr "Danh sách chưa có mục cho việc này."
 msgid "This workbook has no sheet called \"%s\". Rename the tab and try again — everything else about the file is fine."
 msgstr "Sổ tính này không có trang tên “%s”. Hãy đổi tên thẻ rồi thử lại — mọi thứ khác của tệp đều ổn."
 
-#. module: pb_approval_config
-msgid "its approver"
-msgstr "người phê duyệt của nó"
-
-#. module: pb_approval_config
-msgid "your approver"
-msgstr "người phê duyệt của bạn"
-
-
 # ===================================================================
 #  Approval Matrix phase 7 — what the browser walk found.
 # ===================================================================
-
-#. module: pb_approval_config
-msgid "About"
-msgstr "Về"
 
 #. module: pb_approval_config
 #. odoo-python
@@ -4849,32 +4708,10 @@ msgid "Say why you are moving this to somebody else. It is kept with the request
 msgstr "Hãy nêu lý do bạn chuyển việc này cho người khác. Lý do được lưu cùng yêu cầu và người nhận sẽ đọc được."
 
 #. module: pb_approval_config
-msgid "See the request"
-msgstr "Xem yêu cầu"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
-msgid "Team"
-msgstr "Nhóm"
-
-#. module: pb_approval_config
 #. odoo-javascript
 #: code:addons/pb_approval_config/static/src/js/request_drawer.js:0
 msgid "The step goes to the person you choose, and the one it was with stops waiting. Your name and your reason are kept with the request, and the person who gets it reads them."
 msgstr "Bước này chuyển sang người bạn chọn, và người đang giữ sẽ thôi chờ. Tên và lý do của bạn được lưu cùng yêu cầu, và người nhận sẽ đọc được."
-
-#. module: pb_approval_config
-#. odoo-python
-#: code:addons/pb_approval_config/migrations/19.0.1.5.1/end-heal_half_laid.py:0
-msgid "What"
-msgstr "Nội dung"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/builder.js:0
-msgid "What happens"
-msgstr "Điều gì sẽ xảy ra"
 
 #. module: pb_approval_config
 #. odoo-javascript

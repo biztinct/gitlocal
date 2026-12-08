@@ -22,10 +22,6 @@ msgid "%(what)s for %(who)s"
 msgstr "%(what)s cho %(who)s"
 
 #. module: pb_lifecycle
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
-
-#. module: pb_lifecycle
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_repeat.py:0
@@ -35,30 +31,10 @@ msgid "Amount"
 msgstr "Số tiền"
 
 #. module: pb_lifecycle
-msgid "Country director"
-msgstr "Giám đốc quốc gia"
-
-#. module: pb_lifecycle
-msgid "Finance approver"
-msgstr "Người duyệt tài chính"
-
-#. module: pb_lifecycle
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_lifecycle
 #. odoo-python
 #: code:addons/pb_lifecycle/models/letter_approval.py:0
 msgid "HR lead"
 msgstr "Trưởng nhân sự"
-
-#. module: pb_lifecycle
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
-
-#. module: pb_lifecycle
-msgid "Head of pay"
-msgstr "Trưởng bộ phận lương thưởng"
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -87,19 +63,11 @@ msgid "No email on record"
 msgstr "Hồ sơ không có email"
 
 #. module: pb_lifecycle
-msgid "Payroll manager"
-msgstr "Trưởng bộ phận tiền lương"
-
-#. module: pb_lifecycle
 #. odoo-javascript
 #: code:addons/pb_lifecycle/data/pb_sidebar.xml:0
 #: code:addons/pb_lifecycle/static/workflow/app.js:0
 msgid "People"
 msgstr "Người thực hiện"
-
-#. module: pb_lifecycle
-msgid "Platform owner"
-msgstr "Chủ sở hữu nền tảng"
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -124,10 +92,6 @@ msgstr "Đã gửi phê duyệt"
 #: code:addons/pb_lifecycle/models/letter.py:0
 msgid "Sent for approval — %s"
 msgstr "Đã gửi phê duyệt — %s"
-
-#. module: pb_lifecycle
-msgid "Sent for approval."
-msgstr "Đã gửi phê duyệt."
 
 #. module: pb_lifecycle
 #. odoo-javascript
@@ -188,10 +152,6 @@ msgstr "Toàn công ty"
 #: code:addons/pb_lifecycle/static/workflow/steps.js:0
 msgid "Yes"
 msgstr "Có"
-
-#. module: pb_lifecycle
-msgid "its approver"
-msgstr "người phê duyệt của nó"
 
 #. module: pb_lifecycle
 #. odoo-python

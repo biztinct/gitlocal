@@ -6396,3 +6396,21 @@ msgstr ""
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Change a pay review limit"
 msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Bands changed"
+msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "Biggest move (%)"
+msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "People in those bands"
+msgstr ""

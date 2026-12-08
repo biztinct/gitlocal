@@ -597,12 +597,6 @@ msgstr "Hãy nhập số tiền."
 
 #. module: pb_form_studio
 #. odoo-javascript
-#: code:addons/pb_form_studio/static/src/xml/field_library.xml:0
-msgid "Every custom field in this company, where it appears, how filled it is and what uses it."
-msgstr "Mọi trường tuỳ chỉnh của công ty: xuất hiện ở đâu, đã điền bao nhiêu và đang được dùng ở đâu."
-
-#. module: pb_form_studio
-#. odoo-javascript
 #: code:addons/pb_form_studio/static/src/js/settings_card.js:0
 msgid "Every custom field in this company: where it appears, who can see it and what uses it."
 msgstr "Mọi trường tuỳ chỉnh của công ty: xuất hiện ở đâu, ai được xem và đang được dùng ở đâu."
@@ -1120,12 +1114,6 @@ msgstr "Chỉ quản trị viên mới được sửa biểu mẫu."
 
 #. module: pb_form_studio
 #. odoo-javascript
-#: code:addons/pb_form_studio/static/src/xml/field_library.xml:0
-msgid "Open a record screen and press Form builder to add the fields your company needs."
-msgstr "Mở một màn hình hồ sơ và bấm Trình tạo biểu mẫu để thêm các trường công ty cần."
-
-#. module: pb_form_studio
-#. odoo-javascript
 #: code:addons/pb_form_studio/static/src/xml/studio_overlay.xml:0
 msgid "Open section"
 msgstr "Mục mở"
@@ -1421,12 +1409,6 @@ msgstr "Màn hình"
 #: code:addons/pb_form_studio/models/form_studio.py:0
 msgid "Screen designs that show it"
 msgstr "Thiết kế màn hình có hiển thị nó"
-
-#. module: pb_form_studio
-#. odoo-javascript
-#: code:addons/pb_form_studio/static/src/xml/field_library.xml:0
-msgid "Search fields"
-msgstr "Tìm trường"
 
 #. module: pb_form_studio
 #: model:ir.model.fields,field_description:pb_form_studio.field_pb_form_layout__sections
@@ -2829,7 +2811,6 @@ msgstr "hiện cho: %s"
 msgid "built-in setting put back: %s"
 msgstr "đã đặt lại thiết lập mặc định: %s"
 
-
 #. module: pb_form_studio
 #. odoo-javascript
 #: code:addons/pb_form_studio/static/src/js/studio_overlay.js:0
@@ -3007,3 +2988,78 @@ msgstr "Hiện cho các quốc gia làm việc này"
 #: model:ir.model.fields,field_description:pb_form_studio.field_pb_form_field_meta__std_show_unset
 msgid "Also people with no Country of Work"
 msgstr "Cả người chưa có quốc gia làm việc"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "All details"
+msgstr "Tất cả chi tiết"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Changes are saved when you choose Save."
+msgstr "Thay đổi được lưu khi bạn chọn Lưu."
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Editing this record"
+msgstr "Đang sửa hồ sơ này"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Retry details"
+msgstr "Tải lại chi tiết"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "Save and continue"
+msgstr "Lưu và tiếp tục"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "Save or cancel your changes before leaving this record."
+msgstr "Hãy lưu hoặc hủy thay đổi trước khi rời hồ sơ này."
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Set up workflow"
+msgstr "Thiết lập quy trình"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid ""
+"The complete form could not be loaded. You can retry or use the other tabs."
+msgstr "Không tải được toàn bộ biểu mẫu. Bạn có thể thử lại hoặc dùng các thẻ khác."
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "This section could not be loaded. Please retry."
+msgstr "Không tải được phần này. Vui lòng thử lại."
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "Unsaved changes"
+msgstr "Thay đổi chưa lưu"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "View workflow"
+msgstr "Xem quy trình"
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid ""
+"Your role cannot open all details on this record. The summary and available "
+"tools are still accessible."
+msgstr "Vai trò của bạn không mở được tất cả chi tiết của hồ sơ này. Phần tóm tắt và các công cụ có sẵn vẫn dùng được."

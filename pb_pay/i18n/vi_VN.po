@@ -5793,14 +5793,9 @@ msgstr "“%(score)s” không phải là điểm đánh giá."
 msgid "“Your pay, explained” is switched off for this company."
 msgstr "“Lương của bạn, giải thích rõ” đang tắt cho công ty này."
 
-
 # ===================================================================
 #  Approval Matrix phase 7 — the doors whose press IS the change.
 # ===================================================================
-
-#. module: pb_pay
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
 
 #. module: pb_pay
 #. odoo-python
@@ -5833,10 +5828,6 @@ msgid "Finance approver"
 msgstr "Người duyệt tài chính"
 
 #. module: pb_pay
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_reviews.py:0
 msgid "Guidance · %s"
@@ -5847,10 +5838,6 @@ msgstr "Hướng dẫn · %s"
 #: code:addons/pb_pay/tests/test_pay_review.py:0
 msgid "HR lead"
 msgstr "Trưởng nhân sự"
-
-#. module: pb_pay
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
 
 #. module: pb_pay
 #. odoo-python
@@ -5883,18 +5870,10 @@ msgid "Pay review limit · %s"
 msgstr "Hạn mức đợt xét lương · %s"
 
 #. module: pb_pay
-msgid "Payroll manager"
-msgstr "Trưởng bộ phận tiền lương"
-
-#. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "People in those bands"
 msgstr "Số người trong các dải lương đó"
-
-#. module: pb_pay
-msgid "Platform owner"
-msgstr "Chủ sở hữu nền tảng"
 
 #. module: pb_pay
 #. odoo-python
@@ -5907,18 +5886,6 @@ msgstr "Đưa %s về như cũ"
 #: code:addons/pb_pay/models/pb_pay_bands.py:0
 msgid "Save the band %s"
 msgstr "Lưu dải lương %s"
-
-#. module: pb_pay
-msgid "Sent for approval"
-msgstr "Đã gửi phê duyệt"
-
-#. module: pb_pay
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
-
-#. module: pb_pay
-msgid "Sent for approval."
-msgstr "Đã gửi phê duyệt."
 
 #. module: pb_pay
 #. odoo-python
@@ -5940,26 +5907,10 @@ msgid "That limit no longer exists."
 msgstr "Hạn mức đó không còn tồn tại."
 
 #. module: pb_pay
-msgid "Their manager"
-msgstr "Quản lý của họ"
-
-#. module: pb_pay
-msgid "Whole company"
-msgstr "Toàn công ty"
-
-#. module: pb_pay
-msgid "Yes"
-msgstr "Có"
-
-#. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/tests/test_pay_review.py:0
 msgid "highest"
 msgstr "cao nhất"
-
-#. module: pb_pay
-msgid "its approver"
-msgstr "người phê duyệt của nó"
 
 #. module: pb_pay
 #. odoo-python
@@ -5973,11 +5924,6 @@ msgstr "thấp nhất"
 msgid "new band"
 msgstr "dải lương mới"
 
-#. module: pb_pay
-msgid "your approver"
-msgstr "người phê duyệt của bạn"
-
-
 # ===================================================================
 #  Approval Matrix phase 7 — what the browser walk found.
 # ===================================================================
@@ -5985,14 +5931,6 @@ msgstr "người phê duyệt của bạn"
 #. module: pb_pay
 msgid "A guidance grid is created and used by every review from now on"
 msgstr "Một bảng hướng dẫn được tạo và mọi đợt xét lương từ nay sẽ dùng nó"
-
-#. module: pb_pay
-msgid "About"
-msgstr "Về"
-
-#. module: pb_pay
-msgid "Approvals"
-msgstr "Phê duyệt"
 
 #. module: pb_pay
 #. odoo-python
@@ -6007,14 +5945,6 @@ msgid "Bands suggested"
 msgstr "Số dải lương được đề xuất"
 
 #. module: pb_pay
-msgid "Reason"
-msgstr "Lý do"
-
-#. module: pb_pay
-msgid "See the request"
-msgstr "Xem yêu cầu"
-
-#. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_guidance.py:0
 msgid "Square"
@@ -6025,12 +5955,6 @@ msgstr "Ô"
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "That job stops being paid from this band"
 msgstr "Vị trí đó thôi được trả lương theo dải này"
-
-#. module: pb_pay
-#. odoo-python
-#: code:addons/pb_pay/tests/test_pay_review.py:0
-msgid "What"
-msgstr "Nội dung"
 
 #. module: pb_pay
 #. odoo-javascript
@@ -6537,3 +6461,211 @@ msgstr "Đổi một ô hướng dẫn"
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Change a pay review limit"
 msgstr "Đổi giới hạn của đợt xét lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "%s people"
+msgstr "%s người"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__target_model
+msgid "About which kind of record"
+msgstr "Thuộc loại hồ sơ nào"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__target_id
+msgid "About which record"
+msgstr "Thuộc hồ sơ nào"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Above the top of the band"
+msgstr "Cao hơn mức trần của khung"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__applied_at
+msgid "Applied At"
+msgstr "Áp dụng lúc"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__approval_request_id
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_change__approval_request_id
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__approval_request_id
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__approval_state
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_change__approval_state
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__approval_state
+msgid "Approval status"
+msgstr "Trạng thái phê duyệt"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__user_id
+msgid "Asked by"
+msgstr "Người đề nghị"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__seat_user_ids
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_change__seat_user_ids
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__seat_user_ids
+msgid "Asked to decide"
+msgstr "Được đề nghị quyết định"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Bigger than the guidance allows"
+msgstr "Lớn hơn mức hướng dẫn cho phép"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__applied
+msgid "Carried out"
+msgstr "Đã thực hiện"
+
+#. module: pb_pay
+#: model:ir.model.fields,help:pb_pay.field_pb_pay_change__seat_user_ids
+#: model:ir.model.fields,help:pb_pay.field_pb_pay_review__seat_user_ids
+msgid ""
+"Everyone a published approval route has asked to decide this. Being here is "
+"not a permission to change anything."
+msgstr "Mọi người mà quy trình phê duyệt đã đề nghị quyết định việc này. Có tên ở đây không có nghĩa là được thay đổi gì."
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__facts_json
+msgid "Facts (JSON)"
+msgstr "Dữ kiện (JSON)"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__title_text
+msgid "Headline"
+msgstr "Tiêu đề"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "How big the rise is"
+msgstr "Mức tăng lớn bao nhiêu"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__snapshot_json
+msgid "How it looked at the time (JSON)"
+msgstr "Tình trạng lúc đó (JSON)"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "How many people"
+msgstr "Bao nhiêu người"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "More than the budget allows"
+msgstr "Nhiều hơn mức ngân sách cho phép"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Now"
+msgstr "Hiện tại"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Pay change · %s"
+msgstr "Thay đổi lương · %s"
+
+#. module: pb_pay
+#: model:ir.model,name:pb_pay.model_pb_pay_review_sheet
+msgid "Pay review worksheet"
+msgstr "Bảng tính xét lương"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Pay review · %s"
+msgstr "Xét lương · %s"
+
+#. module: pb_pay
+#: model:ir.model,name:pb_pay.model_pb_bands_proposal
+msgid "Proposed pay band change"
+msgstr "Đề xuất thay đổi khung lương"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__name
+msgid "Reference"
+msgstr "Tham chiếu"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Showing the first %(shown)s of %(total)s people."
+msgstr "Đang hiện %(shown)s người đầu tiên trong %(total)s người."
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Starts on"
+msgstr "Bắt đầu từ"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "The change"
+msgstr "Thay đổi này"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__result_json
+msgid "What happened (JSON)"
+msgstr "Những gì đã xảy ra (JSON)"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__kind
+msgid "What is being asked for"
+msgstr "Nội dung đề nghị"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "What is being proposed"
+msgstr "Nội dung đề xuất"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__amount
+msgid "What it is worth"
+msgstr "Giá trị"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__payload_json
+msgid "What was asked for (JSON)"
+msgstr "Nội dung đã đề nghị (JSON)"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__scope_json
+msgid "Where it applies (JSON)"
+msgstr "Phạm vi áp dụng (JSON)"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
+msgid "Who is in this review"
+msgstr "Những ai trong đợt xét này"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__subject_json
+msgid "Who it is about (JSON)"
+msgstr "Liên quan đến ai (JSON)"
+
+#. module: pb_pay
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__block_note
+msgid "Why it could not be carried out"
+msgstr "Lý do không thực hiện được"

@@ -3141,3 +3141,78 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_form_studio.field_pb_form_field_meta__std_show_unset
 msgid "Also people with no Country of Work"
 msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "All details"
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Changes are saved when you choose Save."
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Editing this record"
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Retry details"
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "Save and continue"
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "Save or cancel your changes before leaving this record."
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "Set up workflow"
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid ""
+"The complete form could not be loaded. You can retry or use the other tabs."
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "This section could not be loaded. Please retry."
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid "Unsaved changes"
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/xml/record_form.xml:0
+msgid "View workflow"
+msgstr ""
+
+#. module: pb_form_studio
+#. odoo-javascript
+#: code:addons/pb_form_studio/static/src/js/record_form.js:0
+msgid ""
+"Your role cannot open all details on this record. The summary and available "
+"tools are still accessible."
+msgstr ""

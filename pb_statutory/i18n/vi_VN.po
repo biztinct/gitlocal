@@ -634,38 +634,6 @@ msgstr "Không thành công."
 # ===================================================================
 
 #. module: pb_statutory
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
-
-#. module: pb_statutory
-msgid "Amount"
-msgstr "Số tiền"
-
-#. module: pb_statutory
-msgid "Country director"
-msgstr "Giám đốc quốc gia"
-
-#. module: pb_statutory
-msgid "Finance approver"
-msgstr "Người duyệt tài chính"
-
-#. module: pb_statutory
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_statutory
-msgid "HR lead"
-msgstr "Trưởng nhân sự"
-
-#. module: pb_statutory
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
-
-#. module: pb_statutory
-msgid "Head of pay"
-msgstr "Trưởng bộ phận lương thưởng"
-
-#. module: pb_statutory
 #. odoo-python
 #: code:addons/pb_statutory/models/pb_statutory.py:0
 msgid "New insurance policy · %s"
@@ -678,62 +646,20 @@ msgid "New tax table · %s"
 msgstr "Bảng thuế mới · %s"
 
 #. module: pb_statutory
-msgid "Payroll manager"
-msgstr "Trưởng bộ phận tiền lương"
-
-#. module: pb_statutory
-msgid "People"
-msgstr "Số người"
-
-#. module: pb_statutory
-msgid "Platform owner"
-msgstr "Chủ sở hữu nền tảng"
-
-#. module: pb_statutory
-msgid "Sent for approval"
-msgstr "Đã gửi phê duyệt"
-
-#. module: pb_statutory
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
-
-#. module: pb_statutory
-msgid "Sent for approval."
-msgstr "Đã gửi phê duyệt."
-
-#. module: pb_statutory
 #. odoo-python
 #: code:addons/pb_statutory/models/pb_statutory.py:0
 msgid "Statutory rates and tax tables are set by payroll managers. Ask somebody who looks after payroll to do this, or to give you the payroll manager permission."
 msgstr "Tỷ lệ theo luật và bảng thuế do trưởng bộ phận tiền lương thiết lập. Hãy nhờ người phụ trách tiền lương làm việc này, hoặc cấp cho bạn quyền trưởng bộ phận tiền lương."
 
 #. module: pb_statutory
-msgid "Their manager"
-msgstr "Quản lý của họ"
-
-#. module: pb_statutory
-msgid "Whole company"
-msgstr "Toàn công ty"
-
-#. module: pb_statutory
+#. odoo-python
+#: code:addons/pb_statutory/models/pb_statutory.py:0
 msgid "Yes"
 msgstr "Có"
-
-#. module: pb_statutory
-msgid "its approver"
-msgstr "người phê duyệt của nó"
-
-#. module: pb_statutory
-msgid "your approver"
-msgstr "người phê duyệt của bạn"
 
 # ===================================================================
 #  Approval Matrix phase 7 — what the browser walk found.
 # ===================================================================
-
-#. module: pb_statutory
-msgid "About"
-msgstr "Về"
 
 #. module: pb_statutory
 #. odoo-javascript
@@ -754,18 +680,10 @@ msgid "See the request"
 msgstr "Xem yêu cầu"
 
 #. module: pb_statutory
-msgid "Team"
-msgstr "Nhóm"
-
-#. module: pb_statutory
 #. odoo-javascript
 #: code:addons/pb_statutory/static/src/js/statutory.js:0
 msgid "What"
 msgstr "Nội dung"
-
-#. module: pb_statutory
-msgid "What happens"
-msgstr "Điều gì sẽ xảy ra"
 
 #. module: pb_statutory
 #. odoo-javascript
@@ -1279,3 +1197,49 @@ msgstr "dòng"
 #: code:addons/pb_statutory/static/src/js/statutory.js:0
 msgid "tax tables"
 msgstr "bảng thuế"
+
+#. module: pb_statutory
+#. odoo-python
+#: code:addons/pb_statutory/models/pb_statutory.py:0
+msgid "No"
+msgstr "Không"
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/js/statutory.js:0
+msgid "Country statutory table"
+msgstr "Bảng luật định theo quốc gia"
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/js/statutory.js:0
+msgid "Country statutory tables"
+msgstr "Bảng luật định theo quốc gia"
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/js/statutory.js:0
+msgid "New country tax table"
+msgstr "Bảng thuế quốc gia mới"
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/xml/statutory_wizards.xml:0
+msgid ""
+"Nothing has been created yet. It is written down, and the policy is made "
+"when the route says yes."
+msgstr "Chưa có gì được tạo. Yêu cầu đã được ghi lại, và chính sách sẽ được tạo khi quy trình phê duyệt đồng ý."
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/xml/statutory_wizards.xml:0
+msgid ""
+"Nothing has been created yet. It is written down, and the table is made when"
+" the route says yes."
+msgstr "Chưa có gì được tạo. Yêu cầu đã được ghi lại, và bảng sẽ được tạo khi quy trình phê duyệt đồng ý."
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/xml/statutory_wizards.xml:0
+msgid "Reference"
+msgstr "Tham chiếu"

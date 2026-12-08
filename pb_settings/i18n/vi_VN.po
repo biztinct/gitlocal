@@ -78,13 +78,6 @@ msgstr "Mọi cấu hình, cột và công thức của nó, toàn màn hình."
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
-#: code:addons/pb_settings/static/src/js/settings_hub.js:176
-msgid "Every internal user and the groups their access comes from."
-msgstr "Mọi người dùng nội bộ và các nhóm mà họ truy cập đều đến từ đó."
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:110
 msgid "Formula Engine"
 msgstr "Bộ máy công thức"
@@ -132,12 +125,6 @@ msgstr "Các pháp nhân, tiền tệ và lịch làm việc của họ."
 
 #. module: pb_settings
 #. odoo-javascript
-#: code:addons/pb_settings/static/src/xml/settings_hub.xml:0
-msgid "Loading settings…"
-msgstr "Đang tải cài đặt…"
-
-#. module: pb_settings
-#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:154
 msgid "Mapping"
@@ -171,12 +158,6 @@ msgstr "Không có gì ở đây có sẵn cho bạn."
 
 #. module: pb_settings
 #. odoo-javascript
-#: code:addons/pb_settings/static/src/xml/settings_hub.xml:0
-msgid "Open"
-msgstr "Mở"
-
-#. module: pb_settings
-#. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:121
 msgid "Pay structures, their salary rules and category make-up."
@@ -200,13 +181,6 @@ msgstr "Mặc định tính lương"
 #: code:addons/pb_settings/static/src/js/settings_hub.js:165
 msgid "Payroll settings"
 msgstr "Cài đặt bảng lương"
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/js/settings_hub.js:0
-#: code:addons/pb_settings/static/src/js/settings_hub.js:170
-msgid "Roles & Access"
-msgstr "Vai trò & Quyền truy cập"
 
 #. module: pb_settings
 #. odoo-javascript
@@ -239,12 +213,6 @@ msgstr "Tìm màn hình và hành động…"
 #: code:addons/pb_settings/static/src/js/settings_palette.js:42
 msgid "Settings"
 msgstr "Cài đặt"
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/xml/settings_hub.xml:0
-msgid "Settings categories"
-msgstr "Danh mục cài đặt"
 
 #. module: pb_settings
 #. odoo-javascript
@@ -342,23 +310,9 @@ msgstr "Cuối cùng, màn hình cài đặt bảng lương có thể truy cập
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
-#: code:addons/pb_settings/static/src/js/settings_hub.js:175
-msgid "Users & permission groups"
-msgstr "Người dùng và nhóm quyền"
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:194
 msgid "What the left rail offers, and in what order."
 msgstr "Đường ray bên trái cung cấp những gì và theo thứ tự nào."
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/js/settings_hub.js:0
-#: code:addons/pb_settings/static/src/js/settings_hub.js:171
-msgid "Who may see and do what, across the whole product."
-msgstr "Ai có thể xem và làm gì trên toàn bộ sản phẩm."
 
 #. module: pb_settings
 #. odoo-javascript
@@ -370,12 +324,6 @@ msgid ""
 msgstr ""
 "Kết nối bất kỳ nguồn nào — nguồn cấp dữ liệu API, bảng tính, hồ sơ nhân viên — vào hệ "
 "thống trả lương của bạn."
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/js/settings_hub.js:442
-msgid "Settings collects the surfaces that change how payroll is"
-msgstr "Cài đặt thu thập các bề mặt thay đổi cách tính lương"
 
 #. module: pb_settings
 #. odoo-javascript
@@ -3207,12 +3155,6 @@ msgstr "Xong"
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Each area's own settings are next, whenever you are ready."
 msgstr "Tiếp theo là cài đặt riêng của từng mảng, khi bạn sẵn sàng."
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/js/settings_studio.js:0
-msgid "Email is off here. Open to set up a sender."
-msgstr "Email đang tắt ở đây. Mở để thiết lập người gửi."
 
 #. module: pb_settings
 #. odoo-javascript

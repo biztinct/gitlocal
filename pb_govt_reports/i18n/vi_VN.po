@@ -343,7 +343,6 @@ msgstr "Để trống để bao quát mọi người trong phạm vi, bị thu h
 msgid "Generated %s file(s). Nothing has been sent anywhere —"
 msgstr "Đã tạo (các) tệp %s. Không có gì được gửi đi bất cứ đâu -"
 
-
 # ===================================================================
 #  Approval Matrix phase 7 — the doors whose press IS the change.
 # ===================================================================
@@ -355,42 +354,10 @@ msgid "%(filing)s · %(country)s · %(period)s"
 msgstr "%(filing)s · %(country)s · %(period)s"
 
 #. module: pb_govt_reports
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
-
-#. module: pb_govt_reports
-msgid "Amount"
-msgstr "Số tiền"
-
-#. module: pb_govt_reports
-msgid "Country director"
-msgstr "Giám đốc quốc gia"
-
-#. module: pb_govt_reports
 #. odoo-javascript
 #: code:addons/pb_govt_reports/security/filing_approval_rules.xml:0
 msgid "Filing"
 msgstr "Tờ khai"
-
-#. module: pb_govt_reports
-msgid "Finance approver"
-msgstr "Người duyệt tài chính"
-
-#. module: pb_govt_reports
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_govt_reports
-msgid "HR lead"
-msgstr "Trưởng nhân sự"
-
-#. module: pb_govt_reports
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
-
-#. module: pb_govt_reports
-msgid "Head of pay"
-msgstr "Trưởng bộ phận lương thưởng"
 
 #. module: pb_govt_reports
 #. odoo-python
@@ -399,28 +366,16 @@ msgid "Payroll manager"
 msgstr "Trưởng bộ phận tiền lương"
 
 #. module: pb_govt_reports
-msgid "People"
-msgstr "Số người"
-
-#. module: pb_govt_reports
 #. odoo-python
 #: code:addons/pb_govt_reports/models/filing_approval.py:0
 msgid "Period"
 msgstr "Kỳ"
 
 #. module: pb_govt_reports
-msgid "Platform owner"
-msgstr "Chủ sở hữu nền tảng"
-
-#. module: pb_govt_reports
 #. odoo-javascript
 #: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
 msgid "Sent for approval"
 msgstr "Đã gửi phê duyệt"
-
-#. module: pb_govt_reports
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
 
 #. module: pb_govt_reports
 #. odoo-javascript
@@ -441,26 +396,10 @@ msgid "Statutory filings are produced by payroll. Ask somebody who looks after p
 msgstr "Tờ khai theo luật do bộ phận tiền lương lập. Hãy nhờ người phụ trách tiền lương làm việc này, hoặc cấp cho bạn quyền nhân viên tiền lương."
 
 #. module: pb_govt_reports
-msgid "Their manager"
-msgstr "Quản lý của họ"
-
-#. module: pb_govt_reports
 #. odoo-python
 #: code:addons/pb_govt_reports/models/filing_approval.py:0
 msgid "Which filing"
 msgstr "Tờ khai nào"
-
-#. module: pb_govt_reports
-msgid "Whole company"
-msgstr "Toàn công ty"
-
-#. module: pb_govt_reports
-msgid "Yes"
-msgstr "Có"
-
-#. module: pb_govt_reports
-msgid "its approver"
-msgstr "người phê duyệt của nó"
 
 #. module: pb_govt_reports
 #. odoo-python
@@ -468,22 +407,9 @@ msgstr "người phê duyệt của nó"
 msgid "this period"
 msgstr "kỳ này"
 
-#. module: pb_govt_reports
-msgid "your approver"
-msgstr "người phê duyệt của bạn"
-
-
 # ===================================================================
 #  Approval Matrix phase 7 — what the browser walk found.
 # ===================================================================
-
-#. module: pb_govt_reports
-msgid "About"
-msgstr "Về"
-
-#. module: pb_govt_reports
-msgid "Approvals"
-msgstr "Phê duyệt"
 
 #. module: pb_govt_reports
 #. odoo-python
@@ -492,24 +418,14 @@ msgid "From"
 msgstr "Từ"
 
 #. module: pb_govt_reports
-msgid "Reason"
-msgstr "Lý do"
-
-#. module: pb_govt_reports
-msgid "See the request"
-msgstr "Xem yêu cầu"
-
-#. module: pb_govt_reports
-msgid "Status"
-msgstr "Trạng thái"
-
-#. module: pb_govt_reports
 #. odoo-python
 #: code:addons/pb_govt_reports/models/filing_approval.py:0
 msgid "Team"
 msgstr "Nhóm"
 
 #. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
 msgid "To"
 msgstr "Đến"
 

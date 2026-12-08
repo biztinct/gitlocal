@@ -2049,14 +2049,9 @@ msgstr "cập nhật"
 msgid "— every figure in"
 msgstr "— mọi con số tính bằng"
 
-
 # ===================================================================
 #  Approval Matrix phase 7 — the doors whose press IS the change.
 # ===================================================================
-
-#. module: pb_budget
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
 
 #. module: pb_budget
 #. odoo-python
@@ -2065,79 +2060,14 @@ msgid "Budget upload · %(n)s line(s)"
 msgstr "Tải ngân sách · %(n)s dòng"
 
 #. module: pb_budget
-msgid "Country director"
-msgstr "Giám đốc quốc gia"
-
-#. module: pb_budget
 #. odoo-python
 #: code:addons/pb_budget/models/pb_budget.py:0
 msgid "Expense · %(what)s"
 msgstr "Chi phí · %(what)s"
 
-#. module: pb_budget
-msgid "Finance approver"
-msgstr "Người duyệt tài chính"
-
-#. module: pb_budget
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_budget
-msgid "HR lead"
-msgstr "Trưởng nhân sự"
-
-#. module: pb_budget
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
-
-#. module: pb_budget
-msgid "Head of pay"
-msgstr "Trưởng bộ phận lương thưởng"
-
-#. module: pb_budget
-msgid "Payroll manager"
-msgstr "Trưởng bộ phận tiền lương"
-
-#. module: pb_budget
-msgid "Platform owner"
-msgstr "Chủ sở hữu nền tảng"
-
-#. module: pb_budget
-msgid "Sent for approval"
-msgstr "Đã gửi phê duyệt"
-
-#. module: pb_budget
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
-
-#. module: pb_budget
-msgid "Sent for approval."
-msgstr "Đã gửi phê duyệt."
-
-#. module: pb_budget
-msgid "Their manager"
-msgstr "Quản lý của họ"
-
-#. module: pb_budget
-msgid "Yes"
-msgstr "Có"
-
-#. module: pb_budget
-msgid "its approver"
-msgstr "người phê duyệt của nó"
-
-#. module: pb_budget
-msgid "your approver"
-msgstr "người phê duyệt của bạn"
-
-
 # ===================================================================
 #  Approval Matrix phase 7 — what the browser walk found.
 # ===================================================================
-
-#. module: pb_budget
-msgid "About"
-msgstr "Về"
 
 #. module: pb_budget
 #. odoo-javascript
@@ -2145,36 +2075,12 @@ msgstr "Về"
 msgid "Added."
 msgstr "Đã thêm."
 
-#. module: pb_budget
-msgid "Approvals"
-msgstr "Phê duyệt"
-
-#. module: pb_budget
-msgid "Reason"
-msgstr "Lý do"
-
-#. module: pb_budget
-msgid "See the request"
-msgstr "Xem yêu cầu"
-
-#. module: pb_budget
-msgid "Status"
-msgstr "Trạng thái"
-
-#. module: pb_budget
-msgid "Team"
-msgstr "Nhóm"
-
-#. module: pb_budget
-msgid "What happens"
-msgstr "Điều gì sẽ xảy ra"
-
 # ===================================================================
 #  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
 # ===================================================================
 
 #. module: pb_budget
 #. odoo-javascript
-#: code:addons/pb_budget/static/src/js/budget_board.js:0
-msgid "%s vs %s"
-msgstr "%s so với %s"
+#: code:addons/pb_budget/static/src/js/budget_palette.js:0
+msgid "Payroll"
+msgstr "Lương"

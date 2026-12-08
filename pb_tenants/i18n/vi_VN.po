@@ -1503,7 +1503,6 @@ msgstr "n/a"
 msgid "Offboarding failed."
 msgstr "Tắt máy không thành công."
 
-
 # ===================================================================
 #  Approval Matrix phase 7 — the doors whose press IS the change.
 # ===================================================================
@@ -1513,10 +1512,6 @@ msgstr "Tắt máy không thành công."
 #: code:addons/pb_tenants/models/tenant_approval.py:0
 msgid "%(what)s was sent for approval — it is with %(who)s."
 msgstr "%(what)s đã được gửi phê duyệt — đang ở chỗ %(who)s."
-
-#. module: pb_tenants
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
 
 #. module: pb_tenants
 #. odoo-python
@@ -1549,10 +1544,6 @@ msgid "Closing %s down"
 msgstr "Việc đóng %s"
 
 #. module: pb_tenants
-msgid "Country director"
-msgstr "Giám đốc quốc gia"
-
-#. module: pb_tenants
 #. odoo-python
 #: code:addons/pb_tenants/models/tenant_approval.py:0
 msgid "Customers affected"
@@ -1565,26 +1556,6 @@ msgid "Ending %s"
 msgstr "Việc kết thúc %s"
 
 #. module: pb_tenants
-msgid "Finance approver"
-msgstr "Người duyệt tài chính"
-
-#. module: pb_tenants
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_tenants
-msgid "HR lead"
-msgstr "Trưởng nhân sự"
-
-#. module: pb_tenants
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
-
-#. module: pb_tenants
-msgid "Head of pay"
-msgstr "Trưởng bộ phận lương thưởng"
-
-#. module: pb_tenants
 #. odoo-python
 #: code:addons/pb_tenants/models/billing_service.py:0
 msgid "Pause %s"
@@ -1595,10 +1566,6 @@ msgstr "Tạm dừng %s"
 #: code:addons/pb_tenants/models/billing_service.py:0
 msgid "Pausing %s"
 msgstr "Việc tạm dừng %s"
-
-#. module: pb_tenants
-msgid "Payroll manager"
-msgstr "Trưởng bộ phận tiền lương"
 
 #. module: pb_tenants
 #. odoo-python
@@ -1635,10 +1602,6 @@ msgstr "Triển khai %s cho mọi khách hàng"
 #: code:addons/pb_tenants/static/src/js/tenants.js:0
 msgid "Sent for approval"
 msgstr "Đã gửi phê duyệt"
-
-#. module: pb_tenants
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
 
 #. module: pb_tenants
 #. odoo-javascript
@@ -1707,26 +1670,28 @@ msgid "The switch"
 msgstr "Việc bật/tắt"
 
 #. module: pb_tenants
-msgid "Their manager"
-msgstr "Quản lý của họ"
-
-#. module: pb_tenants
-msgid "Whole company"
-msgstr "Toàn công ty"
-
-#. module: pb_tenants
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+#: code:addons/pb_tenants/static/src/xml/tenants.xml:0
 msgid "Yes"
 msgstr "Có"
 
 #. module: pb_tenants
-msgid "its approver"
-msgstr "người phê duyệt của nó"
-
-#. module: pb_tenants
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_tenants/models/feature_service.py:0
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+#: code:addons/pb_tenants/static/src/xml/tenants.xml:0
 msgid "off"
 msgstr "tắt"
 
 #. module: pb_tenants
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_tenants/models/feature_service.py:0
+#: code:addons/pb_tenants/models/tenant_approval.py:0
+#: code:addons/pb_tenants/static/src/xml/tenants.xml:0
 msgid "on"
 msgstr "bật"
 
@@ -1735,7 +1700,6 @@ msgstr "bật"
 #: code:addons/pb_tenants/models/tenant_approval.py:0
 msgid "your approver"
 msgstr "người phê duyệt của bạn"
-
 
 # ===================================================================
 #  Approval Matrix phase 7 — what the browser walk found.
@@ -1844,10 +1808,6 @@ msgid "Switched"
 msgstr "Đã chuyển thành"
 
 #. module: pb_tenants
-msgid "Team"
-msgstr "Nhóm"
-
-#. module: pb_tenants
 #. odoo-javascript
 #: code:addons/pb_tenants/static/src/js/tenants.js:0
 msgid "The rollout has started — the practice run goes first."
@@ -1912,7 +1872,6 @@ msgstr "Được bảo vệ"
 #: code:addons/pb_tenants/static/src/js/tenants.js:0
 msgid "Backups · %s"
 msgstr "Sao lưu · %s"
-
 
 #. module: pb_tenants
 #. odoo-javascript

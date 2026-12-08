@@ -629,10 +629,11 @@ class PbStatutory(models.AbstractModel):
             # Booleans FIRST and by identity: `isinstance(True, int)` is also
             # true, so any ordering that tests numbers first turns Yes into a 1.
             if v is True or v is False:
+                # SETTINGSFLOW tidy 3: the reader's language (was always English).
                 if v:
-                    keep.append(dict(f, value='Yes'))
+                    keep.append(dict(f, value=self.env._('Yes')))
                 elif f.get('keep_false'):
-                    keep.append(dict(f, value='No'))
+                    keep.append(dict(f, value=self.env._('No')))
                 continue
             if isinstance(v, str) and v.strip():
                 keep.append(f)

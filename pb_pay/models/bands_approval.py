@@ -50,6 +50,15 @@ KIND_WORDS = {
     'band_active': _lt('Archive or bring back a band'),
 }
 
+#: SETTINGSFLOW tidy 3 (ledger SF97): the Approval Matrix's condition words for a
+#: band change. `_proposal_fact_specs` keeps plain English (the shared layer's
+#: contract); these are what a reader sees, translated where they are shown.
+FACT_WORDS = {
+    'bands_changed': _lt('Bands changed'),
+    'max_move_pct': _lt('Biggest move (%)'),
+    'employees_affected': _lt('People in those bands'),
+}
+
 BANDS_PROCESS_KEY = 'bands'
 
 #: What changing a band has always needed.
@@ -100,7 +109,15 @@ class PbBandsProposal(models.Model):
         caps['kinds'] = [dict(row, label=self.env._(KIND_WORDS[row['key']]))
                          if row.get('key') in KIND_WORDS else row
                          for row in caps.get('kinds') or []]
+        caps['facts'] = {key: dict(spec, label=self._fact_word(FACT_WORDS[key]))
+                         if key in FACT_WORDS else spec
+                         for key, spec in (caps.get('facts') or {}).items()}
         return caps
+
+    def _fact_word(self, lazy):
+        """`self.env._` of a lazy word, in a helper so the translation export
+        does not take a subscript for a term (ledger SF97)."""
+        return self.env._(lazy)
 
     # ------------------------------------------------------- the snapshot
     def _target(self):

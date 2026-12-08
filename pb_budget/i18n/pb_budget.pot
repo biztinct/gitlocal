@@ -1951,3 +1951,27 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_budget.report_budget_year_document
 msgid "— every figure in"
 msgstr ""
+
+#. module: pb_budget
+#. odoo-python
+#: code:addons/pb_budget/wizards/budget_upload.py:0
+msgid "Budget upload · %(n)s line(s)"
+msgstr ""
+
+#. module: pb_budget
+#. odoo-python
+#: code:addons/pb_budget/models/pb_budget.py:0
+msgid "Expense · %(what)s"
+msgstr ""
+
+#. module: pb_budget
+#. odoo-javascript
+#: code:addons/pb_budget/static/src/js/budget_board.js:0
+msgid "Added."
+msgstr ""
+
+#. module: pb_budget
+#. odoo-javascript
+#: code:addons/pb_budget/static/src/js/budget_palette.js:0
+msgid "Payroll"
+msgstr ""

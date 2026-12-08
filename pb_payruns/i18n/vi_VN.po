@@ -880,8 +880,13 @@ msgid "A pay run's approval status can only change through Submit for approval, 
 msgstr "Trạng thái phê duyệt của kỳ lương chỉ thay đổi qua Gửi đi phê duyệt, một quyết định phê duyệt, hoặc Từ chối."
 
 #. module: pb_payruns
-msgid "This payslip belongs to a pay run that is waiting for approval, so it cannot be finished on its own. The whole run is finished once the approval is complete."
-msgstr "Phiếu lương này thuộc một kỳ lương đang chờ phê duyệt nên không thể hoàn tất riêng lẻ. Cả kỳ lương sẽ hoàn tất khi phê duyệt xong."
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid ""
+"This payslip belongs to a pay run, so it cannot be finished on its own. Send"
+" the pay run in for approval — every payslip in it is finished together, "
+"once the approval is complete."
+msgstr "Phiếu lương này thuộc một kỳ lương nên không thể hoàn tất riêng lẻ. Hãy gửi kỳ lương đi phê duyệt — mọi phiếu lương trong đó sẽ cùng hoàn tất khi phê duyệt xong."
 
 #. module: pb_payruns
 #. odoo-python
@@ -4685,7 +4690,6 @@ msgstr "Dùng để tính lương cho người vào làm hoặc nghỉ việc gi
 #: model_terms:ir.ui.view,arch_db:pb_payruns.hr_payslip_run_form_pb_enhance
 msgid "Turn on only to cancel out a run that was paid by mistake."
 msgstr "Chỉ bật khi cần hủy bỏ một kỳ lương đã trả nhầm."
-
 
 #. module: pb_payruns
 #. odoo-python

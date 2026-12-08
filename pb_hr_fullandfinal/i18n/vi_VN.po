@@ -569,24 +569,15 @@ msgstr "Unused Leave / Phép chưa dùng"
 msgid "Unused leave"
 msgstr "nghỉ phép không sử dụng"
 
-
 # ===================================================================
 #  Approval Matrix phase 7 — the doors whose press IS the change.
 # ===================================================================
-
-#. module: pb_hr_fullandfinal
-msgid "%(what)s · %(who)s"
-msgstr "%(what)s · %(who)s"
 
 #. module: pb_hr_fullandfinal
 #. odoo-python
 #: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "Amount"
 msgstr "Số tiền"
-
-#. module: pb_hr_fullandfinal
-msgid "Country director"
-msgstr "Giám đốc quốc gia"
 
 #. module: pb_hr_fullandfinal
 #. odoo-python
@@ -601,10 +592,6 @@ msgid "Finance approver"
 msgstr "Người duyệt tài chính"
 
 #. module: pb_hr_fullandfinal
-msgid "Finance controller"
-msgstr "Kiểm soát tài chính"
-
-#. module: pb_hr_fullandfinal
 #. odoo-python
 #: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "From a file"
@@ -615,14 +602,6 @@ msgstr "Từ một tệp"
 #: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "HR lead"
 msgstr "Trưởng nhân sự"
-
-#. module: pb_hr_fullandfinal
-msgid "HR lifecycle team"
-msgstr "Nhóm vòng đời nhân sự"
-
-#. module: pb_hr_fullandfinal
-msgid "Head of pay"
-msgstr "Trưởng bộ phận lương thưởng"
 
 #. module: pb_hr_fullandfinal
 #. odoo-python
@@ -637,34 +616,10 @@ msgid "Net payable"
 msgstr "Thực trả"
 
 #. module: pb_hr_fullandfinal
-msgid "Payroll manager"
-msgstr "Trưởng bộ phận tiền lương"
-
-#. module: pb_hr_fullandfinal
 #. odoo-python
 #: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "People"
 msgstr "Số người"
-
-#. module: pb_hr_fullandfinal
-msgid "Platform owner"
-msgstr "Chủ sở hữu nền tảng"
-
-#. module: pb_hr_fullandfinal
-msgid "Sent for approval"
-msgstr "Đã gửi phê duyệt"
-
-#. module: pb_hr_fullandfinal
-msgid "Sent for approval — %s"
-msgstr "Đã gửi phê duyệt — %s"
-
-#. module: pb_hr_fullandfinal
-msgid "Sent for approval."
-msgstr "Đã gửi phê duyệt."
-
-#. module: pb_hr_fullandfinal
-msgid "Their manager"
-msgstr "Quản lý của họ"
 
 #. module: pb_hr_fullandfinal
 #. odoo-python
@@ -685,14 +640,20 @@ msgid "This settlement has not been sent for approval yet."
 msgstr "Khoản thanh toán này chưa được gửi phê duyệt."
 
 #. module: pb_hr_fullandfinal
+#. odoo-python
+#: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "This settlement is still with %s for approval, so it cannot be printed yet."
 msgstr "Khoản thanh toán này vẫn đang chờ %s phê duyệt nên chưa in được."
 
 #. module: pb_hr_fullandfinal
+#. odoo-python
+#: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "This settlement was sent back to be worked out again, so what is on it now is nobody's decision. Send it in again once it is right."
 msgstr "Khoản thanh toán này đã bị trả lại để tính lại, nên nội dung hiện tại chưa được ai quyết định. Hãy gửi lại khi đã đúng."
 
 #. module: pb_hr_fullandfinal
+#. odoo-python
+#: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "This settlement was turned down, so there is nothing to print."
 msgstr "Khoản thanh toán này đã bị từ chối nên không có gì để in."
 
@@ -721,18 +682,10 @@ msgid "Worked out here"
 msgstr "Được tính tại đây"
 
 #. module: pb_hr_fullandfinal
-msgid "Yes"
-msgstr "Có"
-
-#. module: pb_hr_fullandfinal
 #. odoo-python
 #: code:addons/pb_hr_fullandfinal/models/fnf_approval.py:0
 msgid "its approver"
 msgstr "người phê duyệt của nó"
-
-#. module: pb_hr_fullandfinal
-msgid "your approver"
-msgstr "người phê duyệt của bạn"
 
 #. module: pb_hr_fullandfinal
 #: model:ir.model.fields,field_description:pb_hr_fullandfinal.field_hr_full_final_settlement__pb_compute_issue

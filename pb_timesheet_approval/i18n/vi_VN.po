@@ -244,6 +244,10 @@ msgid "This week has not been sent in yet."
 msgstr "Tuần này chưa được gửi đi."
 
 #. module: pb_timesheet_approval
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
 msgid "h"
 msgstr "giờ"
 
