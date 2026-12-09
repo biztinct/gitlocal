@@ -1770,6 +1770,12 @@
       "desc": "Time Off › Leave calendar tab button: Month, By person (who is off, day by day) and By department.",
       "reserved": true
     },
+    "wf-holiday-calendar": {
+      "screen": "wftimeoff",
+      "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
+      "desc": "Time Off › Holiday calendar tab button: one country's year of holidays, or every country compared.",
+      "reserved": true
+    },
     "wf-leave-filters": {
       "screen": "wftimeoff",
       "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",

@@ -5031,3 +5031,15 @@ msgstr "Không có quy tắc giờ làm thêm đã lưu để khôi phục. Hãy
 #: model:ir.model.fields,help:pb_workforce_setup.field_res_company__pb_wfs_extra_hours_saved
 msgid "Written by Workforce setup when the built-in extra hours count is switched off, so switching it on again restores the same rules."
 msgstr "Do Thiết lập nhân sự ghi khi tắt tính giờ làm thêm tích hợp, để bật lại sẽ khôi phục đúng các quy tắc đó."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "1 leave request over these dates was re-counted."
+msgstr "1 đơn nghỉ phép trong những ngày này đã được tính lại."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "%s leave requests over these dates were re-counted."
+msgstr "%s đơn nghỉ phép trong những ngày này đã được tính lại."

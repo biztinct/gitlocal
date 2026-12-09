@@ -5031,3 +5031,15 @@ msgstr "Tidak ada aturan jam ekstra tersimpan untuk dipulihkan. Tambahkan di lay
 #: model:ir.model.fields,help:pb_workforce_setup.field_res_company__pb_wfs_extra_hours_saved
 msgid "Written by Workforce setup when the built-in extra hours count is switched off, so switching it on again restores the same rules."
 msgstr "Ditulis oleh Pengaturan tenaga kerja saat hitungan jam ekstra bawaan dimatikan, agar saat dinyalakan lagi aturan yang sama dipulihkan."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "1 leave request over these dates was re-counted."
+msgstr "1 pengajuan cuti pada tanggal-tanggal ini telah dihitung ulang."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "%s leave requests over these dates were re-counted."
+msgstr "%s pengajuan cuti pada tanggal-tanggal ini telah dihitung ulang."

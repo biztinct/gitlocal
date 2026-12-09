@@ -467,7 +467,8 @@ class TestTimeoff2P3(TransactionCase):
         words = [
             'Leave calendar', 'Month', 'By person', 'By department', 'Who is off', 'People off',
             'Approved employee leave', 'No leave matches these dates and filters.',
-            'Striped = waiting for approval', 'H = holiday where that person works',
+            # TIMEOFF2 P4 (ruling A19): holidays go by country now, so the key says so
+            'Striped = waiting for approval', "H = holiday in that person's country",
             'Press an empty day to apply for that person', 'Press a name to open that person',
             '+%s more', 'Off this month', 'Apply for %(who)s on %(day)s',
             'The leave calendar could not be loaded', 'Time off',
