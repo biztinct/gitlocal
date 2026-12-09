@@ -195,6 +195,9 @@ export class PbEwLeaveForm extends Interaction {
                     period_to: unit === "half_day" && from !== to ? this.value("period_to") : "",
                     hour_from: unit === "hour" ? this.value("hour_from") : "",
                     hour_to: unit === "hour" ? this.value("hour_to") : "",
+                    // TIMEOFF2 P3 (ruling A16): the panel's sentences follow
+                    // the PAGE's language (/vi/, /id/), not the account's
+                    lang: document.documentElement.lang || "",
                 })
             );
         } catch {

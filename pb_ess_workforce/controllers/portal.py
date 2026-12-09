@@ -33,6 +33,21 @@ class PbEssWorkforcePortal(CustomerPortal):
     def _ess(self):
         return request.env['pb.ess.workforce']
 
+    def _ess_in(self, page_lang=None):
+        """The facade in the language of the PAGE the call came from
+        (TIMEOFF2 P3, ruling A16). A JSON call carries no ``/vi/`` in its
+        address, so the page sends its own ``<html lang>`` ("vi-VN"); only an
+        installed language is taken, anything else keeps the account's."""
+        code = str(page_lang or '').strip().replace('-', '_')[:16]
+        if code:
+            installed = dict(request.env['res.lang'].get_installed())
+            if code not in installed:
+                short = code.split('_')[0]
+                code = next((c for c in installed if c.split('_')[0] == short), '')
+            if code in installed:
+                return self._ess().with_context(lang=code)
+        return self._ess()
+
     def _no_employee_page(self, page_name):
         return request.render('pb_ess_workforce.portal_work_no_employee',
                               {'page_name': page_name})
@@ -188,9 +203,9 @@ class PbEssWorkforcePortal(CustomerPortal):
     def portal_my_work_leave_preview(self, type_id=None, date_from=None,
                                      date_to=None, period_from=None,
                                      period_to=None, hour_from=None,
-                                     hour_to=None, **kw):
+                                     hour_to=None, lang=None, **kw):
         try:
-            return self._ess().preview_leave(
+            return self._ess_in(lang).preview_leave(
                 type_id, date_from, date_to, period_from=period_from,
                 period_to=period_to, hour_from=hour_from, hour_to=hour_to)
         except _ERRORS as e:

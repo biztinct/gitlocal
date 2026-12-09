@@ -14,3 +14,5 @@ from . import test_wdgap_qf3_http
 from . import test_wf2p6c_ask_again
 # TIMEOFF2 P2: the shared builder (parity) and the request panel's additions
 from . import test_timeoff2_p2_ess
+# TIMEOFF2 P3: the panel follows the page language (ruling A16)
+from . import test_timeoff2_p3_ess
