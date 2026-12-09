@@ -1669,11 +1669,16 @@ msgstr "Cuối tuần"
 msgid "Overtime request sent for approval."
 msgstr "Đã gửi yêu cầu làm thêm giờ để duyệt."
 
+# TIMEOFF2 P2 — kind cards and the live panel on My Leave
+
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Enter a date and the number of hours."
 msgstr "Nhập ngày và số giờ."
+
+msgid "%(left)s · %(n)s waiting"
+msgstr "%(left)s · %(n)s đang chờ"
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1681,14 +1686,149 @@ msgstr "Nhập ngày và số giờ."
 msgid "Enter a date and more than zero hours, up to 24."
 msgstr "Nhập ngày và số giờ lớn hơn 0, tối đa 24 giờ."
 
+msgid "%(n)s more than you have. Shorten the dates, or ask HR about unpaid leave."
+msgstr "Nhiều hơn số bạn đang có %(n)s. Hãy rút ngắn số ngày, hoặc hỏi bộ phận nhân sự về nghỉ không lương."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Already taken"
+msgstr "Đã nghỉ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Also away from your team"
+msgstr "Những người khác trong nhóm cũng nghỉ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Available now"
+msgstr "Còn dùng được bây giờ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Booked"
+msgstr "Đã đặt"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Booked, not yet taken"
+msgstr "Đã đặt, chưa nghỉ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Days given"
+msgstr "Số ngày được cấp"
+
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Choose the type of overtime."
 msgstr "Chọn loại làm thêm giờ."
 
+msgid "Goes to %s for approval."
+msgstr "Gửi đến %s để duyệt."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Left after this request"
+msgstr "Còn lại sau đơn này"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Left if that is approved too"
+msgstr "Còn lại nếu đơn đó cũng được duyệt"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "No kind of leave can be asked for here yet. Ask HR."
+msgstr "Chưa có loại nghỉ nào để xin ở đây. Hãy hỏi bộ phận nhân sự."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "No weekend or holiday falls in these dates."
+msgstr "Không có cuối tuần hay ngày lễ nào trong những ngày này."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Nobody else in your team is off on these dates."
+msgstr "Không ai khác trong nhóm của bạn nghỉ vào những ngày này."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Not counted against your balance."
+msgstr "Không trừ vào số dư của bạn."
+
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Tell us why you need overtime."
 msgstr "Nhập lý do bạn cần làm thêm giờ."
+
+msgid "Only leave for people working in %s is shown."
+msgstr "Chỉ hiển thị các loại nghỉ cho người làm việc tại %s."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Still waiting for approval"
+msgstr "Vẫn đang chờ duyệt"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Taken"
+msgstr "Đã nghỉ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "This request"
+msgstr "Đơn này"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You already have leave on %(dates)s (%(kind)s). Pick other dates."
+msgstr "Bạn đã có đơn nghỉ vào %(dates)s (%(kind)s). Hãy chọn ngày khác."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+#: code:addons/pb_ess_workforce/tests/test_timeoff2_p2_ess.py:0
+msgid "days left"
+msgstr "ngày còn lại"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "days left after this request"
+msgstr "ngày còn lại sau đơn này"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "days, not counted"
+msgstr "ngày, không tính"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "hours left"
+msgstr "giờ còn lại"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "hours left after this request"
+msgstr "giờ còn lại sau đơn này"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "hours, not counted"
+msgstr "giờ, không tính"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "not counted"
+msgstr "không tính"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "unpaid"
+msgstr "không lương"

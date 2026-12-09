@@ -109,3 +109,155 @@ msgstr "Siang"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Morning only"
 msgstr "Pagi saja"
+
+# TIMEOFF2 P2 — kind cards and the live panel on My Leave
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "%(left)s · %(n)s waiting"
+msgstr "%(left)s · %(n)s menunggu"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "%(n)s more than you have. Shorten the dates, or ask HR about unpaid leave."
+msgstr "%(n)s lebih banyak dari yang Anda miliki. Persingkat tanggalnya, atau tanyakan HR tentang cuti tidak dibayar."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Already taken"
+msgstr "Sudah diambil"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Also away from your team"
+msgstr "Yang juga libur di tim Anda"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Available now"
+msgstr "Tersedia sekarang"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Booked"
+msgstr "Dipesan"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Booked, not yet taken"
+msgstr "Sudah dipesan, belum diambil"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Days given"
+msgstr "Hari yang diberikan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Goes to %s for approval."
+msgstr "Dikirim ke %s untuk disetujui."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Left after this request"
+msgstr "Sisa setelah pengajuan ini"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Left if that is approved too"
+msgstr "Sisa jika itu juga disetujui"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "No kind of leave can be asked for here yet. Ask HR."
+msgstr "Belum ada jenis cuti yang bisa diajukan di sini. Tanyakan HR."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "No weekend or holiday falls in these dates."
+msgstr "Tidak ada akhir pekan atau hari libur pada tanggal-tanggal ini."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Nobody else in your team is off on these dates."
+msgstr "Tidak ada orang lain di tim Anda yang libur pada tanggal ini."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Not counted against your balance."
+msgstr "Tidak mengurangi saldo Anda."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Only leave for people working in %s is shown."
+msgstr "Hanya cuti untuk orang yang bekerja di %s yang ditampilkan."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Still waiting for approval"
+msgstr "Masih menunggu persetujuan"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Taken"
+msgstr "Diambil"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "This request"
+msgstr "Pengajuan ini"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You already have leave on %(dates)s (%(kind)s). Pick other dates."
+msgstr "Anda sudah punya cuti pada %(dates)s (%(kind)s). Pilih tanggal lain."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+#: code:addons/pb_ess_workforce/tests/test_timeoff2_p2_ess.py:0
+msgid "days left"
+msgstr "hari tersisa"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "days left after this request"
+msgstr "hari tersisa setelah pengajuan ini"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "days, not counted"
+msgstr "hari, tidak dihitung"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "hours left"
+msgstr "jam tersisa"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "hours left after this request"
+msgstr "jam tersisa setelah pengajuan ini"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "hours, not counted"
+msgstr "jam, tidak dihitung"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "not counted"
+msgstr "tidak dihitung"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "unpaid"
+msgstr "tidak dibayar"

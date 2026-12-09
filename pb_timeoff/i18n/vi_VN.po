@@ -52,6 +52,7 @@ msgstr "Thao tác không thành công."
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 msgid "Apply for"
 msgstr "Đăng ký thay"
 
@@ -112,6 +113,8 @@ msgstr "Tên hiển thị"
 #: model:ir.model.fields,field_description:pb_timeoff.field_pb_leave_policy_settlement__employee_id
 #: model:ir.model.fields,field_description:pb_timeoff.field_pb_leave_policy_year_opening__employee_id
 #: model:ir.model.fields,field_description:pb_timeoff.field_pb_timeoff_carry_log__employee_id
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 msgid "Employee"
 msgstr "Nhân viên"
 
@@ -130,6 +133,7 @@ msgstr "Gửi đơn nghỉ"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "Filed by HR"
 msgstr "Nộp bởi nhân sự"
 
@@ -315,12 +319,14 @@ msgstr "Tìm kiếm tên…"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "Select a leave type."
 msgstr "Chọn một loại nghỉ phép."
 
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "Select an employee."
 msgstr "Chọn một nhân viên."
 
@@ -333,6 +339,7 @@ msgstr "Trung Tâm Quản Lý Nghỉ Phép chỉ dành cho cán bộ nhân sự.
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "This leave request no longer exists."
 msgstr "Đơn nghỉ phép này không còn tồn tại."
 
@@ -375,6 +382,7 @@ msgstr "Hành động không xác định."
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 msgid "d"
 msgstr "d"
 
@@ -675,6 +683,7 @@ msgstr "Đã duyệt"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 msgid "Clear the search"
 msgstr "Xóa tìm kiếm"
 
@@ -815,6 +824,7 @@ msgstr "Chọn nhân viên trước"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "This leave type is for employees in another country."
 msgstr "Loại nghỉ phép này dành cho nhân viên ở quốc gia khác."
 
@@ -1034,6 +1044,7 @@ msgstr "%(start)s đến %(end)s"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "%s days"
 msgstr "%s ngày"
 
@@ -1046,12 +1057,14 @@ msgstr "Đã đính kèm %s giấy tờ"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "%s hours"
 msgstr "%s giờ"
 
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "1 day"
 msgstr "1 ngày"
 
@@ -1064,6 +1077,7 @@ msgstr "Đã đính kèm 1 giấy tờ"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "1 hour"
 msgstr "1 giờ"
 
@@ -1082,6 +1096,7 @@ msgstr "Kết thúc vào buổi sáng"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "Half a day"
 msgstr "Nửa ngày"
 
@@ -1100,6 +1115,8 @@ msgstr "Nửa ngày, buổi sáng"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "Part of the day"
 msgstr "Phần trong ngày"
 
@@ -1450,6 +1467,7 @@ msgstr "Được cấp"
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_tabs.py:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "Taken"
 msgstr "Đã nghỉ"
 
@@ -1458,6 +1476,7 @@ msgstr "Đã nghỉ"
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_tabs.py:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "Booked"
 msgstr "Đã đặt"
 
@@ -1484,6 +1503,7 @@ msgstr "Không tìm thấy người này."
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "This person works for a company you are not working in."
 msgstr "Người này thuộc một công ty mà bạn không đang làm việc."
 
@@ -1616,6 +1636,8 @@ msgstr "Ngày được cấp · %s"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "Days given"
 msgstr "Ngày được cấp"
 
@@ -1773,6 +1795,8 @@ msgstr "Được cấp %(given)s · đã nghỉ %(taken)s · đã đặt %(booke
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "not counted"
 msgstr "không tính số dư"
 
@@ -2001,6 +2025,9 @@ msgstr "Trang sau"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.policy_operation_form
 msgid "Close"
 msgstr "Đóng"
 
@@ -2127,12 +2154,14 @@ msgstr "Chưa có dòng nào."
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 msgid "Previous month"
 msgstr "Tháng trước"
 
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 msgid "Next month"
 msgstr "Tháng sau"
 
@@ -2146,3 +2175,664 @@ msgstr "Xin sau khi những ngày đó đã qua"
 #: model:ir.model.fields,field_description:pb_timeoff.field_hr_employee__pb_leave_country_id
 msgid "Country of work (leave)"
 msgstr "Quốc gia làm việc (nghỉ phép)"
+
+# TIMEOFF2 P2 — the request panel, queue context, approve several at once
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%(head)s, %(n)s need you to open them"
+msgstr "%(head)s, %(n)s đơn cần bạn mở ra xem"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%(left)s left now · %(after)s after this"
+msgstr "Còn %(left)s · sau đơn này còn %(after)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%(left)s · %(n)s waiting"
+msgstr "%(left)s · %(n)s đang chờ"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%(n)s more than %(name)s has."
+msgstr "Nhiều hơn số %(name)s đang có %(n)s."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%(n)s more than %(name)s has. You can still file it; the balance would go %(n)s below zero."
+msgstr "Nhiều hơn số %(name)s đang có %(n)s. Bạn vẫn có thể gửi đơn; số dư sẽ âm %(n)s."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%(n)s of %(kind)s for %(name)s"
+msgstr "%(n)s %(kind)s cho %(name)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%(n)s others in %(dept)s off then: %(names)s"
+msgstr "%(n)s người khác ở %(dept)s nghỉ khi đó: %(names)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%(n)s would still run out on %(date)s if not used."
+msgstr "%(n)s vẫn sẽ hết hạn vào %(date)s nếu không dùng."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%(name)s already has leave on %(dates)s (%(kind)s). Pick other dates."
+msgstr "%(name)s đã có đơn nghỉ vào %(dates)s (%(kind)s). Hãy chọn ngày khác."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%(names)s and %(n)s more"
+msgstr "%(names)s và %(n)s người khác"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%s (holiday), not counted"
+msgstr "%s (ngày lễ), không tính"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%s approved"
+msgstr "Đã duyệt %s đơn"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%s counted"
+msgstr "Tính %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "%s people from this team are already off then."
+msgstr "%s người trong nhóm này đã nghỉ vào thời gian đó."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%s, 1 needs you to open it"
+msgstr "%s, 1 đơn cần bạn mở ra xem"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "1 approved"
+msgstr "Đã duyệt 1 đơn"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "1 other in %(dept)s off then: %(names)s"
+msgstr "1 người khác ở %(dept)s nghỉ khi đó: %(names)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "A document can be a photo (JPG, PNG or WEBP) or a PDF. Choose another file."
+msgstr "Giấy tờ có thể là ảnh (JPG, PNG hoặc WEBP) hoặc PDF. Hãy chọn tệp khác."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "A document is needed for this kind of leave."
+msgstr "Loại nghỉ này cần có giấy tờ."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "A photo or a PDF, up to 10 MB each, up to 5 per request."
+msgstr "Ảnh hoặc PDF, tối đa 10 MB mỗi tệp, tối đa 5 tệp cho mỗi đơn."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "A request can carry up to %s documents."
+msgstr "Mỗi đơn có thể kèm tối đa %s giấy tờ."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Add a document (optional)"
+msgstr "Thêm giấy tờ (không bắt buộc)"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Afternoon"
+msgstr "Buổi chiều"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Already on leave (%s), not counted"
+msgstr "Đã nghỉ (%s), không tính"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Already on leave, not counted"
+msgstr "Đã nghỉ, không tính"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Already taken"
+msgstr "Đã nghỉ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Also away from %s"
+msgstr "Cũng nghỉ ở %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Approve %s selected"
+msgstr "Duyệt %s đơn đã chọn"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Approve 1 selected"
+msgstr "Duyệt 1 đơn đã chọn"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Approve at most %s requests at a time."
+msgstr "Mỗi lần chỉ duyệt tối đa %s đơn."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Approved at once and recorded."
+msgstr "Được duyệt ngay và được ghi lại."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Approved at once. Nobody needs to approve it."
+msgstr "Được duyệt ngay. Không cần ai duyệt."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Available now"
+msgstr "Còn dùng được bây giờ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Back at"
+msgstr "Quay lại lúc"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Before it can be approved: %s"
+msgstr "Trước khi có thể duyệt: %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Booked, not yet taken"
+msgstr "Đã đặt, chưa nghỉ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Choose a file"
+msgstr "Chọn tệp"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Choose the employee first. The leave types follow their country of work."
+msgstr "Hãy chọn nhân viên trước. Các loại nghỉ theo quốc gia nơi nhân viên làm việc."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Clear the ticks"
+msgstr "Bỏ các dấu chọn"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Counting the days"
+msgstr "Đang đếm ngày"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Enter a time as HH:MM, for example 08:30."
+msgstr "Nhập giờ theo dạng HH:MM, ví dụ 08:30."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "First day: afternoon only"
+msgstr "Ngày đầu: chỉ buổi chiều"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Full day"
+msgstr "Cả ngày"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Goes to %(first)s first, then to %(then)s."
+msgstr "Gửi đến %(first)s trước, sau đó đến %(then)s."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Goes to %(who)s first, then %(n)s more approval steps."
+msgstr "Gửi đến %(who)s trước, sau đó qua thêm %(n)s bước duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Goes to %s first, then one more approval step."
+msgstr "Gửi đến %s trước, sau đó qua thêm một bước duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Goes to %s first, then to the HR team."
+msgstr "Gửi đến %s trước, sau đó đến bộ phận nhân sự."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Goes to %s for approval."
+msgstr "Gửi đến %s để duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Goes to the HR team for approval."
+msgstr "Gửi đến bộ phận nhân sự để duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Holiday"
+msgstr "Ngày lễ"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Holiday, not counted"
+msgstr "Ngày lễ, không tính"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Last day: morning only"
+msgstr "Ngày cuối: chỉ buổi sáng"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Leaves at"
+msgstr "Nghỉ từ lúc"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Left after this request"
+msgstr "Còn lại sau đơn này"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Left if that is approved too"
+msgstr "Còn lại nếu đơn đó cũng được duyệt"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Morning"
+msgstr "Buổi sáng"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "No department is set for this person, so there is no team to compare."
+msgstr "Người này chưa có phòng ban nên không có nhóm để so sánh."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "No kind of leave is set up for where this person works yet."
+msgstr "Chưa có loại nghỉ nào được thiết lập cho nơi người này làm việc."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "No weekend or holiday falls in these dates."
+msgstr "Không có cuối tuần hay ngày lễ nào trong những ngày này."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "No working days in these dates"
+msgstr "Không có ngày làm việc nào trong những ngày này"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Nobody else in %s is off then"
+msgstr "Không ai khác ở %s nghỉ khi đó"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Nobody else is off on these dates."
+msgstr "Không ai khác nghỉ vào những ngày này."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Not a working day, not counted"
+msgstr "Không phải ngày làm việc, không tính"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Not counted against a balance"
+msgstr "Không trừ vào số dư"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Not counted against an allowance."
+msgstr "Không trừ vào số ngày được nghỉ."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Not counted against an allowance. These days reduce pay in the pay run."
+msgstr "Không trừ vào số ngày được nghỉ. Những ngày này sẽ bị trừ lương trong đợt lương."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Only leave for people working in %s is shown."
+msgstr "Chỉ hiển thị các loại nghỉ cho người làm việc tại %s."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Pick a kind of leave"
+msgstr "Chọn loại nghỉ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Pick a person to see what they have, what is waiting and what this request leaves."
+msgstr "Chọn một người để xem họ đang có bao nhiêu ngày, những gì đang chờ và đơn này còn lại bao nhiêu."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Pick the first and the last day"
+msgstr "Chọn ngày đầu và ngày cuối"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Pick the first and the last day."
+msgstr "Hãy chọn ngày đầu và ngày cuối."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Remove this file"
+msgstr "Gỡ tệp này"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Requests like this one are approved one at a time. Open it to approve it."
+msgstr "Đơn loại này được duyệt từng đơn một. Hãy mở đơn để duyệt."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Select all on this page"
+msgstr "Chọn tất cả trên trang này"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Still waiting for approval"
+msgstr "Vẫn đang chờ duyệt"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "That file is over 10 MB. Try a smaller photo, or a PDF of the page."
+msgstr "Tệp lớn hơn 10 MB. Hãy thử ảnh nhỏ hơn, hoặc PDF của trang đó."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "The balance shows here"
+msgstr "Số dư hiển thị ở đây"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "The days counted, what is left and who else is away show here."
+msgstr "Số ngày được tính, số còn lại và những ai khác vắng mặt hiển thị ở đây."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "The end time must be after the start time."
+msgstr "Giờ kết thúc phải sau giờ bắt đầu."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "The last day cannot be before the first."
+msgstr "Ngày cuối không thể trước ngày đầu."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "This kind of leave is counted in hours, so it is asked for one day at a time. Pick the same first and last day."
+msgstr "Loại nghỉ này tính theo giờ nên chỉ xin cho từng ngày một. Hãy chọn ngày đầu và ngày cuối giống nhau."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "This kind of leave is counted in hours. Enter the time you leave and the time you are back."
+msgstr "Loại nghỉ này tính theo giờ. Hãy nhập giờ bạn nghỉ và giờ bạn quay lại."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "This kind of leave is taken in whole days. Choose Full day and leave the times empty, or pick a kind of leave that can be taken in half days or hours."
+msgstr "Loại nghỉ này chỉ tính cả ngày. Hãy chọn Cả ngày và để trống giờ, hoặc chọn loại nghỉ tính theo nửa ngày hoặc theo giờ."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "This request"
+msgstr "Đơn này"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "This request is no longer waiting for approval."
+msgstr "Đơn này không còn chờ duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "This step is waiting for someone else. Open the request to see who decides it."
+msgstr "Bước này đang chờ người khác. Hãy mở đơn để xem ai quyết định."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Those dates could not be read."
+msgstr "Không đọc được các ngày đã nhập."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Tick at least one request to approve."
+msgstr "Hãy đánh dấu ít nhất một đơn để duyệt."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Tick requests to approve several at once"
+msgstr "Đánh dấu các đơn để duyệt nhiều đơn cùng lúc"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Tick to approve several at once (Shift-click for a range)"
+msgstr "Đánh dấu để duyệt nhiều đơn cùng lúc (giữ Shift và bấm để chọn một dãy)"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Unpaid · reduces pay"
+msgstr "Không lương · giảm lương"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Weekend, not counted"
+msgstr "Cuối tuần, không tính"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "When you ask for several days, the first day can be a full day or start in the afternoon."
+msgstr "Khi xin nghỉ nhiều ngày, ngày đầu có thể là cả ngày hoặc bắt đầu từ buổi chiều."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "When you ask for several days, the last day can be a full day or end in the morning."
+msgstr "Khi xin nghỉ nhiều ngày, ngày cuối có thể là cả ngày hoặc kết thúc vào buổi sáng."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "and %s more"
+msgstr "và %s người khác"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "approved"
+msgstr "đã duyệt"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "days left"
+msgstr "ngày còn lại"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "days left after this request"
+msgstr "ngày còn lại sau đơn này"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "days, not counted"
+msgstr "ngày, không tính"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "hours left"
+msgstr "giờ còn lại"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "hours left after this request"
+msgstr "giờ còn lại sau đơn này"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "hours, not counted"
+msgstr "giờ, không tính"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "unpaid"
+msgstr "không lương"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "unpaid days"
+msgstr "ngày không lương"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "unpaid hours"
+msgstr "giờ không lương"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "waiting"
+msgstr "đang chờ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "1 needs you to open it"
+msgstr "1 đơn cần bạn mở ra xem"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%s need you to open them"
+msgstr "%s đơn cần bạn mở ra xem"
