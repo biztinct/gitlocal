@@ -21,16 +21,19 @@ Use short plain descriptions of up to 90 characters. Start tasks with a verb. Us
 owners. Resolve Friday to the next Friday after today, and the 10th to the next 10th. If a day is
 vague mark day_unclear. A done claim needs the matching open task key. Only choose done when the
 speaker explicitly says the work is finished. A change to an agreed decision is a conflict, with
-its decision key, a yes/no question and proposed new wording. Never perform an action."""
+its decision key, a yes/no question and proposed new wording. A goal is a team aim with a countable result or a clear end state. A single job is a task.
+Return at most one goal per message. Skip existing goals. Copy its target and what it counts only if
+stated. Only give it an owner when the subject names that person. Never perform an action."""
 TOOL = {'name': 'huddle_captures', 'description': 'Suggestions drawn from the subject.',
         'parameters': {'type': 'object', 'required': ['captures'], 'properties': {
             'language_code': {'type': 'string', 'description': 'ISO language code of the subject'},
             'captures': {'type': 'array', 'maxItems': 4, 'items': {
                 'type': 'object', 'required': ['kind', 'text'], 'properties': {
+                    'target': {'type': 'number'}, 'measure': {'type': 'string'},
                     'kind': {'type': 'string', 'enum': list(KINDS)}, 'day_unclear': {'type': 'boolean'},
                     **{k: {'type':'string'} for k in ('text','owner','day','time','task_ref','decision_ref','question','new_text')}
                 }}}}}}
-TIMEOUT = {'read': 20, 'language': 20, 'translate': 20, 'ask': 40, 'minutes': 60, 'voice': 90, 'doc': 90}
+TIMEOUT = {'read': 20, 'language': 20, 'translate': 20, 'ask': 40, 'minutes': 60, 'voice': 90, 'doc': 90, 'plan': 40}
 _private_call = ContextVar('huddle_private_provider_call', default=False)
 
 
@@ -207,10 +210,18 @@ class HuddleAI(models.AbstractModel):
     def _records(self, room, kind, domain, limit):
         # A manually kept private message must not re-enter a prompt through its item.
         model = self.env['pb.huddle.'+kind].sudo()
+        if not room.ai_on:
+            return model.browse()
+        if kind in ('goal','decision','event','task'):
+            # A kept record can outlive its file. Do not put forgotten file words back into a prompt through that record.
+            hidden = self.env['pb.huddle.find'].sudo().search([('room_id','=',room.id),('result_model','=',kind),
+                ('result_id','>',0),'|',('doc_id.state','in',['forgotten','private']),('doc_id.sender_locked','=',True)])
+            if hidden:
+                domain = [*domain, ('id','not in',hidden.mapped('result_id'))]
         return model.search([('room_id','=',room.id), '|', ('source_message_id','=',False), '&', '&',
             ('source_message_id.ai_excluded','=',False),
             ('source_message_id.off_record','=',False), ('source_message_id.removed','=',False), *domain],
-            limit=limit, order='id desc') if room.ai_on else model.browse()
+            limit=limit, order='id desc')
 
     def _read_material(self, row):
         room = row.room_id
@@ -229,6 +240,7 @@ class HuddleAI(models.AbstractModel):
                 'subject':message(subject,4000), 'context':[message(m,500) for m in reversed(earlier)],
                 'members':{f'm{m.id}':m.user_id.name for m in room.member_ids},
                 'tasks':{f't{t.id}':[t.name,f'm{t.owner_id.id}',str(t.day or '')] for t in tasks},
+                'goals':{f'g{g.id}': g.name for g in self._records(room, 'goal', [], None)},
                 'dates':{f'e{e.id}':[e.name,str(e.day)] for e in dates},
                 'decisions':{f'd{d.id}':d.text for d in decisions},
                 'brief':[r.title or r.text for r in brief]}
@@ -246,6 +258,13 @@ class HuddleAI(models.AbstractModel):
         owner = wording('owner',30)
         owner_id = int(owner[1:]) if owner in material['members'] else row.author_id.id
         values = dict(room_id=row.room_id.id, message_id=row.id, kind=kind, text=text, owner_id=owner_id)
+        if kind == 'goal':
+            from .doc_validation import goal_number, norm, named_owner
+            if norm(text) in {norm(name) for name in material.get('goals', {}).values()}:
+                return None
+            person = material['members'].get(owner, '')
+            values.update(owner_id=owner_id if named_owner(person, row.body or '') else False,
+                          measure=wording('measure',60), target=goal_number(raw.get('target')) or False)
         day = wording('day',20)
         unclear = raw.get('day_unclear') is True
         if day:

@@ -1,4 +1,5 @@
 import re
+from uuid import uuid4
 from datetime import date, timedelta
 
 from odoo import _, Command, fields, models
@@ -10,9 +11,10 @@ ITEM_FIELDS = {
     'task': ('name', 'owner_id', 'day', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
     'event': ('name', 'day', 'time', 'attendee_ids', 'note', 'changed_at', 'active'),
     'decision': ('text', 'state', 'kept_at', 'agree_ids', 'replaced_by_id', 'replaces_id', 'replaced_at', 'change_author_name'),
-    'goal': ('name', 'target_day', 'sequence', 'active'),
+    'goal': ('name', 'target_day', 'sequence', 'active', 'owner_id', 'measure', 'target', 'current',
+             'money', 'number_at', 'number_by', 'strategy_key', 'touched_at'),
     'idea': ('text', 'said_by', 'state', 'task_id'),
-    'brief': ('kind', 'title', 'text', 'sequence', 'version', 'current', 'author_id', 'written_at'),
+    'brief': ('key', 'kind', 'title', 'text', 'sequence', 'version', 'current', 'author_id', 'written_at'),
 }
 
 
@@ -260,6 +262,8 @@ class MemoryAPI(models.AbstractModel):
         last = model.search(domain, order='version desc', limit=1)
         version = (last.version or 0) + 1
         origin = self._origin(actor,source_message_id)
+        previous = model.search(domain+[('current','=',True)])
+        available = {point.key for point in previous if point.key}
         values = []
         for index, row in enumerate(rows):
             if not isinstance(row,dict):
@@ -267,7 +271,13 @@ class MemoryAPI(models.AbstractModel):
             values.append(dict(origin, kind=kind, author_id=actor.id, version=version, sequence=index,
                                title=self._text(row.get('title'),120) if kind=='strategy' else False,
                                text=self._text(row.get('text'),200)))
-        previous = model.search(domain+[('current','=',True)])
+            if kind == 'strategy':
+                key = row.get('key')
+                if isinstance(key, str) and key in available:
+                    available.remove(key)
+                else:
+                    key = uuid4().hex
+                values[-1]['key'] = key
         previous.write({'current':False})
         for row in previous:
             self._change(row,'gone')
