@@ -9,16 +9,20 @@ days that will expire by the configured cut-off), taken / booked / left by depar
 over the days it counts), by kind of leave, the value of annual leave not yet taken (pay viewers only), who must use
 days before the cut-off (with Remind) and who has had no break.
 
-## Commits (on `timeoff2`, rebased on `origin/19.1` = `ea2d95c08`)
+## Commits (on `timeoff2`, rebased on `origin/19.1` = `55fb9fc12`)
+
+The rebase only brought documents from other work (HUDDLE, the deployment log) underneath; the tests and checks below
+ran on the same code under the commits' earlier ids. The translation files were parsed again after the rebase
+(PoFileReader: pb_timeoff vi 978 / id 948 rows, pb_ess_workforce vi 354 / id 46; msgfmt: the same two old duplicates).
 
 | Commit | What |
 |---|---|
-| `ad60a3b09` | A20 "too many off" per department; A21 Calendar opens a request read-only (pb_hiring) |
-| `67ed4ff7d` | the correction table + stock override, Leave records, Change a balance, Reports, Overview number, A10 line, My Leave / request panels, tests |
-| `63379f4d4` | vi_VN + id_ID for P5, the Indonesian sweep, the Holidays screen words |
-| `3acea5a1e` | Learn: anchors, L21 / sc_wftime wording, the practice copy's six tabs |
-| `93db0d797` | Holidays screen month / weekdays / badges in the reader's language (found in the walk) |
-| (this commit) | report, close-out, ledger G37–G44 |
+| `bfadf1441` | A20 "too many off" per department; A21 Calendar opens a request read-only (pb_hiring) |
+| `3902a5e6a` | the correction table + stock override, Leave records, Change a balance, Reports, Overview number, A10 line, My Leave / request panels, tests |
+| `c55c855f9` | vi_VN + id_ID for P5, the Indonesian sweep, the Holidays screen words |
+| `8db1849a7` | Learn: anchors, L21 / sc_wftime wording, the practice copy's six tabs |
+| `934bca000` | Holidays screen month / weekdays / badges in the reader's language (found in the walk) |
+| `421e26ad4` + this | report, close-out, ledger G37–G44 |
 
 ## What was built (files)
 
@@ -116,8 +120,8 @@ Local, `~/odoo19`, fresh copies of `sf_t2_base`, the P4 command and module list 
 | Run | Code | Result |
 |---|---|---|
 | before | P4 as released (`ea2d95c08` = `7d38a537e`'s modules, exported archive) | 1,496 tests: 32 failed, 14 errors — 45 names |
-| after | P5 (`3acea5a1e`, exported archive) | 1,524 tests: 32 failed, 14 errors — **exactly the same 45 names**; the 28 new tests all pass |
-| final | the last code commit `93db0d797` (Holidays screen language), the suites it can touch: `pb_timeoff`, `pb_dashboard`, `pb_new_hire`, `pb_me_team`, `pb_ess_workforce`, `pb_hiring:TestLeaveMonthSeam` | 642 tests: 10 failed, 12 errors — 21 names, every one of them in the 45 baseline names (the subset those suites hold); nothing new |
+| after | P5 (`8db1849a7`, exported archive) | 1,524 tests: 32 failed, 14 errors — **exactly the same 45 names**; the 28 new tests all pass |
+| final | the last code commit `934bca000` (Holidays screen language), the suites it can touch: `pb_timeoff`, `pb_dashboard`, `pb_new_hire`, `pb_me_team`, `pb_ess_workforce`, `pb_hiring:TestLeaveMonthSeam` | 642 tests: 10 failed, 12 errors — 21 names, every one of them in the 45 baseline names (the subset those suites hold); nothing new |
 
 The 45 names (before = after) are P4's list (`TIMEOFF2_P4_REPORT.md`): P1's 40 plus `TestMyTeamPages.test_mt6_pages_for_a_manager`,
 `TestMyTeamPages.test_mt6b_not_a_manager`, `TestNewHireStatic.test_s6_every_screen_sentence_is_in_the_template`,
@@ -205,7 +209,7 @@ Seen on screen, desktop 1,440 px unless said, console clean on every screen:
   "Taken off the calendar.", the column then empty); Indonesian: tabs "Ringkasan · Saldo · Kalender cuti · Kalender hari
   libur · Catatan cuti · Laporan", the quiet numbers, Leave records and Reports, the Holiday calendar's catch-up line,
   the Holidays screen ("Desember 2026", "Sen, Sel, Rab …", "Berikutnya: … pada 18 Des 2026 — 9 hari lagi" — the month,
-  weekdays and date were English before the fix in `93db0d797`); Vietnamese Leave records and Reports.
+  weekdays and date were English before the fix in `934bca000`); Vietnamese Leave records and Reports.
 
 Not seen on screen: the home card's "Next:" line (`/my` on this copy draws other cards — as in P4; `next_one` is covered
 by P4's T5); the Workforce set-up step-5 toast (not reached in the time); a payroll manager WITHOUT the time off group
