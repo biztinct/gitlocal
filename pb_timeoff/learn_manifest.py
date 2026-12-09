@@ -90,21 +90,21 @@ MANIFESTS = {
                     'en': 'Leave type',
                     'vi': 'Loại nghỉ phép',
                 },
-                'target': ':root .pbto-modal.wide label.fld:has(select) > span',
+                'target': ':root .pbto-modal.wide .fld.kinds > span',
                 'anchor': 'wf-timeoff',
                 'from': 'pb_timeoff/static/src/js/pb_timeoff.js:applyTypes',
                 'note_kind': 'know',
                 'plain': {
-                    'en': 'Choose what kind of leave the employee is asking for. The menu opens after you select the employee, because some leave types only apply in one country.',
-                    'vi': 'Bạn chọn loại nghỉ mà nhân viên đề nghị. Danh sách chỉ mở sau khi bạn chọn nhân viên vì có những loại nghỉ chỉ áp dụng ở một quốc gia.',
+                    'en': 'Choose what kind of leave the employee is asking for. The cards appear after you select the employee, because some leave types only apply in one country. Each card shows the days the employee has left.',
+                    'vi': 'Bạn chọn loại nghỉ mà nhân viên đề nghị. Các thẻ chỉ hiện sau khi bạn chọn nhân viên vì có những loại nghỉ chỉ áp dụng ở một quốc gia. Mỗi thẻ cho biết nhân viên còn bao nhiêu ngày.',
                 },
                 'example': {
                     'en': 'Mai asks for annual leave. Lan chooses Mai and then chooses annual leave from the types available for her.',
                     'vi': 'Mai xin nghỉ phép năm. Lan chọn Mai, rồi chọn nghỉ phép năm trong số các loại nghỉ dành cho Mai.',
                 },
                 'how': {
-                    'en': 'The form offers leave types for the employee’s country and types available across countries.',
-                    'vi': 'Mẫu hiển thị các loại nghỉ của quốc gia nơi nhân viên làm việc và các loại dùng chung cho nhiều quốc gia.',
+                    'en': 'The form offers leave types for the employee’s country and types available across countries. The days left come from the same numbers as the Balances tab.',
+                    'vi': 'Mẫu hiển thị các loại nghỉ của quốc gia nơi nhân viên làm việc và các loại dùng chung cho nhiều quốc gia. Số ngày còn lại lấy từ cùng số liệu với tab Số dư.',
                 },
                 'if_changed': {
                     'en': 'The type you select goes on the request when you file it. Selecting a different employee clears the type you picked.',
@@ -247,8 +247,8 @@ MANIFESTS = {
                     'vi': 'Lan đã nhập ngày nghỉ phép năm của Mai nhưng mới gõ tên. Lan chọn Mai trong các gợi ý rồi kiểm tra lại loại nghỉ trước khi gửi.',
                 },
                 'how': {
-                    'en': 'The button becomes available once the form has an employee, a leave type and both dates.',
-                    'vi': 'Nút này dùng được khi mẫu đã có nhân viên, loại nghỉ và cả hai ngày.',
+                    'en': 'The button becomes available once the form has an employee, a leave type and both dates, and the panel beside the form shows that the request can be filed: at least one day is counted and the person has no other leave on those days.',
+                    'vi': 'Nút này dùng được khi mẫu đã có nhân viên, loại nghỉ và cả hai ngày, và khung bên cạnh cho thấy đơn có thể gửi: có ít nhất một ngày được tính và nhân viên không có đơn nghỉ khác trong những ngày đó.',
                 },
                 'if_changed': {
                     'en': 'On success, the leave request is created for the selected employee. If the form reports a problem, read it before trying again.',

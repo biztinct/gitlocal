@@ -47,7 +47,12 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # country of work on hr.employee (`pb_leave_country_id`); one ledger
     # method (taken / booked / waiting / left) over the old balance rule;
     # Balances by country, the person panel and the balances download.
-    'version': '19.0.1.17.0',
+    # 19.0.1.18.0 — TIMEOFF2 P2: the "Apply for" drawer becomes a two-column
+    # request panel (kind cards with days left, half days and hours,
+    # documents, a live panel that re-counts as the dates move), one request
+    # builder and day counter shared with the employee's own form, the
+    # balance and team on queue cards, and approve several at once.
+    'version': '19.0.1.18.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -86,6 +91,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
             'pb_timeoff/static/src/scss/pb_timeoff.scss',
             'pb_timeoff/static/src/scss/pb_holidays.scss',
             'pb_timeoff/static/src/scss/timeoff_tabs.scss',
+            'pb_timeoff/static/src/scss/timeoff_apply.scss',
             'pb_timeoff/static/src/js/pbto_icons.js',
             'pb_timeoff/static/src/js/timeoff_tabs.js',
             'pb_timeoff/static/src/js/pb_timeoff.js',

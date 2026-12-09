@@ -87,7 +87,29 @@
 
           <!-- ================== approval queue ================== -->
           <section class="pbto-panel queue" data-coach="wf-leave-queue">
-            <div class="panel-h"><div class="ttl"><span t-out="ic('inbox',18)"/> Approval queue</div></div>
+            <div class="panel-h">
+              <div class="ttl"><span t-out="ic('inbox',18)"/> Approval queue</div>
+              <!-- TIMEOFF2 P2: approve several at once (refuse stays one at a time) -->
+              <div t-if="tickable.length" class="bulk">
+                <button type="button" class="pbto-btn tiny ghost" t-on-click="toggleAllPage">
+                  <t t-if="allTicked">Clear the ticks</t><t t-else="">Select all on this page</t>
+                </button>
+                <button t-if="selCount" type="button" class="pbto-btn tiny primary" t-att-disabled="state.bulkBusy or selTooMany" t-on-click="bulkApprove">
+                  <span t-out="ic('check',14)"/><span t-esc="selLabel"/>
+                </button>
+                <span t-else="" class="hint-q">Tick requests to approve several at once</span>
+              </div>
+            </div>
+            <div t-if="state.bulkResult" t-attf-class="bulk-res {{ state.bulkResult.tone }}" role="status">
+              <span class="i" t-out="ic(state.bulkResult.tone === 'ok' ? 'checkCircle' : 'alert',16)"/>
+              <div class="tx">
+                <b t-esc="state.bulkResult.title"/>
+                <ul t-if="state.bulkResult.fails.length">
+                  <li t-foreach="state.bulkResult.fails" t-as="f" t-key="f.id"><b t-esc="f.name"/>: <t t-esc="f.error"/></li>
+                </ul>
+              </div>
+              <button type="button" class="x" aria-label="Close" title="Close" t-on-click="dismissBulk"><span t-out="ic('x',14)"/></button>
+            </div>
 
             <!-- FILTER wave 7: the shared filter panel over the queue — view
                  tabs (Waiting for approval first, the queue as it always
@@ -129,7 +151,10 @@
             </div>
 
             <div t-else="" class="q-list">
-              <div t-foreach="queue" t-as="q" t-key="q.id" class="q-card">
+              <div t-foreach="queue" t-as="q" t-key="q.id" t-attf-class="q-card {{ isSel(q) ? 'sel' : '' }}">
+                <input t-if="canTick(q)" type="checkbox" class="tick" t-att-checked="isSel(q)"
+                       t-att-aria-label="q.employee.name" title="Tick to approve several at once (Shift-click for a range)"
+                       t-on-click="(ev) => this.toggleSel(q, ev)"/>
                 <img class="av" t-att-src="q.employee.avatar_url" alt=""/>
                 <div class="body">
                   <div class="r1">
@@ -155,6 +180,13 @@
                     </t>
                   </div>
                   <div t-if="q.note" class="note" t-esc="q.note"/>
+                  <!-- TIMEOFF2 P2: what is left, and who else is off then -->
+                  <div t-if="q.ctx" class="ctx">
+                    <t t-set="cl" t-value="ctxLeft(q)"/>
+                    <t t-set="ct" t-value="ctxTeam(q)"/>
+                    <span t-if="cl" t-attf-class="cx {{ cl.tone }}" t-esc="cl.text"/>
+                    <span t-if="ct" t-attf-class="cx {{ ct.tone }}"><span t-out="ic('users',12)"/><t t-esc="ct.text"/></span>
+                  </div>
                   <!-- WF2 P6c (D36): sent back to the employee, not refused.
                        The reason under the chip; the two link lines. -->
                   <div t-if="q.sent_back_note" class="why">
@@ -259,47 +291,212 @@
                        blocked="state.applyOpen" onClose.bind="closePerson" onApply.bind="applyFromPanel"/>
 
       <!-- ============================ apply drawer ======================= -->
-      <div t-if="state.applyOpen" class="pbto-scrim" t-on-click="closeApply">
-        <div class="pbto-modal wide" t-on-click="(ev) => ev.stopPropagation()">
-          <div class="m-h"><t t-if="state.apply.again_of">Ask again</t><t t-else="">Apply for</t></div>
+      <!-- TIMEOFF2 P2: a side drawer in two columns — the form on the left,
+           the live panel on the right (stacked on a phone). The panel
+           re-counts as the dates move: what they have, what this takes,
+           what is left, which days are skipped and why, who else is away.
+           Class names and the labels "Apply for", "Employee", "Leave type",
+           "From", "To", "Note", "File leave", "Cancel" are the hover help's
+           (learn_manifest.py) — keep them as single text nodes. -->
+      <div t-if="state.applyOpen" class="pbto-scrim apply" t-on-click="closeApply">
+        <div class="pbto-modal wide pbto-apply" role="dialog" aria-modal="true" aria-labelledby="pbto-apply-h"
+             t-on-click="(ev) => ev.stopPropagation()" t-on-keydown="onApplyKey">
+          <div class="m-h">
+            <span id="pbto-apply-h"><t t-if="state.apply.again_of">Ask again</t><t t-else="">Apply for</t></span>
+            <button type="button" class="icb" aria-label="Close" title="Close" t-on-click="closeApply"><span t-out="ic('x',16)"/></button>
+          </div>
           <div class="m-b">
-            <!-- WF2 P6c (D36): a NEW request filled in from the one that was
-                 sent back; every normal rule runs when it is filed -->
-            <div t-if="state.apply.again_of" class="again-box">
-              <span class="i" t-out="ic('rotateCcw',16)"/>
-              <div class="tx">
-                <div class="t">Filled in from the request that was sent back</div>
-                <div t-if="state.apply.reason" class="s"><b>Sent back:</b> <t t-esc="state.apply.reason"/></div>
-                <div t-if="state.apply.part_label" class="s"><b>Part of the day:</b> <t t-esc="state.apply.part_label"/></div>
-                <div t-if="state.apply.part_label" class="s">Kept as before while the kind and the days stay the same.</div>
-                <div class="s" t-esc="state.apply.documents_note"/>
-              </div>
-            </div>
-            <label class="fld emp-pick">
-              <span>Employee</span>
-              <input type="text" placeholder="Search name…" t-att-value="state.empQuery" t-on-input="onEmpQuery"/>
-              <div t-if="state.empResults.length" class="emp-drop">
-                <div t-foreach="state.empResults" t-as="e" t-key="e.id" class="emp-opt" t-on-click="() => this.pickEmployee(e)">
-                  <img class="av" t-att-src="e.avatar_url" alt=""/>
-                  <span><span class="nm" t-esc="e.name"/><span class="dp" t-esc="e.department"/></span>
+            <div class="ap-grid">
+              <div class="ap-form">
+                <!-- WF2 P6c (D36): a NEW request filled in from the one that was
+                     sent back; every normal rule runs when it is filed -->
+                <div t-if="state.apply.again_of" class="again-box">
+                  <span class="i" t-out="ic('rotateCcw',16)"/>
+                  <div class="tx">
+                    <div class="t">Filled in from the request that was sent back</div>
+                    <div t-if="state.apply.reason" class="s"><b>Sent back:</b> <t t-esc="state.apply.reason"/></div>
+                    <div class="s" t-esc="state.apply.documents_note"/>
+                  </div>
+                </div>
+                <label class="fld emp-pick">
+                  <span>Employee</span>
+                  <input type="text" placeholder="Search name…" autocomplete="off" t-att-value="state.empQuery"
+                         t-on-input="onEmpQuery" t-on-keydown="onEmpKey"
+                         role="combobox" aria-autocomplete="list" t-att-aria-expanded="state.empResults.length ? 'true' : 'false'"/>
+                  <div t-if="state.empResults.length" class="emp-drop" role="listbox">
+                    <div t-foreach="state.empResults" t-as="e" t-key="e.id" role="option"
+                         t-att-aria-selected="e_index === state.empActive ? 'true' : 'false'"
+                         t-attf-class="emp-opt {{ e_index === state.empActive ? 'on' : '' }}" t-on-click="() => this.pickEmployee(e)">
+                      <img class="av" t-att-src="e.avatar_url" alt=""/>
+                      <span><span class="nm" t-esc="e.name"/><span class="dp" t-esc="e.department"/></span>
+                    </div>
+                  </div>
+                </label>
+                <div class="fld kinds">
+                  <span>Leave type</span>
+                  <div t-if="!state.apply.employee_id" class="hintline">
+                    <span class="i" t-out="ic('info',15)"/><span>Choose the employee first. The leave types follow their country of work.</span>
+                  </div>
+                  <div t-elif="state.applyInfo.loading" class="kc-skel" aria-busy="true"><span/><span/><span/></div>
+                  <div t-elif="!applyTypes.length" class="hintline warn">
+                    <span class="i" t-out="ic('alert',15)"/><span>No kind of leave is set up for where this person works yet.</span>
+                  </div>
+                  <div t-else="" class="kc" role="radiogroup" aria-label="Leave type" t-on-keydown="onKindKey">
+                    <button t-foreach="applyTypes" t-as="k" t-key="k.id" type="button" role="radio"
+                            t-att-data-kind="k.id"
+                            t-att-aria-checked="'' + k.id === '' + state.apply.type_id ? 'true' : 'false'"
+                            t-att-tabindex="'' + k.id === '' + state.apply.type_id ? '0' : '-1'"
+                            t-attf-class="{{ '' + k.id === '' + state.apply.type_id ? 'on' : '' }}"
+                            t-on-click="() => this.pickKind(k)">
+                      <span class="kn" t-att-title="k.name"><i class="dot" t-attf-style="background: {{ k.color }}"/><t t-esc="k.name"/></span>
+                      <b t-attf-class="num {{ k.low ? 'neg' : '' }}"><t t-if="k.counted" t-esc="fmtDays(k.left)"/><t t-else="">–</t></b>
+                      <small t-esc="k.sub"/>
+                    </button>
+                  </div>
+                  <p t-if="applyTypes.length and state.applyInfo.country_line" class="ap-note" t-esc="state.applyInfo.country_line"/>
+                </div>
+                <div class="fld-row">
+                  <label class="fld"><span>From</span><input type="date" t-att-value="state.apply.date_from" t-on-change="(ev) => this.onApplyField('date_from', ev)"/></label>
+                  <label class="fld"><span>To</span><input type="date" t-att-value="state.apply.date_to" t-att-min="state.apply.date_from" t-on-change="(ev) => this.onApplyField('date_to', ev)"/></label>
+                </div>
+                <!-- the kind's unit decides the controls: half days, hours, or none -->
+                <div t-if="kindUnit === 'half_day' and oneDay" class="ap-part" role="radiogroup" aria-label="Part of the day">
+                  <button type="button" role="radio" t-att-aria-checked="state.apply.part === 'full' ? 'true' : 'false'" t-attf-class="{{ state.apply.part === 'full' ? 'on' : '' }}" t-on-click="() => this.setPart('full')">Full day</button>
+                  <button type="button" role="radio" t-att-aria-checked="state.apply.part === 'am' ? 'true' : 'false'" t-attf-class="{{ state.apply.part === 'am' ? 'on' : '' }}" t-on-click="() => this.setPart('am')">Morning</button>
+                  <button type="button" role="radio" t-att-aria-checked="state.apply.part === 'pm' ? 'true' : 'false'" t-attf-class="{{ state.apply.part === 'pm' ? 'on' : '' }}" t-on-click="() => this.setPart('pm')">Afternoon</button>
+                </div>
+                <div t-elif="kindUnit === 'half_day' and state.apply.date_from and state.apply.date_to" class="ap-halves">
+                  <label class="ck"><input type="checkbox" t-att-checked="state.apply.half_first" t-on-change="(ev) => this.toggleHalf('half_first', ev)"/><span>First day: afternoon only</span></label>
+                  <label class="ck"><input type="checkbox" t-att-checked="state.apply.half_last" t-on-change="(ev) => this.toggleHalf('half_last', ev)"/><span>Last day: morning only</span></label>
+                </div>
+                <div t-elif="kindUnit === 'hour'" class="fld-row hours">
+                  <label class="fld"><span>Leaves at</span><input type="time" t-att-value="state.apply.hour_from" t-on-change="(ev) => this.onHour('hour_from', ev)"/></label>
+                  <label class="fld"><span>Back at</span><input type="time" t-att-value="state.apply.hour_to" t-on-change="(ev) => this.onHour('hour_to', ev)"/></label>
+                </div>
+                <label class="fld"><span>Note</span><textarea placeholder="Optional…" t-att-value="state.apply.note" t-on-input="(ev) => this.onApplyField('note', ev)"/></label>
+                <!-- documents: the employee form's limits, checked again by the server -->
+                <div t-attf-class="ap-doc {{ needsDocument ? 'need' : '' }}">
+                  <div class="ap-doc-h">
+                    <span class="i" t-out="ic('clip',15)"/>
+                    <span t-if="needsDocument" class="t">A document is needed for this kind of leave.</span>
+                    <span t-else="" class="t muted">Add a document (optional)</span>
+                    <span class="sp"/>
+                    <label t-attf-class="pbto-btn tiny ghost {{ state.apply.files.length >= 5 ? 'off' : '' }}">
+                      <input type="file" class="vh" multiple="multiple" accept="image/*,.pdf,application/pdf"
+                             t-att-disabled="state.apply.files.length >= 5" t-on-change="onFiles"/>
+                      <span>Choose a file</span>
+                    </label>
+                  </div>
+                  <p class="ap-doc-s">A photo or a PDF, up to 10 MB each, up to 5 per request.</p>
+                  <div t-if="state.apply.files.length" class="ap-files">
+                    <div t-foreach="state.apply.files" t-as="f" t-key="f_index" t-attf-class="ap-file {{ f.bad ? 'bad' : '' }}">
+                      <span class="nm" t-esc="f.name"/><span class="sz" t-esc="fileSize(f)"/>
+                      <button type="button" class="x" aria-label="Remove this file" title="Remove this file" t-on-click="() => this.removeFile(f_index)"><span t-out="ic('x',13)"/></button>
+                      <span t-if="f.bad" class="why" t-esc="f.bad"/>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </label>
-            <label class="fld">
-              <span>Leave type</span>
-              <select t-att-disabled="!state.apply.employee_id" t-on-change="(ev) => this.onApplyField('type_id', ev)">
-                <option t-if="state.apply.employee_id" value="" t-att-selected="!state.apply.type_id">Choose…</option>
-                <option t-else="" value="" selected="selected">Choose the employee first</option>
-                <option t-foreach="applyTypes" t-as="lvt" t-key="lvt.id" t-att-value="lvt.id" t-att-selected="'' + lvt.id === '' + state.apply.type_id" t-esc="lvt.name"/>
-              </select>
-            </label>
-            <div class="fld-row">
-              <label class="fld"><span>From</span><input type="date" t-att-value="state.apply.date_from" t-on-change="(ev) => this.onApplyField('date_from', ev)"/></label>
-              <label class="fld"><span>To</span><input type="date" t-att-value="state.apply.date_to" t-on-change="(ev) => this.onApplyField('date_to', ev)"/></label>
+
+              <!-- ======== the live panel ======== -->
+              <div class="ap-live" aria-live="polite">
+                <div t-if="!state.apply.employee_id" class="pbto-panel ap-card ap-empty">
+                  <span class="i" t-out="ic('scale',26)"/>
+                  <div class="t">The balance shows here</div>
+                  <div class="s">Pick a person to see what they have, what is waiting and what this request leaves.</div>
+                </div>
+                <div t-elif="!state.apply.type_id and !state.applyInfo.loading" class="pbto-panel ap-card ap-empty">
+                  <span class="i" t-out="ic('umbrella',26)"/>
+                  <div class="t">Pick a kind of leave</div>
+                </div>
+                <div t-elif="!state.apply.date_from or !state.apply.date_to" class="pbto-panel ap-card ap-empty">
+                  <span class="i" t-out="ic('calendar',26)"/>
+                  <div class="t">Pick the first and the last day</div>
+                  <div class="s">The days counted, what is left and who else is away show here.</div>
+                </div>
+                <div t-elif="!pv" class="ap-skel" aria-busy="true" aria-label="Counting the days"><span/><span/><span/></div>
+                <div t-elif="!pv.ok" class="hintline err">
+                  <span class="i" t-out="ic('alert',15)"/><span t-esc="pv.error"/>
+                </div>
+                <t t-else="">
+                  <div t-attf-class="ap-stack {{ state.pv.loading ? 'stale' : '' }}">
+                    <section class="pbto-panel ap-card">
+                      <div class="panel-h"><div class="ttl"><span t-out="ic('scale',16)"/><t t-esc="pv.kind.name"/></div>
+                        <span t-if="state.pv.loading" class="pv-spin" aria-hidden="true"/></div>
+                      <div class="pad">
+                        <t t-if="pv.counted_kind">
+                          <div t-attf-class="big num {{ neg(pv.left_after) ? 'neg' : '' }}"><t t-esc="fmtDays(pv.left_after)"/> <small t-esc="pvBig"/></div>
+                          <div class="lb" aria-hidden="true">
+                            <i class="tk" t-attf-style="width: {{ pvBar.taken }}; background: {{ pv.kind.color }}"/>
+                            <i class="bk" t-attf-style="width: {{ pvBar.booked }}; background: {{ pv.kind.color }}"/>
+                            <i class="rq" t-attf-style="width: {{ pvBar.req }}"/>
+                            <i class="ov" t-attf-style="width: {{ pvBar.over }}"/>
+                          </div>
+                          <div class="key"><span><i class="tk" t-attf-style="background: {{ pv.kind.color }}"/>Taken</span><span><i class="bk" t-attf-style="background: {{ pv.kind.color }}"/>Booked</span><span><i class="rq"/>This request</span></div>
+                          <div class="steps">
+                            <div><span>Days given</span><b class="num" t-esc="fmtDays(pv.ledger.given)"/></div>
+                            <div><span>Already taken</span><b class="num" t-esc="signed(pv.ledger.taken)"/></div>
+                            <div><span>Booked, not yet taken</span><b class="num" t-esc="signed(pv.ledger.booked)"/></div>
+                            <div class="av"><span>Available now</span><b class="num" t-esc="fmtDays(pv.ledger.left)"/></div>
+                            <div><span>This request</span><b class="num neg" t-esc="signed(pv.amount)"/></div>
+                            <div class="tot"><span>Left after this request</span><span t-attf-class="num {{ neg(pv.left_after) ? 'neg' : '' }}" t-esc="fmtDays(pv.left_after)"/></div>
+                            <t t-if="pv.ledger.waiting">
+                              <div><span>Still waiting for approval</span><b class="num" t-esc="fmtDays(pv.ledger.waiting)"/></div>
+                              <div><span>Left if that is approved too</span><b t-attf-class="num {{ neg(pv.left_if_waiting_after) ? 'neg' : '' }}" t-esc="fmtDays(pv.left_if_waiting_after)"/></div>
+                            </t>
+                          </div>
+                          <div t-if="pv.short_label" class="hintline err"><span class="i" t-out="ic('alert',15)"/><span t-esc="pv.short_label"/></div>
+                          <div t-elif="pv.expiry_note" class="hintline warn"><span class="i" t-out="ic('alert',15)"/><span t-esc="pv.expiry_note"/></div>
+                        </t>
+                        <t t-else="">
+                          <div class="big num"><t t-esc="fmtDays(pv.amount)"/> <small t-esc="pvUnpaidBig"/></div>
+                          <p t-if="pv.unpaid" class="sub">Not counted against an allowance. These days reduce pay in the pay run.</p>
+                          <p t-else="" class="sub">Not counted against an allowance.</p>
+                        </t>
+                      </div>
+                    </section>
+
+                    <section class="pbto-panel ap-card">
+                      <div class="pad">
+                        <b class="ct" t-esc="pv.counted_title"/>
+                        <span class="sub" t-esc="pv.range_label"/>
+                        <div t-if="pv.skipped.length" class="steps">
+                          <div t-foreach="pv.skipped" t-as="sk" t-key="sk.date"><span t-esc="sk.label"/><span class="sub" t-esc="sk.reason_label"/></div>
+                        </div>
+                        <span t-else="" class="sub">No weekend or holiday falls in these dates.</span>
+                      </div>
+                    </section>
+
+                    <div t-if="pv.clash" class="hintline err"><span class="i" t-out="ic('alert',15)"/><span t-esc="pv.clash.label"/></div>
+                    <div t-elif="pv.blocked and pv.block_reason" class="hintline err"><span class="i" t-out="ic('alert',15)"/><span t-esc="pv.block_reason"/></div>
+                    <div t-if="pv.approval_note" class="hintline warn"><span class="i" t-out="ic('alert',15)"/><span t-esc="pv.approval_note"/></div>
+
+                    <section class="pbto-panel ap-card">
+                      <div class="pad">
+                        <t t-if="pv.team.has_department">
+                          <b class="ct" t-esc="teamTitle(pv.team)"/>
+                          <t t-if="pv.team.people.length">
+                            <div t-foreach="pv.team.people" t-as="tm" t-key="tm.id" class="who">
+                              <img class="av sm" t-att-src="tm.avatar_url" alt=""/>
+                              <span><b t-esc="tm.name"/><small><t t-esc="tm.dates"/> · <t t-esc="tm.state_label"/></small></span>
+                            </div>
+                            <span t-if="pv.team.more_label" class="sub" t-esc="pv.team.more_label"/>
+                            <div t-if="pv.team.warn" class="hintline warn"><span class="i" t-out="ic('users',15)"/><span t-esc="pv.team.warn_label"/></div>
+                          </t>
+                          <span t-else="" class="sub">Nobody else is off on these dates.</span>
+                        </t>
+                        <span t-else="" class="sub">No department is set for this person, so there is no team to compare.</span>
+                        <span t-if="pv.approver_label" class="sub appr"><span class="i" t-out="ic('user',13)"/><t t-esc="pv.approver_label"/></span>
+                      </div>
+                    </section>
+                  </div>
+                </t>
+              </div>
             </div>
-            <label class="fld"><span>Note</span><textarea placeholder="Optional…" t-att-value="state.apply.note" t-on-input="(ev) => this.onApplyField('note', ev)"/></label>
           </div>
           <div class="m-f">
+            <span class="sum" t-esc="applySummary"/>
+            <span class="sp"/>
             <button class="pbto-btn ghost" t-on-click="closeApply">Cancel</button>
             <button class="pbto-btn primary" t-att-disabled="!canApply" t-on-click="submitApply"><t t-if="state.apply.again_of">Send for approval</t><t t-else="">File leave</t></button>
           </div>
