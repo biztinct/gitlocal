@@ -254,6 +254,9 @@ msgstr "%(start)s sampai %(end)s"
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
+#. odoo-javascript
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+#: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
 msgid "%s days"
 msgstr "%s hari"
 
@@ -267,6 +270,7 @@ msgstr "%s dokumen terlampir"
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
 msgid "%s hours"
 msgstr "%s jam"
 
@@ -274,6 +278,7 @@ msgstr "%s jam"
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
 msgid "1 day"
 msgstr "1 hari"
 
@@ -287,6 +292,7 @@ msgstr "1 dokumen terlampir"
 #. odoo-python
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
 msgid "1 hour"
 msgstr "1 jam"
 
@@ -783,6 +789,7 @@ msgstr "Orang ini tidak ditemukan."
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
 #: code:addons/pb_timeoff/models/timeoff_records.py:0
 #: code:addons/pb_timeoff/models/timeoff_reports.py:0
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
 msgid "This person works for a company you are not working in."
 msgstr "Orang ini bekerja di perusahaan yang sedang tidak Anda buka."
 
@@ -1002,6 +1009,7 @@ msgstr "%s jenis cuti"
 #: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
 #: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
 #: code:addons/pb_timeoff/static/src/js/timeoff_records.js:0
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
 msgid "Something went wrong."
 msgstr "Terjadi kesalahan."
 
@@ -1278,6 +1286,7 @@ msgstr "Saldo tidak dapat dimuat"
 #: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_records.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
 msgid "Try again"
 msgstr "Coba lagi"
 
@@ -1388,6 +1397,7 @@ msgstr "Ajukan untuk"
 #: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_records.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
 msgid "Close"
 msgstr "Tutup"
 
@@ -1442,6 +1452,7 @@ msgstr "Saldo pada suatu tanggal"
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_reports.py:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_records.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
 msgid "Kind of leave"
 msgstr "Jenis cuti"
 
@@ -2737,6 +2748,7 @@ msgstr "Centang “Tetap tambahkan” untuk hari libur yang ditandai di atas, at
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
 msgid "Adding…"
 msgstr "Menambahkan…"
 
@@ -3256,6 +3268,7 @@ msgstr "Hanya administrator Cuti yang dapat menambahkan hari libur ke kalender d
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/holiday_catchup.py:0
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
 msgid "That calendar is not one of %s's calendars here."
 msgstr "Kalender itu bukan salah satu kalender %s di sini."
 
@@ -3306,6 +3319,7 @@ msgstr "Versi kalender itu bukan milik perusahaan ini."
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/holiday_catchup.py:0
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
 msgid "this country"
 msgstr "negara ini"
 
@@ -3808,6 +3822,7 @@ msgstr "Alasan wajib diisi untuk menolak pengajuan cuti."
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
 msgid "A reason is required to refuse."
 msgstr "Alasan wajib diisi untuk menolak."
 
@@ -4097,6 +4112,8 @@ msgstr "Hari ditambahkan"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_records.py:0
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
 msgid "Days added."
 msgstr "Hari sudah ditambahkan."
 
@@ -4440,6 +4457,7 @@ msgstr "Catatan cuti %s"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
 msgid "Leave refused."
 msgstr "Cuti ditolak."
 
@@ -4656,6 +4674,7 @@ msgstr "Tidak ada yang kehilangan hari"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
 msgid "Note"
 msgstr "Catatan"
 
@@ -4714,6 +4733,7 @@ msgstr "Hanya orang tanpa Negara tempat kerja"
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_records.py:0
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
 msgid "Only time off officers can change a balance."
 msgstr "Hanya petugas cuti yang bisa mengubah saldo."
 
@@ -4946,6 +4966,8 @@ msgstr "Mulai minggu ini"
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
 #: model:ir.model.fields,field_description:pb_timeoff.field_hr_leave__state
 #: model:ir.model.fields,field_description:pb_timeoff.field_pb_leave_policy_posting__allocation_state
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
 msgid "Status"
 msgstr "Status"
 
@@ -5167,6 +5189,8 @@ msgstr "Yang mengajukan"
 #. odoo-python
 #: code:addons/pb_timeoff/models/leave_correction.py:0
 #: code:addons/pb_timeoff/models/timeoff_records.py:0
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
 msgid "Write a reason for the change."
 msgstr "Tulis alasan perubahan."
 
@@ -5398,3 +5422,196 @@ msgstr "Tanggal akhir lebih awal dari tanggal mulai."
 #: code:addons/pb_timeoff/models/holiday_people.py:0
 msgid "Choose at most two years at a time."
 msgstr "Pilih paling lama dua tahun sekaligus."
+
+# TIMEOFF2 P7: By person first; Fix this for a holiday that cannot be added yet
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "To allow the holiday %(holiday)s on %(date)s"
+msgstr "Agar hari libur %(holiday)s pada %(date)s bisa ditambahkan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "Adding this holiday re-counts that request, and the system refuses a request that is over its balance."
+msgstr "Menambahkan hari libur ini menghitung ulang pengajuan itu, dan sistem menolak pengajuan yang melebihi saldonya."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "%(holiday)s cannot be added yet: a leave request over these dates is over its balance (%(names)s), and adding a holiday re-counts it. %(tail)s"
+msgstr "%(holiday)s belum dapat ditambahkan: ada pengajuan cuti pada tanggal-tanggal ini yang melebihi saldonya (%(names)s), dan menambahkan hari libur menghitung ulang pengajuan itu. %(tail)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
+msgid "Why %s cannot be added yet"
+msgstr "Mengapa %s belum dapat ditambahkan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "%s can be added now."
+msgstr "%s sekarang dapat ditambahkan."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "The system still refuses this holiday, but no single request could be named. Look at the leave over these dates on the Leave calendar."
+msgstr "Sistem masih menolak hari libur ini, tetapi tidak ada satu pengajuan pun yang dapat disebutkan. Lihat cuti pada tanggal-tanggal ini di Kalender cuti."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "Press Fix this to see why and what to do."
+msgstr "Tekan Perbaiki untuk melihat alasannya dan apa yang harus dilakukan."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "A Time Off administrator can fix it from the review on TIME OFF › Holiday calendar."
+msgstr "Administrator cuti dapat memperbaikinya dari tinjauan di Cuti › Kalender hari libur."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "Only Time Off administrators can fix what blocks a holiday."
+msgstr "Hanya administrator cuti yang dapat memperbaiki hal yang menghalangi hari libur."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "That holiday could not be read. Open the review again."
+msgstr "Hari libur itu tidak dapat dibaca. Buka tinjauan lagi."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "Adding days does not make the system accept this request. Open the request instead."
+msgstr "Menambah hari tidak membuat sistem menerima pengajuan ini. Buka pengajuannya saja."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "%(name)s has a request for %(days)s of %(kind)s once this holiday is counted (%(dates)s), but only %(left)s left."
+msgstr "%(name)s punya pengajuan %(days)s %(kind)s setelah hari libur ini dihitung (%(dates)s), tetapi hanya tersisa %(left)s."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "%(name)s has a request for %(days)s of %(kind)s (%(dates)s), but only %(left)s left."
+msgstr "%(name)s punya pengajuan %(days)s %(kind)s (%(dates)s), tetapi hanya tersisa %(left)s."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "%(holiday)s cannot be taken off yet: %(why)s Taking a holiday off re-counts the leave over its days, and the system refuses a request that would then be over its balance. Fix that request or its balance first."
+msgstr "%(holiday)s belum dapat dihapus: %(why)s Menghapus hari libur menghitung ulang cuti pada hari-hari itu, dan sistem menolak pengajuan yang kemudian melebihi saldonya. Perbaiki dulu pengajuan itu atau saldonya."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "Add %(amount)s to %(name)s's balance"
+msgstr "Tambah %(amount)s ke saldo %(name)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
+msgid "Press the add button again to add it."
+msgstr "Tekan tombol tambah lagi untuk menambahkannya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
+msgid "It is ticked in the review. Press Add the holidays to add it."
+msgstr "Hari libur sudah dicentang di tinjauan. Tekan Tambahkan hari libur untuk menambahkannya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Reading what blocks this holiday…"
+msgstr "Membaca apa yang menghalangi hari libur ini…"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "This could not be read"
+msgstr "Ini tidak dapat dibaca"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Reason (kept in the leave record)"
+msgstr "Alasan (disimpan di catatan cuti)"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Open the request"
+msgstr "Buka pengajuan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Dates"
+msgstr "Tanggal"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Reason for refusing"
+msgstr "Alasan menolak"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Refusing…"
+msgstr "Menolak…"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Refuse the request"
+msgstr "Tolak pengajuan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "You cannot refuse this request."
+msgstr "Anda tidak dapat menolak pengajuan ini."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Done"
+msgstr "Selesai"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Leave it for now"
+msgstr "Biarkan dulu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "%s can be added now. Press the add button again."
+msgstr "%s sekarang dapat ditambahkan. Tekan tombol tambah lagi."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
+msgid "Fix this"
+msgstr "Perbaiki"
+
+# TIMEOFF2 P7: the panel reads again before adding days
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
+msgid "This has changed since you opened it. Look again before adding days."
+msgstr "Ini sudah berubah sejak Anda membukanya. Lihat lagi sebelum menambah hari."

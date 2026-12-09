@@ -26,3 +26,5 @@ from . import test_timeoff2_p3
 from . import test_timeoff2_p4
 # TIMEOFF2 P5: Leave records, Change a balance, Reports
 from . import test_timeoff2_p5
+# TIMEOFF2 P7: By person first; the guided fix for a blocked holiday
+from . import test_timeoff2_p7
