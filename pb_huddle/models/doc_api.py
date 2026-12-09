@@ -25,10 +25,14 @@ For a goal use kind goal, measure (what is counted), target (number), an owner k
 A slide labelled Goals is evidence. Keep month-only deadlines empty. One-off jobs are tasks.
 If the file states a vision, return vision (the exact verbatim sentence, up to 200 characters) and vision_place (the exact label).
 Return one JSON object with summary, rows, clashes, vision and vision_place.
+vision and vision_place: copy the actual sentence under a heading like "Our vision" and that slide or page label.
+For a file with no stated vision, use null for both.
 summary: at most two short plain-English sentences describing the file itself.
 rows: up to 7 different facts; [] when nothing is worth keeping. Each row is an object with:
 - kind: one of "date", "owe", "task", "decision", "goal". An owe is what THIS TEAM must do, keep doing or must not do.
 - text: concise English, up to 120 characters. Never duplicate an existing agreed decision.
+- For each measurable goal, also return target as a JSON number and measure as the words for what is counted.
+  For "25 pilot clinics by June", target is 25 and measure is "pilot clinics". A date or year is never the target.
 - owner: a supplied member key only if the file actually names that person for this action, otherwise null.
 - day: ISO date if stated in the file, else null. Never calculate from a weekday. Copy the calendar date given.
 - place: the exact label after <<< and before >>>, without the brackets or surrounding spaces.

@@ -25,6 +25,43 @@ def goal_number(value):
     return value if type(value) in (int, float) and 0 < value < 1e9 and math.isfinite(value) else None
 
 
+PRINTED_GOAL = re.compile(
+    r"(?:our (?:goal|target) is\s+)?(?P<target>[1-9]\d{0,8})\s+(?P<measure>[A-Za-z][A-Za-z -]{0,59}?)\s+by\s+"
+    r"(?:(?P<day>\d{1,2})(?:st|nd|rd|th)?\s+)?(?P<month>[A-Za-z]{3,9})\s+(?P<year>\d{4})[.!]?", re.I)
+MONTHS = ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+          'september', 'october', 'november', 'december')
+MONTH_NUMBER = {label: index for index, month in enumerate(MONTHS, 1) for label in (month, month[:3])}
+MONTH_NUMBER['sept'] = 9
+
+
+def printed_goal(quote):
+    match = PRINTED_GOAL.fullmatch(' '.join(quote.split()))
+    if not match or match['month'].lower() not in MONTH_NUMBER:
+        return None
+    day = None
+    if match['day']:
+        try:
+            day = date(int(match['year']), MONTH_NUMBER[match['month'].lower()], int(match['day'])).isoformat()
+        except ValueError:
+            return None
+    return dict(target=int(match['target']), measure=match['measure'].strip(), day=day)
+
+
+def with_printed_goals(items, places):
+    # A file may explicitly list goals that the reader mislabeled or missed. Such rows still
+    # pass the usual quote, duplication and row limits; they are only proposals until kept.
+    rows = list(items[:40]) if isinstance(items, list) else []
+    for place, passage in places.items():
+        lines = passage.strip().splitlines()
+        if not lines or norm(lines[0]) not in ('goals', 'targets', 'growth targets'):
+            continue
+        for line in lines[1:]:
+            value = printed_goal(line)
+            if value:
+                rows.append(dict(kind='goal', text=line.strip(), quote=line.strip(), place=place, **value))
+    return rows
+
+
 def named_owner(name, quote):
     return any(re.search(r'\b' + re.escape(word) + r'\b', norm(quote))
                for word in norm(name).split() if len(word) > 1 and word != 'demo')
@@ -120,8 +157,9 @@ def valid_day(value, today):
 def validated_rows(items, places, members, duplicates, today, photo=False, *, clash_evidence=()):
     by_index = {}
     seen = set(duplicates)
-    goal_count = 0
-    for index, row in enumerate(items[:40] if isinstance(items, list) else []):
+    goal_quotes = set()
+    items = with_printed_goals(items, {} if photo else places)
+    for index, row in enumerate(items):
         if not isinstance(row, dict) or row.get('kind') not in KINDS:
             continue
         text = row.get('text')
@@ -147,9 +185,10 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
         caution = bool(MONEY.search(words) and re.search(r'\d(?:[\s,.-]*\d){5}', words))
         kind = row['kind']
         if kind == 'goal':
-            if goal_count >= 2:
+            proof_key = (place, norm(quote))
+            if len(goal_quotes) >= 2 or proof_key in goal_quotes:
                 continue
-            goal_count += 1
+            goal_quotes.add(proof_key)
         day = valid_day(row.get('day'), today)
         # A month-only deadline does not specify a calendar day.
         if MONTH_YEAR_ONLY.search(quote) and not DAY_NUMBER.search(quote):
@@ -158,9 +197,14 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
                                owner_id=owner.id if owner else False, from_photo=photo, caution=caution,
                                ticked=not (caution or photo or (kind in ('task', 'goal') and not owner)))
         if kind == 'goal':
+            direct = printed_goal(quote)
             measure = row.get('measure')
-            by_index[index].update(measure=measure.strip()[:60] if isinstance(measure,str) else False,
-                                   target=goal_number(row.get('target')) or False)
+            if direct:
+                by_index[index].update(target=direct['target'], measure=direct['measure'],
+                                       day=valid_day(direct['day'], today))
+            else:
+                by_index[index].update(target=goal_number(row.get('target')) or False,
+                                       measure=measure.strip()[:60] if isinstance(measure, str) else False)
             if MONTH_YEAR_ONLY.search(quote) and not re.search(r'\b[0-3]?\d(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\s+\d{4}\b',quote,re.I):
                 by_index[index]['day'] = False
     ordered = sorted(by_index, key=lambda i: KINDS.index(by_index[i]['kind']))[:7]

@@ -147,7 +147,20 @@ class DirectionAPI(models.AbstractModel):
             return []
         material=dict(current=vision.text,strategy=[(b.title,b.text) for b in brief if b.kind=='strategy'],
                       goals=ai._records(room,'goal',[],None).mapped('name'),sources=sources)
-        answer=self._plan_call(room,'Draft exactly three distinct one-sentence visions for this team, in everyday English, 20 to 200 characters each. Use only the material given. Return {"wordings":[{"text":"...","used":["source key"]}]}.',material)
+        allowed = list(sources)
+        material['allowed_source_keys'] = allowed
+        example = json.dumps({'wordings': [{'text': '<one complete sentence>', 'used': [allowed[0]]} for _ in range(3)]})
+        instructions = (
+            'Draft exactly three different one-sentence visions for this team, 20 to 200 characters each, in everyday English. '
+            'For each sentence draw on a specific fact from one or more entries in sources. '
+            'The used array must contain the exact keys of those entries, copied from allowed_source_keys. '
+            'Never cite a filename, section name, goal, or the word "sources". '
+            'Every wording must cite at least one of these exact IDs: ' + ', '.join(allowed) + '. '
+            'The current vision, goals and strategy are background only. Never put "strategy", "vision" or "goals" in used. '
+            'Choose your evidence first, then write a sentence it supports. The three wordings may cite the same source. '
+            'Return this JSON structure with three different sentences and the real source IDs you chose: ' + example
+        )
+        answer = self._plan_call(room, instructions, material)
         result=[];seen={norm(vision.text or '')}
         raw=answer.get('wordings')
         for item in raw[:3] if isinstance(raw,list) else []:

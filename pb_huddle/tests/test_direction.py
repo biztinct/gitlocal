@@ -131,8 +131,18 @@ class TestDirection(TransactionCase):
         self.api._rows('upload').create(dict(room_id=self.room,member_id=self.actor.id,attachment_id=file.id))
         msg=self.api._post(self.actor,str(uuid4()),attachment_ids=[file.id])
         row=dict(kind='goal',text=text,quote=text,place='part 1',target=50,measure='paying customers',day='2027-12-31')
-        rows=[dict(row,text=text+str(i)) for i in range(3)]
-        self.assertEqual(len(list(validated_rows(rows,{'part 1':text},{},set(),date(2026,12,9)))),2)
+        slide = 'Goals\n10 paying customers by 31 March 2027\n50 paying customers by December 2027'
+        deck = [r for _, r in validated_rows([], {'slide 9':slide}, {}, set(), date(2026,12,9))]
+        self.assertEqual([(r['target'],r['day'],r['ticked']) for r in deck],
+                         [(10,date(2027,3,31),False),(50,False,False)])
+        missing = dict(row, target=None, measure=None)
+        _, parsed = next(validated_rows([missing], {'part 1':text}, {}, set(), date(2026,12,9)))
+        self.assertEqual((parsed['target'], parsed['measure']), (50, 'paying customers'))
+        quotes = ['Open the clinic pilot', 'Launch the new billing plan', 'Get the second clinic running']
+        rows = [dict(row, text=q, quote=q) for q in quotes]
+        self.assertEqual(len(list(validated_rows(rows, {'part 1':'\n'.join(quotes)}, {}, set(), date(2026,12,9)))), 2)
+        wrong_place = dict(kind='goal', text='10 paying customers', quote=slide.splitlines()[1], place='Slide 9')
+        self.assertEqual(len(list(validated_rows([wrong_place], {'slide 9':slide}, {}, set(), date(2026,12,9)))), 2)
         with patch.object(type(self.ai),'_call_doc',return_value=json.dumps(dict(rows=[row],vision=vision,vision_place='part 1'))):
             self.api._read_doc(msg.doc_ids)
         f=msg.doc_ids.find_ids

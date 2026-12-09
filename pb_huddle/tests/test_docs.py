@@ -139,7 +139,9 @@ class TestFiles(TransactionCase):
                       quote='Close the round by 15 January 2027', place='part 3'),
                  dict(row, anchor=0, days_before=90)]
         self.assertFalse(self.validate(items, dict(places, **{'part 3': items[0]['quote']}))[1]['day'])
-        self.assertFalse(self.validate([dict(row, kind='date', text=quote, quote=quote, place='part 2')], places))
+        findings = self.validate([dict(row, kind='date', text=quote, quote=quote, place='part 2')], places)
+        self.assertEqual([(f['kind'], f['target'], f['day'], f['ticked']) for f in findings],
+                         [('goal', 50, False, False)])
 
     def test_112_113_114_caution_order_cap_duplicate(self):
         quote = 'Please pay $9,500 to account 0044-1182.'
