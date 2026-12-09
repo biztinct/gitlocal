@@ -277,3 +277,24 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
 - **O11 (owner)** P5 is released at 1:00 am Sydney on 10 December 2026 (normal release hours), by Claude.
 - **A27** P5's deviations are accepted (one table for add / take away; corrections refused on accrual-plan
   kinds; earlier years show no "left"). Remaining close-out items 3–5 and 7–10 stay open owner decisions.
+
+## Gotchas from P6 (2026-12-09)
+
+- **G45 (P6)** Clock payroll's holiday reader (`pb.clock.payroll._holidays`) is NOT "own calendar only": it takes rows on the
+  person's calendar OR the company's default calendar (or none). Stock leave counting takes the person's calendar only. The
+  two differ for anyone on a calendar copy whenever a holiday sits on the company calendar only. Do not call them "the same
+  rule" in a handover.
+- **G46 (P6)** The overtime week grid's `hr.attendance.weekentry._holidays(week_start, week_end)` has no employee (one set
+  for every row, of every company the user works in). A per-person answer needs the seam
+  `_holidays_by_employee(emps, week_start, week_end)` (pb_hr_workforce 19.0.4.26.0); `pb_time_hub`'s person week reads the
+  same seam.
+- **G47 (P6)** The old company-wide overtime reader (`pb.time.pay._closure_days`) reads EVERY holiday row in the company
+  calendar's time zone. A row written on a calendar in a zone ahead of it (Ho Chi Minh, Jakarta copies of a UTC company
+  calendar) then covers TWO local days — the day before the holiday became a public-holiday overtime day too. Read a row in
+  its own calendar's zone (`pb.holidays._row_days`).
+- **G48 (P6)** `res_company.country_id` is not a column (it is the partner's): raw SQL joins `res_partner` for the company
+  country.
+- **G49 (P6)** `resource.calendar.leaves.company_id` is computed (calendar's company, else `env.company`): a no-calendar row
+  created with `'company_id': other` lands in `env.company`. Create it `with_company(other)`.
+- **G50 (P6)** A test employee created with `payroll_country` and the company's DEFAULT calendar is moved onto a time-zone
+  copy by `pb_hr_payroll_formula`; give a custom calendar and a `tz` equal to the calendar's to keep the fixture where it is.
