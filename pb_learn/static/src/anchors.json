@@ -1758,6 +1758,12 @@
       "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
       "desc": "The leave approval queue."
     },
+    "wf-leave-balances": {
+      "screen": "wftimeoff",
+      "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
+      "desc": "Time Off › Balances tab button: one country's kinds of leave, a bar per person (taken, booked, waiting, left).",
+      "reserved": true
+    },
     "wf-leave-filters": {
       "screen": "wftimeoff",
       "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
