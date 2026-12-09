@@ -554,7 +554,9 @@ class PbTimeoffRequest(models.AbstractModel):
         expiry_note = ''
         if counted_kind:
             ledger = {'given': v(n['given'] or 0.0), 'taken': v(n['taken']), 'booked': v(n['booked']),
-                      'waiting': v(n['waiting']), 'left': v(n['left'] or 0.0)}
+                      'waiting': v(n['waiting']), 'left': v(n['left'] or 0.0),
+                      # TIMEOFF2 P5: days HR took away, so the steps add up
+                      'corrected': v(n.get('corrected') or 0.0)}
             left_after = _r(ledger['left'] - amount, 2)
             left_if_waiting_after = _r(left_after - ledger['waiting'], 2)
             short = _r(max(0.0, -left_after), 2)

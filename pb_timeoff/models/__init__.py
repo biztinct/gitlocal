@@ -50,3 +50,11 @@ from . import timeoff_calendar
 from . import holiday_country
 from . import holiday_catchup
 from . import timeoff_holidays
+
+# TIMEOFF2 P5: balance changes by HR (the one new table, and the stock
+# override that makes a correction count everywhere), the Leave records tab
+# and the Reports tab. AFTER `rize_policy` on purpose: the correction charges
+# on top of stock's answer as the exit settlement leaves it.
+from . import leave_correction
+from . import timeoff_records
+from . import timeoff_reports

@@ -105,7 +105,10 @@ class PbTimeoffTabs(models.AbstractModel):
         except (TypeError, ValueError):
             dept = 0
         q = str(s.get('q') or '').strip()[:80]
-        return {'country': country, 'department_id': dept, 'q': q}
+        # TIMEOFF2 P5 (ruling A10): only the people whose country of work is
+        # taken from their company (no policy country, no payroll country)
+        no_cow = bool(s.get('no_cow'))
+        return {'country': country, 'department_id': dept, 'q': q, 'no_cow': no_cow}
 
     @api.model
     def _scope_emp_domain(self, scope, prefix=''):
@@ -125,6 +128,19 @@ class PbTimeoffTabs(models.AbstractModel):
             dom.append((prefix + 'department_id', 'in', depts.ids or [0]))
         if s['q']:
             dom.append((prefix + 'name', 'ilike', s['q']))
+        if s['no_cow']:
+            dom += self._no_cow_domain(prefix)
+        return dom
+
+    @api.model
+    def _no_cow_domain(self, prefix=''):
+        """People whose country of work falls back to their company's
+        (ruling A10): no absence-policy country and no payroll country."""
+        Emp = self.env['hr.employee']
+        dom = ['|', (prefix + 'pb_leave_policy_id', '=', False),
+               (prefix + 'pb_leave_policy_id.country_id', '=', False)]
+        if 'payroll_country' in Emp._fields:
+            dom.append((prefix + 'payroll_country', '=', False))
         return dom
 
     @api.model
@@ -144,6 +160,12 @@ class PbTimeoffTabs(models.AbstractModel):
         Emp = su.env['hr.employee']
         base = su._emp_base_domain()
         countries = []
+        # TIMEOFF2 P5 (ruling A10): per country, how many people have no
+        # Country of Work of their own (their company's country is used)
+        fallback = {}
+        if 'payroll_country' in Emp._fields:
+            fallback = {(c.code if c else _NO_COUNTRY): n for c, n in Emp._read_group(
+                base + su._no_cow_domain(), ['pb_leave_country_id'], ['__count'])}
         for country, count in Emp._read_group(base, ['pb_leave_country_id'], ['__count']):
             code = country.code if country else _NO_COUNTRY
             dom = base + su._scope_emp_domain({'country': code})
@@ -152,6 +174,7 @@ class PbTimeoffTabs(models.AbstractModel):
                 'name': country.name if country else _('No country set'),
                 'people': count,
                 'kinds': len(su._country_kinds(code, dom)),
+                'from_company': fallback.get(code, 0),
             })
         countries.sort(key=lambda c: (c['code'] == _NO_COUNTRY, (c['name'] or '').lower()))
         departments = []
@@ -299,6 +322,10 @@ class PbTimeoffTabs(models.AbstractModel):
         left`` exactly. ``waiting`` = confirm + second approval (no effect on
         ``left``). Kinds that need no allocation: ``given``/``left`` are None
         and ``taken`` is this calendar year's approved days to today.
+
+        TIMEOFF2 P5: ``corrected`` = days taken away by HR that still count
+        (balance corrections); ``given − taken − booked − corrected == left``.
+        Without corrections it is 0 and every other number is unchanged.
         """
         today = today or fields.Date.context_today(self)
         emp_ids, type_ids = list(emp_ids or []), list(type_ids or [])
@@ -339,14 +366,16 @@ class PbTimeoffTabs(models.AbstractModel):
                 booked = _r(min(future.get(key, 0.0), old_taken))
                 taken = _r(old_taken - booked)
                 given, left = _r(b['allocated']), _r(b['balance'])
+                corrected = _r(b.get('corrected'))
                 left_w = _r(left - w)
             else:
                 given = left = left_w = None
+                corrected = 0.0
                 taken = _r(free_taken.get(key))
                 booked = _r(future.get(key))
             out[key] = {'given': given, 'taken': taken, 'booked': booked, 'waiting': w,
                         'left': left, 'left_if_waiting': left_w, 'expiring': False,
-                        'unit': units.get(type_id, 'day')}
+                        'unit': units.get(type_id, 'day'), 'corrected': corrected}
         if with_expiry and alloc_types:
             for key, exp in self._pb_expiring(emp_ids, alloc_types, today, horizon).items():
                 if key in out:
@@ -537,8 +566,8 @@ class PbTimeoffTabs(models.AbstractModel):
             n = dict(cell(eid, lt.id))
             k = per_day.get(eid, 8.0) if lt.request_unit == 'hour' else 1.0
             if k != 1.0:
-                for f in ('given', 'taken', 'booked', 'waiting', 'left', 'left_if_waiting'):
-                    if n[f] is not None:
+                for f in ('given', 'taken', 'booked', 'waiting', 'left', 'left_if_waiting', 'corrected'):
+                    if n.get(f) is not None:
                         n[f] = _r(n[f] * k, 2)
             exp = expiring.get((eid, lt.id))
             n['expiring'] = dict(exp, days=_r(exp['days'] * k, 2),
@@ -737,6 +766,8 @@ class PbTimeoffTabs(models.AbstractModel):
             'unit': 'hour' if lt.request_unit == 'hour' else 'day',
             'given': v(n['given']), 'taken': v(n['taken']), 'booked': v(n['booked']),
             'waiting': v(n['waiting']), 'left': v(n['left']),
+            # TIMEOFF2 P5: days HR took away (a balance correction)
+            'corrected': v(n.get('corrected') or 0.0),
             'expiring': False, 'next': '',
         }
         exp = n.get('expiring')
@@ -779,26 +810,151 @@ class PbTimeoffTabs(models.AbstractModel):
         return out
 
     # ---------------------------------------------------------------- record
-    def _alloc_used(self, emp, lt, allocs, today):
-        """Days core charged to each of ``allocs`` (hour kinds converted,
-        as ``_pb_expired_parts`` does)."""
-        if not allocs:
-            return {}
-        consumed = emp._get_consumed_leaves(lt, target_date=today)[0]
-        data = consumed.get(emp, {}).get(lt, {})
-        out = {}
-        for alloc in allocs:
-            taken = float((data.get(alloc) or {}).get('leaves_taken') or 0.0)
-            if lt.request_unit == 'hour' and taken:
-                hours = alloc.number_of_hours_display or 0.0
-                per_day = (hours / alloc.number_of_days) if alloc.number_of_days and hours else (
-                    emp._get_hours_per_day(alloc.date_from) or 8.0)
-                taken = taken / per_day if per_day else 0.0
-            out[alloc.id] = taken
-        return out
-
     def _who(self, record):
         return record.create_uid.name or ''
+
+    def _record_entries(self, emp_ids, lt, today):
+        """``{employee id: [(date, order, row)]}`` — the leave record of one
+        kind for MANY people, built only from rows that exist (ruling A4).
+        ONE implementation for the person panel's record and Leave records ›
+        Every entry (TIMEOFF2 P5): bulk reads, no per-person stock call.
+
+        A row: ``{what, days, effect, by}`` (+ ``correction_id`` / ``undone``
+        on a balance correction). ``effect`` False = shown in brackets (still
+        waiting, or a number that is history only)."""
+        out = defaultdict(list)
+        emp_ids = list(emp_ids or [])
+        if not emp_ids:
+            return out
+        counted = bool(lt.requires_allocation)
+        if counted:
+            Alloc = self.env['hr.leave.allocation']
+            fnames = ['employee_id', 'number_of_days', 'date_from', 'date_to', 'name',
+                      'allocation_type', 'create_uid', 'create_date']
+            for opt in ('pb_policy_posting_id', 'pb_updates_leave_line_id', 'pb_ls_year'):
+                if opt in Alloc._fields:
+                    fnames.append(opt)
+            allocs = Alloc.search_fetch(
+                [('employee_id', 'in', emp_ids), ('holiday_status_id', '=', lt.id),
+                 ('state', '=', 'validate')], fnames, order='date_from, id')
+            ran_out = self._pb_expired_allocs(emp_ids, [lt.id], today=today) if allocs else {}
+            corrections = self.env['pb.leave.correction']
+            if 'pb.leave.correction' in self.env:
+                corrections = corrections.search_fetch(
+                    [('employee_id', 'in', emp_ids), ('leave_type_id', '=', lt.id)],
+                    ['employee_id', 'kind', 'days', 'reason', 'date', 'allocation_id', 'undo_of_id',
+                     'create_uid'], order='date, id')
+            adds = {c.allocation_id.id: c for c in corrections if c.kind == 'add' and c.allocation_id}
+            earned = defaultdict(list)
+            if 'pb_ls_year' in fnames and 'pb.leave.earning' in self.env:
+                with_year = [a.id for a in allocs if a.pb_ls_year]
+                if with_year:
+                    for row in self.env['pb.leave.earning'].search_fetch(
+                            [('allocation_id', 'in', with_year)], ['allocation_id', 'period_start', 'days'],
+                            order='period_start, id'):
+                        earned[row.allocation_id.id].append(row)
+            # plain allocations (the most) are read as plain values — a
+            # record attribute per field per row costs seconds at 4,500
+            # people; the few with a policy posting, an opening balance, a
+            # monthly build-up or an HR change go through `_alloc_rows`
+            special = set(adds)
+            special |= set(earned)
+            for opt in ('pb_policy_posting_id', 'pb_updates_leave_line_id'):
+                if opt in fnames:
+                    special |= {a.id for a in allocs if a[opt]}
+            plain = [i for i in allocs.ids if i not in special]
+            vals = {}
+            users = {}
+            if plain:
+                self.env.cr.execute("""
+                    SELECT a.id, a.employee_id, a.number_of_days, a.date_from, a.create_date, a.name,
+                           a.allocation_type, p.name
+                      FROM hr_leave_allocation a
+                 LEFT JOIN res_users u ON u.id = a.create_uid
+                 LEFT JOIN res_partner p ON p.id = u.partner_id
+                     WHERE a.id = ANY(%s)""", [plain])
+                vals = {r[0]: r for r in self.env.cr.fetchall()}
+            t_given, t_given_name = _('Days given'), _('Days given · %s')
+            t_accrual, by_accrual = _('Built up so far (accrual plan)'), _('Accrual plan')
+            t_lost = _('Days not used in time')
+            for a in allocs:
+                v = vals.get(a.id)
+                if v is None:
+                    eid = a.employee_id.id
+                    out[eid].extend(self._alloc_rows(a, earned.get(a.id), adds.get(a.id)))
+                    date_to = a.date_to
+                else:
+                    _i, eid, days, dfrom, cdate, name, atype, who = v
+                    start = dfrom or (cdate.date() if cdate else date.today())
+                    if atype == 'accrual':
+                        out[eid].append((start, 1, {'what': t_accrual, 'days': days or 0.0, 'effect': True,
+                                                    'by': by_accrual}))
+                    else:
+                        name = (name or '').strip()
+                        out[eid].append((start, 1, {'what': (t_given_name % name) if name else t_given,
+                                                    'days': days or 0.0, 'effect': True, 'by': who or ''}))
+                    info = ran_out.get(a.id)
+                    date_to = info['date_to'] if info else None
+                info = ran_out.get(a.id)
+                if info:
+                    lost = info['days'] - info['used'] - info['corrected']
+                    if lost > 0.00001:
+                        out[eid].append((date_to + timedelta(days=1), 0, {
+                            'what': t_lost, 'days': -lost, 'effect': True,
+                            'by': _('Ran out on %s', self._fmt(date_to, True))}))
+            undone = {c.undo_of_id.id for c in corrections if c.undo_of_id}
+            for c in corrections:
+                if c.kind != 'remove':
+                    continue
+                out[c.employee_id.id].append((c.date, 2, {
+                    'what': _('Balance correction: %s', c.reason or ''), 'days': -(c.days or 0.0),
+                    'effect': True, 'by': c.create_uid.name or '', 'correction_id': c.id,
+                    'undone': c.id in undone}))
+        # the requests: ONE SQL read built from the ORM's own query (record
+        # rules apply when the env is not sudo; gotcha G22), each pair of
+        # dates formatted once, each sentence translated once
+        Leave = self.env['hr.leave']
+        Leave.flush_model(['employee_id', 'holiday_status_id', 'state', 'request_date_from',
+                           'request_date_to', 'date_from', 'date_to', 'number_of_days',
+                           'first_approver_id', 'second_approver_id'])
+        query = Leave._search([('employee_id', 'in', emp_ids), ('holiday_status_id', '=', lt.id),
+                               ('state', 'in', ('confirm', 'validate1', 'validate'))],
+                              order='request_date_from, id')
+        self.env.cr.execute(query.select(
+            '"hr_leave"."employee_id"', '"hr_leave"."state"', '"hr_leave"."request_date_from"',
+            '"hr_leave"."request_date_to"', '"hr_leave"."date_from"', '"hr_leave"."date_to"',
+            '"hr_leave"."number_of_days"', '"hr_leave"."first_approver_id"',
+            '"hr_leave"."second_approver_id"'))
+        raw = self.env.cr.fetchall()
+        approvers = {i for r in raw for i in (r[7], r[8]) if i}
+        names = {}
+        if approvers:
+            self.env['hr.employee'].flush_model(['name'])
+            self.env.cr.execute("SELECT id, name FROM hr_employee WHERE id = ANY(%s)", [list(approvers)])
+            names = dict(self.env.cr.fetchall())
+        year_start = date(today.year, 1, 1)
+        t_taken, t_booked, t_wait = _('Leave taken · %s'), _('Booked · %s'), _('Waiting for approval · %s')
+        ranges = {}
+        for eid, state, rdf, rdt, dfrom, dto, days, first, second in raw:
+            df = rdf or (dfrom.date() if dfrom else None)
+            if not df:
+                continue
+            dt = rdt or (dto.date() if dto else df)
+            rng = ranges.get((df, dt))
+            if rng is None:
+                rng = ranges[(df, dt)] = self._range(df, dt)
+            if state == 'validate':
+                if not counted and df < year_start:
+                    continue
+                what = (t_taken if df <= today else t_booked) % rng
+                out[eid].append((df, 2, {'what': what, 'days': -(days or 0.0), 'effect': True,
+                                         'by': names.get(second or first) or ''}))
+            else:
+                out[eid].append((df, 3, {'what': t_wait % rng, 'days': days or 0.0, 'effect': False,
+                                         'by': ''}))
+        for rows in out.values():
+            rows.sort(key=lambda x: (x[0], x[1]))
+        return out
 
     def _person_record(self, emp, lt, n, today):
         """The leave record of one kind, oldest first (ruling A4): built only
@@ -806,44 +962,7 @@ class PbTimeoffTabs(models.AbstractModel):
         when the rows cannot get there, ONE closing line says so rather than
         showing a wrong balance."""
         counted = bool(lt.requires_allocation)
-        entries = []   # (date, order, row)
-        Alloc = self.env['hr.leave.allocation']
-        if counted:
-            allocs = Alloc.search([('employee_id', '=', emp.id), ('holiday_status_id', '=', lt.id),
-                                   ('state', '=', 'validate')], order='date_from, id')
-            expired = allocs.filtered(lambda a: a.date_to and a.date_to < today)
-            used = self._alloc_used(emp, lt, expired, today)
-            has_earning = 'pb.leave.earning' in self.env
-            for a in allocs:
-                for row in self._alloc_rows(emp, a, has_earning):
-                    entries.append(row)
-                if a in expired:
-                    lost = (a.number_of_days or 0.0) - used.get(a.id, 0.0)
-                    if lost > 0.00001:
-                        entries.append((a.date_to + timedelta(days=1), 0, {
-                            'what': _('Days not used in time'), 'days': -lost, 'effect': True,
-                            'by': _('Ran out on %s', self._fmt(a.date_to, True))}))
-        leaves = self.env['hr.leave'].search(
-            [('employee_id', '=', emp.id), ('holiday_status_id', '=', lt.id),
-             ('state', 'in', ('confirm', 'validate1', 'validate'))],
-            order='request_date_from, id')
-        for lv in leaves:
-            df, dt = self._leave_dates(lv)
-            if not df:
-                continue
-            rng = self._range(df, dt)
-            if lv.state == 'validate':
-                by = (lv.second_approver_id or lv.first_approver_id).name or ''
-                what = (_('Leave taken · %s', rng) if df <= today else _('Booked · %s', rng))
-                if not counted and df < date(today.year, 1, 1):
-                    continue
-                entries.append((df, 2, {'what': what, 'days': -(lv.number_of_days or 0.0),
-                                        'effect': True, 'by': by}))
-            else:
-                entries.append((df, 3, {'what': _('Waiting for approval · %s', rng),
-                                        'days': lv.number_of_days or 0.0, 'effect': False,
-                                        'by': ''}))
-        entries.sort(key=lambda x: (x[0], x[1]))
+        entries = self._record_entries([emp.id], lt, today).get(emp.id, [])
         rows = []
         run = 0.0
         for d, _o, row in entries:
@@ -868,10 +987,19 @@ class PbTimeoffTabs(models.AbstractModel):
                     row['run'] = _r(row['run'] * k, 2)
         return {'rows': rows, 'earlier': earlier, 'counted': counted}
 
-    def _alloc_rows(self, emp, a, has_earning):
-        """One allocation → its dated lines (date, order, row)."""
+    def _alloc_rows(self, a, earned=None, added=None):
+        """One allocation → its dated lines (date, order, row). ``earned`` =
+        its monthly build-up rows (pb_leave_setup); ``added`` = the
+        "Change a balance" row that made it (TIMEOFF2 P5)."""
         days = a.number_of_days or 0.0
         start = a.date_from or (a.create_date.date() if a.create_date else date.today())
+        if added:
+            if added.undo_of_id:
+                what = _('Balance correction undone: %s', added.reason or '')
+            else:
+                what = _('Changed by HR: %s', added.reason or '')
+            return [(added.date or start, 1, {'what': what, 'days': days, 'effect': True,
+                                              'by': added.create_uid.name or self._who(a)})]
         posting = a.pb_policy_posting_id if 'pb_policy_posting_id' in a._fields else False
         if posting:
             if posting.kind == 'annual':
@@ -895,22 +1023,19 @@ class PbTimeoffTabs(models.AbstractModel):
                 rows.append((when, 1, {'what': _('Taken before %s (opening balance)', self._fmt(when, True)),
                                        'days': line.taken, 'effect': False, 'by': ''}))
             return rows
-        if has_earning and 'pb_ls_year' in a._fields and a.pb_ls_year:
-            earned = self.env['pb.leave.earning'].search(
-                [('allocation_id', '=', a.id)], order='period_start, id')
-            if earned:
-                rows = []
-                total = 0.0
-                for row in earned:
-                    total += row.days or 0.0
-                    rows.append((row.period_start, 1, {
-                        'what': _('Earned for %s', format_date(self.env, row.period_start, date_format='MMMM y')),
-                        'days': row.days or 0.0, 'effect': True, 'by': _('Built up each month')}))
-                rest = days - total
-                if abs(rest) >= 0.005:
-                    rows.append((start, 1, {'what': _('Other change to the earned days'),
-                                            'days': rest, 'effect': True, 'by': self._who(a)}))
-                return rows
+        if earned:
+            rows = []
+            total = 0.0
+            for row in earned:
+                total += row.days or 0.0
+                rows.append((row.period_start, 1, {
+                    'what': _('Earned for %s', format_date(self.env, row.period_start, date_format='MMMM y')),
+                    'days': row.days or 0.0, 'effect': True, 'by': _('Built up each month')}))
+            rest = days - total
+            if abs(rest) >= 0.005:
+                rows.append((start, 1, {'what': _('Other change to the earned days'),
+                                        'days': rest, 'effect': True, 'by': self._who(a)}))
+            return rows
         if a.allocation_type == 'accrual':
             return [(start, 1, {'what': _('Built up so far (accrual plan)'), 'days': days,
                                 'effect': True, 'by': _('Accrual plan')})]

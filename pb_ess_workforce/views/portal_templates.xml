@@ -566,6 +566,7 @@
                         <div><dt>Days given</dt><dd data-pbew-v="given"/></div>
                         <div><dt>Already taken</dt><dd data-pbew-v="taken" data-pbew-minus=""/></div>
                         <div><dt>Booked, not yet taken</dt><dd data-pbew-v="booked" data-pbew-minus=""/></div>
+                        <div class="d-none" data-pbew-ifcorr=""><dt>Taken away by HR</dt><dd data-pbew-v="corrected" data-pbew-minus=""/></div>
                         <div class="is-av"><dt>Available now</dt><dd data-pbew-v="left"/></div>
                         <div><dt>This request</dt><dd class="is-neg" data-pbew-v="amount" data-pbew-minus=""/></div>
                         <div class="is-tot"><dt>Left after this request</dt><dd data-pbew-v="left_after"/></div>

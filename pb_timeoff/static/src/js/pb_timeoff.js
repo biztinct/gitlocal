@@ -19,6 +19,7 @@ import { setPlaceSub } from "@pb_hub/js/hub_place";
 import { PbtoBalances, PbtoPersonPanel, PbtoScopeLine } from "@pb_timeoff/js/timeoff_tabs";
 import { PbtoCalendar } from "@pb_timeoff/js/timeoff_calendar";
 import { PbtoHolidays, PbtoNextHolidays } from "@pb_timeoff/js/timeoff_holidays";
+import { PbtoRecords, PbtoReports } from "@pb_timeoff/js/timeoff_records";
 
 const MODEL = "pb.timeoff";
 // FILTER wave 7: the approval queue sits on the shared filter panel and
@@ -29,8 +30,9 @@ const WAITING = ["confirm", "validate1"];
 // later phase adds its own (never a dead tab, ruling A1).
 // TIMEOFF2 P3: + "Leave calendar" (Month, By person, By department).
 // TIMEOFF2 P4: + "Holiday calendar" (Year view, Compare countries).
-const TABS = ["overview", "balances", "calendar", "holidays"];
-const EMPTY_SCOPE = { country: "", department_id: 0, q: "" };
+// TIMEOFF2 P5: + "Leave records", "Reports" — all six tabs of the mock-up.
+const TABS = ["overview", "balances", "calendar", "holidays", "records", "reports"];
+const EMPTY_SCOPE = { country: "", department_id: 0, q: "", no_cow: false };
 const { DateTime } = luxon;
 // TIMEOFF2 P2: the "Apply for" panel re-counts as the dates move
 const PREVIEW_MS = 250;
@@ -70,13 +72,15 @@ function cleanScope(raw) {
         country: typeof v.country === "string" ? v.country : "",
         department_id: Number(v.department_id) || 0,
         q: typeof v.q === "string" ? v.q : "",
+        // TIMEOFF2 P5 (ruling A10): only the people with no Country of Work
+        no_cow: Boolean(v.no_cow),
     };
 }
 
 export class PbTimeoff extends Component {
     static template = "pb_timeoff.PbTimeoff";
     static components = { PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel, PbtoCalendar,
-                          PbtoHolidays, PbtoNextHolidays };
+                          PbtoHolidays, PbtoNextHolidays, PbtoRecords, PbtoReports };
     static props = {
         action: { type: Object, optional: true },
         // W17 (P3a): Mission Control owns the page identity, so `embedded`
@@ -130,7 +134,10 @@ export class PbTimeoff extends Component {
             scope: cleanScope(recall("pbto:scope", EMPTY_SCOPE)),
             scopeInfo: { countries: [], departments: [] },
             personId: 0,
+            personType: false,
             refreshKey: 0,
+            // TIMEOFF2 P5: Overview's fourth quiet number (read after the rest)
+            expiring: null,
         });
         // the department and the search are this visit's; the country is kept
         this.state.scope = { ...EMPTY_SCOPE, country: this.state.scope.country };
@@ -174,8 +181,8 @@ export class PbTimeoff extends Component {
 
     // ------------------------------------------------------------- the shared line
     _kitCtx(scope) {
-        const s = cleanScope(scope);
-        return s.country || s.department_id || s.q ? { scope: s } : null;
+        const sc = cleanScope(scope);
+        return sc.country || sc.department_id || sc.q || sc.no_cow ? { scope: sc } : null;
     }
     /** The countries, departments and flags the line offers. A remembered
      *  country that no longer has people is dropped. */
@@ -225,12 +232,17 @@ export class PbTimeoff extends Component {
             { key: "balances", label: _t("Balances"), icon: "scale" },
             { key: "calendar", label: _t("Leave calendar"), icon: "grid" },
             { key: "holidays", label: _t("Holiday calendar"), icon: "sun" },
+            { key: "records", label: _t("Leave records"), icon: "book" },
+            { key: "reports", label: _t("Reports"), icon: "chart" },
         ];
     }
     /** TIMEOFF2 P4: a holiday was added or taken off — the views that draw
      *  holidays (the Leave calendar's "H", Next holidays) read again. */
     onHolidaysChanged() { this.state.refreshKey += 1; }
     openHolidayTab() { this.setTab("holidays"); }
+    /** TIMEOFF2 P5: a balance was changed — every view that shows one reads
+     *  again (Balances, the person panel, Leave records, Reports). */
+    onBalanceChanged() { this.state.refreshKey += 1; }
     setTab(key) {
         if (!TABS.includes(key) || key === this.state.tab) { return; }
         this.state.tab = key;
@@ -258,8 +270,10 @@ export class PbTimeoff extends Component {
     }
 
     // ------------------------------------------------------------- person panel
-    openPerson(employee, el) {
+    openPerson(employee, el, typeId) {
         this._opener = el || document.activeElement;
+        // TIMEOFF2 P5: Leave records / Reports open the panel on their kind
+        this.state.personType = Number(typeId) || false;
         this.state.personId = Number(employee.id) || 0;
     }
     closePerson() {
@@ -294,11 +308,24 @@ export class PbTimeoff extends Component {
             this.state.data = await this.orm.call(
                 MODEL, "get_overview", [], { month: this.state.month, scope: this._scopeArg, with_heatmap: false });
             this.state.loaded = true;
+            this.loadExpiring();
         } catch (e) {
             this.notif.add(this._err(e), { type: "danger" });
             this.state.loaded = true;
         } finally {
             this.state.busy = false;
+        }
+    }
+
+    /** TIMEOFF2 P5: "Days that will expire by <cut-off>" — the same figure
+     *  as Reports, read after the board so Overview never waits for it. */
+    async loadExpiring() {
+        const seq = (this._expSeq = (this._expSeq || 0) + 1);
+        try {
+            const res = await this.orm.call(MODEL, "get_expiring_total", [], { scope: this._scopeArg });
+            if (seq === this._expSeq) { this.state.expiring = res; }
+        } catch {
+            if (seq === this._expSeq) { this.state.expiring = null; }
         }
     }
 
@@ -322,12 +349,20 @@ export class PbTimeoff extends Component {
             { key: "pending", n: k.pending || 0, label: _t("Waiting for approval"), tone: k.pending ? "amber" : "",
               run: this.kit.loaded && !this.kit.failed ? () => this.kit.toggleFilters({ status: [...WAITING] }) : null },
             { key: "week", n: peak, label: _t("Most out on one day this week"), tone: "", run: null },
+            ...this._expiringGlance,
         ];
+    }
+    get _expiringGlance() {
+        const ex = this.state.expiring;
+        if (!ex) { return []; }
+        const n = Number(ex.days || 0);
+        return [{ key: "expire", n: Math.round(n * 10) / 10, label: _t("Days that will expire by %s", ex.cutoff_label),
+                  tone: n > 0 ? "amber" : "", run: () => this.setTab("reports") }];
     }
     /** The shared line as the server reads it (null = everybody). */
     get _scopeArg() {
-        const s = this.state.scope;
-        return s.country || s.department_id || s.q ? { ...s } : null;
+        const sc = this.state.scope;
+        return sc.country || sc.department_id || sc.q || sc.no_cow ? { ...sc } : null;
     }
     get glanceOn() {
         return this.kit.loaded && this.kit.isExactly({ status: [...WAITING] }) ? "pending" : "";
@@ -622,6 +657,8 @@ export class PbTimeoff extends Component {
         else if (cmd.name === "tab_balances") { this.setTab("balances"); }
         else if (cmd.name === "tab_calendar") { this.setTab("calendar"); }
         else if (cmd.name === "tab_holidays") { this.setTab("holidays"); }
+        else if (cmd.name === "tab_records") { this.setTab("records"); }
+        else if (cmd.name === "tab_reports") { this.setTab("reports"); }
     }
 
     openApply() {

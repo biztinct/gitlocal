@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TIMEOFF2 P5: Leave records, Change a balance, Reports.
+     Layout and wording follow docs/design/time-off-poc.html (records,
+     adjustOpen, reports, atRisk). -->
+<templates xml:space="preserve">
+
+  <!-- ===================================================== Leave records -->
+  <t t-name="pb_timeoff.Records">
+    <div class="pbto-rec">
+
+      <section t-if="needsCountry" class="pbto-panel chooser">
+        <div class="hintline"><span class="i" t-out="ic('info', 16)"/>
+          <span>Choose a country of work first. A leave record is kept per kind of leave, and those differ by country.</span></div>
+        <div class="pick">
+          <button t-foreach="countries" t-as="c" t-key="c.code" type="button" t-on-click="() => props.onCountry(c.code)">
+            <span class="code" t-esc="c.code === 'NONE' ? '–' : c.code"/>
+            <b t-esc="c.name"/>
+            <small t-esc="chooserLine(c)"/>
+          </button>
+        </div>
+      </section>
+
+      <section t-else="" class="pbto-panel bal recs" aria-live="polite">
+        <div class="panel-h">
+          <div class="ttl"><span t-out="ic('book', 18)"/> <t t-esc="title"/></div>
+          <span class="sp"/>
+          <select t-if="kinds.length" class="inp" aria-label="Kind of leave" t-on-change="onKind">
+            <option t-foreach="kinds" t-as="k" t-key="k.id" t-att-value="k.id"
+                    t-att-selected="k.id === state.typeId" t-esc="k.name"/>
+          </select>
+          <div class="seg" role="group" aria-label="What to show">
+            <button type="button" t-attf-class="{{ isSummary ? 'on' : '' }}" t-att-aria-pressed="isSummary ? 'true' : 'false'"
+                    t-on-click="() => this.setView('summary')">Year summary</button>
+            <button type="button" t-attf-class="{{ !isSummary ? 'on' : '' }}" t-att-aria-pressed="!isSummary ? 'true' : 'false'"
+                    t-on-click="() => this.setView('entries')">Every entry</button>
+          </div>
+          <div class="yr" role="group" aria-label="Leave year">
+            <button type="button" class="icb" t-att-disabled="!canPrevYear or state.loading" aria-label="Previous year"
+                    title="Previous year" t-on-click="() => this.shiftYear(-1)"><span t-out="ic('chevronL', 14)"/></button>
+            <b class="num" t-esc="d.year_label"/>
+            <button type="button" class="icb" t-att-disabled="!canNextYear or state.loading" aria-label="Next year"
+                    title="Next year" t-on-click="() => this.shiftYear(1)"><span t-out="ic('chevronR', 14)"/></button>
+          </div>
+          <button t-if="canChange" type="button" class="pbto-btn ghost tiny" t-att-disabled="!kinds.length"
+                  t-on-click="openChange"><span t-out="ic('plus', 14)"/><span>Change a balance</span></button>
+          <button type="button" class="pbto-btn ghost tiny" t-att-disabled="state.downloading or !d.total" t-on-click="download">
+            <span t-out="ic('download', 14)"/><span t-if="state.downloading">Preparing…</span><span t-else="">Download</span>
+          </button>
+        </div>
+        <div t-if="d.kind" class="rec-sub">
+          <span class="tchip"><i class="dot" t-attf-style="background: {{ kind.color }}"/><t t-esc="kind.name"/></span>
+          <span>·</span><span t-esc="(d.country or {}).name"/><span>·</span><span t-esc="subLine"/>
+        </div>
+
+        <div t-if="state.loading and !state.data" class="bal-skel" aria-busy="true" aria-label="Loading leave records">
+          <span/><span/><span/><span/><span/>
+        </div>
+        <div t-elif="state.error" class="pbto-empty">
+          <span class="i bad" t-out="ic('alert', 30)"/>
+          <div class="t">The leave records could not be loaded</div>
+          <div class="s" t-esc="state.error"/>
+          <button type="button" class="pbto-btn ghost" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/> Try again</button>
+        </div>
+        <div t-elif="!kinds.length" class="pbto-empty">
+          <span class="i" t-out="ic('umbrella', 30)"/>
+          <div class="t" t-esc="emptyKinds"/>
+          <div class="s">Kinds of leave that apply to everyone, or to this country, show here once they exist.</div>
+        </div>
+        <div t-elif="!rows.length" class="pbto-empty">
+          <span class="i" t-out="ic('search', 30)"/>
+          <t t-if="dataSummary or !d.people">
+            <div class="t">Nobody matches</div>
+            <div class="s">Change the filters above to see more people.</div>
+            <button t-if="hasFilters" type="button" class="pbto-btn ghost" t-on-click="clearFilters">Clear the filters</button>
+          </t>
+          <t t-else="">
+            <div class="t">No entries in this year</div>
+            <div class="s">Nothing was given, taken or changed for these people in this year.</div>
+          </t>
+        </div>
+
+        <!-- Year summary -->
+        <t t-elif="dataSummary">
+          <div t-attf-class="bal-scroll {{ state.loading ? 'is-busy' : '' }}" tabindex="0" aria-label="Year summary">
+            <table class="bal-grid rec-grid">
+              <thead>
+                <tr>
+                  <th class="emp" scope="col">Employee</th>
+                  <th scope="col" class="r">Carried in</th><th scope="col" class="r">Given</th>
+                  <th scope="col" class="r">Changed by HR</th><th scope="col" class="r">Expired</th>
+                  <th scope="col" class="r">Taken</th><th scope="col" class="r">Booked</th>
+                  <th scope="col" class="r">Waiting</th><th scope="col" class="r">Left</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="rows" t-as="row" t-key="row.employee.id" class="click" tabindex="0"
+                    t-att-aria-label="row.employee.name"
+                    t-on-click="(ev) => this.openRow(row, ev)" t-on-keydown="(ev) => this.onRowKey(row, ev)">
+                  <th class="emp" scope="row">
+                    <span class="who">
+                      <img class="av" t-att-src="row.employee.avatar_url" alt="" loading="lazy"/>
+                      <span><b t-esc="row.employee.name"/><small t-esc="row.employee.department"/></span>
+                    </span>
+                  </th>
+                  <td class="r num" t-esc="num(row.n.carried)"/>
+                  <td class="r num" t-esc="num(row.n.given)"/>
+                  <td t-attf-class="r num {{ row.n.changed &lt; 0 ? 'neg' : (row.n.changed &gt; 0 ? 'pos' : '') }}" t-esc="changed(row.n.changed)"/>
+                  <td t-attf-class="r num {{ row.n.expired &gt; 0.004 ? 'neg' : '' }}" t-esc="expired(row.n.expired)"/>
+                  <td class="r num" t-esc="num(row.n.taken)"/>
+                  <td class="r num" t-esc="num(row.n.booked)"/>
+                  <td class="r num" t-esc="num(row.n.waiting)"/>
+                  <td class="r num"><b t-esc="num(row.n.left)"/></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th class="emp" scope="row" t-esc="totalLabel"/>
+                  <td class="r num" t-esc="tot('carried')"/><td class="r num" t-esc="tot('given')"/>
+                  <td class="r num" t-esc="changed(d.totals.changed)"/>
+                  <td class="r num" t-esc="expired(d.totals.expired)"/>
+                  <td class="r num" t-esc="tot('taken')"/><td class="r num" t-esc="tot('booked')"/>
+                  <td class="r num" t-esc="tot('waiting')"/><td class="r num" t-esc="tot('left')"/>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </t>
+
+        <!-- Every entry -->
+        <t t-else="">
+          <div t-attf-class="bal-scroll {{ state.loading ? 'is-busy' : '' }}" tabindex="0" aria-label="Every entry">
+            <table class="bal-grid rec-grid entries">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th><th class="emp" scope="col">Employee</th><th scope="col">What happened</th>
+                  <th scope="col" class="r">Days</th><th scope="col" class="r">Balance after</th><th scope="col">By</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="rows" t-as="r" t-key="r_index" t-attf-class="{{ r.effect ? '' : 'noeff' }}">
+                  <td class="num" t-esc="r.date_label"/>
+                  <th class="emp" scope="row">
+                    <button type="button" class="who lnk" t-on-click="(ev) => this.openRow(r, ev)">
+                      <img class="av" t-att-src="r.employee.avatar_url" alt="" loading="lazy"/>
+                      <span><b t-esc="r.employee.name"/></span>
+                    </button>
+                  </th>
+                  <td class="what" t-esc="r.what"/>
+                  <td t-attf-class="r num {{ entryTone(r) }}" t-esc="entryDays(r)"/>
+                  <td class="r num"><b t-esc="counted ? fmtN(r.run, unit) : '–'"/></td>
+                  <td class="sub" t-esc="r.by"/>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </t>
+
+        <div t-if="rows.length" class="bal-foot">
+          <span t-esc="footLabel"/>
+          <span class="sp"/>
+          <span t-if="dataSummary" class="hint">Press a row to open the person's leave cards and leave record.</span>
+          <button type="button" class="pbto-btn ghost tiny" t-att-disabled="!canPrev or state.loading" t-on-click="() => this.page(-1)"
+                  aria-label="Previous page"><span t-out="ic('chevronL', 14)"/> Prev</button>
+          <button type="button" class="pbto-btn ghost tiny" t-att-disabled="!canNext or state.loading" t-on-click="() => this.page(1)"
+                  aria-label="Next page">Next <span t-out="ic('chevronR', 14)"/></button>
+        </div>
+      </section>
+
+      <PbtoChange t-if="state.changeOpen" scope="props.scope" kinds="kinds" typeId="state.typeId"
+                  onClose.bind="closeChange" onDone.bind="onChangeDone"/>
+    </div>
+  </t>
+
+  <!-- ===================================================== Change a balance -->
+  <t t-name="pb_timeoff.Change">
+    <div class="pbto-pscrim" t-on-click="() => props.onClose()"/>
+    <aside class="pbto-person pbto-change" role="dialog" aria-modal="true" aria-labelledby="pbto-change-h">
+      <div class="dh">
+        <h2 id="pbto-change-h">Change a balance</h2>
+        <span class="sp"/>
+        <button type="button" class="icb" aria-label="Close" title="Close" t-on-click="() => props.onClose()">
+          <span t-out="ic('x', 16)"/>
+        </button>
+      </div>
+      <div class="db">
+        <section class="pbto-panel">
+          <div class="pad">
+            <label class="f"><span>Employee</span>
+              <div class="pick-emp">
+                <input class="inp" type="search" t-ref="first" t-att-placeholder="searchHint" autocomplete="off"
+                       aria-label="Employee" t-att-value="state.q" t-on-input="onQ" t-on-keydown="onQKey"/>
+                <div t-if="state.results.length and !state.emp" class="res" role="listbox" aria-label="People">
+                  <button t-foreach="state.results" t-as="p" t-key="p.id" type="button" role="option"
+                          t-att-aria-selected="p_index === state.active ? 'true' : 'false'"
+                          t-attf-class="{{ p_index === state.active ? 'on' : '' }}" t-on-click="() => this.pick(p)">
+                    <img class="av" t-att-src="p.avatar_url" alt=""/>
+                    <span><b t-esc="p.name"/><small t-esc="p.department"/></span>
+                  </button>
+                </div>
+              </div>
+            </label>
+            <label class="f"><span>Kind of leave</span>
+              <select class="inp" t-on-change="onKind">
+                <option t-foreach="counted" t-as="k" t-key="k.id" t-att-value="k.id"
+                        t-att-selected="k.id === state.typeId" t-esc="k.name"/>
+              </select>
+            </label>
+            <div class="seg wide" role="group" aria-label="Add or take away">
+              <button type="button" t-attf-class="{{ state.dir === 'add' ? 'on' : '' }}"
+                      t-att-aria-pressed="state.dir === 'add' ? 'true' : 'false'" t-on-click="() => this.setDir('add')">
+                <span t-out="ic('plus', 14)"/> Add days</button>
+              <button type="button" t-attf-class="{{ state.dir === 'remove' ? 'on' : '' }}"
+                      t-att-aria-pressed="state.dir === 'remove' ? 'true' : 'false'" t-on-click="() => this.setDir('remove')">
+                <span t-out="ic('minus', 14)"/> Take days away</button>
+            </div>
+            <div class="frow">
+              <label class="f"><span t-esc="amountLabel"/>
+                <input class="inp" type="number" step="0.5" min="0.5" inputmode="decimal" t-att-value="state.amount"
+                       t-on-input="(ev) => { this.state.amount = ev.target.value; }"/>
+              </label>
+              <label class="f grow"><span>Reason</span>
+                <input class="inp" type="text" maxlength="200" t-att-placeholder="reasonHint" t-att-value="state.reason"
+                       t-on-input="(ev) => { this.state.reason = ev.target.value; }"/>
+              </label>
+            </div>
+            <div t-if="state.loadingForm" class="pv-line muted" aria-busy="true">Reading the balance…</div>
+            <t t-elif="state.form">
+              <div t-if="refusal" class="warnline" role="alert"><span t-out="ic('alert', 15)"/><span t-esc="refusal"/></div>
+              <t t-else="">
+                <div class="pv-line"><span t-esc="previewLine"/></div>
+                <div t-if="overMax" class="warnline" role="alert"><span t-out="ic('alert', 15)"/><span t-esc="maxLine"/></div>
+              </t>
+            </t>
+            <div t-elif="!state.emp" class="pv-line muted">Choose a person to see their balance.</div>
+            <div t-if="state.error" class="warnline" role="alert"><span t-out="ic('alert', 15)"/><span t-esc="state.error"/></div>
+            <div class="hintline"><span class="i" t-out="ic('info', 16)"/>
+              <span>The change is written to the person's leave record with your name, the date and the reason.</span></div>
+          </div>
+        </section>
+        <section t-if="state.form and (f.undoable or []).length" class="pbto-panel">
+          <div class="panel-h"><div class="ttl"><span t-out="ic('undo', 16)"/> Corrections that can be undone</div></div>
+          <div t-foreach="f.undoable" t-as="u" t-key="u.id" class="sent">
+            <div class="mid"><t t-esc="undoLine(u)"/><small t-esc="u.by"/></div>
+            <button type="button" class="pbto-btn ghost tiny" t-att-disabled="state.saving" t-on-click="() => this.undo(u)">Undo</button>
+          </div>
+        </section>
+      </div>
+      <div class="df">
+        <button type="button" class="pbto-btn ghost" t-on-click="() => props.onClose()">Cancel</button>
+        <button type="button" class="pbto-btn primary" t-att-disabled="!canSave" t-on-click="save">
+          <t t-if="state.saving">Saving…</t><t t-else="">Save the change</t>
+        </button>
+      </div>
+    </aside>
+  </t>
+
+  <!-- ===================================================== Reports -->
+  <t t-name="pb_timeoff.Reports">
+    <div class="pbto-rep" aria-live="polite">
+      <div class="rep-head">
+        <div class="ttl"><span t-out="ic('chart', 18)"/> <t t-esc="title"/></div>
+        <span class="sp"/>
+        <div class="yr" role="group" aria-label="Leave year">
+          <button type="button" class="icb" t-att-disabled="!canPrevYear or state.loading" aria-label="Previous year"
+                  title="Previous year" t-on-click="() => this.shiftYear(-1)"><span t-out="ic('chevronL', 14)"/></button>
+          <b class="num" t-esc="d.year_label"/>
+          <button type="button" class="icb" t-att-disabled="!canNextYear or state.loading" aria-label="Next year"
+                  title="Next year" t-on-click="() => this.shiftYear(1)"><span t-out="ic('chevronR', 14)"/></button>
+        </div>
+        <button type="button" class="pbto-btn ghost tiny" t-att-disabled="state.downloading or !d.figures" t-on-click="download">
+          <span t-out="ic('download', 14)"/><span t-if="state.downloading">Preparing…</span><span t-else="">Download</span>
+        </button>
+      </div>
+
+      <div t-if="state.loading and !state.data" class="rep-skel" aria-busy="true" aria-label="Loading reports">
+        <span class="s1"/><span/><span/><span/><span/>
+      </div>
+      <section t-elif="state.error" class="pbto-panel"><div class="pbto-empty">
+        <span class="i bad" t-out="ic('alert', 30)"/>
+        <div class="t">The reports could not be loaded</div>
+        <div class="s" t-esc="state.error"/>
+        <button type="button" class="pbto-btn ghost" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/> Try again</button>
+      </div></section>
+      <section t-elif="d.empty" class="pbto-panel"><div class="pbto-empty">
+        <span class="i" t-out="ic('search', 30)"/>
+        <div class="t">Nobody matches</div>
+        <div class="s">Change the filters above.</div>
+        <button t-if="hasFilters" type="button" class="pbto-btn ghost" t-on-click="clearFilters">Clear the filters</button>
+      </div></section>
+      <t t-else="">
+        <div t-attf-class="rep-body {{ state.loading ? 'is-busy' : '' }}">
+          <div class="rep-stat" role="group" aria-label="The year in five numbers">
+            <div t-foreach="figures" t-as="fg" t-key="fg.key" t-attf-class="{{ fg.tone or '' }}">
+              <b class="num" t-esc="fg.n"/><small t-esc="fg.label"/>
+            </div>
+          </div>
+
+          <div class="rep-grid">
+            <!-- by department -->
+            <section class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('chart', 16)"/> Taken and left, by department</div></div>
+              <div class="pad">
+                <div t-if="!depts.length" class="pbto-empty small"><div class="t">Nothing to show yet</div>
+                  <div class="s">No days have been given or taken for these people.</div></div>
+                <div t-foreach="depts" t-as="r" t-key="r.id" class="hb">
+                  <span class="nm" t-esc="r.name"/>
+                  <span class="tr" t-att-title="deptNums(r)" role="img" t-att-aria-label="r.name + ': ' + deptNums(r)">
+                    <i class="k-taken" t-attf-style="width: {{ w(r.taken, deptMax) }}"/>
+                    <i class="k-booked" t-attf-style="width: {{ w(r.booked, deptMax) }}"/>
+                    <i class="k-left" t-attf-style="width: {{ w(r.left, deptMax) }}"/>
+                  </span>
+                  <span class="num pct" t-esc="pctUsed(r)"/>
+                  <small class="nums" t-esc="deptNums(r)"/>
+                </div>
+                <div t-if="depts.length" class="key"><span><i class="k-taken"/>Taken</span><span><i class="k-booked"/>Booked</span><span><i class="k-left"/>Left</span></div>
+              </div>
+            </section>
+
+            <!-- month by month -->
+            <section class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('calendar', 16)"/> Days of leave, month by month</div></div>
+              <div class="pad">
+                <div t-if="monthsEmpty" class="pbto-empty small"><div class="t">No leave in this year yet</div>
+                  <div class="s">Approved leave shows here month by month.</div></div>
+                <div t-else="" class="colc" role="img" aria-label="Days of leave, month by month">
+                  <div t-foreach="months" t-as="m" t-key="m.key" class="col" t-att-title="monthTitle(m)">
+                    <b class="num" t-esc="fmtN(m.total)"/>
+                    <span class="bar">
+                      <i class="fut" t-attf-style="height: {{ h(m.booked) }}"/>
+                      <i class="past" t-attf-style="height: {{ h(m.taken) }}"/>
+                    </span>
+                    <small t-esc="m.label"/>
+                  </div>
+                </div>
+                <p t-if="hasFuture" class="sub">Lighter: approved leave still to come.</p>
+                <p t-if="(d.months or {}).truncated" class="sub warn">Partial: only the first 20,000 requests of the year are counted here.</p>
+              </div>
+            </section>
+
+            <!-- by kind -->
+            <section class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('umbrella', 16)"/> Days by kind of leave</div></div>
+              <div class="pad">
+                <div t-if="!kinds.length" class="pbto-empty small"><div class="t">No leave in this year yet</div>
+                  <div class="s">Taken and booked days show here by kind of leave.</div></div>
+                <div t-foreach="kinds" t-as="k" t-key="k.id" class="hb">
+                  <span class="nm" t-esc="k.name"/>
+                  <span class="tr" aria-hidden="true"><i t-attf-style="width: {{ w(k.days, kindMax) }}; background: {{ k.color }}"/></span>
+                  <span class="num pct"><t t-esc="fmtN(k.days)"/> d</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- money: only when the server sent it (people who can see pay) -->
+            <section t-if="money" class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('coins', 16)"/> Value of annual leave not yet taken</div></div>
+              <div t-if="!moneyRows.length and !moneyMissing.length" class="pbto-empty small"><div class="t">Nothing to value</div>
+                <div class="s">Nobody here has annual leave left with a running contract.</div></div>
+              <div t-foreach="moneyRows" t-as="r" t-key="r_index" class="sent">
+                <span class="cchip"><t t-esc="r.code"/></span>
+                <div class="mid"><b t-esc="r.name"/><small t-esc="moneySub(r)"/></div>
+                <b class="num money" t-esc="r.value_label"/>
+              </div>
+              <div t-foreach="moneyMissing" t-as="r" t-key="'m' + r_index" class="sent muted"><div class="mid"><small t-esc="missingLine(r)"/></div></div>
+              <div class="pad sub"><t t-esc="money.divisor_note"/> Each country stays in its own currency; nothing is added across currencies.</div>
+            </section>
+
+            <!-- days to use before the cut-off -->
+            <section class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('alert', 16)"/> Days to use before the cut-off</div>
+                <span class="sp"/><span t-if="risk.people" class="chip warn" t-esc="riskChip"/></div>
+              <div t-if="!risk.rows.length and !risk.warn.length" class="pbto-empty small"><div class="t">Nobody will lose days</div>
+                <div class="s">Everyone is within the carry-over limit.</div></div>
+              <div t-foreach="risk.rows" t-as="r" t-key="remindKey(r)" class="sent">
+                <img class="av" t-att-src="r.employee.avatar_url" alt=""/>
+                <div class="mid"><b t-esc="r.employee.name"/><small t-esc="r.line"/></div>
+                <button t-if="r.reminded" type="button" class="pbto-btn ghost tiny" disabled="disabled"><span t-out="ic('check', 13)"/><span t-esc="r.reminded"/></button>
+                <button t-else="" type="button" class="pbto-btn ghost tiny" t-att-disabled="state.busy[remindKey(r)]" t-on-click="() => this.remind(r)">
+                  <span t-out="ic('bell', 13)"/><span>Remind</span></button>
+              </div>
+              <div t-if="risk.more" class="pad sub" t-esc="moreLine(risk.more)"/>
+              <t t-if="risk.warn.length">
+                <div class="subh">Above the carry-over warning</div>
+                <div t-foreach="risk.warn" t-as="r" t-key="'w' + remindKey(r)" class="sent">
+                  <img class="av" t-att-src="r.employee.avatar_url" alt=""/>
+                  <div class="mid"><b t-esc="r.employee.name"/><small t-esc="r.line"/></div>
+                  <button t-if="r.reminded" type="button" class="pbto-btn ghost tiny" disabled="disabled"><span t-out="ic('check', 13)"/><span t-esc="r.reminded"/></button>
+                  <button t-else="" type="button" class="pbto-btn ghost tiny" t-att-disabled="state.busy[remindKey(r)]" t-on-click="() => this.remind(r)">
+                    <span t-out="ic('bell', 13)"/><span>Remind</span></button>
+                </div>
+                <div t-if="risk.warn_more" class="pad sub" t-esc="moreLine(risk.warn_more)"/>
+              </t>
+            </section>
+
+            <!-- no break lately -->
+            <section class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('users', 16)"/> No break lately</div></div>
+              <div t-if="!noBreak.rows.length" class="pbto-empty small"><div class="t">Everyone has had a break</div>
+                <div class="s">Nobody has gone 75 days without leave.</div></div>
+              <div t-foreach="noBreak.rows" t-as="r" t-key="r.employee.id" class="sent">
+                <img class="av" t-att-src="r.employee.avatar_url" alt=""/>
+                <div class="mid"><b t-esc="r.employee.name"/><small t-esc="r.line"/></div>
+                <button type="button" class="pbto-btn ghost tiny" t-on-click="(ev) => this.open(r, ev)">Open</button>
+              </div>
+              <div t-if="noBreak.more" class="pad sub" t-esc="moreLine(noBreak.more)"/>
+            </section>
+          </div>
+        </div>
+      </t>
+    </div>
+  </t>
+</templates>

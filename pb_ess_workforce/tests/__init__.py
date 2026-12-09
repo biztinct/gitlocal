@@ -16,3 +16,5 @@ from . import test_wf2p6c_ask_again
 from . import test_timeoff2_p2_ess
 # TIMEOFF2 P3: the panel follows the page language (ruling A16)
 from . import test_timeoff2_p3_ess
+# TIMEOFF2 P5: a balance correction on the employee pages
+from . import test_timeoff2_p5_ess

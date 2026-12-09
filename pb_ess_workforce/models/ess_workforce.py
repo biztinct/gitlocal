@@ -462,6 +462,11 @@ class PbEssWorkforce(models.AbstractModel):
                 ['number_of_days:sum'], ['holiday_status_id'], lazy=False)
             a_by = {g['holiday_status_id'][0]: g.get('number_of_days') or 0.0
                     for g in alloc if g.get('holiday_status_id')}
+            # TIMEOFF2 P5: days HR took away (balance corrections) lower the
+            # balance here exactly as on the HR board (one rule,
+            # pb.timeoff._pb_correction_live); none = the old numbers
+            c_by = {t: d for (_e, t), d in self.env['pb.timeoff'].sudo()._pb_correction_live(
+                [emp.id], types.ids).items()}
             t_by = {g['holiday_status_id'][0]: g.get('number_of_days') or 0.0
                     for g in taken if g.get('holiday_status_id')}
             w_by = {g['holiday_status_id'][0]: g.get('number_of_days') or 0.0
@@ -469,6 +474,7 @@ class PbEssWorkforce(models.AbstractModel):
             for t in types:
                 a = a_by.get(t.id, 0.0)
                 k = t_by.get(t.id, 0.0)
+                c = c_by.get(t.id, 0.0)
                 w = round(w_by.get(t.id, 0.0), 2)
                 # A tile per configured leave type is CONFIGURATION, not data
                 # (W64). This database carries 32 allocation-based types and the
@@ -481,12 +487,12 @@ class PbEssWorkforce(models.AbstractModel):
                 balances.append({
                     'id': t.id, 'name': t.name,
                     'allocated': round(a, 2), 'taken': round(k, 2),
-                    'balance': round(a - k, 2),
+                    'balance': round(a - k - c, 2),
                     'balance_label': _('%(balance)s days left',
-                                       balance=round(a - k, 2)),
+                                       balance=round(a - k - c, 2)),
                     'used_label': _('%(taken)s of %(allocated)s days used',
                                     taken=round(k, 2), allocated=round(a, 2)),
-                    'low': (a - k) <= 2.0 and a > 0,
+                    'low': (a - k - c) <= 2.0 and a > 0,
                     'pending': w,
                     'pending_label': (
                         '' if not w else

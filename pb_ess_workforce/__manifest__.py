@@ -56,7 +56,9 @@ THE SECURITY MODEL (this module's whole point — read this before editing it)
     # takes, what is left, the days not counted and why, who else in your
     # team is off then — names and dates only); its request values are built
     # by pb_timeoff's shared builder.
-    'version': '19.0.1.7.0',
+    # 19.0.1.7.1 — TIMEOFF2 P5: My Leave's balance follows a balance
+    # correction made by HR (one rule with the HR board).
+    'version': '19.0.1.7.1',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

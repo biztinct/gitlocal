@@ -38,6 +38,16 @@
         <button t-if="state.q" type="button" class="x" aria-label="Clear the search" title="Clear the search"
                 t-on-click="clearQ"><span t-out="ic('x', 13)"/></button>
       </label>
+      <!-- TIMEOFF2 P5 (ruling A10): one quiet line; pressing it shows only them -->
+      <div t-if="props.scope.no_cow" class="nocow">
+        <span class="on">Only people with no Country of Work
+          <button type="button" aria-label="Show everyone" title="Show everyone" t-on-click="() => this.setNoCow(false)"><span t-out="ic('x', 12)"/></button>
+        </span>
+      </div>
+      <div t-elif="noCowCount" class="nocow">
+        <span t-out="ic('info', 14)"/>
+        <button type="button" t-on-click="() => this.setNoCow(true)" t-esc="noCowLine"/>
+      </div>
     </div>
   </t>
 

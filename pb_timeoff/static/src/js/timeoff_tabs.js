@@ -78,8 +78,22 @@ export class PbtoScopeLine extends Component {
 
     pick(code) {
         if (code === this.props.scope.country) { return; }
-        this.props.onChange({ ...this.props.scope, country: code });
+        this.props.onChange({ ...this.props.scope, country: code, no_cow: false });
     }
+    /** TIMEOFF2 P5 (ruling A10): people in scope whose Country of Work is
+     *  not set (their company's country is used). */
+    get noCowCount() {
+        const code = this.props.scope.country;
+        const list = code ? this.countries.filter((c) => c.code === code) : this.countries;
+        return list.reduce((n, c) => n + (Number(c.from_company) || 0), 0);
+    }
+    get noCowLine() {
+        const n = this.noCowCount;
+        return n === 1
+            ? _t("1 person has no Country of Work set; their company's country is used")
+            : _t("%s people have no Country of Work set; their company's country is used", n);
+    }
+    setNoCow(on) { this.props.onChange({ ...this.props.scope, no_cow: Boolean(on) }); }
     onDept(ev) {
         this.props.onChange({ ...this.props.scope, department_id: Number(ev.target.value) || 0 });
     }
@@ -279,10 +293,15 @@ export class PbtoBalances extends Component {
                 taken: fmtN(c.taken, t.unit), booked: fmtN(c.booked, t.unit), waiting: fmtN(c.waiting, t.unit),
             });
         }
-        return _t("Given %(given)s · taken %(taken)s · booked %(booked)s · waiting %(waiting)s · left %(left)s", {
+        const line = _t("Given %(given)s · taken %(taken)s · booked %(booked)s · waiting %(waiting)s · left %(left)s", {
             given: fmtN(c.given, t.unit), taken: fmtN(c.taken, t.unit), booked: fmtN(c.booked, t.unit),
             waiting: fmtN(c.waiting, t.unit), left: fmtN(c.left, t.unit),
         });
+        // TIMEOFF2 P5: a balance correction is said, so the numbers add up
+        if (Number(c.corrected || 0) > 0) {
+            return `${line} · ${_t("%s taken away by HR", fmtN(c.corrected, t.unit))}`;
+        }
+        return line;
     }
     total(t) {
         const tt = (this.d.totals || {})[t.id] || {};
@@ -331,6 +350,8 @@ export class PbtoPersonPanel extends Component {
     static props = {
         employeeId: { type: Number },
         refreshKey: { type: Number, optional: true },
+        // TIMEOFF2 P5: open on this kind (Leave records, Reports)
+        typeId: { optional: true },
         blocked: { type: Boolean, optional: true },
         onClose: { type: Function },
         onApply: { type: Function },
@@ -341,7 +362,7 @@ export class PbtoPersonPanel extends Component {
         this.ic = ic;
         this.fmtN = fmtN;
         this.closeRef = useRef("close");
-        this.state = useState({ loading: true, error: "", data: null, typeId: false, onDate: false });
+        this.state = useState({ loading: true, error: "", data: null, typeId: this.props.typeId || false, onDate: false });
         this._seq = 0;
         this._key = (ev) => {
             if (ev.key === "Escape" && !this.props.blocked) {
@@ -352,7 +373,7 @@ export class PbtoPersonPanel extends Component {
         onWillStart(() => this.load());
         onWillUpdateProps((next) => {
             if (next.employeeId !== this.props.employeeId) {
-                this.state.typeId = false;
+                this.state.typeId = next.typeId || false;
                 this.state.onDate = false;
                 this.load(next.employeeId);
             } else if (next.refreshKey !== this.props.refreshKey) {
@@ -423,6 +444,7 @@ export class PbtoPersonPanel extends Component {
             _t("%s booked", fmtN(card.booked, card.unit)),
         ];
         if (Number(card.waiting || 0) > 0) { parts.push(_t("%s waiting", fmtN(card.waiting, card.unit))); }
+        if (Number(card.corrected || 0) > 0) { parts.push(_t("%s taken away by HR", fmtN(card.corrected, card.unit))); }
         return parts.join(" · ");
     }
     expiryLine(card) {

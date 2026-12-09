@@ -66,7 +66,14 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # person's own calendar; the "Holiday calendar" tab, "Next holidays" on
     # Overview, the catch-up review (an administrator's press after a
     # preview), and every writer counts the leave it re-counts first.
-    'version': '19.0.1.20.0',
+    # 19.0.1.21.0 — TIMEOFF2 P5 (a second release on top of 19.0.1.20.0):
+    # "Leave records" (Year summary, Every entry) and "Reports" tabs; "Change
+    # a balance" — days added as an approved allocation, days taken away as a
+    # balance correction (the one new table, `pb.leave.correction`), counted
+    # by stock's own balance reader and by the HR board alike; Overview's
+    # fourth quiet number; the "no Country of Work" line; "too many people
+    # off" judged per department; a read-only request form for the Calendar.
+    'version': '19.0.1.21.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -96,6 +103,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
         'views/portal_holidays.xml',
         'views/hr_leave_kanban_words.xml',
         'views/hr_leave_sent_back_views.xml',
+        'views/hr_leave_read_only_views.xml',
         'data/pb_sidebar.xml',
         'data/mail_template.xml',
         'data/pb_timeoff_config.xml',
@@ -109,11 +117,13 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
             'pb_timeoff/static/src/scss/leave_month.scss',
             'pb_timeoff/static/src/scss/timeoff_calendar.scss',
             'pb_timeoff/static/src/scss/timeoff_holidays.scss',
+            'pb_timeoff/static/src/scss/timeoff_records.scss',
             'pb_timeoff/static/src/js/pbto_icons.js',
             'pb_timeoff/static/src/js/timeoff_tabs.js',
             'pb_timeoff/static/src/js/leave_month.js',
             'pb_timeoff/static/src/js/timeoff_calendar.js',
             'pb_timeoff/static/src/js/timeoff_holidays.js',
+            'pb_timeoff/static/src/js/timeoff_records.js',
             'pb_timeoff/static/src/js/pb_timeoff.js',
             'pb_timeoff/static/src/js/pb_holidays.js',
             'pb_timeoff/static/src/js/timeoff_palette.js',
@@ -123,6 +133,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
             'pb_timeoff/static/src/xml/leave_month.xml',
             'pb_timeoff/static/src/xml/timeoff_calendar.xml',
             'pb_timeoff/static/src/xml/timeoff_holidays.xml',
+            'pb_timeoff/static/src/xml/timeoff_records.xml',
         ],
         'web.assets_frontend': [
             'pb_timeoff/static/src/scss/portal_holidays.scss',

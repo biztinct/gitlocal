@@ -60,5 +60,14 @@
         <field name="perm_unlink" eval="True"/>
     </record>
 
+    <!-- TIMEOFF2 P5: balance changes by HR. Officers of the companies read
+         them; time off officers create them (ACL); nobody writes or deletes
+         one (the model refuses). One company rule for everybody. -->
+    <record id="leave_correction_rule_company" model="ir.rule">
+        <field name="name">Balance changes: the companies you work in</field>
+        <field name="model_id" ref="model_pb_leave_correction"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
 </data>
 </odoo>

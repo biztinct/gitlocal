@@ -260,6 +260,7 @@ export class PbEwLeaveForm extends Interaction {
         toggle(this.q("[data-pbew-free]"), !counted);
         const values = counted ? {
             given: L.given, taken: L.taken, booked: L.booked, left: L.left, waiting: L.waiting,
+            corrected: L.corrected || 0,
             amount: res.amount, left_after: res.left_after,
             left_if_waiting_after: res.left_if_waiting_after,
         } : { amount: res.amount };
@@ -292,6 +293,10 @@ export class PbEwLeaveForm extends Interaction {
             }
             for (const el of this.el.querySelectorAll("[data-pbew-ifwait]")) {
                 toggle(el, Boolean(L.waiting));
+            }
+            // TIMEOFF2 P5: a balance correction made by HR, so the steps add up
+            for (const el of this.el.querySelectorAll("[data-pbew-ifcorr]")) {
+                toggle(el, Number(L.corrected || 0) > 0);
             }
         }
         // short of days: the server's sentence (or the older warning)

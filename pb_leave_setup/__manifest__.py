@@ -26,7 +26,9 @@ WDGAP S5-A — kinds of leave and how they are earned.
 
 Nothing is created or switched on by installing it.
 """,
-    'version': '19.0.1.3.4',
+    # 19.0.1.3.5 — TIMEOFF2 P5: the employee's tile reads the balance itself
+    # (a balance correction by HR lowers it), not allocated - taken.
+    'version': '19.0.1.3.5',
     'category': 'Human Resources/Time Off',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

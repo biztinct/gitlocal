@@ -54,12 +54,15 @@ class PbEssWorkforce(models.AbstractModel):
                     # every day of this kind has run out and none was taken
                     # since: no longer a fact about this person (W64)
                     continue
+                # TIMEOFF2 P5: the balance itself (it is a - k less any days
+                # HR took away; with none it is exactly a - k, as before)
+                left = round(n.get('balance', a - k), 2)
                 b.update({
-                    'allocated': a, 'taken': k, 'balance': round(a - k, 2),
-                    'balance_label': _('%(balance)s days left', balance=round(a - k, 2)),
+                    'allocated': a, 'taken': k, 'balance': left,
+                    'balance_label': _('%(balance)s days left', balance=left),
                     'used_label': _('%(taken)s of %(allocated)s days used',
                                     taken=k, allocated=a),
-                    'low': (a - k) <= 2.0 and a > 0,
+                    'low': left <= 2.0 and a > 0,
                 })
             kind = by_id.get(b['id'])
             if kind and kind._pb_ls_earns():

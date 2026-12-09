@@ -362,7 +362,9 @@ class PbTimeoff(models.AbstractModel):
                 n = nums.get((e.id, t.id)) or {}
                 a = n.get('allocated', 0.0)
                 k = n.get('taken', 0.0)
-                bal = round(a - k, 2)
+                # TIMEOFF2 P5: the balance itself (a correction lowers it;
+                # with none it is exactly a - k, as before)
+                bal = round(n.get('balance', a - k), 2)
                 cells[t.id] = {'allocated': round(a, 2), 'taken': round(k, 2),
                                'balance': bal, 'low': bal <= 2.0 and a > 0}
             rows.append({**self._emp_card(e), 'cells': cells})
@@ -417,15 +419,88 @@ class PbTimeoff(models.AbstractModel):
         if any(k.request_unit == 'hour' for k in expired.holiday_status_id):
             # hours become days through the working hours of the day, which
             # the fingerprint does not cover: worked out every time
-            return self._pb_expired_compute(expired, today)
+            return self._pb_expired_fold(self._pb_expired_allocs_compute(expired, today))
         key = self._pb_expired_fingerprint(expired, today)
         hit = _EXPIRED_MEMO.get(key)
         if hit is not None:
             return dict(hit)
-        out = self._pb_expired_compute(expired, today)
+        out = self._pb_expired_fold(self._pb_expired_allocs(emp_ids, type_ids, today=today,
+                                                            expired=expired))
         if len(_EXPIRED_MEMO) >= _EXPIRED_MEMO_SIZE:
             _EXPIRED_MEMO.pop(next(iter(_EXPIRED_MEMO)))
         _EXPIRED_MEMO[key] = dict(out)
+        return out
+
+    @api.model
+    def _pb_expired_allocs(self, emp_ids, type_ids, today=None, expired=None):
+        """TIMEOFF2 P5: per allocation that has run out, ``{allocation id:
+        {'emp', 'type', 'date_to', 'days', 'used', 'corrected'}}`` (days):
+        its days, the LEAVE stock charged to it, and the balance corrections
+        charged to it (``leave_correction.py``). Remembered like
+        ``_pb_expired_parts``, under the same fingerprint plus the
+        corrections'."""
+        today = today or fields.Date.context_today(self)
+        if expired is None:
+            if not emp_ids or not type_ids:
+                return {}
+            expired = self.env['hr.leave.allocation'].sudo().search([
+                ('employee_id', 'in', list(emp_ids)), ('holiday_status_id', 'in', list(type_ids)),
+                ('state', '=', 'validate'), ('date_to', '!=', False), ('date_to', '<', today)])
+        if not expired:
+            return {}
+        if any(k.request_unit == 'hour' for k in expired.holiday_status_id):
+            return self._pb_expired_allocs_compute(expired, today)
+        key = ('allocs',) + self._pb_expired_fingerprint(expired, today) \
+            + self._pb_correction_fingerprint(expired)
+        hit = _EXPIRED_MEMO.get(key)
+        if hit is not None:
+            return dict(hit)
+        out = self._pb_expired_allocs_compute(expired, today)
+        if len(_EXPIRED_MEMO) >= _EXPIRED_MEMO_SIZE:
+            _EXPIRED_MEMO.pop(next(iter(_EXPIRED_MEMO)))
+        _EXPIRED_MEMO[key] = dict(out)
+        return out
+
+    def _pb_correction_fingerprint(self, expired):
+        if 'pb.leave.correction' not in self.env:
+            return ()
+        self.env['pb.leave.correction'].flush_model()
+        self.env.cr.execute("""SELECT count(*), max(id) FROM pb_leave_correction
+                               WHERE employee_id = ANY(%s) AND leave_type_id = ANY(%s)""",
+                            [sorted(set(expired.employee_id.ids)), sorted(set(expired.holiday_status_id.ids))])
+        return (str(tuple(self.env.cr.fetchone())),)
+
+    def _pb_expired_fold(self, per_alloc):
+        """Per allocation → ``{(emp, type): (days_ran_out, taken_from_them)}``
+        (the leave only — corrections are not leave)."""
+        out = {}
+        for row in per_alloc.values():
+            key = (row['emp'], row['type'])
+            days, used = out.get(key, (0.0, 0.0))
+            out[key] = (days + row['days'], used + row['used'])
+        return out
+
+    def _pb_expired_allocs_compute(self, expired, today):
+        emps = expired.employee_id
+        kinds = expired.holiday_status_id
+        consumed = emps._get_consumed_leaves(kinds, target_date=today)[0]
+        out = {}
+        for alloc in expired:
+            data = consumed.get(alloc.employee_id, {}).get(alloc.holiday_status_id, {}).get(alloc) or {}
+            corr_raw = float(data.get('pb_corrected') or 0.0)
+            corr = float(data.get('pb_corrected_days') or 0.0)
+            # stock counts the corrections charged to it as taken (so every
+            # stock reader sees them); here they are kept apart from the leave
+            taken = float(data.get('leaves_taken') or 0.0) - corr_raw
+            if alloc.holiday_status_id.request_unit == 'hour' and taken:
+                # core counts an hours kind in hours; this board in days
+                hours = alloc.number_of_hours_display or 0.0
+                per_day = (hours / alloc.number_of_days) if alloc.number_of_days and hours else (
+                    alloc.employee_id._get_hours_per_day(alloc.date_from) or 8.0)
+                taken = taken / per_day if per_day else 0.0
+            out[alloc.id] = {'emp': alloc.employee_id.id, 'type': alloc.holiday_status_id.id,
+                             'date_to': alloc.date_to, 'days': alloc.number_of_days or 0.0,
+                             'used': taken, 'corrected': corr}
         return out
 
     def _pb_expired_fingerprint(self, expired, today):
@@ -451,23 +526,8 @@ class PbTimeoff(models.AbstractModel):
         return tuple(str(p) for p in parts)
 
     def _pb_expired_compute(self, expired, today):
-        emps = expired.employee_id
-        kinds = expired.holiday_status_id
-        consumed = emps._get_consumed_leaves(kinds, target_date=today)[0]
-        out = {}
-        for alloc in expired:
-            key = (alloc.employee_id.id, alloc.holiday_status_id.id)
-            data = consumed.get(alloc.employee_id, {}).get(alloc.holiday_status_id, {}).get(alloc)
-            taken = float((data or {}).get('leaves_taken') or 0.0)
-            if alloc.holiday_status_id.request_unit == 'hour' and taken:
-                # core counts an hours kind in hours; this board in days
-                hours = alloc.number_of_hours_display or 0.0
-                per_day = (hours / alloc.number_of_days) if alloc.number_of_days and hours else (
-                    alloc.employee_id._get_hours_per_day(alloc.date_from) or 8.0)
-                taken = taken / per_day if per_day else 0.0
-            days, used = out.get(key, (0.0, 0.0))
-            out[key] = (days + (alloc.number_of_days or 0.0), used + taken)
-        return out
+        """Kept for its callers: the folded answer, worked out now."""
+        return self._pb_expired_fold(self._pb_expired_allocs_compute(expired, today))
 
     @api.model
     def _pb_balance_numbers(self, emp_ids, type_ids, today=None):
@@ -491,16 +551,46 @@ class PbTimeoff(models.AbstractModel):
         alloc = sums(self.env['hr.leave.allocation'])
         taken = sums(self.env['hr.leave'])
         gone = self._pb_expired_parts(emp_ids, type_ids, today=today)
+        # TIMEOFF2 P5: days taken away by HR (balance corrections) that still
+        # count — none on a database without corrections, and then every
+        # number below is exactly the old one
+        corrected = self._pb_correction_live(emp_ids, type_ids, today=today)
         out = {}
-        for key in set(alloc) | set(taken):
+        for key in set(alloc) | set(taken) | set(corrected):
             a = alloc.get(key, 0.0)
             k = taken.get(key, 0.0)
             if key in gone:
                 a -= gone[key][0]
                 k -= gone[key][1]
             a, k = round(max(a, 0.0), 4), round(max(k, 0.0), 4)
-            out[key] = {'allocated': a, 'taken': k, 'balance': round(a - k, 4)}
+            c = round(corrected.get(key, 0.0), 4)
+            out[key] = {'allocated': a, 'taken': k, 'balance': round(a - k - c, 4)}
+            if c:
+                out[key]['corrected'] = c
         return out
+
+    @api.model
+    def _pb_correction_live(self, emp_ids, type_ids, today=None):
+        """TIMEOFF2 P5: ``{(emp, type): days}`` taken away by balance
+        corrections that still count today — all of them, less the part stock
+        charged to an allocation that has since run out (those days went with
+        it, ``_pb_expired_parts`` already dropped them)."""
+        if 'pb.leave.correction' not in self.env or not emp_ids or not type_ids:
+            return {}
+        today = today or fields.Date.context_today(self)
+        Corr = self.env['pb.leave.correction'].sudo()
+        total = {(e.id, t.id): (days or 0.0) for e, t, days in Corr._read_group(
+            [('employee_id', 'in', list(emp_ids)), ('leave_type_id', 'in', list(type_ids)),
+             ('kind', '=', 'remove')], ['employee_id', 'leave_type_id'], ['days:sum']) if e and t}
+        if not total:
+            return {}
+        emps = sorted({k[0] for k in total})
+        kinds = sorted({k[1] for k in total})
+        for row in self._pb_expired_allocs(emps, kinds, today=today).values():
+            key = (row['emp'], row['type'])
+            if key in total:
+                total[key] -= row['corrected']
+        return {k: round(max(v, 0.0), 4) for k, v in total.items() if v > 0.00001}
 
     def _apply_types(self):
         """Leave types offered in apply-for, company-scoped. Each carries its

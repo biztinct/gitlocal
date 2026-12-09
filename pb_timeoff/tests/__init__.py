@@ -24,3 +24,5 @@ from . import test_timeoff2_p2
 # TIMEOFF2 P3: the Leave calendar, approve several in batches, a plain sentence
 from . import test_timeoff2_p3
 from . import test_timeoff2_p4
+# TIMEOFF2 P5: Leave records, Change a balance, Reports
+from . import test_timeoff2_p5
