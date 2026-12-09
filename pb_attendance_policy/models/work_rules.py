@@ -123,10 +123,10 @@ class WorkRules(models.Model):
                                   ('date_from', '<=', day)], order='date_from desc,id desc', limit=1)
 
     @api.model
-    def load_settings(self):
+    def load_settings(self, record_id=False):
         gate(self.env)
         rows = self.search([('company_id', '=', self.env.company.id)], limit=25)
-        latest = rows[:1]
+        latest = self.search([('company_id', '=', self.env.company.id), ('id', '=', record_id)], limit=1) if record_id else rows[:1]
         return {'company': self.env.company.name, 'company_id': self.env.company.id,
                 'can_edit': self.env.su or self.env.user.has_group('hr_attendance.group_hr_attendance_manager') or self.env.user.has_group('base.group_system'),
                 'id': latest.id or False, 'revision': self._revision(),
@@ -154,7 +154,7 @@ class WorkRules(models.Model):
                            'values': payload.get('values'), 'company_id': company_id})
         if activate:
             row.action_activate()
-        return self.load_settings()
+        return self.load_settings(row.id)
 
     @api.model
     def preview(self, values, sample):

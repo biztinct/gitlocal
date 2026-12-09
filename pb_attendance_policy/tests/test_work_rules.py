@@ -85,6 +85,12 @@ class TestWorkRulesMath(TestCase):
 
 @tagged('post_install', '-at_install')
 class TestWorkRulesSettings(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        company = cls.env['res.company'].create({'name': 'Working rules test company'})
+        cls.env = cls.env['res.company'].with_company(company).env
+
     def test_dated_versions_and_stale_save(self):
         model = self.env['pb.work.rules']
         original = model.load_settings()
@@ -95,6 +101,16 @@ class TestWorkRulesSettings(TransactionCase):
         self.assertEqual(model._for_day(self.env.company, '2026-01-01').id, saved['id'])
         with self.assertRaises(UserError): model.save_settings(self.env.company.id, original['revision'], payload)
         with self.assertRaises(UserError): model.browse(saved['id']).write({'name': 'Change history'})
+
+    def test_backdated_save_returns_the_saved_version(self):
+        model = self.env['pb.work.rules']
+        future = model.save_settings(self.env.company.id, model.load_settings()['revision'],
+            {'name': 'Future rules', 'date_from': '2027-01-01', 'values': defaults()}, True)
+        saved = model.save_settings(self.env.company.id, future['revision'],
+            {'name': 'Earlier rules', 'date_from': '2026-01-01', 'values': defaults()}, True)
+        self.assertEqual(saved['name'], 'Earlier rules')
+        self.assertEqual(model._for_day(self.env.company, '2026-01-01').id, saved['id'])
+        self.assertEqual(model.load_settings()['id'], future['id'])
 
     def test_company_scope_and_uncovered_group(self):
         other = self.env['res.company'].create({'name': 'Other work rules test'})

@@ -36,6 +36,8 @@ class TestClockPayroll(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        company = cls.env['res.company'].create({'name': 'Clock payroll test company'})
+        cls.env = cls.env['res.company'].with_company(company).env
         env = cls.env
         cls.company = env.company
         cls.zone = pytz.timezone(TZ)

@@ -13,6 +13,8 @@ class TestPolicy(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        company = cls.env['res.company'].create({'name': 'Attendance policy test company'})
+        cls.env = cls.env['res.company'].with_company(company).env
         cls.employee = cls.env['hr.employee'].create({'name': 'Policy test worker', 'barcode': '991234567',
             'company_id': cls.env.company.id, 'pb_attendance_category': 'worker'})
         cls.template = cls.env['hr.shift.template'].create({'name': 'Policy test long day', 'code': 'TEST-POLICY',
