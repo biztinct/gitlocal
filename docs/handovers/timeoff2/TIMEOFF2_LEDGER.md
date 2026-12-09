@@ -224,3 +224,23 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   smallest possible change in pb_hiring, its calendar tests re-run.
 - **A22** Kinds sharing one colour is set-up data, not code: no change. Every coloured mark already carries
   the kind's name in text (title / aria-label / key), which stays mandatory.
+
+## Rulings after P4 and the first release (2026-12-09)
+
+- **O8 (owner)** P1–P4 were RELEASED to all five databases on 2026-12-09 20:19 Sydney (commit 7d38a537e,
+  pb_timeoff 19.0.1.20.0) — the owner did not want to wait for P5. P5 is therefore a SECOND release: it
+  builds on what is live; every P5 change must upgrade cleanly from 19.0.1.20.0 (T1-style silent-upgrade
+  test again: no holiday row, no `hr.leave`, no message changed by the upgrade).
+- **A23** P4's deviations are accepted (stock refuses the whole holiday change when a request over the dates
+  is over balance → "Cannot be added yet" + who; "an internal note is added" instead of "people are told";
+  count-only confirm in the add/paste/remove windows; optional holidays NOT shipped).
+- **A24** Not in P5, parked as owner decisions for the close-out: pay/attendance readers by the person's
+  country; optional holidays as a separate store; skipping calendars nobody works on; a guided "fix the
+  request that blocks this holiday" path. P5's close-out lists them in plain words.
+- **A25** P5's language sweep (A13) also covers the rest of the Holidays screen in Vietnamese AND
+  Indonesian (hero, policy reference, review panel — G33).
+- **A26** P5 also looks on screen at what P4 could not see: a remove finishing, the home card's "Next:"
+  line, the "Add it anyway" box, a blocked holiday, Indonesian text, the step-5 toast.
+- **G36** Leftover test databases on the server (e.g. `pw_joining_69b0f`) share the addons directory and are
+  not upgraded by a release; their background jobs then log bad-query errors. Not ours to drop; note it in
+  /opt/deploy-notes.md and the deployment log.
