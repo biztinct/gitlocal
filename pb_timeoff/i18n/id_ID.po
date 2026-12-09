@@ -24,9 +24,11 @@ msgid "Second approval"
 msgstr "Persetujuan kedua"
 
 #. module: pb_timeoff
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.hr_leave_view_kanban_pb_words
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
 msgid "Waiting for approval"
 msgstr "Menunggu persetujuan"
 
@@ -204,8 +206,10 @@ msgstr ""
 #  WORKFLOW-2 P6a
 # ===================================================================
 #. module: pb_timeoff
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_timeoff/models/workflow_lines.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 msgid "Days"
 msgstr "Hari"
 
@@ -216,8 +220,10 @@ msgid "day"
 msgstr "hari"
 
 #. module: pb_timeoff
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_timeoff/models/workflow_lines.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 msgid "Date"
 msgstr "Tanggal"
 
@@ -593,3 +599,830 @@ msgstr "Pemberitahuan diperlukan mulai (hari)"
 #: model:ir.model.fields,help:pb_timeoff.field_pb_leave_policy_edition__notice_from_days
 msgid "An annual leave request of this many days or more needs the advance notice on record. 0 = never."
 msgstr "Pengajuan cuti tahunan sebanyak hari ini atau lebih memerlukan pemberitahuan di muka yang tercatat. 0 = tidak pernah."
+
+# ===================================================================
+#  TIMEOFF2 P1 — tabs, the shared line, Balances, the person panel
+# ===================================================================
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "No country set"
+msgstr "Negara belum diisi"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "%s days a year"
+msgstr "%s hari per tahun"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Name A–Z"
+msgstr "Nama A–Z"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Least %s left"
+msgstr "Sisa %s paling sedikit"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Most %s left"
+msgstr "Sisa %s paling banyak"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Choose a country of work first."
+msgstr "Pilih negara tempat kerja dulu."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Spreadsheets cannot be written here yet."
+msgstr "Spreadsheet belum bisa dibuat di sini."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Employee"
+msgstr "Karyawan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Department"
+msgstr "Departemen"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Country of work"
+msgstr "Negara tempat kerja"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Given"
+msgstr "Diberikan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Taken"
+msgstr "Sudah diambil"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Booked"
+msgstr "Sudah dipesan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Waiting"
+msgstr "Menunggu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Left"
+msgstr "Sisa"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Leave balances"
+msgstr "Saldo cuti"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "This person could not be found."
+msgstr "Orang ini tidak ditemukan."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "This person works for a company you are not working in."
+msgstr "Orang ini bekerja di perusahaan yang sedang tidak Anda buka."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "%(a)s to %(b)s"
+msgstr "%(a)s sampai %(b)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Next: %(days)s on %(date)s"
+msgstr "Berikutnya: %(days)s pada %(date)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Approved"
+msgstr "Disetujui"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Refused"
+msgstr "Ditolak"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Days not used in time"
+msgstr "Hari yang tidak dipakai tepat waktu"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Ran out on %s"
+msgstr "Habis pada %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Leave taken · %s"
+msgstr "Cuti diambil · %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Booked · %s"
+msgstr "Dipesan · %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Waiting for approval · %s"
+msgstr "Menunggu persetujuan · %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Earlier changes (no dated record)"
+msgstr "Perubahan sebelumnya (tanpa catatan tanggal)"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Days given for %s"
+msgstr "Hari diberikan untuk %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Carried over from %s"
+msgstr "Dibawa dari %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Opening balance (reviewed)"
+msgstr "Saldo awal (sudah diperiksa)"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Leave policy"
+msgstr "Kebijakan cuti"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Taken before %s (opening balance)"
+msgstr "Diambil sebelum %s (saldo awal)"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Opening balance on %s"
+msgstr "Saldo awal pada %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Opening balance"
+msgstr "Saldo awal"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Earned for %s"
+msgstr "Didapat untuk %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Built up each month"
+msgstr "Bertambah tiap bulan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Other change to the earned days"
+msgstr "Perubahan lain pada hari yang didapat"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Built up so far (accrual plan)"
+msgstr "Terkumpul sejauh ini (rencana akrual)"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Accrual plan"
+msgstr "Rencana akrual"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Days given · %s"
+msgstr "Hari diberikan · %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Days given"
+msgstr "Hari diberikan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Today, after leave already taken"
+msgstr "Hari ini, setelah cuti yang sudah diambil"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Still to be built up by %s"
+msgstr "Masih akan bertambah sampai %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Not used by %s, so these days run out"
+msgstr "Tidak dipakai sampai %s, jadi hari ini hangus"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Carried over into %(year)s (at most %(n)s days)"
+msgstr "Dibawa ke %(year)s (paling banyak %(n)s hari)"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Next build-up on %s"
+msgstr "Penambahan berikutnya pada %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Left on %s"
+msgstr "Sisa pada %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "1 person"
+msgstr "1 orang"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%s people"
+msgstr "%s orang"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "1 kind of leave"
+msgstr "1 jenis cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%s kinds of leave"
+msgstr "%s jenis cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Something went wrong."
+msgstr "Terjadi kesalahan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Find a person"
+msgstr "Cari orang"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Everyone"
+msgstr "Semua orang"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "2 days or less left"
+msgstr "Sisa 2 hari atau kurang"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Has a request waiting"
+msgstr "Ada pengajuan menunggu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Has days that expire"
+msgstr "Ada hari yang akan hangus"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Above the carry-over warning"
+msgstr "Di atas batas peringatan bawa-ke-tahun-depan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Nothing taken this year"
+msgstr "Belum mengambil cuti tahun ini"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Showing %(a)s–%(b)s of %(n)s"
+msgstr "Menampilkan %(a)s–%(b)s dari %(n)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "No kinds of leave are set up for %s"
+msgstr "Belum ada jenis cuti untuk %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%s waiting"
+msgstr "%s menunggu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%s booked"
+msgstr "%s dipesan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%(n)s expire %(date)s"
+msgstr "%(n)s hangus %(date)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Taken this year %(taken)s · booked %(booked)s · waiting %(waiting)s"
+msgstr "Diambil tahun ini %(taken)s · dipesan %(booked)s · menunggu %(waiting)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Given %(given)s · taken %(taken)s · booked %(booked)s · waiting %(waiting)s · left %(left)s"
+msgstr "Diberikan %(given)s · diambil %(taken)s · dipesan %(booked)s · menunggu %(waiting)s · sisa %(left)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "not counted"
+msgstr "tidak dihitung"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "The file could not be made."
+msgstr "File tidak dapat dibuat."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%(rows)s of %(total)s people are in the file — the most one file holds. Narrow the list to get the rest."
+msgstr "%(rows)s dari %(total)s orang ada di file — itu batas satu file. Persempit daftar untuk mendapatkan sisanya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Downloaded: %s."
+msgstr "Sudah diunduh: %s."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "No country of work is set, so only the kinds of leave for every country apply."
+msgstr "Negara tempat kerja belum diisi, jadi hanya jenis cuti untuk semua negara yang berlaku."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Works in %s, so only the kinds of leave for that country apply."
+msgstr "Bekerja di %s, jadi hanya jenis cuti negara itu yang berlaku."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "Leave record · %s"
+msgstr "Catatan cuti · %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%s more would go if the waiting request is approved."
+msgstr "Akan berkurang %s lagi jika pengajuan yang menunggu disetujui."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%s taken this year"
+msgstr "%s diambil tahun ini"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%(left)s left of %(given)s"
+msgstr "Sisa %(left)s dari %(given)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%s taken"
+msgstr "%s diambil"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_tabs.js:0
+msgid "%(n)s expire on %(date)s"
+msgstr "%(n)s hangus pada %(date)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Overview"
+msgstr "Ringkasan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Balances"
+msgstr "Saldo"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Who to show"
+msgstr "Siapa yang ditampilkan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "All departments"
+msgstr "Semua departemen"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Clear the search"
+msgstr "Hapus pencarian"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Choose a country of work first. Each country has its own kinds of leave, so the columns change with the country."
+msgstr "Pilih negara tempat kerja dulu. Tiap negara punya jenis cuti sendiri, jadi kolomnya berubah sesuai negara."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "What the big number shows"
+msgstr "Yang ditunjukkan angka besar"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Days left"
+msgstr "Hari tersisa"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Days taken"
+msgstr "Hari diambil"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Sort"
+msgstr "Urutkan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Preparing…"
+msgstr "Menyiapkan…"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Download"
+msgstr "Unduh"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Quick filters"
+msgstr "Filter cepat"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Loading leave balances"
+msgstr "Memuat saldo cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "The balances could not be loaded"
+msgstr "Saldo tidak dapat dimuat"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Kinds of leave that apply to everyone, or to this country, show here once they exist."
+msgstr "Jenis cuti untuk semua orang, atau untuk negara ini, muncul di sini setelah dibuat."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Open Kinds of leave"
+msgstr "Buka Jenis cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Nobody matches"
+msgstr "Tidak ada yang cocok"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Change the filters above to see more people."
+msgstr "Ubah filter di atas untuk melihat lebih banyak orang."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Clear the filters"
+msgstr "Hapus filter"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Leave balances table"
+msgstr "Tabel saldo cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "taken"
+msgstr "diambil"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Press a row to open the person's leave cards and leave record."
+msgstr "Tekan satu baris untuk membuka kartu cuti dan catatan cuti orang itu."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Previous page"
+msgstr "Halaman sebelumnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Prev"
+msgstr "Sebelumnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Next"
+msgstr "Berikutnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Next page"
+msgstr "Halaman berikutnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Apply for"
+msgstr "Ajukan untuk"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Loading"
+msgstr "Memuat"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "This person's leave could not be loaded"
+msgstr "Data cuti orang ini tidak dapat dimuat"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Country taken from the company."
+msgstr "Negara diambil dari perusahaan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "No leave on record yet"
+msgstr "Belum ada catatan cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Nothing has been given or taken for this person."
+msgstr "Orang ini belum diberi atau mengambil cuti."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Not counted"
+msgstr "Tidak dihitung"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Balance on a date"
+msgstr "Saldo pada suatu tanggal"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Kind of leave"
+msgstr "Jenis cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "On this date"
+msgstr "Pada tanggal ini"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Later changes are not shown for this kind of leave."
+msgstr "Perubahan berikutnya untuk jenis cuti ini tidak ditampilkan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "This person has no kind of leave with a balance."
+msgstr "Orang ini tidak punya jenis cuti yang bersaldo."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "This kind of leave is not counted, so there is no balance to show."
+msgstr "Jenis cuti ini tidak dihitung, jadi tidak ada saldo untuk ditampilkan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Requests"
+msgstr "Pengajuan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "No requests yet"
+msgstr "Belum ada pengajuan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Requests show here once they are made."
+msgstr "Pengajuan muncul di sini setelah dibuat."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "d"
+msgstr "h"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Every change, oldest first"
+msgstr "Semua perubahan, terlama dulu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "What happened"
+msgstr "Apa yang terjadi"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "Balance after"
+msgstr "Saldo setelahnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "By"
+msgstr "Oleh"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+msgid "No entries yet."
+msgstr "Belum ada catatan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Previous month"
+msgstr "Bulan sebelumnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Next month"
+msgstr "Bulan berikutnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Asked for after the days had gone"
+msgstr "Diajukan setelah harinya lewat"
+
+#. module: pb_timeoff
+#: model:ir.model.fields,field_description:pb_timeoff.field_hr_employee__pb_leave_country_id
+msgid "Country of work (leave)"
+msgstr "Negara tempat kerja (cuti)"
