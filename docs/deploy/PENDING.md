@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Huddle Direction part A | Building optional goal numbers and owners, goal suggestions, vision wording, Plan and weekly gut checks. Private suite, Chrome walks and real-AI trial pending. | huddle-direction | pb_huddle 19.0.8.0.0 on payobook only | 9 December 2026 |
 | Automatic Supervisor access for portal managers | Clone passed all 3 routing/portal tests, team changes, approval picker, opt-out persistence and upgrade conversion. Customer-admin Chrome removal and restore both persisted after reopening, at 1440 and 390 px. Requested interim tenant grants verified. Await combined release after overlapping approval-engine hold clears. | ba1c13e0f, 0e5ad132c, b308624bc | biz_approval_workflow, biz_access, pb_approval_config. All five where installed. | 9 December 2026 |
 
 ## Released
