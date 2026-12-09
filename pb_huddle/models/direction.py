@@ -1,3 +1,5 @@
+from collections import Counter
+import hashlib
 import json
 import math
 from datetime import timedelta
@@ -19,6 +21,18 @@ class Pulse(models.Model):
     week = fields.Date(required=True, index=True)
     answer = fields.Selection([('yes','Yes'), ('unsure','Not sure'), ('no','No')], required=True)
     _one_answer = models.Constraint('unique(goal_id, member_id, week)', 'You already answered this week.')
+
+
+class PulseSpread(models.Model):
+    """One anonymous, immutable result. Repeated reads and edits cannot reveal differences."""
+    _name = 'pb.huddle.pulse.spread'
+    _description = 'Weekly goal check result'
+
+    goal_id = fields.Many2one('pb.huddle.goal', required=True, ondelete='cascade', index=True)
+    week = fields.Date(required=True, index=True)
+    audience = fields.Char(required=True)
+    counts = fields.Json()
+    _one_spread = models.Constraint('unique(goal_id, week)', 'The weekly result already exists.')
 
 
 class DirectionAPI(models.AbstractModel):
@@ -188,8 +202,40 @@ class DirectionAPI(models.AbstractModel):
 
     def _pulse_map(self, member):
         total = len(member.room_id.member_ids)
-        return {goal_id: dict(mine=group['mine'], room='waiting', answered=len(group['answers']), total=total)
-                for goal_id,group in self._weekly_answers(member).items()}
+        groups = self._weekly_answers(member)
+        sealed = self._rows('pulse.spread').search_fetch([
+            ('goal_id','in',list(groups)),('week','=',self._pulse_week(member.room_id))
+        ], ['goal_id','counts','audience']) if groups else []
+        audience = self._pulse_audience(member.room_id)
+        spreads = {s.goal_id.id: s for s in sealed}
+        result = {}
+        for goal_id, group in groups.items():
+            answered = len(group['answers'])
+            spread = spreads.get(goal_id)
+            data = dict(mine=group['mine'], answered=answered, total=total,
+                        room='private' if spread or answered == total else 'waiting')
+            if spread and spread.audience == audience and spread.counts:
+                data.update(room='counts', counts=spread.counts)
+            result[goal_id] = data
+        return result
+
+    def _pulse_audience(self, room):
+        return hashlib.sha256(','.join(map(str,sorted(room.member_ids.ids))).encode()).hexdigest()
+
+    def _seal_pulse(self, member, goal, week):
+        model = self._rows('pulse.spread')
+        if model.search_count([('goal_id','=',goal.id),('week','=',week)]):
+            return
+        people = member.room_id.member_ids
+        ballots = self._rows('pulse').search([('goal_id','=',goal.id),('week','=',week),('member_id','in',people.ids)])
+        if len(ballots) != len(people):
+            return
+        counts = Counter(ballots.mapped('answer'))
+        # Suppress small rooms, unanimous results and any category represented by just one person.
+        # Seal suppressed results too: a voter must not be able to probe others by changing their own vote.
+        safe = len(ballots)>=4 and len(counts)>=2 and min(counts.values())>=2
+        model.create(dict(goal_id=goal.id,week=week,audience=self._pulse_audience(member.room_id),
+                          counts=dict(counts) if safe else False))
 
     def _op_state(self, room_id):
         data = super()._op_state(room_id)
@@ -221,6 +267,7 @@ class DirectionAPI(models.AbstractModel):
             raise UserError(_('There are no more questions for you this week.'))
         else:
             votes.create(dict(room_id=room_id,member_id=member.id,goal_id=goal.id,week=week,answer=answer))
+        self._seal_pulse(member,goal,week)
         self._change(goal)
         return {'goal_id': goal.id, 'mine': answer}
 

@@ -244,3 +244,27 @@ class TestDirection(TransactionCase):
             room.ai_on=False
             self.assertEqual(self.api._op_vision_suggest(self.room),[])
             self.assertEqual(door.call_count,1)
+
+    def test_162_protected_weekly_result(self):
+        def answer(i, goal, choice):
+            self.api.with_user(self.users[i])._op_pulse_answer(self.room,goal,choice)
+        def spread(goal):
+            return self.api._pulse_map(self.actor)[goal]
+        g=self.goal()['id']
+        for i,v in enumerate(('yes','no','yes','no')):
+            answer(i,g,v)
+            if i<3:self.assertNotIn('counts',spread(g))
+        self.assertEqual(spread(g)['counts'],{'yes':2,'no':2})
+        answer(1,g,'yes')
+        self.assertEqual(spread(g)['counts'],{'yes':2,'no':2})
+        other=self.goal()['id']
+        for i in range(4):answer(i,other,'yes')
+        self.assertNotIn('counts',spread(other))
+        for i in (0,1):answer(i,other,'no')
+        self.assertNotIn('counts',spread(other))
+        self.api._op_member_remove(self.room,self.people[3].id)
+        self.assertNotIn('counts',spread(g))
+        small=self.goal()['id']
+        for i in range(3):answer(i,small,'yes')
+        self.assertEqual(spread(small)['room'],'private')
+        self.assertNotIn('counts',spread(small))
