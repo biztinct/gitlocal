@@ -45,6 +45,15 @@
                     t-attf-class="{{ state.tab === tb.key ? 'on' : '' }}" t-on-click="() => this.setTab(tb.key)">
               <span t-out="ic(tb.icon, 15)"/><span t-esc="tb.label"/>
             </button>
+            <!-- TIMEOFF2 P4: the Learn anchor of the Holiday calendar tab -->
+            <button t-elif="tb.key === 'holidays'" type="button" role="tab" id="pbto-tab-holidays"
+                    data-coach="wf-holiday-calendar"
+                    aria-controls="pbto-tabpanel"
+                    t-att-aria-selected="state.tab === tb.key ? 'true' : 'false'"
+                    t-att-tabindex="state.tab === tb.key ? '0' : '-1'"
+                    t-attf-class="{{ state.tab === tb.key ? 'on' : '' }}" t-on-click="() => this.setTab(tb.key)">
+              <span t-out="ic(tb.icon, 15)"/><span t-esc="tb.label"/>
+            </button>
             <button t-elif="tb.key === 'balances'" type="button" role="tab" id="pbto-tab-balances"
                     data-coach="wf-leave-balances"
                     aria-controls="pbto-tabpanel"
@@ -77,6 +86,10 @@
                         onMonth.bind="shiftMonth" onPerson.bind="openPerson" onApply.bind="applyFor"
                         onClearScope.bind="clearScopeKeepCountry"/>
         </t>
+        <t t-elif="state.tab === 'holidays'">
+          <PbtoHolidays scope="state.scope" refreshKey="state.refreshKey"
+                        onCountry.bind="pickCountry" onChanged.bind="onHolidaysChanged"/>
+        </t>
         <t t-else="">
         <!-- the quiet numbers (the Hiring look) -->
         <t t-call="pb_import_kit.QuietGlance">
@@ -93,7 +106,7 @@
           </div>
         </div>
 
-        <div class="pbto-cols">
+        <div class="pbto-cols with-side">
 
           <!-- ================== approval queue ================== -->
           <section class="pbto-panel queue" data-coach="wf-leave-queue">
@@ -250,6 +263,10 @@
 
           <!-- TIMEOFF2 P3: the month heatmap moved to Leave calendar ›
                By department -->
+          <!-- TIMEOFF2 P4: the next holidays for the shared line's country -->
+          <aside class="pbto-side">
+            <PbtoNextHolidays scope="state.scope" refreshKey="state.refreshKey" onOpen.bind="openHolidayTab"/>
+          </aside>
         </div>
         <!-- TIMEOFF2 P1: the leave balances moved to their own tab -->
         </t>

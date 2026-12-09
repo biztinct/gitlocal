@@ -16,7 +16,7 @@
  * Icons come from the shared `ic()` registry in `pb_import_kit`, never from a
  * module-local map and never an emoji.
  */
-import { Component, useState, onWillStart } from "@odoo/owl";
+import { Component, useState, onWillStart, onWillUpdateProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -37,9 +37,17 @@ export class PbHolidays extends Component {
         // hero's eyebrow and title and nothing else — the year strip and the
         // two doors are this surface's own and must survive (W17).
         embedded: { type: Boolean, optional: true },
+        // TIMEOFF2 P4: TIME OFF › Holiday calendar opens THESE dialogs (Add a
+        // day, Paste a list, Import calendar) with the country preselected —
+        // reused, not rebuilt. `dialogOnly` draws nothing but the dialog;
+        // `open` = {mode: "one"|"many"|"import", companyId, country, nonce}.
+        dialogOnly: { type: Boolean, optional: true },
+        open: { type: Object, optional: true },
+        onDone: { type: Function, optional: true },
+        onClose: { type: Function, optional: true },
         "*": true,
     };
-    static defaultProps = { embedded: false };
+    static defaultProps = { embedded: false, dialogOnly: false };
 
     setup() {
         this.orm = useService("orm");
@@ -56,8 +64,35 @@ export class PbHolidays extends Component {
             // the dialog: null | {mode: "one"|"many", companyId, …}
             dialog: null,
             form: { name: "", date_from: "", date_to: "", lines: "" },
+            // TIMEOFF2 P4: what the write will do to leave, counted first
+            recount: { loading: false, lines: [], error: "" },
+            confirmRemove: null,
         });
-        onWillStart(async () => { await this.load(); });
+        this._rcTimer = null;
+        this._rcSeq = 0;
+        this._openNonce = 0;
+        onWillStart(async () => {
+            await this.load();
+            this._applyOpen(this.props.open);
+        });
+        onWillUpdateProps((next) => this._applyOpen(next.open));
+    }
+
+    /** TIMEOFF2 P4: open one of the dialogs on request (dialog-only mode). */
+    _applyOpen(open) {
+        if (!open || !open.nonce || open.nonce === this._openNonce) { return; }
+        this._openNonce = open.nonce;
+        const target = { company_id: open.companyId, country_code: open.country || "",
+                         name: open.label || "" };
+        if (open.mode === "import") { this.startImport(target); }
+        else if (open.mode === "many") { this.openPaste(target); }
+        else { this.openOne(target); }
+    }
+    _finished(changed) {
+        if (this.props.dialogOnly) {
+            if (changed && this.props.onDone) { this.props.onDone(); }
+            else if (this.props.onClose) { this.props.onClose(); }
+        }
     }
 
     async load() {
@@ -77,9 +112,36 @@ export class PbHolidays extends Component {
 
     // ------------------------------------------------------------- getters
     get d() { return this.state.data || {}; }
-    get columns() { return (this.d.companies || []).filter(c => this.state.company === "all" || String(c.id) === this.state.company); }
+    get columns() { return (this.d.companies || []).filter(c => this.state.company === "all" || String(c.company_id || c.id) === this.state.company); }
+    /** One option per company (a company can have a column per country). */
+    get companyOptions() {
+        const seen = new Set();
+        const out = [];
+        for (const c of this.d.companies || []) {
+            const id = c.company_id || c.id;
+            if (!seen.has(id)) { seen.add(id); out.push({ id, name: c.company || c.name }); }
+        }
+        return out;
+    }
+    /** The countries an import may be for: the selected company's columns. */
+    get importCountries() {
+        const form = this.state.importing;
+        const id = form && String(form.company_id || "");
+        return (this.d.companies || []).filter(c => String(c.company_id || c.id) === id && c.country_code);
+    }
     get years() { return this.d.years || []; }
     get canEdit() { return !!this.d.can_edit; }
+    /** The screen's views. TIMEOFF2 P4: words through `_t` (an inline list
+     *  in the template is never offered for translation); "Compare
+     *  calendars" because a column is now a company AND a country of work. */
+    get viewTabs() {
+        return [
+            { key: "month", label: _t("Monthly calendar") },
+            { key: "compare", label: _t("Compare calendars") },
+            { key: "imports", label: _t("Review & publish") },
+            { key: "policies", label: _t("Leave policy reference") },
+        ];
+    }
 
     /**
      * The headline, built as ONE expression.
@@ -127,29 +189,52 @@ export class PbHolidays extends Component {
         return Array.from({length:42}, (_,index) => {
             const day = new Date(this.state.year, this.state.month, index - offset + 1);
             const iso = `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,"0")}-${String(day.getDate()).padStart(2,"0")}`;
-            const events = this.columns.flatMap(col => col.rows.filter(r => r.date <= iso && (r.date_to || r.date) >= iso).map(r => ({...r,company:col.name,country:col.country_code})));
+            const events = this.columns.flatMap(col => col.rows.filter(r => r.date <= iso && (r.date_to || r.date) >= iso).map(r => ({...r,ekey:`${col.key || col.id}-${r.id}`,company:col.name,country:col.country_code})));
             return {iso, day:day.getDate(), current:day.getMonth() === this.state.month, today:iso === this.d.today, events};
         });
     }
     changeMonth(delta) { const date = new Date(this.state.year, this.state.month + delta, 1); this.state.month = date.getMonth(); if (date.getFullYear() !== this.state.year) this.pickYear(date.getFullYear()); }
-    startImport(companyId) { this.state.importing = {company_id:String(companyId || this.columns[0]?.id || ""),source:"",lines:"",batch:null,ack:false}; }
+    startImport(target) {
+        const col = target && typeof target === "object" ? target : null;
+        const companyId = col ? col.company_id : target;
+        const first = this.columns[0] || {};
+        this.state.recount = { loading: false, lines: [], error: "" };
+        this.state.importing = {company_id:String(companyId || first.company_id || first.id || ""),
+                                country: (col && col.country_code) || "",
+                                source:"",lines:"",batch:null,ack:false};
+    }
     async prepareImport(useSource=false) {
         const form = this.state.importing; if (this.state.importBusy) return;
         this.state.importBusy = true;
-        try { form.batch = await this.orm.call(MODEL,"prepare_import",[Number(form.company_id),this.state.year,useSource ? "Supplied 2026 workbook · country sheets" : form.source,form.lines,useSource]); }
+        try { form.batch = await this.orm.call(MODEL,"prepare_import",[Number(form.company_id),this.state.year,useSource ? "Supplied 2026 workbook · country sheets" : form.source,form.lines,useSource],{country: form.country || false}); form.batch.company_id = Number(form.company_id); this.importRecount(); }
         catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
         finally { this.state.importBusy = false; }
     }
-    openBatch(batch) { this.state.importing = {batch:JSON.parse(JSON.stringify(batch)),ack:false}; }
+    openBatch(batch) {
+        this.state.recount = { loading: false, lines: [], error: "" };
+        this.state.importing = {batch:JSON.parse(JSON.stringify(batch)),ack:false};
+        if (batch.state !== "published" && this.canEdit) { this.importRecount(); }
+    }
+    /** TIMEOFF2 P4: before publishing, what it does to leave (the rows
+     *  still marked Include, on the version's country). */
+    importRecount() {
+        const form = this.state.importing;
+        if (!form || !form.batch || !form.batch.id) { return; }
+        const lines = (form.batch.rows || []).filter(r => r.decision === "include")
+            .map(r => `${r.name} | ${r.date} | ${r.date_to || r.date}`).join("\n");
+        const companyId = form.batch.company_id || Number(form.company_id) || 0;
+        this._recount({ company: companyId, country: form.batch.country_code || false, lines_text: lines || false });
+    }
     get importReady() { const form=this.state.importing; return !!(form?.batch && form.ack && form.batch.rows.every(r=>r.decision !== "review") && form.batch.rows.some(r=>r.decision === "include")); }
     async saveImport(publish=false) {
         const form=this.state.importing; if (this.state.importBusy || (publish && !this.importReady)) return;
         this.state.importBusy=true;
         try {
             await this.orm.call(MODEL,"resolve_import",[form.batch.id,Object.fromEntries(form.batch.rows.map(r=>[String(r.id),r.decision]))]);
-            if (publish) { const result=await this.orm.call(MODEL,"publish_import",[form.batch.id]); this.notif.add(`${result.added} holidays published to the calendar.`,{type:"success"}); }
-            else this.notif.add("Review decisions saved. The calendar has not changed.",{type:"success"});
+            if (publish) { const result=await this.orm.call(MODEL,"publish_import",[form.batch.id]); this.notif.add(_t("%s holidays published to the calendar.", result.added),{type:"success"}); }
+            else this.notif.add(_t("Review decisions saved. The calendar has not changed."),{type:"success"});
             this.state.importing=null;await this.load();
+            this._finished(publish);
         } catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
         finally { this.state.importBusy=false; }
     }
@@ -163,20 +248,76 @@ export class PbHolidays extends Component {
     }
 
     // ------------------------------------------------------------ dialogs
-    openOne(companyId) {
+    /** TIMEOFF2 P4: a column is a company AND a country of work. */
+    _target(col) {
+        const c = col && typeof col === "object" ? col : (this.columns.find(x => x.id === col) || {});
+        return { companyId: c.company_id || c.id, country: c.country_code || "", label: c.name || "" };
+    }
+    openOne(col) {
         this.state.form = { name: "", date_from: "", date_to: "", lines: "" };
-        this.state.dialog = { mode: "one", companyId };
+        this.state.recount = { loading: false, lines: [], error: "" };
+        this.state.dialog = { mode: "one", ...this._target(col) };
+    }
+    /** "Paste a list" — the plain paste dialog (one holiday a line). */
+    openPaste(col) {
+        this.state.form = { name: "", date_from: "", date_to: "", lines: "" };
+        this.state.recount = { loading: false, lines: [], error: "" };
+        this.state.dialog = { mode: "many", ...this._target(col) };
     }
 
-    openMany(companyId) { this.startImport(companyId); }
+    openMany(col) { this.startImport(col); }
 
-    closeDialog() { this.state.dialog = null; }
+    closeDialog() {
+        this.state.dialog = null;
+        this._finished(false);
+    }
+    closeImport() {
+        this.state.importing = null;
+        this._finished(false);
+    }
 
-    onField(field, ev) { this.state.form[field] = ev.target.value; }
+    onField(field, ev) {
+        this.state.form[field] = ev.target.value;
+        if (this.state.dialog) { this._recountSoon(); }
+    }
 
     get dialogCompany() {
-        const id = this.state.dialog && this.state.dialog.companyId;
-        return this.columns.find((c) => c.id === id) || { name: "" };
+        const dlg = this.state.dialog || {};
+        if (dlg.label) { return { name: dlg.label }; }
+        return this.columns.find((c) => (c.company_id || c.id) === dlg.companyId) || { name: "" };
+    }
+
+    // ------------------------------------------------------- count first
+    _recountSoon() {
+        clearTimeout(this._rcTimer);
+        this._rcTimer = setTimeout(() => {
+            const dlg = this.state.dialog;
+            if (!dlg) { return; }
+            const f = this.state.form;
+            if (dlg.mode === "one") {
+                if (!f.date_from) { this.state.recount = { loading: false, lines: [], error: "" }; return; }
+                this._recount({ company: dlg.companyId, country: dlg.country || false,
+                                date_from: f.date_from, date_to: f.date_to || false });
+            } else {
+                if (!(f.lines || "").trim()) { this.state.recount = { loading: false, lines: [], error: "" }; return; }
+                this._recount({ company: dlg.companyId, country: dlg.country || false, lines_text: f.lines });
+            }
+        }, 300);
+    }
+    async _recount({ company, country, date_from, date_to, lines_text, row_id }) {
+        const seq = ++this._rcSeq;
+        this.state.recount = { ...this.state.recount, loading: true, error: "" };
+        try {
+            const res = await this.orm.call(MODEL, "recount_preview", [company], {
+                country: country || false, date_from: date_from || false, date_to: date_to || false,
+                lines_text: lines_text || false, row_id: row_id || false });
+            if (seq !== this._rcSeq) { return null; }
+            this.state.recount = { loading: false, lines: res.lines || [], error: "" };
+            return res;
+        } catch (e) {
+            if (seq === this._rcSeq) { this.state.recount = { loading: false, lines: [], error: this._err(e) }; }
+            return null;
+        }
     }
 
     get canSaveOne() {
@@ -193,7 +334,7 @@ export class PbHolidays extends Component {
         await this._write(async () => {
             await this.orm.call(MODEL, "add", [
                 this.state.dialog.companyId, f.name, f.date_from,
-                f.date_to || false]);
+                f.date_to || false], { country: this.state.dialog.country || false });
             this.notif.add(_t("Added."), { type: "success" });
         });
     }
@@ -201,7 +342,8 @@ export class PbHolidays extends Component {
     async saveMany() {
         await this._write(async () => {
             const res = await this.orm.call(MODEL, "add_many", [
-                this.state.dialog.companyId, this.state.form.lines]);
+                this.state.dialog.companyId, this.state.form.lines],
+                { country: this.state.dialog.country || false });
             const added = counted(res.added, _t("day"), _t("days"));
             this.notif.add(
                 res.already.length
@@ -212,11 +354,26 @@ export class PbHolidays extends Component {
         });
     }
 
-    async remove(row) {
+    /** TIMEOFF2 P4: count first, then ask — taking a holiday off re-counts
+     *  the leave over its days too. */
+    async remove(row, col) {
+        const company = col ? (col.company_id || col.id) : (this.state.dialog && this.state.dialog.companyId);
+        this.state.confirmRemove = { row, lines: [], loading: true };
+        const res = await this._recount({ company, row_id: row.id });
+        if (this.state.confirmRemove) {
+            this.state.confirmRemove = { row, loading: false,
+                lines: res ? res.lines || [] : [this.state.recount.error || _t("That did not work.")] };
+        }
+    }
+    cancelRemove() { this.state.confirmRemove = null; }
+    async confirmRemoveGo() {
+        const pending = this.state.confirmRemove;
+        if (!pending) { return; }
         await this._write(async () => {
-            await this.orm.call(MODEL, "remove", [row.id]);
+            await this.orm.call(MODEL, "remove", [pending.row.id]);
             this.notif.add(_t("Taken off the calendar."), { type: "success" });
         });
+        this.state.confirmRemove = null;
     }
 
     /** One write, one refusal path, one reload. */
@@ -226,6 +383,7 @@ export class PbHolidays extends Component {
             await fn();
             this.state.dialog = null;
             await this.load();
+            this._finished(true);
         } catch (e) {
             this.notif.add(this._err(e), { type: "danger" });
         } finally {

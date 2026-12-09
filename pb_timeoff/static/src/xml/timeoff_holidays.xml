@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TIMEOFF2 P4: TIME OFF › Holiday calendar and Overview's "Next holidays".
+     Layout and words follow docs/design/time-off-poc.html (functions
+     `holidays`, `holRow`; CSS .yr .mm .hl .k-*). -->
+<templates xml:space="preserve">
+
+  <!-- ===================================================== the tab -->
+  <t t-name="pb_timeoff.Holidays">
+    <section class="pbto-panel pbto-cal pbto-hol">
+      <div class="panel-h">
+        <div class="ttl"><span t-out="ic('sun', 18)"/> <t t-esc="title"/></div>
+        <span class="sp"/>
+        <div t-if="countryMode" class="seg" role="group" aria-label="How to show the holidays">
+          <button type="button" t-attf-class="{{ showCompare ? '' : 'on' }}" t-att-aria-pressed="showCompare ? 'false' : 'true'"
+                  t-on-click="() => this.setCompare(false)">Year view</button>
+          <button type="button" t-attf-class="{{ showCompare ? 'on' : '' }}" t-att-aria-pressed="showCompare ? 'true' : 'false'"
+                  t-on-click="() => this.setCompare(true)">Compare countries</button>
+        </div>
+        <div class="cal-month">
+          <button type="button" class="icb" aria-label="Previous year" title="Previous year" t-att-disabled="!canPrev" t-on-click="() => this.setYear(-1)"><span t-out="ic('chevronL', 16)"/></button>
+          <b t-esc="state.year"/>
+          <button type="button" class="icb" aria-label="Next year" title="Next year" t-att-disabled="!canNext" t-on-click="() => this.setYear(1)"><span t-out="ic('chevronR', 16)"/></button>
+        </div>
+        <t t-if="canAdd">
+          <button type="button" class="pbto-btn tiny primary" t-on-click="() => this.openDialog('one')"><span t-out="ic('plus', 14)"/><span>Add a day</span></button>
+          <button type="button" class="pbto-btn tiny ghost" t-on-click="() => this.openDialog('import')"><span t-out="ic('upload', 14)"/><span>Import calendar</span></button>
+        </t>
+      </div>
+
+      <!-- the catch-up line: only when something is missing -->
+      <div t-foreach="catchupLines" t-as="cl" t-key="cl.code" class="hol-catchup" role="status">
+        <span class="i" t-out="ic('alert', 16)"/>
+        <span class="tx" t-esc="cl.sentence"/>
+        <button type="button" class="pbto-btn tiny" t-on-click="() => this.openReview(cl.code)">Review</button>
+      </div>
+
+      <div class="pad">
+        <div t-if="state.error" class="pbto-empty">
+          <span class="i bad" t-out="ic('alert', 30)"/>
+          <div class="t">The holiday calendar could not be loaded</div>
+          <div class="s" t-esc="state.error"/>
+          <button type="button" class="pbto-btn ghost" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/> Try again</button>
+        </div>
+        <div t-elif="state.loading and !state.data" class="bal-skel" aria-busy="true" aria-label="Loading">
+          <span/><span/><span/><span/>
+        </div>
+
+        <!-- ================= Compare countries ================= -->
+        <t t-elif="showCompare">
+          <div class="hol-key">
+            <span t-foreach="kinds" t-as="k" t-key="k.key"><i t-attf-class="k-{{ k.key }}" aria-hidden="true"/><t t-esc="k.label"/></span>
+          </div>
+          <div t-if="!(d.compare or {}).rows or !d.compare.rows.length" class="pbto-empty small">
+            <span class="i" t-out="ic('sun', 26)"/>
+            <div class="t" t-esc="emptyYearText"/>
+            <div class="s">Pick a country above to add its holidays.</div>
+          </div>
+          <div t-else="" t-attf-class="hol-cmp-wrap {{ state.loading ? 'is-busy' : '' }}">
+            <table class="hol-cmp">
+              <thead>
+                <tr>
+                  <th class="dt">Date</th>
+                  <th t-foreach="d.compare.columns" t-as="col" t-key="col.code">
+                    <button type="button" class="hol-cname" t-att-title="col.name" t-on-click="() => this.pickCountry(col.code)" t-esc="col.name"/>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="d.compare.rows" t-as="row" t-key="row.date" t-attf-class="{{ row.past ? 'past' : '' }}">
+                  <td class="dt" t-esc="row.label"/>
+                  <td t-foreach="d.compare.columns" t-as="col" t-key="col.code">
+                    <t t-set="cell" t-value="row.cells[col.code]"/>
+                    <span t-if="cell" class="hol-tchip" t-att-title="cell.kind_label"><i t-attf-class="dot k-{{ cell.kind }}" aria-hidden="true"/><t t-esc="cell.name"/></span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </t>
+
+        <!-- ================= Year view, one country ================= -->
+        <t t-elif="!(v.holidays or []).length">
+          <div class="pbto-empty hol-empty">
+            <span class="i" t-out="ic('sun', 30)"/>
+            <div class="t" t-esc="emptyCountryText"/>
+            <div t-if="canAdd" class="s">Add them in one of three ways.</div>
+            <div t-elif="!(d.targets or []).length" class="s">No working-hours calendar is set to this country yet. Set one under Working-hours calendars below.</div>
+            <div t-else="" class="s">The HR team adds them on the Holidays screen.</div>
+            <div t-if="canAdd" class="hol-ways">
+              <button type="button" class="pbto-btn primary" t-on-click="() => this.openDialog('one')"><span t-out="ic('plus', 14)"/><span>Add a day</span></button>
+              <button type="button" class="pbto-btn ghost" t-on-click="() => this.openDialog('import')"><span t-out="ic('upload', 14)"/><span>Import calendar</span></button>
+              <button type="button" class="pbto-btn ghost" t-on-click="() => this.openDialog('many')"><span t-out="ic('list', 14)"/><span>Paste a list</span></button>
+            </div>
+          </div>
+        </t>
+        <t t-else="">
+          <div t-attf-class="hol-cols {{ state.loading ? 'is-busy' : '' }}">
+            <div class="hol-left">
+              <div class="hol-key">
+                <span t-foreach="kinds" t-as="k" t-key="k.key"><i t-attf-class="k-{{ k.key }}" aria-hidden="true"/><t t-esc="k.label"/></span>
+                <span><i class="k-today" aria-hidden="true"/>Today</span>
+              </div>
+              <div class="yr">
+                <div t-foreach="months" t-as="mo" t-key="mo.key" class="mm">
+                  <h4 t-esc="mo.name"/>
+                  <div class="gr">
+                    <em t-foreach="weekLetters" t-as="wl" t-key="wl.key" aria-hidden="true" t-esc="wl.l"/>
+                    <t t-foreach="mo.cells" t-as="c" t-key="c.key">
+                      <span t-if="c.blank" aria-hidden="true"/>
+                      <span t-elif="c.title" t-att-class="c.cls" t-att-title="c.title" t-att-aria-label="c.label" role="img" t-esc="c.n"/>
+                      <span t-else="" t-att-class="c.cls" t-esc="c.n"/>
+                    </t>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hol-right">
+              <div class="hol-stat">
+                <div><b t-esc="num(v.days_off)"/><small t-esc="daysOffText"/></div>
+                <div><b t-esc="num(v.to_come)"/><small>still to come</small></div>
+              </div>
+              <div class="hol-list">
+                <div class="hl-h" t-esc="peopleLine"/>
+                <div t-foreach="v.holidays" t-as="h" t-key="h.date + h.name" t-attf-class="hl {{ h.past ? 'past' : '' }}">
+                  <span class="dt"><small t-esc="h.month"/><b t-esc="h.day"/></span>
+                  <div class="mid">
+                    <b t-esc="h.name"/>
+                    <div class="sub" t-esc="holSub(h)"/>
+                  </div>
+                  <i t-attf-class="dot k-{{ h.kind }}" t-att-title="h.kind_label" role="img" t-att-aria-label="h.kind_label"/>
+                </div>
+              </div>
+              <div class="hol-hint"><span t-out="ic('info', 15)"/><span>Holidays are skipped when leave days are counted, and show as H on the Leave calendar.</span></div>
+            </div>
+          </div>
+        </t>
+
+        <!-- ================= Working-hours calendars ================= -->
+        <div class="hol-cals">
+          <button type="button" class="hol-cals-t" t-att-aria-expanded="state.cals.open ? 'true' : 'false'" t-on-click="toggleCalendars">
+            <span t-attf-class="chev {{ state.cals.open ? 'open' : '' }}" t-out="ic('chevronR', 14)"/>
+            <span>Working-hours calendars</span>
+          </button>
+          <t t-if="state.cals.open">
+            <div t-if="state.cals.error" class="hintline warn"><span class="i" t-out="ic('alert', 15)"/><span t-esc="state.cals.error"/></div>
+            <div t-elif="state.cals.loading and !state.cals.data" class="bal-skel" aria-busy="true" aria-label="Loading"><span/><span/></div>
+            <t t-elif="state.cals.data">
+              <p class="hol-cals-s">Each calendar takes the holidays of its country. Changing a country moves no holiday and no person.</p>
+              <div class="hol-cals-wrap">
+                <table class="hol-cals-tb">
+                  <thead><tr><th>Calendar</th><th class="n">People</th><th class="n">Holidays this year</th><th>Country of work</th></tr></thead>
+                  <tbody>
+                    <tr t-foreach="state.cals.data.rows" t-as="row" t-key="row.id">
+                      <td>
+                        <b t-esc="row.name"/>
+                        <div class="sub" t-esc="calSub(row)"/>
+                        <div t-if="row.other_country" class="sub warn" t-esc="otherLine(row)"/>
+                      </td>
+                      <td class="n" t-esc="num(row.people)"/>
+                      <td class="n" t-esc="row.holidays"/>
+                      <td>
+                        <select t-if="state.cals.data.can_edit" class="hol-sel" t-att-aria-label="row.name"
+                                t-att-disabled="state.cals.saving === row.id" t-on-change="(ev) => this.setCalCountry(row, ev)">
+                          <option t-if="!row.country_id" value="" selected="selected">No country set</option>
+                          <option t-foreach="state.cals.data.choices" t-as="ch" t-key="ch.id" t-att-value="ch.id"
+                                  t-att-selected="ch.id === row.country_id" t-esc="ch.name"/>
+                        </select>
+                        <span t-elif="row.country" t-esc="row.country"/>
+                        <span t-else="" class="sub">No country set</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </t>
+          </t>
+        </div>
+      </div>
+
+      <!-- the Holidays screen's own dialogs, the country preselected -->
+      <PbHolidays t-if="state.open" dialogOnly="true" open="state.open"
+                  onDone.bind="onDialogDone" onClose.bind="onDialogClose"/>
+
+      <!-- ================= the catch-up review ================= -->
+      <div t-if="state.review" class="pbto-scrim" t-on-click="closeReview">
+        <div class="pbto-modal wide hol-review" role="dialog" aria-modal="true" aria-labelledby="hol-review-t" t-on-click="(ev) => ev.stopPropagation()">
+          <div class="m-h" id="hol-review-t">Holidays missing from some calendars</div>
+          <div class="m-b">
+            <div t-if="state.review.loading" class="bal-skel" aria-busy="true" aria-label="Loading"><span/><span/><span/></div>
+            <div t-elif="state.review.error" class="hintline warn"><span class="i" t-out="ic('alert', 15)"/><span t-esc="state.review.error"/></div>
+            <t t-else="">
+              <p class="hol-rv-s">Each calendar of a country should hold the same holidays. Adding one re-counts the leave over its days. A holiday over a request that is already over its balance cannot be added until that is fixed. Ticked holidays go on one calendar at a time.</p>
+              <div t-if="!state.review.data.can_apply" class="hintline"><span class="i" t-out="ic('info', 15)"/><span>Only Time Off administrators can add these holidays.</span></div>
+              <section t-foreach="state.review.data.calendars" t-as="cal" t-key="cal.id" class="hol-rv-cal">
+                <div class="hol-rv-h">
+                  <div>
+                    <b t-esc="cal.name"/>
+                    <div class="sub"><t t-esc="cal.company"/> · <t t-esc="peopleWord(cal.people)"/></div>
+                    <div t-if="!cal.people" class="sub">Nobody works on this calendar, so nothing is ticked.</div>
+                  </div>
+                </div>
+                <t t-set="res" t-value="state.review.results[cal.id]"/>
+                <t t-if="!res">
+                  <div t-foreach="cal.missing" t-as="m" t-key="m.key" t-attf-class="hol-rv-row {{ m.clash or m.blocked ? 'off' : '' }}">
+                    <input type="checkbox" t-att-id="'rv' + cal.id + '_' + m_index" t-att-checked="!m.clash and !m.blocked and state.review.picks[pickKey(cal, m)]"
+                           t-att-disabled="m.clash or m.blocked or !state.review.data.can_apply" t-on-change="() => this.togglePick(cal, m)"/>
+                    <label t-att-for="'rv' + cal.id + '_' + m_index">
+                      <b t-esc="m.name"/>
+                      <span class="sub"><t t-esc="m.label"/> · <t t-esc="missingLine(m)"/></span>
+                      <t t-if="m.needs_second or m.blocked"><span t-foreach="m.lines or []" t-as="ln" t-key="ln_index" class="sub warn" t-esc="ln"/></t>
+                    </label>
+                    <label t-if="m.needs_second and !m.clash and !m.blocked and state.review.data.can_apply" class="hol-rv-second">
+                      <input type="checkbox" t-att-checked="state.review.second[pickKey(cal, m)]" t-on-change="() => this.toggleSecond(cal, m)"/>
+                      <span>Add it anyway</span>
+                    </label>
+                  </div>
+                  <div t-if="state.review.data.can_apply" class="hol-rv-f">
+                    <span class="sub" t-esc="reviewSummary(cal)"/>
+                    <span t-if="calBlocked(cal)" class="sub warn">Tick “Add it anyway” for the holidays marked above, or untick them.</span>
+                    <button type="button" class="pbto-btn primary tiny" t-att-disabled="state.review.busy or !calPicked(cal).length or calBlocked(cal)"
+                            t-on-click="() => this.applyCal(cal)">
+                      <t t-if="state.review.busy === cal.id">Adding…</t><t t-else="">Add the holidays</t>
+                    </button>
+                  </div>
+                </t>
+                <div t-else="" class="hol-rv-res">
+                  <div t-foreach="res.added" t-as="a" t-key="a.key" class="ok"><span t-out="ic('checkCircle', 14)"/><span><b t-esc="a.name"/> · <t t-esc="a.label"/></span></div>
+                  <div t-foreach="res.skipped" t-as="sk" t-key="sk.key" class="no"><span t-out="ic('x', 14)"/><span><b t-esc="sk.name"/>: <t t-esc="sk.why"/></span></div>
+                  <div t-if="res.changes.length" class="hol-rv-ch">
+                    <div class="sub">Leave requests re-counted</div>
+                    <div t-foreach="res.changes" t-as="c" t-key="c.id" t-attf-class="ch {{ c.refused ? 'no' : '' }}">
+                      <span><b t-esc="c.employee"/> · <t t-esc="c.kind"/> · <t t-esc="c.dates"/></span>
+                      <span class="num"><t t-esc="fmtDays(c.before)"/> → <t t-esc="fmtDays(c.after)"/> d<t t-if="c.state_before !== c.state_after"> · <t t-esc="c.state_before"/> → <t t-esc="c.state_after"/></t></span>
+                    </div>
+                  </div>
+                  <div t-else="" class="sub">No leave request changed.</div>
+                </div>
+              </section>
+              <div t-if="!state.review.data.calendars.length" class="pbto-empty small">
+                <span class="i" t-out="ic('checkCircle', 26)"/>
+                <div class="t">Nothing is missing</div>
+                <div class="s">Every calendar of this country holds the same holidays.</div>
+              </div>
+            </t>
+          </div>
+          <div class="m-f">
+            <button type="button" class="pbto-btn ghost" t-on-click="closeReview">Close</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </t>
+
+  <!-- ===================================================== next holidays -->
+  <t t-name="pb_timeoff.NextHolidays">
+    <section class="pbto-panel hol-next">
+      <div class="panel-h">
+        <div class="ttl"><span t-out="ic('sun', 18)"/> Next holidays</div>
+      </div>
+      <div t-if="state.error" class="hintline warn"><span class="i" t-out="ic('alert', 15)"/><span t-esc="state.error"/></div>
+      <div t-elif="state.loading and !state.data" class="bal-skel" aria-busy="true" aria-label="Loading"><span/><span/><span/></div>
+      <div t-elif="!items.length" class="pbto-empty small">
+        <span class="i" t-out="ic('sun', 24)"/>
+        <div class="t">No holidays ahead</div>
+        <div class="s">None are on the calendars for the rest of this year and next.</div>
+      </div>
+      <t t-else="">
+        <div t-foreach="items" t-as="h" t-key="h.code + h.date + h.name" class="hl">
+          <span class="dt"><small t-esc="h.month"/><b t-esc="h.day"/></span>
+          <div class="mid">
+            <b t-esc="h.name"/>
+            <div class="sub" t-esc="sub(h)"/>
+          </div>
+          <span t-if="all" class="cc" t-att-title="h.country" t-esc="h.code"/>
+          <i t-attf-class="dot k-{{ h.kind }}" t-att-title="h.kind_label" role="img" t-att-aria-label="h.kind_label"/>
+        </div>
+      </t>
+      <div t-if="props.onOpen" class="hol-next-f">
+        <button type="button" class="pbto-btn tiny ghost" t-on-click="() => props.onOpen()">Open the holiday calendar</button>
+      </div>
+    </section>
+  </t>
+
+</templates>

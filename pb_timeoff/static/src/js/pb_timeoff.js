@@ -18,6 +18,7 @@ import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
 import { setPlaceSub } from "@pb_hub/js/hub_place";
 import { PbtoBalances, PbtoPersonPanel, PbtoScopeLine } from "@pb_timeoff/js/timeoff_tabs";
 import { PbtoCalendar } from "@pb_timeoff/js/timeoff_calendar";
+import { PbtoHolidays, PbtoNextHolidays } from "@pb_timeoff/js/timeoff_holidays";
 
 const MODEL = "pb.timeoff";
 // FILTER wave 7: the approval queue sits on the shared filter panel and
@@ -27,7 +28,8 @@ const WAITING = ["confirm", "validate1"];
 // TIMEOFF2 P1: the tabs of TIME OFF. Only the tabs that are built show — a
 // later phase adds its own (never a dead tab, ruling A1).
 // TIMEOFF2 P3: + "Leave calendar" (Month, By person, By department).
-const TABS = ["overview", "balances", "calendar"];
+// TIMEOFF2 P4: + "Holiday calendar" (Year view, Compare countries).
+const TABS = ["overview", "balances", "calendar", "holidays"];
 const EMPTY_SCOPE = { country: "", department_id: 0, q: "" };
 const { DateTime } = luxon;
 // TIMEOFF2 P2: the "Apply for" panel re-counts as the dates move
@@ -73,7 +75,8 @@ function cleanScope(raw) {
 
 export class PbTimeoff extends Component {
     static template = "pb_timeoff.PbTimeoff";
-    static components = { PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel, PbtoCalendar };
+    static components = { PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel, PbtoCalendar,
+                          PbtoHolidays, PbtoNextHolidays };
     static props = {
         action: { type: Object, optional: true },
         // W17 (P3a): Mission Control owns the page identity, so `embedded`
@@ -221,8 +224,13 @@ export class PbTimeoff extends Component {
             { key: "overview", label: _t("Overview"), icon: "inbox" },
             { key: "balances", label: _t("Balances"), icon: "scale" },
             { key: "calendar", label: _t("Leave calendar"), icon: "grid" },
+            { key: "holidays", label: _t("Holiday calendar"), icon: "sun" },
         ];
     }
+    /** TIMEOFF2 P4: a holiday was added or taken off — the views that draw
+     *  holidays (the Leave calendar's "H", Next holidays) read again. */
+    onHolidaysChanged() { this.state.refreshKey += 1; }
+    openHolidayTab() { this.setTab("holidays"); }
     setTab(key) {
         if (!TABS.includes(key) || key === this.state.tab) { return; }
         this.state.tab = key;
@@ -613,6 +621,7 @@ export class PbTimeoff extends Component {
         else if (cmd.name === "tab_overview") { this.setTab("overview"); }
         else if (cmd.name === "tab_balances") { this.setTab("balances"); }
         else if (cmd.name === "tab_calendar") { this.setTab("calendar"); }
+        else if (cmd.name === "tab_holidays") { this.setTab("holidays"); }
     }
 
     openApply() {

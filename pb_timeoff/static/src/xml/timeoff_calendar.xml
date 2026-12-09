@@ -166,7 +166,7 @@
       <div class="cal-key">
         <span t-foreach="kinds" t-as="k" t-key="k.name"><i t-attf-style="background: {{ k.color }}"/><t t-esc="k.name"/></span>
         <span><i class="k-wait"/>Striped = waiting for approval</span>
-        <span><i class="k-hol" aria-hidden="true">H</i>H = holiday where that person works</span>
+        <span><i class="k-hol" aria-hidden="true">H</i>H = holiday in that person's country</span>
         <span><i class="k-off"/>Grey = not a working day</span>
         <span>Press an empty day to apply for that person</span>
       </div>

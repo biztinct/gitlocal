@@ -49,3 +49,4 @@ from . import timeoff_calendar
 # catch-up review, and the Holiday calendar tab's reads.
 from . import holiday_country
 from . import holiday_catchup
+from . import timeoff_holidays
