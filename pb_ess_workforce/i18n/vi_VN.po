@@ -1669,16 +1669,11 @@ msgstr "Cuối tuần"
 msgid "Overtime request sent for approval."
 msgstr "Đã gửi yêu cầu làm thêm giờ để duyệt."
 
-# TIMEOFF2 P2 — kind cards and the live panel on My Leave
-
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Enter a date and the number of hours."
 msgstr "Nhập ngày và số giờ."
-
-msgid "%(left)s · %(n)s waiting"
-msgstr "%(left)s · %(n)s đang chờ"
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1686,6 +1681,27 @@ msgstr "%(left)s · %(n)s đang chờ"
 msgid "Enter a date and more than zero hours, up to 24."
 msgstr "Nhập ngày và số giờ lớn hơn 0, tối đa 24 giờ."
 
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Choose the type of overtime."
+msgstr "Chọn loại làm thêm giờ."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Tell us why you need overtime."
+msgstr "Nhập lý do bạn cần làm thêm giờ."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "%(left)s · %(n)s waiting"
+msgstr "%(left)s · %(n)s đang chờ"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "%(n)s more than you have. Shorten the dates, or ask HR about unpaid leave."
 msgstr "Nhiều hơn số bạn đang có %(n)s. Hãy rút ngắn số ngày, hoặc hỏi bộ phận nhân sự về nghỉ không lương."
 
@@ -1722,9 +1738,6 @@ msgstr "Số ngày được cấp"
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
-msgid "Choose the type of overtime."
-msgstr "Chọn loại làm thêm giờ."
-
 msgid "Goes to %s for approval."
 msgstr "Gửi đến %s để duyệt."
 
@@ -1761,9 +1774,6 @@ msgstr "Không trừ vào số dư của bạn."
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
-msgid "Tell us why you need overtime."
-msgstr "Nhập lý do bạn cần làm thêm giờ."
-
 msgid "Only leave for people working in %s is shown."
 msgstr "Chỉ hiển thị các loại nghỉ cho người làm việc tại %s."
 
