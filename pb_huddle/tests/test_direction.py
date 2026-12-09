@@ -245,6 +245,19 @@ class TestDirection(TransactionCase):
             self.assertEqual(self.api._op_vision_suggest(self.room),[])
             self.assertEqual(door.call_count,1)
 
+    def test_162_single_vote_stays_private_after_changes(self):
+        goal = self.goal()['id']
+        for user, answer in zip(self.users[:4], ('no', 'yes', 'yes', 'yes')):
+            self.api.with_user(user)._op_pulse_answer(self.room, goal, answer)
+        for user in self.users[:4]:
+            view = self.api.with_user(user)._op_state(self.room)['pulse'][goal]
+            self.assertEqual(view['room'], 'private')
+            self.assertNotIn('counts', view)
+        self.api.with_user(self.users[1])._op_pulse_answer(self.room, goal, 'no')
+        self.assertNotIn('counts', self.api._pulse_map(self.actor)[goal])
+        with self.assertRaises(AccessError):
+            self.env['pb.huddle.pulse.spread'].with_user(self.users[1]).search([])
+
     def test_162_protected_weekly_result(self):
         def answer(i, goal, choice):
             self.api.with_user(self.users[i])._op_pulse_answer(self.room,goal,choice)
