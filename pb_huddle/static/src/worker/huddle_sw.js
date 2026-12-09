@@ -1,4 +1,4 @@
-const CACHE = "pb-huddle-19.0.8.0.0";
+const CACHE = "pb-huddle-19.0.8.1.0";
 const SHELL = "/huddle";
 const staticPath = (path) =>
     path.startsWith("/pb_huddle/static/") ||

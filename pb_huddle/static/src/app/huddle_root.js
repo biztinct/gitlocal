@@ -338,7 +338,8 @@ export class HuddleRoot extends DirectionView {
     async refreshAccess(preferredRoom = null) {
         if (this.checking) return;
         this.checking = true;
-        const previous = (Number.isInteger(preferredRoom) && preferredRoom) || this.s.room?.id || readSaved(this.prefix + "last", null);
+        const requested = this.props.shell === "page" && Number(new URL(location.href).searchParams.get("room"));
+        const previous = (Number.isInteger(preferredRoom) && preferredRoom) || requested || this.s.room?.id || readSaved(this.prefix + "last", null);
         try {
             if (!navigator.onLine) {
                 const snapshot = readSaved(this.key("saved", previous), null);
@@ -366,9 +367,14 @@ export class HuddleRoot extends DirectionView {
                 const id = Number(key.slice(this.prefix.length).split(".")[0]);
                 if (id && !boot.rooms.some((r) => r.id === id)) this.clearRoom(id);
             }
-            const target = await this.launchTarget();
+            const target = boot.rooms.some((room) => room.id === requested) ? null : await this.launchTarget();
             let id = boot.rooms.find(r=>r.id===target?.room)?.id || boot.rooms.find((r) => r.id === previous)?.id || boot.rooms[0]?.id;
             if (id) {
+                if (requested) {
+                    const address = new URL(location.href);
+                    address.searchParams.delete("room");
+                    history.replaceState(null, "", address);
+                }
                 const data = await call("state", { room_id: id });
                 this.authorized = true;
                 this.applyState(data, true);
@@ -748,6 +754,24 @@ export class HuddleRoot extends DirectionView {
                 window.setTimeout(() => row.classList.remove("hud-source-flash"), 1200);
             }
         });
+    }
+    async roomQr(action = "show") {
+        if (action === "show") this.open("roomQr");
+        const form = this.s.form;
+        form.busy = true;
+        const result = await this.act("room_qr", {action});
+        if (this.s.sheet === "roomQr" && this.s.form === form) {
+            form.busy = false;
+            if (result) Object.assign(form, result, {confirmOff: false, copied: false});
+        }
+    }
+    async copyRoomQr() {
+        try {
+            await navigator.clipboard.writeText(this.s.form.url);
+            this.s.form.copied = true;
+        } catch {
+            this.s.error = _t("Download the QR to share it.");
+        }
     }
     async pendingInvite() {
         const invite = await this.act("invite_link", {member_id: this.s.selected.id});

@@ -190,7 +190,8 @@ class TestFiles(TransactionCase):
 
     def test_116_117_keep_link_and_owner(self):
         rows = [dict(self.row, kind=k, text='DEMO '+k, day=str(self.today)) for k in ('task','date','decision','owe')]
-        doc = self.read(rows)
+        with patch.object(type(self.ai), '_today', return_value=self.today):
+            doc = self.read(rows)
         other = self.api.with_user(self.users[1])
         task = doc.find_ids.filtered(lambda r: r.kind == 'task')
         self.assertFalse(task.ticked)

@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Huddle\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:18+0000\n"
-"PO-Revision-Date: 2026-12-09 12:18+0000\n"
+"POT-Creation-Date: 2026-12-09 21:04+0000\n"
+"PO-Revision-Date: 2026-12-09 21:04+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -478,6 +478,19 @@ msgid "2  Tap Add to Home Screen"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "<b>Huddle</b>"
+msgstr ""
+
+#. module: pb_huddle
+#: model:mail.template,body_html:pb_huddle.mail_join_code
+msgid ""
+"<div><p>Enter this code in the Huddle sign-up page you opened.</p><p><strong"
+" t-out=\"ctx.get('join_code')\"/></p><p>It expires in 15 minutes. If you did"
+" not request it, you can ignore this email.</p></div>"
+msgstr ""
+
+#. module: pb_huddle
 #: model:mail.template,body_html:pb_huddle.mail_invite
 msgid ""
 "<div><p>You’re invited to your team’s private chat.</p>\n"
@@ -486,6 +499,11 @@ msgid ""
 "                <p><a t-att-href=\"ctx.get('huddle_join_url')\">Open my Huddle profile</a></p>\n"
 "            </div>\n"
 "        "
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "<small>JPG, PNG or WebP, up to 8 MB</small>"
 msgstr ""
 
 #. module: pb_huddle
@@ -771,6 +789,13 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+msgid ""
+"Anyone with this code can sign in or create an account to join this room and"
+" read its chat."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.js:0
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_ai_budget__kind__ask
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_ai_log__kind__ask
@@ -911,6 +936,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:23
 msgid "Back to Payobook"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Back to sign-in"
 msgstr ""
 
 #. module: pb_huddle
@@ -1056,9 +1086,25 @@ msgid "Chat"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Check how you’ll appear to the room. You can edit these details later."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "Check the code or request a new one."
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "Check this one"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Check your email"
 msgstr ""
 
 #. module: pb_huddle
@@ -1121,6 +1167,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/profile.py:0
 msgid "Choose a photo with fewer than 25 megapixels."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/join.py:0
+msgid "Choose a room link action."
 msgstr ""
 
 #. module: pb_huddle
@@ -1283,9 +1335,21 @@ msgid "Connect to see what Huddle found."
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Continue"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/history.js:0
 msgid "Copied"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid ""
+"Copies of this QR will stop working. People who have already joined will "
+"stay in the room."
 msgstr ""
 
 #. module: pb_huddle
@@ -1305,6 +1369,11 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:161
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:164
 msgid "Copy invite link"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Copy join link"
 msgstr ""
 
 #. module: pb_huddle
@@ -1408,6 +1477,21 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:13
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:168
 msgid "Create"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Create QR code"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Create an account"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Create your account"
 msgstr ""
 
 #. module: pb_huddle
@@ -1615,6 +1699,11 @@ msgid "Delivered Device"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_join_check__digest
+msgid "Digest"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:pb_huddle.field_ir_binary__display_name
 #: model:ir.model.fields,field_description:pb_huddle.field_ir_http__display_name
@@ -1662,6 +1751,11 @@ msgid "Domain"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Domain <small>(optional)</small>"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_profile__domains
 msgid "Domains"
 msgstr ""
@@ -1692,6 +1786,17 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_task__done_by
 msgid "Done By"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Download QR"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.js:0
+msgid "Download the QR to share it."
 msgstr ""
 
 #. module: pb_huddle
@@ -1730,6 +1835,11 @@ msgid "Duration S"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.constraint,message:pb_huddle.constraint_pb_huddle_join_link_one_token
+msgid "Each invitation must be unique."
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.constraint,message:pb_huddle.constraint_pb_huddle_ballot_one_answer
 msgid "Each member has one answer."
 msgstr ""
@@ -1737,6 +1847,11 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.constraint,message:pb_huddle.constraint_pb_huddle_profile_one_profile
 msgid "Each person has one Huddle profile."
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.constraint,message:pb_huddle.constraint_pb_huddle_join_link_one_room
+msgid "Each room has one invitation link."
 msgstr ""
 
 #. module: pb_huddle
@@ -1770,6 +1885,11 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/profile.xml:23
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:157
 msgid "Email"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Email verification code"
 msgstr ""
 
 #. module: pb_huddle
@@ -1829,6 +1949,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/api.py:0
 msgid "Enter text of up to %s characters."
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Enter the eight-digit code from Payobook. It’s valid for 15 minutes."
 msgstr ""
 
 #. module: pb_huddle
@@ -2139,6 +2264,16 @@ msgid "Huddle decision"
 msgstr ""
 
 #. module: pb_huddle
+#: model:mail.template,name:pb_huddle.mail_join_code
+msgid "Huddle email code"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model,name:pb_huddle.model_pb_huddle_join_check
+msgid "Huddle email verification"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_doc
 msgid "Huddle file"
 msgstr ""
@@ -2404,6 +2539,12 @@ msgid "Join %s"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "Join Huddle"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:19
 msgid "Join this room"
@@ -2444,6 +2585,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "Keep %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Keep QR on"
 msgstr ""
 
 #. module: pb_huddle
@@ -2501,6 +2647,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:19
 msgid "Key skills"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Key skills <small>(optional)</small>"
 msgstr ""
 
 #. module: pb_huddle
@@ -2618,6 +2769,11 @@ msgid "Last name"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Last name <small>(optional)</small>"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_task__late
@@ -2660,6 +2816,16 @@ msgid ""
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_join_check__link_id
+msgid "Link"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Link copied"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:52
 msgid "Load earlier messages"
@@ -2687,6 +2853,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:30
 msgid "Loading profile…"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Loading…"
 msgstr ""
 
 #. module: pb_huddle
@@ -3413,9 +3584,19 @@ msgid "Open %s"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Open a room invitation"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/direction.xml:0
 msgid "Open goal"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Open my Huddle"
 msgstr ""
 
 #. module: pb_huddle
@@ -3450,6 +3631,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "Opening the passage…"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_join_check__origin_key
+msgid "Origin Key"
 msgstr ""
 
 #. module: pb_huddle
@@ -3655,6 +3841,11 @@ msgstr ""
 #: code:addons/pb_huddle/static/src/app/profile.xml:6
 #: code:addons/pb_huddle/static/src/app/profile.xml:7
 msgid "Profile photo"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Profile photo <small>(optional)</small>"
 msgstr ""
 
 #. module: pb_huddle
@@ -3964,6 +4155,16 @@ msgid "Room"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+msgid "Room QR code"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model,name:pb_huddle.model_pb_huddle_join_link
+msgid "Room invitation link"
+msgstr ""
+
+#. module: pb_huddle
 #: model:res.groups,name:pb_huddle.group_huddle_member
 msgid "Room member"
 msgstr ""
@@ -4010,6 +4211,11 @@ msgid "Save"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Save and open room"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:27
 msgid "Save profile"
@@ -4019,6 +4225,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/direction.xml:0
 msgid "Say where you are going, in one line."
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid ""
+"Scan the QR from your room admin. If your code no longer opens the room, ask"
+" for the current one."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Scan to join this room"
 msgstr ""
 
 #. module: pb_huddle
@@ -4065,6 +4283,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:158
 msgid "Send invite"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Send my code"
 msgstr ""
 
 #. module: pb_huddle
@@ -4169,6 +4392,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:148
 msgid "Show voice notes in"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Sign in with Payobook"
 msgstr ""
 
 #. module: pb_huddle
@@ -4736,6 +4964,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/join.py:0
+msgid "This room link is closed. Ask a room admin for a new QR."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/doc_api.py:0
 msgid "This row is unavailable."
 msgstr ""
@@ -4807,6 +5041,11 @@ msgid "Today"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_join_link__token
+msgid "Token"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/push.py:0
 msgid "Tomorrow %s: %s"
@@ -4816,6 +5055,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/push.py:0
 msgid "Tomorrow: %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/join.py:0
+msgid "Too many requests. Please try again in an hour."
 msgstr ""
 
 #. module: pb_huddle
@@ -4874,6 +5119,11 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+msgid "Turn off QR"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.xml:48
 msgid "Turn on alerts"
 msgstr ""
@@ -4882,6 +5132,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:19
 msgid "Type a skill"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Type a strength"
 msgstr ""
 
 #. module: pb_huddle
@@ -4935,6 +5190,11 @@ msgid "Url"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Use another email or request a new code"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:11
 msgid "Use default avatar"
@@ -4944,6 +5204,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/direction.xml:0
 msgid "Use this"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Use your Payobook account or create one to join the conversation."
 msgstr ""
 
 #. module: pb_huddle
@@ -5111,6 +5376,11 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_pulse_spread
 msgid "Weekly goal check result"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "We’ll send a short code to check your email."
 msgstr ""
 
 #. module: pb_huddle
@@ -5288,6 +5558,11 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+msgid "Yes, turn it off"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.js:0
 msgid "Yesterday"
 msgstr ""
@@ -5342,6 +5617,16 @@ msgid "You were mentioned"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Your Huddle profile"
+msgstr ""
+
+#. module: pb_huddle
+#: model:mail.template,subject:pb_huddle.mail_join_code
+msgid "Your Huddle verification code"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/direction.xml:0
 msgid "Your answer stays private."
@@ -5377,6 +5662,12 @@ msgid "You’re invited to Huddle"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "accounting"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.js:0
 msgid "all four agreed"
@@ -5386,6 +5677,24 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:81
 msgid "edited"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "event_management"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "hr"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "marketing"
 msgstr ""
 
 #. module: pb_huddle
@@ -5404,6 +5713,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "nobody yet"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "other"
 msgstr ""
 
 #. module: pb_huddle
@@ -5446,6 +5761,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "read %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "sales"
 msgstr ""
 
 #. module: pb_huddle

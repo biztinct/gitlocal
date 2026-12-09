@@ -1,0 +1,10 @@
+<odoo>
+    <record id="mail_join_code" model="mail.template">
+        <field name="name">Huddle email code</field>
+        <field name="model_id" ref="model_pb_huddle_join_check"/>
+        <field name="subject">Your Huddle verification code</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html"><div><p>Enter this code in the Huddle sign-up page you opened.</p><p><strong t-out="ctx.get('join_code')"/></p><p>It expires in 15 minutes. If you did not request it, you can ignore this email.</p></div></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

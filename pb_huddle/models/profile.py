@@ -46,7 +46,9 @@ class ProfileAPI(models.AbstractModel):
         return result
 
     def _op_profile_get(self, room_id):
-        user = self._member(room_id).user_id
+        return self._own_profile_values(self._member(room_id).user_id)
+
+    def _own_profile_values(self, user):
         profile = self._profile_for(user)
         name = ' '.join((user.name or '').split())
         email = user.email or email_normalize(user.login or '') or ''

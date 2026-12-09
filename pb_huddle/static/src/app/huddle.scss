@@ -1109,3 +1109,6 @@ body.hud-page {
     }
     .hud .hud-plan > section > .vision { margin-top: 0; }
 }
+
+.hud-room-qr { display: block; width: 100%; max-width: 240px; height: auto; margin: 12px auto; }
+.hud-qr-download { display: block; text-align: center; text-decoration: none; }

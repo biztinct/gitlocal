@@ -1,7 +1,7 @@
 {
     'name': 'Huddle',
     'summary': 'Private team chat that keeps the record',
-    'version': '19.0.8.0.0',
+    'version': '19.0.8.1.0',
     'license': 'LGPL-3',
     'author': 'Payobook',
     'pre_init_hook': 'pre_init_hook',
@@ -11,7 +11,7 @@
     ],
     'data': [
         'security/huddle_groups.xml', 'security/ir.model.access.csv', 'security/huddle_rules.xml',
-        'views/huddle_page.xml', 'views/huddle_action.xml', 'data/sidebar.xml',
+        'views/huddle_page.xml', 'views/join.xml', 'data/mail_join_code.xml', 'views/huddle_action.xml', 'data/sidebar.xml',
         'data/mail_invite.xml', 'data/ir_cron.xml',
     ],
     'assets': {

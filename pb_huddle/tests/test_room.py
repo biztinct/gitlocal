@@ -30,6 +30,48 @@ class TestRoom(TransactionCase):
     def do(self, operation, user=None, **args):
         return self.api.with_user(user or self.admin)._dispatch(operation, dict(room_id=self.room, **args))
 
+    def test_reusable_room_qr_lifecycle(self):
+        from urllib.parse import urlsplit
+
+        self.assertFalse(self.do('room_qr')['enabled'])
+        url = self.do('room_qr', action='enable')['url']
+        token = urlsplit(url).fragment
+        links = self.env['pb.huddle.join.link']
+        self.assertEqual(links._resolve(token).room_id.id, self.room)
+        self.assertEqual(url, self.do('room_qr', action='enable')['url'])
+        for person in (self.other, self.stranger, self.sysadmin):
+            with self.assertRaises(AccessError):
+                self.do('room_qr', user=person)
+            self.assertFalse(links.with_user(person).has_access('read'))
+        self.assertFalse(self.do('room_qr', action='off')['enabled'])
+        self.assertFalse(links._resolve(token))
+        self.assertNotEqual(url, self.do('room_qr', action='enable')['url'])
+
+    def test_join_verifies_email_before_signup(self):
+        from unittest.mock import patch
+        from urllib.parse import urlsplit
+
+        token = urlsplit(self.do('room_qr', action='enable')['url']).fragment
+        link = self.env['pb.huddle.join.link']._locked(token)
+        checks = self.env['pb.huddle.join.check'].sudo()
+        email = 'demo-room-qr@example.invalid'
+        with patch('secrets.randbelow', return_value=12345678):
+            check = checks._issue(link, email, 'Demo', 'River', 'demo')
+        self.assertFalse(self.env['res.users'].search([('login', '=', email)]))
+        mail = self.env['mail.mail'].search([('model', '=', check._name), ('res_id', '=', check.id)], limit=1)
+        self.assertIn('12345678', mail.body_html)
+        self.assertFalse(check._consume(link, '00000000'))
+        self.assertTrue(check._consume(link, '12345678'))
+        self.assertFalse(check._consume(link, '12345678'))
+        self.assertEqual(urlsplit(check._signup_url()).path, '/web/signup')
+        user = self.env['res.users'].search([('login', '=', email)])
+        self.assertTrue(user.share)
+        self.assertFalse(user.has_group('base.group_user'))
+        self.assertNotIn(user, link.room_id.active_user_ids)
+        self.assertEqual(self.api._own_profile_values(user)['last_name'], 'River')
+        existing = checks._issue(link, self.other.login, 'Other', '', 'demo')
+        self.assertEqual(urlsplit(existing._signup_url()).path, '/web/login')
+
     def test_personal_profile_fields_and_privacy(self):
         profile = self.do('profile_get', user=self.other)
         self.assertEqual((profile['first_name'], profile['last_name']), ('DEMO', 'Colleague'))

@@ -145,6 +145,7 @@
         <button t-if="admin" t-att-aria-label="_t('Manage %s',m.name)" t-on-click="()=>{this.open('member');s.selected=m}">⋯</button>
       </div>
       <button t-if="admin" class="hud-primary" t-on-click="()=>this.open('invite')" t-esc="_t('Add someone')"/>
+      <button t-if="admin" class="hud-line" t-on-click="()=>this.roomQr()" t-esc="_t('Room QR code')"/>
       <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-att-disabled="s.busy" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/>
       <h3 t-esc="_t('You')"/><button class="hud-line" t-on-click="openProfile" t-esc="_t('My profile')"/>
       <button class="hud-line hud-phone-switch" role="switch" t-att-aria-checked="s.alertEnabled?'true':'false'" t-att-disabled="s.alertBusy" t-on-click="togglePhone"><span t-esc="_t('Alerts on this phone')"/><span class="hud-switch-state" aria-hidden="true"><span t-esc="s.alertEnabled?_t('On'):_t('Off')"/><i/></span></button>
@@ -157,6 +158,21 @@
       <t t-if="admin"><h3 t-esc="_t('Room')"/><button class="hud-line" t-on-click="roomEdit" t-esc="_t('Room settings')"/>
         <button class="hud-line" t-on-click="()=>this.open('newRoom')" t-esc="_t('New room')"/></t>
       <button class="hud-danger hud-line" t-on-click="()=>this.open('leave')" t-esc="_t('Leave this room')"/>
+    </t>
+    <t t-elif="s.sheet==='roomQr'">
+      <h2 t-esc="_t('Room QR code')"/><strong t-esc="s.room.name"/>
+      <p t-esc="_t('Anyone with this code can sign in or create an account to join this room and read its chat.')"/>
+      <p role="status" t-if="s.form.busy" t-esc="_t('Loading…')"/>
+      <t t-elif="s.form.enabled">
+        <img class="hud-room-qr" t-att-src="'/huddle/room-qr/' + s.room.id" t-att-alt="_t('Scan to join this room')"/>
+        <a class="hud-primary hud-qr-download" t-att-href="'/huddle/room-qr/' + s.room.id + '?download=1'" download="Huddle-room-QR.png" t-esc="_t('Download QR')"/>
+        <button class="hud-line" t-on-click="copyRoomQr" t-esc="s.form.copied ? _t('Link copied') : _t('Copy join link')"/>
+        <t t-if="s.form.confirmOff"><p t-esc="_t('Copies of this QR will stop working. People who have already joined will stay in the room.')"/>
+          <button class="hud-line" t-on-click="()=>this.roomQr('off')" t-esc="_t('Yes, turn it off')"/>
+          <button class="hud-line" t-on-click="()=>s.form.confirmOff=false" t-esc="_t('Keep QR on')"/></t>
+        <button t-else="" class="hud-line" t-on-click="()=>s.form.confirmOff=true" t-esc="_t('Turn off QR')"/>
+      </t>
+      <button t-elif="s.form.enabled === false" class="hud-primary" t-on-click="()=>this.roomQr('enable')" t-esc="_t('Create QR code')"/>
     </t>
     <t t-elif="s.sheet==='invite'"><h2 t-esc="_t('Add someone')"/><form t-on-submit.prevent="()=>this.roomAction('invite')">
       <label><span t-esc="_t('Name')"/><input required="required" t-model="s.form.name" maxlength="100"/></label>
