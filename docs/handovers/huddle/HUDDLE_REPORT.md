@@ -376,3 +376,18 @@ Chrome loaded Huddle's room-join screen and the updated service worker on payobo
 Server release record:
 
 `2026-12-09 19:30 UTC | Codex | NOTE | pb_huddle | payobook | Direction part A, version 19.0.8.0.0, commit 570eb0409, release pbrel-20261209-192932-66263 OK. All 80 module files matched. Three jobs active. Huddle uninstalled on the other four databases. Live Chrome loaded the Huddle join screen, Payobook web client and Rize sign-in page.`
+
+## Reusable room QR registration — 10 December 2026
+
+Room admins can open **Room → Room QR code**, create a code, download it, copy its link or turn it off. A forwarded code admits the holder to that specific room after sign-in or registration and a profile save. The owner chose immediate admission. Turning the code off invalidates printed copies and outstanding joining sessions. Current members keep their access.
+
+Existing members use their Payobook sign-in. Their own profile appears after authentication. New members enter a first name, optional last name and email, verify an eight-digit code and choose their password. The existing Payobook mail queue wakes immediately for verification codes. The profile includes editable names, optional key skills, domains and photo, and a read-only account email. New accounts use portal access. Finishing adds Huddle membership to the selected room and opens its chat. A later scan by the same member can update their profile.
+
+| Check | Result |
+|---|---|
+| Product commit | `a8ab317de`. Product code and the translation catalogue are confined to pb_huddle. One existing file-reader test now fixes its reference date so the fixture remains valid over time. |
+| Private server clone | Full suite ran 81 tests, with 80 passing and one optional websocket check skipped because the websocket-client test package is absent. Zero failures or errors in the final run. |
+| Chrome on the private copy | At 390 × 844 and 1440 × 900 the QR and both joining paths worked. Checks covered an incorrect email code, native password setup, existing profile prefill, skill and domain tags, an uploaded photo, opening the requested room, disabling an existing code, horizontal fit and the regular Payobook web client. The registration walk used the private mail queue. |
+| Payobook release | 19.0.8.1.0 from `2a18e5b2f`, run `pbrel-20261209-210638-11265`, approved for a separate restart. The release returned OK with zero upgrade errors. All 86 module files matched the release commit, all three Huddle jobs were active, and the other four databases reported Huddle uninstalled. |
+| Live checks | Decoded the delivered QR image and checked the selected room, both welcome choices, registration fields and sign-in return path at phone and laptop widths with a clean console. A signed-in Chrome session showed its own prefilled profile and locked email. The regular Payobook web app mounted. No production test registration or verification email was submitted. |
+| Owner delivery | The reusable image was delivered privately outside the public repository. No QR secret, private room name or account detail is in this report. |
