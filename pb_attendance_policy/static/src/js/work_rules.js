@@ -19,7 +19,7 @@ export class WorkRules extends Component {
         this.notification = useService('notification');
         this.action = useService('action');
         this.state = useState({loading: true, busy: false, error: '', data: null, dirty: false,
-            sample: {first: '07:30', last: '18:54', next: false, week_used: 40}, examples: [], previewBusy: false,
+            sample: {first: '07:30', last: '18:54', next: false, week_used: 40, template_id: ''}, examples: [], previewBusy: false,
             people: [], arrangements: [], search: '', offset: 0, total: 0, selected: null, employeeError: '',
             review: {first: '', last: '', offset: 0, search: '', rows: [], total: 0, error: '', busy: false}});
         this.alive = true;
@@ -70,6 +70,10 @@ export class WorkRules extends Component {
         const values = this.state.data.values;
         this.change(values, 'match_templates', checked ? [...values.match_templates, id] : values.match_templates.filter(x => x !== id));
     }
+    toggleBandTemplate(group, id, checked) {
+        const ids = group.band_templates || [];
+        this.change(group, 'band_templates', checked ? [...ids, id] : ids.filter(x => x !== id));
+    }
     addBand(group) {
         const last = group.bands.at(-1);
         group.bands.push({from: last?.to || 0, to: (last?.to || 0)+30, count: last?.to || 0});
@@ -84,7 +88,7 @@ export class WorkRules extends Component {
             const s = this.state.sample;
             const result = await this.orm.call('pb.work.rules', 'preview', [copy(this.state.data.values), {
                 start: 450, normal_end: 990, end: 1440, first: this.minute(s.first),
-                last: this.minute(s.last)+(s.next ? 1440 : 0), breaks: [[690,750],[1410,1470]], week_used: Number(s.week_used)}]);
+                last: this.minute(s.last)+(s.next ? 1440 : 0), breaks: [[690,750],[1410,1470]], week_used: Number(s.week_used), template_id: Number(s.template_id) || false}]);
             if (this.alive && token === this.sequence) { this.state.examples = result; this.state.previewError = ''; }
         } catch(e) { if (this.alive && token === this.sequence) this.state.previewError = this.message(e); }
         finally { if (this.alive && token === this.sequence) this.state.previewBusy = false; }

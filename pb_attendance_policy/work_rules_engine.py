@@ -114,7 +114,8 @@ def apply_rules(result, group, start, normal_end, breaks, arrangement=None, week
     elif g.get('method') == 'bands' and out['day_kind'] == 'weekday':
         finish = max(0., (last-normal_end).total_seconds()/60)
         if finish:
-            rows = [b for b in g['bands'] if b['from'] <= finish < b['to']]
+            applies = not g.get('band_templates') or out.get('template_id') in g['band_templates']
+            rows = [b for b in g['bands'] if b['from'] <= finish < b['to']] if applies else []
             if len(rows) != 1:
                 review = 'No finish-time rule covers this clock-out. HR must review the overtime.'
                 candidate = 0.

@@ -39,6 +39,12 @@ class TestWorkRulesMath(TestCase):
         with self.assertRaises(ValueError):
             validate_group(dict(defaults()['groups'][0], bands=[{'from': 0,'to': 120,'count': 0},{'from': 110,'to': 150,'count': 110}]))
 
+    def test_day_finish_rules_do_not_silently_apply_to_other_shifts(self):
+        g = {'method': 'bands', 'band_templates': [123], 'bands': [{'from': 120, 'to': 150, 'count': 120}]}
+        result = self.sample(group=g)
+        self.assertTrue(result['overtime_review'])
+        self.assertEqual(result['overtime_hours'], 0)
+
     def test_exact_threshold_and_block_grace(self):
         self.assertEqual(self.sample(last=1019, group={'minimum': 30})['overtime_hours'], 0)
         self.assertEqual(self.sample(last=1020, group={'minimum': 30})['overtime_hours'], .5)

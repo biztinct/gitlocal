@@ -40,6 +40,7 @@
     aside p, aside label { color: white; }
     aside label { margin-bottom: 12px; }
     aside input { margin-top: 6px; }
+    aside select { width: 100%; padding: 9px; margin-top: 6px; border-radius: 9px; background: white; color: var(--pbwr-ink); }
     .pbwr-check { display: flex; align-items: center; gap: 8px; }
     .pbwr-check input { margin: 0; }
     .pbwr-result { padding: 14px 0; border-top: 1px solid #8175b7; }

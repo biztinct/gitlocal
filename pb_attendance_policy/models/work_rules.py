@@ -57,6 +57,12 @@ class WorkRules(models.Model):
             try:
                 for g in groups:
                     validate_group(g)
+                    band_templates = g.get('band_templates') or []
+                    if not isinstance(band_templates, list) or any(type(i) is not int for i in band_templates):
+                        raise ValueError('Choose finish-time shifts from the list.')
+                    available = self.env['hr.shift.template'].sudo().search([('id', 'in', band_templates), ('company_id', '=', r.company_id.id), ('active', '=', True)])
+                    if set(available.ids) != set(band_templates):
+                        raise ValueError('Choose active shifts in this company for finish-time rules.')
                     if not re.fullmatch('[a-z][a-z0-9_]{0,39}', g['key']) or g['key'] in keys:
                         raise ValueError('Staff group codes must be different and contain only letters, numbers and underscores.')
                     keys.add(g['key'])
@@ -167,6 +173,7 @@ class WorkRules(models.Model):
         breaks = [(at(a), at(b)) for a, b in sample.get('breaks', [])]
         bands = [{'category': 'sample', 'minimum': 0, 'maximum': None, 'confirmed': True, 'hours': 0}]
         raw = calculate([first, last], start, normal_end, end, breaks, bands, 'sample')
+        raw['template_id'] = sample.get('template_id')
         try:
             week = number(sample.get('week_used', 0), 'Earlier weekly hours', 0, 168)
             return [apply_rules(raw, g, start, normal_end, breaks, sample.get('arrangement'), week)
@@ -475,6 +482,7 @@ class WorkRoster(models.Model):
             if any(not r.pb_attendance_id for r in previous):
                 return dict(result, error='Calculate earlier shifts in this week before weekly overtime.')
             week_used = sum(r.pb_worked_hours for r in previous)
+        result['template_id'] = self.shift_template_id.id
         result = apply_rules(result, group, start, start+timedelta(hours=rule.normal_end_offset), breaks, arrangement, week_used)
         change = rows.filtered(lambda r: r.kind == 'ot_change')[:1]
         if change:
