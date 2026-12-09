@@ -1,5 +1,5 @@
-.pbwr {
-    --pbwr-ink: #1e1b2e; --pbwr-muted: #586980; --pbwr-line: #e2e8f0;
+.pbim.pbgs.pbwr {
+    --pbwr-ink: #1e1b2e; --pbwr-muted: #586980; --pbwr-line: #e2e8f0; --pbgs-display: Inter, system-ui, sans-serif; --pbgs-muted: #586980; --pbgs-faint: #586980;
     color: var(--pbwr-ink); background: #f4f5fb; padding: 24px; font: 14px/1.5 Inter, system-ui, sans-serif;
     width: 100%; min-width: 0; overflow-y: auto; height: 100%;
     h1 { font-size: 27px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0; }
