@@ -369,4 +369,10 @@ I would score this release 8/10. The clearest moments are picking an owner direc
 
 ### Release
 
-Ready on the private copy. The live check on 9 December found version 19.0.7.0.0 on payobook, the three scheduled jobs active, and Huddle uninstalled on payobook_template, p0clone, rize and sudima. The repository queues another ready update for all five databases in the same release window. The Huddle handover requires a separate payobook-only command. The owner was asked whether Huddle may have its own release during ordinary hours. No release command has run for Part A, so there is no release NOTE yet.
+Released to payobook.com on 10 December 2026 at 6:30 am Sydney time after the owner approved a separate restart. The normal release ran with `DBS=payobook` at commit `570eb0409` and returned OK. The live database has version `19.0.8.0.0`. All 80 deployed module files matched the commit. The hourly job, alert sender and sweep were active. Huddle remained uninstalled on payobook_template, p0clone, rize and sudima.
+
+Chrome loaded Huddle's room-join screen and the updated service worker on payobook.com. The signed-in Payobook web client mounted and the Rize sign-in page loaded. Member-only Plan and gut-check interactions were checked on the private copy. The live browser check made no membership changes.
+
+Server release record:
+
+`2026-12-09 19:30 UTC | Codex | NOTE | pb_huddle | payobook | Direction part A, version 19.0.8.0.0, commit 570eb0409, release pbrel-20261209-192932-66263 OK. All 80 module files matched. Three jobs active. Huddle uninstalled on the other four databases. Live Chrome loaded the Huddle join screen, Payobook web client and Rize sign-in page.`
