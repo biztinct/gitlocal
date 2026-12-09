@@ -268,3 +268,12 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   into `leaves_taken` / `virtual_leaves_taken` (so stock and every policy job see it); readers that need "leave taken
   from an allocation" must subtract the per-allocation `pb_corrected` key (as `_pb_expired_allocs_compute` does), or a
   correction is counted as leave.
+
+## Rulings after P5 (2026-12-09 22:40)
+
+- **O9 (owner)** Overtime pay rates, the overtime week grid and the timesheet holiday flag follow the PERSON's
+  own country's holidays (P6). Show the owner who is affected before it goes live.
+- **O10 (owner)** Optional holidays: not now.
+- **O11 (owner)** P5 is released at 1:00 am Sydney on 10 December 2026 (normal release hours), by Claude.
+- **A27** P5's deviations are accepted (one table for add / take away; corrections refused on accrual-plan
+  kinds; earlier years show no "left"). Remaining close-out items 3–5 and 7–10 stay open owner decisions.
