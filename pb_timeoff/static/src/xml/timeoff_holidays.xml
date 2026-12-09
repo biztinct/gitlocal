@@ -181,6 +181,10 @@
       <PbHolidays t-if="state.open" dialogOnly="true" open="state.open"
                   onDone.bind="onDialogDone" onClose.bind="onDialogClose"/>
 
+      <!-- P7: "Fix this" (over the review) -->
+      <PbtoHolidayFix t-if="state.fix" target="state.fix.target" from="'review'"
+                      onClose.bind="closeFix" onResolved.bind="onFixResolved"/>
+
       <!-- ================= the catch-up review ================= -->
       <div t-if="state.review" class="pbto-scrim" t-on-click="closeReview">
         <div class="pbto-modal wide hol-review" role="dialog" aria-modal="true" aria-labelledby="hol-review-t" t-on-click="(ev) => ev.stopPropagation()">
@@ -209,6 +213,8 @@
                       <span class="sub"><t t-esc="m.label"/> · <t t-esc="missingLine(m)"/></span>
                       <t t-if="m.needs_second or m.blocked"><span t-foreach="m.lines or []" t-as="ln" t-key="ln_index" class="sub warn" t-esc="ln"/></t>
                     </label>
+                    <button t-if="m.blocked and !m.clash and state.review.data.can_apply" type="button" class="pbto-btn tiny ghost hol-rv-fix"
+                            t-on-click="() => this.openFix(cal, m)"><span t-out="ic('sparkles', 13)"/><span>Fix this</span></button>
                     <label t-if="m.needs_second and !m.clash and !m.blocked and state.review.data.can_apply" class="hol-rv-second">
                       <input type="checkbox" t-att-checked="state.review.second[pickKey(cal, m)]" t-on-change="() => this.toggleSecond(cal, m)"/>
                       <span>Add it anyway</span>

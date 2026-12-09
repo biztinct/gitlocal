@@ -553,10 +553,17 @@ class PbTimeoffRecords(models.AbstractModel):
         }
 
     @api.model
-    def change_balance(self, employee_id, type_id, direction, amount, reason, undo_of=False):
+    def change_balance(self, employee_id, type_id, direction, amount, reason, undo_of=False,
+                       valid_from=False):
         """Add days (an approved allocation, made as the real user) or take
         days away (a balance correction). ``amount`` is in the kind's unit
-        (hours for an hours kind). ``undo_of`` = a correction to add back."""
+        (hours for an hours kind). ``undo_of`` = a correction to add back.
+
+        TIMEOFF2 P7 (optional, R7): ``valid_from`` = an EARLIER first day for
+        added days (never later than today), so days added to let a holiday
+        re-count a request dated before today cover that request — stock's
+        balance check reads only the allocations valid on the request's first
+        day. Ignored for taking days away and for an undo."""
         self._require_officer()
         self._require_holidays_user()
         emp, lt = self._change_target(employee_id, type_id)
@@ -603,11 +610,17 @@ class PbTimeoffRecords(models.AbstractModel):
                                'days': round(days, 4), 'reason': reason, 'date': today})
             return self._change_result(emp, lt, row, _('Balance correction saved.'))
         # add days: an ordinary allocation, created and approved AS THE REAL USER
+        start = today
+        if valid_from and not undo:
+            try:
+                start = min(today, fields.Date.to_date(valid_from) or today)
+            except (TypeError, ValueError):
+                start = today
         vals = {
             'name': reason[:200],
             'employee_id': emp.id, 'holiday_status_id': lt.id,
             'allocation_type': 'regular', 'number_of_days': round(days, 4),
-            'date_from': today,
+            'date_from': start,
             'notes': _('%(reason)s (changed by %(who)s on Time Off)', reason=reason, who=who),
         }
         if undo:

@@ -22,6 +22,7 @@ import { useService } from "@web/core/utils/hooks";
 import { formatInteger } from "@web/views/fields/formatters";
 import { ic } from "@pb_timeoff/js/pbto_icons";
 import { PbHolidays } from "@pb_timeoff/js/pb_holidays";
+import { PbtoHolidayFix } from "@pb_timeoff/js/timeoff_fix";
 import { peopleWord } from "@pb_timeoff/js/timeoff_tabs";
 
 const MODEL = "pb.timeoff";
@@ -50,7 +51,7 @@ function requestsWord(n) {
 // ======================================================================= the tab
 export class PbtoHolidays extends Component {
     static template = "pb_timeoff.Holidays";
-    static components = { PbHolidays };
+    static components = { PbHolidays, PbtoHolidayFix };
     static props = {
         scope: { type: Object },
         refreshKey: { type: Number, optional: true },
@@ -70,6 +71,7 @@ export class PbtoHolidays extends Component {
             compare: false,
             open: null,                 // the Holidays dialog to open
             review: null,               // the catch-up review
+            fix: null,                  // P7: "Fix this" over a blocked review row
             cals: { open: false, loading: false, data: null, error: "", saving: 0 },
         });
         this._seq = 0;
@@ -270,6 +272,27 @@ export class PbtoHolidays extends Component {
     reviewSummary(cal) {
         const n = this.calPicked(cal).length;
         return n ? `${holidaysWord(n)} · ${requestsWord(this.calRecount(cal))}` : _t("Nothing ticked");
+    }
+    // ---------------------------------------------------------------- P7: Fix this
+    /** Open the guided fix for a "Cannot be added yet" row (O13). */
+    openFix(cal, m) {
+        const r = this.state.review;
+        if (!r) { return; }
+        this.state.fix = { calId: cal.id, mkey: m.key,
+                           target: { country: r.code, calendarId: cal.id, key: m.key, name: m.name, label: m.label } };
+    }
+    closeFix() { this.state.fix = null; }
+    /** Nothing blocks the holiday any more: the row takes the fresh numbers
+     *  and is ticked (never added — the officer still presses Add). */
+    onFixResolved(item) {
+        const f = this.state.fix;
+        const r = this.state.review;
+        if (!f || !r || !r.data) { return; }
+        const cal = (r.data.calendars || []).find((c) => c.id === f.calId);
+        const m = cal && (cal.missing || []).find((x) => x.key === f.mkey);
+        if (!m) { return; }
+        Object.assign(m, item, { blocked: false });
+        if (!m.clash && !m.needs_second && cal.people > 0) { r.picks[this.pickKey(cal, m)] = true; }
     }
     missingLine(m) {
         if (m.clash) { return _t("Another holiday is already on that day here."); }

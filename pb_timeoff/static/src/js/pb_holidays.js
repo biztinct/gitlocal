@@ -21,6 +21,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
+import { PbtoHolidayFix, blockedPayload } from "@pb_timeoff/js/timeoff_fix";
 
 const MODEL = "pb.holidays";
 
@@ -31,6 +32,7 @@ function counted(n, one, many) {
 
 export class PbHolidays extends Component {
     static template = "pb_timeoff.PbHolidays";
+    static components = { PbtoHolidayFix };
     static props = {
         action: { type: Object, optional: true },
         // Mission Control owns the page identity, so `embedded` drops the
@@ -67,6 +69,11 @@ export class PbHolidays extends Component {
             // TIMEOFF2 P4: what the write will do to leave, counted first
             recount: { loading: false, lines: [], error: "" },
             confirmRemove: null,
+            // TIMEOFF2 P7: the system refused a holiday because a request over
+            // its days is over its balance — {message, payload, fixed}; and
+            // the guided fix opened from it
+            blocked: null,
+            fix: null,
         });
         this._rcTimer = null;
         this._rcSeq = 0;
@@ -238,9 +245,9 @@ export class PbHolidays extends Component {
             await this.orm.call(MODEL,"resolve_import",[form.batch.id,Object.fromEntries(form.batch.rows.map(r=>[String(r.id),r.decision]))]);
             if (publish) { const result=await this.orm.call(MODEL,"publish_import",[form.batch.id]); this.notif.add(_t("%s holidays published to the calendar.", result.added),{type:"success"}); }
             else this.notif.add(_t("Review decisions saved. The calendar has not changed."),{type:"success"});
-            this.state.importing=null;await this.load();
+            this.state.importing=null;this.state.blocked=null;await this.load();
             this._finished(publish);
-        } catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
+        } catch(e) { if (!this._blocked(e)) { this.notif.add(this._err(e),{type:"danger"}); } }
         finally { this.state.importBusy=false; }
     }
     async editPolicies() { try {await this.action.doAction(await this.orm.call(MODEL,"policy_action",[]));} catch(e) {this.notif.add(this._err(e),{type:"danger"});} }
@@ -259,12 +266,14 @@ export class PbHolidays extends Component {
         return { companyId: c.company_id || c.id, country: c.country_code || "", label: c.name || "" };
     }
     openOne(col) {
+        this.state.blocked = null;
         this.state.form = { name: "", date_from: "", date_to: "", lines: "" };
         this.state.recount = { loading: false, lines: [], error: "" };
         this.state.dialog = { mode: "one", ...this._target(col) };
     }
     /** "Paste a list" — the plain paste dialog (one holiday a line). */
     openPaste(col) {
+        this.state.blocked = null;
         this.state.form = { name: "", date_from: "", date_to: "", lines: "" };
         this.state.recount = { loading: false, lines: [], error: "" };
         this.state.dialog = { mode: "many", ...this._target(col) };
@@ -274,15 +283,18 @@ export class PbHolidays extends Component {
 
     closeDialog() {
         this.state.dialog = null;
+        this.state.blocked = null;
         this._finished(false);
     }
     closeImport() {
         this.state.importing = null;
+        this.state.blocked = null;
         this._finished(false);
     }
 
     onField(field, ev) {
         this.state.form[field] = ev.target.value;
+        this.state.blocked = null;
         if (this.state.dialog) { this._recountSoon(); }
     }
 
@@ -387,13 +399,37 @@ export class PbHolidays extends Component {
         try {
             await fn();
             this.state.dialog = null;
+            this.state.blocked = null;
             await this.load();
             this._finished(true);
         } catch (e) {
-            this.notif.add(this._err(e), { type: "danger" });
+            if (!this._blocked(e)) { this.notif.add(this._err(e), { type: "danger" }); }
         } finally {
             this.state.busy = false;
         }
+    }
+
+    /** TIMEOFF2 P7: stock refused the holiday over a request that is over its
+     *  balance — keep the dialog open with the plain sentence and "Fix this"
+     *  instead of a toast. */
+    _blocked(e) {
+        const payload = blockedPayload(e);
+        if (!payload) { return false; }
+        this.state.blocked = { message: this._err(e), payload, fixed: false };
+        return true;
+    }
+    openFix() {
+        const b = this.state.blocked;
+        if (!b || !b.payload.can_fix) { return; }
+        const p = b.payload;
+        this.state.fix = { country: p.country, calendarId: p.calendar_id, calendarIds: p.calendar_ids || [],
+                           key: p.key, name: p.name, label: p.label };
+    }
+    closeFix() { this.state.fix = null; }
+    onFixResolved() { if (this.state.blocked) { this.state.blocked.fixed = true; } }
+    get blockedFixedLine() {
+        const b = this.state.blocked;
+        return b ? _t("%s can be added now. Press the add button again.", b.payload.name || "") : "";
     }
 
     _err(e) {

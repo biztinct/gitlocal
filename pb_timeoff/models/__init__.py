@@ -63,3 +63,8 @@ from . import timeoff_reports
 # overtime week grid and the timesheet flag) and the read-only "who is
 # affected" table. Reads only.
 from . import holiday_people
+
+# TIMEOFF2 P7 (owner ruling O13): the guided fix for a holiday that "Cannot be
+# added yet" — what blocks it, in plain words, and the exact days that would
+# let it through (read-only probes); the writers say stock's refusal plainly.
+from . import holiday_blockers

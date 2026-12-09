@@ -44,6 +44,10 @@ _logger = logging.getLogger(__name__)
 _REFUSE_CHECK_CAP = 300
 
 
+class _Undo(Exception):
+    """Leaves a check's savepoint the way it came in (TIMEOFF2 P7)."""
+
+
 def _days(d1, d2):
     d = d1
     while d <= d2:
@@ -99,43 +103,93 @@ class PbHolidaysCatchup(models.AbstractModel):
             for a, b in by_emp.get(lv.employee_id.id, ())))
 
     @api.model
-    def _would_refuse(self, leaves, memo=None):
+    def _place_holiday(self, holiday, leaves):
+        """Inside a savepoint that is always rolled back: put ``holiday``
+        (``(calendars, ranges)``) on those calendars by SQL — no ORM write, so
+        stock re-counts nothing — and mark the days of ``leaves`` on those
+        calendars to be counted again, exactly as stock's re-count does
+        (``_reevaluate_leaves``: ``add_to_compute`` on ``number_of_days``)
+        before it runs its balance check. TIMEOFF2 P7."""
+        cals, ranges = holiday
+        cr = self.env.cr
+        for cal in cals:
+            tzinfo = self._tz(cal, cal.company_id)
+            for d1, d2 in ranges:
+                lo, hi = self._bounds(d1, d2, tzinfo)
+                cr.execute("""
+                    INSERT INTO resource_calendar_leaves
+                        (name, calendar_id, company_id, date_from, date_to, time_type,
+                         create_uid, write_uid, create_date, write_date)
+                    VALUES ('P7 check', %s, %s, %s, %s, 'leave', %s, %s,
+                            now() at time zone 'utc', now() at time zone 'utc')
+                """, [cal.id, cal.company_id.id, lo, hi, self.env.uid, self.env.uid])
+        self.env.invalidate_all()
+        Leave = self.env['hr.leave']
+        on = leaves.filtered(lambda lv: lv.resource_calendar_id in cals)
+        if on:
+            for fname in ('number_of_days', 'number_of_hours', 'duration_display'):
+                if fname in Leave._fields:
+                    self.env.add_to_compute(Leave._fields[fname], on)
+
+    @api.model
+    def _holiday_sig(self, holiday):
+        if not holiday:
+            return None
+        cals, ranges = holiday
+        return (tuple(sorted(cals.ids)), tuple(sorted((a.isoformat(), b.isoformat()) for a, b in ranges)))
+
+    @api.model
+    def _would_refuse(self, leaves, memo=None, holiday=None):
         """``(blocked, over)``: does stock's balance check refuse ``leaves``
-        TOGETHER today — exactly the check its re-count runs first (one
-        write over all of them, G28), so ``blocked`` means stock refuses the
-        holiday change — and, only then, which requests are over their
-        balance one by one (to name them). Read-only."""
+        TOGETHER — exactly the check its re-count runs first (one write over
+        all of them, G28), so ``blocked`` means stock refuses the holiday
+        change — and, only then, which requests are over their balance one by
+        one (to name them). Read-only.
+
+        TIMEOFF2 P7: with ``holiday`` (``(calendars, ranges)``) the check runs
+        the way stock runs it — with that holiday in place and the days of the
+        requests on those calendars counted again (``_place_holiday``, rolled
+        back). Without it (P4), on the days as they stand, which marked a
+        request blocked although the holiday's own day back made it fit."""
         memo = {} if memo is None else memo
         todo = leaves[:_REFUSE_CHECK_CAP]
-        key = ('all', tuple(sorted(todo.ids)))
+        key = ('all', self._holiday_sig(holiday), tuple(sorted(todo.ids)))
         if key not in memo:
-            blocked = False
-            if todo:
+            memo[key] = self._balance_verdict(todo, holiday)
+        blocked, over_ids = memo[key]
+        return blocked, leaves.browse(over_ids)
+
+    @api.model
+    def _balance_verdict(self, todo, holiday=None):
+        """``(blocked, ids over their balance)`` for ``todo``, every check in
+        one savepoint that is always rolled back."""
+        blocked, over = False, []
+        if not todo:
+            return blocked, over
+        try:
+            with self.env.cr.savepoint(flush=bool(holiday)):
+                if holiday:
+                    self._place_holiday(holiday, todo)
                 try:
-                    with self.env.cr.savepoint(flush=False):
-                        todo._check_validity()
+                    todo._check_validity()
                 except (ValidationError, UserError):
                     blocked = True
-                except Exception:                           # noqa: BLE001 — a warning, never a crash
-                    _logger.warning('pb_timeoff: a balance check failed', exc_info=True)
-            memo[key] = blocked
-        blocked = memo[key]
-        over = leaves.browse()
-        if not blocked:
-            return False, over
-        for lv in todo:
-            if lv.id not in memo:
-                try:
-                    with self.env.cr.savepoint(flush=False):
-                        lv._check_validity()
-                    memo[lv.id] = False
-                except (ValidationError, UserError):
-                    memo[lv.id] = True
-                except Exception:                           # noqa: BLE001
-                    memo[lv.id] = False
-            if memo[lv.id]:
-                over |= lv
-        return True, over
+                if blocked:
+                    for lv in todo:
+                        try:
+                            with self.env.cr.savepoint(flush=False):
+                                lv._check_validity()
+                        except (ValidationError, UserError):
+                            over.append(lv.id)
+                        except Exception:                   # noqa: BLE001
+                            continue
+                raise _Undo()
+        except _Undo:
+            pass
+        except Exception:                                   # noqa: BLE001 — a warning, never a crash
+            _logger.warning('pb_timeoff: a balance check failed', exc_info=True)
+            return False, []
+        return blocked, over
 
     @api.model
     def _recount(self, company, cals, ranges, memo=None, check_balance=True):
@@ -153,8 +207,8 @@ class PbHolidaysCatchup(models.AbstractModel):
         # requests, 7-11 s), so the writers' live line leaves it out — stock
         # then refuses the write itself with its own sentence naming the
         # person (G28); the catch-up review always asks it
-        blocked, over = self._would_refuse(touched, memo) if check_balance \
-            else (False, touched.browse())
+        blocked, over = self._would_refuse(touched, memo, holiday=(cals, ranges)) \
+            if check_balance else (False, touched.browse())
         info = {
             'leaves': len(changed),
             'people': len(changed.employee_id),

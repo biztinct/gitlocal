@@ -77,7 +77,12 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # person's own public holidays, for overtime pay, the overtime week grid
     # and the timesheet flag) and the read-only "who is affected" read
     # `pb.timeoff.overtime_holiday_impact`. No field, no data, no migration.
-    'version': '19.0.1.22.0',
+    # 19.0.1.23.0 — TIMEOFF2 P7: Leave calendar opens on "By person" (first in
+    # the switch); "Fix this" for a holiday that cannot be added yet
+    # (`pb.holidays.catchup_blockers`, the writers' plain refusal; the review
+    # now checks with the holiday in place, as stock does). New assets
+    # timeoff_fix.{js,xml,scss}. No field, no data, no migration.
+    'version': '19.0.1.23.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -121,11 +126,13 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
             'pb_timeoff/static/src/scss/leave_month.scss',
             'pb_timeoff/static/src/scss/timeoff_calendar.scss',
             'pb_timeoff/static/src/scss/timeoff_holidays.scss',
+            'pb_timeoff/static/src/scss/timeoff_fix.scss',
             'pb_timeoff/static/src/scss/timeoff_records.scss',
             'pb_timeoff/static/src/js/pbto_icons.js',
             'pb_timeoff/static/src/js/timeoff_tabs.js',
             'pb_timeoff/static/src/js/leave_month.js',
             'pb_timeoff/static/src/js/timeoff_calendar.js',
+            'pb_timeoff/static/src/js/timeoff_fix.js',
             'pb_timeoff/static/src/js/timeoff_holidays.js',
             'pb_timeoff/static/src/js/timeoff_records.js',
             'pb_timeoff/static/src/js/pb_timeoff.js',
@@ -137,6 +144,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
             'pb_timeoff/static/src/xml/leave_month.xml',
             'pb_timeoff/static/src/xml/timeoff_calendar.xml',
             'pb_timeoff/static/src/xml/timeoff_holidays.xml',
+            'pb_timeoff/static/src/xml/timeoff_fix.xml',
             'pb_timeoff/static/src/xml/timeoff_records.xml',
         ],
         'web.assets_frontend': [
