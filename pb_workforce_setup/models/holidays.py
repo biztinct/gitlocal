@@ -24,6 +24,7 @@ what changed.
 """
 
 import json
+from collections import OrderedDict
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -285,6 +286,29 @@ class WorkforceSetupHolidays(models.AbstractModel):
         return ''
 
     @api.model
+    def _recount_sentence(self, company, calendar, ranges, cals=None):
+        """TIMEOFF2 P4: what a holiday write does to existing leave, counted
+        BEFORE the write (stock re-counts every request over those dates,
+        pb_timeoff FACTS F25), as one sentence for the toast. Empty when no
+        request is touched."""
+        Holidays = self.env['pb.holidays'].sudo()
+        if not hasattr(Holidays, '_recount'):
+            return ''
+        try:
+            if cals is None:
+                cals, _country = Holidays._write_calendars(company, calendar)
+            info = Holidays._recount(company, cals, ranges, check_balance=False)
+        except Exception:                                   # noqa: BLE001 — a sentence, never a block
+            return ''
+        n = info.get('leaves') or 0
+        out = []
+        if n == 1:
+            out.append(_("1 leave request over these dates was re-counted."))
+        elif n:
+            out.append(_("%s leave requests over these dates were re-counted.", n))
+        return ' '.join(out)
+
+    @api.model
     def _parse_holiday(self, value):
         try:
             day = fields.Date.to_date(value) if value else None
@@ -313,15 +337,17 @@ class WorkforceSetupHolidays(models.AbstractModel):
                 raise UserError(_("%s is already a day off.", self._day_label(cur)))
             cur += timedelta(days=1)
         Holidays = self.env['pb.holidays'].sudo()
-        row = Holidays._create_row(company, calendar, name[:200], day, last)
-        if not row:
+        # TIMEOFF2 P4: on every calendar of the company's country of work,
+        # the kind in the create (no second write, no second re-count)
+        recount = self._recount_sentence(company, calendar, [(day, last)])
+        rows = Holidays._create_row(company, calendar, name[:200], day, last, kind=kind)
+        if not rows:
             raise UserError(_("%s is already a day off.", self._day_label(day)))
-        if row.pb_holiday_kind != kind:
-            row.sudo().write({'pb_holiday_kind': kind})
         remark = self.remark_days()
         head = (_("%s is now a company day off.", self._day_label(day)) if kind == 'company'
                 else _("%s is now a public holiday.", self._day_label(day)))
-        return {'ids': [row.id], 'summary': ' '.join(p for p in (head, self._remark_sentence(remark)) if p),
+        return {'ids': rows.ids,
+                'summary': ' '.join(p for p in (head, self._remark_sentence(remark), recount) if p),
                 'remark': remark}
 
     @api.model
@@ -336,27 +362,36 @@ class WorkforceSetupHolidays(models.AbstractModel):
         if not isinstance(row_ids, (list, tuple)) or not row_ids:
             raise UserError(_("Pick a day on the calendar."))
         rows = self.env['resource.calendar.leaves'].sudo()
-        for rid in row_ids:
-            rows |= self._own_day_off(rid)
-        company = self.env.company.sudo()
-        tz = self.env['pb.holidays']._tz(company.resource_calendar_id, company)
         Holidays = self.env['pb.holidays']
-        restore = [{
-            'date': Holidays._local_date(r.date_from, tz).isoformat(),
-            'date_to': (Holidays._local_date(r.date_to, tz) or Holidays._local_date(r.date_from, tz)).isoformat(),
-            'name': r.name or '',
-            'kind': r.pb_holiday_kind or 'public',
-        } for r in rows]
-        names = rows.mapped('name')
+        picked = rows
+        for rid in row_ids:
+            picked |= self._own_day_off(rid)
+        # TIMEOFF2 P4: a day off sits on every calendar of the country; it
+        # comes off all of them, and is put back (Undo) the same way
+        restore, seen = [], set()
+        for r in picked:
+            rows |= Holidays.sudo()._siblings(r)
+            first, last = Holidays.sudo()._row_days(r)
+            key = (r.name or '', first, last)
+            if key in seen:
+                continue
+            seen.add(key)
+            restore.append({'date': first.isoformat(), 'date_to': (last or first).isoformat(),
+                            'name': r.name or '', 'kind': r.pb_holiday_kind or 'public'})
+        company = self.env.company.sudo()
+        recount = self._recount_sentence(
+            company, None, [(fields.Date.to_date(x['date']), fields.Date.to_date(x['date_to']))
+                            for x in restore], cals=rows.calendar_id)
+        names = list(OrderedDict.fromkeys(rows.mapped('name')))
         Holidays.sudo()._forget_demo(rows)
         rows.unlink()
         remark = self.remark_days()
-        if len(rows) == 1:
+        if len(restore) == 1:
             head = _("%s is a working day again.", self._day_label(fields.Date.to_date(restore[0]['date'])))
         else:
-            head = _("%s days off removed.", len(rows))
-        return {'removed': len(rows), 'names': names, 'restore': restore,
-                'summary': ' '.join(p for p in (head, self._remark_sentence(remark)) if p),
+            head = _("%s days off removed.", len(restore))
+        return {'removed': len(restore), 'names': names, 'restore': restore,
+                'summary': ' '.join(p for p in (head, self._remark_sentence(remark), recount) if p),
                 'remark': remark}
 
     @api.model
@@ -374,13 +409,11 @@ class WorkforceSetupHolidays(models.AbstractModel):
                 day = self._parse_holiday(r.get('date'))
                 last = self._parse_holiday(r.get('date_to')) if r.get('date_to') else day
                 kind = r.get('kind') if r.get('kind') in KINDS else 'company'
-                row = Holidays._create_row(company, calendar, (r.get('name') or '').strip()[:200]
-                                           or _("Company day off"), day, last)
-                if not row:
+                made_rows = Holidays._create_row(company, calendar, (r.get('name') or '').strip()[:200]
+                                                 or _("Company day off"), day, last, kind=kind)
+                if not made_rows:
                     raise UserError(_("%s is already a day off.", self._day_label(day)))
-                if row.pb_holiday_kind != kind:
-                    row.write({'pb_holiday_kind': kind})
-                made.append(row.id)
+                made.extend(made_rows.ids)
         remark = self.remark_days()
         head = (_("%s is a day off again.", self._day_label(self._parse_holiday(rows[0].get('date'))))
                 if len(made) == 1 else _("%s days off put back.", len(made)))
@@ -400,25 +433,26 @@ class WorkforceSetupHolidays(models.AbstractModel):
         if not missing:
             return {'added': 0, 'ids': [], 'summary': _("All of them are already on the calendar.")}
         Holidays = self.env['pb.holidays'].sudo()
+        recount = self._recount_sentence(company, calendar, [
+            (fields.Date.to_date(r['date']), fields.Date.to_date(r['date'])) for r in missing])
         made = []
         with self.env.cr.savepoint():
             for r in missing:
                 day = fields.Date.to_date(r['date'])
                 try:
-                    row = Holidays._create_row(company, calendar, r['name'][:200], day, day)
+                    made_rows = Holidays._create_row(company, calendar, r['name'][:200], day, day,
+                                                     kind='public')
                 except UserError:
-                    row = False
-                if not row:
+                    made_rows = False
+                if not made_rows:
                     raise UserError(_("%(name)s on %(day)s is already on the calendar. Nothing was added.",
                                       name=r['name'], day=self._day_label(day)))
-                if row.pb_holiday_kind != 'public':
-                    row.write({'pb_holiday_kind': 'public'})
-                made.append(row.id)
+                made.extend(made_rows.ids)
         remark = self.remark_days()
-        head = (_("1 public holiday added.") if len(made) == 1
-                else _("%s public holidays added.", len(made)))
-        return {'added': len(made), 'ids': made,
-                'summary': ' '.join(p for p in (head, self._remark_sentence(remark)) if p),
+        head = (_("1 public holiday added.") if len(missing) == 1
+                else _("%s public holidays added.", len(missing)))
+        return {'added': len(missing), 'ids': made,
+                'summary': ' '.join(p for p in (head, self._remark_sentence(remark), recount) if p),
                 'remark': remark}
 
     @api.model

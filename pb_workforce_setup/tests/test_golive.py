@@ -240,11 +240,12 @@ class TestGoLive(GoLiveFixture, TransactionCase):
         real = Holidays._create_row
         calls = []
 
-        def flaky(this, company, calendar, name, day_from, day_to):
+        # TIMEOFF2 P4: the writer also takes the country / kind as keywords
+        def flaky(this, company, calendar, name, day_from, day_to, **kw):
             calls.append(day_from)
             if len(calls) == 4:
                 return False                        # "already on the calendar under that name"
-            return real(this, company, calendar, name, day_from, day_to)
+            return real(this, company, calendar, name, day_from, day_to, **kw)
 
         before = len(self.days_off())
         with patch.object(Holidays, '_create_row', flaky):

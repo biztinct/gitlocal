@@ -24,7 +24,12 @@ class TestHolidayJourney(TransactionCase):
         batch = self.env['pb.holiday.batch'].browse(draft['id'])
         self.assertEqual(batch.state, 'published')
         leave = self.env['resource.calendar.leaves'].search([('pb_holiday_batch_id','=',batch.id)])
-        self.assertEqual(leave.pb_holiday_kind, 'collective')
+        # TIMEOFF2 P4: one row per working-hours calendar of the version's
+        # country (the company's), each with the kind and the version
+        self.assertTrue(leave)
+        self.assertEqual(set(leave.mapped('pb_holiday_kind')), {'collective'})
+        self.assertEqual(set(leave.mapped('pb_country_id')), {self.company.country_id} if self.company.country_id
+                         else set(leave.mapped('pb_country_id')))
 
     def test_duplicates_and_invalid_year(self):
         draft = self.facade.prepare_import(self.company.id, 2090, 'QA duplicate',

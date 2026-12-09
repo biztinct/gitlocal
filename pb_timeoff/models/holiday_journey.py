@@ -69,8 +69,8 @@ class HolidayJourney(models.AbstractModel):
             raise AccessError(_('Switch to an allowed company before changing its calendar.'))
         return super()._company_for_write(company_id)
 
-    def _column(self, company, first, last, today):
-        data = super()._column(company, first, last, today)
+    def _column(self, company, first, last, today, **kw):
+        data = super()._column(company, first, last, today, **kw)
         if data:
             leaves = self.env['resource.calendar.leaves'].sudo().browse([r['id'] for r in data['rows']])
             info = {r.id: (r.pb_holiday_kind, r.pb_holiday_batch_id.source) for r in leaves}
@@ -83,26 +83,34 @@ class HolidayJourney(models.AbstractModel):
     def import_workspace(self, year):
         batches = self.env['pb.holiday.batch'].search([('company_id', 'in', self.env.companies.ids), ('year', '=', int(year))], limit=40)
         return {'batches': [{'id': b.id, 'name': b.name, 'company': b.company_id.name, 'state': b.state,
+                            'company_id': b.company_id.id,
+                            'country': b.country_id.name or '', 'country_code': b.country_id.code or '',
                             'source': b.source, 'rows': b.rows_json or [], 'published_on': str(b.published_on or '')} for b in batches],
                 'policies': self.env['pb.holiday.policy.note'].search_read([('company_id', 'in', self.env.companies.ids)],
                     ['name', 'country', 'entitlement', 'carry_rule', 'reviewed', 'source'], limit=300),
                 'can_source': self.env.cr.dbname == 'rize'}
 
     @api.model
-    def prepare_import(self, company_id, year, source, lines_text=None, use_source=False):
+    def prepare_import(self, company_id, year, source, lines_text=None, use_source=False, country=False):
         company, calendar = self._company_for_write(company_id)
+        # TIMEOFF2 P4: a version is for one company AND one country of work
+        # (default: the company's); it publishes to that country's calendars
+        targets, country = self._write_calendars(company, calendar, country or None)
         year = int(year)
         if not 2000 <= year <= 2200 or not str(source or '').strip():
             raise UserError(_('Add a source and a calendar year between 2000 and 2200.'))
         parsed = []
         if use_source:
+            # the database gate stays as it was (FACTS F44); only the words
+            # no longer name a customer (R2)
             if self.env.cr.dbname != 'rize' or year != 2026:
-                raise UserError(_('The supplied reference workbook is for Rize’s 2026 review.'))
+                raise UserError(_('The supplied reference workbook covers 2026 only, and only on the '
+                                  'workspace it was supplied for.'))
             original = json.loads((Path(__file__).parent.parent / 'data/holiday_reference.json').read_text())
             countries = {'ID': 'Indonesia', 'VN': 'Vietnam', 'SG': 'Singapore', 'IN': 'India'}
-            country = countries.get(company.country_id.code)
+            sheet = countries.get(country.code if country else company.country_id.code)
             for row in original:
-                if row['country'] == country:
+                if row['country'] == sheet:
                     parsed.append({'name': row['name'], 'date': row['date'], 'date_to': row['date'],
                                    'kind': 'collective' if 'collective' in row['type'].lower() else 'public',
                                    'conflict': bool(row['conflict']),
@@ -131,17 +139,28 @@ class HolidayJourney(models.AbstractModel):
             if key in seen:
                 row.update(conflict=True, issue='Another imported row uses these dates. Include only the intended holiday.')
             seen.add(key)
-            lower, upper = self._bounds(self._parse_day(row['date']), self._parse_day(row['date_to']), self._tz(calendar, company))
-            existing = self.env['resource.calendar.leaves'].sudo().search([
-                ('company_id', '=', company.id), ('resource_id', '=', False),
-                ('date_from', '<=', upper), ('date_to', '>=', lower)], limit=1)
+            # P4: a clash is with a holiday on one of the TARGET calendars
+            # (company + calendar), each in its own time zone
+            existing = self.env['resource.calendar.leaves']
+            for cal in targets:
+                lower, upper = self._bounds(self._parse_day(row['date']), self._parse_day(row['date_to']),
+                                            self._tz(cal, company))
+                existing = self.env['resource.calendar.leaves'].sudo().search([
+                    ('company_id', '=', company.id), ('resource_id', '=', False),
+                    '|', ('calendar_id', '=', False), ('calendar_id', '=', cal.id),
+                    ('date_from', '<=', upper), ('date_to', '>=', lower)], limit=1)
+                if existing:
+                    break
             if existing:
                 row.update(conflict=True, issue='Calendar already contains: ' + existing.name)
             row['decision'] = 'review' if row['conflict'] or row['kind'] == 'collective' else 'include'
             if row['kind'] == 'collective' and not row['issue']:
                 row['issue'] = 'Confirm whether collective leave should block working time for this entity.'
-        batch = self.env['pb.holiday.batch'].create({'name': '%s · %s' % (company.name, year),
-            'company_id': company.id, 'year': year, 'source': str(source).strip()[:500], 'rows_json': parsed})
+        label = company.name if not country or country == company.country_id \
+            else '%s · %s' % (company.name, country.name)
+        batch = self.env['pb.holiday.batch'].create({'name': '%s · %s' % (label, year),
+            'company_id': company.id, 'country_id': country.id if country else False,
+            'year': year, 'source': str(source).strip()[:500], 'rows_json': parsed})
         return {'id': batch.id, 'rows': parsed, 'name': batch.name, 'source': batch.source, 'state': 'draft'}
 
     @api.model
@@ -177,11 +196,16 @@ class HolidayJourney(models.AbstractModel):
         included = [r for r in batch.rows_json if r['decision'] == 'include']
         if not included:
             raise UserError(_('Include at least one holiday before publishing.'))
+        # P4: to every calendar of the version's country; the kind and the
+        # version go in with the create, so no row is written a second time
+        # (every holiday write re-counts leave, ledger G3)
+        targets, _country = self._write_calendars(company, calendar, batch.country_id or None)
         added = 0
         for row in included:
-            made = self._create_row(company, calendar, row['name'], self._parse_day(row['date']), self._parse_day(row['date_to']))
+            made = self._create_row(company, calendar, row['name'], self._parse_day(row['date']),
+                                    self._parse_day(row['date_to']), kind=row['kind'],
+                                    calendars=targets, extra={'pb_holiday_batch_id': batch.id})
             if made:
-                made.write({'pb_holiday_kind': row['kind'], 'pb_holiday_batch_id': batch.id})
                 added += 1
         batch.sudo().write({'state': 'published', 'published_by': self.env.uid, 'published_on': fields.Datetime.now()})
         batch.message_post(body=_('%s holidays published to the working calendar. Source and row decisions archived.', added))

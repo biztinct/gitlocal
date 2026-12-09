@@ -230,14 +230,24 @@ class PbNewHireWelcome(models.AbstractModel):
         return rows
 
     @api.model
-    def _holidays(self, start):
+    def _holidays(self, start, country_code=''):
+        """The next year of holidays for the new person. TIMEOFF2 P4: of
+        their country of work (the calendars of that country in the company;
+        with none, the company's own calendar — the one their copy will be
+        made from)."""
         if 'pb.holidays' not in self.env:
             return {'count': 0, 'next': False}
         today = fields.Date.context_today(self)
         first = max(today, start or today)
         last = first + relativedelta(years=1) - timedelta(days=1)
         try:
-            column = self.env['pb.holidays'].sudo()._column(self._company(), first, last, today)
+            Holidays = self.env['pb.holidays'].sudo()
+            company = self._company()
+            country = Holidays._pb_country(country_code) if country_code and hasattr(Holidays, '_pb_country') else None
+            if country and Holidays._country_calendars(company, country):
+                column = Holidays._column(company, first, last, today, country=country)
+            else:
+                column = Holidays._column(company, first, last, today)
         except Exception:                       # noqa: BLE001 — a count, never a crash
             _logger.warning('new hire: holiday list failed', exc_info=True)
             return {'count': 0, 'next': False}
@@ -269,7 +279,7 @@ class PbNewHireWelcome(models.AbstractModel):
             'clock': 'pb_clock_code' in self.env['hr.employee']._fields,
             'clock_usual': False,
             'leave': self._leave_rows(code),
-            'holidays': self._holidays(start),
+            'holidays': self._holidays(start, code),
         }
         if not weeks and 'pb.workforce.setup' in self.env:
             try:

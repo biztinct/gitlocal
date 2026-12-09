@@ -48,3 +48,4 @@ from . import timeoff_calendar
 # holiday row and an import batch (SQL backfill, no holiday row written), the
 # catch-up review, and the Holiday calendar tab's reads.
 from . import holiday_country
+from . import holiday_catchup

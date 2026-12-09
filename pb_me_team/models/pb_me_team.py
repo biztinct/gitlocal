@@ -360,10 +360,18 @@ class PbMeTeam(models.AbstractModel):
 
     @api.model
     def _public_holiday(self, emp, day):
+        """The holiday on ``day`` for ``emp`` — read from their OWN working
+        hours (a row on that calendar, or on every calendar of the company),
+        the rows their leave is counted against. TIMEOFF2 P4: holidays go by
+        country of work, so a company-wide read would show one country's
+        holiday to another country's team."""
         lo, hi = self._utc_range(emp, day)
+        cal = emp.sudo().resource_calendar_id or emp.company_id.sudo().resource_calendar_id
         found = self.env['resource.calendar.leaves'].sudo().search([
             ('resource_id', '=', False),
+            ('time_type', '=', 'leave'),
             ('company_id', 'in', [emp.company_id.id, False]),
+            ('calendar_id', 'in', [False] + cal.ids),
             ('date_from', '<', hi), ('date_to', '>', lo)], limit=1)
         return found.name or '' if found else None
 
