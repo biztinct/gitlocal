@@ -148,3 +148,14 @@ Release 1 is `HUDDLE_FILES_HANDOVER.md`. Releases 2 (direction) and 3 (follow-th
 | G58 | Spreadsheet place labels include the word “sheet”. Slide bullets often have no final stop. Show the exact allowed label and ask for punctuation as printed. Unknown labels and unverified words still fail validation. |
 | G59 | A file term can appear both as a proposed decision and as a confirmed conflict. Use the conflict review for the disputed date or decision while keeping separate obligations available. A named month by itself supplies no exact deadline. |
 | G60 | The reference corpus puts three conflicts in one file. The approved limit is two per file, so the most this release can show is four of the five known conflicts. The corpus also counts two sales goals that this release deliberately excludes. |
+
+## 6. Huddle Next, Direction (added 2026-12-09) — owner decisions
+
+Release 1 (files) verified from the report: live on payobook 9 Dec 2026, 65 tests passing, 3 of 5 known clashes
+confirmed (board-seat clash missed), one unwanted row. Release 2 is split in two; part A is `HUDDLE_DIRECTION_HANDOVER.md`.
+
+| # | Owner decision (question cards, 2026-12-09) |
+|---|---|
+| O15 | Direction ships as two smaller releases. Part A: goals with a person and a number, goals spotted, vision wording, the plan on one page, gut check. Part B: Ask remembers and reads files, search, the empty-room start. |
+| O16 | Gut check is included: one private tap a week per goal; the room sees only a spread that cannot identify anyone (counts from four answers up). |
+| O17 | A goal's owner and its number are both optional. Huddle only suggests; no save is refused. |
