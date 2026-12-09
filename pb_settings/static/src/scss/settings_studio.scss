@@ -444,7 +444,7 @@ $pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
                       max-height: none; margin: 0; padding: 3px; }
         > .pbgs-work > .pbgs-steps h3, > .pbgs-work > .pbgs-steps .pbgs-step-t small { display: none; }
         > .pbgs-work > .pbgs-steps .pbgs-step { width: auto; white-space: nowrap; flex-shrink: 0; align-items: center; }
-        > .pbgs-work > .pbgs-steps .pbgs-rail-top { position: sticky; left: 0; z-index: 1; flex: 0 0 auto; width: unquote("min(220px, 60vw)");
+        > .pbgs-work > .pbgs-steps .pbgs-rail-top { position: static; flex: 0 0 auto; width: unquote("min(220px, 60vw)");
                          padding: 0 6px 0 0; background: var(--pbgs-canvas); }
         > .pbgs-work > .pbgs-steps .pbgs-fold { width: auto; flex-shrink: 0; white-space: nowrap; padding: 6px 10px; }
     }
