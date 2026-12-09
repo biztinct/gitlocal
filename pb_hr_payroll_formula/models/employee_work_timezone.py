@@ -31,8 +31,13 @@ class WorkCalendar(models.Model):
 
     pb_timezone_origin_id = fields.Many2one('resource.calendar', copy=False, ondelete='set null')
 
-    def _pb_in_work_timezone(self, tz, company):
-        """Private, scoped copy: never change a calendar shared with another country."""
+    def _pb_in_work_timezone(self, tz, company, country_code=None):
+        """Private, scoped copy: never change a calendar shared with another country.
+
+        ``country_code`` (the person's Country of Work) is written on a NEW copy
+        as its country of work when Time Off's ``pb_country_id`` exists (that
+        module decides which holidays a calendar follows; this one does not
+        depend on it, so the field is only set where it is installed)."""
         self.ensure_one()
         self.check_access('read')
         if self.tz == tz:
@@ -53,8 +58,12 @@ class WorkCalendar(models.Model):
         # Labour Day row) otherwise swap dates and collide.
         original_closures = [(leave.date_from, leave.date_to)
                              for leave in self.global_leave_ids.sorted('id')]
-        clone = self.sudo().copy({'tz': tz, 'company_id': company.id,
-                                 'pb_timezone_origin_id': self.id})
+        defaults = {'tz': tz, 'company_id': company.id, 'pb_timezone_origin_id': self.id}
+        if country_code and 'pb_country_id' in self._fields:
+            country = self.env['res.country'].sudo().search([('code', '=', country_code)], limit=1)
+            if country:
+                defaults['pb_country_id'] = country.id
+        clone = self.sudo().copy(defaults)
         clone.name = '%s · %s' % (self.name, tz)
         # Calendar closures are local wall times. Employee-specific leave stays
         # on the original records; only global closures are copied by Odoo.
@@ -139,7 +148,8 @@ class Employee(models.Model):
             # default is often sent by the form even when nobody selected it.
             if calendar and (not vals.get('resource_calendar_id') or
                              calendar == employee.company_id.resource_calendar_id):
-                calendar = calendar._pb_in_work_timezone(tz, employee.company_id)
+                calendar = calendar._pb_in_work_timezone(tz, employee.company_id,
+                                                         employee.payroll_country or None)
                 employee.resource_calendar_id = calendar
             employee.tz = tz
         return employees

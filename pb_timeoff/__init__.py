@@ -12,3 +12,6 @@ from . import models
 def post_init_hook(env):
     from .models.hr_leave_approval import seed_all
     seed_all(env)
+    # TIMEOFF2 P4: a fresh install gives every calendar, holiday row and
+    # import batch its country of work, by SQL (no holiday row written).
+    env['pb.holidays']._pb_backfill_countries()

@@ -43,3 +43,8 @@ from . import timeoff_request
 # TIMEOFF2 P3: the Leave calendar tab (Month, By person, By department) and
 # the Month view the Calendar area opens. Reads only.
 from . import timeoff_calendar
+
+# TIMEOFF2 P4: holidays by country of work — the country of a calendar, a
+# holiday row and an import batch (SQL backfill, no holiday row written), the
+# catch-up review, and the Holiday calendar tab's reads.
+from . import holiday_country

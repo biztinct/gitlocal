@@ -58,7 +58,15 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # dependency on the Calendar's module), approve several in batches of
     # ten with a stop, a plain sentence when a routed request waits for
     # someone else.
-    'version': '19.0.1.19.0',
+    # 19.0.1.20.0 — TIMEOFF2 P4: holidays by Country of Work. A country on
+    # every working-hours calendar, holiday row and import batch (columns
+    # added by the pre-migration and filled by SQL — the upgrade writes no
+    # holiday row and re-counts no leave); the writers put a holiday on every
+    # calendar of its country; the display readers read by country or by the
+    # person's own calendar; the "Holiday calendar" tab, "Next holidays" on
+    # Overview, the catch-up review (an administrator's press after a
+    # preview), and every writer counts the leave it re-counts first.
+    'version': '19.0.1.20.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
