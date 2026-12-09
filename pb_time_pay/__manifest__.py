@@ -29,6 +29,10 @@ WHAT THIS MODULE ADDS
   * Public-holiday overtime in the weekly grid reads the company's real public
     holidays (company closures) instead of a list that does not exist on this
     version.
+  * Public holidays follow each person's own country of work (1.2.0): a
+    holiday of another country is a normal working day for overtime rates,
+    the weekly grid and the timesheet review. Overtime already entered keeps
+    its kind and rate.
 
 WHAT IT NEVER DOES
 
@@ -36,7 +40,7 @@ WHAT IT NEVER DOES
   overtime from requests, and they do not take late minutes either. The Close
   says so on screen and lists what to put in the file.
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -371,7 +371,14 @@ class PbTimeHub(models.AbstractModel):
             att_by_day.setdefault(day.isoformat(), []).append(a)
 
         trip_days = self._trip_days(emp, df, dt)
-        holidays = WeekEntry._holidays(df, dt)
+        # TIMEOFF2 P6 (O9): the "holiday" flag is the PERSON's own public
+        # holidays (their country of work), read through the week grid's
+        # per-person seam — the same set the grid's row for them reads.
+        by_person = getattr(WeekEntry, '_holidays_by_employee', None)
+        if by_person is not None:
+            holidays = by_person(emp, df, dt).get(emp.id) or set()
+        else:
+            holidays = WeekEntry._holidays(df, dt)
         today = date.today()
 
         out_days = []

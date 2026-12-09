@@ -5540,3 +5540,21 @@ msgstr "Nhân sự đã xem xét"
 #: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
 msgid "HR review needed"
 msgstr "Cần nhân sự xem xét"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_people.py:0
+msgid "Only people who can see pay can see who is affected."
+msgstr "Chỉ người được xem lương mới xem được ai bị ảnh hưởng."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_people.py:0
+msgid "The end date is before the start date."
+msgstr "Ngày kết thúc trước ngày bắt đầu."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_people.py:0
+msgid "Choose at most two years at a time."
+msgstr "Mỗi lần chọn tối đa hai năm."

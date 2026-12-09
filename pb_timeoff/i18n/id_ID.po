@@ -5380,3 +5380,21 @@ msgstr "Sudah ditinjau HR"
 #: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
 msgid "HR review needed"
 msgstr "Perlu ditinjau HR"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_people.py:0
+msgid "Only people who can see pay can see who is affected."
+msgstr "Hanya orang yang boleh melihat gaji yang dapat melihat siapa yang terdampak."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_people.py:0
+msgid "The end date is before the start date."
+msgstr "Tanggal akhir lebih awal dari tanggal mulai."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_people.py:0
+msgid "Choose at most two years at a time."
+msgstr "Pilih paling lama dua tahun sekaligus."

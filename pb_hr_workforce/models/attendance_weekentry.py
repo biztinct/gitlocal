@@ -106,6 +106,15 @@ class AttendanceWeekEntry(models.TransientModel):
             return set()
 
     @api.model
+    def _holidays_by_employee(self, emps, week_start, week_end):
+        """``{employee id: set(date)}`` — the public holidays each person's row
+        of the grid reads (TIMEOFF2 P6). Here every row reads the same set, the
+        one ``_holidays`` answers (the behaviour before P6); ``pb_time_pay``
+        answers each person's OWN country's holidays instead."""
+        days = self._holidays(week_start, week_end)
+        return {e.id: days for e in emps}
+
+    @api.model
     def _config_applies(self, config, d, holidays):
         """Is this OT config applicable on day `d`?
 
@@ -168,7 +177,8 @@ class AttendanceWeekEntry(models.TransientModel):
         cfg_by_type = {}
         for c in configs:
             cfg_by_type.setdefault(c.overtime_type, c)  # first (lowest sequence) wins
-        holidays = self._holidays(week_start, week_end)
+        # TIMEOFF2 P6: each row reads its own person's public holidays.
+        holidays_by_emp = self._holidays_by_employee(emps, week_start, week_end)
 
         # Week-level measure list: REG first, then each OT type with a config.
         #
@@ -240,6 +250,7 @@ class AttendanceWeekEntry(models.TransientModel):
 
         rows = []
         for emp in emps:
+            holidays = holidays_by_emp.get(emp.id, set())
             cells = {}
             for day in days:
                 iso = day['iso']
@@ -509,7 +520,7 @@ class AttendanceWeekEntry(models.TransientModel):
 
         cfgs = {c.overtime_type: c for c in
                 self.env['hr.overtime.config'].search([('active', '=', True)])}
-        holidays = self._holidays(d_min, d_max)
+        holidays_by_emp = self._holidays_by_employee(allowed, d_min, d_max)
 
         for c in cells:
             emp_id = int(c['rowId'])
@@ -533,8 +544,9 @@ class AttendanceWeekEntry(models.TransientModel):
                         ok, err = self._save_reg(emp, d, value, c.get('token'),
                                                  att_map, shift_map)
                     elif measure in OT_TYPES:
-                        ok, err, extra = self._save_ot(emp, d, measure, value,
-                                                       cfgs, holidays)
+                        ok, err, extra = self._save_ot(
+                            emp, d, measure, value, cfgs,
+                            holidays_by_emp.get(emp.id, set()))
                     else:
                         ok, err = False, 'badmeasure'
                 row = {**res, 'ok': ok, 'error': err}

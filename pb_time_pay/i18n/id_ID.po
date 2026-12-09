@@ -1066,3 +1066,27 @@ msgstr "menit dihitung bulan ini"
 #: code:addons/pb_time_pay/models/ess_workforce.py:0
 msgid "Counted"
 msgstr "Dihitung"
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Entered when this day was a public holiday for everyone. It keeps its rate; change it on the overtime request."
+msgstr "Dicatat saat hari ini masih hari libur untuk semua orang. Tarifnya tetap; ubah lewat pengajuan lembur."
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Public-holiday overtime is already on file for this person on this day."
+msgstr "Lembur hari libur untuk orang ini pada hari ini sudah tercatat."
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Public holidays follow each person's country of work. Not a holiday for 1 person here: %(days)s."
+msgstr "Hari libur mengikuti negara tempat kerja tiap orang. Bukan hari libur bagi 1 orang di sini: %(days)s."
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Public holidays follow each person's country of work. Not a holiday for %(count)s people here: %(days)s."
+msgstr "Hari libur mengikuti negara tempat kerja tiap orang. Bukan hari libur bagi %(count)s orang di sini: %(days)s."

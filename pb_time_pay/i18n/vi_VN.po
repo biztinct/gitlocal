@@ -1056,3 +1056,27 @@ msgstr "phút được tính trong tháng này"
 #: code:addons/pb_time_pay/models/ess_workforce.py:0
 msgid "Counted"
 msgstr "Được tính"
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Entered when this day was a public holiday for everyone. It keeps its rate; change it on the overtime request."
+msgstr "Đã nhập khi ngày này còn là ngày lễ của mọi người. Giữ nguyên mức trả; muốn đổi thì sửa trên phiếu làm thêm giờ."
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Public-holiday overtime is already on file for this person on this day."
+msgstr "Người này đã có giờ làm thêm ngày lễ cho ngày này."
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Public holidays follow each person's country of work. Not a holiday for 1 person here: %(days)s."
+msgstr "Ngày lễ theo quốc gia làm việc của từng người. Không phải ngày lễ của 1 người ở đây: %(days)s."
+
+#. module: pb_time_pay
+#. odoo-python
+#: code:addons/pb_time_pay/models/weekentry.py:0
+msgid "Public holidays follow each person's country of work. Not a holiday for %(count)s people here: %(days)s."
+msgstr "Ngày lễ theo quốc gia làm việc của từng người. Không phải ngày lễ của %(count)s người ở đây: %(days)s."

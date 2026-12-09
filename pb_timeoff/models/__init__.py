@@ -58,3 +58,8 @@ from . import timeoff_holidays
 from . import leave_correction
 from . import timeoff_records
 from . import timeoff_reports
+
+# TIMEOFF2 P6: each person's own public holidays (for overtime pay, the
+# overtime week grid and the timesheet flag) and the read-only "who is
+# affected" table. Reads only.
+from . import holiday_people

@@ -73,7 +73,11 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # by stock's own balance reader and by the HR board alike; Overview's
     # fourth quiet number; the "no Country of Work" line; "too many people
     # off" judged per department; a read-only request form for the Calendar.
-    'version': '19.0.1.21.0',
+    # 19.0.1.22.0 — TIMEOFF2 P6: `pb.holidays._pb_holiday_dates_for` (each
+    # person's own public holidays, for overtime pay, the overtime week grid
+    # and the timesheet flag) and the read-only "who is affected" read
+    # `pb.timeoff.overtime_holiday_impact`. No field, no data, no migration.
+    'version': '19.0.1.22.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -82,6 +82,18 @@
         &.is-on { color: var(--pbim-primary); border-color: var(--pbim-primary); background: var(--pbim-soft); }
     }
 
+    // TIMEOFF2 P6: one calm line when a public holiday of the company is not
+    // a holiday for some of the people on the page (their country differs).
+    .wfg-note {
+        display: flex; align-items: flex-start; gap: 8px;
+        margin: 8px 18px 0; padding: 8px 12px;
+        border: 1px solid var(--pbim-line); border-radius: 9px;
+        background: var(--pbim-surface); color: var(--pbim-muted);
+        font-size: 13px; line-height: 1.4;
+        svg { flex: none; margin-top: 2px; color: var(--pbim-primary); }
+    }
+    &.wfg--embedded .wfg-note { margin: 0 0 8px; }
+
     // ----------------------------------------------------------- body
     .wfg-body { flex: 1; min-height: 0; display: flex; }
     .wfg-main { flex: 1; min-width: 0; display: flex; }

@@ -183,6 +183,47 @@ class PbTimePay(models.AbstractModel):
         return out
 
     @api.model
+    def _person_holiday_days(self, emps, d_from, d_to):
+        """``{employee_id: set(date)}`` — each person's OWN public holidays
+        (TIMEOFF2 P6, owner ruling O9): the holidays of their own country of
+        work, read by Time Off's ``pb.holidays._pb_holiday_dates_for``.
+
+        ``None`` when that helper is not there: the callers then keep the
+        company-wide ``_closure_days`` (the behaviour before P6). Time Off is
+        already a dependency of this module through ``pb_ess_workforce``; the
+        check is belt and braces for a half-upgraded registry."""
+        Holidays = self.env.get('pb.holidays')
+        reader = getattr(Holidays, '_pb_holiday_dates_for', None) \
+            if Holidays is not None else None
+        if reader is None:
+            return None
+        found = reader(emps, d_from, d_to)
+        return {emp_id: set(days) for emp_id, days in found.items()}
+
+    @api.model
+    def _moved_holidays(self, emps, d_from, d_to):
+        """``{employee_id: set(date)}`` — days that are a public holiday of
+        the person's company (the old company-wide rule) but NOT one of their
+        own country's (TIMEOFF2 P6). Empty for a company whose people and
+        holidays all sit on one calendar, and when Time Off's helper is not
+        there. Used only to protect what was entered under the old rule."""
+        emps = emps.sudo()
+        if not emps:
+            return {}
+        old = self._closure_days(emps.company_id, d_from, d_to)
+        if not any(old.values()):
+            return {}           # no company holiday in the period: nothing moved
+        own = self._person_holiday_days(emps, d_from, d_to)
+        if own is None:
+            return {}
+        out = {}
+        for emp in emps:
+            lost = set(old.get(emp.company_id.id, ())) - own.get(emp.id, set())
+            if lost:
+                out[emp.id] = lost
+        return out
+
+    @api.model
     def _ot_configs(self, company):
         """{overtime_type: config} — active rules of the company, then the
         global ones. NOT the nationality-keyed lookup of the request
@@ -336,7 +377,12 @@ class PbTimePay(models.AbstractModel):
             return [], []
         emps = emps.sudo()
         companies = emps.company_id
-        closures = self._closure_days(companies, d_from, d_to)
+        # TIMEOFF2 P6 (O9): a day is a public holiday for THIS person when it
+        # is one of their own country's; the company-wide set only when Time
+        # Off's helper is not there.
+        own_holidays = self._person_holiday_days(emps, d_from, d_to)
+        closures = self._closure_days(companies, d_from, d_to) \
+            if own_holidays is None else {}
         shifts = self._shift_windows(emps, d_from, d_to)
         hours = self._hours_windows(emps, d_from, d_to)
         punches = self._punches(emps, d_from, d_to)
@@ -382,7 +428,10 @@ class PbTimePay(models.AbstractModel):
                 if any((a.pb_entry_source or '') in TYPED_SOURCES
                        for a in atts):
                     continue        # typed hours, not punches
-                holiday = cur in closures.get(company.id, ())
+                if own_holidays is None:
+                    holiday = cur in closures.get(company.id, ())
+                else:
+                    holiday = cur in own_holidays.get(emp.id, ())
                 window = shifts.get((emp.id, cur)) or hours.get((emp.id, cur))
                 closed = [a for a in atts if a.check_in and a.check_out]
                 still_open = len(closed) != len(atts)
@@ -592,6 +641,13 @@ class PbTimePay(models.AbstractModel):
 
         # ---- suggestions: minus what already has a request or was dismissed
         existing = set()
+        # TIMEOFF2 P6: a day that was a public holiday for everyone before and
+        # is not one of this person's own now. If public-holiday overtime was
+        # already entered (or dismissed) for it, the punches must not be
+        # offered again as weekday / rest-day overtime: that would pay the
+        # same hours twice. Empty for a one-calendar company.
+        moved = self._moved_holidays(emps, df, dt) if emps else {}
+        settled_holiday = set()
         if emps:
             for r in self.env['hr.overtime.request'].sudo().search_read(
                     [('employee_id', 'in', emps.ids),
@@ -599,18 +655,29 @@ class PbTimePay(models.AbstractModel):
                     ['employee_id', 'date', 'overtime_type']):
                 existing.add((r['employee_id'][0], r['date'].isoformat(),
                               r['overtime_type']))
+                if r['overtime_type'] == 'holiday' \
+                        and r['date'] in moved.get(r['employee_id'][0], ()):
+                    settled_holiday.add((r['employee_id'][0],
+                                         r['date'].isoformat()))
             for r in self.env['pb.time.ot.dismiss'].sudo().search_read(
                     [('employee_id', 'in', emps.ids),
                      ('date', '>=', df), ('date', '<=', dt)],
                     ['employee_id', 'date', 'kind']):
                 existing.add((r['employee_id'][0], r['date'].isoformat(),
                               r['kind']))
+                if r['kind'] == 'holiday' \
+                        and r['date'] in moved.get(r['employee_id'][0], ()):
+                    settled_holiday.add((r['employee_id'][0],
+                                         r['date'].isoformat()))
         kind_labels = dict(self.env['hr.overtime.request']._fields[
             'overtime_type']._description_selection(self.env))
         basis_labels = self._basis_labels()
         sugg_rows = []
         for s in suggestions:
             if (s['employee_id'], s['date'], s['kind']) in existing:
+                continue
+            if s['kind'] in DAY_KINDS \
+                    and (s['employee_id'], s['date']) in settled_holiday:
                 continue
             emp = names.get(s['employee_id'])
             day = fields.Date.to_date(s['date'])
@@ -630,7 +697,10 @@ class PbTimePay(models.AbstractModel):
             for row in Late.search([('employee_id', 'in', emps.ids),
                                     ('date', '>=', df), ('date', '<=', dt)]):
                 stored[row._key()] = row
-        live = {r['key']: r for r in late}
+        # TIMEOFF2 P6: a day already paid as public-holiday overtime stays a
+        # holiday for lateness too (nobody is late on a holiday).
+        live = {r['key']: r for r in late
+                if (r['employee_id'], r['date']) not in settled_holiday}
         late_rows = []
         for key in sorted(set(live) | set(stored)):
             r = live.get(key)

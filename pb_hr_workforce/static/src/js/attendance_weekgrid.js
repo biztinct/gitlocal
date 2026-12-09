@@ -64,6 +64,8 @@ export class AttendanceWeekGrid extends Component {
             liveDelta: {},   // empId -> {mtd, ytd} unsaved OT deltas
             summary: { draft_count: 0, draft_hours: 0, draft_ids: [], pending_count: 0, pending_ids: [] },
             truncated: 0,
+            // TIMEOFF2 P6: the one line about holidays by country ("" = none)
+            holidayNote: "",
             saving: false,
         });
 
@@ -151,6 +153,7 @@ export class AttendanceWeekGrid extends Component {
         this.state.ceilings = data.ceilings || {};
         this.state.summary = data.summary || this.state.summary;
         this.state.truncated = data.truncated || 0;
+        this.state.holidayNote = data.holiday_note || "";
         this.state.liveDelta = {};
         this._lastDeltaStr = "{}";
         this._rowsById = {};
