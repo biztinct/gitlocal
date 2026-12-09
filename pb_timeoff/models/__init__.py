@@ -39,3 +39,7 @@ from . import timeoff_tabs
 # employee's own form), the officer preview, approve several at once and the
 # queue cards' context.
 from . import timeoff_request
+
+# TIMEOFF2 P3: the Leave calendar tab (Month, By person, By department) and
+# the Month view the Calendar area opens. Reads only.
+from . import timeoff_calendar

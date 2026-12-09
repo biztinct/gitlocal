@@ -706,7 +706,15 @@ class PbTimeoff(models.AbstractModel):
             raise UserError(_("This leave request no longer exists."))
         if action == 'refuse' and not (note and note.strip()):
             raise UserError(_("A reason is required to refuse a leave request."))
-        getattr(leave, whitelist[action])()   # the model's own error surfaces verbatim
+        try:
+            getattr(leave, whitelist[action])()   # the model's own error surfaces verbatim
+        except AccessError:
+            # TIMEOFF2 P3 (ruling A17): a request on the approval route whose
+            # step is someone else's gets a plain sentence, never the access
+            # message (which is written for programmers)
+            if not self._pb_routed(leave):
+                raise
+            raise UserError(self._pb_waiting_for(leave))
         # persist the refusal reason as an internal log note (existing core API,
         # no new mail code; mt_note does not email non-followers, and demo
         # employees are email-free — mail-safe, C18.47/48)

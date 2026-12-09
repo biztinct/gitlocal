@@ -175,9 +175,13 @@ class PbTimeoffTabs(models.AbstractModel):
         }
 
     @api.model
-    def get_overview(self, month=False, scope=None):
+    def get_overview(self, month=False, scope=None, with_heatmap=True):
         """The Overview tab: the board WITHOUT the balance grid (now its own
-        tab), narrowed by the shared line. ``get_board`` is untouched (R7)."""
+        tab), narrowed by the shared line. ``get_board`` is untouched (R7).
+
+        TIMEOFF2 P3: the heatmap moved to Leave calendar › By department
+        (``get_calendar_heatmap``); the page asks with ``with_heatmap=False``
+        and gets an empty one. Called as before, the answer is unchanged."""
         self._require_officer()
         su = self.sudo()
         first, last = su._month_bounds(month)
@@ -186,7 +190,8 @@ class PbTimeoffTabs(models.AbstractModel):
             'month': first.strftime('%Y-%m'),
             'month_label': format_date(self.env, first, date_format='MMMM y'),
             'kpis': su._kpis(extra=extra),
-            'heatmap': su._heatmap(first, last, extra=extra),
+            'heatmap': su._heatmap(first, last, extra=extra) if with_heatmap
+            else {'days': [], 'rows': [], 'max': 0, 'truncated': False},
             'leave_types': su._apply_types(),
         }
 

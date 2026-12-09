@@ -21,3 +21,5 @@ from . import test_wf2p6c_sent_back
 from . import test_leavefix_checks
 from . import test_timeoff2_p1
 from . import test_timeoff2_p2
+# TIMEOFF2 P3: the Leave calendar, approve several in batches, a plain sentence
+from . import test_timeoff2_p3

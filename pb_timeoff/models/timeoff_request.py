@@ -862,6 +862,37 @@ class PbTimeoffRequest(models.AbstractModel):
             }
         return out
 
+    # ================================================================ waiting for someone else
+    def _pb_routed(self, leave):
+        """True when this request is decided on the approval route."""
+        try:
+            return bool(leave and leave.sudo()._leave_engine_managed())
+        except Exception:  # noqa: BLE001 — a sentence helper never breaks a press
+            return False
+
+    def _pb_waiting_for(self, leave):
+        """"This request is waiting for <name>, not for you." (ruling A17).
+        The names are the open seats of the step that is waiting, read AS THE
+        REAL USER: a name this user may not read becomes "someone else"."""
+        names = ''
+        try:
+            request = leave.sudo()._leave_open_request()
+            step = request.step_ids.filtered(lambda s: s.status == 'active').sorted('sequence')[:1]
+            users = step.seat_ids.filtered(lambda s: s.status == 'open').mapped('acting_user_id')
+            users = users.filtered(lambda u: u.id != self.env.uid)
+            if users:
+                mine = users.with_env(self.env)
+                mine.check_access('read')
+                names = self._pb_names(mine)
+        except (AccessError, UserError):
+            names = ''
+        except Exception:  # noqa: BLE001 — a sentence helper never breaks a press
+            _logger.info('pb_timeoff: who decides this step could not be read', exc_info=True)
+            names = ''
+        if names:
+            return _("This request is waiting for %s, not for you.", names)
+        return _("This request is waiting for someone else, not for you.")
+
     # ================================================================ approve several
     @api.model
     def act_many(self, leave_ids):
@@ -913,14 +944,9 @@ class PbTimeoffRequest(models.AbstractModel):
             except AccessError as exc:
                 # a routed request whose step is someone else's: the access
                 # error's own words are a programmer's, never the reason
-                routed = False
-                try:
-                    routed = bool(seen and seen._leave_engine_managed())
-                except Exception:  # noqa: BLE001
-                    routed = False
-                row['error'] = _(
-                    "This step is waiting for someone else. Open the request to see who "
-                    "decides it.") if routed else ((exc.args and exc.args[0]) or str(exc))
+                # (TIMEOFF2 P3, ruling A17: the same sentence as one press)
+                row['error'] = self._pb_waiting_for(seen) if self._pb_routed(seen) \
+                    else ((exc.args and exc.args[0]) or str(exc))
             except (UserError, ValidationError) as exc:
                 row['error'] = (exc.args and exc.args[0]) or str(exc)
             seen.invalidate_recordset()

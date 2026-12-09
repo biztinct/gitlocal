@@ -562,7 +562,9 @@ class TestTimeoff2P2(TransactionCase):
         rows = {r['id']: r for r in self.TO.act_many([a.id, b.id])}
         self.assertTrue(rows[a.id]['ok'], rows[a.id])
         self.assertFalse(rows[b.id]['ok'])
-        self.assertIn('waiting for someone else', rows[b.id]['error'])
+        # TIMEOFF2 P3 (A17): the sentence names who it waits for when the
+        # officer may read that name, else "someone else"
+        self.assertIn('not for you', rows[b.id]['error'])
         b.invalidate_recordset()
         self.assertEqual(b.sudo().state, 'confirm')
         self.assertEqual(b.sudo().approval_request_id.step_ids.mapped('status'), before_b)
