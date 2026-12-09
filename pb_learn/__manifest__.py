@@ -45,7 +45,9 @@
     # 19.0.20.13.41 — TIMEOFF2 P5: anchors wf-leave-records / wf-leave-reports
     # (reserved); L21 and sc_wftime say the queue is on Overview and what the
     # request panel shows; the practice copy draws Time Off's six tabs.
-    'version': '19.0.20.13.41',
+    # 19.0.20.13.42 — TIMEOFF2 P7: wf-leave-calendar's description says By
+    # person comes first (owner ruling O14).
+    'version': '19.0.20.13.42',
     'category': 'Human Resources/Payroll',
     'summary': 'Guided Journey, always-on Coach and bilingual lesson spine for the Pay Run desk',
     'author': 'Biztinct',

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- TIMEOFF2 P3: TIME OFF › Leave calendar — Month, By person, By department.
+<!-- TIMEOFF2 P3: TIME OFF › Leave calendar — By person (first, P7), Month, By department.
      Layout and words follow docs/design/time-off-poc.html (function
      `calendar`; CSS .wall .mg .mc .ml .mh). -->
 <templates xml:space="preserve">

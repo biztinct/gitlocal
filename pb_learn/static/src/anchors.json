@@ -1767,7 +1767,7 @@
     "wf-leave-calendar": {
       "screen": "wftimeoff",
       "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
-      "desc": "Time Off › Leave calendar tab button: Month, By person (who is off, day by day) and By department.",
+      "desc": "Time Off › Leave calendar tab button: By person (who is off, day by day; opens first), Month and By department.",
       "reserved": true
     },
     "wf-holiday-calendar": {

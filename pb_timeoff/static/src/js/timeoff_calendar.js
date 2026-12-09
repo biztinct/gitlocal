@@ -2,7 +2,9 @@
 /**
  * TIMEOFF2 P3 — TIME OFF › Leave calendar.
  *
- *  - PbtoCalendar  the tab: "Month · By person · By department", Today and
+ *  - PbtoCalendar  the tab: "By person · Month · By department" (TIMEOFF2 P7,
+ *                  owner ruling O14: By person first and the default; a
+ *                  remembered choice still wins), Today and
  *                  the page's month (one month for the whole page — the page
  *                  owns it, this only asks to move it).
  *  - PbtoWall      By person (mock-up `.wall`): a row per person, a cell per
@@ -24,7 +26,9 @@ import { peopleWord } from "@pb_timeoff/js/timeoff_tabs";
 
 const MODEL = "pb.timeoff";
 export const WALL_PAGE = 50;
-const VIEWS = ["month", "person", "dept"];
+const VIEWS = ["person", "month", "dept"];
+/** TIMEOFF2 P7 (O14): the view a first visit opens on. */
+export const DEFAULT_VIEW = "person";
 const { DateTime } = luxon;
 
 function errText(e) {
@@ -33,16 +37,16 @@ function errText(e) {
 function recallView() {
     try {
         const v = window.localStorage.getItem(`pbto:calview:${user.userId}`);
-        return VIEWS.includes(v) ? v : "month";
+        return VIEWS.includes(v) ? v : DEFAULT_VIEW;
     } catch {
-        return "month";
+        return DEFAULT_VIEW;
     }
 }
 function rememberView(v) {
     try {
         window.localStorage.setItem(`pbto:calview:${user.userId}`, v);
     } catch {
-        // storage blocked: the tab simply opens on Month next time
+        // storage blocked: the tab simply opens on By person next time
     }
 }
 
@@ -286,8 +290,8 @@ export class PbtoCalendar extends Component {
 
     get views() {
         return [
-            { key: "month", label: _t("Month") },
             { key: "person", label: _t("By person") },
+            { key: "month", label: _t("Month") },
             { key: "dept", label: _t("By department") },
         ];
     }
