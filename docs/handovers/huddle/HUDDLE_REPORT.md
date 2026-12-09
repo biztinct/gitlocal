@@ -295,3 +295,78 @@ At 390×844 and 1440×900, signed-in Chrome completed W1 (PDF passage, untick, K
 **Release.** `DBS=payobook tools/release.sh normal pb_huddle` returned OK for `a58adfebd`. A byte comparison matched all 75 deployed module files. Payobook reported version `19.0.7.0.0` with the sweep, hourly and alerts jobs active. Huddle was uninstalled on payobook_template, p0clone, rize and sudima. After the release, Chrome loaded the public sign-in paths for Huddle and the ordinary Payobook and Rize web apps. The signed-in functional checks ran on the private copy. All task-owned DEMO rooms were removed. No owner decision is pending.
 
 > 2026-12-08 17:36 UTC | Codex | NOTE | pb_huddle | payobook | P7 a58adfebd, release pbrel-20261208-173444-66161 OK. Version 19.0.7.0.0, 75 files matched, three jobs active, uninstalled on the other four databases. Private Chrome walks passed at both widths. Public availability checked in Chrome. DEMO rooms removed.
+
+## 9 December · Direction, part A
+
+### What changed
+
+| Phase | Work | Commit |
+|---|---|---|
+| P8a | Optional goal owner, number and strategy link, migration, progress and health, chat and file proposals, source-checked vision drafts, and weekly answers. | `3e3285e8c` |
+| P8a | Hide revealing results, seal the first full check and cover a lone dissenting vote and later edits. | `78219a401`, `3015e5cdb` |
+| P8b | Phone Brief chips, wide Plan, goal and number sheets, owner choices, source chips, Today and signed-in weekly answers. Retain the existing Numbers-panel task shortcut. | `1a82a34be`, `cd0878a9a` |
+| P8c | Use printed counts on goal slides, preserve month-only deadlines, and give the wording writer the exact allowed source IDs. | `b16921102`, `2466ef495` |
+
+All product changes are in `pb_huddle`. The ledger, this report and the deployment queue are the only documentation changes outside it. No new package or provider account. Version `19.0.8.0.0` includes migration of strategy keys and existing goal touch dates.
+
+### Checks on the private copy
+
+Baseline on 19.0.7.0.0 was 65 passed and one optional skip. The final suite recorded 78 passes, one optional skip, and zero failures or errors. Requirements 141–166 are grouped into 13 Direction test methods. The existing HTTP test 50/51/53 still skips because the clone lacks the optional websocket client package. The suite mocked external calls. The large-room test loaded 200 goals and 2,000 weekly answers and counted one query against the answers table.
+
+Chrome used invented members in DEMO rooms, at 390 × 844 and 1440 × 900. Both widths mounted the regular Payobook web client with a clean console. No horizontal overflow was observed. Screenshots were inspected and removed.
+
+| Walk | Observed at both widths |
+|---|---|
+| W8 | Sent a goal in Chat and tapped an avatar. The Plan showed the goal with the chosen owner. A separate run changed a spotted goal's name and target before keeping it. |
+| W9 | Opened an unnumbered goal, requested a number, used the suggestion and updated it to 3 of 5. The bar moved to 60%. |
+| W10 | Uploaded the invented pitch deck. A goal with no named owner began unticked. Choosing a founder ticked it and Keep put it on the Plan. |
+| W11 | Cycled through three wordings, opened the deck source, used the third wording and found the previous vision in its history. |
+| W12 | On desktop the selected goal, strategy and task were outlined together. Escape cleared the selection. At 390 px all five Brief chips fit on one line without scrolling and each displayed only its selected section. |
+| W13 | Four separate accounts answered. A 2–2 split appeared only after the fourth answer. After a member left, the previous spread was hidden. Three people all answering yes saw turnout only. The server suite also covered unanimity with four, a lone dissent, changing a vote and access to the underlying rows. |
+| W14 | Switching off AI removed both suggestion controls. A goal saved with no owner or number. The saved Plan reopened offline, with edits disabled. |
+
+Measured selected goal text was at least 15.7:1, the green health label 7.2:1 and the wording action 5.8:1 at rest, hover and keyboard focus. The primary Save button measured 6.8:1 at rest and 8.8:1 on hover and focus.
+
+### Real-AI trial
+
+The private copy used the existing Payobook AI connection for one invented room. Nine of ten files were read. The scanned parking licence had no readable text. The two pitch-deck goals were 10 paying customers by 31 March 2027 and 50 paying customers by December 2027. The second had no day. Neither was assigned to a member or saved as a goal. The deck's stated vision was traced to slide 2. The AI initially treated an assigned list of ten prospects on the whiteboard as a goal. A regression test replays that case. The validator now treats a requested list as a task and leaves the photo row unticked. The final list correction was exercised with a mock, without another paid photo call.
+
+The chat reader spotted 5 of 5 team goals and classified 0 of 5 ordinary messages as goals. All three number requests produced suggestions. The quoted units and targets below are the actual answers.
+
+- 5 · number of clinics to start with
+- 5 · number of payroll tasks completed
+- 5 · sales processes
+
+The first run discarded all three sets of vision options because too few had valid citations. The next prompt returned two usable wordings per run. Providing the exact source IDs and a response example produced three per run. The wording is shown verbatim. Some alternatives sound similar even though their text differs.
+
+**Run 1**
+
+1. We aim to create a payroll solution that small businesses can complete in just ten minutes, making their lives easier.
+2. Our goal is to simplify payroll for small companies, allowing them to focus on what really matters: their business.
+3. By starting with smaller clinics, we will learn how to streamline payroll processes for small businesses effectively.
+
+**Run 2**
+
+1. We aim to create a payroll solution that small firms can complete in just ten minutes, making their lives easier.
+2. Our goal is to simplify payroll for small businesses, allowing them to focus on what they do best instead of paperwork.
+3. By starting with smaller clinics, we will learn how to streamline payroll processes for small companies effectively.
+
+**Run 3**
+
+1. We aim to create a payroll solution that small businesses can complete in just ten minutes, making their operations smoother and more efficient.
+2. Our goal is to simplify payroll for small companies, allowing them to focus more on their business and less on administrative tasks.
+3. By starting with smaller clinics, we will learn how to make payroll easier for small businesses and refine our approach for broader applications.
+
+Across the full trial and targeted retries, the private copy invoked the file door 14 times, the chat-capture door 10 times, and the wording/number door 12 times. The scan made no provider call. The trial room was removed. The copy retained no active AI account.
+
+### Decisions and quality
+
+The owner's privacy ruling supersedes the small-room and live-count examples in §5.7 and W13. The room sees turnout until everyone answers. A breakdown requires four or more respondents, at least two choices represented, and at least two people in each represented choice. The first full result is fixed for that week, including when it is hidden. This prevents someone from revealing a peer's vote by changing their own answer and comparing totals. A membership change hides a previously published spread. The Plan labels a published result “At the first full check.”
+
+The desktop highlight fades unrelated card backgrounds to 40% and keeps their text readable. Brief uses compact chip padding to fit all five choices on a 390 px phone. A goal sheet stays editable when AI is unavailable. The ledger records G61–G65 and O18.
+
+I would score this release 8/10. The clearest moments are picking an owner directly from Chat and seeing the matching strategy and tasks together. I would tighten the goal sheet so updating one number takes less space. The nine drafts also show that three technically different wordings can have a similar tone.
+
+### Release
+
+Ready on the private copy. The live check on 9 December found version 19.0.7.0.0 on payobook, the three scheduled jobs active, and Huddle uninstalled on payobook_template, p0clone, rize and sudima. The repository queues another ready update for all five databases in the same release window. The Huddle handover requires a separate payobook-only command. The owner was asked whether Huddle may have its own release during ordinary hours. No release command has run for Part A, so there is no release NOTE yet.

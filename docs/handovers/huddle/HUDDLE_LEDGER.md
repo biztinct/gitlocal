@@ -148,6 +148,11 @@ Release 1 is `HUDDLE_FILES_HANDOVER.md`. Releases 2 (direction) and 3 (follow-th
 | G58 | Spreadsheet place labels include the word “sheet”. Slide bullets often have no final stop. Show the exact allowed label and ask for punctuation as printed. Unknown labels and unverified words still fail validation. |
 | G59 | A file term can appear both as a proposed decision and as a confirmed conflict. Use the conflict review for the disputed date or decision while keeping separate obligations available. A named month by itself supplies no exact deadline. |
 | G60 | The reference corpus puts three conflicts in one file. The approved limit is two per file, so the most this release can show is four of the five known conflicts. The corpus also counts two sales goals that this release deliberately excludes. |
+| G61 | A three-person unanimous answer and a live count before and after one edit can disclose an individual vote. Return turnout alone until the first full check. Publish a breakdown only for four or more respondents with at least two in every represented category and at least two categories. Seal even a suppressed result, and hide a published result when the membership changes. |
+| G62 | The weekly map belongs to the signed-in member. Keep it outside the saved phone state and out of room broadcasts. A room notification asks each member to fetch their own view. |
+| G63 | Goal numbers, health and the next private question must agree after both chat and file keeps. On a phone, test reopening the saved Plan offline as well as switching a running page offline. |
+| G64 | The live reader spotted both slide goals but sometimes omitted their numbers or used the wrong place label. For an explicit Goals section, a printed count, unit and deadline can supply a proposal through the same quote validation. Deduplicate only after the quote has been checked. |
+| G65 | The wording writer sometimes cited “strategy” instead of a room source. List the allowed source IDs in the request and show an example using a real allowed ID. Still discard unrecognised IDs and wordings with no valid citation. |
 
 ## 6. Huddle Next, Direction (added 2026-12-09) — owner decisions
 
@@ -159,3 +164,4 @@ confirmed (board-seat clash missed), one unwanted row. Release 2 is split in two
 | O15 | Direction ships as two smaller releases. Part A: goals with a person and a number, goals spotted, vision wording, the plan on one page, gut check. Part B: Ask remembers and reads files, search, the empty-room start. |
 | O16 | Gut check is included: one private tap a week per goal; the room sees only a spread that cannot identify anyone (counts from four answers up). |
 | O17 | A goal's owner and its number are both optional. Huddle only suggests; no save is refused. |
+| O18 | Hide the weekly result whenever it would reveal someone else’s vote. In a small or revealing group, show only how many people answered. Members may change their own answer during the week. |
