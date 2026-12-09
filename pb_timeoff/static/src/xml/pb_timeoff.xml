@@ -25,12 +25,8 @@
             <div class="sub">Org-wide time off · approvals · balances</div>
           </div>
           <div class="hero-tools">
-            <!-- the month is the Overview heatmap's; Balances has no month -->
-            <div t-if="state.tab === 'overview'" class="monthnav">
-              <button class="mbtn" t-on-click="prevMonth" aria-label="Previous month" title="Previous month"><span t-out="ic('chevronL',16)"/></button>
-              <span class="ml" t-esc="d.month_label"/>
-              <button class="mbtn" t-on-click="nextMonth" aria-label="Next month" title="Next month"><span t-out="ic('chevronR',16)"/></button>
-            </div>
+            <!-- TIMEOFF2 P3: the month moved with the heatmap into Leave
+                 calendar, whose head carries the page's one month -->
             <button class="pbto-btn primary" t-on-click="openApply">
               <span t-out="ic('plus',16)"/><span>Apply for</span>
             </button>
@@ -40,7 +36,16 @@
         <!-- TIMEOFF2 P1: the tabs. Only the tabs that are built show (A1). -->
         <div class="pbto-tabs" role="tablist" aria-label="Time Off" t-on-keydown="onTabKey">
           <t t-foreach="tabs" t-as="tb" t-key="tb.key">
-            <button t-if="tb.key === 'balances'" type="button" role="tab" id="pbto-tab-balances"
+            <!-- TIMEOFF2 P3: the Learn anchor of the Leave calendar tab -->
+            <button t-if="tb.key === 'calendar'" type="button" role="tab" id="pbto-tab-calendar"
+                    data-coach="wf-leave-calendar"
+                    aria-controls="pbto-tabpanel"
+                    t-att-aria-selected="state.tab === tb.key ? 'true' : 'false'"
+                    t-att-tabindex="state.tab === tb.key ? '0' : '-1'"
+                    t-attf-class="{{ state.tab === tb.key ? 'on' : '' }}" t-on-click="() => this.setTab(tb.key)">
+              <span t-out="ic(tb.icon, 15)"/><span t-esc="tb.label"/>
+            </button>
+            <button t-elif="tb.key === 'balances'" type="button" role="tab" id="pbto-tab-balances"
                     data-coach="wf-leave-balances"
                     aria-controls="pbto-tabpanel"
                     t-att-aria-selected="state.tab === tb.key ? 'true' : 'false'"
@@ -67,6 +72,11 @@
           <PbtoBalances scope="state.scope" info="state.scopeInfo" refreshKey="state.refreshKey"
                         onPerson.bind="openPerson" onCountry.bind="pickCountry"/>
         </t>
+        <t t-elif="state.tab === 'calendar'">
+          <PbtoCalendar scope="state.scope" month="state.month" refreshKey="state.refreshKey"
+                        onMonth.bind="shiftMonth" onPerson.bind="openPerson" onApply.bind="applyFor"
+                        onClearScope.bind="clearScopeKeepCountry"/>
+        </t>
         <t t-else="">
         <!-- the quiet numbers (the Hiring look) -->
         <t t-call="pb_import_kit.QuietGlance">
@@ -90,7 +100,16 @@
             <div class="panel-h">
               <div class="ttl"><span t-out="ic('inbox',18)"/> Approval queue</div>
               <!-- TIMEOFF2 P2: approve several at once (refuse stays one at a time) -->
-              <div t-if="tickable.length" class="bulk">
+              <!-- TIMEOFF2 P3 (A15): batches of ten, how far it got, a stop -->
+              <div t-if="state.bulkBusy" class="bulk going" role="status" aria-live="polite">
+                <span class="pv-spin" aria-hidden="true"/>
+                <span class="prog" t-esc="bulkProgressLabel"/>
+                <span class="pbar" aria-hidden="true"><i t-attf-style="width: {{ bulkProgressWidth }}"/></span>
+                <button type="button" class="pbto-btn tiny ghost" t-att-disabled="state.bulkStop" t-on-click="stopBulk">
+                  <t t-if="state.bulkStop">Stopping after this batch…</t><t t-else="">Stop</t>
+                </button>
+              </div>
+              <div t-elif="tickable.length" class="bulk">
                 <button type="button" class="pbto-btn tiny ghost" t-on-click="toggleAllPage">
                   <t t-if="allTicked">Clear the ticks</t><t t-else="">Select all on this page</t>
                 </button>
@@ -104,6 +123,7 @@
               <span class="i" t-out="ic(state.bulkResult.tone === 'ok' ? 'checkCircle' : 'alert',16)"/>
               <div class="tx">
                 <b t-esc="state.bulkResult.title"/>
+                <div t-if="state.bulkResult.stopped" class="stopped" t-esc="state.bulkResult.stopped"/>
                 <ul t-if="state.bulkResult.fails.length">
                   <li t-foreach="state.bulkResult.fails" t-as="f" t-key="f.id"><b t-esc="f.name"/>: <t t-esc="f.error"/></li>
                 </ul>
@@ -228,43 +248,8 @@
             </div>
           </section>
 
-          <!-- ================== month heatmap ================== -->
-          <section class="pbto-panel heat">
-            <div class="panel-h">
-              <div class="ttl"><span t-out="ic('grid',18)"/> Absence heatmap</div>
-              <span class="hint" t-if="heatmap.truncated">partial (scan capped)</span>
-            </div>
-
-            <div t-if="!heatmap.rows.length" class="pbto-empty small">
-              <span class="i" t-out="ic('sun',26)"/>
-              <div class="t">No absences</div>
-              <div class="s">Nobody is scheduled off this month.</div>
-            </div>
-
-            <div t-else="" class="heatwrap">
-              <table class="heatgrid">
-                <thead>
-                  <tr>
-                    <th class="corner"/>
-                    <th t-foreach="heatmap.days" t-as="day" t-key="day.iso"
-                        t-attf-class="dh {{ day.is_weekend ? 'we' : '' }} {{ day.is_today ? 'td' : '' }}"
-                        t-esc="day.day"/>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr t-foreach="heatmap.rows" t-as="row" t-key="row_index">
-                    <th class="deph" t-esc="row.department"/>
-                    <td t-foreach="heatmap.days" t-as="day" t-key="day.iso"
-                        t-attf-class="hc lv{{ cellTone(row.counts[day_index]) }} {{ day.is_weekend ? 'we' : '' }} {{ day.is_today ? 'td' : '' }}"
-                        t-attf-title="{{ row.department }} · {{ day.iso }}: {{ row.counts[day_index] }}"
-                        t-on-click="() => this.openDayInLeaves(day.iso)">
-                      <t t-if="row.counts[day_index]" t-esc="row.counts[day_index]"/>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <!-- TIMEOFF2 P3: the month heatmap moved to Leave calendar ›
+               By department -->
         </div>
         <!-- TIMEOFF2 P1: the leave balances moved to their own tab -->
         </t>

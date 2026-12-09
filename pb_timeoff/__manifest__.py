@@ -52,7 +52,13 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # documents, a live panel that re-counts as the dates move), one request
     # builder and day counter shared with the employee's own form, the
     # balance and team on queue cards, and approve several at once.
-    'version': '19.0.1.18.0',
+    # 19.0.1.19.0 — TIMEOFF2 P3: the Leave calendar tab (Month, By person,
+    # By department — the heatmap moves there from Overview), one Month view
+    # shared with Calendar › Leave calendar through a registry category (no
+    # dependency on the Calendar's module), approve several in batches of
+    # ten with a stop, a plain sentence when a routed request waits for
+    # someone else.
+    'version': '19.0.1.19.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -92,14 +98,20 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
             'pb_timeoff/static/src/scss/pb_holidays.scss',
             'pb_timeoff/static/src/scss/timeoff_tabs.scss',
             'pb_timeoff/static/src/scss/timeoff_apply.scss',
+            'pb_timeoff/static/src/scss/leave_month.scss',
+            'pb_timeoff/static/src/scss/timeoff_calendar.scss',
             'pb_timeoff/static/src/js/pbto_icons.js',
             'pb_timeoff/static/src/js/timeoff_tabs.js',
+            'pb_timeoff/static/src/js/leave_month.js',
+            'pb_timeoff/static/src/js/timeoff_calendar.js',
             'pb_timeoff/static/src/js/pb_timeoff.js',
             'pb_timeoff/static/src/js/pb_holidays.js',
             'pb_timeoff/static/src/js/timeoff_palette.js',
             'pb_timeoff/static/src/xml/pb_timeoff.xml',
             'pb_timeoff/static/src/xml/pb_holidays.xml',
             'pb_timeoff/static/src/xml/timeoff_tabs.xml',
+            'pb_timeoff/static/src/xml/leave_month.xml',
+            'pb_timeoff/static/src/xml/timeoff_calendar.xml',
         ],
         'web.assets_frontend': [
             'pb_timeoff/static/src/scss/portal_holidays.scss',

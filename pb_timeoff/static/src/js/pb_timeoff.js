@@ -17,6 +17,7 @@ import { useFilterKit } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
 import { setPlaceSub } from "@pb_hub/js/hub_place";
 import { PbtoBalances, PbtoPersonPanel, PbtoScopeLine } from "@pb_timeoff/js/timeoff_tabs";
+import { PbtoCalendar } from "@pb_timeoff/js/timeoff_calendar";
 
 const MODEL = "pb.timeoff";
 // FILTER wave 7: the approval queue sits on the shared filter panel and
@@ -25,11 +26,15 @@ const QUEUE_PAGE = 30;
 const WAITING = ["confirm", "validate1"];
 // TIMEOFF2 P1: the tabs of TIME OFF. Only the tabs that are built show — a
 // later phase adds its own (never a dead tab, ruling A1).
-const TABS = ["overview", "balances"];
+// TIMEOFF2 P3: + "Leave calendar" (Month, By person, By department).
+const TABS = ["overview", "balances", "calendar"];
 const EMPTY_SCOPE = { country: "", department_id: 0, q: "" };
+const { DateTime } = luxon;
 // TIMEOFF2 P2: the "Apply for" panel re-counts as the dates move
 const PREVIEW_MS = 250;
 const BULK_MAX = 50;
+// TIMEOFF2 P3 (ruling A15): approve-several goes in batches of this size
+export const BULK_BATCH = 10;
 // the employee form's own document limits (the server checks them again)
 const DOC_MAX = 5;
 const DOC_MAX_BYTES = 10 * 1024 * 1024;
@@ -68,7 +73,7 @@ function cleanScope(raw) {
 
 export class PbTimeoff extends Component {
     static template = "pb_timeoff.PbTimeoff";
-    static components = { PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel };
+    static components = { PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel, PbtoCalendar };
     static props = {
         action: { type: Object, optional: true },
         // W17 (P3a): Mission Control owns the page identity, so `embedded`
@@ -99,7 +104,8 @@ export class PbTimeoff extends Component {
             queueTotal: 0,
             queueLoaded: false,
             queueMore: false,
-            month: false,
+            // TIMEOFF2 P3: ONE month for the whole page (the Leave calendar's)
+            month: DateTime.now().toFormat("yyyy-MM"),
             refuseId: null,
             refuseNote: "",
             applyOpen: false,
@@ -113,6 +119,8 @@ export class PbTimeoff extends Component {
             // approve several at once: ticked request ids, the last result
             sel: {},
             bulkBusy: false,
+            bulkStop: false,
+            bulkProgress: null,
             bulkResult: null,
             // TIMEOFF2 P1: the tab, the shared line, the person panel
             tab: TABS.includes(recall("pbto:tab", "overview")) ? recall("pbto:tab", "overview") : "overview",
@@ -212,6 +220,7 @@ export class PbTimeoff extends Component {
         return [
             { key: "overview", label: _t("Overview"), icon: "inbox" },
             { key: "balances", label: _t("Balances"), icon: "scale" },
+            { key: "calendar", label: _t("Leave calendar"), icon: "grid" },
         ];
     }
     setTab(key) {
@@ -255,6 +264,16 @@ export class PbTimeoff extends Component {
         this.openApply();
         this.pickEmployee(emp);
     }
+    /** By person: an empty working day pressed — "Apply for" with that
+     *  person and that day filled in (P2's drawer, every rule as usual). */
+    applyFor(emp, iso) {
+        this.openApply();
+        this.pickEmployee({ id: emp.id, name: emp.name, country: emp.country_code || "" });
+        this.state.apply.date_from = iso;
+        this.state.apply.date_to = iso;
+    }
+    /** "Clear the filters" from By person: the country stays. */
+    clearScopeKeepCountry() { this.pickCountry(this.state.scope.country, true); }
 
     async load() {
         this.state.busy = true;
@@ -262,9 +281,10 @@ export class PbTimeoff extends Component {
             // the queue is not part of this read any more: it is paged for
             // the filter panel (`loadQueue`). TIMEOFF2 P1: the board without
             // the balance grid (its own tab now), narrowed by the shared line
+            // TIMEOFF2 P3: the heatmap moved to Leave calendar › By
+            // department, so Overview no longer asks for it
             this.state.data = await this.orm.call(
-                MODEL, "get_overview", [], { month: this.state.month, scope: this._scopeArg });
-            this.state.month = this.state.data.month;
+                MODEL, "get_overview", [], { month: this.state.month, scope: this._scopeArg, with_heatmap: false });
             this.state.loaded = true;
         } catch (e) {
             this.notif.add(this._err(e), { type: "danger" });
@@ -351,23 +371,21 @@ export class PbTimeoff extends Component {
     queueStartAgain() { this.kit.home(); }
     /** The queue's search hint (a template literal is never translated, F29). */
     get searchHint() { return _t("Find a name, a leave type or a note"); }
-    get heatmap() { return this.d.heatmap || { days: [], rows: [], max: 0 }; }
 
     fmtDays(n) {
         const v = Number(n || 0);
         return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
     }
 
-    // ------------------------------------------------------------- month nav
-    _shiftMonth(delta) {
-        const [y, m] = String(this.state.month).split("-").map(Number);
-        const dt = new Date(y, (m - 1) + delta, 1);
-        this.state.month = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
-        this.state.heatDay = null;
-        this.load();
+    // ------------------------------------------------------------- the page's month
+    /** The Leave calendar moves the page's one month: -1 / +1, 0 = today.
+     *  Overview's numbers do not depend on the month, so nothing else reads. */
+    shiftMonth(delta) {
+        const now = DateTime.now().startOf("month");
+        const cur = DateTime.fromISO(`${this.state.month}-01`);
+        const next = delta ? (cur.isValid ? cur : now).plus({ months: delta }) : now;
+        this.state.month = next.toFormat("yyyy-MM");
     }
-    prevMonth() { this._shiftMonth(-1); }
-    nextMonth() { this._shiftMonth(1); }
 
     // ------------------------------------------------------------- queue
     async approve(id) { await this._act(id, "approve"); }
@@ -417,6 +435,12 @@ export class PbTimeoff extends Component {
         return n === 1 ? _t("Approve 1 selected") : _t("Approve %s selected", n);
     }
     get selTooMany() { return this.selCount > BULK_MAX; }
+    /**
+     * TIMEOFF2 P3 (ruling A15): the ticked requests go to the server in
+     * batches of ten, so the screen can say how far it got ("20 of 50
+     * approved…") and can stop between two batches. Whatever was not sent
+     * stays ticked, so "Approve N selected" carries on from there.
+     */
     async bulkApprove() {
         const ids = this.selIds;
         if (!ids.length || this.state.bulkBusy) { return; }
@@ -425,31 +449,78 @@ export class PbTimeoff extends Component {
             return;
         }
         this.state.bulkBusy = true;
+        this.state.bulkStop = false;
+        this.state.bulkResult = null;
+        this.state.bulkProgress = { sent: 0, ok: 0, total: ids.length };
+        const rows = [];
+        let failed = "";
         try {
-            const rows = await this.orm.call(MODEL, "act_many", [ids]);
-            const ok = rows.filter((r) => r.ok);
-            const fail = rows.filter((r) => !r.ok);
-            const head = ok.length === 1 ? _t("1 approved") : _t("%s approved", ok.length);
-            this.state.bulkResult = {
-                tone: fail.length ? (ok.length ? "mixed" : "bad") : "ok",
-                title: !fail.length ? head
-                    : !ok.length
-                        ? (fail.length === 1 ? _t("1 needs you to open it")
-                            : _t("%s need you to open them", fail.length))
-                        : (fail.length === 1
-                            ? _t("%s, 1 needs you to open it", head)
-                            : _t("%(head)s, %(n)s need you to open them", { head, n: fail.length })),
-                fails: fail.map((r) => ({ id: r.id, name: r.name, error: r.error })),
-            };
-            if (!fail.length) { this.notif.add(head, { type: "success" }); }
-            this.clearSel();
-            await Promise.all([this.kit.refresh(), this._reloadKpis()]);
-            this.state.refreshKey += 1;
+            for (let i = 0; i < ids.length; i += BULK_BATCH) {
+                if (this.state.bulkStop) { break; }
+                const part = await this.orm.call(MODEL, "act_many", [ids.slice(i, i + BULK_BATCH)]);
+                rows.push(...part);
+                this.state.bulkProgress = {
+                    sent: rows.length, ok: rows.filter((r) => r.ok).length, total: ids.length,
+                };
+            }
         } catch (e) {
-            this.notif.add(this._err(e), { type: "danger" });
-        } finally {
-            this.state.bulkBusy = false;
+            failed = this._err(e);
         }
+        const done = new Set(rows.map((r) => r.id));
+        const untouched = ids.filter((id) => !done.has(id));
+        const ok = rows.filter((r) => r.ok);
+        const fail = rows.filter((r) => !r.ok);
+        const head = ok.length === 1 ? _t("1 approved") : _t("%s approved", ok.length);
+        let title = !fail.length ? head
+            : !ok.length
+                ? (fail.length === 1 ? _t("1 needs you to open it")
+                    : _t("%s need you to open them", fail.length))
+                : (fail.length === 1
+                    ? _t("%s, 1 needs you to open it", head)
+                    : _t("%(head)s, %(n)s need you to open them", { head, n: fail.length }));
+        let stopped = "";
+        if (untouched.length) {
+            stopped = failed
+                ? _t("Stopped: %s. The requests still ticked were not touched.", failed)
+                : untouched.length === 1
+                    ? _t("Stopped. 1 request was not touched and is still ticked.")
+                    : _t("Stopped. %s requests were not touched and are still ticked.", untouched.length);
+            if (!rows.length) { title = _t("Nothing was approved"); }
+        }
+        this.state.bulkResult = {
+            tone: fail.length || untouched.length ? (ok.length ? "mixed" : "bad") : "ok",
+            title,
+            stopped,
+            fails: fail.map((r) => ({ id: r.id, name: r.name, error: r.error })),
+        };
+        if (!fail.length && !untouched.length) { this.notif.add(head, { type: "success" }); }
+        // what was not sent stays ticked: "Approve N selected" carries on
+        const keep = {};
+        for (const id of untouched) { keep[id] = true; }
+        this.state.sel = keep;
+        this._lastSel = -1;
+        this.state.bulkBusy = false;
+        this.state.bulkStop = false;
+        this.state.bulkProgress = null;
+        if (rows.length) {
+            try {
+                await Promise.all([this.kit.refresh(), this._reloadKpis()]);
+            } catch {
+                // the result box already says what happened
+            }
+            this.state.refreshKey += 1;
+        }
+    }
+    /** Stop after the batch on its way (never in the middle of one). */
+    stopBulk() { if (this.state.bulkBusy) { this.state.bulkStop = true; } }
+    get bulkProgressLabel() {
+        const p = this.state.bulkProgress;
+        if (!p) { return ""; }
+        return _t("%(done)s of %(total)s approved…", { done: p.ok, total: p.total });
+    }
+    get bulkProgressWidth() {
+        const p = this.state.bulkProgress;
+        return p && p.total ? `${Math.round((p.sent / p.total) * 100)}%` : "0%";
     }
     dismissBulk() { this.state.bulkResult = null; }
 
@@ -520,24 +591,6 @@ export class PbTimeoff extends Component {
         }
     }
 
-    // ------------------------------------------------------------- heatmap
-    cellTone(count) {
-        const max = this.heatmap.max || 1;
-        if (!count) { return 0; }
-        return Math.min(4, Math.ceil((4 * count) / max));
-    }
-    openDayInLeaves(iso) {
-        this.action.doAction({
-            type: "ir.actions.act_window",
-            name: _t("Time Off — %s", iso),
-            res_model: "hr.leave",
-            views: [[false, "list"], [false, "form"]],
-            domain: [["request_date_from", "<=", iso], ["request_date_to", ">=", iso],
-                     ["state", "in", ["confirm", "validate1", "validate"]]],
-            target: "current",
-        });
-    }
-
     // ------------------------------------------------------------- apply
     /**
      * The `pb_cmd` channel (P3b §3.6).
@@ -559,6 +612,7 @@ export class PbTimeoff extends Component {
         // (no new shell action: the shell's action list is pinned at nine)
         else if (cmd.name === "tab_overview") { this.setTab("overview"); }
         else if (cmd.name === "tab_balances") { this.setTab("balances"); }
+        else if (cmd.name === "tab_calendar") { this.setTab("calendar"); }
     }
 
     openApply() {
