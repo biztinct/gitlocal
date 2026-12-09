@@ -19,7 +19,7 @@
     .pbwr-badge { color: #4a3d96; background: #edeaf8; padding: 6px 12px; border-radius: 99px; font-weight: 600; }
     .pbwr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 20px; }
     main, aside { min-width: 0; }
-    aside { align-self: start; position: sticky; top: 0; }
+    aside { align-self: start; position: sticky; top: 0; max-height: calc(100vh - 110px); overflow-y: auto; }
     .pbwr-card { border: 1px solid var(--pbwr-line); border-radius: 14px; background: #fff; padding: 20px; margin-bottom: 18px; }
     .pbwr-fields, .pbwr-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
     .pbwr-groups .pbwr-card { min-width: 0; }
@@ -45,6 +45,6 @@
     .pbwr-check input { margin: 0; }
     .pbwr-result { padding: 14px 0; border-top: 1px solid #8175b7; }
     .pbwr-result > div { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
-    @media(max-width:1200px) { .pbwr-layout { grid-template-columns: minmax(0,1fr); } aside { position: static; } }
+    @media(max-width:1200px) { .pbwr-layout { grid-template-columns: minmax(0,1fr); } aside { position: static; max-height: none; overflow: visible; } }
     @media(max-width:760px) { padding: 14px; .pbwr-fields, .pbwr-groups { grid-template-columns: minmax(0,1fr); } .pbwr-card { padding: 16px; } .pbwr-band { grid-template-columns: repeat(2,minmax(0,1fr)); } h1 { font-size: 24px; } }
 }
