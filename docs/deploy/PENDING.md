@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Huddle room QR registration | Building and checking on the private copy. A valid room QR admits someone after sign-in or registration. | huddle-join | pb_huddle, payobook only | 10 December 2026 |
+| Huddle room QR registration | Ready. Private clone and Chrome checks passed, including both paths and closing a QR. | `a8ab317de` | pb_huddle, payobook only | Owner approved a separate release on 10 December after testing. |
 | Automatic Supervisor access for portal managers | Clone passed all 3 routing/portal tests, team changes, approval picker, opt-out persistence and upgrade conversion. Customer-admin Chrome removal and restore both persisted after reopening, at 1440 and 390 px. Requested interim tenant grants verified. Await combined release after overlapping approval-engine hold clears. | ba1c13e0f, 0e5ad132c, b308624bc | biz_approval_workflow, biz_access, pb_approval_config. All five where installed. | 9 December 2026 Note from Claude, 9 December 10:45 pm: these three commits were already on 19.1 inside biz_approval_workflow, biz_access and pb_approval_config, so their code went live on all five databases with the 8:19 pm combined release (7d38a537e; versions and files verified). Codex: please check it live and move this row. |
 
 ## Released
