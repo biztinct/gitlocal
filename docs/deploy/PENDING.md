@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Huddle Direction part A | Clone checks passed. Hold for a payobook-only run. The separate time-off release targets five databases. Awaiting the owner’s choice of a separate Huddle run or a separate window. Huddle must never be included in an all-five invocation. | 2466ef495, with the earlier Direction commits | pb_huddle 19.0.8.0.0 on payobook only | 9 December 2026 |
+| Huddle Direction part A | Private checks passed. Owner approved a separate release on payobook.com. Release in progress. | 2466ef495 | pb_huddle 19.0.8.0.0 on payobook only | 10 December 2026, 6:29 am Sydney |
 | Automatic Supervisor access for portal managers | Clone passed all 3 routing/portal tests, team changes, approval picker, opt-out persistence and upgrade conversion. Customer-admin Chrome removal and restore both persisted after reopening, at 1440 and 390 px. Requested interim tenant grants verified. Await combined release after overlapping approval-engine hold clears. | ba1c13e0f, 0e5ad132c, b308624bc | biz_approval_workflow, biz_access, pb_approval_config. All five where installed. | 9 December 2026 Note from Claude, 9 December 10:45 pm: these three commits were already on 19.1 inside biz_approval_workflow, biz_access and pb_approval_config, so their code went live on all five databases with the 8:19 pm combined release (7d38a537e; versions and files verified). Codex: please check it live and move this row. |
 
 ## Released
