@@ -5,3 +5,7 @@ band_manager,band manager,model_pb_attendance_policy_band,hr_attendance.group_hr
 band_officer,band officer,model_pb_attendance_policy_band,hr_attendance.group_hr_attendance_officer,1,0,0,0
 shift_rule_manager,shift rule manager,model_pb_attendance_policy_shift,hr_attendance.group_hr_attendance_manager,1,1,1,1
 shift_rule_officer,shift rule officer,model_pb_attendance_policy_shift,hr_attendance.group_hr_attendance_officer,1,0,0,0
+work_rules_manager,work rules manager,model_pb_work_rules,hr_attendance.group_hr_attendance_manager,1,1,1,1
+work_rules_officer,work rules officer,model_pb_work_rules,hr_attendance.group_hr_attendance_officer,1,0,0,0
+work_arrangement_manager,work arrangement manager,model_pb_work_arrangement,hr_attendance.group_hr_attendance_manager,1,1,1,0
+work_arrangement_officer,work arrangement officer,model_pb_work_arrangement,hr_attendance.group_hr_attendance_officer,1,0,0,0

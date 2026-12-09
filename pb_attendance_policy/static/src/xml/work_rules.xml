@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="pb_attendance_policy.WorkRules">
+<section class="pbwr" aria-label="Overtime rules">
+    <div t-if="state.loading" class="pbwr-card" role="status">Loading your work rules…</div>
+    <div t-elif="!state.data" class="pbwr-card" role="alert"><p t-esc="state.error"/><button class="pbgs-btn primary" t-on-click="load">Try again</button></div>
+    <t t-else="">
+    <header class="pbwr-head"><div><div class="pbwr-eyebrow">WORKFORCE SETTINGS</div><h1>How should extra hours count?</h1><p>Compare staff groups. Try an example before saving.</p></div><span class="pbwr-badge" t-esc="state.dirty ? 'Unsaved changes' : state.data.state === 'active' ? 'Active version' : 'Draft version'"/></header>
+    <div t-if="state.error" class="pbwr-alert" role="alert" t-esc="state.error"/>
+    <div class="pbwr-layout"><main>
+    <div class="pbwr-card pbwr-fields">
+        <GsField label.translate="Name" value="state.data.name" disabled="disabled" onCommit="v => this.change(state.data, 'name', v)"/>
+        <GsField label.translate="Use from" type="'date'" value="state.data.date_from" disabled="disabled" onCommit="v => this.change(state.data, 'date_from', v)"/>
+    </div>
+    <div class="pbwr-section-title"><h2>Staff groups</h2><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="addGroup"><t t-out="icon('plus',16)"/>Add group</button></div>
+    <div class="pbwr-groups">
+    <article class="pbwr-card" t-foreach="state.data.values.groups" t-as="g" t-key="g.key">
+        <GsField label.translate="Group name" value="g.name" disabled="disabled" onCommit="v => this.change(g, 'name', v)"/>
+        <GsField label.translate="When does overtime start?" type="'select'" value="g.basis" options="basis" disabled="disabled" onCommit="v => this.change(g, 'basis', v)"/>
+        <GsField t-if="g.basis !== 'shift'" label.translate="Normal hours before overtime" type="'number'" value="g.threshold" min="0" max="168" disabled="disabled" onCommit="v => this.change(g, 'threshold', v)"/>
+        <GsField label.translate="How much time counts?" type="'select'" value="g.method" options="methods" disabled="disabled" onCommit="v => this.change(g, 'method', v)"/>
+        <GsField t-if="g.method === 'blocks'" label.translate="Minutes in each full block" type="'number'" value="g.block" min="1" max="1440" disabled="disabled" onCommit="v => this.change(g, 'block', v)"/>
+        <GsField label.translate="Minimum extra minutes" line.translate="0 means no minimum." type="'number'" value="g.minimum" min="0" max="1440" disabled="disabled" onCommit="v => this.change(g, 'minimum', v)"/>
+        <GsField t-if="g.minimum" label.translate="After the minimum is reached" type="'select'" value="g.minimum_mode" options="minimumModes" disabled="disabled" onCommit="v => this.change(g, 'minimum_mode', v)"/>
+        <details><summary>Early leaving and who qualifies</summary>
+            <GsField label.translate="Allow this many minutes short" line.translate="For a full block or finish-time rule. 0 means no allowance." type="'number'" value="g.grace" min="0" max="60" disabled="disabled" onCommit="v => this.change(g, 'grace', v)"/>
+            <GsField label.translate="Normal hours needed first" line.translate="On a working day. 0 means no minimum." type="'number'" value="g.required_normal" min="0" max="24" disabled="disabled" onCommit="v => this.change(g, 'required_normal', v)"/>
+            <GsSwitchRow label.translate="Late arrivals can receive overtime" value="g.allow_late" disabled="disabled" onChange="v => this.change(g, 'allow_late', v)"/>
+        </details>
+        <div t-if="g.method === 'bands'" class="pbwr-bands"><h3>Finish times</h3><p>Minutes after the normal shift ends. For 16:30, 120 means 18:30. “Before” excludes that minute.</p>
+            <div class="pbwr-band" t-foreach="g.bands" t-as="b" t-key="b_index">
+                <GsField label.translate="From" type="'number'" value="b.from" min="0" max="2880" disabled="disabled" onCommit="v => this.change(b, 'from', v)"/>
+                <GsField label.translate="Before" type="'number'" value="b.to" min="0" max="2880" disabled="disabled" onCommit="v => this.change(b, 'to', v)"/>
+                <GsField label.translate="Count until" type="'number'" value="b.count" min="0" max="2880" disabled="disabled" onCommit="v => this.change(b, 'count', v)"/>
+                <button class="pbgs-btn" title="Remove this finish-time row" aria-label="Remove this finish-time row" t-att-disabled="disabled" t-on-click="() => this.removeBand(g,b_index)"><t t-out="icon('trash-2',16)"/></button>
+            </div>
+            <button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.addBand(g)">Add finish time</button>
+            <p>Times not covered by a row go to HR for review.</p>
+        </div>
+    </article>
+    </div>
+    <details class="pbwr-card"><summary>Holidays, absences and attendance allowance</summary>
+        <GsSwitchRow label.translate="Keep holiday base pay when someone works" line.translate="Actual holiday work is paid separately at the configured overtime rate." value="state.data.values.holiday_base_when_worked" disabled="disabled" onChange="v => this.change(state.data.values, 'holiday_base_when_worked', v)"/>
+        <GsField label.translate="No punches and no approved leave" type="'select'" value="state.data.values.absence" options="absenceChoices" disabled="disabled" onCommit="v => this.change(state.data.values, 'absence', v)"/>
+        <GsField label.translate="Attendance allowance after a late arrival" type="'select'" value="state.data.values.allowance_late" options="allowanceChoices" disabled="disabled" onCommit="v => this.change(state.data.values, 'allowance_late', v)"/>
+        <GsField label.translate="Attendance allowance after unpaid absence" type="'select'" value="state.data.values.allowance_absence" options="allowanceChoices" disabled="disabled" onCommit="v => this.change(state.data.values, 'allowance_absence', v)"/>
+        <GsField label.translate="Days used to divide the monthly allowance" type="'number'" value="state.data.values.allowance_days" min="1" max="31" disabled="disabled" onCommit="v => this.change(state.data.values, 'allowance_days', v)"/>
+        <p>Connect the allowance factor to the chosen allowance in the payroll scheme. Other allowances stay unchanged.</p>
+    </details>
+    <details class="pbwr-card" t-on-toggle="ev => { if (ev.target.open) this.people(); }"><summary>Employee groups and dated arrangements</summary>
+        <p>Set a group, shorter paid day, early work or probation dates for a person.</p>
+        <div class="pbwr-search"><label class="pbwr-search-label">Find an employee<input t-model="state.search" placeholder="Name or employee code" t-on-keydown="ev => { if(ev.key === 'Enter') this.people(); }"/></label><button class="pbgs-btn" t-on-click="() => this.people()">Search</button><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="newArrangement">Add arrangement</button></div>
+        <div t-if="state.employeeError" role="alert" class="pbwr-alert" t-esc="state.employeeError"/>
+        <div t-if="state.selected" class="pbwr-person"><h3>Employee arrangement</h3>
+            <GsField label.translate="Employee" type="'select'" value="state.selected.employee_id" options="personOptions" disabled="disabled || !!state.selected.id" onCommit="v => { state.selected.employee_id = v; }"/>
+            <GsField label.translate="What changes?" type="'select'" value="state.selected.kind" options="kinds" disabled="disabled || !!state.selected.id" onCommit="v => { state.selected.kind = v; }"/>
+            <div class="pbwr-fields"><GsField label.translate="From" type="'date'" value="state.selected.date_from" disabled="disabled" onCommit="v => { state.selected.date_from = v; }"/><GsField t-if="state.selected.kind !== 'ot_change'" label.translate="Last day (leave blank if ongoing)" type="'date'" value="state.selected.date_to" disabled="disabled" onCommit="v => { state.selected.date_to = v; }"/></div>
+            <GsField t-if="state.selected.kind === 'group'" label.translate="Overtime group" type="'select'" value="state.selected.group_key" options="groupOptions" disabled="disabled" onCommit="v => { state.selected.group_key = v; }"/>
+            <t t-if="state.selected.kind === 'short_day'"><div class="pbwr-fields"><GsField label.translate="Actual hours needed" type="'number'" value="state.selected.required_work_hours" min="0.01" max="24" disabled="disabled" onCommit="v => { state.selected.required_work_hours = v; }"/><GsField label.translate="Pay these normal hours" type="'number'" value="state.selected.paid_normal_hours" min="0.01" max="24" disabled="disabled" onCommit="v => { state.selected.paid_normal_hours = v; }"/></div><p>Only actual work counts towards the target. Paid late minutes do not count.</p></t>
+            <GsField t-if="state.selected.kind === 'early_work'" label.translate="Maximum early hours" line.translate="Actual early work only, up to this amount. Approval is still needed." type="'number'" value="state.selected.early_limit_hours" min="0" max="6" disabled="disabled" onCommit="v => { state.selected.early_limit_hours = v; }"/>
+            <t t-if="state.selected.kind === 'probation'"><div class="pbwr-fields"><GsField label.translate="Worked days to complete" type="'number'" value="state.selected.probation_days" min="1" max="180" disabled="disabled" onCommit="v => { state.selected.probation_days = v; }"/><GsField label.translate="Actual hours in a full day" type="'number'" value="state.selected.full_day_hours" min="0.01" max="24" disabled="disabled" onCommit="v => { state.selected.full_day_hours = v; }"/></div><p>Half a working day counts as 0.5. Overtime does not shorten probation.</p></t>
+            <GsField t-if="state.selected.kind === 'ot_change'" label.translate="Overtime hours to request" line.translate="This changes the request, not its approval. Recalculate this day's attendance next." type="'number'" value="state.selected.overtime_hours" min="0" max="24" disabled="disabled" onCommit="v => { state.selected.overtime_hours = v; }"/>
+            <GsField label.translate="Reason" value="state.selected.reason" disabled="disabled" onCommit="v => { state.selected.reason = v; }"/>
+            <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => { state.selected = null; }">Cancel</button><button class="pbgs-btn primary" t-att-disabled="disabled" t-on-click="savePerson">Save employee setting</button></div>
+        </div>
+        <div t-if="!state.arrangements.length" class="pbwr-empty">No arrangements for these employees. Add one to get started.</div>
+        <div class="pbwr-arrangement" t-foreach="state.arrangements" t-as="r" t-key="r.id"><div><strong t-esc="r.employee_id[1]"/><p><t t-esc="kindName(r.kind)"/> · <t t-esc="r.date_from"/> — <t t-esc="r.date_to || 'Ongoing'"/></p><small t-esc="r.reason"/></div><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.editArrangement(r)">Edit</button></div>
+        <div class="pbwr-actions"><span><t t-esc="state.total"/> employees</span><button class="pbgs-btn" t-att-disabled="!state.offset" t-on-click="() => this.page(-50)">Previous</button><button class="pbgs-btn" t-att-disabled="state.offset+50 >= state.total" t-on-click="() => this.page(50)">Next</button></div>
+    </details>
+    <details class="pbwr-card"><summary>Version history</summary><p>Saving creates a new version. Closed payroll is not recalculated.</p><div t-if="!state.data.history.length" class="pbwr-empty">No saved versions yet.</div><div class="pbwr-arrangement" t-foreach="state.data.history" t-as="v" t-key="v.id"><strong t-esc="v.name"/><span><t t-esc="v.date_from"/> · <t t-esc="v.state"/></span></div></details>
+    <footer class="pbwr-footer"><p>Activate only after checking the example. Open attendance must be recalculated to use changed rules.</p><div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.save(false)">Save draft</button><button class="pbgs-btn primary" t-att-disabled="disabled" t-on-click="() => this.save(true)"><t t-esc="state.busy ? 'Saving…' : 'Save and activate'"/></button></div></footer>
+    </main><aside>
+    <GsExample title.translate="Try a day shift" busy="state.previewBusy" failed="!!state.previewError" onRetry="() => this.example()">
+        <p>07:30–16:30, with an unpaid break from 11:30 to 12:30.</p><label>First clock-in<input type="time" t-model="state.sample.first" t-on-change="example"/></label><label>Last clock-out<input type="time" t-model="state.sample.last" t-on-change="example"/></label><label class="pbwr-check"><input type="checkbox" t-model="state.sample.next" t-on-change="example"/>Clock-out is the next day</label><label>Hours worked earlier this week<input type="number" min="0" max="168" t-model="state.sample.week_used" t-on-change="example"/></label>
+        <p t-if="state.previewError" role="alert" t-esc="state.previewError"/>
+        <div class="pbwr-result" t-foreach="state.examples" t-as="e" t-key="e_index"><strong t-esc="state.data.values.groups[e_index].name"/><p t-if="e.error" t-esc="e.error"/><t t-else=""><div><span>Normal hours</span><b><t t-esc="hours(e.normal_hours)"/> h</b></div><div><span>Overtime to request</span><b><t t-esc="hours(e.overtime_hours)"/> h</b></div><p t-if="e.overtime_review" t-esc="e.overtime_review"/></t></div>
+        <p>Preview only. Approval and overtime ceilings still apply.</p>
+    </GsExample>
+    </aside></div>
+    </t>
+</section>
+</t>
+</templates>

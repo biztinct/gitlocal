@@ -8,6 +8,8 @@ registry.category(SETTINGS_CATEGORIES).add('attendance_calculation', {
     blurb: _t('Set normal hours, breaks and lateness rules. Review employee groups and schedules before activation.'),
     groups: ['hr_attendance.group_hr_attendance_manager'],
     cards: [
+        { id: 'work_rules', tag: 'pb_work_rules', icon: 'sliders',
+          label: _t('Overtime rules'), sub: _t('Choose how hours are counted for each staff group.') },
         { id: 'policies', xmlid: 'pb_attendance_policy.action_policy', icon: 'sliders',
           label: _t('Calculation policies'), sub: _t('Shift boundaries, unpaid breaks and additional lateness deductions.') },
         { id: 'employees', xmlid: 'pb_attendance_policy.action_employee_policy', icon: 'users',

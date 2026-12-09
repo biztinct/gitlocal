@@ -30,7 +30,7 @@ const workspaceSections = {
     hiring: [[_t("Recruitment"), ["hiring_setup", "hiring_forms", "hiring_rules", "*"]],
         [_t("Assessment and offers"), ["hiring_criteria", "hiring_bgv_lines", "hiring_doc_lines"]]],
     workforce: [[_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]],
-        [_t("Self-service"), ["employee_self_service"]], [_t("Overtime rules"), ["pb_hr_workforce.action_pb_ot_ceiling"]]],
+        [_t("Self-service"), ["employee_self_service"]], [_t("Overtime rules"), ["work_rules", "pb_hr_workforce.action_pb_ot_ceiling"]]],
     expenses: [[_t("Travel policy"), ["pb_business_trip.action_pb_trip_policy", "pb_business_trip.action_pb_trip_expense_category"]],
         [_t("Claim rules"), ["pb_expense_allowance.action_pb_expense_allowance", "pb_expense_payroll.action_pb_expense_pay_setup", "*"]]],
     insights: [[_t("Reporting"), ["*"]]],

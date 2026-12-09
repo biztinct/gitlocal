@@ -68,6 +68,8 @@ class ClockPayroll(models.AbstractModel):
             'leave_type': _("Time off type not set as paid or unpaid"),
             'leave_worked': _("Time off on a day with clock-ins"),
             'no_shifts': _("No shifts this month"),
+            'ot_review': _("Overtime finish time needs HR review"),
+            'absence_review': _("Unpaid absence needs HR review"),
         }
 
     @api.model
@@ -271,6 +273,8 @@ class ClockPayroll(models.AbstractModel):
                         blockers['stale'].add(s.date)
                         continue
                     proof = att._pb_policy_values() or {}
+                    if proof.get('overtime_review'):
+                        blockers['ot_review'].add(s.date)
                     rule = self.env['pb.attendance.policy.shift'].sudo().browse(proof.get('shift_rule_id') or 0).exists()
                     planned = rule.normal_hours if rule else 0.0
                     normal = float(proof.get('normal_hours') or 0.0)
@@ -339,7 +343,9 @@ class ClockPayroll(models.AbstractModel):
             emp_holidays = holidays.get(emp.id) or {}
             holiday_days = 0.0
             for day in emp_holidays:
-                if day in due and day not in worked_dates:
+                work_rules = self.env['pb.work.rules']._for_day(emp.company_id, day)
+                keep_base = bool(work_rules and work_rules.values.get('holiday_base_when_worked'))
+                if day in due and (day not in worked_dates or keep_base):
                     holiday_days += 1.0
             leave_days = 0.0
             for lv in leaves_by_emp.get(emp.id) or Leave.browse():
@@ -375,6 +381,34 @@ class ClockPayroll(models.AbstractModel):
             if not in_period and not leave_days and not holiday_days:
                 blockers['no_shifts'].add(first)
 
+            # One dated, UI-owned rule supplies the allowance factor. The
+            # payroll scheme chooses which component uses it; no named
+            # customer allowance is hard-coded here.
+            allowance_reduction = 0.0
+            approved_leave_dates = set()
+            for lv in leaves_by_emp.get(emp.id) or Leave.browse():
+                if lv.state != 'validate':
+                    continue
+                day = max(first, lv.request_date_from)
+                while day <= min(last, lv.request_date_to):
+                    approved_leave_dates.add(day)
+                    day += timedelta(days=1)
+            actual_absence = absent - set(emp_holidays) - approved_leave_dates
+            for day in sorted(late_dates | actual_absence):
+                rules = self.env['pb.work.rules']._for_day(emp.company_id, day)
+                if not rules:
+                    continue
+                vals = rules.values
+                if day in actual_absence and vals.get('absence') == 'review':
+                    blockers['absence_review'].add(day)
+                modes = [vals.get('allowance_late')] if day in late_dates else []
+                if day in actual_absence:
+                    modes.append(vals.get('allowance_absence'))
+                if 'month' in modes:
+                    allowance_reduction = 1.0
+                elif 'day' in modes:
+                    allowance_reduction += 1.0 / vals.get('allowance_days', 26)
+
             blocks = []
             for code, days in blockers.items():
                 text = labels[code]
@@ -400,6 +434,7 @@ class ClockPayroll(models.AbstractModel):
                 'clock.late_minutes': _fact(round(late, _ROUND_INFO)),
                 'clock.late_days': _fact(len(late_dates)),
                 'clock.deduction_hours': _fact(round(deduction, _ROUND_INFO)),
+                'clock.attendance_allowance_factor': _fact(round(max(0., 1.-allowance_reduction), _ROUND_PAY)),
             }
             if blocks:
                 reason = '; '.join(b['text'] for b in blocks)
@@ -446,6 +481,8 @@ class ClockPayroll(models.AbstractModel):
                        bool(lv.request_unit_half), bool(lv.request_unit_hours)) for lv in leaves],
             'holidays': sorted((str(d), n) for d, n in holidays.items()),
             'loose': [(a.id, str(a.check_in), str(a.check_out)) for a in loose],
+            'work_rules': [(r.id, str(r.date_from), r.values) for r in self.env['pb.work.rules'].sudo().search([
+                ('company_id', '=', employee.company_id.id), ('state', '=', 'active'), ('date_from', '<=', last)])],
         }
         raw = json.dumps(data, sort_keys=True, default=str, ensure_ascii=False)
         return hashlib.sha256(raw.encode()).hexdigest()
