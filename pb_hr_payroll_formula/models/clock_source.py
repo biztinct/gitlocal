@@ -57,6 +57,7 @@ CLOCK_KEYS = (
     ('clock.late_minutes', "Late minutes", 'info'),
     ('clock.late_days', "Late working days (for allowance rules)", 'pay'),
     ('clock.attendance_allowance_factor', "Attendance allowance factor (0 to 1)", 'pay'),
+    ('clock.probation_paid_days', "Paid working days during probation", 'pay'),
     ('clock.deduction_hours', "Hours taken off for lateness", 'info'),
     ('clock.empty', "Left empty (paid through the clocks)", 'empty'),
 )
@@ -97,6 +98,7 @@ def _clock_labels(self):
         'clock.late_minutes': _("Late minutes"),
         'clock.late_days': _("Late working days (for allowance rules)"),
         'clock.attendance_allowance_factor': _("Attendance allowance factor (0 to 1)"),
+        'clock.probation_paid_days': _("Paid working days during probation"),
         'clock.deduction_hours': _("Hours taken off for lateness"),
         'clock.empty': _("Left empty (paid through the clocks)"),
     }
@@ -294,6 +296,7 @@ class ClockFormulaConfig(models.Model):
         'clock.actual_hours': 'CLKACTUALHOURS', 'clock.late_minutes': 'CLKMINUTESLATE',
         'clock.deduction_hours': 'CLKLATEHOURS', 'clock.late_days': 'CLKLATEDAYS',
         'clock.attendance_allowance_factor': 'CLKATTFAC',
+        'clock.probation_paid_days': 'CLKTRIALDAYS',
     }
 
     def pb_clock_meta(self):

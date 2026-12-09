@@ -15,11 +15,10 @@ def defaults():
     return {'groups': [{'key': 'standard', 'name': 'Standard', 'basis': 'shift', 'threshold': 8,
                        'method': 'exact', 'minimum': 0, 'minimum_mode': 'all', 'grace': 0,
                        'block': 30, 'required_normal': 0, 'allow_late': True, 'bands': []}],
-            'shift_choice': 'roster', 'match_minutes': 120, 'tie_minutes': 15,
+            'shift_choice': 'roster', 'match_minutes': 120, 'tie_minutes': 15, 'match_templates': [],
             'holiday_base_when_worked': False, 'absence': 'unpaid',
             'allowance_late': 'unchanged', 'allowance_absence': 'unchanged',
-            'allowance_days': 26,
-            'probation_worker_days': 6, 'probation_office': 'month_end'}
+            'allowance_days': 26}
 
 
 def gate(env, edit=False):
@@ -63,14 +62,19 @@ class WorkRules(models.Model):
                     keys.add(g['key'])
                 for k, allowed in [('shift_choice', ('roster', 'auto')), ('absence', ('unpaid', 'review')),
                                    ('allowance_late', ('unchanged', 'day', 'month')),
-                                   ('allowance_absence', ('unchanged', 'day', 'month')),
-                                   ('probation_office', ('month_end', 'anniversary'))]:
+                                   ('allowance_absence', ('unchanged', 'day', 'month'))]:
                     if v.get(k) not in allowed:
                         raise ValueError('Choose a value for %s.' % k.replace('_', ' '))
-                for k, lo, hi in [('match_minutes', 1, 360), ('tie_minutes', 1, 120), ('probation_worker_days', 1, 180), ('allowance_days', 1, 31)]:
+                for k, lo, hi in [('match_minutes', 1, 360), ('tie_minutes', 1, 120), ('allowance_days', 1, 31)]:
                     val = v.get(k)
                     if isinstance(val, bool) or not isinstance(val, (float, int)) or not lo <= val <= hi:
                         raise ValueError('Enter a valid number for %s.' % k.replace('_', ' '))
+                tids = v.get('match_templates') or []
+                if not isinstance(tids, list) or any(type(i) is not int for i in tids):
+                    raise ValueError('Choose shifts from the list.')
+                templates = self.env['hr.shift.template'].sudo().search([('id', 'in', tids), ('company_id', '=', r.company_id.id), ('active', '=', True)])
+                if set(templates.ids) != set(tids) or (v['shift_choice'] == 'auto' and not tids):
+                    raise ValueError('Choose active shifts in this company for automatic matching.')
             except (ValueError, TypeError, KeyError) as e:
                 raise ValidationError(str(e)) from e
 
@@ -121,6 +125,7 @@ class WorkRules(models.Model):
                 'name': latest.name if latest else _('Work and overtime rules'),
                 'date_from': str(latest.date_from or fields.Date.context_today(self)),
                 'state': latest.state or 'draft', 'values': latest.values or defaults(),
+                'templates': [{'id': t.id, 'name': t.name} for t in self.env['hr.shift.template'].sudo().search([('company_id', '=', self.env.company.id), ('active', '=', True)], order='name')],
                 'history': [{'id': r.id, 'name': r.name, 'date_from': str(r.date_from), 'state': r.state} for r in rows]}
 
     @api.model
@@ -241,9 +246,13 @@ class WorkArrangement(models.Model):
         rows = self.search([('company_id', '=', self.env.company.id), ('employee_id', 'in', people.ids)])
         keys = ['id', 'employee_id', 'kind', 'date_from', 'date_to', 'group_key', 'required_work_hours',
                 'paid_normal_hours', 'early_limit_hours', 'probation_days', 'full_day_hours', 'overtime_hours', 'reason']
+        arrangements = rows.read(keys)
+        for data in arrangements:
+            if data['kind'] == 'probation':
+                data['progress'] = self.browse(data['id'])._probation_progress()
         return {'total': self.env['hr.employee'].sudo().search_count(domain),
                 'people': [{'id': p.id, 'name': p.name, 'code': p.barcode or '', 'department': p.department_id.name or '',
-                            'manager': p.parent_id.name or ''} for p in people], 'arrangements': rows.read(keys)}
+                            'manager': p.parent_id.name or ''} for p in people], 'arrangements': arrangements}
 
     @api.model
     def save_employee(self, company_id, values, record_id=False):
@@ -263,9 +272,160 @@ class WorkArrangement(models.Model):
             row = self.create(dict(values, company_id=company_id))
         return row.id
 
+    def _probation_progress(self, first=None, last=None):
+        self.ensure_one()
+        first = fields.Date.to_date(first) if first else self.date_from
+        last = fields.Date.to_date(last) if last else fields.Date.context_today(self)
+        rows = self.env['hr.shift.planning'].sudo().search([('employee_id', '=', self.employee_id.id),
+            ('state', '=', 'published'), ('date', '>=', self.date_from), ('date', '<=', min(last, self.date_to or last))], order='date,start_datetime,id')
+        used, paid, finished, missing = 0., 0., False, 0
+        for row in rows:
+            proof = row.pb_attendance_id._pb_policy_values() if row.pb_attendance_id else {}
+            if not proof:
+                missing += 1
+                continue
+            if proof.get('day_kind') != 'weekday':
+                continue
+            actual = proof.get('actual_normal_hours', proof.get('normal_hours', 0))
+            fraction = probation_fraction(actual, self.full_day_hours)
+            remaining = max(0., self.probation_days-used)
+            part = min(fraction, remaining)
+            if first <= row.date <= last and fraction:
+                paid += proof.get('normal_hours', 0)/self.full_day_hours * part/fraction
+            used += part
+            if not finished and used >= self.probation_days-1e-8:
+                finished = str(row.date)
+        return {'worked_days': round(used, 6), 'paid_days': round(paid, 6), 'complete_on': finished, 'unreviewed_days': missing}
+
 
 class WorkRoster(models.Model):
     _inherit = 'hr.shift.planning'
+
+    pb_work_auto_matched = fields.Boolean(readonly=True, copy=False)
+    pb_work_shift_confirmed = fields.Boolean(readonly=True, copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if any(set(v) & {'pb_work_auto_matched', 'pb_work_shift_confirmed'} for v in vals_list):
+            raise AccessError(_('Automatic shift matches are set by attendance calculation.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        from .policy import _CALC_TOKEN
+        if set(vals) & {'pb_work_auto_matched', 'pb_work_shift_confirmed'} and self.env.context.get('_attendance_calc') is not _CALC_TOKEN:
+            raise AccessError(_('Automatic shift matches are set by attendance calculation.'))
+        return super().write(vals)
+
+    def _work_match(self, rules):
+        """A conservative match for an existing published work date.
+
+        Never invent a clock-out. Different plausible start times require a
+        person to decide; variants of the same start use the nearest finish.
+        The original punches and approval locks remain authoritative.
+        """
+        self.ensure_one()
+        policy = self.pb_policy_id
+        code = (self.employee_id.pb_clock_code or self.employee_id.barcode or '').strip()
+        codes = self._pb_clock_codes(code) if code else None
+        if not codes:
+            return {'error': _('Set a unique clock number before matching shifts.')}
+        zone = pytz.timezone(policy.tz)
+        midnight = zone.localize(datetime.combine(self.date, time.min))
+        lo, hi = midnight-timedelta(hours=6), midnight+timedelta(hours=48)
+        events = self.env['pb.clock.connector.event'].search([('company_id', '=', self.company_id.id), ('user_code', 'in', list(codes)),
+            ('connector_id.tz', '=', policy.tz), ('state', 'in', ['ready', 'posted', 'duplicate']),
+            ('punch_local', '>=', lo.replace(tzinfo=None)), ('punch_local', '<', hi.replace(tzinfo=None))])
+        ledger = self.env['pb.clock.punch'].search([('employee_id', '=', self.employee_id.id),
+            ('punch_utc', '>=', lo.astimezone(pytz.utc).replace(tzinfo=None)), ('punch_utc', '<', hi.astimezone(pytz.utc).replace(tzinfo=None)),
+            ('state', 'in', ['matched', 'paired', 'middle', 'held', 'ignored_duplicate_tap'])])
+        try:
+            points = {zone.localize(e.punch_local, is_dst=None) for e in events}
+        except (pytz.AmbiguousTimeError, pytz.NonExistentTimeError):
+            return {'error': _('A clock-change time needs HR review.')}
+        points.update(pytz.utc.localize(p.punch_utc).astimezone(zone) for p in ledger)
+        candidates = []
+        for rule in policy.shift_ids.filtered(lambda r: r.template_id.id in rules.values.get('match_templates', [])):
+            template = rule.template_id
+            start = midnight+timedelta(hours=template.start_hour)
+            duration = (template.end_hour-template.start_hour) % 24
+            end = start+timedelta(hours=duration)
+            inside = sorted(p for p in points if start-timedelta(hours=policy.capture_before) <= p <= end+timedelta(hours=policy.capture_after))
+            if len(inside) < 2 or abs((inside[0]-start).total_seconds())/60 > rules.values['match_minutes']:
+                continue
+            if inside[-1]-start > timedelta(hours=24):
+                continue
+            score = abs((inside[0]-start).total_seconds())/60
+            finish = abs((inside[-1]-end).total_seconds())/60
+            candidates.append((score, finish, template.id, start, max(end, inside[-1])))
+        if not candidates:
+            return {'error': _('No clear shift match. Check the punches and choose the shift in Review roster.')}
+        starts = sorted({c[3] for c in candidates})
+        best_by_start = [min((c for c in candidates if c[3] == start), key=lambda c: (c[1], c[2])) for start in starts]
+        best_by_start.sort(key=lambda c: (c[0], c[1], c[2]))
+        if len(best_by_start) > 1 and best_by_start[1][0]-best_by_start[0][0] < rules.values['tie_minutes']:
+            return {'error': _('More than one shift could fit. Choose the shift in Review roster.')}
+        best = best_by_start[0]
+        return {'shift_template_id': best[2], 'start_datetime': best[3].astimezone(pytz.utc).replace(tzinfo=None),
+                'end_datetime': best[4].astimezone(pytz.utc).replace(tzinfo=None)}
+
+    def _process_calculation(self):
+        rules = self.env['pb.work.rules']._for_day(self.company_id, self.date)
+        if rules and rules.values.get('shift_choice') == 'auto' and not self.pb_corrected_in and not self.pb_work_shift_confirmed:
+            from .policy import _CALC_TOKEN
+            self._assert_unfrozen()
+            reqs = self.env['hr.overtime.request'].search([('employee_id', '=', self.employee_id.id), ('date', '=', self.date), ('state', 'in', ['approved', 'submitted'])])
+            if not reqs and self.state == 'published':
+                match = self._work_match(rules)
+                if match.get('error'):
+                    self.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_status': match['error']})
+                    return False
+                values = dict(match, pb_work_auto_matched=True)
+                if any(self[k] != v for k, v in values.items()):
+                    self.with_context(_attendance_calc=_CALC_TOKEN).write(values)
+        return super()._process_calculation()
+
+    def _work_capture(self):
+        self.ensure_one()
+        return (self.pb_policy_id.capture_before, 0. if self.pb_work_auto_matched else self.pb_policy_id.capture_after)
+
+    @api.model
+    def work_review(self, first, last, offset=0, search=''):
+        gate(self.env)
+        first, last = fields.Date.to_date(first), fields.Date.to_date(last)
+        if not first or not last or last < first or (last-first).days > 62:
+            raise UserError(_('Choose a period of up to 63 days.'))
+        domain = [('company_id', '=', self.env.company.id), ('date', '>=', first), ('date', '<=', last), ('state', '=', 'published')]
+        if search:
+            domain += ['|', ('employee_id.name', 'ilike', str(search)[:100]), ('employee_id.barcode', 'ilike', str(search)[:100])]
+        rows = self.search(domain, order='date,employee_id,id', limit=50, offset=max(0, int(offset)))
+        return {'total': self.search_count(domain), 'rows': [{'id': r.id, 'employee': r.employee_id.name, 'date': str(r.date),
+            'shift': r.shift_template_id.name, 'template_id': r.shift_template_id.id,
+            'normal': r.pb_normal_hours, 'overtime': r.pb_overtime_hours,
+            'status': r.pb_calculation_status or _('Not calculated'), 'confirmed': r.pb_work_shift_confirmed} for r in rows]}
+
+    def work_recalculate(self, template_id=False):
+        gate(self.env, True)
+        self.ensure_one()
+        if self.company_id != self.env.company:
+            raise AccessError(_('Switch to this company first.'))
+        self._assert_unfrozen()
+        if template_id:
+            from .policy import _CALC_TOKEN
+            rule = self.pb_policy_id.shift_ids.filtered(lambda s: s.template_id.id == int(template_id))
+            if len(rule) != 1:
+                raise UserError(_('Choose a shift covered by this employee’s attendance rules.'))
+            t = rule.template_id
+            zone = pytz.timezone(self.pb_policy_id.tz)
+            start = zone.localize(datetime.combine(self.date, time.min))+timedelta(hours=t.start_hour)
+            end = start+timedelta(hours=(t.end_hour-t.start_hour) % 24)
+            requests = self.env['hr.overtime.request'].search([('employee_id', '=', self.employee_id.id), ('date', '=', self.date), ('state', 'in', ['submitted', 'approved'])])
+            if requests:
+                raise UserError(_('Return this day’s overtime to draft before changing the shift.'))
+            self.with_context(_attendance_calc=_CALC_TOKEN).write({'shift_template_id': t.id,
+                'start_datetime': start.astimezone(pytz.utc).replace(tzinfo=None), 'end_datetime': end.astimezone(pytz.utc).replace(tzinfo=None),
+                'pb_work_shift_confirmed': True, 'pb_work_auto_matched': False})
+        self.action_recalculate()
+        return {'status': self.pb_calculation_status, 'normal': self.pb_normal_hours, 'overtime': self.pb_overtime_hours}
 
     def _policy_calculate(self):
         result = super()._policy_calculate()

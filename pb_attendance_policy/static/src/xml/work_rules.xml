@@ -39,6 +39,13 @@
         </div>
     </article>
     </div>
+    <details class="pbwr-card"><summary>Which shift should be used?</summary>
+        <GsField label.translate="Choose the shift" type="'select'" value="state.data.values.shift_choice" options="shiftChoices" disabled="disabled" onCommit="v => this.change(state.data.values, 'shift_choice', v)"/>
+        <t t-if="state.data.values.shift_choice === 'auto'"><p>For published working dates, match the punches to one of these shifts. Unclear matches go to Review roster.</p>
+            <div class="pbwr-fields"><GsField label.translate="Clock-in can be this many minutes from the start" type="'number'" value="state.data.values.match_minutes" min="1" max="360" disabled="disabled" onCommit="v => this.change(state.data.values, 'match_minutes', v)"/><GsField label.translate="Ask HR when two matches are this close" line.translate="Difference in minutes between the two start-time matches." type="'number'" value="state.data.values.tie_minutes" min="1" max="120" disabled="disabled" onCommit="v => this.change(state.data.values, 'tie_minutes', v)"/></div>
+            <label class="pbwr-check" t-foreach="state.data.templates" t-as="t" t-key="t.id"><input type="checkbox" t-att-checked="state.data.values.match_templates.includes(t.id)" t-att-disabled="disabled" t-on-change="ev => this.toggleTemplate(t.id, ev.target.checked)"/><span t-esc="t.name"/></label>
+        </t>
+    </details>
     <details class="pbwr-card"><summary>Holidays, absences and attendance allowance</summary>
         <GsSwitchRow label.translate="Keep holiday base pay when someone works" line.translate="Actual holiday work is paid separately at the configured overtime rate." value="state.data.values.holiday_base_when_worked" disabled="disabled" onChange="v => this.change(state.data.values, 'holiday_base_when_worked', v)"/>
         <GsField label.translate="No punches and no approved leave" type="'select'" value="state.data.values.absence" options="absenceChoices" disabled="disabled" onCommit="v => this.change(state.data.values, 'absence', v)"/>
@@ -64,8 +71,19 @@
             <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => { state.selected = null; }">Cancel</button><button class="pbgs-btn primary" t-att-disabled="disabled" t-on-click="savePerson">Save employee setting</button></div>
         </div>
         <div t-if="!state.arrangements.length" class="pbwr-empty">No arrangements for these employees. Add one to get started.</div>
-        <div class="pbwr-arrangement" t-foreach="state.arrangements" t-as="r" t-key="r.id"><div><strong t-esc="r.employee_id[1]"/><p><t t-esc="kindName(r.kind)"/> · <t t-esc="r.date_from"/> — <t t-esc="r.date_to || 'Ongoing'"/></p><small t-esc="r.reason"/></div><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.editArrangement(r)">Edit</button></div>
+        <div class="pbwr-arrangement" t-foreach="state.arrangements" t-as="r" t-key="r.id"><div><strong t-esc="r.employee_id[1]"/><p><t t-esc="kindName(r.kind)"/> · <t t-esc="r.date_from"/> — <t t-esc="r.date_to || 'Ongoing'"/></p><small t-esc="r.reason"/><p t-if="r.progress"><t t-esc="r.progress.worked_days"/> of <t t-esc="r.probation_days"/> worked days · <t t-esc="r.progress.complete_on || 'Not yet complete'"/></p></div><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.editArrangement(r)">Edit</button></div>
         <div class="pbwr-actions"><span><t t-esc="state.total"/> employees</span><button class="pbgs-btn" t-att-disabled="!state.offset" t-on-click="() => this.page(-50)">Previous</button><button class="pbgs-btn" t-att-disabled="state.offset+50 >= state.total" t-on-click="() => this.page(50)">Next</button></div>
+    </details>
+    <details class="pbwr-card"><summary>Check and recalculate open attendance</summary>
+        <div class="pbwr-fields"><GsField label.translate="From" type="'date'" value="state.review.first" onCommit="v => { state.review.first = v; }"/><GsField label.translate="To" type="'date'" value="state.review.last" onCommit="v => { state.review.last = v; }"/></div>
+        <GsField label.translate="Employee name or code" value="state.review.search" onCommit="v => { state.review.search = v; }"/><button class="pbgs-btn" t-att-disabled="state.review.busy" t-on-click="() => this.review()">Show attendance</button>
+        <div t-if="state.review.error" class="pbwr-alert" role="alert" t-esc="state.review.error"/>
+        <p><t t-esc="state.review.total"/> published shifts. Closed days and submitted overtime must be reopened before changes.</p>
+        <article class="pbwr-person" t-foreach="state.review.rows" t-as="r" t-key="r.id"><h3><t t-esc="r.employee"/> · <t t-esc="r.date"/></h3><p t-esc="r.status"/><p>Normal: <t t-esc="hours(r.normal)"/> h · Overtime to request: <t t-esc="hours(r.overtime)"/> h</p>
+            <GsField label.translate="Shift" type="'select'" value="String(r.template_id)" options="templateOptions" disabled="disabled || state.review.busy" onCommit="v => { r.template_id = v; }"/>
+            <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="disabled || state.review.busy" t-on-click="() => this.recalculate(r,true)">Use this shift and calculate</button><button class="pbgs-btn" t-att-disabled="disabled || state.review.busy" t-on-click="() => this.recalculate(r)">Recalculate</button></div>
+        </article>
+        <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="!state.review.offset || state.review.busy" t-on-click="() => this.reviewPage(-50)">Previous</button><button class="pbgs-btn" t-att-disabled="state.review.offset+50 >= state.review.total || state.review.busy" t-on-click="() => this.reviewPage(50)">Next</button></div>
     </details>
     <details class="pbwr-card"><summary>Version history</summary><p>Saving creates a new version. Closed payroll is not recalculated.</p><div t-if="!state.data.history.length" class="pbwr-empty">No saved versions yet.</div><div class="pbwr-arrangement" t-foreach="state.data.history" t-as="v" t-key="v.id"><strong t-esc="v.name"/><span><t t-esc="v.date_from"/> · <t t-esc="v.state"/></span></div></details>
     <footer class="pbwr-footer"><p>Activate only after checking the example. Open attendance must be recalculated to use changed rules.</p><div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.save(false)">Save draft</button><button class="pbgs-btn primary" t-att-disabled="disabled" t-on-click="() => this.save(true)"><t t-esc="state.busy ? 'Saving…' : 'Save and activate'"/></button></div></footer>

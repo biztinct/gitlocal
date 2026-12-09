@@ -20,7 +20,8 @@ export class WorkRules extends Component {
         this.action = useService('action');
         this.state = useState({loading: true, busy: false, error: '', data: null, dirty: false,
             sample: {first: '07:30', last: '18:54', next: false, week_used: 40}, examples: [], previewBusy: false,
-            people: [], arrangements: [], search: '', offset: 0, total: 0, selected: null, employeeError: ''});
+            people: [], arrangements: [], search: '', offset: 0, total: 0, selected: null, employeeError: '',
+            review: {first: '', last: '', offset: 0, search: '', rows: [], total: 0, error: '', busy: false}});
         this.alive = true;
         this.sequence = 0;
         this.warn = event => { if (this.state.dirty) { event.preventDefault(); event.returnValue = ''; } };
@@ -31,7 +32,7 @@ export class WorkRules extends Component {
     basis = options([['shift', _t('After the shift ends')], ['daily', _t('After a daily total')], ['weekly', _t('After a weekly total')]]);
     methods = options([['exact', _t('Count each minute')], ['blocks', _t('Count full blocks')], ['bands', _t('Use finish times')]]);
     minimumModes = options([['all', _t('Count all the time once reached')], ['above', _t('Count only time above the minimum')]]);
-    shiftChoices = options([['roster', _t('Use the published roster')], ['auto', _t('Suggest the closest shift from punches')]]);
+    shiftChoices = options([['roster', _t('Use the published roster')], ['auto', _t('Match the shift from punches')]]);
     allowanceChoices = options([['unchanged', _t('Keep the allowance')], ['day', _t('Remove one day for each affected day')], ['month', _t('Remove the monthly allowance once')]]);
     absenceChoices = options([['unpaid', _t('Unpaid until corrected')], ['review', _t('Ask HR before payroll')]]);
     kinds = options([['group', _t('Overtime group')], ['short_day', _t('Shorter paid day')], ['early_work', _t('Early work')], ['probation', _t('Probation worked days')], ['ot_change', _t('Overtime change for one day')]]);
@@ -41,6 +42,8 @@ export class WorkRules extends Component {
             const data = await this.orm.call('pb.work.rules', 'load_settings', []);
             if (!this.alive) return;
             this.state.data = data; this.state.error = ''; this.state.dirty = false;
+            this.state.review.first = data.date_from;
+            this.state.review.last = data.date_from;
             await this.example();
         } catch (e) { this.state.error = this.message(e); }
         finally { this.state.loading = false; }
@@ -49,6 +52,7 @@ export class WorkRules extends Component {
     get disabled() { return this.state.busy || !this.state.data?.can_edit; }
     get groupOptions() { return (this.state.data?.values.groups || []).map(g => ({value: g.key, label: g.name})); }
     get personOptions() { return [{value: '', label: _t('Choose an employee')}, ...this.state.people.map(p => ({value: String(p.id), label: `${p.name} · ${p.code || p.department}`}))]; }
+    get templateOptions() { return this.state.data.templates.map(t => ({value: String(t.id), label: t.name})); }
     change(object, key, value) {
         if (this.disabled) return false;
         object[key] = value; this.state.dirty = true;
@@ -61,6 +65,10 @@ export class WorkRules extends Component {
         groups.push({key: `group_${n}`, name: _t('New staff group'), basis: 'shift', threshold: 8,
             method: 'exact', minimum: 0, minimum_mode: 'all', grace: 0, block: 30, required_normal: 0, allow_late: true, bands: []});
         this.state.dirty = true;
+    }
+    toggleTemplate(id, checked) {
+        const values = this.state.data.values;
+        this.change(values, 'match_templates', checked ? [...values.match_templates, id] : values.match_templates.filter(x => x !== id));
     }
     addBand(group) {
         const last = group.bands.at(-1);
@@ -111,6 +119,7 @@ export class WorkRules extends Component {
     async savePerson() {
         const record = copy(this.state.selected), id = record.id || false;
         delete record.id; record.employee_id = Number(record.employee_id); record.date_to ||= false;
+        delete record.progress;
         if (record.kind === 'ot_change') record.date_to = record.date_from;
         this.state.busy = true;
         try {
@@ -121,6 +130,20 @@ export class WorkRules extends Component {
         finally { this.state.busy = false; }
     }
     hours(value) { return Number(value || 0).toLocaleString(undefined, {maximumFractionDigits: 2}); }
+    async review(reset = true) {
+        const r = this.state.review; if (reset) r.offset = 0;
+        r.busy = true; r.error = '';
+        try { Object.assign(r, await this.orm.call('hr.shift.planning', 'work_review', [r.first, r.last, r.offset, r.search])); }
+        catch(e) { r.error = this.message(e); }
+        finally { r.busy = false; }
+    }
+    async reviewPage(delta) { this.state.review.offset = Math.max(0, this.state.review.offset+delta); await this.review(false); }
+    async recalculate(row, confirm = false) {
+        this.state.review.busy = true;
+        try { Object.assign(row, await this.orm.call('hr.shift.planning', 'work_recalculate', [[row.id], confirm ? Number(row.template_id) : false])); }
+        catch(e) { this.state.review.error = this.message(e); }
+        finally { this.state.review.busy = false; }
+    }
 }
 registry.category('actions').add('pb_work_rules', WorkRules);
 registry.category('pb_settings_embed').add('work_rules', {Component: WorkRules});

@@ -195,8 +195,7 @@ class ClockPayroll(models.AbstractModel):
     @api.model
     def _window(self, shift, tz):
         policy = shift.pb_policy_id
-        before = policy.capture_before if policy else 2.0
-        after = policy.capture_after if policy else 2.0
+        before, after = shift._work_capture() if policy else (2.0, 2.0)
         start = pytz.utc.localize(shift.start_datetime).astimezone(tz)
         end = pytz.utc.localize(shift.end_datetime).astimezone(tz)
         return start - timedelta(hours=before), end + timedelta(hours=after), end
@@ -436,6 +435,10 @@ class ClockPayroll(models.AbstractModel):
                 'clock.deduction_hours': _fact(round(deduction, _ROUND_INFO)),
                 'clock.attendance_allowance_factor': _fact(round(max(0., 1.-allowance_reduction), _ROUND_PAY)),
             }
+            trials = self.env['pb.work.arrangement'].sudo().search([('employee_id', '=', emp.id),
+                ('kind', '=', 'probation'), ('date_from', '<=', last), '|', ('date_to', '=', False), ('date_to', '>=', first)])
+            trial_days = sum(r._probation_progress(first, last)['paid_days'] for r in trials)
+            facts['clock.probation_paid_days'] = _fact(round(trial_days, _ROUND_PAY))
             if blocks:
                 reason = '; '.join(b['text'] for b in blocks)
                 facts = {k: _fact(None, 'conflict', reason) for k in facts}
@@ -483,6 +486,8 @@ class ClockPayroll(models.AbstractModel):
             'loose': [(a.id, str(a.check_in), str(a.check_out)) for a in loose],
             'work_rules': [(r.id, str(r.date_from), r.values) for r in self.env['pb.work.rules'].sudo().search([
                 ('company_id', '=', employee.company_id.id), ('state', '=', 'active'), ('date_from', '<=', last)])],
+            'arrangements': self.env['pb.work.arrangement'].sudo().search([('employee_id', '=', employee.id), ('date_from', '<=', last)]).read([
+                'kind', 'date_from', 'date_to', 'group_key', 'required_work_hours', 'paid_normal_hours', 'early_limit_hours', 'probation_days', 'full_day_hours', 'overtime_hours', 'reason']),
         }
         raw = json.dumps(data, sort_keys=True, default=str, ensure_ascii=False)
         return hashlib.sha256(raw.encode()).hexdigest()

@@ -311,14 +311,15 @@ class Roster(models.Model):
         zone = pytz.timezone(policy.tz)
         start = pytz.utc.localize(self.start_datetime).astimezone(zone)
         end = pytz.utc.localize(self.end_datetime).astimezone(zone)
-        low, high = start-timedelta(hours=policy.capture_before), end+timedelta(hours=policy.capture_after)
+        before, after = self._work_capture()
+        low, high = start-timedelta(hours=before), end+timedelta(hours=after)
         # Reject overlapping capture windows: never assign one punch to two shifts.
         others = self.search([('employee_id', '=', self.employee_id.id), ('id', '!=', self.id),
             ('state', '!=', 'cancelled'), ('start_datetime', '<', (high+timedelta(hours=6)).astimezone(pytz.utc).replace(tzinfo=None)),
             ('end_datetime', '>', (low-timedelta(hours=6)).astimezone(pytz.utc).replace(tzinfo=None))])
         others = others.filtered(lambda o:
-            pytz.utc.localize(o.start_datetime)-timedelta(hours=o.pb_policy_id.capture_before if o.pb_policy_id else 0) < high
-            and pytz.utc.localize(o.end_datetime)+timedelta(hours=o.pb_policy_id.capture_after if o.pb_policy_id else 0) > low)
+            pytz.utc.localize(o.start_datetime)-timedelta(hours=o._work_capture()[0] if o.pb_policy_id else 0) < high
+            and pytz.utc.localize(o.end_datetime)+timedelta(hours=o._work_capture()[1] if o.pb_policy_id else 0) > low)
         if others:
             return {'error': 'Another shift overlaps this capture window. Review the roster or shorten capture windows.'}
         code = (self.employee_id.pb_clock_code or self.employee_id.barcode or '').strip()
