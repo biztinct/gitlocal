@@ -432,7 +432,7 @@ class Roster(models.Model):
             raise UserError(_('Multiple generated overtime rows exist. Review this day.'))
         if hours:
             vals = {'planned_hours': hours, 'actual_hours': hours,
-                    'reason': 'Calculated from assigned shift and retained first/last punches; approval required.'}
+                    'reason': result.get('overtime_change_reason') or 'Calculated from assigned shift and retained first/last punches; approval required.'}
             if own:
                 own.with_context(_attendance_calc=_CALC_TOKEN).write(vals)
             else:
@@ -457,7 +457,7 @@ class Roster(models.Model):
         self.with_context(_attendance_calc=_CALC_TOKEN).write({
             'pb_category': result['category'],
             'pb_attendance_id': row.id, 'pb_calculation_json': raw,
-            'pb_calculation_status': 'In timesheets; attendance and overtime approval required',
+            'pb_calculation_status': result.get('overtime_review') or 'In timesheets; attendance and overtime approval required',
             'pb_normal_hours': result['normal_hours'], 'pb_overtime_hours': hours,
             'pb_deduction_hours': result['penalty_hours'], 'pb_worked_hours': result['worked_hours']})
         for p in self.env['pb.clock.punch'].browse(result['source_punch_ids']):

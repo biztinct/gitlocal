@@ -60,6 +60,8 @@ class WorkRules(models.Model):
                     if not re.fullmatch('[a-z][a-z0-9_]{0,39}', g['key']) or g['key'] in keys:
                         raise ValueError('Staff group codes must be different and contain only letters, numbers and underscores.')
                     keys.add(g['key'])
+                if not isinstance(v.get('holiday_base_when_worked'), bool):
+                    raise ValueError('Choose whether holiday base pay is kept.')
                 for k, allowed in [('shift_choice', ('roster', 'auto')), ('absence', ('unpaid', 'review')),
                                    ('allowance_late', ('unchanged', 'day', 'month')),
                                    ('allowance_absence', ('unchanged', 'day', 'month'))]:
@@ -151,6 +153,10 @@ class WorkRules(models.Model):
     @api.model
     def preview(self, values, sample):
         gate(self.env)
+        if not isinstance(values.get('groups'), list) or not 1 <= len(values['groups']) <= 30:
+            raise UserError(_('Add between one and 30 staff groups.'))
+        if len(sample.get('breaks', [])) > 8:
+            raise UserError(_('Use at most eight breaks in an example.'))
         from ..engine import calculate
         zone = pytz.utc
         base = zone.localize(datetime(2026, 1, 5))
@@ -161,8 +167,12 @@ class WorkRules(models.Model):
         breaks = [(at(a), at(b)) for a, b in sample.get('breaks', [])]
         bands = [{'category': 'sample', 'minimum': 0, 'maximum': None, 'confirmed': True, 'hours': 0}]
         raw = calculate([first, last], start, normal_end, end, breaks, bands, 'sample')
-        return [apply_rules(raw, g, start, normal_end, breaks, sample.get('arrangement'), sample.get('week_used', 0))
-                for g in values.get('groups', [])]
+        try:
+            week = number(sample.get('week_used', 0), 'Earlier weekly hours', 0, 168)
+            return [apply_rules(raw, g, start, normal_end, breaks, sample.get('arrangement'), week)
+                    for g in values.get('groups', [])]
+        except (ValueError, TypeError, KeyError) as e:
+            raise UserError(str(e)) from e
 
 
 class WorkArrangement(models.Model):
@@ -190,6 +200,8 @@ class WorkArrangement(models.Model):
     @api.constrains('date_from', 'date_to', 'kind', 'employee_id', 'company_id', 'required_work_hours', 'paid_normal_hours', 'early_limit_hours', 'probation_days', 'full_day_hours', 'group_key', 'overtime_hours')
     def _check_values(self):
         for r in self:
+            if not (r.reason or '').strip():
+                raise ValidationError(_('Add a short reason for the employee change.'))
             if r.company_id != r.employee_id.company_id or (r.date_to and r.date_to < r.date_from):
                 raise ValidationError(_('Check the company and the start and end dates.'))
             if not (0 < r.required_work_hours <= r.paid_normal_hours <= 24 and 0 <= r.early_limit_hours <= 6
@@ -444,6 +456,8 @@ class WorkRoster(models.Model):
         short = rows.filtered(lambda r: r.kind == 'short_day')[:1]
         early = rows.filtered(lambda r: r.kind == 'early_work')[:1]
         if short:
+            if group.get('basis', 'shift') != 'shift':
+                return dict(result, error='A shorter paid day needs overtime after the shift. Choose that option for this staff group.')
             arrangement.update(required_work_hours=short.required_work_hours, paid_normal_hours=short.paid_normal_hours)
         if early:
             arrangement['early_limit_hours'] = early.early_limit_hours
