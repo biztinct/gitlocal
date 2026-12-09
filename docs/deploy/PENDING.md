@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Vietnamese on the main screens (pay, budget, approvals, form builder, settings, access, close, government reports, insurance and tax, and others); clearer teal labels in Add employee; "Back to Settings" in Vietnamese (Opus SETTINGSFLOW tidy3) | In preparation | settingsflow branch | to be listed when ready; all five databases | 9 December 2026, 10:35 am |
+| Vietnamese on the main screens (pay, budget, approvals, form builder, settings, access, close, government reports, insurance and tax, and others); clearer teal labels in Add employee; "Back to Settings" in Vietnamese (Opus SETTINGSFLOW tidy3) | Ready — local tests (no new failing test) and walks done; server test copy checked (Vietnamese walk, teal contrast 4.95 at 1440 and 700 px) | settingsflow commits 929b9896c..01ec4fc6d on 19.1 | pb_pay, pb_budget, pb_settings, pb_new_hire, pb_statutory, pb_approval_config, pb_form_studio, pb_form_studio_people, biz_approval_workflow, biz_access, pb_close, pb_govt_reports, pb_people_advanced, pb_demo_seed, pb_demo, pb_hr_fullandfinal, pb_hr_payroll_vietnam, pb_lifecycle, pb_payruns, pb_tenants, pb_timesheet_approval, pb_hub; all five databases where installed | 9 December 2026, 11:46 am |
 
 ## Released
 
