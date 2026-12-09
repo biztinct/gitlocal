@@ -39,7 +39,7 @@ export const MENU_HOMES = {
     pay: hub("pb_pay_hub", ["bank_layouts", "statutory"]),
     people: hub("pb_people_hub", ["documents", "journeys"]),
     hiring: hub("pb_hiring_hub", ["hiring"]),
-    workforce: lens("workspace_settings", ["workforce_workspace", "leave_kinds", "attendance_connectors", "attendance_calculation", "employee_self_service"]),
+    workforce: lens("workspace_settings", ["workforce_workspace", "leave_kinds", "attendance_connectors", "attendance_calculation", "work_overtime", "employee_self_service"]),
     expenses: hub("pb_expenses_hub", []),
     insights: hub("pb_insights_hub", []),
     compliance: hub("pb_compliance_hub", []),

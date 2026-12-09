@@ -153,4 +153,4 @@ export class WorkRules extends Component {
 }
 registry.category('actions').add('pb_work_rules', WorkRules);
 registry.category('pb_settings_embed').add('work_rules', {Component: WorkRules});
-INPLACE['attendance_calculation/work_rules'] = {kind: 'builder', embed: 'work_rules', more: false};
+INPLACE['work_overtime/work_rules'] = {kind: 'builder', embed: 'work_rules', more: false};

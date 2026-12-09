@@ -8,8 +8,6 @@ registry.category(SETTINGS_CATEGORIES).add('attendance_calculation', {
     blurb: _t('Set normal hours, breaks and lateness rules. Review employee groups and schedules before activation.'),
     groups: ['hr_attendance.group_hr_attendance_manager'],
     cards: [
-        { id: 'work_rules', tag: 'pb_work_rules', icon: 'sliders',
-          label: _t('Overtime rules'), sub: _t('Choose how hours are counted for each staff group.') },
         { id: 'policies', xmlid: 'pb_attendance_policy.action_policy', icon: 'sliders',
           label: _t('Calculation policies'), sub: _t('Shift boundaries, unpaid breaks and additional lateness deductions.') },
         { id: 'employees', xmlid: 'pb_attendance_policy.action_employee_policy', icon: 'users',
@@ -22,3 +20,12 @@ registry.category(SETTINGS_CATEGORIES).add('attendance_calculation', {
           label: _t('Normal working calendars'), sub: _t('Standard payroll days and paid holidays. Keep these aligned with reviewed normal shift hours.') },
     ],
 }, { sequence: 40 });
+
+// Separate from the legacy calculation cards replaced by the workforce setup.
+registry.category(SETTINGS_CATEGORIES).add('work_overtime', {
+    key: 'work_overtime', group: 'hr', icon: 'sliders',
+    label: _t('Overtime rules'),
+    groups: ['hr_attendance.group_hr_attendance_manager'],
+    cards: [{id: 'work_rules', tag: 'pb_work_rules', icon: 'sliders',
+        label: _t('Overtime rules'), sub: _t('Choose how hours are counted for each staff group.')}],
+}, {sequence: 41});
