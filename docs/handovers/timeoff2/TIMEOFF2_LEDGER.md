@@ -106,6 +106,29 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
 - **G13 (P1)** The claude-in-chrome window may ignore `resize_window` (viewport stayed 614 px). Use the separate
   chrome-devtools browser (`resize_page` / `emulate`) for exact desktop and phone widths.
 
+- **G14 (P2)** Stock `resource.calendar.leaves.create` shifts the times it is given by the calendar's time zone (the
+  reason for `pb.holidays._create_row`'s create-then-write trick). A test holiday must be created, then its exact
+  UTC times written.
+- **G15 (P2)** A NEW company gets the standard leave approval route on create (the approval seeds). A fixture that
+  wants stock approval deactivates the company's `leave` binding; a routed fixture must not let the approving user
+  create the request (the route's independence rule then takes their seat away).
+- **G16 (P2)** A leave put into `validate` by writing the state (test helpers, seed copies) has NO calendar rows, so
+  stock does not skip those days for the person's next request. Approve through `action_approve` when a test needs
+  "already on leave" days skipped.
+- **G17 (P2)** Chrome's page translation (offered when the user's language is Vietnamese) rewrites text nodes, OWL's
+  later updates then never show, and the screen looks stale. Reload without translation before reading a screen.
+- **G18 (P2)** The chrome-devtools browser can be held by another session ("already running"). For exact widths,
+  Playwright from `~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright` with
+  `executablePath` = the installed Google Chrome, headless, gives a real 390 px viewport (no download needed).
+- **G19 (P2)** Odoo 19 exports a template with `odoo-bin --addons-path=… i18n export -c CONF -d DB -o x.pot MODULE`
+  (`--i18n-export` is gone). Server QWeb views group inline elements (`b`, `span`, `small`, `i`) with their text into
+  ONE term with the tags inside — put each phrase in its own block element (`div`, `p`, `dt`).
+- **G20 (P2)** Website JSON routes (`/my/work/leave/preview`) answer in the USER's language, not the `/vi/` prefix
+  of the page.
+- **G21 (P2)** `_pb_expired_parts` is remembered per worker process under a fingerprint of its rows; the first
+  Balances read after a restart (or a change to leave dated before the last expiry) is the slow one (~2.9 s at
+  4,520 people in one country), later ones ~1.1 s.
+
 ## Later rulings (2026-12-09, after P1)
 
 - **O5 (owner)** The combined release goes to ALL FIVE databases together (replaces "rize only" in O2).
