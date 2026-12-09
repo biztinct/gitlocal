@@ -20,9 +20,9 @@
   <t t-name="pb_huddle.Bars">
     <h3 t-esc="_t('Goals')"/>
     <div class="hud-group hud-bars"><button t-if="!rows('goal').length" class="hud-line" t-on-click="goGoals" t-esc="_t('Group tasks under a goal')"/>
-    <button class="hud-person-bar hud-bar-link" t-foreach="rows('goal')" t-as="goal" t-key="goal.id" t-on-click="()=>this.showItem('goal',goal.id)">
+    <button class="hud-person-bar hud-bar-link" t-foreach="rows('goal')" t-as="goal" t-key="goal.id" t-on-click="()=>inNumbers?this.showTasks('open',goal.id):this.showItem('goal',goal.id)">
 
-      <div><strong t-esc="goal.name"/><span t-esc="goalLabel(goal) || coachLabel(goal)"/></div><small t-esc="healthLabel(goal)"/><i t-if="goal.progress!=null"><em t-att-style="'width:'+goal.progress+'%'"/></i></button>
+      <div><strong t-esc="goal.name"/><span t-esc="goalLabel(goal) || coachLabel(goal)"/></div><small t-if="!inNumbers" t-esc="healthLabel(goal)"/><i t-if="goal.progress!=null"><em t-att-style="'width:'+goal.progress+'%'"/></i></button>
     </div><h3 t-esc="_t('Who is on track')"/><div class="hud-group hud-bars">
     <button class="hud-person-bar hud-bar-link" t-foreach="people" t-as="p" t-key="p.id" t-on-click="()=>this.showTasks('open',null,p.id)">
       <t t-set="tally" t-value="totals(rows('task').filter(t=>t.owner_id===p.id))"/>
@@ -31,7 +31,7 @@
   </t>
   <t t-name="pb_huddle.Numbers">
     <t t-call="pb_huddle.Hero"/><div class="hud-figures"><button t-on-click="()=>this.go('decisions')"><b t-esc="decisionsThisMonth"/><small t-esc="_t('Decisions this month')"/></button><div><b t-esc="s.messages.filter(m=>m.kind==='voice' and m.voice_state==='done').length"/><small t-esc="_t('Voice notes written up')"/></div></div>
-    <t t-call="pb_huddle.Bars"/><h3 t-esc="_t('Coming up')"/>
+    <t t-call="pb_huddle.Bars"><t t-set="inNumbers" t-value="true"/></t><h3 t-esc="_t('Coming up')"/>
     <t t-if="s.place==='calendar'">
       <t t-foreach="calendarUpcoming.slice(0,3)" t-as="entry" t-key="entry.kind+entry.row.id"><t t-call="pb_huddle.CalendarRow"/></t>
       <p t-if="!calendarUpcoming.length" t-esc="_t('No dates this month.')"/>
