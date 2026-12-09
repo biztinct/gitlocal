@@ -409,6 +409,7 @@ class TestClockPayroll(TransactionCase):
         # A four-hour holiday shift: keep the base day and separately pay four
         # actual OT hours at 300%. Do not turn four actual hours into twenty.
         self._punch(3, (7, 30), (11, 30))
+        self.shifts[3].pb_day_kind = 'holiday'
         self.shifts[3].action_recalculate()
         req = self.env['hr.overtime.request'].search([('employee_id', '=', self.employee.id), ('date', '=', self.thursday)])
         req.action_submit()

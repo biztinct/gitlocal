@@ -396,7 +396,7 @@ class WorkRoster(models.Model):
                     self.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_status': match['error']})
                     return False
                 values = dict(match, pb_work_auto_matched=True)
-                if any(self[k] != v for k, v in values.items()):
+                if any((self[k].id if self._fields[k].type == 'many2one' else self[k]) != v for k, v in values.items()):
                     self.with_context(_attendance_calc=_CALC_TOKEN).write(values)
         return super()._process_calculation()
 

@@ -70,6 +70,7 @@ class ClockPayroll(models.AbstractModel):
             'no_shifts': _("No shifts this month"),
             'ot_review': _("Overtime finish time needs HR review"),
             'absence_review': _("Unpaid absence needs HR review"),
+            'holiday_shift': _("Holiday work is not marked as a holiday shift"),
         }
 
     @api.model
@@ -344,6 +345,10 @@ class ClockPayroll(models.AbstractModel):
             for day in emp_holidays:
                 work_rules = self.env['pb.work.rules']._for_day(emp.company_id, day)
                 keep_base = bool(work_rules and work_rules.values.get('holiday_base_when_worked'))
+                if keep_base and day in worked_dates:
+                    for shift in in_period.filtered(lambda s, d=day: s.date == d and s.pb_attendance_id):
+                        if shift.pb_attendance_id._pb_policy_values().get('day_kind') != 'holiday':
+                            blockers['holiday_shift'].add(day)
                 if day in due and (day not in worked_dates or keep_base):
                     holiday_days += 1.0
             leave_days = 0.0
