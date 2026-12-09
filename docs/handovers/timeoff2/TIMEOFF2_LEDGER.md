@@ -144,3 +144,19 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   faster internals of the balance method (output proven unchanged).
 - **A12** Lists that cut at a cap get a stable tie-breaker (`…, id`) so the same people show every time.
 - **A13** Indonesian for the OLDER strings of this page is swept in P4.
+
+## Rulings after P2 (2026-12-09)
+
+- **A14** P2's deviations are accepted (prediction by a real create inside an always-undone savepoint; the
+  honest "balance goes below zero" wording; "not counted" vs "Unpaid · reduces pay"; full names; documents
+  sent with the request; label "Days given").
+- **A15** Approving several at once runs in batches of 10 with visible progress ("20 of 50 approved…"),
+  can be stopped between batches, and ends with the per-person result list. The limit stays 50.
+- **A16** On the employee pages every sentence follows the PAGE's language (the `/vi/`, `/id/` address),
+  not the account's language.
+- **A17** A single Approve/Refuse on a request that is routed to someone else shows a plain sentence
+  ("This request is waiting for <name>, not for you."), never a raw access message.
+- **A18** Live counts (2026-12-09): rize people already sit on four per-country calendars with no holidays
+  from 2026; no risky data sync is needed. The former P3a/P3b become: P3 Leave calendar tab · P4 holidays by
+  country + Holiday calendar tab + on-screen catch-up review · P5 Leave records, balance changes, Reports,
+  close-out. Pay/attendance holiday readers are NOT changed in this programme (owner decides from P4's table).
