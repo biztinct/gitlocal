@@ -148,6 +148,34 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   time on Time Off?", "Labels with a dotted line…", release note): dismiss "Not now" / "Later" / "Got it" first, or
   clicks land on them.
 
+- **G28 (P4)** Stock's holiday re-count (`_reevaluate_leaves`) first writes `state='confirm'` on EVERY request of the
+  company over those dates, OUTSIDE its own try; `hr.leave.write` runs `_check_validity` on that write. So one request
+  already over its balance makes stock refuse the WHOLE holiday create / write / unlink with "<person> does not have a
+  valid allocation for the leave type <kind> to cover that request." — nothing changes, nobody is told. Stock's
+  "refuse the request and tell the person" branch is not reached in that case. The re-count's "days back / extra days"
+  sentence is an INTERNAL note (`mt_note`) on the request, not a message to the person. Count first
+  (`pb.holidays._recount`) and say it in those words.
+- **G29 (P4)** A new stored COMPUTED column on `resource.calendar.leaves` is computed at upgrade and flushed with
+  `_write_multi`, which stamps `write_date` on every holiday row (no `write()` override runs, but the rows look
+  changed). Pre-create the column in a pre-migration (empty) and fill it by SQL in the post-migration: the ORM then
+  computes nothing.
+- **G30 (P4)** A new company brings its own stock "Standard 40 hours/week" calendar, which now takes the company's
+  country of work; a test fixture that counts the calendars of one country must archive it (or expect it).
+- **G31 (P4)** `holiday_journey.HolidayJourney._column` overrides `pb.holidays._column`: any new keyword on the
+  reader must pass through `**kw` there, or every reader call fails inside `_safe` and silently shows nothing.
+- **G32 (P4)** A list written inline in a QWeb attribute (`t-foreach="[{label:'Compare entities'}]"`) is never offered
+  for translation; move the words to a JS getter with `_t`.
+- **G33 (P4)** The Holidays screen (`pb_holidays.xml/js`) had almost no Vietnamese or Indonesian before P4. P4
+  translated only the dialogs TIME OFF now reuses and the words it changed; the rest of that screen is older debt.
+- **G34 (P4)** Every holiday ROW write re-counts the whole company's leave over its dates, so a holiday on N calendars
+  of a country costs N re-counts (one per row's date write; the far-future create re-counts nothing). Put the kind and
+  the import version in the CREATE values (never a second `write`).
+- **G35 (P4)** A rebase conflict between two sets of `.po` entries appended at the end of one file must NOT be
+  resolved by keeping both hunks as git cut them: the borders split entries from their `#. module:` line and Odoo's
+  `PoFileReader` then stops the whole upgrade (`'NoneType' object has no attribute 'groups'`). Rebuild the file as
+  the target branch's text followed by your own entries copied as whole blocks; check with `PoFileReader` and
+  `msgfmt --check-format`.
+
 ## Later rulings (2026-12-09, after P1)
 
 - **O5 (owner)** The combined release goes to ALL FIVE databases together (replaces "rize only" in O2).
