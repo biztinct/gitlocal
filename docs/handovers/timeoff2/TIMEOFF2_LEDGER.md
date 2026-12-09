@@ -92,3 +92,16 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
 - **G5** "taken" today includes approved FUTURE leave everywhere (F16.1).
 - **G6** post_install tests run only for modules listed in `-u` (LP17).
 - **G7** Robot-speed typing can trip the stock barcode listener in browser checks: click the field, then type.
+- **G8 (P1)** Creating many employees in ONE `create` call on a local copy is quadratic (timesheet holiday lines are
+  regenerated per new employee): 1,200 in one call ran 40+ minutes; batches of 100 take ~30 s each.
+- **G9 (P1)** On `sf_t2_base` copies the stock admin user is archived. For a browser walk create a dedicated local
+  test user on the COPY (never on the template) and authenticate through `/web/session/authenticate`.
+- **G10 (P1)** A copied filestore can miss lazily built asset attachments (seen: `web_tour.interactive` 500 →
+  console error unrelated to the screen). Purge `/web/assets/%` attachments on the copy before a browser walk.
+- **G11 (P1)** `TestHolidaysSeams.test_bracketed_plurals_are_nowhere_on_a_screen` matches any `\w(s)` in pb_timeoff
+  JS/XML code — a function parameter named `s` (e.g. `cleanScope(s)`) fails it. Never name a parameter `s`.
+- **G12 (P1)** `pb_timeoff/i18n/{vi_VN,id_ID}.po` already hold 2 duplicate msgids each ("Waiting for approval",
+  "Second approval": code entry + selection entry), so `msgfmt --check-format` reports 2 fatal errors BEFORE any
+  change. Compare before/after counts; `PoFileReader` (what the server uses) parses both files.
+- **G13 (P1)** The claude-in-chrome window may ignore `resize_window` (viewport stayed 614 px). Use the separate
+  chrome-devtools browser (`resize_page` / `emulate`) for exact desktop and phone widths.
