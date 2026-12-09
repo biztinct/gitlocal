@@ -244,3 +244,27 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
 - **G36** Leftover test databases on the server (e.g. `pw_joining_69b0f`) share the addons directory and are
   not upgraded by a release; their background jobs then log bad-query errors. Not ours to drop; note it in
   /opt/deploy-notes.md and the deployment log.
+
+## Gotchas from P5 (2026-12-09)
+
+- **G37 (P5)** A domain on a field THROUGH a many2one, `('pb_leave_policy_id.country_id', '=', False)`, does not match
+  records whose many2one is empty (no policy at all). Write `'|', (m2o, '=', False), (m2o + '.field', '=', False)`.
+- **G38 (P5)** `hr.employee.department_id` has no column on `hr_employee` in this version (it lives on the person's
+  version). Raw SQL joins `hr_version v ON v.id = e.current_version_id` and reads `v.department_id` (as G23 for calendars).
+- **G39 (P5)** A running local server keeps serving the OLD asset bundle (same hash) after a JS/XML change, so a fixed
+  error still shows. Purge `/web/assets/%` AND restart the server before re-checking a screen.
+- **G40 (P5)** A form opened by an `act_window` with `target: 'new'` always opens in edit mode (the action service
+  forces `readonly = false`), so it shows Save / Discard. Only a form arch with `edit="0"` opens read-only; context keys
+  such as `form_view_initial_mode` do nothing in this version.
+- **G41 (P5)** Every record attribute read goes through `biz_access`'s studio-policy `__getattribute__`: reading
+  10,000 requests field by field cost ~3 s. Bulk readers (Leave records › Every entry) read plain SQL tuples built from the
+  ORM's own `_search` query (G22) and format each date pair / translate each sentence once (6.6 s → 0.9 s at 4,520 people).
+- **G42 (P5)** This version's `TransactionCase.assertRaises` does not accept a tuple of exception classes
+  (`issubclass() arg 1 must be a class`): assert one class.
+- **G43 (P5)** `_t()` inside a JS template literal (`${…}`) is not extracted into the `.pot`, so it never gets a `.po` entry
+  (P1's "days left in total" / "days taken in total" were never translated). Append such entries by hand with the
+  `odoo-javascript` flag, or keep `_t()` outside template literals.
+- **G44 (P5)** A balance correction is charged by `hr.employee._get_consumed_leaves` AFTER the person's leave, as taken,
+  into `leaves_taken` / `virtual_leaves_taken` (so stock and every policy job see it); readers that need "leave taken
+  from an allocation" must subtract the per-allocation `pb_corrected` key (as `_pb_expired_allocs_compute` does), or a
+  correction is counted as leave.
