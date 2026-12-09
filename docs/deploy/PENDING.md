@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Workforce attendance and overtime settings (Codex) | In preparation: reusable dated rules, employee arrangements, approval configuration and payroll checks. Clone tests and Chrome walkthrough not yet run. Do not release this row yet. | codex/workforce-rules-20261209 | pb_attendance_policy, pb_settings; final module list after implementation. All five databases where installed; tenant configuration only in the requested tenant. | Owner approved implementation in conversation, 9 December 2026 |
 
 ## Released
 
