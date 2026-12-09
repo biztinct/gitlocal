@@ -16,7 +16,7 @@ class CaptureAPI(models.AbstractModel):
     _PUBLIC = MemoryAPI._PUBLIC + ('read', 'capture_answer', 'vote_start', 'vote_answer')
 
     def _ser_capture(self, row):
-        return row.read(['message_id','kind','text','owner_id','day','time','day_unclear','task_id',
+        return row.read(['message_id','kind','text','measure','target','owner_id','day','time','day_unclear','task_id',
             'decision_id','question','new_text','state','answered_by','answered_at','result_model','result_id','auto','auto_pending'], load=None)[0]
 
     def _ser_ballot(self, row):
@@ -82,7 +82,7 @@ class CaptureAPI(models.AbstractModel):
                 if not values:
                     continue
                 key = (values['kind'], ' '.join(values['text'].casefold().split()))
-                if key in seen:
+                if key in seen or (key[0]=='goal' and any(k=='goal' for k,_ in seen)):
                     continue
                 seen.add(key)
                 capture = self._rows('capture').create(values)
@@ -198,13 +198,18 @@ class CaptureAPI(models.AbstractModel):
             result=self._op_task_done(room,card.task_id.id)
         elif kind=='decision':
             result=self._op_decision_add(room,text,source)
+        elif kind=='goal':
+            extra = {k:values[k] for k in ('money','current','strategy_key') if k in values}
+            result = self._op_goal_save(room, text, day, owner_id=owner, source_message_id=source,
+                                        measure=values.get('measure', card.measure),
+                                        target=values.get('target',card.target or False), **extra)
         elif kind=='idea':
             result=self._op_idea_save(room,text,source_message_id=source)
         elif kind in ('vision','strategy'):
             rows = [{'text':text, 'title':values.get('title',text)}]
             if kind == 'strategy':
                 current = self._rows('brief').search([('room_id','=',room),('kind','=','strategy'),('current','=',True)])
-                rows = [{'text':r.text, 'title':r.title} for r in current] + rows
+                rows = [{'text':r.text, 'title':r.title, 'key':r.key} for r in current] + rows
             result = self._op_brief_save(room,kind,rows,source)[-1]
             kind='brief'
         else:
