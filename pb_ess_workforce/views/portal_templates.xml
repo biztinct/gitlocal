@@ -484,11 +484,25 @@
               <form action="/my/work/leave/apply" method="post" enctype="multipart/form-data" class="pbew-lvform" data-pbew-leave-form="">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <input t-if="ag" type="hidden" name="again_of" t-att-value="ag['id']"/>
-                <label class="pbme-flabel">Type
-                  <select name="type_id" required="required" data-pbew-type="">
-                    <t t-foreach="lv['types']" t-as="t"><option t-att-value="t['id']" t-att-data-unit="t['unit']" t-att-data-doc="'1' if t['needs_document'] else '0'" t-att-selected="'selected' if ag and ag.get('type_id') == t['id'] else None"><t t-esc="t['name']"/></option></t>
-                  </select>
-                </label>
+                <!-- TIMEOFF2 P2: the kinds as cards, each with what is left of
+                     it. Radio buttons, so the form still works without
+                     scripts. -->
+                <fieldset class="pbew-kinds">
+                  <legend class="pbme-flabel">Type</legend>
+                  <p t-if="not lv['types']" class="pbew-prev-warn">No kind of leave can be asked for here yet. Ask HR.</p>
+                  <div t-else="" class="pbew-kc-grid">
+                    <t t-set="ag_type" t-value="ag and ag.get('type_id')"/>
+                    <label t-foreach="lv['types']" t-as="t" class="pbew-kc">
+                      <input type="radio" name="type_id" required="required" class="pbew-kc-r" data-pbew-type=""
+                             t-att-value="t['id']" t-att-data-unit="t['unit']" t-att-data-doc="'1' if t['needs_document'] else '0'"
+                             t-att-checked="'checked' if (ag_type == t['id'] or (not ag_type and t_first)) else None"/>
+                      <span class="pbew-kc-n"><i class="pbew-dot" t-att-data-pbew-color="t.get('color')"/><span t-esc="t['name']"/></span>
+                      <b t-attf-class="pbew-kc-v #{t.get('low') and 'is-low' or ''}" t-esc="t.get('left_label') or '–'"/>
+                      <small class="pbew-kc-s" t-esc="t.get('sub') or ''"/>
+                    </label>
+                  </div>
+                  <p t-if="lv['types'] and lv.get('country_line')" class="pbew-lv-help" t-esc="lv['country_line']"/>
+                </fieldset>
                 <div class="pbew-lvform-dates">
                   <label class="pbme-flabel">First day<input type="date" name="date_from" required="required" data-pbew-from="" t-att-value="ag and ag.get('date_from') or None"/></label>
                   <label class="pbme-flabel">Last day<input type="date" name="date_to" required="required" data-pbew-to="" t-att-value="ag and ag.get('date_to') or None"/></label>
@@ -535,15 +549,55 @@
                   <t t-call="pb_ess_workforce.leave_doc_inputs"/>
                 </div>
 
-                <!-- the live "after this request" line (scripts only) -->
+                <!-- TIMEOFF2 P2: the live panel (scripts only). It re-counts as
+                     the dates move: what you have, what this takes, what is
+                     left, which days are not counted and why, and who else in
+                     your team is off then (names and dates only). The words
+                     are here; the script fills in the numbers and lists. -->
                 <div class="pbew-prev d-none" data-pbew-preview="" aria-live="polite">
-                  <p class="pbew-prev-amount" data-pbew-amount=""/>
-                  <p class="pbew-prev-after" data-pbew-after=""/>
-                  <p class="pbew-prev-warn d-none" data-pbew-warn=""/>
                   <p class="pbew-prev-err d-none" data-pbew-err=""/>
+                  <div class="pbew-live" data-pbew-live="">
+                    <div class="pbew-lc d-none" data-pbew-counted="">
+                      <p class="pbew-lc-h" data-pbew-kind=""/>
+                      <div class="pbew-big"><b data-pbew-v="left_after"></b><div class="pbew-big-u" data-pbew-unit="day">days left after this request</div><div class="pbew-big-u d-none" data-pbew-unit="hour">hours left after this request</div></div>
+                      <div class="pbew-lb" aria-hidden="true"><i class="tk" data-pbew-bar="taken"/><i class="bk" data-pbew-bar="booked"/><i class="rq" data-pbew-bar="req"/><i class="ov" data-pbew-bar="over"/></div>
+                      <div class="pbew-key"><div class="pbew-key-i"><div class="sw tk" data-pbew-key=""></div><div>Taken</div></div><div class="pbew-key-i"><div class="sw bk" data-pbew-key=""></div><div>Booked</div></div><div class="pbew-key-i"><div class="sw rq"></div><div>This request</div></div></div>
+                      <dl class="pbew-steps">
+                        <div><dt>Days given</dt><dd data-pbew-v="given"/></div>
+                        <div><dt>Already taken</dt><dd data-pbew-v="taken" data-pbew-minus=""/></div>
+                        <div><dt>Booked, not yet taken</dt><dd data-pbew-v="booked" data-pbew-minus=""/></div>
+                        <div class="is-av"><dt>Available now</dt><dd data-pbew-v="left"/></div>
+                        <div><dt>This request</dt><dd class="is-neg" data-pbew-v="amount" data-pbew-minus=""/></div>
+                        <div class="is-tot"><dt>Left after this request</dt><dd data-pbew-v="left_after"/></div>
+                        <div class="d-none" data-pbew-ifwait=""><dt>Still waiting for approval</dt><dd data-pbew-v="waiting"/></div>
+                        <div class="d-none" data-pbew-ifwait=""><dt>Left if that is approved too</dt><dd data-pbew-v="left_if_waiting_after"/></div>
+                      </dl>
+                    </div>
+                    <div class="pbew-lc d-none" data-pbew-free="">
+                      <p class="pbew-lc-h" data-pbew-kind=""/>
+                      <div class="pbew-big"><b data-pbew-v="amount"></b><div class="pbew-big-u" data-pbew-unit="day">days, not counted</div><div class="pbew-big-u d-none" data-pbew-unit="hour">hours, not counted</div></div>
+                      <p class="pbew-lv-help">Not counted against your balance.</p>
+                    </div>
+                    <p class="pbew-prev-warn d-none" data-pbew-warn=""/>
+                    <p class="pbew-prev-note d-none" data-pbew-expiry=""/>
+                    <div class="pbew-lc" data-pbew-days="">
+                      <div class="pbew-lc-h"><b data-pbew-ctitle=""></b><div class="pbew-lc-r" data-pbew-range=""></div></div>
+                      <ul class="pbew-skips d-none" data-pbew-skipped=""/>
+                      <p class="pbew-lv-help d-none" data-pbew-noskip="">No weekend or holiday falls in these dates.</p>
+                    </div>
+                    <p class="pbew-prev-err d-none" data-pbew-clash=""/>
+                    <div class="pbew-lc d-none" data-pbew-team="">
+                      <p class="pbew-lc-h">Also away from your team</p>
+                      <ul class="pbew-team d-none" data-pbew-teamlist=""/>
+                      <p class="pbew-lv-help d-none" data-pbew-teammore=""/>
+                      <p class="pbew-prev-warn d-none" data-pbew-teamwarn=""/>
+                      <p class="pbew-lv-help d-none" data-pbew-noteam="">Nobody else in your team is off on these dates.</p>
+                    </div>
+                    <p class="pbew-lv-help d-none" data-pbew-approver=""/>
+                  </div>
                 </div>
 
-                <button type="submit" class="pbme-btn pbme-btn--primary pbme-btn--block">Send for approval</button>
+                <button type="submit" class="pbme-btn pbme-btn--primary pbme-btn--block" data-pbew-send="">Send for approval</button>
               </form>
             </div>
           </div>

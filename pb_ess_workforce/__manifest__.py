@@ -51,6 +51,11 @@ THE SECURITY MODEL (this module's whole point — read this before editing it)
     # 19.0.1.5.0 — WORKFLOW-2 P6c (D36): My Leave says "Sent back" (with the
     # reason) for a request sent back to the employee, and "Ask again" opens
     # the request form filled in from it (a new request, every rule runs).
+    # 19.0.1.6.0 — TIMEOFF2 P2: the request form shows the kinds as cards
+    # with what is left of each, and a live panel (what you have, what this
+    # takes, what is left, the days not counted and why, who else in your
+    # team is off then — names and dates only); its request values are built
+    # by pb_timeoff's shared builder.
     'version': '19.0.1.6.0',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',

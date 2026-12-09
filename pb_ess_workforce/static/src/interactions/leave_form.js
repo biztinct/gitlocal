@@ -14,8 +14,12 @@ import { rpc } from "@web/core/network/rpc";
  *    Afternoon" for a kind counted in half days, from/to times for a kind
  *    counted in hours, nothing extra for whole days;
  *  - the document block says "needed" for a kind that asks for one;
- *  - the live preview: how much this request counts and what is left after
- *    it, asked from `/my/work/leave/preview` (read-only) as the fields change;
+ *  - the live panel (TIMEOFF2 P2): what you have, what this request takes,
+ *    what is left, which days are not counted and why, and who else in your
+ *    team is off then (names and dates only), asked from
+ *    `/my/work/leave/preview` (read-only) as the fields change. "Send for
+ *    approval" waits while the panel says it cannot be sent (the server
+ *    still decides);
  *  - the chosen files are named under the buttons; one over 10 MB or of
  *    another kind is flagged before sending (the server still decides).
  */
@@ -47,6 +51,10 @@ export class PbEwLeaveForm extends Interaction {
 
     start() {
         toggle(this.q("[data-pbew-docstatic]"), false);
+        // the kind colours are data on the page (no inline style is served)
+        for (const dot of this.el.querySelectorAll("[data-pbew-color]")) {
+            dot.style.background = dot.dataset.pbewColor || "";
+        }
         this.refresh();
     }
 
@@ -59,13 +67,16 @@ export class PbEwLeaveForm extends Interaction {
     }
 
     value(name) {
-        const el = this.el.querySelector(`[name="${name}"]`);
+        const checked = this.el.querySelector(`input[type=radio][name="${name}"]:checked`);
+        if (checked) {
+            return checked.value;
+        }
+        const el = this.el.querySelector(`[name="${name}"]:not([type=radio])`);
         return el ? el.value : "";
     }
 
     selectedType() {
-        const select = this.q("[data-pbew-type]");
-        const opt = select && select.selectedOptions && select.selectedOptions[0];
+        const opt = this.q("[data-pbew-type]:checked");
         return {
             unit: (opt && opt.dataset.unit) || "day",
             doc: opt && opt.dataset.doc === "1",
@@ -77,12 +88,25 @@ export class PbEwLeaveForm extends Interaction {
             this.showFiles();
             return;
         }
+        this.followFirstDay(ev.target);
         this.refresh();
     }
 
     onInput(ev) {
         if (ev.target.matches("input[type=date], input[type=time]")) {
+            this.followFirstDay(ev.target);
             this.refresh();
+        }
+    }
+
+    /** A last day that is empty or before the first day follows it. */
+    followFirstDay(target) {
+        if (!target.matches('[name="date_from"]') || !target.value) {
+            return;
+        }
+        const to = this.q('[name="date_to"]');
+        if (to && (!to.value || to.value < target.value)) {
+            to.value = target.value;
         }
     }
 
@@ -140,6 +164,7 @@ export class PbEwLeaveForm extends Interaction {
 
     schedulePreview() {
         clearTimeout(this.timer);
+        this.hold(false);
         this.timer = setTimeout(() => this.preview(), DEBOUNCE_MS);
     }
 
@@ -150,17 +175,20 @@ export class PbEwLeaveForm extends Interaction {
         }
         const from = this.value("date_from");
         const to = this.value("date_to");
-        if (!from || !to) {
+        const typeId = this.value("type_id");
+        if (!from || !to || !typeId) {
             toggle(box, false);
+            this.hold(false);
             return;
         }
         const { unit } = this.selectedType();
         const seq = ++this.seq;
+        box.classList.add("is-stale");
         let res;
         try {
             res = await this.waitFor(
                 rpc("/my/work/leave/preview", {
-                    type_id: this.value("type_id"),
+                    type_id: typeId,
                     date_from: from,
                     date_to: to,
                     period_from: unit === "half_day" ? this.value("period_from") : "",
@@ -170,33 +198,150 @@ export class PbEwLeaveForm extends Interaction {
                 })
             );
         } catch {
+            box.classList.remove("is-stale");
+            this.hold(false);
             return;            // the preview is a help, never a blocker
         }
         if (seq !== this.seq || !res) {
             return;
         }
-        const amount = this.q("[data-pbew-amount]");
-        const after = this.q("[data-pbew-after]");
-        const warn = this.q("[data-pbew-warn]");
+        box.classList.remove("is-stale");
         const err = this.q("[data-pbew-err]");
+        const live = this.q("[data-pbew-live]");
         if (!res.ok) {
-            amount.textContent = "";
-            after.textContent = "";
-            toggle(warn, false);
             err.textContent = res.error || "";
             toggle(err, Boolean(res.error));
+            toggle(live, false);
             toggle(box, Boolean(res.error));
+            this.hold(Boolean(res.error));
             return;
         }
-        amount.textContent = res.amount_label || "";
-        after.textContent = res.after_label || "";
-        toggle(after, Boolean(res.after_label));
-        warn.textContent = res.warning || "";
-        toggle(warn, Boolean(res.warning));
         err.textContent = res.error || "";
         toggle(err, Boolean(res.error));
+        toggle(live, true);
+        this.fill(res);
         box.classList.toggle("is-over", Boolean(res.over));
         toggle(box, true);
+        this.hold(Boolean(res.blocked || res.clash || res.error));
+    }
+
+    /** "Send for approval" waits while the panel says it cannot be sent. */
+    hold(on) {
+        const send = this.q("[data-pbew-send]");
+        if (send) {
+            send.disabled = Boolean(on);
+            send.setAttribute("aria-disabled", on ? "true" : "false");
+        }
+    }
+
+    num(v) {
+        const n = Math.round(Number(v || 0) * 100) / 100;
+        return String(n);
+    }
+
+    setText(sel, text) {
+        for (const el of this.el.querySelectorAll(sel)) {
+            el.textContent = text;
+        }
+    }
+
+    fill(res) {
+        const hours = res.unit === "hour";
+        for (const el of this.el.querySelectorAll("[data-pbew-unit]")) {
+            toggle(el, el.dataset.pbewUnit === (hours ? "hour" : "day"));
+        }
+        this.setText("[data-pbew-kind]", res.kind_name || "");
+        const L = res.ledger;
+        const counted = Boolean(res.counted && L);
+        toggle(this.q("[data-pbew-counted]"), counted);
+        toggle(this.q("[data-pbew-free]"), !counted);
+        const values = counted ? {
+            given: L.given, taken: L.taken, booked: L.booked, left: L.left, waiting: L.waiting,
+            amount: res.amount, left_after: res.left_after,
+            left_if_waiting_after: res.left_if_waiting_after,
+        } : { amount: res.amount };
+        for (const el of this.el.querySelectorAll("[data-pbew-v]")) {
+            const v = values[el.dataset.pbewV];
+            if (v === undefined) {
+                continue;
+            }
+            const minus = "pbewMinus" in el.dataset;
+            el.textContent = minus && Math.abs(v) ? `−${this.num(Math.abs(v))}` : this.num(minus ? 0 : v);
+            el.classList.toggle("is-neg", Number(v) < 0 || (el.dataset.pbewV === "amount" && counted));
+        }
+        if (counted) {
+            const base = Math.max(L.given || 0, (L.taken || 0) + (L.booked || 0) + Math.max(0, res.amount || 0), 1);
+            const w = (v) => `${Math.max(0, Math.min(100, (Math.max(0, v) / base) * 100))}%`;
+            const left = Math.max(0, L.left || 0);
+            const bars = {
+                taken: w(L.taken), booked: w(L.booked),
+                req: w(Math.min(res.amount || 0, left)),
+                over: w(Math.max(0, (res.amount || 0) - left)),
+            };
+            for (const el of this.el.querySelectorAll("[data-pbew-bar]")) {
+                el.style.width = bars[el.dataset.pbewBar] || "0%";
+                if (el.classList.contains("tk") || el.classList.contains("bk")) {
+                    el.style.background = res.kind_color || "";
+                }
+            }
+            for (const el of this.el.querySelectorAll("[data-pbew-key]")) {
+                el.style.background = res.kind_color || "";
+            }
+            for (const el of this.el.querySelectorAll("[data-pbew-ifwait]")) {
+                toggle(el, Boolean(L.waiting));
+            }
+        }
+        // short of days: the server's sentence (or the older warning)
+        const warn = this.q("[data-pbew-warn]");
+        const shortText = res.short_label || res.warning || "";
+        warn.textContent = shortText;
+        toggle(warn, Boolean(shortText));
+        const exp = this.q("[data-pbew-expiry]");
+        exp.textContent = shortText ? "" : (res.expiry_note || "");
+        toggle(exp, Boolean(!shortText && res.expiry_note));
+        // the days counted and the ones skipped, each with its reason
+        this.setText("[data-pbew-ctitle]", res.counted_title || "");
+        this.setText("[data-pbew-range]", res.range_label || "");
+        const skips = this.q("[data-pbew-skipped]");
+        skips.replaceChildren(...(res.skipped || []).map((sk) => {
+            const li = document.createElement("li");
+            const d = document.createElement("span");
+            d.textContent = sk.label;
+            const why = document.createElement("span");
+            why.className = "pbew-skips-w";
+            why.textContent = sk.reason_label;
+            li.append(d, why);
+            return li;
+        }));
+        toggle(skips, (res.skipped || []).length > 0);
+        toggle(this.q("[data-pbew-noskip]"), !(res.skipped || []).length);
+        const clash = this.q("[data-pbew-clash]");
+        clash.textContent = res.clash ? res.clash.label : "";
+        toggle(clash, Boolean(res.clash));
+        // teammates away: names and dates only (the server sends nothing more)
+        const team = res.team || {};
+        toggle(this.q("[data-pbew-team]"), Boolean(team.has_department));
+        const list = this.q("[data-pbew-teamlist]");
+        list.replaceChildren(...(team.people || []).map((p) => {
+            const li = document.createElement("li");
+            const n = document.createElement("b");
+            n.textContent = p.name;
+            const d = document.createElement("span");
+            d.textContent = p.dates;
+            li.append(n, d);
+            return li;
+        }));
+        toggle(list, (team.people || []).length > 0);
+        const more = this.q("[data-pbew-teammore]");
+        more.textContent = team.more_label || "";
+        toggle(more, Boolean(team.more_label));
+        const warnTeam = this.q("[data-pbew-teamwarn]");
+        warnTeam.textContent = team.warn_label || "";
+        toggle(warnTeam, Boolean(team.warn_label));
+        toggle(this.q("[data-pbew-noteam]"), !(team.people || []).length);
+        const appr = this.q("[data-pbew-approver]");
+        appr.textContent = res.approver_label || "";
+        toggle(appr, Boolean(res.approver_label));
     }
 
     showFiles() {
