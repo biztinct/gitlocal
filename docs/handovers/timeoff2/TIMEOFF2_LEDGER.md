@@ -1,0 +1,94 @@
+# TIMEOFF2 — ledger (rules, rulings, gotchas). Every handover in this folder binds to this file.
+
+Programme: redesign of Workforce › TIME OFF into six tabs on one shared filter line, built ON TOP of the
+existing page (nothing that works today is thrown away). Approved mock-up = `docs/design/time-off-poc.html`
+(owner approved 2026-12-09; published https://claude.ai/artifact/Xjr3EuU7f8a8YWdzVi8jC5). Facts =
+`TIMEOFF2_FACTS.md` (F1–F51, gaps L1–L16) — **do not re-derive what is there; cite it**.
+Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `timeoff2`.
+
+## Standing rules (R)
+
+- **R1 White-label.** The word "Odoo" never appears in anything a user can see or receive (labels, chips,
+  tooltips, placeholders, empty states, toasts, errors, menu/action names, field `string=`/`help=`, exports,
+  emails, `.po` msgstr). Use "Payobook" or a neutral term. Technical identifiers, comments, logs, docs untouched.
+- **R2 Plain words on screen** (AGENTS.md:58-64). Use the mock-up's wording. No tenant name on a shared screen
+  (no "Rize" anywhere in product strings or test/demo records; demo records are prefixed DEMO).
+- **R3 Concise.** A tile = short title + one line. No paragraphs on a working screen. One decision per step.
+- **R4 Design bar (owner's words): "extreme WOW, intuitive, out-of-this-world experience, best in class."**
+  Every phase names its hero moment; zero dead-ends (empty, loading, error, partial, huge states all designed,
+  every failure names its reason and next step); motion with purpose; keyboard + bulk ergonomics where rows are
+  involved; measured against the best SaaS tool in the category. Lucide SVG icons only, never emoji. Palette =
+  the page's existing tokens (`pb_timeoff.scss:14-25`, green identity) + shared `pbim` tokens. No gradients.
+- **R5 Languages.** English + vi_VN + id_ID for every new or changed string, in the same phase (F48 rules:
+  append `.po` entries as text, never `polib.save()`; English inside an expression needs `_t()`).
+- **R6 Lessons follow screens.** Learn anchors, hover-help manifest (`pb_timeoff/learn_manifest.py`), lesson
+  text and practice replica are updated in the phase that changes the screen (F45–F47); bump `pb_learn` when touched.
+- **R7 Build on, never rename.** `get_board`, `_balances`, `_pb_balance_numbers`, `_pb_expired_parts`,
+  `_apply_types`, `_type_country`, `_require_officer`, `get_queue_page`, `act`, `apply_on_behalf` keep their
+  signatures and payloads (F3, F8). New behaviour = new methods / optional keyword arguments with safe defaults.
+- **R8 Static pins** in F7 must keep passing (class/file names, `embedded` prop, four `data-coach` anchors on
+  the DEFAULT tab, `cmd.name === "apply"` strings, 9 shell actions).
+- **R9 One balance truth.** `_pb_balance_numbers` stays the authority for "left". Every new number comes from
+  ONE new method (`_pb_ledger_numbers`, F17) with `taken + booked == old taken` and `left == old balance`.
+- **R10 Access.** Reads behind `_require_officer` then sudo, always filtered by `env.companies` (F38, F41).
+  Money only for `om_hr_payroll.group_hr_payroll_manager` / admin (owner ruling O3; F40). "Change a balance"
+  only for `hr_holidays.group_hr_holidays_user` (F39). Never sudo an approval.
+- **R11 Git.** Work only in the worktree. `git fetch && git rebase origin/19.1` before every commit. One
+  feature-scoped commit per part, explicit `git add <paths>`, never `-A`. Commit message: problem → fix → key
+  decisions, ending with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. **Builders do not push and do
+  not release.** The repo is public: no credentials, no customer data, no screenshots, no `outputs/`.
+- **R12 No release inside a phase** (owner ruling O2). Nothing touches the server. Tests are local (F10).
+  Never touch `abm`. Nothing is created or edited by hand on rize or sudima.
+- **R13 Tabs are approved for this page.** AGENTS.md:61 prefers no tabs; the owner approved the six-tab
+  mock-up after that line was written. The approval wins here.
+- **R14 Performance.** Biggest tenant ≈ 4,500 people. No per-employee ORM loops; read_groups / chunked (200)
+  calls; paged lists; totals and quick-filter counts computed server-side over the whole filtered set (F51).
+- **R15 Versions and bundles.** Every new JS/XML/SCSS file goes in the manifest asset list and the module
+  version is bumped (F1), or the file never loads.
+
+## Owner rulings (O)
+
+- **O1 (2026-12-09)** Holidays go by the employee's Country of Work, not by company.
+- **O2 (2026-12-09)** One combined release at the END of the programme, in a release window (Mon–Fri
+  1am–1pm Sydney, weekends). Phases are built and tested on local copies meanwhile. Owner also asked to
+  "deploy only in rize.payobook.com" — to be settled with the owner at release time (a new stored field
+  cannot reach one database only: one addons directory serves all five, CLAUDE.md).
+- **O3 (2026-12-09)** The money value of untaken leave is shown only to people who can see pay.
+- **O4 (2026-12-09)** The Calendar › Leave calendar month view moves into TIME OFF as one view of the
+  "Leave calendar" tab; Calendar › Leave calendar opens that same view.
+
+## Architect rulings (A)
+
+- **A1 Phases.** P1 tabs + shared line + one balance method + Balances + person panel + download · P2 request
+  panel (HR drawer + employee form, shared day-count helper) + queue context + bulk approve · P3a country on
+  calendars/holidays/batches, writers, readers, Leave calendar views, Holiday calendar (no data moved) · P3b
+  dry-run + owner-approved holiday sync per database · P4 Leave records + Change a balance + Reports + Learn
+  close-out. A tab appears only in the phase that builds it — never a dead tab.
+- **A2 Country of work for filtering** = a stored, indexed computed field on `hr.employee` (in pb_timeoff)
+  that equals `pb.timeoff._emp_country` (absence policy country → `payroll_country` → company country; F29,
+  L6). `_emp_country` and the field must agree (test). Chips list only countries that have people.
+- **A3 "Days that will be lost"** counts REAL rules only (allocation expiry via stock
+  `closest_allocation_expire`, policy `_carry_limit`, accrual carry-over). Kinds that only have the warning
+  threshold `pb_carry_cap_days` say "above the carry-over warning". The date shown is the configured cut-off
+  (`carry_watch._cutoff_for`), never a hard-coded 31 Dec (L4).
+- **A4 Honest leave record.** Built from existing rows only (F18): no new ledger table. Where history does
+  not exist, one honest line ("Taken before <date> (opening balance)"), "—" for an unmarked carried-in (L2, L3).
+- **A5 Balance on a date** shows only knowable steps and says "later months not shown" otherwise (F19, L12).
+- **A6 Hong Kong** and other countries outside the Country of Work list are mock-up examples only (L5).
+- **A7 Charts** are CSS bars inside pb_timeoff; no chart library, no new module dependency (F43).
+- **A8 Holidays design B** ("country calendars", F32). P3b is the only data-changing step.
+- **A9 Leave calendar reuse** through a registry seam, no manifest dependency between pb_timeoff and
+  pb_hiring in either direction (F35).
+
+## Gotchas (G) — add one whenever a phase hits something new
+
+- **G1** `~/odoo19/odoo-local.conf` points at the MAIN checkout: every local run passes `--addons-path` (F10).
+- **G2** Baseline: 9 known pb_timeoff errors + `test_a_company_with_a_calendar_can_be_given_a_day` fails in
+  December only (F11). Compare before/after by test NAME on a fresh DB copy per phase.
+- **G3** Any create/write/unlink of a holiday row re-counts every open/approved leave of that company over
+  those dates, can refuse leave and sends notices (F25). Never write holiday rows in a migration or test
+  fixture without knowing this.
+- **G4** A regular allocation must be > 0: "take days away" cannot be a negative allocation (L1).
+- **G5** "taken" today includes approved FUTURE leave everywhere (F16.1).
+- **G6** post_install tests run only for modules listed in `-u` (LP17).
+- **G7** Robot-speed typing can trip the stock barcode listener in browser checks: click the field, then type.
