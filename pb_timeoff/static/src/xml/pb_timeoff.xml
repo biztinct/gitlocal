@@ -25,10 +25,11 @@
             <div class="sub">Org-wide time off · approvals · balances</div>
           </div>
           <div class="hero-tools">
-            <div class="monthnav">
-              <button class="mbtn" t-on-click="prevMonth"><span t-out="ic('chevronL',16)"/></button>
+            <!-- the month is the Overview heatmap's; Balances has no month -->
+            <div t-if="state.tab === 'overview'" class="monthnav">
+              <button class="mbtn" t-on-click="prevMonth" aria-label="Previous month" title="Previous month"><span t-out="ic('chevronL',16)"/></button>
               <span class="ml" t-esc="d.month_label"/>
-              <button class="mbtn" t-on-click="nextMonth"><span t-out="ic('chevronR',16)"/></button>
+              <button class="mbtn" t-on-click="nextMonth" aria-label="Next month" title="Next month"><span t-out="ic('chevronR',16)"/></button>
             </div>
             <button class="pbto-btn primary" t-on-click="openApply">
               <span t-out="ic('plus',16)"/><span>Apply for</span>
@@ -36,6 +37,37 @@
           </div>
         </div>
 
+        <!-- TIMEOFF2 P1: the tabs. Only the tabs that are built show (A1). -->
+        <div class="pbto-tabs" role="tablist" aria-label="Time Off" t-on-keydown="onTabKey">
+          <t t-foreach="tabs" t-as="tb" t-key="tb.key">
+            <button t-if="tb.key === 'balances'" type="button" role="tab" id="pbto-tab-balances"
+                    data-coach="wf-leave-balances"
+                    aria-controls="pbto-tabpanel"
+                    t-att-aria-selected="state.tab === tb.key ? 'true' : 'false'"
+                    t-att-tabindex="state.tab === tb.key ? '0' : '-1'"
+                    t-attf-class="{{ state.tab === tb.key ? 'on' : '' }}" t-on-click="() => this.setTab(tb.key)">
+              <span t-out="ic(tb.icon, 15)"/><span t-esc="tb.label"/>
+            </button>
+            <button t-else="" type="button" role="tab" t-attf-id="pbto-tab-{{ tb.key }}"
+                    aria-controls="pbto-tabpanel"
+                    t-att-aria-selected="state.tab === tb.key ? 'true' : 'false'"
+                    t-att-tabindex="state.tab === tb.key ? '0' : '-1'"
+                    t-attf-class="{{ state.tab === tb.key ? 'on' : '' }}" t-on-click="() => this.setTab(tb.key)">
+              <span t-out="ic(tb.icon, 15)"/><span t-esc="tb.label"/>
+            </button>
+          </t>
+        </div>
+
+        <!-- the shared line: country of work, department, find a person -->
+        <PbtoScopeLine info="state.scopeInfo" scope="state.scope" onChange.bind="onScope"
+                       allowAll="true"/>
+
+        <div id="pbto-tabpanel" role="tabpanel" t-attf-aria-labelledby="pbto-tab-{{ state.tab }}" class="pbto-tabpanel">
+        <t t-if="state.tab === 'balances'">
+          <PbtoBalances scope="state.scope" info="state.scopeInfo" refreshKey="state.refreshKey"
+                        onPerson.bind="openPerson" onCountry.bind="pickCountry"/>
+        </t>
+        <t t-else="">
         <!-- the quiet numbers (the Hiring look) -->
         <t t-call="pb_import_kit.QuietGlance">
           <t t-set="qGlance" t-value="glance"/>
@@ -202,50 +234,9 @@
             </div>
           </section>
         </div>
-
-        <!-- ================== balance board ================== -->
-        <section class="pbto-panel balances">
-          <div class="panel-h">
-            <div class="ttl"><span t-out="ic('scale',18)"/> Leave balances</div>
-            <div class="pgr">
-              <button class="pbto-btn tiny ghost" t-att-disabled="balances.page === 0" t-on-click="prevBalance">Prev</button>
-              <span class="pg">page <t t-esc="balances.page + 1"/></span>
-              <button class="pbto-btn tiny ghost" t-att-disabled="!balances.has_more" t-on-click="nextBalance">Next</button>
-            </div>
-          </div>
-
-          <div t-if="!balances.types.length" class="pbto-empty small">
-            <span class="i" t-out="ic('scale',26)"/>
-            <div class="t">No allocation types</div>
-            <div class="s">No leave type requires an allocation.</div>
-          </div>
-
-          <div t-else="" class="baltable-wrap">
-            <table class="baltable">
-              <thead>
-                <tr>
-                  <th class="emp">Employee</th>
-                  <th t-foreach="balances.types" t-as="t" t-key="t.id" class="tcol">
-                    <span class="tchip" t-attf-style="--c:{{ t.color }}" t-esc="t.name"/>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr t-foreach="balances.rows" t-as="row" t-key="row.id">
-                  <th class="emp">
-                    <img class="av" t-att-src="row.avatar_url" alt=""/>
-                    <span><span class="nm" t-esc="row.name"/><span class="dp" t-esc="row.department"/></span>
-                  </th>
-                  <td t-foreach="balances.types" t-as="t" t-key="t.id" class="bcell">
-                    <t t-set="cell" t-value="balCell(row, t.id)"/>
-                    <span t-attf-class="bal {{ cell.low ? 'low' : '' }}"><t t-esc="fmtDays(cell.balance)"/></span>
-                    <span class="of">/ <t t-esc="fmtDays(cell.allocated)"/></span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <!-- TIMEOFF2 P1: the leave balances moved to their own tab -->
+        </t>
+        </div>
       </div>
 
       <!-- ============================ refuse modal ======================= -->
@@ -262,6 +253,10 @@
           </div>
         </div>
       </div>
+
+      <!-- ============================ person panel (TIMEOFF2 P1) ======== -->
+      <PbtoPersonPanel t-if="state.personId" employeeId="state.personId" refreshKey="state.refreshKey"
+                       blocked="state.applyOpen" onClose.bind="closePerson" onApply.bind="applyFromPanel"/>
 
       <!-- ============================ apply drawer ======================= -->
       <div t-if="state.applyOpen" class="pbto-scrim" t-on-click="closeApply">

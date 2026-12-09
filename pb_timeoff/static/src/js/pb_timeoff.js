@@ -6,24 +6,57 @@
  * apply-on-behalf drawer. RPC facade: pb.timeoff (facade-only, acts as the real
  * user — no sudo, no leave logic). pbim-tokenized (.pbto.pbim), fresh-green tint.
  */
-import { Component, useState, onWillStart, onWillUpdateProps } from "@odoo/owl";
+import { Component, useState, onMounted, onWillStart, onWillUnmount, onWillUpdateProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
 import { ic } from "@pb_timeoff/js/pbto_icons";
 import { ic as kic } from "@pb_import_kit/js/import_icons";
 import { useFilterKit } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
+import { setPlaceSub } from "@pb_hub/js/hub_place";
+import { PbtoBalances, PbtoPersonPanel, PbtoScopeLine } from "@pb_timeoff/js/timeoff_tabs";
 
 const MODEL = "pb.timeoff";
 // FILTER wave 7: the approval queue sits on the shared filter panel and
 // pages; "Waiting for approval" (its first view) is the queue as it was.
 const QUEUE_PAGE = 30;
 const WAITING = ["confirm", "validate1"];
+// TIMEOFF2 P1: the tabs of TIME OFF. Only the tabs that are built show — a
+// later phase adds its own (never a dead tab, ruling A1).
+const TABS = ["overview", "balances"];
+const EMPTY_SCOPE = { country: "", department_id: 0, q: "" };
+
+/** Per-viewer memory (the last tab, the shared line). Never required: a
+ *  private window or blocked storage simply starts on Overview. */
+function recall(key, fallback) {
+    try {
+        const raw = window.localStorage.getItem(`${key}:${user.userId}`);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch {
+        return fallback;
+    }
+}
+function remember(key, value) {
+    try {
+        window.localStorage.setItem(`${key}:${user.userId}`, JSON.stringify(value));
+    } catch {
+        // storage blocked: the screen works, it just does not remember
+    }
+}
+function cleanScope(raw) {
+    const v = raw && typeof raw === "object" ? raw : {};
+    return {
+        country: typeof v.country === "string" ? v.country : "",
+        department_id: Number(v.department_id) || 0,
+        q: typeof v.q === "string" ? v.q : "",
+    };
+}
 
 export class PbTimeoff extends Component {
     static template = "pb_timeoff.PbTimeoff";
-    static components = { PbFilterLayout };
+    static components = { PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel };
     static props = {
         action: { type: Object, optional: true },
         // W17 (P3a): Mission Control owns the page identity, so `embedded`
@@ -55,16 +88,24 @@ export class PbTimeoff extends Component {
             queueLoaded: false,
             queueMore: false,
             month: false,
-            balancePage: 0,
             refuseId: null,
             refuseNote: "",
             applyOpen: false,
             apply: { employee_id: "", employee_name: "", type_id: "", date_from: "", date_to: "", note: "" },
             empQuery: "",
             empResults: [],
+            // TIMEOFF2 P1: the tab, the shared line, the person panel
+            tab: TABS.includes(recall("pbto:tab", "overview")) ? recall("pbto:tab", "overview") : "overview",
+            scope: cleanScope(recall("pbto:scope", EMPTY_SCOPE)),
+            scopeInfo: { countries: [], departments: [] },
+            personId: 0,
+            refreshKey: 0,
         });
+        // the department and the search are this visit's; the country is kept
+        this.state.scope = { ...EMPTY_SCOPE, country: this.state.scope.country };
         this._empTimer = null;
         this._cmdNonce = 0;
+        this._opener = null;
         // The shared filter panel over the approval queue (pb_filter_kit):
         // it owns the filters, the counts and the views; the queue below it
         // is one page of its rows. The heatmap and the balances keep their
@@ -73,21 +114,134 @@ export class PbTimeoff extends Component {
             model: MODEL,
             noun: _t("requests"),
             onChange: () => this.loadQueue(),
+            // TIMEOFF2 P1: the shared line narrows the panel's counts too
+            ctx: this._kitCtx(this.state.scope),
+            defer: true,
         });
         onWillUpdateProps((next) => { this._applyPbCmd(next.pbCmd); });
         onWillStart(async () => {
-            await this.load();
+            await this.loadScope();
+            await Promise.all([this.load(), this.kit.load()]);
             this._applyPbCmd(this.props.pbCmd);
         });
+        onMounted(() => {
+            if (this.props.embedded) {
+                // the shell takes ownership after its children mount (the
+                // Time lens precedent): say which tab after that
+                queueMicrotask(() => setPlaceSub("pb_workforce", "timeoff", this.state.tab));
+            }
+        });
+        onWillUnmount(() => {
+            if (this.props.embedded) { setPlaceSub("pb_workforce", "timeoff", ""); }
+        });
+    }
+
+    // ------------------------------------------------------------- the shared line
+    _kitCtx(scope) {
+        const s = cleanScope(scope);
+        return s.country || s.department_id || s.q ? { scope: s } : null;
+    }
+    /** The countries, departments and flags the line offers. A remembered
+     *  country that no longer has people is dropped. */
+    async loadScope() {
+        try {
+            const info = await this.orm.call(MODEL, "get_scope", []);
+            this.state.scopeInfo = info;
+            const codes = (info.countries || []).map((c) => c.code);
+            let country = this.state.scope.country;
+            if (!codes.includes(country)) { country = ""; }
+            if (!country && info.default_country) { country = info.default_country; }
+            if (country !== this.state.scope.country) {
+                this.state.scope = { ...this.state.scope, country };
+                this.kit.ctx = this._kitCtx(this.state.scope);
+            }
+        } catch (e) {
+            // the line stays empty; the tabs still work for everybody
+            this.state.scopeInfo = { countries: [], departments: [] };
+        }
+    }
+    onScope(next) {
+        const scope = cleanScope(next);
+        this.state.scope = scope;
+        remember("pbto:scope", { country: scope.country });
+        if (this.state.tab === "overview") {
+            this.load();
+            // the panel reads its layout again (its "of N" total and its
+            // counts follow the line); its filters come back from its own
+            // session memory
+            this.kit.reconfigure({ ctx: this._kitCtx(scope) });
+        } else {
+            this.kit.ctx = this._kitCtx(scope);
+            // Overview reads again when it is opened
+            this._overviewStale = true;
+        }
+    }
+    /** A chooser card / "Clear the filters" on Balances. */
+    pickCountry(code, reset) {
+        const base = reset ? EMPTY_SCOPE : this.state.scope;
+        this.onScope({ ...base, country: code });
+    }
+
+    // ------------------------------------------------------------- tabs
+    get tabs() {
+        return [
+            { key: "overview", label: _t("Overview"), icon: "inbox" },
+            { key: "balances", label: _t("Balances"), icon: "scale" },
+        ];
+    }
+    setTab(key) {
+        if (!TABS.includes(key) || key === this.state.tab) { return; }
+        this.state.tab = key;
+        remember("pbto:tab", key);
+        if (this.props.embedded) { setPlaceSub("pb_workforce", "timeoff", key); }
+        if (key === "overview" && this._overviewStale) {
+            this._overviewStale = false;
+            this.load();
+            this.kit.reconfigure({ ctx: this.kit.ctx });
+        }
+    }
+    /** Arrow keys move between the tabs (and open them). */
+    onTabKey(ev) {
+        const i = TABS.indexOf(this.state.tab);
+        let j = i;
+        if (ev.key === "ArrowRight") { j = (i + 1) % TABS.length; }
+        else if (ev.key === "ArrowLeft") { j = (i - 1 + TABS.length) % TABS.length; }
+        else if (ev.key === "Home") { j = 0; }
+        else if (ev.key === "End") { j = TABS.length - 1; }
+        else { return; }
+        ev.preventDefault();
+        this.setTab(TABS[j]);
+        const btn = ev.currentTarget.querySelectorAll("[role=tab]")[j];
+        if (btn) { btn.focus(); }
+    }
+
+    // ------------------------------------------------------------- person panel
+    openPerson(employee, el) {
+        this._opener = el || document.activeElement;
+        this.state.personId = Number(employee.id) || 0;
+    }
+    closePerson() {
+        this.state.personId = 0;
+        const el = this._opener;
+        this._opener = null;
+        if (el && el.isConnected && el.focus) { setTimeout(() => el.focus(), 0); }
+    }
+    applyFromPanel(emp) {
+        this.openApply();
+        this.state.apply.employee_id = emp.id;
+        this.state.apply.employee_name = emp.name;
+        this.state.apply.employee_country = emp.country || "";
+        this.state.empQuery = emp.name;
     }
 
     async load() {
         this.state.busy = true;
         try {
             // the queue is not part of this read any more: it is paged for
-            // the filter panel (`loadQueue`)
+            // the filter panel (`loadQueue`). TIMEOFF2 P1: the board without
+            // the balance grid (its own tab now), narrowed by the shared line
             this.state.data = await this.orm.call(
-                MODEL, "get_board", [this.state.month, this.state.balancePage, false]);
+                MODEL, "get_overview", [], { month: this.state.month, scope: this._scopeArg });
             this.state.month = this.state.data.month;
             this.state.loaded = true;
         } catch (e) {
@@ -120,6 +274,11 @@ export class PbTimeoff extends Component {
             { key: "week", n: peak, label: _t("Most out on one day this week"), tone: "", run: null },
         ];
     }
+    /** The shared line as the server reads it (null = everybody). */
+    get _scopeArg() {
+        const s = this.state.scope;
+        return s.country || s.department_id || s.q ? { ...s } : null;
+    }
     get glanceOn() {
         return this.kit.loaded && this.kit.isExactly({ status: [...WAITING] }) ? "pending" : "";
     }
@@ -137,6 +296,7 @@ export class PbTimeoff extends Component {
         try {
             const d = await this.orm.call(MODEL, "get_queue_page", [], {
                 filters: q.filters, search: q.search, sort: q.sort, offset, limit: QUEUE_PAGE,
+                scope: this._scopeArg,
             });
             if (!this.kit.isCurrent(q.seq)) { return; }
             this.state.queue = more ? [...this.state.queue, ...d.cards] : d.cards;
@@ -170,7 +330,6 @@ export class PbTimeoff extends Component {
     /** The queue's search hint (a template literal is never translated, F29). */
     get searchHint() { return _t("Find a name, a leave type or a note"); }
     get heatmap() { return this.d.heatmap || { days: [], rows: [], max: 0 }; }
-    get balances() { return this.d.balances || { rows: [], types: [] }; }
 
     fmtDays(n) {
         const v = Number(n || 0);
@@ -182,7 +341,6 @@ export class PbTimeoff extends Component {
         const [y, m] = String(this.state.month).split("-").map(Number);
         const dt = new Date(y, (m - 1) + delta, 1);
         this.state.month = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
-        this.state.balancePage = 0;
         this.state.heatDay = null;
         this.load();
     }
@@ -222,7 +380,7 @@ export class PbTimeoff extends Component {
 
     async _reloadKpis() {
         try {
-            const kpis = await this.orm.call(MODEL, "get_kpis", []);
+            const kpis = await this.orm.call(MODEL, "get_kpis", [], { scope: this._scopeArg });
             if (this.state.data) { this.state.data.kpis = kpis; }
         } catch {
             // the numbers keep their last value; the queue already moved on
@@ -247,24 +405,6 @@ export class PbTimeoff extends Component {
         });
     }
 
-    // ------------------------------------------------------------- balances
-    async balancePage(delta) {
-        const next = this.state.balancePage + delta;
-        if (next < 0) { return; }
-        this.state.balancePage = next;
-        this.state.busy = true;
-        try {
-            this.d.balances = await this.orm.call(MODEL, "get_balances_page", [next]);
-        } catch (e) {
-            this.notif.add(this._err(e), { type: "danger" });
-        } finally {
-            this.state.busy = false;
-        }
-    }
-    prevBalance() { this.balancePage(-1); }
-    nextBalance() { this.balancePage(1); }
-    balCell(row, typeId) { return (row.cells || {})[typeId] || { balance: 0, allocated: 0, taken: 0 }; }
-
     // ------------------------------------------------------------- apply
     /**
      * The `pb_cmd` channel (P3b §3.6).
@@ -282,6 +422,10 @@ export class PbTimeoff extends Component {
         if (!cmd || !cmd.nonce || cmd.nonce === this._cmdNonce) { return; }
         this._cmdNonce = cmd.nonce;
         if (cmd.name === "apply") { this.openApply(); }
+        // TIMEOFF2 P1: a deep link to a tab rides the same nonce channel
+        // (no new shell action: the shell's action list is pinned at nine)
+        else if (cmd.name === "tab_overview") { this.setTab("overview"); }
+        else if (cmd.name === "tab_balances") { this.setTab("balances"); }
     }
 
     openApply() {
@@ -370,6 +514,8 @@ export class PbTimeoff extends Component {
                     : _t("Leave filed — pending approval."),
                 { type: "success" });
             this.state.applyOpen = false;
+            // the balances and an open person panel read again too
+            this.state.refreshKey += 1;
             await Promise.all([this.load(), this.kit.refresh()]);
         } catch (e) {
             this.notif.add(this._err(e), { type: "danger" });

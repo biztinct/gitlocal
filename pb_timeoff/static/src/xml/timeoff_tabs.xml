@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TIMEOFF2 P1: the shared line, the Balances tab and the person panel.
+     Layout and wording follow docs/design/time-off-poc.html (filterBar,
+     chooser, balances, balCell, segbar, person, personDrawer). -->
+<templates xml:space="preserve">
+
+  <!-- ================================================= the shared line -->
+  <t t-name="pb_timeoff.ScopeLine">
+    <div class="pbto-scope" role="group" aria-label="Who to show">
+      <t t-if="single">
+        <span class="cchip static"><b t-esc="single.code === 'NONE' ? '–' : single.code"/><t t-esc="single.name"/></span>
+      </t>
+      <t t-elif="countries.length">
+        <span class="lbl" id="pbto-scope-country">Country of work</span>
+        <div class="cseg" role="radiogroup" aria-labelledby="pbto-scope-country" t-on-keydown="onChipKey">
+          <button t-if="showAll" type="button" role="radio" t-att-aria-checked="!props.scope.country ? 'true' : 'false'"
+                  t-att-tabindex="!props.scope.country ? '0' : '-1'"
+                  t-attf-class="all {{ !props.scope.country ? 'on' : '' }}" t-on-click="() => this.pick('')">All</button>
+          <button t-foreach="countries" t-as="c" t-key="c.code" type="button" role="radio"
+                  t-att-aria-checked="props.scope.country === c.code ? 'true' : 'false'"
+                  t-att-tabindex="chipTab(c.code, c_first)"
+                  t-att-title="peopleLabel(c)"
+                  t-attf-class="{{ props.scope.country === c.code ? 'on' : '' }}" t-on-click="() => this.pick(c.code)">
+            <b t-esc="c.code === 'NONE' ? '–' : c.code"/><span class="nm" t-esc="c.name"/><span class="n">· <t t-esc="c.people"/></span>
+          </button>
+        </div>
+      </t>
+      <span class="sp"/>
+      <select t-if="departments.length" class="inp dept" aria-label="Department" t-on-change="onDept">
+        <option value="0" t-att-selected="!props.scope.department_id">All departments</option>
+        <option t-foreach="departments" t-as="dp" t-key="dp.id" t-att-value="dp.id"
+                t-att-selected="props.scope.department_id === dp.id" t-esc="dp.name"/>
+      </select>
+      <label class="srch">
+        <span class="i" t-out="ic('search', 15)"/>
+        <input type="search" t-att-placeholder="searchHint" aria-label="Find a person"
+               t-att-value="state.q" t-on-input="onQ"/>
+        <button t-if="state.q" type="button" class="x" aria-label="Clear the search" title="Clear the search"
+                t-on-click="clearQ"><span t-out="ic('x', 13)"/></button>
+      </label>
+    </div>
+  </t>
+
+  <!-- ===================================================== Balances tab -->
+  <t t-name="pb_timeoff.Balances">
+    <div class="pbto-bal">
+
+      <!-- no country yet: choose one (mock-up `chooser`) -->
+      <section t-if="needsCountry" class="pbto-panel chooser">
+        <div class="hintline"><span class="i" t-out="ic('info', 16)"/>
+          <span>Choose a country of work first. Each country has its own kinds of leave, so the columns change with the country.</span></div>
+        <div class="pick">
+          <button t-foreach="countries" t-as="c" t-key="c.code" type="button" t-on-click="() => props.onCountry(c.code)">
+            <span class="code" t-esc="c.code === 'NONE' ? '–' : c.code"/>
+            <b t-esc="c.name"/>
+            <small t-esc="chooserLine(c)"/>
+          </button>
+        </div>
+      </section>
+
+      <section t-else="" class="pbto-panel bal" aria-live="polite">
+        <div class="panel-h">
+          <div class="ttl"><span t-out="ic('scale', 18)"/> Leave balances</div>
+          <span t-if="d.country" class="cchip on"><t t-esc="d.country.name"/> · <t t-esc="kindsLabel"/></span>
+          <span class="sp"/>
+          <div class="seg" role="group" aria-label="What the big number shows">
+            <button type="button" t-attf-class="{{ state.show === 'left' ? 'on' : '' }}" t-att-aria-pressed="state.show === 'left' ? 'true' : 'false'" t-on-click="() => this.setShow('left')">Days left</button>
+            <button type="button" t-attf-class="{{ state.show === 'taken' ? 'on' : '' }}" t-att-aria-pressed="state.show === 'taken' ? 'true' : 'false'" t-on-click="() => this.setShow('taken')">Days taken</button>
+          </div>
+          <select class="inp" aria-label="Sort" t-on-change="onSort">
+            <option t-foreach="d.sorts or []" t-as="s" t-key="s.key" t-att-value="s.key"
+                    t-att-selected="state.sort === s.key" t-esc="s.label"/>
+          </select>
+          <button type="button" class="pbto-btn ghost tiny" t-att-disabled="state.downloading or !d.total" t-on-click="download">
+            <span t-out="ic('download', 14)"/><span t-if="state.downloading">Preparing…</span><span t-else="">Download</span>
+          </button>
+        </div>
+
+        <div class="bal-bar" t-if="types.length">
+          <div class="vt" role="group" aria-label="Quick filters">
+            <button t-foreach="chips" t-as="ch" t-key="ch.key" type="button"
+                    t-attf-class="{{ state.chip === ch.key ? 'on' : '' }}"
+                    t-att-aria-pressed="state.chip === ch.key ? 'true' : 'false'"
+                    t-on-click="() => this.setChip(ch.key)">
+              <t t-esc="ch.label"/><span class="n" t-esc="ch.n"/>
+            </button>
+          </div>
+          <span class="sp"/>
+          <div class="key" aria-hidden="true">
+            <span><i class="k-taken"/>Taken</span><span><i class="k-booked"/>Booked</span>
+            <span><i class="k-wait"/>Waiting for approval</span><span><i class="k-left"/>Left</span>
+          </div>
+        </div>
+
+        <!-- states -->
+        <div t-if="state.loading and !state.data" class="bal-skel" aria-busy="true" aria-label="Loading leave balances">
+          <span/><span/><span/><span/><span/>
+        </div>
+        <div t-elif="state.error" class="pbto-empty">
+          <span class="i bad" t-out="ic('alert', 30)"/>
+          <div class="t">The balances could not be loaded</div>
+          <div class="s" t-esc="state.error"/>
+          <button type="button" class="pbto-btn ghost" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/> Try again</button>
+        </div>
+        <div t-elif="!types.length" class="pbto-empty">
+          <span class="i" t-out="ic('umbrella', 30)"/>
+          <div class="t" t-esc="emptyKinds"/>
+          <div class="s">Kinds of leave that apply to everyone, or to this country, show here once they exist.</div>
+          <button t-if="d.kinds_action" type="button" class="pbto-btn ghost" t-on-click="openKinds">Open Kinds of leave</button>
+        </div>
+        <div t-elif="!rows.length" class="pbto-empty">
+          <span class="i" t-out="ic('search', 30)"/>
+          <div class="t">Nobody matches</div>
+          <div class="s">Change the filters above to see more people.</div>
+          <button t-if="hasFilters" type="button" class="pbto-btn ghost" t-on-click="clearFilters">Clear the filters</button>
+        </div>
+        <t t-else="">
+          <div t-attf-class="bal-scroll {{ state.loading ? 'is-busy' : '' }}" tabindex="0" aria-label="Leave balances table">
+            <table class="bal-grid">
+              <thead>
+                <tr>
+                  <th class="emp" scope="col">Employee</th>
+                  <th t-foreach="types" t-as="t" t-key="t.id" class="t" scope="col">
+                    <span class="tchip"><i class="dot" t-attf-style="background: {{ t.color }}"/><t t-esc="t.name"/></span>
+                    <small t-esc="headLabel(t)"/>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="rows" t-as="row" t-key="row.employee.id" class="click" tabindex="0"
+                    t-att-aria-label="row.employee.name"
+                    t-on-click="(ev) => this.openRow(row, ev)" t-on-keydown="(ev) => this.onRowKey(row, ev)">
+                  <th class="emp" scope="row">
+                    <span class="who">
+                      <img class="av" t-att-src="row.employee.avatar_url" alt="" loading="lazy"/>
+                      <span><b t-esc="row.employee.name"/><small t-esc="row.employee.department"/></span>
+                    </span>
+                  </th>
+                  <t t-foreach="types" t-as="t" t-key="t.id">
+                    <t t-set="c" t-value="cell(row, t)"/>
+                    <td t-if="isBlank(c, t)" class="bc blank"><span>–</span><small/></td>
+                    <td t-elif="!t.counted" class="bc" t-att-title="cellTitle(c, t)">
+                      <b class="num" t-esc="fmtN(c.taken, t.unit)"/><span> taken</span>
+                      <small t-esc="small(c, t)"/>
+                    </td>
+                    <td t-else="" t-attf-class="bc {{ isLow(c) ? 'low' : '' }}" t-att-title="cellTitle(c, t)">
+                      <b class="num" t-esc="fmtN(mainNumber(c), t.unit)"/><span class="num"> / <t t-esc="fmtN(c.given, t.unit)"/></span>
+                      <t t-set="sg" t-value="seg(c)"/>
+                      <span class="sb" aria-hidden="true">
+                        <t t-if="sg">
+                          <i class="s-taken" t-attf-style="width: {{ sg.taken }}; background: {{ t.color }}"/>
+                          <i class="s-booked" t-attf-style="width: {{ sg.booked }}; background: {{ t.color }}"/>
+                          <i class="s-wait" t-attf-style="width: {{ sg.waiting }}"/>
+                        </t>
+                      </span>
+                      <small t-esc="small(c, t)"/>
+                    </td>
+                  </t>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th class="emp" scope="row" t-esc="totalLabel"/>
+                  <td t-foreach="types" t-as="t" t-key="t.id" class="num" t-esc="total(t)"/>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="bal-foot">
+            <span t-esc="footLabel"/>
+            <span class="sp"/>
+            <span class="hint">Press a row to open the person's leave cards and leave record.</span>
+            <button type="button" class="pbto-btn ghost tiny" t-att-disabled="!canPrev or state.loading" t-on-click="() => this.page(-1)"
+                    aria-label="Previous page"><span t-out="ic('chevronL', 14)"/> Prev</button>
+            <button type="button" class="pbto-btn ghost tiny" t-att-disabled="!canNext or state.loading" t-on-click="() => this.page(1)"
+                    aria-label="Next page">Next <span t-out="ic('chevronR', 14)"/></button>
+          </div>
+        </t>
+      </section>
+    </div>
+  </t>
+
+  <!-- ===================================================== person panel -->
+  <t t-name="pb_timeoff.PersonPanel">
+    <div class="pbto-pscrim" t-on-click="() => props.onClose()"/>
+    <aside class="pbto-person" role="dialog" aria-modal="true" aria-labelledby="pbto-person-name">
+      <div class="dh">
+        <img t-if="emp.avatar_url" class="av lg" t-att-src="emp.avatar_url" alt=""/>
+        <div class="who-h">
+          <h2 id="pbto-person-name" t-esc="emp.name or '…'"/>
+          <span class="sub" t-esc="subLine"/>
+        </div>
+        <span class="sp"/>
+        <button type="button" class="pbto-btn primary" t-att-disabled="!emp.id" t-on-click="apply">
+          <span t-out="ic('plus', 16)"/><span>Apply for</span>
+        </button>
+        <button type="button" class="icb" t-ref="close" aria-label="Close" title="Close" t-on-click="() => props.onClose()">
+          <span t-out="ic('x', 16)"/>
+        </button>
+      </div>
+
+      <div class="db">
+        <div t-if="state.loading" class="p-skel" aria-busy="true" aria-label="Loading"><span/><span/><span/></div>
+        <div t-elif="state.error" class="pbto-empty">
+          <span class="i bad" t-out="ic('alert', 30)"/>
+          <div class="t">This person's leave could not be loaded</div>
+          <div class="s" t-esc="state.error"/>
+          <button type="button" class="pbto-btn ghost" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/> Try again</button>
+        </div>
+        <t t-else="">
+          <div class="hintline">
+            <span class="i" t-out="ic('globe', 16)"/>
+            <span><t t-esc="worksIn"/><t t-if="d.country and d.country.from_company"> <span class="note">Country taken from the company.</span></t></span>
+          </div>
+
+          <div t-if="!(d.cards or []).length" class="pbto-empty small">
+            <span class="i" t-out="ic('umbrella', 26)"/>
+            <div class="t">No leave on record yet</div>
+            <div class="s">Nothing has been given or taken for this person.</div>
+          </div>
+          <div t-else="" class="lc">
+            <div t-foreach="d.cards" t-as="card" t-key="card.id" class="lcard">
+              <t t-set="rg" t-value="ring(card)"/>
+              <span class="ring" aria-hidden="true">
+                <svg viewBox="0 0 52 52" width="58" height="58">
+                  <circle cx="26" cy="26" r="22" class="r-bg"/>
+                  <circle t-if="card.counted" cx="26" cy="26" r="22" class="r-seg" t-att-stroke="card.color"
+                          t-attf-stroke-dasharray="{{ rg.t }} {{ rg.C }}"/>
+                  <circle t-if="card.counted" cx="26" cy="26" r="22" class="r-seg r-booked" t-att-stroke="card.color"
+                          t-attf-stroke-dasharray="{{ rg.b }} {{ rg.C }}" t-att-stroke-dashoffset="rg.bOff"/>
+                </svg>
+                <b class="num" t-esc="fmtN(card.counted ? card.left : card.taken, card.unit)"/>
+              </span>
+              <div class="tx">
+                <b t-esc="card.name"/>
+                <small t-esc="cardLine(card)"/>
+                <small t-if="card.counted" t-esc="cardSub(card)"/>
+                <small t-else="">Not counted</small>
+                <em t-if="card.expiring" t-esc="expiryLine(card)"/>
+                <small t-if="card.next" class="next" t-esc="card.next"/>
+              </div>
+            </div>
+          </div>
+
+          <div class="g2">
+            <section class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('calendar', 16)"/> Balance on a date</div></div>
+              <div class="pad">
+                <div t-if="counted.length" class="frow">
+                  <label class="f"><span>Kind of leave</span>
+                    <select class="inp" t-on-change="onType">
+                      <option t-foreach="counted" t-as="k" t-key="k.id" t-att-value="k.id"
+                              t-att-selected="k.id === state.typeId" t-esc="k.name"/>
+                    </select>
+                  </label>
+                  <label class="f"><span>On this date</span>
+                    <input class="inp" type="date" t-att-value="state.onDate" t-att-min="d.min_date" t-att-max="d.max_date"
+                           t-on-change="onDate"/>
+                  </label>
+                </div>
+                <t t-if="pj.counted">
+                  <div class="steps">
+                    <div t-foreach="pj.steps" t-as="st" t-key="st_index">
+                      <span t-esc="st.what"/>
+                      <b t-attf-class="num {{ st.start ? '' : (st.days &lt; 0 ? 'neg' : 'pos') }}" t-esc="stepDays(st)"/>
+                    </div>
+                    <div t-if="pj.unknown" class="unk"><span>Later changes are not shown for this kind of leave.</span></div>
+                    <div class="tot"><span t-esc="pj.total_label"/><span class="num" t-esc="fmtN(pj.total, d.unit)"/></div>
+                  </div>
+                  <p t-if="pj.waiting" class="sub" t-esc="waitingNote"/>
+                </t>
+                <p t-elif="!counted.length" class="sub">This person has no kind of leave with a balance.</p>
+                <p t-else="" class="sub">This kind of leave is not counted, so there is no balance to show.</p>
+              </div>
+            </section>
+
+            <section class="pbto-panel">
+              <div class="panel-h"><div class="ttl"><span t-out="ic('umbrella', 16)"/> Requests</div></div>
+              <div t-if="!(d.requests or []).length" class="pbto-empty small">
+                <div class="t">No requests yet</div>
+                <div class="s">Requests show here once they are made.</div>
+              </div>
+              <div t-foreach="d.requests or []" t-as="r" t-key="r.id" class="sent">
+                <div class="mid"><b t-esc="r.range"/> · <t t-esc="fmtN(r.days)"/> d<small t-esc="r.type.name"/></div>
+                <span t-attf-class="st {{ r.state }}" t-esc="r.state_label"/>
+              </div>
+            </section>
+          </div>
+
+          <section t-if="d.type_id" class="pbto-panel">
+            <div class="panel-h">
+              <div class="ttl"><span t-out="ic('book', 16)"/> <t t-esc="recordTitle"/></div>
+              <span class="sub">Every change, oldest first</span>
+            </div>
+            <div class="rec-scroll">
+              <table class="rec">
+                <thead><tr>
+                  <th scope="col">Date</th><th scope="col">What happened</th>
+                  <th scope="col" class="r">Days</th><th scope="col" class="r">Balance after</th><th scope="col">By</th>
+                </tr></thead>
+                <tbody>
+                  <tr t-if="!rec.rows.length"><td colspan="5" class="sub">No entries yet.</td></tr>
+                  <tr t-foreach="rec.rows" t-as="r" t-key="r_index" t-attf-class="{{ r.earlier ? 'earlier' : '' }} {{ r.effect ? '' : 'noeff' }}">
+                    <td class="num" t-esc="r.date_label"/>
+                    <td t-esc="r.what"/>
+                    <td t-attf-class="r num {{ r.effect and r.days &lt; 0 ? 'neg' : '' }} {{ r.effect and r.days &gt; 0 ? 'pos' : '' }}" t-esc="recDays(r)"/>
+                    <td class="r num"><b t-esc="rec.counted ? fmtN(r.run, d.unit) : '–'"/></td>
+                    <td class="sub" t-esc="r.by"/>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </t>
+      </div>
+    </aside>
+  </t>
+</templates>

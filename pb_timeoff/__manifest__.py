@@ -42,7 +42,12 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # A15, policy and line records only); four request checks follow the
     # policy's own numbers (max-request message, notice_from_days, maternity
     # length from the line, months lines in calendar days).
-    'version': '19.0.1.16.2',
+    # 19.0.1.17.0 — TIMEOFF2 P1: TIME OFF in tabs (Overview, Balances) on one
+    # shared line (country of work, department, find a person); a STORED
+    # country of work on hr.employee (`pb_leave_country_id`); one ledger
+    # method (taken / booked / waiting / left) over the old balance rule;
+    # Balances by country, the person panel and the balances download.
+    'version': '19.0.1.17.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -80,12 +85,15 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
         'web.assets_backend': [
             'pb_timeoff/static/src/scss/pb_timeoff.scss',
             'pb_timeoff/static/src/scss/pb_holidays.scss',
+            'pb_timeoff/static/src/scss/timeoff_tabs.scss',
             'pb_timeoff/static/src/js/pbto_icons.js',
+            'pb_timeoff/static/src/js/timeoff_tabs.js',
             'pb_timeoff/static/src/js/pb_timeoff.js',
             'pb_timeoff/static/src/js/pb_holidays.js',
             'pb_timeoff/static/src/js/timeoff_palette.js',
             'pb_timeoff/static/src/xml/pb_timeoff.xml',
             'pb_timeoff/static/src/xml/pb_holidays.xml',
+            'pb_timeoff/static/src/xml/timeoff_tabs.xml',
         ],
         'web.assets_frontend': [
             'pb_timeoff/static/src/scss/portal_holidays.scss',
