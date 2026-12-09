@@ -208,3 +208,53 @@ class TestPolicy(TransactionCase):
         self.assertTrue(a._pb_policy_valid())
         events = self.env['pb.clock.connector.event'].search([('connector_id','=',self.connector.id)],order='punch_local')
         self.assertEqual(events[0].punch_local,self.start_local)
+
+    def test_dated_work_rules_credit_and_override_keep_original_punches(self):
+        from ..models.work_rules import defaults
+        v = defaults()
+        v['groups'][0].update(method='bands', bands=[{'from': 0, 'to': 30, 'count': 0}])
+        m = self.env['pb.work.rules']
+        m.save_settings(self.env.company.id, m.load_settings()['revision'],
+                        {'name': 'Reviewed calculation', 'date_from': str(self.day), 'values': v}, True)
+        events = self.env['pb.clock.connector.event'].search([('connector_id', '=', self.connector.id)], order='punch_local')
+        events[-1].punch_local = self.start_local + timedelta(hours=8)
+        self.env['pb.work.arrangement'].save_employee(self.env.company.id, {
+            'employee_id': self.employee.id, 'kind': 'short_day', 'date_from': str(self.day),
+            'required_work_hours': 7, 'paid_normal_hours': 8, 'reason': 'Approved shorter paid day'})
+        self.policy.action_activate(); self.roster.action_publish(); self.roster.work_recalculate()
+        self.assertEqual(self.roster.pb_normal_hours, 8)
+        proof = self.roster.pb_attendance_id._pb_policy_values()
+        self.assertEqual(proof['worked_hours'], 7)
+        self.assertEqual(proof['paid_credit_hours'], 1)
+        self.assertEqual(self.roster.pb_attendance_id.check_out, self.start+timedelta(hours=8))
+        events[-1].punch_local = self.start_local + timedelta(hours=13)
+        self.roster.work_recalculate()
+        self.assertTrue(self.roster.pb_attendance_id._pb_policy_values()['overtime_review'])
+        self.env['pb.work.arrangement'].save_employee(self.env.company.id, {
+            'employee_id': self.employee.id, 'kind': 'ot_change', 'date_from': str(self.day),
+            'date_to': str(self.day), 'overtime_hours': 3, 'reason': 'Supervisor confirmed three hours'})
+        self.roster.work_recalculate()
+        req = self.env['hr.overtime.request'].search([('pb_policy_roster_id', '=', self.roster.id)])
+        self.assertEqual(req.planned_hours, 3)
+        self.assertEqual(req.state, 'draft')
+        self.assertIn('Supervisor confirmed', req.reason)
+        self.assertEqual(self.roster.pb_attendance_id.check_out, self.start+timedelta(hours=13))
+
+    def test_auto_match_does_not_use_next_days_arrival_as_clock_out(self):
+        from ..models.work_rules import defaults
+        v = defaults()
+        v.update(shift_choice='auto', match_templates=[self.template.id])
+        m = self.env['pb.work.rules']
+        m.save_settings(self.env.company.id, m.load_settings()['revision'],
+                        {'name': 'Matching test', 'date_from': str(self.day), 'values': v}, True)
+        events = self.env['pb.clock.connector.event'].search([('connector_id', '=', self.connector.id)], order='punch_local')
+        events[-1].punch_local = self.start_local + timedelta(days=1)
+        self.policy.action_activate(); self.roster.action_publish(); self.roster.work_recalculate()
+        self.assertFalse(self.roster.pb_attendance_id)
+        self.assertIn('No clear shift', self.roster.pb_calculation_status)
+        events[-1].punch_local = self.start_local + timedelta(hours=13)
+        self.roster.work_recalculate()
+        self.assertTrue(self.roster.pb_attendance_id)
+        self.assertTrue(self.roster.pb_work_auto_matched)
+        self.assertEqual(self.roster.pb_normal_hours, 8)
+        self.assertEqual(self.roster.pb_overtime_hours, 4)

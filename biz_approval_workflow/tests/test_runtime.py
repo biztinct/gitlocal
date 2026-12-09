@@ -15,6 +15,21 @@ from .common import (ApprovalCase, build, fast_step, people_step, role_step,
 @tagged('post_install', '-at_install')
 class TestRuntime(ApprovalCase):
 
+    def test_missing_manager_goes_to_final_approver_without_auto_approval(self):
+        manager = {'key': 'manager', 'kind': 'review', 'title': 'Manager review',
+                   'who': {'mode': 'manager', 'missing_manager': 'next'},
+                   'min_amount': 0, 'condition': None}
+        flow, _ = self.workflow(build([manager, people_step('hr', [self.bob.id])]))
+        self.bind(flow)
+        with patch.object(type(self.Generic), '_approval_manager_uids', return_value=[]):
+            request = self.reload(self.submit(self.ask())['id'])
+        self.assertEqual(request.state, 'pending')
+        self.assertFalse(request.step_ids.filtered(lambda s: s.key == 'manager').included)
+        self.assertEqual(request.step_ids.filtered(lambda s: s.key == 'hr').status, 'active')
+        self.decide(request, self.bob, 'hr')
+        self.env.invalidate_all()
+        self.assertEqual(request.state, 'applied')
+
     # ------------------------------------------------------------------ T13
     def test_t13_steps_seats_tiers_conditions_and_frozen_facts(self):
         self.hold(self.role_reviewer, self.alice)

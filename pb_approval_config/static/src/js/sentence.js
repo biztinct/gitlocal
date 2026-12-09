@@ -78,7 +78,7 @@ export function whoLabel(who, roles, people) {
             ? _t("%s · whole company", name)
             : _t("%s for this part of the business", name);
     }
-    if (w.mode === "manager") { return _t("Their manager"); }
+    if (w.mode === "manager") { return w.missing_manager === "next" ? _t("Their manager, if assigned") : _t("Their manager"); }
     if (w.mode === "skip") { return _t("Their manager's manager"); }
     if (w.mode === "people") {
         const list = (w.user_ids || []).map((id) => names[id] || _t("Somebody"));
@@ -105,7 +105,7 @@ function whoPhrase(who, roles, people) {
             ? _t("the %s", name)
             : _t("the %s for its part of the business", name);
     }
-    if (w.mode === "manager") { return _t("their manager"); }
+    if (w.mode === "manager") { return w.missing_manager === "next" ? _t("their manager, if assigned") : _t("their manager"); }
     if (w.mode === "skip") { return _t("their manager's manager"); }
     if (w.mode === "people") {
         const list = (w.user_ids || [])

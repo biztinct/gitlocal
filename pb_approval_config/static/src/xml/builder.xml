@@ -922,6 +922,15 @@
           </button>
         </div>
 
+        <div t-if="state.who.mode === 'manager'" class="pbam-ex pbam-field">
+          <label>When no manager is assigned</label>
+          <select class="pbam-input" t-on-change="ev => { state.who.missing_manager = ev.target.value; this.refreshPreview(); }">
+            <option value="stop" t-att-selected="state.who.missing_manager !== 'next'">Wait until a manager is assigned</option>
+            <option value="next" t-att-selected="state.who.missing_manager === 'next'">Send to the next approver</option>
+          </select>
+          <p class="pbim-sub">Use this for a manager review followed by an approval that always applies.</p>
+        </div>
+
         <!-- ===================================== a responsibility -->
         <div t-if="state.who.mode === 'role'" class="pbam-ex">
           <div class="pbam-form2">

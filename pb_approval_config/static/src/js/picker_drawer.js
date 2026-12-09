@@ -148,6 +148,7 @@ export class PickerDrawer extends Component {
     async setMode(mode) {
         const who = this.state.who;
         who.mode = mode;
+        if (mode !== "manager") { delete who.missing_manager; }
         if (mode === "role" && !who.role) {
             who.role = (this.props.roles[0] || {}).key || "";
             who.scope = "area";

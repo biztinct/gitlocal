@@ -315,7 +315,22 @@ class BizApprovalEngine(models.AbstractModel):
         return version.definition, version
 
     # -------------------------------------------------------- step inclusion
-    def _step_included(self, d, step, ctx):
+    def _step_included(self, d, step, ctx, record=None):
+        who = step.get('who') or {}
+        if who.get('mode') == 'manager' and who.get('missing_manager') == 'next':
+            # Only a manager review may be skipped. A later unconditional
+            # approval is mandatory, including for historical definitions.
+            steps = d.get('steps') or []
+            index = next((i for i, s in enumerate(steps) if s.get('key') == step.get('key')), len(steps))
+            safe = step.get('kind') == 'review' and any(
+                s.get('kind') in ('approve', 'any', 'joint')
+                and (s.get('who') or {}).get('mode') in ('role', 'people', 'team')
+                and not s.get('condition') and not s.get('min_amount')
+                for s in steps[index + 1:])
+            managers = (record._approval_manager_uids() if record is not None
+                        else ctx.get('manager_uids') or [])
+            if safe and not managers:
+                return False, _('No manager is assigned. The next approver decides.')
         facts = ctx.get('facts') or {}
         reason = ''
         min_amount = step.get('min_amount') or 0
@@ -754,6 +769,8 @@ class BizApprovalEngine(models.AbstractModel):
             }
             issues = []
             for step in D.decision_steps(d):
+                if not self._step_included(d, step, ctx)[0]:
+                    continue
                 if step['kind'] == 'fast':
                     continue
                 people, issue = self._resolve_step_people(
@@ -949,7 +966,7 @@ class BizApprovalEngine(models.AbstractModel):
             kind = step['kind']
             included, reason = (True, '')
             if kind not in ('notify', 'fast'):
-                included, reason = self._step_included(d, step, ctx)
+                included, reason = self._step_included(d, step, ctx, record=record)
             row = Step.create({
                 'request_id': request.id,
                 'company_id': company.id,

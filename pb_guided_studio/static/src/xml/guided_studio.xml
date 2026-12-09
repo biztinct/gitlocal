@@ -103,8 +103,8 @@
   <t t-name="pb_guided_studio.Field"><div t-attf-class="pbgs-fld pbgs-fld--{{type}} {{error ? 'is-bad' : ''}}">
     <label class="pbgs-fld-l" t-att-for="type === 'image' or (type === 'secret' and props.isSet and !state.replacing) ? false : id"><span t-esc="props.label"/><span t-if="props.saved" class="pbgs-sw-saved" role="status"><t t-out="icon('check',13)"/>Saved</span></label>
     <span t-if="props.readonly" class="pbgs-fld-ro"><t t-if="type === 'secret'"><t t-if="props.isSet">Set</t><t t-else="">Not set</t></t><t t-elif="type === 'select'" t-esc="optionLabel"/><t t-else="" t-esc="shown"/></span>
-    <span t-elif="type === 'text' or type === 'number'" class="pbgs-fld-box">
-      <input t-att-id="id" type="text" t-att-value="shown" t-att-placeholder="props.placeholder or false"
+    <span t-elif="type === 'text' or type === 'number' or type === 'date'" class="pbgs-fld-box">
+      <input t-att-id="id" t-att-type="type === 'date' ? 'date' : 'text'" t-att-value="shown" t-att-placeholder="props.placeholder or false"
              t-att-inputmode="type === 'number' ? 'decimal' : false"
              t-att-disabled="props.disabled or props.busy" t-att-aria-invalid="error ? 'true' : false" autocomplete="off"
              t-on-change="commit" t-on-keydown="onKey"/>

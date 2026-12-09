@@ -143,3 +143,15 @@ class TestDefinition(ApprovalCase):
         two = build([role_step('s1', 'approver')])
         two['safeguards'] = dict(reversed(list(two['safeguards'].items())))
         self.assertEqual(D.fingerprint(one), D.fingerprint(two))
+
+    def test_missing_manager_requires_later_unconditional_approval(self):
+        manager = {'key': 'manager', 'title': 'Manager review', 'kind': 'review',
+                   'who': {'mode': 'manager', 'missing_manager': 'next'}}
+        d = build([manager, people_step('final', [self.bob.id])])
+        self.assertFalse(D.validate(d, env=self.env)['errors'])
+        self.assertIn('manager_fallback_needs_approval', self._codes(D.validate(build([manager]), env=self.env)))
+        engine = self.env['biz.approval.engine']
+        self.assertFalse(engine._step_included(d, manager, {'manager_uids': []})[0])
+        self.assertTrue(engine._step_included(d, manager, {'manager_uids': [self.alice.id]})[0])
+        # Invalid historic or forged definitions never bypass the last approval.
+        self.assertTrue(engine._step_included(build([manager]), manager, {})[0])

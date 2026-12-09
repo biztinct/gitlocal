@@ -54,9 +54,9 @@
         <GsField label.translate="Days used to divide the monthly allowance" type="'number'" value="state.data.values.allowance_days" min="1" max="31" disabled="disabled" onCommit="v => this.change(state.data.values, 'allowance_days', v)"/>
         <p>Connect the allowance factor to the chosen allowance in the payroll scheme. Other allowances stay unchanged.</p>
     </details>
-    <details class="pbwr-card" t-on-toggle="ev => { if (ev.target.open) this.people(); }"><summary>Employee groups and dated arrangements</summary>
+    <details class="pbwr-card" t-on-toggle="onPeopleToggle"><summary>Employee groups and dated arrangements</summary>
         <p>Set a group, shorter paid day, early work or probation dates for a person.</p>
-        <div class="pbwr-search"><label class="pbwr-search-label">Find an employee<input t-model="state.search" placeholder="Name or employee code" t-on-keydown="ev => { if(ev.key === 'Enter') this.people(); }"/></label><button class="pbgs-btn" t-on-click="() => this.people()">Search</button><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="newArrangement">Add arrangement</button></div>
+        <div class="pbwr-search"><label class="pbwr-search-label">Find an employee<input t-model="state.search" placeholder="Name or employee code" t-on-keydown="onPeopleKey"/></label><button class="pbgs-btn" t-on-click="() => this.people()">Search</button><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="newArrangement">Add arrangement</button></div>
         <div t-if="state.employeeError" role="alert" class="pbwr-alert" t-esc="state.employeeError"/>
         <div t-if="state.selected" class="pbwr-person"><h3>Employee arrangement</h3>
             <GsField label.translate="Employee" type="'select'" value="state.selected.employee_id" options="personOptions" disabled="disabled || !!state.selected.id" onCommit="v => { state.selected.employee_id = v; }"/>
@@ -80,7 +80,7 @@
         <div t-if="state.review.error" class="pbwr-alert" role="alert" t-esc="state.review.error"/>
         <p><t t-esc="state.review.total"/> published shifts. Closed days and submitted overtime must be reopened before changes.</p>
         <article class="pbwr-person" t-foreach="state.review.rows" t-as="r" t-key="r.id"><h3><t t-esc="r.employee"/> · <t t-esc="r.date"/></h3><p t-esc="r.status"/><p>Normal: <t t-esc="hours(r.normal)"/> h · Overtime to request: <t t-esc="hours(r.overtime)"/> h</p>
-            <GsField label.translate="Shift" type="'select'" value="String(r.template_id)" options="templateOptions" disabled="disabled || state.review.busy" onCommit="v => { r.template_id = v; }"/>
+            <GsField label.translate="Shift" type="'select'" value="''+r.template_id" options="templateOptions" disabled="disabled || state.review.busy" onCommit="v => { r.template_id = v; }"/>
             <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="disabled || state.review.busy" t-on-click="() => this.recalculate(r,true)">Use this shift and calculate</button><button class="pbgs-btn" t-att-disabled="disabled || state.review.busy" t-on-click="() => this.recalculate(r)">Recalculate</button></div>
         </article>
         <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="!state.review.offset || state.review.busy" t-on-click="() => this.reviewPage(-50)">Previous</button><button class="pbgs-btn" t-att-disabled="state.review.offset+50 >= state.review.total || state.review.busy" t-on-click="() => this.reviewPage(50)">Next</button></div>

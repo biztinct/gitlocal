@@ -397,3 +397,30 @@ class TestClockPayroll(TransactionCase):
         self.config.pb_clock_bind('clock.late_days',rule.id)
         values,_=self._transform(self.monday,self.sunday)
         self.assertEqual(values['LATEDAYS'],1)
+
+    def test_dated_allowance_factor_and_paid_holiday_base(self):
+        from ..models.work_rules import defaults
+        self._decide()
+        model = self.env['pb.work.rules']
+        values = defaults()
+        values.update(allowance_late='month', allowance_absence='unchanged', holiday_base_when_worked=True)
+        model.save_settings(self.company.id, model.load_settings()['revision'], {
+            'name': 'Test dated allowance', 'date_from': str(self.monday), 'values': values}, True)
+        # A four-hour holiday shift: keep the base day and separately pay four
+        # actual OT hours at 300%. Do not turn four actual hours into twenty.
+        self._punch(3, (7, 30), (11, 30))
+        self.shifts[3].action_recalculate()
+        req = self.env['hr.overtime.request'].search([('employee_id', '=', self.employee.id), ('date', '=', self.thursday)])
+        req.action_submit()
+        req.action_approve()
+        # Existing attendance must be recalculated after opting into a dated rule.
+        for offset in (0, 1, 5):
+            self.shifts[offset].action_recalculate()
+        facts = self.env['pb.clock.payroll'].facts_many(self.employee, self.monday, self.sunday, live=False)[self.employee.id]
+        self.assertFalse(facts['blockers'], facts['blockers'])
+        f = facts['facts']
+        self.assertEqual(f['clock.attendance_allowance_factor']['value'], 0)
+        self.assertEqual(f['clock.holiday_days']['value'], 1)
+        self.assertEqual(self.shifts[3].pb_worked_hours, 4)
+        self.assertEqual(req.approved_hours, 4)
+        self.assertEqual(req.rate_multiplier, 3)

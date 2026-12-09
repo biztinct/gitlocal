@@ -124,7 +124,7 @@ def who_label(who, role_names=None, user_names=None):
         return '%s%s' % (name, ' for this area' if scope != 'company'
                          else ' · whole company')
     if mode == 'manager':
-        return 'Their manager'
+        return 'Their manager, if assigned' if who.get('missing_manager') == 'next' else 'Their manager'
     if mode == 'skip':
         return "Their manager's manager"
     if mode == 'people':
@@ -261,7 +261,7 @@ def validate(definition, capabilities=None, env=None, role_info=None):
     seen_keys = set()
     deciders = set()
 
-    for step in steps:
+    for step_index, step in enumerate(steps):
         key = step.get('key')
         title = step.get('title') or key
         if not key or not isinstance(key, str):
@@ -284,6 +284,17 @@ def validate(definition, capabilities=None, env=None, role_info=None):
             _err(errors, 'bad_who', 'Step "%s" does not say who decides '
                                     'it.' % title, key)
             continue
+        if who.get('missing_manager') not in (None, False, 'stop', 'next'):
+            _err(errors, 'bad_manager_fallback', 'Choose what happens when no manager is assigned.', key)
+        if who.get('missing_manager') == 'next':
+            later = steps[step_index + 1:]
+            safe = any(s.get('kind') in ('approve', 'any', 'joint')
+                       and (s.get('who') or {}).get('mode') in ('role', 'people', 'team')
+                       and not s.get('condition') and not s.get('min_amount')
+                       for s in later)
+            if mode != 'manager' or kind != 'review' or not safe:
+                _err(errors, 'manager_fallback_needs_approval',
+                     'Skipping a missing manager needs a later approval step that always applies.', key)
         if mode == 'preparer' and kind != 'notify':
             _err(errors, 'preparer_decides',
                  'Step "%s" sends the decision back to the person who asked '

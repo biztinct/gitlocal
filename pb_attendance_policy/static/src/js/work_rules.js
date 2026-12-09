@@ -101,6 +101,8 @@ export class WorkRules extends Component {
         } catch(e) { this.state.error = this.message(e); }
         finally { this.state.busy = false; }
     }
+    onPeopleToggle(ev) { if (ev.target === ev.currentTarget && ev.target.open) this.people(); }
+    onPeopleKey(ev) { if (ev.key === 'Enter') this.people(); }
     async people(reset = true) {
         if (reset) this.state.offset = 0;
         try {

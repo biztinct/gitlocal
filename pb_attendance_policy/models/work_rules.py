@@ -361,7 +361,11 @@ class WorkRoster(models.Model):
             start = midnight+timedelta(hours=template.start_hour)
             duration = (template.end_hour-template.start_hour) % 24
             end = start+timedelta(hours=duration)
-            inside = sorted(p for p in points if start-timedelta(hours=policy.capture_before) <= p <= end+timedelta(hours=policy.capture_after))
+            # Exclude the following day's arrival window. It must not become
+            # today's clock-out when today's final punch is missing.
+            limit = min(end+timedelta(hours=policy.capture_after),
+                        start+timedelta(hours=24-policy.capture_before))
+            inside = sorted(p for p in points if start-timedelta(hours=policy.capture_before) <= p < limit)
             if len(inside) < 2 or abs((inside[0]-start).total_seconds())/60 > rules.values['match_minutes']:
                 continue
             if inside[-1]-start > timedelta(hours=24):
