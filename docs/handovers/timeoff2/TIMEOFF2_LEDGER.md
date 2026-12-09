@@ -298,3 +298,15 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   created with `'company_id': other` lands in `env.company`. Create it `with_company(other)`.
 - **G50 (P6)** A test employee created with `payroll_country` and the company's DEFAULT calendar is moved onto a time-zone
   copy by `pb_hr_payroll_formula`; give a custom calendar and a `tz` equal to the calendar's to keep the fixture where it is.
+
+## Rulings after P6 (2026-12-09 23:45)
+
+- **A28** P6's deviations are accepted: a holiday also counts when it sits on another calendar of the
+  person's own country (the set never gains a day for anyone); each holiday row is read in its own
+  calendar's time zone (the old reader also treated the day BEFORE such a holiday as a holiday); the grid's
+  per-person hook in pb_hr_workforce; the impact read gives hours only.
+- **O12 (owner)** Live impact read 2026-12-09 23:40 (read-only): rize, sudima, payobook_template, p0clone —
+  no affected day; payobook demo — 9 "day before" dates stop being holidays for 4,555 people, no overtime on
+  them. Owner: release P6 TOGETHER with P5 at 1:00 am Sydney on 10 December 2026, one downtime.
+- Open (not built): should approving draft/submitted public-holiday overtime on a day that is no longer that
+  person's holiday be blocked; clock payroll still gives company-calendar holidays to everybody (G45).
