@@ -20476,8 +20476,8 @@
             "vi": "Lực lượng lao động › Nghỉ phép"
           },
           "look": {
-            "en": "The Approval queue on Time Off.",
-            "vi": "Hàng chờ phê duyệt ở tab Nghỉ phép."
+            "en": "The Approval queue on the Overview tab of Time Off.",
+            "vi": "Hàng chờ phê duyệt ở tab Tổng quan của trang Nghỉ phép."
           },
           "means": {
             "en": "Leave waiting for a decision, in date order, each with its leave type and number of days.",
@@ -44859,12 +44859,12 @@
               },
               "lines": [],
               "look": {
-                "en": "Read the request in the Approval queue. Match the employee’s name, type of leave and dates to the request you mean to decide.",
-                "vi": "Bạn đọc đơn trong hàng chờ phê duyệt. Đối chiếu tên nhân viên, loại nghỉ và khoảng ngày để chắc chắn đang xét đúng đơn."
+                "en": "On the Overview tab, read the request in the Approval queue. Match the employee’s name, type of leave and dates to the request you mean to decide.",
+                "vi": "Ở tab Tổng quan, bạn đọc đơn trong hàng chờ phê duyệt. Đối chiếu tên nhân viên, loại nghỉ và khoảng ngày để chắc chắn đang xét đúng đơn."
               },
               "means": {
-                "en": "A request in this queue is waiting for someone to make a decision. Read the dates even if another request from the same person looks familiar.",
-                "vi": "Đơn trong hàng chờ đang đợi người phụ trách quyết định. Bạn vẫn nên đọc ngày dù đã từng gặp đơn tương tự của cùng nhân viên."
+                "en": "A request in this queue is waiting for someone to make a decision. Each card also shows the days left now and after this request.",
+                "vi": "Đơn trong hàng chờ đang đợi người phụ trách quyết định. Mỗi thẻ còn cho biết số ngày còn lại hiện tại và sau đơn này."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -44904,8 +44904,8 @@
                 "vi": "Trên trang Nghỉ phép, bạn tìm Đăng ký thay khi cần nộp đơn nghỉ cho một nhân viên."
               },
               "means": {
-                "en": "Choose the employee first. Then choose the type of leave and enter the dates the employee needs.",
-                "vi": "Bạn chọn nhân viên trước, sau đó chọn loại nghỉ và nhập khoảng ngày nhân viên cần nghỉ."
+                "en": "Choose the employee first. Then choose the type of leave and the dates. The panel beside the form counts the days and shows what is left after.",
+                "vi": "Bạn chọn nhân viên trước, sau đó chọn loại nghỉ và khoảng ngày. Khung bên cạnh đếm số ngày và cho biết số ngày còn lại sau đó."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -45395,5 +45395,5 @@
       }
     }
   ],
-  "version": "f936b0350315"
+  "version": "3b9e8a597bfa"
 }

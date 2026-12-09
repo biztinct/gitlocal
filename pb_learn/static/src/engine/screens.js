@@ -2635,6 +2635,16 @@ export const SCREENS = {
                         <h3>${ic("calendar")}${esc(tx(B("Time Off", "Nghỉ phép")))}</h3><span class="lrn-push"></span>
                         <button class="lrn-btn sm ghost">${ic("user-plus")}${esc(tx(B("Apply for", "Đăng ký thay")))}</button>
                     </div>
+                    <!-- TIMEOFF2 P5: Time Off opens in six tabs; the queue is
+                         on Overview. -->
+                    <div class="lrn-strip">
+                        <span class="lrn-chip b">${esc(tx(B("Overview", "Tổng quan")))}</span>
+                        <span class="lrn-chip">${esc(tx(B("Balances", "Số dư")))}</span>
+                        <span class="lrn-chip">${esc(tx(B("Leave calendar", "Lịch nghỉ phép")))}</span>
+                        <span class="lrn-chip">${esc(tx(B("Holiday calendar", "Lịch ngày lễ")))}</span>
+                        <span class="lrn-chip">${esc(tx(B("Leave records", "Sổ nghỉ phép")))}</span>
+                        <span class="lrn-chip">${esc(tx(B("Reports", "Báo cáo")))}</span>
+                    </div>
                     <span class="lrn-sub2">${esc(tx(B("Approval queue", "Hàng chờ phê duyệt")))}</span>
                     <!-- FILTER wave 7 (2026-10-31): the queue sits on the
                          shared filter panel. View tabs (Waiting for approval

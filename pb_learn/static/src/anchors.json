@@ -1776,6 +1776,18 @@
       "desc": "Time Off › Holiday calendar tab button: one country's year of holidays, or every country compared.",
       "reserved": true
     },
+    "wf-leave-records": {
+      "screen": "wftimeoff",
+      "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
+      "desc": "Time Off › Leave records tab button: a year summary per person or every entry, and Change a balance.",
+      "reserved": true
+    },
+    "wf-leave-reports": {
+      "screen": "wftimeoff",
+      "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
+      "desc": "Time Off › Reports tab button: taken, left, days that will expire, no break lately and the value of leave not yet taken.",
+      "reserved": true
+    },
     "wf-leave-filters": {
       "screen": "wftimeoff",
       "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",

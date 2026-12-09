@@ -7211,15 +7211,16 @@ const LESSONS = {
       },
       {
         screen: "wftime", anchor: "wf-leave-queue",
-        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml:58 (Approval queue) + pb_timeoff.xml:95 (Approve) */
+        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml (Overview tab: Approval queue, the card's "N left now · M after this", Approve)
+           TIMEOFF2 P5: Time Off now opens in six tabs; the queue is on Overview. */
         kicker: B("Time Off",
                   "Nghỉ phép"),
         title: B("Check what the employee is asking for",
                   "Kiểm tra nội dung đơn nghỉ"),
-        look: B("Read the request in the Approval queue. Match the employee’s name, type of leave and dates to the request you mean to decide.",
-                  "Bạn đọc đơn trong hàng chờ phê duyệt. Đối chiếu tên nhân viên, loại nghỉ và khoảng ngày để chắc chắn đang xét đúng đơn."),
-        means: B("A request in this queue is waiting for someone to make a decision. Read the dates even if another request from the same person looks familiar.",
-                  "Đơn trong hàng chờ đang đợi người phụ trách quyết định. Bạn vẫn nên đọc ngày dù đã từng gặp đơn tương tự của cùng nhân viên."),
+        look: B("On the Overview tab, read the request in the Approval queue. Match the employee’s name, type of leave and dates to the request you mean to decide.",
+                  "Ở tab Tổng quan, bạn đọc đơn trong hàng chờ phê duyệt. Đối chiếu tên nhân viên, loại nghỉ và khoảng ngày để chắc chắn đang xét đúng đơn."),
+        means: B("A request in this queue is waiting for someone to make a decision. Each card also shows the days left now and after this request.",
+                  "Đơn trong hàng chờ đang đợi người phụ trách quyết định. Mỗi thẻ còn cho biết số ngày còn lại hiện tại và sau đơn này."),
         affects: B("Your decision applies to this request. Check its status afterwards if another person also needs to review it.",
                   "Quyết định của bạn áp dụng cho đơn đang mở. Hãy xem lại trạng thái sau đó nếu còn người khác cần duyệt."),
         press: B("Use Approve or Refuse only after checking the request and the action you intend to take.",
@@ -7229,15 +7230,15 @@ const LESSONS = {
       },
       {
         screen: "wftime", anchor: "wf-timeoff",
-        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml:34 (Apply for) + pb_timeoff.xml:235 (File leave) */
+        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml (Apply for, the request panel, File leave) */
         kicker: B("Apply for",
                   "Đăng ký thay"),
         title: B("File leave for the right person",
                   "Nộp đơn nghỉ đúng nhân viên"),
         look: B("On Time Off, find Apply for. Use it when you need to file leave on behalf of an employee.",
                   "Trên trang Nghỉ phép, bạn tìm Đăng ký thay khi cần nộp đơn nghỉ cho một nhân viên."),
-        means: B("Choose the employee first. Then choose the type of leave and enter the dates the employee needs.",
-                  "Bạn chọn nhân viên trước, sau đó chọn loại nghỉ và nhập khoảng ngày nhân viên cần nghỉ."),
+        means: B("Choose the employee first. Then choose the type of leave and the dates. The panel beside the form counts the days and shows what is left after.",
+                  "Bạn chọn nhân viên trước, sau đó chọn loại nghỉ và khoảng ngày. Khung bên cạnh đếm số ngày và cho biết số ngày còn lại sau đó."),
         affects: B("File leave creates the employee’s request with the details you entered. Check the result before filing another request for the same dates.",
                   "Nút Gửi đơn nghỉ tạo yêu cầu cho nhân viên theo thông tin bạn nhập. Bạn kiểm tra kết quả trước khi lập thêm đơn cho cùng khoảng ngày."),
         press: B("Read the name and dates once more before choosing File leave.",
@@ -16755,8 +16756,8 @@ const SCENARIOS = [
         say: {
           kicker: B("Workforce › Time Off", "Lực lượng lao động › Nghỉ phép"),
           title: B("The approval queue", "Hàng chờ phê duyệt"),
-          look: B("The Approval queue on Time Off.",
-                  "Hàng chờ phê duyệt ở tab Nghỉ phép."),
+          look: B("The Approval queue on the Overview tab of Time Off.",
+                  "Hàng chờ phê duyệt ở tab Tổng quan của trang Nghỉ phép."),
           means: B("Leave waiting for a decision, in date order, each with its leave type and number of days.",
                    "Đơn nghỉ chờ quyết định, theo thứ tự ngày, mỗi đơn kèm loại nghỉ phép và số ngày."),
           affects: B("Once approved, the days count as leave when the pay run reads that month.",

@@ -42,7 +42,10 @@
     # Insights and Settings › HR orientation lines; HR and owner paths.
     # 19.0.20.13.38 — TIMEOFF2 P1: anchor wf-leave-balances (Time Off › Balances tab), reserved.
     # 19.0.20.13.39 — TIMEOFF2 P3: anchor wf-leave-calendar (Time Off › Leave calendar tab), reserved.
-    'version': '19.0.20.13.40',
+    # 19.0.20.13.41 — TIMEOFF2 P5: anchors wf-leave-records / wf-leave-reports
+    # (reserved); L21 and sc_wftime say the queue is on Overview and what the
+    # request panel shows; the practice copy draws Time Off's six tabs.
+    'version': '19.0.20.13.41',
     'category': 'Human Resources/Payroll',
     'summary': 'Guided Journey, always-on Coach and bilingual lesson spine for the Pay Run desk',
     'author': 'Biztinct',
