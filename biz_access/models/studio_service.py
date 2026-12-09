@@ -205,7 +205,7 @@ class AccessStudio(models.AbstractModel):
             employee = self.env['hr.employee'].sudo().search_count([
                 ('active', '=', True), ('company_id', '=', self.env.company.id), ('user_id', '=', user.id)])
             if employee:
-                person['portal_supervisor'] = self.env.company in user.approval_supervisor_company_ids
+                person['portal_supervisor'] = self.env.company in user._portal_supervisor_companies()
         return person
 
     @api.model
@@ -222,9 +222,15 @@ class AccessStudio(models.AbstractModel):
                 or not self.env['hr.employee'].sudo().search_count([
                     ('user_id', '=', user.id), ('active', '=', True), ('company_id', '=', company.id)])):
             raise UserError(_('Choose an active employee with a portal login in this company.'))
-        if (company in user.approval_supervisor_company_ids) != enabled:
-            command = fields.Command.link(company.id) if enabled else fields.Command.unlink(company.id)
-            user.write({'approval_supervisor_company_ids': [command]})
+        if (company in user._portal_supervisor_companies()) != enabled:
+            link = fields.Command.link(company.id)
+            unlink = fields.Command.unlink(company.id)
+            manager = self.env['hr.employee'].sudo().search_count(
+                [('user_id', '=', user.id)] + user._portal_supervisor_employee_domain(company), limit=1)
+            user.write({
+                'approval_supervisor_company_ids': [link if enabled and not manager else unlink],
+                'approval_supervisor_blocked_company_ids': [unlink if enabled else link],
+            })
             self._studio_event(workspace, _('Supervisor role granted') if enabled else _('Supervisor role removed'),
                                reason, user=user)
         return {'message': _('Supervisor role saved.')}

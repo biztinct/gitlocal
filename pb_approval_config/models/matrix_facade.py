@@ -1081,7 +1081,10 @@ class PbApprovalMatrix(models.AbstractModel):
         self._require_config()
         company = self._company(company_id)
         domain = [('active', '=', True), ('company_ids', 'in', company.id),
-                  '|', ('share', '=', False), ('approval_supervisor_company_ids', 'in', company.id)]
+                  '|', ('share', '=', False),
+                  '&', ('approval_supervisor_blocked_company_ids', 'not in', [company.id]),
+                  '|', ('approval_supervisor_company_ids', 'in', company.id),
+                  ('employee_ids', 'any', self.env['res.users']._portal_supervisor_employee_domain(company))]
         term = (term or '').strip()
         if term:
             domain += ['|', ('name', 'ilike', term), ('login', 'ilike', term)]
