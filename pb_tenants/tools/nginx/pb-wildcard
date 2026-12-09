@@ -58,6 +58,9 @@ server {
 
   location ^~ /web/database/ { return 404; }
 
+  # Branded "We're upgrading" page while the application is down (release/crash).
+  include /etc/nginx/snippets/pb-maintenance.conf;
+
   location /websocket {
     proxy_pass http://127.0.0.1:8069;
     proxy_http_version 1.1;
@@ -71,6 +74,7 @@ server {
 
   location / {
     error_page 404 /_pb_no_workspace;
+    error_page 502 503 504 /_pb_maintenance;
     if ($pb_workspace = 0) { return 404; }
     proxy_pass http://127.0.0.1:8069;
     proxy_redirect off;
@@ -81,6 +85,7 @@ server {
   # the `return 404` on the line below it.
   location ~ /[a-zA-Z0-9_-]*/static/ {
     error_page 404 /_pb_no_workspace;
+    error_page 502 503 504 /_pb_maintenance;
     if ($pb_workspace = 0) { return 404; }
     proxy_cache_valid 200 302 60m;
     proxy_buffering on;

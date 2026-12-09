@@ -115,6 +115,9 @@ server {
 
     location ^~ /web/database/ { return 404; }
 
+    # Branded "We're upgrading" page while the application is down (release/crash).
+    include /etc/nginx/snippets/pb-maintenance.conf;
+
     location /websocket {
         proxy_pass http://127.0.0.1:8069;
         proxy_http_version 1.1;

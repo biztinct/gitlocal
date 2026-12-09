@@ -96,6 +96,9 @@ common_body() {  # the proxy part shared by the HTTP-only and TLS blocks
     # KEEP IN STEP WITH pb-wildcard: the database manager is never served.
     location ^~ /web/database/ { return 404; }
 
+    # Branded "We're upgrading" page while the application is down (release/crash).
+    include /etc/nginx/snippets/pb-maintenance.conf;
+
     include ${EXTRAS}/${host}.d/*.conf;
 
     location /websocket {
