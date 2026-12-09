@@ -179,3 +179,20 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   from 2026; no risky data sync is needed. The former P3a/P3b become: P3 Leave calendar tab · P4 holidays by
   country + Holiday calendar tab + on-screen catch-up review · P5 Leave records, balance changes, Reports,
   close-out. Pay/attendance holiday readers are NOT changed in this programme (owner decides from P4's table).
+
+## Rulings after P3 (2026-12-09)
+
+- **A19** P3's deviations are accepted: a request is drawn only on the days that count for that person
+  (weekend / holiday inside a request = grey / "H"); TIME OFF's Month sends 3 names + a count per day and
+  `get_calendar_day` serves "+N more"; By person has "Everyone · Off this month"; the month switch lives in
+  the calendar tab. P4 changes the key line to "H = holiday in that person's country" once holidays go by
+  country (and only then).
+- **A20** "Too many people off" is judged PER DEPARTMENT, not over everyone shown: a day is marked when, in
+  any department in scope with at least 4 people, the people off that day are >= max(2, 25% of that
+  department's active people). The tooltip names the department(s) and the numbers ("Finance: 3 of 9 off").
+  "People off" stays the count over the whole filtered set. People with no department are never marked.
+  Built in P5 (carried item), with a fixture that lights it up and a browser check.
+- **A21** The Calendar door's read-only request dialog must not show Save / Discard: P5 carried item,
+  smallest possible change in pb_hiring, its calendar tests re-run.
+- **A22** Kinds sharing one colour is set-up data, not code: no change. Every coloured mark already carries
+  the kind's name in text (title / aria-label / key), which stays mandatory.

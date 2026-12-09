@@ -102,6 +102,17 @@ if there is no flag, count all allocation kinds and say so):
 Fill `pb_timeoff/i18n/id_ID.po` for every string on the TIME OFF page, the Holidays screen and the request
 drawer that has Vietnamese but no Indonesian (F48 rules; append as text). Report the count before/after.
 
+## 5b. Carried from P3 (rulings A20, A21; do these first)
+
+- A20: the "too many people off" mark on Leave calendar › By person is judged per department (see the
+  ledger for the exact rule and tooltip). One grouped read for the month; no per-person queries (R14).
+  Test with a fixture that lights it up and one that does not (department of 3 never marks); browser check
+  of the amber mark and its tooltip — P3 never saw it on screen.
+- A21: Calendar › Leave calendar → press a name → the read-only request dialog shows no Save / Discard.
+  Smallest change in pb_hiring; bump its version; re-run its calendar tests; browser check as a plain employee.
+- Browser items P3 could not see: the "waiting for <name>, not for you" message as it appears on screen
+  after pressing Approve; By person in Vietnamese (dismiss the onboarding overlay first).
+
 ## 6. Part F — lessons, checks, close-out
 
 - vi_VN + id_ID for every new string. Learn (R6): anchors `wf-leave-records`, `wf-leave-reports` (reserved);
