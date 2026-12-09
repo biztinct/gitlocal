@@ -2915,21 +2915,25 @@ msgid "Your access has changed. Refresh to load your updated screens."
 msgstr "Quyền truy cập của bạn đã thay đổi. Làm mới để tải các màn hình được cập nhật."
 
 #. module: biz_access
+#. odoo-python
 #: code:addons/biz_access/models/role_assignments.py:0
 msgid "Configuration before the first recorded change"
 msgstr "Cấu hình trước thay đổi được ghi nhận đầu tiên"
 
 #. module: biz_access
+#. odoo-python
 #: code:addons/biz_access/models/role_assignments.py:0
 msgid "Assigned from explicit role membership"
 msgstr "Được gán từ tư cách thành viên vai trò rõ ràng"
 
 #. module: biz_access
+#. odoo-javascript
 #: code:addons/biz_access/static/src/xml/access_board.xml:0
 msgid "Required"
 msgstr "Bắt buộc"
 
 #. module: biz_access
+#. odoo-javascript
 #: code:addons/biz_access/static/src/xml/access_board.xml:0
 msgid "Required. Explain why this role is changing."
 msgstr "Bắt buộc. Giải thích lý do thay đổi vai trò này."

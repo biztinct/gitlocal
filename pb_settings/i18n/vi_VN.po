@@ -5344,16 +5344,19 @@ msgid "About"
 msgstr "Giới thiệu"
 
 #. module: pb_settings
+#. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
 msgid "Expense claims are not installed here."
 msgstr "Yêu cầu hoàn chi chưa được cài đặt ở đây."
 
 #. module: pb_settings
+#. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
 msgid "This field does not belong to how claims are paid."
 msgstr "Trường này không thuộc cách thanh toán yêu cầu hoàn chi."
 
 #. module: pb_settings
+#. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
 msgid "Choose how approved claims are paid."
 msgstr "Chọn cách thanh toán các yêu cầu đã duyệt."
