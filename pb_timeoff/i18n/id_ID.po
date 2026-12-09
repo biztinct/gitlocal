@@ -5312,3 +5312,71 @@ msgstr "%s dikurangi oleh HR"
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "Taken away by HR"
 msgstr "Dikurangi oleh HR"
+
+# TIMEOFF2 P5: the Holidays screen (ruling A25)
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Mon"
+msgstr "Sen"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Tue"
+msgstr "Sel"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Wed"
+msgstr "Rab"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Thu"
+msgstr "Kam"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Fri"
+msgstr "Jum"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Sat"
+msgstr "Sab"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Sun"
+msgstr "Min"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Published"
+msgstr "Diterbitkan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "In review"
+msgstr "Sedang ditinjau"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "HR reviewed"
+msgstr "Sudah ditinjau HR"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "HR review needed"
+msgstr "Perlu ditinjau HR"

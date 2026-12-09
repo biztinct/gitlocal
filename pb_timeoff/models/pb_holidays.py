@@ -33,6 +33,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import format_date
 
 _logger = logging.getLogger(__name__)
 
@@ -351,15 +352,17 @@ class PbHolidays(models.AbstractModel):
                 'date': day_from.isoformat(),
                 'date_to': day_to.isoformat(),
                 'name': row.name or _('Public holiday'),
-                'weekday': day_from.strftime('%a'),
-                'month': day_from.strftime('%b'),
+                # TIMEOFF2 P5 (ruling A25): in the reader's language
+                # (English is unchanged: "Mon", "Jan")
+                'weekday': format_date(self.env, day_from, date_format='EEE'),
+                'month': format_date(self.env, day_from, date_format='MMM'),
                 # "1 Jan 2027", never "2027-01-01". `format_date` with no
                 # pattern answers the LOCALE's format, and for an en_US
                 # reader that is 01/01/2027 — the first of January to half
                 # the world and the 1st of January to the other half (R108).
                 # Built by hand so it is the same on every screen.
                 'label': '%s %s %s' % (day_from.day,
-                                       day_from.strftime('%b'),
+                                       format_date(self.env, day_from, date_format='MMM'),
                                        day_from.year),
                 'day': day_from.day,
                 'days': days,

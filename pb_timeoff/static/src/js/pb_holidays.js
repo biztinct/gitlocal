@@ -182,7 +182,12 @@ export class PbHolidays extends Component {
         return counted(col.count, _t("day off"), _t("days off"));
     }
 
-    get monthLabel() { return new Date(this.state.year, this.state.month, 1).toLocaleDateString(undefined, {month:"long", year:"numeric"}); }
+    // TIMEOFF2 P5 (ruling A25): the month and the weekdays in the reader's
+    // language (the web client sets luxon's locale to it)
+    get monthLabel() { return luxon.DateTime.local(this.state.year, this.state.month + 1, 1).toFormat("LLLL yyyy"); }
+    get weekdays() { return [_t("Mon"), _t("Tue"), _t("Wed"), _t("Thu"), _t("Fri"), _t("Sat"), _t("Sun")]; }
+    batchBadge(batch) { return batch.state === "published" ? _t("Published") : _t("In review"); }
+    policyBadge(policy) { return policy.reviewed ? _t("HR reviewed") : _t("HR review needed"); }
     get calendarDays() {
         const first = new Date(this.state.year, this.state.month, 1);
         const offset = (first.getDay() + 6) % 7;

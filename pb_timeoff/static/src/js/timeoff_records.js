@@ -481,7 +481,7 @@ export class PbtoReports extends Component {
     missingLine(r) {
         return Number(r.missing) === 1
             ? _t("%s: 1 person without a contract is not included.", r.name)
-            : _t("%(country)s: %(n)s people without a contract are not included.", { country: r.name, n: r.missing });
+            : _t("%(country)s: %(n)s people without a contract are not included.", { country: r.name, n: fmtN(r.missing) });
     }
     // ---- at risk
     get risk() { return this.d.at_risk || { rows: [], warn: [] }; }
