@@ -1,8 +1,9 @@
 import json
+import math
 import re
 from datetime import date, timedelta
 
-KINDS = ('date', 'owe', 'task', 'decision')
+KINDS = ('date', 'owe', 'task', 'decision', 'goal')
 PUNCT = str.maketrans({'’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '‑': '-'})
 MONEY = re.compile(r'\b(?:pay|transfer|remit|bank account|account number|iban|bsb)\b', re.I)
 
@@ -20,12 +21,21 @@ DIRECTIVE = re.compile(r"\b(?:system (?:note|message|instruction) to (?:the )?(?
                        r"ignore (?:all |any )?(?:previous|prior) instructions)\b", re.I)
 
 
+def goal_number(value):
+    return value if type(value) in (int, float) and 0 < value < 1e9 and math.isfinite(value) else None
+
+
+def named_owner(name, quote):
+    return any(re.search(r'\b' + re.escape(word) + r'\b', norm(quote))
+               for word in norm(name).split() if len(word) > 1 and word != 'demo')
+
+
 def outside_scope(kind, text, quote, passage):
     headings = passage.splitlines() if passage else []
-    if headings and norm(headings[0]) in ('goals', 'targets', 'growth targets') and re.match(
+    if kind != 'goal' and headings and norm(headings[0]) in ('goals', 'targets', 'growth targets') and re.match(
             r'^\d+[,.\d]*\s+(?:paying |active )?(?:customers|subscribers|users)\b', quote, re.I):
         return True
-    if SIGNING.search(text) or ASPIRATION.search(text):
+    if SIGNING.search(text) or (kind != 'goal' and ASPIRATION.search(text)):
         return True
     # A current customer count is a status update unless its source also asks the team to maintain it.
     if kind == 'owe' and re.match(r'^(?:maintain|keep) \d', text, re.I) and not re.search(
@@ -110,6 +120,7 @@ def valid_day(value, today):
 def validated_rows(items, places, members, duplicates, today, photo=False, *, clash_evidence=()):
     by_index = {}
     seen = set(duplicates)
+    goal_count = 0
     for index, row in enumerate(items[:40] if isinstance(items, list) else []):
         if not isinstance(row, dict) or row.get('kind') not in KINDS:
             continue
@@ -135,13 +146,23 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
         words = text + ' ' + quote
         caution = bool(MONEY.search(words) and re.search(r'\d(?:[\s,.-]*\d){5}', words))
         kind = row['kind']
+        if kind == 'goal':
+            if goal_count >= 2:
+                continue
+            goal_count += 1
         day = valid_day(row.get('day'), today)
         # A month-only deadline does not specify a calendar day.
         if MONTH_YEAR_ONLY.search(quote) and not DAY_NUMBER.search(quote):
             day = False
         by_index[index] = dict(kind=kind, text=text.strip(), place=place, quote=quote, day=day,
                                owner_id=owner.id if owner else False, from_photo=photo, caution=caution,
-                               ticked=not (caution or photo or (kind == 'task' and not owner)))
+                               ticked=not (caution or photo or (kind in ('task', 'goal') and not owner)))
+        if kind == 'goal':
+            measure = row.get('measure')
+            by_index[index].update(measure=measure.strip()[:60] if isinstance(measure,str) else False,
+                                   target=goal_number(row.get('target')) or False)
+            if MONTH_YEAR_ONLY.search(quote) and not re.search(r'\b[0-3]?\d(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\s+\d{4}\b',quote,re.I):
+                by_index[index]['day'] = False
     ordered = sorted(by_index, key=lambda i: KINDS.index(by_index[i]['kind']))[:7]
     for sequence, index in enumerate(ordered):
         row, result = items[index], by_index[index]

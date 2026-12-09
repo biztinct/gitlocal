@@ -1,7 +1,7 @@
 from odoo import fields, models
 
-KINDS = ('task', 'date', 'decision', 'done', 'idea', 'vision', 'strategy', 'conflict')
-AI_KINDS = ('read', 'voice', 'language', 'ask', 'minutes', 'translate', 'doc')
+KINDS = ('task', 'date', 'decision', 'done', 'idea', 'vision', 'strategy', 'conflict', 'goal')
+AI_KINDS = ('read', 'voice', 'language', 'ask', 'minutes', 'translate', 'doc', 'plan')
 
 
 class Capture(models.Model):
@@ -14,6 +14,8 @@ class Capture(models.Model):
     kind = fields.Selection([(k, k.title()) for k in KINDS], required=True)
     text = fields.Char(required=True)
     owner_id = fields.Many2one('pb.huddle.member')
+    measure = fields.Char(size=60)
+    target = fields.Float()
     day = fields.Date()
     time = fields.Char()
     day_unclear = fields.Boolean()
