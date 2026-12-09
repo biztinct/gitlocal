@@ -105,3 +105,19 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   change. Compare before/after counts; `PoFileReader` (what the server uses) parses both files.
 - **G13 (P1)** The claude-in-chrome window may ignore `resize_window` (viewport stayed 614 px). Use the separate
   chrome-devtools browser (`resize_page` / `emulate`) for exact desktop and phone widths.
+
+## Later rulings (2026-12-09, after P1)
+
+- **O5 (owner)** The combined release goes to ALL FIVE databases together (replaces "rize only" in O2).
+- **O6 (owner)** Taking days away from a balance = an HR-entered "Balance correction" entry with a reason,
+  shown in the person's leave record. No earlier grant is rewritten (see G4; P4 designs the mechanism).
+- **O7 (owner)** On the employee's own request form, teammates who are away are shown by NAME and DATES,
+  never the kind of leave or the reason.
+- **A10** People with no Country of Work keep falling back to their company's country (same rule that
+  decides which kinds of leave they may take — one rule everywhere). P4 adds one quiet line on the shared
+  filter line: "N people have no Country of Work set; their company's country is used", which filters to them.
+- **A11** P1's deviations are accepted: `get_overview` narrowing the heatmap, the queue counts following the
+  shared line, an all-country kind becoming a column only when someone in the chosen country uses it, the
+  faster internals of the balance method (output proven unchanged).
+- **A12** Lists that cut at a cap get a stable tie-breaker (`…, id`) so the same people show every time.
+- **A13** Indonesian for the OLDER strings of this page is swept in P4.
