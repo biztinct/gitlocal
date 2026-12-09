@@ -1842,3 +1842,8 @@ msgstr "không tính"
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "unpaid"
 msgstr "không lương"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Taken away by HR"
+msgstr "Nhân sự đã bớt"
