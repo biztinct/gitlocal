@@ -55,6 +55,10 @@ All new or changed user-facing screens, forms and drawers must follow the existi
 
 Every configuration screen follows [the guided studio standard](docs/design/GUIDED_STUDIO_STANDARD.md).
 
+### Administrator self-service
+
+Every customer-specific setting or operational correction must be repeatable by an authorised administrator from the Payobook UI. Provide a front-end control if one is missing. Check the full task in Chrome on the isolated clone using the customer administrator's permissions, including the saved result. Report the screen, button names and any permissions needed so the administrator can repeat it. A database edit, shell command or test fixture alone does not verify the administrator workflow.
+
 ### Plain language and fewer screen changes (owner instruction, 2026-12-09)
 
 - Write all customer-facing labels, questions, help, errors and examples in very easy English. Assume the reader is new to payroll software. Use familiar words and short sentences; explain unavoidable technical terms with a simple example.
