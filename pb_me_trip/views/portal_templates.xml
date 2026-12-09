@@ -149,7 +149,7 @@
           </dd>
           <p class="pbtr-m-note">
             <span t-if="live or card['channel'] == 'payroll'" data-pbtr-channel="payroll" t-att-hidden="None if card['channel'] == 'payroll' else 'hidden'">Paid with your salary</span>
-            <span t-if="live or card['channel'] == 'expense'" data-pbtr-channel="expense" t-att-hidden="None if card['channel'] == 'expense' else 'hidden'">Claimed as an expense after the trip</span>
+            <span t-if="live or card['channel'] == 'expense'" data-pbtr-channel="expense" t-att-hidden="None if card['channel'] == 'expense' else 'hidden'">Paid separately through expenses</span>
             <span t-if="live or card['channel'] == 'none'" data-pbtr-channel="none" t-att-hidden="None if card['channel'] == 'none' else 'hidden'">No daily allowance is set for this place</span>
           </p>
         </div>
@@ -327,6 +327,8 @@
               t-att-data-pbtr-facts="facts" t-att-data-pbtr-currency="company_currency_id"
               t-att-data-pbtr-next="next_row">
           <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+          <input type="hidden" name="display_currency_id" t-att-value="card['currency'].id"/>
+          <p t-if="values.get('old_currency')" class="pbtr-hint">The saved costs are in <b t-out="values['old_currency']"/>. Enter them again in <b t-out="card['currency'].name"/> before saving.</p>
           <!-- the form's default button: Enter in a field (no script) only
                redraws the card, it never sends -->
           <button type="submit" name="action" value="refresh" class="pbtr-default" tabindex="-1" aria-hidden="true">Update the card</button>
@@ -398,7 +400,7 @@
 
               <fieldset class="pbtr-sec">
                 <legend class="pbtr-sec-h"><span class="pbtr-sec-n">4</span>What will it cost? <span class="pbtr-opt">optional</span></legend>
-                <p class="pbtr-hint">Rough numbers are fine. Your daily allowance is added for you.</p>
+                <p class="pbtr-hint">Enter costs in <b data-pbtr-out="currency" t-out="card['currency'].name"/>. Your daily allowance is added for you.</p>
                 <ol class="pbtr-rows" data-pbtr-rows-in="">
                   <t t-foreach="rows" t-as="row">
                     <t t-call="pb_me_trip.pbtr_row"><t t-set="n" t-value="row['n']"/><t t-set="tpl" t-value="False"/></t>

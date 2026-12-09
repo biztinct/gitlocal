@@ -43,6 +43,7 @@ is tagged ``pb_entry_source='portal'``.
 
 import base64
 import logging
+import math
 import re
 from datetime import datetime, time, timedelta
 
@@ -1109,14 +1110,28 @@ class PbEssWorkforce(models.AbstractModel):
 
     # =============================================================== overtime
     @api.model
-    def get_my_overtime(self):
-        """Own overtime requests, READ ONLY.
+    def _submit_my_overtime(self, day, hours, kind, reason):
+        emp = self._require_own_employee()
+        try:
+            day = fields.Date.to_date(day)
+            hours = float(hours)
+        except (TypeError, ValueError):
+            raise UserError(_("Enter a date and the number of hours."))
+        if not day or not math.isfinite(hours) or not 0 < hours <= 24:
+            raise UserError(_("Enter a date and more than zero hours, up to 24."))
+        if kind not in ('weekday', 'weekend', 'holiday', 'night'):
+            raise UserError(_("Choose the type of overtime."))
+        if not reason or not reason.strip():
+            raise UserError(_("Tell us why you need overtime."))
+        record = self.env['hr.overtime.request'].sudo().with_company(emp.company_id).create({
+            'employee_id': emp.id, 'company_id': emp.company_id.id, 'date': day,
+            'planned_hours': hours, 'overtime_type': kind, 'reason': reason.strip(),
+        })
+        record.action_submit()
 
-        Overtime is grid-entered and manager-approved by design (W50); an
-        employee filing their own OT would be a new write path into a money
-        input, which this phase's non-goals forbid outright. This page exists so
-        the employee can see what was recorded and what it was worth.
-        """
+    @api.model
+    def get_my_overtime(self):
+        """Return the current employee's overtime history."""
         emp = self._require_own_employee()
         reqs = self.env['hr.overtime.request'].sudo().search(
             [('employee_id', '=', emp.id)], order='date desc, id desc',

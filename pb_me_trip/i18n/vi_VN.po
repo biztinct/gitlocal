@@ -1052,3 +1052,8 @@ msgstr "đang chờ bạn"
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
 msgid "with someone"
 msgstr "đang ở người khác"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Paid separately through expenses"
+msgstr "Được thanh toán riêng qua chi phí công tác"

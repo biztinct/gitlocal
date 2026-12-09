@@ -1076,3 +1076,20 @@ msgstr "giờ"
 #: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
 msgid "hours"
 msgstr "giờ"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.activity_assignment_link
+msgid "Open in Payobook"
+msgstr "Mở trong Payobook"
+
+#. module: pb_me_team
+#. odoo-python
+#: code:addons/pb_me_team/models/approval_notification.py:0
+msgid "Your approval is needed: %s"
+msgstr "Bạn cần duyệt: %s"
+
+#. module: pb_me_team
+#. odoo-python
+#: code:addons/pb_me_team/models/approval_notification.py:0
+msgid "Open this request in Payobook"
+msgstr "Mở yêu cầu này trong Payobook"

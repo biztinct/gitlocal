@@ -32,7 +32,7 @@ draft, a field whitelist, the company and currency set here, never `state` /
 `manager_id` / `name` from the request. Sending is the trip's own
 `action_submit`, so the approval route (`trip`) decides. No portal ACL row.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

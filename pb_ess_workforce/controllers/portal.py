@@ -48,6 +48,7 @@ class PbEssWorkforcePortal(CustomerPortal):
             'nothing': _("Nothing left to confirm on that week."),
             'fix_sent': _("Your fix request was sent to your manager."),
             'fix_draft': _("Saved. Your manager will add the times and review it."),
+            'overtime_sent': _("Overtime request sent for approval."),
             'leave_sent': _("Leave request sent for approval."),
             # WDGAP QF3
             'leave_withdrawn': _("Request withdrawn. It stays in your list as cancelled."),
@@ -234,6 +235,16 @@ class PbEssWorkforcePortal(CustomerPortal):
             'ot': data,
             'flash': self._flash(kw),
         })
+
+    @http.route('/my/work/overtime/send', type='http', auth='user', website=True,
+                methods=['POST'])
+    def portal_send_overtime(self, day=None, hours=None, kind=None, reason=None, **kw):
+        try:
+            with request.env.cr.savepoint():
+                self._ess()._submit_my_overtime(day, hours, kind, reason)
+        except _ERRORS as exc:
+            return self._error_page('work_overtime', exc, '/my/work/overtime')
+        return request.redirect('/my/work/overtime?done=overtime_sent')
 
     # ===================================================== Clock in / out
     # TIERS T3b (handover §1). The page works without a single script: the

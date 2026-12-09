@@ -31,6 +31,7 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
 )
 
 _logger = logging.getLogger(__name__)
+_PORTAL_ROUTE_APPLIED = object()
 
 LEAVE_PROCESS_KEY = 'leave'
 
@@ -400,6 +401,15 @@ class HrLeaveApproval(models.Model):
             raise UserError(_("This has already been sent in."))
         return True
 
+    def _check_double_validation_rules(self, employees, state):
+        # The final portal supervisor has already passed both workflow steps.
+        # This private marker is scoped to the exact leave being applied.
+        marker = self.env.context.get('_pb_completed_leave_route')
+        if (len(self) == 1 and marker == (_PORTAL_ROUTE_APPLIED, self.id)
+                and state in ('validate1', 'validate')):
+            return
+        return super()._check_double_validation_rules(employees, state)
+
     def _approval_apply(self, request):
         """The last approver approves the leave, as themselves."""
         self.ensure_one()
@@ -413,11 +423,27 @@ class HrLeaveApproval(models.Model):
         # sentence the person reads when it says no, because "You cannot
         # approve this leave" on a screen they never opened is not one.
         leave = self.with_context(**{ENGINE_APPLY: True})
+        first_approver = self.env['hr.employee']
+        if (self.env.su and self.env.user.share and request.state == 'approved'
+                and request.res_model == self._name and request.res_id == self.id
+                and request.company_id in self.env.user._portal_supervisor_companies()):
+            steps = request.step_ids.filtered(
+                lambda s: s.included and s.kind in ('approve', 'joint')).sorted('sequence')
+            if (steps and all(step.status == 'done' for step in steps)
+                    and self.env.uid in steps[-1].seat_ids.filtered(
+                        lambda seat: seat.status == 'approved').acting_user_id.ids):
+                leave = leave.with_context(_pb_completed_leave_route=(_PORTAL_ROUTE_APPLIED, self.id))
+                first_user = steps[0].seat_ids.filtered(lambda s: s.status == 'approved').acting_user_id
+                if len(first_user) == 1:
+                    first_approver = self.env['hr.employee'].search([
+                        ('company_id', '=', self.company_id.id), ('user_id', '=', first_user.id)], limit=1)
         try:
             if leave.state == 'confirm':
                 leave.action_approve(check_state=False)
             if leave.state == 'validate1':
                 leave.action_approve(check_state=True)
+                if first_approver:
+                    leave.first_approver_id = first_approver
         except (UserError, AccessError) as exc:
             raise UserError(_(
                 "This time off is approved, but %(who)s is not allowed to "
@@ -536,6 +562,12 @@ class HrLeaveApproval(models.Model):
             people = leave.sudo()._get_responsible_for_approval()
 
             def send(users, leave=leave, everyone=people):
+                # A later approver can open the request only after their step starts.
+                # Keep the stock fallback when the workflow has no working notice.
+                if users and engine.tells_approver(leave):
+                    route = engine._latest_request(leave)
+                    later = route.step_ids.filtered(lambda s: s.status == 'pending')
+                    users = users - later.seat_ids.acting_user_id
                 told = everyone - users if users is not None else everyone
                 leave.with_context(**{
                     SINGLE_NOTICE_TOLD: told.ids}).activity_update()

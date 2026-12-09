@@ -25,7 +25,7 @@ who has a decision waiting on them:
 Approvals are the approvals inbox's (`pb.approval.inbox`), read and decided
 as the signed-in person: nothing here grants a right.
 """,
-    'version': '19.0.1.2.2',
+    'version': '19.0.1.2.3',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',
@@ -34,6 +34,7 @@ as the signed-in person: nothing here grants a right.
                 'hr_attendance'],
     'data': [
         'views/portal_templates.xml',
+        'views/activity_email.xml',
     ],
     'assets': {
         # the lean frontend bundle, after pb_me_portal's (tokens + .pbme kit)

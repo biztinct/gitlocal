@@ -583,16 +583,31 @@
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">My Work</t>
           <t t-set="hero_title">My Overtime</t>
-          <t t-set="hero_sub">Overtime is recorded and approved by your manager. This is the record.</t>
+          <t t-set="hero_sub">Ask for overtime and follow your requests.</t>
         </t>
         <t t-call="pb_ess_workforce.work_nav"/>
         <t t-call="pb_ess_workforce.work_flash"/>
 
+        <div class="pbme-card pbew-fixform">
+          <h3 class="pbme-card-title">Ask for overtime</h3>
+          <form action="/my/work/overtime/send" method="post">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <div class="pbme-form-grid">
+              <label><span>Date</span><input type="date" name="day" required="required"/></label>
+              <label><span>Planned hours</span><input type="number" name="hours" min="0.01" max="24" step="0.01" required="required"/></label>
+              <label><span>Type of overtime</span>
+                <select name="kind"><option value="weekday">Weekday</option><option value="weekend">Weekend</option><option value="holiday">Public holiday</option><option value="night">Night</option></select>
+              </label>
+              <label class="pbme-form-wide"><span>Why do you need overtime?</span><textarea name="reason" rows="2" required="required"/></label>
+            </div>
+            <button type="submit" class="pbme-btn pbme-btn--primary">Send for approval</button>
+          </form>
+        </div>
         <t t-if="not ot['rows']">
           <div class="pbme-empty">
             <div class="pbme-empty-ic"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'zap'"/><t t-set="isz" t-value="26"/></t></div>
             <h3>No overtime recorded</h3>
-            <p>When your manager records overtime for you, it shows up here.</p>
+            <p>Your requests will appear here once you send them.</p>
           </div>
         </t>
 

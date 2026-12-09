@@ -108,6 +108,7 @@ class PbMeTripPortal(PbMePortal):
         rows, in row order."""
         values = {key: (post.get(key) or '').strip() for key in _FORM_KEYS}
         values['tier'] = bool(post.get('tier'))
+        values['display_currency_id'] = post.get('display_currency_id') or ''
         rows = {}
         for key, value in post.items():
             match = _LINE_KEY.match(key)
@@ -194,6 +195,11 @@ class PbMeTripPortal(PbMePortal):
             country_id = int(values.get('destination_country_id') or 0)
         except (TypeError, ValueError):
             country_id = 0
+        current = Trips.policy_for(emp, country_id, values.get('tier'))['currency']
+        if 'display_currency_id' in values and str(current.id) != values['display_currency_id']:
+            rows = [dict(row, amount='') for row in rows]
+            values['advance_amount'] = ''
+            error = request.env._("The trip currency changed. Check the currency and enter the costs again.")
         render = {
             'page_name': 'trip_edit' if trip else 'trips_new',
             'trip': trip,

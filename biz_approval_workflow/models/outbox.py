@@ -64,10 +64,13 @@ class BizApprovalOutbox(models.Model):
         'unique(dedupe_key)',
         'That message is already queued.')
 
+    def _can_notify_portal(self, kind, user, request):
+        return False
+
     @api.model
     def _queue(self, kind, user, request=None, payload=None, dedupe=None):
         """Queue one message; a repeat of the same dedupe key is a no-op."""
-        if not user or not user.active or user.share:
+        if not user or not user.active or (user.share and not self._can_notify_portal(kind, user, request)):
             return self.browse()
         key = dedupe or '%s-%s-%s' % (kind, request.id if request else 0,
                                       user.id)

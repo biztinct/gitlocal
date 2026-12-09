@@ -269,7 +269,7 @@ class PbMeTrip(models.AbstractModel):
         def pack(policy):
             d = self._policy_dict(policy, company)
             cur = d['currency']
-            currencies[cur.id] = {'symbol': cur.symbol or cur.name or '',
+            currencies[cur.id] = {'name': cur.name, 'symbol': cur.symbol or cur.name or '',
                                   'position': cur.position or 'after',
                                   'dp': cur.decimal_places}
             return {'rate': d['rate'], 'currency': cur.id, 'channel': d['channel']}
@@ -383,6 +383,8 @@ class PbMeTrip(models.AbstractModel):
             raise UserError(_("That cash advance is too large. Check the number."))
         notes = (values.get('notes') or '').strip()[:PURPOSE_MAX] or False
         policy = self.policy_for(emp, country.id, values.get('tier'))
+        if 'display_currency_id' in values and str(policy['currency'].id) != str(values['display_currency_id']):
+            raise UserError(_("The trip currency changed. Check the currency and enter the costs again."))
         vals = {
             'destination_city': city,
             'destination_country_id': country.id,
@@ -982,8 +984,13 @@ class PbMeTrip(models.AbstractModel):
             'advance_amount': num_str(trip.advance_amount),
             'tier': bool(trip.policy_id.city_tier == 'tier1'),
         }
+        policy = self.policy_for(trip.employee_id, trip.destination_country_id.id, values['tier'])
+        changed = policy['currency'] != trip.currency_id
+        if changed:
+            values['advance_amount'] = ''
+            values['old_currency'] = trip.currency_id.name
         lines = [{'category_id': line.category_id.id or '',
-                  'amount': num_str(line.amount),
+                  'amount': '' if changed else num_str(line.amount),
                   'description': line.description or ''} for line in trip.line_ids]
         return values, lines
 

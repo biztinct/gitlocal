@@ -1612,3 +1612,83 @@ msgstr "Buổi chiều"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Morning only"
 msgstr "Chỉ buổi sáng"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Ask for overtime and follow your requests."
+msgstr "Đăng ký làm thêm giờ và theo dõi yêu cầu của bạn."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Ask for overtime"
+msgstr "Đăng ký làm thêm giờ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Planned hours"
+msgstr "Số giờ dự kiến"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Type of overtime"
+msgstr "Loại làm thêm giờ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Why do you need overtime?"
+msgstr "Vì sao bạn cần làm thêm giờ?"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Your requests will appear here once you send them."
+msgstr "Sau khi gửi, bạn sẽ thấy yêu cầu ở đây."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Public holiday"
+msgstr "Ngày lễ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Night"
+msgstr "Ban đêm"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Weekday"
+msgstr "Ngày thường"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Weekend"
+msgstr "Cuối tuần"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/portal.py:0
+msgid "Overtime request sent for approval."
+msgstr "Đã gửi yêu cầu làm thêm giờ để duyệt."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Enter a date and the number of hours."
+msgstr "Nhập ngày và số giờ."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Enter a date and more than zero hours, up to 24."
+msgstr "Nhập ngày và số giờ lớn hơn 0, tối đa 24 giờ."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Choose the type of overtime."
+msgstr "Chọn loại làm thêm giờ."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Tell us why you need overtime."
+msgstr "Nhập lý do bạn cần làm thêm giờ."

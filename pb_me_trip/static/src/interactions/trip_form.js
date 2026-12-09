@@ -208,12 +208,20 @@ export class PbTripForm extends Interaction {
 
         const rate = Number(policy.rate) || 0;
         const currency = policy.currency || this.companyCurrency;
+        const shown = this.el.elements.display_currency_id;
+        if (shown && shown.value !== String(currency)) {
+            for (const amount of this.el.querySelectorAll('[data-pbtr-in="line"], [data-pbtr-in="advance"]')) {
+                amount.value = "";
+            }
+            shown.value = String(currency);
+        }
         const allowance = rate * days;
         let lines = 0;
         for (const input of this.el.querySelectorAll('[data-pbtr-rows-in] [data-pbtr-in="line"]')) {
             lines += toNumber(input.value);
         }
         const advance = toNumber(this.field("advance")?.value);
+        this.out("currency", this.facts.currencies[currency]?.name || "", false);
         this.out("rate", this.money(rate, currency), flash);
         this.out("allowance", this.money(allowance, currency), flash);
         this.out("lines", this.money(lines, currency), flash);
