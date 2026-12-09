@@ -304,11 +304,23 @@ class FindInterviewTime extends Component {
     }
     open() { return this.actions.doAction("pb_hiring.action_pb_hiring_hub", { additionalContext: { pb_lens: "applicants" } }); }
 }
+// TIMEOFF2 P3: "Leave calendar" shows Time Off's Month view when Time Off is
+// installed. A registry category named by its literal on both sides (the
+// MISSION_LENSES precedent; a test in each module pins the spelling) — no
+// module depends on the other. Without it, the lens is as before.
+const LEAVE_MONTH_VIEW = "pb_leave_month_view";
+function leaveLens() {
+    const views = registry.category(LEAVE_MONTH_VIEW);
+    const view = views.contains("default") ? views.get("default") : null;
+    return view && view.Component
+        ? { key: "leave", label: _t("Leave calendar"), icon: "umbrella", Component: view.Component, props: { ...(view.props || {}) } }
+        : { key: "leave", label: _t("Leave calendar"), icon: "umbrella", Component: SharedCalendar, props: { leaveOnly: true } };
+}
 export class CalendarHub extends Component {
     static template = "pb_hiring.CalendarHub"; static components = { HubShell }; static props = { "*": true };
     setup() { this.config = { key: "calendar", brand: { label: _t("Calendar"), icon: "calendar" }, defaultLens: "calendar", lenses: [
         { key: "calendar", label: _t("My calendar"), icon: "calendar", Component: SharedCalendar },
-        { key: "leave", label: _t("Leave calendar"), icon: "umbrella", Component: SharedCalendar, props: { leaveOnly: true } },
+        leaveLens(),
         { key: "availability", label: _t("Find a time"), icon: "clock", Component: FindInterviewTime },
         { key: "connections", label: _t("Connect"), icon: "link", Component: SharedCalendar, props: { connectionsOnly: true } },
     ] }; }

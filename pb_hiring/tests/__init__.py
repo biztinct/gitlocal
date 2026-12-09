@@ -34,3 +34,5 @@ from . import test_rfit_f3
 from . import test_rfit_f4
 # SETTINGSFLOW tidy: Settings step titles and Calendar connections in Vietnamese
 from . import test_tidy_vietnamese
+# TIMEOFF2 P3: Leave calendar shows Time Off's Month view (registry seam)
+from . import test_leave_month_seam
