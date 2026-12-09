@@ -472,53 +472,64 @@ class PbTimeoffTabs(models.AbstractModel):
                 ['employee_id'], ['__count'])}
         empty = {'given': 0.0, 'taken': 0.0, 'booked': 0.0, 'waiting': 0.0, 'left': 0.0,
                  'left_if_waiting': 0.0, 'expiring': False, 'unit': 'day'}
+        # TIMEOFF2 P2 (T0): the loops below run over plain ids and a small
+        # tuple per kind — never over records — so 4,500 people x the kinds
+        # cost dictionary lookups only. Same rules, same numbers as before.
+        kspec = [(lt.id, bool(lt.requires_allocation), lt.request_unit == 'hour', caps.get(lt.id))
+                 for lt in kinds]
+        main_id = main.id if main else False
+        emp_ids = emps.ids
+        names = dict(zip(emp_ids, emps.mapped('name')))
+        blanks = {}
+        for kid, counted, hourly, _cap in kspec:
+            n = dict(empty, unit='hour' if hourly else 'day')
+            if not counted:
+                n.update(given=None, left=None, left_if_waiting=None)
+            blanks[kid] = n
 
-        def cell(eid, lt):
-            n = nums.get((eid, lt.id))
-            if n is None:
-                n = dict(empty, unit='hour' if lt.request_unit == 'hour' else 'day')
-                if not lt.requires_allocation:
-                    n.update(given=None, left=None, left_if_waiting=None)
-            return n
+        def cell(eid, kid):
+            n = nums.get((eid, kid))
+            return blanks[kid] if n is None else n
 
         flags = {}
-        for e in emps:
+        for eid in emp_ids:
             f = set()
-            if main:
-                m = cell(e.id, main)
+            if main_id:
+                m = cell(eid, main_id)
                 if (m['given'] or 0) > 0 and m['left'] <= 2:
                     f.add('low')
-            for lt in kinds:
-                n = cell(e.id, lt)
+            for kid, _counted, _hourly, cap in kspec:
+                n = cell(eid, kid)
                 if n['waiting'] > 0:
                     f.add('waiting')
-                if (e.id, lt.id) in expiring:
+                if (eid, kid) in expiring:
                     f.add('expiring')
-                if lt.id in caps and n['left'] is not None and n['left'] >= caps[lt.id]:
+                if cap is not None and n['left'] is not None and n['left'] >= cap:
                     f.add('above_warning')
-            if e.id not in took:
+            if eid not in took:
                 f.add('none')
-            flags[e.id] = f
-        chips = {k: sum(1 for e in emps if k in flags[e.id]) for k in _CHIPS}
+            flags[eid] = f
+        chips = {k: sum(1 for eid in emp_ids if k in flags[eid]) for k in _CHIPS}
         if not caps:
             chips['above_warning'] = None
         if not main:
             chips['low'] = None
-        chosen = [e for e in emps if not chip or chip in flags[e.id]]
+        chosen = [eid for eid in emp_ids if not chip or chip in flags[eid]]
         if sort in ('least', 'most') and main:
             # people who hold none of the main kind go last either way: they
             # are not "least left", they have nothing to count
-            def key(e):
-                n = cell(e.id, main)
+            def key(eid):
+                n = cell(eid, main_id)
                 left = n['left'] if n['left'] is not None else 0.0
                 return ((n['given'] or 0) <= 0, left if sort == 'least' else -left)
-            chosen.sort(key=lambda e: (e.name or '').lower())
+            chosen.sort(key=lambda eid: (names.get(eid) or '').lower())
             chosen.sort(key=key)
         hour_kinds = kinds.filtered(lambda t: t.request_unit == 'hour')
-        per_day = self._per_day(Emp.browse([e.id for e in chosen])) if hour_kinds else {}
+        per_day = self._per_day(Emp.browse(chosen)) if hour_kinds else {}
+        kinds_by_id = {lt.id: lt for lt in kinds}
 
         def shown(eid, lt):
-            n = dict(cell(eid, lt))
+            n = dict(cell(eid, lt.id))
             k = per_day.get(eid, 8.0) if lt.request_unit == 'hour' else 1.0
             if k != 1.0:
                 for f in ('given', 'taken', 'booked', 'waiting', 'left', 'left_if_waiting'):
@@ -531,17 +542,24 @@ class PbTimeoffTabs(models.AbstractModel):
             return n
 
         totals = {}
-        for lt in kinds:
+        for kid, counted, hourly, _cap in kspec:
             left = taken = 0.0
-            for e in chosen:
-                n = shown(e.id, lt)
-                taken += n['taken'] or 0.0
-                left += n['left'] or 0.0
-            totals[lt.id] = {'left': _r(left, 2) if lt.requires_allocation else None,
-                             'taken': _r(taken, 2)}
+            for eid in chosen:
+                n = cell(eid, kid)
+                k = per_day.get(eid, 8.0) if hourly else 1.0
+                t, lf = n['taken'], n['left']
+                if k != 1.0:
+                    t = _r(t * k, 2) if t is not None else None
+                    lf = _r(lf * k, 2) if lf is not None else None
+                taken += t or 0.0
+                left += lf or 0.0
+            totals[kid] = {'left': _r(left, 2) if counted else None, 'taken': _r(taken, 2)}
         page = chosen if everyone else chosen[offset:offset + limit]
+        # T0: the page's people read on their own, so showing 40 names does
+        # not fetch every column of the whole country (4,500 people)
+        page = Emp.browse(page)
         rows = [{'employee': self._emp_card(e),
-                 'cells': {lt.id: shown(e.id, lt) for lt in kinds}} for e in page]
+                 'cells': {kid: shown(e.id, kinds_by_id[kid]) for kid, *_r4 in kspec}} for e in page]
         return dict(head, rows=rows, total=len(chosen), totals=totals, chips=chips,
                     offset=offset, people=len(emps), main_id=main.id or False,
                     page_size=limit)

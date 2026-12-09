@@ -34,3 +34,8 @@ from . import leave_sent_back
 # TIMEOFF2 P1: the tabs (stored country of work, the one ledger method,
 # Balances, the person panel, the download). Reads only.
 from . import timeoff_tabs
+
+# TIMEOFF2 P2: one request builder and day counter (shared with the
+# employee's own form), the officer preview, approve several at once and the
+# queue cards' context.
+from . import timeoff_request

@@ -41,7 +41,6 @@ an explicit action tied to the displayed attendance session. The row it creates
 is tagged ``pb_entry_source='portal'``.
 """
 
-import base64
 import logging
 import math
 import re
@@ -74,30 +73,17 @@ CLOCK_PARAM = 'pb_ess_workforce.portal_clock.%s'
 CLOCK_WEEK_DAYS = 7
 
 # WDGAP QF3 — documents on a leave request (cloned from pb_me_expense, R4).
-#: How big one document may be.
-LEAVE_DOC_MAX_BYTES = 10 * 1024 * 1024
-#: The kinds of file a document may be, decided from its own first bytes.
-LEAVE_DOC_MIME = ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')
-#: How many documents one leave request may carry.
-LEAVE_DOC_MAX = 5
+# TIMEOFF2 P2: the checks and their numbers live in pb_timeoff now — one copy
+# for the employee's form and HR's "Apply for" drawer; the names stay
+# importable here (the controller reads them).
+from odoo.addons.pb_timeoff.models.timeoff_request import (  # noqa: E402,F401
+    DOC_MAX as LEAVE_DOC_MAX,
+    DOC_MAX_BYTES as LEAVE_DOC_MAX_BYTES,
+    DOC_MIME as LEAVE_DOC_MIME,
+    sniff_mimetype,
+)
 
 _logger = logging.getLogger(__name__)
-
-
-def sniff_mimetype(data):
-    """The kind of file from its first bytes; '' when it is none we take.
-    A copy of `pb_me_expense.models.me_expense.sniff_mimetype` (this module
-    does not depend on expenses)."""
-    head = bytes(data[:16]) if data else b''
-    if head.startswith(b'\xff\xd8\xff'):
-        return 'image/jpeg'
-    if head.startswith(b'\x89PNG\r\n\x1a\n'):
-        return 'image/png'
-    if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
-        return 'image/webp'
-    if head.startswith(b'%PDF'):
-        return 'application/pdf'
-    return ''
 
 
 class PbEssWorkforce(models.AbstractModel):
@@ -554,6 +540,33 @@ class PbEssWorkforce(models.AbstractModel):
                 again_form = self._ask_again_prefill(emp, again, appliable)
             except UserError as exc:
                 again_error = (exc.args and exc.args[0]) or ''
+        # TIMEOFF2 P2: each kind card says what is left of it (the HR
+        # board's numbers, one ledger read) and what is still waiting
+        TO = self.env['pb.timeoff'].sudo()
+        nums = TO._pb_ledger_numbers([emp.id], appliable.ids) if appliable else {}
+        per_day = TO._per_day(emp)[emp.id] if appliable else 8.0
+
+        def card(t):
+            n = nums.get((emp.id, t.id)) or {}
+            k = per_day if t.request_unit == 'hour' else 1.0
+            counted = bool(t.requires_allocation)
+            left = round((n.get('left') or 0.0) * k, 2) if counted else None
+            waiting = round((n.get('waiting') or 0.0) * k, 2)
+            if counted:
+                sub = _('hours left') if t.request_unit == 'hour' else _('days left')
+                if waiting:
+                    sub = _('%(left)s · %(n)s waiting', left=sub,
+                            n='{:g}'.format(waiting))
+            else:
+                sub = _('unpaid') if TO._kind_unpaid(t) else _('not counted')
+            return {
+                'left': left, 'waiting': waiting, 'counted': counted,
+                'left_label': '{:g}'.format(left) if counted else '–',
+                'low': bool(counted and left is not None and left <= 0),
+                'sub': sub, 'color': TO._type_chip(t)['color'],
+            }
+        country = emp.pb_leave_country_id.name \
+            if 'pb_leave_country_id' in emp._fields and emp.pb_leave_country_id else ''
         return {
             'employee': {'id': emp.id, 'name': emp.name or ''},
             # WF2 P6c: the request form filled in from a sent-back request
@@ -561,18 +574,30 @@ class PbEssWorkforce(models.AbstractModel):
             'again_error': again_error,
             'balances': balances,
             'requests': rows,
-            'types': [{
+            'types': [dict({
                 'id': t.id, 'name': t.name,
                 # the unit is the KIND's, never a per-request choice (FACTS §2)
                 'unit': t.request_unit or 'day',
                 'needs_document': bool(t.support_document),
-            } for t in appliable],
+            }, **card(t)) for t in self._pb_kind_order(appliable, card)],
+            'country_line': _('Only leave for people working in %s is shown.',
+                              country) if country else '',
             'has_half_day': any(t.request_unit == 'half_day' for t in appliable),
             'has_hours': any(t.request_unit == 'hour' for t in appliable),
             'doc_types': [t.name for t in appliable if t.support_document],
             'doc_max': LEAVE_DOC_MAX,
             'pending': sum(1 for r in rows if r['state'] in _OPEN_LEAVE_STATES),
         }
+
+    @api.model
+    def _pb_kind_order(self, kinds, card):
+        """TIMEOFF2 P2: the kind cards in the order HR's drawer shows them —
+        kinds with days left first (the first is the one picked for you),
+        then counted kinds with nothing left, then kinds not counted."""
+        def key(t):
+            c = card(t)
+            return (not c['counted'], not (c['left'] or 0) > 0, (t.name or '').lower())
+        return kinds.sorted(key=key)
 
     @api.model
     def _ask_again_prefill(self, emp, leave_id, appliable=None):
@@ -642,17 +667,9 @@ class PbEssWorkforce(models.AbstractModel):
 
     @api.model
     def _parse_hour(self, raw):
-        """'09:30' -> 9.5; None when empty; UserError when unreadable."""
-        raw = (raw or '').strip()
-        if not raw:
-            return None
-        try:
-            hh, mm = [int(x) for x in raw.split(':')[:2]]
-        except (TypeError, ValueError):
-            raise UserError(_("Enter a time as HH:MM, for example 08:30."))
-        if not (0 <= hh <= 23 and 0 <= mm <= 59):
-            raise UserError(_("Enter a time as HH:MM, for example 08:30."))
-        return hh + mm / 60.0
+        """'09:30' -> 9.5; None when empty; UserError when unreadable
+        (TIMEOFF2 P2: the shared builder's own reading)."""
+        return self.env['pb.timeoff']._pb_parse_hour(raw)
 
     @api.model
     def _leave_vals(self, emp, type_id, date_from, date_to, note=False,
@@ -670,66 +687,16 @@ class PbEssWorkforce(models.AbstractModel):
             type_id = 0
         if type_id not in offered.ids:
             raise UserError(_("Choose a leave type."))
-        if not (date_from and date_to):
-            raise UserError(_("Pick the first and the last day."))
-        try:
-            df = fields.Date.to_date(date_from)
-            dt = fields.Date.to_date(date_to)
-        except (TypeError, ValueError):
-            df = dt = None
-        if not (df and dt):
-            raise UserError(_("Those dates could not be read."))
-        if dt < df:
-            raise UserError(_("The last day cannot be before the first."))
+        TO = self.env['pb.timeoff'].sudo()
+        df, dt = TO._pb_dates(date_from, date_to)
         leave_type = offered.filtered(lambda t: t.id == type_id)
-        unit = leave_type.request_unit or 'day'
-        pf = (period_from or '').strip().lower()
-        pt = (period_to or '').strip().lower()
-        hf, ht = (hour_from or '').strip(), (hour_to or '').strip()
-        vals = {
-            'employee_id': emp.id,           # FORCED (I-H3)
-            'holiday_status_id': type_id,
-            'request_date_from': df,
-            'request_date_to': dt,
-            'name': (note or '').strip() or _('Requested from My Work'),
-        }
-        if unit == 'half_day':
-            if df == dt:
-                part = pf if pf in ('am', 'pm') else 'full'
-                vals['request_date_from_period'] = 'pm' if part == 'pm' else 'am'
-                vals['request_date_to_period'] = 'am' if part == 'am' else 'pm'
-            else:
-                if pf == 'am':
-                    raise UserError(_(
-                        "When you ask for several days, the first day can be "
-                        "a full day or start in the afternoon."))
-                if pt == 'pm':
-                    raise UserError(_(
-                        "When you ask for several days, the last day can be a "
-                        "full day or end in the morning."))
-                vals['request_date_from_period'] = 'pm' if pf == 'pm' else 'am'
-                vals['request_date_to_period'] = 'am' if pt == 'am' else 'pm'
-        elif unit == 'hour':
-            if df != dt:
-                raise UserError(_(
-                    "This kind of leave is counted in hours, so it is asked "
-                    "for one day at a time. Pick the same first and last "
-                    "day."))
-            start, end = self._parse_hour(hf), self._parse_hour(ht)
-            if start is None or end is None:
-                raise UserError(_(
-                    "This kind of leave is counted in hours. Enter the time "
-                    "you leave and the time you are back."))
-            if start >= end:
-                raise UserError(_("The end time must be after the start time."))
-            vals['request_hour_from'] = start
-            vals['request_hour_to'] = end
-        else:
-            if pf in ('am', 'pm') or pt in ('am', 'pm') or hf or ht:
-                raise UserError(_(
-                    "This kind of leave is taken in whole days. Choose Full "
-                    "day and leave the times empty, or pick a kind of leave "
-                    "that can be taken in half days or hours."))
+        # TIMEOFF2 P2: the part of the day / the times are built by the one
+        # builder HR's "Apply for" drawer uses too
+        vals = TO._pb_request_vals(emp, leave_type, df, dt, period_from=period_from,
+                                   period_to=period_to, hour_from=hour_from,
+                                   hour_to=hour_to)
+        vals['employee_id'] = emp.id      # FORCED (I-H3)
+        vals['name'] = (note or '').strip() or _('Requested from My Work')
         return vals, leave_type
 
     @api.model
@@ -870,49 +837,13 @@ class PbEssWorkforce(models.AbstractModel):
 
     @api.model
     def _check_leave_files(self, files, already=0):
-        """Every check a document must pass, before anything is created —
-        cloned from the expense receipts (R4). ``files`` is a list of
-        ``(filename, bytes, declared type)``; the declared type and the
-        filename's path are never trusted."""
-        clean = []
-        for item in files or []:
-            if not item:
-                continue
-            filename, data = (tuple(item) + (None, None))[:2]
-            if not data:
-                continue
-            if len(data) > LEAVE_DOC_MAX_BYTES:
-                raise UserError(_(
-                    "That file is over 10 MB. Try a smaller photo, or a PDF "
-                    "of the page."))
-            mimetype = sniff_mimetype(data)
-            if mimetype not in LEAVE_DOC_MIME:
-                raise UserError(_(
-                    "A document can be a photo (JPG, PNG or WEBP) or a PDF. "
-                    "Choose another file."))
-            name = re.split(r'[\\/]', filename or '')[-1]
-            name = re.sub(r'[\x00-\x1f]', '', name).strip()[-120:] or (
-                'document.pdf' if mimetype == 'application/pdf'
-                else 'document.jpg')
-            clean.append({'name': name, 'data': data, 'mimetype': mimetype})
-        if already + len(clean) > LEAVE_DOC_MAX:
-            raise UserError(_(
-                "A request can carry up to %s documents.", LEAVE_DOC_MAX))
-        return clean
+        """Every check a document must pass, before anything is created
+        (TIMEOFF2 P2: one copy, in pb_timeoff, shared with HR's drawer)."""
+        return self.env['pb.timeoff']._pb_check_leave_files(files, already=already)
 
     @api.model
     def _attach_leave_files(self, leave, clean):
-        Att = self.env['ir.attachment'].sudo()
-        created = Att
-        for row in clean:
-            created |= Att.create({
-                'name': row['name'],
-                'datas': base64.b64encode(row['data']),
-                'mimetype': row['mimetype'],
-                'res_model': 'hr.leave',
-                'res_id': leave.id,
-            })
-        return created
+        return self.env['pb.timeoff']._pb_attach_leave_files(leave, clean)
 
     # ---------------------------------------------------------------- apply
     @api.model
@@ -974,12 +905,71 @@ class PbEssWorkforce(models.AbstractModel):
                       period_to=None, hour_from=None, hour_to=None):
         """What a request WOULD count, and what would be left after it.
 
+        TIMEOFF2 P2 (additive; every older key unchanged): ``skipped`` (the
+        days not counted and why), ``days_list`` (the days counted),
+        ``ledger`` (given / taken / booked / waiting / left, the HR board's
+        numbers), ``left_after``, ``left_if_waiting_after``, ``clash`` (my
+        own request on those days — the form cannot be sent), ``team`` (who
+        else in my department is off then: NAMES AND DATES ONLY, approved
+        leave only — owner ruling O7) and ``approver_label``."""
+        emp = self._require_own_employee()
+        out = self._preview_leave_core(emp, type_id, date_from, date_to,
+                                       period_from, period_to, hour_from,
+                                       hour_to)
+        if not out.get('ok') or not out.get('_vals'):
+            out.pop('_vals', None)
+            out.pop('_type', None)
+            return out
+        vals, leave_type = out.pop('_vals'), out.pop('_type')
+        TO = self.env['pb.timeoff'].sudo()
+        extra = TO._preview_numbers(emp, leave_type, vals)
+        df = vals['request_date_from']
+        dt = vals['request_date_to']
+        clash = extra['clash']
+        if clash:
+            clash = {'dates': clash['dates'], 'kind': clash['kind'],
+                     'label': _("You already have leave on %(dates)s "
+                                "(%(kind)s). Pick other dates.",
+                                dates=clash['dates'], kind=clash['kind'])}
+        short_label = ''
+        if extra['counted_kind'] and extra['short_by']:
+            short_label = out.get('warning') if not out.get('blocked') else _(
+                "%(n)s more than you have. Shorten the dates, or ask HR "
+                "about unpaid leave.",
+                n=TO._len_label(extra['short_by'], extra['unit']))
+        manager = emp.leave_manager_id or emp.parent_id.user_id
+        out.update({
+            'skipped': extra['skipped'],
+            'days_list': extra['counted'],
+            'counted_title': extra['counted_title'],
+            'range_label': extra['range_label'],
+            'kind_name': leave_type.name or '',
+            'kind_color': extra['kind']['color'],
+            'ledger': extra['ledger'],
+            'left_after': extra['left_after'],
+            'left_if_waiting_after': extra['left_if_waiting_after'],
+            'short_label': short_label,
+            'expiry_note': extra['expiry_note'],
+            'clash': clash,
+            'team': TO._pb_team_away(emp, df, dt, private=True),
+            'approver_label': _("Goes to %s for approval.", manager.name)
+            if manager and manager.name else '',
+        })
+        return out
+
+    @api.model
+    def _preview_leave_core(self, emp, type_id, date_from, date_to,
+                            period_from=None, period_to=None, hour_from=None,
+                            hour_to=None):
+        """The preview as it was before TIMEOFF2 P2 (its keys), plus the
+        built values for the additions (``_vals`` / ``_type``, removed by
+        ``preview_leave`` before anything leaves the server).
+
         Writes nothing: the request is built with ``new()`` and counted by
         hr_holidays' own duration compute (the same one ``create`` runs), and
         the balance is ``virtual_remaining_leaves`` — which already takes off
         the other requests still waiting — minus this one.
         """
-        emp = self._require_own_employee()
         try:
             vals, leave_type = self._leave_vals(
                 emp, type_id, date_from, date_to, period_from=period_from,
@@ -1004,6 +994,8 @@ class PbEssWorkforce(models.AbstractModel):
             'blocked': False,
             'warning': '',
             'needs_document': bool(leave_type.support_document),
+            '_vals': vals,
+            '_type': leave_type,
         }
         if not leave_type.requires_allocation:
             return out

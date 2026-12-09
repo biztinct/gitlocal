@@ -20,3 +20,4 @@ from . import test_wf2p6c_sent_back
 # LEAVEFIX B: request checks follow the policy's own numbers
 from . import test_leavefix_checks
 from . import test_timeoff2_p1
+from . import test_timeoff2_p2

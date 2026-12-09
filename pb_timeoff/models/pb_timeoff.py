@@ -43,6 +43,10 @@ _TODAY_CARDS = 16        # on-leave-today card cap
 #: approval", is the queue as it always was.
 _PANEL_STATES = ('confirm', 'validate1', 'validate', 'refuse')
 _QUEUE_PAGE = 30         # queue cards per page (FILTER W7: the queue pages)
+#: TIMEOFF2 P2 (T0): remembered "days that ran out" answers, per worker
+#: process, keyed by a fingerprint of every row they depend on.
+_EXPIRED_MEMO = {}
+_EXPIRED_MEMO_SIZE = 64
 
 
 class PbTimeoff(models.AbstractModel):
@@ -163,7 +167,7 @@ class PbTimeoff(models.AbstractModel):
             ('employee_id.company_id', 'in', co_ids),
             ('request_date_from', '<=', today),
             ('request_date_to', '>=', today),
-        ] + extra, order='request_date_to')
+        ] + extra, order='request_date_to, id')   # A12: a stable tie-breaker
         cards = []
         for lv in out_today[:_TODAY_CARDS]:
             _df, dt = self._leave_dates(lv)
@@ -337,7 +341,7 @@ class PbTimeoff(models.AbstractModel):
         co_ids = self._co_ids()
         domain = [('active', '=', True), ('company_id', 'in', co_ids)]
         total = Emp.search_count(domain)
-        emps = Emp.search(domain, order='name',
+        emps = Emp.search(domain, order='name, id',   # A12: a stable tie-breaker
                           offset=page * _BALANCE_PAGE, limit=_BALANCE_PAGE)
         # allocation-based types only (requires_allocation Boolean, C18.22)
         types = self.env['hr.leave.type'].search(
@@ -392,7 +396,15 @@ class PbTimeoff(models.AbstractModel):
     @api.model
     def _pb_expired_parts(self, emp_ids, type_ids, today=None):
         """``{(employee_id, type_id): (days_ran_out, taken_from_them)}`` —
-        empty when nothing has run out, without asking core anything."""
+        empty when nothing has run out, without asking core anything.
+
+        TIMEOFF2 P2 (T0): the answer depends only on rows dated up to the
+        last expiry date, so it is remembered per worker process under a
+        fingerprint of exactly those rows (count, newest change, id sum of
+        the allocations, of the requests up to that date and of the exit
+        settlements). Any change to them is a new fingerprint, so a stale
+        answer is never served; a request for a FUTURE date — the everyday
+        case — leaves the fingerprint, and the answer, as they were."""
         today = today or fields.Date.context_today(self)
         if not emp_ids or not type_ids:
             return {}
@@ -402,6 +414,43 @@ class PbTimeoff(models.AbstractModel):
             ('state', '=', 'validate'), ('date_to', '!=', False), ('date_to', '<', today)])
         if not expired:
             return {}
+        if any(k.request_unit == 'hour' for k in expired.holiday_status_id):
+            # hours become days through the working hours of the day, which
+            # the fingerprint does not cover: worked out every time
+            return self._pb_expired_compute(expired, today)
+        key = self._pb_expired_fingerprint(expired, today)
+        hit = _EXPIRED_MEMO.get(key)
+        if hit is not None:
+            return dict(hit)
+        out = self._pb_expired_compute(expired, today)
+        if len(_EXPIRED_MEMO) >= _EXPIRED_MEMO_SIZE:
+            _EXPIRED_MEMO.pop(next(iter(_EXPIRED_MEMO)))
+        _EXPIRED_MEMO[key] = dict(out)
+        return out
+
+    def _pb_expired_fingerprint(self, expired, today):
+        emp_ids = sorted(set(expired.employee_id.ids))
+        type_ids = sorted(set(expired.holiday_status_id.ids))
+        last = max(expired.mapped('date_to'))
+        cr = self.env.cr
+        self.env.flush_all()
+        parts = [self.env.cr.dbname, str(today), hash(tuple(emp_ids)), tuple(type_ids), str(last)]
+        cr.execute("""SELECT count(*), max(write_date), sum(id) FROM hr_leave_allocation
+                       WHERE employee_id = ANY(%s) AND holiday_status_id = ANY(%s)""",
+                   [emp_ids, type_ids])
+        parts.append(tuple(cr.fetchone()))
+        cr.execute("""SELECT count(*), max(write_date), sum(id) FROM hr_leave
+                       WHERE employee_id = ANY(%s) AND holiday_status_id = ANY(%s)
+                         AND request_date_from <= %s""",
+                   [emp_ids, type_ids, last])
+        parts.append(tuple(cr.fetchone()))
+        if 'pb.leave.policy.settlement' in self.env:
+            cr.execute("""SELECT count(*), max(write_date), sum(id) FROM pb_leave_policy_settlement
+                           WHERE employee_id = ANY(%s)""", [emp_ids])
+            parts.append(tuple(cr.fetchone()))
+        return tuple(str(p) for p in parts)
+
+    def _pb_expired_compute(self, expired, today):
         emps = expired.employee_id
         kinds = expired.holiday_status_id
         consumed = emps._get_consumed_leaves(kinds, target_date=today)[0]
@@ -629,8 +678,14 @@ class PbTimeoff(models.AbstractModel):
         domain = su.pbf_domain(filters, search)
         leaves = Leave.search(domain, order=su.pbf_order(sort) or 'date_from asc, id asc',
                               offset=offset, limit=limit)
+        cards = [su._leave_card(lv) for lv in leaves]
+        # TIMEOFF2 P2: what is left and who else is off, for the requests
+        # still waiting — one batch for the page (R14), an additive key
+        ctx = su._queue_ctx(leaves)
+        for card in cards:
+            card['ctx'] = ctx.get(card['id']) or False
         return {
-            'cards': [su._leave_card(lv) for lv in leaves],
+            'cards': cards,
             'total': Leave.search_count(domain),
             'offset': offset,
         }
@@ -664,7 +719,8 @@ class PbTimeoff(models.AbstractModel):
 
     @api.model
     def apply_on_behalf(self, employee_id, type_id, date_from, date_to, note=False,
-                        again_of=False):
+                        again_of=False, period_from=None, period_to=None,
+                        hour_from=None, hour_to=None, files=None):
         """Create a leave for an employee AS THE REAL USER (no sudo). Core
         validation (overlap, balance, calendar) surfaces verbatim; the created
         leave defaults to 'confirm' (To Approve) — the installed hr_holidays has
@@ -674,8 +730,13 @@ class PbTimeoff(models.AbstractModel):
         again ("Ask again" on a card). The new request names it; hr.leave's
         own ``create`` refuses anything but a sent-back request of the same
         person, once. The part of the day / the times are kept as before when
-        the kind and the days are unchanged (the drawer has no control for
-        them)."""
+        the kind and the days are unchanged and none was given.
+
+        TIMEOFF2 P2: OPTIONAL ``period_from`` / ``period_to`` (half-day
+        kinds), ``hour_from`` / ``hour_to`` (hour kinds) — built by the SAME
+        builder as the employee's own form — and ``files`` (``[{name, data}]``,
+        base64), checked by the employee form's own document checks. Called
+        without them it behaves exactly as before (R7)."""
         self._require_officer()
         emp = self.env['hr.employee'].browse(int(employee_id)).exists()
         if not emp:
@@ -695,6 +756,14 @@ class PbTimeoff(models.AbstractModel):
             'request_date_to': date_to,
             'name': note or _('Filed by HR'),
         }
+        parts = (period_from, period_to, hour_from, hour_to)
+        if lt and any(p is not None for p in parts):
+            df, dt = self._pb_dates(date_from, date_to)
+            vals.update(self._pb_request_vals(emp.sudo(), lt.sudo(), df, dt, *parts))
+            vals['request_date_from'], vals['request_date_to'] = date_from, date_to
+        clean = []
+        if files:
+            clean = self._pb_check_leave_files(self._pb_decode_files(files))
         if again_of:
             old = self.env['hr.leave'].sudo().browse(int(again_of)).exists()
             if not old:
@@ -707,6 +776,8 @@ class PbTimeoff(models.AbstractModel):
         # action_confirm if a future core adds one.
         if hasattr(leave, 'action_confirm'):
             leave.action_confirm()
+        if clean:
+            self._pb_attach_leave_files(leave, clean, as_user=True)
         return {'ok': True, 'id': leave.id, 'state': leave.state}
 
     @api.model
