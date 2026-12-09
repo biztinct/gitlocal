@@ -694,7 +694,7 @@ class TestUpdatesP3aPortalManager(P3aCommon):
             self.assertNotEqual(self.ann.leave_manager_id, self.portal_user)
             self.assertNotEqual(dee.leave_manager_id, self.portal_user)
 
-    def test_F14b_manager_step_falls_back(self):
+    def test_F14b_manager_step_respects_supervisor_removal(self):
         self.ann.parent_id = self.cat
         self.ann.user_id = self.env['res.users'].sudo().create({
             'name': 'P3A Ann login', 'login': 'p3a.ann.f14',
@@ -708,11 +708,13 @@ class TestUpdatesP3aPortalManager(P3aCommon):
         self.publish_route(self.company, 'generic', definition, name='P3A mgr')
         req = self.env['biz.approval.generic.request'].with_user(self.ann.user_id).create(
             {'name': 'P3A ask', 'company_id': self.company.id})
+        self.assertTrue(self.portal_user._can_hold_approval_seat(self.company))
+        self.portal_user.approval_supervisor_blocked_company_ids = self.company
         payload = self.Engine.with_user(self.ann.user_id).submit(req)
         request = self.env['biz.approval.request'].browse(payload['id'])
         self.assertEqual(request.state, 'blocked')
         self.assertIn('No manager is recorded', request.block_reason)
-        self.portal_user.approval_supervisor_company_ids = self.company
+        self.portal_user.approval_supervisor_blocked_company_ids = False
         self.Engine.sudo().repair(request)
         self.assertEqual(request.state, 'pending')
         self.assertEqual(request.step_ids.filtered(lambda step: step.status == 'active').seat_ids.acting_user_id,
