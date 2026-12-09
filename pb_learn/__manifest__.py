@@ -41,7 +41,8 @@
     # letters and certificates, contract documents) over seven practice copies;
     # Insights and Settings › HR orientation lines; HR and owner paths.
     # 19.0.20.13.38 — TIMEOFF2 P1: anchor wf-leave-balances (Time Off › Balances tab), reserved.
-    'version': '19.0.20.13.38',
+    # 19.0.20.13.39 — TIMEOFF2 P3: anchor wf-leave-calendar (Time Off › Leave calendar tab), reserved.
+    'version': '19.0.20.13.39',
     'category': 'Human Resources/Payroll',
     'summary': 'Guided Journey, always-on Coach and bilingual lesson spine for the Pay Run desk',
     'author': 'Biztinct',

@@ -119,6 +119,7 @@ msgstr ""
 #. module: pb_timeoff
 #. odoo-python
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
+#: code:addons/pb_timeoff/models/timeoff_calendar.py:0
 msgid "Time off"
 msgstr "Cuti"
 
@@ -1429,6 +1430,7 @@ msgstr "Belum ada catatan."
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
 msgid "Previous month"
 msgstr "Bulan sebelumnya"
 
@@ -1436,6 +1438,7 @@ msgstr "Bulan sebelumnya"
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
 msgid "Next month"
 msgstr "Bulan berikutnya"
 
@@ -1753,8 +1756,11 @@ msgid "Goes to the HR team for approval."
 msgstr "Dikirim ke tim HR untuk disetujui."
 
 #. module: pb_timeoff
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/models/timeoff_calendar.py:0
+#: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
 msgid "Holiday"
 msgstr "Hari libur"
 
@@ -2033,8 +2039,10 @@ msgid "and %s more"
 msgstr "dan %s lainnya"
 
 #. module: pb_timeoff
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
+#: code:addons/pb_timeoff/static/src/js/leave_month.js:0
 msgid "approved"
 msgstr "disetujui"
 
@@ -2145,3 +2153,292 @@ msgstr "1 perlu Anda buka"
 #: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
 msgid "%s need you to open them"
 msgstr "%s perlu Anda buka"
+
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Stop"
+msgstr "Hentikan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Stopping after this batch…"
+msgstr "Berhenti setelah kelompok ini…"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%(done)s of %(total)s approved…"
+msgstr "%(done)s dari %(total)s disetujui…"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Stopped: %s. The requests still ticked were not touched."
+msgstr "Dihentikan: %s. Permintaan yang masih dicentang tidak diubah."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Stopped. 1 request was not touched and is still ticked."
+msgstr "Dihentikan. 1 permintaan belum diproses dan masih dicentang."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Stopped. %s requests were not touched and are still ticked."
+msgstr "Dihentikan. %s permintaan belum diproses dan masih dicentang."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Nothing was approved"
+msgstr "Belum ada yang disetujui"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "This request is waiting for %s, not for you."
+msgstr "Permintaan ini menunggu %s, bukan Anda."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "This request is waiting for someone else, not for you."
+msgstr "Permintaan ini menunggu orang lain, bukan Anda."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Leave calendar"
+msgstr "Kalender cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "Month"
+msgstr "Bulan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "By person"
+msgstr "Per orang"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "By department"
+msgstr "Per departemen"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "Who is off"
+msgstr "Siapa yang cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "Absence heatmap"
+msgstr "Peta ketidakhadiran"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "Time Off — %s"
+msgstr "Cuti — %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Today"
+msgstr "Hari ini"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "How to show the calendar"
+msgstr "Cara menampilkan kalender"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "The leave calendar could not be loaded"
+msgstr "Kalender cuti tidak dapat dimuat"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "No absences"
+msgstr "Tidak ada yang absen"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Nobody is scheduled off this month."
+msgstr "Tidak ada yang dijadwalkan cuti bulan ini."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Partial: the month has more requests than one read takes. Narrow the filters to see every one."
+msgstr "Sebagian: bulan ini memiliki lebih banyak permintaan daripada yang dapat dibaca sekaligus. Persempit filter untuk melihat semuanya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Darker = more people off. Counts approved and waiting requests. Press a day to list them."
+msgstr "Lebih gelap = lebih banyak orang cuti. Menghitung permintaan yang disetujui dan yang menunggu. Tekan satu hari untuk melihat daftarnya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+msgid "Approved employee leave"
+msgstr "Cuti karyawan yang disetujui"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+msgid "No leave matches these dates and filters."
+msgstr "Tidak ada cuti yang cocok dengan tanggal dan filter ini."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+msgid "No approved leave matches these dates and filters."
+msgstr "Tidak ada cuti disetujui yang cocok dengan tanggal dan filter ini."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+msgid "Striped = waiting for approval"
+msgstr "Bergaris = menunggu persetujuan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+msgid "Press a name to open that person"
+msgstr "Tekan nama untuk membuka orang itu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+msgid "Press a name to see the request"
+msgstr "Tekan nama untuk melihat permintaannya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_month.js:0
+msgid "+%s more"
+msgstr "+%s lainnya"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_month.js:0
+msgid "waiting for approval"
+msgstr "menunggu persetujuan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_month.js:0
+msgid "1 person off"
+msgstr "1 orang cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_month.js:0
+msgid "%s people off"
+msgstr "%s orang cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_month.js:0
+msgid "Showing the first %s requests of this month. Narrow the filters to see the rest."
+msgstr "Menampilkan %s permintaan pertama bulan ini. Persempit filter untuk melihat sisanya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "%(n)s off. Too many: %(limit)s or more is a quarter of these people (never fewer than 3)."
+msgstr "%(n)s orang cuti. Terlalu banyak: %(limit)s orang atau lebih adalah seperempat dari orang-orang ini (tidak pernah kurang dari 3)."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "%(who)s · %(day)s · not a working day"
+msgstr "%(who)s · %(day)s · bukan hari kerja"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "Apply for %(who)s on %(day)s"
+msgstr "Ajukan cuti untuk %(who)s pada %(day)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "Off this month"
+msgstr "Cuti bulan ini"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
+msgid "Partial: more than %s requests this month. Narrow the filters to see every one."
+msgstr "Sebagian: lebih dari %s permintaan bulan ini. Persempit filter untuk melihat semuanya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Who to list"
+msgstr "Siapa yang ditampilkan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Nobody is off this month"
+msgstr "Tidak ada yang cuti bulan ini"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "No approved or waiting leave falls in this month for these people."
+msgstr "Tidak ada cuti yang disetujui atau menunggu bulan ini untuk orang-orang ini."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "People off"
+msgstr "Orang cuti"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "H"
+msgstr "L"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "H = holiday where that person works"
+msgstr "L = hari libur di tempat orang itu bekerja"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Grey = not a working day"
+msgstr "Abu-abu = bukan hari kerja"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
+msgid "Press an empty day to apply for that person"
+msgstr "Tekan hari kosong untuk mengajukan cuti bagi orang itu"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_calendar.py:0
+msgid "Calendar is available to signed-in employees."
+msgstr "Kalender tersedia untuk karyawan yang sudah masuk."

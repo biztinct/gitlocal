@@ -1764,6 +1764,12 @@
       "desc": "Time Off › Balances tab button: one country's kinds of leave, a bar per person (taken, booked, waiting, left).",
       "reserved": true
     },
+    "wf-leave-calendar": {
+      "screen": "wftimeoff",
+      "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
+      "desc": "Time Off › Leave calendar tab button: Month, By person (who is off, day by day) and By department.",
+      "reserved": true
+    },
     "wf-leave-filters": {
       "screen": "wftimeoff",
       "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
