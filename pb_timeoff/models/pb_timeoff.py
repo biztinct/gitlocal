@@ -141,23 +141,29 @@ class PbTimeoff(models.AbstractModel):
         }
 
     @api.model
-    def get_kpis(self):
+    def get_kpis(self, scope=None):
         """The numbers line and who is out today, after an approval (the
-        heatmap and the balances are left as they are)."""
-        self._require_officer()
-        return self.sudo()._kpis()
+        heatmap and the balances are left as they are).
 
-    def _kpis(self):
+        TIMEOFF2 P1: ``scope`` = the shared line's country of work /
+        department / person search; it ANDs onto every count. ``None``
+        is exactly the old answer (R7)."""
+        self._require_officer()
+        su = self.sudo()
+        return su._kpis(extra=su._scope_leave_domain(scope))
+
+    def _kpis(self, extra=None):
         Leave = self.env['hr.leave']
         co_ids = self._co_ids()
         today = date.today()
+        extra = list(extra or [])
         # on leave today (approved) — company-scoped (C18.11/18)
         out_today = Leave.search([
             ('state', '=', 'validate'),
             ('employee_id.company_id', 'in', co_ids),
             ('request_date_from', '<=', today),
             ('request_date_to', '>=', today),
-        ], order='request_date_to')
+        ] + extra, order='request_date_to')
         cards = []
         for lv in out_today[:_TODAY_CARDS]:
             _df, dt = self._leave_dates(lv)
@@ -170,7 +176,7 @@ class PbTimeoff(models.AbstractModel):
             })
         pending = Leave.search_count([
             ('state', 'in', _QUEUE_STATES),
-            ('employee_id.company_id', 'in', co_ids)])
+            ('employee_id.company_id', 'in', co_ids)] + extra)
 
         # this week out-by-day (approved)
         monday = today - timedelta(days=today.weekday())
@@ -180,7 +186,7 @@ class PbTimeoff(models.AbstractModel):
             ('employee_id.company_id', 'in', co_ids),
             ('request_date_from', '<=', monday + timedelta(days=6)),
             ('request_date_to', '>=', monday),
-        ])
+        ] + extra)
         for i in range(7):
             d = monday + timedelta(days=i)
             n = sum(1 for lv in wk_leaves
@@ -268,11 +274,12 @@ class PbTimeoff(models.AbstractModel):
             ] if 'supported_attachment_ids' in lv._fields else [],
         }
 
-    def _heatmap(self, first, last):
+    def _heatmap(self, first, last, extra=None):
         """Department × day counts for the month, from ONE bounded leave scan.
         (read_group cannot EXPAND a multi-day span into per-day buckets, so the
         counts are folded in Python — a deliberate deviation from a plain
-        read_group, C18-noted.)"""
+        read_group, C18-noted.) ``extra`` = the shared line's scope
+        (TIMEOFF2 P1), ANDed on; empty = as before."""
         Leave = self.env['hr.leave']
         co_ids = self._co_ids()
         leaves = Leave.search([
@@ -280,7 +287,7 @@ class PbTimeoff(models.AbstractModel):
             ('employee_id.company_id', 'in', co_ids),
             ('request_date_from', '<=', last),
             ('request_date_to', '>=', first),
-        ], order='request_date_from', limit=_HEATMAP_SCAN + 1)
+        ] + list(extra or []), order='request_date_from', limit=_HEATMAP_SCAN + 1)
         truncated = len(leaves) > _HEATMAP_SCAN
         if truncated:
             leaves = leaves[:_HEATMAP_SCAN]
@@ -421,15 +428,19 @@ class PbTimeoff(models.AbstractModel):
         emp_ids, type_ids = list(emp_ids or []), list(type_ids or [])
         if not emp_ids or not type_ids:
             return {}
-        Alloc = self.env['hr.leave.allocation'].sudo()
-        alloc = self._fold_group(Alloc.read_group(
-            [('employee_id', 'in', emp_ids), ('state', '=', 'validate'),
-             ('holiday_status_id', 'in', type_ids)],
-            ['number_of_days:sum'], ['employee_id', 'holiday_status_id'], lazy=False))
-        taken = self._fold_group(self.env['hr.leave'].sudo().read_group(
-            [('employee_id', 'in', emp_ids), ('state', '=', 'validate'),
-             ('holiday_status_id', 'in', type_ids)],
-            ['number_of_days:sum'], ['employee_id', 'holiday_status_id'], lazy=False))
+        # TIMEOFF2 P1: `_read_group` instead of the legacy `read_group` —
+        # the same SQL sums, without fetching every employee's and kind's
+        # display name (0.29 s → 0.014 s for 600 people). Output unchanged
+        # (checked on a seeded copy, report T1).
+        domain = [('employee_id', 'in', emp_ids), ('state', '=', 'validate'),
+                  ('holiday_status_id', 'in', type_ids)]
+
+        def sums(Model):
+            return {(e.id, t.id): (days or 0.0) for e, t, days in Model.sudo()._read_group(
+                domain, ['employee_id', 'holiday_status_id'], ['number_of_days:sum'])
+                if e and t}
+        alloc = sums(self.env['hr.leave.allocation'])
+        taken = sums(self.env['hr.leave'])
         gone = self._pb_expired_parts(emp_ids, type_ids, today=today)
         out = {}
         for key in set(alloc) | set(taken):
@@ -474,8 +485,12 @@ class PbTimeoff(models.AbstractModel):
         return 'leavequeue'
 
     def _pbf_base_domain(self):
+        # TIMEOFF2 P1: the shared line's scope rides on the kit's context
+        # (`pbf_ctx.scope`), so the panel's counts narrow with the queue.
+        # No scope in the context = the domain as it always was.
+        scope = self._pbf_ctx().get('scope')
         return [('employee_id.company_id', 'in', self._co_ids()),
-                ('state', 'in', list(_PANEL_STATES))]
+                ('state', 'in', list(_PANEL_STATES))] + self._scope_leave_domain(scope)
 
     def _pbf_search_fields(self):
         return ['employee_id.name', 'name', 'holiday_status_id.name',
@@ -595,11 +610,15 @@ class PbTimeoff(models.AbstractModel):
 
     @api.model
     def get_queue_page(self, filters=None, search=None, sort=None, offset=0,
-                       limit=_QUEUE_PAGE):
+                       limit=_QUEUE_PAGE, scope=None):
         """One page of queue cards for the panel's state (same gate, same
-        sudo read, same card as the board's queue)."""
+        sudo read, same card as the board's queue). TIMEOFF2 P1: ``scope``
+        (the shared line) narrows it; ``None`` = as before."""
         self._require_officer()
         su = self.sudo()
+        if scope:
+            # the same scope the kit's counts read from its context
+            su = su.with_context(pbf_ctx=dict(su._pbf_ctx(), scope=scope))
         Leave = su._pbf_records()
         try:
             offset = max(0, int(offset or 0))

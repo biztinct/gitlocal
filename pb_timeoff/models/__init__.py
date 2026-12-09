@@ -30,3 +30,7 @@ from . import workflow_lines
 # `create` checks the request being asked again before every other create
 # override runs (the last class loaded sits first in the MRO).
 from . import leave_sent_back
+
+# TIMEOFF2 P1: the tabs (stored country of work, the one ledger method,
+# Balances, the person panel, the download). Reads only.
+from . import timeoff_tabs
