@@ -20,9 +20,9 @@
   <t t-name="pb_huddle.Bars">
     <h3 t-esc="_t('Goals')"/>
     <div class="hud-group hud-bars"><button t-if="!rows('goal').length" class="hud-line" t-on-click="goGoals" t-esc="_t('Group tasks under a goal')"/>
-    <button class="hud-person-bar hud-bar-link" t-foreach="rows('goal')" t-as="goal" t-key="goal.id" t-on-click="()=>this.showTasks('open',goal.id)">
-      <t t-set="tally" t-value="totals(rows('task').filter(t=>t.goal_id===goal.id))"/>
-      <div><strong t-esc="goal.name"/><span t-esc="_t('%s of %s',tally.done,tally.all)"/></div><i><em t-att-style="'width:'+tally.percent+'%'"/></i></button>
+    <button class="hud-person-bar hud-bar-link" t-foreach="rows('goal')" t-as="goal" t-key="goal.id" t-on-click="()=>this.showItem('goal',goal.id)">
+
+      <div><strong t-esc="goal.name"/><span t-esc="goalLabel(goal) || coachLabel(goal)"/></div><small t-esc="healthLabel(goal)"/><i t-if="goal.progress!=null"><em t-att-style="'width:'+goal.progress+'%'"/></i></button>
     </div><h3 t-esc="_t('Who is on track')"/><div class="hud-group hud-bars">
     <button class="hud-person-bar hud-bar-link" t-foreach="people" t-as="p" t-key="p.id" t-on-click="()=>this.showTasks('open',null,p.id)">
       <t t-set="tally" t-value="totals(rows('task').filter(t=>t.owner_id===p.id))"/>
@@ -41,7 +41,7 @@
   </t>
   <t t-name="pb_huddle.Place">
     <t t-if="s.place==='today'"><h1 t-esc="greeting"/><p class="hud-subtitle" t-esc="dayLabel(todayKey,{weekday:'long',day:'numeric',month:'long'})"/>
-      <t t-call="pb_huddle.Hero"/><t t-if="waitingCards.length or pendingDocuments.length"><h3 t-esc="_t('Waiting for a yes')"/><t t-foreach="waitingCards" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/><button class="hud-line" t-foreach="pendingDocuments" t-as="doc" t-key="doc.id" t-on-click="()=>this.openDocument(doc)" t-esc="_t('%s · %s things to keep',doc.name,findCount(doc))"/></t><h3 t-esc="_t('Yours')"/><div class="hud-group"><t t-foreach="mine" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/><p t-if="!mine.length" class="hud-list-empty" t-esc="_t('Nothing open. Enjoy it.')"/></div>
+      <t t-call="pb_huddle.Hero"/><t t-call="pb_huddle.GutCheck"/><t t-if="waitingCards.length or pendingDocuments.length"><h3 t-esc="_t('Waiting for a yes')"/><t t-foreach="waitingCards" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/><button class="hud-line" t-foreach="pendingDocuments" t-as="doc" t-key="doc.id" t-on-click="()=>this.openDocument(doc)" t-esc="_t('%s · %s things to keep',doc.name,findCount(doc))"/></t><h3 t-esc="_t('Yours')"/><div class="hud-group"><t t-foreach="mine" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/><p t-if="!mine.length" class="hud-list-empty" t-esc="_t('Nothing open. Enjoy it.')"/></div>
       <div class="hud-section-head"><h3 t-esc="_t('Next dates')"/><button t-on-click="()=>this.go('calendar')" t-esc="_t('All')"/></div>
       <div class="hud-group"><t t-foreach="upcoming.slice(0,2)" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/><p class="hud-list-empty" t-if="!upcoming.length" t-esc="_t('No dates this month.')"/></div>
       <t t-call="pb_huddle.Bars"/><button class="hud-line" t-on-click="()=>this.showTasks()" t-esc="_t('All tasks')"/>
@@ -71,13 +71,16 @@
       <t t-set="nextItems" t-value="calendarUpcoming.filter(item=>item.row.day!==s.calendarDay)"/>
       <h3 t-if="nextItems.length" t-esc="_t('Coming up')"/><div class="hud-group" t-if="nextItems.length"><t t-foreach="nextItems" t-as="entry" t-key="entry.kind+entry.row.id"><t t-call="pb_huddle.CalendarRow"/></t></div>
     </t>
+    <t t-elif="s.place==='plan'"><h1 t-esc="_t('Plan')"/><t t-call="pb_huddle.Plan"/></t>
     <section t-elif="s.place==='files'"><t t-call="pb_huddle.DocFiles"/></section>
     <t t-elif="['brief','vision','decisions','minutes'].includes(s.place)"><t t-call="pb_huddle.BriefPage"/></t>
     <t t-else="" t-call="pb_huddle.Ask"/>
   </t>
   <t t-name="pb_huddle.BriefPage"><h1 t-esc="s.place==='vision'?_t('Vision and strategy'):s.place==='decisions'?_t('Decisions'):s.place==='minutes'?_t('Minutes'):_t('Brief')"/>
     <p t-if="s.place==='brief'" class="hud-subtitle" t-esc="_t('The room’s memory, kept up to date from the chat')"/>
-    <t t-if="s.place==='brief' or s.place==='vision'">
+    <nav t-if="s.place==='brief'" class="hud-plan-tabs"><button t-foreach="briefTabs" t-as="tab" t-key="tab[0]" t-att-aria-pressed="s.briefTab===tab[0]?'true':'false'" t-on-click="()=>{s.briefTab=tab[0];this.clearDrafts()}" t-esc="tab[1]"/></nav>
+    <t t-if="s.place==='brief' and s.briefTab==='plan'" t-call="pb_huddle.Plan"/>
+    <t t-if="s.place==='vision'">
       <section t-foreach="['vision','strategy']" t-as="kind" t-key="kind" t-att-class="kind==='vision'?'hud-brief-block vision':'hud-strategy'">
         <div class="hud-section-head"><h3 t-esc="kindNames[kind]"/><button t-on-click="()=>this.editBrief(kind)" t-att-aria-label="kind==='vision'?_t('Edit vision'):_t('Edit strategy')" t-esc="_t('Edit')"/></div>
         <t t-set="wordings" t-value="briefRows(kind)"/><div t-att-class="kind==='strategy'?'hud-group':''">
@@ -87,16 +90,15 @@
           <p t-if="!wordings.length" class="hud-list-empty" t-esc="kind==='vision'?_t('No vision yet. Say it in the chat, or write it here.'):_t('No strategy points yet.')"/></div>
         <button class="hud-history-link" t-if="wordings.length or s.briefKinds.includes(kind)" t-on-click="()=>this.briefHistory(kind)"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clock'"/></t><t t-esc="historyLabel(wordings[0])"/></button>
       </section></t>
-    <section t-if="s.place==='brief' or s.place==='decisions'"><div class="hud-section-head"><h3 t-esc="_t('Decisions')"/><button class="hud-add" t-att-aria-label="_t('Add decision')" t-on-click="()=>this.editItem('decision')">+</button></div>
+    <section t-if="(s.place==='brief' and s.briefTab==='decisions') or s.place==='decisions'"><div class="hud-section-head"><h3 t-esc="_t('Decisions')"/><button class="hud-add" t-att-aria-label="_t('Add decision')" t-on-click="()=>this.editItem('decision')">+</button></div>
       <t t-set="decisions" t-value="rows('decision')"/><div class="hud-group"><p class="hud-list-empty" t-if="!decisions.length" t-esc="_t('No decisions yet.')"/>
       <button t-foreach="decisions.filter(r=>r.state==='agreed')" t-as="r" t-key="r.id" class="hud-brief-row" t-on-click="()=>this.showItem('decision',r.id)"><span class="hud-badge"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'flag'"/></t></span><span><strong t-esc="r.text"/><small t-esc="dayLabel(r.kept_at.slice(0,10),{day:'numeric',month:'short'})+' · '+agreement(r)"/><small t-if="r.replaces_id"><t t-esc="_t('Replaced')"/> · <s t-esc="decisions.find(d=>d.id===r.replaces_id)?.text"/></small></span></button>
       <t t-set="old" t-value="decisions.filter(r=>r.state==='replaced')"/><button class="hud-line" t-if="old.length" t-on-click="()=>s.replacedOpen=!s.replacedOpen" t-esc="_t('Replaced (%s)',old.length)"/><t t-if="s.replacedOpen"><button class="hud-line" t-foreach="old" t-as="r" t-key="r.id" t-on-click="()=>this.showItem('decision',r.id)"><s t-esc="r.text"/></button></t></div></section>
-    <section t-if="s.place==='brief' or s.place==='minutes'"><t t-call="pb_huddle.MinutesList"/></section>
-    <section t-if="s.place==='brief'"><t t-call="pb_huddle.DocFiles"/></section>
-    <section t-if="s.place==='brief'"><div class="hud-section-head"><h3 t-esc="_t('Parking lot')"/><button class="hud-add" t-att-aria-label="_t('Park an idea')" t-on-click="()=>this.editItem('idea')">+</button></div>
+    <section t-if="(s.place==='brief' and s.briefTab==='minutes') or s.place==='minutes'"><t t-call="pb_huddle.MinutesList"/></section>
+    <section t-if="s.place==='brief' and s.briefTab==='files'"><t t-call="pb_huddle.DocFiles"/></section>
+    <section t-if="s.place==='brief' and s.briefTab==='parking'"><div class="hud-section-head"><h3 t-esc="_t('Parking lot')"/><button class="hud-add" t-att-aria-label="_t('Park an idea')" t-on-click="()=>this.editItem('idea')">+</button></div>
       <t t-set="ideas" t-value="rows('idea').filter(r=>r.state==='parked')"/><div class="hud-group"><p class="hud-list-empty" t-if="!ideas.length" t-esc="_t('No parked ideas.')"/><button class="hud-brief-row" t-foreach="ideas" t-as="r" t-key="r.id" t-on-click="()=>this.showItem('idea',r.id)"><span class="hud-badge tone-rose"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'bulb'"/></t></span><span t-esc="r.text"/></button></div></section>
-    <section t-if="s.place==='brief'" class="hud-goals"><div class="hud-section-head"><h3 t-esc="_t('Goals')"/><button class="hud-add" t-att-aria-label="_t('Add goal')" t-on-click="()=>this.editItem('goal')">+</button></div>
-      <button class="hud-line" t-foreach="rows('goal')" t-as="r" t-key="r.id" t-on-click="()=>this.showItem('goal',r.id)" t-esc="r.name"/><p t-if="!rows('goal').length" t-esc="_t('Group tasks under a goal')"/></section>
+
   </t>
   <t t-name="pb_huddle.MemorySheet">
     <t t-if="s.sheet==='recordEdit'"><h2 t-esc="s.itemKind==='decision' and s.itemId?_t('Replace this decision'):kindNames[s.itemKind]"/>

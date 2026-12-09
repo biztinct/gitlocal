@@ -40,12 +40,12 @@
     <t t-if="!doc"><h2 t-esc="_t('File unavailable')"/></t>
     <t t-elif="s.offline"><h2 t-esc="doc.name"/><p t-esc="_t('Connect to see what Huddle found.')"/></t>
     <t t-elif="s.sheet==='docPassage'">
-      <button class="hud-doc-link" t-on-click="()=>{s.sheet=s.docReturn;s.error='';this.refreshDocument()}" t-esc="_t('Back')"/>
+      <button class="hud-doc-link" t-on-click="()=>{this.backFromPassage()}" t-esc="_t('Back')"/>
       <h2 t-esc="doc.name"/>
       <t t-if="s.docPassage"><img t-if="s.docPassage.photo" class="hud-proof-photo" t-att-src="'/huddle/file/'+s.docPassage.photo" t-att-alt="doc.name"/>
         <t t-else=""><small t-esc="_t('%s of %s · the words Huddle used',s.docPassage.label,s.docPassage.total)"/>
           <div class="hud-proof-paper"><span t-esc="s.docPassage.before"/><mark t-esc="s.docPassage.quote"/><span t-esc="s.docPassage.after"/></div>
-          <small class="hud-verified"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'shield'"/></t><t t-esc="_t('Checked: these words are really on this page.')"/></small>
+          <small t-if="!s.docPassage.overview" class="hud-verified"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'shield'"/></t><t t-esc="_t('Checked: these words are really on this page.')"/></small>
         </t></t>
       <p t-elif="!s.error" role="status" t-esc="_t('Opening the passage…')"/>
     </t>
@@ -71,6 +71,7 @@
           <div class="hud-doc-row" t-foreach="foundRows.filter(r=>r.kind!=='clash' and (!r.extra or s.docMore))" t-as="row" t-key="row.id">
             <input type="checkbox" t-att-aria-label="_t('Keep %s',row.text)" t-att-checked="row.state==='kept' || (row.state==='new' and row.ticked)" t-att-disabled="s.busy || row.state!=='new'" t-on-change="()=>this.tickFinding(row)"/>
             <div><strong t-esc="row.text"/><small><t t-esc="findKind(row)"/> · <t t-if="row.day" t-esc="dayLabel(row.day)+' · '"/><t t-esc="row.owner_id?who(row.owner_id):_t('nobody yet')"/></small>
+              <t t-if="row.kind==='goal' and row.state==='new'" t-call="pb_huddle.OwnerChoices"><t t-set="owner" t-value="row.owner_id"/><t t-set="choiceKind" t-value="'file'"/><t t-set="subject" t-value="row"/></t>
               <small t-if="row.days_before" t-esc="_t('%s days before %s',row.days_before,foundRows.find(r=>r.id===row.anchor_id)?.text || '')"/>
               <label t-if="row.kind==='date' and !row.day and row.state==='new'"><span t-esc="_t('Choose a day')"/><input type="date" t-on-change="ev=>this.tickFinding(row,ev.target.value)"/></label>
               <span t-if="row.caution" class="hud-caution" t-esc="_t('Check this one')"/><span t-if="row.from_photo" class="hud-photo-tag" t-esc="_t('From a photo')"/>

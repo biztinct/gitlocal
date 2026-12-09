@@ -1,0 +1,178 @@
+import { _t } from "@web/core/l10n/translation";
+import { DocumentsView } from "@pb_huddle/app/documents";
+
+const numbers = new Intl.NumberFormat("en", { maximumFractionDigits: 6 });
+const answers = [["yes", _t("Yes")], ["unsure", _t("Not sure")], ["no", _t("No")]];
+
+export class DirectionView extends DocumentsView {
+    initMemory() {
+        super.initMemory();
+        this.briefTabs = [["plan", _t("Plan")], ["decisions", _t("Decisions")], ["minutes", _t("Minutes")],
+            ["files", _t("Files")], ["parking", _t("Parking lot")]];
+        this.answerChoices = answers;
+        Object.assign(this.s, { briefTab: "plan", highlight: null, pulse: {}, lastCheck: null });
+        this.clearDrafts();
+    }
+    clearDrafts() {
+        this.draftRequest = (this.draftRequest || 0) + 1;
+        Object.assign(this.s, { suggested: null, wordings: [], wordingIndex: 0, thinking: "", draftNotice: "" });
+    }
+    get canSuggest() {
+        return !this.s.offline && this.s.room.ai_on && !this.s.room.plan_resting;
+    }
+    get canDraftVision() {
+        return this.canSuggest && (this.documents.some(d => ["read", "part"].includes(d.state)) ||
+            this.rows("decision").filter(d => d.state === "agreed").length >= 3);
+    }
+    goalLabel(goal) {
+        if (goal.target) {
+            const sign = goal.money ? this.s.room.currency_sign : "";
+            return [_t("%s of %s", sign + numbers.format(goal.current || 0), sign + numbers.format(goal.target)),goal.measure].filter(Boolean).join(" ");
+        }
+        return goal.total_tasks ? _t("%s of %s tasks done", goal.done_tasks, goal.total_tasks) : "";
+    }
+    healthLabel(goal) {
+        return {on_track:_t("On track"), slipping:_t("Slipping"), done:_t("Done"),
+            quiet:_t("Quiet %s days", goal.quiet_days)}[goal.health];
+    }
+    coachLabel(goal) {
+        return {no_number:_t("No number yet"), no_owner:_t("Nobody owns this yet"), no_day:_t("No day yet")}[goal.coach] || "";
+    }
+    get nextTasks() {
+        const goals = new Set(this.rows("goal").map(g => g.id));
+        return this.rows("task").filter(t => goals.has(t.goal_id) && t.state === "open")
+            .sort((a,b) => (a.day || "9999").localeCompare(b.day || "9999") || a.id-b.id).slice(0,8);
+    }
+    planClass(matches) {
+        if (!this.s.highlight || !this.desktop) return "";
+        return matches ? "hud-linked" : "hud-unlinked";
+    }
+    tapGoal(goal) {
+        if (!this.desktop) return this.editItem("goal",goal);
+        this.s.highlight = this.s.highlight === goal.id ? null : goal.id;
+    }
+    showItem(kind,id) {
+        if (kind !== "goal") return super.showItem(kind,id);
+        const goal = this.rows("goal").find(g => g.id === id);
+        if (goal) this.editItem(kind,goal);
+    }
+    editItem(kind,row=null,source=null) {
+        if (kind !== "goal") return super.editItem(kind,row,source);
+        this.clearDrafts();
+        this.open("goalSheet");
+        this.s.itemKind = kind;
+        this.s.itemId = row?.id || null;
+        this.s.form = {
+            name:row?.name || "", owner_id:row?.owner_id || false, measure:row?.measure || "",
+            target:row?.target || "", current:row?.current || 0, money:Boolean(row?.money),
+            strategy_key:this.briefRows("strategy").some(b => b.key===row?.strategy_key) ? row.strategy_key : "",
+            target_day:row?.target_day || "", source_message_id:source?.id || false,
+        };
+    }
+    pickOwner(kind,subject,id) {
+        if (kind === "capture") return this.answerCard(subject,"keep",{owner_id:id});
+        if (kind === "file") return this.tickFinding(subject,null,id);
+        this.s.form.owner_id=id;
+    }
+    changeGoalCard(card) {
+        this.editItem("goal",{name:card.text, owner_id:card.owner_id, target_day:card.day, measure:card.measure, target:card.target});
+        this.s.form.card = card;
+    }
+    async saveGoal() {
+        if (this.s.busy || this.s.offline) return;
+        const f=this.s.form;
+        const values = {owner_id:f.owner_id, measure:f.measure, target:f.target === "" ? false : Number(f.target),
+            current:Number(f.current), money:f.money, strategy_key:f.strategy_key};
+        if (f.card) return this.answerCard(f.card,"keep",{...values,text:f.name,day:f.target_day});
+        await this.goalWrite("goal_save",{...values,name:f.name,target_day:f.target_day,goal_id:this.s.itemId,source_message_id:f.source_message_id});
+    }
+    updateGoalNumber() {
+        return this.goalWrite("goal_number",{goal_id:this.s.itemId,current:Number(this.s.form.current)});
+    }
+    async goalWrite(op,args) {
+        if (this.s.busy || this.s.offline) return;
+        this.s.busy=true;
+        try {
+            const form=this.s.form;
+            const row=await this.act(op,args);
+            if (!row) return;
+            this.updateRecord("goal",row);
+            if (this.s.sheet==="goalSheet" && form===this.s.form) this.close();
+            await this.sync();
+        } finally { this.s.busy=false; }
+    }
+    async suggest(which) {
+        if (!this.canSuggest || this.s.thinking) return;
+        this.clearDrafts();
+        const request=this.draftRequest;
+        const form=this.s.form;
+        this.s.thinking=which;
+        const vision=which==="vision";
+        const result = await this.act(vision ? "vision_suggest":"goal_suggest",vision ? {} : {goal_id:this.s.itemId});
+        if (request!==this.draftRequest || this.s.offline || (!vision && (this.s.sheet!=="goalSheet" || this.s.form!==form))) return;
+        this.s.thinking="";
+        if (vision && result?.length) this.s.wordings=result;
+        else if (!vision && result?.target) this.s.suggested=result;
+        else this.s.draftNotice= result === undefined ? _t("Could not get a suggestion. Try again.") : vision
+            ? _t("Nothing sharper to offer yet. Share your deck or plan in Chat.") : _t("No number to suggest yet.");
+        await this.sync();
+    }
+    async useWording() {
+        const wording=this.s.wordings[this.s.wordingIndex];
+        if (!wording || this.s.busy || this.s.offline) return;
+        this.s.busy=true;
+        try {
+            if (await this.act("brief_save",{kind:"vision",rows:[{text:wording.text}]})) {
+                this.clearDrafts();
+                await this.sync();
+            }
+        } finally { this.s.busy=false; }
+    }
+    sourceLabel(key) {
+        if (key.startsWith("doc")) return this.documents.find(d=>d.id===Number(key.slice(3)))?.name || _t("File");
+        return this.rows("decision").find(d=>d.id===Number(key.slice(1)))?.text || _t("Decision");
+    }
+    async openPlanSource(key) {
+        if (!key.startsWith("doc")) return this.showItem("decision", Number(key.slice(1)));
+        const id=Number(key.slice(3));
+        this.open("docPassage");
+        Object.assign(this.s,{docId:id,docReturn:"plan",docPassage:null});
+        const result=await this.act("plan_source",{doc_id:id});
+        if (this.s.sheet==="docPassage" && this.s.docId===id && !this.s.offline) this.s.docPassage=result;
+    }
+    get dueCheck() {
+        const votes=this.s.pulse;
+        if (Object.values(votes).filter(v=>v.mine).length>=3) return null;
+        return this.rows("goal").filter(g=>g.health!=="done" && !votes[g.id]?.mine)
+            .sort((a,b)=>(a.target_day || "9999").localeCompare(b.target_day || "9999") || a.id-b.id)[0];
+    }
+    get checkedGoal() {
+        const goals=this.rows("goal").filter(g=>this.s.pulse[g.id]?.mine)
+            .sort((a,b)=>(a.target_day || "9999").localeCompare(b.target_day || "9999") || a.id-b.id);
+        return goals.find(g=>g.id===this.s.lastCheck) || goals[0];
+    }
+    checkQuestion(goal) {
+        const aim=goal.name.charAt(0).toLowerCase()+goal.name.slice(1);
+        return goal.target_day ? _t("Will we %s by %s?",aim,this.dayLabel(goal.target_day,{day:"numeric",month:"short"})) : _t("Will we %s?",aim);
+    }
+    spread(goal) {
+        const vote=this.s.pulse[goal.id];
+        if (!vote || this.s.offline) return "";
+        if (vote.room==="counts") {
+            const c=vote.counts;
+            const parts=[c.yes && _t("%s yes",c.yes),c.unsure && _t("%s not sure",c.unsure),c.no && _t("%s no",c.no)];
+            return _t("At the first full check · %s",parts.filter(Boolean).join(" · "));
+        }
+        return _t("%s of %s answered",vote.answered,vote.total);
+    }
+    async answerCheck(goal,answer) {
+        if (this.s.busy || this.s.offline) return;
+        this.s.busy=true;
+        try {
+            if (await this.act("pulse_answer",{goal_id:goal.id,answer})) {
+                this.s.lastCheck=goal.id;
+                await this.sync();
+            }
+        } finally { this.s.busy=false; }
+    }
+}

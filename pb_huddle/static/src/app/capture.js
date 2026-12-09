@@ -5,11 +5,11 @@ export class CaptureView extends MemoryView {
     initMemory() {
         super.initMemory();
         this.cardIcons = {
-            task: "tasks", date: "cal", decision: "flag", done: "check",
+            goal: "target", task: "tasks", date: "cal", decision: "flag", done: "check",
             idea: "bulb", vision: "target", strategy: "layers", conflict: "alert",
         };
         this.cardNames = {
-            task: _t("Task caught"), date: _t("Date caught"), decision: _t("Decision caught"),
+            goal: _t("Goal spotted"), task: _t("Task caught"), date: _t("Date caught"), decision: _t("Decision caught"),
             done: _t("Marked done"), idea: _t("Idea caught"), vision: _t("Change to the vision"),
             strategy: _t("Change to the strategy"), conflict: _t("This would change a decision"),
         };
@@ -24,13 +24,14 @@ export class CaptureView extends MemoryView {
                 this.dayLabel(decision.kept_at.slice(0,10), {day:"numeric",month:"short"}), this.agreement(decision));
         }
         const parts = [card.text];
+        if (card.kind === "goal" && card.target) parts.push([card.target, card.measure].filter(Boolean).join(" "));
         if (card.kind === "task") parts.push(this.who(card.owner_id));
         if (card.day_unclear) parts.push(_t("which day?"));
         else if (card.day) parts.push(this.dayLabel(card.day) + (card.time ? ", " + card.time : ""));
         return parts.join(" · ");
     }
     cardNotKept(card) {
-        const labels = {task:_t("Task not kept"),date:_t("Date not kept"),decision:_t("Decision not kept"),
+        const labels = {goal:_t("Goal not kept"),task:_t("Task not kept"),date:_t("Date not kept"),decision:_t("Decision not kept"),
             idea:_t("Idea not kept"),done:_t("Task change not kept"),vision:_t("Vision change not kept"),
             strategy:_t("Strategy change not kept")};
         return labels[card.kind];

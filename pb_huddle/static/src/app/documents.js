@@ -13,7 +13,7 @@ export class DocumentsView extends ProfileView {
     }
     findCount(doc) {
         const {date, owe, task, decision} = doc.counts;
-        return date + owe + task + decision;
+        return date + owe + task + decision + (doc.counts.goal || 0);
     }
     clashSummary(row) {
         const decision = this.rows("decision").find(d => d.id === row.decision_id);
@@ -54,6 +54,7 @@ export class DocumentsView extends ProfileView {
         const {clash, date, owe, task, decision} = doc.counts;
         return [[clash, clash === 1 ? _t("1 clash") : _t("%s clashes", clash)], [date, date === 1 ? _t("1 date") : _t("%s dates", date)],
             [owe,_t("%s you owe", owe)], [task,task === 1 ? _t("1 task") : _t("%s tasks",task)],
+            [doc.counts.goal,doc.counts.goal === 1 ? _t("1 goal") : _t("%s goals", doc.counts.goal)],
             [decision,decision === 1 ? _t("1 decision") : _t("%s decisions",decision)]].filter(pair=>pair[0]);
     }
     docPermission(doc) {
@@ -73,7 +74,7 @@ export class DocumentsView extends ProfileView {
         return this.foundRows.filter(r => r.state === "new" && r.ticked && r.kind !== "clash");
     }
     findKind(row) {
-        return {owe:_t("You owe"), task:_t("Task"), date:_t("Date"), decision:_t("Decision")}[row.kind];
+        return {goal:_t("Goal"),owe:_t("You owe"), task:_t("Task"), date:_t("Date"), decision:_t("Decision")}[row.kind];
     }
     async refreshDocument() {
         const id = this.s.docId;
@@ -98,6 +99,12 @@ export class DocumentsView extends ProfileView {
         this.s.docClashId = row.id;
         this.s.sheet = "docClash";
     }
+    backFromPassage() {
+        if (this.s.docReturn === "plan") return this.close();
+        this.s.sheet = this.s.docReturn;
+        this.s.error = "";
+        return this.refreshDocument();
+    }
     async openPassage(row) {
         this.s.docReturn = this.s.sheet;
         this.s.docPassage = null;
@@ -107,11 +114,11 @@ export class DocumentsView extends ProfileView {
         const result = await this.act("doc_passage",{find_id:row.id});
         if (!this.s.offline && this.s.sheet === "docPassage" && this.s.docId === id) this.s.docPassage = result;
     }
-    async tickFinding(row, day) {
+    async tickFinding(row, day, owner) {
         if (this.s.busy) return;
         this.s.busy = true;
         try {
-            const result = await this.act("doc_tick",{find_id:row.id,ticked:day ? true : !row.ticked,...(day ? {day} : {})});
+            const result = await this.act("doc_tick",{find_id:row.id,ticked:day || owner !== undefined ? true : !row.ticked,...(owner !== undefined ? {owner_id:owner} : {}),...(day ? {day} : {})});
             if (result && this.s.sheet === "docReview") this.s.docReview = result;
         } finally { this.s.busy=false; }
     }

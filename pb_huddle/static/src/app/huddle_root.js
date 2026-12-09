@@ -1,4 +1,4 @@
-import { DocumentsView } from "@pb_huddle/app/documents";
+import { DirectionView } from "@pb_huddle/app/direction";
 import { VoicePlayer } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
@@ -23,7 +23,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends DocumentsView {
+export class HuddleRoot extends DirectionView {
     static template = "pb_huddle.Root";
     static components = { VoicePlayer };
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
@@ -77,6 +77,7 @@ export class HuddleRoot extends DocumentsView {
         this.sideTabs = [
             this.tabs[0],
             this.tabs[1],
+            ["plan", "target", _t("Plan")],
             ["tasks", "tasks", _t("Tasks")],
             this.tabs[3],
             ["decisions", "flag", _t("Decisions")],
@@ -85,6 +86,7 @@ export class HuddleRoot extends DocumentsView {
             ["files", "layers", _t("Files")],
             this.tabs[2],
         ];
+        this.tabletTabs = this.sideTabs.map(tab => tab[0] === "plan" ? this.tabs[4] : tab);
         this.examples = [
             _t("Pricing page draft is done"),
             _t("I’ll call the bank by Friday"),
@@ -101,6 +103,8 @@ export class HuddleRoot extends DocumentsView {
         this.onAlert = () => this.refreshAccess();
         this.onNet = async () => { await this.refreshAccess(); if (this.s.sheet?.startsWith("doc")) await this.refreshDocument(); };
         this.onOffline = () => {
+            this.clearDrafts();
+            this.s.pulse = {};
             this.s.docReview = null;
             this.s.docPassage = null;
             this.s.offline = true;
@@ -140,7 +144,10 @@ export class HuddleRoot extends DocumentsView {
                 window.visualViewport?.height < window.innerHeight - 100;
         };
         this.onKey = (e) => {
-            if (e.key === "Escape") this.close();
+            if (e.key === "Escape") {
+                if (!this.s.sheet) this.s.highlight = null;
+                this.close();
+            }
         };
         useEffect(() => {
             if (!this.meeting || this.s.place !== "chat") return;
@@ -151,6 +158,8 @@ export class HuddleRoot extends DocumentsView {
         onMounted(() => {
             this.resize = new ResizeObserver(([entry]) => {
                 this.s.width = entry.contentRect.width;
+                if (!this.desktop && this.s.place === "plan") this.go("brief");
+                else if (this.desktop && this.s.place === "brief" && this.s.briefTab === "plan") this.go("plan");
             });
             this.resize.observe(this.root.el);
             window.visualViewport?.addEventListener("resize", this.onKeyboard);
@@ -285,6 +294,9 @@ export class HuddleRoot extends DocumentsView {
         }
         if (place !== this.s.place && this.take) this.discardVoice();
         this.close();
+        this.clearDrafts();
+        this.s.highlight = null;
+        this.s.briefTab = "plan";
         this.s.place = place;
         this.s.atEnd = true;
         if (place === "chat") this.seen();
@@ -426,6 +438,7 @@ export class HuddleRoot extends DocumentsView {
         Object.assign(this.s, {
             phase: "ready",
             records: data.records || {},
+            pulse: data.pulse || {},
             briefKinds: data.brief_kinds || [],
             catchUp: data.catch_up || null,
             room: data.room,
@@ -472,6 +485,8 @@ export class HuddleRoot extends DocumentsView {
                 return;
             }
             const { changed, gone } = updates;
+            this.s.pulse = updates.pulse || {};
+            if (changed.brief || changed.doc || gone.doc || changed.decision || gone.decision || changed.room?.some(r => !r.ai_on)) this.clearDrafts();
             for (const row of changed.doc || []) {
                 if (row.state !== "waiting" && row.state !== "reading") delete this.s.docProgress[row.id];
             }

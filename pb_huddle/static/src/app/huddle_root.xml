@@ -28,7 +28,7 @@
         <div t-att-class="'hud-layout '+(desktop?'wide':phone?'phone':'tablet')">
           <nav t-if="!phone" class="hud-side" t-att-aria-label="_t('Huddle')">
             <div class="hud-brand"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'chat'"/></t><t t-esc="_t('Huddle')"/></div>
-            <button t-foreach="sideTabs" t-as="tab" t-key="tab[0]" t-att-class="{on:s.place===tab[0]}" t-on-click="()=>this.go(tab[0])">
+            <button t-foreach="desktop?sideTabs:tabletTabs" t-as="tab" t-key="tab[0]" t-att-class="{on:s.place===tab[0]}" t-on-click="()=>this.go(tab[0])">
               <t t-call="pb_huddle.Icon"><t t-set="icon" t-value="tab[1]"/></t><span t-esc="tab[2]"/>
             </button>
             <button class="hud-room-link" t-on-click="()=>this.open('room')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="_t('Room')"/></button>
@@ -194,6 +194,7 @@
     <t t-elif="['minutesWrite','minutesDetail'].includes(s.sheet)" t-call="pb_huddle.MinutesSheet"/>
     <t t-elif="['restoreCard','cardEdit','voteEdit'].includes(s.sheet)" t-call="pb_huddle.CaptureSheet"/>
     <t t-elif="s.sheet.startsWith('doc')" t-call="pb_huddle.DocSheet"/>
+    <t t-elif="s.sheet==='goalSheet'" t-call="pb_huddle.GoalSheet"/>
     <t t-else="" t-call="pb_huddle.MemorySheet"/>
   </t>
 </templates>

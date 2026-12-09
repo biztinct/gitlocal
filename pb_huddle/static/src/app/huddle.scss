@@ -1052,3 +1052,60 @@ body.hud-page {
         padding: 10px 16px; max-width: 92%; width: max-content; background: #224b3e; color: white; border-radius: 14px; }
     :is(.hud-doc-file,.hud-doc-row,.hud-doc-card,.hud-staged-file,.hud-sheet) :focus-visible { outline: 3px solid var(--hud-primary); outline-offset: 2px; }
 }
+
+.hud {
+    .hud-plan-tabs, .hud-check-choices, .hud-owner-choices {
+        display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+        button { border-radius: 999px; min-height: 34px; border: 1px solid var(--hud-line); background: white; color: var(--hud-muted); padding: 4px 10px; }
+        button[aria-pressed="true"] { background: var(--hud-soft); color: var(--hud-dark); border-color: var(--hud-primary); }
+    }
+    .hud-plan-tabs { margin: 12px 0; button { padding: 5px 9px; font-size: 12px; font-weight: 650; } }
+    .hud-owner-choices {
+        button:has(.hud-avatar) { padding: 2px; border: 2px solid transparent; background: transparent; }
+        button[aria-pressed="true"]:has(.hud-avatar) { border-color: var(--hud-primary); }
+    }
+    .hud-plan section, .hud-plan-stack, .hud-plan-tile { min-width: 0; }
+    .hud-plan-stack { display: grid; gap: 7px; }
+    .hud-plan-tile, .hud-gut, .hud-wording {
+        padding: 12px; border: 1px solid var(--hud-line); background: white;
+        border-radius: 14px; overflow-wrap: anywhere; text-align: start;
+    }
+    .hud-plan-tile { display: grid; gap: 4px; align-content: start; color: var(--hud-ink); }
+    .hud-plan-tile small, .hud-goal-coach { color: var(--hud-muted); }
+    .hud-goal-main { display: grid; gap: 5px; text-align: start; background: transparent; color: inherit; padding: 0; width: 100%; }
+    .hud-goal-heading { display: flex; align-items: center; gap: 8px; }
+    .hud-goal-heading .hud-avatar { flex: 0 0 auto; }
+    .hud-plan-tile progress { width: 100%; height: 6px; accent-color: var(--hud-primary); }
+    .hud-plan-goal > .hud-doc-link { justify-self: start; }
+    .hud-health { width: fit-content; border-radius: 20px; padding: 2px 8px; background: #e9f5ed; color: #215b36 !important; font-size: 11px; }
+    .hud-health[data-health="slipping"] { background: #fcebee; color: #862d41 !important; }
+    .hud-health[data-health="quiet"] { background: #f9efdf; color: #76480b !important; }
+    .hud-linked { border-color: var(--hud-primary); box-shadow: inset 0 0 0 1px var(--hud-primary); background: #f8f6ff; }
+    .hud-unlinked { border-color: #e9ebf2; background: rgba(255,255,255,.4); color: var(--hud-muted); }
+    .hud-wording { margin: 10px 0 2px; }
+    .hud-wording .hud-place { max-width: 100%; white-space: normal; margin: 2px; }
+    .hud-gut { margin: 12px 0; background: #f9f7ff; border-color: #d5cff2; }
+    .hud-gut h3 { margin: 0 0 6px; color: var(--hud-primary); display: flex; align-items: center; gap: 5px; }
+    .hud-gut h3 svg { width: 14px; height: 14px; }
+    .hud-gut small, .hud-gut strong, .hud-gut .hud-doc-link { display: block; }
+    .hud-check-choices { margin-top: 8px; }
+    .hud-goal-fields { display: grid; border: 0; padding: 0; margin: 0; gap: 6px; min-width: 0; }
+    .hud-goal-pair { display: flex; gap: 10px; label { flex: 1; min-width: 0; } }
+    .hud-goal-coach { display: flex; align-items: baseline; gap: 8px; }
+    .hud-plan button:focus-visible, .hud-gut button:focus-visible, .hud-plan-tabs button:focus-visible,
+    .hud-owner-choices button:focus-visible { outline: 2px solid var(--hud-primary); outline-offset: 2px; }
+}
+@media (min-width: 1024px) {
+    .hud .hud-plan { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(8px,1vw,16px); align-items: start; }
+}
+.hud .hud-plan .hud-suggest-link { display: block; margin-top: 6px; }
+.hud .hud-plan-tile progress { appearance: none; border: 0; background: #e9e7f3; border-radius: 5px; overflow: hidden; }
+.hud .hud-plan-tile progress::-webkit-progress-bar { background: #e9e7f3; }
+.hud .hud-plan-tile progress::-webkit-progress-value { background: var(--hud-primary); border-radius: 5px; }
+@media (min-width: 1024px) {
+    .hud .hud-plan > section > h3:first-child,
+    .hud .hud-plan > section > .hud-section-head:first-child {
+        display: flex; align-items: center; min-height: 36px; margin: 8px 2px 4px;
+    }
+    .hud .hud-plan > section > .vision { margin-top: 0; }
+}

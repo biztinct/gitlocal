@@ -5,6 +5,8 @@
       <div class="hud-card-actions"><t t-if="card.kind==='conflict'">
         <button class="hud-primary" t-on-click="()=>this.editCard(card)" t-esc="_t('Put it to a vote')"/>
         <button class="hud-outline" t-on-click="()=>this.answerCard(card,'dismiss')" t-esc="_t('Just thinking aloud')"/></t>
+        <t t-elif="card.kind==='goal'"><small t-esc="_t('Who owns it?')"/><t t-call="pb_huddle.OwnerChoices"><t t-set="owner" t-value="card.owner_id"/><t t-set="choiceKind" t-value="'capture'"/><t t-set="subject" t-value="card"/></t>
+          <button class="hud-outline" t-on-click="()=>this.changeGoalCard(card)" t-esc="_t('Change')"/><button class="hud-outline" t-on-click="()=>this.answerCard(card,'drop')" t-esc="_t('Not needed')"/></t>
         <t t-else=""><button class="hud-primary" t-on-click="()=>card.day_unclear?this.editCard(card):this.answerCard(card,'keep')" t-esc="card.day_unclear?_t('Pick a day'):_t('Keep')"/>
           <button class="hud-outline" t-on-click="()=>this.editCard(card)" t-esc="_t('Change')"/>
           <button class="hud-outline" t-on-click="()=>this.answerCard(card,'drop')" t-esc="_t('Not needed')"/></t>

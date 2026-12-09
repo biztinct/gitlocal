@@ -150,7 +150,7 @@ export class MemoryView extends Component {
         Object.assign(this.s, { taskFilter: filter, goalFilter: goal, ownerFilter: owner });
     }
     goGoals() {
-        this.go("brief");
+        this.go(this.desktop ? "plan" : "brief");
         requestAnimationFrame(() => {
             const section = this.root.el?.querySelector(".hud-goals");
             section?.scrollIntoView({ block: "center" });
@@ -299,7 +299,7 @@ export class MemoryView extends Component {
         this.s.itemKind = kind;
         const rows = this.briefRows(kind);
         this.s.form.rows = rows.length
-            ? rows.map((r) => ({ title: r.title || "", text: r.text }))
+            ? rows.map((r) => ({ key: r.key, title: r.title || "", text: r.text }))
             : [{ title: "", text: "" }];
     }
     async saveBrief() {
