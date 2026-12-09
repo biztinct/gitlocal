@@ -412,6 +412,8 @@ class TestClockPayroll(TransactionCase):
         self.shifts[3].pb_day_kind = 'holiday'
         self.shifts[3].action_recalculate()
         req = self.env['hr.overtime.request'].search([('employee_id', '=', self.employee.id), ('date', '=', self.thursday)])
+        req.overtime_config_id = self.env['hr.overtime.config'].search([
+            ('company_id', '=', self.company.id), ('name', '=', 'Clock pay holiday')], limit=1)
         req.action_submit()
         req.action_approve()
         # Existing attendance must be recalculated after opting into a dated rule.
