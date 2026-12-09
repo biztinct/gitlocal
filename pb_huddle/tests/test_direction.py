@@ -131,6 +131,11 @@ class TestDirection(TransactionCase):
         self.api._rows('upload').create(dict(room_id=self.room,member_id=self.actor.id,attachment_id=file.id))
         msg=self.api._post(self.actor,str(uuid4()),attachment_ids=[file.id])
         row=dict(kind='goal',text=text,quote=text,place='part 1',target=50,measure='paying customers',day='2027-12-31')
+        checklist = dict(kind='goal', text='List of 10 pilot customers', place='photo',
+                         quote='DEMO River: list of 10 pilot customers by 20 Dec', target=10)
+        _, finding = next(validated_rows([checklist], {}, {}, set(), date(2026,12,9), photo=True))
+        self.assertEqual(finding['kind'], 'task')
+        self.assertFalse(finding['ticked'])
         slide = 'Goals\n10 paying customers by 31 March 2027\n50 paying customers by December 2027'
         deck = [r for _, r in validated_rows([], {'slide 9':slide}, {}, set(), date(2026,12,9))]
         self.assertEqual([(r['target'],r['day'],r['ticked']) for r in deck],

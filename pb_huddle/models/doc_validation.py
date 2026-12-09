@@ -172,7 +172,12 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
         # A disputed term belongs in the vote. Keep independent tasks and obligations actionable.
         if row['kind'] in ('date', 'decision') and (place, norm(quote)) in clash_evidence:
             continue
-        if outside_scope(row['kind'], text.strip(), ' '.join(quote.split()), places.get(place, '')):
+        kind = row['kind']
+        # A numbered list someone must prepare is a single deliverable. Its length is not a team outcome.
+        if kind == 'goal' and re.match(r'^(?:(?:make|prepare|compile|write) (?:a |the )?)?list of \d+\b',
+                                       norm(text)) and re.search(r'\blist of \d+\b', norm(quote)):
+            kind = 'task'
+        if outside_scope(kind, text.strip(), ' '.join(quote.split()), places.get(place, '')):
             continue
         owner_key = row.get('owner')
         owner = members.get(owner_key) if isinstance(owner_key, str) else None
@@ -183,7 +188,6 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
         seen.add(norm(text))
         words = text + ' ' + quote
         caution = bool(MONEY.search(words) and re.search(r'\d(?:[\s,.-]*\d){5}', words))
-        kind = row['kind']
         if kind == 'goal':
             proof_key = (place, norm(quote))
             if len(goal_quotes) >= 2 or proof_key in goal_quotes:
