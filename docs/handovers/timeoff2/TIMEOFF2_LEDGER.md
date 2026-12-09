@@ -129,6 +129,25 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   Balances read after a restart (or a change to leave dated before the last expiry) is the slow one (~2.9 s at
   4,520 people in one country), later ones ~1.1 s.
 
+- **G22 (P3)** Reading thousands of `hr.leave` / `hr.employee` records through the ORM loads every prefetchable
+  field (hundreds on an employee): 2,000 requests + 4,500 people cost ~1.5 s. `with_context(prefetch_fields=False)`
+  alone made it WORSE (one query per field per batch). What worked: `Model._search(domain, order, limit)` →
+  `cr.execute(query.select('"hr_leave"."id"', …))` — one SQL read built from the ORM's own domain (record rules still
+  apply when the env is not sudo) → 0.27 s. Format each date pair once (babel `format_date` ≈ 0.4 ms a call).
+- **G23 (P3)** The employee's working calendar is `hr.version.resource_calendar_id`; `hr.employee.resource_calendar_id`
+  is a NON-stored related field (cannot be grouped or searched cheaply). Read it in bulk with SQL through
+  `hr_employee.current_version_id` (stored).
+- **G24 (P3)** TIME OFF's page (or the shell) handles Escape before a child's `t-on-keydown`: a small panel inside a
+  tab must listen on `window` in the capture phase (as the person panel does) to close on Escape.
+- **G25 (P3)** A static OWL template term like `<i class="k-hol">H</i>` is extracted as its own term ("H"): translate it,
+  or the key and the cells disagree in another language. Odoo's `babel_extract_qweb` (odoo.tools.translate) lists the
+  exact terms of a template without a database — use it before writing `.po` entries.
+- **G26 (P3)** `polib` entry `linenum` is not reliable for text edits; find an entry's `msgid "…"` line by its exact
+  text when appending a place or a flag. (Diff hunk headers then show the PREVIOUS entry as context — not a misplace.)
+- **G27 (P3)** Headless walks on the copy meet the product's own onboarding overlays ("Welcome to Payobook", "First
+  time on Time Off?", "Labels with a dotted line…", release note): dismiss "Not now" / "Later" / "Got it" first, or
+  clicks land on them.
+
 ## Later rulings (2026-12-09, after P1)
 
 - **O5 (owner)** The combined release goes to ALL FIVE databases together (replaces "rize only" in O2).
