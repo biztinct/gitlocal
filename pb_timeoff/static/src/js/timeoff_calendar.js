@@ -103,14 +103,23 @@ export class PbtoWall extends Component {
     get todayIso() { return this.d.today || DateTime.now().toISODate(); }
     get limit() { return this.d.limit_per_day || 3; }
     count(day) { return (this.d.counts || {})[day.date] || 0; }
-    hot(day) { return this.count(day) >= this.limit; }
+    /** TIMEOFF2 P5 (ruling A20): judged per department by the server —
+     *  a team of 4 or more with a quarter of it (at least 2) off. */
+    teams(day) { return (this.d.too_many || {})[day.date] || []; }
+    hot(day) {
+        if (this.d.too_many) { return this.teams(day).length > 0; }
+        return this.count(day) >= this.limit;
+    }
     countTitle(day) {
         const n = this.count(day);
-        if (this.hot(day)) {
-            return _t("%(n)s off. Too many: %(limit)s or more is a quarter of these people (never fewer than 3).",
-                { n, limit: this.limit });
+        const people = n === 1 ? _t("1 person off") : _t("%s people off", n);
+        const teams = this.teams(day);
+        if (teams.length) {
+            const list = teams.map((t) => _t("%(team)s: %(off)s of %(people)s off",
+                { team: t.department, off: t.off, people: t.people })).join("; ");
+            return _t("%(people)s. Too many from one team: %(list)s", { people, list });
         }
-        return n === 1 ? _t("1 person off") : _t("%s people off", n);
+        return people;
     }
     get hasFilters() {
         const sc = this.props.scope || {};

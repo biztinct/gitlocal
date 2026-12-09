@@ -39,3 +39,24 @@ class TestLeaveMonthSeam(TransactionCase):
         self.assertIn('leaveLens(),', mine)
         manifest = (ROOT / '__manifest__.py').read_text()
         self.assertNotIn("'pb_timeoff'", manifest, 'no dependency on Time Off (ruling A9)')
+
+    def test_a_leave_opens_read_only_when_time_off_is_there(self):
+        """TIMEOFF2 P5 (ruling A21): Calendar › Leave calendar opens a request
+        to read it — no Save / Discard (a form the web client opens
+        read-only: edit="0")."""
+        view = self.env.ref('pb_timeoff.hr_leave_view_form_read_only', raise_if_not_found=False)
+        if not view or 'hr.leave' not in self.env:
+            self.skipTest('Time Off is not installed here')
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'TF5 Calendar reader', 'login': 'tf5.calreader@example.invalid',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        emp = self.env['hr.employee'].create({'name': 'TF5 Calendar reader', 'user_id': user.id})
+        kind = self.env['hr.leave.type'].create({'name': 'TF5 Free day', 'requires_allocation': False,
+                                                 'leave_validation_type': 'no_validation'})
+        leave = self.env['hr.leave'].with_context(mail_create_nolog=True).create({
+            'employee_id': emp.id, 'holiday_status_id': kind.id,
+            'request_date_from': '2030-01-07', 'request_date_to': '2030-01-07'})
+        act = self.env['pb.shared.calendar'].with_user(user).open_record('leave:%s' % leave.id)
+        self.assertEqual(act['views'][0][0], view.id)
+        arch = self.env['hr.leave'].with_user(user).get_view(view.id, 'form')['arch']
+        self.assertRegex(arch, r'<form[^>]* edit="0"')

@@ -45,6 +45,11 @@ _PEOPLE_PAGE = 50
 #: The "too many out" mark: at least this many people, or a quarter.
 _LIMIT_MIN = 3
 _LIMIT_SHARE = 0.25
+#: TIMEOFF2 P5 (ruling A20): the mark is judged per DEPARTMENT — a
+#: department of at least this many people in scope …
+_DEPT_MIN_PEOPLE = 4
+#: … is marked on a day when at least max(this, a quarter of it) are off.
+_DEPT_MIN_OFF = 2
 #: The colour of a request whose kind the reader may not see.
 _PLAIN_COLOR = '#94A0B4'
 
@@ -407,6 +412,7 @@ class PbTimeoffCalendar(models.AbstractModel):
         for _eid, days in off.items():
             for d in days:
                 counts[d] += 1
+        too_many = su._cal_too_many(people, off)
         everyone = len(people)
         pool = [i for i in people if i in off] if only_off else people
         total = len(pool)
@@ -454,6 +460,7 @@ class PbTimeoffCalendar(models.AbstractModel):
             'rows': rows,
             'counts': {d.isoformat(): n for d, n in counts.items()},
             'limit_per_day': max(_LIMIT_MIN, int(math.ceil(everyone * _LIMIT_SHARE))),
+            'too_many': too_many,
             'people': everyone,
             'people_off': len(off),
             'total': total,
@@ -465,6 +472,51 @@ class PbTimeoffCalendar(models.AbstractModel):
             'kinds_used': [{'name': k, 'color': c} for k, c in sorted(kinds.items())],
         })
         return out
+
+    def _cal_too_many(self, people, off):
+        """Ruling A20: ``{iso day: [{department, off, people}]}`` — a day is
+        marked when, in a department of the filtered people with at least 4
+        of them, the people off that day are at least max(2, a quarter of
+        that department). People with no department are never marked. One
+        query for the departments (R14)."""
+        if not people or not off:
+            return {}
+        self.env['hr.employee'].flush_model(['current_version_id'])
+        self.env['hr.version'].flush_model(['department_id'])
+        # the department lives on the person's current version (Odoo 19)
+        self.env.cr.execute("""SELECT e.id, v.department_id FROM hr_employee e
+                                 LEFT JOIN hr_version v ON v.id = e.current_version_id
+                                 WHERE e.id = ANY(%s)""", [list(people)])
+        dept_of = {eid: did for eid, did in self.env.cr.fetchall() if did}
+        size = Counter(dept_of.values())
+        big = {did for did, n in size.items() if n >= _DEPT_MIN_PEOPLE}
+        if not big:
+            return {}
+        per_day = defaultdict(Counter)
+        for eid, days in off.items():
+            did = dept_of.get(eid)
+            if did in big:
+                for d in days:
+                    per_day[d][did] += 1
+        marked = {}
+        names = {}
+        for d, by_dept in per_day.items():
+            hits = []
+            for did, n in by_dept.items():
+                if n >= max(_DEPT_MIN_OFF, _LIMIT_SHARE * size[did]):
+                    hits.append((did, n))
+            if not hits:
+                continue
+            for did, _n in hits:
+                names.setdefault(did, None)
+            marked[d] = hits
+        if not marked:
+            return {}
+        for dept in self.env['hr.department'].sudo().browse(list(names)):
+            names[dept.id] = dept.name or ''
+        return {d.isoformat(): sorted(({'department': names.get(did) or '', 'off': n, 'people': size[did]}
+                                       for did, n in hits), key=lambda h: (-h['off'], h['department']))
+                for d, hits in marked.items()}
 
     # ================================================================ By department
     @api.model

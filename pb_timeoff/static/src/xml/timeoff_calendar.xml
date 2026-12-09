@@ -127,8 +127,9 @@
               <tr class="cnt">
                 <th class="n sub" scope="row">People off</th>
                 <td t-foreach="days" t-as="day" t-key="day.date"
-                    t-attf-class="c {{ hot(day) ? 'hot' : '' }}" t-att-title="countTitle(day)">
-                  <t t-if="count(day)" t-esc="count(day)"/>
+                    t-attf-class="c {{ hot(day) ? 'hot' : '' }}" t-att-title="countTitle(day)"
+                    t-att-aria-label="countTitle(day)">
+                  <t t-if="count(day)" t-esc="count(day)"/><b t-if="hot(day)" class="hot-mark" aria-hidden="true">!</b>
                 </td>
               </tr>
               <tr t-foreach="rows" t-as="row" t-key="row.employee.id">

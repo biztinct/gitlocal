@@ -254,8 +254,13 @@ class SharedCalendar(models.AbstractModel):
             # rescheduling. Never mutate an interview via the generic editor.
             return {'type': 'ir.actions.client', 'tag': 'pb_hiring_hub',
                     'context': {'pb_lens': 'overview', 'pb_role_id': rec.requisition_id.id}}
+        view = False
+        if kind == 'leave':
+            # TIMEOFF2 P5 (A21): a request is opened to READ it — Time Off's
+            # read-only form (no Save / Discard) when it is installed
+            view = self.env.ref('pb_timeoff.hr_leave_view_form_read_only', raise_if_not_found=False)
         return {'type': 'ir.actions.act_window', 'res_model': rec._name, 'res_id': rec.id,
-                'views': [(False, 'form')], 'target': 'new',
+                'views': [(view.id if view else False, 'form')], 'target': 'new',
                 'context': {'form_view_initial_mode': 'edit' if kind == 'deadline' else 'view'}}
 
     @api.model
