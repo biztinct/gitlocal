@@ -43,7 +43,7 @@
             <td class="chev">${ic('chevronRight', 16)}</td></tr>`;
         }).join('');
     }).join('');
-    return `${hero(s, `<button class="btn ghost" data-act="toast" data-arg="Reads the Approval Matrix tab of your setup workbook and creates drafts for Rize Vietnam only. People stay proposals until an account is chosen.">${ic('fileSpreadsheet', 15)} Import from spreadsheet</button><button class="btn primary" data-act="presets">${ic('plus', 15)} Create workflow</button>`)}
+    return `${hero(s, `<button class="btn ghost" data-act="openProcess" data-arg="leave">${ic('globe', 15)} Preview country rules</button><button class="btn ghost" data-act="toast" data-arg="Reads the Approval Matrix tab of your setup workbook and creates drafts for Rize Vietnam only. People stay proposals until an account is chosen.">${ic('fileSpreadsheet', 15)} Import from spreadsheet</button><button class="btn primary" data-act="presets">${ic('plus', 15)} Create workflow</button>`)}
 ${tabs(s)}
 ${s.presetsOpen ? `<div class="panel"><div class="panel-h"><div><h2>Start with a flow you already know</h2><div class="s">Presets stay drafts until you finish them. Nothing is published by choosing one.</div></div><button class="btn quiet" data-act="presets">${ic('x', 15)} Close</button></div>
   <div class="presets">${P.presets.map(p => `<button class="preset" data-act="usePreset" data-arg="${p.key}"><div class="t">${esc(p.t)}</div><div class="s">${esc(p.s)}</div><div class="r">${p.r.map((r, i) => (i ? ic('arrowRight', 11) : '') + `<span>${esc(r)}</span>`).join('')}</div></button>`).join('')}</div></div>` : ''}
@@ -87,6 +87,7 @@ ${needs.length ? `<div class="attn">${ic('alert', 18)} <span>${needs.length} pro
       const c = P.catalogue.find(x => x.id === id);
       if (!c) return;
       if (c.status === 'soon') { P.toast(c.name + ' is not connected to the engine yet. You can draft it, but Publish stays unavailable.'); return false; }
+      if (c.id === 'leave') { P.actions.go('countryRoute'); return; }
       if (c.open === 'scheme') { S().screen = 'scheme'; return; }
       if (c.id !== 'payrun' && c.id !== 'timesheet') { P.toast('In the POC only "Pay run" opens the full builder. ' + c.name + ' would open the same builder with its own steps.'); return false; }
       S().builder.step = 2; S().screen = 'builder'; window.scrollTo({ top: 0 });

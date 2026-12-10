@@ -17,7 +17,7 @@
     { key: 'learn', label: 'Learn', icon: 'bookOpen', screen: 'other' },
     { key: 'settings', label: 'Settings', icon: 'settings', screen: 'matrix', cog: true },
   ];
-  const railFor = { inbox: 'home', mobile: 'home', scheme: 'payrun', matrix: 'settings', builder: 'settings', people: 'settings', history: 'settings', other: '' };
+  const railFor = { countryRoute: 'settings', inbox: 'home', mobile: 'home', scheme: 'payrun', matrix: 'settings', builder: 'settings', people: 'settings', history: 'settings', other: '' };
 
   P.crumbs = {
     matrix: ['Settings', 'Approval Matrix'],
