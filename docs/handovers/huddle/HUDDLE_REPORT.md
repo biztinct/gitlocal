@@ -430,3 +430,24 @@ The owner confirmed that when a task owner explicitly says they finished their o
 At 12:08 am Sydney time on 11 December, release `pbrel-20261210-130724-72734` returned OK for commit `cc32b26e6`. The owner approved the immediate restart at 12:07 am. Payobook received version 19.0.9.0.0. The service recorded 50 seconds of downtime. All 87 deployed module files matched the release commit and all three Huddle jobs were active. Read-only checks confirmed the module remained uninstalled in payobook_template, p0clone, rize and sudima.
 
 Chrome opened the live Huddle sign-in page at 390 × 844 and 1440 × 900. There was no horizontal overflow or console warning or error. The manifest identified Huddle and the server returned the P9 service worker. The regular Payobook and Rize entry URLs also reached their sign-in screens. Signed-in feature walks were performed on the private copy. No production room was opened or changed during these checks.
+
+## 11 December 2026 · P10 Plan from files and shared ownership
+
+Chat and Files now open the same review, including when an earlier read produced only a summary. Clear planning images and typed plans can offer strategy points from headed boxes, tasks from action lists and measurable goals. Members can change the lead and helpers, untick rows and tap Keep. Opening the review saves no records. The sender or a room administrator can request a fresh plan reading from the sheet or by replying in Chat. Old files are reread only on request. Private, locked, removed and forgotten files are excluded from Look again.
+
+Private baseline: P9 had 87 suite entries and one optional websocket skip. The P10 suite includes the existing coverage and the numbered requirements 231–252. The changed defaults for photo selections and the document budget are reflected in the corresponding old tests. No automated test called an outside service.
+
+| Invented slide, existing model | Strategy headings out of 9 | Actions out of 7 | Correct leads out of 9 | Numeric goal | Invented people |
+|---|---:|---:|---:|---|---:|
+| First prompt, each of three reads | 0 | 6 | 0 | Yes | 0 |
+| Revised prompt, read 1 | 8 | 7 | 7 | Yes | 0 |
+| Revised prompt, read 2 | 8 | 6 | 8 | Yes | 0 |
+| Revised prompt, read 3 | 8 | 6 | 7 | Yes | 0 |
+
+The first prompt missed all nine boxes and the last numbered action each time. The revised prompt missed the finance box in every read, the catalogue action in reads 2 and 3, and the quality lead in reads 1 and 3. No invented person was returned. The revised prompt met every per-read release threshold. The image, people and content were invented on the private copy. Six image reads used the same existing model and account. No production file or room was submitted.
+
+For W25 the controlled Chrome fixture had three extra printed actions so the interface could be checked with exactly 20 proposals. The real-model trial retained the specified nine boxes, seven actions and one target. Chrome MCP independently confirmed that Chat and Files exposed the same Keep 20 review, while Files showed both the pending count and the kept count. The previous real room upload was left alone.
+
+Quality score: 8/10. The weakest result was consistently missing one printed box. A member can correct a lead and review the suggestions against the image before keeping them.
+
+Implementation commit `60eb5ea28`. The final isolated suite recorded 91 entries with zero failures or errors and one optional websocket skip. At 390 × 844 and 1440 × 900, W25 kept 20 printed items and opened Plan, W26 changed the lead, W27 opened the room QR from an unknown name, W28 reread an earlier empty file from a chat reply and W29 showed the same shared task in each helper’s Today view. The regular web app mounted at both widths, both consoles were clean, and the screenshots were reviewed and removed. Ledger entries G74–G75 describe the two reader issues.
