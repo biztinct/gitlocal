@@ -401,3 +401,27 @@ Product commit `261e634ed`. The form accepts a previously open registration page
 The private suite reported 80 passes, one optional websocket skip, zero failures and zero errors. Chrome at 390 × 844 and 1440 × 900 covered single-submit entry, optional profile details, incorrect password confirmation, invalid photo rollback, an existing address, closing a QR, the old form route and the regular Payobook client. The upgrade test cancelled queued and failed code emails and preserved an unrelated email.
 
 The owner approved a separate release after testing. Run `pbrel-20261210-014254-39706` from `74107595a` returned OK. Only payobook received version 19.0.8.2.0. All 86 module files matched the commit, all three Huddle jobs were active and the four other databases reported the module uninstalled. The original QR opened the new form on the live site at both widths. No live test registration was submitted. The owner received a private list of recovered members and personal first-password links for the new accounts.
+
+## 10 December 2026 · P9 Calm and correct
+
+The private candidate is `97182e7f3` with Tidy up spacing in `3e1b2a524`. Code changes are confined to `pb_huddle`. Chat suggestions need evidence from the message. The reader checks earlier answers, task ownership and finishing words. Keeping a look-alike offers the existing task. Tasks have optional times, new rooms use the browser clock, long runs of notices fold, and Tasks offers a permission-checked merge.
+
+| Private check | Result |
+|---|---|
+| Baseline on 19.0.8.2.0 | 81 suite entries, zero failures or errors, one optional websocket skip |
+| Final private suite | 87 entries, zero failures or errors, one optional websocket skip |
+| P9 numbered cases | Cases 201–222 grouped into six test methods, alongside the previous suite |
+| W20 and W21 | At 390 × 844 and 1440 × 900, twelve DEMO messages produced zero repeated suggestions and zero unrelated completions |
+| W22 | Six notices folded to one line and expanded in place |
+| W23 | Keeping a look-alike showed “Already on the list”. Open it opened the existing task |
+| W24 | Three look-alikes merged into the oldest. The empty group disappeared |
+| Regular Payobook web app | Mounted in Chrome at both widths with a clean console |
+| Real AI, original prompt | Three 25-message runs caught 9, 7 and 7 of 10 commitments. All three had zero repeats and zero wrong completions |
+| Real AI, revised prompt | Three more 25-message runs caught 10, 10 and 10. Each had zero repeats and zero wrong completions. The model also proposed 2, 1 and 2 extra ideas or dates respectively |
+| File check | The 87 module files on the private service matched the committed tree |
+
+The first real replay sometimes classified a promise with a deadline as an event. The revised prompt distinguishes an appointment from work due on a day. G73 records that finding. Duplicate-alert and midnight tests now explicitly create a second task to keep their original scenarios. One run overlapped the replay with the hourly-job test and hit a database concurrency error. The final suite and browser checks ran separately. The Merge button measured 6.84:1 contrast at both widths. Test screenshots were reviewed and removed.
+
+The private build scores 8/10. The weakest point is that the reader sometimes offers an idea or date for a casual remark. Members can dismiss it.
+
+**Release status:** awaiting the owner’s decision on finishing tasks. Ledger R4 calls for an owner’s explicit completion message to finish their own task with Undo. The latest brief says each record needs a tap. The candidate keeps the existing R4 exception while rejecting unrelated or unowned completions. No production room was used for testing.
