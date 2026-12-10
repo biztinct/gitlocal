@@ -12,6 +12,8 @@ class Capture(models.Model):
     room_id = fields.Many2one('pb.huddle.room', required=True, index=True, ondelete='cascade')
     message_id = fields.Many2one('pb.huddle.message', required=True, index=True, ondelete='cascade')
     kind = fields.Selection([(k, k.title()) for k in KINDS], required=True)
+    evidence = fields.Char(size=200)
+    matched_existing = fields.Boolean()
     text = fields.Char(required=True)
     owner_id = fields.Many2one('pb.huddle.member')
     measure = fields.Char(size=60)

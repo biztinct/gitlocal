@@ -330,7 +330,7 @@ class TestRoom(TransactionCase):
             # Midnight in Sydney on 4 December is 13:00 UTC on 3 December.
             instant = datetime(2026, 12, 3, hour)
             with patch.object(fields.Date, 'context_today', lambda record: actual_day(record, instant)):
-                task = self.do('task_save', name='DEMO task', owner_id=self.me.id, day='2026-12-03')
+                task = self.do('task_save', name='DEMO task', owner_id=self.me.id, day='2026-12-03', anyway=True)
                 self.assertEqual(task['late'], expected_late)
         done=self.do('task_done',task_id=task['id'],done=True)
         self.assertEqual(done['done_by'],self.me.id)

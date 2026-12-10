@@ -197,6 +197,16 @@ export class MemoryView extends Component {
         this.s.form.name = idea.text.slice(0, 120);
         this.s.form.owner_id = this.people.some((p) => p.id === idea.said_by) ? idea.said_by : this.s.me.id;
     }
+    taskWhen(task) {
+        const day = task.day ? this.dayLabel(task.day) : "";
+        const clock = task.time && new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",hour12:true}).format(new Date("2000-01-01T"+task.time));
+        return [day,clock].filter(Boolean).join(" · ");
+    }
+    async mergeTasks(ids) {
+        if (!await this.act("task_merge",{keep_id:ids[0],other_ids:ids.slice(1)})) return;
+        await this.sync();
+        if (!this.s.taskGroups.length) this.close();
+    }
     async saveItem() {
         if (this.s.busy) return;
         const f = this.s.form,
@@ -210,6 +220,8 @@ export class MemoryView extends Component {
                 owner_id: Number(f.owner_id),
                 day: f.day,
                 goal_id: Number(f.goal_id) || false,
+                time: f.time,
+                anyway: f.anywayName === f.name,
             };
             if (this.s.ideaToTask) {
                 method = "idea_to_task";
@@ -233,6 +245,11 @@ export class MemoryView extends Component {
         this.s.busy = true;
         try {
             const row = await this.act(method, args);
+            if (row?.matched_existing && kind === "task") {
+                f.matchName=row.name;
+                f.checkedName=f.name;
+                return;
+            }
             if (row) {
                 this.updateRecord(kind, row);
                 await this.sync();

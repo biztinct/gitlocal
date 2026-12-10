@@ -27,7 +27,7 @@ export class CaptureView extends MemoryView {
         if (card.kind === "goal" && card.target) parts.push([card.target, card.measure].filter(Boolean).join(" "));
         if (card.kind === "task") parts.push(this.who(card.owner_id));
         if (card.day_unclear) parts.push(_t("which day?"));
-        else if (card.day) parts.push(this.dayLabel(card.day) + (card.time ? ", " + card.time : ""));
+        else if (card.day || card.time) parts.push(this.taskWhen(card));
         return parts.join(" · ");
     }
     cardNotKept(card) {

@@ -17,6 +17,7 @@ class Task(models.Model):
     _description = 'Huddle task'
 
     name = fields.Char(required=True)
+    time = fields.Char(size=5)
     owner_id = fields.Many2one('pb.huddle.member', required=True, index=True)
     day = fields.Date()
     goal_id = fields.Many2one('pb.huddle.goal', ondelete='set null')

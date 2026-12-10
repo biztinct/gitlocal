@@ -55,9 +55,10 @@
                   <h2 t-esc="_t('This is your Huddle')"/><p t-esc="_t('Talk as usual. I’ll keep the tasks, dates and decisions.')"/>
 
                 </div>
-                <t t-foreach="s.messages" t-as="m" t-key="m.id">
-                  <div class="hud-day" t-if="m_first || s.messages[m_index-1].at.slice(0,10)!==m.at.slice(0,10)" t-esc="dayName(m.at)"/>
-                  <div t-if="m.kind==='system'" class="hud-system" t-att-data-message="m.id"><span t-esc="m.body"/><t t-if="m.decision_id">
+                <t t-set="thread" t-value="threadRows"/><t t-foreach="thread" t-as="m" t-key="m.kind+'-'+m.id">
+                  <div class="hud-day" t-if="m_first || thread[m_index-1].at.slice(0,10)!==m.at.slice(0,10)" t-esc="dayName(m.at)"/>
+                  <button t-if="m.kind==='fold'" class="hud-line hud-system" t-att-aria-expanded="s.expandedRuns[m.id]?'true':'false'" t-on-click="()=>s.expandedRuns[m.id]=!s.expandedRuns[m.id]" t-esc="noticeSummary(m.run)"/>
+                  <div t-elif="m.kind==='system'" class="hud-system" t-att-data-message="m.id"><span t-esc="m.body"/><t t-if="m.decision_id">
                     <t t-set="d" t-value="rows('decision').find(row=>row.id===m.decision_id)"/><button t-if="d and d.state==='agreed' and !d.agree_ids.includes(s.me.id)" class="hud-outline" t-on-click="()=>this.agree(d)" t-esc="_t('Agree')"/></t></div>
                   <div t-elif="m.kind==='card' and m.vote_id" t-att-data-message="m.id"><t t-set="vote" t-value="rows('vote').find(v=>v.id===m.vote_id)"/><t t-call="pb_huddle.VoteCard"/></div>
                   <button t-elif="m.kind==='card' and m.minutes_id" class="hud-minutes-card" t-att-data-message="m.id" t-on-click="()=>this.openMinutes(m.minutes_id)"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'file'"/></t><strong t-esc="_t('Minutes are ready')"/><span t-esc="rows('minutes').find(n=>n.id===m.minutes_id)?.title"/></button>
@@ -90,7 +91,7 @@
               </section>
               <button t-if="!s.atEnd" class="hud-jump" t-on-click="()=>{this.thread.el.scrollTop=this.thread.el.scrollHeight}" t-esc="_t('Jump to latest')"/>
               <div t-if="!s.recording" class="hud-compose-access">
-                <div class="hud-tries" t-if="!s.draft and !s.edit and !s.reply"><button t-foreach="examples" t-as="example" t-key="example" t-on-click="()=>{s.draft=example;this.input.el.focus()}" t-esc="_t('Try: “%s”',example)"/></div>
+                <div class="hud-tries" t-if="s.room.sample_room and !s.draft and !s.edit and !s.reply"><button t-foreach="examples" t-as="example" t-key="example" t-on-click="()=>{s.draft=example;this.input.el.focus()}" t-esc="_t('Try: “%s”',example)"/></div>
                 <div class="hud-compose-tools">
                   <button class="hud-tool" t-att-aria-label="_t('Add a file')" t-on-click="()=>this.fileInput.el.click()"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'clip'"/></t></button>
                   <button t-if="s.room.ai_on" class="hud-tool" t-att-aria-label="_t('Off the record')" t-att-aria-pressed="s.locked?'true':'false'" t-on-click="()=>s.locked=!s.locked"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t></button>
@@ -136,7 +137,7 @@
     </div>
   </t>
   <t t-name="pb_huddle.Sheet">
-    <t t-if="s.sheet==='room'"><h2 t-esc="s.room.name"/><label t-if="s.boot.rooms?.length>1"><span t-esc="_t('Room')"/>
+    <t t-if="s.sheet==='room'"><h2 t-esc="s.room.name"/><p class="hud-help" t-esc="roomClock"/><label t-if="s.boot.rooms?.length>1"><span t-esc="_t('Room')"/>
       <select t-att-aria-label="_t('Room')" t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(+ev.target.value)">
       <option t-foreach="s.boot.rooms" t-as="room" t-key="room.id" t-att-value="room.id" t-att-selected="room.id===s.room.id" t-esc="room.name"/></select></label><h3 t-esc="_t('Members')"/>
       <div t-foreach="people" t-as="m" t-key="m.id" class="hud-person">

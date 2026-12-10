@@ -9,6 +9,7 @@ class Message(models.Model):
     room_id = fields.Many2one('pb.huddle.room', required=True, index=True, ondelete='cascade')
     author_id = fields.Many2one('pb.huddle.member', required=True, index=True)
     kind = fields.Selection([(k, k.title()) for k in ('text', 'voice', 'system', 'card')], default='text', required=True)
+    sys_kind = fields.Char()
     body = fields.Text()
     client_uid = fields.Char()
     meeting_id = fields.Many2one('pb.huddle.meeting', ondelete='set null', index=True)

@@ -108,7 +108,7 @@ class TestDirection(TransactionCase):
         msg=self.message('DEMO Sky owns our aim to reach 10 clinics')
         material=self.ai._read_material(msg)
         self.assertIn('g%s'%saved['id'],material['goals'])
-        def capture(kind,text,owner=None):return dict(kind=kind,text=text,owner=owner,target=10,measure='clinics')
+        def capture(kind,text,owner=None):return dict(evidence=msg.body,kind=kind,text=text,owner=owner,target=10,measure='clinics')
         self.assertFalse(self.ai._validated(capture('goal','Already on the plan'),msg,material))
         self.assertFalse(self.ai._validated(capture('goal','New goal','m%s'%self.actor.id),msg,material)['owner_id'])
         self.assertEqual(self.ai._validated(capture('task','Call clinic'),msg,material)['owner_id'],self.actor.id)

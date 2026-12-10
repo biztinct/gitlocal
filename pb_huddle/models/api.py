@@ -63,10 +63,12 @@ class HuddleAPI(models.AbstractModel):
         for partner in room.member_ids.filtered('active').user_id.partner_id:
             self.env['bus.bus']._sendone(partner, 'pb_huddle/poke', {'room': room.id, 'cursor': change.id})
 
-    def _system(self, actor, body):
+    def _system(self, actor, body, sys_kind=None):
+        if self.env.context.get('huddle_from_card') and sys_kind != 'member':
+            return self._rows('message').browse()
         row = self._rows('message').create({
             'room_id': actor.room_id.id, 'author_id': actor.id,
-            'kind': 'system', 'body': body, 'ai_excluded': True,
+            'kind': 'system', 'sys_kind':sys_kind or 'other', 'body': body, 'ai_excluded': True,
         })
         self._change(row)
         return row
@@ -106,11 +108,11 @@ class HuddleAPI(models.AbstractModel):
             raise UserError(_('Enter text of up to %s characters.', limit))
         return value.strip()
 
-    def _op_room_create(self, name):
+    def _op_room_create(self, name, tz=None):
         if not self._op_boot()['can_create']:
             raise AccessError(_('Ask an admin to start a room.'))
         room = self._rows('room').create({'name': self._text(name, 100), 'company_id': self.env.company.id,
-                                          'tz': self.env.company.partner_id.tz or 'Australia/Sydney'})
+                                          'tz': tz if isinstance(tz, str) and tz in pytz.all_timezones_set else self.env.user.tz or 'Australia/Sydney'})
         self._new_member(room, self.env.user, 'admin')
         self._change(room)
         return {'id': room.id}
@@ -124,7 +126,7 @@ class HuddleAPI(models.AbstractModel):
         self._lock_room(room)
         if self.env.uid not in room.active_user_ids.ids:
             actor = self._new_member(room, self.env.user, 'admin')
-            self._system(actor, _('%s joined as a Payobook administrator', actor.user_id.name))
+            self._system(actor, _('%s joined as a Payobook administrator', actor.user_id.name), sys_kind='member')
         return {'id': room.id}
 
     def _op_room_save(self, room_id, name, tz, ai_on):
@@ -137,12 +139,15 @@ class HuddleAPI(models.AbstractModel):
         if changed_ai:
             body = (_('AI reading was switched on by %s', actor.user_id.name) if ai_on
                     else _('AI reading was switched off by %s', actor.user_id.name))
-            self._system(actor, body)
+            self._system(actor, body, sys_kind='other')
         self._change(room)
         return self._ser_room(room)
 
+    def _sample_room(self, room):
+        return self._rows('message').search_count([('room_id','=',room.id),('kind','in',['text','voice'])],limit=5) < 5
+
     def _ser_room(self, room):
-        return {'id': room.id, 'name': room.name, 'tz': room.tz, 'ai_on': room.ai_on}
+        return {'id': room.id, 'name': room.name, 'tz': room.tz, 'ai_on': room.ai_on, 'sample_room': self._sample_room(room)}
 
     def _ser_member(self, row):
         me = row.user_id.id == self.env.uid
@@ -159,7 +164,7 @@ class HuddleAPI(models.AbstractModel):
         quote = row.reply_to_id
         return {'id': row.id, 'author': row.author_id.id, 'kind': row.kind, 'body': row.body or '',
                 'at': fields.Datetime.to_string(row.create_date), 'edited': bool(row.edited_at),
-                'decision_id': row.decision_update_id.id,
+                'decision_id': row.decision_update_id.id, 'sys_kind':row.sys_kind,
                 'removed': row.removed, 'off_record': row.off_record, 'client_uid': row.client_uid,
                 'reply': {'id': quote.id, 'body': quote.body or '', 'removed': quote.removed} if quote else False,
                 'files': [{'id': a.id, 'name': a.name, 'size': a.file_size, 'type': a.mimetype}
@@ -200,7 +205,7 @@ class HuddleAPI(models.AbstractModel):
                 gone.setdefault(model, []).append(rid)
             else:
                 changed.setdefault(model, []).append(self._serialize(record))
-        return {'cursor': rows[-1].id if rows else cursor, 'changed': changed, 'gone': gone, 'reload': False}
+        return {'sample_room': self._sample_room(member.room_id), 'cursor': rows[-1].id if rows else cursor, 'changed': changed, 'gone': gone, 'reload': False}
 
     def _op_seen(self, room_id, message_id=None, visible=True):
         actor = self._member(room_id)
@@ -252,7 +257,7 @@ class HuddleAPI(models.AbstractModel):
         member = self._new_member(actor.room_id, user, inviter=actor)
         user.partner_id.signup_prepare()
         member.invite_sent_at = fields.Datetime.now()
-        self._system(actor, _('%s invited %s', actor.user_id.name, user.name))
+        self._system(actor, _('%s invited %s', actor.user_id.name, user.name), sys_kind='member')
         return self._invite(actor, member, send=True)
 
     def _op_member_add(self, room_id, user_id, notify=False):
@@ -262,7 +267,7 @@ class HuddleAPI(models.AbstractModel):
             raise UserError(_('Choose an active login.'))
         if user.id not in actor.room_id.active_user_ids.ids:
             member = self._new_member(actor.room_id, user)
-            self._system(actor, _('%s joined', user.name))
+            self._system(actor, _('%s joined', user.name), sys_kind='member')
             if notify is True:
                 self._email_profile_invite(user, user.get_base_url().rstrip('/') + '/huddle?profile=1')
             return self._ser_member(member)
@@ -309,7 +314,7 @@ class HuddleAPI(models.AbstractModel):
         if not self._rows('member').search_count([('user_id', '=', user.id)]):
             user.write({'group_ids': [Command.unlink(self.env.ref('pb_huddle.group_huddle_member').id)]})
         self._change(member, 'gone')
-        self._system(actor, _('%s left the room', user.name))
+        self._system(actor, _('%s left the room', user.name), sys_kind='member')
         return {'removed': True}
 
     def _op_leave(self, room_id):
@@ -329,7 +334,7 @@ class HuddleAPI(models.AbstractModel):
             self._protect_last(member)
             member.role = role
             self._change(member)
-            self._system(actor, _('%s changed the room role for %s', actor.user_id.name, member.user_id.name))
+            self._system(actor, _('%s changed the room role for %s', actor.user_id.name, member.user_id.name), sys_kind='member')
         return self._ser_member(member)
 
     def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, **extra):

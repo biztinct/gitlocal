@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Huddle\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:40+0000\n"
-"PO-Revision-Date: 2026-12-10 01:40+0000\n"
+"POT-Creation-Date: 2026-12-10 11:20+0000\n"
+"PO-Revision-Date: 2026-12-10 11:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -28,6 +28,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:0
 msgid "%s KB"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.js:0
+msgid "%s added %s tasks"
 msgstr ""
 
 #. module: pb_huddle
@@ -123,6 +129,12 @@ msgid "%s dropped the idea “%s”"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.js:0
+msgid "%s finished %s tasks"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/memory_api.py:0
 msgid "%s finished “%s”"
@@ -180,6 +192,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/message.py:0
 msgid "%s mentioned you: %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "%s merged similar tasks"
 msgstr ""
 
 #. module: pb_huddle
@@ -365,6 +383,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.xml:0
 msgid "%s · %s things to keep"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.js:0
+msgid "%s · %s updates"
 msgstr ""
 
 #. module: pb_huddle
@@ -589,6 +613,11 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+msgid "Add anyway"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.xml:59
 msgid "Add date"
 msgstr ""
@@ -747,6 +776,11 @@ msgid "Already kept."
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+msgid "Already on the list"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/memory.py:0
 msgid "An agreed decision keeps its wording."
@@ -798,6 +832,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_ai_log__kind__ask
 #: code:addons/pb_huddle/static/src/app/history.xml:3
 msgid "Ask"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Ask a room admin to merge these tasks."
 msgstr ""
 
 #. module: pb_huddle
@@ -1227,6 +1266,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "Choose different tasks."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/api.py:0
 msgid "Choose one of the available options."
 msgstr ""
@@ -1247,6 +1292,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/doc_api.py:0
 msgid "Choose something to keep."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "Choose tasks to merge."
 msgstr ""
 
 #. module: pb_huddle
@@ -1981,6 +2032,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_member__alert_mode__all
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:147
 msgid "Everything"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_capture__evidence
+msgid "Evidence"
 msgstr ""
 
 #. module: pb_huddle
@@ -2852,6 +2908,11 @@ msgid "Loading…"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+msgid "Looks like “%s”. Add anyway?"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_ir_mail_server
 msgid "Mail Server"
 msgstr ""
@@ -2923,6 +2984,11 @@ msgid "Marketing"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_capture__matched_existing
+msgid "Matched Existing"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:45
 msgid "Me"
@@ -2972,6 +3038,16 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_alert__kind__mention
 msgid "Mention"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Merge"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Merge tasks that mean the same thing. The oldest stays on the list."
 msgstr ""
 
 #. module: pb_huddle
@@ -3532,6 +3608,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "Only a room admin or the lead of every open task can merge them."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/api.py:0
 msgid "Only the sender can change this message."
 msgstr ""
@@ -3583,6 +3665,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/direction.xml:0
 msgid "Open goal"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Open it"
 msgstr ""
 
 #. module: pb_huddle
@@ -4166,6 +4253,12 @@ msgid "Room QR code"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/huddle_root.js:0
+msgid "Room clock: %s, %s now"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_join_link
 msgid "Room invitation link"
 msgstr ""
@@ -4620,6 +4713,11 @@ msgid ""
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_message__sys_kind
+msgid "Sys Kind"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_message__kind__system
 msgid "System"
 msgstr ""
@@ -4808,6 +4906,12 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.constraint,message:pb_huddle.constraint_pb_huddle_minutes_one_meeting
 msgid "These meeting minutes already exist."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "These tasks no longer look alike."
 msgstr ""
 
 #. module: pb_huddle
@@ -5002,6 +5106,16 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__ticked
 msgid "Ticked"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Tidy up"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Tidy up (%s look alike)"
 msgstr ""
 
 #. module: pb_huddle

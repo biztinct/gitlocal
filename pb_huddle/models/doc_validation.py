@@ -4,7 +4,7 @@ import re
 from datetime import date, timedelta
 
 KINDS = ('date', 'owe', 'task', 'decision', 'goal')
-PUNCT = str.maketrans({'’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '‑': '-'})
+from .similar import PUNCT, norm, similar
 MONEY = re.compile(r'\b(?:pay|transfer|remit|bank account|account number|iban|bsb)\b', re.I)
 
 
@@ -94,10 +94,6 @@ def outside_scope(kind, text, quote, passage):
     return False
 
 
-def norm(text):
-    return ' '.join(text.translate(PUNCT).casefold().split())
-
-
 def quote_span(text, quote):
     """Match normalized words but return the offsets of the original printed words."""
     parts, offsets = [], []
@@ -163,7 +159,7 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
         if not isinstance(row, dict) or row.get('kind') not in KINDS:
             continue
         text = row.get('text')
-        if not isinstance(text, str) or not 1 <= len(text.strip()) <= 120 or norm(text) in seen:
+        if not isinstance(text, str) or not 1 <= len(text.strip()) <= 120 or norm(text) in seen or any(similar(text, name) for name in seen):
             continue
         proof = checked_quote(row, places, photo)
         if not proof:
