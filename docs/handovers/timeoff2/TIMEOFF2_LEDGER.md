@@ -310,3 +310,30 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
   them. Owner: release P6 TOGETHER with P5 at 1:00 am Sydney on 10 December 2026, one downtime.
 - Open (not built): should approving draft/submitted public-holiday overtime on a day that is no longer that
   person's holiday be blocked; clock payroll still gives company-calendar holidays to everybody (G45).
+
+## Rulings for P7 (2026-12-10 07:50 Sydney)
+
+- **O13 (owner)** YES: HR gets a guided way to fix a leave request that blocks a holiday from being added
+  ("Fix this" on a "Cannot be added yet" row; nothing is ever added or changed automatically).
+- **O14 (owner)** TIME OFF › Leave calendar: "By person" is the default view and comes BEFORE "Month" in the switch
+  (By person · Month · By department); a view the person chose before still wins.
+
+## Gotchas from P7 (2026-12-10)
+
+- **G51 (P7)** Stock re-counts a request WITH the holiday in place: the days the holiday gives back are counted before the
+  balance check. P4's review checked the days as they stood, so a request over its balance by no more than the holiday's
+  own day back showed "Cannot be added yet" although stock accepts the holiday. The review now places the holiday by SQL
+  inside a rolled-back savepoint and re-counts first (`pb.holidays._place_holiday`). A request over its balance that the
+  holiday's dates do not touch is never re-counted by stock and never blocks. Any future "would stock refuse?" probe must
+  check it the same way; `test_t2_the_review_agrees_with_stock_both_ways` is the guard.
+- **G52 (P7)** Refusing an APPROVED request touches its timesheet lines (stock `project_timesheet_holidays`): the refusing user needs
+  timesheet read access. A Time Off administrator without it gets an access error — same as on the existing approval queue.
+- **G53 (P7)** A `UserError` subclass with a `context` attribute reaches the screen with it (`serialize_exception` copies
+  `exception.context` into `data.context`): that is how `PbHolidayBlocked` carries the "Fix this" target. Some writers wrap
+  stock's `ValidationError` in their own `UserError` (`raise … from err`): look at `__cause__`, and keep the payload when
+  re-raising.
+- **G54 (P7)** `TestTimeoff2P5.test_t4_undo_restores_every_number` fails when the server's UTC date and the Vietnam test
+  user's date differ (roughly 17:00–24:00 UTC). It fails the same way before and after P7: compare by name, do not chase it.
+- **G55 (P7)** Disk: a full-repo copy per "before" run filled the disk mid-run. For a before/after suite comparison, extract
+  ONLY the changed modules at the base commit (`git archive <base> <modules> | tar -x -C <dir>`, a few MB) and put that
+  directory AHEAD of the worktree in `--addons-path` (the first entry wins, CLAUDE.md). Drop each test database when done.
