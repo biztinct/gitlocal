@@ -337,3 +337,5 @@ Worktree `/Users/adity/Documents/GitHub/gitlocal-worktrees/timeoff2`, branch `ti
 - **G55 (P7)** Disk: a full-repo copy per "before" run filled the disk mid-run. For a before/after suite comparison, extract
   ONLY the changed modules at the base commit (`git archive <base> <modules> | tar -x -C <dir>`, a few MB) and put that
   directory AHEAD of the worktree in `--addons-path` (the first entry wins, CLAUDE.md). Drop each test database when done.
+  Expect a few pb_learn tests to fail or skip in the "before" run only: they open sibling modules' files relative to
+  their own folder (ENOENT / "pb_hub is not beside pb_learn"). Judge those by running them directly on both codes.
