@@ -7,7 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Huddle P10, plan from files and shared ownership | Ready. Private suite 91 entries, zero failures or errors, one optional skip. Both Chrome widths passed. Three real slide reads passed the P10 requirements. | 60eb5ea28 | pb_huddle, payobook only | Use invented room and image fixtures. |
-| Approval Matrix: "Create a workflow" card now asks which kind of request it is for (it looked like nothing happened) | Ready once the server clone check passes. Local module tests: no new failures; local Chrome passed at desktop and 390 px. | 48f7dd128 | pb_approval_config 19.0.1.11.2, all five databases, normal tier | 11 December 2026, 9:20 am, Claude. Inside release hours. |
+| Approval Matrix: "Create a workflow" card now asks which kind of request it is for (it looked like nothing happened) | Ready. Local module suite: no new failures (the 4 failures and 1 error also fail on the base commit). Local Chrome passed at desktop and 390 px. Server clone (claude_clone, from p0clone) upgraded with 0 errors to 19.0.1.11.2; Chrome there passed the chooser, an existing route, a new draft, and the Vietnamese and Indonesian words, with no console errors. Clone dropped. Became ready at 9:10 am, after Codex's 9:07 am Huddle release started, so it waits for the next combined release unless the owner asks for it sooner. | 48f7dd128 | pb_approval_config 19.0.1.11.2, all five databases, normal tier | 11 December 2026, 9:12 am, Claude. |
 
 ## Released
 
