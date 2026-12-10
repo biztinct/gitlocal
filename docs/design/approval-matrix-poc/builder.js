@@ -10,6 +10,7 @@
   // ---------- labels ----------
   P.whoLabel = function (w) {
     if (!w) return '';
+    if (w.mode === 'country') return 'Choose by country of work';
     if (w.mode === 'role') return P.roles[w.role].name + (w.scope === 'division' ? ' in this division' : ' · whole company');
     if (w.mode === 'manager') return 'Their manager';
     if (w.mode === 'skip') return "Manager's manager";
@@ -19,6 +20,7 @@
     return '';
   };
   function whoPhrase(w) {
+    if (w.mode === 'country') return 'the approver for the preparer’s country of work (otherwise their manager)';
     if (w.mode === 'role') return 'the <b>' + esc(P.roles[w.role].name) + '</b>' + (w.scope === 'division' ? ' for its division' : '');
     if (w.mode === 'manager') return "the employee's <b>manager</b>";
     if (w.mode === 'skip') return "the <b>manager's manager</b>";
@@ -96,6 +98,14 @@
         } else {
           r.people = [{ key: override[st.id] || seat.person, via: P.roles[w.role].name + ' for ' + seat.via, backup: seat.backup, cover: P.coverFor(override[st.id] || seat.person) }];
         }
+      } else if (w.mode === 'country') {
+        const rule = w.rules.find(row => row.country === (ex.workCountry ?? 'Vietnam'));
+        if (rule && !rule.person) {
+          r.issue = {level: 'block', code: 'person_missing', msg: 'Choose an approver for ' + rule.country, fixes: []};
+        } else {
+          const manager = {linh: 'thaominh', nithya: 'duc', monica: 'thao'}[ex.preparedBy];
+          r.people = [{key: rule ? rule.person : manager, via: rule ? rule.country + ' rule' : 'Otherwise · preparer’s manager'}];
+        }
       } else if (w.mode === 'manager' || w.mode === 'skip') {
         r.people = [{ key: w.mode === 'manager' ? 'thaominh' : 'duc', via: w.mode === 'manager' ? 'Manager of each employee (3 managers in this run)' : "Manager's manager (2 in this run)" }];
         r.issue = { level: 'warn', code: 'split', msg: 'A pay run has many employees, so this step would split the run into 3 review groups, one per manager. Use a role for batches; keep "Their manager" for one-person requests.', fixes: [] };
@@ -162,9 +172,10 @@
     const seats = st.who.mode === 'people' && st.who.people.length > 1 ? `<div class="seats">${st.who.people.map(k => `<span class="seat"><span class="av sm">${P.people[k].ini}</span>${esc(P.pshort(k))}</span>`).join('')}<span class="seg"><button class="${st.who.all ? 'on' : ''}" data-act="stepAll" data-arg="${st.id}|1">Everyone must approve</button><button class="${!st.who.all ? 'on' : ''}" data-act="stepAll" data-arg="${st.id}|0">Any one</button></span></div>` : '';
     return `<div class="stepw"><div class="num ${isNotify ? 'n' : ''}">${isNotify ? ic('bell', 14) : idx + 1}</div>
 <div class="step ${isNotify ? 'notify' : ''}">
-  <div class="sh"><div><div class="t" contenteditable="true" spellcheck="false" data-title="${st.id}">${esc(st.title)}</div><div class="kind">${KIND[st.kind] || ''}${isNotify ? ' · never counted as an approval' : ''}</div></div>
+  <div class="sh"><div><div class="t" contenteditable="true" spellcheck="false" data-title="${st.id}">${esc(st.title)}</div><div class="kind">${isNotify ? '' : 'Approval level ' + (idx + 1) + ' · '}${KIND[st.kind] || ''}${isNotify ? ' · never counted as an approval' : ''}</div></div>
     <div class="acts"><button title="Move up" data-act="stepMove" data-arg="${i}|-1" ${i === 0 ? 'disabled' : ''}>${ic('chevronUp', 16)}</button><button title="Move down" data-act="stepMove" data-arg="${i}|1" ${i === b.steps.length - 1 ? 'disabled' : ''}>${ic('chevronDown', 16)}</button><button title="Remove" data-act="stepRemove" data-arg="${st.id}">${ic('trash', 15)}</button></div></div>
   <div class="who"><span class="small muted" style="font-weight:700">${isNotify ? 'Who is told' : 'Who decides'}</span>${isNotify ? `<span class="chip plain">${esc(P.whoLabel(st.who))}</span>` : `<button class="chip" data-act="pickerOpen" data-arg="${st.id}" title="Change who approves">${esc(P.whoLabel(st.who))} ${ic('pencil', 12)}</button>`}<span class="resolved">${resolved}</span></div>
+  ${st.who.mode === 'country' ? `<div class="note">${st.who.rules.map(rule => esc(rule.country) + ' → ' + esc(P.pshort(rule.person))).concat('Otherwise → preparer’s manager').join(' · ')}</div>` : ''}
   ${seats}
   ${isNotify ? '' : `<div class="cond">${ic('filter', 13)}<span>Include this step</span>
     ${b.tiers ? `<span class="amt"><select class="input" data-bind="builder.steps.${i}.min" data-num><option value="0" ${st.min === 0 ? 'selected' : ''}>for any amount</option><option value="100000000" ${st.min === 100000000 ? 'selected' : ''}>from ₫100,000,000</option><option value="300000000" ${st.min === 300000000 ? 'selected' : ''}>from ₫300,000,000</option><option value="600000000" ${st.min === 600000000 ? 'selected' : ''}>from ₫600,000,000</option><option value="1000000000" ${st.min === 1000000000 ? 'selected' : ''}>from ₫1,000,000,000</option></select></span>` : ''}
@@ -200,6 +211,7 @@
     return `<div class="ex">
   <div class="exh"><h2>Try an example</h2><span class="badge muted sentence">No actions sent</span></div>
   <div class="grid2">
+    ${b.steps.some(st => st.who.mode === 'country') ? P.countryExample(ex.workCountry ?? 'Vietnam') : ''}
     <div class="field"><label>Scheme</label><select class="input" data-bind="builder.example.scheme">${Object.keys(P.schemes).map(k => `<option value="${k}" ${ex.scheme === k ? 'selected' : ''}>${esc(P.schemes[k].name)}</option>`).join('')}</select></div>
     <div class="field"><label>Division</label><select class="input" data-bind="builder.example.division">${P.divisions.map(k => `<option value="${k}" ${ex.division === k ? 'selected' : ''}>${esc(P.scopes[k])}</option>`).join('')}</select></div>
     <div class="field"><label>Run kind</label><select class="input" data-bind="builder.example.runKind"><option value="end" ${ex.runKind === 'end' ? 'selected' : ''}>End of cycle</option><option value="off" ${ex.runKind === 'off' ? 'selected' : ''}>Off-cycle</option><option value="fnf" ${ex.runKind === 'fnf' ? 'selected' : ''}>Full &amp; final</option></select></div>
@@ -360,6 +372,7 @@ ${coveragePanel(b)}
   P.drawers.picker = function (s) {
     const pk = s.builder.picker; const b = s.builder;
     const cards = [
+      { m: 'country', t: 'Choose by country of work', s: 'One approver for each country, with a manager fallback', i: 'globe' },
       { m: 'manager', t: 'Their manager', s: 'Best for requests about one person', i: 'user' },
       { m: 'skip', t: "Manager's manager", s: 'For bigger asks', i: 'users' },
       { m: 'role', t: 'A role in this scope', s: 'Best for payroll and HR batches', i: 'briefcase' },
@@ -376,6 +389,7 @@ ${coveragePanel(b)}
     else if (w.mode === 'people') form = `<div class="ex"><div class="plist">${['nithya', 'monica', 'thao', 'linh', 'duc'].map(k => `<div class="prow ${w.people.includes(k) ? 'on' : ''}" data-act="pickPerson" data-arg="${k}"><span class="av">${P.people[k].ini}</span><div><div style="font-weight:700">${esc(P.pname(k))}</div><div class="small muted">${esc(P.people[k].title)}${k === 'linh' ? ' · Needs the "Payroll approver" role' : ''}</div></div>${k === 'linh' ? '<span class="badge warn sentence">Needs permission</span>' : ''}<span class="cb">${w.people.includes(k) ? ic('check', 12) : ''}</span></div>`).join('')}</div>
       ${w.people.length > 1 ? `<div class="seg"><button class="${w.all ? 'on' : ''}" data-act="pickAll" data-arg="1">Everyone must approve</button><button class="${!w.all ? 'on' : ''}" data-act="pickAll" data-arg="0">Any one of them</button></div>` : ''}
       <div class="note">${ic('info', 13)} Choosing a name never grants access or creates an account. Named people are fixed until you publish a new version.</div></div>`;
+    else if (w.mode === 'country') form = P.countryPicker(w);
     else if (w.mode === 'team') form = `<div class="ex"><div class="field"><label>Team</label><select class="input" data-bind="builder.picker.who.team"><option ${w.team === 'Vietnam payroll desk' ? 'selected' : ''}>Vietnam payroll desk</option><option ${w.team === 'Finance shared services' ? 'selected' : ''}>Finance shared services</option></select></div><div class="note">4 eligible members. The first to decide closes the step. Members who prepared the run are excluded by the independence rule.</div></div>`;
     else form = `<div class="ex"><div class="note amber">${ic('alert', 13)} A pay run covers many employees, so "${w.mode === 'manager' ? 'Their manager' : "Manager's manager"}" would split the run into one review group per manager. This choice is best for one-person requests such as timesheets, leave and pay changes.</div></div>`;
     return `<div class="dh"><div><h2>Who should decide this step?</h2><div class="s">Choose how the step finds the right person. The example shows who that is right now.</div></div><button class="x" data-act="closeDrawer" aria-label="Close">${ic('x', 18)}</button></div>
@@ -384,7 +398,7 @@ ${coveragePanel(b)}
   ${form}
   <div class="goesto"><div class="t">This step will go to · for the example (${esc(P.scopes[b.example.division])})</div>${r && r.people.length ? r.people.map(p => personChip(p)).join('') : `<span class="badge err sentence">${ic('userX', 11)} ${r && r.issue ? esc(r.issue.msg) : 'No one yet'}</span>`}${r && r.issue && r.issue.level === 'warn' ? `<div class="small" style="color:var(--amber)">${esc(r.issue.msg)}</div>` : ''}<div class="small muted">For new requests, a change of role holder updates the route automatically. Requests in progress keep their people.</div></div>
 </div>
-<div class="df"><button class="btn ghost" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="pickerSave" ${w.mode === 'people' && !w.people.length ? 'disabled' : ''}>Use this</button></div>`;
+<div class="df"><button class="btn ghost" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="pickerSave" ${(w.mode === 'country' && w.rules.some(rule => !rule.person)) || (w.mode === 'people' && !w.people.length) ? 'disabled' : ''}>Use this</button></div>`;
   };
 
   // ---------- actions ----------
@@ -416,7 +430,7 @@ ${coveragePanel(b)}
     stepMove(arg) { const [i, d] = arg.split('|').map(Number); const b = B(); const j = i + d; if (j < 0 || j >= b.steps.length) return false; const t = b.steps[i]; b.steps[i] = b.steps[j]; b.steps[j] = t; },
     stepAll(arg) { const [id, v] = arg.split('|'); const st = B().steps.find(s => s.id === id); st.who.all = v === '1'; st.kind = st.who.all ? 'joint' : 'any'; },
     pickerOpen(id) { const st = B().steps.find(s => s.id === id); B().picker = { stepId: id, who: clone(st.who) }; S().drawer = { type: 'picker' }; },
-    pickMode(m) { const w = B().picker.who; w.mode = m; if (m === 'role' && !w.role) { w.role = 'hr_lead'; w.scope = 'division'; } if (m === 'people' && !w.people) { w.people = ['nithya']; w.all = true; } if (m === 'team' && !w.team) w.team = 'Vietnam payroll desk'; },
+    pickMode(m) { const w = B().picker.who; w.mode = m; if (m === 'country' && !w.rules) w.rules = [{country: 'Vietnam', person: 'thao'}, {country: 'India', person: 'nithya'}]; if (m === 'role' && !w.role) { w.role = 'hr_lead'; w.scope = 'division'; } if (m === 'people' && !w.people) { w.people = ['nithya']; w.all = true; } if (m === 'team' && !w.team) w.team = 'Vietnam payroll desk'; },
     pickPerson(k) { const w = B().picker.who; w.people = w.people.includes(k) ? w.people.filter(x => x !== k) : w.people.concat(k); },
     pickAll(v) { B().picker.who.all = v === '1'; },
     pickerSave() { const b = B(); const st = b.steps.find(s => s.id === b.picker.stepId); st.who = clone(b.picker.who); if (st.who.mode === 'people' && st.who.people.length > 1) st.kind = st.who.all ? 'joint' : 'any'; else if (st.kind === 'joint' || st.kind === 'any') st.kind = 'approve'; b.picker = null; S().drawer = null; b.coverage = null; P.toast('Step updated. The sentence and the example reflect it.'); },

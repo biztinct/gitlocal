@@ -10,28 +10,47 @@
   }
 
   P.actions.addCountryRule = function () {
-    const draft = P.state.countryRoute;
+    const draft = P.state.screen === 'builder' ? P.state.builder.picker.who : P.state.countryRoute;
     const country = countries.find(name => !draft.rules.some(rule => rule.country === name));
     if (country) draft.rules.push({country, person: ''});
   };
   P.actions.removeCountryRule = function (index) {
-    P.state.countryRoute.rules.splice(Number(index), 1);
+    (P.state.screen === 'builder' ? P.state.builder.picker.who : P.state.countryRoute).rules.splice(Number(index), 1);
   };
 
-  function ruleRow(rule, i, rules) {
-    const path = 'countryRoute.rules.' + i;
+  function ruleRow(rule, i, rules, prefix = 'countryRoute', label = 'First approver') {
+    const path = prefix + '.rules.' + i;
     return `<div class="country-rule">
       <label class="field">Country of work<select class="input" data-bind="${path}.country">
         ${countries.map(name => option(name, name, rule.country,
           rules.some((other, j) => i !== j && other.country === name))).join('')}
       </select></label>
-      <label class="field">First approver<select class="input" aria-label="First approver for ${esc(rule.country)}" data-bind="${path}.person">
+      <label class="field">${label}<select class="input" aria-label="${label} for ${esc(rule.country)}" data-bind="${path}.person">
         ${option('', 'Choose a person', rule.person)}
         ${approvers.map(key => option(key, P.pname(key), rule.person)).join('')}
       </select></label>
       <button class="btn ghost xs" data-act="removeCountryRule" data-arg="${i}" aria-label="Remove ${esc(rule.country)} rule">${ic('trash', 14)} Remove</button>
     </div>`;
   }
+
+  P.countryPicker = function (who) {
+    return `<div class="ex"><p>The pay run uses the preparer’s country of work for this step.</p>
+      ${who.rules.map((rule, i) => ruleRow(rule, i, who.rules, 'builder.picker.who', 'Approver')).join('')}
+      <button class="btn ghost" data-act="addCountryRule" ${who.rules.length === countries.length ? 'disabled' : ''}>Add country rule</button>
+      <div class="country-fallback">Otherwise → The preparer’s manager (including a blank country)</div></div>`;
+  };
+  P.countryExample = value => `<label class="field">Preparer’s country of work<select class="input" data-bind="builder.example.workCountry">
+    ${countries.map(name => option(name, name, value)).join('')}${option('', 'Blank country', value)}</select></label>`;
+  P.actions.previewBuilderCountry = function () {
+    const b = P.state.builder;
+    b.step = 2;
+    P.actions.go('builder');
+    const step = b.steps.find(st => st.kind !== 'notify' && st.kind !== 'fast');
+    if (step) {
+      P.actions.pickerOpen(step.id);
+      P.actions.pickMode('country');
+    }
+  };
 
   P.screens.countryRoute = function (state) {
     const draft = state.countryRoute ||= {
