@@ -6143,3 +6143,27 @@ msgstr ""
 #: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
 msgid "Nobody can approve it yet"
 msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Which kind of request is this for?"
+msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Find a kind of request"
+msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Has a route — open it"
+msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Nothing matches."
+msgstr ""

@@ -80,6 +80,9 @@ export class PbApprovalMatrix extends Component {
             status: "all",
             presetsOpen: false,
             presetFor: "",
+            // a card was pressed before any kind of request was chosen
+            presetPick: "",
+            presetSearch: "",
             builderFor: 0,
             peopleFocus: {},
             scopeFor: null,
@@ -510,7 +513,51 @@ export class PbApprovalMatrix extends Component {
 
     togglePresets(processKey) {
         this.state.presetFor = processKey || "";
+        this.state.presetPick = "";
+        this.state.presetSearch = "";
         this.state.presetsOpen = !this.state.presetsOpen;
+    }
+
+    /** Open the starting points for one kind of request. Never closes them:
+     *  opening a row while the panel is already open must re-aim it. */
+    openPresets(processKey) {
+        this.state.presetFor = processKey || "";
+        this.state.presetPick = "";
+        this.state.presetSearch = "";
+        this.state.presetsOpen = true;
+    }
+
+    get presetPickTitle() {
+        const preset = (this.data.presets || []).find(
+            (one) => one.key === this.state.presetPick);
+        return preset ? preset.title : "";
+    }
+
+    /** Kinds of request to aim a picked card at; those with no route first. */
+    get presetKinds() {
+        const term = this.state.presetSearch.trim().toLowerCase();
+        return this.allRows
+            .filter((row) => !term || (row.name || "").toLowerCase().includes(term))
+            .sort((a, b) => Number(Boolean(a.workflow_id)) - Number(Boolean(b.workflow_id)));
+    }
+
+    async choosePresetKind(row) {
+        if (row.workflow_id) {
+            // it already has a route: open that one, never make a second
+            this.state.presetsOpen = false;
+            this.state.presetPick = "";
+            this.state.builderFor = row.workflow_id;
+            return;
+        }
+        if (!row.connected) {
+            this.notif.add(
+                _t("%s is not wired up to approvals yet. You can write its route now; publishing waits until it is.", row.name),
+                { type: "info" });
+        }
+        const presetKey = this.state.presetPick;
+        this.state.presetFor = row.process_key;
+        this.state.presetPick = "";
+        await this.usePreset(presetKey);
     }
 
     toggleImport() {
@@ -601,15 +648,15 @@ export class PbApprovalMatrix extends Component {
                 _t("%s is not wired up to approvals yet. You can write its route now; publishing waits until it is.", row.name),
                 { type: "info" });
         }
-        this.togglePresets(row.process_key);
+        this.openPresets(row.process_key);
     }
 
     async usePreset(presetKey) {
         const processKey = this.state.presetFor;
         if (!processKey) {
-            this.notif.add(
-                _t("Choose which kind of request this route is for, by opening its row."),
-                { type: "info" });
+            // "Create a workflow" names no kind of request: ask for it here
+            this.state.presetPick = presetKey;
+            this.state.presetSearch = "";
             return;
         }
         try {

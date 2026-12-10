@@ -151,7 +151,28 @@
                 <t t-out="ic('x',14)"/> <span>Close</span>
               </button>
             </div>
-            <div class="pbam-preset-grid">
+            <div t-if="state.presetPick" class="pbam-kindpick">
+              <div class="pbam-kindpick-h">
+                <div>
+                  <h3 class="pbam-kindpick-t">Which kind of request is this for?</h3>
+                  <p class="pbim-sub" t-esc="presetPickTitle"/>
+                </div>
+                <button class="pbim-btn ghost pbim-btn-sm" t-on-click="() => { state.presetPick = ''; }">
+                  <t t-out="ic('chevronLeft',14)"/> <span>Back</span>
+                </button>
+              </div>
+              <input class="pbam-kindpick-find" type="text" t-model="state.presetSearch"
+                     placeholder="Find a kind of request" aria-label="Find a kind of request"/>
+              <div class="pbam-kindpick-list">
+                <button t-foreach="presetKinds" t-as="kind" t-key="kind.process_key"
+                        class="pbam-kind" t-on-click="() => this.choosePresetKind(kind)">
+                  <span class="pbam-kind-n" t-esc="kind.name"/>
+                  <span t-if="kind.workflow_id" class="pbam-kind-has">Has a route — open it</span>
+                </button>
+                <p t-if="!presetKinds.length" class="pbim-sub">Nothing matches.</p>
+              </div>
+            </div>
+            <div t-else="" class="pbam-preset-grid">
               <button t-foreach="data.presets" t-as="ps" t-key="ps.key"
                       class="pbam-preset" t-on-click="() => this.usePreset(ps.key)">
                 <span class="pbam-preset-t" t-esc="ps.title"/>

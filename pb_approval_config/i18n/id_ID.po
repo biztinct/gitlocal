@@ -523,3 +523,33 @@ msgstr "Kanan →"
 #: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "Horizontal table position"
 msgstr "Posisi horizontal tabel"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Which kind of request is this for?"
+msgstr "Rute ini untuk jenis permintaan yang mana?"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Find a kind of request"
+msgstr "Cari jenis permintaan"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Has a route — open it"
+msgstr "Sudah punya rute — buka"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Nothing matches."
+msgstr "Tidak ada yang cocok."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
+msgid "Back"
+msgstr "Kembali"
