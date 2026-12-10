@@ -78,13 +78,6 @@ export class PeopleTab extends Component {
     get data() { return this.state.data || { roles: [], scopes: [], gaps: [] }; }
     get gaps() { return this.data.gaps || []; }
 
-    get gapSentence() {
-        const names = this.gaps.map(
-            (gap) => _t("%(role)s for %(scope)s",
-                        { role: gap.role, scope: gap.scope }));
-        return names.join(", ");
-    }
-
     // ---------------------------------------------------------- the drawer
     async openAssign(roleKey, scopeKey) {
         const role = (this.data.roles || []).find((one) => one.key === roleKey);

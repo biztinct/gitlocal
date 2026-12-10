@@ -30,12 +30,11 @@
 
       <t t-else="">
 
-        <div t-if="gaps.length" class="pbam-attn">
+        <div t-if="gaps.length" class="pbam-attn pbam-people-warning">
           <t t-out="ic('alert',18)"/>
           <span>
-            <t t-esc="gaps.length"/> seat(s) have nobody in them: <t t-esc="gapSentence"/>. Requests from those places cannot be sent in until somebody is named.
+            <t t-esc="gaps.length"/> assignments need an approver. Choose a person for each gap in the table below.
           </span>
-          <span class="pbam-sp"/>
           <button class="pbim-btn ghost pbim-btn-sm"
                   t-on-click="() => this.openAssign(gaps[0].role_key, gaps[0].scope_key)">
             Name somebody

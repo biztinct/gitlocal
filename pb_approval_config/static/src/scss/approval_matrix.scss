@@ -168,8 +168,28 @@
             vertical-align: middle;
         }
     }
+    @media (max-width: 600px) {
+        .pbim-hero, .pbam-people .pbim-panel-h {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .pbam-hero-actions {
+            margin-left: 0;
+            justify-content: flex-start;
+        }
+    }
     .pbam-col-name { width: 42%; }
-    .pbam-col-role { width: 26%; }
+    .pbam-resp {
+        th, td { min-width: 10.5rem; word-break: normal; overflow-wrap: break-word; }
+        th { color: var(--pbim-ink); }
+        .pbam-col-role, .pbam-role { min-width: 15rem; width: 15rem; }
+    }
+    .pbam-people-warning {
+        flex-wrap: wrap;
+        color: #714900;
+        > span { flex: 1 1 16rem; min-width: 0; }
+        > svg, > button { flex: none; }
+    }
 
     .pbam-area td {
         background: var(--pbim-line-2); padding: 8px 14px;
