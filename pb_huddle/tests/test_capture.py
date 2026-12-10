@@ -49,7 +49,8 @@ class TestCapture(TransactionCase):
         return self.op('post',user,body=text,client_uid=str(uuid4()),**kwargs)['id']
 
     def read(self,message_id,entries):
-        reply={'tool_name':'huddle_captures','arguments':{'captures':entries}}
+        subject = self.api._rows('message').browse(message_id).body
+        reply={'tool_name':'huddle_captures','arguments':{'captures':[dict({'evidence':subject}, **e) for e in entries]}}
         with patch.object(type(self.ai),'_call_tools',return_value=reply) as door:
             cards=self.op('read',message_id=message_id)
         return cards,door
@@ -153,8 +154,7 @@ class TestCapture(TransactionCase):
     def test_63_64_auto_done_and_undo(self):
         task=self.op('task_save',name='DEMO finish',owner_id=self.members[0].id)
         spec={'kind':'done','text':'DEMO finish','task_ref':'t%s'%task['id']}
-        peer=self.read(self.post('DEMO colleague done',self.users[1]),[spec])[0][0]
-        self.assertEqual(peer['state'],'new')
+        self.assertFalse(self.read(self.post('DEMO colleague done',self.users[1]),[spec])[0])
         card=self.read(self.post('DEMO I finished'),[spec])[0][0]
         self.assertTrue(card['auto_pending'])
         self.api._finish_auto(card['id'])
@@ -232,3 +232,95 @@ class TestCapture(TransactionCase):
             with patch.object(ai_module,'get_provider') as factory:
                 self.assertIsNone(fn(self.room,*args))
                 factory.assert_not_called()
+
+    def test_201_similarity(self):
+        from ..models.similar import similar
+        meeting = 'Attend Pillar 3 - Planning Meeting'
+        for name in (meeting+' at 2 PM Vietnam Time','Plan the Pillar 3 meeting'):
+            self.assertTrue(similar(meeting,name))
+        self.assertTrue(similar('Catch up with Leo on Pillar 6','Catch up with Leo on Pillar 6, operations standardisation'))
+        self.assertFalse(similar('Pillar 3 meeting','Pillar 6 meeting'))
+        self.assertFalse(similar('Call the bank','Call the lawyer'))
+
+    def test_202_207_220_221_subject_and_history(self):
+        reply = self.post('Book the hall for Friday')
+        for i in range(5):
+            self.post('DEMO context number %s' % i)
+        row = self.api._rows('message').browse(self.post('Je vais préparer le rapport',reply_to_id=reply))
+        material = self.ai._read_material(row)
+        self.assertEqual(len(material['context']),4)
+        self.assertEqual(material['context'][0]['key'],'msg%s'%reply)
+        spec = dict(kind='task',text='Prepare the report')
+        self.assertFalse(self.ai._validated(spec,row,material))
+        self.assertFalse(self.ai._validated(dict(spec,evidence='Book the hall'),row,material))
+        spec['evidence'] = row.body
+        self.assertTrue(self.ai._validated(spec,row,material))
+        task = self.op('task_save',name='Prepare the report tonight',owner_id=self.members[0].id)
+        self.assertFalse(self.ai._validated(spec,row,material))
+        self.op('task_done',task_id=task['id'])
+        self.assertFalse(self.ai._validated(spec,row,self.ai._read_material(row)))
+        new = dict(kind='idea',text='Publish a podcast',evidence=row.body)
+        card = self.read(row.id,[new])[0][0]
+        self.keep(card,'drop')
+        self.assertFalse(self.ai._validated(new,row,material))
+        again = self.api._rows('message').browse(self.post('Let us publish a podcast again'))
+        self.assertTrue(self.ai._validated(dict(new,evidence=again.body),again,self.ai._read_material(again)))
+
+    def test_208_212_completion_and_meeting(self):
+        t = self.op('task_save',name='File bank report',owner_id=self.members[0].id)
+        done = dict(kind='done',text='Finished bank report',task_ref='t%s'%t['id'])
+        for subject, user in [('Pricing page draft is done', None),('Bank report done', self.users[1]),
+                              ('Bank report is not quite done yet', None)]:
+            self.assertFalse(self.read(self.post(subject,user),[done])[0])
+        self.assertEqual(len(self.read(self.post('I submitted the bank report'),[done,dict(done,text='Also finished')])[0]),1)
+        day = str(self.ai._today_for(self.members[0]))
+        entries = [dict(kind=k,text='Attend planning meeting',day=day,time='14:00') for k in ('task','date')]
+        cards,_ = self.read(self.post('Planning meeting today at 2 pm'),entries)
+        self.assertEqual([(c['kind'],c['time']) for c in cards],[('date','14:00')])
+
+    def test_213_217_clocks(self):
+        from datetime import datetime
+        self.room.tz = 'Australia/Sydney'
+        self.users[0].tz = 'Asia/Ho_Chi_Minh'
+        with patch.object(fields.Datetime,'now',return_value=datetime(2026,12,2,16,30)):
+            # context_today accepts a timestamp; supply a fixed instant to both zones.
+            real = fields.Date.context_today
+            with patch.object(fields.Date,'context_today',side_effect=lambda rec: real(rec, datetime(2026,12,2,16,30))):
+                self.assertNotEqual(self.ai._today_for(self.members[0]),self.ai._today(self.room))
+        for zone,expected in [('Asia/Tokyo','Asia/Tokyo'),('invalid','Asia/Ho_Chi_Minh')]:
+            rid = self.api._op_room_create('DEMO Clock', zone)['id']
+            self.assertEqual(self.api._rows('room').browse(rid).tz,expected)
+
+    def test_214_216_218_219_keep_and_merge(self):
+        owner = self.members[0].id
+        card = self.read(self.post('I will call the bank at 2 pm'),[dict(kind='task',text='Call the bank',time='14:00')])[0][0]
+        first = self.op('task_save',name='Call the bank today',owner_id=owner,time='15:00')
+        messages = self.api._rows('message')
+        notices = [('room_id','=',self.room.id),('kind','=','system')]
+        before = messages.search_count(notices)
+        saved = self.keep(card)
+        self.assertTrue(saved['matched_existing'])
+        self.assertEqual(saved['result_id'],first['id'])
+        forced = self.keep(card,values=dict(anyway=True))
+        self.assertNotEqual(forced['result_id'],first['id'])
+        self.assertEqual(messages.search_count(notices),before)
+        self.assertEqual(messages.search(notices,limit=1).sys_kind,'task_add')
+        self.assertEqual(self.api._rows('task').browse(forced['result_id']).time,'14:00')
+        with self.assertRaises(UserError):
+            self.op('task_save',name='Set up desk',owner_id=owner,time='25:00')
+        group, = self.op('task_groups')
+        with self.assertRaises(UserError):
+            self.op('task_merge',self.users[1],keep_id=group[0],other_ids=group[1:])
+        result = self.op('task_merge',keep_id=group[-1],other_ids=group[:-1])
+        self.assertEqual(result['id'],first['id'])
+        self.assertFalse(self.op('task_groups'))
+        self.assertEqual(messages.search(notices,limit=1).sys_kind,'task_change')
+
+    def test_222_repeat_replay(self):
+        task = self.op('task_save',name='Publish the payroll guide',owner_id=self.members[0].id)
+        self.op('task_done',task_id=task['id'])
+        other = self.op('task_save',name='Book the venue',owner_id=self.members[1].id)
+        for subject in ['Hello there','Welcome aboard','Pricing page draft is done','See you soon']*3:
+            cards,_ = self.read(self.post(subject),[dict(kind='task',text='Publish payroll guide'),
+                dict(kind='done',text='Venue booked',task_ref='t%s'%other['id'])])
+            self.assertFalse(cards)

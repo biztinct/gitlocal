@@ -69,7 +69,7 @@ class DirectionAPI(models.AbstractModel):
             values.update(number_at=now, number_by=actor.id)
         row = self._save_item('goal',actor,goal_id,source_message_id,values)
         self._system(actor, _('%s updated the goal “%s”',actor.user_id.name,row.name) if goal_id
-                     else _('%s added a goal: %s',actor.user_id.name,row.name))
+                     else _('%s added a goal: %s',actor.user_id.name,row.name), sys_kind='goal')
         return self._serialize(row)
 
     def _op_goal_number(self, room_id, goal_id, current):
@@ -81,7 +81,7 @@ class DirectionAPI(models.AbstractModel):
         goal.write(dict(current=current,number_by=actor.id,number_at=now,touched_at=now))
         self._change(goal)
         self._system(actor,_('%(who)s updated “%(goal)s”: %(now)s of %(target)s',
-                             who=actor.user_id.name,goal=goal.name,now=f'{current:g}',target=f'{goal.target:g}'))
+                             who=actor.user_id.name,goal=goal.name,now=f'{current:g}',target=f'{goal.target:g}'), sys_kind='goal')
         return self._serialize(goal)
 
     def _serialize(self, row):

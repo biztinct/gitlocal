@@ -87,6 +87,7 @@ export class HuddleRoot extends DirectionView {
             this.tabs[2],
         ];
         this.tabletTabs = this.sideTabs.map(tab => tab[0] === "plan" ? this.tabs[4] : tab);
+        this.s.expandedRuns = {};
         this.examples = [
             _t("Pricing page draft is done"),
             _t("I’ll call the bank by Friday"),
@@ -448,6 +449,7 @@ export class HuddleRoot extends DirectionView {
             briefKinds: data.brief_kinds || [],
             catchUp: data.catch_up || null,
             room: data.room,
+            taskGroups: data.task_groups || [],
             me: data.me,
             members: data.members,
             cursor: data.cursor,
@@ -469,6 +471,7 @@ export class HuddleRoot extends DirectionView {
     persist() {
         save(this.key("saved"), {
             room: this.s.room,
+            task_groups:this.s.taskGroups,
             records: this.s.records,
             brief_kinds: this.s.briefKinds,
             catch_up: this.s.catchUp,
@@ -491,6 +494,8 @@ export class HuddleRoot extends DirectionView {
                 return;
             }
             const { changed, gone } = updates;
+            this.s.room.sample_room = updates.sample_room;
+            if (updates.task_groups) this.s.taskGroups = updates.task_groups;
             this.s.pulse = updates.pulse || {};
             if (changed.brief || changed.doc || gone.doc || changed.decision || gone.decision || changed.room?.some(r => !r.ai_on)) this.clearDrafts();
             for (const row of changed.doc || []) {
@@ -579,7 +584,7 @@ export class HuddleRoot extends DirectionView {
         try {
             const row = id
                 ? await call("admin_join", { room_id: id })
-                : await call("room_create", { name: this.s.form.name?.trim() || _t("Founders") });
+                : await call("room_create", { name: this.s.form.name?.trim() || _t("Founders"), tz:Intl.DateTimeFormat().resolvedOptions().timeZone });
             this.close();
             await this.refreshAccess(row.id);
         } catch (e) {
@@ -738,12 +743,47 @@ export class HuddleRoot extends DirectionView {
     onScroll(e) {
         this.s.atEnd = e.target.scrollHeight - e.target.clientHeight - e.target.scrollTop < 72;
     }
+    get threadRows() {
+        const output = [], messages = this.s.messages;
+        for (let i=0; i<messages.length;) {
+            const start = i;
+            while (i < messages.length && messages[i].kind === "system") i++;
+            if (i === start) { output.push(messages[i++]); continue; }
+            const run = messages.slice(start,i);
+            if (run.length >= 3) {
+                output.push({id:run[0].id, kind:"fold", at:run[0].at, run});
+                if (!this.s.expandedRuns[run[0].id]) continue;
+            }
+            output.push(...run);
+        }
+        return output;
+    }
+    noticeSummary(run) {
+        const counts = new Map();
+        for (const m of run) {
+            const key = m.author + "/" + (m.sys_kind || "other");
+            counts.set(key,(counts.get(key) || 0) + 1);
+        }
+        return [...counts].map(([key,count]) => {
+            const [author,kind] = key.split("/");
+            const name = this.who(Number(author));
+            if (kind === "task_done") return _t("%s finished %s tasks",name,count);
+            if (kind === "task_add") return _t("%s added %s tasks",name,count);
+            return _t("%s · %s updates",name,count);
+        }).join(" · ");
+    }
+    get roomClock() {
+        const tz = this.s.room.tz;
+        const city = tz.split("/").pop().replaceAll("_"," ");
+        return _t("Room clock: %s, %s now",city,new Intl.DateTimeFormat(undefined,{timeZone:tz,hour:"numeric",minute:"2-digit",hour12:true}).format(new Date()));
+    }
     async jump(id) {
         while (!this.s.messages.some((r) => r.id === id) && this.s.older && this.authorized) {
             const first = this.s.messages[0]?.id;
             await this.earlier();
             if (this.s.error || this.s.messages[0]?.id === first) break;
         }
+        for (const m of this.threadRows) if (m.run?.some(row=>row.id===id)) this.s.expandedRuns[m.id]=true;
         requestAnimationFrame(() => {
             const row = this.root.el?.querySelector('[data-message="' + id + '"]');
             row?.scrollIntoView({ block: "center" });

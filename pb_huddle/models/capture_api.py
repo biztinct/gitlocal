@@ -9,6 +9,7 @@ from odoo.exceptions import UserError
 from ..consts import CAPTURE_DAYS, VOTE_HOURS
 from .ai import READ_PROMPT, TOOL
 from .memory_api import MemoryAPI
+from .similar import similar
 
 
 class CaptureAPI(models.AbstractModel):
@@ -17,7 +18,7 @@ class CaptureAPI(models.AbstractModel):
 
     def _ser_capture(self, row):
         return row.read(['message_id','kind','text','measure','target','owner_id','day','time','day_unclear','task_id',
-            'decision_id','question','new_text','state','answered_by','answered_at','result_model','result_id','auto','auto_pending'], load=None)[0]
+            'decision_id','question','new_text','state','answered_by','answered_at','result_model','result_id','matched_existing','auto','auto_pending'], load=None)[0]
 
     def _ser_ballot(self, row):
         return row.read(['vote_id','member_id','answer'],load=None)[0]
@@ -76,15 +77,16 @@ class CaptureAPI(models.AbstractModel):
                 language = arguments.get('language_code')
                 if isinstance(language, str) and re.fullmatch(r'[a-z]{2,3}(?:-[a-zA-Z]{2,4})?', language):
                     row.lang_code = language
-            seen = set()
-            for raw in entries[:4] if isinstance(entries,list) else []:
-                values = ai._validated(raw,row,material)
-                if not values:
+            candidates = [ai._validated(raw,row,material) for raw in entries[:4]] if isinstance(entries,list) else []
+            dates = [v['text'] for v in candidates if v and v['kind']=='date']
+            seen = []
+            for values in filter(None, candidates):
+                kind, text = values['kind'], values['text']
+                if kind=='task' and any(similar(text, d) for d in dates):
                     continue
-                key = (values['kind'], ' '.join(values['text'].casefold().split()))
-                if key in seen or (key[0]=='goal' and any(k=='goal' for k,_ in seen)):
+                if any(k==kind and (kind in ('goal','done') or t.casefold()==text.casefold() or similar(t,text)) for k,t in seen):
                     continue
-                seen.add(key)
+                seen.append((kind,text))
                 capture = self._rows('capture').create(values)
                 task = capture.task_id
                 if capture.kind=='done' and task.active and task.state=='open' and task.owner_id==row.author_id:
@@ -114,7 +116,7 @@ class CaptureAPI(models.AbstractModel):
         task = card.task_id
         if (card.state=='new' and not card.message_id.removed and actor.active and task.active
                 and task.state=='open' and task.owner_id==actor):
-            self.with_user(actor.user_id)._op_task_done(card.room_id.id,task.id)
+            self.with_user(actor.user_id).with_context(huddle_from_card=True)._op_task_done(card.room_id.id,task.id)
             card.write({'auto_pending':False,'state':'kept','auto':True,'answered_by':actor.id,
                         'answered_at':task.done_at,'result_model':'task','result_id':task.id})
         else:
@@ -143,6 +145,7 @@ class CaptureAPI(models.AbstractModel):
             self._finish_auto(card.id)
             return dict(self._ser_capture(card), already=True)
         state = card.state
+        extra = state=='kept' and card.matched_existing and values and values.get('anyway') is True and card.answered_by==actor and action=='keep'
         if action=='undo_done':
             if not card.auto or card.answered_by!=actor or state!='kept':
                 raise UserError(_('Only the task owner can undo this change.'))
@@ -154,7 +157,7 @@ class CaptureAPI(models.AbstractModel):
             if task.state=='done' and task.done_by==actor and task.done_at==card.answered_at:
                 self._op_task_done(room_id,task.id,False)
             card.write({'state':'dropped','auto':False})
-        elif (action=='restore' and state not in ('dropped','lapsed')) or (action!='restore' and state!='new'):
+        elif (action=='restore' and state not in ('dropped','lapsed')) or (action!='restore' and state!='new' and not extra):
             return dict(self._ser_capture(card),already=True)
         elif action in ('drop','dismiss'):
             card.write({'state':'dropped','answered_by':actor.id,'answered_at':fields.Datetime.now()})
@@ -163,7 +166,7 @@ class CaptureAPI(models.AbstractModel):
                 raise UserError(_('Message removed'))
             card.write({'state':'new','answered_by':False,'answered_at':False})
         else:
-            kind, record_id = self._keep_capture(actor,card,action,values or {})
+            kind, record_id = self.with_context(huddle_from_card=True)._keep_capture(actor,card,action,values or {})
             card.write({'state':'kept','answered_by':actor.id,'answered_at':fields.Datetime.now(),
                         'result_model':kind,'result_id':record_id})
         self._change(card)
@@ -188,7 +191,11 @@ class CaptureAPI(models.AbstractModel):
         if kind=='task':
             if card.day_unclear and not day and values.get('no_date') is not True:
                 raise UserError(_('Pick a day or choose No date.'))
-            result = self._op_task_save(room,text,owner,day,values.get('goal_id'),source_message_id=source)
+            result = self._op_task_save(room,text,owner,day,values.get('goal_id'),source_message_id=source,
+                                        time=values.get('time',card.time), anyway=values.get('anyway') is True)
+            card.matched_existing = bool(result.get('matched_existing'))
+            if card.matched_existing:
+                card.write(dict(text=text,owner_id=owner,day=day,time=values.get('time',card.time)))
         elif kind=='date':
             kind='event'
             result = self._op_event_save(room,text,day,values.get('time',card.time),values.get('attendee_ids'),
@@ -270,10 +277,10 @@ class CaptureAPI(models.AbstractModel):
             self._change(old)
             self._change(new)
             self._alert(voters, 'decision', _('Decided: %s', new.text), new, actor)
-            self._system(vote.opened_by,_('Decided: %s (%s of %s)',new.text,len(yes),len(voters))).decision_update_id=new.id
+            self._system(vote.opened_by,_('Decided: %s (%s of %s)',new.text,len(yes),len(voters)), sys_kind='decision').decision_update_id=new.id
             vote.state='passed'
         else:
-            self._system(vote.opened_by,_('No change: %s',old.replaced_by_id.text or old.text))
+            self._system(vote.opened_by,_('No change: %s',old.replaced_by_id.text or old.text), sys_kind='decision')
             vote.state='failed'
         self._change(vote)
 

@@ -6,9 +6,10 @@ from odoo import _, Command, fields, models
 from odoo.exceptions import UserError
 
 from .api import HuddleAPI
+from .similar import similar
 
 ITEM_FIELDS = {
-    'task': ('name', 'owner_id', 'day', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
+    'task': ('name', 'owner_id', 'day', 'time', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
     'event': ('name', 'day', 'time', 'attendee_ids', 'note', 'changed_at', 'active'),
     'decision': ('text', 'state', 'kept_at', 'agree_ids', 'replaced_by_id', 'replaces_id', 'replaced_at', 'change_author_name'),
     'goal': ('name', 'target_day', 'sequence', 'active', 'owner_id', 'measure', 'target', 'current',
@@ -22,7 +23,7 @@ class MemoryAPI(models.AbstractModel):
     _inherit = 'pb.huddle.api'
 
     _PUBLIC = HuddleAPI._PUBLIC + (
-        'task_save', 'task_done', 'task_remove', 'event_save', 'event_remove',
+        'task_groups', 'task_merge', 'task_save', 'task_done', 'task_remove', 'event_save', 'event_remove',
         'decision_add', 'decision_agree', 'decision_replace', 'goal_save', 'goal_remove',
         'idea_save', 'idea_to_task', 'idea_drop', 'brief_save', 'brief_history', 'catch_up',
     )
@@ -43,10 +44,17 @@ class MemoryAPI(models.AbstractModel):
         state['records'] = {kind: [self._serialize(row) for row in self._rows(kind).search(
             [('room_id', '=', room_id)] + ([('current', '=', True)] if kind == 'brief' else []))]
             for kind in ITEM_FIELDS}
+        state['task_groups'] = self._op_task_groups(room_id)
         state['brief_kinds'] = [kind for (kind,) in self._rows('brief')._read_group(
             [('room_id', '=', room_id)], ['kind'])]
         state['catch_up'] = self._op_catch_up(room_id)
         return state
+
+    def _op_sync(self, room_id, cursor):
+        data = super()._op_sync(room_id, cursor)
+        if 'task' in data.get('changed',{}) or 'task' in data.get('gone',{}):
+            data['task_groups'] = self._op_task_groups(room_id)
+        return data
 
     def _day(self, value, required=False):
         if not value and not required:
@@ -84,7 +92,45 @@ class MemoryAPI(models.AbstractModel):
         self._change(row)
         return row
 
-    def _op_task_save(self, room_id, name, owner_id, day=False, goal_id=False, task_id=False, source_message_id=False):
+    def _open_tasks(self, room_id):
+        return self._rows('task').search([('room_id','=',room_id), ('state','=','open')], order='create_date, id')
+
+    def _op_task_groups(self, room_id):
+        self._member(room_id)
+        groups = []
+        for task in self._open_tasks(room_id):
+            for group in groups:
+                if all(similar(task.name, other.name) for other in group):
+                    group.append(task)
+                    break
+            else:
+                groups.append([task])
+        return [[t.id for t in group] for group in groups if len(group)>1]
+
+    def _op_task_merge(self, room_id, keep_id, other_ids):
+        actor = self._member(room_id, lock=True)
+        if type(keep_id) is not int or not isinstance(other_ids,list) or not other_ids or any(type(i) is not int for i in other_ids):
+            raise UserError(_('Choose tasks to merge.'))
+        ids = [keep_id, *other_ids]
+        if len(set(ids)) != len(ids):
+            raise UserError(_('Choose different tasks.'))
+        tasks = [self._in_room('task', i, actor) for i in ids]
+        if any(not t.active or t.state!='open' or (actor.role!='admin' and t.owner_id!=actor) for t in tasks):
+            raise UserError(_('Only a room admin or the lead of every open task can merge them.'))
+        tasks.sort(key=lambda t:(t.create_date,t.id))
+        keep, *others = tasks
+        if any(not similar(t.name,u.name) for i,t in enumerate(tasks) for u in tasks[i+1:]):
+            raise UserError(_('These tasks no longer look alike.'))
+        for other in others:
+            if not keep.goal_id and other.goal_id:
+                keep.goal_id = other.goal_id
+            other.write(dict(active=False,state_history=other._transition('removed',fields.Datetime.now())))
+            self._change(other,'gone')
+        self._change(keep)
+        self._system(actor, _('%s merged similar tasks',actor.user_id.name), sys_kind='task_change')
+        return self._serialize(keep)
+
+    def _op_task_save(self, room_id, name, owner_id, day=False, goal_id=False, task_id=False, source_message_id=False, time=None, anyway=False):
         actor = self._member(room_id, lock=True)
         owner = self._person(owner_id, actor)
         goal = self._in_room('goal', goal_id, actor) if goal_id else self._rows('goal')
@@ -93,6 +139,14 @@ class MemoryAPI(models.AbstractModel):
         old = self._in_room('task', task_id, actor) if task_id else self._rows('task')
         prior_day = old.day
         values = {'name': self._text(name, 120), 'owner_id': owner.id, 'day': self._day(day), 'goal_id': goal.id}
+        if time is not None:
+            if time and (not isinstance(time,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', time)):
+                raise UserError(_('Choose a time.'))
+            values['time'] = time or False
+        if not old and anyway is not True:
+            match = next((t for t in self._open_tasks(room_id) if similar(t.name,values['name'])), None)
+            if match:
+                return dict(self._serialize(match), matched_existing=True)
         if not old or old.owner_id != owner:
             values['assigned_at'] = fields.Datetime.now()
         row = self._save_item('task', actor, task_id, source_message_id, values)
@@ -104,7 +158,7 @@ class MemoryAPI(models.AbstractModel):
         else:
             line = (_('%s changed “%s”', actor.user_id.name, row.name) if task_id
                     else _('%s added a task: %s', actor.user_id.name, row.name))
-        self._system(actor, line)
+        self._system(actor, line, sys_kind='task_change' if task_id else 'task_add')
         return self._serialize(row)
 
     def _op_task_done(self, room_id, task_id, done=True):
@@ -119,7 +173,7 @@ class MemoryAPI(models.AbstractModel):
                        'done_by': actor.id if done else False})
             self._change(row)
             self._system(actor, _('%s finished “%s”', actor.user_id.name, row.name) if done
-                         else _('%s reopened “%s”', actor.user_id.name, row.name))
+                         else _('%s reopened “%s”', actor.user_id.name, row.name), sys_kind='task_done' if done else 'task_change')
         return self._serialize(row)
 
     def _archive_item(self, kind, actor, record_id):
@@ -129,7 +183,7 @@ class MemoryAPI(models.AbstractModel):
                 row.state_history = row._transition('removed', fields.Datetime.now())
             row.active = False
             self._change(row, 'gone')
-            self._system(actor, _('%s removed “%s”', actor.user_id.name, row.name))
+            self._system(actor, _('%s removed “%s”', actor.user_id.name, row.name), sys_kind='task_remove' if kind=='task' else ('date' if kind=='event' else kind))
         return {'id': row.id}
 
     def _op_task_remove(self, room_id, task_id):
@@ -147,7 +201,7 @@ class MemoryAPI(models.AbstractModel):
                   'changed_at': fields.Datetime.now(), 'reminded': False}
         row = self._save_item('event', actor, event_id, source_message_id, values)
         self._system(actor, _('%s changed the date: %s', actor.user_id.name, row.name) if event_id
-                     else _('%s set a date: %s', actor.user_id.name, row.name))
+                     else _('%s set a date: %s', actor.user_id.name, row.name), sys_kind='date')
         return self._serialize(row)
 
     def _op_event_remove(self, room_id, event_id):
@@ -164,7 +218,7 @@ class MemoryAPI(models.AbstractModel):
         row = self._rows('decision').create(dict(origin, text=self._text(text, 400), agree_ids=[Command.set(people.ids)]))
         self._change(row)
         self._alert(actor.room_id.member_ids, 'decision', _('Decided: %s', row.text), row, actor)
-        self._system(actor, _('Decided: %s', row.text)).decision_update_id = row.id
+        self._system(actor, _('Decided: %s', row.text), sys_kind='decision').decision_update_id = row.id
         return self._serialize(row)
 
     def _op_decision_agree(self, room_id, decision_id):
@@ -175,7 +229,7 @@ class MemoryAPI(models.AbstractModel):
         if actor not in row.agree_ids:
             row.agree_ids = [Command.link(actor.id)]
             self._change(row)
-            self._system(actor, _('%s agreed: %s', actor.user_id.name, row.text))
+            self._system(actor, _('%s agreed: %s', actor.user_id.name, row.text), sys_kind='decision')
         return self._serialize(row)
 
     def _op_decision_replace(self, room_id, decision_id, new_text):
@@ -200,14 +254,14 @@ class MemoryAPI(models.AbstractModel):
         self._change(new)
         self._alert(actor.room_id.member_ids, 'decision', _('Decided: %s', new.text), new, actor)
         line = _('%s changed the decision from “%s” to “%s”.', name, old.text, new.text)
-        self._system(actor, line).decision_update_id = new.id
+        self._system(actor, line, sys_kind='decision').decision_update_id = new.id
         return self._serialize(new)
 
     def _op_goal_save(self, room_id, name, target_day=False, goal_id=False):
         actor = self._member(room_id, lock=True)
         row = self._save_item('goal', actor, goal_id, False, {'name':self._text(name,120), 'target_day':self._day(target_day)})
         self._system(actor, _('%s updated the goal “%s”', actor.user_id.name, row.name) if goal_id
-                     else _('%s added a goal: %s', actor.user_id.name, row.name))
+                     else _('%s added a goal: %s', actor.user_id.name, row.name), sys_kind='goal')
         return self._serialize(row)
 
     def _op_goal_remove(self, room_id, goal_id):
@@ -227,17 +281,19 @@ class MemoryAPI(models.AbstractModel):
         elif self._in_room('idea', idea_id, actor).state != 'parked':
             raise UserError(_('This idea is no longer parked.'))
         row = self._save_item('idea',actor,idea_id,source_message_id,values)
-        self._system(actor, _('%s parked an idea: %s', actor.user_id.name,row.text))
+        self._system(actor, _('%s parked an idea: %s', actor.user_id.name,row.text), sys_kind='idea')
         return self._serialize(row)
 
-    def _op_idea_to_task(self, room_id, idea_id, name, owner_id, day=False, goal_id=False):
+    def _op_idea_to_task(self, room_id, idea_id, name, owner_id, day=False, goal_id=False, time=None, anyway=False):
         actor = self._member(room_id, lock=True)
         idea = self._in_room('idea',idea_id,actor)
         if idea.state == 'task':
             return self._serialize(idea.task_id)
         if idea.state != 'parked':
             raise UserError(_('This idea is no longer parked.'))
-        task = self._op_task_save(room_id,name,owner_id,day,goal_id,source_message_id=idea.source_message_id.id)
+        task = self._op_task_save(room_id,name,owner_id,day,goal_id,source_message_id=idea.source_message_id.id, time=time, anyway=anyway)
+        if task.get('matched_existing'):
+            return task
         idea.write({'state':'task','task_id':task['id']})
         self._change(idea)
         return task
@@ -248,7 +304,7 @@ class MemoryAPI(models.AbstractModel):
         if idea.state == 'parked':
             idea.state = 'dropped'
             self._change(idea)
-            self._system(actor, _('%s dropped the idea “%s”',actor.user_id.name,idea.text))
+            self._system(actor, _('%s dropped the idea “%s”',actor.user_id.name,idea.text), sys_kind='idea')
         return self._serialize(idea)
 
     def _op_brief_save(self, room_id, kind, rows, source_message_id=False):
@@ -285,7 +341,7 @@ class MemoryAPI(models.AbstractModel):
         for row in current:
             self._change(row)
         self._system(actor, _('%s updated the vision',actor.user_id.name) if kind=='vision'
-                     else _('%s updated the strategy',actor.user_id.name))
+                     else _('%s updated the strategy',actor.user_id.name), sys_kind='brief')
         return [self._serialize(row) for row in current]
 
     def _op_brief_history(self, room_id, kind):

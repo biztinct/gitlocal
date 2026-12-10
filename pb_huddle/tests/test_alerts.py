@@ -58,7 +58,7 @@ class TestHuddleAlerts(TransactionCase):
             self.member.alert_mode = mode
             self.post('Ordinary note')
             self.post('DEMO Reader, please check',True)
-            task = self.api._op_task_save(self.room,'DEMO plan',self.member.id)
+            task = self.api._op_task_save(self.room,'DEMO plan',self.member.id,anyway=True)
             dec = self.api._op_decision_add(self.room,'DEMO agreed')
             self.api._op_vote_start(self.room,dec['id'],'DEMO change?','DEMO changed')
             self.api._op_meeting_start(self.room)

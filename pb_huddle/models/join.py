@@ -91,7 +91,7 @@ class JoinAPI(models.AbstractModel):
             member = self._new_member(room, user)
         self._op_profile_save(room.id, **profile, avatar=avatar)
         if joined:
-            self._system(member, _('%s joined', member.user_id.name))
+            self._system(member, _('%s joined', member.user_id.name), sys_kind='member')
 
     def _op_room_qr(self, room_id, action='show'):
         actor = self._member(room_id, lock=True, admin=True)

@@ -304,10 +304,10 @@ class DocAPI(models.AbstractModel):
         self._change(row)
         return self._op_doc_found(room_id, row.doc_id.id)
 
-    def _system(self, actor, body):
+    def _system(self, actor, body, sys_kind=None):
         if self.env.context.get('huddle_keep_file_batch'):
             return self._rows('message').browse()
-        return super()._system(actor, body)
+        return super()._system(actor, body, sys_kind)
 
     def _op_doc_keep(self, room_id, doc_id):
         actor = self._member(room_id, lock=True)
@@ -344,7 +344,7 @@ class DocAPI(models.AbstractModel):
                 count += 1
             row.write(values)
             self._change(row)
-        self._system(actor, _('Kept %(count)s from %(file)s', count=count, file=doc.name))
+        self._system(actor, _('Kept %(count)s from %(file)s', count=count, file=doc.name), sys_kind='other')
         self._change(doc)
         return {'kept': count}
 
