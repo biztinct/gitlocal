@@ -905,6 +905,12 @@ body.hud-page {
     .hud-scroll .vision .hud-section-head { margin: 0 0 5px; }
     .hud-section-head > button { color: var(--hud-primary); padding: 5px; font-size: 12px; font-weight: 600; }
     .hud-group { background: white; border: 1px solid var(--hud-line); border-radius: 16px; overflow: hidden; }
+    .hud-tidy-group {
+        margin-block: 12px;
+        padding: 4px 14px 14px;
+        p { margin: 0; padding-block: 10px; border-bottom: 1px solid var(--hud-line); }
+        button, small { display: inline-block; margin-top: 12px; }
+    }
     .hud-group:empty { display: none; }
     .hud-group .hud-record-row, .hud-brief-row { min-height: 50px; width: 100%; padding: 10px 12px; gap: 10px; border-bottom: 1px solid #eef0f6; }
     .hud-group > :last-child { border-bottom: 0; }
