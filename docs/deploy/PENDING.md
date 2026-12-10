@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Huddle P10, plan from files and shared ownership | Building and testing on the private copy. Real slide accuracy check and Chrome walks pending. | huddle-p9 | pb_huddle, payobook only | Use invented room and image fixtures. |
 
 ## Released
 
