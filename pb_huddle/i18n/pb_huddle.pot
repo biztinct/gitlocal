@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Huddle\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:04+0000\n"
-"PO-Revision-Date: 2026-12-09 21:04+0000\n"
+"POT-Creation-Date: 2026-12-10 01:40+0000\n"
+"PO-Revision-Date: 2026-12-10 01:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -483,14 +483,6 @@ msgid "<b>Huddle</b>"
 msgstr ""
 
 #. module: pb_huddle
-#: model:mail.template,body_html:pb_huddle.mail_join_code
-msgid ""
-"<div><p>Enter this code in the Huddle sign-up page you opened.</p><p><strong"
-" t-out=\"ctx.get('join_code')\"/></p><p>It expires in 15 minutes. If you did"
-" not request it, you can ignore this email.</p></div>"
-msgstr ""
-
-#. module: pb_huddle
 #: model:mail.template,body_html:pb_huddle.mail_invite
 msgid ""
 "<div><p>You’re invited to your team’s private chat.</p>\n"
@@ -744,6 +736,11 @@ msgid "All tasks"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Already have an account? Sign in"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "Already kept."
@@ -939,11 +936,6 @@ msgid "Back to Payobook"
 msgstr ""
 
 #. module: pb_huddle
-#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
-msgid "Back to sign-in"
-msgstr ""
-
-#. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_vote__ballot_ids
 msgid "Ballot"
 msgstr ""
@@ -1103,11 +1095,6 @@ msgid "Check this one"
 msgstr ""
 
 #. module: pb_huddle
-#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
-msgid "Check your email"
-msgstr ""
-
-#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.xml:0
 msgid "Checked: these words are really on this page."
@@ -1153,6 +1140,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/direction.py:0
 msgid "Choose a goal with a target and enter a number."
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid ""
+"Choose a password to join this room. You can add a photo and tell the team "
+"what you do."
 msgstr ""
 
 #. module: pb_huddle
@@ -1324,6 +1318,11 @@ msgid "Company"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Confirm password"
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_capture__kind__conflict
 msgid "Conflict"
 msgstr ""
@@ -1482,6 +1481,11 @@ msgstr ""
 #. module: pb_huddle
 #. odoo-javascript
 msgid "Create QR code"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Create account and join"
 msgstr ""
 
 #. module: pb_huddle
@@ -1699,11 +1703,6 @@ msgid "Delivered Device"
 msgstr ""
 
 #. module: pb_huddle
-#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_join_check__digest
-msgid "Digest"
-msgstr ""
-
-#. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:pb_huddle.field_ir_binary__display_name
 #: model:ir.model.fields,field_description:pb_huddle.field_ir_http__display_name
@@ -1888,11 +1887,6 @@ msgid "Email"
 msgstr ""
 
 #. module: pb_huddle
-#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
-msgid "Email verification code"
-msgstr ""
-
-#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_message__voice_state__empty
 msgid "Empty"
 msgstr ""
@@ -1935,6 +1929,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/join.py:0
+msgid "Enter a password for your account."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/direction.py:0
 msgid "Enter a positive target."
 msgstr ""
@@ -1952,15 +1952,16 @@ msgid "Enter text of up to %s characters."
 msgstr ""
 
 #. module: pb_huddle
-#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
-msgid "Enter the eight-digit code from Payobook. It’s valid for 15 minutes."
-msgstr ""
-
-#. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/capture_api.py:0
 #: code:addons/pb_huddle/models/memory_api.py:0
 msgid "Enter the new wording."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/controllers/join.py:0
+msgid "Enter the same password in both fields."
 msgstr ""
 
 #. module: pb_huddle
@@ -2261,16 +2262,6 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_decision
 msgid "Huddle decision"
-msgstr ""
-
-#. module: pb_huddle
-#: model:mail.template,name:pb_huddle.mail_join_code
-msgid "Huddle email code"
-msgstr ""
-
-#. module: pb_huddle
-#: model:ir.model,name:pb_huddle.model_pb_huddle_join_check
-msgid "Huddle email verification"
 msgstr ""
 
 #. module: pb_huddle
@@ -3725,6 +3716,11 @@ msgid "Passed"
 msgstr ""
 
 #. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Password"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/voice.xml:5
 msgid "Pause voice note"
@@ -3754,6 +3750,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__kind__photo
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__unit__photo
 msgid "Photo"
+msgstr ""
+
+#. module: pb_huddle
+#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
+msgid "Photo, skills and domains <small>(optional)</small>"
 msgstr ""
 
 #. module: pb_huddle
@@ -3946,6 +3947,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "Reading this photo"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model,name:pb_huddle.model_pb_huddle_join_check
+msgid "Recent Huddle registration request"
 msgstr ""
 
 #. module: pb_huddle
@@ -4283,11 +4289,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:158
 msgid "Send invite"
-msgstr ""
-
-#. module: pb_huddle
-#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
-msgid "Send my code"
 msgstr ""
 
 #. module: pb_huddle
@@ -5075,6 +5076,12 @@ msgid "Translate"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/profile.py:0
+msgid "Try a JPG or PNG photo."
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/history.xml:12
 #: code:addons/pb_huddle/static/src/app/history.xml:40
@@ -5187,11 +5194,6 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_alert__url
 msgid "Url"
-msgstr ""
-
-#. module: pb_huddle
-#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
-msgid "Use another email or request a new code"
 msgstr ""
 
 #. module: pb_huddle
@@ -5376,11 +5378,6 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_pb_huddle_pulse_spread
 msgid "Weekly goal check result"
-msgstr ""
-
-#. module: pb_huddle
-#: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
-msgid "We’ll send a short code to check your email."
 msgstr ""
 
 #. module: pb_huddle
@@ -5619,11 +5616,6 @@ msgstr ""
 #. module: pb_huddle
 #: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
 msgid "Your Huddle profile"
-msgstr ""
-
-#. module: pb_huddle
-#: model:mail.template,subject:pb_huddle.mail_join_code
-msgid "Your Huddle verification code"
 msgstr ""
 
 #. module: pb_huddle

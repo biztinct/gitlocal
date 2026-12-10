@@ -95,6 +95,9 @@ class ProfileAPI(models.AbstractModel):
                 square.info.clear()
                 output = io.BytesIO()
                 square.save(output, format='PNG')
+        except KeyError as exc:
+            # Some Pillow builds lack the optional WebP decoder.
+            raise UserError(_('Try a JPG or PNG photo.')) from exc
         except (OSError, ValueError, SyntaxError, binascii.Error, Image.DecompressionBombError) as exc:
             raise UserError(_('Choose a valid JPG, PNG or WebP image.')) from exc
         data = output.getvalue()

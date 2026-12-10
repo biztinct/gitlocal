@@ -1,12 +1,13 @@
 import base64
 import io
-from urllib.parse import urlsplit
+from urllib.parse import urlencode
 
 import qrcode
 from werkzeug.exceptions import NotFound
 from odoo import _, http
 from odoo.exceptions import UserError
 from odoo.http import request
+from odoo.addons.web.controllers.utils import _get_login_redirect_url
 from odoo.tools.image import image_data_uri
 
 SESSION_LINK = 'pb_huddle_join_link'
@@ -31,10 +32,12 @@ class HuddleJoin(http.Controller):
         elif not step:
             step = 'profile' if signed_in else 'welcome'
         data = dict(page_title=_('Join Huddle'), draft=draft or {}, step=step, room_name=link.room_id.name if link else '', error=error,
-                    profile={}, initials='', photo=False,
+                    profile=dict(first_name='', last_name='', email='', skills=[], domains=[]), initials='?', photo=False,
                     domains=[('technical', _('Technical')), ('hr', _('HR')), ('sales', _('Sales')),
                              ('marketing', _('Marketing')), ('accounting', _('Accounting')),
                              ('event_management', _('Event management')), ('other', _('Other'))])
+        if step == 'register' and draft:
+            data['profile'].update(draft)
         if step == 'profile' and signed_in:
             api = request.env['pb.huddle.api']
             user = request.env.user.sudo()
@@ -64,54 +67,61 @@ class HuddleJoin(http.Controller):
     def register(self, **kw):
         return self._page('profile' if request.session.uid else 'register')
 
-    @http.route('/huddle/join/code', auth='public', type='http', methods=['POST'], sitemap=False)
-    def send_code(self, email='', first_name='', last_name='', **kw):
-        if request.session.uid:
+    @http.route(['/huddle/join/code', '/huddle/join/verify'], auth='public', type='http', methods=['GET', 'POST'], sitemap=False)
+    def old_form(self, email='', first_name='', last_name='', **kw):
+        if request.session.uid or not self._link():
             return self._page()
-        try:
-            with request.env.cr.savepoint():
-                link = self._model()._locked(self._token())
-                check = request.env['pb.huddle.join.check'].sudo()._issue(
-                    link, email, first_name, last_name, request.httprequest.remote_addr)
-                request.session[SESSION_CHECK] = check.id
-            return self._page('verify')
-        except UserError as exc:
-            return self._page('register', str(exc), dict(first_name=first_name, last_name=last_name, email=email))
-
-    @http.route('/huddle/join/verify', auth='public', type='http', methods=['POST'], sitemap=False)
-    def verify(self, code='', **kw):
-        if request.session.uid:
-            return self._page()
-        link = self._link()
-        if not link:
-            return self._page()
-        self._model()._locked(self._token())
         check = request.env['pb.huddle.join.check'].sudo().browse(request.session.get(SESSION_CHECK) or 0).exists()
-        if not check or not check._consume(link, code):
-            return self._page('verify', _('Check the code or request a new one.'))
-        request.session.pop(SESSION_CHECK, None)
-        dest = urlsplit(check._signup_url())
-        return request.redirect(dest.path + '?' + dest.query, 303)
+        if check and check.link_id == self._link():
+            first_name, last_name, email = check.first_name, check.last_name or '', check.email
+        return self._page('register', draft=dict(first_name=first_name, last_name=last_name, email=email))
 
-    @http.route('/huddle/join/finish', auth='user', type='http', methods=['POST'], sitemap=False)
-    def finish(self, first_name='', last_name='', **kw):
+    def _profile_submission(self, first_name, last_name):
         form = request.httprequest.form
         skills = form.getlist('skills')
         pending_skill = form.get('skill_draft', '').strip()
         if pending_skill:
             skills.append(pending_skill)
-        draft = dict(first_name=first_name, last_name=last_name, skills=skills, domains=form.getlist('domains'))
+        return dict(first_name=first_name, last_name=last_name, skills=skills, domains=form.getlist('domains'))
+
+    def _photo(self):
+        photo = request.httprequest.files.get('photo')
+        if not photo or not photo.filename:
+            return None
+        raw = photo.stream.read(8 * 1024 * 1024 + 1)
+        if len(raw) > 8 * 1024 * 1024:
+            raise UserError(_('Choose a photo smaller than 8 MB.'))
+        return base64.b64encode(raw).decode('ascii')
+
+    @http.route('/huddle/join/create', auth='public', type='http', methods=['POST'], sitemap=False)
+    def create_account(self, first_name='', last_name='', email='', password='', confirm_password='', **kw):
+        if request.session.uid:
+            return self._page()
+        draft = self._profile_submission(first_name, last_name)
         try:
             with request.env.cr.savepoint():
                 link = self._model()._locked(self._token())
-                avatar = None
-                photo = request.httprequest.files.get('photo')
-                if photo and photo.filename:
-                    raw = photo.stream.read(8 * 1024 * 1024 + 1)
-                    if len(raw) > 8 * 1024 * 1024:
-                        raise UserError(_('Choose a photo smaller than 8 MB.'))
-                    avatar = base64.b64encode(raw).decode('ascii')
-                request.env['pb.huddle.api']._join_with_profile(link.room_id, draft, avatar)
+                if password != confirm_password:
+                    raise UserError(_('Enter the same password in both fields.'))
+                user = request.env['pb.huddle.join.check'].sudo()._register_member(
+                    link, email, password, draft, self._photo(), request.httprequest.remote_addr)
+                if not user:
+                    return request.redirect('/web/login?' + urlencode({'login': email, 'redirect': '/huddle/join'}), 303)
+                room_id = link.room_id.id
+                auth = request.session.authenticate(request.env, dict(type='password', login=user.login, password=password))
+            request.session.pop(SESSION_LINK, None)
+            request.session.pop(SESSION_CHECK, None)
+            return request.redirect(_get_login_redirect_url(auth['uid'], f'/huddle?room={room_id}'), 303)
+        except UserError as exc:
+            return self._page('register', str(exc), dict(draft, email=email))
+
+    @http.route('/huddle/join/finish', auth='user', type='http', methods=['POST'], sitemap=False)
+    def finish(self, first_name='', last_name='', **kw):
+        draft = self._profile_submission(first_name, last_name)
+        try:
+            with request.env.cr.savepoint():
+                link = self._model()._locked(self._token())
+                request.env['pb.huddle.api']._join_with_profile(link.room_id, draft, self._photo())
             request.session.pop(SESSION_LINK, None)
             return request.redirect(f'/huddle?room={link.room_id.id}', 303)
         except UserError as exc:

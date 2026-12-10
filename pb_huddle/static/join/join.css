@@ -36,5 +36,8 @@ fieldset{min-width:0;border:0;padding:0;margin:16px 0 0}
 .domains input{position:absolute;opacity:0}
 .domains input:checked+span{color:#403283;border-color:#6757b8;background:#edeaf8}
 :focus-visible,.domains input:focus-visible+span{outline:2px solid #5144a3;outline-offset:3px}
-.code{letter-spacing:.24em}
 .error{color:#88283c;padding:10px;background:#fff0f2;border-radius:8px;margin:12px 0}
+
+.profile-extras{margin-top:20px;border-top:1px solid #dddfea;padding-top:14px}
+.profile-extras summary{cursor:pointer;font-weight:600;color:#483993}
+.profile-extras[open] .photo{margin:16px 0}

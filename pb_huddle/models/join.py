@@ -38,7 +38,7 @@ class RoomLink(models.Model):
 
 class JoinCheck(models.TransientModel):
     _name = 'pb.huddle.join.check'
-    _description = 'Huddle email verification'
+    _description = 'Recent Huddle registration request'
     _transient_max_hours = 2
 
     link_id = fields.Many2one('pb.huddle.join.link', required=True, ondelete='cascade', index=True)
@@ -46,63 +46,38 @@ class JoinCheck(models.TransientModel):
     first_name = fields.Char(required=True)
     last_name = fields.Char()
     origin_key = fields.Char(required=True, index=True)
-    digest = fields.Char()
-    attempts = fields.Integer(default=0)
 
-    def _mac(self, value):
-        key = self.env['ir.config_parameter'].sudo().get_param('database.secret')
-        return hmac.new(key.encode(), ('huddle-join:' + value).encode(), hashlib.sha256).hexdigest()
-
-    def _issue(self, link, email, first, last, address):
+    def _register_member(self, link, email, password, profile, avatar, address):
         email = email_normalize(email or '')
-        api = self.env['pb.huddle.api']
         if not email or len(email) > 254:
             raise UserError(_('Enter a valid email address.'))
-        first = api._text(first, 100)
-        last = api._text(last, 100) if last else ''
+        if not password or len(password) > 4096:
+            raise UserError(_('Enter a password for your account.'))
+        api = self.env['pb.huddle.api']
+        first = api._text(profile['first_name'], 100)
+        last = api._text(profile['last_name'], 100) if profile['last_name'] else ''
         now = fields.Datetime.now()
         window = [('create_date', '>', now - timedelta(hours=1))]
-        origin = self._mac(address or '')
+        key = self.env['ir.config_parameter'].sudo().get_param('database.secret')
+        origin = hmac.new(key.encode(), (address or '').encode(), hashlib.sha256).hexdigest()
         if (self.search_count([*window, ('email', '=', email)]) >= 5
                 or self.search_count([*window, ('origin_key', '=', origin)]) >= 40
                 or self.search_count([*window, ('link_id', '=', link.id)]) >= 160):
             raise UserError(_('Too many requests. Please try again in an hour.'))
-        check = self.create(dict(link_id=link.id, email=email, first_name=first, last_name=last, origin_key=origin))
-        code = f'{secrets.randbelow(10**8):08d}'
-        check.digest = self._mac(f'{check.id}:{code}')
-        self.env.ref('pb_huddle.mail_join_code').sudo().with_context(join_code=code).send_mail(check.id, force_send=False)
-        # Wake the existing mail queue now. Its normal interval can exceed the code lifetime.
-        self.env.ref('mail.ir_cron_mail_scheduler_action').sudo()._trigger()
-        return check
-
-    def _consume(self, link, code):
-        self.ensure_one()
-        if (self.link_id != link or not self.digest or self.attempts >= 5
-                or self.create_date < fields.Datetime.now() - timedelta(minutes=15)):
-            return False
-        self.attempts += 1
-        if not isinstance(code, str) or len(code) != 8 or not code.isascii() or not code.isdigit():
-            return False
-        if not hmac.compare_digest(self.digest, self._mac(f'{self.id}:{code}')):
-            return False
-        self.digest = False
-        return True
-
-    def _signup_url(self):
-        # The mailbox has been verified. Never mint a setup credential for a matching account.
+        self.create(dict(link_id=link.id, email=email, first_name=first, last_name=last, origin_key=origin))
         users = self.env['res.users'].sudo().with_context(active_test=False)
-        existing = users.search(['|', ('login', '=ilike', escape_psql(self.email)), ('email_normalized', '=', self.email)], limit=1)
+        existing = users.search(['|', ('login', '=ilike', escape_psql(email)), ('email_normalized', '=ilike', escape_psql(email))], limit=1)
         if existing:
-            return '/web/login?redirect=%2Fhuddle%2Fjoin'
-        room = self.link_id.room_id
+            return False
+        room = link.room_id
         user = users.with_context(no_reset_password=True, mail_create_nosubscribe=True).create({
-            'name': ' '.join(filter(None, [self.first_name, self.last_name])), 'login': self.email, 'email': self.email,
+            'name': ' '.join(filter(None, [first, last])), 'login': email, 'email': email, 'password': password,
             'company_id': room.company_id.id, 'company_ids': [Command.set(room.company_id.ids)],
             'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
         })
-        self.env['pb.huddle.profile'].sudo().create(dict(user_id=user.id, first_name=self.first_name, last_name=self.last_name))
-        user.partner_id.signup_prepare()
-        return user.partner_id._get_signup_url_for_action(url='/huddle/join')[user.partner_id.id]
+        api.with_user(user)._join_with_profile(room, profile, avatar)
+        return user
+
 
 
 class JoinAPI(models.AbstractModel):
