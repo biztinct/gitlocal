@@ -815,6 +815,15 @@ class BizApprovalEngine(models.AbstractModel):
                     continue
                 if step['kind'] == 'fast':
                     continue
+                if step['who'].get('mode') == 'country':
+                    # A division or scheme is not an employee. Check its named seats;
+                    # a real request resolves and checks its own employee's manager.
+                    for code in step['who'].get('countries') or {}:
+                        example = dict(ctx, facts=dict(ctx['facts'], approval_work_country=code))
+                        _, issue = self._resolve_step_people(step, example, workflow.company_id, on_date)
+                        if issue:
+                            issues.append({'step': step.get('title'), 'msg': issue['msg']})
+                    continue
                 people, issue = self._resolve_step_people(
                     step, ctx, workflow.company_id, on_date)
                 if issue and issue['level'] == 'block':

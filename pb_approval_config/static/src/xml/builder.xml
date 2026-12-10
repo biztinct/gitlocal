@@ -1005,13 +1005,15 @@
           <div t-foreach="countryRules" t-as="rule" t-key="rule[0]" class="pbam-ex">
             <div class="pbam-form2">
               <label class="pbam-field">Country of work
-                <select class="pbam-input" t-on-change="ev => this.changeCountry(rule[0], ev.target.value)">
-                  <option t-att-value="rule[0]" selected="selected" t-esc="countryName(rule[0])"/>
+                <select class="pbam-input" aria-label="Country of work" t-on-change="ev => this.changeCountry(rule[0], ev.target.value)">
+                  <option t-if="currentCountry(rule[0])" t-att-value="rule[0]" selected="selected" t-esc="currentCountry(rule[0]).name"/>
+                  <option t-else="" value="" selected="selected" disabled="disabled">Choose a current country</option>
                   <option t-foreach="availableCountries" t-as="c" t-key="c.code" t-att-value="c.code" t-esc="c.name"/>
                 </select>
+                <small t-if="!currentCountry(rule[0])">Saved country (<t t-esc="rule[0]"/>) has no active employees.</small>
               </label>
               <label class="pbam-field">Approver
-                <select class="pbam-input" t-on-change="ev => this.setCountryPerson(rule[0], ev)">
+                <select class="pbam-input" aria-label="Approver" t-on-change="ev => this.setCountryPerson(rule[0], ev)">
                   <option value="0">Choose a person</option>
                   <option t-foreach="countryPeople(rule[1])" t-as="pn" t-key="pn.id" t-att-value="pn.id"
                           t-att-selected="rule[1] === pn.id" t-esc="pn.name"/>

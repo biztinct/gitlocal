@@ -837,7 +837,11 @@ export class ApprovalBuilder extends Component {
     }
 
     async savePicker(who, people = []) {
-        this.state.data.country_people = [...this.state.data.country_people, ...people];
+        if (people.length) {
+            const byId = new Map(this.state.data.country_people.map(person => [person.id, person]));
+            for (const person of people) byId.set(person.id, person);
+            this.state.data.country_people = [...byId.values()];
+        }
         const key = this.state.picker.key;
         this.state.picker = null;
         await this.edit(() => {

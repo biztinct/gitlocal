@@ -182,8 +182,8 @@ export class PickerDrawer extends Component {
         return this.props.countries.filter(c => !(c.code in (this.state.who.countries || {})));
     }
 
-    countryName(code) {
-        return this.props.countries.find(c => c.code === code)?.name || code;
+    currentCountry(code) {
+        return this.props.countries.find(country => country.code === code);
     }
 
     addCountry() {
@@ -194,6 +194,7 @@ export class PickerDrawer extends Component {
 
     changeCountry(old, code) {
         const rules = this.state.who.countries;
+        if (code === old || !(old in rules) || code in rules) return;
         const uid = rules[old];
         delete rules[old];
         rules[code] = uid;

@@ -26,5 +26,17 @@ class TestCountryApprover(MatrixCase):
             people, issue = self.engine._resolve_step_people(step, {'facts': facts}, self.company, None)
             self.assertFalse(issue)
             self.assertEqual([p['user_id'] for p in people], [expected.id])
+        matrix = self.as_admin('pb.approval.matrix')
+        draft = matrix.get_workflow(self.seeded_workflow().id)['draft']
+        definition = dict(draft['definition'], steps=[dict(step, key='s1', title='First approval', kind='approve')])
+        saved = matrix.save_draft(draft['version_id'], draft['draft_revision'], definition)
+        self.assertFalse(saved['errors'])
+        preview = matrix.publication_preview(draft['version_id'])
+        matrix.publish(draft['version_id'], saved['draft_revision'], None, 'Test country routing',
+                       [w['code'] for w in preview['warnings']])
+        for country, approver in [('VN', self.fin), ('IN', self.boss), ('SG', self.hr), (False, self.hr)]:
+            employee.payroll_country = country
+            request = self.env['biz.approval.request'].browse(self.ask()['request_id'])
+            self.assertEqual(request.step_ids.seat_ids.acting_user_id, approver)
         employee.parent_id = False
         self.assertTrue(self.engine._resolve_step_people(step, {'facts': facts}, self.company, None)[1])
