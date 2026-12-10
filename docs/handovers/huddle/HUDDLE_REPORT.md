@@ -424,4 +424,9 @@ The first real replay sometimes classified a promise with a deadline as an event
 
 The private build scores 8/10. The weakest point is that the reader sometimes offers an idea or date for a casual remark. Members can dismiss it.
 
-The owner confirmed that when a task owner explicitly says they finished their own task, Huddle marks it done immediately and offers Undo. This confirms R4 and is the behavior verified on the private copy. Production release is pending.
+The owner confirmed that when a task owner explicitly says they finished their own task, Huddle marks it done immediately and offers Undo. This confirms R4 and is the behavior verified on the private copy.
+
+
+At 12:08 am Sydney time on 11 December, release `pbrel-20261210-130724-72734` returned OK for commit `cc32b26e6`. The owner approved the immediate restart at 12:07 am. Payobook received version 19.0.9.0.0. The service recorded 50 seconds of downtime. All 87 deployed module files matched the release commit and all three Huddle jobs were active. Read-only checks confirmed the module remained uninstalled in payobook_template, p0clone, rize and sudima.
+
+Chrome opened the live Huddle sign-in page at 390 × 844 and 1440 × 900. There was no horizontal overflow or console warning or error. The manifest identified Huddle and the server returned the P9 service worker. The regular Payobook and Rize entry URLs also reached their sign-in screens. Signed-in feature walks were performed on the private copy. No production room was opened or changed during these checks.
