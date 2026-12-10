@@ -1,0 +1,154 @@
+# GROUPINGS — design, conventions and gotcha ledger
+
+Programme started 11 December 2026. Owner-approved mock-up: `docs/design/groupings-poc.html`
+(open it in a browser — five tabs; it is the visual and wording reference for every phase).
+Every phase handover in this folder references this file. Add a `GQ<n>` entry whenever a new
+gotcha is hit; never renumber.
+
+## 1. What we are building (one paragraph)
+
+Today approvals can only place a responsibility (HR lead, Finance approver…) on the whole
+company or on a **division** = a hand-picked, dated set of departments (`pb.division`,
+scope key `division:<id>`). Tenants whose real split is country of work, site, legal entity or
+a field of their own cannot express that. We add **groupings**: a grouping splits the active
+employees into **units** by ONE stored `hr.employee` field. Units fill themselves from the
+values on employee records; values can be merged by hand into bigger units. A responsibility
+can be held per unit (scope key `unit:<id>`), each route step says which grouping it looks at
+("the HR lead for the person's country of work"), and Workflow Studio can filter on a
+grouping. The existing divisions are NOT migrated: they are exposed as the built-in grouping.
+
+## 2. Owner decisions (binding)
+
+| # | Decision |
+|---|---|
+| D1 | Screen words: **grouping** (the way of splitting) and **unit** (each piece). Never "division" on new screens. Never "group" for this (it already means the companies the owner owns). |
+| D2 | One field per grouping → every person is in at most one unit of a grouping. No rule builder, no overlapping groups. |
+| D3 | Units fill themselves; a new value on an employee record becomes a new unit by itself. Merging values is by hand. |
+| D4 | A unit with nobody named is covered by the whole-company person. Warn only where a route in use would really stop. A request nobody can decide STOPS and says so — never skipped, never auto-approved. |
+| D5 | "Choose by country of work" folds into "the <responsibility> for the person's <grouping>". Existing country steps keep working untouched (engineering choice: no automatic conversion — the two have different fallbacks). |
+| D6 | Groupings are offered in Workflow Studio "Only for matching records". |
+| D7 | Not in v1: two-field splits, dated unit changes, groupings of things other than people, changing which grouping is "main". |
+
+## 3. Architecture (binding across phases)
+
+- **Home module: `pb_group`.** Models `pb.grouping`, `pb.grouping.unit`, `pb.grouping.value`.
+- **Two kinds** (`pb.grouping.kind`):
+  - `field` — split by one stored employee field (`field_name`). Units are `pb.grouping.unit`
+    rows; scope key `unit:<unit id>`.
+  - `division` — the ONE built-in grouping wrapping `pb.division`. Its units ARE the
+    divisions; scope key stays `division:<id>` so every existing responsibility row, binding
+    and reader (`division_for` has ~15 callers: explorer, scheme map, visibility, pay review…)
+    keeps working with zero data migration. It is the "main" grouping, fixed in v1.
+- **One public resolver API** on `pb.grouping` (consumers never read units directly):
+  `scope_key_for(employee, on_date=None) -> str` (`''` when the person has no unit),
+  `scope_options() -> [{'key','label','people'}]`, `unit_label(scope_key) -> str`.
+- **Feature flag** `ir.config_parameter` `pb_group.groupings` (`'1'` = on, anything else =
+  off; default off). While off, no screen shows anything new and runtime behaviour is
+  byte-identical to before. The final phase turns it on in a migration. Reason: `pb_group`,
+  `pb_approval_config` etc. are released by other operators' combined releases, so
+  half-built phases WILL reach production; they must be dormant.
+- **Engine seam (P3)**: the engine (`biz_approval_workflow`) must not import `pb_group`.
+  Step-level grouping is resolved through a registry hook, cloned from `SCOPE_RESOLVERS`
+  (`biz_approval_workflow/models/chain_shim.py:56,160-169`), using the request employee from
+  `engine._country_route_employee` (`engine.py:387-407`) — the same seam the country rule
+  uses, so it works for every consumer including the ~24 models that build their own
+  `_approval_context`.
+
+## 4. Phases
+
+| Phase | Scope | Flag |
+|---|---|---|
+| P1 | Models, resolver API, facade, "Add a grouping" studio + Groupings card on Settings › Group | off |
+| P2 | Approvals › People & backups: "Split by" switcher, holders per unit, gaps only where a route asks | off |
+| P3 | Route step picker sentence, engine resolution per step, preview, country option retired for new steps | off |
+| P4 | Workflow Studio filter, wording sweep on the old Divisions card, Learn lessons/anchors, vi/id, flag ON, closeout | on |
+
+## 5. Standing rules every phase agent must follow
+
+1. **Worktree**: work only in `/Users/adity/Documents/GitHub/gitlocal-groupings` (branch
+   `groupings`). Never touch `/Users/adity/Documents/GitHub/gitlocal` (dirty, hundreds of
+   commits behind). Rebase onto latest `origin/19.1` before pushing; `git push origin
+   HEAD:19.1`; never force-push.
+2. **Read first**: `AGENTS.md`, `CLAUDE.md`, `docs/deploy/PENDING.md` (fetch first), this
+   ledger, your phase handover, `docs/design/GUIDED_STUDIO_STANDARD.md`.
+3. **White-label**: the word "Odoo" never appears in a user-visible string (labels, help,
+   errors, toasts, `string=`, selection labels, `.po` msgstr, manifest description).
+   Technical identifiers, comments, commit messages and these docs keep the real name.
+4. **Plain, concise screens** (owner standing rule): one decision per step; a tile = short
+   title + one line (~8 words); no paragraphs on a working screen; show a live preview
+   instead of describing it. Premium Payobook look: `ic()` Lucide icons from
+   `pb_import_kit/static/src/js/import_icons.js`, `.pbim-*` kit, kit colour tokens only, no
+   emoji, no gradients, no `fa-` icons.
+5. **Guided studio standard**: a set-up with 3+ decisions uses the shared shell
+   `pb_guided_studio` (`GuidedStudio`, `useGuidedStudio`, `GsChoiceTiles`, `GsExample`…).
+   Use the shell, do not copy it; never restyle `pbgs-` classes. Precedents to clone:
+   `pb_leave_setup`, `pb_workforce_setup`, `pb_new_hire`.
+6. **Translations**: every new user-visible string goes into the module's `.pot` AND
+   `vi_VN.po` (and `id_ID.po` where the module ships one), translated, each entry carrying
+   all three of `#. module: <name>`, `#. odoo-javascript` or `#. odoo-python`, and
+   `#: code:addons/<module>/<path>:0`. Missing `#. module:` crashes the upgrade; missing the
+   others silently leaves English. A msgid missing from the `.pot` is dropped in silence.
+7. **Tests**: local copy `~/odoo19` (`README.md`, `runtests.sh`, venv, `odoo-local.conf`).
+   Its `addons_path` ends at the MAIN checkout, not this worktree — override the addons path
+   so the worktree is used, on a throw-away DB copy. Then Chrome walk-through locally at
+   ~1500 px and 390 px with a clean console. Because these phases touch styling/assets, also
+   run the final check on your OWN separately named server clone service (own port + DB),
+   per `AGENTS.md`. Never start/stop the shared service for tests. Delete screenshots; stop
+   services; drop throw-away DBs.
+8. **Release**: add a row to `docs/deploy/PENDING.md` as soon as the phase needs deploying;
+   mark it ready only after clone checks. Release hours (Australia/Sydney): Mon–Fri
+   1:00 am–12:59 pm, all Sat/Sun. One combined release per window: the first releaser takes
+   every ready row. Outside hours do NOT release — leave the row ready and report.
+   `tools/release.sh <tier> <modules>`; five databases (`payobook`, `payobook_template`,
+   `p0clone`, `rize`, `sudima`); never `abm`. Read `/opt/deploy-notes.md` on the server
+   first. Owner hold in force: the "Create a workflow card fix" row goes "with the next
+   release" — it may ride along in a combined release, never on its own.
+9. **Commits**: feature-scoped, full technical language, ending with
+   `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. The repo is public: no
+   secrets, no customer data, no `RIZE/`, no `outputs/`. Demo/test records never contain
+   "RIZE"; prefix DEMO.
+10. **Report** back to the orchestrator in the format at the end of your handover. Write the
+    same report to `docs/handovers/groupings/GROUPINGS_P<n>_REPORT.md` and commit it.
+
+## 6. Verified platform facts (do not re-derive)
+
+- `hr.employee` `_inherits` `hr.version`; `department_id`, `job_id`, `work_location_id`,
+  `employee_type` are stored on `hr.version` and delegated. Searching/grouping employees by
+  them works: `pb_timeoff/models/timeoff_tabs.py:180` (`_read_group(base,
+  ['department_id'], ['__count'])`) and `:126-128`.
+- Country of work = `hr.employee.payroll_country`, stored Selection
+  (`pb_hr_payroll_base/models/hr_payroll_structure_base.py:266`; labelled "Country of Work" in
+  `pb_employee_form_tidy/models/hr_employee.py:28`; more choices in
+  `pb_hr_payroll_formula/models/employee_work_timezone.py:97`). `pb_group` does NOT depend on
+  those modules — test `'payroll_country' in env['hr.employee']._fields`.
+  `pbfs_country_of_work_id` is computed, not stored, unsearchable — never use it.
+- `employee_type` and `category_ids` carry `groups=hr.group_hr_user` — read under `sudo()`
+  for counts, return counts/labels only.
+- Form-builder employee fields: real stored columns, `state='manual'`, name `x_pbfs_<slug>`
+  (`pb_form_studio/models/form_studio.py:1061-1131`). List them with
+  `[('model','=','hr.employee'),('state','=','manual'),('name','=like','x_pbfs_%')]`.
+  Selection values are stored as `opt_1…opt_N`; labels come from the field's selection.
+- Generic "distinct values + headcount" precedent:
+  `pb_filter_kit/models/filter_mixin.py:370-413` (`_pbf_list_values`).
+- `pb.division` API: `division_for(department, on_date)` (`pb_group/models/pb_division.py:108`),
+  `_heads_by_division` (`:188`), `fold(text)` accent/lower-case folding (`:44`).
+- Group ledger gotchas that bind new `pb_group` code (`docs/handovers/GROUP_LEDGER.md`): GR6
+  (`complete_name` not stored — never in `order=`), GR11 (companies with
+  `active_test=False`), GR12/GR17 (inline refusal; read `error.data.message`), GR21 (no
+  getter + method with one name), GR26 (template values live in `useState`), GR34 (stored
+  compute with a default never runs), GR42 (no plural in `_()`), GR54 (`_()` dies if the
+  method has a local named `user`), GR58/59 (selection labels via `_()`; no `(key, _())`
+  tuples at import time).
+
+## 7. Gotcha ledger
+
+- **GQ1** (design, 11 Dec): the local main checkout is far behind `origin/19.1`; an early
+  study of it wrongly concluded the country approver "exists only in the mock-up". Always
+  study the worktree.
+- **GQ2** (P0 card fix, 11 Dec): `pb_approval_config`'s `.pot` is stale and the Vietnamese
+  test only checks msgids present in the `.pot`; none of the 10 Dec country strings are in
+  any catalogue. A green translation test proves nothing for new strings — check by hand.
+- **GQ3** (P0, 11 Dec): the full `pb_approval_config` suite has 4 failures + 1 error at the
+  base commit (two hard-coded colours, two Vietnamese checks in other modules, the
+  catalogue-gap check, an inbox error). Compare against the base commit before blaming your
+  change.
