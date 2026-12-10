@@ -239,6 +239,105 @@
           </div>
         </section>
 
+        <!-- ================= GROUPINGS P1 · the groupings ================ -->
+        <!-- Drawn only when the `pb_group.groupings` flag is on: with it off
+             the screen is exactly as it was. -->
+        <section t-if="groupingsOn" class="pbim-card grp-card" id="pbg-groupings">
+          <div class="grp-card-h">
+            <div class="grp-card-id">
+              <span class="grp-card-ic"><t t-out="ic('layers',18)"/></span>
+              <div>
+                <h3 class="grp-card-t">Groupings</h3>
+                <p class="grp-card-s">Ways to split your people into units. Approvals and workflows pick the one they need.</p>
+              </div>
+            </div>
+            <div class="grp-card-actions">
+              <button t-if="canEdit" class="pbim-btn primary"
+                      t-on-click="() => this.openGroupingStudio()">
+                <t t-out="ic('plus',15)"/> Add a grouping
+              </button>
+            </div>
+          </div>
+
+          <div class="grp-gg-grid">
+            <div t-foreach="groupings" t-as="gg" t-key="gg.id"
+                 t-attf-class="grp-gg {{ gg.main ? 'grp-gg--main' : '' }}">
+              <div class="grp-gg-top">
+                <span class="grp-gg-ic" t-out="ic(gg.icon, 16)"/>
+                <b class="grp-gg-name" t-esc="gg.name"/>
+                <span t-if="gg.main" class="pbim-chip"
+                      title="Used for board reports and who sees what">
+                  <t t-out="ic('flag',12)"/> Main
+                </span>
+                <span class="grp-gg-by" t-esc="splitBy(gg)"/>
+              </div>
+              <div t-if="gg.field_missing" class="grp-gg-gone">
+                <t t-out="ic('alert',14)"/> This field was removed
+              </div>
+              <div t-else="" class="grp-gg-units">
+                <span t-foreach="gg.units.slice(0,8)" t-as="gu" t-key="gu.key"
+                      class="pbim-chip">
+                  <t t-esc="gu.name"/> <span class="grp-gg-n" t-esc="num(gu.people)"/>
+                </span>
+                <span t-if="gg.units.length > 8" class="pbim-chip grp-more">
+                  and <t t-esc="gg.units.length - 8"/> more
+                </span>
+                <span t-if="gg.no_value" class="pbim-chip grp-gg-blank"
+                      title="These people are covered by the whole-company person">
+                  <t t-out="ic('alert',12)"/> No value <span class="grp-gg-n" t-esc="num(gg.no_value)"/>
+                </span>
+              </div>
+              <div t-if="canEdit" class="grp-gg-foot">
+                <button t-if="gg.field_missing" class="pbim-btn ghost sm"
+                        t-on-click="() => this.putAwayGrouping(gg)">
+                  <t t-out="ic('archive',13)"/> Put away
+                </button>
+                <button t-elif="gg.main" class="pbim-btn ghost sm"
+                        t-on-click="() => this.showDivisions()">
+                  <t t-out="ic('pencil',13)"/> Edit units
+                </button>
+                <button t-else="" class="pbim-btn ghost sm"
+                        t-on-click="() => this.openGroupingStudio({ id: gg.id })">
+                  <t t-out="ic('pencil',13)"/> Edit units
+                </button>
+              </div>
+            </div>
+
+            <div t-if="canEdit and groupingDraft" class="grp-gg grp-gg--draft">
+              <div class="grp-gg-top">
+                <span class="grp-gg-ic" t-out="ic(groupingDraft.icon, 16)"/>
+                <b class="grp-gg-name" t-esc="groupingDraft.name"/>
+                <span class="grp-gg-by">Unfinished</span>
+              </div>
+              <div class="grp-gg-line" t-esc="draftLine"/>
+              <div class="grp-gg-foot">
+                <button class="pbim-btn ghost sm"
+                        t-on-click="() => this.discardGroupingDraft()">
+                  Discard
+                </button>
+                <button class="pbim-btn sm"
+                        t-on-click="() => this.openGroupingStudio({ id: groupingDraft.id })">
+                  Unfinished — continue <t t-out="ic('arrowRight',13)"/>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div t-if="canEdit and groupingSuggestions.length" class="grp-gg-sugs">
+            <div t-foreach="groupingSuggestions" t-as="gs" t-key="gs.field"
+                 class="grp-gg-sug">
+              <t t-out="ic('sparkles',16)"/>
+              <div class="grp-gg-sug-tx">
+                <b t-esc="gs.label"/> <span t-esc="suggestionLine(gs)"/>
+              </div>
+              <button class="pbim-btn ghost sm"
+                      t-on-click="() => this.openGroupingStudio({ field: gs.field })">
+                <t t-out="ic('plus',13)"/> Add
+              </button>
+            </div>
+          </div>
+        </section>
+
         <!-- ======================= 3 · the divisions ===================== -->
         <section class="pbim-card grp-card" id="pbg-divisions" data-coach="gp-divisions">
           <div class="grp-card-h">

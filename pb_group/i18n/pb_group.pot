@@ -32,6 +32,12 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(count)s %(word)s"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "%(count)s attached."
 msgstr ""
 
@@ -40,6 +46,25 @@ msgstr ""
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid ""
 "%(count)s could not be attached — they may already be in this division."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(count)s people"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(count)s units"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(count)s values"
 msgstr ""
 
 #. module: pb_group
@@ -57,6 +82,15 @@ msgstr ""
 msgid ""
 "%(department)s joined %(division)s on %(since)s. Pick that day or a later "
 "one to take it out."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid ""
+"%(field)s already has a grouping: %(name)s. Use that one, or put it away "
+"first."
 msgstr ""
 
 #. module: pb_group
@@ -89,8 +123,38 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(name)s is in %(unit)s"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(name)s is in no unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "%(name)s is no longer limited."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(name)s is ready"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "%(name)s is still used by: %(uses)s. Change those first."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(name)s put away."
 msgstr ""
 
 #. module: pb_group
@@ -118,6 +182,18 @@ msgid "%(name)s sees the %(what)s division only."
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(people)s blank"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(people)s with no value"
+msgstr ""
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "%(what)s only"
@@ -137,6 +213,25 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "1 person"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "1 unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "1 value"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid ""
 "A division with this name already exists — these departments will be added "
@@ -150,6 +245,18 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "A field is picked"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A field you added yourself"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid ""
 "A group is the companies you own, read as one business. Setting it up takes "
@@ -158,8 +265,26 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "A new %(field)s on an employee record becomes a new unit by itself."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "A new value on an employee record becomes a new unit by itself."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "A rate from that month"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A value can only be in a unit of its own grouping."
 msgstr ""
 
 #. module: pb_group
@@ -182,7 +307,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__active
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__active
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__active
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__active
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__active
 msgid "Active"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Add"
 msgstr ""
 
 #. module: pb_group
@@ -201,6 +334,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Add a division"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Add a grouping"
 msgstr ""
 
 #. module: pb_group
@@ -226,6 +365,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_palette.js:0
 msgid "Admin"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Already a grouping"
 msgstr ""
 
 #. module: pb_group
@@ -289,6 +434,18 @@ msgstr ""
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__approval_state
 msgid "Approval status"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Approvals and workflows can now use it."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Approvals will look for the person named for this unit."
 msgstr ""
 
 #. module: pb_group
@@ -374,9 +531,20 @@ msgid "August"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Back to Group"
+msgstr ""
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/fx_approval.py:0
 msgid "Budget lines"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__kind__division
+msgid "Built in"
 msgstr ""
 
 #. module: pb_group
@@ -413,6 +581,25 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Check and name"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Check and name it"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Choose a field"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Close"
 msgstr ""
@@ -445,6 +632,8 @@ msgid "Companies they see"
 msgstr ""
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__company_id
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__company_id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__company_id
@@ -457,9 +646,33 @@ msgid "Country"
 msgstr ""
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Country of work"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Covered by the whole-company person until their record is filled in."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Create grouping"
+msgstr ""
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Create them"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Create this grouping"
 msgstr ""
 
 #. module: pb_group
@@ -474,6 +687,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__create_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__create_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__create_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__create_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__create_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -483,6 +699,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__create_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__create_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__create_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__create_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__create_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__create_date
 msgid "Created on"
 msgstr ""
 
@@ -525,6 +744,8 @@ msgid "Decision Room"
 msgstr ""
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__department_id
 msgid "Department"
 msgstr ""
@@ -547,6 +768,8 @@ msgid "Department taken out. The history is kept."
 msgstr ""
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__link_ids
 msgid "Departments"
 msgstr ""
@@ -558,6 +781,25 @@ msgid "Departments in it"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Discard"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Discard this grouping"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Discard this grouping?"
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx__display_name
@@ -566,6 +808,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_room__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_scoped__display_name
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__display_name
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__display_name
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__display_name
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__display_name
 #: model:ir.model.fields,field_description:pb_group.field_res_company__display_name
 #: model:ir.model.fields,field_description:pb_group.field_res_currency_rate__display_name
 #: model:ir.model.fields,field_description:pb_group.field_res_users__display_name
@@ -628,6 +873,12 @@ msgid "Divisions we can make from your departments"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Draft"
+msgstr ""
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 #: model:ir.model.fields.selection,name:pb_group.selection__pb_group__split_pay_policy__each_pays
@@ -642,8 +893,32 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Edit units"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Edit your group"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__field_name
+msgid "Employee field"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Employee, contractor, trainee"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Employment type"
 msgstr ""
 
 #. module: pb_group
@@ -671,6 +946,12 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Every field already has a grouping."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid ""
 "Everybody sees what their companies allow, exactly as they do today. Limit a"
@@ -682,6 +963,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Everybody whose department is not attached anywhere yet."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Everyone has one"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Everyone is placed"
 msgstr ""
 
 #. module: pb_group
@@ -778,6 +1071,12 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Find a unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__fiscal_start_month
 msgid "Fiscal year starts in"
@@ -817,7 +1116,14 @@ msgstr ""
 #. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
 msgid "Give it a name first."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Give it a name people will recognise."
 msgstr ""
 
 #. module: pb_group
@@ -839,6 +1145,7 @@ msgstr ""
 #: code:addons/pb_group/models/pb_group_room.py:0
 #: code:addons/pb_group/static/src/js/group_palette.js:0
 #: code:addons/pb_group/static/src/js/group_room.js:0
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
 #: model:ir.actions.client,name:pb_group.action_pb_group
 #: model:ir.model,name:pb_group.model_pb_group
 #: model:ir.model.fields,field_description:pb_group.field_res_company__pb_group_id
@@ -870,6 +1177,38 @@ msgstr ""
 #. module: pb_group
 #: model:ir.model,name:pb_group.model_pb_group_room
 msgid "Group screen data"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.actions.client,name:pb_group.action_pb_grouping_studio
+#: model:ir.model,name:pb_group.model_pb_grouping
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__name
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__grouping_id
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__grouping_id
+msgid "Grouping"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Groupings"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Groupings are not switched on for this database yet."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Groupings are not switched on yet."
+msgstr ""
+
+#. module: pb_group
+#: model:ir.actions.server,name:pb_group.ir_cron_pb_grouping_sync_ir_actions_server
+msgid "Groupings: new values become units"
 msgstr ""
 
 #. module: pb_group
@@ -941,6 +1280,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_room__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_scoped__id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__id
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__id
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__id
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__id
 #: model:ir.model.fields,field_description:pb_group.field_res_company__id
 #: model:ir.model.fields,field_description:pb_group.field_res_currency_rate__id
 #: model:ir.model.fields,field_description:pb_group.field_res_users__id
@@ -962,9 +1304,28 @@ msgid "If checked, some messages have a delivery error."
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__state__live
+msgid "In use"
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__message_is_follower
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__message_is_follower
 msgid "Is Follower"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Its units can then be used by approvals and workflows."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Its units stop being offered. You can add it again later."
 msgstr ""
 
 #. module: pb_group
@@ -977,6 +1338,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "January"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Job position"
 msgstr ""
 
 #. module: pb_group
@@ -1010,11 +1377,29 @@ msgid "June"
 msgstr ""
 
 #. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__key
+msgid "Key"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__kind
+msgid "Kind"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__label
+msgid "Label"
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__write_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__write_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__write_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__write_uid
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__write_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__write_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__write_uid
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -1024,6 +1409,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__write_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__write_date
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__write_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__write_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__write_date
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -1043,6 +1431,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Limit somebody"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Main"
 msgstr ""
 
 #. module: pb_group
@@ -1076,6 +1470,18 @@ msgid "Merge the ticked ones"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Merge ticked"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Merge ticked (%(count)s)"
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__message_has_error
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__message_has_error
 msgid "Message Delivery error"
@@ -1096,6 +1502,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
 msgid "Name"
 msgstr ""
 
@@ -1104,6 +1511,17 @@ msgstr ""
 msgid ""
 "Name the group, choose its companies, its currency and how exchange rates "
 "are picked, and build its divisions."
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__named_by_hand
+msgid "Named by hand"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "New grouping"
 msgstr ""
 
 #. module: pb_group
@@ -1147,6 +1565,34 @@ msgid "No rate, so the figures stay in their own money"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "No unit matches."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "No units yet"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "No value"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid ""
+"Nobody has a value in this field yet, so there are no units. Pick another "
+"field."
+msgstr ""
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_fx.py:0
 msgid ""
@@ -1177,6 +1623,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Not in use right now — adding it to the group switches it back on."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Not set"
 msgstr ""
 
 #. module: pb_group
@@ -1226,6 +1679,12 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Nothing uses it yet, so nothing else changes."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Nov"
 msgstr ""
@@ -1270,6 +1729,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "October"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Office, branch or factory"
 msgstr ""
 
 #. module: pb_group
@@ -1345,6 +1810,30 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "One per value, ready to use. Tick two or more to merge."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Only an administrator can set up groupings."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Only the built-in grouping can be split by department."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Only units of the same grouping can be merged."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Open the rate list"
 msgstr ""
@@ -1379,6 +1868,18 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "People placed"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "People with no value are covered by the whole-company person."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__user_id
 msgid "Person"
@@ -1392,6 +1893,31 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field first"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field first."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Pick a field first. Its values become the units."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Pick a person"
 msgstr ""
@@ -1406,6 +1932,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "Pick how exchange rates should be chosen."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick one field. Its values become the units."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Pick one of the fields on the list."
 msgstr ""
 
 #. module: pb_group
@@ -1454,6 +1992,12 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Pick the field this grouping splits people by."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
 #: code:addons/pb_group/models/pb_group.py:0
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "Pick the month your financial year starts in."
@@ -1486,8 +2030,22 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
 msgid "Put away"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Put this grouping away"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Put this grouping away?"
 msgstr ""
 
 #. module: pb_group
@@ -1534,6 +2092,12 @@ msgid "Reads that honour who sees what"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Ready to use"
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__name
 msgid "Reference"
 msgstr ""
@@ -1552,8 +2116,15 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Save"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Save and continue"
 msgstr ""
 
 #. module: pb_group
@@ -1570,7 +2141,14 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Save your changes"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
 msgid "Saved."
 msgstr ""
 
@@ -1599,6 +2177,12 @@ msgid "See as them"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "See which unit a real person lands in."
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_res_users__pb_vis_kind
 msgid "Sees"
 msgstr ""
@@ -1623,6 +2207,8 @@ msgstr ""
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__sequence
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__sequence
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__sequence
 msgid "Sequence"
 msgstr ""
 
@@ -1639,10 +2225,51 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Settings"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__code
 #: model:ir.model.fields,field_description:pb_group.field_pb_group__code
 msgid "Short code"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Split"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Split by"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Split by %(field)s"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Split by %(field)s · %(units)s"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__kind__field
+msgid "Split by a field"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Split by department"
 msgstr ""
 
 #. module: pb_group
@@ -1654,6 +2281,11 @@ msgstr ""
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__state
 msgid "State"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__state
+msgid "Status"
 msgstr ""
 
 #. module: pb_group
@@ -1723,6 +2355,12 @@ msgid "That company is no longer here."
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "That could not be saved. Try again."
+msgstr ""
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "That division is no longer here."
@@ -1735,9 +2373,20 @@ msgid "That exchange rate no longer exists."
 msgstr ""
 
 #. module: pb_group
+#: model:ir.model.constraint,message:pb_group.constraint_pb_grouping_one_live_per_field
+msgid "That field already has a grouping in use."
+msgstr ""
+
+#. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "That group is no longer here."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "That grouping is no longer here."
 msgstr ""
 
 #. module: pb_group
@@ -1755,9 +2404,26 @@ msgid "That person is no longer here."
 msgstr ""
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "That person is not in your group."
+msgstr ""
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "That preview could not be read."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "That unit is no longer here."
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.constraint,message:pb_group.constraint_pb_grouping_value_key_uniq
+msgid "That value is already in this grouping."
 msgstr ""
 
 #. module: pb_group
@@ -1818,6 +2484,39 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid ""
+"The department grouping is built in. Change its divisions on the Divisions "
+"card."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid ""
+"The department grouping is built in. It cannot be changed into another kind."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The department grouping is built in. It cannot be deleted."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The department grouping is built in. It cannot be put away."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The department grouping is built in. It is always in use."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
 #: code:addons/pb_group/models/pb_division.py:0
 msgid ""
 "The end date is before the start date. A department cannot leave a division "
@@ -1833,6 +2532,18 @@ msgstr ""
 #. module: pb_group
 #: model:ir.model.fields,help:pb_group.field_res_company__pb_group_id
 msgid "The group of companies this one belongs to."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "The grouping so far"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "The groupings could not be read."
 msgstr ""
 
 #. module: pb_group
@@ -1853,6 +2564,12 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The job they hold"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 #: model:ir.model.fields.selection,name:pb_group.selection__pb_group__fx_policy__month_end
 msgid "The last rate of the month"
@@ -1862,6 +2579,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "The last rate on or before the end of the month."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The legal employer"
 msgstr ""
 
 #. module: pb_group
@@ -1907,6 +2630,25 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "The units"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "The whole-company person covers them."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+#: model:ir.model.constraint,message:pb_group.constraint_pb_grouping_one_builtin
+msgid "There is already a built-in grouping."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid ""
 "There is nothing to pick yet. Add a division, or add a company to the group,"
@@ -1916,8 +2658,39 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "These people are covered by the whole-company person"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__kind
 msgid "They see"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "This field was removed"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "This field was removed. Pick another field."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "This grouping is in use, so its field stays as it is."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "This grouping is in use. Put it away instead."
 msgstr ""
 
 #. module: pb_group
@@ -1932,6 +2705,12 @@ msgstr ""
 msgid ""
 "This side shows exactly what they would see, on every screen, before you "
 "save anything."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "This unit has only one value."
 msgstr ""
 
 #. module: pb_group
@@ -1962,8 +2741,20 @@ msgstr ""
 
 #. module: pb_group
 #. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Tick two or more units to merge them."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
 #: code:addons/pb_group/models/fx_approval.py:0
 msgid "Total"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Try a person"
 msgstr ""
 
 #. module: pb_group
@@ -1979,6 +2770,55 @@ msgid ""
 "Turning this on pays somebody who starts or leaves part-way through a month "
 "for the days they actually worked. Payslips for those people will change "
 "from the next pay run."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Type a name"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__state__draft
+msgid "Unfinished"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unfinished grouping discarded."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Unfinished — continue"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__name
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__unit_id
+msgid "Unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Unit name"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_pb_grouping_unit
+msgid "Unit of a grouping"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__unit_ids
+msgid "Units"
 msgstr ""
 
 #. module: pb_group
@@ -1999,6 +2839,12 @@ msgid "Upload a budget"
 msgstr ""
 
 #. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Used for board reports and who sees what"
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,help:pb_group.field_pb_group_visibility__company_id
 msgid "Used when they see one company."
 msgstr ""
@@ -2016,6 +2862,25 @@ msgstr ""
 #. module: pb_group
 #: model:ir.model,name:pb_group.model_res_users
 msgid "User"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_pb_grouping_value
+msgid "Value seen for a grouping"
+msgstr ""
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__value_ids
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__value_ids
+msgid "Values"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"Ways to split your people into units. Approvals and workflows pick the one "
+"they need."
 msgstr ""
 
 #. module: pb_group
@@ -2071,6 +2936,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_palette.js:0
 msgid "What one currency is worth in another, by date."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "What splits your people?"
 msgstr ""
 
 #. module: pb_group
@@ -2137,6 +3008,12 @@ msgid "Where it sits"
 msgstr ""
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Where the person works"
+msgstr ""
+
+#. module: pb_group
 #: model:ir.model.fields,help:pb_group.field_pb_group__fx_policy
 msgid "Which exchange rate a month's figures are converted at."
 msgstr ""
@@ -2198,6 +3075,12 @@ msgid "Why it could not be carried out"
 msgstr ""
 
 #. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Work site"
+msgstr ""
+
+#. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Working out what they would see…"
@@ -2232,6 +3115,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
 msgid "You can look at the group, but this is for an administrator."
 msgstr ""
 
@@ -2247,6 +3131,12 @@ msgstr ""
 msgid ""
 "Your companies, the money the board reads in, exchange rates and the parts "
 "of the business that cross company lines."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Your field"
 msgstr ""
 
 #. module: pb_group
@@ -2416,6 +3306,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "· from"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "— %(units)s ready, %(people)s with no value"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "— %(units)s ready, everyone placed"
 msgstr ""
 
 #. module: pb_group

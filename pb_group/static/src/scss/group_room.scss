@@ -302,6 +302,68 @@
     .grp-dot--old { background: var(--pbim-amber); }
     .grp-dot--none { background: var(--pbim-rose); }
 
+    // ------------------------------------------- GROUPINGS P1 · the card
+    //
+    // Drawn only when the `pb_group.groupings` flag is on. One tile per
+    // grouping in use; the built-in one carries a "Main" chip. Every colour
+    // is a kit token; the amber chip keeps ink text on its soft fill (amber
+    // text on amber-soft does not reach 4.5:1).
+    .grp-gg-grid {
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+    .grp-gg {
+        display: flex; flex-direction: column; gap: 10px; min-width: 0;
+        padding: 14px 16px; border-radius: var(--pbim-r);
+        border: 1px solid var(--pbim-line); background: var(--pbim-surface);
+    }
+    @media (max-width: 759px) {
+        .grp-gg-grid { grid-template-columns: minmax(0, 1fr); }
+        .grp-gg-by { margin-left: 0; }
+    }
+    .grp-gg--main { border-color: var(--pbim-primary-light); }
+    .grp-gg--draft { border-style: dashed; background: var(--pbim-bg); }
+    .grp-gg-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .grp-gg-ic {
+        width: 28px; height: 28px; flex: none; border-radius: 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--pbim-soft); color: var(--pbim-primary);
+    }
+    .grp-gg-name {
+        font-size: 14.5px; font-weight: 800; color: var(--pbim-ink);
+        min-width: 0; overflow-wrap: anywhere;
+    }
+    .grp-gg-by { margin-left: auto; font-size: 12px; color: var(--pbim-muted); }
+    .grp-gg-units { display: flex; flex-wrap: wrap; gap: 6px; }
+    .grp-gg-n { font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums; }
+    .grp-gg-blank { background: var(--pbim-amber-soft); color: var(--pbim-ink); }
+    .grp-gg-blank svg { color: var(--pbim-amber); }
+    .grp-gg-gone {
+        display: flex; align-items: center; gap: 6px; font-size: 12.5px;
+        color: var(--pbim-ink); background: var(--pbim-amber-soft);
+        border-radius: var(--pbim-r-sm); padding: 8px 10px;
+        svg { color: var(--pbim-amber); }
+    }
+    .grp-gg-line { font-size: 12.5px; color: var(--pbim-muted); }
+    .grp-gg-foot {
+        display: flex; align-items: center; justify-content: flex-end;
+        gap: 8px; flex-wrap: wrap; margin-top: auto;
+    }
+    .grp-gg-sugs { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .grp-gg-sug {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding: 10px 14px; border-radius: var(--pbim-r);
+        border: 1px dashed var(--pbim-primary-light); background: var(--pbim-bg);
+        font-size: 13px; color: var(--pbim-text);
+        > svg { color: var(--pbim-primary); flex: none; }
+        b { color: var(--pbim-ink); }
+    }
+    .grp-gg-sug-tx { flex: 1; min-width: 180px; }
+    .grp-gg-sug-tx span { color: var(--pbim-muted); }
+    // The Divisions card answers "Edit units" for the built-in grouping:
+    // it is scrolled to and outlined for a moment.
+    .grp-card.grp-flash { box-shadow: 0 0 0 3px var(--pbim-primary-light); transition: box-shadow .3s; }
+
     // ------------------------------------------------------ the divisions
     .grp-board {
         display: grid; gap: 12px;

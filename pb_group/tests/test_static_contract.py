@@ -155,6 +155,10 @@ class TestGroupStaticContract(TransactionCase):
             'pb_group/static/src/js/group_room.js',
             'pb_group/static/src/js/group_palette.js',
             'pb_group/static/src/xml/group_room.xml',
+            # GROUPINGS P1 — the Add a grouping studio
+            'pb_group/static/src/scss/grouping_studio.scss',
+            'pb_group/static/src/js/grouping_studio.js',
+            'pb_group/static/src/xml/grouping_studio.xml',
         ])
 
     def test_t12_every_icon_exists_in_the_shared_registry(self):
@@ -300,14 +304,18 @@ class TestGroupStaticContract(TransactionCase):
         # `sm` is the shared kit's own SIZE modifier on `.pbim-btn`, exactly
         # like `primary` and `ghost` beside it — a size is not a second
         # palette and adding a `grp-` twin of it would be one.
+        # GROUPINGS P1 — the studio renders through the shared guided shell,
+        # so its markup uses the shell's own `pbgs-` classes and state words
+        # as they are (never restyled here; this screen's are `grp-st-`).
         allowed = {'pbim', 'grp', 'primary', 'ghost', 'sm', 'is-on', 'warn',
-                   'green', 'o_view_nocontent_smiley_face'}
+                   'green', 'o_view_nocontent_smiley_face',
+                   'pbgs', 'is-p', 'is-ok', 'is-warn', 'is-primary'}
         bad = []
         for path in _walk(os.path.join(HERE, 'static'), ('.xml',)):
             for number, line in enumerate(_read(path).splitlines(), 1):
                 for group in _RE_CLASS.findall(line):
                     for cls in group.split():
-                        if cls.startswith(('grp-', 'pbim-')):
+                        if cls.startswith(('grp-', 'pbim-', 'pbgs-')):
                             continue
                         if cls in allowed:
                             continue

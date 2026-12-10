@@ -21,3 +21,9 @@ def post_init_hook(env_or_cr, registry=None):
     except Exception:       # noqa: BLE001 — an install must not die on a seed
         _logger.exception('pb_group: the rate and budget route could not be '
                           'laid')
+    # GROUPINGS P1 — the one built-in grouping (the migration beside this
+    # does the same on an upgrade).
+    try:
+        env['pb.grouping']._ensure_builtin()
+    except Exception:       # noqa: BLE001 — an install must not die on a seed
+        _logger.exception('pb_group: the built-in grouping could not be made')

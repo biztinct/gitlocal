@@ -986,6 +986,89 @@ export class PbGroupRoom extends Component {
             _t("%(name)s is no longer limited.", { name: row.user }));
     }
 
+    // ============================================================= groupings
+    /**
+     * GROUPINGS P1 — ways to split the people into units.
+     *
+     * The card is drawn only when the server says the feature is on
+     * (`groupings_on`); with it off the screen is exactly as it was. Setting
+     * one up happens in its own guided studio (the shared shell), opened on
+     * top of whatever screen this one is in — the Group screen or the Group
+     * step inside Settings — and its Back button returns here.
+     */
+    get groupingsOn() { return !!this.room.groupings_on; }
+    get groupings() { return this.room.groupings || []; }
+    get groupingDraft() { return this.room.grouping_draft || null; }
+
+    /** Up to two fields that would make a good grouping, not yet used. */
+    get groupingSuggestions() {
+        const draftField = this.groupingDraft ? this.groupingDraft.field : "";
+        return (this.room.grouping_fields || [])
+            .filter((f) => !f.taken && f.values > 0 && f.field !== draftField)
+            .slice(0, 2);
+    }
+
+    splitBy(grouping) {
+        if (grouping.main) { return _t("Split by department"); }
+        return _t("Split by %(field)s", { field: grouping.field_label });
+    }
+
+    /** "1 unit" or "3 units". */
+    unitsWord(count) {
+        return Number(count || 0) === 1
+            ? _t("1 unit") : _t("%(count)s units", { count: this.num(count) });
+    }
+
+    suggestionLine(field) {
+        if (field.blank) {
+            return _t("— %(units)s ready, %(people)s with no value",
+                      { units: this.unitsWord(field.values),
+                        people: _t("%(count)s %(word)s",
+                                   { count: this.num(field.blank),
+                                     word: this.peopleWord(field.blank) }) });
+        }
+        return _t("— %(units)s ready, everyone placed",
+                  { units: this.unitsWord(field.values) });
+    }
+
+    get draftLine() {
+        const draft = this.groupingDraft;
+        if (!draft) { return ""; }
+        return _t("Split by %(field)s · %(units)s",
+                  { field: draft.field_label,
+                    units: this.unitsWord(draft.units.length) });
+    }
+
+    openGroupingStudio(opts = {}) {
+        const context = {};
+        if (opts.id) { context.pb_grouping_id = opts.id; }
+        if (opts.field) { context.pb_field = opts.field; }
+        this.action.doAction("pb_group.action_pb_grouping_studio",
+                             { additionalContext: context });
+    }
+
+    /** "Edit units" on the built-in grouping: its units are the divisions. */
+    showDivisions() {
+        const card = this.rootRef.el
+            && this.rootRef.el.querySelector("#pbg-divisions");
+        if (!card) { return; }
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        card.classList.add("grp-flash");
+        window.setTimeout(() => card.classList.remove("grp-flash"), 1600);
+    }
+
+    async putAwayGrouping(grouping) {
+        await this._write("archive_grouping", [grouping.id],
+                          _t("%(name)s put away.", { name: grouping.name }));
+    }
+
+    async discardGroupingDraft() {
+        const draft = this.groupingDraft;
+        if (!draft) { return; }
+        await this._write("discard_grouping_draft", [draft.id],
+                          _t("Unfinished grouping discarded."));
+    }
+
     // ================================================================ keyboard
     onEscape(ev) {
         if (ev.key !== "Escape") { return; }

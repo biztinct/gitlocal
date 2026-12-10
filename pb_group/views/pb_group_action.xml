@@ -23,6 +23,17 @@
         <field name="context">{'pb_back': {'label': 'Settings', 'tag': 'pb_settings_hub', 'xmlid': '', 'lens': '', 'context': {}}}</field>
     </record>
 
+    <!-- GROUPINGS P1 = the Add a grouping studio. A RECORD for the same
+         reason as the Group screen above: it carries its own NAME, so the
+         crumb is never "Unnamed". It is opened from the Groupings card with
+         `pb_grouping_id` / `pb_field` in its context, and its Back button
+         returns to whichever screen opened it (the Group screen, or the
+         Group step inside Settings). -->
+    <record id="action_pb_grouping_studio" model="ir.actions.client">
+        <field name="name">Grouping</field>
+        <field name="tag">pb_grouping_studio</field>
+    </record>
+
     <!-- The exchange-rate list, named in this product's own words. The
          platform's own rate action is bound to one currency at a time
          (its domain reads `active_id`), so it cannot be a door from a

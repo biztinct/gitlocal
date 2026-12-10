@@ -152,3 +152,27 @@ grouping. The existing divisions are NOT migrated: they are exposed as the built
   base commit (two hard-coded colours, two Vietnamese checks in other modules, the
   catalogue-gap check, an inbox error). Compare against the base commit before blaming your
   change.
+- **GQ4** (P1, 11 Dec): **delegated employee fields are NOT `store=True` on `hr.employee`.**
+  `job_id`, `work_location_id`, `employee_type` live on `hr.version` and reach the employee
+  through `_inherits`, so on `hr.employee` their field objects say `store=False,
+  inherited=True`. A `field.store` test silently drops them from any field catalogue. Use
+  `pb_grouping.usable_field()` (allowed type AND (`store` or `inherited`)); searching and
+  `_read_group` on them from `hr.employee` work (ledger §6).
+- **GQ5** (P1, 11 Dec): **the string extractor collects bare strings that sit in a tuple
+  beside a `_()` call.** A catalogue written as `[('job_id', _("Job position"), …)]` put
+  `job_id`, `company_id`… into the `.pot` as terms. Write labels as dicts keyed by the
+  technical name (same lesson as the room's `_visibility_kinds`, SF97).
+- **GQ6** (P1, 11 Dec): **`ir.config_parameter` is cached per server process.** Flipping
+  `pb_group.groupings` with SQL does nothing to a running server until it restarts (or the
+  cache signalling sequences move). Flip it through the ORM (`set_param`) or restart the
+  service when testing on a copy.
+- **GQ7** (P1, 11 Dec): **a local copy made with `createdb -T` has no filestore.** The asset
+  bundles of the source database point at files that are not there and the screen stays on
+  "Opening your workspace". Delete `/web/assets/%` attachments on the copy (and copy the
+  source's filestore folder) before a Chrome walk.
+- **GQ8** (P1, 11 Dec): the Odoo test `assertRaises` does not take a tuple of exceptions
+  (`issubclass() arg 1 must be a class`). Catch `Exception` and check the type after.
+- **GQ9** (P1, 11 Dec): this machine's Chrome extension window cannot be resized (stays
+  1920 wide) and the DevTools MCP profile is locked by another session. Phone-width checks
+  were done with a throw-away headless Chrome driven over CDP from Node 24 (built-in
+  `WebSocket`), emulating 390 px; the driver lived in the scratchpad, not the repo.

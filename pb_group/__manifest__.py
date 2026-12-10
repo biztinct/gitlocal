@@ -34,7 +34,9 @@ WHAT IT DOES NOT CHANGE
   No amount is ever stored converted: every figure keeps the currency it was
   paid in and is converted when somebody looks at it.
 """,
-    'version': '19.0.2.1.5',
+    # 19.0.2.2.0 — GROUPINGS P1: groupings and units (behind the
+    # `pb_group.groupings` flag, off by default) and the Add a grouping studio.
+    'version': '19.0.2.2.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -48,6 +50,7 @@ WHAT IT DOES NOT CHANGE
         'pb_settings',          # the cog this screen lives behind
         # P7: a rate, a group's money policy and a budget are decisions.
         'biz_approval_workflow',
+        'pb_guided_studio',     # GROUPINGS P1: the Add a grouping studio
     ],
     'data': [
         'security/pb_group_security.xml',
@@ -55,6 +58,7 @@ WHAT IT DOES NOT CHANGE
         'views/pb_group_views.xml',
         'views/pb_group_action.xml',
         'security/fx_approval_rules.xml',
+        'data/ir_cron.xml',
     ],
     'assets': {
         'web.assets_backend': [
@@ -63,6 +67,10 @@ WHAT IT DOES NOT CHANGE
             'pb_group/static/src/js/group_room.js',
             'pb_group/static/src/js/group_palette.js',
             'pb_group/static/src/xml/group_room.xml',
+            # GROUPINGS P1 — the Add a grouping studio (on the shared shell)
+            'pb_group/static/src/scss/grouping_studio.scss',
+            'pb_group/static/src/js/grouping_studio.js',
+            'pb_group/static/src/xml/grouping_studio.xml',
         ],
     },
     'post_init_hook': 'post_init_hook',

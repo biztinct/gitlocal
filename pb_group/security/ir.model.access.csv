@@ -14,3 +14,12 @@ access_pb_group_visibility_system,who sees what system,model_pb_group_visibility
 access_pb_fx_proposal_admin,fx proposal admin,model_pb_fx_proposal,pb_group.group_group_admin,1,1,1,1
 access_pb_fx_proposal_system,fx proposal system,model_pb_fx_proposal,base.group_system,1,1,1,1
 access_pb_fx_proposal_seat,fx proposal anyone asked to decide,model_pb_fx_proposal,base.group_user,1,0,0,0
+access_pb_grouping_user,grouping read,model_pb_grouping,base.group_user,1,0,0,0
+access_pb_grouping_admin,grouping admin,model_pb_grouping,pb_group.group_group_admin,1,1,1,0
+access_pb_grouping_system,grouping system,model_pb_grouping,base.group_system,1,1,1,1
+access_pb_grouping_unit_user,grouping unit read,model_pb_grouping_unit,base.group_user,1,0,0,0
+access_pb_grouping_unit_admin,grouping unit admin,model_pb_grouping_unit,pb_group.group_group_admin,1,1,1,0
+access_pb_grouping_unit_system,grouping unit system,model_pb_grouping_unit,base.group_system,1,1,1,1
+access_pb_grouping_value_user,grouping value read,model_pb_grouping_value,base.group_user,1,0,0,0
+access_pb_grouping_value_admin,grouping value admin,model_pb_grouping_value,pb_group.group_group_admin,1,1,1,0
+access_pb_grouping_value_system,grouping value system,model_pb_grouping_value,base.group_system,1,1,1,1

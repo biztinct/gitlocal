@@ -2527,3 +2527,871 @@ msgstr "— thao tác này sẽ chuyển nó đi"
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "— ticking it moves it here."
 msgstr "— tích vào sẽ chuyển nó sang đây."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(count)s %(word)s"
+msgstr "%(count)s %(word)s"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(count)s people"
+msgstr "%(count)s người"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(count)s units"
+msgstr "%(count)s nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(count)s values"
+msgstr "%(count)s giá trị"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid ""
+"%(field)s already has a grouping: %(name)s. Use that one, or put it away "
+"first."
+msgstr ""
+"%(field)s đã có một cách chia: %(name)s. Hãy dùng cách chia đó, hoặc cất nó "
+"đi trước."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(name)s is in %(unit)s"
+msgstr "%(name)s thuộc %(unit)s"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(name)s is in no unit"
+msgstr "%(name)s không thuộc nhóm nào"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(name)s is ready"
+msgstr "%(name)s đã sẵn sàng"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "%(name)s is still used by: %(uses)s. Change those first."
+msgstr ""
+"%(name)s vẫn đang được dùng bởi: %(uses)s. Hãy đổi những chỗ đó trước."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(name)s put away."
+msgstr "Đã cất %(name)s đi."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(people)s blank"
+msgstr "%(people)s còn trống"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "%(people)s with no value"
+msgstr "%(people)s chưa có giá trị"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "1 person"
+msgstr "1 người"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "1 unit"
+msgstr "1 nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "1 value"
+msgstr "1 giá trị"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "A field is picked"
+msgstr "Đã chọn một trường"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A field you added yourself"
+msgstr "Trường do bạn tự thêm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "A new %(field)s on an employee record becomes a new unit by itself."
+msgstr "Khi hồ sơ nhân viên có %(field)s mới, một nhóm mới sẽ tự được tạo."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "A new value on an employee record becomes a new unit by itself."
+msgstr "Khi hồ sơ nhân viên có giá trị mới, một nhóm mới sẽ tự được tạo."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A value can only be in a unit of its own grouping."
+msgstr "Một giá trị chỉ có thể nằm trong nhóm thuộc cách chia của chính nó."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Add"
+msgstr "Thêm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Add a grouping"
+msgstr "Thêm cách chia"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Already a grouping"
+msgstr "Đã có cách chia"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Approvals and workflows can now use it."
+msgstr "Phê duyệt và quy trình giờ có thể dùng cách chia này."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Approvals will look for the person named for this unit."
+msgstr "Phê duyệt sẽ tìm người được giao cho nhóm này."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Back to Group"
+msgstr "Quay lại Tập đoàn"
+
+#. module: pb_group
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__kind__division
+msgid "Built in"
+msgstr "Có sẵn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Check and name"
+msgstr "Kiểm tra và đặt tên"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Check and name it"
+msgstr "Kiểm tra và đặt tên"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Choose a field"
+msgstr "Chọn một trường"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Country of work"
+msgstr "Quốc gia làm việc"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Covered by the whole-company person until their record is filled in."
+msgstr "Người phụ trách toàn công ty lo cho họ cho đến khi hồ sơ được điền."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Create grouping"
+msgstr "Tạo cách chia"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Create this grouping"
+msgstr "Tạo cách chia này"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Discard"
+msgstr "Bỏ"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Discard this grouping"
+msgstr "Bỏ cách chia này"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Discard this grouping?"
+msgstr "Bỏ cách chia này?"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Draft"
+msgstr "Bản nháp"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Edit units"
+msgstr "Sửa các nhóm"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__field_name
+msgid "Employee field"
+msgstr "Trường của nhân viên"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Employee, contractor, trainee"
+msgstr "Nhân viên, nhà thầu, thực tập sinh"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Employment type"
+msgstr "Loại hình làm việc"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Every field already has a grouping."
+msgstr "Trường nào cũng đã có cách chia."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Everyone has one"
+msgstr "Ai cũng có giá trị"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Everyone is placed"
+msgstr "Ai cũng đã có nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Find a unit"
+msgstr "Tìm một nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Give it a name people will recognise."
+msgstr "Đặt một cái tên mọi người dễ nhận ra."
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_pb_grouping
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__name
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__grouping_id
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__grouping_id
+msgid "Grouping"
+msgstr "Cách chia"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Groupings"
+msgstr "Cách chia nhân sự"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Groupings are not switched on for this database yet."
+msgstr "Cách chia nhân sự chưa được bật cho cơ sở dữ liệu này."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Groupings are not switched on yet."
+msgstr "Cách chia nhân sự chưa được bật."
+
+#. module: pb_group
+#: model:ir.actions.server,name:pb_group.ir_cron_pb_grouping_sync_ir_actions_server
+msgid "Groupings: new values become units"
+msgstr "Cách chia nhân sự: giá trị mới thành nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__state__live
+msgid "In use"
+msgstr "Đang dùng"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Its units can then be used by approvals and workflows."
+msgstr "Sau đó phê duyệt và quy trình có thể dùng các nhóm của nó."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Its units stop being offered. You can add it again later."
+msgstr "Các nhóm của nó sẽ không còn được đưa ra. Bạn có thể thêm lại sau."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Job position"
+msgstr "Vị trí công việc"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__key
+msgid "Key"
+msgstr "Mã"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__kind
+msgid "Kind"
+msgstr "Loại"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__label
+msgid "Label"
+msgstr "Nhãn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Main"
+msgstr "Chính"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Merge ticked"
+msgstr "Gộp mục đã chọn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Merge ticked (%(count)s)"
+msgstr "Gộp mục đã chọn (%(count)s)"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__named_by_hand
+msgid "Named by hand"
+msgstr "Đặt tên thủ công"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "New grouping"
+msgstr "Cách chia mới"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "No unit matches."
+msgstr "Không có nhóm nào khớp."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "No units yet"
+msgstr "Chưa có nhóm nào"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "No value"
+msgstr "Chưa có giá trị"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid ""
+"Nobody has a value in this field yet, so there are no units. Pick another "
+"field."
+msgstr ""
+"Chưa ai có giá trị ở trường này nên chưa có nhóm nào. Hãy chọn trường khác."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Nothing uses it yet, so nothing else changes."
+msgstr "Chưa có gì dùng nó, nên không có gì khác thay đổi."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Office, branch or factory"
+msgstr "Văn phòng, chi nhánh hoặc nhà máy"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "One per value, ready to use. Tick two or more to merge."
+msgstr "Mỗi giá trị một nhóm, dùng được ngay. Chọn hai nhóm trở lên để gộp."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Only an administrator can set up groupings."
+msgstr "Chỉ quản trị viên mới thiết lập được cách chia."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Only the built-in grouping can be split by department."
+msgstr "Chỉ cách chia có sẵn mới chia theo phòng ban."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Only units of the same grouping can be merged."
+msgstr "Chỉ gộp được các nhóm cùng một cách chia."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "People placed"
+msgstr "Người đã có nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "People with no value are covered by the whole-company person."
+msgstr "Người chưa có giá trị do người phụ trách toàn công ty lo."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field"
+msgstr "Chọn một trường"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field first"
+msgstr "Hãy chọn một trường trước"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field first."
+msgstr "Hãy chọn một trường trước."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Pick a field first. Its values become the units."
+msgstr "Hãy chọn một trường trước. Các giá trị của nó sẽ thành các nhóm."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick one field. Its values become the units."
+msgstr "Chọn một trường. Các giá trị của nó sẽ thành các nhóm."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Pick one of the fields on the list."
+msgstr "Hãy chọn một trường trong danh sách."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Pick the field this grouping splits people by."
+msgstr "Hãy chọn trường mà cách chia này dùng để chia người."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Put this grouping away"
+msgstr "Cất cách chia này đi"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Put this grouping away?"
+msgstr "Cất cách chia này đi?"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Ready to use"
+msgstr "Sẵn sàng dùng"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Save and continue"
+msgstr "Lưu và tiếp tục"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Save your changes"
+msgstr "Lưu thay đổi của bạn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "See which unit a real person lands in."
+msgstr "Xem một người thật thuộc nhóm nào."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Settings"
+msgstr "Cài đặt"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Split"
+msgstr "Tách"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Split by"
+msgstr "Chia theo"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Split by %(field)s"
+msgstr "Chia theo %(field)s"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Split by %(field)s · %(units)s"
+msgstr "Chia theo %(field)s · %(units)s"
+
+#. module: pb_group
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__kind__field
+msgid "Split by a field"
+msgstr "Chia theo một trường"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Split by department"
+msgstr "Chia theo phòng ban"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "That could not be saved. Try again."
+msgstr "Không lưu được. Hãy thử lại."
+
+#. module: pb_group
+#: model:ir.model.constraint,message:pb_group.constraint_pb_grouping_one_live_per_field
+msgid "That field already has a grouping in use."
+msgstr "Trường đó đã có một cách chia đang dùng."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "That grouping is no longer here."
+msgstr "Cách chia đó không còn nữa."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "That person is not in your group."
+msgstr "Người đó không thuộc tập đoàn của bạn."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "That unit is no longer here."
+msgstr "Nhóm đó không còn nữa."
+
+#. module: pb_group
+#: model:ir.model.constraint,message:pb_group.constraint_pb_grouping_value_key_uniq
+msgid "That value is already in this grouping."
+msgstr "Giá trị đó đã có trong cách chia này."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid ""
+"The department grouping is built in. Change its divisions on the Divisions "
+"card."
+msgstr "Cách chia theo phòng ban là có sẵn. Hãy đổi các khối ở thẻ Khối."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid ""
+"The department grouping is built in. It cannot be changed into another kind."
+msgstr "Cách chia theo phòng ban là có sẵn. Không thể đổi sang loại khác."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The department grouping is built in. It cannot be deleted."
+msgstr "Cách chia theo phòng ban là có sẵn. Không thể xóa."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The department grouping is built in. It cannot be put away."
+msgstr "Cách chia theo phòng ban là có sẵn. Không thể cất đi."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The department grouping is built in. It is always in use."
+msgstr "Cách chia theo phòng ban là có sẵn. Nó luôn được dùng."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "The grouping so far"
+msgstr "Cách chia đến lúc này"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "The groupings could not be read."
+msgstr "Không đọc được các cách chia."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The job they hold"
+msgstr "Công việc họ đảm nhận"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "The legal employer"
+msgstr "Pháp nhân tuyển dụng"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "The units"
+msgstr "Các nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "The whole-company person covers them."
+msgstr "Người phụ trách toàn công ty lo cho họ."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+#: model:ir.model.constraint,message:pb_group.constraint_pb_grouping_one_builtin
+msgid "There is already a built-in grouping."
+msgstr "Đã có một cách chia có sẵn."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "These people are covered by the whole-company person"
+msgstr "Những người này do người phụ trách toàn công ty lo"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "This field was removed"
+msgstr "Trường này đã bị xóa"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "This field was removed. Pick another field."
+msgstr "Trường này đã bị xóa. Hãy chọn trường khác."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "This grouping is in use, so its field stays as it is."
+msgstr "Cách chia này đang được dùng nên trường của nó giữ nguyên."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "This grouping is in use. Put it away instead."
+msgstr "Cách chia này đang được dùng. Hãy cất nó đi thay vì bỏ."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "This unit has only one value."
+msgstr "Nhóm này chỉ có một giá trị."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "Tick two or more units to merge them."
+msgstr "Chọn hai nhóm trở lên để gộp."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Try a person"
+msgstr "Thử với một người"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Type a name"
+msgstr "Nhập tên"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: model:ir.model.fields.selection,name:pb_group.selection__pb_grouping__state__draft
+msgid "Unfinished"
+msgstr "Chưa xong"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unfinished grouping discarded."
+msgstr "Đã bỏ cách chia chưa xong."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Unfinished — continue"
+msgstr "Chưa xong — làm tiếp"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__name
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__unit_id
+msgid "Unit"
+msgstr "Nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Unit name"
+msgstr "Tên nhóm"
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_pb_grouping_unit
+msgid "Unit of a grouping"
+msgstr "Nhóm của một cách chia"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__unit_ids
+msgid "Units"
+msgstr "Các nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Used for board reports and who sees what"
+msgstr "Dùng cho báo cáo ban lãnh đạo và quyền xem"
+
+#. module: pb_group
+#: model:ir.model,name:pb_group.model_pb_grouping_value
+msgid "Value seen for a grouping"
+msgstr "Giá trị đã gặp của một cách chia"
+
+#. module: pb_group
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping__value_ids
+#: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__value_ids
+msgid "Values"
+msgstr "Giá trị"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"Ways to split your people into units. Approvals and workflows pick the one "
+"they need."
+msgstr ""
+"Các cách chia nhân sự thành nhóm. Phê duyệt và quy trình chọn cách chia mình"
+" cần."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "What splits your people?"
+msgstr "Chia nhân sự theo gì?"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Where the person works"
+msgstr "Nơi người đó làm việc"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Work site"
+msgstr "Nơi làm việc"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Your field"
+msgstr "Trường của bạn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "— %(units)s ready, %(people)s with no value"
+msgstr "— %(units)s sẵn sàng, %(people)s chưa có giá trị"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "— %(units)s ready, everyone placed"
+msgstr "— %(units)s sẵn sàng, ai cũng đã có nhóm"
