@@ -1287,7 +1287,8 @@ class HiringRequestP3(models.Model):
                 rows = self.env['biz.approval.responsibility'].sudo().search([
                     ('company_id', '=', self.company_id.id),
                     ('role_id', '=', role.id), ('active', '=', True)])
-                names = sorted({r.user_id.name for r in rows if r.user_id})
+                # every HR lead, not only the first named (APPROVALS P8)
+                names = sorted({u.name for u in rows._members() if u.name})
         if not names:
             return _('the Head of HR')
         return self._join_words(names)
@@ -1481,7 +1482,8 @@ class HiringBgvP3(models.Model):
             rows = self.env['biz.approval.responsibility'].sudo().search([
                 ('company_id', '=', company.id), ('role_id', '=', role.id),
                 ('active', '=', True)])
-            users = rows.mapped('user_id').filtered(lambda u: u.active)
+            # every HR lead, not only the first named (APPROVALS P8)
+            users = rows._members().filtered(lambda u: u.active)
         if not users:
             users = self.requisition_id._talent_leads()
         return users

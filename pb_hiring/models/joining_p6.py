@@ -917,7 +917,8 @@ class HiringOfferJoining(models.Model):
             rows = self.env['biz.approval.responsibility'].sudo().search([
                 ('company_id', '=', company.id), ('role_id', '=', role.id),
                 ('active', '=', True)])
-            users = rows.mapped('user_id').filtered(
+            # every HR lead, not only the first named (APPROVALS P8)
+            users = rows._members().filtered(
                 lambda u: u.active and not u.share)
         return users or self._talent_leads()
 

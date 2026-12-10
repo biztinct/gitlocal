@@ -470,9 +470,10 @@ class PbHrCommPost(models.Model):
             return True
         if self.env.user.has_group(GROUP_MANAGER):
             return True
-        holder = self.env['pb.hr.comm.default']._hr_lead_for(
+        # any one of the HR leads when it is a group (APPROVALS P8)
+        holders = self.env['pb.hr.comm.default']._hr_leads_for(
             self.sudo().company_id)
-        return bool(holder and holder.id == self.env.uid)
+        return self.env.user in holders
 
     def write(self, vals):
         """The window, enforced where it cannot be walked around.

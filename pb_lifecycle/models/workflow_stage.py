@@ -194,7 +194,8 @@ class WorkflowStageService(models.AbstractModel):
                 raise UserError(_('Choose an active person in this company.'))
         if kind == 'role':
             role = self.env['biz.approval.role'].sudo().browse(owner.get('id') if type(owner.get('id')) is int else 0).exists()
-            if not role or role.is_pool:
+            # a group (the HR lead since APPROVALS P8) names its first person
+            if not role:
                 raise UserError(_('Choose an existing single-person responsibility.'))
         if kind == 'field':
             f = next((f for f in self._source_fields(model) if f['key'] == owner.get('field')), {})

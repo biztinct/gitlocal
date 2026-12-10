@@ -237,6 +237,18 @@ class WorkflowStudio(models.AbstractModel):
                     scope_summary=self._scope_summary(w.source_model, (w.draft or {}).get('scope') or {}))
         return data
 
+    def _single_roles(self):
+        """The responsibilities "An existing responsibility" offers.
+
+        Every one of them, groups included (APPROVALS P8): a group — the HR
+        lead since it accepts several people — names its FIRST person here,
+        the same person such a step reached before. Before P8 groups were left
+        out, and a step already naming the HR lead would have lost its name
+        on screen. "A team (anyone on it can take it)" stays the choice that
+        reaches everybody in a group."""
+        return [{'id': r.id, 'name': r.name}
+                for r in self.env['biz.approval.role'].sudo().search([])]
+
     @api.model
     def metadata(self, model='', workflow_id=None):
         self._design()
@@ -260,7 +272,7 @@ class WorkflowStudio(models.AbstractModel):
                   'activity_types': [{'id': t.id, 'name': t.name} for t in self.env['mail.activity.type'].search([
                       ('res_model', 'in', [False, 'pb.workflow.run']), ('category', '=', 'default')])],
                   'users': [{'id': u.id, 'name': u.name} for u in users],
-                  'roles': [{'id': r.id, 'name': r.name} for r in self.env['biz.approval.role'].sudo().search([('is_pool', '=', False)])],
+                  'roles': self._single_roles(),
                   'starter_groups': [{'id': g.id, 'name': g.name} for g in self.env['res.groups'].sudo().search([('id', '!=', self.env.ref('base.group_public').id), ('id', '!=', self.env.ref('base.group_portal').id)])],
                   'automations': [{'id': a.id, 'name': a.name, 'trigger': a.trigger} for a in rules],
                   'components': [self._row(c) for c in self.env['pb.workflow'].sudo().search([
@@ -316,7 +328,8 @@ class WorkflowStudio(models.AbstractModel):
                         bindings.add(field['bind'])
             if n['type'] in D.PEOPLE + ('notify',) and n.get('owner', {}).get('kind') == 'role':
                 role = self.env['biz.approval.role'].sudo().browse(n['owner'].get('id', 0)).exists()
-                if not role or role.is_pool:
+                # a group (the HR lead since APPROVALS P8) names its first person
+                if not role:
                     error(n['id'], 'bad_role', _('Choose an existing single-person responsibility.'))
             if n['type'] in D.PEOPLE + ('notify',):
                 if n.get('owner', {}).get('kind') in ('manager', 'managers_manager') and not w.source_model:

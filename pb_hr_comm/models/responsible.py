@@ -109,4 +109,18 @@ class PbHrCommDefault(models.Model):
             return self.env['res.users']
         row, _label = self.env['biz.approval.responsibility'].sudo().resolve(
             company, role, [''], fields.Date.context_today(self))
-        return row.user_id if row else self.env['res.users']
+        # ONE person answers for an announcement by default: the first named
+        # when the HR lead is a group (APPROVALS P8)
+        return row._first_member() if row else self.env['res.users']
+
+    @api.model
+    def _hr_leads_for(self, company):
+        """Every person holding the company's HR-lead seat today — a group's
+        people, all of them (APPROVALS P8)."""
+        role = self.env['biz.approval.role'].sudo().search(
+            [('key', '=', 'hr_lead')], limit=1)
+        if not role:
+            return self.env['res.users']
+        row, _label = self.env['biz.approval.responsibility'].sudo().resolve(
+            company, role, [''], fields.Date.context_today(self))
+        return row._members() if row else self.env['res.users']

@@ -181,7 +181,7 @@ WHAT THIS MODULE IS
 """,
     # 19.0.2.31.10 — TIMEOFF2 P5 (A21): Calendar › Leave calendar opens a
     # request in Time Off's read-only form (no Save / Discard) when it is there.
-    'version': '19.0.2.31.10',
+    'version': '19.0.2.31.11',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -91,15 +91,20 @@ class WorkflowProgress(models.AbstractModel):
             return boss.id
         if kind == 'role':
             role = self.env['biz.approval.role'].sudo().browse(owner.get('id', 0)).exists()
-            if not role or role.is_pool:
+            if not role:
                 raise UserError(_('Choose a single-person responsibility from People & backups.'))
             scopes = source._approval_context().get('scope_keys', ['']) if hasattr(source, '_approval_context') else ['']
             row, _via = self.env['biz.approval.responsibility'].resolve(company, role, scopes)
-            if not row or not row.user_id:
+            # APPROVALS P8 — a responsibility that became a group (the HR
+            # lead) still names ONE person here: its first-named, the same
+            # person this step reached before. "A team" is the choice that
+            # reaches anyone on it.
+            person = row.sudo()._first_member() if row else self.env['res.users']
+            if not person:
                 raise UserError(_('Nobody is named for %s in People & backups.', role.name))
             # These are ordinary tasks. Approval-only cover is deliberately
             # applied by the approval engine when an actual approval is raised.
-            return row.user_id.id
+            return person.id
         raise UserError(_('Choose who does this step.'))
 
     @api.model

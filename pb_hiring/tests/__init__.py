@@ -36,3 +36,5 @@ from . import test_rfit_f4
 from . import test_tidy_vietnamese
 # TIMEOFF2 P3: Leave calendar shows Time Off's Month view (registry seam)
 from . import test_leave_month_seam
+# APPROVALS P8: the Head of HR seat may hold several people
+from . import test_p8_hr_leads
