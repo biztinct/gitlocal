@@ -28,7 +28,7 @@ Names below are stand-ins. The patterns are exact.
 
 | # | Observed | Cause (file:line at `500f5df63`) |
 |---|---|---|
-| F1 | One task ("Implement DEMO payroll", already finished) was proposed again from 6 later messages, including "Hello" and "Welcome Lan". | `ai.py:232` puts the 12 earlier messages in `context`; the model extracts from them. `ai.py:233` lists only **open** tasks, so a finished task is unknown. Dropped cards are never supplied. |
+| F1 | One task ("Implement DEMO payroll", already finished) was proposed again from 6 later messages, including "Hello" and "Welcome Leo". | `ai.py:232` puts the 12 earlier messages in `context`; the model extracts from them. `ai.py:233` lists only **open** tasks, so a finished task is unknown. Dropped cards are never supplied. |
 | F2 | One meeting became 5 saved tasks; one catch-up became 3. | Duplicate check is exact text only: `ai.py:296-300`, `capture_api.py:84-87`. `_op_task_save` (`memory_api.py:87`) has none. |
 | F3 | A joke by member A got four `done` cards for member B's tasks; the sample line "Pricing page draft is done" closed two unrelated real tasks. | `ai.py:285-289` accepts any open task key. No check that the subject mentions the task or that the author owns it. `capture_api.py:90` auto-finishes when author = owner. |
 | F4 | 40 of 73 chat rows are system lines. | `api.py:66` `_system` writes a row for every save; `huddle_root.xml:60` renders each. A kept card also shows its own chip, so the line is an echo. |
@@ -54,7 +54,7 @@ Pure functions, no ORM. Used by the chat reader, the file reader, keep, and Tidy
   differ. Otherwise true when one set ⊆ the other, or Jaccard ≥ 0.6.
 
 Must hold (test 201): "Attend Pillar 3 - Planning Meeting at 2 PM Vietnam Time" ~ "Attend Pillar 3 - Planning
-Meeting" ~ "Plan the Pillar 3 meeting"; "Catch up with Lan on Pillar 6" ~ "Catch up with Lan on Pillar 6,
+Meeting" ~ "Plan the Pillar 3 meeting"; "Catch up with Leo on Pillar 6" ~ "Catch up with Leo on Pillar 6,
 operations standardisation"; "Pillar 3 meeting" ≁ "Pillar 6 meeting"; "Call the bank" ≁ "Call the lawyer".
 
 ### 2.2 Chat reader (`ai.py` READ_PROMPT, TOOL, `_read_material`, `_validated`; `capture_api.py:_read_message`)
@@ -155,7 +155,7 @@ Report the numbers.
   `_mine_domain(member)`; do not scatter `'|'` domains.
 - People picker (one component, used by task, goal, strategy sheets and by cards/rows): tap faces; the first
   tapped is the lead and wears a small "Lead" tag; tap the tag on another face to move it. Lists read
-  "Lan (lead), Ash, Nhung". Chips show up to 3 stacked avatars then "+2".
+  "Leo (lead), Maya, Sara". Chips show up to 3 stacked avatars then "+2".
 - Chat reader: `owner` becomes `owners` (member keys, lead first). The named-owner rule applies to each name.
 
 ### 3.2 The file reader learns plans
@@ -176,7 +176,7 @@ Report the numbers.
    A task with no matched person shows lead "You" (the keeper), as `doc_api.py:341` already does on keep.
 7. Keep: `strategy` rows append through `_op_brief_save` (precedent `capture_api.py:208-213`) with owner and
    helpers; the primary button reads "Keep 14". One system line for the whole batch (existing batch seam).
-8. Unknown names render as grey chips "Dat · not in this room"; tapping opens the existing Room QR / invite sheet.
+8. Unknown names render as grey chips "Tom · not in this room"; tapping opens the existing Room QR / invite sheet.
 9. Vision from a photo is allowed (today `doc_api.py:237` passes `photo=False`).
 10. **Honest empty state:** with zero rows the sheet says "Nothing I could turn into goals or tasks." and the
     summary is shown without the words goals/actions/tasks if no row survived (strip the sentence that has them).
