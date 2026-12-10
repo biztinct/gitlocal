@@ -5847,3 +5847,27 @@ msgstr "Các yêu cầu này quyết định lương được chuyển đến đ
 #: code:addons/pb_approval_config/static/src/xml/builder.xml:0
 msgid "This applies straight away to every request of this kind, in every company. It is not part of the route, so it needs no publish."
 msgstr "Thiết lập này áp dụng ngay cho mọi yêu cầu thuộc loại này, ở mọi công ty. Nó không thuộc quy trình duyệt nên không cần xuất bản."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Choose at least one person."
+msgstr "Hãy chọn ít nhất một người."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "Saved. The people you added can also decide what is already waiting for this group."
+msgstr "Đã lưu. Những người bạn vừa thêm cũng có thể quyết định những việc đang chờ nhóm này."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Only one person. If they send in their own request, nobody can approve it until a second person is added."
+msgstr "Chỉ có một người. Nếu họ tự gửi yêu cầu của mình, sẽ không ai duyệt được cho đến khi có thêm người thứ hai."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
+msgid "Nobody can approve it yet"
+msgstr "Chưa ai có thể duyệt"

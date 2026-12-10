@@ -21,3 +21,5 @@ from . import test_wdgap_qf1_bulk
 # INBOX-BULK-BANK — bank details approved several at once, after a check.
 from . import test_inbox_bulk_bank
 from . import test_country_approver
+# APPROVALS P8 — the HR lead takes several people.
+from . import test_p8_hr_lead

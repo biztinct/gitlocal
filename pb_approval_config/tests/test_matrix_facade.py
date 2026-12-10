@@ -302,8 +302,11 @@ class TestMatrixFacade(MatrixCase):
         grid = self.as_admin('pb.approval.matrix').get_people(self.company.id)
         cell = next(c for role in grid['roles'] if role['key'] == 'hr_lead'
                     for c in role['cells'] if c['scope_key'] == '')
-        self.assertEqual(cell['state'], 'held')
+        # APPROVALS P8 — the HR lead is a group ("Any one of …"): one person
+        # named is a group of that person
+        self.assertEqual(cell['state'], 'pool')
         self.assertEqual(cell['name'], self.hr.name)
+        self.assertEqual(cell['pool_names'], [self.hr.name])
 
     def test_u08_an_empty_seat_a_route_needs_is_a_gap_even_company_wide(self):
         """Found in the browser walk: a company with no divisions showed

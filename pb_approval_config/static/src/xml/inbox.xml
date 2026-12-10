@@ -165,7 +165,8 @@
                 <div class="pbam-reqmain">
                   <div class="pbam-reqt">
                     <span t-esc="cd.title"/>
-                    <span t-if="cd.mine" class="pbim-badge pbam-info">Awaiting your approval</span>
+                    <span t-if="cd.nobody_note" class="pbim-badge pbam-err">Nobody can approve it yet</span>
+                    <span t-elif="cd.mine" class="pbim-badge pbam-info">Awaiting your approval</span>
                     <span t-elif="cd.blocked" class="pbim-badge pbam-err">Stuck</span>
                     <span t-elif="cd.state === 'returned'" class="pbim-badge pbam-warn">Sent back</span>
                     <span t-elif="cd.state === 'applied'" class="pbim-badge pbam-ok">Done</span>
@@ -188,6 +189,9 @@
                     </span>
                     <span t-elif="cd.state === 'returned'" class="pbam-f">
                       <t t-out="ic('undo',12)"/> <span t-esc="cd.return_note"/>
+                    </span>
+                    <span t-elif="cd.nobody_note" class="pbam-f pbam-f-bad" data-p8="nobody-note">
+                      <t t-out="ic('userX',12)"/> <span t-esc="cd.nobody_note"/>
                     </span>
                     <span t-elif="cd.waiting_for" class="pbam-f">
                       <t t-out="ic('user',12)"/>

@@ -90,13 +90,19 @@ export class PeopleTab extends Component {
         const role = (this.data.roles || []).find((one) => one.key === roleKey);
         const scope = (this.data.scopes || [])
             .find((one) => one.key === (scopeKey || ""));
+        // APPROVALS P8 — a group opens with its people already ticked, so
+        // adding one more is one tick rather than picking everybody again.
+        const cell = role && (role.cells || [])
+            .find((one) => one.scope_key === (scopeKey || ""));
+        const pool = Boolean(role && role.pool);
         this.state.assign = {
             roleKey,
             roleName: role ? role.name : roleKey,
-            pool: Boolean(role && role.pool),
+            pool,
             scopeKey: scopeKey || "",
             scopeLabel: scope ? scope.label : this.data.company_name,
-            picked: [],
+            picked: pool && cell && cell.state === "pool"
+                ? [...(cell.pool_ids || [])] : [],
             backup: 0,
         };
         this.state.search = "";
@@ -141,15 +147,18 @@ export class PeopleTab extends Component {
         const assign = this.state.assign;
         this.state.busy = true;
         try {
-            await this.orm.call(
+            const saved = await this.orm.call(
                 "pb.approval.matrix", "set_responsibility",
                 [this.data.company_id, assign.roleKey, assign.scopeKey,
                  assign.picked[0], assign.backup || false, false, "",
                  assign.pool ? assign.picked : []]);
             this.state.assign = null;
             await this.load();
+            const added = (saved && saved.added_to_waiting) || 0;
             this.notif.add(
-                _t("Saved. New requests use this; anything already under way keeps the people it was given."),
+                added
+                    ? _t("Saved. The people you added can also decide what is already waiting for this group.")
+                    : _t("Saved. New requests use this; anything already under way keeps the people it was given."),
                 { type: "success" });
         } catch (error) {
             this.notif.add(

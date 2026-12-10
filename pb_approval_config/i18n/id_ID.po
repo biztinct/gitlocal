@@ -462,3 +462,40 @@ msgstr "Permintaan ini menentukan ke mana gaji dikirim, jadi hanya disetujui ber
 #: code:addons/pb_approval_config/static/src/xml/builder.xml:0
 msgid "This applies straight away to every request of this kind, in every company. It is not part of the route, so it needs no publish."
 msgstr "Ini langsung berlaku untuk setiap permintaan jenis ini, di setiap perusahaan. Ini bukan bagian dari alur, jadi tidak perlu diterbitkan."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Choose at least one person."
+msgstr "Pilih setidaknya satu orang."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "Saved. The people you added can also decide what is already waiting for this group."
+msgstr "Tersimpan. Orang yang Anda tambahkan juga dapat memutuskan apa yang sudah menunggu kelompok ini."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_import.py:0
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "%s cannot hold a responsibility here: they need an active staff login in this company."
+msgstr "%s tidak dapat memegang tanggung jawab di sini: mereka memerlukan login staf aktif di perusahaan ini."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "Saved. New requests use this; anything already under way keeps the people it was given."
+msgstr "Tersimpan. Permintaan baru memakai ini; yang sudah berjalan tetap memakai orang yang sudah ditetapkan."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Only one person. If they send in their own request, nobody can approve it until a second person is added."
+msgstr "Hanya satu orang. Jika mereka mengirim permintaannya sendiri, tidak ada yang bisa menyetujuinya sampai orang kedua ditambahkan."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
+msgid "Nobody can approve it yet"
+msgstr "Belum ada yang bisa menyetujui"

@@ -889,11 +889,14 @@ class PbApprovalMatrix(models.AbstractModel):
                                      'scope_key': '', 'scope': company.name})
                 elif role.fallback_to_company:
                     company_seat = by_seat.get('%s|' % role.key)
+                    # a group covers with all its people (APPROVALS P8)
+                    covering = company_seat._members() if company_seat \
+                        else self.env['res.users']
                     cell['state'] = 'inherited'
                     cell['text'] = (
-                        _('Covered by %s', company_seat.user_id.name)
-                        if company_seat and company_seat.user_id
-                        else _('Nobody'))
+                        _('Covered by %s', ', '.join(
+                            self._person_shown(u)[0] for u in covering))
+                        if covering else _('Nobody'))
                 else:
                     cell['state'] = 'gap'
                     cell['text'] = _('Needs a person')
@@ -955,8 +958,20 @@ class PbApprovalMatrix(models.AbstractModel):
             'id': seat.id,
             'user_id': holder_id,
             'name': holder,
+            # APPROVALS P8 — a group's people ("Any one of …"), its holder
+            # when the list is still empty; ids so Change starts with them
+            # ticked (never the platform's support login, as everywhere here)
             'pool_names': [self._person_shown(u)[0]
-                           for u in seat.pool_user_ids],
+                           for u in seat._members()]
+            if seat.role_id.is_pool else [],
+            'pool_ids': [self._person_shown(u)[1]
+                         for u in seat._members()
+                         if self._person_shown(u)[1]]
+            if seat.role_id.is_pool else [],
+            # a group of one: if that person sends in their own request,
+            # nobody else can approve it (People & backups says so, quietly)
+            'pool_single': bool(seat.role_id.is_pool
+                                and len(seat._members()) == 1),
             'backup_id': backup_id,
             'backup': backup,
             'since': fields.Date.to_string(seat.date_from) or '',
@@ -999,8 +1014,23 @@ class PbApprovalMatrix(models.AbstractModel):
             raise UserError(_("%s does not work in this company.", user.name))
         pool_ids = [int(u) for u in (pool_user_ids or []) if u] \
             if role.is_pool else []
+        if role.is_pool and not pool_ids and user:
+            # a group named with one person only is a group of that person
+            pool_ids = [user.id]
+        if role.is_pool and not pool_ids:
+            raise UserError(_("Choose at least one person."))
         R.check_people(self.env, [user.id if user else 0,
                                   int(backup_user_id or 0)] + pool_ids)
+        if role.is_pool:
+            # APPROVALS P8 — the same refusal a single holder meets, for EVERY
+            # person in a group, whoever is setting it up: a self-service login
+            # that cannot hold a seat in this company cannot be in the group.
+            for member in self.env['res.users'].sudo().browse(
+                    pool_ids).exists():
+                if not member._can_hold_approval_seat(company):
+                    raise UserError(_(
+                        "%s cannot hold a responsibility here: they need an "
+                        "active staff login in this company.", member.name))
         if not R.is_platform_person(self.env):
             # UPDATES P6 — a client's admin names people of THIS company: a
             # backup or a group member from elsewhere could never decide.
@@ -1027,24 +1057,39 @@ class PbApprovalMatrix(models.AbstractModel):
         if date_from:
             values['date_from'] = fields.Date.to_date(date_from)
         if role.is_pool:
-            values['pool_user_ids'] = [(6, 0, [int(u) for u in
-                                               (pool_user_ids or []) if u])]
+            # A group has no backup (P8). The screen sends none for it, and a
+            # backup stored from before the group stays as it was — kept,
+            # never used — rather than being wiped by a save.
+            values.pop('backup_user_id')
+            if user and user.id not in pool_ids:
+                values['user_id'] = pool_ids[0]
+            values['pool_user_ids'] = [(6, 0, pool_ids)]
         before = {
             'user_id': existing.user_id.id if existing else 0,
             'backup_user_id': existing.backup_user_id.id if existing else 0,
             'pool_user_ids': existing.pool_user_ids.ids if existing else [],
         }
         before_backup = existing.backup_user_id if existing else None
+        Seat = self.env['biz.approval.request.seat'].sudo()
+        open_before = Seat.search_count([
+            ('company_id', '=', company.id), ('status', '=', 'open')]) \
+            if existing and role.is_pool else 0
         if existing:
+            # people ADDED to a group get the requests already waiting for it
+            # (`biz.approval.responsibility.write` → `_seat_added_members`)
             existing.write(values)
             seat = existing
         else:
             seat = Responsibility.create(dict(
                 values, company_id=company.id, role_id=role.id,
                 scope_key=scope_key))
+        if role.is_pool:
+            named = ', '.join(seat.sudo()._members().mapped('name')) \
+                or _('a group of people')
+        else:
+            named = user.name if user else _('a group of people')
         summary = _("%(who)s made %(name)s the %(role)s for %(where)s",
-                    who=self.env.user.name,
-                    name=(user.name if user else _('a group of people')),
+                    who=self.env.user.name, name=named,
                     role=role.name, where=label)
         # UPDATES P6 — the trail says what changed about the backup too: a
         # backup is who decides when the holder is away or proposed it.
@@ -1061,7 +1106,10 @@ class PbApprovalMatrix(models.AbstractModel):
                      'after': {'user_id': seat.user_id.id,
                                'backup_user_id': seat.backup_user_id.id,
                                'pool_user_ids': seat.pool_user_ids.ids}})
-        return {'id': seat.id}
+        added = (Seat.search_count([('company_id', '=', company.id),
+                                    ('status', '=', 'open')]) - open_before) \
+            if existing and role.is_pool else 0
+        return {'id': seat.id, 'added_to_waiting': max(added, 0)}
 
     @api.model
     def clear_responsibility(self, company_id, role_key, scope_key):

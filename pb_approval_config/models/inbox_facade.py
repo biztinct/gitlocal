@@ -627,6 +627,15 @@ class PbApprovalInbox(models.AbstractModel):
                                 else _(' or '))
             waiting = separator.join(names)
 
+        # APPROVALS P8 — everybody on the waiting step was part of the
+        # request (a group of one whose person sent it in): the card says so
+        # plainly instead of a quiet "Waiting for <them>"
+        nobody = ''
+        if step and request.state == 'pending':
+            nobody = next((n.get('msg') or '' for n in (request.seat_notes or [])
+                           if n.get('code') == 'conflict_no_backup'
+                           and n.get('step') == step.title), '')
+
         badges = []
         if step and step.kind == 'joint':
             done = len(step.seat_ids.filtered(
@@ -680,6 +689,7 @@ class PbApprovalInbox(models.AbstractModel):
             'block_reason': request.block_reason or '',
             'return_note': request.return_note or '',
             'waiting_for': waiting,
+            'nobody_note': nobody,
             'badges': badges,
             'route': [{
                 'title': s.title or '',
@@ -1257,7 +1267,8 @@ class PbApprovalInbox(models.AbstractModel):
         on_it = set(step.seat_ids.mapped('acting_user_id').ids)
         held = self.env['biz.approval.responsibility'].sudo().search(
             [('company_id', '=', request.company_id.id), ('active', '=', True)])
-        people = held.mapped('user_id') | held.mapped('backup_user_id')
+        # a group's people too (APPROVALS P8), not only its first-named
+        people = held._members() | held.mapped('backup_user_id')
         return [{'id': u.id, 'name': u.name or ''}
                 for u in people.sorted('name')
                 if u.active and u.id not in on_it]

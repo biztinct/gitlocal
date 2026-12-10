@@ -6119,3 +6119,27 @@ msgstr ""
 #: code:addons/pb_approval_config/static/src/xml/builder.xml:0
 msgid "This applies straight away to every request of this kind, in every company. It is not part of the route, so it needs no publish."
 msgstr ""
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Choose at least one person."
+msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "Saved. The people you added can also decide what is already waiting for this group."
+msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Only one person. If they send in their own request, nobody can approve it until a second person is added."
+msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
+msgid "Nobody can approve it yet"
+msgstr ""

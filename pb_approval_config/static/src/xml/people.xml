@@ -116,6 +116,9 @@
                               <div class="pbam-pvia">A group — any one of them may decide</div>
                             </div>
                           </div>
+                          <div t-if="cl.pool_single" class="pbam-bk pbam-bk-quiet" data-p8="pool-single">
+                            <t t-out="ic('info',11)"/> <span>Only one person. If they send in their own request, nobody can approve it until a second person is added.</span>
+                          </div>
                           <div class="pbam-cellacts">
                             <button class="pbim-btn ghost pbim-btn-sm"
                                     t-on-click="() => this.openAssign(rl.key, cl.scope_key)">Change</button>

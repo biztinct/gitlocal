@@ -24,6 +24,10 @@
         <field name="name">HR lead</field>
         <field name="description">Checks the people and the amounts for one part of the business.</field>
         <field name="fallback_to_company" eval="False"/>
+        <!-- APPROVALS P8 (owner ruling O1): several people, any one of them
+             decides. Existing databases get the flag from the 19.0.1.11.0
+             post-migration (this file is noupdate). -->
+        <field name="is_pool" eval="True"/>
         <field name="sequence">10</field>
     </record>
 
