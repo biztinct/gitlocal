@@ -80,6 +80,10 @@ export class WorkRules extends Component {
         group.bands.push({from: last?.to || 0, to: (last?.to || 0)+30, count: last?.to || 0});
         this.state.dirty = true;
     }
+    toggleRowTemplate(row, id, checked) {
+        const ids = row.templates || [];
+        this.change(row, 'templates', checked ? [...ids, id] : ids.filter(x => x !== id));
+    }
     removeBand(group, index) { group.bands.splice(index, 1); this.state.dirty = true; this.example(); }
     minute(text) { const [h, m] = text.split(':').map(Number); return h*60+m; }
     async example() {

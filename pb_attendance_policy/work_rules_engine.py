@@ -37,14 +37,19 @@ def validate_group(group):
     if g.get('method') == 'bands' and g.get('basis', 'shift') != 'shift':
         raise ValueError('Finish times need overtime after the shift. Use exact minutes or blocks for a daily or weekly total.')
     bands = sorted(g.get('bands') or [], key=lambda b: b.get('from', -1))
-    previous = 0
+    previous = []
     for b in bands:
         lo = number(b.get('from'), 'From minutes', high=2880)
         hi = number(b.get('to'), 'Before minutes', high=2880)
         counted = number(b.get('count'), 'Count until minutes', high=2880)
-        if hi <= lo or lo < previous or counted > lo + g['grace']:
+        templates = b.get('templates') or []
+        if not isinstance(templates, list) or any(type(i) is not int or i <= 0 for i in templates):
+            raise ValueError('Choose shifts from the list for each finish-time row.')
+        overlaps = any(lo < end and (not templates or not scope or set(templates) & set(scope))
+                       for end, scope in previous)
+        if hi <= lo or overlaps or counted > lo + g['grace']:
             raise ValueError('Finish rows must not overlap. Counted time cannot exceed arrival at the row plus the early-leaving allowance.')
-        previous = hi
+        previous.append((hi, templates))
     g['bands'] = bands
     return g
 
@@ -115,7 +120,8 @@ def apply_rules(result, group, start, normal_end, breaks, arrangement=None, week
         finish = max(0., (last-normal_end).total_seconds()/60)
         if finish:
             applies = not g.get('band_templates') or out.get('template_id') in g['band_templates']
-            rows = [b for b in g['bands'] if b['from'] <= finish < b['to']] if applies else []
+            rows = [b for b in g['bands'] if b['from'] <= finish < b['to']
+                    and (not b.get('templates') or out.get('template_id') in b['templates'])] if applies else []
             if len(rows) != 1:
                 review = 'No finish-time rule covers this clock-out. HR must review the overtime.'
                 candidate = 0.

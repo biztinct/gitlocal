@@ -27,6 +27,7 @@
     .pbwr-band { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) 38px; align-items: end; gap: 8px; }
     .pbwr-band button { margin-bottom: 16px; padding: 9px; }
     .pbwr-band .pbgs-fld-label { font-size: 12px; }
+    .pbwr-band-shifts { grid-column: 1 / -1; margin-bottom: 14px; }
     .pbwr-alert { padding: 14px 18px; background: #fdf1dd; border: 1px solid #e4bc84; color: #85400b; border-radius: 12px; margin-bottom: 16px; }
     .pbwr-empty { padding: 24px 12px; text-align: center; color: var(--pbwr-muted); }
     .pbwr-search { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin: 16px 0; }

@@ -61,6 +61,7 @@ class WorkRules(models.Model):
                     band_templates = g.get('band_templates') or []
                     if not isinstance(band_templates, list) or any(type(i) is not int for i in band_templates):
                         raise ValueError('Choose finish-time shifts from the list.')
+                    band_templates = list(set(band_templates + [i for b in g.get('bands', []) for i in (b.get('templates') or [])]))
                     available = self.env['hr.shift.template'].sudo().search([('id', 'in', band_templates), ('company_id', '=', r.company_id.id), ('active', '=', True)])
                     if set(available.ids) != set(band_templates):
                         raise ValueError('Choose active shifts in this company for finish-time rules.')

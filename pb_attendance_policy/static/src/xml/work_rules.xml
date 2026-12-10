@@ -58,6 +58,7 @@
                 <GsField label.translate="Before" type="'number'" value="b.to" min="0" max="2880" disabled="disabled" onCommit="v => this.change(b, 'to', v)"/>
                 <GsField label.translate="Count until" type="'number'" value="b.count" min="0" max="2880" disabled="disabled" onCommit="v => this.change(b, 'count', v)"/>
                 <button class="pbgs-btn" title="Remove this finish-time row" aria-label="Remove this finish-time row" t-att-disabled="disabled" t-on-click="() => this.removeBand(g,b_index)"><t t-out="icon('trash-2',16)"/></button>
+                <details class="pbwr-band-shifts"><summary><t t-if="(b.templates || []).length"><t t-esc="b.templates.length"/> shifts use this row</t><t t-else="">All selected shifts use this row</t></summary><p>Choose different rows for day and night shifts. Leave all unticked to use this row for every shift selected above.</p><label class="pbwr-check" t-foreach="state.data.templates" t-as="t" t-key="t.id"><input type="checkbox" t-att-checked="(b.templates || []).includes(t.id)" t-att-disabled="disabled" t-on-change="ev => this.toggleRowTemplate(b, t.id, ev.target.checked)"/><span t-esc="t.name"/></label></details>
             </div>
             <button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.addBand(g)">Add finish time</button>
             <p>Times not covered by a row go to HR for review.</p>

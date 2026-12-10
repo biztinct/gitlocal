@@ -8,13 +8,14 @@ from ..models.work_rules import defaults
 
 
 class TestWorkRulesMath(TestCase):
-    def sample(self, first=450, last=1134, group=None, arrangement=None, kind='weekday', week=0, penalty=0, grace=False):
+    def sample(self, first=450, last=1134, group=None, arrangement=None, kind='weekday', week=0, penalty=0, grace=False, template=None):
         base = datetime(2026, 1, 5, tzinfo=timezone.utc)
         at = lambda n: base+timedelta(minutes=n)
         breaks = [(at(690), at(750)), (at(1410), at(1470))]
         bands = [{'category': 'worker', 'minimum': 0, 'maximum': None, 'hours': penalty,
                   'confirmed': True, 'pay_late_minutes': grace}]
         raw = calculate([at(first), at(last)], at(450), at(990), at(1680), breaks, bands, 'worker', kind)
+        raw['template_id'] = template
         return apply_rules(raw, dict(defaults()['groups'][0], **(group or {})), at(450), at(990), breaks, arrangement, week)
 
     def test_exact_and_early_cap(self):
@@ -44,6 +45,23 @@ class TestWorkRulesMath(TestCase):
         result = self.sample(group=g)
         self.assertTrue(result['overtime_review'])
         self.assertEqual(result['overtime_hours'], 0)
+
+    def test_finish_rows_can_differ_by_shift_without_leaking(self):
+        g = {'method': 'bands', 'bands': [
+            {'from': 0, 'to': 180, 'count': 0, 'templates': [20]},
+            {'from': 120, 'to': 180, 'count': 120, 'templates': [10, 11]},
+            {'from': 180, 'to': 240, 'count': 180, 'templates': [10, 11, 20]},
+        ]}
+        self.assertEqual(self.sample(group=g, template=10)['overtime_hours'], 2)
+        self.assertEqual(self.sample(group=g, template=20)['overtime_hours'], 0)
+        self.assertTrue(self.sample(group=g, template=30)['overtime_review'])
+        self.assertEqual(self.sample(last=1170, group=g, template=20)['overtime_hours'], 3)
+        with self.assertRaises(ValueError):
+            validate_group(dict(defaults()['groups'][0], bands=g['bands'] + [
+                {'from': 150, 'to': 170, 'count': 120, 'templates': [11]}]))
+        with self.assertRaises(ValueError):
+            validate_group(dict(defaults()['groups'][0], bands=g['bands'] + [
+                {'from': 150, 'to': 170, 'count': 120}]))
 
     def test_exact_threshold_and_block_grace(self):
         self.assertEqual(self.sample(last=1019, group={'minimum': 30})['overtime_hours'], 0)
