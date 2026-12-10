@@ -28,7 +28,7 @@ STEP_KINDS = ('review', 'approve', 'joint', 'any', 'notify', 'fast')
 DECISION_KINDS = ('review', 'approve', 'joint', 'any', 'fast')
 
 # How a step finds its people.
-WHO_MODES = ('role', 'manager', 'skip', 'people', 'team', 'preparer')
+WHO_MODES = ('country', 'role', 'manager', 'skip', 'people', 'team', 'preparer')
 
 # Typed condition operators. There is deliberately no expression language here:
 # a configuration screen must never be able to hand the server something to
@@ -118,6 +118,8 @@ def who_label(who, role_names=None, user_names=None):
     role_names = role_names or {}
     user_names = user_names or {}
     mode = (who or {}).get('mode')
+    if mode == 'country':
+        return 'Approver by country of work'
     if mode == 'role':
         name = role_names.get(who.get('role'), who.get('role') or '')
         scope = who.get('scope') or 'company'
@@ -307,6 +309,22 @@ def validate(definition, capabilities=None, env=None, role_info=None):
                      'Step "%s" uses a responsibility that no longer '
                      'exists.' % title, key)
             deciders.add('role:%s:%s' % (role_key, who.get('scope') or 'company'))
+        elif mode == 'country':
+            rules = who.get('countries')
+            if not isinstance(rules, dict) or not rules:
+                _err(errors, 'no_countries', 'Add a country and choose its approver.', key)
+            else:
+                for code, uid in rules.items():
+                    if not (isinstance(code, str) and len(code) == 2 and code.isascii()
+                            and code.isalpha() and code.isupper() and type(uid) is int and uid > 0):
+                        _err(errors, 'bad_country_rule', 'Each country needs one named approver.', key)
+                        break
+                    if env is not None:
+                        user = env['res.users'].sudo().browse(uid).exists()
+                        if not user or not user.active or not user._can_hold_approval_seat(env.company):
+                            _err(errors, 'bad_country_person', 'Choose an active approver in this company.', key)
+                    deciders.add('user:%s' % uid)
+                deciders.add('manager:country')
         elif mode == 'people':
             user_ids = [u for u in (who.get('user_ids') or []) if u]
             if not user_ids:

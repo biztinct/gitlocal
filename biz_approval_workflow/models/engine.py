@@ -377,10 +377,52 @@ class BizApprovalEngine(models.AbstractModel):
             'active': u.active,
         } for u in users]
 
+    def _country_route_employee(self, record, ctx, company):
+        """An employee request follows its subject. Batches follow their preparer."""
+        employees = self.env['hr.employee'].sudo()
+        if record._name == 'hr.employee':
+            employee = record.sudo()
+        elif (getattr(record._fields.get('employee_id'), 'comodel_name', None) == 'hr.employee'
+              and record._fields['employee_id'].type == 'many2one'):
+            employee = record.sudo().employee_id
+        elif hasattr(record, '_chain_spec') and record._chain_spec():
+            employee = record.sudo()._chain_employee()
+        else:
+            subjects = ctx.get('subject_uids') or []
+            uid = ctx.get('submitter_uid') or self.env.uid
+            if record._name == 'hr.payslip.run':
+                uid = getattr(record.sudo(), 'pb_prepared_uid', False) or record.sudo().create_uid
+                uid = uid.id
+            elif len(subjects) == 1:
+                uid = subjects[0]
+            employee = employees.search([('user_id', '=', uid), ('active', '=', True),
+                                         ('company_id', '=', company.id)], limit=1)
+        return employee.filtered(lambda e: e.company_id == company)
+
     def _resolve_step_people(self, step, ctx, company, on_date, record=None):
         """Who decides this step right now, and why. (people, issue)."""
         who = step.get('who') or {}
         mode = who.get('mode')
+        if mode == 'country':
+            facts = ctx.get('facts') or {}
+            code = D.fact_value(facts, 'approval_work_country')
+            routes = who.get('countries') or {}
+            uid = routes.get(code)
+            if uid:
+                via = _('Named approver for %s', code)
+            else:
+                employee_id = D.fact_value(facts, 'approval_country_employee')
+                employee = self.env['hr.employee'].sudo().browse(employee_id or []).exists()
+                manager = employee.filtered(lambda e: e.company_id == company).parent_id.user_id
+                uid = manager.id
+                via = _('Otherwise: their manager')
+            user = self.env['res.users'].sudo().browse(uid or []).exists()
+            if not user or not user.active or not user._can_hold_approval_seat(company):
+                return [], {'level': 'block', 'code': 'country_approver_missing',
+                            'msg': _('The country rule needs an eligible named approver.') if routes.get(code)
+                            else _('The employee needs a manager with approval access.'),
+                            'fixes': []}
+            return self._people_payload(user.ids, via), None
         if mode == 'role':
             role = self.env['biz.approval.role'].sudo().search(
                 [('key', '=', who.get('role'))], limit=1)
@@ -650,7 +692,7 @@ class BizApprovalEngine(models.AbstractModel):
         workflow = version.workflow_id
         process = workflow.process_id
         capabilities = self._capabilities_of(process)
-        result = D.validate(version.definition, capabilities, env=self.env)
+        result = D.validate(version.definition, capabilities, env=self.with_company(workflow.company_id).env)
         errors = list(result['errors'])
         warnings = list(result['warnings'])
 
@@ -874,6 +916,11 @@ class BizApprovalEngine(models.AbstractModel):
         if error:
             raise UserError(error['message'])
         d = D.normalise(version.definition)
+        if any(step['who'].get('mode') == 'country' for step in d['steps']):
+            employee = self._country_route_employee(record, ctx, company)
+            ctx['facts'] = dict(ctx.get('facts') or {},
+                                approval_work_country={'value': getattr(employee, 'payroll_country', False) or ''},
+                                approval_country_employee={'value': employee.id or False})
         attempt = 1 + self.env['biz.approval.request'].sudo().search_count([
             ('res_model', '=', record._name), ('res_id', '=', record.id)])
         maker_uids = [u for u in (ctx.get('maker_uids') or []) if u]

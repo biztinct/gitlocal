@@ -178,7 +178,7 @@
                       <div>
                         <div class="pbam-st" contenteditable="true" spellcheck="false"
                              t-on-blur="(ev) => this.renameStep(st.key, ev)" t-esc="st.title"/>
-                        <div class="pbam-kind" t-esc="kindLabel(st.kind)"/>
+                        <div class="pbam-kind"><t t-if="st.kind !== 'notify'">Approval level <t t-esc="stepNumber(st)"/> · </t><t t-esc="kindLabel(st.kind)"/></div>
                       </div>
                       <div class="pbam-acts">
                         <button title="Move up" t-att-disabled="st_index === 0"
@@ -223,6 +223,11 @@
                       </span>
                     </div>
 
+                    <div t-if="st.who.mode === 'country'" class="pbim-note pbam-note">
+                      <div><div t-foreach="countryRuleLines(st)" t-as="line" t-key="line.code">
+                        <t t-esc="line.country"/> → <strong t-esc="line.person"/>
+                      </div><div>Otherwise → Their manager</div></div>
+                    </div>
                     <div t-if="st.who.mode === 'people' and st.who.user_ids.length > 1"
                          class="pbam-seats">
                       <span class="pbim-seg">
@@ -736,10 +741,11 @@
         <PickerDrawer who="state.picker.who"
                       stepTitle="state.picker.title"
                       roles="roles"
+                      countries="state.data.country_options" savedPeople="state.data.country_people"
                       companyId="workflow.company_id"
                       processKey="workflow.process_key"
                       resolve="(who) => this.resolveFor(who)"
-                      onSave="(who) => this.savePicker(who)"
+                      onSave="(who, people) => this.savePicker(who, people)"
                       onClose="() => this.closePicker()"
                       onAssign="(role, scope) => this.openPeopleFromPicker(role, scope)"/>
       </t>
@@ -761,6 +767,13 @@
       </div>
 
       <div class="pbam-form2">
+        <label t-if="usesCountryRules" class="pbam-field">Country of work
+          <select class="pbam-input" t-on-change="setExampleCountry">
+            <option value="">Blank country</option>
+            <option t-foreach="state.data.country_options" t-as="c" t-key="c.code" t-att-value="c.code"
+                    t-att-selected="state.example.work_country === c.code" t-esc="c.name"/>
+          </select><small>The preview uses a sample employee from this country.</small>
+        </label>
         <div t-if="scopeOptions.length" class="pbam-field">
           <label>Part of the business</label>
           <select class="pbam-input" t-on-change="setExampleScope">
@@ -983,6 +996,34 @@
           </div>
         </div>
 
+        <div t-elif="state.who.mode === 'country'" class="pbam-ex">
+          <p class="pbim-sub" t-if="props.processKey === 'payrun'">This step uses the pay run preparer’s country of work.</p>
+          <p class="pbim-sub" t-else="">Use the employee’s country of work. For a batch without one employee, use the preparer’s country.</p>
+          <label class="pbam-field">Find an approver
+            <input type="search" class="pbam-input" placeholder="Search by name" t-on-input="onSearch"/>
+          </label>
+          <div t-foreach="countryRules" t-as="rule" t-key="rule[0]" class="pbam-ex">
+            <div class="pbam-form2">
+              <label class="pbam-field">Country of work
+                <select class="pbam-input" t-on-change="ev => this.changeCountry(rule[0], ev.target.value)">
+                  <option t-att-value="rule[0]" selected="selected" t-esc="countryName(rule[0])"/>
+                  <option t-foreach="availableCountries" t-as="c" t-key="c.code" t-att-value="c.code" t-esc="c.name"/>
+                </select>
+              </label>
+              <label class="pbam-field">Approver
+                <select class="pbam-input" t-on-change="ev => this.setCountryPerson(rule[0], ev)">
+                  <option value="0">Choose a person</option>
+                  <option t-foreach="countryPeople(rule[1])" t-as="pn" t-key="pn.id" t-att-value="pn.id"
+                          t-att-selected="rule[1] === pn.id" t-esc="pn.name"/>
+                </select>
+              </label>
+            </div>
+            <button class="pbim-btn ghost pbim-btn-sm" t-on-click="() => this.removeCountry(rule[0])">Remove rule</button>
+          </div>
+          <p t-if="!props.countries.length" class="pbim-sub">Set a country of work on an active employee to add a country rule.</p>
+          <button class="pbim-btn ghost" t-att-disabled="!availableCountries.length" t-on-click="addCountry">Add country rule</button>
+          <p class="pbim-note pbam-note">Otherwise, their manager approves. This includes a blank country.</p>
+        </div>
         <!-- ========================================= named people -->
         <div t-elif="state.who.mode === 'people' or state.who.mode === 'team'" class="pbam-ex">
           <div t-if="state.who.mode === 'team'" class="pbam-field">

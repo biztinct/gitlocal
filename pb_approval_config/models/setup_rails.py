@@ -88,6 +88,8 @@ def definition_user_ids(definition):
     ids = set()
     for step in ((definition or {}).get('steps') or []):
         who = (step or {}).get('who') or {}
+        if who.get('mode') == 'country' and isinstance(who.get('countries'), dict):
+            ids.update(uid for uid in who['countries'].values() if type(uid) is int)
         if who.get('mode') in ('people', 'team'):
             for uid in who.get('user_ids') or []:
                 try:

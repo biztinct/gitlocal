@@ -595,6 +595,22 @@ export class ApprovalBuilder extends Component {
         }
     }
 
+    countryRuleLines(step) {
+        const {country_options, country_people} = this.state.data;
+        return Object.entries(step.who.countries || {}).map(([code, id]) => {
+            const country = country_options.find(row => row.code === code)?.name || code;
+            const person = country_people.find(row => row.id === id)?.name || _t("Choose a person");
+            return {code, country, person};
+        });
+    }
+
+    get usesCountryRules() { return this.steps.some(step => step.who.mode === "country"); }
+
+    async setExampleCountry(ev) {
+        this.state.example.work_country = ev.target.value;
+        await this.runExample();
+    }
+
     async setExampleAmount(ev) {
         const amount = Number(ev.target.value || 0);
         this.state.example.amount = amount;
@@ -820,7 +836,8 @@ export class ApprovalBuilder extends Component {
         return null;
     }
 
-    async savePicker(who) {
+    async savePicker(who, people = []) {
+        this.state.data.country_people = [...this.state.data.country_people, ...people];
         const key = this.state.picker.key;
         this.state.picker = null;
         await this.edit(() => {

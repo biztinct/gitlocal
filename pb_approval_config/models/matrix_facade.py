@@ -424,6 +424,8 @@ class PbApprovalMatrix(models.AbstractModel):
             'bindings': self._binding_rows(workflow),
             'roles': self._role_rows(),
             'can_publish': self._can_publish(),
+            'country_options': self._work_countries(workflow.company_id),
+            'country_people': self._country_people(draft.definition, workflow.company_id),
             'example_defaults': self._example_defaults(workflow),
             # INBOX-BULK-BANK (R13 screen twin) — "Can be approved several
             # at once" for this kind, as a switch on the Safeguards step
@@ -602,6 +604,22 @@ class PbApprovalMatrix(models.AbstractModel):
             })
         return rows
 
+    def _work_countries(self, company):
+        employees = self.env['hr.employee'].sudo()
+        if 'payroll_country' not in employees._fields:
+            return []
+        codes = [code for (code,) in employees._read_group(
+            [('active', '=', True), ('company_id', '=', company.id), ('payroll_country', '!=', False)],
+            ['payroll_country'], [])]
+        return self.env['res.country'].sudo().search_read([('code', 'in', codes)], ['code', 'name'], order='name')
+
+    def _country_people(self, definition, company):
+        ids = {uid for step in D.decision_steps(definition)
+               if step['who'].get('mode') == 'country' and isinstance(step['who'].get('countries'), dict)
+               for uid in step['who']['countries'].values() if type(uid) is int}
+        return self.env['res.users'].sudo().search_read(
+            [('id', 'in', list(ids)), ('company_ids', 'in', company.id)], ['name'])
+
     def _example_defaults(self, workflow):
         """Facts to start "Try an example" with, so it says something at once."""
         return {
@@ -641,7 +659,7 @@ class PbApprovalMatrix(models.AbstractModel):
 
         checks = D.validate(definition,
                             self._capabilities(version.workflow_id.process_id),
-                            env=self.env)
+                            env=self.with_company(version.company_id).env)
         version.write({'definition': D.normalise(definition)})
         name = (meta or {}).get('name')
         if name and _clip(name) != version.workflow_id.name:
@@ -674,6 +692,16 @@ class PbApprovalMatrix(models.AbstractModel):
         ctx.setdefault('fact_labels', {
             key: (spec or {}).get('label') or key
             for key, spec in (capabilities.get('facts') or {}).items()})
+        ctx['company_id'] = workflow.company_id.id
+        if any(step['who'].get('mode') == 'country' for step in D.decision_steps(version.definition)):
+            country = ctx.get('work_country') or False
+            employees = self.env['hr.employee'].sudo()
+            domain = [('company_id', '=', workflow.company_id.id), ('active', '=', True)]
+            sample = employees
+            if 'payroll_country' in employees._fields:
+                sample = employees.search(domain + [('payroll_country', '=', country)], order='id', limit=1)
+            ctx['facts'] = dict(ctx.get('facts') or {}, approval_work_country={'value': country},
+                                approval_country_employee={'value': sample.id or False})
         result = self._engine().preview(version.id, ctx)
         result['summary'] = version.summary or result.get('summary') or ''
         return result

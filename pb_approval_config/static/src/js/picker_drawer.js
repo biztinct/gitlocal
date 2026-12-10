@@ -38,6 +38,7 @@ export class PickerDrawer extends Component {
         who: { type: Object },
         stepTitle: { type: String, optional: true },
         roles: { type: Array },
+        countries: {type: Array}, savedPeople: {type: Array},
         companyId: { type: Number },
         processKey: { type: String, optional: true },
         /** The resolved people for the example, for the preview panel. */
@@ -54,7 +55,7 @@ export class PickerDrawer extends Component {
 
         this.state = useState({
             who: copy(this.props.who),
-            people: [],
+            people: [], knownPeople: {},
             search: "",
             loading: false,
             held: [],
@@ -71,6 +72,8 @@ export class PickerDrawer extends Component {
     // ------------------------------------------------------------ the modes
     get modes() {
         return [
+            { key: "country", icon: "globe", title: _t("Choose by country of work"),
+              sub: _t("Name an approver for each country. Otherwise, use the manager.") },
             { key: "manager", icon: "user", title: _t("Their manager"),
               sub: _t("Best when the request is about one person.") },
             { key: "skip", icon: "users", title: _t("Their manager's manager"),
@@ -104,6 +107,10 @@ export class PickerDrawer extends Component {
 
     get canSave() {
         const who = this.state.who;
+        if (who.mode === "country") {
+            const ids = Object.values(who.countries || {});
+            return ids.length > 0 && ids.every(Boolean);
+        }
         if (who.mode === "people") { return this.chosenIds.length > 0; }
         if (who.mode === "team") { return this.chosenIds.length > 0; }
         if (who.mode === "role") { return Boolean(who.role); }
@@ -126,6 +133,7 @@ export class PickerDrawer extends Component {
                 "pb.approval.matrix", "user_options",
                 [this.state.search, this.state.who.role, this.props.companyId,
                  this.props.processKey || false]);
+            for (const person of this.state.people) this.state.knownPeople[person.id] = person;
         } finally {
             this.state.loading = false;
         }
@@ -148,6 +156,10 @@ export class PickerDrawer extends Component {
     async setMode(mode) {
         const who = this.state.who;
         who.mode = mode;
+        if (mode === "country" && !who.countries) {
+            who.countries = {};
+            this.addCountry();
+        }
         if (mode !== "manager") { delete who.missing_manager; }
         if (mode === "role" && !who.role) {
             who.role = (this.props.roles[0] || {}).key || "";
@@ -162,6 +174,48 @@ export class PickerDrawer extends Component {
         }
         if (mode === "role") { await this.loadHeld(); }
         this.refreshPreview();
+    }
+
+    get countryRules() { return Object.entries(this.state.who.countries || {}); }
+
+    get availableCountries() {
+        return this.props.countries.filter(c => !(c.code in (this.state.who.countries || {})));
+    }
+
+    countryName(code) {
+        return this.props.countries.find(c => c.code === code)?.name || code;
+    }
+
+    addCountry() {
+        const first = this.availableCountries[0];
+        if (first) this.state.who.countries[first.code] = 0;
+        this.refreshPreview();
+    }
+
+    changeCountry(old, code) {
+        const rules = this.state.who.countries;
+        const uid = rules[old];
+        delete rules[old];
+        rules[code] = uid;
+        this.refreshPreview();
+    }
+
+    removeCountry(code) {
+        delete this.state.who.countries[code];
+        this.refreshPreview();
+    }
+
+    setCountryPerson(code, event) {
+        this.state.who.countries[code] = Number(event.target.value);
+        this.refreshPreview();
+    }
+
+    countryPeople(uid) {
+        const people = this.state.people.filter(p => p.eligible);
+        if (!uid || people.some(p => p.id === uid)) return people;
+        const selected = this.props.savedPeople.find(p => p.id === uid)
+            || this.state.knownPeople[uid];
+        return selected ? [selected, ...people] : people;
     }
 
     async setRole(ev) {
@@ -204,6 +258,12 @@ export class PickerDrawer extends Component {
     }
 
     save() {
-        this.props.onSave(copy(this.state.who));
+        const who = copy(this.state.who);
+        if (who.mode === "country") {
+            this.props.onSave({mode: "country", countries: who.countries}, Object.values(this.state.knownPeople));
+        } else {
+            delete who.countries;
+            this.props.onSave(who);
+        }
     }
 }

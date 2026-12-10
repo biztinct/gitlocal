@@ -78,6 +78,7 @@ export function whoLabel(who, roles, people) {
             ? _t("%s · whole company", name)
             : _t("%s for this part of the business", name);
     }
+    if (w.mode === "country") return _t("Approver by country of work");
     if (w.mode === "manager") { return w.missing_manager === "next" ? _t("Their manager, if assigned") : _t("Their manager"); }
     if (w.mode === "skip") { return _t("Their manager's manager"); }
     if (w.mode === "people") {
@@ -98,6 +99,7 @@ export function whoLabel(who, roles, people) {
 
 /** The same, but as a phrase that fits inside the sentence. */
 function whoPhrase(who, roles, people) {
+    if (who?.mode === "country") return _t("the approver for the country of work, or the manager for other countries");
     const w = who || {};
     if (w.mode === "role") {
         const name = (roles || {})[w.role] || w.role || "";
