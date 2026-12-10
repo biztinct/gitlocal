@@ -41,6 +41,82 @@ class BizApprovalResponsibility(models.Model):
     active = fields.Boolean(default=True)
     note = fields.Char()
 
+    # ------------------------------------------------------ several people
+    # APPROVALS P8 (owner ruling O1, 2026-12-10): a responsibility that is a
+    # GROUP (`role.is_pool`) is held by `pool_user_ids` — "any one of them".
+    # `user_id` stays on a group's row as its FIRST-NAMED person, so every
+    # reader written for one holder still finds somebody real; readers that
+    # mean "who may decide" read `_members()`. A group has no backup: the
+    # stored `backup_user_id` is kept (recoverable) and never used for it.
+    def _members(self):
+        """Everybody these rows name as deciders: a group's people (its
+        first-named person when the group list is empty), else the holder."""
+        users = self.env['res.users']
+        for row in self:
+            if row.role_id.is_pool:
+                users |= row.pool_user_ids or row.user_id
+            else:
+                users |= row.user_id
+        return users
+
+    def _first_member(self):
+        """The ONE person a single-holder reader should name: the holder, or
+        a group's first-named person (`user_id` while it is still in the
+        group, else the group's first)."""
+        self.ensure_one()
+        if not self.role_id.is_pool or not self.pool_user_ids:
+            return self.user_id
+        if self.user_id and self.user_id in self.pool_user_ids:
+            return self.user_id
+        return self.pool_user_ids[:1]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """A group created with only a holder starts as a group of one."""
+        Role = self.env['biz.approval.role'].sudo()
+        for vals in vals_list:
+            if vals.get('user_id') and not vals.get('pool_user_ids') \
+                    and vals.get('role_id') \
+                    and Role.browse(int(vals['role_id'])).is_pool:
+                vals['pool_user_ids'] = [(6, 0, [int(vals['user_id'])])]
+        return super().create(vals_list)
+
+    def write(self, vals):
+        """Keep a group's people in step with writers that only know about
+        ONE holder, and give people added to a group the requests already
+        waiting for it.
+
+        A writer that sets `user_id` alone (an import, a seed, a demo set-up,
+        an older test) means "this person holds it now". While the group is
+        just that one holder (or empty) the person is REPLACED, exactly as a
+        single holder was; once an administrator has made it a real group of
+        several, the person is ADDED to it rather than throwing the others
+        out. A writer that names `pool_user_ids` itself is taken as it is.
+        """
+        groups = self.sudo().filtered(lambda r: r.role_id.is_pool)
+        before = {row.id: row.pool_user_ids for row in groups}
+        mirror = {}
+        if 'user_id' in vals and 'pool_user_ids' not in vals:
+            new_user = self.env['res.users'].sudo().browse(
+                int(vals['user_id'] or 0)).exists()
+            for row in groups:
+                pool = row.pool_user_ids
+                if not pool or pool == row.user_id:
+                    mirror[row.id] = [(6, 0, new_user.ids)]
+                elif new_user and new_user not in pool:
+                    mirror[row.id] = [(4, new_user.id)]
+        result = super().write(vals)
+        for row in groups:
+            if row.id in mirror:
+                super(BizApprovalResponsibility, row).write(
+                    {'pool_user_ids': mirror[row.id]})
+        engine = self.env['biz.approval.engine'].sudo()
+        for row in groups:
+            added = row.pool_user_ids - before.get(row.id, row.pool_user_ids)
+            if added and row.active:
+                engine._seat_added_members(row, added)
+        return result
+
     # ------------------------------------------------------------ integrity
     @api.constrains('company_id', 'role_id', 'scope_key', 'date_from',
                     'date_to', 'active', 'user_id')

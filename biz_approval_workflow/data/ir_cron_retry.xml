@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- APPROVALS P8 (owner ruling O2): a request stuck because nobody could
+         be found tries again by itself, every hour.
+
+         noupdate, unlike the two jobs in ir_cron.xml: an administrator who
+         pauses this one keeps it paused through later upgrades. Same shape as
+         those two otherwise — `model_id` is res.company and the code checks
+         the registry, for the reason ir_cron.xml gives. The job writes
+         nothing while nothing can move (`_cron_retry_stuck`). -->
+
+    <record id="cron_retry_stuck" model="ir.cron">
+        <field name="name">Approvals: re-try stuck requests</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">env['biz.approval.engine']._cron_retry_stuck() if 'biz.approval.engine' in env else None</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

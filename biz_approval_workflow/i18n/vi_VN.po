@@ -1514,3 +1514,32 @@ msgstr "“%s” làm tiền ra khỏi công ty, nên mỗi yêu cầu được 
 #: code:addons/biz_approval_workflow/models/process.py:0
 msgid "Choose one of the three answers."
 msgstr "Hãy chọn một trong ba câu trả lời."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(holder)s %(why)s, so the others in the group decide this step."
+msgstr "%(holder)s %(why)s, nên những người khác trong nhóm quyết định bước này."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Everyone named for this step was part of this request (%(names)s), so nobody can approve it yet. Add somebody else to the group in People & backups, or move this one to somebody else."
+msgstr "Tất cả những người được chỉ định cho bước này đều có tham gia vào yêu cầu này (%(names)s), nên chưa ai có thể duyệt. Hãy thêm người khác vào nhóm trong Người & người dự phòng, hoặc chuyển việc này cho người khác."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(who)s was added to %(role)s, so they can decide \"%(step)s\" on \"%(what)s\" too"
+msgstr "%(who)s đã được thêm vào %(role)s, nên cũng có thể quyết định “%(step)s” của “%(what)s”"
+
+#. module: biz_approval_workflow
+#: model:ir.actions.server,name:biz_approval_workflow.cron_retry_stuck_ir_actions_server
+msgid "Approvals: re-try stuck requests"
+msgstr "Phê duyệt: thử lại các yêu cầu bị kẹt"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(name)s is the only person in the group for this step and %(why)s, so nobody can approve it yet. Add a second person to the group in People & backups."
+msgstr "%(name)s là người duy nhất trong nhóm của bước này và %(why)s, nên chưa ai có thể duyệt. Hãy thêm người thứ hai vào nhóm trong Người & người dự phòng."

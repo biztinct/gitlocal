@@ -367,15 +367,22 @@ class BizApprovalEngine(models.AbstractModel):
         return '{:,.0f}'.format(float(amount or 0))
 
     # --------------------------------------------------------- people lookup
-    def _people_payload(self, user_ids, via, backup=None, cover=None):
+    def _people_payload(self, user_ids, via, backup=None, cover=None,
+                        pool=False):
         users = self.env['res.users'].sudo().browse(
             [u for u in user_ids if u]).exists()
-        return [{
+        rows = [{
             'user_id': u.id, 'name': u.name, 'via': via,
             'backup_user_id': backup.id if backup else False,
             'cover_user_id': cover.id if cover else False,
             'active': u.active,
         } for u in users]
+        if pool:
+            # APPROVALS P8 — these people hold the step TOGETHER ("any one
+            # of them"); the independence rule reads the group as a whole.
+            for row in rows:
+                row['pool'] = True
+        return rows
 
     def _country_route_employee(self, record, ctx, company):
         """An employee request follows its subject. Batches follow their preparer."""
@@ -447,8 +454,10 @@ class BizApprovalEngine(models.AbstractModel):
                                                  (keys or [''])[0])}]}
             via = _("%(role)s for %(where)s", role=role.name, where=via_label)
             if role.is_pool:
-                members = row.pool_user_ids or row.user_id
-                return self._people_payload(members.ids, via), None
+                # A group has no backup (APPROVALS P8): any one of its people
+                # decides, and the stored backup is never read for it.
+                return self._people_payload(row._members().ids, via,
+                                            pool=True), None
             return self._people_payload(
                 row.user_id.ids, via, backup=row.backup_user_id), None
         if mode in ('manager', 'skip'):
@@ -551,6 +560,8 @@ class BizApprovalEngine(models.AbstractModel):
         """
         if not safeguards.get('independent'):
             return people, []
+        if people and all(p.get('pool') for p in people):
+            return self._conflict_pool(people, ctx)
         out, notes = [], []
         for person in people:
             kind = self._conflict_kind(person['user_id'], ctx)
@@ -587,8 +598,64 @@ class BizApprovalEngine(models.AbstractModel):
             })
         return out, notes
 
+    def _conflict_pool(self, people, ctx):
+        """The independence rule for a GROUP ("any one of them", P8).
+
+        A member who sent this in, prepared it or is what it is about steps
+        aside and the others decide — their seat is simply not made, so they
+        are never told "your turn" for something they may not approve. Only
+        when EVERY member was part of it do they all keep their seats, with
+        one plain note on the request saying nobody can approve it yet: a
+        warning, never a block (the flexibility ruling), and never a silent
+        deadlock.
+        """
+        clear, conflicted = [], []
+        for person in people:
+            kind = self._conflict_kind(person['user_id'], ctx)
+            if kind:
+                conflicted.append((person, kind))
+            else:
+                clear.append(person)
+        if not conflicted:
+            return people, []
+        if clear:
+            notes = []
+            for person, kind in conflicted:
+                notes.append({
+                    'code': 'conflict_pool',
+                    'msg': _("%(holder)s %(why)s, so the others in the group "
+                             "decide this step.", holder=person['name'],
+                             why=self._conflict_phrase(kind)),
+                })
+            return clear, notes
+        if len(people) == 1:
+            # the owner's case (2026-12-10): a group of ONE whose only person
+            # sent in their own request — said plainly on the request, never
+            # a silent wait
+            person, kind = conflicted[0]
+            return people, [{
+                'code': 'conflict_no_backup',
+                'msg': _("%(name)s is the only person in the group for this "
+                         "step and %(why)s, so nobody can approve it yet. Add "
+                         "a second person to the group in People & backups.",
+                         name=person['name'],
+                         why=self._conflict_phrase(kind)),
+            }]
+        return people, [{
+            'code': 'conflict_no_backup',
+            'msg': _("Everyone named for this step was part of this request "
+                     "(%(names)s), so nobody can approve it yet. Add somebody "
+                     "else to the group in People & backups, or move this one "
+                     "to somebody else.",
+                     names=', '.join(p['name'] for p in people)),
+        }]
+
     def _independence_issue(self, safeguards, step, people, ctx):
         if not safeguards.get('independent'):
+            return None
+        if people and all(p.get('pool') for p in people) and any(
+                not self._conflict_kind(p['user_id'], ctx) for p in people):
+            # a group: somebody in it was not part of this, so they decide
             return None
         for person in people:
             kind = self._conflict_kind(person['user_id'], ctx)
@@ -1578,27 +1645,77 @@ class BizApprovalEngine(models.AbstractModel):
         self._require_config()
         if request.state != 'blocked':
             raise UserError(_("This request is not stuck."))
+        self._repair_blocked(request)
+        return self._request_payload(request)
+
+    def _repair_blocked(self, request, quiet=False):
+        """The re-try behind `repair` and the hourly job — WITHOUT the set-up
+        gate, so never reachable over RPC (leading underscore).
+
+        ALL OR NOTHING (APPROVALS P8). Every step that could not find its
+        people is resolved again first; only when every one of them now
+        resolves are seats made and the request moved on, exactly as at
+        submission (the independence rule included). A request that is still
+        stuck is left as it was — no seat, no event, no message; the manual
+        button (`quiet=False`) only refreshes the sentence when it changed.
+        Moving on goes through `_activate_next`, so the people now asked hear
+        "your turn" through the one notification path a fresh step uses, and
+        its dedupe keys make a second run send nothing.
+
+        Returns True when the request moved on.
+        """
+        if request.state != 'blocked':
+            return False
+        self._lock(request)
+        request.invalidate_recordset()
+        if request.state != 'blocked':
+            return False
         record = request._record()
         ctx = self._ctx_from_request(request)
+        company = request.company_id
         on_date = fields.Date.context_today(self)
         d = D.normalise(request.version_id.definition)
         by_key = {s['key']: s for s in d['steps']}
-        still = ''
-        for step in request.step_ids.filtered(
-                lambda s: s.status == 'blocked'):
+        stuck = request.step_ids.filtered(
+            lambda s: s.status == 'blocked' or (
+                s.status == 'pending' and s.included
+                and s.kind not in ('notify', 'fast') and not s.seat_ids)
+        ).sorted('sequence')
+        plan, still = [], ''
+        for step in stuck:
+            nobody = step.block_reason or _(
+                "Nobody could be found to decide \"%s\".", step.title)
             spec = by_key.get(step.key)
             if not spec:
+                still = still or nobody
                 continue
             people, issue = self._resolve_step_people(
-                spec, ctx, request.company_id, on_date, record=record)
+                spec, ctx, company, on_date, record=record)
             if issue and issue['level'] == 'block':
                 still = still or issue['msg']
                 continue
+            if not people:
+                still = still or nobody
+                continue
+            people, notes = self._conflict_swap(people, ctx, d['safeguards'])
+            plan.append((step, people, notes))
+        if still:
+            if not quiet and still != (request.block_reason or ''):
+                request.write({'block_reason': still})
+            return False
+        Seat = self.env['biz.approval.request.seat']
+        seat_notes = list(request.seat_notes or [])
+        for step, people, notes in plan:
+            taken = set(step.seat_ids.mapped('key'))
             for person in people:
-                self.env['biz.approval.request.seat'].create({
+                key = 'u%s' % person['user_id']
+                if key in taken:
+                    continue
+                taken.add(key)
+                Seat.create({
                     'step_id': step.id,
-                    'company_id': request.company_id.id,
-                    'key': 'u%s' % person['user_id'],
+                    'company_id': company.id,
+                    'key': key,
                     'user_id': person['user_id'],
                     'acting_user_id': person['user_id'],
                     'resolved_via': person.get('via') or '',
@@ -1606,16 +1723,171 @@ class BizApprovalEngine(models.AbstractModel):
                     'status': 'open',
                 })
             step.write({'status': 'pending', 'block_reason': False})
-        if still:
-            request.write({'block_reason': still})
-            return self._request_payload(request)
-        request.write({'state': 'pending', 'block_reason': False})
+            for note in notes:
+                seat_notes.append(dict(note, step=step.title))
+                self.env['biz.approval.event']._log(
+                    'reassigned' if note['code'] == 'conflict_backup'
+                    else 'blocked', note['msg'], company=company,
+                    request=request,
+                    payload={'code': note['code'], 'step': step.title or ''})
+        values = {'state': 'pending', 'block_reason': False}
+        if seat_notes != list(request.seat_notes or []):
+            values['seat_notes'] = seat_notes
+        request.write(values)
         request._bump_lock()
         self._activate_next(request)
-        self.env['biz.approval.event']._log(
-            'step_activated', _("\"%s\" can go ahead again", request.title),
-            company=request.company_id, request=request)
-        return self._request_payload(request)
+        if request.state != 'blocked':
+            self.env['biz.approval.event']._log(
+                'step_activated', _("\"%s\" can go ahead again",
+                                    request.title),
+                company=company, request=request)
+        return request.state != 'blocked'
+
+    #: How many stuck requests one run of the re-try job looks at, oldest
+    #: first. Live databases hold a handful; the bound keeps a broken
+    #: configuration with thousands from turning an hourly job into a long one.
+    _RETRY_BATCH = 200
+
+    @api.model
+    def _cron_retry_stuck(self, limit=None):
+        """APPROVALS P8 (owner ruling O2): a request that is stuck because
+        nobody could be found tries again by itself — hourly, and once at the
+        end of the upgrade (`end-retry_stuck`).
+
+        One cheap count when nothing is stuck. Each request in its own
+        savepoint: one that fails is logged and skipped, the rest still go,
+        and the job never raises. A request that is still stuck is not
+        touched at all (`_repair_blocked(quiet=True)`). Returns how many moved
+        on.
+        """
+        Request = self.env['biz.approval.request'].sudo()
+        if not Request.search_count([('state', '=', 'blocked')], limit=1):
+            return 0
+        ids = Request.search([('state', '=', 'blocked')],
+                             order='submitted_at asc, id asc',
+                             limit=limit or self._RETRY_BATCH).ids
+        engine = self.sudo()
+        moved = 0
+        for request_id in ids:
+            try:
+                with self.env.cr.savepoint():
+                    if engine._repair_blocked(Request.browse(request_id),
+                                              quiet=True):
+                        moved += 1
+            except Exception as exc:  # noqa: BLE001 — one must not stop all
+                self.env.invalidate_all()
+                _logger.warning('approval re-try: request %s could not be '
+                                'tried again: %s', request_id, exc)
+        if moved:
+            _logger.info('approval re-try: %s stuck request(s) moved on',
+                         moved)
+        return moved
+
+    def _seat_added_members(self, row, added):
+        """APPROVALS P8: people ADDED to a group can decide what is already
+        waiting for that group, as well as what comes in later.
+
+        Bank signatory (the first group) did nothing here before: a request
+        kept the people it was given. Now every open request whose step names
+        this responsibility AND resolves to this very row (same company, same
+        area) gets a seat for each person added — not on a joint step (that
+        would change how many approvals it needs), not for a person who was
+        part of the request while the independence rule is on, never twice.
+        A step that is waiting now tells them through the usual "your turn";
+        a later step tells them when it opens. Removing somebody changes
+        nothing already under way: the others in the group still decide it.
+
+        Returns the number of seats made.
+        """
+        role = row.role_id
+        if not role.is_pool or not added:
+            return 0
+        Step = self.env['biz.approval.request.step'].sudo()
+        steps = Step.search([
+            ('request_id.state', '=', 'pending'),
+            ('request_id.company_id', '=', row.company_id.id),
+            ('status', 'in', ('pending', 'active')),
+            ('included', '=', True),
+            ('kind', 'not in', ('notify', 'fast', 'joint')),
+        ])
+        if not steps:
+            return 0
+        Resp = self.env['biz.approval.responsibility'].sudo()
+        Seat = self.env['biz.approval.request.seat'].sudo()
+        on_date = fields.Date.context_today(self)
+        docs, rows_for = {}, {}
+        made = 0
+        for step in steps:
+            request = step.request_id
+            version = request.version_id
+            if version.id not in docs:
+                docs[version.id] = D.normalise(version.definition)
+            d = docs[version.id]
+            spec = next((s for s in d['steps'] if s['key'] == step.key), None)
+            who = (spec or {}).get('who') or {}
+            if who.get('mode') != 'role' or who.get('role') != role.key:
+                continue
+            keys = [''] if who.get('scope') == 'company' \
+                else list(request.scope_keys or [])
+            if tuple(keys) not in rows_for:
+                rows_for[tuple(keys)] = Resp.resolve(
+                    row.company_id, role, keys, on_date)
+            found, label = rows_for[tuple(keys)]
+            if found != row:
+                continue
+            ctx = self._ctx_from_request(request)
+            taken = set(step.seat_ids.mapped('key'))
+            via = _("%(role)s for %(where)s", role=role.name, where=label)
+            for user in added:
+                key = 'u%s' % user.id
+                if key in taken or not user.active \
+                        or not user._can_hold_approval_seat(request.company_id):
+                    continue
+                if d['safeguards'].get('independent') \
+                        and self._conflict_kind(user.id, ctx):
+                    continue
+                taken.add(key)
+                acting = user
+                if step.status == 'active':
+                    cover = self.env['biz.approval.delegation'].covering(
+                        user, request.company_id)
+                    if cover and cover != user:
+                        acting = cover
+                Seat.create({
+                    'step_id': step.id,
+                    'company_id': request.company_id.id,
+                    'key': key,
+                    'user_id': user.id,
+                    'acting_user_id': acting.id,
+                    'resolved_via': via if acting == user else _(
+                        "%(via)s · covered by %(who)s", via=via,
+                        who=acting.name),
+                    'status': 'open',
+                })
+                made += 1
+                # somebody free can decide it now: a "nobody can approve it
+                # yet" note about this step is no longer true
+                notes = [n for n in (request.seat_notes or [])
+                         if not (n.get('code') == 'conflict_no_backup'
+                                 and n.get('step') == step.title)]
+                if notes != list(request.seat_notes or []):
+                    request.write({'seat_notes': notes})
+                request._bump_lock()
+                self.env['biz.approval.event']._log(
+                    'reassigned',
+                    _("%(who)s was added to %(role)s, so they can decide "
+                      "\"%(step)s\" on \"%(what)s\" too", who=user.name,
+                      role=role.name, step=step.title, what=request.title),
+                    company=request.company_id, request=request,
+                    payload={'step_key': step.key, 'user_id': user.id,
+                             'code': 'pool_added'})
+                if step.status == 'active':
+                    self.env['biz.approval.outbox']._queue(
+                        'your_turn', acting, request,
+                        payload={'step_title': step.title},
+                        dedupe='your_turn-%s-%s-%s' % (request.id, step.id,
+                                                       acting.id))
+        return made
 
     def _ctx_from_request(self, request):
         """Rebuild the resolver's view of a request from its frozen facts —
@@ -1720,8 +1992,11 @@ class BizApprovalEngine(models.AbstractModel):
             return owner
         row, _via = self.env['biz.approval.responsibility'].resolve(
             request.company_id, role, [''], fields.Date.context_today(self))
-        people = (row.user_id | row.backup_user_id) if row \
-            else self.env['res.users']
+        # a group's people (P8: a group has no backup), else holder + backup
+        people = self.env['res.users']
+        if row:
+            people = row._members() if role.is_pool \
+                else (row.user_id | row.backup_user_id)
         # The person the step is waiting ON is not told twice; they were
         # reminded on their own account a day earlier.
         waiting = request.step_ids.mapped('seat_ids').filtered(

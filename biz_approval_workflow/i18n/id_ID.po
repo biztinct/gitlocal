@@ -147,3 +147,32 @@ msgstr "\"%s\" mengeluarkan uang dari perusahaan, jadi setiap permintaan disetuj
 #: code:addons/biz_approval_workflow/models/process.py:0
 msgid "Choose one of the three answers."
 msgstr "Pilih salah satu dari tiga jawaban."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(holder)s %(why)s, so the others in the group decide this step."
+msgstr "%(holder)s %(why)s, jadi anggota lain dalam kelompok yang memutuskan langkah ini."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Everyone named for this step was part of this request (%(names)s), so nobody can approve it yet. Add somebody else to the group in People & backups, or move this one to somebody else."
+msgstr "Semua orang yang ditunjuk untuk langkah ini ikut terlibat dalam permintaan ini (%(names)s), jadi belum ada yang bisa menyetujuinya. Tambahkan orang lain ke kelompok di Orang & cadangan, atau alihkan permintaan ini ke orang lain."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(who)s was added to %(role)s, so they can decide \"%(step)s\" on \"%(what)s\" too"
+msgstr "%(who)s ditambahkan ke %(role)s, jadi juga dapat memutuskan “%(step)s” pada “%(what)s”"
+
+#. module: biz_approval_workflow
+#: model:ir.actions.server,name:biz_approval_workflow.cron_retry_stuck_ir_actions_server
+msgid "Approvals: re-try stuck requests"
+msgstr "Persetujuan: coba lagi permintaan yang macet"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(name)s is the only person in the group for this step and %(why)s, so nobody can approve it yet. Add a second person to the group in People & backups."
+msgstr "%(name)s adalah satu-satunya orang dalam kelompok untuk langkah ini dan %(why)s, jadi belum ada yang bisa menyetujuinya. Tambahkan orang kedua ke kelompok di Orang & cadangan."
