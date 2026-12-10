@@ -25,7 +25,7 @@ export class CaptureView extends MemoryView {
         }
         const parts = [card.text];
         if (card.kind === "goal" && card.target) parts.push([card.target, card.measure].filter(Boolean).join(" "));
-        if (card.kind === "task") parts.push(this.who(card.owner_id));
+        if (card.kind === "task") parts.push(this.teamNames(card));
         if (card.day_unclear) parts.push(_t("which day?"));
         else if (card.day || card.time) parts.push(this.taskWhen(card));
         return parts.join(" · ");
@@ -67,7 +67,7 @@ export class CaptureView extends MemoryView {
         const kind = card.kind === "date" ? "event" : card.kind;
         this.open(kind === "conflict" ? "voteEdit" : "cardEdit");
         this.s.selected = card;
-        this.s.form = {text:card.text, owner_id:card.owner_id, day:card.day || "", time:card.time || "",
+        this.s.form = {text:card.text, owner_id:card.owner_id, helper_ids:[...(card.helper_ids || [])], day:card.day || "", time:card.time || "",
             no_date:false, goal_id:"", note:"", attendee_ids:this.people.map(p=>p.id),
             question:card.question || "", new_text:card.new_text || "", title:card.text};
     }

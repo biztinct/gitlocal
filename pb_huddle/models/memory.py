@@ -15,6 +15,7 @@ class Task(models.Model):
     _name = 'pb.huddle.task'
     _inherit = 'pb.huddle.item'
     _description = 'Huddle task'
+    helper_ids = fields.Many2many('pb.huddle.member')
 
     name = fields.Char(required=True)
     time = fields.Char(size=5)
@@ -90,6 +91,7 @@ class Goal(models.Model):
     _name = 'pb.huddle.goal'
     _inherit = 'pb.huddle.item'
     _description = 'Huddle goal'
+    helper_ids = fields.Many2many('pb.huddle.member')
     _order = 'sequence, id'
 
     name = fields.Char(required=True)
@@ -125,6 +127,8 @@ class Brief(models.Model):
     _name = 'pb.huddle.brief'
     _inherit = 'pb.huddle.item'
     _description = 'Huddle vision and strategy'
+    helper_ids = fields.Many2many('pb.huddle.member')
+    owner_id = fields.Many2one('pb.huddle.member')
     _order = 'sequence, id'
     _rec_name = 'text'
 

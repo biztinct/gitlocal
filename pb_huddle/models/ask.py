@@ -76,7 +76,7 @@ class AskAPI(models.AbstractModel):
     def _record_answer(self, actor, kind):
         room = actor.room_id
         if kind == 'mine':
-            rows = self._rows('task').search([('room_id','=',room.id),('owner_id','=',actor.id),('state','=','open')],
+            rows = self._rows('task').search([('room_id','=',room.id),*self._mine_domain(actor),('state','=','open')],
                                              order='day asc, id')
             empty = _('Nothing open. Enjoy it.')
         else:

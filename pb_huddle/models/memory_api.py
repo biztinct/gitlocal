@@ -9,13 +9,13 @@ from .api import HuddleAPI
 from .similar import similar
 
 ITEM_FIELDS = {
-    'task': ('name', 'owner_id', 'day', 'time', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
+    'task': ('name', 'owner_id', 'helper_ids', 'day', 'time', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
     'event': ('name', 'day', 'time', 'attendee_ids', 'note', 'changed_at', 'active'),
     'decision': ('text', 'state', 'kept_at', 'agree_ids', 'replaced_by_id', 'replaces_id', 'replaced_at', 'change_author_name'),
-    'goal': ('name', 'target_day', 'sequence', 'active', 'owner_id', 'measure', 'target', 'current',
+    'goal': ('name', 'target_day', 'sequence', 'active', 'owner_id', 'helper_ids', 'measure', 'target', 'current',
              'money', 'number_at', 'number_by', 'strategy_key', 'touched_at'),
     'idea': ('text', 'said_by', 'state', 'task_id'),
-    'brief': ('key', 'kind', 'title', 'text', 'sequence', 'version', 'current', 'author_id', 'written_at'),
+    'brief': ('owner_id', 'helper_ids', 'key', 'kind', 'title', 'text', 'sequence', 'version', 'current', 'author_id', 'written_at'),
 }
 
 
@@ -71,6 +71,14 @@ class MemoryAPI(models.AbstractModel):
         if not member.active:
             raise UserError(_('Choose a current room member.'))
         return member
+
+    def _helpers(self, actor, lead, ids):
+        if not isinstance(ids, list) or len(ids) > 8 or any(type(i) is not int for i in ids):
+            raise UserError(_('Choose up to eight helpers from this room.'))
+        return [Command.set(list(dict.fromkeys(self._person(i, actor).id for i in ids if i != lead)))]
+
+    def _mine_domain(self, member):
+        return ['|', ('owner_id', '=', member.id), ('helper_ids', 'in', member.ids)]
 
     def _origin(self, actor, message_id):
         values = {'room_id': actor.room_id.id, 'added_by': actor.id}
@@ -130,7 +138,7 @@ class MemoryAPI(models.AbstractModel):
         self._system(actor, _('%s merged similar tasks',actor.user_id.name), sys_kind='task_change')
         return self._serialize(keep)
 
-    def _op_task_save(self, room_id, name, owner_id, day=False, goal_id=False, task_id=False, source_message_id=False, time=None, anyway=False):
+    def _op_task_save(self, room_id, name, owner_id, day=False, goal_id=False, task_id=False, source_message_id=False, time=None, anyway=False, helper_ids=None):
         actor = self._member(room_id, lock=True)
         owner = self._person(owner_id, actor)
         goal = self._in_room('goal', goal_id, actor) if goal_id else self._rows('goal')
@@ -139,6 +147,7 @@ class MemoryAPI(models.AbstractModel):
         old = self._in_room('task', task_id, actor) if task_id else self._rows('task')
         prior_day = old.day
         values = {'name': self._text(name, 120), 'owner_id': owner.id, 'day': self._day(day), 'goal_id': goal.id}
+        values['helper_ids'] = self._helpers(actor, owner.id, old.helper_ids.ids if helper_ids is None else helper_ids)
         if time is not None:
             if time and (not isinstance(time,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', time)):
                 raise UserError(_('Choose a time.'))
@@ -284,14 +293,14 @@ class MemoryAPI(models.AbstractModel):
         self._system(actor, _('%s parked an idea: %s', actor.user_id.name,row.text), sys_kind='idea')
         return self._serialize(row)
 
-    def _op_idea_to_task(self, room_id, idea_id, name, owner_id, day=False, goal_id=False, time=None, anyway=False):
+    def _op_idea_to_task(self, room_id, idea_id, name, owner_id, day=False, goal_id=False, time=None, anyway=False, helper_ids=None):
         actor = self._member(room_id, lock=True)
         idea = self._in_room('idea',idea_id,actor)
         if idea.state == 'task':
             return self._serialize(idea.task_id)
         if idea.state != 'parked':
             raise UserError(_('This idea is no longer parked.'))
-        task = self._op_task_save(room_id,name,owner_id,day,goal_id,source_message_id=idea.source_message_id.id, time=time, anyway=anyway)
+        task = self._op_task_save(room_id,name,owner_id,day,goal_id,source_message_id=idea.source_message_id.id, time=time, anyway=anyway, helper_ids=helper_ids)
         if task.get('matched_existing'):
             return task
         idea.write({'state':'task','task_id':task['id']})
@@ -311,14 +320,16 @@ class MemoryAPI(models.AbstractModel):
         actor = self._member(room_id, lock=True)
         if kind not in ('vision','strategy') or not isinstance(rows,list):
             raise UserError(_('Choose vision or strategy.'))
-        if (kind=='vision' and len(rows)!=1) or (kind=='strategy' and len(rows)>7):
-            raise UserError(_('Keep one vision statement and up to seven strategy points.'))
+        if kind=='vision' and len(rows)!=1:
+            raise UserError(_('Enter one vision statement.'))
         model = self._rows('brief')
         domain = [('room_id','=',room_id), ('kind','=',kind)]
         last = model.search(domain, order='version desc', limit=1)
         version = (last.version or 0) + 1
         origin = self._origin(actor,source_message_id)
         previous = model.search(domain+[('current','=',True)])
+        if kind == 'strategy' and not self.env.context.get('huddle_keep_file_batch') and len(rows) > max(7, len(previous)):
+            raise UserError(_('Keep up to seven manual strategy points.'))
         available = {point.key for point in previous if point.key}
         values = []
         for index, row in enumerate(rows):
@@ -333,7 +344,10 @@ class MemoryAPI(models.AbstractModel):
                     available.remove(key)
                 else:
                     key = uuid4().hex
-                values[-1]['key'] = key
+                prior = previous.filtered(lambda p: p.key == key)
+                owner = row.get('owner_id', prior.owner_id.id)
+                values[-1].update(key=key, owner_id=self._person(owner, actor).id if owner else False,
+                                  helper_ids=self._helpers(actor, owner, row.get('helper_ids', prior.helper_ids.ids)))
         previous.write({'current':False})
         for row in previous:
             self._change(row,'gone')
@@ -374,7 +388,7 @@ class MemoryAPI(models.AbstractModel):
         today = fields.Date.context_today(actor.with_context(tz=actor.room_id.tz))
         groups = [
             ('decision', ['|',('kept_at','>',since),('replaced_at','>',since)]),
-            ('task',[('owner_id','=',actor.id),('assigned_at','>',since)]),
+            ('task',[*self._mine_domain(actor),('assigned_at','>',since)]),
             ('event',[('changed_at','>',since)]),
             ('late',[('state','=','open'),('day','<',today),('day','>=',fields.Datetime.context_timestamp(actor.with_context(tz=actor.room_id.tz),since).date())]),
         ]

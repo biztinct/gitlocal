@@ -18,6 +18,8 @@
           <div class="hud-doc-chips"><span t-foreach="docChips(doc)" t-as="chip" t-key="chip[1]" t-esc="chip[1]"/></div>
           <button class="hud-doc-link" t-on-click="()=>this.openDocument(doc)" t-esc="_t('See what I found')"/>
         </t>
+        <button t-if="['part','read'].includes(doc.state) and !findCount(doc) and !doc.counts.clash"
+          class="hud-doc-link" t-on-click="()=>this.openDocument(doc)" t-esc="_t('See what I found')"/>
         <button t-if="canReadFile(doc) and ['old','private','failed','forgotten'].includes(doc.state)" class="hud-doc-link" t-on-click="()=>this.toggleFile(doc)" t-att-disabled="s.busy" t-esc="doc.state==='failed'?_t('Try again'):_t('Read it now')"/>
       </t>
     </section>
@@ -70,8 +72,11 @@
         <t t-if="foundRows.some(r=>r.kind!=='clash')"><h3 t-esc="_t('Worth keeping')"/><div class="hud-group">
           <div class="hud-doc-row" t-foreach="foundRows.filter(r=>r.kind!=='clash' and (!r.extra or s.docMore))" t-as="row" t-key="row.id">
             <input type="checkbox" t-att-aria-label="_t('Keep %s',row.text)" t-att-checked="row.state==='kept' || (row.state==='new' and row.ticked)" t-att-disabled="s.busy || row.state!=='new'" t-on-change="()=>this.tickFinding(row)"/>
-            <div><strong t-esc="row.text"/><small><t t-esc="findKind(row)"/> · <t t-if="row.day" t-esc="dayLabel(row.day)+' · '"/><t t-esc="row.owner_id?who(row.owner_id):_t('nobody yet')"/></small>
-              <t t-if="row.kind==='goal' and row.state==='new'" t-call="pb_huddle.OwnerChoices"><t t-set="owner" t-value="row.owner_id"/><t t-set="choiceKind" t-value="'file'"/><t t-set="subject" t-value="row"/></t>
+            <div><strong t-esc="row.title || row.text"/><p t-if="row.title" t-esc="row.text"/><small><t t-esc="findKind(row)"/> · <t t-if="row.day" t-esc="dayLabel(row.day)+' · '"/><t t-esc="row.owner_id?teamNames(row):row.kind==='task'?_t('You'):_t('Nobody yet')"/></small>
+              <t t-if="['task','goal','strategy'].includes(row.kind) and row.state==='new'">
+                <button class="hud-doc-link" t-att-aria-expanded="s.docPeople===row.id?'true':'false'" t-on-click="()=>s.docPeople=s.docPeople===row.id?null:row.id"><t t-call="pb_huddle.TeamFaces"><t t-set="subject" t-value="row"/></t><t t-esc="_t('Change people')"/></button>
+                <t t-if="s.docPeople===row.id" t-call="pb_huddle.OwnerChoices"><t t-set="choiceKind" t-value="'file'"/><t t-set="subject" t-value="row"/></t></t>
+              <button t-foreach="(row.unknown_names || '').split(', ').filter(n=>n)" t-as="name" t-key="name" class="hud-unknown" t-on-click="()=>admin?this.roomQr():this.open('room')" t-esc="_t('%s · not in this room',name)"/>
               <small t-if="row.days_before" t-esc="_t('%s days before %s',row.days_before,foundRows.find(r=>r.id===row.anchor_id)?.text || '')"/>
               <label t-if="row.kind==='date' and !row.day and row.state==='new'"><span t-esc="_t('Choose a day')"/><input type="date" t-on-change="ev=>this.tickFinding(row,ev.target.value)"/></label>
               <span t-if="row.caution" class="hud-caution" t-esc="_t('Check this one')"/><span t-if="row.from_photo" class="hud-photo-tag" t-esc="_t('From a photo')"/>
@@ -82,6 +87,7 @@
           <div t-if="foundRows.some(r=>r.state==='new' and r.kind!=='clash')" class="hud-doc-footer"><small t-esc="_t('Unticked rows are let go.')"/><button class="hud-primary" t-att-disabled="s.busy || !tickedFinds.length || tickedFinds.some(r=>r.kind==='date' and !r.day)" t-on-click="keepFindings" t-esc="_t('Keep %s',tickedFinds.length)"/></div>
         </t>
         <p t-if="!foundRows.length" t-esc="docTitle(doc)"/>
+        <button t-if="canReadFile(doc) and ['read','part'].includes(doc.state)" class="hud-doc-link" t-att-disabled="s.busy" t-on-click="()=>this.lookAgain(doc)" t-esc="s.lookingAgain===doc.id?_t('Looking again…'):_t('Look again for goals and tasks')"/>
         <button t-if="canReadFile(doc) and ['old','failed','forgotten','private'].includes(doc.state)" class="hud-outline" t-on-click="()=>this.toggleFile(doc)" t-att-disabled="s.busy" t-esc="_t('Read it now')"/>
       </t>
     </t>

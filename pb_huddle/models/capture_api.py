@@ -17,7 +17,7 @@ class CaptureAPI(models.AbstractModel):
     _PUBLIC = MemoryAPI._PUBLIC + ('read', 'capture_answer', 'vote_start', 'vote_answer')
 
     def _ser_capture(self, row):
-        return row.read(['message_id','kind','text','measure','target','owner_id','day','time','day_unclear','task_id',
+        return row.read(['message_id','kind','text','measure','target','owner_id','helper_ids','day','time','day_unclear','task_id',
             'decision_id','question','new_text','state','answered_by','answered_at','result_model','result_id','matched_existing','auto','auto_pending'], load=None)[0]
 
     def _ser_ballot(self, row):
@@ -74,6 +74,8 @@ class CaptureAPI(models.AbstractModel):
             arguments = response.get('arguments')
             entries = arguments.get('captures') if response.get('tool_name')=='huddle_captures' and isinstance(arguments,dict) else []
             if row.kind == 'text' and response.get('tool_name') == 'huddle_captures' and isinstance(arguments, dict):
+                if arguments.get('file_request') is True and self._read_requested_file(row):
+                    entries = []
                 language = arguments.get('language_code')
                 if isinstance(language, str) and re.fullmatch(r'[a-z]{2,3}(?:-[a-zA-Z]{2,4})?', language):
                     row.lang_code = language
@@ -89,7 +91,7 @@ class CaptureAPI(models.AbstractModel):
                 seen.append((kind,text))
                 capture = self._rows('capture').create(values)
                 task = capture.task_id
-                if capture.kind=='done' and task.active and task.state=='open' and task.owner_id==row.author_id:
+                if capture.kind=='done' and task.active and task.state=='open' and row.author_id in task.owner_id | task.helper_ids:
                     capture.auto_pending = True
                     self._after_read(capture.id)
                 self._change(capture)
@@ -115,7 +117,7 @@ class CaptureAPI(models.AbstractModel):
         actor = card.message_id.author_id
         task = card.task_id
         if (card.state=='new' and not card.message_id.removed and actor.active and task.active
-                and task.state=='open' and task.owner_id==actor):
+                and task.state=='open' and actor in task.owner_id | task.helper_ids):
             self.with_user(actor.user_id).with_context(huddle_from_card=True)._op_task_done(card.room_id.id,task.id)
             card.write({'auto_pending':False,'state':'kept','auto':True,'answered_by':actor.id,
                         'answered_at':task.done_at,'result_model':'task','result_id':task.id})
@@ -192,7 +194,7 @@ class CaptureAPI(models.AbstractModel):
             if card.day_unclear and not day and values.get('no_date') is not True:
                 raise UserError(_('Pick a day or choose No date.'))
             result = self._op_task_save(room,text,owner,day,values.get('goal_id'),source_message_id=source,
-                                        time=values.get('time',card.time), anyway=values.get('anyway') is True)
+                                        time=values.get('time',card.time), helper_ids=values.get('helper_ids',card.helper_ids.ids), anyway=values.get('anyway') is True)
             card.matched_existing = bool(result.get('matched_existing'))
             if card.matched_existing:
                 card.write(dict(text=text,owner_id=owner,day=day,time=values.get('time',card.time)))
@@ -209,12 +211,13 @@ class CaptureAPI(models.AbstractModel):
             extra = {k:values[k] for k in ('money','current','strategy_key') if k in values}
             result = self._op_goal_save(room, text, day, owner_id=owner, source_message_id=source,
                                         measure=values.get('measure', card.measure),
-                                        target=values.get('target',card.target or False), **extra)
+                                        target=values.get('target',card.target or False), helper_ids=values.get('helper_ids',card.helper_ids.ids), **extra)
         elif kind=='idea':
             result=self._op_idea_save(room,text,source_message_id=source)
         elif kind in ('vision','strategy'):
             rows = [{'text':text, 'title':values.get('title',text)}]
             if kind == 'strategy':
+                rows[0].update(owner_id=owner, helper_ids=values.get('helper_ids', card.helper_ids.ids))
                 current = self._rows('brief').search([('room_id','=',room),('kind','=','strategy'),('current','=',True)])
                 rows = [{'text':r.text, 'title':r.title, 'key':r.key} for r in current] + rows
             result = self._op_brief_save(room,kind,rows,source)[-1]

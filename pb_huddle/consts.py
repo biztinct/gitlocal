@@ -8,4 +8,4 @@ VOICE_UPLOAD_GRACE = 5
 CAPTURE_DAYS = 14
 MEETING_HOURS = 4
 VOTE_HOURS = 48
-BUDGET = {'read': 600, 'voice': 120, 'ask': 100, 'doc': 30, 'plan': 20}
+BUDGET = {'read': 600, 'voice': 120, 'ask': 100, 'doc': 60, 'plan': 20}

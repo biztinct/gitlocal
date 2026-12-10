@@ -135,11 +135,11 @@ class TestDirection(TransactionCase):
                          quote='DEMO River: list of 10 pilot customers by 20 Dec', target=10)
         _, finding = next(validated_rows([checklist], {}, {}, set(), date(2026,12,9), photo=True))
         self.assertEqual(finding['kind'], 'task')
-        self.assertFalse(finding['ticked'])
+        self.assertTrue(finding['ticked'])
         slide = 'Goals\n10 paying customers by 31 March 2027\n50 paying customers by December 2027'
         deck = [r for _, r in validated_rows([], {'slide 9':slide}, {}, set(), date(2026,12,9))]
         self.assertEqual([(r['target'],r['day'],r['ticked']) for r in deck],
-                         [(10,date(2027,3,31),False),(50,False,False)])
+                         [(10,date(2027,3,31),True),(50,False,True)])
         missing = dict(row, target=None, measure=None)
         _, parsed = next(validated_rows([missing], {'part 1':text}, {}, set(), date(2026,12,9)))
         self.assertEqual((parsed['target'], parsed['measure']), (50, 'paying customers'))
@@ -151,7 +151,8 @@ class TestDirection(TransactionCase):
         with patch.object(type(self.ai),'_call_doc',return_value=json.dumps(dict(rows=[row],vision=vision,vision_place='part 1'))):
             self.api._read_doc(msg.doc_ids)
         f=msg.doc_ids.find_ids
-        self.assertFalse(f.day or f.ticked or f.owner_id)
+        self.assertFalse(f.day or f.owner_id)
+        self.assertTrue(f.ticked)
         self.assertEqual(msg.doc_ids.vision,vision)
         self.api._op_doc_tick(self.room,f.id,True,owner_id=self.people[1].id)
         self.api._op_doc_keep(self.room,msg.doc_ids.id)

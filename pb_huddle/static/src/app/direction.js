@@ -63,25 +63,41 @@ export class DirectionView extends DocumentsView {
         this.s.itemKind = kind;
         this.s.itemId = row?.id || null;
         this.s.form = {
-            name:row?.name || "", owner_id:row?.owner_id || false, measure:row?.measure || "",
+            name:row?.name || "", owner_id:row?.owner_id || false, helper_ids:[...(row?.helper_ids || [])], measure:row?.measure || "",
             target:row?.target || "", current:row?.current || 0, money:Boolean(row?.money),
             strategy_key:this.briefRows("strategy").some(b => b.key===row?.strategy_key) ? row.strategy_key : "",
             target_day:row?.target_day || "", source_message_id:source?.id || false,
         };
     }
-    pickOwner(kind,subject,id) {
-        if (kind === "capture") return this.answerCard(subject,"keep",{owner_id:id});
-        if (kind === "file") return this.tickFinding(subject,null,id);
-        this.s.form.owner_id=id;
+    teamIds(row) {
+        return [row.owner_id, ...(row.helper_ids || [])].filter(Boolean);
+    }
+    teamHas(row, id) {
+        return this.teamIds(row).includes(id);
+    }
+    teamNames(row) {
+        const ids = this.teamIds(row);
+        return ids.map((id,i) => i || ids.length === 1 ? this.who(id) : _t("%s (lead)",this.who(id))).join(", ");
+    }
+    pickTeam(kind, row, id, promote=false) {
+        const ids = this.teamIds(row);
+        const selected = ids.includes(id);
+        if (!selected && ids.length >= 9) return;
+        const others = ids.filter(person => person !== id);
+        const next = promote ? [id,...others] : selected ? others : [...ids,id];
+        const [lead = false, ...helpers] = next;
+        if (kind === "file") return this.tickFinding(row,null,lead,helpers);
+        row.owner_id = lead;
+        row.helper_ids = helpers;
     }
     changeGoalCard(card) {
-        this.editItem("goal",{name:card.text, owner_id:card.owner_id, target_day:card.day, measure:card.measure, target:card.target});
+        this.editItem("goal",{name:card.text, owner_id:card.owner_id, helper_ids:card.helper_ids, target_day:card.day, measure:card.measure, target:card.target});
         this.s.form.card = card;
     }
     async saveGoal() {
         if (this.s.busy || this.s.offline) return;
         const f=this.s.form;
-        const values = {owner_id:f.owner_id, measure:f.measure, target:f.target === "" ? false : Number(f.target),
+        const values = {owner_id:f.owner_id, helper_ids:f.helper_ids, measure:f.measure, target:f.target === "" ? false : Number(f.target),
             current:Number(f.current), money:f.money, strategy_key:f.strategy_key};
         if (f.card) return this.answerCard(f.card,"keep",{...values,text:f.name,day:f.target_day});
         await this.goalWrite("goal_save",{...values,name:f.name,target_day:f.target_day,goal_id:this.s.itemId,source_message_id:f.source_message_id});

@@ -141,7 +141,7 @@ class TestFiles(TransactionCase):
         self.assertFalse(self.validate(items, dict(places, **{'part 3': items[0]['quote']}))[1]['day'])
         findings = self.validate([dict(row, kind='date', text=quote, quote=quote, place='part 2')], places)
         self.assertEqual([(f['kind'], f['target'], f['day'], f['ticked']) for f in findings],
-                         [('goal', 50, False, False)])
+                         [('goal', 50, False, True)])
 
     def test_112_113_114_caution_order_cap_duplicate(self):
         quote = 'Please pay $9,500 to account 0044-1182.'
@@ -194,7 +194,7 @@ class TestFiles(TransactionCase):
             doc = self.read(rows)
         other = self.api.with_user(self.users[1])
         task = doc.find_ids.filtered(lambda r: r.kind == 'task')
-        self.assertFalse(task.ticked)
+        self.assertTrue(task.ticked)
         other._op_doc_tick(self.room, task.id, True)
         omit = doc.find_ids.filtered(lambda r: r.kind == 'owe')
         other._op_doc_tick(self.room, omit.id, False)
@@ -238,7 +238,7 @@ class TestFiles(TransactionCase):
     def test_124_125_130_budget_retries_and_sweep(self):
         doc = self.post().doc_ids
         budget = self.api._rows('ai.budget').create(dict(room_id=self.room, kind='doc',
-            day=self.ai._today(self.actor.room_id), used=30))
+            day=self.ai._today(self.actor.room_id), used=60))
         with patch.object(type(self.ai), '_call_doc') as door:
             self.api._read_doc(doc)
             door.assert_not_called()
@@ -323,7 +323,7 @@ class TestFiles(TransactionCase):
                 self.assertEqual(doc.state, state)
                 if supports:
                     self.assertTrue(doc.find_ids.from_photo)
-                    self.assertFalse(doc.find_ids.ticked)
+                    self.assertTrue(doc.find_ids.ticked)
         self.assertEqual(provider.generate_vision.call_count, 1)
         logs = self.api._rows('ai.log').search([('room_id','=',self.room), ('kind','=','doc')])
         self.assertEqual(len(logs), 1)
@@ -338,3 +338,112 @@ class TestFiles(TransactionCase):
             for op, values in args:
                 with self.assertRaises(AccessError):
                     getattr(self.api.with_user(user), '_op_'+op)(self.room, *values)
+
+    def test_237_244_plan_and_photo_defaults(self):
+        people = {str(m.id):m for m in self.actor.room_id.member_ids}
+        names = [dict(name='Sky',lead=True),dict(name='River'),dict(name='Rowan')]
+        row = dict(kind='strategy', title='Map', text='Map spring routes', quote='Map',
+                   people=names, place='photo')
+        items = [dict(row,title='Area %d'%i,text='Area %d mapping'%i) for i in range(11)]
+        items.extend(dict(row,kind='task',text='Schedule visit %d'%i) for i in range(14))
+        items.extend(dict(row,kind='goal',text='Grow segment %d'%i,quote='Target %d'%i,
+                          target=i+1,measure='sites') for i in range(8))
+        found = [r for _,r in validated_rows(items,{},people,set(),self.today,True,plan=True)]
+        self.assertEqual(len(found),24)
+        self.assertEqual(sum(r['kind']=='strategy' for r in found),9)
+        self.assertEqual(sum(r['kind']=='task' for r in found),12)
+        self.assertEqual(sum(not r['extra'] for r in found),10)
+        sky = self.api.with_user(self.users[1])._member(self.room)
+        self.assertEqual(found[0]['owner_id'],sky.id)
+        self.assertEqual(found[0]['helper_ids'][0][2],[self.actor.id])
+        self.assertEqual(found[0]['unknown_names'],'Rowan')
+        self.assertTrue(all(r['ticked'] for r in found))
+        self.assertFalse(next(validated_rows([row],{},people,set(),self.today,True,plan=True,hard=True))[1]['ticked'])
+        self.assertFalse(list(validated_rows([dict(row,kind='task',place='part 1')],{'part 1':'Map'},people,set(),self.today)))
+        doc = self.post().doc_ids
+        doc.write(dict(state='read',summary='A spring workshop. Several actions and goals.'))
+        self.assertEqual(self.api._op_doc_found(self.room,doc.id)['summary'],'A spring workshop.')
+
+    def test_242_245_248_250_plan_keep_and_look_again(self):
+        from PIL import Image
+        buf=io.BytesIO()
+        Image.new('RGB',(40,40),'white').save(buf,'JPEG')
+        doc=self.post().doc_ids
+        doc.attachment_id.raw=buf.getvalue()
+        doc.write(dict(kind='photo',unit='photo',state='read'))
+        obj=dict(doc_type='plan',legible='clear',rows=[dict(kind='strategy',title='Greenhouses',
+                 text='Visit local growers',quote='Greenhouses',place='photo',
+                 people=[dict(name='Sky',lead=True),dict(name='River')])],
+                 vision='Fresh plants for everyone.',vision_place='photo')
+        other=self.api.with_user(self.users[1])
+        with patch.object(type(self.ai),'_call_doc',return_value=json.dumps(obj)) as door:
+            with self.assertRaises(AccessError):
+                other._op_doc_look_again(self.room,doc.id)
+            review=self.api._op_doc_look_again(self.room,doc.id)
+            self.assertEqual(doc.vision,obj['vision'])
+            f,=review['finds']
+            self.assertEqual(f['helper_ids'],[self.actor.id])
+            sky=other._member(self.room)
+            self.assertEqual(f['owner_id'], sky.id)
+            before=self.api._rows('message').search_count([('room_id','=',self.room),('kind','=','system')])
+            self.api._op_doc_keep(self.room,doc.id)
+            after=self.api._rows('message').search_count([('room_id','=',self.room),('kind','=','system')])
+            self.assertEqual(after,before+1)
+            brief=self.api._rows('brief').browse(doc.find_ids.result_id)
+            self.assertEqual((brief.owner_id,brief.helper_ids),(sky,self.actor))
+            self.api._op_doc_look_again(self.room,doc.id)
+            self.assertEqual(doc.find_ids.ids,[f['id']])
+            with self.assertRaises(UserError):
+                self.api._op_doc_look_again(self.room,doc.id)
+            self.assertEqual(door.call_count,2)
+            self.api._op_doc_forget(self.room,doc.id)
+            with self.assertRaises(UserError):
+                self.api._op_doc_look_again(self.room,doc.id)
+            self.assertFalse(self.ai._records(self.actor.room_id,'brief',[('current','=',True)],None))
+            doc.write(dict(state='read',sender_locked=True))
+            with self.assertRaises(UserError):
+                self.api._op_doc_look_again(self.room,doc.id)
+            self.assertEqual(door.call_count,2)
+
+    def test_246_247_file_question_and_252_budget(self):
+        self.assertEqual(self.ai._limit('doc'),60)
+        for count in (1,2):
+            parent=self.post(count=count)
+            parent.doc_ids.write({'state':'read'})
+            msg=self.api._post(self.actor,str(uuid4()),body='Please find actions from this file.',reply_to_id=parent.id)
+            args=dict(file_request=True,captures=[dict(kind='idea',text='Find actions in a file',evidence=msg.body)])
+            with patch.object(type(self.ai),'_call_tools',return_value=dict(tool_name='huddle_captures',arguments=args)), \
+                 patch.object(type(self.ai),'_call_doc',return_value=json.dumps(dict(rows=[]))) as door:
+                result=self.api._op_read(self.room,msg.id)
+                self.assertEqual(bool(result),count==2)
+                self.assertEqual(door.call_count,int(count==1))
+
+    def test_231_236_251_shared_ownership(self):
+        other=self.api.with_user(self.users[1])
+        peer=other._member(self.room)
+        team=dict(owner_id=self.actor.id,helper_ids=[self.actor.id,peer.id])
+        task=self.api._op_task_save(self.room,'Order the seedlings',**team)
+        goal=self.api._op_goal_save(self.room,'Reach twelve gardens',**team)
+        point,=self.api._op_brief_save(self.room,'strategy',[dict(title='Small gardens',text='Run trials',**team)])
+        for record in (task,goal,point):
+            self.assertEqual(record['helper_ids'],[peer.id])
+        rows=self.api._rows('task').search([('room_id','=',self.room),*self.api._mine_domain(peer)])
+        self.assertIn(task['id'],rows.ids)
+        with self.assertRaises(UserError):
+            self.api._op_task_save(self.room,'Arrange delivery',self.actor.id,helper_ids=[peer.id]*9)
+        subject=self.api._post(self.actor,str(uuid4()),body='River and Sky will arrange shipment.')
+        mat=self.ai._read_material(subject)
+        validated=self.ai._validated(dict(kind='task',text='Arrange shipment',evidence=subject.body,
+                                    owners=['m%d'%peer.id,'m%d'%self.actor.id]),subject,mat)
+        cap=self.api._rows('capture').create(validated)
+        self.assertEqual((cap.owner_id,cap.helper_ids),(peer,self.actor))
+        self.assertEqual(other._op_task_done(self.room,task['id'])['done_by'],peer.id)
+        private=self.api._post(self.actor,str(uuid4()),body='Private seedlings note',off_record=True)
+        secret=self.api._op_task_save(self.room,'Consider another garden',source_message_id=private.id,**team)
+        self.assertNotIn(secret['id'],self.ai._records(self.actor.room_id,'task',self.api._mine_domain(peer),None).ids)
+        self.api._op_member_role(self.room,peer.id,'admin')
+        other._op_member_remove(self.room,self.actor.id)
+        for kind,record in [('task',task),('goal',goal),('brief',point)]:
+            item=other._rows(kind).browse(record['id'])
+            self.assertEqual(item.owner_id,peer)
+            self.assertFalse(item.helper_ids)

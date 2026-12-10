@@ -20,6 +20,9 @@ class Document(models.Model):
     kind = fields.Selection(choices(UNITS), required=True)
     state = fields.Selection(choices(('waiting', 'reading', 'read', 'part', 'unreadable', 'failed', 'private', 'forgotten', 'old')), required=True)
     unit = fields.Selection(choices(('page', 'part', 'slide', 'sheet', 'photo')), required=True)
+    doc_type = fields.Selection(choices(('contract', 'plan', 'report', 'other')))
+    look_day = fields.Date()
+    look_count = fields.Integer()
     places_total = fields.Integer()
     places_read = fields.Integer()
     places = fields.Json(groups='base.group_no_one')
@@ -38,14 +41,17 @@ class Document(models.Model):
 class Finding(models.Model):
     _name = 'pb.huddle.find'
     _description = 'Huddle file suggestion'
+    helper_ids = fields.Many2many('pb.huddle.member')
+    title = fields.Char(size=60)
+    unknown_names = fields.Char(size=120)
     _order = 'sequence, id'
 
     doc_id = fields.Many2one('pb.huddle.doc', required=True, index=True, ondelete='cascade')
     room_id = fields.Many2one(related='doc_id.room_id', store=True, index=True)
     message_id = fields.Many2one(related='doc_id.message_id', store=True, index=True)
     sequence = fields.Integer()
-    kind = fields.Selection(choices(('date', 'owe', 'task', 'decision', 'goal', 'clash')), required=True)
-    text = fields.Char(size=120)
+    kind = fields.Selection(choices(('date', 'owe', 'task', 'decision', 'goal', 'strategy', 'clash')), required=True)
+    text = fields.Char(size=200)
     measure = fields.Char(size=60)
     target = fields.Float()
     owner_id = fields.Many2one('pb.huddle.member')

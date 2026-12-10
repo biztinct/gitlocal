@@ -42,7 +42,7 @@ export class HuddleRoot extends DirectionView {
             place: "chat",
             sheet: "",
             draft: "",
-            files: [], docProgress:{}, docReview:null, docPassage:null, docNotice:"", docId:null,
+            files: [], docProgress:{}, docPeople:null, lookingAgain:null, docReview:null, docPassage:null, docNotice:"", docId:null,
             locked: false,
             reply: null,
             edit: null,
@@ -116,7 +116,7 @@ export class HuddleRoot extends DirectionView {
         };
         this.onFileProgress = (p) => {
             if (this.authorized && !this.s.offline && this.s.room?.id === p.room) {
-                this.s.docProgress[p.doc] = {number:p.number, total:p.total};
+                this.s.docProgress[p.doc] = {number:p.number, total:p.total, lookingAgain:p.looking_again};
             }
         };
         this.onPoke = (payload) => {

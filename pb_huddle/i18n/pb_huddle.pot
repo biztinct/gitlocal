@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Huddle\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 11:20+0000\n"
-"PO-Revision-Date: 2026-12-10 11:20+0000\n"
+"POT-Creation-Date: 2026-12-10 22:03+0000\n"
+"PO-Revision-Date: 2026-12-10 22:03+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -22,6 +22,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "%s %s of %s"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/direction.js:0
+msgid "%s (lead)"
 msgstr ""
 
 #. module: pb_huddle
@@ -316,6 +322,12 @@ msgstr ""
 #. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s strategy points"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "%s tasks"
 msgstr ""
 
@@ -387,6 +399,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "%s · %s to review"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.js:0
 msgid "%s · %s updates"
 msgstr ""
@@ -395,6 +413,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/documents.js:0
 msgid "%s · %s · %s kept"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "%s · not in this room"
 msgstr ""
 
 #. module: pb_huddle
@@ -463,6 +486,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:40
 msgid "1 member · private"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "1 strategy point"
 msgstr ""
 
 #. module: pb_huddle
@@ -878,6 +907,12 @@ msgstr ""
 #. module: pb_huddle
 #. odoo-python
 #: code:addons/pb_huddle/models/doc_api.py:0
+msgid "Ask the sender or a room admin to look again."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
 msgid "Ask the sender to read this file."
 msgstr ""
 
@@ -1063,6 +1098,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/direction.xml:0
 msgid "Change my answer"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Change people"
 msgstr ""
 
 #. module: pb_huddle
@@ -1308,6 +1348,12 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "Choose up to eight helpers from this room."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
 #: code:addons/pb_huddle/models/profile.py:0
 msgid "Choose valid profile tags."
 msgstr ""
@@ -1387,6 +1433,11 @@ msgstr ""
 #. module: pb_huddle
 #: model_terms:ir.ui.view,arch_db:pb_huddle.join_content
 msgid "Continue"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__doc_type__contract
+msgid "Contract"
 msgstr ""
 
 #. module: pb_huddle
@@ -1476,6 +1527,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/voice.xml:7
 msgid "Couldn’t play this recording. Try again."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Couldn’t read this again. Your previous results are still here."
 msgstr ""
 
 #. module: pb_huddle
@@ -1795,6 +1852,11 @@ msgid "Doc"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__doc_type
+msgid "Doc Type"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/profile.xml:24
 msgid "Domain"
@@ -1994,6 +2056,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_huddle/models/api.py:0
 msgid "Enter a valid email address."
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "Enter one vision statement."
 msgstr ""
 
 #. module: pb_huddle
@@ -2269,6 +2337,15 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_ir_http
 msgid "HTTP Routing"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_brief__helper_ids
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_capture__helper_ids
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__helper_ids
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_goal__helper_ids
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_task__helper_ids
+msgid "Helper"
 msgstr ""
 
 #. module: pb_huddle
@@ -2658,6 +2735,12 @@ msgid "Keep one vision statement and up to seven strategy points."
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/memory_api.py:0
+msgid "Keep up to seven manual strategy points."
+msgstr ""
+
+#. module: pb_huddle
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_capture__state__kept
 msgid "Kept"
 msgstr ""
@@ -2843,6 +2926,18 @@ msgstr ""
 
 #. module: pb_huddle
 #. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/direction.xml:0
+msgid "Lead"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/direction.xml:0
+msgid "Lead and helpers"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:153
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:167
 msgid "Leave this room"
@@ -2908,6 +3003,27 @@ msgid "Loading…"
 msgstr ""
 
 #. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__look_count
+msgid "Look Count"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__look_day
+msgid "Look Day"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+msgid "Look again for goals and tasks"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Looking again…"
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 msgid "Looks like “%s”. Add anyway?"
 msgstr ""
@@ -2915,6 +3031,12 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model,name:pb_huddle.model_ir_mail_server
 msgid "Mail Server"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/direction.xml:0
+msgid "Make %s lead"
 msgstr ""
 
 #. module: pb_huddle
@@ -2945,6 +3067,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/memory.xml:130
 msgid "Make it a task"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/direction.xml:0
+msgid "Make lead"
 msgstr ""
 
 #. module: pb_huddle
@@ -3491,6 +3619,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_member__alert_mode__none
 #: code:addons/pb_huddle/static/src/app/huddle_root.xml:147
 msgid "Nothing"
+msgstr ""
+
+#. module: pb_huddle
+#. odoo-javascript
+#: code:addons/pb_huddle/static/src/app/documents.js:0
+msgid "Nothing I could turn into goals or tasks."
 msgstr ""
 
 #. module: pb_huddle
@@ -4180,6 +4314,11 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_message__reply_to_id
 msgid "Reply To"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields.selection,name:pb_huddle.selection__pb_huddle_doc__doc_type__report
+msgid "Report"
 msgstr ""
 
 #. module: pb_huddle
@@ -5209,6 +5348,12 @@ msgid "Try again"
 msgstr ""
 
 #. module: pb_huddle
+#. odoo-python
+#: code:addons/pb_huddle/models/doc_api.py:0
+msgid "Try again tomorrow."
+msgstr ""
+
+#. module: pb_huddle
 #. odoo-javascript
 #: code:addons/pb_huddle/static/src/app/history.xml:10
 msgid "Try asking it another way."
@@ -5280,6 +5425,11 @@ msgstr ""
 #. module: pb_huddle
 #: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_doc__unit
 msgid "Unit"
+msgstr ""
+
+#. module: pb_huddle
+#: model:ir.model.fields,field_description:pb_huddle.field_pb_huddle_find__unknown_names
+msgid "Unknown Names"
 msgstr ""
 
 #. module: pb_huddle

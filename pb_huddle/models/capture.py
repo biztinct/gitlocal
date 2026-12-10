@@ -7,6 +7,7 @@ AI_KINDS = ('read', 'voice', 'language', 'ask', 'minutes', 'translate', 'doc', '
 class Capture(models.Model):
     _name = 'pb.huddle.capture'
     _description = 'Huddle suggestion'
+    helper_ids = fields.Many2many('pb.huddle.member')
     _order = 'id desc'
 
     room_id = fields.Many2one('pb.huddle.room', required=True, index=True, ondelete='cascade')

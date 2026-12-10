@@ -26,7 +26,7 @@ comments about a topic do not propose new ideas or work. Return no captures for 
 Return the ISO language code of the subject in language_code, even when captures is empty.
 Do not suggest work already on the list. Use one huddle_captures call, with at most four entries.
 Use short plain descriptions of up to 90 characters. Start tasks with a verb. Use member keys for
-owners. Resolve Friday to the next Friday after today, and the 10th to the next 10th. If a day is
+owners in the owners array, lead first. Only include people named in the subject, or its speaker for an explicit first-person commitment. Resolve Friday to the next Friday after today, and the 10th to the next 10th. If a day is
 vague mark day_unclear. A done claim needs the matching open task key. Only choose done when the
 speaker explicitly says the work is finished. A change to an agreed decision is a conflict, with
 its decision key, a yes/no question and proposed new wording. A goal is a team aim with a countable result or a clear end state. A single job is a task.
@@ -34,10 +34,11 @@ Return at most one goal per message. Skip existing goals. Copy its target and wh
 stated. Only give it an owner when the subject names that person. Never perform an action."""
 TOOL = {'name': 'huddle_captures', 'description': 'Suggestions drawn from the subject.',
         'parameters': {'type': 'object', 'required': ['captures'], 'properties': {
+            'file_request': {'type':'boolean', 'description':'The subject asks to extract goals, strategy, actions or tasks from an attached file.'},
             'language_code': {'type': 'string', 'description': 'ISO language code of the subject'},
             'captures': {'type': 'array', 'maxItems': 4, 'items': {
                 'type': 'object', 'required': ['kind', 'text', 'evidence'], 'properties': {
-                    'target': {'type': 'number'}, 'measure': {'type': 'string'},
+                    'owners': {'type':'array','items':{'type':'string'},'maxItems':9}, 'target': {'type': 'number'}, 'measure': {'type': 'string'},
                     'kind': {'type': 'string', 'enum': list(KINDS)}, 'day_unclear': {'type': 'boolean'},
                     **{k: {'type':'string'} for k in ('text','evidence','owner','day','time','task_ref','decision_ref','question','new_text')}
                 }}}}}}
@@ -182,9 +183,9 @@ class HuddleAI(models.AbstractModel):
         with self._usage(room, 'doc', size) as stats:
             if stats is not None:
                 if images:
-                    result = provider.generate_vision(prompt, images, max_tokens=1200)
+                    result = provider.generate_vision(prompt, images, max_tokens=5600)
                 else:
-                    result = provider.generate_chat(messages, max_tokens=1800, temperature=0.0)
+                    result = provider.generate_chat(messages, max_tokens=5600, temperature=0.0)
                 stats.update(ok=isinstance(result, str), chars_out=len(result) if isinstance(result, str) else 0)
                 return result
         return None
@@ -220,12 +221,17 @@ class HuddleAI(models.AbstractModel):
         model = self.env['pb.huddle.'+kind].sudo()
         if not room.ai_on:
             return model.browse()
-        if kind in ('goal','decision','event','task'):
+        if kind in ('goal','decision','event','task','brief'):
             # A kept record can outlive its file. Do not put forgotten file words back into a prompt through that record.
             hidden = self.env['pb.huddle.find'].sudo().search([('room_id','=',room.id),('result_model','=',kind),
                 ('result_id','>',0),'|',('doc_id.state','in',['forgotten','private']),('doc_id.sender_locked','=',True)])
             if hidden:
-                domain = [*domain, ('id','not in',hidden.mapped('result_id'))]
+                ids = hidden.mapped('result_id')
+                if kind == 'brief':
+                    hidden_keys = model.browse(ids).exists().mapped('key')
+                    if hidden_keys:
+                        domain = [*domain, ('key','not in',hidden_keys)]
+                domain = [*domain, ('id','not in',ids)]
         return model.search([('room_id','=',room.id), '|', ('source_message_id','=',False), '&', '&',
             ('source_message_id.ai_excluded','=',False),
             ('source_message_id.off_record','=',False), ('source_message_id.removed','=',False), *domain],
@@ -292,6 +298,16 @@ class HuddleAI(models.AbstractModel):
         owner = wording('owner',30)
         owner_id = int(owner[1:]) if owner in material['members'] else row.author_id.id
         values = dict(room_id=row.room_id.id, message_id=row.id, kind=kind, evidence=evidence.strip(), text=text, owner_id=owner_id)
+        owners = raw.get('owners')
+        if isinstance(owners, list) and kind in ('task','goal','strategy'):
+            from .doc_validation import named_owner
+            named = [k for k in owners[:9] if isinstance(k, str) and k in material['members'] and
+                     (named_owner(material['members'][k], row.body or '') or
+                      (k == f'm{row.author_id.id}' and re.search(r"\bI\b", row.body or '', re.I)))]
+            ids = list(dict.fromkeys(int(k[1:]) for k in named))
+            owner = named[0] if named else ''
+            owner_id = ids[0] if ids else (row.author_id.id if kind == 'task' else False)
+            values.update(owner_id=owner_id, helper_ids=[(6, 0, ids[1:])])
         if kind == 'goal':
             from .doc_validation import goal_number, named_owner
             person = material['members'].get(owner, '')
@@ -319,7 +335,7 @@ class HuddleAI(models.AbstractModel):
             if ref not in material['tasks']:
                 return None
             task = self.env['pb.huddle.task'].sudo().browse(int(ref[1:]))
-            if task.owner_id != row.author_id:
+            if row.author_id not in task.owner_id | task.helper_ids:
                 return None
             english = row.body_en or row.text_en
             if english or not row.lang_code or row.lang_code.split('-')[0] == 'en':

@@ -189,3 +189,5 @@ Study of the first real room on payobook at 19.0.8.2.0 (5 members, 73 messages, 
 | G71 | The file prompt was tuned on contracts. A typed planning slide (headed boxes, people, a lead mark, numbered actions) returned zero rows while the summary promised goals. Short labels fail the 12-character quote rule. |
 | G72 | Two of five real members never enabled phone alerts; one owns a goal and never opened the room. A push-only design leaves such people with no channel. |
 | G73 | A promise to do work on a named day can be mistaken for a calendar entry. Give the reader a separate rule for a task with a due day and check both kinds against an invented conversation. |
+| G74 | A usable photo summary can be returned alongside zero validated rows. Count pending suggestions separately from kept records and open the same review sheet from Chat and Files. |
+| G75 | Giving the model a seven-row contract schema before a planning exception made it omit entire grids. Classify first and give plans their own output schema. Even a readable DEMO image lost one box in all three acceptance reads. |

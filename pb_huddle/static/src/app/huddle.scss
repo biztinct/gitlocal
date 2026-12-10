@@ -905,6 +905,15 @@ body.hud-page {
     .hud-scroll .vision .hud-section-head { margin: 0 0 5px; }
     .hud-section-head > button { color: var(--hud-primary); padding: 5px; font-size: 12px; font-weight: 600; }
     .hud-group { background: white; border: 1px solid var(--hud-line); border-radius: 16px; overflow: hidden; }
+    .hud-team-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .hud-person-choice { display: inline-flex; align-items: center; border: 1px solid var(--hud-line); border-radius: 16px; overflow: hidden; }
+    .hud-person-choice button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 3px 8px; color: var(--hud-dark); background: white; }
+    .hud-person-choice button[aria-pressed="true"], .hud-person-choice .hud-set-lead, .hud-lead-tag { background: var(--hud-soft); color: var(--hud-dark); }
+    .hud-lead-tag { padding: 4px 7px; font-weight: 700; }
+    .hud-team-picker .hud-avatar, .hud-team-faces .hud-avatar { width: 23px; height: 23px; font-size: 12px; }
+    .hud-team-label, .hud-team-faces { display: inline-flex; align-items: center; gap: 4px; }
+    .hud-team-faces .hud-avatar + .hud-avatar { margin-left: -8px; outline: 1px solid white; }
+    .hud-unknown { border-radius: 12px; padding: 5px 9px; margin: 3px; background: var(--hud-canvas); color: var(--hud-muted); }
     .hud-tidy-group {
         margin-block: 12px;
         padding: 4px 14px 14px;

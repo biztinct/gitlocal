@@ -78,7 +78,7 @@ export class MemoryView extends Component {
     }
     get mine() {
         return this.rows("task")
-            .filter((t) => t.owner_id === this.s.me.id && t.state === "open")
+            .filter((t) => this.teamHas(t,this.s.me.id) && t.state === "open")
             .sort(byDay);
     }
     get upcoming() {
@@ -109,7 +109,7 @@ export class MemoryView extends Component {
         };
     }
     get ring() {
-        return this.totals(this.rows("task"));
+        return this.totals(this.rows("task").filter(t => this.teamHas(t,this.s.me.id)));
     }
     get teamSummary() {
         const late = this.rows("task").filter((t) => this.late(t)).length;
@@ -138,10 +138,10 @@ export class MemoryView extends Component {
             .filter(
                 (t) =>
                     t.state === (this.s.taskFilter === "done" ? "done" : "open") &&
-                    (this.s.taskFilter !== "mine" || t.owner_id === this.s.me.id) &&
+                    (this.s.taskFilter !== "mine" || this.teamHas(t,this.s.me.id)) &&
                     (this.s.taskFilter !== "late" || this.late(t)) &&
                     (!this.s.goalFilter || t.goal_id === this.s.goalFilter) &&
-                    (!this.s.ownerFilter || t.owner_id === this.s.ownerFilter),
+                    (!this.s.ownerFilter || this.teamHas(t,this.s.ownerFilter)),
             )
             .sort(byDay);
     }
@@ -174,6 +174,7 @@ export class MemoryView extends Component {
         this.s.form = {
             name: row?.name || source?.body?.slice(0, 120) || "",
             text: row?.text || source?.body?.slice(0, 400) || "",
+            helper_ids: [...(row?.helper_ids || [])],
             owner_id:
                 row?.owner_id ||
                 (this.people.some((p) => p.id === source?.author) ? source.author : this.s.me.id),
@@ -217,7 +218,7 @@ export class MemoryView extends Component {
         if (kind === "task") {
             args = {
                 name: f.name,
-                owner_id: Number(f.owner_id),
+                owner_id: Number(f.owner_id), helper_ids:f.helper_ids,
                 day: f.day,
                 goal_id: Number(f.goal_id) || false,
                 time: f.time,
@@ -316,7 +317,7 @@ export class MemoryView extends Component {
         this.s.itemKind = kind;
         const rows = this.briefRows(kind);
         this.s.form.rows = rows.length
-            ? rows.map((r) => ({ key: r.key, title: r.title || "", text: r.text }))
+            ? rows.map((r) => ({ key:r.key, title:r.title || "", text:r.text, owner_id:r.owner_id, helper_ids:[...(r.helper_ids || [])] }))
             : [{ title: "", text: "" }];
     }
     async saveBrief() {

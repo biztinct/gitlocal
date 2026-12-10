@@ -65,6 +65,8 @@ class DirectionAPI(models.AbstractModel):
                     raise UserError(_('Enter a positive target.') if field=='target' else _('Enter a number.'))
                 values[field] = value
         old = self._in_room('goal',goal_id,actor) if goal_id else self._rows('goal')
+        lead = values.get('owner_id', old.owner_id.id)
+        values['helper_ids'] = self._helpers(actor, lead, changes.get('helper_ids', old.helper_ids.ids))
         if any(field in values and values[field] != old[field] for field in ('target','current','measure','money')):
             values.update(number_at=now, number_by=actor.id)
         row = self._save_item('goal',actor,goal_id,source_message_id,values)
@@ -285,6 +287,25 @@ class DirectionAPI(models.AbstractModel):
         return {'goal_id': goal.id, 'mine': answer}
 
     def _remove_member(self, actor, member):
+        for kind in ('task','goal','brief','capture','find'):
+            domain = [('room_id','=',actor.room_id.id), *self._mine_domain(member)]
+            if kind == 'brief':
+                domain.append(('current','=',True))
+            if kind in ('capture','find'):
+                domain.append(('state','=','new'))
+            items = self._rows(kind).search(domain)
+            for item in items:
+                helpers = item.helper_ids.filtered(lambda h: h.active and h != member).sorted('id')
+                lead = item.owner_id
+                if lead == member:
+                    lead = helpers[:1]
+                    if not lead and kind == 'task':
+                        lead = actor if actor != member else (actor.room_id.member_ids - member).filtered('active')[:1]
+                    helpers -= lead
+                if kind == 'task' and not lead:
+                    continue
+                item.write(dict(owner_id=lead.id, helper_ids=[(6, 0, helpers.ids)]))
+                self._change(item)
         result = super()._remove_member(actor, member)
         self._rows('pulse').search([('member_id','=',member.id)]).unlink()
         return result

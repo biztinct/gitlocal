@@ -1,10 +1,18 @@
 <templates xml:space="preserve">
   <t t-name="pb_huddle.DirectionAvatar"><span class="hud-avatar" t-att-style="'background:'+colour(p)" t-att-title="p.name">
     <img t-if="!s.offline and p.photo" t-att-src="avatarUrl(p)" alt=""/><t t-else="" t-esc="p.name.slice(0,1)"/></span></t>
-  <t t-name="pb_huddle.OwnerChoices"><div class="hud-owner-choices" t-att-aria-label="_t('Who owns it?')">
-    <button type="button" t-foreach="people" t-as="p" t-key="p.id" t-att-disabled="s.busy or s.offline" t-att-aria-label="p.name"
-      t-att-title="p.name" t-att-aria-pressed="owner===p.id?'true':'false'" t-on-click="()=>this.pickOwner(choiceKind,subject,p.id)"><t t-call="pb_huddle.DirectionAvatar"/></button>
-    <button type="button" t-att-disabled="s.busy or s.offline" t-att-aria-pressed="!owner?'true':'false'" t-on-click="()=>this.pickOwner(choiceKind,subject,false)" t-esc="_t('Nobody yet')"/></div></t>
+  <t t-name="pb_huddle.OwnerChoices"><div class="hud-team-picker" t-att-aria-label="_t('Lead and helpers')">
+    <div t-foreach="people" t-as="p" t-key="p.id" class="hud-person-choice">
+      <button type="button" t-att-title="p.name" t-att-aria-label="p.name" t-att-aria-pressed="teamHas(subject,p.id)?'true':'false'"
+        t-att-disabled="s.busy or s.offline" t-on-click="()=>this.pickTeam(choiceKind,subject,p.id)">
+        <t t-call="pb_huddle.DirectionAvatar"/><span t-esc="p.name"/></button>
+      <span t-if="subject.owner_id===p.id" class="hud-lead-tag" t-esc="_t('Lead')"/>
+      <button type="button" t-elif="teamHas(subject,p.id)" t-att-aria-label="_t('Make %s lead',p.name)" class="hud-set-lead"
+        t-att-disabled="s.busy or s.offline" t-on-click="()=>this.pickTeam(choiceKind,subject,p.id,true)" t-esc="_t('Make lead')"/>
+    </div></div></t>
+  <t t-name="pb_huddle.TeamFaces"><span class="hud-team-faces" t-att-title="teamNames(subject)">
+    <t t-foreach="teamIds(subject).slice(0,3)" t-as="id" t-key="id"><t t-set="p" t-value="person(id)"/><t t-if="p" t-call="pb_huddle.DirectionAvatar"/></t>
+    <small t-if="teamIds(subject).length>3" t-esc="'+'+(teamIds(subject).length-3)"/></span></t>
   <t t-name="pb_huddle.Plan">
     <div class="hud-plan"><section><h3 t-if="desktop" t-esc="_t('Where you are going')"/>
       <article class="hud-brief-block vision"><div class="hud-section-head"><h3 t-esc="_t('Vision')"/><button t-if="briefRows('vision').length and !s.offline" class="hud-doc-link" t-on-click="()=>this.editBrief('vision')" t-esc="_t('Edit')"/></div>
@@ -23,7 +31,7 @@
       </article>
       <div class="hud-section-head"><h3 t-esc="_t('Strategy')"/><button t-if="!s.offline" t-on-click="()=>this.editBrief('strategy')" t-esc="_t('Edit')"/></div>
       <div class="hud-plan-stack"><div t-foreach="briefRows('strategy')" t-as="point" t-key="point.id" class="hud-plan-tile" t-att-class="planClass(rows('goal').find(g=>g.id===s.highlight)?.strategy_key===point.key)">
-        <strong t-esc="point.title"/><small t-esc="point.text"/></div><p t-if="!briefRows('strategy').length" class="hud-list-empty" t-esc="_t('No strategy points yet.')"/></div></section>
+        <strong t-esc="point.title"/><small t-esc="point.text"/><span t-if="point.owner_id" class="hud-team-label"><t t-call="pb_huddle.TeamFaces"><t t-set="subject" t-value="point"/></t><t t-esc="teamNames(point)"/></span></div><p t-if="!briefRows('strategy').length" class="hud-list-empty" t-esc="_t('No strategy points yet.')"/></div></section>
       <section class="hud-goals"><div class="hud-section-head"><h3 t-esc="_t('Goals')"/><button t-if="!s.offline" class="hud-doc-link" t-on-click="()=>this.editItem('goal')" t-esc="_t('Add a goal')"/></div>
         <p t-if="!rows('goal').length" class="hud-list-empty" t-esc="_t('No goals yet. Say one in Chat and Huddle will spot it.')"/>
         <div class="hud-plan-stack"><article t-foreach="rows('goal')" t-as="goal" t-key="goal.id" class="hud-plan-tile hud-plan-goal" t-att-class="planClass(s.highlight===goal.id)">
@@ -36,7 +44,7 @@
           <button t-if="desktop" class="hud-doc-link" t-on-click="()=>this.editItem('goal',goal)" t-att-aria-label="_t('Open %s',goal.name)" t-esc="_t('Open goal')"/></article></div></section>
       <section t-if="desktop"><div class="hud-section-head"><h3 t-esc="_t('Next tasks')"/></div>
         <div class="hud-plan-stack"><button class="hud-plan-tile" t-foreach="nextTasks" t-as="task" t-key="task.id" t-att-class="planClass(task.goal_id===s.highlight)" t-on-click="()=>this.showItem('task',task.id)">
-          <strong t-esc="task.name"/><small t-esc="[who(task.owner_id),dayLabel(task.day)].filter(x=>x).join(' · ')"/></button>
+          <strong t-esc="task.name"/><small t-esc="[teamNames(task),dayLabel(task.day)].filter(x=>x).join(' · ')"/></button>
           <p t-if="!nextTasks.length" class="hud-list-empty" t-esc="_t('No open tasks linked to a goal.')"/></div>
         <button class="hud-doc-link" t-on-click="()=>this.showTasks()" t-esc="_t('All tasks')"/></section>
     </div>
@@ -48,7 +56,7 @@
       <t t-if="item?.target"><label><span t-esc="_t('So far')"/><input type="number" step="any" t-model="s.form.current"/></label>
         <button type="button" class="hud-outline" t-att-disabled="s.form.current===''" t-on-click="updateGoalNumber" t-esc="_t('Update the number')"/></t>
       <label><span t-esc="_t('Name')"/><input required="required" maxlength="120" t-model="s.form.name"/></label>
-      <label t-esc="_t('Who owns it?')"/><t t-call="pb_huddle.OwnerChoices"><t t-set="owner" t-value="s.form.owner_id"/><t t-set="choiceKind" t-value="'form'"/></t>
+      <label t-esc="_t('Who owns it?')"/><t t-call="pb_huddle.OwnerChoices"><t t-set="subject" t-value="s.form"/><t t-set="choiceKind" t-value="'form'"/></t>
       <div class="hud-goal-coach" t-if="item?.coach"><span t-esc="coachLabel(item)"/>
         <button type="button" class="hud-doc-link" t-if="item.coach==='no_number' and canSuggest and !s.suggested and !s.thinking" t-on-click="()=>this.suggest('number')" t-esc="s.draftNotice?_t('Try again'):_t('Suggest one')"/></div>
       <t t-if="s.thinking==='number'" t-call="pb_huddle.PlanThinking"/>

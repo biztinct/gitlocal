@@ -112,9 +112,9 @@ def quote_span(text, quote):
         return offsets[start], offsets[start + len(needle) - 1] + 1
 
 
-def checked_quote(row, places, photo):
+def checked_quote(row, places, photo, plan=False):
     place, quote = row.get('place'), row.get('quote')
-    if not isinstance(quote, str) or not 12 <= len(quote.strip()) <= 400 or not isinstance(place, str):
+    if not isinstance(quote, str) or not (3 if plan or photo else 12) <= len(quote.strip()) <= 400 or not isinstance(place, str):
         return None
     if photo:
         return (place, quote.strip()) if place == 'photo' else None
@@ -150,18 +150,51 @@ def valid_day(value, today):
         return False
 
 
-def validated_rows(items, places, members, duplicates, today, photo=False, *, clash_evidence=()):
+def plan_people(people, members):
+    if not isinstance(people, list):
+        return False, [], ''
+    known, unknown = [], []
+    marked = False
+    for entry in people[:20]:
+        if not isinstance(entry, dict) or not isinstance(entry.get('name'), str):
+            continue
+        name = entry['name'].strip()[:60]
+        if not name or name in unknown:
+            continue
+        matches = [m.id for m in members.values() if named_owner(m.user_id.name, name)]
+        if len(matches) != 1:
+            unknown.append(name)
+        elif matches[0] not in known:
+            known.append(matches[0])
+            if entry.get('lead') is True and not marked:
+                marked = matches[0]
+    lead = marked or next(iter(known), False)
+    return lead, [i for i in known if i != lead][:8], ', '.join(unknown)[:120]
+
+
+def validated_rows(items, places, members, duplicates, today, photo=False, *, clash_evidence=(), plan=False, hard=False):
     by_index = {}
     seen = set(duplicates)
     goal_quotes = set()
     items = with_printed_goals(items, {} if photo else places)
+    limits = {'strategy': 9, 'goal': 6, 'task': 12} if plan else {}
+    counts = {}
     for index, row in enumerate(items):
-        if not isinstance(row, dict) or row.get('kind') not in KINDS:
+        if not isinstance(row, dict) or row.get('kind') not in (('strategy', *KINDS) if plan else KINDS):
+            continue
+        kind = row['kind']
+        if kind in limits and counts.get(kind, 0) >= limits[kind]:
+            continue
+        title = row.get('title') if kind == 'strategy' else None
+        if kind == 'strategy' and (not isinstance(title, str) or not title.strip()):
             continue
         text = row.get('text')
-        if not isinstance(text, str) or not 1 <= len(text.strip()) <= 120 or norm(text) in seen or any(similar(text, name) for name in seen):
+        if not isinstance(text, str) or not 1 <= len(text.strip()) <= (200 if kind == 'strategy' else 120):
             continue
-        proof = checked_quote(row, places, photo)
+        identity = title if kind == 'strategy' else text
+        if norm(identity) in seen or any(similar(identity, name) for name in seen):
+            continue
+        proof = checked_quote(row, places, photo, plan)
         if not proof:
             continue
         place, quote = proof
@@ -173,7 +206,7 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
         if kind == 'goal' and re.match(r'^(?:(?:make|prepare|compile|write) (?:a |the )?)?list of \d+\b',
                                        norm(text)) and re.search(r'\blist of \d+\b', norm(quote)):
             kind = 'task'
-        if outside_scope(kind, text.strip(), ' '.join(quote.split()), places.get(place, '')):
+        if DIRECTIVE.search(quote) or (not plan and outside_scope(kind, text.strip(), ' '.join(quote.split()), places.get(place, ''))):
             continue
         owner_key = row.get('owner')
         owner = members.get(owner_key) if isinstance(owner_key, str) else None
@@ -181,12 +214,12 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
         if owner and not any(re.search(r'\b' + re.escape(word) + r'\b', norm(quote))
                              for word in norm(owner.user_id.name).split() if len(word) > 1 and word != 'demo'):
             owner = None
-        seen.add(norm(text))
+        seen.add(norm(identity))
         words = text + ' ' + quote
         caution = bool(MONEY.search(words) and re.search(r'\d(?:[\s,.-]*\d){5}', words))
         if kind == 'goal':
             proof_key = (place, norm(quote))
-            if len(goal_quotes) >= 2 or proof_key in goal_quotes:
+            if len(goal_quotes) >= (6 if plan else 2) or proof_key in goal_quotes:
                 continue
             goal_quotes.add(proof_key)
         day = valid_day(row.get('day'), today)
@@ -195,7 +228,13 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
             day = False
         by_index[index] = dict(kind=kind, text=text.strip(), place=place, quote=quote, day=day,
                                owner_id=owner.id if owner else False, from_photo=photo, caution=caution,
-                               ticked=not (caution or photo or (kind in ('task', 'goal') and not owner)))
+                               ticked=not (caution or (photo and hard)))
+        counts[kind] = counts.get(kind, 0) + 1
+        if plan:
+            lead, helpers, unknown = plan_people(row.get('people'), members)
+            by_index[index].update(owner_id=lead, helper_ids=[(6, 0, helpers)], unknown_names=unknown)
+        if kind == 'strategy':
+            by_index[index]['title'] = title.strip()[:60]
         if kind == 'goal':
             direct = printed_goal(quote)
             measure = row.get('measure')
@@ -207,7 +246,7 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
                                        measure=measure.strip()[:60] if isinstance(measure, str) else False)
             if MONTH_YEAR_ONLY.search(quote) and not re.search(r'\b[0-3]?\d(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\s+\d{4}\b',quote,re.I):
                 by_index[index]['day'] = False
-    ordered = sorted(by_index, key=lambda i: KINDS.index(by_index[i]['kind']))[:7]
+    ordered = list(by_index)[:24] if plan else sorted(by_index, key=lambda i: KINDS.index(by_index[i]['kind']))[:7]
     for sequence, index in enumerate(ordered):
         row, result = items[index], by_index[index]
         anchor, days = row.get('anchor'), row.get('days_before')
@@ -223,5 +262,5 @@ def validated_rows(items, places, members, duplicates, today, photo=False, *, cl
                     day -= timedelta(days=max(0, day.weekday() - 4))
                     if valid_day(day.isoformat(), today):
                         result.update(day=day, days_before=days, anchor_index=anchor)
-        result.update(sequence=sequence, extra=sequence >= 5)
+        result.update(sequence=sequence, extra=sequence >= (10 if plan else 5))
         yield index, result

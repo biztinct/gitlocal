@@ -13,7 +13,7 @@ export class DocumentsView extends ProfileView {
     }
     findCount(doc) {
         const {date, owe, task, decision} = doc.counts;
-        return date + owe + task + decision + (doc.counts.goal || 0);
+        return date + owe + task + decision + (doc.counts.goal || 0) + (doc.counts.strategy || 0);
     }
     clashSummary(row) {
         const decision = this.rows("decision").find(d => d.id === row.decision_id);
@@ -36,17 +36,19 @@ export class DocumentsView extends ProfileView {
         if (doc.resting) return _t("Huddle will read this tomorrow.");
         if (doc.state === "waiting" || doc.state === "reading") return doc.kind === "photo" ? _t("Reading this photo") : _t("Reading");
         const when = doc.read_at && this.dateTime(doc.read_at,{year:"numeric",month:"numeric",day:"numeric"}) === this.dateTime(new Date().toISOString().slice(0,19),{year:"numeric",month:"numeric",day:"numeric"}) ? _t("Read today") : _t("Read");
-        return _t("%s · %s · %s kept", when, this.fileTotal(doc), doc.kept);
+        const stamp = _t("%s · %s · %s kept", when, this.fileTotal(doc), doc.kept);
+        return this.findCount(doc) ? _t("%s · %s to review",stamp,this.findCount(doc)) : stamp;
     }
     readingPlace(doc, progress) {
         const labels = {page:_t("Page"), slide:_t("Slide"), part:_t("Part"), sheet:_t("Sheet")};
         return _t("%s %s of %s", labels[doc.unit], progress.number, progress.total);
     }
     docTitle(doc) {
+        if (this.s.lookingAgain === doc.id || this.s.docProgress[doc.id]?.lookingAgain) return _t("Looking again…");
         if (doc.state === "part") return _t("I read the first %s.", this.fileTotal(doc));
         if (doc.state === "unreadable") return _t("Could not read this file. Take photos of the pages instead.");
         if (doc.state === "private") return _t("Not read");
-        if (doc.state === "read" && !(this.findCount(doc) || doc.counts.clash || doc.kept)) return _t("I read it · nothing to keep.");
+        if (doc.state === "read" && !(this.findCount(doc) || doc.counts.clash || doc.kept)) return _t("Nothing I could turn into goals or tasks.");
         if (doc.state === "read") return _t("I read it · %s", this.fileTotal(doc));
         return this.fileStamp(doc);
     }
@@ -55,6 +57,7 @@ export class DocumentsView extends ProfileView {
         return [[clash, clash === 1 ? _t("1 clash") : _t("%s clashes", clash)], [date, date === 1 ? _t("1 date") : _t("%s dates", date)],
             [owe,_t("%s you owe", owe)], [task,task === 1 ? _t("1 task") : _t("%s tasks",task)],
             [doc.counts.goal,doc.counts.goal === 1 ? _t("1 goal") : _t("%s goals", doc.counts.goal)],
+            [doc.counts.strategy,doc.counts.strategy === 1 ? _t("1 strategy point") : _t("%s strategy points",doc.counts.strategy)],
             [decision,decision === 1 ? _t("1 decision") : _t("%s decisions",decision)]].filter(pair=>pair[0]);
     }
     docPermission(doc) {
@@ -74,7 +77,7 @@ export class DocumentsView extends ProfileView {
         return this.foundRows.filter(r => r.state === "new" && r.ticked && r.kind !== "clash");
     }
     findKind(row) {
-        return {goal:_t("Goal"),owe:_t("You owe"), task:_t("Task"), date:_t("Date"), decision:_t("Decision")}[row.kind];
+        return {strategy:_t("Strategy"),goal:_t("Goal"),owe:_t("You owe"), task:_t("Task"), date:_t("Date"), decision:_t("Decision")}[row.kind];
     }
     async refreshDocument() {
         const id = this.s.docId;
@@ -88,7 +91,7 @@ export class DocumentsView extends ProfileView {
     }
     async openDocument(doc, clash=false) {
         this.open("docReview");
-        Object.assign(this.s,{docId:doc.id, docReview:null, docPassage:null, docMore:false, docClashId:null});
+        Object.assign(this.s,{docId:doc.id, docReview:null, docPassage:null, docMore:false, docPeople:null, docClashId:null});
         await this.refreshDocument();
         if (clash && this.s.sheet === "docReview") {
             const row = this.foundRows.find(r => r.kind === "clash" && r.state === "new");
@@ -114,11 +117,25 @@ export class DocumentsView extends ProfileView {
         const result = await this.act("doc_passage",{find_id:row.id});
         if (!this.s.offline && this.s.sheet === "docPassage" && this.s.docId === id) this.s.docPassage = result;
     }
-    async tickFinding(row, day, owner) {
+    async lookAgain(doc) {
+        if (this.s.busy || this.s.offline) return;
+        this.s.lookingAgain = doc.id;
+        this.s.busy = true;
+        try {
+            const review = await this.act("doc_look_again",{doc_id:doc.id});
+            if (review && !this.s.offline && this.s.docId === doc.id) this.s.docReview = review;
+            if (review?.read_failed) this.s.error = _t("Couldn’t read this again. Your previous results are still here.");
+            await this.sync();
+        } finally {
+            this.s.busy = false;
+            this.s.lookingAgain = null;
+        }
+    }
+    async tickFinding(row, day, owner, helpers) {
         if (this.s.busy) return;
         this.s.busy = true;
         try {
-            const result = await this.act("doc_tick",{find_id:row.id,ticked:day || owner !== undefined ? true : !row.ticked,...(owner !== undefined ? {owner_id:owner} : {}),...(day ? {day} : {})});
+            const result = await this.act("doc_tick",{find_id:row.id,ticked:day || owner !== undefined ? true : !row.ticked,...(owner !== undefined ? {owner_id:owner,helper_ids:helpers} : {}),...(day ? {day} : {})});
             if (result && this.s.sheet === "docReview") this.s.docReview = result;
         } finally { this.s.busy=false; }
     }

@@ -9,7 +9,7 @@
   <t t-name="pb_huddle.TaskRow">
     <div class="hud-record-row"><button class="hud-tick" t-att-aria-label="task.state==='done'?_t('Reopen task'):_t('Finish task')" t-att-aria-pressed="task.state==='done'?'true':'false'" t-on-click="()=>this.toggleTask(task)">
       <t t-if="task.state==='done'" t-call="pb_huddle.Icon"><t t-set="icon" t-value="'check'"/></t></button>
-      <button class="hud-row-label" t-on-click="()=>this.showItem('task',task.id)"><strong t-esc="task.name"/><small t-att-class="{late:late(task)}"><t t-esc="who(task.owner_id)"/><t t-if="task.day or task.time"> · <t t-esc="taskWhen(task)"/></t></small></button></div>
+      <button class="hud-row-label" t-on-click="()=>this.showItem('task',task.id)"><strong t-esc="task.name"/><small t-att-class="{late:late(task)}"><t t-esc="teamNames(task)"/><t t-if="task.day or task.time"> · <t t-esc="taskWhen(task)"/></t></small></button></div>
   </t>
   <t t-name="pb_huddle.DateRow"><button class="hud-record-row hud-date-row" t-att-class="{past:event.day&lt;todayKey}" t-on-click="()=>this.showItem('event',event.id)">
     <b class="hud-day-tile"><small t-esc="dayLabel(event.day,{month:'short'})"/><t t-esc="+event.day.slice(-2)"/></b><span class="hud-row-label"><strong t-esc="event.name"/><small><t t-esc="dayLabel(event.day)"/><t t-if="event.time"> · <t t-esc="event.time"/></t> · <t t-esc="event.added_by===s.me.id?_t('You lead'):_t('%s leads',who(event.added_by))"/></small></span></button></t>
@@ -25,7 +25,7 @@
       <div><strong t-esc="goal.name"/><span t-esc="goalLabel(goal) || coachLabel(goal)"/></div><small t-if="!inNumbers" t-esc="healthLabel(goal)"/><i t-if="goal.progress!=null"><em t-att-style="'width:'+goal.progress+'%'"/></i></button>
     </div><h3 t-esc="_t('Who is on track')"/><div class="hud-group hud-bars">
     <button class="hud-person-bar hud-bar-link" t-foreach="people" t-as="p" t-key="p.id" t-on-click="()=>this.showTasks('open',null,p.id)">
-      <t t-set="tally" t-value="totals(rows('task').filter(t=>t.owner_id===p.id))"/>
+      <t t-set="tally" t-value="totals(rows('task').filter(t=>teamHas(t,p.id)))"/>
       <div><strong t-att-class="{late:tally.late}" t-esc="p.name"/><span t-esc="_t('%s of %s done',tally.done,tally.all)"/></div>
       <i><em t-att-style="'width:'+tally.percent+'%;background:'+colour(p)"/></i></button></div>
   </t>
@@ -111,7 +111,7 @@
       <form t-on-submit.prevent="saveItem">
         <label t-if="['task','event','goal'].includes(s.itemKind)"><span t-esc="s.itemKind==='goal'?_t('Name'):_t('What')"/><input required="required" maxlength="120" t-model="s.form.name"/></label>
         <label t-else=""><span t-esc="s.itemKind==='decision'?_t('What was decided'):_t('What')"/><textarea required="required" maxlength="400" t-model="s.form.text"/></label>
-        <t t-if="s.itemKind==='task'"><label><span t-esc="_t('Who')"/><select required="required" t-att-aria-label="_t('Who')" t-model="s.form.owner_id"><option t-foreach="people" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></label>
+        <t t-if="s.itemKind==='task'"><t t-call="pb_huddle.OwnerChoices"><t t-set="choiceKind" t-value="'form'"/><t t-set="subject" t-value="s.form"/></t>
           <label><span t-esc="_t('By when')"/><input type="date" t-model="s.form.day"/></label>
           <label><span t-esc="_t('Time')"/><input type="time" t-model="s.form.time"/></label>
           <div t-if="s.form.matchName and s.form.checkedName===s.form.name"><p t-esc="_t('Looks like “%s”. Add anyway?',s.form.matchName)"/><button type="button" class="hud-line" t-on-click="()=>{s.form.anywayName=s.form.name;this.saveItem()}" t-esc="_t('Add anyway')"/></div>
@@ -123,7 +123,7 @@
         <button type="submit" class="hud-primary" t-att-disabled="s.busy" t-esc="_t('Save')"/>
       </form></t>
     <t t-elif="s.sheet==='record'"><t t-if="item"><h2 t-esc="item.name||item.text"/>
-      <t t-if="s.itemKind==='task'"><button class="hud-line hud-row-label" t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('Who')"/><strong t-esc="who(item.owner_id)"/></button>
+      <t t-if="s.itemKind==='task'"><button class="hud-line hud-row-label" t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('Who')"/><strong t-esc="teamNames(item)"/></button>
         <button class="hud-line hud-row-label" t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('By when')"/><strong t-esc="taskWhen(item)||_t('No date')"/></button>
         <button class="hud-line hud-row-label" t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('Goal')"/><strong t-esc="rows('goal').find(g=>g.id===item.goal_id)?.name||_t('No goal')"/></button><button class="hud-primary" t-on-click="()=>this.toggleTask(item)" t-esc="item.state==='done'?_t('Reopen task'):_t('Finish task')"/></t>
       <t t-if="s.itemKind==='event'"><p t-esc="dayLabel(item.day)+' '+(item.time||'')"/><p t-esc="people.filter(p=>item.attendee_ids.includes(p.id)).map(p=>p.name).join(', ')"/><p t-if="item.note" t-esc="item.note"/></t>
@@ -147,7 +147,7 @@
     <t t-elif="s.sheet==='confirmRemoveItem'"><h2 t-esc="s.itemKind==='task'?_t('Remove this task?'):s.itemKind==='goal'?_t('Remove this goal?'):s.itemKind==='event'?_t('Remove this date?'):_t('Drop this idea?')"/>
       <button class="hud-primary" t-on-click="removeItem" t-esc="s.itemKind==='idea'?_t('Drop'):_t('Remove')"/><button class="hud-line" t-on-click="()=>s.sheet='record'" t-esc="_t('Keep it')"/></t>
     <t t-elif="s.sheet==='briefEdit'"><h2 t-esc="kindNames[s.itemKind]"/><form t-on-submit.prevent="saveBrief"><div t-foreach="s.form.rows" t-as="r" t-key="r_index"><label t-if="s.itemKind==='strategy'"><span t-esc="_t('Title')"/><input required="required" maxlength="120" t-model="r.title"/></label>
-      <label><span t-esc="s.itemKind==='vision'?_t('Vision'):_t('Strategy point')"/><textarea required="required" maxlength="200" t-model="r.text"/></label>
+      <t t-if="s.itemKind==='strategy'"><t t-call="pb_huddle.OwnerChoices"><t t-set="choiceKind" t-value="'form'"/><t t-set="subject" t-value="r"/></t></t><label><span t-esc="s.itemKind==='vision'?_t('Vision'):_t('Strategy point')"/><textarea required="required" maxlength="200" t-model="r.text"/></label>
       <button type="button" class="hud-line" t-if="s.itemKind==='strategy'" t-on-click="()=>s.form.rows.splice(r_index,1)" t-esc="_t('Remove point')"/></div>
       <button type="button" class="hud-line" t-if="s.itemKind==='strategy' and s.form.rows.length&lt;7" t-on-click="()=>s.form.rows.push({title:'',text:''})" t-esc="_t('Add point')"/><button class="hud-primary" type="submit" t-esc="_t('Save')"/></form></t>
     <t t-elif="s.sheet==='briefHistory'"><h2 t-esc="_t('Wording history')"/><div class="hud-brief-block" t-foreach="s.history" t-as="r" t-key="r.id"><small t-esc="dayLabel(r.written_at.slice(0,10))+' · '+who(r.author_id)"/><strong t-if="r.title" t-esc="r.title"/><p t-esc="r.text"/></div></t>
