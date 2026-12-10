@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Visible horizontal navigation for approval responsibilities | Ready. Chrome passed at 1577 and 390 px: buttons, slider, keyboard, native scrolling and both ends. Owner approved this separate outside-hours release at about 10:56 pm Sydney. | With this entry | pb_approval_config assets, all five databases | 10 December 2026 |
 | Huddle P9, Calm and correct | Private suite passed (87 entries, one optional skip), all five Chrome walks passed at both widths. Three real-AI runs each caught 10/10 with zero repeats or wrong completions. Ready for a separate Huddle release. The owner confirmed immediate completion with Undo. | 1131c53bb, f699753a8 | pb_huddle, payobook only | Separate Huddle release. Current production version 19.0.8.2.0. |
 
 ## Released

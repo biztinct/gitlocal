@@ -743,6 +743,11 @@
     .pbam-people,
     .pbam-history { display: flex; flex-direction: column; gap: 18px; }
 
+    .pbam-table-nav {
+        display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+        input { flex: 1; min-width: 0; height: 28px; accent-color: var(--pbim-primary); }
+        button { flex: none; }
+    }
     .pbam-role .pbam-ms { font-weight: 500; }
     .pbam-resp td { vertical-align: top; }
     .pbam-cell { display: flex; flex-direction: column; gap: 5px; }

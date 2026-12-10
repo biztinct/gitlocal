@@ -57,8 +57,17 @@
             </button>
           </div>
 
+          <div t-if="scroll.max" class="pbam-table-nav" dir="ltr">
+            <button class="pbim-btn ghost pbim-btn-sm" t-att-disabled="scroll.position === 0"
+                    t-on-click="() => this.pageAcross(-1)">← Left</button>
+            <input type="range" min="0" t-att-max="scroll.max" t-att-value="scroll.position"
+                   aria-label="Horizontal table position"
+                   t-on-input="(ev) => this.scrollToPosition(ev.target.valueAsNumber)"/>
+            <button class="pbim-btn ghost pbim-btn-sm" t-att-disabled="scroll.position === scroll.max"
+                    t-on-click="() => this.pageAcross(1)">Right →</button>
+          </div>
           <div class="pbam-tablewrap">
-            <div class="pbam-tablex">
+            <div class="pbam-tablex" t-ref="responsibilities" t-on-scroll="readScroll">
               <table class="pbam-resp">
                 <thead>
                   <tr>

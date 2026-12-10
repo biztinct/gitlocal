@@ -505,3 +505,21 @@ msgstr "Belum ada yang bisa menyetujui"
 #: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "assignments need an approver. Choose a person for each gap in the table below."
 msgstr "penugasan memerlukan pemberi persetujuan. Pilih orang untuk setiap posisi kosong pada tabel di bawah."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "← Left"
+msgstr "← Kiri"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Right →"
+msgstr "Kanan →"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Horizontal table position"
+msgstr "Posisi horizontal tabel"

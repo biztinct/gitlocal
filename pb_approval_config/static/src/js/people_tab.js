@@ -20,7 +20,7 @@
  * HAND-OVERS ARE TIME-BOXED AND END BY THEMSELVES. Every card in the inbox says
  * "covering for", and the decision is recorded under both names.
  */
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, useEffect, useRef, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
@@ -51,6 +51,19 @@ export class PeopleTab extends Component {
             busy: false,
         });
 
+        this.gridRef = useRef("responsibilities");
+        this.scroll = useState({ position: 0, max: 0 });
+        useEffect((grid) => {
+            if (!grid) {
+                return;
+            }
+            const observer = new ResizeObserver(() => this.readScroll());
+            observer.observe(grid);
+            observer.observe(grid.firstElementChild);
+            this.readScroll();
+            return () => observer.disconnect();
+        }, () => [this.gridRef.el]);
+
         onWillStart(async () => {
             await this.load();
             const focus = this.props.focus;
@@ -58,6 +71,27 @@ export class PeopleTab extends Component {
                 this.openAssign(focus.role_key, focus.scope_key || "");
             }
         });
+    }
+
+    readScroll() {
+        const grid = this.gridRef.el;
+        if (grid) {
+            const max = Math.max(0, grid.scrollWidth - grid.clientWidth);
+            const offset = getComputedStyle(grid).direction === "rtl" ? max : 0;
+            this.scroll.max = max;
+            this.scroll.position = Math.max(0, Math.min(max, Math.round(grid.scrollLeft + offset)));
+        }
+    }
+
+    scrollToPosition(position) {
+        const grid = this.gridRef.el;
+        const offset = getComputedStyle(grid).direction === "rtl" ? this.scroll.max : 0;
+        grid.scrollLeft = position - offset;
+        this.readScroll();
+    }
+
+    pageAcross(direction) {
+        this.scrollToPosition(this.scroll.position + direction * this.gridRef.el.clientWidth * 0.8);
     }
 
     async load() {

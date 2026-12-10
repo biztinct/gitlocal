@@ -5877,3 +5877,21 @@ msgstr "Chưa ai có thể duyệt"
 #: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "assignments need an approver. Choose a person for each gap in the table below."
 msgstr "vị trí cần người phê duyệt. Hãy chọn người cho từng vị trí còn trống trong bảng bên dưới."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "← Left"
+msgstr "← Trái"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Right →"
+msgstr "Phải →"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Horizontal table position"
+msgstr "Vị trí cuộn ngang của bảng"
