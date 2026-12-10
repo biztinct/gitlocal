@@ -306,6 +306,52 @@ class TestTimeoff2P7(TransactionCase):
         self.assertEqual([a['name'] for a in applied['added']], ['TF2P7 Missing'])
         self.assertEqual(lv.number_of_days, 4)
 
+    def test_t2_the_review_agrees_with_stock_both_ways(self):
+        """Deviation 1 (the changed blocked-check is live in the review):
+        across balances on both sides of the line, the review row and the
+        fix panel say "blocked" EXACTLY when stock's own holiday write
+        refuses — never blocked when stock accepts, never clear when stock
+        refuses. Each case is rolled back."""
+        key = self._missing()
+        tue = self.mon + timedelta(days=1)
+        cases = [
+            # (kind, end, given, lowered, stock should accept)
+            # Mon-Fri, 5 asked, 4 once Wed is a holiday
+            (self.annual, self.fri, 5, 2, False),
+            (self.annual, self.fri, 5, 3, False),
+            (self.annual, self.fri, 5, 3.5, False),
+            (self.annual, self.fri, 5, 4, True),       # the holiday's own day back is enough
+            (self.annual, self.fri, 5, 5, True),
+            # half-day kind, Mon-Wed, 3 asked, 2 once Wed is a holiday
+            (self.halfk, self.wed, 3, 1.5, False),
+            (self.halfk, self.wed, 3, 2, True),
+            # a request over its balance that the holiday does not touch (Mon-Tue):
+            # stock does not re-count it, so it does not block the holiday either
+            (self.annual, tue, 2, 1, True),
+        ]
+        seen = set()
+        for kind, end, given, lowered, expect in cases:
+            with self.subTest(kind=kind.name, end=str(end), left=lowered):
+                try:
+                    with self.env.cr.savepoint():
+                        lv, _alloc = self._over(self.vina, kind, given=given, lowered=lowered, end=end)
+                        accepted = self._stock_accepts(lv, 0)
+                        self.assertEqual(accepted, expect, 'the fixture reads stock as planned')
+                        res = self._H().catchup_blockers('VN', self.cal_vn2.id, key)
+                        prev = self._H().catchup_preview('VN')
+                        item = next(m for c in prev['calendars'] if c['id'] == self.cal_vn2.id
+                                    for m in c['missing'] if m['key'] == key)
+                        self.assertEqual(res['blocked'], not accepted, 'the fix panel agrees with stock')
+                        self.assertEqual(item['blocked'], not accepted, 'the review row agrees with stock')
+                        self.assertEqual(bool(res['blockers']), not accepted)
+                        seen.add(accepted)
+                        raise RuntimeError('undo')
+                except RuntimeError:
+                    pass
+                self.env.invalidate_all()
+        self.assertEqual(seen, {True, False}, 'both directions were exercised')
+        self.assertFalse(self._rows('TF2P7 Missing', self.cal_vn2), 'all rolled back')
+
     def test_t2_two_blocking_requests_on_the_same_holiday(self):
         key = self._missing()
         lv1, _a = self._over(self.vina, given=5, lowered=2)
