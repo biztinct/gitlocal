@@ -177,6 +177,7 @@ Study of the first real room on payobook at 19.0.8.2.0 (5 members, 73 messages, 
 | O20 | Tasks, goals and strategy rows have a lead plus helpers. Everyone listed gets every alert and reminder. |
 | O21 | Reminders follow each person's own clock. Until P11 the live room clock is Vietnam time (set by hand 2026-12-10). |
 | O22 | Codex builds P9–P11 from the pack; Claude checks the result on the live site afterwards. |
+| O23 | The owner reconfirmed R4 for P9. When a task owner explicitly says they finished their own task, mark it done immediately and show Undo. |
 
 | # | Gotcha |
 |---|---|

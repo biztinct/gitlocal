@@ -404,7 +404,7 @@ The owner approved a separate release after testing. Run `pbrel-20261210-014254-
 
 ## 10 December 2026 · P9 Calm and correct
 
-The private candidate is `97182e7f3` with Tidy up spacing in `3e1b2a524`. Code changes are confined to `pb_huddle`. Chat suggestions need evidence from the message. The reader checks earlier answers, task ownership and finishing words. Keeping a look-alike offers the existing task. Tasks have optional times, new rooms use the browser clock, long runs of notices fold, and Tasks offers a permission-checked merge.
+The implementation is `1131c53bb` with Tidy up spacing in `f699753a8`. Code changes are confined to `pb_huddle`. Chat suggestions need evidence from the message. The reader checks earlier answers, task ownership and finishing words. Keeping a look-alike offers the existing task. Tasks have optional times, new rooms use the browser clock, long runs of notices fold, and Tasks offers a permission-checked merge.
 
 | Private check | Result |
 |---|---|
@@ -424,4 +424,4 @@ The first real replay sometimes classified a promise with a deadline as an event
 
 The private build scores 8/10. The weakest point is that the reader sometimes offers an idea or date for a casual remark. Members can dismiss it.
 
-**Release status:** awaiting the owner’s decision on finishing tasks. Ledger R4 calls for an owner’s explicit completion message to finish their own task with Undo. The latest brief says each record needs a tap. The candidate keeps the existing R4 exception while rejecting unrelated or unowned completions. No production room was used for testing.
+The owner confirmed that when a task owner explicitly says they finished their own task, Huddle marks it done immediately and offers Undo. This confirms R4 and is the behavior verified on the private copy. Production release is pending.
