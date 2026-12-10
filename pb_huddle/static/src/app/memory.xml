@@ -103,9 +103,9 @@
   </t>
   <t t-name="pb_huddle.MemorySheet">
     <t t-if="s.sheet==='tidy'"><h2 t-esc="_t('Tidy up')"/><p t-esc="_t('Merge tasks that mean the same thing. The oldest stays on the list.')"/>
-      <section t-foreach="s.taskGroups" t-as="ids" t-key="ids[0]" class="hud-group">
+      <section t-foreach="s.taskGroups" t-as="ids" t-key="ids[0]" class="hud-group hud-tidy-group">
         <p t-foreach="ids" t-as="id" t-key="id" t-esc="rows('task').find(t=>t.id===id)?.name"/>
-        <button t-if="admin or ids.every(id=>rows('task').find(t=>t.id===id)?.owner_id===s.me.id)" class="hud-line" t-on-click="()=>this.mergeTasks(ids)" t-esc="_t('Merge')"/>
+        <button t-if="admin or ids.every(id=>rows('task').find(t=>t.id===id)?.owner_id===s.me.id)" class="hud-outline" t-on-click="()=>this.mergeTasks(ids)" t-esc="_t('Merge')"/>
         <small t-else="" t-esc="_t('Ask a room admin to merge these tasks.')"/></section></t>
     <t t-elif="s.sheet==='recordEdit'"><h2 t-esc="s.itemKind==='decision' and s.itemId?_t('Replace this decision'):kindNames[s.itemKind]"/>
       <form t-on-submit.prevent="saveItem">
