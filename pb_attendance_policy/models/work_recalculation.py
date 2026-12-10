@@ -2,7 +2,7 @@
 import logging
 import json
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, MissingError, AccessError
 from .policy import _CALC_TOKEN
 
 _logger = logging.getLogger(__name__)
@@ -66,6 +66,9 @@ class WorkRecalculation(models.Model):
             try:
                 with self.env.cr.savepoint():
                     item.with_company(item.company_id)._run_one()
+            except (MissingError, AccessError):
+                _logger.exception('Attendance update could not read a required record for queue item %s', item.id)
+                item.write({'state': 'review', 'note': _('A record needed for this day is missing or unavailable. Ask your administrator to check it, then try again.')})
             except UserError as exc:
                 item.write({'state': 'review', 'note': str(exc)})
             except Exception:

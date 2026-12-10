@@ -109,3 +109,19 @@ class TestWorkRecalculation(TestPolicy):
         self.queue(rule)._run_one()
         self.assertEqual(self.queue(rule).state, 'done')
         self.assertEqual(self.roster.pb_normal_hours, 8)
+
+    def test_recalculation_can_remove_previous_draft_overtime(self):
+        self.policy.action_activate(); self.roster.action_publish()
+        first = self.rules(); first.action_activate()
+        self.queue(first)._run_one()
+        self.assertEqual(self.roster.pb_overtime_hours, 4)
+        second = self.rules()
+        values = defaults()
+        values['groups'][0]['minimum'] = 300
+        second.values = values
+        second.action_activate()
+        self.queue(second)._run_one()
+        self.assertEqual(self.queue(second).state, 'done')
+        self.assertEqual(self.roster.pb_overtime_hours, 0)
+        self.assertFalse(self.env['hr.overtime.request'].search([
+            ('pb_policy_roster_id', '=', self.roster.id), ('overtime_type', '=', 'weekday')]))

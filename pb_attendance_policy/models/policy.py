@@ -440,7 +440,7 @@ class Roster(models.Model):
                     company_id=self.company_id.id, date=self.date, overtime_type=kind, pb_policy_roster_id=self.id))
         elif own:
             own.unlink()
-        night = existing.filtered(lambda r: r.overtime_type == 'night')
+        night = existing.exists().filtered(lambda r: r.overtime_type == 'night')
         night_hours = result['night_hours']
         if len(night) > 1:
             raise UserError(_('Multiple night premium entries exist. Review this day.'))
