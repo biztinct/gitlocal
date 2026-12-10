@@ -165,3 +165,25 @@ confirmed (board-seat clash missed), one unwanted row. Release 2 is split in two
 | O16 | Gut check is included: one private tap a week per goal; the room sees only a spread that cannot identify anyone (counts from four answers up). |
 | O17 | A goal's owner and its number are both optional. Huddle only suggests; no save is refused. |
 | O18 | Hide the weekly result whenever it would reveal someone else’s vote. In a small or revealing group, show only how many people answered. Members may change their own answer during the week. |
+
+## 7. First real room study (added 2026-12-10) — owner decisions and gotchas
+
+Study of the first real room on payobook at 19.0.8.2.0 (5 members, 73 messages, 7 files). The build pack is
+`HUDDLE_CALM_HANDOVER.md` (P9–P11). Its §1 table lists the findings with file:line.
+
+| # | Owner decision (question cards, 2026-12-10) |
+|---|---|
+| O19 | What Huddle finds in a file is shown already ticked and saved with one tap ("Keep all"). Nothing is saved without that tap. |
+| O20 | Tasks, goals and strategy rows have a lead plus helpers. Everyone listed gets every alert and reminder. |
+| O21 | Reminders follow each person's own clock. Until P11 the live room clock is Vietnam time (set by hand 2026-12-10). |
+| O22 | Codex builds P9–P11 from the pack; Claude checks the result on the live site afterwards. |
+
+| # | Gotcha |
+|---|---|
+| G66 | The everyday model extracts commitments from the context messages, not only the subject. Demand verbatim evidence from the subject and verify it on the server; keep context to the reply target plus three messages. |
+| G67 | The reader only knows open tasks. Finished tasks and refused cards must be supplied and checked with a fuzzy match, or they come back with every new message. |
+| G68 | Exact-text duplicate checks fail in real use: the same meeting was saved five times under five wordings. Use one shared `similar()` everywhere. |
+| G69 | A `done` guess with no word check closed unrelated tasks, twice from the sample chip text. A done card needs evidence, the task's own words, a finishing word and an author who owns the task. |
+| G70 | A new room took the company partner's time zone (Brussels). Reminders and "today" were hours off for every member. Take the browser zone. |
+| G71 | The file prompt was tuned on contracts. A typed planning slide (headed boxes, people, a lead mark, numbered actions) returned zero rows while the summary promised goals. Short labels fail the 12-character quote rule. |
+| G72 | Two of five real members never enabled phone alerts; one owns a goal and never opened the room. A push-only design leaves such people with no channel. |
