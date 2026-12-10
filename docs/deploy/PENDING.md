@@ -7,6 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Huddle P10, plan from files and shared ownership | Building and testing on the private copy. Real slide accuracy check and Chrome walks pending. | huddle-p9 | pb_huddle, payobook only | Use invented room and image fixtures. |
+| Approval Matrix: "Create a workflow" card now asks which kind of request it is for (it looked like nothing happened) | Ready once the server clone check passes. Local module tests: no new failures; local Chrome passed at desktop and 390 px. | 48f7dd128 | pb_approval_config 19.0.1.11.2, all five databases, normal tier | 11 December 2026, 9:20 am, Claude. Inside release hours. |
 
 ## Released
 
