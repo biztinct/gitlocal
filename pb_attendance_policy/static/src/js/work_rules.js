@@ -18,7 +18,7 @@ export class WorkRules extends Component {
         this.orm = useService('orm');
         this.notification = useService('notification');
         this.action = useService('action');
-        this.state = useState({loading: true, busy: false, error: '', data: null, dirty: false,
+        this.state = useState({loading: true, busy: false, error: '', data: null, dirty: false, progressBusy: false, progressError: '',
             sample: {first: '07:30', last: '18:54', next: false, week_used: 40, template_id: ''}, examples: [], previewBusy: false,
             people: [], arrangements: [], search: '', offset: 0, total: 0, selected: null, employeeError: '',
             review: {first: '', last: '', offset: 0, search: '', rows: [], total: 0, error: '', busy: false}});
@@ -27,7 +27,7 @@ export class WorkRules extends Component {
         this.warn = event => { if (this.state.dirty) { event.preventDefault(); event.returnValue = ''; } };
         window.addEventListener('beforeunload', this.warn);
         onWillStart(() => this.load());
-        onWillUnmount(() => { this.alive = false; clearTimeout(this.timer); window.removeEventListener('beforeunload', this.warn); });
+        onWillUnmount(() => { this.alive = false; clearTimeout(this.timer); clearTimeout(this.progressTimer); window.removeEventListener('beforeunload', this.warn); });
     }
     basis = options([['shift', _t('After the shift ends')], ['daily', _t('After a daily total')], ['weekly', _t('After a weekly total')]]);
     methods = options([['exact', _t('Count each minute')], ['blocks', _t('Count full blocks')], ['bands', _t('Use finish times')]]);
@@ -44,6 +44,7 @@ export class WorkRules extends Component {
             this.state.data = data; this.state.error = ''; this.state.dirty = false;
             this.state.review.first = data.date_from;
             this.state.review.last = data.date_from;
+            this.scheduleProgress();
             await this.example();
         } catch (e) { this.state.error = this.message(e); }
         finally { this.state.loading = false; }
@@ -101,9 +102,34 @@ export class WorkRules extends Component {
             this.state.data = await this.orm.call('pb.work.rules', 'save_settings', [d.company_id, d.revision,
                 {name: d.name, date_from: d.date_from, values: copy(d.values)}, activate]);
             this.state.dirty = false;
-            this.notification.add(activate ? _t('Rules activated from the selected date.') : _t('Draft saved. Current calculations are unchanged.'), {type: 'success'});
+            this.scheduleProgress();
+            this.notification.add(activate ? _t('Rules activated. Attendance updates will run in the background.') : _t('Draft saved. Current calculations are unchanged.'), {type: 'success'});
         } catch(e) { this.state.error = this.message(e); }
         finally { this.state.busy = false; }
+    }
+    scheduleProgress() {
+        clearTimeout(this.progressTimer);
+        if (this.alive && this.state.data?.state === 'active' && this.state.data.recalculation?.queued) {
+            this.progressTimer = setTimeout(() => this.refreshProgress(), 10000);
+        }
+    }
+    async refreshProgress(retry = false) {
+        if (!this.state.data?.id || this.state.progressBusy) return;
+        const id = this.state.data.id;
+        this.state.progressBusy = true;
+        try {
+            const result = await this.orm.call('pb.work.rules', retry ? 'retry_attendance' : 'attendance_progress', [[id]]);
+            if (this.alive && this.state.data.id === id) {
+                this.state.data.recalculation = result; this.state.progressError = '';
+            }
+        } catch(e) { if (this.alive) this.state.progressError = this.message(e); }
+        finally {
+            if (this.alive) { this.state.progressBusy = false; this.scheduleProgress(); }
+        }
+    }
+    get updatePercent() {
+        const p = this.state.data?.recalculation;
+        return p?.total ? Math.round(100 * (p.total - p.queued) / p.total) : 100;
     }
     onPeopleToggle(ev) { if (ev.target === ev.currentTarget && ev.target.open) this.people(); }
     onPeopleKey(ev) { if (ev.key === 'Enter') this.people(); }

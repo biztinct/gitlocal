@@ -9,3 +9,4 @@ work_rules_manager,work rules manager,model_pb_work_rules,hr_attendance.group_hr
 work_rules_officer,work rules officer,model_pb_work_rules,hr_attendance.group_hr_attendance_officer,1,0,0,0
 work_arrangement_manager,work arrangement manager,model_pb_work_arrangement,hr_attendance.group_hr_attendance_manager,1,1,1,0
 work_arrangement_officer,work arrangement officer,model_pb_work_arrangement,hr_attendance.group_hr_attendance_officer,1,0,0,0
+work_recalculation_reader,attendance update reader,model_pb_work_recalculation,hr_attendance.group_hr_attendance_officer,1,0,0,0

@@ -38,6 +38,7 @@ class WorkRules(models.Model):
     date_from = fields.Date(required=True, default=fields.Date.context_today, tracking=True)
     state = fields.Selection([('draft', 'Draft'), ('active', 'Active')], default='draft', required=True, tracking=True)
     values = fields.Json(default=lambda s: defaults(), required=True)
+    attendance_update_started = fields.Datetime(readonly=True, copy=False)
 
     def _scope(self, edit=False):
         gate(self.env, edit)
@@ -114,8 +115,54 @@ class WorkRules(models.Model):
         self._scope(True)
         self._validate()
         for r in self:
-            super(WorkRules, r).write({'state': 'active'})
+            if r.state == 'active':
+                continue
+            super(WorkRules, r).write({'state': 'active', 'attendance_update_started': fields.Datetime.now()})
+            r._queue_attendance()
         return True
+
+    def _queue_attendance(self):
+        """Snapshot affected completed roster dates, without the rolling 35-day limit."""
+        self.ensure_one()
+        self.env.flush_all()
+        self.env.cr.execute("""
+            INSERT INTO pb_work_recalculation
+                (rule_id, roster_id, company_id, state, create_uid, write_uid, create_date, write_date)
+            SELECT %s, r.id, r.company_id, 'queued', %s, %s, NOW(), NOW()
+            FROM hr_shift_planning r
+            WHERE r.company_id = %s AND r.date >= %s AND r.end_datetime < %s
+              AND r.state != 'cancelled'
+              AND NOT EXISTS (SELECT 1 FROM pb_work_rules v
+                  WHERE v.company_id = r.company_id AND v.state = 'active'
+                    AND v.date_from <= r.date
+                    AND (v.date_from, v.id) > (%s, %s))
+            ORDER BY r.date, r.start_datetime, r.id
+            ON CONFLICT (rule_id, roster_id) DO NOTHING
+        """, (self.id, self.env.uid, self.env.uid, self.company_id.id, self.date_from,
+              fields.Datetime.now(), self.date_from, self.id))
+        self.env.ref('pb_attendance_policy.cron_work_recalculation').sudo()._trigger()
+
+    def attendance_progress(self):
+        self.ensure_one()
+        self._scope()
+        Queue = self.env['pb.work.recalculation'].sudo()
+        domain = [('rule_id', '=', self.id)]
+        counts = {state: Queue.search_count(domain + [('state', '=', state)])
+                  for state in ('queued', 'done', 'review', 'skipped')}
+        issues = Queue.search(domain + [('state', '=', 'review')], order='id', limit=20)
+        return dict(counts, started=bool(self.attendance_update_started), total=sum(counts.values()), rows=[{
+            'id': r.id, 'employee': r.roster_id.employee_id.name,
+            'date': str(r.roster_id.date), 'reason': r.note,
+        } for r in issues])
+
+    def retry_attendance(self):
+        self.ensure_one()
+        self._scope(True)
+        rows = self.env['pb.work.recalculation'].sudo().search([
+            ('rule_id', '=', self.id), ('state', '=', 'review')])
+        rows.write({'state': 'queued', 'note': False})
+        self.env.ref('pb_attendance_policy.cron_work_recalculation').sudo()._trigger()
+        return self.attendance_progress()
 
     @api.model
     def _for_day(self, company, day):
@@ -129,6 +176,7 @@ class WorkRules(models.Model):
         latest = self.search([('company_id', '=', self.env.company.id), ('id', '=', record_id)], limit=1) if record_id else rows[:1]
         return {'company': self.env.company.name, 'company_id': self.env.company.id,
                 'can_edit': self.env.su or self.env.user.has_group('hr_attendance.group_hr_attendance_manager') or self.env.user.has_group('base.group_system'),
+                'recalculation': latest.attendance_progress() if latest else False,
                 'id': latest.id or False, 'revision': self._revision(),
                 'name': latest.name if latest else _('Work and overtime rules'),
                 'date_from': str(latest.date_from or fields.Date.context_today(self)),

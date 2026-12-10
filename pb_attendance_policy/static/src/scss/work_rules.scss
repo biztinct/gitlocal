@@ -48,3 +48,16 @@
     @media(max-width:1200px) { .pbwr-layout { grid-template-columns: minmax(0,1fr); } aside { position: static; max-height: none; overflow: visible; } }
     @media(max-width:760px) { padding: 14px; .pbwr-fields, .pbwr-groups { grid-template-columns: minmax(0,1fr); } .pbwr-card { padding: 16px; } .pbwr-band { grid-template-columns: repeat(2,minmax(0,1fr)); } h1 { font-size: 24px; } }
 }
+
+.pbwr .pbwr-progress {
+    margin-bottom: 20px;
+    .pbwr-progress-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .pbwr-progress-counts { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+    .pbwr-progress-counts > div { flex: 1 1 120px; padding: 14px 18px; background: #f5f6fb; border: 1px solid #dfe5f1; border-radius: 12px; }
+    .pbwr-progress-counts strong { display: block; font-size: 24px; color: #211c42; }
+    .pbwr-progress-counts span { color: #596b87; }
+    progress { width: 100%; height: 8px; accent-color: #5a4bb0; display: block; margin-bottom: 16px; }
+    .pbwr-progress-issues { list-style: none; padding: 0; }
+    .pbwr-progress-issues li { padding: 12px 0; border-bottom: 1px solid #dfe5f1; overflow-wrap: anywhere; }
+    @media(max-width: 600px) { .pbwr-progress-head { flex-wrap: wrap; } }
+}

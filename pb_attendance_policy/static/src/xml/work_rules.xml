@@ -7,6 +7,30 @@
     <t t-else="">
     <header class="pbwr-head"><div><div class="pbwr-eyebrow">WORKFORCE SETTINGS</div><h1>How should extra hours count?</h1><p>Compare staff groups. Try an example before saving.</p></div><span class="pbwr-badge" t-esc="state.dirty ? 'Unsaved changes' : state.data.state === 'active' ? 'Active version' : 'Draft version'"/></header>
     <div t-if="state.error" class="pbwr-alert" role="alert" t-esc="state.error"/>
+    <section t-if="state.data.state === 'active' &amp;&amp; state.data.recalculation" class="pbwr-card pbwr-progress" aria-label="Attendance updates">
+        <t t-set="progress" t-value="state.data.recalculation"/>
+        <div class="pbwr-progress-head"><div><h2>Attendance updates</h2><p>Rules start on <t t-esc="state.data.date_from"/>. Past roster days are checked in the background.</p></div><button class="pbgs-btn" t-att-disabled="state.progressBusy" t-on-click="() => this.refreshProgress()"><t t-esc="state.progressBusy ? 'Checking…' : 'Refresh'"/></button></div>
+        <div class="pbwr-progress-counts" role="status" aria-live="polite">
+            <div><strong t-esc="progress.queued"/><span>Waiting</span></div>
+            <div><strong t-esc="progress.done"/><span>Updated</span></div>
+            <div><strong t-esc="progress.review"/><span>Needs review</span></div>
+            <div t-if="progress.skipped"><strong t-esc="progress.skipped"/><span>Newer rules apply</span></div>
+        </div>
+        <progress t-if="progress.total" max="100" t-att-value="updatePercent" aria-label="Attendance checks completed"/>
+        <p t-if="!progress.started">No update run has been started for this version. Save and activate a new version to update existing attendance.</p>
+        <p t-elif="!progress.total">No past roster days need updating for this version. Future shifts will use the rules when they are calculated.</p>
+        <p t-elif="progress.queued">You can leave this page. Updates continue in the background. This status refreshes every 10 seconds.</p>
+        <p t-elif="progress.review">Checks finished. Review the days below before using their hours.</p>
+        <p t-else="">Checks finished. Updated hours are available in Timesheets.</p>
+        <p>Submitted overtime, approved overtime and closed attendance are not changed automatically.</p>
+        <div t-if="state.progressError" class="pbwr-alert" role="alert" t-esc="state.progressError"/>
+        <details t-if="progress.review"><summary>Days needing review (<t t-esc="progress.review"/>)</summary>
+            <p>Fix the issue in the roster, attendance or approval screen. Then choose Check again. Protected days will stay unchanged.</p>
+            <ul class="pbwr-progress-issues"><li t-foreach="progress.rows" t-as="issue" t-key="issue.id"><strong><t t-esc="issue.employee"/> · <t t-esc="issue.date"/></strong><p t-esc="issue.reason"/></li></ul>
+            <p t-if="progress.review > progress.rows.length">Showing the first <t t-esc="progress.rows.length"/> days needing review.</p>
+            <button class="pbgs-btn" t-att-disabled="disabled || state.progressBusy" t-on-click="() => this.refreshProgress(true)">Check again after fixes</button>
+        </details>
+    </section>
     <div class="pbwr-layout"><main>
     <div class="pbwr-card pbwr-fields">
         <GsField label.translate="Name" value="state.data.name" disabled="disabled" onCommit="v => this.change(state.data, 'name', v)"/>
