@@ -47,7 +47,7 @@
     # request panel shows; the practice copy draws Time Off's six tabs.
     # 19.0.20.13.42 — TIMEOFF2 P7: wf-leave-calendar's description says By
     # person comes first (owner ruling O14).
-    'version': '19.0.20.13.42',
+    'version': '19.0.20.13.43',
     'category': 'Human Resources/Payroll',
     'summary': 'Guided Journey, always-on Coach and bilingual lesson spine for the Pay Run desk',
     'author': 'Biztinct',

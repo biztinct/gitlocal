@@ -15619,6 +15619,54 @@ const SCENARIOS = [
                      "Một bước đi tới người được ghi tên ở Con người & người thay thế. Nếu chưa ai được ghi tên, yêu cầu dừng ở đó."),
         },
       },
+      /* GROUPINGS P4 — groupings in approvals and workflows (watch only:
+         the parts live on the People tab, inside a route step and in
+         Workflow Studio, which the practice copy does not draw). Anchors
+         am-splitby / am-say / am-unittab / am-try / am-unitacts and
+         gp-groupings are laid on the product and reserved. */
+      {
+        key: "splitby", act: "observe", modes: ["watch"],
+        say: {
+          /* source: pb_approval_config/static/src/xml/people.xml:75 (Split by) */
+          kicker: B("People & backups", "Con người & người thay thế"),
+          title: B("One person for each unit", "Mỗi nhóm một người"),
+          look: B("Split by, above the table: Departments, Country of work, and any grouping you added.",
+                  "Chia theo, phía trên bảng: Phòng ban, Quốc gia làm việc, và mọi cách chia bạn đã thêm."),
+          means: B("Pick a grouping, then name one person for each of its units.",
+                   "Chọn một cách chia, rồi ghi tên một người cho mỗi nhóm của nó."),
+          affects: B("A unit with nobody named is covered by the whole-company person.",
+                     "Nhóm chưa có ai được ghi tên sẽ do người phụ trách toàn công ty đảm nhận."),
+          tip: B("Groupings are set up in Settings › Group, with Add a grouping.",
+                 "Các cách chia được thiết lập ở Cài đặt › Tập đoàn, bằng Thêm cách chia."),
+        },
+      },
+      {
+        key: "unitstep", act: "observe", modes: ["watch"],
+        say: {
+          /* source: pb_approval_config/static/src/xml/builder.xml:953 (the step sentence, the unit table :969, Try a person :997) */
+          title: B("The right person for each unit", "Đúng người cho từng nhóm"),
+          look: B("In a route step: Budget holder, for the person's country of work.",
+                  "Trong một bước của lộ trình: Người giữ ngân sách, theo quốc gia làm việc của người đó."),
+          means: B("The step goes to the person named for the requester's own unit. Try a person shows who would get it.",
+                   "Bước này đến người được ghi tên cho chính nhóm của người gửi. Thử một người cho thấy ai sẽ nhận."),
+          affects: B("When nobody is named for the unit or for the whole company, the request stops and says why.",
+                     "Khi không ai được ghi tên cho nhóm hay cho toàn công ty, yêu cầu dừng lại và nói rõ lý do."),
+        },
+      },
+      {
+        key: "wffilter", act: "observe", modes: ["watch"],
+        say: {
+          /* source: pb_lifecycle/static/workflow/conditions.js (Where the person sits) */
+          kicker: B("Workflow Studio", "Xưởng quy trình"),
+          title: B("Workflows can use groupings too", "Quy trình cũng dùng được cách chia"),
+          look: B("Only for matching records, under Where the person sits.",
+                  "Chỉ cho các hồ sơ phù hợp, trong mục Người đó thuộc đâu."),
+          means: B("A workflow can start only for people in one unit, for example Country of work is Vietnam.",
+                   "Một quy trình có thể chỉ bắt đầu cho người trong một nhóm, ví dụ Quốc gia làm việc là Việt Nam."),
+          affects: B("Rename a unit later and the filter follows it.",
+                     "Đổi tên một nhóm sau này thì bộ lọc vẫn đi theo nó."),
+        },
+      },
       {
         key: "table", anchor: "am-table", screen: "matrix", act: "observe", field: "matrix.route",
         say: {

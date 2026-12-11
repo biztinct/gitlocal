@@ -17599,6 +17599,111 @@
         {
           "act": "observe",
           "affects": {
+            "en": "A unit with nobody named is covered by the whole-company person.",
+            "vi": "Nhóm chưa có ai được ghi tên sẽ do người phụ trách toàn công ty đảm nhận."
+          },
+          "anchor": "",
+          "body": "",
+          "guard": false,
+          "key": "splitby",
+          "kicker": {
+            "en": "People & backups",
+            "vi": "Con người & người thay thế"
+          },
+          "look": {
+            "en": "Split by, above the table: Departments, Country of work, and any grouping you added.",
+            "vi": "Chia theo, phía trên bảng: Phòng ban, Quốc gia làm việc, và mọi cách chia bạn đã thêm."
+          },
+          "means": {
+            "en": "Pick a grouping, then name one person for each of its units.",
+            "vi": "Chọn một cách chia, rồi ghi tên một người cho mỗi nhóm của nó."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": {
+            "en": "Groupings are set up in Settings › Group, with Add a grouping.",
+            "vi": "Các cách chia được thiết lập ở Cài đặt › Tập đoàn, bằng Thêm cách chia."
+          },
+          "title": {
+            "en": "One person for each unit",
+            "vi": "Mỗi nhóm một người"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "When nobody is named for the unit or for the whole company, the request stops and says why.",
+            "vi": "Khi không ai được ghi tên cho nhóm hay cho toàn công ty, yêu cầu dừng lại và nói rõ lý do."
+          },
+          "anchor": "",
+          "body": "",
+          "guard": false,
+          "key": "unitstep",
+          "kicker": "",
+          "look": {
+            "en": "In a route step: Budget holder, for the person's country of work.",
+            "vi": "Trong một bước của lộ trình: Người giữ ngân sách, theo quốc gia làm việc của người đó."
+          },
+          "means": {
+            "en": "The step goes to the person named for the requester's own unit. Try a person shows who would get it.",
+            "vi": "Bước này đến người được ghi tên cho chính nhóm của người gửi. Thử một người cho thấy ai sẽ nhận."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "The right person for each unit",
+            "vi": "Đúng người cho từng nhóm"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Rename a unit later and the filter follows it.",
+            "vi": "Đổi tên một nhóm sau này thì bộ lọc vẫn đi theo nó."
+          },
+          "anchor": "",
+          "body": "",
+          "guard": false,
+          "key": "wffilter",
+          "kicker": {
+            "en": "Workflow Studio",
+            "vi": "Xưởng quy trình"
+          },
+          "look": {
+            "en": "Only for matching records, under Where the person sits.",
+            "vi": "Chỉ cho các hồ sơ phù hợp, trong mục Người đó thuộc đâu."
+          },
+          "means": {
+            "en": "A workflow can start only for people in one unit, for example Country of work is Vietnam.",
+            "vi": "Một quy trình có thể chỉ bắt đầu cho người trong một nhóm, ví dụ Quốc gia làm việc là Việt Nam."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Workflows can use groupings too",
+            "vi": "Quy trình cũng dùng được cách chia"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
             "en": "Open the row to work on its route. Publishing a revised route changes what happens to new requests. A request already sent in keeps its original route.",
             "vi": "Bạn mở dòng để làm việc với lộ trình. Khi công bố lộ trình đã sửa, các yêu cầu mới sẽ theo lộ trình đó. Yêu cầu đã gửi vẫn giữ lộ trình ban đầu."
           },
@@ -45395,5 +45500,5 @@
       }
     }
   ],
-  "version": "3b9e8a597bfa"
+  "version": "dae445f1a99e"
 }

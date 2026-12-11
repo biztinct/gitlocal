@@ -2539,8 +2539,8 @@ export const SCREENS = {
         return `
             <div class="lrn-zhead" data-coach="gp-head">
                 <div><h3>${esc(tx(B("Your group", "Tập đoàn của bạn")))}</h3>
-                    <span class="lrn-sub2">${esc(tx(B("The companies, currency and divisions every report and plan will use.",
-                        "Các công ty, đồng tiền và khối mà mọi báo cáo và kế hoạch sẽ dùng.")))}</span></div>
+                    <span class="lrn-sub2">${esc(tx(B("The companies, currency and groupings every report and plan will use.",
+                        "Các công ty, đồng tiền và các cách chia nhân sự mà mọi báo cáo và kế hoạch sẽ dùng.")))}</span></div>
                 <span class="lrn-push"></span>
                 <button class="lrn-btn sm ghost">${ic("clock")}${esc(tx(B("History", "Lịch sử")))}</button>
                 <button class="lrn-btn sm pri">${esc(tx(B("Edit the group", "Sửa tập đoàn")))}</button>

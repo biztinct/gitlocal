@@ -989,6 +989,36 @@
       "desc": "Approval Matrix footnote: In use only when published and wired; No approval needed is still recorded.",
       "reserved": true
     },
+    "am-splitby": {
+      "screen": "matrix",
+      "file": "pb_approval_config/static/src/xml/people.xml",
+      "desc": "People & backups, Split by (groupings on): one pill per grouping, New grouping; the table shows one column per unit.",
+      "reserved": true
+    },
+    "am-say": {
+      "screen": "matrix_builder",
+      "file": "pb_approval_config/static/src/xml/builder.xml",
+      "desc": "Route step picker sentence: [responsibility] [for the whole company / for the person's <grouping>].",
+      "reserved": true
+    },
+    "am-unittab": {
+      "screen": "matrix_builder",
+      "file": "pb_approval_config/static/src/xml/builder.xml",
+      "desc": "This step would go to: one row per unit with its people, the holder, whole-company cover or Nobody — requests would stop.",
+      "reserved": true
+    },
+    "am-unitacts": {
+      "screen": "matrix_builder",
+      "file": "pb_approval_config/static/src/xml/builder.xml",
+      "desc": "Name the people: opens People & backups split by the grouping the step looks at.",
+      "reserved": true
+    },
+    "am-try": {
+      "screen": "matrix_builder",
+      "file": "pb_approval_config/static/src/xml/builder.xml",
+      "desc": "Try a person: whose request goes to whom, and why.",
+      "reserved": true
+    },
     "rd-head": {
       "screen": "records",
       "file": "pb_records/static/src/xml/records_desk.xml",
@@ -1049,7 +1079,13 @@
     "gp-divisions": {
       "screen": "schemes",
       "file": "pb_group/static/src/xml/group_room.xml",
-      "desc": "Divisions card: parts of the business across companies.",
+      "desc": "Divisions card. With groupings on it is the built-in grouping's (Departments) unit editor, opened by Edit units on its tile: Suggest units, Add a unit, Not in a unit.",
+      "reserved": true
+    },
+    "gp-groupings": {
+      "screen": "schemes",
+      "file": "pb_group/static/src/xml/group_room.xml",
+      "desc": "Groupings card (groupings on): Add a grouping, one tile per grouping with its units and No value, Edit units, the built-in Departments marked Main.",
       "reserved": true
     },
     "ex-money": {
