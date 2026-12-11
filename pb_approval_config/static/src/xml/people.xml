@@ -170,6 +170,8 @@
                           <div class="pbam-cellacts">
                             <button class="pbim-btn ghost pbim-btn-sm"
                                     t-on-click="() => this.openAssign(rl.key, cl.scope_key)">Change</button>
+                            <button class="pbim-btn ghost pbim-btn-sm" data-gq="pool-empty"
+                                    t-on-click="() => this.clear(rl.key, cl.scope_key)">Empty it</button>
                           </div>
                         </t>
 
