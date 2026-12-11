@@ -85,6 +85,12 @@ export class TimeReview extends Component {
     page(n) {this.state.offset=Math.max(0,this.state.offset+n*100);this.load();}
     cell(row,date) {return row.days[date] || null;}
     openCell(row,day) {this.state.drawer={title:row.name,subtitle:`${row.code} · ${day}`,rows:[{...row,cell:row.days[day]}]};}
+    openEmployee(row) {
+        this.state.drawer={title:row.name,subtitle:`${row.code} · ${this.label}`,
+            rows:this.days.filter(day=>row.days[day.date]).map(day=>({
+                ...row,id:`${row.id}:${day.date}`,date:day.date,cell:row.days[day.date],
+            }))};
+    }
     async openDay(day) {
         this.state.drawer={title:day,subtitle:'Loading attendance…',rows:[]};
         const target=this.state.drawer;
