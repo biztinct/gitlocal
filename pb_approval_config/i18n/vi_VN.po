@@ -3865,8 +3865,10 @@ msgstr ""
 " từ chối."
 
 #. module: pb_approval_config
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_approval_config/models/matrix_facade.py:0
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "Whole company"
 msgstr "Toàn công ty"
 
@@ -5919,3 +5921,87 @@ msgstr "Đã có lộ trình — mở ra"
 #: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
 msgid "Nothing matches."
 msgstr "Không có kết quả phù hợp."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Nobody · not used yet"
+msgstr "Chưa có ai · chưa dùng đến"
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "1 person is in no unit. The whole-company person covers them."
+msgstr "1 người không thuộc nhóm nào. Người phụ trách toàn công ty sẽ lo cho họ."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "%s people are in no unit. The whole-company person covers them."
+msgstr "%s người không thuộc nhóm nào. Người phụ trách toàn công ty sẽ lo cho họ."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "1 person has no %s. The whole-company person covers them."
+msgstr "1 người chưa có %s. Người phụ trách toàn công ty sẽ lo cho họ."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "%(n)s people have no %(field)s. The whole-company person covers them."
+msgstr "%(n)s người chưa có %(field)s. Người phụ trách toàn công ty sẽ lo cho họ."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Groupings are not switched on for this database yet."
+msgstr "Cách chia nhân sự chưa được bật cho cơ sở dữ liệu này."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "That unit is no longer here. Reload the page and pick another."
+msgstr "Nhóm này không còn nữa. Hãy tải lại trang và chọn nhóm khác."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "%(routes)s · by %(field)s"
+msgstr "%(routes)s · theo %(field)s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "%(routes)s · whole company"
+msgstr "%(routes)s · toàn công ty"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "%(n)s more in %(name)s"
+msgstr "Thêm %(n)s ở %(name)s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Nothing is missing in this view."
+msgstr "Ở cách chia này không thiếu ai."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Split by"
+msgstr "Chia theo"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "New grouping"
+msgstr "Cách chia mới"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Works here"
+msgstr "Làm việc ở đây"

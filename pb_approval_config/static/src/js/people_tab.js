@@ -26,6 +26,26 @@ import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { day, initials } from "@pb_approval_config/js/sentence";
 
+// GROUPINGS P2 — the grouping the grid was last split by, kept for this
+// browser tab's session only (no stored field: ledger P2 §3.3).
+const GROUPING_MEMORY = "pbam.people.grouping";
+
+function rememberedGrouping() {
+    try {
+        return Number(window.sessionStorage.getItem(GROUPING_MEMORY) || 0);
+    } catch {
+        return 0;
+    }
+}
+
+function rememberGrouping(id) {
+    try {
+        window.sessionStorage.setItem(GROUPING_MEMORY, String(id || 0));
+    } catch {
+        // private window or blocked storage: the default grouping is fine
+    }
+}
+
 export class PeopleTab extends Component {
     static template = "pb_approval_config.PeopleTab";
     static props = {
@@ -39,6 +59,7 @@ export class PeopleTab extends Component {
         this.day = day;
         this.orm = useService("orm");
         this.notif = useService("notification");
+        this.action = useService("action");
 
         this.state = useState({
             loading: true,
@@ -94,13 +115,23 @@ export class PeopleTab extends Component {
         this.scrollToPosition(this.scroll.position + direction * this.gridRef.el.clientWidth * 0.8);
     }
 
-    async load() {
-        this.state.loading = true;
+    async load(options = {}) {
+        // A grouping switch keeps the screen up while the new columns load.
+        this.state.loading = !options.quiet;
         this.state.failed = "";
         try {
+            // A screen opened on one seat (the Matrix's "fix this gap")
+            // starts on the built-in grouping, whose columns carry that
+            // seat's key; otherwise the last grouping chosen in this tab.
+            const focused = Boolean(this.props.focus && this.props.focus.scope_key);
+            const grouping = this.state.data ? this.state.data.grouping_id
+                : (focused ? 0 : rememberedGrouping());
+            // The keyword travels only when a grouping was chosen, so the
+            // call with the feature off is the call it always was.
             this.state.data = await this.orm.call(
                 "pb.approval.matrix", "get_people",
-                [this.props.companyId || false]);
+                [this.props.companyId || false],
+                grouping ? { grouping_id: grouping } : {});
         } catch (error) {
             this.state.failed = (error.data && error.data.message)
                 || _t("This could not be read.");
@@ -111,6 +142,74 @@ export class PeopleTab extends Component {
 
     get data() { return this.state.data || { roles: [], scopes: [], gaps: [] }; }
     get gaps() { return this.data.gaps || []; }
+
+    // ------------------------------------------------- GROUPINGS P2: split by
+    get groupingsOn() { return Boolean(this.data.groupings_on); }
+    get groupings() { return this.data.groupings || []; }
+    get otherGaps() { return this.data.other_gaps || []; }
+    get shownGrouping() {
+        return this.groupings.find((one) => one.id === this.data.grouping_id)
+            || this.groupings[0] || null;
+    }
+
+    async showGrouping(id) {
+        if (!this.state.data || id === this.state.data.grouping_id) {
+            return;
+        }
+        rememberGrouping(id);
+        this.state.data.grouping_id = id;
+        await this.load({ quiet: true });
+        const grid = this.gridRef.el;
+        if (grid) {
+            grid.scrollLeft = 0;
+            this.readScroll();
+        }
+    }
+
+    otherGapLabel(other) {
+        return _t("%(n)s more in %(name)s", { n: other.count, name: other.name });
+    }
+
+    newGrouping() {
+        this.action.doAction("pb_group.action_pb_grouping_studio");
+    }
+
+    /** The small "Time off · by country of work" chips under a role. */
+    usedChips(role) {
+        const shown = this.shownGrouping;
+        const here = [];
+        const whole = [];
+        for (const use of role.used_by || []) {
+            if (use.scope === "company") {
+                whole.push(use.name);
+            } else if (shown && ((use.scope === "grouping" && use.grouping_id === shown.id)
+                                 || (use.scope === "area" && shown.main))) {
+                here.push(use.name);
+            }
+        }
+        const names = (list) => {
+            const unique = [...new Set(list)];
+            return unique.slice(0, 2).join(", ")
+                + (unique.length > 2 ? ` +${unique.length - 2}` : "");
+        };
+        const chips = [];
+        if (here.length) {
+            chips.push({
+                key: "here", tone: "pbam-ok",
+                text: _t("%(routes)s · by %(field)s", {
+                    routes: names(here),
+                    field: (shown.field_label || "").toLowerCase(),
+                }),
+            });
+        }
+        if (whole.length) {
+            chips.push({
+                key: "whole", tone: "pbam-muted",
+                text: _t("%(routes)s · whole company", { routes: names(whole) }),
+            });
+        }
+        return chips;
+    }
 
     // ---------------------------------------------------------- the drawer
     async openAssign(roleKey, scopeKey) {
@@ -139,10 +238,14 @@ export class PeopleTab extends Component {
     closeAssign() { this.state.assign = null; }
 
     async loadCandidates() {
+        const args = [this.state.search, this.state.assign.roleKey,
+                      this.props.companyId || false, false];
+        if (this.groupingsOn && this.state.assign.scopeKey) {
+            // GROUPINGS P2 — people who work in the unit come first
+            args.push(this.state.assign.scopeKey);
+        }
         this.state.candidates = await this.orm.call(
-            "pb.approval.matrix", "user_options",
-            [this.state.search, this.state.assign.roleKey,
-             this.props.companyId || false, false]);
+            "pb.approval.matrix", "user_options", args);
     }
 
     async onSearch(ev) {

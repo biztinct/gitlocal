@@ -61,6 +61,9 @@ FLAG = 'pb_group.groupings'
 #: The employee field types a grouping may split by in v1 (handover §3).
 ALLOWED_TYPES = ('many2one', 'selection', 'char')
 
+#: How many holders `_grouping_in_use` names before "and N more".
+MAX_IN_USE = 5
+
 #: Form-builder employee fields: real stored columns created by the form
 #: builder (`pb_form_studio/models/form_studio.py`), named `x_pbfs_<slug>`.
 CUSTOM_PREFIX = 'x_pbfs_'
@@ -520,10 +523,30 @@ class PbGrouping(models.Model):
     # ----------------------------------------------------------- the hooks
     @api.model
     def _grouping_in_use(self, grouping):
-        """GROUPINGS P2 HOOK. The names of the things that use this grouping
-        (responsibilities, routes). Empty in P1, so a grouping can always be
-        put away; P2 fills it and `archive_grouping` then refuses."""
-        return []
+        """The things that use this grouping, in plain words. While the
+        list is not empty `archive_grouping` refuses.
+
+        GROUPINGS P2: the people named on its units in Approvals › People &
+        backups ("HR lead for Vietnam"). P3 adds the routes that ask for it.
+        Units merged away are included: no holder may be left on one.
+        """
+        if not grouping or grouping.kind != 'field':
+            return []
+        rows = grouping.sudo().with_context(
+            active_test=False).unit_ids._holder_rows()
+        if not rows:
+            return []
+        seats = []
+        for row in rows:
+            seat = _("%(role)s for %(unit)s", role=row.role_id.name or '',
+                     unit=self.unit_label(row.scope_key) or '')
+            if seat not in seats:
+                seats.append(seat)
+        shown = ', '.join(seats[:MAX_IN_USE])
+        if len(seats) > MAX_IN_USE:
+            shown = _("%(seats)s and %(n)s more", seats=shown,
+                      n=len(seats) - MAX_IN_USE)
+        return [_("People & backups: %s", shown)]
 
     # -------------------------------------------------------- the daily job
     @api.model
@@ -561,6 +584,31 @@ class PbGroupingUnit(models.Model):
     named_by_hand = fields.Boolean(string='Named by hand')
     value_ids = fields.One2many('pb.grouping.value', 'unit_id',
                                 string='Values')
+
+    # ------------------------------------------- GROUPINGS P2: the holders
+    def _scope_key(self):
+        self.ensure_one()
+        return 'unit:%d' % self.id
+
+    def _holder_rows(self):
+        """The active responsibility rows (any company) held on these
+        units — `biz.approval.responsibility.scope_key == 'unit:<id>'`."""
+        Resp = self.env['biz.approval.responsibility'].sudo()
+        if not self:
+            return Resp
+        return Resp.search([
+            ('scope_key', 'in', ['unit:%d' % unit.id for unit in self]),
+            ('active', '=', True)])
+
+    def _refresh_holder_labels(self):
+        """Keep `scope_label` on the holders' rows equal to the unit's
+        name, after a rename, a merge or a split renamed it."""
+        for unit in self:
+            rows = unit._holder_rows().filtered(
+                lambda r, n=unit.name: r.scope_label != n)
+            if rows:
+                rows.write({'scope_label': unit.name})
+        return True
 
 
 class PbGroupingValue(models.Model):

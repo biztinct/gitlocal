@@ -39,6 +39,20 @@
                   t-on-click="() => this.openAssign(gaps[0].role_key, gaps[0].scope_key)">
             Name somebody
           </button>
+          <!-- GROUPINGS P2: gaps under the other groupings; a press shows them -->
+          <button t-foreach="otherGaps" t-as="og" t-key="og.grouping_id"
+                  class="pbim-btn ghost pbim-btn-sm"
+                  t-on-click="() => this.showGrouping(og.grouping_id)"
+                  t-esc="otherGapLabel(og)"/>
+        </div>
+
+        <div t-elif="otherGaps.length" class="pbam-attn pbam-people-warning">
+          <t t-out="ic('alert',18)"/>
+          <span>Nothing is missing in this view.</span>
+          <button t-foreach="otherGaps" t-as="og" t-key="og.grouping_id"
+                  class="pbim-btn ghost pbim-btn-sm"
+                  t-on-click="() => this.showGrouping(og.grouping_id)"
+                  t-esc="otherGapLabel(og)"/>
         </div>
 
         <div t-else="" class="pbam-attn pbam-attn-green">
@@ -57,6 +71,21 @@
             </button>
           </div>
 
+          <!-- GROUPINGS P2: which grouping the columns follow -->
+          <div t-if="groupingsOn" class="pbam-splitby">
+            <span class="pbam-splitby-label">Split by</span>
+            <button t-foreach="groupings" t-as="gp" t-key="gp.id"
+                    class="pbim-fchip" t-att-class="{ on: gp.id === data.grouping_id }"
+                    t-att-aria-pressed="gp.id === data.grouping_id ? 'true' : 'false'"
+                    t-on-click="() => this.showGrouping(gp.id)">
+              <t t-out="ic(gp.icon,13)"/> <span t-esc="gp.name"/>
+            </button>
+            <button t-if="data.can_add_grouping" class="pbim-fchip pbam-splitby-add"
+                    t-on-click="() => this.newGrouping()">
+              <t t-out="ic('plus',13)"/> <span>New grouping</span>
+            </button>
+          </div>
+
           <div t-if="scroll.max" class="pbam-table-nav" dir="ltr">
             <button class="pbim-btn ghost pbim-btn-sm" t-att-disabled="scroll.position === 0"
                     t-on-click="() => this.pageAcross(-1)">← Left</button>
@@ -72,7 +101,11 @@
                 <thead>
                   <tr>
                     <th class="pbam-col-role">Responsibility</th>
-                    <th t-foreach="data.scopes" t-as="sc" t-key="sc.key" t-esc="sc.label"/>
+                    <th t-foreach="data.scopes" t-as="sc" t-key="sc.key">
+                      <t t-if="groupingsOn and !sc.key">Whole company</t>
+                      <t t-else="" t-esc="sc.label"/>
+                      <span t-if="groupingsOn and sc.key" class="pbam-headcount"> · <t t-esc="sc.people"/></span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -82,6 +115,13 @@
                       <div class="pbam-ms">
                         <span t-esc="rl.description"/> · <span t-esc="rl.rule"/>
                       </div>
+                      <t t-if="groupingsOn">
+                        <t t-set="chips" t-value="usedChips(rl)"/>
+                        <div t-if="chips.length" class="pbam-usedby">
+                          <span t-foreach="chips" t-as="ch" t-key="ch.key"
+                                class="pbim-badge" t-att-class="ch.tone" t-esc="ch.text"/>
+                        </div>
+                      </t>
                     </td>
                     <td t-foreach="rl.cells" t-as="cl" t-key="cl.scope_key">
                       <div class="pbam-cell">
@@ -166,6 +206,8 @@
               </table>
             </div>
           </div>
+          <p t-if="groupingsOn and data.no_value_text" class="pbim-sub pbam-novalue"
+             t-esc="data.no_value_text"/>
         </div>
 
         <div class="pbim-panel">
@@ -228,6 +270,7 @@
                   <div class="pbam-mt" t-esc="pn.name"/>
                   <div class="pbam-ms" t-esc="pn.title"/>
                 </div>
+                <span t-if="pn.here" class="pbim-badge pbam-info">Works here</span>
                 <span t-if="!pn.eligible" class="pbim-badge pbam-warn">Needs permission</span>
                 <span class="pbam-cb" t-att-class="{ 'is-on': state.assign.picked.includes(pn.id) }">
                   <t t-if="state.assign.picked.includes(pn.id)" t-out="ic('check',12)"/>

@@ -773,6 +773,26 @@
         input { flex: 1; min-width: 0; height: 28px; accent-color: var(--pbim-primary); }
         button { flex: none; }
     }
+    // GROUPINGS P2 — "Split by", headcounts, route chips, people in no unit
+    .pbam-splitby {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+    .pbam-splitby-label {
+        font-size: 11px; font-weight: 800; letter-spacing: .1em;
+        text-transform: uppercase; color: var(--pbim-muted); margin-right: 2px;
+    }
+    .pbim-fchip.pbam-splitby-add {
+        border-style: dashed; color: var(--pbim-primary);
+    }
+    .pbam-headcount {
+        font-weight: 600; color: var(--pbim-muted);
+        font-variant-numeric: tabular-nums;
+    }
+    .pbam-usedby {
+        display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px;
+    }
+    .pbam-novalue { margin: 10px 0 0; }
     .pbam-role .pbam-ms { font-weight: 500; }
     .pbam-resp td { vertical-align: top; }
     .pbam-cell { display: flex; flex-direction: column; gap: 5px; }

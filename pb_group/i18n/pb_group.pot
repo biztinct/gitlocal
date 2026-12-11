@@ -3337,3 +3337,27 @@ msgstr ""
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "— ticking it moves it here."
 msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "%(role)s for %(unit)s"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "%(seats)s and %(n)s more"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "People & backups: %s"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid "%(role)s has a person in both %(one)s and %(two)s. Keep one of them in Approvals, People & backups, then merge."
+msgstr ""

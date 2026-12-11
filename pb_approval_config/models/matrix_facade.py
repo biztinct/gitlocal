@@ -28,6 +28,7 @@ from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.biz_approval_workflow.models import definition as D
 from odoo.addons.biz_approval_workflow.models.seed_helper import NO_APPROVAL_NAME
+from odoo.addons.pb_group.models.pb_grouping import groupings_on
 
 from . import setup_rails as R
 
@@ -840,10 +841,18 @@ class PbApprovalMatrix(models.AbstractModel):
 
     # ========================================================== the people
     @api.model
-    def get_people(self, company_id=None):
-        """Who fills each responsibility, where, with the gaps called out."""
+    def get_people(self, company_id=None, grouping_id=None):
+        """Who fills each responsibility, where, with the gaps called out.
+
+        GROUPINGS P2: while `pb_group.groupings` is off this is exactly the
+        screen it always was (`grouping_id` is ignored and the payload carries
+        no new key). While it is on, `_people_grouped` draws the columns of
+        the chosen grouping instead.
+        """
         self._require_config()
         company = self._company(company_id)
+        if groupings_on(self.env):
+            return self._people_grouped(company, grouping_id)
         roles = self.env['biz.approval.role'].sudo().search([])
         scopes = [{'key': '', 'label': company.name}]
         for level in self._approval_scope_options(
@@ -946,6 +955,337 @@ class PbApprovalMatrix(models.AbstractModel):
                     keys.add(who['role'])
         return keys
 
+    # ------------------------------------------------ GROUPINGS P2: by unit
+    def _role_steps(self, company):
+        """`(route name, who)` for every responsibility step of a draft or
+        published route in this company — the one reader `_role_usage` and
+        `_role_groupings_in_use` share (same versions `_roles_in_use` reads).
+        """
+        versions = self.env['biz.approval.workflow.version'].sudo().search([
+            ('company_id', '=', company.id),
+            ('status', 'in', ('draft', 'published')),
+        ], limit=MAX_ROWS)
+        for version in versions:
+            name = version.workflow_id.name or ''
+            for step in D.decision_steps(version.definition):
+                who = step.get('who') or {}
+                if who.get('mode') == 'role' and who.get('role'):
+                    yield name, who
+
+    @staticmethod
+    def _step_grouping(who):
+        """The grouping id a `scope == 'grouping'` step looks at, or 0.
+
+        P3 writes ``who = {'mode': 'role', 'role': <key>, 'scope':
+        'grouping', 'grouping': <pb.grouping id>}``; P2 only reads it."""
+        if (who or {}).get('scope') != 'grouping':
+            return 0
+        try:
+            return int(who.get('grouping') or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    def _role_groupings_in_use(self, company):
+        """`{(role_key, grouping_id)}` a draft or published route asks for:
+        "the <responsibility> for the person's <grouping>". Empty until P3
+        lets a step say so — the shape is read now so P3 needs no change
+        here."""
+        pairs = set()
+        for _name, who in self._role_steps(company):
+            grouping_id = self._step_grouping(who)
+            if grouping_id:
+                pairs.add((who['role'], grouping_id))
+        return pairs
+
+    def _role_usage(self, company):
+        """`{role_key: [{name, scope, grouping_id}]}` — the routes naming each
+        responsibility, and how wide they look for it (the small "Time off ·
+        by country of work" chips on the grid)."""
+        usage, seen = {}, set()
+        for name, who in self._role_steps(company):
+            grouping_id = self._step_grouping(who)
+            scope = 'grouping' if grouping_id else (
+                'company' if (who.get('scope') or 'company') == 'company'
+                else 'area')
+            mark = (who['role'], name, scope, grouping_id)
+            if mark in seen:
+                continue
+            seen.add(mark)
+            usage.setdefault(who['role'], []).append({
+                'name': name, 'scope': scope, 'grouping_id': grouping_id})
+        return usage
+
+    def _live_groupings(self):
+        """The groupings a reader may split the grid by: live ones, the
+        built-in first (created on first need, as the Group screen does)."""
+        Grouping = self.env['pb.grouping'].sudo()
+        self._safe(Grouping._ensure_builtin, default=None)
+        live = Grouping.search([('state', '=', 'live')])
+        return live.sorted(lambda g: (g.kind != 'division', g.sequence, g.id))
+
+    def _grouping_scopes(self, company, grouping):
+        """The grid's columns for one grouping: the whole company, then each
+        unit with its headcount.
+
+        The built-in grouping keeps TODAY's columns exactly — the divisions
+        `_approval_scope_options` offers this company, keys `division:<id>` —
+        and only adds the headcount. A field grouping's columns are its active
+        units (`scope_options()`; merged-away units are archived and never
+        drawn, so a key on one is ignored everywhere on this screen)."""
+        scopes = [{'key': '', 'label': company.name, 'people': 0}]
+        if grouping.kind == 'division':
+            heads = {o['key']: o['people'] for o in self._safe(
+                grouping.scope_options, default=[]) or []}
+            for level in self._approval_scope_options(
+                    self.env['biz.approval.process'], company):
+                if level.get('level') != 'division':
+                    continue
+                scopes += [{'key': o['key'], 'label': o['label'],
+                            'people': heads.get(o['key'], 0)}
+                           for o in level.get('options') or []]
+            return scopes
+        scopes += [{'key': o['key'], 'label': o['label'],
+                    'people': o['people']}
+                   for o in self._safe(grouping.scope_options,
+                                       default=[]) or []]
+        return scopes
+
+    def _grouped_cells(self, company, role, scopes, by_seat, needed,
+                       grouping, pairs):
+        """One role's cells and gaps for one grouping (flag on).
+
+        Owner decision D4: an empty box is a gap only where a route in use
+        would really stop.
+          * whole company — exactly as today;
+          * built-in unit — as today, except that a no-fallback role's empty
+            division is a gap only when a route names that role;
+          * field unit — the whole-company person covers it for EVERY role
+            (P3 makes the engine agree for grouping steps); with nobody
+            there either, it is a gap only when a route asks for this role by
+            this grouping and somebody works in the unit.
+        """
+        cells, gaps = [], []
+        company_seat = by_seat.get('%s|' % role.key)
+        for scope in scopes:
+            seat = by_seat.get('%s|%s' % (role.key, scope['key']))
+            cell = {'scope_key': scope['key'], 'label': scope['label']}
+            gap = False
+            if seat:
+                cell.update(self._seat_payload(seat, company))
+            elif not scope['key']:
+                cell['state'] = 'empty'
+                cell['text'] = _('Nobody for the whole company yet')
+                gap = role.key in needed
+            elif grouping.kind == 'division' and role.fallback_to_company:
+                covering = company_seat._members() if company_seat \
+                    else self.env['res.users']
+                cell['state'] = 'inherited'
+                cell['text'] = (
+                    _('Covered by %s', ', '.join(
+                        self._person_shown(u)[0] for u in covering))
+                    if covering else _('Nobody'))
+            elif grouping.kind == 'division':
+                gap = role.key in needed
+                cell['state'] = 'gap' if gap else 'empty'
+                cell['text'] = _('Needs a person') if gap \
+                    else _('Nobody · not used yet')
+            else:
+                covering = company_seat._members() if company_seat \
+                    else self.env['res.users']
+                if covering:
+                    cell['state'] = 'inherited'
+                    cell['text'] = _('Covered by %s', ', '.join(
+                        self._person_shown(u)[0] for u in covering))
+                else:
+                    gap = bool((role.key, grouping.id) in pairs
+                               and scope.get('people'))
+                    cell['state'] = 'gap' if gap else 'empty'
+                    cell['text'] = _('Needs a person') if gap \
+                        else _('Nobody · not used yet')
+            if gap:
+                gaps.append({'role_key': role.key, 'role': role.name,
+                             'scope_key': scope['key'],
+                             'scope': scope['label']})
+            cells.append(cell)
+        return cells, gaps
+
+    def _no_value_text(self, grouping, count):
+        """The quiet line under the grid about people in no unit."""
+        if not count:
+            return ''
+        if grouping.kind == 'division':
+            if count == 1:
+                return _('1 person is in no unit. The whole-company person '
+                         'covers them.')
+            return _('%s people are in no unit. The whole-company person '
+                     'covers them.', count)
+        field = (grouping._field_label() or '').lower()
+        if count == 1:
+            return _('1 person has no %s. The whole-company person covers '
+                     'them.', field)
+        return _('%(n)s people have no %(field)s. The whole-company person '
+                 'covers them.', n=count, field=field)
+
+    def _people_grouped(self, company, grouping_id=None):
+        """People & backups with the feature on: the columns of ONE grouping.
+
+        Adds to today's payload (never removes or renames a key):
+        `groupings_on`, `groupings` ([{id, name, icon, main, field_label}],
+        built-in first), `grouping_id` (the one shown), `can_add_grouping`,
+        `no_value` and
+        `no_value_text`, `other_gaps` ([{grouping_id, name, count}] — unit
+        gaps in the groupings NOT shown), `scopes[].people`, and
+        `roles[].used_by` ([{name, scope, grouping_id}]).
+        """
+        Grouping = self.env['pb.grouping'].sudo()
+        live = self._live_groupings()
+        wanted = int(grouping_id or 0)
+        shown = live.filtered(lambda g: g.id == wanted)[:1] or live[:1]
+        if shown.kind == 'field':
+            # New values on employee records become units (D3) — the same
+            # refresh the Group screen runs when it is opened.
+            self._safe(shown.sync_units, default=None)
+
+        roles = self.env['biz.approval.role'].sudo().search([])
+        held = self.env['biz.approval.responsibility'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True)])
+        by_seat = {}
+        for row in held:
+            by_seat['%s|%s' % (row.role_key, row.scope_key or '')] = row
+        needed = self._roles_in_use(company)
+        pairs = self._role_groupings_in_use(company)
+        usage = self._role_usage(company)
+        platform = R.is_platform_person(self.env)
+        roles = roles.filtered(
+            lambda r: platform or r.key not in R.PLATFORM_HELD_ROLES)
+
+        scopes = self._grouping_scopes(company, shown)
+        rows, gaps = [], []
+        for role in roles:
+            cells, role_gaps = self._grouped_cells(
+                company, role, scopes, by_seat, needed, shown, pairs)
+            gaps += role_gaps
+            rows.append({
+                'key': role.key, 'name': role.name,
+                'description': role.description or '',
+                'rule': (_('the company-wide person covers a part of the '
+                           'business that has nobody')
+                         if role.fallback_to_company
+                         else _('each part of the business needs its own '
+                                'person')),
+                'pool': bool(role.is_pool),
+                'cells': cells,
+                'used_by': usage.get(role.key, []),
+            })
+
+        # The banner also says where ELSE something would stop. Only unit
+        # gaps count there: the whole-company column is the same in every
+        # grouping and is already counted above.
+        other_gaps = []
+        for grouping in live - shown:
+            other_scopes = self._grouping_scopes(company, grouping)
+            count = 0
+            for role in roles:
+                _cells, role_gaps = self._grouped_cells(
+                    company, role, other_scopes, by_seat, needed, grouping,
+                    pairs)
+                count += sum(1 for gap in role_gaps if gap['scope_key'])
+            if count:
+                other_gaps.append({
+                    'grouping_id': grouping.id,
+                    'name': grouping._display_name_for_screen(),
+                    'count': count})
+
+        catalogue = {entry['field']: entry for entry in self._safe(
+            Grouping._field_catalogue, default=[]) or []}
+        no_value = self._safe(lambda: shown._headcounts().get('', 0),
+                              default=0) or 0
+        return {
+            'company_id': company.id,
+            'company_name': company.name,
+            'scopes': scopes,
+            'roles': rows,
+            'gaps': gaps,
+            'delegations': self.list_delegations(company.id),
+            'can_config': True,
+            'groupings_on': True,
+            'groupings': [{
+                'id': g.id,
+                'name': g._display_name_for_screen(),
+                'icon': ('layers' if g.kind == 'division'
+                         else (catalogue.get(g.field_name) or {}).get('icon')
+                         or 'tag'),
+                'main': g.kind == 'division',
+                'field_label': g._field_label() or g.name or '',
+            } for g in live],
+            'grouping_id': shown.id,
+            # "New grouping" opens the set-up only a group administrator may
+            # use; for anybody else the pill is not drawn.
+            'can_add_grouping': bool(self._safe(
+                self.env['pb.group.room']._can_write, default=False)),
+            'no_value': no_value,
+            'no_value_text': self._no_value_text(shown, no_value),
+            'other_gaps': other_gaps,
+        }
+
+    def _check_unit_key(self, scope_key):
+        """A `unit:<id>` key may be given a holder only while the feature is
+        on, and only for an active unit of a live grouping."""
+        if not groupings_on(self.env):
+            raise UserError(_(
+                "Groupings are not switched on for this database yet."))
+        kind, _sep, ident = (scope_key or '').partition(':')
+        unit = self.env['pb.grouping.unit']
+        if kind == 'unit' and ident.isdigit():
+            unit = unit.sudo().browse(int(ident)).exists()
+        if not unit or not unit.active or not unit.grouping_id.active \
+                or unit.grouping_id.state != 'live' \
+                or unit.grouping_id.kind != 'field':
+            raise UserError(_(
+                "That unit is no longer here. Reload the page and pick "
+                "another."))
+        return unit
+
+    def _people_here(self, company, scope_key):
+        """User ids of the people of this company who work in a unit (or a
+        built-in division), for the picker to list first. Reads values with
+        one grouped query; never calls `scope_key_for` (it may write)."""
+        kind, _sep, ident = (scope_key or '').partition(':')
+        if kind not in ('unit', 'division') or not ident.isdigit():
+            return []
+        Employee = self.env['hr.employee'].sudo()
+        base = [('active', '=', True), ('company_id', '=', company.id),
+                ('user_id', '!=', False)]
+        if kind == 'division':
+            Division = self.env['pb.division'].sudo()
+            division = Division.browse(int(ident)).exists()
+            if not division:
+                return []
+            departments = [dep for (dep,) in Employee._read_group(
+                base + [('department_id', '!=', False)],
+                ['department_id'], [])]
+            wanted = [dep.id for dep in departments
+                      if Division.division_for(dep) == division]
+            if not wanted:
+                return []
+            return Employee.search(
+                base + [('department_id', 'in', wanted)]).user_id.ids
+        unit = self.env['pb.grouping.unit'].sudo().browse(int(ident)).exists()
+        grouping = unit.grouping_id if unit else None
+        field = grouping._employee_field() if grouping else None
+        if not unit or field is None:
+            return []
+        keys = set(unit.value_ids.mapped('key'))
+        raws = [raw for (raw,) in Employee._read_group(
+            base, [grouping.field_name], [])]
+        wanted = [raw.id if isinstance(raw, models.BaseModel) else raw
+                  for raw in raws
+                  if raw and grouping._value_key(field, raw) in keys]
+        if not wanted:
+            return []
+        return Employee.search(
+            base + [(grouping.field_name, 'in', wanted)]).user_id.ids
+
     def _seat_payload(self, seat, company):
         cover = self._safe(
             lambda: self.env['biz.approval.delegation'].covering(
@@ -1044,6 +1384,9 @@ class PbApprovalMatrix(models.AbstractModel):
 
         Responsibility = self.env['biz.approval.responsibility']
         scope_key = scope_key or ''
+        if scope_key.startswith('unit:'):
+            # GROUPINGS P2 — a unit of a live grouping, and nothing else.
+            self._check_unit_key(scope_key)
         existing = Responsibility.sudo().search([
             ('company_id', '=', company.id), ('role_id', '=', role.id),
             ('scope_key', '=', scope_key), ('active', '=', True)], limit=1)
@@ -1138,6 +1481,9 @@ class PbApprovalMatrix(models.AbstractModel):
     def _scope_label(self, company, scope_key):
         if not scope_key:
             return company.name
+        if scope_key.startswith('unit:'):
+            # GROUPINGS P2 — a unit's own name (archived ones keep theirs).
+            return self.env['pb.grouping'].unit_label(scope_key) or scope_key
         for level in self._approval_scope_options(
                 self.env['biz.approval.process'], company):
             for option in level.get('options') or []:
@@ -1147,12 +1493,16 @@ class PbApprovalMatrix(models.AbstractModel):
 
     @api.model
     def user_options(self, term=None, role_key=None, company_id=None,
-                     process_key=None):
+                     process_key=None, scope_key=None):
         """People who could hold a responsibility, and whether they may act.
 
         "Needs permission" is a real answer, not a guess: it is whether that
         person can READ the thing they would be asked to decide. Naming them
         anyway is allowed — the picker says what will still be missing.
+
+        GROUPINGS P2: with the feature on and a unit's `scope_key`, the
+        people who work in that unit come first, each row marked `here`.
+        With the feature off the answer is exactly what it always was.
         """
         self._require_config()
         company = self._company(company_id)
@@ -1168,8 +1518,21 @@ class PbApprovalMatrix(models.AbstractModel):
             # UPDATES P6 — the platform's support login is not one of
             # theirs (the Access screens hide it the same way).
             domain += [('login', 'not in', list(R.recovery_logins(self.env)))]
-        users = self.env['res.users'].sudo().search(
-            domain, limit=MAX_PEOPLE, order='name')
+        here = []
+        if scope_key and groupings_on(self.env):
+            here = self._safe(lambda: self._people_here(company, scope_key),
+                              default=[]) or []
+        if here:
+            Users = self.env['res.users'].sudo()
+            users = Users.search(domain + [('id', 'in', here)],
+                                 limit=MAX_PEOPLE, order='name')
+            users |= Users.search(domain + [('id', 'not in', users.ids)],
+                                  limit=max(MAX_PEOPLE - len(users), 0),
+                                  order='name') \
+                if len(users) < MAX_PEOPLE else Users
+        else:
+            users = self.env['res.users'].sudo().search(
+                domain, limit=MAX_PEOPLE, order='name')
         model = None
         if process_key:
             process = self.env['biz.approval.process']._by_key(process_key)
@@ -1194,6 +1557,8 @@ class PbApprovalMatrix(models.AbstractModel):
                     "Can be named, but cannot open this kind of request yet. "
                     "Give them the access first."),
             })
+            if here:
+                rows[-1]['here'] = user.id in here
         return rows
 
     # ------------------------------------------------------- the hand-overs

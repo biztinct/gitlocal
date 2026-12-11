@@ -553,3 +553,95 @@ msgstr "Tidak ada yang cocok."
 #: code:addons/pb_approval_config/static/src/xml/matrix_room.xml:0
 msgid "Back"
 msgstr "Kembali"
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Nobody · not used yet"
+msgstr "Belum ada · belum dipakai"
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "1 person is in no unit. The whole-company person covers them."
+msgstr "1 orang tidak masuk unit mana pun. Orang untuk seluruh perusahaan yang menanganinya."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "%s people are in no unit. The whole-company person covers them."
+msgstr "%s orang tidak masuk unit mana pun. Orang untuk seluruh perusahaan yang menangani mereka."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "1 person has no %s. The whole-company person covers them."
+msgstr "1 orang belum punya %s. Orang untuk seluruh perusahaan yang menanganinya."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "%(n)s people have no %(field)s. The whole-company person covers them."
+msgstr "%(n)s orang belum punya %(field)s. Orang untuk seluruh perusahaan yang menangani mereka."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Groupings are not switched on for this database yet."
+msgstr "Pengelompokan belum diaktifkan untuk basis data ini."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "That unit is no longer here. Reload the page and pick another."
+msgstr "Unit itu sudah tidak ada. Muat ulang halaman dan pilih yang lain."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "%(routes)s · by %(field)s"
+msgstr "%(routes)s · menurut %(field)s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "%(routes)s · whole company"
+msgstr "%(routes)s · seluruh perusahaan"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/people_tab.js:0
+msgid "%(n)s more in %(name)s"
+msgstr "%(n)s lagi di %(name)s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Nothing is missing in this view."
+msgstr "Tidak ada yang kurang di tampilan ini."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Split by"
+msgstr "Dibagi menurut"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "New grouping"
+msgstr "Pengelompokan baru"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Works here"
+msgstr "Bekerja di sini"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+#: code:addons/pb_approval_config/static/src/xml/people.xml:0
+msgid "Whole company"
+msgstr "Seluruh perusahaan"

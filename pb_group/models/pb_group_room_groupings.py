@@ -228,6 +228,7 @@ class PbGroupRoomGroupings(models.AbstractModel):
         unit = self._unit(unit_id)
         unit.write({'name': self._clean_grouping_name(name),
                     'named_by_hand': True})
+        unit._refresh_holder_labels()
         return self.get_room()
 
     @api.model
@@ -253,13 +254,45 @@ class PbGroupRoomGroupings(models.AbstractModel):
             raise UserError(_(
                 "Only units of the same grouping can be merged."))
         keep, rest = units[0], units[1:]
+        # GROUPINGS P2 — the people named on the merged units move to the
+        # kept one. Checked BEFORE anything changes: a responsibility held
+        # on two of them at overlapping dates would leave the kept unit with
+        # two people and nobody able to say which one decides.
+        moving = Unit.browse([u.id for u in rest])._holder_rows()
+        self._check_merge_holders(units, keep._holder_rows() | moving)
         names = [u.name for u in units]
         for unit in rest:
             unit.value_ids.write({'unit_id': keep.id})
             unit.write({'active': False})
         if not keep.named_by_hand:
             keep.write({'name': ' + '.join(names)[:MAX_NAME]})
+        if moving:
+            moving.write({'scope_key': keep._scope_key(),
+                          'scope_label': keep.name})
+        keep._refresh_holder_labels()
         return self.get_room()
+
+    @api.model
+    def _check_merge_holders(self, units, rows):
+        """Refuse a merge that would put two holders of one responsibility
+        (same company, overlapping dates) on the kept unit. A group of people
+        counts too: two groups on one unit would hide one of them."""
+        names = {unit._scope_key(): unit.name for unit in units}
+        seen = {}
+        for row in rows.sorted('id'):
+            mark = (row.company_id.id, row.role_id.id)
+            for other in seen.get(mark, []):
+                if other.scope_key != row.scope_key \
+                        and other._overlaps(row):
+                    raise UserError(_(
+                        "%(role)s has a person in both %(one)s and %(two)s. "
+                        "Keep one of them in Approvals, People & backups, "
+                        "then merge.",
+                        role=row.role_id.name or '',
+                        one=names.get(other.scope_key, ''),
+                        two=names.get(row.scope_key, '')))
+            seen.setdefault(mark, []).append(row)
+        return True
 
     @api.model
     def split_unit(self, unit_id):
@@ -278,6 +311,8 @@ class PbGroupRoomGroupings(models.AbstractModel):
             value.write({'unit_id': fresh.id})
         if not unit.named_by_hand:
             unit.write({'name': (values[0].label or values[0].key)[:MAX_NAME]})
+        # GROUPINGS P2 — the people named on the unit stay on it.
+        unit._refresh_holder_labels()
         return self.get_room()
 
     @api.model

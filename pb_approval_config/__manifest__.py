@@ -38,7 +38,9 @@ WHAT IT NEVER DOES
   route that checks nothing is a published choice, said out loud on the Matrix
   row, and every use of it is still recorded.
 """,
-    'version': '19.0.1.11.2',
+    # 19.0.1.12.0 — GROUPINGS P2: People & backups split by a grouping
+    # (behind the `pb_group.groupings` flag, off by default).
+    'version': '19.0.1.12.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

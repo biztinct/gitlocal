@@ -23,3 +23,5 @@ from . import test_inbox_bulk_bank
 from . import test_country_approver
 # APPROVALS P8 — the HR lead takes several people.
 from . import test_p8_hr_lead
+# GROUPINGS P2 — People & backups split by a grouping.
+from . import test_groupings_people
