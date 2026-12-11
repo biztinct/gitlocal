@@ -32,6 +32,14 @@ An attendance manager or system administrator can edit these settings. Breaks al
 
 ## Release status
 
-Ready for the next authorized release. Live configuration is not yet changed. Target the five active databases where this module is installed; apply the customer rule settings only to the intended tenant after deployment. Recheck the latest main branch and shared release log first.
+Released with owner approval on 11 December 2026 at 3:54 pm Sydney. Release `pbrel-20261211-045150-25481` at combined commit `5fdfeaed6` returned OK (110 seconds down, 134 seconds total). Code commit: `3e5c70ef9`.
+
+- Version 19.0.1.4.4 verified on payobook, payobook_template, p0clone, rize and sudima; all five upgrades had zero errors. Cron counts were preserved.
+- All 216 custom module trees and installed versions matched the combined repository state. Other sessions' changes were preserved.
+- Fresh backup taken for the tenant configuration update; other databases used valid nightly backups.
+- Only the requested tenant adopted the new configuration. Application save/activate and shift archive methods were used, matching the administrator UI workflow above. Persisted settings readback passed. Nine day/night examples passed against the deployed module.
+- Recalculation was queued automatically and observed progressing in the live database. Records requiring a shift decision or HR review remain review items. Background processing was still running at release verification; this receipt does not claim every historical report is already recalculated.
+- Live availability checks passed. Dedicated Chrome verified the deployed home/sign-in page visually. Signed-in editing and save/activate were tested on the private clone, as required by the repository release procedure.
+- Dedicated test Chrome was closed. No screenshots or PNG files created by this test were retained.
 
 During a test run, Odoo's test mode started HTTP despite `--no-http` and briefly bound the shared HTTP port while another release had stopped the service. The owned test runner was terminated. Its access log contained one root GET and two websocket GETs, no POST. The successful repeat was explicitly bound to loopback port 18099 with a clone-only database filter. The shared service was not stopped or restarted by this task. The incident was also recorded in the server deployment log for the releasing operator.
