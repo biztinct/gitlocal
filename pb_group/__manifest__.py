@@ -38,7 +38,7 @@ WHAT IT DOES NOT CHANGE
     # `pb_group.groupings` flag, off by default) and the Add a grouping studio.
     # 19.0.2.3.0 — GROUPINGS P2: holders on units move with a merge, keep
     # their label on a rename/split, and stop a grouping being put away.
-    'version': '19.0.2.4.0',
+    'version': '19.0.2.5.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
