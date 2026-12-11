@@ -149,6 +149,14 @@ class WorkflowGroupings(models.AbstractModel):
     def metadata(self, model='', workflow_id=None):
         result = super().metadata(model, workflow_id=workflow_id)
         fields = self._grouping_fields(model)
+        if not fields and workflow_id and self._grouping_subject_ok(model):
+            # Switched off again (rollback): a filter this workflow already
+            # has keeps showing by name, so it can be read and removed. No
+            # other grouping is offered.
+            w = self.env['pb.workflow'].sudo().browse(int(workflow_id)).exists()
+            used = self._scope_extra_fields(model, w.draft or {}) if w else set()
+            fields = [self._grouping_field(g) for g in self._live_filter_groupings()
+                      if '%s%d' % (D.GROUPING_PREFIX, g.id) in used]
         if fields:
             # Only when there is something to offer: with the feature off
             # the payload is exactly what it was.

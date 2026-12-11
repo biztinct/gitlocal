@@ -218,6 +218,12 @@ class TestGroupingsP4(TransactionCase):
         self.assertNotIn('groupings', off)
         self.assertEqual(off['fields'], on['fields'])
         self.assertFalse([f for f in off['fields'] if f['key'].startswith(D.GROUPING_PREFIX)])
+        # a workflow that already has such a filter still shows it by name (only that one)
+        w, d = self.workflow(self.scope(self.rule('eq', self.unit_key('opt_1'))))
+        self.service.save_draft(w.id, w.revision, d)
+        mine = self.service.metadata('hr.employee', workflow_id=w.id)
+        self.assertEqual([g['key'] for g in mine['groupings']], [self.field])
+        self.assertEqual(mine['fields'], on['fields'])
         # a workflow published while on keeps filtering (runtime ignores the switch)
         self.assertEqual(self.hits(self.scope(self.rule('eq', self.unit_key('opt_1'))), self.north | self.south),
                          self.north.ids)
