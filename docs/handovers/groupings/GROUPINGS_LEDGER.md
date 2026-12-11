@@ -228,3 +228,26 @@ grouping. The existing divisions are NOT migrated: they are exposed as the built
   person's …". P4 wording sweep.
 - **GQ21** (P3, 11 Dec): zsh treats a shell variable named `path` as `$PATH`: a loop variable
   `path=…` wiped every command (`cat: command not found`). Never name a shell variable `path`.
+- **GQ22** (P4, 11 Dec): **never round-trip a hand-kept `.po` through `polib.save()`.** It reflows
+  every entry and moves the hand-written section banners, so a 20-line change becomes a whole-file
+  diff. Read with polib (to find an entry), write with plain text edits: append a new block with
+  the three markers, or insert the missing `#.`/`#:` lines above an existing `msgid`.
+- **GQ23** (P4, 11 Dec): **lxml hands out a NEW string on every `.text` / `.tail` read**, so
+  `text is el.text` is always False. A template scan that pairs a text with its owner by identity
+  silently blames the parent element; pair them by position (`(el.text, el), (el.tail, parent)`).
+- **GQ24** (P4, 11 Dec): **a `noupdate` data record is still CREATED on `-u` when its xml id does
+  not exist yet.** An `ir.config_parameter` record for `pb_group.groupings` would therefore be
+  inserted on every upgraded database and clash with (or override) a value somebody set by hand.
+  The switch-on is a migration (`19.0.2.5.0/post-switch-on.py`) plus `post_init_hook` for new
+  databases, both through `hooks.switch_on_groupings` (absent → '1'; any value kept).
+- **GQ25** (P4, 11 Dec): **never `git stash` in the worktree while a local test run reads it.**
+  The run loads data files and `.po` catalogues during the upgrade and reads templates in tests; a
+  five-second stash mixed base and P4 files into one run. That run was thrown away and repeated.
+- **GQ26** (P4, 11 Dec): in Workflow Studio a filter value of `''` means "a rule still being
+  written": the plain summary and the "When …" sentence leave it out, and the select's
+  placeholder "Choose…" also has the value `''`. "The person is in no unit" is therefore stored as
+  the key `none` (`workflow_definition.NO_UNIT`), never `''`.
+- **GQ27** (P4, 11 Dec): **`hr.applicant` has a stored `employee_id`** (the employee made when the
+  candidate is hired), so a hiring workflow is offered the grouping filter; a candidate not yet
+  hired is "in no unit". Every record type with an `employee_id` to `hr.employee`, `hr.employee`
+  itself, and any type that says who it is about (`_workflow_subject`) is offered the filter.
