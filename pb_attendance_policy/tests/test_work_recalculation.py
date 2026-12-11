@@ -125,3 +125,26 @@ class TestWorkRecalculation(TestPolicy):
         self.assertEqual(self.roster.pb_overtime_hours, 0)
         self.assertFalse(self.env['hr.overtime.request'].search([
             ('pb_policy_roster_id', '=', self.roster.id), ('overtime_type', '=', 'weekday')]))
+
+    def test_period_report_excludes_old_hours_until_recalculated(self):
+        if 'pb.time.review' not in self.env:
+            self.skipTest('Optional period report is not installed')
+        self.policy.action_activate(); self.roster.action_publish()
+        first = self.rules(); first.action_activate()
+        self.queue(first)._run_one()
+        review = self.env['pb.time.review']
+        read = lambda: review._data(str(self.day), str(self.day), search=self.employee.name)
+        self.assertEqual(read()['totals']['normal'], 8)
+        self.assertEqual(read()['totals']['overtime'], 4)
+        second = self.rules()
+        values = defaults(); values['groups'][0]['minimum'] = 300
+        second.values = values; second.action_activate()
+        old = (self.roster.pb_calculation_json, self.roster.pb_attendance_id.write_date)
+        data = read()
+        self.assertEqual(data['totals']['normal'], 0)
+        self.assertEqual(data['totals']['overtime'], 0)
+        self.assertTrue(data['rows'][0]['days'][str(self.day)]['pending_update'])
+        self.assertEqual(old, (self.roster.pb_calculation_json, self.roster.pb_attendance_id.write_date))
+        self.queue(second)._run_one()
+        self.assertEqual(read()['totals']['normal'], 8)
+        self.assertEqual(read()['totals']['overtime'], 0)

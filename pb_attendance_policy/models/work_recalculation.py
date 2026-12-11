@@ -59,6 +59,8 @@ class WorkRecalculation(models.Model):
         cron = self.env['ir.cron']
         cron._commit_progress(remaining=self.sudo().search_count([('state', '=', 'queued')]))
         for item in rows:
+            # Each commit clears the cache. Do not reload the entire batch for every item.
+            item = item.with_prefetch([item.id])
             # _commit_progress releases locks. Re-lock each item to avoid duplicate workers.
             self.env.cr.execute("SELECT id FROM pb_work_recalculation WHERE id=%s AND state='queued' FOR UPDATE SKIP LOCKED", (item.id,))
             if not self.env.cr.fetchone():

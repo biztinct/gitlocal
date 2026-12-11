@@ -1,6 +1,7 @@
 """Read-only period review. No attendance, approval or payroll writes."""
 import base64
 import io
+import json
 from collections import defaultdict
 from datetime import timedelta
 
@@ -60,6 +61,34 @@ class TimeReview(models.AbstractModel):
             raise ValidationError(_('Choose a period of between 1 and 31 days.'))
         return first, last
 
+    def _outdated_rosters(self, rosters):
+        """Do not label saved hours from an older rule version as current.
+
+        Batch the version lookup; no calculation or approval writes on read.
+        Tenants without the optional work-rules feature keep their behavior.
+        """
+        if not rosters or 'pb.work.rules' not in self.env or 'pb_calculation_json' not in rosters._fields:
+            return set()
+        versions = self.env['pb.work.rules'].sudo().search([
+            ('company_id', 'in', rosters.company_id.ids), ('state', '=', 'active'),
+            ('date_from', '<=', max(rosters.mapped('date')))], order='date_from desc,id desc')
+        current = {}
+        outdated = set()
+        for row in rosters:
+            key = (row.company_id.id, row.date)
+            if key not in current:
+                current[key] = next((v.id for v in versions
+                    if v.company_id == row.company_id and v.date_from <= row.date), False)
+            if not current[key]:
+                continue
+            try:
+                saved = json.loads(row.pb_calculation_json or '{}').get('work_rules_id')
+            except (ValueError, TypeError):
+                saved = None
+            if saved != current[key]:
+                outdated.add(row.id)
+        return outdated
+
     def _estimates(self, employees, first, last):
         """Reserve pending requests chronologically against all period caps.
 
@@ -80,8 +109,11 @@ class TimeReview(models.AbstractModel):
             ('date', '>=', low), ('date', '<=', high),
             ('state', 'in', ['draft', 'submitted', 'approved']),
             ('overtime_type', '!=', 'night')], order='employee_id, date, id')
+        outdated = self._outdated_rosters(rows.pb_policy_roster_id) if 'pb_policy_roster_id' in rows._fields else set()
         by_employee = defaultdict(list)
         for r in rows:
+            if r.state != 'approved' and outdated and r.pb_policy_roster_id.id in outdated:
+                continue
             by_employee[r.employee_id.id].append(r)
         out = {}
         for emp in employees:
@@ -131,6 +163,7 @@ class TimeReview(models.AbstractModel):
             domain = (Att._pb_date_domain(lo, hi, first, last) if hasattr(Att, '_pb_date_domain')
                       else [('check_in', '>=', lo), ('check_in', '<=', hi)])
             atts = Att.search([('employee_id', 'in', employees.ids)] + domain)
+            outdated = self._outdated_rosters(atts.pb_policy_roster_id) if 'pb_policy_roster_id' in atts._fields else set()
             cache = {}
             Week = self.env['hr.attendance.weekentry']
             for a in atts:
@@ -138,7 +171,11 @@ class TimeReview(models.AbstractModel):
                 if not day or not first <= day <= last:
                     continue
                 c = cell(a.employee_id.id, day.isoformat())
-                c['normal'] += Week._att_hours(a) if a.check_out else 0
+                if outdated and a.pb_policy_roster_id.id in outdated:
+                    c['pending_update'] = True
+                    c['issues'].append(_('Previous hours need review after a rule change. They are not included in these totals.'))
+                else:
+                    c['normal'] += Week._att_hours(a) if a.check_out else 0
                 zone = Week._emp_tz(a.employee_id)
                 c['punches'].append({'id': a.id,
                     'in': str(fields.Datetime.context_timestamp(a.with_context(tz=zone), a.check_in)),
@@ -159,8 +196,13 @@ class TimeReview(models.AbstractModel):
             requests = self.env['hr.overtime.request'].sudo().search([
                 ('employee_id', 'in', employees.ids), ('company_id', 'in', self.env.companies.ids),
                 ('date', '>=', first), ('date', '<=', last), ('state', '!=', 'refused')], order='date, id')
+            outdated_ot = self._outdated_rosters(requests.pb_policy_roster_id) if 'pb_policy_roster_id' in requests._fields else set()
             for r in requests:
                 c = cell(r.employee_id.id, r.date.isoformat())
+                if outdated_ot and r.pb_policy_roster_id.id in outdated_ot:
+                    c['pending_update'] = True
+                    c['issues'].append(_('Previous overtime needs review after a rule change. It is not included in these totals; saved approvals are unchanged.'))
+                    continue
                 hours = r.actual_hours or r.planned_hours
                 if r.overtime_type == 'night':
                     c['night'] += hours
@@ -339,7 +381,7 @@ class TimeReview(models.AbstractModel):
                     cell = row['days'].get(day.isoformat())
                     shade = 'holiday' if day in holidays.get(row['id'], {}) else 'sunday' if day.weekday() == 6 else 'plain'
                     values = None
-                    if cell:
+                    if cell and not cell.get('pending_update'):
                         if split:
                             requests = [q for q in cell['requests'] if q['type'] != 'night']
                             values = [round(sum(q['approved'] if q['state'] == 'approved' else max(0, q['hours'] - q['excess']) for q in requests), 2),
@@ -364,7 +406,7 @@ class TimeReview(models.AbstractModel):
             ws.autofilter(6, 0, max(6, footer_row - 1), end_col + width - 1)
         sheet('Definitions', ['Field', 'Meaning'], [
             ['Period', f'{start} to {end}'], ['Coverage', f"All {data['count']} matching employees; no screen page limit"],
-            ['Normal hours', 'Hours from the existing attendance calculation, including its break and lateness rules.'],
+            ['Normal hours', 'Hours from the attendance calculation, including breaks and lateness. Previous calculations awaiting a rule update are excluded and listed for review. Blank daily cells may need review; they do not mean zero hours worked.'],
             ['Recorded OT', 'Non-refused OT requests; draft, submitted and approved. Not automatically payable.'],
             ['Estimated excess', 'Pending requests allocated in date/ID order against configured ceilings; approved usage has priority. Read-only estimate, not a payment.'],
             ['Approved bonus', 'Stored bonus split on approved non-night OT only. Payment depends on payroll configuration.'],

@@ -42,6 +42,7 @@ export class WorkRules extends Component {
             const data = await this.orm.call('pb.work.rules', 'load_settings', []);
             if (!this.alive) return;
             this.state.data = data; this.state.error = ''; this.state.dirty = false;
+            this.state.sample.template_id = String(data.values.match_templates?.[0] || '');
             this.state.review.first = data.date_from;
             this.state.review.last = data.date_from;
             this.scheduleProgress();
