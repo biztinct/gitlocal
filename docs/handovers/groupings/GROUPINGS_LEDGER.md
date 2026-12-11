@@ -215,3 +215,16 @@ grouping. The existing divisions are NOT migrated: they are exposed as the built
   on the definition only. Renaming a grouping does NOT refresh the words of a route already
   saved or published ("… for the person's country of work" keeps the old name) until the next
   save. Runtime is unaffected (it reads ids, not words).
+- **GQ19** (P3, 11 Dec): **a grouping's name is data, stored in the language of whoever made
+  it.** The studio suggests the field's English label ("Country of work"), so a Vietnamese
+  route sentence read "theo country of work". `_route_phrase` now speaks the reader's language
+  while the name still equals the field's English label (same rule as the built-in
+  "Departments"); a name somebody typed is kept as typed. P2's "Split by" pills still show the
+  stored name — P4 wording sweep.
+- **GQ20** (P3, 11 Dec): the route sentence shown at the top of the builder after a save is the
+  SERVER's stored sentence (`version.summary`, English only — `definition.sentence` has no
+  `_()`); the browser mirror is translated but is replaced on every save. Pre-existing for every
+  route; a Vietnamese reader sees "After it is sent in, the Người giữ ngân sách for the
+  person's …". P4 wording sweep.
+- **GQ21** (P3, 11 Dec): zsh treats a shell variable named `path` as `$PATH`: a loop variable
+  `path=…` wiped every command (`cat: command not found`). Never name a shell variable `path`.
