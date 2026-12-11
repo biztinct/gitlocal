@@ -230,12 +230,59 @@ def descendants(d, ident):
     return result
 
 
+#: GROUPINGS P4 — a start filter on a grouping ("Country of work is
+#: Vietnam"): field `grouping:<pb.grouping id>`, value a unit key
+#: (`unit:12`, `division:3`) or NO_UNIT for "the person is in no unit".
+GROUPING_PREFIX = 'grouping:'
+NO_UNIT = 'none'
+
+
+def is_grouping_field(field):
+    return isinstance(field, str) and field.startswith(GROUPING_PREFIX)
+
+
+def is_grouping_rule(rule):
+    return isinstance(rule, dict) and 'rules' not in rule and is_grouping_field(rule.get('field'))
+
+
+def _grouping_matches(rule, values):
+    """A grouping term. The fact is the person's unit key (NO_UNIT or `''`
+    for none), None when the record names nobody, or a dict `{'key',
+    'gone'}` from the studio, `gone` listing the filter's units that no
+    longer exist: a term naming one of those is false for every comparison,
+    so a merged-away unit never turns into "everyone"."""
+    fact = values.get(rule.get('field'))
+    gone = ()
+    if isinstance(fact, dict):
+        key, gone = fact.get('key'), fact.get('gone') or ()
+    else:
+        key = fact if isinstance(fact, str) else None
+    if key == '':
+        key = NO_UNIT
+    expected = rule.get('value')
+    wanted = expected if isinstance(expected, list) else [expected]
+    if any(v in gone for v in wanted):
+        return False
+    op = rule.get('op')
+    if op in ('eq', 'in'):
+        return key is not None and key in wanted
+    if op in ('ne', 'not_in'):
+        return key is None or key not in wanted
+    if op == 'set':
+        return key is not None and key != NO_UNIT
+    if op == 'unset':
+        return key is None or key == NO_UNIT
+    return False
+
+
 def matches(rule, values):
     if not rule:
         return True
     if 'rules' in rule:
         checks = [matches(r, values) for r in rule['rules']]
         return not checks or (all(checks) if rule.get('match') == 'all' else any(checks))
+    if is_grouping_rule(rule):
+        return _grouping_matches(rule, values)
     value, expected = values.get(rule.get('field')), rule.get('value')
     op = rule.get('op')
     if op in ('set', 'unset'):
@@ -277,8 +324,32 @@ def leaves(rule):
     return [r for child in rule.get('rules', []) for r in leaves(child)] if 'rules' in rule else [rule]
 
 
+def _widened(rule, types):
+    """GROUPINGS P4: the domain of a filter holding grouping terms, each
+    such term read as "true" (it cannot be searched: the person's unit is
+    worked out in Python). Never narrower than the filter: an "all" group
+    drops the term, an "any" group holding one becomes true. None = true."""
+    if 'rules' in rule:
+        parts = [_widened(r, types) for r in rule.get('rules') or []]
+        if rule.get('match') == 'all':
+            parts = [p for p in parts if p is not None]
+        elif any(p is None for p in parts):
+            return None
+        if not parts:
+            return None
+        return (['&' if rule.get('match') == 'all' else '|'] * (len(parts)-1) +
+                [term for part in parts for term in part])
+    if is_grouping_rule(rule):
+        return None
+    return native_domain(rule, types)
+
+
 def native_domain(rule, types=None):
     """Compile only validated source filters to Odoo's domain language."""
+    if rule and any(is_grouping_rule(r) for r in leaves(rule)):
+        # The exact check is `matches`, which every start runs
+        # (`pb.workflow.event._process`).
+        return _widened(rule, types) or []
     if not rule or not rule.get('rules', [True]):
         return []
     if 'rules' in rule:
@@ -451,7 +522,7 @@ def validate_answers(form, values, prefills=None, partial=False):
     return cleaned, errors
 
 
-def _validate(d, source_fields=None, actions=None):
+def _validate(d, source_fields=None, actions=None, scope_fields=None):
     """Return user-facing issues. Shape is checked before any recursive walk.
 
     Every issue carries a stable `code`; callers decide by code, never by
@@ -760,8 +831,10 @@ def _validate(d, source_fields=None, actions=None):
     if not isinstance(scope, dict) or scope.get('match') not in ('all', 'any') or not isinstance(scope.get('rules'), list):
         error('trigger', 'bad_scope', 'Choose how the workflow filters should match.')
     else:
+        # GROUPINGS P4: the start filter alone may also name a grouping.
+        scope_base = base | set(scope_fields) if scope_fields else base
         for rule in scope['rules']:
-            condition(rule, base, 'trigger')
+            condition(rule, scope_base, 'trigger')
     trigger = d.get('trigger', {})
     if not isinstance(trigger, dict) or trigger.get('kind') not in ('manual', 'created', 'changed', 'date', 'approval_applied', 'schedule'):
         error('trigger', 'bad_trigger', 'Choose when this workflow starts.')
@@ -844,13 +917,13 @@ def safe_json(value, limit=1000000):
         return False
 
 
-def validate(d, source_fields=None, actions=None):
+def validate(d, source_fields=None, actions=None, scope_fields=None):
     # Invalid drafts are user input, not server errors. The deep JSON check
     # rejects non-finite numbers, cycles and oversized payloads before walking.
     if not safe_json(d):
         return [{'id': 'trigger', 'code': 'invalid_values', 'text': 'The workflow contains invalid or oversized values.', 'severity': 'error'}]
     try:
-        return _validate(d, source_fields, actions)
+        return _validate(d, source_fields, actions, scope_fields)
     except (KeyError, TypeError, AttributeError, IndexError, ValueError, RecursionError):
         return [{'id': 'trigger', 'code': 'bad_format', 'text': 'A workflow setting has an invalid format. Check its fields and paths.', 'severity': 'error'}]
 

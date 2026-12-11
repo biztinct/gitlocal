@@ -27,12 +27,36 @@ from odoo import api, models
 from odoo.addons.biz_approval_workflow.models import definition as AD
 
 
-def _who_words(env, who, role_names, user_names):
+def _grouping_name(env, who, grouping_names):
+    """The phrase of the grouping a step looks at ("country of work"), in
+    the reader's language (the engine's `_grouping_names`), or "unit"."""
+    _ = env._
+    ref = (who or {}).get('grouping')
+    names = grouping_names or {}
+    return names.get(ref) or names.get(str(ref)) or _('unit')
+
+
+def _grouping_phrase(env, who, role_names, grouping_names):
+    """GROUPINGS P4 — `AD.GROUPING_PHRASE`, translated: the words a route
+    sentence uses for "the Budget holder for the person's country of work"."""
+    _ = env._
+    name = (role_names or {}).get(who.get('role'), who.get('role') or '')
+    return _("the %(role)s for the person's %(grouping)s", role=name,
+             grouping=_grouping_name(env, who, grouping_names))
+
+
+def _who_words(env, who, role_names, user_names, grouping_names=None):
     """`AD.who_label`, translated."""
     _ = env._
     role_names = role_names or {}
     user_names = user_names or {}
     mode = (who or {}).get('mode')
+    if mode == 'role' and who.get('scope') == 'grouping':
+        # GROUPINGS P4 — `AD.GROUPING_LABEL`, the chip of a step that looks
+        # at one grouping ("Budget holder · by country of work").
+        return _('%(role)s · by %(grouping)s',
+                 role=role_names.get(who.get('role'), who.get('role') or ''),
+                 grouping=_grouping_name(env, who, grouping_names))
     if mode == 'role':
         name = role_names.get(who.get('role'), who.get('role') or '')
         scope = who.get('scope') or 'company'
@@ -54,7 +78,7 @@ def _who_words(env, who, role_names, user_names):
     return ''
 
 
-def route_words(env, definition, role_names=None, user_names=None):
+def route_words(env, definition, role_names=None, user_names=None, grouping_names=None):
     """`AD.route_labels`, translated (no money format: Studio passes none)."""
     _ = env._
     d = AD.normalise(definition)
@@ -63,7 +87,7 @@ def route_words(env, definition, role_names=None, user_names=None):
         if step['kind'] == 'fast':
             out.append(_('No approval needed'))
             continue
-        label = _who_words(env, step['who'], role_names, user_names)
+        label = _who_words(env, step['who'], role_names, user_names, grouping_names)
         if d['tiers'].get('enabled') and step.get('min_amount'):
             label = _('%(who)s (%(amount)s+)', who=label, amount=step['min_amount'])
         out.append(label)
@@ -92,7 +116,8 @@ def condition_words(env, condition, facts, values):
     return ops.get(condition.get('op'), ops['eq']) % {'fact': label, 'value': _value_words(value, values)}
 
 
-def sentence_words(env, definition, role_names=None, user_names=None, facts=None, values=None):
+def sentence_words(env, definition, role_names=None, user_names=None, facts=None, values=None,
+                   grouping_names=None):
     """`AD.sentence`, translated, with plain-words conditions."""
     _ = env._
     d = AD.normalise(definition)
@@ -106,7 +131,10 @@ def sentence_words(env, definition, role_names=None, user_names=None, facts=None
             parts.append(_('it is applied immediately and logged'))
             continue
         who = step['who']
-        name = _who_words(env, who, role_names, user_names)
+        if who.get('mode') == 'role' and who.get('scope') == 'grouping':
+            name = _grouping_phrase(env, who, role_names, grouping_names)
+        else:
+            name = _who_words(env, who, role_names, user_names)
         if who.get('mode') == 'people' and who.get('all') and len(who.get('user_ids') or []) > 1:
             part = _('%s must all approve', name)
         elif step['kind'] == 'review':
@@ -154,7 +182,8 @@ class ApprovalEngineRouteWords(models.AbstractModel):
             return super().route_labels(definition)
         self._require_config()
         roles, names = self._naming(definition)
-        return route_words(self.env, definition, roles, names)
+        return route_words(self.env, definition, roles, names,
+                           grouping_names=self._grouping_names(definition))
 
     @api.model
     def summary(self, definition):
@@ -164,7 +193,8 @@ class ApprovalEngineRouteWords(models.AbstractModel):
         self._require_config()
         roles, names = self._naming(definition)
         facts, values = self._pb_wf_route_vocabulary(model)
-        return sentence_words(self.env, definition, roles, names, facts, values)
+        return sentence_words(self.env, definition, roles, names, facts, values,
+                              grouping_names=self._grouping_names(definition))
 
 
 class WorkflowRouteWords(models.AbstractModel):

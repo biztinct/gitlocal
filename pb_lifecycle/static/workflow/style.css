@@ -342,3 +342,6 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .line-chip{display:flex;gap:9px;align-items:center;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#f4f2ff;color:#4e4479;font-size:14px}
 .line-chip .ui-icon{width:17px;height:17px;color:#5a4bb0}
 @media(max-width:760px){.repeat-frame{margin-left:6px;padding:10px}.rep-line{padding:9px}}
+
+/* GROUPINGS P4 — "N of M people match today" under a grouping filter. */
+.condition-count{display:block;margin-top:6px;color:#6f6984;font-size:12px}

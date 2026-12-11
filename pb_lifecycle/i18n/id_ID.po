@@ -11940,3 +11940,106 @@ msgstr "Filter sebelum perubahan memerlukan pemicu perubahan kolom."
 #: code:addons/pb_lifecycle/models/workflow_definition.py:0
 msgid "Choose who gets this."
 msgstr "Pilih siapa yang menerima ini."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "In no unit"
+msgstr "Tidak di unit mana pun"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "No %s"
+msgstr "Tanpa %s"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "value"
+msgstr "nilai"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "a unit that no longer exists"
+msgstr "unit yang sudah tidak ada"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "A filter looks at a grouping that was put away. Choose another field."
+msgstr ""
+"Sebuah filter memakai pengelompokan yang sudah disimpan. Pilih kolom lain."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "For a grouping, choose “is”, “is not” or “is one of”."
+msgstr "Untuk pengelompokan, pilih “adalah”, “bukan” atau “salah satu dari”."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "Choose a unit for this filter."
+msgstr "Pilih unit untuk filter ini."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "A filter names a unit that no longer exists. Choose another unit."
+msgstr "Sebuah filter menyebut unit yang sudah tidak ada. Pilih unit lain."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "A grouping that was put away"
+msgstr "Pengelompokan yang sudah disimpan"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "%(names)s and %(n)s more"
+msgstr "%(names)s dan %(n)s lainnya"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "Workflows: %s"
+msgstr "Alur kerja: %s"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_route_words.py:0
+msgid "unit"
+msgstr "unit"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_route_words.py:0
+msgid "the %(role)s for the person's %(grouping)s"
+msgstr "%(role)s menurut %(grouping)s orang tersebut"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_route_words.py:0
+msgid "%(role)s · by %(grouping)s"
+msgstr "%(role)s · menurut %(grouping)s"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/workflow/conditions.js:0
+msgid "Where the person sits"
+msgstr "Posisi orang tersebut"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/workflow/conditions.js:0
+msgid "This record"
+msgstr "Catatan ini"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/workflow/conditions.js:0
+msgid "%(n)s of %(total)s people match today."
+msgstr "%(n)s dari %(total)s orang cocok hari ini."

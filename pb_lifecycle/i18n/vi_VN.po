@@ -12761,3 +12761,105 @@ msgstr "Bộ lọc trước khi thay đổi cần cách bắt đầu theo thay �
 #: code:addons/pb_lifecycle/models/workflow_definition.py:0
 msgid "Choose who gets this."
 msgstr "Hãy chọn người nhận."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "In no unit"
+msgstr "Không thuộc nhóm nào"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "No %s"
+msgstr "Chưa có %s"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "value"
+msgstr "giá trị"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "a unit that no longer exists"
+msgstr "một nhóm không còn tồn tại"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "A filter looks at a grouping that was put away. Choose another field."
+msgstr "Một bộ lọc dựa vào một cách chia đã bị cất đi. Hãy chọn trường khác."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "For a grouping, choose “is”, “is not” or “is one of”."
+msgstr "Với một cách chia, hãy chọn “là”, “không là” hoặc “là một trong”."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "Choose a unit for this filter."
+msgstr "Chọn một nhóm cho bộ lọc này."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "A filter names a unit that no longer exists. Choose another unit."
+msgstr "Một bộ lọc nêu một nhóm không còn tồn tại. Hãy chọn nhóm khác."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "A grouping that was put away"
+msgstr "Một cách chia đã bị cất đi"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "%(names)s and %(n)s more"
+msgstr "%(names)s và %(n)s mục khác"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_groupings.py:0
+msgid "Workflows: %s"
+msgstr "Quy trình: %s"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_route_words.py:0
+msgid "unit"
+msgstr "nhóm"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_route_words.py:0
+msgid "the %(role)s for the person's %(grouping)s"
+msgstr "%(role)s theo %(grouping)s của người đó"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_route_words.py:0
+msgid "%(role)s · by %(grouping)s"
+msgstr "%(role)s · theo %(grouping)s"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/workflow/conditions.js:0
+msgid "Where the person sits"
+msgstr "Người đó thuộc đâu"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/workflow/conditions.js:0
+msgid "This record"
+msgstr "Hồ sơ này"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/workflow/conditions.js:0
+msgid "%(n)s of %(total)s people match today."
+msgstr "Hôm nay %(n)s trên %(total)s người khớp."

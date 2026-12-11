@@ -9,6 +9,22 @@ function availableFields(){
   {key:'workflow.stage',label:_t('This workflow · current section'),type:'integer',options:S.w.definition.stages.map((s,i)=>[i,s.name])},
   {key:'workflow.completed_stages',label:_t('This workflow · completed section'),type:'ids',options:S.w.definition.stages.map((s,i)=>[i,s.name])}];
 }
+/* GROUPINGS P4 — "Where the person sits": the start filter alone may also
+   look at a grouping (`grouping:<id>`, its units as the choices). Offered by
+   the server only while groupings are switched on; absent, nothing changes. */
+function groupingFields(){return S.w.metadata.groupings||[];}
+function scopeFields(){return [...S.w.metadata.fields,...groupingFields()];}
+function ruleField(key){return availableFields().find(f=>f.key===key)||groupingFields().find(f=>f.key===key);}
+function fieldSelect(path,available,value){
+ if(!available.some(f=>f.group==='grouping'))return selectEdit(path,available,value,_t('Choose a field'));
+ const own=available.filter(f=>f.group!=='grouping'),sits=available.filter(f=>f.group==='grouping');
+ return `<select data-edit="${path}"><option value="">${esc(_t('Choose a field'))}</option><optgroup label="${esc(_t('Where the person sits'))}">${opts(sits,value,null)}</optgroup><optgroup label="${esc(_t('This record'))}">${opts(own,value,null)}</optgroup></select>`;
+}
+function groupingCount(f,rule){
+ if(f?.group!=='grouping'||!f.total)return '';
+ const keys=Array.isArray(rule.value)?rule.value:[rule.value],hit=keys.reduce((n,k)=>n+(f.people?.[k]||0),0),n=['ne','not_in'].includes(rule.op)?f.total-hit:hit;
+ return `<small class="condition-count">${_t('%(n)s of %(total)s people match today.',{n,total:f.total})}</small>`;
+}
 function conditionLeaves(rule){return !rule?[]:rule.rules?rule.rules.flatMap(conditionLeaves):[rule];}
 /* `stageForm.*` paths edit the Stages sheet's unsaved form, not the definition. */
 const formPath=path=>/^stageForm\./.test(path||'');
@@ -17,6 +33,7 @@ function applyEdit(path,fn,redraw=true){if(formPath(path)){fn();renderSheet();re
 function atPath(path){return path.split('.').reduce((o,k)=>o?.[k],editRoot(path));}
 function ruleOptions(f){return f?.options?.map(o=>Array.isArray(o)?o:[o,o])||[];}
 function operators(f){
+ if(f?.group==='grouping')return [['eq',_t('is')],['ne',_t('is not')],['in',_t('is one of')]];
  if(f?.type==='ids'||f?.type==='multiselect')return [['contains',_t('includes')],['not_contains',_t('does not include')],['set',_t('has a value')],['unset',_t('has no value')]];
  const out=[['eq',_t('is')],['ne',_t('is not')]];
  if(f?.type!=='boolean')out.push(['set',_t('has a value')],['unset',_t('has no value')]);
@@ -27,6 +44,8 @@ function operators(f){
 }
 function conditionEditor(rule,path,available){
  const f=available.find(f=>f.key===rule?.field),choices=ruleOptions(f),ops=operators(f);
+ /* A unit merged away since: shown by name so it can be changed (Review flags it). */
+ if(f?.group==='grouping')for(const v of (Array.isArray(rule?.value)?rule.value:[rule?.value]))if(v&&!choices.some(c=>c[0]===v))choices.push([v,f.missing]);
  if(rule?.op==='contains'&&!ops.some(o=>o[0]==='contains'))ops.push(['contains',_t('contains (case sensitive)')]);
  let value='';
  if(!['set','unset'].includes(rule?.op)){
@@ -35,14 +54,14 @@ function conditionEditor(rule,path,available){
   else if(f?.type==='many2one')value=btn('filter-lookup',esc(rule?.value_label|| (rule?.value?_t('Selected record #%(id)s',{id:rule.value}):_t('Choose a record'))),'search','',`data-path="${esc(path)}"`);
   else value=inputEdit(path+'.value',rule?.value??'',f?.type==='date'?'date':f?.type==='datetime'?'datetime-local':['integer','float','monetary','number'].includes(f?.type)?'number':'text','placeholder="'+_t('Value')+'" aria-label="'+_t('Filter value')+'"');
  }
- return `<div class="condition-line">${selectEdit(path+'.field',available,rule?.field,_t('Choose a field'))}${selectEdit(path+'.op',ops,rule?.op||'eq',null)}${value}</div>`;
+ return `<div class="condition-line">${fieldSelect(path+'.field',available,rule?.field)}${selectEdit(path+'.op',ops,rule?.op||'eq',null)}${value}</div>${groupingCount(f,rule||{})}`;
 }
 function filterEditor(tree,path,available,depth=0){
  if(!tree||tree.rules?.length===0)return `<div class="filter-empty"><span>${_t('Always')}</span>${btn('condition-add',_t('Add a filter'),'plus','small plain',`data-path="${esc(path)}"`)}</div>`;
  if(!tree.rules)return `<div class="condition-leaf">${conditionEditor(tree,path,available)}${btn('condition-remove',_t('Remove filter'),'','small plain',`data-path="${esc(path)}"`)}</div>`;
  return `<div class="condition-group"><div class="condition-heading">${selectEdit(path+'.match',[['all',_t('All of these match')],['any',_t('Any of these match')]],tree.match,null)}${path!=='scope'?btn('condition-remove','×','','small plain',`data-path="${esc(path)}" aria-label="${_t('Remove filter group')}"`):''}</div>${tree.rules.map((r,i)=>filterEditor(r,path+'.rules.'+i,available,depth+1)).join('')}<div class="row wrap">${btn('condition-add',_t('Add filter'),'plus','small plain',`data-path="${esc(path)}"`)}${depth<3?btn('condition-group',_t('Add group'),'','small plain',`data-path="${esc(path)}"`):''}</div></div>`;
 }
-function sampleFields(){const d=S.w.definition,all=[d.scope,d.trigger.before,...d.nodes.flatMap(n=>[n.when,n.wait_for,...(n.branches||[]).map(b=>b.condition)])],keys=new Set(all.flatMap(conditionLeaves).map(r=>r.field));return availableFields().filter(f=>keys.has(f.key)&&f.key!=='workflow.stage');}
+function sampleFields(){const d=S.w.definition,all=[d.scope,d.trigger.before,...d.nodes.flatMap(n=>[n.when,n.wait_for,...(n.branches||[]).map(b=>b.condition)])],keys=new Set(all.flatMap(conditionLeaves).map(r=>r.field));return [...availableFields(),...groupingFields()].filter(f=>keys.has(f.key)&&f.key!=='workflow.stage');}
 function sampleInput(f){const choices=ruleOptions(f);return `<${choices.length||f.type==='boolean'?'select':'input'} data-sample="${esc(f.key)}" data-kind="${esc(f.type)}" ${f.type==='ids'?'multiple':''} ${!choices.length&&f.type!=='boolean'?'placeholder="'+_t('Example value')+'"':''}>${choices.length?opts(choices,''):f.type==='boolean'?opts([['true',_t('Yes')],['false',_t('No')]],''):''}${choices.length||f.type==='boolean'?'</select>':''}`;}
 async function conditionAction(name,el){
  const path=el.dataset.path;

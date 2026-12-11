@@ -218,7 +218,10 @@ class WorkflowEvent(models.Model):
                 source = service._source(self.source_model, self.source_id) if self.source_model else None
                 facts = service._facts(source) if source is not None else dict(self.initial_values or {})
                 d = self.version_id.definition
-                checks = [D.matches(r, facts) for r in d['scope']['rules']]
+                # GROUPINGS P4: a filter on a grouping is checked against the
+                # person's unit; the run still keeps the record's own facts.
+                scope_facts = service._scope_facts(source, d['scope'], facts)
+                checks = [D.matches(r, scope_facts) for r in d['scope']['rules']]
                 if checks and not (all(checks) if d['scope']['match'] == 'all' else any(checks)):
                     internal(self).write({'state': 'excluded'})
                     return self.env['pb.workflow.run']

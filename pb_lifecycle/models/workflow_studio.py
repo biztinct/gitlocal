@@ -91,6 +91,22 @@ class WorkflowStudio(models.AbstractModel):
                  value['type'] == 'many2one' and value.get('relation') in self.env and
                  self.env[value['relation']].has_access('read'))]
 
+    def _scope_extra_fields(self, model, definition):
+        """Fields the start filter may name besides the record's own
+        (GROUPINGS P4 adds `grouping:<id>`, workflow_groupings.py)."""
+        return set()
+
+    def _scope_facts(self, source, scope, facts):
+        """The values the start filter is checked against: the record's
+        facts, plus whatever a filter beyond the record needs (GROUPINGS P4:
+        the person's unit). The run keeps `facts` only."""
+        return facts
+
+    def _scope_meta_extra(self, model, rules):
+        """{field: meta} for filter fields that are not the record's own,
+        so the plain words can name them (GROUPINGS P4)."""
+        return {}
+
     def _facts(self, record):
         names = [f['key'] for f in self._source_fields(record._name)]
         vals = record.read(names)[0]
@@ -288,7 +304,8 @@ class WorkflowStudio(models.AbstractModel):
     def _validate(self, w, definition):
         fields_meta = {f['key']: f for f in self._source_fields(w.source_model)}
         after = isinstance(definition, dict) and isinstance(definition.get('trigger'), dict) and definition['trigger'].get('kind') == 'approval_applied'
-        errors = _definition_words(D.validate(definition, fields_meta, self._actions(w.source_model)))
+        errors = _definition_words(D.validate(definition, fields_meta, self._actions(w.source_model),
+                                              scope_fields=self._scope_extra_fields(w.source_model, definition)))
         if errors:
             return errors
         def error(key, code, text):
@@ -517,12 +534,13 @@ class WorkflowStudio(models.AbstractModel):
         if not rules:
             return ''
         meta = {f['key']: f for f in self._source_fields(model)}
+        meta.update(self._scope_meta_extra(model, rules))
         def value(rule):
             f, v = meta.get(rule.get('field'), {}), rule.get('value')
             values = v if isinstance(v, list) else [v]
             if f.get('type') == 'selection':
                 labels = dict(f.get('options') or [])
-                values = [labels.get(x, x) for x in values]
+                values = [labels.get(x, f['missing'] if 'missing' in f else x) for x in values]
             elif f.get('type') == 'many2one' and f.get('relation') in self.env:
                 found = self.env[f['relation']].browse([x for x in values if type(x) is int]).exists()
                 values = [r.display_name for r in found] or values

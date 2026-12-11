@@ -40,3 +40,6 @@ from . import workflow_repeat
 
 # WORKFLOW-2 P6a: Approvals' route words in Studio, translated and plain.
 from . import workflow_route_words
+
+# GROUPINGS P4: the start filter can look at a grouping (who sits where).
+from . import workflow_groupings
