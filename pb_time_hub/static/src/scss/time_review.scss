@@ -9,7 +9,7 @@
     .pbtr-select {border:1px solid var(--pbim-line);border-radius:9px;padding:8px 10px;color:var(--pbim-text);background:var(--pbim-surface);font:inherit;font-size:13px;}
     .pbtr-note {font-size:12px;line-height:1.6;color:var(--pbim-muted);padding:12px 0;}
     .pbtr-loading,.pbtr-error {padding:40px;display:flex;align-items:center;gap:12px;}
-    .pbtr-warning {color:var(--pbim-amber);}
+    .pbtr-warning {color:color-mix(in srgb,var(--pbim-amber) 70%,var(--pbim-ink));}
     .pbtr-ot {color:var(--pbim-primary);}
     .pbtr-muted {color:var(--pbim-muted);}
     .pbtr-calendar {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--pbim-line);border-radius:16px;overflow:hidden;background:var(--pbim-surface);}
