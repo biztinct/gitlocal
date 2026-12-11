@@ -614,7 +614,10 @@
                   <div class="pbam-cov">
                     <div t-foreach="state.coverage.rows" t-as="cv" t-key="cv_index" class="pbam-covrow">
                       <div>
-                        <div class="pbam-mt" t-esc="cv.label"/>
+                        <div class="pbam-mt">
+                          <span t-esc="cv.label"/>
+                          <span t-if="cv.group" class="pbim-badge pbam-covgroup" t-esc="cv.group"/>
+                        </div>
                         <div class="pbam-ms">
                           <t t-if="cv.issues.length">
                             <t t-foreach="cv.issues" t-as="is" t-key="is_index">

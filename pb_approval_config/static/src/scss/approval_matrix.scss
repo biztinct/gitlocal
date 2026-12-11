@@ -709,6 +709,9 @@
         background: var(--pbim-surface); border: 1px solid var(--pbim-line);
     }
 
+    // which grouping a place belongs to ("India · Departments")
+    .pbam-covgroup { margin-left: 8px; font-weight: 600; vertical-align: 1px; text-transform: none; }
+
     // --------------------------------------------------- review, publish
     .pbam-diff { display: flex; flex-direction: column; gap: 10px; }
     .pbam-diffrow {

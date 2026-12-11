@@ -910,9 +910,32 @@ class PbApprovalMatrix(models.AbstractModel):
                 out['grouping_id'] = row['grouping_id']
             if row.get('note'):
                 out['note'] = row['note']
+            group = self._coverage_group(out)
+            if group:
+                out['group'] = group
             rows.append(out)
         return {'ran': bool(scan.get('ran')), 'rows': rows,
                 'gaps': sum(1 for r in rows if r['issues'])}
+
+    def _coverage_group(self, row):
+        """The grouping a coverage row belongs to, as the reader names it
+        ("Departments", "Country of work"). Two units of two groupings can
+        share a name ("India"); the row has to say which one it is. '' for
+        the whole company, for any other kind of place, and always while
+        groupings are off (those rows stay exactly as they were)."""
+        if not groupings_on(self.env):
+            return ''
+        Grouping = self.env['pb.grouping'].sudo()
+        grouping = Grouping.browse()
+        if row.get('grouping_id'):
+            grouping = Grouping.browse(int(row['grouping_id'])).exists()
+        elif (row.get('scope_key') or '').startswith('division:'):
+            grouping = Grouping.search([('kind', '=', 'division')], limit=1)
+        if not grouping:
+            return ''
+        return self._safe(
+            lambda: grouping.with_env(self.env)._display_name_for_screen(),
+            default='') or ''
 
     def _fix_for(self, version, row, issue):
         """The one button that actually mends this gap."""

@@ -397,8 +397,19 @@ class TestGroupingsRoute(MatrixCase):
         # rows that are not a grouping's carry exactly today's keys
         for row in scan['rows']:
             if not row.get('grouping_id'):
-                self.assertEqual(set(row), {'scope_key', 'label',
-                                            'headcount', 'issues'})
+                self.assertEqual(set(row) - {'group'},
+                                 {'scope_key', 'label', 'headcount', 'issues'})
+        # every unit row names its grouping; a division row names the
+        # built-in one; the whole company names none
+        for row in unit_rows.values():
+            self.assertEqual(row['group'], region.name)
+        for row in scan['rows']:
+            if row.get('grouping_id'):
+                continue
+            if row['scope_key'].startswith('division:'):
+                self.assertEqual(row['group'], 'Departments')
+            else:
+                self.assertNotIn('group', row)
 
         # the builder's example follows "Try a person"
         result = matrix.preview(version_id, {'employee_id': self.me.id})
