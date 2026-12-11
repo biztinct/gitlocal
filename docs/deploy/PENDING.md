@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Basic shifts with half-hour blocks and configured overtime breaks (Codex): optional late clock-out window, clock-time unpaid breaks, shift-aware preview and archived unused finish-shift validation | **Ready.** 29 focused Odoo tests, five final settings tests and 12 calculation tests pass. Chrome 1440/390 px: add/remove break, validation, activate and reload verified on the private clone. Awaiting owner approval outside release hours; no live rule changes yet. Apply tenant settings only after module deployment. See `docs/qa/basic-shifts-overtime-breaks-20261211.md` | `3e5c70ef9` | `pb_attendance_policy` 19.0.1.4.4 · tier normal · payobook, payobook_template, p0clone, rize, sudima | 11 December 2026, 2:46 pm Sydney (Codex) |
+| Basic shifts with half-hour blocks and configured overtime breaks (Codex): optional late clock-out window, clock-time unpaid breaks, shift-aware preview and archived unused finish-shift validation | **Ready.** 29 focused Odoo tests, five final settings tests and 12 calculation tests pass. Chrome 1440/390 px: add/remove break, validation, activate and reload verified on the private clone. Owner approved “deploy now” on 11 December 2026 at 3:50 pm Sydney; releasing now. No live rule changes yet. Apply tenant settings only after module deployment. See `docs/qa/basic-shifts-overtime-breaks-20261211.md` | `3e5c70ef9` | `pb_attendance_policy` 19.0.1.4.4 · tier normal · payobook, payobook_template, p0clone, rize, sudima | 11 December 2026, 2:46 pm Sydney (Codex) |
 
 ## Released
 
