@@ -1,6 +1,6 @@
 # GROUPINGS — close-out
 
-Programme 11 December 2026, phases P1–P4 (reports `GROUPINGS_P1_REPORT.md` … `GROUPINGS_P4_REPORT.md`,
+Programme 11 December 2026, phases P1–P5 (reports `GROUPINGS_P1_REPORT.md` … `GROUPINGS_P5_REPORT.md`,
 ledger `GROUPINGS_LEDGER.md`, mock-up `docs/design/groupings-poc.html`).
 
 ## 1. What it is
@@ -10,14 +10,15 @@ Indonesia, Vietnam, …). The departments' divisions are the built-in grouping, 
 responsibility (HR lead, Budget holder, …) can be held per unit; an approval step can say "the Budget
 holder for the person's country of work"; a workflow can start only for people in one unit.
 
-## 2. What is live (once the P4 release has run)
+## 2. What is live
 
 | Phase | Where | Live state |
 |---|---|---|
-| P1 | Settings › Group › **Groupings** card, **Add a grouping** (3-step set-up) | released 11 Dec 10:17 am, switched off |
-| P2 | Approvals › People & backups › **Split by** | ready in PENDING, switched off |
-| P3 | Route step picker: "[Budget holder] [for the person's country of work]", the per-unit table, **Try a person**, **Name the people** | ready in PENDING, switched off |
-| P4 | Workflow Studio › Start › **Only for matching records** › "Where the person sits"; "division" words become "unit"; Learn; **the switch goes on** | ready in PENDING; the release IS the switch-on |
+| P1 | Settings › Group › **Groupings** card, **Add a grouping** (3-step set-up) | released 11 Dec 10:17 am |
+| P2 | Approvals › People & backups › **Split by** | released 11 Dec 2:45 pm |
+| P3 | Route step picker: "[Budget holder] [for the person's country of work]", the per-unit table, **Try a person**, **Name the people** | released 11 Dec 2:45 pm |
+| P4 | Workflow Studio › Start › **Only for matching records** › "Where the person sits"; "division" words become "unit"; Learn; **the switch goes on** | released 11 Dec 2:45 pm — switched ON in all five databases |
+| P5 | Add a grouping › step 1 › sixth tile **Another field**: a searchable list of every other suitable employee field (strict deny list for private and technical fields), with "12 values / 40 people blank" before picking | ready in PENDING (pb_group 19.0.2.6.0); not released — finished outside release hours |
 
 The switch is `ir.config_parameter` `pb_group.groupings`. The P4 upgrade of `pb_group` (19.0.2.5.0)
 sets it to `'1'` on every database where it is ABSENT; a value somebody set (`'0'`) is kept. New
@@ -26,7 +27,8 @@ workflows changes when it goes on: the built-in grouping shows today's division 
 
 ## 3. How to use it (5 lines)
 
-1. Settings › Group › Groupings › **Add a grouping** → pick a field (e.g. Country of work) → merge or
+1. Settings › Group › Groupings › **Add a grouping** → pick a field (e.g. Country of work), or
+   **Another field** → find any other field on the employee record (e.g. Manager, Work Region) → merge or
    rename units if you like → **Create grouping**.
 2. Approvals › **People & backups** › **Split by** the grouping → name one person per unit
    (an empty unit is covered by the whole-company person).
@@ -90,6 +92,14 @@ What switching off does and does not do:
 - The ⌘K row and the Settings card now say "Groupings" / "how your people are split" in both states;
   after a rollback they still open the Group screen on the (then visible) Divisions card.
 
+- **Another field (P5)**: the list is the fields that pass the deny list in `pb_group/models/pb_grouping.py`
+  (`OTHER_DENY_NAMES`, `OTHER_DENY_WORDS`, `OTHER_DENY_MODELS`; whole words of the technical name and the
+  English label, GQ31) AND that the person setting up may read: a group administrator without HR rights
+  does not see the five HR-only ones (Absence policy family, Attendance calculation policy, Contract
+  Type, Safety training group, Trial period). Two fields are both called "Job Title" (GQ32); a Title
+  Case label keeps its capitals in the route sentence ("for the person's Job Title", GQ33). A grouping
+  whose field is later added to the deny list is shown as "This field was removed" and places nobody.
+
 ## 7. Suggested first set-up for the rize tenant (SUGGESTION ONLY — nothing was created)
 
 Read-only look at rize on 11 Dec: active people by Country of work — Indonesia 137, Vietnam 70,
@@ -118,3 +128,5 @@ holder or route was created in any live database by this programme.
    should be renamed or hidden; it is not on the four screens.
 5. Post-release: first look at rize/payobook People & backups with the owner (gap counts are listed in
    `GROUPINGS_P4_REPORT.md` §5).
+6. P5: decide whether route sentences should lower-case Title Case field labels (GQ33), and whether one of
+   the two "Job Title" fields should be hidden from the list (GQ32).

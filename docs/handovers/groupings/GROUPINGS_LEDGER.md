@@ -251,3 +251,32 @@ grouping. The existing divisions are NOT migrated: they are exposed as the built
   candidate is hired), so a hiring workflow is offered the grouping filter; a candidate not yet
   hired is "in no unit". Every record type with an `employee_id` to `hr.employee`, `hr.employee`
   itself, and any type that says who it is about (`_workflow_subject`) is offered the filter.
+- **GQ28** (P5, 11 Dec): **a custom field's `groups` is not implemented by the platform**
+  (`ir.model.fields.groups` is marked "unimplemented (empty table)"; `_instanciate_attrs` never reads
+  it). A test that needs a field the reader may not read sets the FIELD OBJECT's `groups` attribute
+  with `patch.object(field, 'groups', 'base.group_system')` for the duration of the test.
+- **GQ29** (P5, 11 Dec): **`_has_field_access` answers True under sudo, and the Group room's RPCs
+  switch to sudo** (`self.env['pb.grouping'].sudo()`), as does every `TransactionCase` env (uid 1 is
+  forced to `su=True`). A rule that depends on WHO is asking must be resolved on the reader's model
+  (`self.env['pb.grouping']`, not the sudo one) and checked with `self.env(su=False)`.
+- **GQ30** (P5, 11 Dec): **a running local server keeps serving the JS bundle it built before a file
+  was edited** (the `/web/assets/…` attachment kept its old checksum). After a JS/XML edit, stop the
+  server, `DELETE FROM ir_attachment WHERE url LIKE '/web/assets/%'` on the walk copy and restart —
+  otherwise the walk silently tests the old code.
+- **GQ31** (P5, 11 Dec): **the "Another field" deny list matches WHOLE WORDS of the technical name
+  and the English label**, so it also catches harmless fields whose words collide ("Absence policy
+  family" was hidden by `family` until that word was dropped; a test field named `secret` vanished).
+  When a tenant asks "why is my field not offered", run `other_field_denied(name, type, label,
+  comodel)` on it; never loosen a privacy word to let one field through — add an exact name instead.
+- **GQ32** (P5, 11 Dec): **two employee fields can carry the same label** (rize/payobook: `job_title`
+  and `job_title_text` are both "Job Title" in English; their Vietnamese labels differ). The list
+  shows both rows with the same words. Known limit; a label is the field's own, never invented.
+- **GQ33** (P5, 11 Dec): **a field label in Title Case keeps its capitals in the route sentence**
+  ("for the person's Job Title"): `_route_phrase` only lower-cases a name whose rest is already lower
+  case (the P3 rule that protects "DEMO Site"). Platform field labels are usually Title Case, so most
+  "Another field" groupings read this way until renamed. Changing the rule changes existing route
+  words — a P3/P4 decision, not done in P5.
+- **GQ34** (P5, 11 Dec): **running a base-commit suite from a snapshot directory** (`git archive` of
+  one module placed earlier in `addons_path`) breaks the tests that read SIBLING modules by relative
+  path (`pb_group` tests open `../pb_import_kit/...`): 3 errors that are artefacts, not base
+  failures. Use a full detached worktree for a base run, or discount those three.
