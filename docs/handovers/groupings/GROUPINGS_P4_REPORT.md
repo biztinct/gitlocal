@@ -97,7 +97,7 @@ switches groupings on), `pb_approval_config` 19.0.1.13.0 → **19.0.1.14.0**, `p
 |---|---|---|---|
 | base `731806a15`: `biz_approval_workflow`, `pb_approval_config`, `pb_group`, `pb_lifecycle` | 519 | 6 + 1 | — |
 | base `731806a15`: `pb_learn` | 455 | 17 + 2 | — |
-| P4 (`3d54d0c93`, all five modules in one run) | 986 (974 + 12 new) | 23 + 3 | **yes**: the same 26 tests, their assertion texts hash identically (paths and numbers normalised) |
+| P4 (all five modules in one run; code of `3d54d0c93` except three Group-screen wording fixes made while it ran — covered by the final run below) | 986 (974 + 12 new) | 23 + 3 | **yes**: the same 26 tests, their assertion texts hash identically (paths and numbers normalised) |
 | P4 final (`038776fab`): all of `pb_group`, `TestGroupingsP4`, `TestGroupingsRoute`, `TestGroupingsPeople`, `TestWorkflowStudio`, `TestVietnameseIsComplete`, `TestAnchorRegistry` | 274 | 5 + 0 | yes (all five in the base set, identical texts) |
 | P4 final, `TestGroupingsP4` after the last change | 12 | 0 | — |
 
