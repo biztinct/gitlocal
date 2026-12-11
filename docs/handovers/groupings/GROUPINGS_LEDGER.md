@@ -176,3 +176,21 @@ grouping. The existing divisions are NOT migrated: they are exposed as the built
   1920 wide) and the DevTools MCP profile is locked by another session. Phone-width checks
   were done with a throw-away headless Chrome driven over CDP from Node 24 (built-in
   `WebSocket`), emulating 390 px; the driver lived in the scratchpad, not the repo.
+- **GQ10** (P2, 11 Dec): **a translated msgid that is missing from the module's `.pot`
+  never reaches the screen**, even when `vi_VN.po`/`id_ID.po` carry it with all three
+  markers. People & backups showed "assignments need an approver…" in English to a
+  Vietnamese reader for that reason; adding the msgid to `pb_approval_config.pot` fixed it.
+  When a string shows in English, check the `.pot` first.
+- **GQ11** (P2, 11 Dec): local walk copies of the `tf2_p7_walk` family have `admin` (uid 2)
+  ARCHIVED; sign in as `tf7.admin@example.invalid` (en) / `tf7.admin.vi@example.invalid`
+  (vi) after giving them a throw-away password and `group_approval_admin` on the copy. The
+  Home screen of those copies logs "pb_home_hub: could not read the period state" (a
+  `pb.pay.hub.get_period_state` error) — unrelated, present before P2. People & backups
+  column headers are upper-cased by CSS: compare `innerText` case-insensitively in walk
+  scripts.
+- **GQ12** (P2, 11 Dec): `search(..., limit=0)` means NO limit in the ORM. When a list is
+  filled in two searches ("people of this unit first, then the rest"), skip the second one
+  when the first already reached the cap instead of passing `limit=0`.
+- **GQ13** (P2, 11 Dec): the approval admin is usually NOT a group administrator. The
+  grouping set-up (`pb_group.action_pb_grouping_studio`) refuses them, so People & backups
+  draws "New grouping" only when `pb.group.room._can_write()` (payload `can_add_grouping`).

@@ -224,8 +224,12 @@ class TestGroupingsPeople(MatrixCase):
         self.assertIn({'scope': 'grouping', 'grouping_id': region.id},
                       [{'scope': u['scope'], 'grouping_id': u['grouping_id']}
                        for u in used['used_by']])
-        # the other groupings' unit gaps are announced on the built-in view
+        # the other groupings' unit gaps are announced on the built-in view,
+        # and a role asked for by country does not stop on an empty division
         builtin = matrix.get_people(self.company.id)
+        division_key = 'division:%d' % self.division.id
+        self.assertEqual(self.cell(builtin, 'budget', division_key)['state'],
+                         'empty')
         self.assertIn(region.id,
                       [o['grouping_id'] for o in builtin['other_gaps']])
         # a whole-company holder covers it, even for a no-fallback role (D4)

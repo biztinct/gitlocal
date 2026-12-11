@@ -997,6 +997,19 @@ class PbApprovalMatrix(models.AbstractModel):
                 pairs.add((who['role'], grouping_id))
         return pairs
 
+    def _roles_in_use_by_division(self, company, builtin):
+        """The roles a route looks up per division: every role step except
+        one that asks by ANOTHER grouping ("the budget holder for the
+        person's country of work" never stops on an empty division). With
+        no grouping step anywhere — every route before P3 — this is exactly
+        `_roles_in_use`."""
+        keys = set()
+        for _name, who in self._role_steps(company):
+            grouping_id = self._step_grouping(who)
+            if not grouping_id or (builtin and grouping_id == builtin.id):
+                keys.add(who['role'])
+        return keys
+
     def _role_usage(self, company):
         """`{role_key: [{name, scope, grouping_id}]}` — the routes naming each
         responsibility, and how wide they look for it (the small "Time off ·
@@ -1051,14 +1064,15 @@ class PbApprovalMatrix(models.AbstractModel):
         return scopes
 
     def _grouped_cells(self, company, role, scopes, by_seat, needed,
-                       grouping, pairs):
+                       grouping, pairs, division_needed=None):
         """One role's cells and gaps for one grouping (flag on).
 
         Owner decision D4: an empty box is a gap only where a route in use
         would really stop.
           * whole company — exactly as today;
           * built-in unit — as today, except that a no-fallback role's empty
-            division is a gap only when a route names that role;
+            division is a gap only when a route names that role (and does
+            not ask for it by another grouping);
           * field unit — the whole-company person covers it for EVERY role
             (P3 makes the engine agree for grouping steps); with nobody
             there either, it is a gap only when a route asks for this role by
@@ -1085,7 +1099,8 @@ class PbApprovalMatrix(models.AbstractModel):
                         self._person_shown(u)[0] for u in covering))
                     if covering else _('Nobody'))
             elif grouping.kind == 'division':
-                gap = role.key in needed
+                gap = role.key in (needed if division_needed is None
+                                   else division_needed)
                 cell['state'] = 'gap' if gap else 'empty'
                 cell['text'] = _('Needs a person') if gap \
                     else _('Nobody · not used yet')
@@ -1153,6 +1168,8 @@ class PbApprovalMatrix(models.AbstractModel):
         for row in held:
             by_seat['%s|%s' % (row.role_key, row.scope_key or '')] = row
         needed = self._roles_in_use(company)
+        division_needed = self._roles_in_use_by_division(
+            company, live.filtered(lambda g: g.kind == 'division')[:1])
         pairs = self._role_groupings_in_use(company)
         usage = self._role_usage(company)
         platform = R.is_platform_person(self.env)
@@ -1163,7 +1180,8 @@ class PbApprovalMatrix(models.AbstractModel):
         rows, gaps = [], []
         for role in roles:
             cells, role_gaps = self._grouped_cells(
-                company, role, scopes, by_seat, needed, shown, pairs)
+                company, role, scopes, by_seat, needed, shown, pairs,
+                division_needed)
             gaps += role_gaps
             rows.append({
                 'key': role.key, 'name': role.name,
@@ -1188,7 +1206,7 @@ class PbApprovalMatrix(models.AbstractModel):
             for role in roles:
                 _cells, role_gaps = self._grouped_cells(
                     company, role, other_scopes, by_seat, needed, grouping,
-                    pairs)
+                    pairs, division_needed)
                 count += sum(1 for gap in role_gaps if gap['scope_key'])
             if count:
                 other_gaps.append({
