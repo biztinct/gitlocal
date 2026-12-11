@@ -621,16 +621,17 @@
                               <span t-esc="is.msg"/>
                             </t>
                           </t>
+                          <t t-elif="cv.note" t-esc="cv.note"/>
                           <t t-else="">The whole route resolves here.</t>
                         </div>
                       </div>
                       <div>
                         <button t-if="cv.issues.length and props.onOpenPeople"
                                 class="pbim-btn primary pbim-btn-sm"
-                                t-on-click="() => this.props.onOpenPeople(cv.issues[0].fix.role_key, cv.issues[0].fix.scope_key)">
+                                t-on-click="() => this.openCoverageFix(cv.issues[0].fix)">
                           Name somebody
                         </button>
-                        <span t-elif="!cv.issues.length" class="pbim-badge pbam-ok">Ready</span>
+                        <span t-elif="!cv.issues.length and !cv.note" class="pbim-badge pbam-ok">Ready</span>
                       </div>
                     </div>
                   </div>
@@ -747,7 +748,9 @@
                       resolve="(who) => this.resolveFor(who)"
                       onSave="(who, people) => this.savePicker(who, people)"
                       onClose="() => this.closePicker()"
-                      onAssign="(role, scope) => this.openPeopleFromPicker(role, scope)"/>
+                      onAssign="(role, scope) => this.openPeopleFromPicker(role, scope)"
+                      groupings="groupings"
+                      onOpenGrouping="(id) => this.openGroupingFromPicker(id)"/>
       </t>
 
     </div>
@@ -945,7 +948,108 @@
         </div>
 
         <!-- ===================================== a responsibility -->
-        <div t-if="state.who.mode === 'role'" class="pbam-ex">
+        <!-- GROUPINGS P3: one sentence replaces the two selects -->
+        <div t-if="state.who.mode === 'role' and groupingsOn" class="pbam-ex">
+          <div class="pbam-say">
+            <select class="pbam-input pbam-say-select" aria-label="Responsibility" t-on-change="setRole">
+              <option t-foreach="props.roles" t-as="rl" t-key="rl.key"
+                      t-att-value="rl.key" t-att-selected="state.who.role === rl.key"
+                      t-esc="rl.name"/>
+            </select>
+            <select class="pbam-input pbam-say-select" aria-label="Which people" t-on-change="setScopeChoice">
+              <option t-foreach="scopeChoices" t-as="sc" t-key="sc.value"
+                      t-att-value="sc.value" t-att-selected="scopeChoice === sc.value"
+                      t-esc="sc.label"/>
+            </select>
+          </div>
+
+          <t t-if="byGrouping">
+            <div class="pbam-k">This step would go to</div>
+            <p t-if="state.unitError" class="pbim-badge pbam-err" t-esc="state.unitError"/>
+            <table t-elif="state.unitRows" class="pbam-unittab">
+              <tbody>
+                <tr t-foreach="state.unitRows" t-as="ur" t-key="ur.key or 'none'">
+                  <td class="pbam-unitname">
+                    <b t-esc="ur.unit"/>
+                    <span class="pbim-sub"> · <t t-esc="ur.people"/></span>
+                  </td>
+                  <td>
+                    <span t-if="ur.via === 'unit'" class="pbam-person">
+                      <span class="pbam-av pbam-av-sm" t-esc="initials(ur.who)"/>
+                      <span class="pbam-pname" t-esc="ur.who"/>
+                    </span>
+                    <span t-elif="ur.via === 'gap'" class="pbim-badge pbam-err">
+                      <t t-out="ic('alert',11)"/> <span t-esc="unitText(ur)"/>
+                    </span>
+                    <span t-else="" class="pbim-sub" t-esc="unitText(ur)"/>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div t-else="" class="pbim-busy"><div class="pbim-spin"/></div>
+            <div class="pbam-unitacts">
+              <button t-if="props.onOpenGrouping" class="pbim-btn ghost pbim-btn-sm"
+                      t-on-click="() => this.openGrouping()">
+                <t t-out="ic('users',13)"/> <span>Name the people</span>
+              </button>
+            </div>
+
+            <div class="pbam-field pbam-try">
+              <label>Try a person</label>
+              <div class="pbam-form2">
+                <input type="search" class="pbam-input" placeholder="Search by name"
+                       aria-label="Search by name" t-att-value="state.tryTerm" t-on-input="onTrySearch"/>
+                <select class="pbam-input" aria-label="Try a person" t-on-change="setTryPerson">
+                  <option value="0">Choose a person</option>
+                  <option t-foreach="state.tryOptions" t-as="tp" t-key="tp.id"
+                          t-att-value="tp.id" t-att-selected="state.tryId === tp.id"
+                          t-esc="tp.title ? tp.name + ' — ' + tp.title : tp.name"/>
+                </select>
+              </div>
+              <p t-if="tryResult" class="pbam-tryres" t-att-class="{ 'is-stop': tryResult.stops }"
+                 t-esc="tryResult.text"/>
+            </div>
+
+            <div class="pbim-note pbam-note">
+              <t t-out="ic('info',13)"/>
+              <span t-esc="role.description"/>
+              <span> Where a unit has nobody, the whole-company person covers it.</span>
+            </div>
+          </t>
+          <t t-else="">
+            <div class="pbam-k">Who holds it today</div>
+            <div t-foreach="state.held" t-as="cl" t-key="cl_index" class="pbam-heldrow">
+              <span class="pbam-heldwhere" t-esc="cl.label"/>
+              <t t-if="cl.state === 'held'">
+                <span class="pbam-person">
+                  <span class="pbam-av pbam-av-sm" t-esc="initials(cl.name)"/>
+                  <span class="pbam-pname" t-esc="cl.name"/>
+                </span>
+              </t>
+              <t t-elif="cl.state === 'pool'">
+                <span t-esc="cl.pool_names.join(', ')"/>
+              </t>
+              <t t-elif="cl.state === 'inherited'">
+                <span class="pbim-sub" t-esc="cl.text"/>
+              </t>
+              <t t-else="">
+                <span class="pbim-badge pbam-err">
+                  <t t-out="ic('userX',11)"/> <span>Needs a person</span>
+                </span>
+                <button class="pbim-btn ghost pbim-btn-sm"
+                        t-on-click="() => this.assign(cl)">Name one</button>
+              </t>
+            </div>
+            <div class="pbim-note pbam-note">
+              <t t-out="ic('info',13)"/>
+              <span t-esc="role.description"/>
+              <span t-if="role.fallback"> Where a part of the business has nobody, the company-wide person covers it.</span>
+              <span t-else=""> Each part of the business needs its own person — there is never a silent fall-back.</span>
+            </div>
+          </t>
+        </div>
+
+        <div t-elif="state.who.mode === 'role'" class="pbam-ex">
           <div class="pbam-form2">
             <div class="pbam-field">
               <label>Responsibility</label>

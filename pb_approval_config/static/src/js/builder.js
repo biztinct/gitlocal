@@ -135,6 +135,15 @@ export class ApprovalBuilder extends Component {
         return names;
     }
 
+    /** GROUPINGS P3 — absent (undefined) while groupings are switched off. */
+    get groupings() { return (this.state.data || {}).groupings; }
+
+    get groupingPhrases() {
+        const out = {};
+        for (const one of this.groupings || []) { out[one.id] = one.phrase; }
+        return out;
+    }
+
     get peopleNames() {
         const names = {};
         for (const row of (this.state.preview || {}).steps || []) {
@@ -156,7 +165,7 @@ export class ApprovalBuilder extends Component {
     /** The browser's own sentence, for the keystroke it was just given. */
     get mirror() {
         return sentence(this.definition, this.roleNames, this.peopleNames,
-                        this.factLabels, this.currency);
+                        this.factLabels, this.currency, this.groupingPhrases);
     }
 
     get progress() {
@@ -208,7 +217,7 @@ export class ApprovalBuilder extends Component {
                 route: this.decisionSteps
                     .filter((step) => Number(step.min_amount || 0) <= from)
                     .map((step) => whoLabel(step.who, this.roleNames,
-                                            this.peopleNames)),
+                                            this.peopleNames, this.groupingPhrases)),
             };
         });
     }
@@ -323,8 +332,11 @@ export class ApprovalBuilder extends Component {
                     who: { mode: "role", role: firstRole, scope: "company" },
                     condition: { fact: (this.conditionFacts[0] || {}).key || "",
                                  op: "eq", value: true } },
+            // GROUPINGS P3: with groupings on, a new role step starts on the
+            // whole company (the old "part of the business" is not offered)
             review: { kind: "review", title: _t("Review"),
-                      who: { mode: "role", role: firstRole, scope: "area" } },
+                      who: { mode: "role", role: firstRole,
+                             scope: this.groupings ? "company" : "area" } },
             approve: { kind: "approve", title: _t("Final approval"),
                        who: { mode: "role", role: firstRole,
                               scope: "company" } },
@@ -433,7 +445,8 @@ export class ApprovalBuilder extends Component {
     }
 
     whoOf(step) {
-        return whoLabel(step.who, this.roleNames, this.peopleNames);
+        return whoLabel(step.who, this.roleNames, this.peopleNames,
+                        this.groupingPhrases);
     }
 
     previewOf(key) {
@@ -680,7 +693,12 @@ export class ApprovalBuilder extends Component {
         if (fix.act === "assign") {
             const [roleKey, scopeKey] = String(fix.arg || "").split("|");
             if (this.props.onOpenPeople) {
-                this.props.onOpenPeople(roleKey, scopeKey || "");
+                // GROUPINGS P3: a unit's seat opens on its own grouping
+                if (fix.grouping_id) {
+                    this.props.onOpenPeople(roleKey, scopeKey || "", fix.grouping_id);
+                } else {
+                    this.props.onOpenPeople(roleKey, scopeKey || "");
+                }
             }
             return;
         }
@@ -862,6 +880,24 @@ export class ApprovalBuilder extends Component {
         this.state.picker = null;
         if (this.props.onOpenPeople) {
             this.props.onOpenPeople(roleKey, scopeKey);
+        }
+    }
+
+    /** GROUPINGS P3 — "Name the people": People & backups on that grouping. */
+    openGroupingFromPicker(groupingId) {
+        this.state.picker = null;
+        if (this.props.onOpenPeople) {
+            this.props.onOpenPeople("", "", groupingId);
+        }
+    }
+
+    /** A coverage row's "Name somebody" (a unit row carries its grouping). */
+    openCoverageFix(fix) {
+        if (!this.props.onOpenPeople) { return; }
+        if (fix.grouping_id) {
+            this.props.onOpenPeople(fix.role_key, fix.scope_key, fix.grouping_id);
+        } else {
+            this.props.onOpenPeople(fix.role_key, fix.scope_key);
         }
     }
 }

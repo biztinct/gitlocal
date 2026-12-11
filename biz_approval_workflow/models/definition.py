@@ -113,13 +113,37 @@ def fingerprint(definition):
 
 
 # ----------------------------------------------------------------- labelling
-def who_label(who, role_names=None, user_names=None):
-    """Plain words for one step's "who decides" — no model names, no keys."""
+#: GROUPINGS P3 — the words of a step that looks at one grouping. The JS
+#: mirror (`pb_approval_config/static/src/js/sentence.js`) carries the SAME
+#: two templates; a static test compares them.
+GROUPING_LABEL = '%(role)s · by %(grouping)s'
+GROUPING_PHRASE = "the %(role)s for the person's %(grouping)s"
+#: Said when a grouping's name cannot be read (no provider, or a test).
+GROUPING_FALLBACK = 'unit'
+
+
+def _grouping_words(who, role_names, grouping_names):
+    ref = who.get('grouping')
+    return {
+        'role': role_names.get(who.get('role'), who.get('role') or ''),
+        'grouping': (grouping_names or {}).get(ref)
+        or (grouping_names or {}).get(str(ref)) or GROUPING_FALLBACK,
+    }
+
+
+def who_label(who, role_names=None, user_names=None, grouping_names=None):
+    """Plain words for one step's "who decides" — no model names, no keys.
+
+    ``grouping_names`` maps a grouping ref to its lower-case phrase ("country
+    of work"); only a step with ``scope == 'grouping'`` reads it."""
     role_names = role_names or {}
     user_names = user_names or {}
     mode = (who or {}).get('mode')
     if mode == 'country':
         return 'Approver by country of work'
+    if mode == 'role' and who.get('scope') == 'grouping':
+        return GROUPING_LABEL % _grouping_words(who, role_names,
+                                                grouping_names)
     if mode == 'role':
         name = role_names.get(who.get('role'), who.get('role') or '')
         scope = who.get('scope') or 'company'
@@ -143,7 +167,8 @@ def who_label(who, role_names=None, user_names=None):
     return ''
 
 
-def route_labels(definition, role_names=None, user_names=None, money_fmt=None):
+def route_labels(definition, role_names=None, user_names=None, money_fmt=None,
+                 grouping_names=None):
     """Port of the POC's P.routeLabels — the short chips a list row shows."""
     d = normalise(definition)
     out = []
@@ -151,7 +176,8 @@ def route_labels(definition, role_names=None, user_names=None, money_fmt=None):
         if step['kind'] == 'fast':
             out.append('No approval needed')
             continue
-        label = who_label(step['who'], role_names, user_names)
+        label = who_label(step['who'], role_names, user_names,
+                          grouping_names)
         if d['tiers'].get('enabled') and step.get('min_amount'):
             amount = step['min_amount']
             label += ' (%s+)' % (money_fmt(amount) if money_fmt else amount)
@@ -160,7 +186,8 @@ def route_labels(definition, role_names=None, user_names=None, money_fmt=None):
 
 
 def sentence(definition, role_names=None, user_names=None, money_fmt=None,
-             fact_labels=None, opening='After it is sent in'):
+             fact_labels=None, opening='After it is sent in',
+             grouping_names=None):
     """Port of the POC's P.sentence — one readable line describing the route."""
     d = normalise(definition)
     steps = decision_steps(d)
@@ -189,8 +216,15 @@ def sentence(definition, role_names=None, user_names=None, money_fmt=None,
         cond = step.get('condition')
         if cond:
             tail += ', only when %s' % condition_phrase(cond, fact_labels)
-        parts.append('%s %s%s' % (
-            who_label(who, role_names, user_names), verb, tail))
+        if who.get('mode') == 'role' and who.get('scope') == 'grouping':
+            # GROUPINGS P3: a phrase that fits inside the sentence, word for
+            # word the JS mirror's ("the HR lead for the person's country of
+            # work approves").
+            said = GROUPING_PHRASE % _grouping_words(
+                who, role_names or {}, grouping_names)
+        else:
+            said = who_label(who, role_names, user_names)
+        parts.append('%s %s%s' % (said, verb, tail))
     line = '%s, %s.' % (opening, parts[0])
     for part in parts[1:]:
         line += ' Then %s.' % part
@@ -308,7 +342,27 @@ def validate(definition, capabilities=None, env=None, role_info=None):
                 _err(errors, 'unknown_role',
                      'Step "%s" uses a responsibility that no longer '
                      'exists.' % title, key)
-            deciders.add('role:%s:%s' % (role_key, who.get('scope') or 'company'))
+            if who.get('scope') == 'grouping':
+                # GROUPINGS P3 — "the <role> for the person's <grouping>".
+                ref = who.get('grouping')
+                if not (type(ref) is int and ref > 0):
+                    _err(errors, 'no_grouping',
+                         'Choose which grouping this step looks at.', key)
+                elif env is not None:
+                    from .chain_shim import (GROUPING_PROVIDERS,
+                                             grouping_enabled,
+                                             grouping_exists)
+                    if GROUPING_PROVIDERS and not grouping_enabled(env):
+                        _err(errors, 'groupings_off',
+                             'Groupings are not switched on, so this step '
+                             'cannot look at one. Choose another way.', key)
+                    elif not grouping_exists(env, ref):
+                        _err(errors, 'unknown_grouping',
+                             'That grouping was put away. Choose another.',
+                             key)
+                deciders.add('role:%s:grouping:%s' % (role_key, ref))
+            else:
+                deciders.add('role:%s:%s' % (role_key, who.get('scope') or 'company'))
         elif mode == 'country':
             rules = who.get('countries')
             if not isinstance(rules, dict) or not rules:

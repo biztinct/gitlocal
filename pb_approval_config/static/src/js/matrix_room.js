@@ -688,13 +688,18 @@ export class PbApprovalMatrix extends Component {
         await this.load();
     }
 
-    openPeople(roleKey, scopeKey) {
+    openPeople(roleKey, scopeKey, groupingId) {
         this.state.builderFor = 0;
         this.state.tab = "people";
         // An OBJECT and never null: a typed optional prop still rejects null,
         // which is a hard validation error in dev mode (W35).
         this.state.peopleFocus = roleKey
             ? { role_key: roleKey, scope_key: scopeKey || "" } : {};
+        // GROUPINGS P3: a unit's seat (or "Name the people") opens People &
+        // backups split by that grouping, not by the built-in one
+        if (groupingId) {
+            this.state.peopleFocus = { ...this.state.peopleFocus, grouping_id: groupingId };
+        }
     }
 }
 

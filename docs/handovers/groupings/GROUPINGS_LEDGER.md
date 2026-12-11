@@ -194,3 +194,24 @@ grouping. The existing divisions are NOT migrated: they are exposed as the built
 - **GQ13** (P2, 11 Dec): the approval admin is usually NOT a group administrator. The
   grouping set-up (`pb_group.action_pb_grouping_studio`) refuses them, so People & backups
   draws "New grouping" only when `pb.group.room._can_write()` (payload `can_add_grouping`).
+- **GQ14** (P3, 11 Dec): **never put loose words around a select in a template.** The mock-up's
+  "The [HR lead ▾] for [the person's … ▾]" would hand translators "The" and "for" on their own
+  (the builder already warns about this in `publishedNote`). The picker shows
+  "[HR lead ▾] [for the person's country of work ▾]": each choice carries its own "for", so a
+  Vietnamese reader gets "theo quốc gia làm việc của người đó" in the right order.
+- **GQ15** (P3, 11 Dec): **`definition.validate` messages are plain English** (the module is
+  pure Python, no `_()`), so every route error — the old ones and P3's `no_grouping`,
+  `unknown_grouping`, `groupings_off` — reaches a Vietnamese reader in English. A translated
+  copy needs a facade-side map by error code (P4 wording sweep).
+- **GQ16** (P3, 11 Dec): **`responsibility.resolve(company, role, ['unit:12'])` may return the
+  WHOLE-COMPANY row** when the role has `fallback_to_company` (it appends `''`). Code that must
+  know whether a unit has its OWN holder compares `row.scope_key` with the key it asked for
+  (`engine._grouping_step_rows`), never "row found ⇒ unit holder".
+- **GQ17** (P3, 11 Dec): **the Inbox "facts" table prints every frozen fact**
+  (`inbox_facade._facts`); a dict value would show as Python text. P3 hides its own two keys
+  (`approval_unit_keys`, `approval_unit_employee`). The older country facts
+  (`approval_work_country`, `approval_country_employee`) still print as raw codes — untouched.
+- **GQ18** (P3, 11 Dec): a version's `summary` / `route_labels` are stored computes that depend
+  on the definition only. Renaming a grouping does NOT refresh the words of a route already
+  saved or published ("… for the person's country of work" keeps the old name) until the next
+  save. Runtime is unaffected (it reads ids, not words).

@@ -46,6 +46,10 @@ export class PickerDrawer extends Component {
         onSave: { type: Function },
         onClose: { type: Function },
         onAssign: { type: Function, optional: true },
+        /** GROUPINGS P3 — present only while groupings are switched on:
+         *  [{id, name, phrase, icon, main, live}]. */
+        groupings: { type: Array, optional: true },
+        onOpenGrouping: { type: Function, optional: true },
     };
 
     setup() {
@@ -60,17 +64,47 @@ export class PickerDrawer extends Component {
             loading: false,
             held: [],
             preview: null,
+            // GROUPINGS P3 — "This step would go to", per unit
+            unitRows: null,
+            unitError: "",
+            tryTerm: "",
+            tryOptions: [],
+            tryId: 0,
+            tryPerson: null,
         });
 
         onWillStart(async () => {
             await this.loadPeople();
             await this.loadHeld();
+            if (this.groupingsOn) {
+                await this.loadTryOptions();
+                await this.loadUnitRows();
+            }
             this.refreshPreview();
         });
     }
 
     // ------------------------------------------------------------ the modes
     get modes() {
+        const all = this.allModes;
+        // GROUPINGS P3: "Choose by country of work" is this sentence with
+        // country of work picked. It is not offered afresh while groupings
+        // are on; a step that already uses it keeps it, fully editable.
+        if (this.groupingsOn && this.props.who.mode !== "country") {
+            return all.filter((md) => md.key !== "country");
+        }
+        return all;
+    }
+
+    get allModes() {
+        if (this.groupingsOn) {
+            return this.modeList.map((md) => md.key === "role"
+                ? { ...md, sub: _t("The right person for each unit.") } : md);
+        }
+        return this.modeList;
+    }
+
+    get modeList() {
         return [
             { key: "country", icon: "globe", title: _t("Choose by country of work"),
               sub: _t("Name an approver for each country. Otherwise, use the manager.") },
@@ -102,7 +136,7 @@ export class PickerDrawer extends Component {
         for (const role of this.props.roles) { roles[role.key] = role.name; }
         const names = {};
         for (const person of this.state.people) { names[person.id] = person.name; }
-        return whoLabel(this.state.who, roles, names);
+        return whoLabel(this.state.who, roles, names, this.groupingPhrases);
     }
 
     get canSave() {
@@ -113,8 +147,142 @@ export class PickerDrawer extends Component {
         }
         if (who.mode === "people") { return this.chosenIds.length > 0; }
         if (who.mode === "team") { return this.chosenIds.length > 0; }
+        if (who.mode === "role" && who.scope === "grouping") {
+            return Boolean(who.role) && this.groupingsOn
+                && Boolean(this.liveGrouping(who.grouping));
+        }
         if (who.mode === "role") { return Boolean(who.role); }
         return true;
+    }
+
+    // ------------------------------------------- GROUPINGS P3: by grouping
+    get groupingsOn() { return Array.isArray(this.props.groupings); }
+    get groupings() { return this.props.groupings || []; }
+
+    get groupingPhrases() {
+        const out = {};
+        for (const one of this.groupings) { out[one.id] = one.phrase; }
+        return out;
+    }
+
+    liveGrouping(id) {
+        return this.groupings.find((one) => one.id === id && one.live) || null;
+    }
+
+    get byGrouping() {
+        const who = this.state.who;
+        return who.mode === "role" && who.scope === "grouping";
+    }
+
+    /** The second select of "[HR lead] [for the person's …]". Each choice
+     *  carries its own "for", so a translation can order the words itself. */
+    get scopeChoices() {
+        const who = this.state.who;
+        const out = [{ value: "company", label: _t("for the whole company") }];
+        for (const one of this.groupings) {
+            if (one.live || (who.scope === "grouping" && who.grouping === one.id)) {
+                out.push({ value: `g${one.id}`,
+                           label: _t("for the person's %s", one.phrase) });
+            }
+        }
+        // the old "part of the business" lookup is kept for a step that
+        // already has it, and never offered afresh
+        if (who.scope === "area"
+                || (this.props.who.mode === "role" && this.props.who.scope !== "company"
+                    && this.props.who.scope !== "grouping")) {
+            out.push({ value: "area",
+                       label: _t("for its part of the business (as set up before)") });
+        }
+        return out;
+    }
+
+    get scopeChoice() {
+        const who = this.state.who;
+        if (who.scope === "grouping") { return `g${who.grouping}`; }
+        return who.scope === "company" ? "company" : "area";
+    }
+
+    async setScopeChoice(ev) {
+        const value = ev.target.value;
+        const who = this.state.who;
+        if (value.startsWith("g")) {
+            who.scope = "grouping";
+            who.grouping = Number(value.slice(1));
+        } else {
+            who.scope = value;
+            delete who.grouping;
+        }
+        this.state.tryPerson = null;
+        await this.loadUnitRows();
+        this.refreshPreview();
+    }
+
+    get shownGrouping() {
+        return this.groupings.find((one) => one.id === this.state.who.grouping) || null;
+    }
+
+    async loadUnitRows() {
+        this.state.unitError = "";
+        if (!this.groupingsOn || !this.byGrouping || !this.state.who.role) {
+            this.state.unitRows = null;
+            this.state.tryPerson = null;
+            return;
+        }
+        try {
+            const answer = await this.orm.call(
+                "pb.approval.matrix", "grouping_step_preview",
+                [this.props.companyId, copy(this.state.who), this.state.tryId || false]);
+            this.state.unitRows = answer.rows || [];
+            this.state.tryPerson = answer.person || null;
+        } catch (error) {
+            this.state.unitRows = [];
+            this.state.tryPerson = null;
+            this.state.unitError = (error.data && error.data.message)
+                || _t("This could not be worked out.");
+        }
+    }
+
+    async loadTryOptions() {
+        this.state.tryOptions = await this.orm.call(
+            "pb.approval.matrix", "grouping_try_options",
+            [this.props.companyId, this.state.tryTerm]);
+    }
+
+    async onTrySearch(ev) {
+        this.state.tryTerm = ev.target.value;
+        await this.loadTryOptions();
+    }
+
+    async setTryPerson(ev) {
+        this.state.tryId = Number(ev.target.value) || 0;
+        await this.loadUnitRows();
+    }
+
+    unitText(row) {
+        if (row.via === "company") {
+            return _t("%s — whole-company cover", row.who);
+        }
+        if (row.via === "gap") { return _t("Nobody — requests would stop"); }
+        if (row.via === "empty") { return _t("Nobody works here yet"); }
+        return row.who;
+    }
+
+    get tryResult() {
+        const person = this.state.tryPerson;
+        if (!person) { return null; }
+        if (person.stops) {
+            return { stops: true,
+                     text: _t("Nobody is named for %s. The request would stop.", person.name) };
+        }
+        return { stops: false,
+                 text: _t("%(name)s's request goes to %(to)s (%(via)s).",
+                          { name: person.name, to: person.to, via: person.via }) };
+    }
+
+    openGrouping() {
+        if (this.props.onOpenGrouping && this.state.who.grouping) {
+            this.props.onOpenGrouping(this.state.who.grouping);
+        }
     }
 
     get filtered() {
@@ -163,7 +331,9 @@ export class PickerDrawer extends Component {
         if (mode !== "manager") { delete who.missing_manager; }
         if (mode === "role" && !who.role) {
             who.role = (this.props.roles[0] || {}).key || "";
-            who.scope = "area";
+            // GROUPINGS P3: with groupings on a new role step starts on the
+            // whole company; the old "part of the business" is not offered
+            who.scope = this.groupingsOn ? "company" : "area";
         }
         if ((mode === "people" || mode === "team") && !who.user_ids) {
             who.user_ids = [];
@@ -172,7 +342,10 @@ export class PickerDrawer extends Component {
         if (mode === "team" && !who.label) {
             who.label = _t("The desk");
         }
-        if (mode === "role") { await this.loadHeld(); }
+        if (mode === "role") {
+            await this.loadHeld();
+            if (this.groupingsOn) { await this.loadUnitRows(); }
+        }
         this.refreshPreview();
     }
 
@@ -222,6 +395,7 @@ export class PickerDrawer extends Component {
     async setRole(ev) {
         this.state.who.role = ev.target.value;
         await this.loadHeld();
+        if (this.groupingsOn) { await this.loadUnitRows(); }
         this.refreshPreview();
     }
 
@@ -264,6 +438,9 @@ export class PickerDrawer extends Component {
             this.props.onSave({mode: "country", countries: who.countries}, Object.values(this.state.knownPeople));
         } else {
             delete who.countries;
+            if (who.mode !== "role" || who.scope !== "grouping") {
+                delete who.grouping;
+            }
             this.props.onSave(who);
         }
     }

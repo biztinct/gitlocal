@@ -1543,3 +1543,27 @@ msgstr "Phê duyệt: thử lại các yêu cầu bị kẹt"
 #: code:addons/biz_approval_workflow/models/engine.py:0
 msgid "%(name)s is the only person in the group for this step and %(why)s, so nobody can approve it yet. Add a second person to the group in People & backups."
 msgstr "%(name)s là người duy nhất trong nhóm của bước này và %(why)s, nên chưa ai có thể duyệt. Hãy thêm người thứ hai vào nhóm trong Người & người dự phòng."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Nobody is the %(role)s for %(unit)s, and nobody is named for the whole company."
+msgstr "Chưa ai là %(role)s cho %(unit)s, và cũng chưa ai được chỉ định cho toàn công ty."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(role)s · whole-company cover for %(unit)s"
+msgstr "%(role)s · toàn công ty đảm nhiệm thay cho %(unit)s"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "their unit"
+msgstr "nhóm của họ"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Nobody works here yet."
+msgstr "Chưa có ai làm việc ở đây."

@@ -169,6 +169,90 @@ def register_scope_catalogue(fn):
     return fn
 
 
+# ======================================================================
+# GROUPINGS P3 — a route step that looks at ONE way of splitting people
+#
+# A role step may say `who = {'mode': 'role', 'role': <key>, 'scope':
+# 'grouping', 'grouping': <int ref>}`: "the HR lead for the person's country
+# of work". The engine never knows what a grouping IS (it must not import the
+# product that defines them); a host product registers a PROVIDER — a dict of
+# plain functions, each taking `env` first:
+#
+#   enabled(env) -> bool               authoring switch (runtime never asks)
+#   exists(env, ref) -> bool           in use and choosable for a NEW step
+#   label(env, ref) -> str             lower-case phrase: "country of work"
+#   key_for(env, ref, employee, on_date) -> {'key', 'label'} | None
+#   key_live(env, ref, key) -> bool    is this frozen key still a unit
+#   catalogue(env, ref, company) -> [{'key', 'label', 'people'}]
+#                                      the units, plus `key ''` for the
+#                                      people in none (when there are any)
+#
+# The first provider that answers wins. With none registered a grouping
+# step cannot be validated, so it cannot be saved or published.
+# ======================================================================
+GROUPING_PROVIDERS = []
+
+
+def register_grouping_provider(provider):
+    if provider not in GROUPING_PROVIDERS:
+        GROUPING_PROVIDERS.append(provider)
+    return provider
+
+
+def _ask_providers(name, *args, default=None):
+    for provider in GROUPING_PROVIDERS:
+        fn = provider.get(name)
+        if fn is None:
+            continue
+        answer = fn(*args)
+        if answer:
+            return answer
+    return default
+
+
+def grouping_enabled(env):
+    return bool(_ask_providers('enabled', env, default=False))
+
+
+def grouping_exists(env, ref):
+    return bool(_ask_providers('exists', env, ref, default=False))
+
+
+def grouping_label(env, ref):
+    return _ask_providers('label', env, ref, default='') or ''
+
+
+def grouping_key_for(env, ref, employee, on_date=None):
+    """`{'key', 'label'}` of the unit this person is in ('' when none)."""
+    found = _ask_providers('key_for', env, ref, employee, on_date,
+                           default=None) or {}
+    return {'key': found.get('key') or '', 'label': found.get('label') or ''}
+
+
+def grouping_key_live(env, ref, key):
+    if not key:
+        return False
+    for provider in GROUPING_PROVIDERS:
+        fn = provider.get('key_live')
+        if fn is not None:
+            return bool(fn(env, ref, key))
+    return True
+
+
+def grouping_catalogue(env, ref, company):
+    return list(_ask_providers('catalogue', env, ref, company,
+                               default=[]) or [])
+
+
+def step_grouping_ref(who):
+    """The grouping a role step looks at, or 0 (any other kind of step)."""
+    who = who or {}
+    if who.get('mode') != 'role' or who.get('scope') != 'grouping':
+        return 0
+    ref = who.get('grouping')
+    return ref if type(ref) is int and ref > 0 else 0
+
+
 class BizApprovalChainShim(models.AbstractModel):
     """The engine, wired into the chain mixin every consumer already has."""
     _name = 'biz.approval.chain.mixin'

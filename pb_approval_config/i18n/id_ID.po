@@ -645,3 +645,123 @@ msgstr "Bekerja di sini"
 #: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "Whole company"
 msgstr "Seluruh perusahaan"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/sentence.js:0
+msgid "%(role)s · by %(grouping)s"
+msgstr "%(role)s · menurut %(grouping)s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/sentence.js:0
+msgid "the %(role)s for the person's %(grouping)s"
+msgstr "%(role)s menurut %(grouping)s orang tersebut"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/sentence.js:0
+msgid "unit"
+msgstr "unit"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "The right person for each unit."
+msgstr "Orang yang tepat untuk setiap unit."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "for the whole company"
+msgstr "untuk seluruh perusahaan"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "for the person's %s"
+msgstr "menurut %s orang tersebut"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "for its part of the business (as set up before)"
+msgstr "untuk bagian bisnisnya (seperti diatur sebelumnya)"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "This could not be worked out."
+msgstr "Ini tidak dapat ditentukan."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "%s — whole-company cover"
+msgstr "%s — dicakup penanggung jawab seluruh perusahaan"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody — requests would stop"
+msgstr "Tidak ada — permintaan akan berhenti"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody works here yet"
+msgstr "Belum ada yang bekerja di sini"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody is named for %s. The request would stop."
+msgstr "Belum ada yang ditunjuk untuk %s. Permintaan akan berhenti."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "%(name)s's request goes to %(to)s (%(via)s)."
+msgstr "Permintaan %(name)s akan dikirim ke %(to)s (%(via)s)."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Name the people"
+msgstr "Tunjuk orangnya"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Try a person"
+msgstr "Coba satu orang"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Search by name"
+msgstr "Cari berdasarkan nama"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Choose a person"
+msgstr "Pilih satu orang"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Which people"
+msgstr "Orang yang mana"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Where a unit has nobody, the whole-company person covers it."
+msgstr "Jika sebuah unit belum punya orang, penanggung jawab seluruh perusahaan yang menanganinya."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Choose which grouping this step looks at."
+msgstr "Pilih pengelompokan yang dipakai langkah ini."

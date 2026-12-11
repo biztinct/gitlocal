@@ -67,11 +67,27 @@ export function day(value) {
     });
 }
 
+/**
+ * GROUPINGS P3 — the words of a step that looks at one grouping. The same two
+ * templates as `definition.py` (GROUPING_LABEL / GROUPING_PHRASE); a static
+ * test compares them. `groupings` maps a grouping id to its lower-case phrase
+ * ("country of work").
+ */
+function groupingWords(w, roles, groupings) {
+    return {
+        role: (roles || {})[w.role] || w.role || "",
+        grouping: (groupings || {})[w.grouping] || _t("unit"),
+    };
+}
+
 /** Plain words for one step's "who decides" — no keys, no model names. */
-export function whoLabel(who, roles, people) {
+export function whoLabel(who, roles, people, groupings) {
     const w = who || {};
     const roleNames = roles || {};
     const names = people || {};
+    if (w.mode === "role" && w.scope === "grouping") {
+        return _t("%(role)s · by %(grouping)s", groupingWords(w, roleNames, groupings));
+    }
     if (w.mode === "role") {
         const name = roleNames[w.role] || w.role || "";
         return w.scope === "company"
@@ -98,9 +114,12 @@ export function whoLabel(who, roles, people) {
 }
 
 /** The same, but as a phrase that fits inside the sentence. */
-function whoPhrase(who, roles, people) {
+function whoPhrase(who, roles, people, groupings) {
     if (who?.mode === "country") return _t("the approver for the country of work, or the manager for other countries");
     const w = who || {};
+    if (w.mode === "role" && w.scope === "grouping") {
+        return _t("the %(role)s for the person's %(grouping)s", groupingWords(w, roles, groupings));
+    }
     if (w.mode === "role") {
         const name = (roles || {})[w.role] || w.role || "";
         return w.scope === "company"
@@ -144,7 +163,7 @@ export function conditionPhrase(condition, factLabels) {
 /**
  * The short chips a Matrix row shows. Port of `definition.route_labels`.
  */
-export function routeLabels(definition, roles, people, currency) {
+export function routeLabels(definition, roles, people, currency, groupings) {
     const out = [];
     const tiers = (definition && definition.tiers) || {};
     for (const step of decisionSteps(definition)) {
@@ -152,7 +171,7 @@ export function routeLabels(definition, roles, people, currency) {
             out.push(_t("No approval needed"));
             continue;
         }
-        let label = whoLabel(step.who, roles, people);
+        let label = whoLabel(step.who, roles, people, groupings);
         if (tiers.enabled && step.min_amount) {
             label = _t("%(who)s (%(amount)s and above)", {
                 who: label, amount: shortMoney(step.min_amount, currency),
@@ -166,7 +185,7 @@ export function routeLabels(definition, roles, people, currency) {
 /**
  * One readable line describing the whole route. Port of `definition.sentence`.
  */
-export function sentence(definition, roles, people, factLabels, currency) {
+export function sentence(definition, roles, people, factLabels, currency, groupings) {
     const steps = decisionSteps(definition);
     if (!steps.length) {
         return _t("Nothing is checked yet. Add a step below.");
@@ -198,7 +217,7 @@ export function sentence(definition, roles, people, factLabels, currency) {
             tail += _t(", only when %s",
                        conditionPhrase(step.condition, factLabels));
         }
-        parts.push(`${whoPhrase(who, roles, people)} ${verb}${tail}`);
+        parts.push(`${whoPhrase(who, roles, people, groupings)} ${verb}${tail}`);
     });
     let line = _t("After it is sent in, %s.", parts[0]);
     for (const part of parts.slice(1)) {

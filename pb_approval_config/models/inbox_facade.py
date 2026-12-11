@@ -1026,6 +1026,10 @@ class PbApprovalInbox(models.AbstractModel):
                        if isinstance(row, dict)}
         rows = []
         for key, raw in (request.facts or {}).items():
+            if key in ('approval_unit_keys', 'approval_unit_employee'):
+                # GROUPINGS P3: the frozen unit is the engine's working, not
+                # a fact anybody filled in (and it is not text to print)
+                continue
             value = raw.get('value') if isinstance(raw, dict) else raw
             unit = raw.get('unit') if isinstance(raw, dict) else ''
             if isinstance(value, bool):

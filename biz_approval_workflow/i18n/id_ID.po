@@ -176,3 +176,27 @@ msgstr "Persetujuan: coba lagi permintaan yang macet"
 #: code:addons/biz_approval_workflow/models/engine.py:0
 msgid "%(name)s is the only person in the group for this step and %(why)s, so nobody can approve it yet. Add a second person to the group in People & backups."
 msgstr "%(name)s adalah satu-satunya orang dalam kelompok untuk langkah ini dan %(why)s, jadi belum ada yang bisa menyetujuinya. Tambahkan orang kedua ke kelompok di Orang & cadangan."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Nobody is the %(role)s for %(unit)s, and nobody is named for the whole company."
+msgstr "Belum ada %(role)s untuk %(unit)s, dan belum ada yang ditunjuk untuk seluruh perusahaan."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "%(role)s · whole-company cover for %(unit)s"
+msgstr "%(role)s · dicakup seluruh perusahaan untuk %(unit)s"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "their unit"
+msgstr "unit mereka"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Nobody works here yet."
+msgstr "Belum ada yang bekerja di sini."

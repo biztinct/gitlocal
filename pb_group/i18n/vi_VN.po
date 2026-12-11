@@ -3419,3 +3419,27 @@ msgstr "Con người & người thay thế: %s"
 #: code:addons/pb_group/models/pb_group_room_groupings.py:0
 msgid "%(role)s has a person in both %(one)s and %(two)s. Keep one of them in Approvals, People & backups, then merge."
 msgstr "%(role)s đã có người ở cả %(one)s và %(two)s. Hãy chỉ giữ lại một người trong Phê duyệt, Con người & người thay thế, rồi gộp."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "department"
+msgstr "phòng ban"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "In no unit"
+msgstr "Không thuộc nhóm nào"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "No %s"
+msgstr "Chưa có %s"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Approval routes: %s"
+msgstr "Quy trình phê duyệt: %s"

@@ -124,8 +124,14 @@ export class PeopleTab extends Component {
             // starts on the built-in grouping, whose columns carry that
             // seat's key; otherwise the last grouping chosen in this tab.
             const focused = Boolean(this.props.focus && this.props.focus.scope_key);
+            // GROUPINGS P3: a route's "Name the people" / a unit's seat says
+            // which grouping to open on
+            const wanted = Number((this.props.focus || {}).grouping_id || 0);
+            if (!this.state.data && wanted) {
+                rememberGrouping(wanted);
+            }
             const grouping = this.state.data ? this.state.data.grouping_id
-                : (focused ? 0 : rememberedGrouping());
+                : (wanted || (focused ? 0 : rememberedGrouping()));
             // The keyword travels only when a grouping was chosen, so the
             // call with the feature off is the call it always was.
             this.state.data = await this.orm.call(

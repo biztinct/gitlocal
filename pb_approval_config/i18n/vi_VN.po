@@ -6005,3 +6005,123 @@ msgstr "Cách chia mới"
 #: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "Works here"
 msgstr "Làm việc ở đây"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/sentence.js:0
+msgid "%(role)s · by %(grouping)s"
+msgstr "%(role)s · theo %(grouping)s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/sentence.js:0
+msgid "the %(role)s for the person's %(grouping)s"
+msgstr "%(role)s theo %(grouping)s của người đó"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/sentence.js:0
+msgid "unit"
+msgstr "nhóm"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "The right person for each unit."
+msgstr "Đúng người cho từng nhóm."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "for the whole company"
+msgstr "cho toàn công ty"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "for the person's %s"
+msgstr "theo %s của người đó"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "for its part of the business (as set up before)"
+msgstr "cho bộ phận của yêu cầu (như thiết lập trước đây)"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "This could not be worked out."
+msgstr "Không thể xác định được."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "%s — whole-company cover"
+msgstr "%s — người toàn công ty đảm nhiệm thay"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody — requests would stop"
+msgstr "Không có ai — yêu cầu sẽ bị dừng"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody works here yet"
+msgstr "Chưa có ai làm việc ở đây"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody is named for %s. The request would stop."
+msgstr "Chưa ai được chỉ định cho %s. Yêu cầu sẽ bị dừng."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "%(name)s's request goes to %(to)s (%(via)s)."
+msgstr "Yêu cầu của %(name)s sẽ đến %(to)s (%(via)s)."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Name the people"
+msgstr "Chỉ định người"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Try a person"
+msgstr "Thử với một người"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Search by name"
+msgstr "Tìm theo tên"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Choose a person"
+msgstr "Chọn một người"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Which people"
+msgstr "Những người nào"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Where a unit has nobody, the whole-company person covers it."
+msgstr "Nhóm nào chưa có ai thì người phụ trách toàn công ty đảm nhiệm."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Choose which grouping this step looks at."
+msgstr "Chọn cách chia mà bước này dựa vào."

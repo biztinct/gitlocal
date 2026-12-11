@@ -355,7 +355,7 @@ class PbGroupRoomGroupings(models.AbstractModel):
         if uses:
             raise UserError(_(
                 "%(name)s is still used by: %(uses)s. Change those first.",
-                name=grouping.name, uses=', '.join(uses)))
+                name=grouping.name, uses='; '.join(uses)))
         grouping.write({'active': False})
         return self.get_room()
 

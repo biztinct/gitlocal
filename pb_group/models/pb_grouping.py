@@ -520,6 +520,94 @@ class PbGrouping(models.Model):
             active_test=False).browse(ident).exists()
         return record.name or '' if record else ''
 
+    # ------------------------------------- GROUPINGS P3: a route step's words
+    def _route_phrase(self):
+        """The lower-case phrase a route sentence uses: "the HR lead for the
+        person's <phrase>". The built-in row, while nobody renamed it, says
+        "department"; any other name is lower-cased only when that is safe
+        (an all-capitals word such as "DEMO Site" keeps its spelling)."""
+        self.ensure_one()
+        if self.kind == 'division' and self.name == 'Departments':
+            return _("department")
+        name = (self.name or '').strip()
+        if not name:
+            return ''
+        if self.kind == 'field' and self.field_name:
+            # A grouping still called by its field's own (English) label —
+            # the name the studio suggests — reads in the reader's language,
+            # as the built-in row does.
+            english = self.with_context(lang='en_US')._catalogue_entry(
+                self.field_name)
+            if english and name == english['label']:
+                own = self._catalogue_entry(self.field_name)
+                name = (own or {}).get('label') or name
+        rest = name[1:]
+        return name[:1].lower() + rest if rest == rest.lower() else name
+
+    def _route_catalogue(self, company):
+        """`[{'key', 'label', 'people'}]` — the units a route step on this
+        grouping can land in for `company`, then `key ''` for the people in
+        no unit (only when there are some)."""
+        self.ensure_one()
+        grouping = self.sudo()
+        if grouping.kind == 'division':
+            Division = self.env['pb.division'].sudo()
+            heads = Division._heads_by_division()
+            rows = []
+            for division in Division.search([], order='name'):
+                companies = division.company_ids
+                if company and companies and company not in companies:
+                    continue
+                rows.append({'key': 'division:%d' % division.id,
+                             'label': division.name or '',
+                             'people': heads.get(division.id, 0)})
+            nobody = grouping._headcounts().get('', 0)
+            if nobody:
+                rows.append({'key': '', 'label': _("In no unit"),
+                             'people': nobody})
+            return rows
+        if grouping._field_missing():
+            return []
+        rows = grouping.scope_options()
+        nobody = grouping._headcounts().get('', 0)
+        if nobody:
+            rows.append({'key': '', 'people': nobody,
+                         'label': _("No %s", grouping._route_phrase())})
+        return rows
+
+    @api.model
+    def _route_key_live(self, scope_key):
+        """Whether a frozen `unit:<id>` / `division:<id>` is still a unit
+        (a merged-away unit is archived, never deleted)."""
+        kind, _sep, ident = (scope_key or '').partition(':')
+        model = {'unit': 'pb.grouping.unit',
+                 'division': 'pb.division'}.get(kind)
+        if not model or not ident.isdigit():
+            return False
+        record = self.env[model].sudo().with_context(
+            active_test=False).browse(int(ident)).exists()
+        return bool(record and record.active)
+
+    @api.model
+    def _routes_asking_for(self, grouping):
+        """Names of the routes whose draft or published version has a step
+        "the <role> for the person's <this grouping>"."""
+        names = []
+        versions = self.env['biz.approval.workflow.version'].sudo().search(
+            [('status', 'in', ('draft', 'published'))])
+        for version in versions:
+            steps = (version.definition or {}).get('steps') or []
+            for step in steps:
+                who = (step or {}).get('who') or {}
+                if who.get('mode') == 'role' \
+                        and who.get('scope') == 'grouping' \
+                        and who.get('grouping') == grouping.id:
+                    name = version.workflow_id.name or ''
+                    if name not in names:
+                        names.append(name)
+                    break
+        return names
+
     # ----------------------------------------------------------- the hooks
     @api.model
     def _grouping_in_use(self, grouping):
@@ -527,26 +615,35 @@ class PbGrouping(models.Model):
         list is not empty `archive_grouping` refuses.
 
         GROUPINGS P2: the people named on its units in Approvals › People &
-        backups ("HR lead for Vietnam"). P3 adds the routes that ask for it.
+        backups ("HR lead for Vietnam"). P3: the routes that ask for it.
         Units merged away are included: no holder may be left on one.
         """
         if not grouping or grouping.kind != 'field':
             return []
+        out = []
         rows = grouping.sudo().with_context(
             active_test=False).unit_ids._holder_rows()
-        if not rows:
-            return []
-        seats = []
-        for row in rows:
-            seat = _("%(role)s for %(unit)s", role=row.role_id.name or '',
-                     unit=self.unit_label(row.scope_key) or '')
-            if seat not in seats:
-                seats.append(seat)
-        shown = ', '.join(seats[:MAX_IN_USE])
-        if len(seats) > MAX_IN_USE:
-            shown = _("%(seats)s and %(n)s more", seats=shown,
-                      n=len(seats) - MAX_IN_USE)
-        return [_("People & backups: %s", shown)]
+        if rows:
+            seats = []
+            for row in rows:
+                seat = _("%(role)s for %(unit)s",
+                         role=row.role_id.name or '',
+                         unit=self.unit_label(row.scope_key) or '')
+                if seat not in seats:
+                    seats.append(seat)
+            shown = ', '.join(seats[:MAX_IN_USE])
+            if len(seats) > MAX_IN_USE:
+                shown = _("%(seats)s and %(n)s more", seats=shown,
+                          n=len(seats) - MAX_IN_USE)
+            out.append(_("People & backups: %s", shown))
+        routes = self._routes_asking_for(grouping)
+        if routes:
+            shown = ', '.join(routes[:MAX_IN_USE])
+            if len(routes) > MAX_IN_USE:
+                shown = _("%(seats)s and %(n)s more", seats=shown,
+                          n=len(routes) - MAX_IN_USE)
+            out.append(_("Approval routes: %s", shown))
+        return out
 
     # -------------------------------------------------------- the daily job
     @api.model

@@ -40,7 +40,7 @@ WHAT IT NEVER DOES
 """,
     # 19.0.1.12.0 — GROUPINGS P2: People & backups split by a grouping
     # (behind the `pb_group.groupings` flag, off by default).
-    'version': '19.0.1.12.0',
+    'version': '19.0.1.13.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

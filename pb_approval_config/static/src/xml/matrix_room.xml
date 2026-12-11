@@ -41,7 +41,7 @@
       <div t-elif="state.builderFor" class="pbim-wrap pbam-wrap">
         <ApprovalBuilder workflowId="state.builderFor"
                          onBack="() => this.closeBuilder()"
-                         onOpenPeople="(role, scope) => this.openPeople(role, scope)"/>
+                         onOpenPeople="(role, scope, grouping) => this.openPeople(role, scope, grouping)"/>
       </div>
 
       <div t-else="" class="pbim-wrap pbam-wrap">

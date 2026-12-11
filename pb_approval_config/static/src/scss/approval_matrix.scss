@@ -815,6 +815,29 @@
     }
     .pbam-heldwhere { min-width: 130px; color: var(--pbim-muted); }
 
+    // GROUPINGS P3 — "The [HR lead] for [the person's country of work]",
+    // the per-unit table under it, and "Try a person".
+    .pbam-say {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        font-size: 15px; font-weight: 600; color: var(--pbim-ink);
+    }
+    .pbam-say-select { width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
+    .pbam-unittab {
+        width: 100%; border-collapse: collapse; font-size: 12.5px;
+        td {
+            padding: 7px 0; border-top: 1px solid var(--pbim-line-2);
+            vertical-align: middle;
+        }
+        td + td { padding-left: 10px; }
+    }
+    .pbam-unitname { width: 42%; overflow-wrap: anywhere; }
+    .pbam-unitacts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pbam-try .pbam-form2 { margin-top: 4px; }
+    .pbam-tryres {
+        margin: 8px 0 0; font-size: 12.5px; color: var(--pbim-ink);
+        &.is-stop { color: var(--pbim-rose); font-weight: 600; }
+    }
+
     .pbam-deleg { display: flex; flex-direction: column; gap: 8px; }
     .pbam-delrow {
         display: grid; grid-template-columns: auto 1fr auto; gap: 14px;

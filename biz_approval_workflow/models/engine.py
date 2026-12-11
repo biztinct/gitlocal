@@ -21,6 +21,10 @@ from odoo.tools import format_amount
 
 from . import definition as D
 from .binding import ANY_KIND
+from .chain_shim import (
+    grouping_catalogue, grouping_key_for, grouping_key_live, grouping_label,
+    step_grouping_ref,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -189,6 +193,14 @@ class BizApprovalEngine(models.AbstractModel):
                 names[user.id] = user.name
         return roles, names
 
+    def _grouping_names(self, definition):
+        """GROUPINGS P3 — `{ref: phrase}` for every grouping a step of this
+        definition looks at ("country of work"). Empty for every route that
+        has no such step, so their words are exactly what they were."""
+        refs = {step_grouping_ref(step.get('who'))
+                for step in D.normalise(definition)['steps']}
+        return {ref: grouping_label(self.env, ref) for ref in refs if ref}
+
     @api.model
     def summary(self, definition):
         """One readable line for a definition the caller is still editing.
@@ -199,14 +211,16 @@ class BizApprovalEngine(models.AbstractModel):
         """
         self._require_config()
         roles, names = self._naming(definition)
-        return D.sentence(definition, roles, names)
+        return D.sentence(definition, roles, names,
+                          grouping_names=self._grouping_names(definition))
 
     @api.model
     def route_labels(self, definition):
         """The short chips a Matrix row shows for a definition."""
         self._require_config()
         roles, names = self._naming(definition)
-        return D.route_labels(definition, roles, names)
+        return D.route_labels(definition, roles, names,
+                              grouping_names=self._grouping_names(definition))
 
     # ================================================================ preview
     @api.model
@@ -437,6 +451,9 @@ class BizApprovalEngine(models.AbstractModel):
                 return [], {'level': 'block', 'code': 'unknown_role',
                             'msg': _("This step uses a responsibility that no "
                                      "longer exists."), 'fixes': []}
+            if who.get('scope') == 'grouping':
+                return self._resolve_grouping_step(who, role, ctx, company,
+                                                   on_date)
             keys = [''] if (who.get('scope') == 'company') \
                 else list(ctx.get('scope_keys') or [])
             row, via_label = self.env['biz.approval.responsibility'].resolve(
@@ -507,6 +524,135 @@ class BizApprovalEngine(models.AbstractModel):
         return [], {'level': 'block', 'code': 'bad_who',
                     'msg': _("This step does not say who decides it."),
                     'fixes': []}
+
+    # ------------------------------------------- GROUPINGS P3: by grouping
+    #
+    # "The HR lead for the person's country of work." The unit is worked out
+    # ONCE, when the request is sent in, and frozen on the request
+    # (`approval_unit_keys`), so a retry or an audit reads the same answer
+    # even if units are merged later. The step then looks for the unit's own
+    # holder and, failing that, ALWAYS for the whole-company holder —
+    # whatever the role's `fallback_to_company` says (owner decision D4; the
+    # People & backups grid already promises "Covered by …" for every role).
+    # Nobody at either → the request stops and names the unit.
+
+    def _grouping_unit_facts(self, definition, employee, on_date=None):
+        """The facts a request freezes for its grouping steps: `{}` when the
+        route has none (every route before GROUPINGS P3)."""
+        refs = sorted({step_grouping_ref(step.get('who'))
+                       for step in D.normalise(definition)['steps']} - {0})
+        if not refs:
+            return {}
+        employee = employee or self.env['hr.employee']
+        units = {str(ref): grouping_key_for(self.env, ref, employee, on_date)
+                 if employee else {'key': '', 'label': ''} for ref in refs}
+        return {'approval_unit_keys': {'value': units},
+                'approval_unit_employee': {'value': employee.id or False}}
+
+    def _frozen_unit(self, who, ctx, on_date=None):
+        """`(key, label)` of the person's unit in the grouping this step
+        looks at, as frozen on the request. A unit merged away since is
+        re-asked ONCE for the person's current unit."""
+        ref = step_grouping_ref(who)
+        facts = ctx.get('facts') or {}
+        frozen = D.fact_value(facts, 'approval_unit_keys')
+        found = frozen.get(str(ref)) if isinstance(frozen, dict) else None
+        found = found if isinstance(found, dict) else {}
+        key, label = found.get('key') or '', found.get('label') or ''
+        if key and not grouping_key_live(self.env, ref, key):
+            employee_id = D.fact_value(facts, 'approval_unit_employee')
+            employee = self.env['hr.employee'].sudo().browse(
+                employee_id if type(employee_id) is int else []).exists()
+            fresh = grouping_key_for(self.env, ref, employee, on_date) \
+                if employee else {'key': '', 'label': ''}
+            key, label = fresh['key'], fresh['label']
+        return key, label
+
+    def _grouping_holder(self, who, role, ctx, company, on_date):
+        """`(row, via_label, unit key, unit label)`: the unit's own holder,
+        else the whole-company one. Two separate lookups, so
+        `responsibility.resolve` and its fallback rule stay untouched."""
+        Resp = self.env['biz.approval.responsibility']
+        key, label = self._frozen_unit(who, ctx, on_date)
+        if key:
+            row, via = Resp.resolve(company, role, [key], on_date)
+            if row:
+                return row, via, key, label
+        row, via = Resp.resolve(company, role, [''], on_date)
+        return row, via, key, label
+
+    def _grouping_gap_message(self, role, key, label):
+        if key:
+            return _("Nobody is the %(role)s for %(unit)s, and nobody is "
+                     "named for the whole company.", role=role.name,
+                     unit=label or _('their unit'))
+        return _("Nobody holds \"%(role)s\" for %(where)s yet.",
+                 role=role.name, where=_('the whole company'))
+
+    def _resolve_grouping_step(self, who, role, ctx, company, on_date):
+        row, via_label, key, label = self._grouping_holder(
+            who, role, ctx, company, on_date)
+        if not row:
+            return [], {
+                'level': 'block', 'code': 'person_missing',
+                'msg': self._grouping_gap_message(role, key, label),
+                'fixes': [{'label': _('Choose a person'), 'act': 'assign',
+                           'arg': '%s|%s' % (role.key, key),
+                           'grouping_id': step_grouping_ref(who)}]}
+        if key and not row.scope_key:
+            via = _("%(role)s · whole-company cover for %(unit)s",
+                    role=role.name, unit=label or _('their unit'))
+        else:
+            via = _("%(role)s for %(where)s", role=role.name, where=via_label)
+        if role.is_pool:
+            return self._people_payload(row._members().ids, via,
+                                        pool=True), None
+        return self._people_payload(
+            row.user_id.ids, via, backup=row.backup_user_id), None
+
+    def _grouping_step_rows(self, step, company, on_date=None):
+        """Per unit of the step's grouping: who it would go to and how.
+
+        `[{key, unit, people, via, user_ids, who}]` where `via` is `unit`
+        (the unit's own holder), `company` (whole-company cover), `gap`
+        (nobody anywhere and somebody works there) or `empty` (nobody
+        anywhere, but nobody works there either — never a gap, P2 dev. 3).
+        The `key ''` row is the people in no unit."""
+        who = step.get('who') or {}
+        ref = step_grouping_ref(who)
+        role = self.env['biz.approval.role'].sudo().search(
+            [('key', '=', who.get('role'))], limit=1)
+        if not ref or not role:
+            return []
+        on_date = on_date or fields.Date.context_today(self)
+        Resp = self.env['biz.approval.responsibility']
+        whole, _via = Resp.resolve(company, role, [''], on_date)
+
+        def people_of(row):
+            users = row._members() if role.is_pool else row.user_id
+            return users.filtered('active')
+
+        out = []
+        for unit in grouping_catalogue(self.env, ref, company):
+            key = unit.get('key') or ''
+            people = int(unit.get('people') or 0)
+            own = Resp.browse()
+            if key:
+                own, _via = Resp.resolve(company, role, [key], on_date)
+                if own and (own.scope_key or '') != key:
+                    own = Resp.browse()
+            if own:
+                via, users = 'unit', people_of(own)
+            elif whole:
+                via, users = 'company', people_of(whole)
+            else:
+                via, users = ('gap' if people else 'empty'), \
+                    self.env['res.users']
+            out.append({'key': key, 'unit': unit.get('label') or '',
+                        'people': people, 'via': via,
+                        'user_ids': users.ids,
+                        'who': ', '.join(users.mapped('name'))})
+        return out
 
     def _conflict_kind(self, uid, ctx):
         if uid and uid == ctx.get('submitter_uid'):
@@ -867,6 +1013,10 @@ class BizApprovalEngine(models.AbstractModel):
         d = D.normalise(version.definition)
         on_date = fields.Date.context_today(self)
         rows = []
+        # GROUPINGS P3: a grouping step does not depend on where the request
+        # was scoped, only on the person's unit — it is asked per UNIT below,
+        # once, for every step included somewhere.
+        grouping_steps = {}
         for scope in scopes:
             ctx = {
                 'company_id': workflow.company_id.id,
@@ -891,6 +1041,9 @@ class BizApprovalEngine(models.AbstractModel):
                         if issue:
                             issues.append({'step': step.get('title'), 'msg': issue['msg']})
                     continue
+                if step_grouping_ref(step['who']):
+                    grouping_steps.setdefault(step['key'], step)
+                    continue
                 people, issue = self._resolve_step_people(
                     step, ctx, workflow.company_id, on_date)
                 if issue and issue['level'] == 'block':
@@ -902,7 +1055,38 @@ class BizApprovalEngine(models.AbstractModel):
                 'headcount': scope.get('headcount') or 0,
                 'issues': issues,
             })
+        if grouping_steps:
+            rows += self._grouping_coverage_rows(
+                list(grouping_steps.values()), workflow.company_id, on_date)
         return {'ran': True, 'rows': rows}
+
+    def _grouping_coverage_rows(self, steps, company, on_date):
+        """One coverage row per unit of each grouping a step looks at; an
+        issue only where a request would really stop (nobody in the unit,
+        nobody for the whole company, and somebody works there)."""
+        by_place = {}
+        for step in steps:
+            ref = step_grouping_ref(step['who'])
+            role = self.env['biz.approval.role'].sudo().search(
+                [('key', '=', step['who'].get('role'))], limit=1)
+            for unit in self._grouping_step_rows(step, company, on_date):
+                place = by_place.get((ref, unit['key']))
+                if place is None:
+                    place = by_place[(ref, unit['key'])] = {
+                        'scope_key': unit['key'],
+                        'label': unit['unit'] or _('the whole company'),
+                        'headcount': unit['people'],
+                        'issues': [],
+                        'grouping_id': ref,
+                    }
+                if unit['via'] == 'gap':
+                    place['issues'].append({
+                        'step': step.get('title'),
+                        'msg': self._grouping_gap_message(
+                            role, unit['key'], unit['unit'])})
+                elif unit['via'] == 'empty' and not place['issues']:
+                    place['note'] = _('Nobody works here yet.')
+        return list(by_place.values())
 
     @api.model
     def publish(self, version_id, expected_draft_revision=None,
@@ -997,6 +1181,13 @@ class BizApprovalEngine(models.AbstractModel):
             ctx['facts'] = dict(ctx.get('facts') or {},
                                 approval_work_country={'value': getattr(employee, 'payroll_country', False) or ''},
                                 approval_country_employee={'value': employee.id or False})
+        if any(step_grouping_ref(step['who']) for step in d['steps']):
+            # GROUPINGS P3 — the same person the country rule follows (the
+            # subject; a batch's preparer), their unit frozen per grouping.
+            employee = self._country_route_employee(record, ctx, company)
+            ctx['facts'] = dict(ctx.get('facts') or {}, **self._grouping_unit_facts(
+                d, employee, fields.Date.to_date(ctx.get('scope_date'))
+                or fields.Date.context_today(self)))
         attempt = 1 + self.env['biz.approval.request'].sudo().search_count([
             ('res_model', '=', record._name), ('res_id', '=', record.id)])
         maker_uids = [u for u in (ctx.get('maker_uids') or []) if u]
@@ -1827,14 +2018,22 @@ class BizApprovalEngine(models.AbstractModel):
             who = (spec or {}).get('who') or {}
             if who.get('mode') != 'role' or who.get('role') != role.key:
                 continue
-            keys = [''] if who.get('scope') == 'company' \
-                else list(request.scope_keys or [])
-            if tuple(keys) not in rows_for:
-                rows_for[tuple(keys)] = Resp.resolve(
-                    row.company_id, role, keys, on_date)
-            found, label = rows_for[tuple(keys)]
-            if found != row:
-                continue
+            if who.get('scope') == 'grouping':
+                # GROUPINGS P3: the unit's holder, else the whole company's
+                ctx = self._ctx_from_request(request)
+                found, label, _key, _label = self._grouping_holder(
+                    who, role, ctx, row.company_id, on_date)
+                if found != row:
+                    continue
+            else:
+                keys = [''] if who.get('scope') == 'company' \
+                    else list(request.scope_keys or [])
+                if tuple(keys) not in rows_for:
+                    rows_for[tuple(keys)] = Resp.resolve(
+                        row.company_id, role, keys, on_date)
+                found, label = rows_for[tuple(keys)]
+                if found != row:
+                    continue
             ctx = self._ctx_from_request(request)
             taken = set(step.seat_ids.mapped('key'))
             via = _("%(role)s for %(where)s", role=role.name, where=label)

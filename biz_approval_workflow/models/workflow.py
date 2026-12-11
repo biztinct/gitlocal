@@ -132,8 +132,13 @@ class BizApprovalWorkflowVersion(models.Model):
                 for user in self.env['res.users'].sudo().browse(
                         list(set(user_ids))).exists():
                     names[user.id] = user.name
-            rec.summary = D.sentence(rec.definition, roles, names)
-            rec.route_labels = D.route_labels(rec.definition, roles, names)
+            # GROUPINGS P3: `{}` for a route with no grouping step
+            groupings = self.env['biz.approval.engine']._grouping_names(
+                rec.definition)
+            rec.summary = D.sentence(rec.definition, roles, names,
+                                     grouping_names=groupings)
+            rec.route_labels = D.route_labels(rec.definition, roles, names,
+                                              grouping_names=groupings)
 
     @api.depends('workflow_id.name', 'revision', 'status')
     def _compute_display_name(self):

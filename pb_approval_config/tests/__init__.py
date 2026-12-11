@@ -25,3 +25,5 @@ from . import test_country_approver
 from . import test_p8_hr_lead
 # GROUPINGS P2 — People & backups split by a grouping.
 from . import test_groupings_people
+# GROUPINGS P3 — a route step looks at one grouping.
+from . import test_groupings_route

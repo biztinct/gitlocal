@@ -393,7 +393,7 @@ class PbApprovalMatrix(models.AbstractModel):
             draft = workflow.action_new_draft()
         published = workflow.published_version_id
         process = workflow.process_id
-        return {
+        payload = {
             'workflow': {
                 'id': workflow.id,
                 'name': workflow.name,
@@ -432,6 +432,40 @@ class PbApprovalMatrix(models.AbstractModel):
             # at once" for this kind, as a switch on the Safeguards step
             'bulk': self._bulk_payload(process),
         }
+        if groupings_on(self.env):
+            # GROUPINGS P3 — the groupings a role step may look at. Only
+            # while the feature is on: with it off the payload is exactly
+            # what it always was.
+            payload['groupings'] = self._route_groupings(
+                [draft.definition, published.definition if published else {}])
+        return payload
+
+    def _route_groupings(self, definitions=()):
+        """`[{id, name, phrase, icon, main, live}]`: every live grouping
+        (the built-in first), plus any a step of these definitions already
+        names that is no longer live (so its words still read)."""
+        Grouping = self.env['pb.grouping'].sudo()
+        live = self._live_groupings()
+        named = set()
+        for definition in definitions:
+            for step in D.normalise(definition or {})['steps']:
+                ref = self._step_grouping(step.get('who'))
+                if ref:
+                    named.add(ref)
+        gone = Grouping.with_context(active_test=False).browse(
+            sorted(named - set(live.ids))).exists()
+        catalogue = {entry['field']: entry for entry in self._safe(
+            Grouping._field_catalogue, default=[]) or []}
+        return [{
+            'id': g.id,
+            'name': g._display_name_for_screen(),
+            'phrase': g.with_env(self.env)._route_phrase(),
+            'icon': ('layers' if g.kind == 'division'
+                     else (catalogue.get(g.field_name) or {}).get('icon')
+                     or 'tag'),
+            'main': g.kind == 'division',
+            'live': g in live,
+        } for g in live | gone]
 
     # ------------------------------------- INBOX-BULK-BANK — several at once
     @api.model
@@ -657,6 +691,13 @@ class PbApprovalMatrix(models.AbstractModel):
                 "the latest."))
         if not isinstance(definition, dict):
             raise UserError(_("That workflow could not be read."))
+        # GROUPINGS P3: a step that looks at a grouping is written only
+        # while the feature is on (a route already published keeps running).
+        if not groupings_on(self.env) and any(
+                (step.get('who') or {}).get('scope') == 'grouping'
+                for step in D.normalise(definition)['steps']):
+            raise UserError(_(
+                "Groupings are not switched on for this database yet."))
 
         checks = D.validate(definition,
                             self._capabilities(version.workflow_id.process_id),
@@ -703,9 +744,107 @@ class PbApprovalMatrix(models.AbstractModel):
                 sample = employees.search(domain + [('payroll_country', '=', country)], order='id', limit=1)
             ctx['facts'] = dict(ctx.get('facts') or {}, approval_work_country={'value': country},
                                 approval_country_employee={'value': sample.id or False})
+        if any(self._step_grouping(step['who'])
+               for step in D.normalise(version.definition)['steps']):
+            # GROUPINGS P3 — whose unit the example uses: the person chosen
+            # in "Try a person", else the country sample, else the reader.
+            employee = self._example_employee(workflow.company_id, ctx)
+            ctx['facts'] = dict(ctx.get('facts') or {},
+                                **self._engine()._grouping_unit_facts(
+                                    version.definition, employee))
         result = self._engine().preview(version.id, ctx)
         result['summary'] = version.summary or result.get('summary') or ''
         return result
+
+    def _example_employee(self, company, ctx):
+        """The person a grouping step of the example is worked out for."""
+        Employee = self.env['hr.employee'].sudo()
+        base = [('company_id', '=', company.id), ('active', '=', True)]
+        chosen = ctx.get('employee_id')
+        if chosen:
+            found = Employee.search(base + [('id', '=', int(chosen))], limit=1)
+            if found:
+                return found
+        sample = D.fact_value(ctx.get('facts'), 'approval_country_employee')
+        if type(sample) is int and sample:
+            found = Employee.search(base + [('id', '=', sample)], limit=1)
+            if found:
+                return found
+        return Employee.search(base + [('user_id', '=', self.env.uid)],
+                               limit=1)
+
+    # ------------------------------------- GROUPINGS P3: the step picker
+    def _grouping_who(self, who):
+        """A picker's `who`, checked: (role, grouping) or a refusal."""
+        if not groupings_on(self.env):
+            raise UserError(_(
+                "Groupings are not switched on for this database yet."))
+        who = who if isinstance(who, dict) else {}
+        role = self.env['biz.approval.role'].sudo().search(
+            [('key', '=', who.get('role') or '')], limit=1)
+        grouping = self.env['pb.grouping'].sudo().browse(
+            self._step_grouping(who)).exists()
+        if not role or not grouping or not grouping.active \
+                or grouping.state != 'live':
+            raise UserError(_("Choose which grouping this step looks at."))
+        return role, grouping
+
+    @api.model
+    def grouping_step_preview(self, company_id, who, employee_id=None):
+        """"This step would go to", for a step the picker is still editing:
+        one row per unit (`via` unit / company / gap / empty), and — for
+        "Try a person" — where that person's request would go."""
+        self._require_config()
+        company = self._company(company_id)
+        role, grouping = self._grouping_who(who)
+        if grouping.kind == 'field':
+            # new values on employee records become units (D3), as the
+            # People & backups grid does when it opens
+            self._safe(grouping.sync_units, default=None)
+        engine = self._engine()
+        step = {'who': {'mode': 'role', 'role': role.key,
+                        'scope': 'grouping', 'grouping': grouping.id}}
+        rows = engine._grouping_step_rows(step, company)
+        person = None
+        if employee_id:
+            employee = self.env['hr.employee'].sudo().search([
+                ('id', '=', int(employee_id)), ('active', '=', True),
+                ('company_id', '=', company.id)], limit=1)
+            if employee:
+                facts = engine._grouping_unit_facts({'steps': [step]},
+                                                    employee)
+                people, issue = engine._resolve_step_people(
+                    step, {'facts': facts}, company,
+                    fields.Date.context_today(self))
+                unit = (D.fact_value(facts, 'approval_unit_keys') or {}).get(
+                    str(grouping.id)) or {}
+                person = {
+                    'name': employee.name,
+                    'unit': unit.get('label') or '',
+                    'to': ', '.join(p['name'] for p in people),
+                    'via': people[0]['via'] if people else '',
+                    'stops': bool(issue and issue.get('level') == 'block'),
+                    'msg': (issue or {}).get('msg') or '',
+                }
+        return {'rows': rows, 'person': person,
+                'grouping_id': grouping.id,
+                'can_add_grouping': bool(self._safe(
+                    self.env['pb.group.room']._can_write, default=False))}
+
+    @api.model
+    def grouping_try_options(self, company_id, term=None):
+        """People to "Try a person" with: name and job title only (what the
+        public employee card shows), active people of this company."""
+        self._require_config()
+        if not groupings_on(self.env):
+            return []
+        company = self._company(company_id)
+        domain = [('company_id', '=', company.id), ('active', '=', True)]
+        if term:
+            domain.append(('name', 'ilike', _clip(term)))
+        return [{'id': e.id, 'name': e.name or '', 'title': e.job_title or ''}
+                for e in self.env['hr.employee'].sudo().search(
+                    domain, order='name', limit=12)]
 
     @api.model
     def check_coverage(self, version_id):
@@ -715,6 +854,13 @@ class PbApprovalMatrix(models.AbstractModel):
             int(version_id))
         version.check_access('read')
         R.check_process(self.env, version.sudo().workflow_id.process_id)
+        for ref in {self._step_grouping(step.get('who'))
+                    for step in D.normalise(version.definition)['steps']}:
+            grouping = self.env['pb.grouping'].sudo().browse(ref).exists() \
+                if ref else None
+            if grouping and grouping.kind == 'field':
+                # GROUPINGS P3: new values become units before the count
+                self._safe(grouping.sync_units, default=None)
         scan = self._engine().coverage_scan(version.id)
         rows = []
         for row in scan.get('rows') or []:
@@ -725,12 +871,20 @@ class PbApprovalMatrix(models.AbstractModel):
                     'msg': issue.get('msg') or '',
                     'fix': self._fix_for(version, row, issue),
                 })
-            rows.append({
+            out = {
                 'scope_key': row.get('scope_key') or '',
                 'label': row.get('label') or '',
                 'headcount': row.get('headcount') or 0,
                 'issues': issues,
-            })
+            }
+            # GROUPINGS P3: a unit row says which grouping it belongs to, and
+            # an unstaffed unit says so quietly. Rows of a route without a
+            # grouping step carry neither key, exactly as before.
+            if row.get('grouping_id'):
+                out['grouping_id'] = row['grouping_id']
+            if row.get('note'):
+                out['note'] = row['note']
+            rows.append(out)
         return {'ran': bool(scan.get('ran')), 'rows': rows,
                 'gaps': sum(1 for r in rows if r['issues'])}
 
@@ -742,8 +896,12 @@ class PbApprovalMatrix(models.AbstractModel):
                 continue
             if (issue.get('step') or '') not in ('', step.get('title')):
                 continue
-            return {'kind': 'assign', 'role_key': who.get('role') or '',
-                    'scope_key': row.get('scope_key') or ''}
+            fix = {'kind': 'assign', 'role_key': who.get('role') or '',
+                   'scope_key': row.get('scope_key') or ''}
+            if row.get('grouping_id'):
+                # GROUPINGS P3: People & backups opens on that grouping
+                fix['grouping_id'] = row['grouping_id']
+            return fix
         return {'kind': 'people'}
 
     # ------------------------------------------------------------ publish
@@ -790,11 +948,13 @@ class PbApprovalMatrix(models.AbstractModel):
         """Two definitions, compared in whole sentences rather than in keys."""
         engine = self._engine()
         roles, names = engine._naming(after or {})
+        groupings = {**engine._grouping_names(before or {}),
+                     **engine._grouping_names(after or {})}
         old = {s['title']: s for s in D.decision_steps(before or {})}
         new = {s['title']: s for s in D.decision_steps(after or {})}
         rows = []
         for title, step in new.items():
-            who = D.who_label(step.get('who'), roles, names)
+            who = D.who_label(step.get('who'), roles, names, groupings)
             if title not in old:
                 rows.append({
                     'kind': 'added', 'title': title,
@@ -810,7 +970,8 @@ class PbApprovalMatrix(models.AbstractModel):
                                '{:,.0f}'.format(float(amount))) if amount
                              else _('Now applies whatever the amount.')),
                 })
-            elif D.who_label(old[title].get('who'), roles, names) != who:
+            elif D.who_label(old[title].get('who'), roles, names,
+                             groupings) != who:
                 rows.append({'kind': 'changed', 'title': title,
                              'text': _('Now decided by %s.', who)})
         for title in old:

@@ -28,8 +28,10 @@ import logging
 from odoo import SUPERUSER_ID, _, api, fields, models
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
-    register_scope_catalogue, register_scope_resolver,
+    register_grouping_provider, register_scope_catalogue,
+    register_scope_resolver,
 )
+from odoo.addons.pb_group.models.pb_grouping import groupings_on
 
 _logger = logging.getLogger(__name__)
 
@@ -79,6 +81,69 @@ def _division_catalogue(env, company):
 
 register_scope_resolver(_division_scope)
 register_scope_catalogue(_division_catalogue)
+
+
+# ======================================================================
+# GROUPINGS P3 — "the HR lead for the person's country of work"
+#
+# The engine's grouping hook (`chain_shim.GROUPING_PROVIDERS`), answered by
+# `pb.grouping`. Only AUTHORING reads the feature switch (`enabled`,
+# `exists`): a route published while it was on keeps resolving if it is
+# switched off again — the runtime callables never look at it.
+# ======================================================================
+def _grouping(env, ref, live_only=False):
+    Grouping = env.get('pb.grouping')
+    if Grouping is None or not ref:
+        return None
+    grouping = Grouping.sudo().with_context(active_test=False).browse(
+        int(ref)).exists()
+    if not grouping:
+        return None
+    if live_only and (not grouping.active or grouping.state != 'live'):
+        return None
+    return grouping
+
+
+def _grouping_enabled(env):
+    return groupings_on(env)
+
+
+def _grouping_exists(env, ref):
+    return bool(groupings_on(env) and _grouping(env, ref, live_only=True))
+
+
+def _grouping_label(env, ref):
+    grouping = _grouping(env, ref)
+    # the reader's language, not the superuser's
+    return grouping.with_env(env)._route_phrase() if grouping else ''
+
+
+def _grouping_key_for(env, ref, employee, on_date):
+    grouping = _grouping(env, ref)
+    if not grouping or not employee:
+        return None
+    key = grouping.scope_key_for(employee, on_date)
+    return {'key': key, 'label': grouping.unit_label(key) if key else ''}
+
+
+def _grouping_key_live(env, ref, key):
+    Grouping = env.get('pb.grouping')
+    return bool(Grouping is not None and Grouping._route_key_live(key))
+
+
+def _grouping_catalogue(env, ref, company):
+    grouping = _grouping(env, ref)
+    return grouping.with_env(env)._route_catalogue(company) if grouping else []
+
+
+GROUPING_PROVIDER = register_grouping_provider({
+    'enabled': _grouping_enabled,
+    'exists': _grouping_exists,
+    'label': _grouping_label,
+    'key_for': _grouping_key_for,
+    'key_live': _grouping_key_live,
+    'catalogue': _grouping_catalogue,
+})
 
 #: The workflow every company gets, in the definition document's own shape.
 GENERIC_WORKFLOW_NAME = 'Other request'
