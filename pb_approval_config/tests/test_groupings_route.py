@@ -494,7 +494,7 @@ class TestGroupingsRoute(MatrixCase):
                 "The right person for each unit.",
                 "%s — whole-company cover",
                 "Nobody — requests would stop",
-                "Nobody works here yet",
+                "Nobody works here yet.",
                 "Nobody is named for %s. The request would stop.",
                 "%(name)s's request goes to %(to)s (%(via)s).",
                 "This could not be worked out.",

@@ -72,7 +72,7 @@
           </div>
 
           <!-- GROUPINGS P2: which grouping the columns follow -->
-          <div t-if="groupingsOn" class="pbam-splitby">
+          <div t-if="groupingsOn" class="pbam-splitby" data-coach="am-splitby">
             <span class="pbam-splitby-label">Split by</span>
             <button t-foreach="groupings" t-as="gp" t-key="gp.id"
                     class="pbim-fchip" t-att-class="{ on: gp.id === data.grouping_id }"

@@ -54,7 +54,7 @@
           <div t-if="!props.inSettings" class="grp-head-id">
             <HubBackChip t-if="back" back="back" tone="'light'"/>
             <h2 class="grp-h">Your group</h2>
-            <p class="grp-s">The companies, currency and divisions every report and plan will use.</p>
+            <p class="grp-s"><t t-if="groupingsOn">The companies, currency and groupings every report and plan will use.</t><t t-else="">The companies, currency and divisions every report and plan will use.</t></p>
           </div>
           <div class="grp-head-actions">
             <button class="pbim-btn ghost" t-on-click="reload"
@@ -90,7 +90,8 @@
               <ul class="grp-teach-list">
                 <li><b>The money the board reads in.</b> Nothing is stored in it — every figure keeps the currency it was paid in and is converted when you look at it.</li>
                 <li><b>How exchange rates are picked</b> for a month, so every converted number can say where it came from.</li>
-                <li><b>Divisions</b> — the parts of the business that do not stop at a company border.</li>
+                <li t-if="groupingsOn"><b>Groupings</b> — ways to split your people into units, across every company.</li>
+                <li t-else=""><b>Divisions</b> — the parts of the business that do not stop at a company border.</li>
               </ul>
               <button t-if="canEdit" class="pbim-btn primary"
                       t-on-click="openCreate">
@@ -242,7 +243,7 @@
         <!-- ================= GROUPINGS P1 · the groupings ================ -->
         <!-- Drawn only when the `pb_group.groupings` flag is on: with it off
              the screen is exactly as it was. -->
-        <section t-if="groupingsOn" class="pbim-card grp-card" id="pbg-groupings">
+        <section t-if="groupingsOn" class="pbim-card grp-card" id="pbg-groupings" data-coach="gp-groupings">
           <div class="grp-card-h">
             <div class="grp-card-id">
               <span class="grp-card-ic"><t t-out="ic('layers',18)"/></span>
@@ -339,33 +340,40 @@
         </section>
 
         <!-- ======================= 3 · the divisions ===================== -->
-        <section class="pbim-card grp-card" id="pbg-divisions" data-coach="gp-divisions">
+        <section t-if="!groupingsOn or state.unitsOpen" class="pbim-card grp-card" id="pbg-divisions" data-coach="gp-divisions">
           <div class="grp-card-h">
             <div class="grp-card-id">
               <span class="grp-card-ic"><t t-out="ic('layers',18)"/></span>
               <div>
-                <h3 class="grp-card-t">Divisions</h3>
-                <p class="grp-card-s">One part of the business, across every company in the group. Attach a department at the top and everything under it comes too.</p>
+                <h3 t-if="groupingsOn" class="grp-card-t" t-esc="builtinName"/>
+                <h3 t-else="" class="grp-card-t">Divisions</h3>
+                <p t-if="groupingsOn" class="grp-card-s">Its units. Attach a department at the top and everything under it comes too.</p>
+                <p t-else="" class="grp-card-s">One part of the business, across every company in the group. Attach a department at the top and everything under it comes too.</p>
               </div>
             </div>
             <div class="grp-card-actions">
+              <button t-if="groupingsOn" class="pbim-btn ghost"
+                      t-on-click="closeUnits">
+                <t t-out="ic('check',15)"/> Done
+              </button>
               <button t-if="canEdit and suggestions.length" class="pbim-btn ghost"
                       t-on-click="openSuggest">
-                <t t-out="ic('sparkles',15)"/> Suggest divisions
+                <t t-out="ic('sparkles',15)"/> <t t-if="groupingsOn">Suggest units</t><t t-else="">Suggest divisions</t>
               </button>
               <button t-if="canEdit" class="pbim-btn primary" t-on-click="openAdd">
-                <t t-out="ic('plus',15)"/> Add a division
+                <t t-out="ic('plus',15)"/> <t t-if="groupingsOn">Add a unit</t><t t-else="">Add a division</t>
               </button>
             </div>
           </div>
 
           <div t-if="!divisions.length" class="pbim-empty grp-empty">
             <div class="grp-empty-ic"><t t-out="ic('layers',28)"/></div>
-            <h3>No divisions yet</h3>
-            <p>We can propose one for each top-level department you already have, and you can rename or merge them before anything is created.</p>
+            <h3><t t-if="groupingsOn">No units yet</t><t t-else="">No divisions yet</t></h3>
+            <p t-if="groupingsOn">We can propose a unit for each top-level department you already have, and you can rename or merge them before anything is created.</p>
+            <p t-else="">We can propose one for each top-level department you already have, and you can rename or merge them before anything is created.</p>
             <button t-if="canEdit and suggestions.length" class="pbim-btn primary"
                     t-on-click="openSuggest">
-              <t t-out="ic('sparkles',15)"/> Suggest divisions from your departments
+              <t t-out="ic('sparkles',15)"/> <t t-if="groupingsOn">Suggest units from your departments</t><t t-else="">Suggest divisions from your departments</t>
             </button>
           </div>
 
@@ -402,7 +410,7 @@
             <div class="grp-dv grp-dv--rest">
               <div class="grp-dv-top">
                 <i class="grp-dvdot grp-dvdot--rest"/>
-                <span class="grp-dv-name">Not in a division</span>
+                <span class="grp-dv-name"><t t-if="groupingsOn">Not in a unit</t><t t-else="">Not in a division</t></span>
               </div>
               <div class="grp-dv-count">
                 <b t-att-data-pbg-count="unassigned" data-pbg-key="rest">0</b>
@@ -498,7 +506,8 @@
             <div class="grp-who-empty-ic"><t t-out="ic('users',26)"/></div>
             <div>
               <b>Nobody is limited yet</b>
-              <p>Everybody sees what their companies allow, exactly as they do today. Limit a division head to their division, or country HR to their country, and their screens narrow with no other change.</p>
+              <p t-if="groupingsOn">Everybody sees what their companies allow, exactly as they do today. Limit a unit head to their unit, or country HR to their country, and their screens narrow with no other change.</p>
+              <p t-else="">Everybody sees what their companies allow, exactly as they do today. Limit a division head to their division, or country HR to their country, and their screens narrow with no other change.</p>
             </div>
           </div>
 
@@ -647,7 +656,7 @@
   <t t-name="pb_group.DivisionDrawer">
     <div t-if="openDivisionRow" class="grp-scrim" t-on-click="closeDivision">
       <aside class="grp-drawer" t-on-click.stop="() => {}"
-             role="dialog" aria-label="Division">
+             role="dialog" t-att-aria-label="unitWords.drawer">
         <header class="grp-drawer-h">
           <h3 t-esc="openDivisionRow.name"/>
           <button class="pbim-btn ghost" t-on-click="closeDivision"
@@ -658,7 +667,7 @@
         <div class="grp-drawer-b">
           <div class="grp-dv-hero">
             <b t-esc="num(openDivisionRow.people)"/>
-            <span>people in this division today</span>
+            <span><t t-if="groupingsOn">people in this unit today</t><t t-else="">people in this division today</t></span>
           </div>
 
           <t t-if="canEdit">
@@ -783,7 +792,7 @@
                         t-att-selected="rc.id === state.visDraft.ref_id"
                         t-esc="rc.name"/>
               </select>
-              <span t-if="!visRefChoices.length" class="grp-f-h">There is nothing to pick yet. Add a division, or add a company to the group, and it appears here.</span>
+              <span t-if="!visRefChoices.length" class="grp-f-h"><t t-if="groupingsOn">There is nothing to pick yet. Add a unit, or add a company to the group, and it appears here.</t><t t-else="">There is nothing to pick yet. Add a division, or add a company to the group, and it appears here.</t></span>
             </label>
 
             <label class="grp-f">
@@ -813,7 +822,7 @@
                  t-esc="state.preview.warning"/>
 
               <div t-if="state.preview.divisions.length" class="grp-vis-tree">
-                <h4>Divisions</h4>
+                <h4><t t-if="groupingsOn">Units</t><t t-else="">Divisions</t></h4>
                 <div class="grp-vis-node" t-foreach="state.preview.divisions"
                      t-as="dv" t-key="dv.id">
                   <span class="grp-vis-node-ic"><t t-out="ic('layers',14)"/></span>
@@ -934,7 +943,7 @@
             </span>
             <span t-else="" class="grp-dp-line">Tick the departments you want</span>
             <span t-if="pickedMoves" class="grp-dp-moves">
-              <t t-esc="num(pickedMoves)"/> of them move out of another division
+              <t t-esc="num(pickedMoves)"/> <t t-if="groupingsOn">of them move out of another unit</t><t t-else="">of them move out of another division</t>
             </span>
           </span>
           <button class="pbim-btn primary"
@@ -973,8 +982,8 @@
     <div t-if="state.adding" class="grp-scrim grp-scrim--top"
          t-on-click="closeAdd">
       <div class="grp-dialog" t-on-click.stop="() => {}"
-           role="dialog" aria-label="Add a division">
-        <h3>Add a division</h3>
+           role="dialog" t-att-aria-label="unitWords.add">
+        <h3><t t-if="groupingsOn">Add a unit</t><t t-else="">Add a division</t></h3>
         <label class="grp-f">
           <span class="grp-f-l">Name</span>
           <input class="grp-input" type="text"
@@ -1003,9 +1012,9 @@
   <t t-name="pb_group.SuggestDrawer">
     <div t-if="state.suggesting" class="grp-scrim" t-on-click="closeSuggest">
       <aside class="grp-drawer grp-drawer--wide" t-on-click.stop="() => {}"
-             role="dialog" aria-label="Suggested divisions">
+             role="dialog" t-att-aria-label="unitWords.suggested">
         <header class="grp-drawer-h">
-          <h3>Divisions we can make from your departments</h3>
+          <h3><t t-if="groupingsOn">Units we can make from your departments</t><t t-else="">Divisions we can make from your departments</t></h3>
           <button class="pbim-btn ghost" t-on-click="closeSuggest" title="Close">
             <t t-out="ic('x',15)"/>
           </button>
@@ -1032,7 +1041,7 @@
                     t-key="lb_index" t-esc="lb"/>
             </div>
             <div t-if="sg.existing_id" class="grp-sg-note">
-              A division with this name already exists — these departments will be added to it.
+              <t t-if="groupingsOn">A unit with this name already exists — these departments will be added to it.</t><t t-else="">A division with this name already exists — these departments will be added to it.</t>
             </div>
           </div>
         </div>

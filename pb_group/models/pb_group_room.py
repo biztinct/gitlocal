@@ -32,6 +32,7 @@ from odoo.exceptions import AccessError, UserError
 from .fx_approval import FX_WRITE
 
 from .pb_division import COLOUR_COUNT, fold
+from .pb_grouping import groupings_on
 
 _logger = logging.getLogger(__name__)
 
@@ -598,7 +599,8 @@ class PbGroupRoom(models.AbstractModel):
             'all': _("Everything"),
             'country': _("One country"),
             'company': _("One company"),
-            'division': _("One division"),
+            'division': (_("One unit") if groupings_on(self.env)
+                         else _("One division")),
         }
         described = [(key, labels[key]) for key in
                      ('all', 'country', 'company', 'division')]
@@ -606,7 +608,9 @@ class PbGroupRoom(models.AbstractModel):
             'all': _("Every company in the group."),
             'country': _("Every company of the group in one country."),
             'company': _("One legal entity."),
-            'division': _("One division, in whatever company it sits in."),
+            'division': (_("One unit, in whatever company it sits in.")
+                         if groupings_on(self.env) else
+                         _("One division, in whatever company it sits in.")),
         }
         return [{'key': key, 'label': label, 'help': helps.get(key, '')}
                 for key, label in described]
@@ -705,7 +709,9 @@ class PbGroupRoom(models.AbstractModel):
         if scope['kind'] == 'division':
             return _("As %(name)s, you would see: %(what)s · %(count)s "
                      "%(word)s.", name=name,
-                     what=scope['ref_name'] or _("one division"),
+                     what=scope['ref_name'] or (
+                         _("one unit") if groupings_on(self.env)
+                         else _("one division")),
                      count=people,
                      word=(_("person") if people == 1 else _("people")))
         return _("As %(name)s, you would see: %(what)s · %(count)s %(word)s.",
@@ -733,7 +739,9 @@ class PbGroupRoom(models.AbstractModel):
         }
         if scope['restricted'] and scope['kind'] == 'division':
             line = _("%(what)s only", what=', '.join(
-                d['name'] for d in divisions) or _("one division"))
+                d['name'] for d in divisions) or (
+                    _("one unit") if groupings_on(self.env)
+                    else _("one division")))
         elif scope['restricted']:
             names = ', '.join(c['name'] for c in companies[:3])
             line = (_("%(what)s only", what=names) if names
@@ -866,7 +874,9 @@ class PbGroupRoom(models.AbstractModel):
         division = self.env['pb.division'].sudo().browse(
             int(division_id or 0)).exists()
         if not division:
-            raise UserError(_("That division is no longer here."))
+            raise UserError(
+                _("That unit is no longer here.") if groupings_on(self.env)
+                else _("That division is no longer here."))
         payload = {}
         if 'name' in (vals or {}):
             payload['name'] = self._clean_name(vals.get('name'))
@@ -905,7 +915,10 @@ class PbGroupRoom(models.AbstractModel):
         department = self.env['hr.department'].sudo().browse(
             int(department_id or 0)).exists()
         if not division or not department:
-            raise UserError(_("Pick a division and a department first."))
+            raise UserError(
+                _("Pick a unit and a department first.")
+                if groupings_on(self.env)
+                else _("Pick a division and a department first."))
         day = fields.Date.to_date(date_from) if date_from else \
             fields.Date.context_today(self)
         open_links = Link.search([

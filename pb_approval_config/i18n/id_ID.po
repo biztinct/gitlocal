@@ -709,12 +709,6 @@ msgstr "Tidak ada — permintaan akan berhenti"
 #. module: pb_approval_config
 #. odoo-javascript
 #: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
-msgid "Nobody works here yet"
-msgstr "Belum ada yang bekerja di sini"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
 msgid "Nobody is named for %s. The request would stop."
 msgstr "Belum ada yang ditunjuk untuk %s. Permintaan akan berhenti."
 
@@ -765,3 +759,31 @@ msgstr "Jika sebuah unit belum punya orang, penanggung jawab seluruh perusahaan 
 #: code:addons/pb_approval_config/models/matrix_facade.py:0
 msgid "Choose which grouping this step looks at."
 msgstr "Pilih pengelompokan yang dipakai langkah ini."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "That grouping was put away. Choose another."
+msgstr "Pengelompokan itu sudah disimpan. Pilih yang lain."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid ""
+"Groupings are not switched on, so this step cannot look at one. Choose "
+"another way."
+msgstr ""
+"Pengelompokan belum dinyalakan, jadi langkah ini tidak bisa memakainya. "
+"Pilih cara lain."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Departments"
+msgstr "Departemen"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody works here yet."
+msgstr "Belum ada yang bekerja di sini."

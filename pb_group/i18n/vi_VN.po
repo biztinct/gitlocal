@@ -214,6 +214,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Add a division"
 msgstr "Thêm một khối"
 
@@ -484,7 +485,7 @@ msgstr "Quốc gia"
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Create them"
-msgstr "Tạo các khối này"
+msgstr "Tạo các mục này"
 
 #. module: pb_group
 #. odoo-javascript
@@ -574,6 +575,8 @@ msgstr "Đã tách phòng ban ra. Lịch sử vẫn được giữ lại."
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__link_ids
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Departments"
 msgstr "Phòng ban"
 
@@ -581,7 +584,7 @@ msgstr "Phòng ban"
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Departments in it"
-msgstr "Các phòng ban trong khối"
+msgstr "Các phòng ban trong đó"
 
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__display_name
@@ -606,6 +609,7 @@ msgstr "Tên hiển thị"
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__division_id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__division_id
 #: model_terms:ir.ui.view,arch_db:pb_group.view_pb_division_form
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Division"
 msgstr "Khối"
 
@@ -1722,6 +1726,7 @@ msgstr "Gợi ý các khối từ phòng ban của bạn"
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Suggested divisions"
 msgstr "Các khối được gợi ý"
 
@@ -2221,7 +2226,7 @@ msgstr "Phạm vi áp dụng (JSON)"
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Where it sits"
-msgstr "Khối này nằm ở đâu"
+msgstr "Nằm ở đâu"
 
 #. module: pb_group
 #: model:ir.model.fields,help:pb_group.field_pb_group__fx_policy
@@ -2828,6 +2833,7 @@ msgstr "Cách chia"
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/js/group_palette.js:0
 msgid "Groupings"
 msgstr "Cách chia nhân sự"
 
@@ -2926,6 +2932,7 @@ msgstr "Không có nhóm nào khớp."
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "No units yet"
 msgstr "Chưa có nhóm nào"
 
@@ -3151,6 +3158,7 @@ msgstr "Người đó không thuộc tập đoàn của bạn."
 #. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room_groupings.py:0
+#: code:addons/pb_group/models/pb_group_room.py:0
 msgid "That unit is no longer here."
 msgstr "Nhóm đó không còn nữa."
 
@@ -3312,6 +3320,8 @@ msgstr "Chưa xong — làm tiếp"
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__name
 #: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__unit_id
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Unit"
 msgstr "Nhóm"
 
@@ -3330,6 +3340,7 @@ msgstr "Nhóm của một cách chia"
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/grouping_studio.js:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_grouping__unit_ids
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Units"
 msgstr "Các nhóm"
 
@@ -3443,3 +3454,230 @@ msgstr "Chưa có %s"
 #: code:addons/pb_group/models/pb_grouping.py:0
 msgid "Approval routes: %s"
 msgstr "Quy trình phê duyệt: %s"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "The companies, currency and groupings every report and plan will use."
+msgstr ""
+"Các công ty, đồng tiền và các cách chia nhân sự mà mọi báo cáo và kế hoạch "
+"sẽ dùng."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "— ways to split your people into units, across every company."
+msgstr "— các cách chia nhân sự thành nhóm, xuyên suốt mọi công ty."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"Its units. Attach a department at the top and everything under it comes too."
+msgstr ""
+"Các nhóm của nó. Gắn một phòng ban ở cấp trên cùng thì mọi thứ bên dưới cũng"
+" đi theo."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Done"
+msgstr "Xong"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Suggest units"
+msgstr "Gợi ý các nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Add a unit"
+msgstr "Thêm một nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Add a unit"
+msgstr "Thêm một nhóm"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Suggest units from your departments"
+msgstr "Gợi ý các nhóm từ phòng ban của bạn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Not in a unit"
+msgstr "Không thuộc nhóm nào"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"Everybody sees what their companies allow, exactly as they do today. Limit a"
+" unit head to their unit, or country HR to their country, and their screens "
+"narrow with no other change."
+msgstr ""
+"Mọi người thấy những gì công ty của họ cho phép, đúng như hiện nay. Giới hạn"
+" trưởng nhóm vào nhóm của họ, hoặc nhân sự quốc gia vào quốc gia của họ, và "
+"màn hình của họ thu hẹp lại mà không có thay đổi nào khác."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "people in this unit today"
+msgstr "người trong nhóm này hôm nay"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"There is nothing to pick yet. Add a unit, or add a company to the group, and"
+" it appears here."
+msgstr ""
+"Chưa có gì để chọn. Thêm một nhóm, hoặc thêm một công ty vào tập đoàn, và nó"
+" sẽ hiện ở đây."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "of them move out of another unit"
+msgstr "trong số đó chuyển ra khỏi một nhóm khác"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Units we can make from your departments"
+msgstr "Các nhóm có thể tạo từ phòng ban của bạn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"A unit with this name already exists — these departments will be added to "
+"it."
+msgstr "Đã có một nhóm tên này — các phòng ban này sẽ được thêm vào nhóm đó."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unit saved."
+msgstr "Đã lưu nhóm."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Give the unit a name first."
+msgstr "Hãy đặt tên cho nhóm trước."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unit added."
+msgstr "Đã thêm nhóm."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unit put away."
+msgstr "Đã cất nhóm đi."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(count)s could not be attached — they may already be in this unit."
+msgstr "%(count)s không gắn được — có thể chúng đã ở trong nhóm này."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Units created from your departments."
+msgstr "Đã tạo các nhóm từ phòng ban của bạn."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Suggested units"
+msgstr "Các nhóm được gợi ý"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_palette.js:0
+msgid ""
+"The companies in it, the group currency, how rates are picked, and how your "
+"people are split."
+msgstr ""
+"Các công ty trong đó, đồng tiền của tập đoàn, cách chọn tỷ giá, và cách chia"
+" nhân sự của bạn."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "One unit"
+msgstr "Một nhóm"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "One unit"
+msgstr "Một nhóm"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "%(name)s sees the %(what)s unit only."
+msgstr "%(name)s chỉ thấy nhóm %(what)s."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "You are seeing the %(what)s unit only."
+msgstr "Bạn chỉ đang thấy nhóm %(what)s."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "Pick the unit they see."
+msgstr "Chọn nhóm mà họ được thấy."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "One unit, in whatever company it sits in."
+msgstr "Một nhóm, dù nó nằm ở công ty nào."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "one unit"
+msgstr "một nhóm"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Pick a unit and a department first."
+msgstr "Hãy chọn một nhóm và một phòng ban trước."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"We can propose a unit for each top-level department you already have, and "
+"you can rename or merge them before anything is created."
+msgstr ""
+"Hệ thống có thể đề xuất một nhóm cho mỗi phòng ban cấp cao nhất bạn đang có,"
+" và bạn được đổi tên hoặc gộp lại trước khi tạo bất cứ thứ gì."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid ""
+"The department grouping is built in. Change its units with Edit units on its"
+" tile."
+msgstr ""
+"Cách chia theo phòng ban là có sẵn. Hãy đổi các nhóm của nó bằng Sửa các nhóm "
+"trên ô của nó."

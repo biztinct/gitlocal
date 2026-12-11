@@ -142,6 +142,23 @@ def _preset_rows():
     ]
 
 
+
+def _route_words(env, issues):
+    """GROUPINGS P4 (GQ15): the engine's checks speak English (pure module,
+    no `_()`); the ones a person meets on a step that looks at a grouping
+    are given here in the reader's language, by code. Every other message
+    is passed on as it was (a general translation is an open item)."""
+    _ = env._
+    words = {
+        'no_grouping': _("Choose which grouping this step looks at."),
+        'unknown_grouping': _("That grouping was put away. Choose another."),
+        'groupings_off': _("Groupings are not switched on, so this step "
+                           "cannot look at one. Choose another way."),
+    }
+    return [dict(i, message=words[i['code']])
+            if isinstance(i, dict) and i.get('code') in words else i
+            for i in issues or []]
+
 class PbApprovalMatrix(models.AbstractModel):
     _name = 'pb.approval.matrix'
     _description = 'Approval Matrix screen data'
@@ -588,7 +605,16 @@ class PbApprovalMatrix(models.AbstractModel):
                 options.append({'key': 'division:%s' % division.id,
                                 'label': division.name})
             if options:
-                levels.append({'level': 'division', 'label': _('Division'),
+                # GROUPINGS P4: with groupings on, the level is the built-in
+                # grouping's name ("Departments"), never "Division".
+                label = _('Division')
+                if groupings_on(self.env):
+                    builtin = self.env['pb.grouping'].sudo().search(
+                        [('kind', '=', 'division')], limit=1)
+                    label = (builtin.with_env(self.env)
+                             ._display_name_for_screen() if builtin
+                             else _('Departments'))
+                levels.append({'level': 'division', 'label': label,
                                'options': options})
 
         order = {name: n for n, name in enumerate(SCOPE_ORDER)}
@@ -712,7 +738,7 @@ class PbApprovalMatrix(models.AbstractModel):
             'draft_revision': version.draft_revision,
             'summary': version.summary or '',
             'route_labels': version.route_labels or [],
-            'errors': checks['errors'],
+            'errors': _route_words(self.env, checks['errors']),
             'warnings': checks['warnings'],
         }
 
@@ -937,7 +963,7 @@ class PbApprovalMatrix(models.AbstractModel):
             'diff': diff,
             'affected': affected,
             'in_progress': in_progress,
-            'errors': checks['errors'],
+            'errors': _route_words(self.env, checks['errors']),
             'warnings': checks['warnings'],
             'can_publish': self._can_publish(),
             'previous_revision': published.revision if published else 0,

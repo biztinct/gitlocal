@@ -157,8 +157,8 @@ class PbGroupRoomGroupings(models.AbstractModel):
             raise UserError(_("That grouping is no longer here."))
         if kind and grouping.kind != kind:
             raise UserError(_(
-                "The department grouping is built in. Change its divisions "
-                "on the Divisions card."))
+                "The department grouping is built in. Change its units with "
+                "Edit units on its tile."))
         return grouping
 
     @api.model
@@ -355,7 +355,7 @@ class PbGroupRoomGroupings(models.AbstractModel):
         if uses:
             raise UserError(_(
                 "%(name)s is still used by: %(uses)s. Change those first.",
-                name=grouping.name, uses='; '.join(uses)))
+                name=grouping._display_name_for_screen(), uses='; '.join(uses)))
         grouping.write({'active': False})
         return self.get_room()
 

@@ -199,11 +199,29 @@ class PbGrouping(models.Model):
 
     def _display_name_for_screen(self):
         """The name a reader sees. The built-in row is created in English;
-        while nobody has renamed it, it is shown in the reader's language."""
+        while nobody has renamed it, it is shown in the reader's language.
+        GROUPINGS P4 (GQ19): the same for a grouping still called by its
+        field's own English label (the name the studio suggests) — one
+        grouping never shows two names on two screens. A name somebody typed
+        is shown as typed."""
         self.ensure_one()
         if self.kind == 'division' and self.name == 'Departments':
             return _("Departments")
-        return self.name or ''
+        return self._reader_field_name() or self.name or ''
+
+    def _reader_field_name(self):
+        """The field's label in the reader's language while the name is
+        still the field's English label, else ''."""
+        self.ensure_one()
+        name = (self.name or '').strip()
+        if self.kind != 'field' or not self.field_name or not name:
+            return ''
+        english = self.with_context(lang='en_US')._catalogue_entry(
+            self.field_name)
+        if not english or name != english['label']:
+            return ''
+        own = self._catalogue_entry(self.field_name)
+        return (own or {}).get('label') or ''
 
     # ----------------------------------------------------- the field catalogue
     @api.model
@@ -532,15 +550,10 @@ class PbGrouping(models.Model):
         name = (self.name or '').strip()
         if not name:
             return ''
-        if self.kind == 'field' and self.field_name:
-            # A grouping still called by its field's own (English) label —
-            # the name the studio suggests — reads in the reader's language,
-            # as the built-in row does.
-            english = self.with_context(lang='en_US')._catalogue_entry(
-                self.field_name)
-            if english and name == english['label']:
-                own = self._catalogue_entry(self.field_name)
-                name = (own or {}).get('label') or name
+        # A grouping still called by its field's own (English) label — the
+        # name the studio suggests — reads in the reader's language, as the
+        # built-in row does (the same helper the other screens use, P4).
+        name = self._reader_field_name() or name
         rest = name[1:]
         return name[:1].lower() + rest if rest == rest.lower() else name
 

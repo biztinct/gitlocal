@@ -71,8 +71,9 @@ categories.add("group", {
         xmlid: "pb_group.action_pb_group",
         icon: "landmark",
         label: _t("Your group"),
+        // GROUPINGS P4: one wording that is right with groupings on or off.
         sub: _t("The companies in it, the group currency, how rates are "
-                + "picked, and your divisions."),
+                + "picked, and how your people are split."),
     }, {
         id: "rates",
         xmlid: "pb_group.action_pb_exchange_rates",
@@ -100,7 +101,7 @@ palette.add("group_home", {
 
 palette.add("group_divisions", {
     id: "group_divisions",
-    label: _t("Divisions"),
+    label: _t("Groupings"),
     sublabel: _t("Group"),
     icon: "layers",
     groups: GROUP_GATE,

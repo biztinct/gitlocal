@@ -51,6 +51,8 @@ import logging
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
 
+from .pb_grouping import groupings_on
+
 _logger = logging.getLogger(__name__)
 
 #: The four kinds, and the order they read best in.
@@ -105,7 +107,9 @@ class PbGroupVisibility(models.Model):
             if row.kind == 'company' and not row.company_id:
                 raise ValidationError(_("Pick the company they see."))
             if row.kind == 'division' and not row.division_id:
-                raise ValidationError(_("Pick the division they see."))
+                raise ValidationError(
+                    _("Pick the unit they see.") if groupings_on(self.env)
+                    else _("Pick the division they see."))
 
     # ------------------------------------------------ keeping the cache true
     # `_scope_tuple` is `ormcache`d per user, and a record rule's own domain is
@@ -272,7 +276,8 @@ class PbGroupVisibility(models.Model):
             'all': _("Everything"),
             'country': _("One country"),
             'company': _("One company"),
-            'division': _("One division"),
+            'division': (_("One unit") if groupings_on(self.env)
+                         else _("One division")),
         }
         kind = scope['kind']
         name = who.name or _("this person")
@@ -310,6 +315,9 @@ class PbGroupVisibility(models.Model):
         elif kind == 'company':
             sentence = _("%(name)s sees %(what)s only.", name=name,
                          what=ref_name or _("that company"))
+        elif groupings_on(self.env):
+            sentence = _("%(name)s sees the %(what)s unit only.",
+                         name=name, what=ref_name or _("chosen"))
         else:
             sentence = _("%(name)s sees the %(what)s division only.",
                          name=name, what=ref_name or _("chosen"))
@@ -377,6 +385,9 @@ class PbGroupVisibility(models.Model):
         if scope['kind'] == 'company':
             return _("You are seeing %(what)s only.",
                      what=scope['ref_name'] or _("one company"))
+        if groupings_on(self.env):
+            return _("You are seeing the %(what)s unit only.",
+                     what=scope['ref_name'] or _("chosen"))
         return _("You are seeing the %(what)s division only.",
                  what=scope['ref_name'] or _("chosen"))
 

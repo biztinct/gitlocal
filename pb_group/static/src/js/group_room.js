@@ -116,6 +116,9 @@ export class PbGroupRoom extends Component {
             draft: { ...BLANK_GROUP },
 
             // the divisions
+            // GROUPINGS P4: with groupings on, the built-in grouping's units
+            // (the divisions) open from its tile instead of a second card.
+            unitsOpen: false,
             openDivision: 0,
             divisionDraft: { name: "", code: "", color: 0, note: "" },
             adding: false,
@@ -357,6 +360,10 @@ export class PbGroupRoom extends Component {
         const context = (this.props.action && this.props.action.context) || {};
         const focus = context.pb_focus || "";
         if (!focus || !this.rootRef.el) { return; }
+        if (focus === "divisions" && this.groupingsOn) {
+            this.showDivisions();
+            return;
+        }
         const target = this.rootRef.el.querySelector(`#pbg-${focus}`);
         if (target) {
             target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -620,7 +627,7 @@ export class PbGroupRoom extends Component {
         if (!id) { return; }
         await this._write("update_division",
                           [id, { ...this.state.divisionDraft }],
-                          _t("Division saved."));
+                          this.groupingsOn ? _t("Unit saved.") : _t("Division saved."));
     }
 
     openAdd() {
@@ -641,13 +648,13 @@ export class PbGroupRoom extends Component {
 
     async createDivision() {
         if (!(this.state.newDivision.name || "").trim()) {
-            this.notif.add(_t("Give the division a name first."),
+            this.notif.add(this.groupingsOn ? _t("Give the unit a name first.") : _t("Give the division a name first."),
                            { type: "warning" });
             return;
         }
         const done = await this._write("create_division",
                                        [{ ...this.state.newDivision }],
-                                       _t("Division added."), true);
+                                       this.groupingsOn ? _t("Unit added.") : _t("Division added."), true);
         if (done) { this.state.adding = false; }
     }
 
@@ -655,7 +662,7 @@ export class PbGroupRoom extends Component {
         const id = this.state.openDivision;
         if (!id) { return; }
         const done = await this._write("archive_division", [id],
-                                       _t("Division put away."));
+                                       this.groupingsOn ? _t("Unit put away.") : _t("Division put away."));
         if (done) { this.closeDivision(); }
     }
 
@@ -763,8 +770,11 @@ export class PbGroupRoom extends Component {
             const room = this.state.room || {};
             if (room.attach_failed) {
                 this.notif.add(
-                    _t("%(count)s could not be attached — they may already be in this division.",
-                       { count: room.attach_failed }),
+                    this.groupingsOn
+                        ? _t("%(count)s could not be attached — they may already be in this unit.",
+                             { count: room.attach_failed })
+                        : _t("%(count)s could not be attached — they may already be in this division.",
+                             { count: room.attach_failed }),
                     { type: "warning" });
             }
             this.closeAttach();
@@ -857,7 +867,7 @@ export class PbGroupRoom extends Component {
             "accept_suggestions",
             [chosen.map((p) => ({ name: p.name,
                                   departments: p.departments }))],
-            _t("Divisions created from your departments."));
+            this.groupingsOn ? _t("Units created from your departments.") : _t("Divisions created from your departments."));
         if (done) { this.state.suggesting = false; }
     }
 
@@ -1047,14 +1057,44 @@ export class PbGroupRoom extends Component {
                              { additionalContext: context });
     }
 
-    /** "Edit units" on the built-in grouping: its units are the divisions. */
+    /** "Edit units" on the built-in grouping: its units are the divisions.
+     *  With groupings on, their card is drawn only while it is open (it is
+     *  the built-in grouping's own editor, never a second list). */
     showDivisions() {
+        if (this.groupingsOn && !this.state.unitsOpen) {
+            this.state.unitsOpen = true;
+            // drawn on the next render
+            window.setTimeout(() => this.showDivisions(), 60);
+            return;
+        }
         const card = this.rootRef.el
             && this.rootRef.el.querySelector("#pbg-divisions");
         if (!card) { return; }
         card.scrollIntoView({ behavior: "smooth", block: "start" });
         card.classList.add("grp-flash");
         window.setTimeout(() => card.classList.remove("grp-flash"), 1600);
+    }
+
+    closeUnits() {
+        this.state.unitsOpen = false;
+        const card = this.rootRef.el
+            && this.rootRef.el.querySelector("#pbg-groupings");
+        if (card) { card.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+
+    /** The built-in grouping's name ("Departments", or as renamed). */
+    get builtinName() {
+        const main = this.groupings.find((g) => g.main);
+        return main ? main.name : _t("Departments");
+    }
+
+    /** Screen-reader names of the unit dialogs, in the words of the day. */
+    get unitWords() {
+        return this.groupingsOn
+            ? { drawer: _t("Unit"), add: _t("Add a unit"),
+                suggested: _t("Suggested units") }
+            : { drawer: _t("Division"), add: _t("Add a division"),
+                suggested: _t("Suggested divisions") };
     }
 
     async putAwayGrouping(grouping) {

@@ -950,7 +950,7 @@
         <!-- ===================================== a responsibility -->
         <!-- GROUPINGS P3: one sentence replaces the two selects -->
         <div t-if="state.who.mode === 'role' and groupingsOn" class="pbam-ex">
-          <div class="pbam-say">
+          <div class="pbam-say" data-coach="am-say">
             <select class="pbam-input pbam-say-select" aria-label="Responsibility" t-on-change="setRole">
               <option t-foreach="props.roles" t-as="rl" t-key="rl.key"
                       t-att-value="rl.key" t-att-selected="state.who.role === rl.key"
@@ -966,7 +966,7 @@
           <t t-if="byGrouping">
             <div class="pbam-k">This step would go to</div>
             <p t-if="state.unitError" class="pbim-badge pbam-err" t-esc="state.unitError"/>
-            <table t-elif="state.unitRows" class="pbam-unittab">
+            <table t-elif="state.unitRows" class="pbam-unittab" data-coach="am-unittab">
               <tbody>
                 <tr t-foreach="state.unitRows" t-as="ur" t-key="ur.key or 'none'">
                   <td class="pbam-unitname">
@@ -987,14 +987,14 @@
               </tbody>
             </table>
             <div t-else="" class="pbim-busy"><div class="pbim-spin"/></div>
-            <div class="pbam-unitacts">
+            <div class="pbam-unitacts" data-coach="am-unitacts">
               <button t-if="props.onOpenGrouping" class="pbim-btn ghost pbim-btn-sm"
                       t-on-click="() => this.openGrouping()">
                 <t t-out="ic('users',13)"/> <span>Name the people</span>
               </button>
             </div>
 
-            <div class="pbam-field pbam-try">
+            <div class="pbam-field pbam-try" data-coach="am-try">
               <label>Try a person</label>
               <div class="pbam-form2">
                 <input type="search" class="pbam-input" placeholder="Search by name"

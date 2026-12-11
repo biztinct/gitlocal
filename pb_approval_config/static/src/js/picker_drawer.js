@@ -263,7 +263,7 @@ export class PickerDrawer extends Component {
             return _t("%s — whole-company cover", row.who);
         }
         if (row.via === "gap") { return _t("Nobody — requests would stop"); }
-        if (row.via === "empty") { return _t("Nobody works here yet"); }
+        if (row.via === "empty") { return _t("Nobody works here yet."); }
         return row.who;
     }
 

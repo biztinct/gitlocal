@@ -333,6 +333,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Add a division"
 msgstr ""
 
@@ -771,6 +772,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_group/models/pb_grouping.py:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__link_ids
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Departments"
 msgstr ""
 
@@ -825,6 +828,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__division_id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__division_id
 #: model_terms:ir.ui.view,arch_db:pb_group.view_pb_division_form
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Division"
 msgstr ""
 
@@ -1191,6 +1195,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/js/group_palette.js:0
 msgid "Groupings"
 msgstr ""
 
@@ -1573,6 +1578,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/grouping_studio.js:0
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "No units yet"
 msgstr ""
 
@@ -2303,6 +2309,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Suggested divisions"
 msgstr ""
 
@@ -2418,6 +2425,7 @@ msgstr ""
 #. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_room_groupings.py:0
+#: code:addons/pb_group/models/pb_group_room.py:0
 msgid "That unit is no longer here."
 msgstr ""
 
@@ -2800,6 +2808,8 @@ msgstr ""
 #. module: pb_group
 #: model:ir.model.fields,field_description:pb_group.field_pb_grouping_unit__name
 #: model:ir.model.fields,field_description:pb_group.field_pb_grouping_value__unit_id
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Unit"
 msgstr ""
 
@@ -2818,6 +2828,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/grouping_studio.js:0
 #: model:ir.model.fields,field_description:pb_group.field_pb_grouping__unit_ids
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
 msgid "Units"
 msgstr ""
 
@@ -3384,4 +3395,216 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_group/models/pb_grouping.py:0
 msgid "Approval routes: %s"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "The companies, currency and groupings every report and plan will use."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "— ways to split your people into units, across every company."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"Its units. Attach a department at the top and everything under it comes too."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Done"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Suggest units"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Add a unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Add a unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Suggest units from your departments"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Not in a unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"Everybody sees what their companies allow, exactly as they do today. Limit a"
+" unit head to their unit, or country HR to their country, and their screens "
+"narrow with no other change."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "people in this unit today"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"There is nothing to pick yet. Add a unit, or add a company to the group, and"
+" it appears here."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "of them move out of another unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid "Units we can make from your departments"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"A unit with this name already exists — these departments will be added to "
+"it."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unit saved."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Give the unit a name first."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unit added."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Unit put away."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "%(count)s could not be attached — they may already be in this unit."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Units created from your departments."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_room.js:0
+msgid "Suggested units"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/group_palette.js:0
+msgid ""
+"The companies in it, the group currency, how rates are picked, and how your "
+"people are split."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "One unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "One unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "%(name)s sees the %(what)s unit only."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "You are seeing the %(what)s unit only."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_visibility.py:0
+msgid "Pick the unit they see."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "One unit, in whatever company it sits in."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "one unit"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room.py:0
+msgid "Pick a unit and a department first."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/group_room.xml:0
+msgid ""
+"We can propose a unit for each top-level department you already have, and "
+"you can rename or merge them before anything is created."
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_group_room_groupings.py:0
+msgid ""
+"The department grouping is built in. Change its units with Edit units on its"
+" tile."
 msgstr ""

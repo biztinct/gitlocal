@@ -6069,12 +6069,6 @@ msgstr "Không có ai — yêu cầu sẽ bị dừng"
 #. module: pb_approval_config
 #. odoo-javascript
 #: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
-msgid "Nobody works here yet"
-msgstr "Chưa có ai làm việc ở đây"
-
-#. module: pb_approval_config
-#. odoo-javascript
-#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
 msgid "Nobody is named for %s. The request would stop."
 msgstr "Chưa ai được chỉ định cho %s. Yêu cầu sẽ bị dừng."
 
@@ -6125,3 +6119,31 @@ msgstr "Nhóm nào chưa có ai thì người phụ trách toàn công ty đảm
 #: code:addons/pb_approval_config/models/matrix_facade.py:0
 msgid "Choose which grouping this step looks at."
 msgstr "Chọn cách chia mà bước này dựa vào."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "That grouping was put away. Choose another."
+msgstr "Cách chia đó đã bị cất đi. Hãy chọn cách khác."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid ""
+"Groupings are not switched on, so this step cannot look at one. Choose "
+"another way."
+msgstr ""
+"Tính năng cách chia nhân sự chưa được bật, nên bước này không thể dựa vào "
+"một cách chia. Hãy chọn cách khác."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Departments"
+msgstr "Phòng ban"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
+msgid "Nobody works here yet."
+msgstr "Chưa có ai làm việc ở đây."
