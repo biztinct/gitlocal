@@ -299,6 +299,9 @@ class Roster(models.Model):
             return None
         return {v for v in candidates if index.get(v) == self.employee_id}
 
+    def _policy_breaks(self, rule, start):
+        return [(start+timedelta(hours=o), start+timedelta(hours=o+h)) for o, h in rule._break_offsets()]
+
     def _policy_calculate(self):
         self.ensure_one()
         policy = self.pb_policy_id
@@ -350,7 +353,7 @@ class Roster(models.Model):
                 return {'error': 'Approved correction is outside this shift capture window. Review the roster.'}
         if high.astimezone(pytz.utc).replace(tzinfo=None) > fields.Datetime.now():
             return {'error': 'This shift capture window has not finished yet.'}
-        breaks = [(start+timedelta(hours=offset), start+timedelta(hours=offset+hours)) for offset, hours in rule._break_offsets()]
+        breaks = self._policy_breaks(rule, start)
         bands = [{'category': b.category, 'minimum': b.minimum,
                   'maximum': None if b.open_ended else b.maximum, 'hours': b.hours, 'confirmed': b.confirmed, 'pay_late_minutes': b.pay_late_minutes} for b in policy.band_ids]
         night_intervals = []

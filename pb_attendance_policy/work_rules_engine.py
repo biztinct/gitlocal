@@ -157,3 +157,33 @@ def matching_shift(first, candidates, tolerance_minutes=120, tie_minutes=15):
 def probation_fraction(actual_normal, full_day_hours):
     """Partial days accumulate; overtime never accelerates probation."""
     return min(1., max(0., actual_normal)/full_day_hours) if full_day_hours > 0 else 0.
+
+
+def extra_breaks(start, rows):
+    """Configured clock-time breaks during the 24 hours from the shift start.
+
+    The interval calculator merges overlapping breaks, including a break already
+    present on the normal shift. Only the portion actually worked is removed.
+    """
+    result = []
+    for row in rows:
+        hour, minute = map(int, row['start'].split(':'))
+        midnight = start.replace(hour=0, minute=0, second=0, microsecond=0)
+        for day in (0, 1):
+            begin = midnight + timedelta(days=day, hours=hour, minutes=minute)
+            finish = begin + timedelta(minutes=row['minutes'])
+            if finish > start and begin < start + timedelta(hours=24):
+                result.append((begin, finish))
+    return result
+
+
+def validate_extra_time(values):
+    number(values.get('capture_after_hours', 0), 'Hours to look for a late clock-out', 0, 18)
+    rows = values.get('overtime_breaks', [])
+    if not isinstance(rows, list) or len(rows) > 8:
+        raise ValueError('Use at most eight overtime breaks.')
+    import re
+    for row in rows:
+        if not isinstance(row, dict) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]', str(row.get('start', ''))):
+            raise ValueError('Enter a break start time, such as 23:30.')
+        number(row.get('minutes'), 'Break minutes', 1, 360)

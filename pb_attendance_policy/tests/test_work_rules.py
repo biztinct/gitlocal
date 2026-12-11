@@ -100,6 +100,27 @@ class TestWorkRulesMath(TestCase):
         self.assertEqual(probation_fraction(4, 8)+5, 5.5)
         self.assertEqual(probation_fraction(12, 8), 1)
 
+    def test_half_hour_blocks_and_both_breaks(self):
+        group = {'method': 'blocks', 'block': 30, 'grace': 0}
+        for last, hours in [(1015, 0), (1105, 1.5), (1134, 2), (1150, 2.5),
+                            (1290, 5), (1320, 5.5), (1380, 6.5), (1680, 10.5)]:
+            with self.subTest(last=last):
+                result = self.sample(last=last, group=group)
+                self.assertEqual(result['normal_hours'], 8)
+                self.assertEqual(result['overtime_hours'], hours)
+
+    def test_extra_breaks_overlap_once_and_partial_break(self):
+        from ..work_rules_engine import extra_breaks, interval_hours, validate_extra_time
+        start = datetime(2026, 1, 5, 7, 30, tzinfo=timezone.utc)
+        rows = [{'start': '23:30', 'minutes': 60}]
+        validate_extra_time({'capture_after_hours': 12, 'overtime_breaks': rows})
+        breaks = extra_breaks(start, rows)
+        self.assertEqual(interval_hours(start, start+timedelta(hours=20.5), breaks+breaks), 19.5)
+        self.assertEqual(interval_hours(start, start+timedelta(hours=16.5), breaks), 16)
+        for values in [{'capture_after_hours': 19}, {'overtime_breaks': [{'start': '25:30', 'minutes': 60}]},
+                       {'overtime_breaks': [{'start': '23:30', 'minutes': 0}]}]:
+            with self.assertRaises(ValueError): validate_extra_time(values)
+
 
 @tagged('post_install', '-at_install')
 class TestWorkRulesSettings(TransactionCase):
@@ -143,3 +164,17 @@ class TestWorkRulesSettings(TransactionCase):
             row.copy({'date_from': '2026-01-15'})
         row.copy({'date_from': '2026-02-01', 'date_to': '2026-02-28'})
         with self.assertRaises(UserError): row.unlink()
+
+    def test_blocks_do_not_require_unused_finish_time_shifts_to_stay_active(self):
+        template = self.env['hr.shift.template'].create({'name': 'Former long shift', 'code': 'FORMER-LONG',
+            'company_id': self.env.company.id, 'start_hour': 7.5, 'end_hour': 20.5})
+        template.active = False
+        values = defaults()
+        values['groups'][0].update(method='blocks', band_templates=template.ids)
+        model = self.env['pb.work.rules']
+        model.save_settings(self.env.company.id, model._revision(),
+            {'name': 'Full blocks', 'date_from': '2026-01-01', 'values': values}, True)
+        values['groups'][0]['method'] = 'bands'
+        with self.assertRaisesRegex(ValidationError, 'active shifts'), self.cr.savepoint():
+            model.save_settings(self.env.company.id, model._revision(),
+                {'name': 'Finish times', 'date_from': '2026-01-01', 'values': values}, True)

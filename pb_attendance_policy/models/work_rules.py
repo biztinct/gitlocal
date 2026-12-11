@@ -8,7 +8,7 @@ import re
 import pytz
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
-from ..work_rules_engine import apply_rules, validate_group, matching_shift, probation_fraction, number
+from ..work_rules_engine import apply_rules, validate_group, matching_shift, probation_fraction, number, extra_breaks, validate_extra_time
 
 
 def defaults():
@@ -18,7 +18,7 @@ def defaults():
             'shift_choice': 'roster', 'match_minutes': 120, 'tie_minutes': 15, 'match_templates': [],
             'holiday_base_when_worked': False, 'absence': 'unpaid',
             'allowance_late': 'unchanged', 'allowance_absence': 'unchanged',
-            'allowance_days': 26}
+            'allowance_days': 26, 'capture_after_hours': 0, 'overtime_breaks': []}
 
 
 def gate(env, edit=False):
@@ -56,13 +56,17 @@ class WorkRules(models.Model):
                 raise ValidationError(_('Add between one and 30 staff groups.'))
             keys = set()
             try:
+                validate_extra_time(v)
                 for g in groups:
                     validate_group(g)
                     band_templates = g.get('band_templates') or []
                     if not isinstance(band_templates, list) or any(type(i) is not int for i in band_templates):
                         raise ValueError('Choose finish-time shifts from the list.')
                     band_templates = list(set(band_templates + [i for b in g.get('bands', []) for i in (b.get('templates') or [])]))
-                    available = self.env['hr.shift.template'].sudo().search([('id', 'in', band_templates), ('company_id', '=', r.company_id.id), ('active', '=', True)])
+                    domain = [('id', 'in', band_templates), ('company_id', '=', r.company_id.id)]
+                    if g.get('method') == 'bands':
+                        domain.append(('active', '=', True))
+                    available = self.env['hr.shift.template'].sudo().with_context(active_test=False).search(domain)
                     if set(available.ids) != set(band_templates):
                         raise ValueError('Choose active shifts in this company for finish-time rules.')
                     if not re.fullmatch('[a-z][a-z0-9_]{0,39}', g['key']) or g['key'] in keys:
@@ -181,9 +185,20 @@ class WorkRules(models.Model):
                 'id': latest.id or False, 'revision': self._revision(),
                 'name': latest.name if latest else _('Work and overtime rules'),
                 'date_from': str(latest.date_from or fields.Date.context_today(self)),
-                'state': latest.state or 'draft', 'values': latest.values or defaults(),
-                'templates': [{'id': t.id, 'name': t.name} for t in self.env['hr.shift.template'].sudo().search([('company_id', '=', self.env.company.id), ('active', '=', True)], order='name')],
+                'state': latest.state or 'draft', 'values': dict(defaults(), **(latest.values or {})),
+                'templates': [self._template_example(t) for t in self.env['hr.shift.template'].sudo().search([('company_id', '=', self.env.company.id), ('active', '=', True)], order='name')],
                 'history': [{'id': r.id, 'name': r.name, 'date_from': str(r.date_from), 'state': r.state} for r in rows]}
+
+    def _template_example(self, template):
+        rule = self.env['pb.attendance.policy.shift'].search([
+            ('template_id', '=', template.id), ('company_id', '=', self.env.company.id),
+            ('policy_id.state', '=', 'active')], order='id desc', limit=1)
+        start = round(template.start_hour*60)
+        span = round((template.end_hour-template.start_hour) % 24 * 60)
+        return {'id': template.id, 'name': template.name, 'start': start, 'end': start+span,
+                'normal_end': start+round(rule.normal_end_offset*60) if rule else start+span,
+                'breaks': [[start+round(o*60), start+round((o+h)*60)] for o,h in rule._break_offsets()] if rule else [],
+                'has_rules': bool(rule)}
 
     @api.model
     def _revision(self):
@@ -219,7 +234,11 @@ class WorkRules(models.Model):
             return base + timedelta(minutes=number(value, 'Example time', 0, 2880))
         start, normal_end, end = at(sample['start']), at(sample['normal_end']), at(sample['end'])
         first, last = at(sample['first']), at(sample['last'])
-        breaks = [(at(a), at(b)) for a, b in sample.get('breaks', [])]
+        try:
+            validate_extra_time(values)
+        except (ValueError, TypeError) as e:
+            raise UserError(str(e)) from e
+        breaks = [(at(a), at(b)) for a, b in sample.get('breaks', [])] + extra_breaks(start, values.get('overtime_breaks', []))
         bands = [{'category': 'sample', 'minimum': 0, 'maximum': None, 'confirmed': True, 'hours': 0}]
         raw = calculate([first, last], start, normal_end, end, breaks, bands, 'sample')
         raw['template_id'] = sample.get('template_id')
@@ -419,7 +438,7 @@ class WorkRoster(models.Model):
             end = start+timedelta(hours=duration)
             # Exclude the following day's arrival window. It must not become
             # today's clock-out when today's final punch is missing.
-            limit = min(end+timedelta(hours=policy.capture_after),
+            limit = min(end+timedelta(hours=rules.values.get('capture_after_hours') or policy.capture_after),
                         start+timedelta(hours=24-policy.capture_before))
             inside = sorted(p for p in points if start-timedelta(hours=policy.capture_before) <= p < limit)
             if len(inside) < 2 or abs((inside[0]-start).total_seconds())/60 > rules.values['match_minutes']:
@@ -455,6 +474,11 @@ class WorkRoster(models.Model):
                 if any((self[k].id if self._fields[k].type == 'many2one' else self[k]) != v for k, v in values.items()):
                     self.with_context(_attendance_calc=_CALC_TOKEN).write(values)
         return super()._process_calculation()
+
+    def _policy_breaks(self, rule, start):
+        breaks = super()._policy_breaks(rule, start)
+        rules = self.env['pb.work.rules']._for_day(self.company_id, self.date)
+        return breaks + extra_breaks(start, (rules.values or {}).get('overtime_breaks', []))
 
     def _work_capture(self):
         self.ensure_one()
@@ -523,7 +547,7 @@ class WorkRoster(models.Model):
             arrangement['early_limit_hours'] = early.early_limit_hours
         start = pytz.utc.localize(self.start_datetime).astimezone(pytz.timezone(self.pb_policy_id.tz))
         rule = self.pb_policy_id.shift_ids.filtered(lambda r: r.template_id == self.shift_template_id)
-        breaks = [(start+timedelta(hours=o), start+timedelta(hours=o+h)) for o, h in rule._break_offsets()]
+        breaks = self._policy_breaks(rule, start)
         week_used = 0.
         if group.get('basis') == 'weekly':
             previous = self.search([('employee_id', '=', self.employee_id.id), ('state', '=', 'published'),

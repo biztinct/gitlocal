@@ -85,16 +85,39 @@ export class WorkRules extends Component {
         const ids = row.templates || [];
         this.change(row, 'templates', checked ? [...ids, id] : ids.filter(x => x !== id));
     }
+    addOvertimeBreak() {
+        this.change(this.state.data.values, 'overtime_breaks', [...(this.state.data.values.overtime_breaks || []), {start: '23:30', minutes: 60}]);
+    }
+    removeOvertimeBreak(index) {
+        this.change(this.state.data.values, 'overtime_breaks', this.state.data.values.overtime_breaks.filter((_, i) => i !== index));
+    }
     removeBand(group, index) { group.bands.splice(index, 1); this.state.dirty = true; this.example(); }
     minute(text) { const [h, m] = text.split(':').map(Number); return h*60+m; }
+    get sampleShift() {
+        return this.state.data.templates.find(t => String(t.id) === String(this.state.sample.template_id));
+    }
+    clockText(minutes) {
+        return `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+    }
+    get sampleDescription() {
+        const t = this.sampleShift;
+        return t ? `${this.clockText(t.start)}–${this.clockText(t.normal_end)}${t.normal_end >= 1440 ? _t(' next day') : ''}` : _t('Choose a shift to try its hours.');
+    }
+    selectSampleShift() {
+        const t = this.sampleShift;
+        if (t) { this.state.sample.first = this.clockText(t.start); this.state.sample.last = this.clockText(t.normal_end); this.state.sample.next = t.normal_end >= 1440; }
+        this.example();
+    }
     async example() {
         const token = ++this.sequence;
         this.state.previewBusy = true;
         try {
             const s = this.state.sample;
+            const t = this.sampleShift;
+            if (!t?.has_rules) { this.state.examples = []; this.state.previewError = _t('Choose a shift with confirmed attendance rules.'); return; }
             const result = await this.orm.call('pb.work.rules', 'preview', [copy(this.state.data.values), {
-                start: 450, normal_end: 990, end: 1440, first: this.minute(s.first),
-                last: this.minute(s.last)+(s.next ? 1440 : 0), breaks: [[690,750],[1410,1470]], week_used: Number(s.week_used), template_id: Number(s.template_id) || false}]);
+                start: t.start, normal_end: t.normal_end, end: t.end, first: this.minute(s.first),
+                last: this.minute(s.last)+(s.next ? 1440 : 0), breaks: t.breaks, week_used: Number(s.week_used), template_id: Number(s.template_id) || false}]);
             if (this.alive && token === this.sequence) { this.state.examples = result; this.state.previewError = ''; }
         } catch(e) { if (this.alive && token === this.sequence) this.state.previewError = this.message(e); }
         finally { if (this.alive && token === this.sequence) this.state.previewBusy = false; }

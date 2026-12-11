@@ -148,3 +148,36 @@ class TestWorkRecalculation(TestPolicy):
         self.queue(second)._run_one()
         self.assertEqual(read()['totals']['normal'], 8)
         self.assertEqual(read()['totals']['overtime'], 0)
+
+    def test_basic_day_matches_long_overtime_with_second_break(self):
+        self.template.end_hour = 16.5
+        self.roster.end_datetime = self.start + timedelta(hours=9)
+        events = self.env['pb.clock.connector.event'].search([('connector_id', '=', self.connector.id)], order='punch_local')
+        events[-1].punch_local = self.start_local + timedelta(hours=20.5)
+        self.env['pb.clock.connector.event'].create({'connector_id': self.connector.id,
+            'row_hash': 'next-day-arrival', 'state': 'ready', 'user_code': self.employee.barcode,
+            'punch_local': self.start_local+timedelta(days=1), 'raw_json': '{}'})
+        self.policy.action_activate(); self.roster.action_publish()
+        values = defaults()
+        values.update(shift_choice='auto', match_templates=self.template.ids, capture_after_hours=12,
+                      overtime_breaks=[{'start': '23:30', 'minutes': 60}])
+        values['groups'][0].update(method='blocks', block=30)
+        rules = self.rules(); rules.values = values; rules.action_activate()
+        screen_shift = next(t for t in rules.load_settings()['templates'] if t['id'] == self.template.id)
+        self.assertTrue(screen_shift['has_rules'])
+        self.assertEqual(screen_shift['normal_end'], 990)
+        self.assertEqual(screen_shift['breaks'], [[690, 750]])
+        match = self.roster._work_match(rules)
+        self.assertEqual(match['end_datetime'], self.start+timedelta(hours=20.5))
+        self.roster._process_calculation()
+        self.assertEqual(self.roster.shift_template_id, self.template)
+        self.assertEqual(self.roster.pb_normal_hours, 8)
+        self.assertEqual(self.roster.pb_overtime_hours, 10.5)
+        self.assertTrue(self.roster.pb_attendance_id)
+        preview = rules.preview(values, {'start':450, 'normal_end':990, 'end':1680,
+            'first':450, 'last':1680, 'breaks':[[690,750]], 'template_id':self.template.id})
+        self.assertEqual(preview[0]['break_hours'], 2)
+        self.assertEqual(preview[0]['overtime_hours'], 10.5)
+        with self.assertRaisesRegex(UserError, 'break start time'):
+            rules.preview(dict(values, overtime_breaks=[{'start': '25:30', 'minutes': 60}]),
+                          {'start':450, 'normal_end':990, 'end':990, 'first':450, 'last':1680})
