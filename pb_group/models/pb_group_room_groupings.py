@@ -20,6 +20,11 @@ _logger = logging.getLogger(__name__)
 MAX_PEOPLE = 8
 MAX_UNITS = 500
 MAX_NAME = 120
+#: GROUPINGS P5 — "Another field" guidance (handover §3).
+SAMPLE = 6              # value labels shown in the peek
+MANY_UNITS = 50         # "This would make <n> units…" above this
+SCATTER_MIN = 10        # a text field needs this many people with a value
+SCATTER_SHARE = 0.8     # …and this share of distinct values to be "scattered"
 
 
 class PbGroupRoomGroupings(models.AbstractModel):
@@ -35,7 +40,8 @@ class PbGroupRoomGroupings(models.AbstractModel):
     @api.model
     def _groupings_empty(self):
         return {'groupings_on': False, 'groupings': [],
-                'grouping_fields': [], 'grouping_draft': None}
+                'grouping_fields': [], 'grouping_other_fields': [],
+                'grouping_draft': None}
 
     @api.model
     def _groupings_payload(self, payload):
@@ -60,6 +66,10 @@ class PbGroupRoomGroupings(models.AbstractModel):
             'groupings': rows,
             'grouping_fields': self._safe(
                 lambda: self._grouping_fields(live), default=[]),
+            # GROUPINGS P5 — "Another field": names and labels only, never
+            # a count (a count is asked for one field at a time, on pick).
+            'grouping_other_fields': self._safe(
+                lambda: self._grouping_other_fields(live), default=[]),
             'grouping_draft': (self._safe(
                 lambda: self._grouping_row(draft, payload), default=None)
                 if draft else None),
@@ -86,6 +96,8 @@ class PbGroupRoomGroupings(models.AbstractModel):
             'icon': (entry or {}).get('icon') or (
                 'layers' if grouping.kind == 'division' else 'tag'),
             'custom': bool((entry or {}).get('custom')),
+            # GROUPINGS P5: split by a field from the "Another field" list
+            'other': bool((entry or {}).get('other')),
             'main': grouping.kind == 'division',
             'state': grouping.state,
             'field_missing': grouping._field_missing(),
@@ -133,6 +145,13 @@ class PbGroupRoomGroupings(models.AbstractModel):
                             taken=entry['field'] in taken))
         return out
 
+    @api.model
+    def _grouping_other_fields(self, live):
+        taken = set(live.filtered(lambda g: g.kind == 'field')
+                    .mapped('field_name'))
+        return [dict(entry, taken=entry['field'] in taken)
+                for entry in self.env['pb.grouping']._other_fields()]
+
     # ============================================================= the gates
     @api.model
     def _require_groupings(self):
@@ -177,7 +196,9 @@ class PbGroupRoomGroupings(models.AbstractModel):
         self._require_write()
         self._require_groupings()
         Grouping = self.env['pb.grouping'].sudo()
-        entry = Grouping._catalogue_entry(field_name or '')
+        # GROUPINGS P5: resolved as the READER (not sudo), so a field outside
+        # their "Another field" list is refused whatever the client sends.
+        entry = self.env['pb.grouping']._catalogue_entry(field_name or '')
         if not entry:
             raise UserError(_("Pick one of the fields on the list."))
         clash = Grouping.search([('kind', '=', 'field'),
@@ -204,6 +225,39 @@ class PbGroupRoomGroupings(models.AbstractModel):
             })
         draft.sync_units()
         return self.get_room()
+
+    @api.model
+    def grouping_field_peek(self, field_name):
+        """GROUPINGS P5 — what one field would make, before it is picked:
+        `{field, values, blank, people, sample, many, scattered}`. One grouped
+        count under sudo; labels and numbers only, never a person. Refuses a
+        field that is neither a tile nor on the reader's "Another field"
+        list, whatever the client sends."""
+        self._require_write()
+        self._require_groupings()
+        Grouping = self.env['pb.grouping'].sudo()
+        entry = self.env['pb.grouping']._catalogue_entry(field_name or '')
+        if not entry:
+            raise UserError(_("Pick one of the fields on the list."))
+        counts = Grouping._value_counts_for(entry['field'])
+        rows = sorted(((key, row) for key, row in counts.items() if key),
+                      key=lambda kv: (-kv[1]['people'], kv[1]['label'] or ''))
+        blank = counts.get('', {}).get('people', 0)
+        placed = sum(row['people'] for _key, row in rows)
+        values = len(rows)
+        field = self.env['hr.employee']._fields.get(entry['field'])
+        scattered = bool(
+            field is not None and field.type == 'char'
+            and placed >= SCATTER_MIN and values >= placed * SCATTER_SHARE)
+        return {
+            'field': entry['field'],
+            'values': values,
+            'blank': blank,
+            'people': placed + blank,
+            'sample': [row['label'] or key for key, row in rows[:SAMPLE]],
+            'many': values > MANY_UNITS,
+            'scattered': scattered,
+        }
 
     @api.model
     def rename_grouping(self, grouping_id, name):

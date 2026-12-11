@@ -3608,3 +3608,87 @@ msgid ""
 "The department grouping is built in. Change its units with Edit units on its"
 " tile."
 msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Another employee field"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A choice list"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A link to another record"
+msgstr ""
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Short text"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Another field"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Any other field on the employee record"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Find a field"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "No field matches. You can add your own in Form builder."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Counting…"
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "This would make %(count)s units. That is a lot to name people for."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Nearly everyone has a different value, so this would not group people."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Nobody has a value in this field yet."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field from the list first."
+msgstr ""
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "For example: %(values)s"
+msgstr ""

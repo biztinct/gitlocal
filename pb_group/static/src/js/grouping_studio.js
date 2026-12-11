@@ -31,6 +31,12 @@ const HOME = "pb_group.action_pb_group";
 /** Above this many units the list scrolls and a search box appears. */
 const MANY = 60;
 
+/** Lower case without accents, for the field search ("Vị trí" = "vi tri"). */
+function fold(text) {
+    return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+}
+
 export class PbGroupingStudio extends Component {
     static template = "pb_group.GroupingStudio";
     static props = { "*": true };
@@ -57,6 +63,13 @@ export class PbGroupingStudio extends Component {
             tryBusy: false,
             tryFailed: false,
             done: null,
+            // GROUPINGS P5 — "Another field"
+            otherOpen: false,
+            otherSearch: "",
+            otherPick: "",
+            peek: null,
+            peekBusy: false,
+            peekFailed: false,
         });
         this.wantField = kept.grouping ? "" : (context.pb_field || "");
         this.wantStep = kept.step || "";
@@ -124,7 +137,51 @@ export class PbGroupingStudio extends Component {
     get fieldWord() {
         return this.grouping ? (this.grouping.field_label || "").toLowerCase() : "";
     }
-    get allTaken() { return !!this.fields.length && this.fields.every((f) => f.taken); }
+    get allTaken() {
+        return !!this.fields.length && this.fields.every((f) => f.taken)
+            && this.otherFields.every((f) => f.taken);
+    }
+
+    // ====================================================== another field
+    /** GROUPINGS P5: every other usable employee field (labels only). */
+    get otherFields() { return this.room.grouping_other_fields || []; }
+    /** The grouping being edited splits by a field from the list. */
+    get onOther() { return !!this.grouping && !!this.grouping.other; }
+    get otherOn() { return this.state.otherOpen || this.onOther; }
+    get shownOther() {
+        const needle = fold(this.state.otherSearch);
+        if (!needle) { return this.otherFields; }
+        return this.otherFields.filter((f) => fold(f.label).includes(needle));
+    }
+    get otherEntry() {
+        const name = this.state.otherPick;
+        return name ? this.otherFields.find((f) => f.field === name) || null : null;
+    }
+    get otherTileHint() {
+        return this.onOther ? this.grouping.field_label
+                            : _t("Any other field on the employee record");
+    }
+    get peekSample() {
+        const p = this.state.peek;
+        if (!p || p.field !== this.state.otherPick || !(p.sample || []).length) { return ""; }
+        return _t("For example: %(values)s", { values: p.sample.join(", ") });
+    }
+    get peekLines() {
+        const p = this.state.peek;
+        if (!p || p.field !== this.state.otherPick) { return []; }
+        const lines = [];
+        if (p.many) {
+            lines.push(_t("This would make %(count)s units. That is a lot to name people for.",
+                          { count: this.num(p.values) }));
+        }
+        if (p.scattered) {
+            lines.push(_t("Nearly everyone has a different value, so this would not group people."));
+        }
+        if (!p.values) {
+            lines.push(_t("Nobody has a value in this field yet."));
+        }
+        return lines;
+    }
 
     get shownUnits() {
         const needle = (this.state.search || "").trim().toLowerCase();
@@ -174,6 +231,11 @@ export class PbGroupingStudio extends Component {
             }
             if (!this.grouping) { this.state.id = 0; }
             else { this.state.id = this.grouping.id; }
+            if (this.onOther) {
+                // GROUPINGS P5: a draft on a field from the list re-opens it.
+                this.state.otherOpen = true;
+                if (!this.editing) { this.pickOther({ field: this.grouping.field }); }
+            }
             let step = this.wantStep;
             if (!this.steps.some((s) => s.key === step)) {
                 step = this.grouping ? "units" : "field";
@@ -289,10 +351,17 @@ export class PbGroupingStudio extends Component {
     blankLine(field) {
         return _t("%(people)s blank", { people: this.people(field.blank) });
     }
-    isPicked(field) { return !!this.grouping && this.grouping.field === field.field; }
+    isPicked(field) {
+        return !this.state.otherOpen && !!this.grouping && this.grouping.field === field.field;
+    }
 
     async pickField(field) {
-        if (this.editing || field.taken || this.isPicked(field)) { return; }
+        if (this.editing || field.taken) { return; }
+        // A tile replaces a pick from the "Another field" list.
+        this.state.otherOpen = false;
+        this.state.otherPick = "";
+        this.state.peek = null;
+        if (this.isPicked(field)) { return; }
         const room = await this.call("start_grouping", [field.field]);
         if (room) {
             this.state.id = room.grouping_draft ? room.grouping_draft.id : 0;
@@ -301,6 +370,47 @@ export class PbGroupingStudio extends Component {
             this.state.tryAnswer = null;
             this.remember();
         }
+    }
+
+    openOther() {
+        if (this.editing || this.state.busy) { return; }
+        this.state.otherOpen = true;
+        this.state.error = "";
+        if (this.onOther && !this.state.otherPick) {
+            this.pickOther({ field: this.grouping.field });
+        }
+    }
+
+    setOtherSearch(ev) { this.state.otherSearch = ev.target.value; }
+
+    isOtherPicked(field) { return this.state.otherPick === field.field; }
+
+    /** Pick a field from the list: show what it would make (a peek, no
+     * save). "Save and continue" then makes the draft, as a tile does. */
+    async pickOther(field) {
+        if (this.editing || field.taken) { return; }
+        this.state.otherPick = field.field;
+        this.state.peek = null;
+        this.state.peekFailed = false;
+        this.state.peekBusy = true;
+        this.state.error = "";
+        try {
+            await this.studio.ask("peek",
+                (name) => this.orm.silent.call(MODEL, "grouping_field_peek", [name]),
+                [field.field], (peek) => { this.state.peek = peek; });
+        } catch (e) {
+            this.state.peekFailed = true;
+            this.state.error = this._msg(e);
+        } finally {
+            this.state.peekBusy = false;
+        }
+    }
+
+    /** The picked field still has to become the draft. */
+    get otherPending() {
+        const pick = this.state.otherPick;
+        return this.state.otherOpen && !!pick
+            && !(this.grouping && this.grouping.field === pick);
     }
 
     // ================================================================ step 2
@@ -400,6 +510,18 @@ export class PbGroupingStudio extends Component {
         if (this.state.busy || this.state.loading) { return; }
         const key = this.studio.state.step;
         if (key === "field") {
+            if (this.otherPending) {
+                const room = await this.call("start_grouping", [this.state.otherPick]);
+                if (!room) { return; }
+                this.state.id = room.grouping_draft ? room.grouping_draft.id : 0;
+                this.state.ticks = {};
+                this.state.search = "";
+                this.state.tryAnswer = null;
+                this.remember();
+            } else if (this.state.otherOpen && !this.onOther) {
+                this.state.error = _t("Pick a field from the list first.");
+                return;
+            }
             if (!this.grouping) {
                 this.state.error = _t("Pick a field first.");
                 return;

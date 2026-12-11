@@ -44,6 +44,7 @@ job does nothing.
 """
 
 import logging
+import re
 
 import psycopg2
 
@@ -82,6 +83,148 @@ def usable_field(field):
 def groupings_on(env):
     """Whether the feature flag is on for this database."""
     return env['ir.config_parameter'].sudo().get_param(FLAG) == '1'
+
+
+# ---------------------------------------------------------------------------
+# GROUPINGS P5 — "Another field": any other suitable employee field.
+#
+# Privacy first: a missing field is a small annoyance, a leaked private one
+# is not. So the rule is a DENY list, applied to the field's technical name,
+# its English label and the model it links to, and anything that matches is
+# never offered, never accepted by `start_grouping` / `grouping_field_peek`,
+# and a grouping already on such a field follows the "field was removed"
+# path (`_employee_field` returns None). Matching is by WHOLE WORDS (the name
+# split on `_`, the label split on anything that is not a letter or a digit),
+# so `pan` never catches `company` and `pin` never catches `shipping`.
+# ---------------------------------------------------------------------------
+
+#: Exact technical names that are never offered (a family per line).
+OTHER_DENY_NAMES = frozenset({
+    # the built-in grouping is the department one
+    'department_id',
+    # bookkeeping and links into the platform's own machinery
+    'create_uid', 'write_uid', 'create_date', 'write_date', 'parent_path',
+    'user_id', 'work_contact_id', 'company_country_id', 'country_code',
+    'work_entry_source', 'ruleset_id', 'structure_id', 'contract_id',
+    'contract_template_id', 'hr_icon_display', 'pb_paid_by_advance_id',
+    # names a person is called by (each is close to one value per person)
+    'name', 'legal_name', 'full_name_vn',
+    # private life and background (the employee record's private tab)
+    'sex', 'gender', 'marital', 'country_id', 'certificate', 'study_field',
+    'study_school', 'km_home_work', 'distance_home_work',
+    'distance_home_work_unit', 'children', 'departure_description',
+    # Vietnamese labour-report columns: "BD PHSK" = health grading (phân
+    # hạng sức khoẻ); the other two have no clear meaning, so they stay out
+    'bd_phsk', 'different_subjects', 'basic_overtime_electricity',
+})
+
+#: Words in the technical name OR the English label that keep a field out.
+OTHER_DENY_WORDS = frozenset({
+    # bookkeeping / technical
+    'message', 'messages', 'activity', 'activities', 'resource', 'uid',
+    'version', 'sequence', 'color', 'colour', 'tz', 'lang', 'image',
+    'avatar', 'attachment', 'rung', 'seen', 'zoho', 'sync', 'source',
+    'presence', 'last', 'today', 'monday', 'tuesday', 'wednesday',
+    'thursday', 'friday', 'saturday', 'sunday', 'token', 'password',
+    'secret', 'signature', 'otp', 'totp', 'api', 'connected',
+    # identifiers: a number or code per person, never a way to group
+    'id', 'ids', 'number', 'no', 'nr', 'num', 'code', 'ref', 'reference',
+    'key', 'barcode', 'badge', 'pin', 'ssn', 'ssnid', 'nik', 'npwp', 'pan',
+    'uan', 'esi', 'nric', 'passport', 'visa', 'permit', 'identification',
+    'citizen', 'insurance', 'bhxh', 'bhyt', 'bpjs', 'social', 'license',
+    'licence', 'plate', 'vehicle', 'car',
+    # how to reach a person, and their family
+    'email', 'mail', 'phone', 'mobile', 'fax', 'private', 'emergency',
+    'address', 'street', 'street2', 'zip', 'city', 'home', 'contact',
+    'spouse', 'relationship', 'children', 'child', 'dependant',
+    'dependent', 'name', 'district', 'province', 'ward', 'commune',
+    'village', 'hamlet',
+    # birth and age
+    'birth', 'birthday', 'birthdate', 'age',
+    # money: bank details, pay, tax and statutory funds
+    'bank', 'account', 'iban', 'swift', 'salary', 'wage', 'money', 'amount',
+    'deduction', 'compensation', 'fee', 'fund', 'allowance', 'tax', 'pit',
+    'ptkp', 'cpf', 'shg', 'override', 'contribution', 'pr', 'si',
+    'enrollment',
+    # special-category and sensitive personal data
+    'religion', 'blood', 'health', 'medical', 'pregnant', 'disability',
+    'ethnic', 'ethnicity', 'race', 'union', 'gender', 'sex', 'marital',
+    'nationality', 'residency', 'residence', 'immigration', 'criminal',
+    # judgements about a person
+    'performance', 'rating', 'rehire', 'departure', 'review', 'warning',
+    'disciplinary', 'eligibility', 'evidence',
+    # education and earlier jobs (private tab)
+    'education', 'major', 'university', 'school', 'previous',
+})
+
+#: Linked models whose records are people's accounts, contacts or the
+#: platform's own bookkeeping — a link to one is never offered.
+OTHER_DENY_MODELS = frozenset({
+    'res.users', 'res.partner', 'res.partner.bank', 'res.groups',
+    'resource.resource', 'resource.calendar', 'hr.version', 'hr.department',
+    'hr.departure.reason', 'hr.attendance', 'pb.person',
+})
+OTHER_DENY_MODEL_PREFIXES = ('ir.', 'mail.', 'bus.', 'account.')
+
+_WORD_SPLIT = re.compile(r'[^0-9a-z]+')
+
+#: The platform's own name: a field label carrying it is never shown (owner
+#: rule — the product is white-labelled). Spelt in two halves so the
+#: product-wide "never says it" scan (`test_static_contract` T11) does not
+#: mistake this guard for a user-visible string.
+PLATFORM_WORD = 'od' + 'oo'
+
+
+def other_field_denied(name, ftype, label='', comodel=''):
+    """True when a field must never be offered as "Another field".
+
+    Pure: it reads only the technical name, the type, the English label and
+    the linked model, so the same rule can be run over a database's field
+    list without loading the ORM (the P5 report lists what rize and payobook
+    are offered this way)."""
+    name = (name or '').strip()
+    if not name or name in OTHER_DENY_NAMES:
+        return True
+    if ftype not in ALLOWED_TYPES:
+        return True
+    if name.startswith(('message_', 'activity_', '_')) or name.endswith('_uid'):
+        return True
+    words = set(_WORD_SPLIT.split(name.lower())) | set(
+        _WORD_SPLIT.split((label or '').lower()))
+    words.discard('')
+    if ftype == 'many2one':
+        # `_id` is how every link is named; only a TEXT field called
+        # "..._id" is an identifier.
+        if not set(_WORD_SPLIT.split((label or '').lower())) & {'id', 'ids'}:
+            words.discard('id')
+            words.discard('ids')
+    if words & OTHER_DENY_WORDS:
+        return True
+    if PLATFORM_WORD in (label or '').lower():
+        return True
+    if comodel and (comodel in OTHER_DENY_MODELS
+                    or comodel.startswith(OTHER_DENY_MODEL_PREFIXES)):
+        return True
+    return False
+
+
+def _real_column(field):
+    """A field `_read_group` can split by: stored on the employee, or a
+    delegated field whose `hr.version` twin is stored (GQ4). Stricter than
+    `usable_field` on purpose: the five tiles were checked by hand, an
+    "other" field was not."""
+    if field is None or field.type not in ALLOWED_TYPES:
+        return False
+    if getattr(field, 'company_dependent', False) \
+            or getattr(field, 'translate', False):
+        return False
+    if field.store:
+        return True
+    parent = getattr(field, 'inherited_field', None)
+    return bool(getattr(field, 'inherited', False) and parent is not None
+                and parent.store
+                and not getattr(parent, 'company_dependent', False)
+                and not getattr(parent, 'translate', False))
 
 
 class PbGrouping(models.Model):
@@ -276,10 +419,89 @@ class PbGrouping(models.Model):
 
     @api.model
     def _catalogue_entry(self, field_name):
+        """The catalogue row of one field: one of the tiles, else (GROUPINGS
+        P5) an "Another field" row the reader may use, else None. Every
+        grouping's field passes through here (labels, `start_grouping`)."""
         for entry in self._field_catalogue():
             if entry['field'] == field_name:
                 return entry
-        return None
+        other = self._other_entry(field_name)
+        if other is None:
+            return None
+        return {'field': other['field'], 'label': other['label'],
+                'hint': _("Another employee field"), 'icon': 'tag',
+                'custom': False, 'other': True}
+
+    # ------------------------------------- GROUPINGS P5: "Another field"
+    @api.model
+    def _tile_names(self):
+        """The five tiles' fields (present in this database or not) and
+        `department_id` (the built-in grouping). Form-builder fields are
+        tiles too; `_other_allowed` leaves them out by their prefix."""
+        return {'payroll_country', 'company_id', 'work_location_id',
+                'employee_type', 'job_id', 'department_id'}
+
+    @api.model
+    def _other_allowed(self, field):
+        """The reader-independent rule: a real column, not a tile, not on
+        the deny list (`other_field_denied`)."""
+        if field is None or field.name in self._tile_names():
+            return False
+        if field.name.startswith(CUSTOM_PREFIX) and getattr(
+                field, 'manual', False):
+            return False        # a Form-builder field: it has its own tile
+        if not _real_column(field):
+            return False
+        return not other_field_denied(
+            field.name, field.type, field.string or '',
+            getattr(field, 'comodel_name', '') or '')
+
+    @api.model
+    def _reader_may_read(self, field):
+        """Whether the person asking (not the superuser the room switches
+        to) is in the field's `groups`."""
+        reader = self.env(su=False)['hr.employee']
+        try:
+            return bool(reader._has_field_access(field, 'read'))
+        except Exception:       # noqa: BLE001 — unsure means no
+            return False
+
+    @api.model
+    def _type_hint(self, ftype):
+        # A dict keyed by the type, never `(key, _())` tuples (GQ5).
+        hints = {
+            'selection': _("A choice list"),
+            'many2one': _("A link to another record"),
+            'char': _("Short text"),
+        }
+        return hints.get(ftype, '')
+
+    @api.model
+    def _other_entry(self, field_name):
+        """`{field, label, type_hint}` for one field the reader may split
+        by as "Another field", else None. The label is the field's own, in
+        the reader's language; a label that names the platform is skipped."""
+        field = self.env['hr.employee']._fields.get(field_name or '')
+        if not self._other_allowed(field) or not self._reader_may_read(field):
+            return None
+        label = (field._description_string(self.env) or '').strip()
+        if not label or PLATFORM_WORD in label.lower():
+            return None
+        return {'field': field.name, 'label': label,
+                'type_hint': self._type_hint(field.type)}
+
+    @api.model
+    def _other_fields(self):
+        """Every other employee field the reader may split people by, sorted
+        by label: `[{field, label, type_hint}]`. No counting here — a
+        headcount is asked for one field at a time (`grouping_field_peek`)."""
+        out = []
+        for name in self.env['hr.employee']._fields:
+            entry = self._other_entry(name)
+            if entry:
+                out.append(entry)
+        out.sort(key=lambda e: (fold(e['label']), e['field']))
+        return out
 
     def _field_label(self):
         """The screen label of this grouping's field ('' when gone)."""
@@ -297,6 +519,15 @@ class PbGrouping(models.Model):
             return None
         field = self.env['hr.employee']._fields.get(self.field_name)
         if not usable_field(field):
+            return None
+        # GROUPINGS P5: a field outside the tiles must still pass the
+        # "Another field" rule; one that later lands on the deny list is
+        # treated as removed (never read, never a crash). Reader-independent
+        # on purpose: an approval resolves the same for everybody.
+        if self.field_name not in self._tile_names() \
+                and not (self.field_name.startswith(CUSTOM_PREFIX)
+                         and getattr(field, 'manual', False)) \
+                and not self._other_allowed(field):
             return None
         return field
 

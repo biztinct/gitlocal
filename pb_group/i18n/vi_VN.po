@@ -3681,3 +3681,87 @@ msgid ""
 msgstr ""
 "Cách chia theo phòng ban là có sẵn. Hãy đổi các nhóm của nó bằng Sửa các nhóm "
 "trên ô của nó."
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Another employee field"
+msgstr "Một trường khác của nhân viên"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A choice list"
+msgstr "Danh sách lựa chọn"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "A link to another record"
+msgstr "Liên kết tới một hồ sơ khác"
+
+#. module: pb_group
+#. odoo-python
+#: code:addons/pb_group/models/pb_grouping.py:0
+msgid "Short text"
+msgstr "Văn bản ngắn"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Another field"
+msgstr "Trường khác"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Any other field on the employee record"
+msgstr "Bất kỳ trường nào khác trong hồ sơ nhân viên"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Find a field"
+msgstr "Tìm một trường"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "No field matches. You can add your own in Form builder."
+msgstr "Không có trường nào khớp. Bạn có thể tự thêm trường trong Trình tạo biểu mẫu."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/xml/grouping_studio.xml:0
+msgid "Counting…"
+msgstr "Đang đếm…"
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "This would make %(count)s units. That is a lot to name people for."
+msgstr "Cách này sẽ tạo %(count)s nhóm. Phải chỉ định người cho rất nhiều nhóm."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Nearly everyone has a different value, so this would not group people."
+msgstr "Gần như mỗi người một giá trị khác nhau, nên cách này không gom được người thành nhóm."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Nobody has a value in this field yet."
+msgstr "Chưa ai có giá trị trong trường này."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "Pick a field from the list first."
+msgstr "Hãy chọn một trường trong danh sách trước."
+
+#. module: pb_group
+#. odoo-javascript
+#: code:addons/pb_group/static/src/js/grouping_studio.js:0
+msgid "For example: %(values)s"
+msgstr "Ví dụ: %(values)s"

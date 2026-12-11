@@ -62,7 +62,54 @@
                 </span>
               </span>
             </button>
+            <!-- GROUPINGS P5 · the sixth tile: any other employee field -->
+            <button t-if="otherFields.length or onOther" type="button"
+                    t-attf-class="pbgs-choice grp-st-tile {{ otherOn ? 'is-on' : '' }}"
+                    t-att-disabled="editing or state.busy"
+                    t-att-aria-pressed="otherOn ? 'true' : 'false'"
+                    t-on-click="() => this.openOther()">
+              <span class="grp-st-tile-ic" t-out="icon('layoutList', 18)"/>
+              <span class="grp-st-tile-tx">
+                <b>Another field</b>
+                <small t-esc="otherTileHint"/>
+              </span>
+            </button>
           </div>
+          <section t-if="otherOn and !editing" class="pbgs-card grp-st-other">
+            <div class="pbgs-cardh">
+              <h3>Another field</h3>
+              <input type="search" class="pbgs-in grp-st-search" t-att-value="state.otherSearch"
+                     placeholder="Find a field" aria-label="Find a field" t-on-input="setOtherSearch"/>
+            </div>
+            <div class="grp-st-olist" role="listbox" aria-label="Another field">
+              <button t-foreach="shownOther" t-as="of" t-key="of.field" type="button" role="option"
+                      t-attf-class="grp-st-orow {{ isOtherPicked(of) ? 'is-on' : '' }}"
+                      t-att-aria-selected="isOtherPicked(of) ? 'true' : 'false'"
+                      t-att-disabled="of.taken or state.busy"
+                      t-on-click="() => this.pickOther(of)">
+                <span class="grp-st-orow-tx">
+                  <b t-esc="of.label"/>
+                  <small t-esc="of.type_hint"/>
+                </span>
+                <span t-if="of.taken" class="pbgs-chip">Already a grouping</span>
+                <t t-out="icon('check', 15)" t-if="isOtherPicked(of)"/>
+              </button>
+              <p t-if="!shownOther.length" class="grp-st-none">No field matches. You can add your own in Form builder.</p>
+            </div>
+            <div t-if="otherEntry" class="grp-st-peek" aria-live="polite">
+              <b t-esc="otherEntry.label"/>
+              <span t-if="state.peekBusy" class="pbgs-chip">Counting…</span>
+              <span t-elif="state.peek and state.peek.field === otherEntry.field" class="grp-st-meta">
+                <span class="pbgs-chip" t-esc="fieldLine(state.peek)"/>
+                <span t-if="state.peek.blank" class="pbgs-chip is-warn" t-esc="blankLine(state.peek)"/>
+                <span t-else="" class="pbgs-chip is-ok">Everyone has one</span>
+              </span>
+              <small t-if="peekSample" class="grp-st-sample" t-esc="peekSample"/>
+              <div t-foreach="peekLines" t-as="pl" t-key="pl_index" class="pbgs-hint pbgs-hint--warn">
+                <t t-out="icon('triangleAlert')"/><span t-esc="pl"/>
+              </div>
+            </div>
+          </section>
         </t>
 
         <!-- ======================== 2 · the units ======================== -->
