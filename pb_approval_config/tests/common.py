@@ -26,7 +26,9 @@ class MatrixCase(TransactionCase):
         cls.role_hr_lead = cls.env.ref('pb_approval_config.role_hr_lead')
         cls.role_finance = cls.env.ref('pb_approval_config.role_finance')
 
-        cls.company = cls.env['res.company'].create({'name': 'AM Alpha'})
+        # LEAVESETUP P3 (C2) puts a company made from now on onto its leave approval paths at creation; these
+        # cases are about a company still on its own routes (the key is ignored where Leave set-up is absent)
+        cls.company = cls.env['res.company'].with_context(pb_lp_keep_legacy=True).create({'name': 'AM Alpha'})
         cls.currency = cls.company.currency_id
         # the test env's own user must be inside the company, or every record
         # rule below hides the fixtures from the fixture builder

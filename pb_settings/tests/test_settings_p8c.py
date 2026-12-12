@@ -117,9 +117,10 @@ class TestP8cStatic(TransactionCase):
         code = _code(_src())
         block = _block_after(code, 'export const INPLACE = ')
         lines = [ln for ln in block.splitlines() if 'keys: "own"' in ln]
-        self.assertEqual(len(lines), 4, lines)
+        # LEAVESETUP P3: the leave step's Leave set-up page is the same kind of guest (two more lines)
+        self.assertEqual(len(lines), 6, lines)
         for ln in block.splitlines():
-            if 'embed: "workforce_setup"' in ln:
+            if 'embed: "workforce_setup"' in ln or 'embed: "leave_set_up"' in ln:
                 self.assertIn('keys: "own"', ln)
             if 'embed: "workflow_studio"' in ln:
                 self.assertNotIn('keys:', ln)

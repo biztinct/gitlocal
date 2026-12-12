@@ -45,7 +45,7 @@ WHAT IT NEVER DOES
     # `adapter` step as a read-only chip.
     # 19.0.1.16.0 — LEAVESETUP P2: the Time off row's door to Leave set-up,
     # an `in [...]` condition shown read-only in the builder.
-    'version': '19.0.1.16.0',
+    'version': '19.0.1.16.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

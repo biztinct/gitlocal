@@ -342,6 +342,8 @@ class TestInPlaceStatic(TransactionCase):
         for src in (js, inline_js):
             self.assertNotIn('smtp_pass', src)
             self.assertNotRegex(src, r'pb_read_section[^\n]*secret')
-        # every list save goes through the owning screen's own server half
-        for method in ('"save_kind"', '"set_active"', '"save_job"', '"add_job"', '"set_job_active"'):
+        # every list save goes through the owning screen's own server half (LEAVESETUP P3: the kinds of leave list
+        # moved into Leave set-up's step 3, where it still saves through `save_kind`; switching on is step 1's)
+        for method in ('"save_job"', '"add_job"', '"set_job_active"'):
             self.assertIn(method, js)
+        self.assertIn('"save_kind"', _pb_js('pb_leave_setup', 'static/src/js/leave_set_up_allowance.js'))
