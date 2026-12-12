@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › Open a role opens ANY role (Opus OPENROLE P6): "Edit the set-up" on the role page; an open role changes in the guided screen with per-step locks, filled / closed roles read-only; Close this role / Open it again (talent lead); the old nine-step form is off every door; the role page gets an Offers tab and a slimmer Details; Escape closes the guided screens' in-page question | READY — tests (whole pb_hiring old vs new identical) and walk done; tier normal | `openrole` → 19.1 (P6 commits) | pb_guided_studio, pb_hiring → payobook, payobook_template, p0clone, rize, sudima | 13 December 2026, about 3 am Sydney (Claude OPENROLE) |
 
 ## Released
 
