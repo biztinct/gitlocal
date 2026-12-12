@@ -82,7 +82,9 @@
               <button t-if="state.canRecruit" class="pbim-btn ghost" data-coach="hi-ask" t-on-click="() =&gt; this.startAsk()">
                 <t t-out="ic('send',15)"/> Ask a manager for a request
               </button>
-              <button t-if="state.canRecruit" class="pbim-btn primary" data-coach="hi-raise" t-on-click="() =&gt; this.startOpenRole()">
+              <!-- OPENROLE P1: "Open a role" opens the guided screen (the quick
+                   five-field dialog is retired). hi-raise stays for pb_learn. -->
+              <button t-if="state.canRecruit" class="pbim-btn primary" data-coach="hi-raise" t-on-click="() =&gt; this.openRoleStudio()">
                 <t t-out="ic('plus',15)"/> Open a role
               </button>
               <button t-elif="state.canRaise" class="pbim-btn primary" data-coach="hi-raise" t-on-click="startRaise">
@@ -238,11 +240,8 @@
           <div t-elif="!filtered.length and !anyFilter" class="pbim-panel pbhr-empty" data-coach="hi-row">
             <div class="pbhr-empty-ic"><t t-out="ic('userPlus',30)"/></div>
             <h2>No roles yet</h2>
-            <p>Open a role in five fields and you can publish it and meet
-               candidates straight away. Ask the manager for the hiring
-               request whenever you like — it only has to be agreed before an
-               offer is sent.</p>
-            <button t-if="state.canRecruit" class="pbim-btn primary" t-on-click="() =&gt; this.startOpenRole()">
+            <p>Open a role in a few steps, then publish it and meet candidates. The hiring request only has to be agreed before an offer is sent.</p>
+            <button t-if="state.canRecruit" class="pbim-btn primary" t-on-click="() =&gt; this.openRoleStudio()">
               <t t-out="ic('plus',15)"/> Open the first role
             </button>
             <button t-elif="state.canRaise" class="pbim-btn primary" t-on-click="startRaise">

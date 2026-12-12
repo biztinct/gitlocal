@@ -40,6 +40,10 @@
           <button t-if="board.can_setup" type="button" class="pbim-btn ghost" t-on-click="openSetup" title="Stages, presets, emails and switches">
             <t t-out="ic('sliders',14)"/> Set up hiring
           </button>
+          <!-- OPENROLE P1: a talent lead confirms a sign-off recorded as "Already agreed" -->
+          <button t-if="state.drawer.pb_signoff_confirm" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.confirmSignoff()">
+            <t t-out="ic('checkCheck',14)"/> Confirm the sign-off
+          </button>
           <button t-if="state.canRecruit and ['setup', 'open'].includes(state.drawer.state) and ['none', 'not_approved'].includes(state.drawer.request_state)" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.startAsk(state.drawer)">
             <t t-out="ic('send',14)"/> Ask a manager
           </button>
@@ -47,8 +51,12 @@
             <t t-out="ic('userPlus',14)"/> Add a candidate
           </button>
           <!-- RECRUIT P7: one door to every channel (replaces the bare Publish) -->
-          <button t-if="state.canRecruit and ['setup', 'open'].includes(state.drawer.state)" type="button" class="pbim-btn" t-att-class="state.drawer.p7_live ? 'ghost' : 'primary'" data-coach="hb-publish" t-on-click="() =&gt; this.p7OpenSheet()" title="Every channel this role can go to, each with its own link">
+          <button t-if="state.canRecruit and ['setup', 'open'].includes(state.drawer.state)" type="button" class="pbim-btn" t-att-class="state.drawer.p7_live or state.drawer.state === 'setup' ? 'ghost' : 'primary'" data-coach="hb-publish" t-on-click="() =&gt; this.p7OpenSheet()" title="Every channel this role can go to, each with its own link">
             <t t-out="ic('share2',14)"/> Publish to…
+          </button>
+          <!-- OPENROLE P1: a role still being set up has ONE primary, Continue set-up -->
+          <button t-if="state.canRecruit and state.drawer.state === 'setup'" type="button" class="pbim-btn primary" t-on-click="() =&gt; this.openRoleStudio(state.drawer.id)">
+            <t t-out="ic('arrowRight',14)"/> Continue set-up
           </button>
         </div>
       </div>

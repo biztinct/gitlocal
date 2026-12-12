@@ -18,8 +18,9 @@
         <span t-esc="roleNext.text"/>
       </div>
       <div class="pbhr-p3-next-acts">
-        <button t-if="roleNext.publish" type="button" class="pbim-btn primary" t-on-click="() =&gt; this.act('publish', { requisition_id: state.drawer.id })"><t t-out="ic('globe',14)"/> Publish</button>
-        <button t-if="roleNext.open" type="button" class="pbim-btn primary" t-on-click="() =&gt; this.openForCandidates()"><t t-out="ic('logIn',14)"/> Open for candidates</button>
+        <button t-if="roleNext.cont" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.openRoleStudio(state.drawer.id)"><t t-out="ic('arrowRight',14)"/> Continue set-up</button>
+        <button t-if="roleNext.publish" type="button" class="pbim-btn" t-att-class="roleNext.cont ? 'ghost' : 'primary'" t-on-click="() =&gt; this.act('publish', { requisition_id: state.drawer.id })"><t t-out="ic('globe',14)"/> Publish</button>
+        <button t-if="roleNext.open" type="button" class="pbim-btn" t-att-class="roleNext.cont ? 'ghost' : 'primary'" t-on-click="() =&gt; this.openForCandidates()"><t t-out="ic('logIn',14)"/> Open for candidates</button>
         <button type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.addCandidate()"><t t-out="ic('userPlus',14)"/> Add a candidate</button>
         <button t-if="roleNext.ask" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.startAsk(state.drawer)"><t t-out="ic('send',14)"/> Ask a manager</button>
         <button t-if="roleNext.remind" type="button" class="pbim-btn ghost" t-att-disabled="req.remind_wait" t-att-title="req.remind_wait ? tr('Remind now works again in a few minutes') : ''" t-on-click="() =&gt; this.remindNow()"><t t-out="ic('bell',14)"/> Remind now</button>
@@ -178,31 +179,8 @@
   <!-- ============ the sheets ============ -->
   <t t-name="pb_hiring.P3Overlays">
 
-    <!-- OPEN A ROLE: five things -->
-    <div t-if="state.openingRole" class="pbim-modal-scrim pbhr-scrim" t-on-click="() =&gt; { state.openingRole = null; }">
-      <div class="pbim-modal pbhr-dialog pbhr-p3-sheet" role="dialog" aria-modal="true" aria-label="Open a role" t-on-click.stop="() =&gt; {}" t-on-keydown="(ev) =&gt; this.onSheetKey(ev, 'openingRole')">
-        <div class="pbim-modal__head">
-          <div>
-            <span class="pbhr-eyebrow">OPEN A ROLE</span>
-            <div class="pbhr-drawer-title">Five things, and the role exists.</div>
-            <div class="pbhr-drawer-sub">The stages and the application form fill in from the department and country. You can publish it and meet candidates straight away — the hiring request only matters when you send an offer.</div>
-          </div>
-          <button class="pbim-btn ghost" t-on-click="() =&gt; { state.openingRole = null; }" title="Close"><t t-out="ic('x',16)"/></button>
-        </div>
-        <div class="pbim-modal__body pbhr-form">
-          <label class="pbhr-f pbhr-f--wide"><span>What is the role called? *</span><input required="required" data-biz-required-label="Role title" class="pbhr-in" t-model="state.openingRole.title" placeholder="For example, Territory Manager" autofocus="autofocus"/></label>
-          <label class="pbhr-f"><span>Department *</span><select required="required" data-biz-required-label="Department" class="pbhr-in" t-model="state.openingRole.department_id"><option value="">Choose…</option><option t-foreach="state.departments" t-as="ap" t-key="ap.id" t-att-value="ap.id" t-esc="ap.name"/></select></label>
-          <label class="pbhr-f"><span>Country</span><select class="pbhr-in" t-model="state.openingRole.country_id"><option value="">Choose…</option><option t-foreach="state.journey.countries or []" t-as="ap" t-key="ap.id" t-att-value="ap.id" t-esc="ap.name"/></select></label>
-          <label class="pbhr-f"><span>How many seats?</span><input class="pbhr-in" type="number" min="1" max="500" t-model.number="state.openingRole.headcount"/></label>
-          <label class="pbhr-f"><span>Who recruits it?</span><select class="pbhr-in" t-model="state.openingRole.recruiter_id"><option value="">The hiring rule for the country decides</option><option t-foreach="state.journey.recruiters or []" t-as="ap" t-key="ap.id" t-att-value="ap.id" t-esc="ap.name"/></select></label>
-        </div>
-        <div class="pbim-modal__foot">
-          <button class="pbim-btn ghost" t-on-click="() =&gt; { state.openingRole = null; }">Cancel</button>
-          <span class="pbhr-foot-gap"/>
-          <button data-biz-validate="true" class="pbim-btn primary" t-att-disabled="state.openingRole.busy" t-on-click="() =&gt; this.saveOpenRole()"><t t-out="ic('plus',14)"/> Open the role</button>
-        </div>
-      </div>
-    </div>
+    <!-- OPENROLE P1: the quick "Open a role" dialog (five things) is retired;
+         "Open a role" opens the guided screen pb_hiring_role_studio. -->
 
     <!-- ASK A MANAGER -->
     <div t-if="state.asking" class="pbim-modal-scrim pbhr-scrim" t-on-click="() =&gt; { state.asking = null; }">

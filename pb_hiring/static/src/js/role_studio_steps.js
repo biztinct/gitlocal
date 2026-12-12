@@ -1,0 +1,292 @@
+/** @odoo-module **/
+/**
+ * OPENROLE P1 — the steps and side cards of "Open a role".
+ *
+ * One component per step, each handed ONE `api` object by the root
+ * (`role_studio.js`) — the Add employee pattern, without importing from it
+ * (pb_new_hire depends on this module). Every component subscribes itself to
+ * the root's reactive state with `useState(api.state)`, so a change to a value
+ * re-draws the step that shows it.
+ *
+ * Nothing here talks to the server except the people picker's search and the
+ * root's own calls through `api`; nothing here decides who may do what.
+ */
+import { Component, useRef, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
+import { GsChoiceTiles, GsSwitchRow, GsBigNumber, GsChecklist, GsExample, GsSplitBar } from "@pb_guided_studio/js/parts";
+import { gsIcon } from "@pb_guided_studio/js/icons";
+import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, overBy, remindEvery, leadTold, noLead } from "./role_studio_words";
+
+let pickerSeq = 0;
+
+/** A money amount as a person reads it, with ONE currency symbol (the old
+ *  screen printed "0 ₫ ₫"). */
+export function money(amount, cur) {
+    const digits = cur && Number.isInteger(cur.digits) ? cur.digits : 0;
+    const text = new Intl.NumberFormat(undefined, {minimumFractionDigits: 0, maximumFractionDigits: digits})
+        .format(Number(amount) || 0);
+    if (!cur || !cur.symbol) return text;
+    return cur.position === "before" ? `${cur.symbol}${text}` : `${text} ${cur.symbol}`;
+}
+
+/** A field id the shell can focus after a refusal (`studio.select(key, {focus})`). */
+export function fieldId(name) { return name ? `pbor-f-${name}` : ""; }
+
+/** Pick a person by typing a name — never a select of every member of staff. */
+export class OrPeople extends Component {
+    static template = "pb_hiring.RoleStudioPeople";
+    static props = ["label", "person", "onPick", "find", "field", "required?", "error?", "line?", "disabled?"];
+    setup() {
+        this.state = useState({q: "", open: false, rows: [], active: -1, editing: false, busy: false});
+        this.input = useRef("input");
+        this.listId = `pbor-people-${++pickerSeq}`;
+        this.seq = 0;
+        this.timer = null;
+        this.words = words();
+    }
+    icon = gsIcon;
+    get id() { return fieldId(this.props.field); }
+    get showInput() { return !this.props.person || this.state.editing; }
+    change() {
+        this.state.editing = true;
+        this.state.q = "";
+        this.search("");
+        requestAnimationFrame(() => this.input.el?.focus());
+    }
+    onInput(ev) {
+        this.state.q = ev.target.value;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.search(this.state.q), 250);
+    }
+    onFocus() { if (!this.state.rows.length) this.search(this.state.q); }
+    async search(q) {
+        const mine = ++this.seq;
+        this.state.busy = true;
+        try {
+            const rows = await this.props.find(q);
+            if (mine !== this.seq) return;
+            this.state.rows = rows || [];
+            this.state.active = this.state.rows.length ? 0 : -1;
+            this.state.open = true;
+        } catch {
+            if (mine === this.seq) this.state.rows = [];
+        } finally {
+            if (mine === this.seq) this.state.busy = false;
+        }
+    }
+    pick(row) {
+        this.state.open = false;
+        this.state.editing = false;
+        this.state.q = "";
+        this.props.onPick(row);
+    }
+    clear() {
+        this.state.open = false;
+        this.state.editing = false;
+        this.props.onPick(false);
+    }
+    onKey(ev) {
+        const rows = this.state.rows;
+        if (ev.key === "ArrowDown" && !ev.altKey) {
+            ev.preventDefault();
+            this.state.open = true;
+            this.state.active = Math.min(rows.length - 1, this.state.active + 1);
+        } else if (ev.key === "ArrowUp" && !ev.altKey) {
+            ev.preventDefault();
+            this.state.active = Math.max(0, this.state.active - 1);
+        } else if (ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey) {
+            if (this.state.open && rows[this.state.active]) {
+                ev.preventDefault();
+                this.pick(rows[this.state.active]);
+            }
+        } else if (ev.key === "Escape") {
+            if (this.state.open || this.state.editing) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                this.state.open = false;
+                if (this.props.person) this.state.editing = false;
+            }
+        }
+    }
+    onBlur() { setTimeout(() => { this.state.open = false; }, 150); }
+    optionId(index) { return `${this.listId}-${index}`; }
+}
+
+class StepBase extends Component {
+    static props = {api: Object};
+    setup() {
+        this.s = useState(this.props.api.state);
+        this.words = words();
+    }
+    icon = gsIcon;
+    get api() { return this.props.api; }
+    get r() { return this.s.r; }
+    get data() { return this.s.data; }
+    get opts() { return this.s.data.options; }
+    err(field) { return this.s.err && this.s.err.field === field ? this.s.err.message : ""; }
+    fid(field) { return fieldId(field); }
+    set(key, value) { this.api.change(key, value); }
+    onText(key, ev) { this.api.change(key, ev.target.value); }
+    onSelect(key, ev) {
+        const raw = ev.target.value;
+        this.api.change(key, raw === "" ? false : (isNaN(Number(raw)) ? raw : Number(raw)));
+    }
+    person(key) { return this.s.people[key] || false; }
+    pickPerson(key, row) { this.api.pickPerson(key, row); }
+}
+
+export class StepRole extends StepBase {
+    static template = "pb_hiring.RoleStudioStepRole";
+    static components = {GsChoiceTiles, GsSwitchRow};
+    get usualCountries() { return this.opts.countries.filter(c => c.usual); }
+    get otherCountries() { return this.opts.countries.filter(c => !c.usual); }
+    get typeTiles() {
+        const titles = roleTypeTitles();
+        return this.opts.role_types.map(o => ({value: o.value, title: titles[o.value] || o.label, line: o.label}));
+    }
+    get kindTiles() {
+        const lines = kindLines();
+        return this.opts.kinds.map(o => ({value: o.value, title: o.label, line: lines[o.value] || ""}));
+    }
+    get typeProps() {
+        return {options: this.typeTiles, value: this.r.role_type, usual: "new_role", onChange: v => this.set("role_type", v)};
+    }
+    get kindProps() {
+        return {options: this.kindTiles, value: this.r.scorecard_family, usual: this.s.team?.kind || undefined,
+                onChange: v => this.set("scorecard_family", v)};
+    }
+    get confidentialProps() {
+        return {label: _t("Confidential"), line: this.words.confidentialLine, value: Boolean(this.r.is_confidential),
+                onChange: v => this.set("is_confidential", v)};
+    }
+    seats(delta) {
+        const n = Math.max(1, Math.min(500, (Number(this.r.headcount) || 1) + delta));
+        this.set("headcount", n);
+    }
+    onSeats(ev) {
+        const raw = ev.target.value;
+        this.set("headcount", raw === "" ? "" : Number(raw));
+    }
+    get paused() { return this.s.team?.paused || ""; }
+    get postingProps() {
+        return (this.opts.staff_posting || []).map(o => ({value: o.value, title: o.label, line: ""}));
+    }
+}
+
+export class StepSignoff extends StepBase {
+    static template = "pb_hiring.RoleStudioStepSignoff";
+    static components = {OrPeople, GsBigNumber};
+    get tiles() { return signoffTiles(); }
+    get replacement() { return ["replacement", "sensitive_replacement"].includes(this.r.role_type); }
+    get inMotion() { return this.r.request_state && this.r.request_state !== "none"; }
+    tileOff(value) { return value === "none" && !this.replacement; }
+    pick(value) { if (!this.tileOff(value)) this.set("pb_signoff_path", value); }
+    get facts() { return this.data.signoff_facts || {}; }
+    get costProps() {
+        const cur = this.opts.currencies.find(c => c.id === this.r.currency_id);
+        return {label: _t("Expected yearly cost"), value: this.r.budget_cost || "", step: 1,
+                suffix: cur ? cur.symbol || cur.name : "", error: this.err("budget_cost"),
+                onChange: v => this.set("budget_cost", v === "" ? 0 : Number(v))};
+    }
+    get remindOptions() { return [1, 2, 3, 5, 7].map(n => ({value: n, label: remindEvery(n)})); }
+    get canConfirm() {
+        return this.data.can_template && this.r.id && this.r.pb_signoff_path === "agreed"
+            && this.r.request_state === "none" && this.r.pb_outside_agreed_by_id && this.r.pb_outside_agreed_on;
+    }
+    get today() { return this.data.today; }
+    get requestLabel() { return this.data.status?.request_label || ""; }
+}
+
+export class StepTeam extends StepBase {
+    static template = "pb_hiring.RoleStudioStepTeam";
+    static components = {OrPeople};
+    get leadLine() {
+        const team = this.s.team || {};
+        return team.lead_name ? leadTold(team.lead_name) : noLead(team.country_name);
+    }
+    get hasLead() { return Boolean(this.s.team?.lead_name); }
+}
+
+export class StepCheck extends StepBase {
+    static template = "pb_hiring.RoleStudioStepCheck";
+    static components = {GsChecklist};
+    get stepNumber() {
+        return Object.fromEntries(this.api.steps.map((st, i) => [st.key, i + 1]));
+    }
+    get rows() {
+        const n = this.stepNumber;
+        return (this.data.checks?.rows || []).map(row => ({...row,
+            jump: row.kind !== "ok" && row.step && row.step !== "check" ? goToStep(n[row.step]) : false}));
+    }
+    get blocked() { return !this.r.id || !this.data.checks?.can_open; }
+    get next() { return this.data.checks?.next || []; }
+}
+
+/** Side card 1 — THE ROLE SO FAR (GS-13). */
+export class RoleSoFar extends StepBase {
+    static template = "pb_hiring.RoleStudioSoFar";
+    static props = {api: Object, count: Number};
+    static components = {GsChecklist};
+    get ringDash() { return `${Math.round(Math.min(3, this.props.count) / 3 * 100)} 100`; }
+    get initials() {
+        const parts = String(this.r.title || "").trim().split(/\s+/).filter(Boolean);
+        return parts.length ? parts.slice(0, 2).map(p => p[0].toUpperCase()).join("") : "··";
+    }
+    name(list, id) { return (list || []).find(x => x.id === id)?.name || ""; }
+    get facts() {
+        const o = this.opts, r = this.r, none = this.words.notSet;
+        const where = [this.name(o.departments, r.department_id), this.name(o.countries, r.country_id)].filter(Boolean).join(" · ");
+        const type = o.role_types.find(t => t.value === r.role_type);
+        const path = signoffTiles().find(t => t.value === r.pb_signoff_path);
+        const signoff = r.request_state && r.request_state !== "none" ? this.data.status?.request_label : path?.title;
+        return [
+            [_t("Where"), where || none, !where],
+            [_t("Seats"), r.headcount ? seatsWord(Number(r.headcount)) : none, !r.headcount],
+            [_t("Why"), type ? roleTypeTitles()[type.value] : none, !type],
+            [_t("Sign-off"), signoff || none, !signoff],
+            [_t("Hiring manager"), this.person("requested_by_id").name || none, !this.person("requested_by_id")],
+            [_t("Recruiter"), this.name(o.recruiters, r.recruiter_id) || none, !r.recruiter_id],
+        ];
+    }
+    get readiness() {
+        if (!this.r.id) return [{kind: "warn", title: this.words.finishFirst}];
+        return (this.data.checks?.rows || []).map(row => ({kind: row.kind, title: row.title}));
+    }
+}
+
+/** Side card 2 — the dark card. On step 2 the budget check (the product's own
+ *  sums, server side, saves nothing); elsewhere "When you open it". */
+export class RoleExample extends StepBase {
+    static template = "pb_hiring.RoleStudioExample";
+    static props = {api: Object, step: String};
+    static components = {GsExample, GsSplitBar};
+    get onSignoff() { return this.props.step === "signoff"; }
+    get b() { return this.s.budget; }
+    get cur() { return this.b?.currency; }
+    get managerFills() { return this.r.pb_signoff_path === "ask" && !(Number(this.r.budget_cost) > 0) && this.s.tryCost === null; }
+    get big() {
+        const b = this.b;
+        if (!b) return "";
+        if (b.status === "over") return overBy(money(b.over_by, this.cur));
+        if (b.status === "within") return this.words.within;
+        return this.words.unknown;
+    }
+    get parts() {
+        const b = this.b;
+        if (!b || b.status === "unknown") return [{value: 1, tone: "base"}];
+        if (b.status === "over") return [{value: Math.max(0, b.remaining), tone: "base"}, {value: b.over_by, tone: "over"}];
+        return [{value: b.cost, tone: "base"}, {value: Math.max(0, b.remaining - b.cost), tone: "rest"}];
+    }
+    get rows() {
+        const b = this.b;
+        if (!b) return [];
+        const out = [];
+        if (b.status !== "unknown") out.push([this.words.leftIn, money(b.remaining, this.cur)]);
+        out.push([this.words.thisRole, money(b.cost, this.cur)]);
+        out.push([this.words.toldIfOver, b.told.length ? b.told.join(", ") : this.words.nobodyNamed]);
+        return out;
+    }
+    get tryValue() { return this.s.tryCost ?? (this.r.budget_cost || ""); }
+    onTry(ev) { this.api.tryCost(ev.target.value); }
+    get next() { return this.data.checks?.next || []; }
+}

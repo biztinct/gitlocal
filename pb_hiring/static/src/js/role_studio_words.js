@@ -1,0 +1,158 @@
+/** @odoo-module **/
+/**
+ * OPENROLE P1 — every word the "Open a role" screen draws from code, as `_t`
+ * getters (a literal inside an attribute expression is never extracted for
+ * translation, G-6 / RFIT rule 4). Template text nodes are extracted on their
+ * own and stay in role_studio.xml.
+ */
+import { _t } from "@web/core/l10n/translation";
+
+/** DR1, P1 part: three required steps and Check and open. Keys are the
+ *  refusal `step` the server answers with (G-5). */
+export function roleSteps() {
+    return [
+        {key: "role", group: "required", title: _t("The role"),
+         heading: _t("What role are you opening?"), lead: _t("The name, the team and why it is needed."),
+         lockHint: _t("Name the role first")},
+        {key: "signoff", group: "required", title: _t("Budget and sign-off"),
+         heading: _t("Who agrees the cost of this role?"), lead: _t("Nothing is sent until you open the role."),
+         lockHint: _t("Name the role first")},
+        {key: "team", group: "required", title: _t("Hiring team"),
+         heading: _t("Who is hiring for this role?"), lead: _t("They see the role and its candidates."),
+         lockHint: _t("Name the role first")},
+        {key: "check", group: "finish", title: _t("Check and open"),
+         heading: _t("Ready to open this role?"), lead: _t("One button does the rest."),
+         lockHint: _t("Name the role first")},
+    ];
+}
+
+export function railGroups() {
+    return {required: _t("Required"), finish: _t("Finish")};
+}
+
+/** Why it is needed — short tile titles; the line is the system's own label
+ *  for the role type (the same words the role page shows). */
+export function roleTypeTitles() {
+    return {
+        new_role: _t("New role"),
+        growth: _t("One more"),
+        replacement: _t("Replacement"),
+        sensitive_replacement: _t("Quiet replacement"),
+    };
+}
+
+/** Kind of role (DR6) — the title is the system's own label for the kind;
+ *  the line says what it covers. */
+export function kindLines() {
+    return {
+        operations: _t("Field, farm and factory work"),
+        tech: _t("Engineering, data and product"),
+        non_tech: _t("Finance, HR and other office roles"),
+        gtm: _t("Selling and growing the business"),
+        other: _t("None of these fits"),
+    };
+}
+
+/** DR4 — the four ways a role's cost is agreed. */
+export function signoffTiles() {
+    return [
+        {value: "ask", title: _t("Ask the manager"), line: _t("They get a short page to fill in")},
+        {value: "figures", title: _t("I have the figures"), line: _t("You send the request in yourself")},
+        {value: "agreed", title: _t("Already agreed"), line: _t("Agreed outside the system")},
+        {value: "none", title: _t("No sign-off needed"), line: _t("A replacement for someone who left")},
+    ];
+}
+
+export function words() {
+    return {
+        crumbHiring: _t("Hiring"),
+        newRole: _t("New role"),
+        backLabel: _t("Back to Hiring"),
+        draftChip: _t("Being set up"),
+        rail: _t("Steps to open a role"),
+        aside: _t("The role so far"),
+        notSet: _t("Not set"),
+        noneOnlyReplacement: _t("Only for replacements — a new seat needs sign-off"),
+        titlePlaceholder: _t("For example, Field Officer"),
+        wherePlaceholder: _t("For example, Can Tho farm"),
+        levelPlaceholder: _t("For example, Senior"),
+        notePlaceholder: _t("Anything the manager should know"),
+        needsPlaceholder: _t("Three or four things they must be able to do"),
+        searchPlaceholder: _t("Type a name"),
+        choose: _t("Choose…"),
+        usualCountries: _t("Usual countries"),
+        otherCountries: _t("Other countries"),
+        confidentialLine: _t("Kept off the careers page and referrals"),
+        fewerSeats: _t("One fewer person"),
+        moreSeats: _t("One more person"),
+        change: _t("Change"),
+        clear: _t("Clear"),
+        noMatch: _t("Nobody matches that name"),
+        noEmail: _t("No work email"),
+        needName: _t("Give the role a name."),
+        needDept: _t("Choose the department."),
+        accessDenied: _t("Opening a role is for the hiring team. Ask your talent lead."),
+        saveFailed: _t("That could not be saved. Check your answers and try again."),
+        leaveTitle: _t("Leave without saving?"),
+        leaveLine: _t("Your latest changes have not been saved."),
+        leaveOk: _t("Leave screen"),
+        cancelTitle: _t("Cancel this set-up?"),
+        cancelLine: _t("The role is closed and stays in the list as cancelled."),
+        cancelOk: _t("Cancel the set-up"),
+        keep: _t("Keep setting up"),
+        confirmed: _t("The sign-off is confirmed."),
+        openRole: _t("Open the role"),
+        goRole: _t("Go to the role"),
+        restored: _t("Your unsaved answers are back."),
+        startAgain: _t("Start again"),
+        budgetTitle: _t("Budget check"),
+        nextTitle: _t("When you open it"),
+        within: _t("Within budget"),
+        unknown: _t("No budget to compare with"),
+        managerFills: _t("The manager types the cost on their page. It is compared with the budget then."),
+        tryFigure: _t("Try a yearly figure"),
+        leftIn: _t("Left in the budget"),
+        thisRole: _t("This role"),
+        toldIfOver: _t("Told if over"),
+        nobodyNamed: _t("Nobody named yet"),
+        finishFirst: _t("Finish step 1 first"),
+        couldNotOpen: _t("This role could not be opened here."),
+        tryAgain: _t("Try again"),
+    };
+}
+
+/** Labels handed to the people picker (a prop, so a `_t` getter). */
+export function labels() {
+    return {
+        hiringManager: _t("Hiring manager"),
+        reportsTo: _t("Reports to"),
+        agreedBy: _t("Agreed by"),
+        managerFills: _t("They fill in the cost themselves."),
+    };
+}
+
+/** Plural-safe sentences (one string per count shape). */
+export function seatsWord(n) {
+    return n === 1 ? _t("1 seat") : _t("%s seats", n);
+}
+export function issuesWord(n) {
+    return n === 1 ? _t("1 thing to finish") : _t("%s things to finish", n);
+}
+export function goToStep(n) {
+    return _t("Go to step %s", n);
+}
+export function overBy(money) {
+    return _t("Over by %s", money);
+}
+export function remindEvery(n) {
+    return n === 1 ? _t("Remind them every day") : _t("Remind them every %s days", n);
+}
+export function leadTold(name) {
+    return _t("Talent lead told: %s", name);
+}
+export function noLead(country) {
+    return country ? _t("No talent lead set for %s", country) : _t("No talent lead set yet");
+}
+export function isOpen(title) {
+    return _t("%s is open", title);
+}

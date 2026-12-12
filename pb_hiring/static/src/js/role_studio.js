@@ -1,0 +1,502 @@
+/** @odoo-module **/
+/**
+ * OPENROLE P1 — "Open a role", the guided screen (client action
+ * `pb_hiring_role_studio`, action `pb_hiring.action_pb_hiring_role_studio`).
+ *
+ * The root of the client action: it calls `useGuidedStudio` itself (G-1),
+ * keeps the role being set up in ONE reactive state, saves it when a step is
+ * left (Leave policies' save model: one save in flight, a revision counter,
+ * `studio.state.saved` on show, a refusal keeps the person on the step that
+ * caused it), and hands every step one `api` object.
+ *
+ * The draft is a real role in `state='setup'` (DR2), created by the server
+ * when step 1 is first left. Until then the step-1 answers are mirrored to
+ * sessionStorage (`pb_or_new:<company>:<user>`), so a reload loses nothing.
+ */
+import { Component, onMounted, useState } from "@odoo/owl";
+import { registry } from "@web/core/registry";
+import { router } from "@web/core/browser/router";
+import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
+import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
+import { GsDone } from "@pb_guided_studio/js/parts";
+import { gsIcon } from "@pb_guided_studio/js/icons";
+import { StepRole, StepSignoff, StepTeam, StepCheck, RoleSoFar, RoleExample, fieldId } from "./role_studio_steps";
+import { roleSteps, railGroups, words, labels, issuesWord, isOpen } from "./role_studio_words";
+
+const MODEL = "pb.hiring.role.studio";
+const HUB = "pb_hiring.action_pb_hiring_hub";
+const KEYS = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
+    "is_confidential", "pb_role_level", "pb_staff_posting", "budget_cost", "currency_id", "pb_target_close_date",
+    "requirements", "requested_by_id", "recruiter_id", "reporting_manager_id", "ask_message", "remind_every_days",
+    "pb_signoff_path", "pb_outside_agreed_by_id", "pb_outside_agreed_on"];
+const KEPT_NEW = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
+    "is_confidential"];
+const REPLACEMENTS = ["replacement", "sensitive_replacement"];
+
+function isAccess(error) {
+    return Boolean(error?.data?.name?.endsWith("AccessError"));
+}
+
+export class PbRoleStudio extends Component {
+    static template = "pb_hiring.RoleStudio";
+    static props = {"*": true};
+    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepCheck, RoleSoFar, RoleExample};
+
+    setup() {
+        this.orm = useService("orm");
+        this.action = useService("action");
+        this.words = words();
+        this.steps = roleSteps();
+        this.groups = railGroups();
+        this.state = useState({id: false, data: null, r: {}, people: {}, team: null, touched: {}, loading: true,
+            failed: false, denied: false, reopened: false, err: null, band: "", dirty: false, busy: false, done: null,
+            budget: null, budgetBusy: false, budgetFailed: false, tryCost: null});
+        this.pendingSave = {revision: 0, promise: null};
+        const ctx = this.props.action?.context || {};
+        this.state.id = Number(ctx.pb_role_id || this.props.state?.role || router.current.role) || false;
+        this.startStep = this.props.state?.step || ctx.pb_role_step || false;
+        this.studio = useGuidedStudio({
+            steps: this.steps, status: (key) => this.status(key), backXmlid: HUB,
+            locked: (key) => !this.id && key !== "role",
+            onLeaveStep: (from) => this.leaveStep(from),
+            onSelect: (key) => { if (key === "signoff") this.refreshBudget(); },
+            primary: () => this.primary(),
+            beforeLeave: () => this.beforeLeave(),
+            dirty: () => this.state.dirty,
+            inactive: () => !this.state.data || Boolean(this.state.done) || this.state.busy,
+        });
+        // the shell already honoured `?step=` for this action (D5): a reopened draft keeps it
+        const urlStep = router.current.step;
+        if (!this.startStep && urlStep && this.studio.state.step === urlStep) this.startStep = urlStep;
+        const self = this;
+        this.api = {
+            get state() { return self.state; },
+            steps: this.steps,
+            studio: this.studio,
+            labels: labels(),
+            change: (key, value) => this.change(key, value),
+            pickPerson: (key, row) => this.pickPerson(key, row),
+            find: (q) => this.orm.silent.call(MODEL, "find_people", [q || "", 8, this.state.r.department_id || false]),
+            jump: (key) => this.studio.go(key),
+            open: () => this.openRole(),
+            discard: () => this.discard(),
+            confirmAgreed: () => this.confirmAgreed(),
+            openCountries: () => this.action.doAction("pb_hiring.action_pb_hiring_countries"),
+            refreshBudget: (now) => this.refreshBudget(now),
+            tryCost: (value) => {
+                this.state.tryCost = value === "" ? null : Number(value);
+                this.refreshBudget();
+            },
+        };
+        onMounted(() => this.load());
+    }
+    icon = gsIcon;
+    get id() { return this.state.id; }
+    set id(value) { this.state.id = value; }
+
+    // ------------------------------------------------------------------ header
+    get crumbs() { return [this.words.crumbHiring, this.state.r.title || this.words.newRole]; }
+    get chip() { return this.id ? {tone: "primary", label: this.words.draftChip} : null; }
+
+    // ------------------------------------------------------------------ loading
+    async load() {
+        this.state.loading = true;
+        this.state.failed = false;
+        this.state.denied = false;
+        try {
+            const data = await this.orm.silent.call(MODEL, this.id ? "load" : "blank", this.id ? [this.id] : []);
+            if (data.ok === false && data.moved) {
+                this.state.loading = false;
+                return this.goRole(data.id, true);
+            }
+            this.accept(data);
+            if (!this.id) {
+                this.restoreNew();
+                this.studio.state.saved = "unsaved";       // G-3
+                this.studio.select("role");
+            } else {
+                // a saved draft keeps its choices: nothing is pre-filled over them
+                for (const key of ["requested_by_id", "reporting_manager_id", "recruiter_id", "scorecard_family"]) {
+                    this.state.touched[key] = true;
+                }
+                this.studio.state.saved = "saved";
+                this.state.reopened = true;
+                const rows = data.checks?.rows || [];
+                const first = this.steps.find(s => s.key !== "check" && rows.some(r => r.kind === "bad" && r.step === s.key));
+                const asked = this.steps.some(s => s.key === this.startStep) && this.startStep;
+                this.studio.select(asked || first?.key || "check");
+                this.props.updateActionState?.({role: this.id});
+            }
+        } catch (error) {
+            this.state.failed = true;
+            this.state.denied = isAccess(error);
+        } finally {
+            this.state.loading = false;
+        }
+    }
+    accept(data) {
+        this.state.data = data;
+        this.state.r = {...data.role};
+        this.state.people = {...(data.people || {})};
+        this.state.team = data.team || null;
+    }
+
+    // ------------------------------------------------------------- the draft
+    get storageKey() {
+        const me = this.state.data?.me;
+        return me ? `pb_or_new:${me.company_id}:${me.uid}` : "";
+    }
+    rememberNew() {
+        if (this.id || !this.storageKey) return;
+        try {
+            const kept = Object.fromEntries(KEPT_NEW.map(k => [k, this.state.r[k]]));
+            sessionStorage.setItem(this.storageKey, JSON.stringify(kept));
+        } catch { /* storage may be off */ }
+    }
+    forgetNew() {
+        try { if (this.storageKey) sessionStorage.removeItem(this.storageKey); } catch { /* storage may be off */ }
+    }
+    restoreNew() {
+        let kept = null;
+        try { kept = JSON.parse(sessionStorage.getItem(this.storageKey) || "null"); } catch { kept = null; }
+        if (!kept || typeof kept !== "object" || !String(kept.title || "").trim()) return;
+        for (const key of KEPT_NEW) {
+            if (Object.hasOwn(kept, key)) this.state.r[key] = kept[key];
+        }
+        this.state.dirty = true;
+        if (this.state.r.department_id) this.refreshTeam();
+        this.studio.toast(this.words.restored, {kind: "info", action: {label: this.words.startAgain, run: () => this.startAgain()}});
+    }
+    startAgain() {
+        this.forgetNew();
+        this.state.dirty = false;
+        this.state.touched = {};
+        this.state.err = null;
+        this.load();
+    }
+
+    // ------------------------------------------------------------- changing
+    markDirty() {
+        this.pendingSave.revision++;
+        this.state.dirty = true;
+        this.state.err = null;
+        const retry = this.studio.state.saved === "failed";
+        this.studio.state.saved = "unsaved";
+        this.rememberNew();
+        if (retry) this.studio.later("save", 250, () => this.save());
+    }
+    change(key, value) {
+        const r = this.state.r;
+        if (key === "headcount" && value !== "") value = Math.round(Number(value));
+        if (key === "budget_cost") value = Number(value) || 0;
+        if (["pb_target_close_date", "pb_outside_agreed_on"].includes(key)) value = value || false;
+        r[key] = value;
+        this.state.touched[key] = true;
+        this.state.band = "";
+        if (key === "role_type" && r.pb_signoff_path === "none" && !REPLACEMENTS.includes(value)) {
+            // OD1: "No sign-off needed" is for replacements only.
+            r.pb_signoff_path = false;
+            this.state.band = _t("No sign-off needed is only for replacements, so step 2 needs another choice.");
+        }
+        if (key === "department_id" || key === "country_id") this.refreshTeam();
+        if (key === "budget_cost") this.state.tryCost = null;
+        if (["budget_cost", "currency_id", "department_id"].includes(key)) this.refreshBudget();
+        this.markDirty();
+    }
+    pickPerson(key, row) {
+        const r = this.state.r;
+        r[key] = row ? row.id : false;
+        if (row) this.state.people[key] = {id: row.id, name: row.name, has_email: row.has_email};
+        else delete this.state.people[key];
+        this.state.touched[key] = true;
+        if (key === "requested_by_id" && !this.state.touched.reporting_manager_id) {
+            r.reporting_manager_id = r.requested_by_id;
+            if (row) this.state.people.reporting_manager_id = this.state.people[key];
+            else delete this.state.people.reporting_manager_id;
+        }
+        this.markDirty();
+    }
+    /** Department or country changed: the server's defaults fill ONLY what the
+     *  person has not touched (handover §3.4). */
+    refreshTeam() {
+        this.studio.later("team", 150, async () => {
+            const r = this.state.r;
+            try {
+                await this.studio.ask("team", (d, c) => this.orm.silent.call(MODEL, "team_defaults", [d, c]),
+                    [r.department_id || false, r.country_id || false], (team) => this.applyTeam(team));
+            } catch { /* the defaults are a convenience; the save says what is wrong */ }
+        });
+    }
+    applyTeam(team) {
+        const r = this.state.r, touched = this.state.touched, people = this.state.people;
+        this.state.team = team;
+        if (this.id) return;
+        if (!touched.requested_by_id) {
+            r.requested_by_id = team.manager ? team.manager.id : false;
+            if (team.manager) people.requested_by_id = team.manager; else delete people.requested_by_id;
+        }
+        if (!touched.reporting_manager_id) {
+            r.reporting_manager_id = r.requested_by_id;
+            if (people.requested_by_id) people.reporting_manager_id = people.requested_by_id;
+            else delete people.reporting_manager_id;
+        }
+        const recruiters = this.state.data?.options?.recruiters || [];
+        if (!touched.recruiter_id && team.recruiter && recruiters.some(u => u.id === team.recruiter.id)) {
+            r.recruiter_id = team.recruiter.id;
+        }
+        if (!touched.scorecard_family && team.kind) r.scorecard_family = team.kind;
+    }
+    refreshBudget(now = false) {
+        if (!this.state.data) return;
+        this.studio.later("budget", now ? 0 : 250, async () => {
+            const r = this.state.r;
+            const cost = this.state.tryCost ?? r.budget_cost;
+            const vals = {id: this.id || false, department_id: r.department_id || false, currency_id: r.currency_id || false,
+                budget_cost: Number(cost) || 0, country_id: r.country_id || false,
+                requested_by_id: r.requested_by_id || false, title: r.title || ""};
+            this.state.budgetBusy = true;
+            try {
+                await this.studio.ask("budget", (v) => this.orm.silent.call(MODEL, "budget_check", [v]), [vals], (answer) => {
+                    this.state.budget = answer;
+                    this.state.budgetFailed = false;
+                    this.state.budgetBusy = false;
+                });
+            } catch {
+                this.state.budgetFailed = true;
+                this.state.budgetBusy = false;
+            }
+        });
+    }
+
+    // --------------------------------------------------------------- saving
+    get ready() {
+        const r = this.state.r;
+        return Boolean(String(r.title || "").trim() && r.department_id);
+    }
+    validate() {
+        const r = this.state.r, w = this.words;
+        const fail = (step, field, message) => ({ok: false, step, field, message});
+        if (!String(r.title || "").trim()) return fail("role", "title", w.needName);
+        if (!r.department_id) return fail("role", "department_id", w.needDept);
+        const n = Number(r.headcount);
+        if (!Number.isInteger(n) || n < 1 || n > 500) return fail("role", "headcount", _t("Type how many people, from 1 to 500."));
+        if (!this.id && this.state.team?.paused) return fail("role", "department_id", this.state.team.paused);
+        if (r.pb_outside_agreed_on && r.pb_outside_agreed_on > this.state.data.today) {
+            return fail("signoff", "pb_outside_agreed_on", _t("The day it was agreed cannot be in the future."));
+        }
+        return null;
+    }
+    vals() {
+        const out = {};
+        for (const key of KEYS) {
+            if (key in this.state.r) out[key] = this.state.r[key];
+        }
+        return JSON.parse(JSON.stringify(out));
+    }
+    refuse(result) {
+        this.state.err = result;
+        this.studio.state.saved = "unsaved";
+        if (result.step && this.steps.some(s => s.key === result.step)) {
+            this.studio.select(result.step, {focus: fieldId(result.field)});
+        }
+    }
+    save() {
+        if (!this.pendingSave.promise) {
+            this.pendingSave.promise = this.saveEdits().finally(() => { this.pendingSave.promise = null; });
+        }
+        return this.pendingSave.promise;
+    }
+    async saveEdits() {
+        while (this.state.dirty) {
+            const revision = this.pendingSave.revision;
+            const local = this.validate();
+            if (local) {
+                this.refuse(local);
+                return false;
+            }
+            this.studio.state.saved = "saving";
+            let result;
+            try {
+                result = await this.orm.silent.call(MODEL, "save", [this.id || false, this.vals()]);
+            } catch (error) {
+                this.studio.state.saved = "failed";
+                this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+                return false;
+            }
+            if (result.ok === false) {
+                if (result.moved && result.id) {
+                    this.state.dirty = false;
+                    this.goRole(result.id, true);
+                    return false;
+                }
+                this.refuse(result);
+                return false;
+            }
+            const created = !this.id;
+            this.id = result.role.id;
+            if (created) {
+                this.forgetNew();
+                this.props.updateActionState?.({role: this.id});
+            }
+            if (revision === this.pendingSave.revision) {
+                this.accept(result);
+                this.state.dirty = false;
+            } else {
+                // newer edits are waiting: keep them, take the server's checks
+                this.state.data = result;
+                this.state.r.id = this.id;
+                this.state.r.name = result.role.name;
+            }
+        }
+        this.studio.state.saved = this.id ? "saved" : "unsaved";
+        return true;
+    }
+    async leaveStep() {
+        if (!this.id && !this.ready) {
+            this.refuse(this.validate() || {ok: false, step: "role", field: "title", message: this.words.needName});
+            return false;
+        }
+        if (!this.state.dirty) return true;
+        return this.save();
+    }
+    async primary() {
+        if (this.studio.state.moving || this.state.loading || this.state.busy || !this.state.data) return;
+        // A new role: the other steps are locked until step 1 is saved, and the shell
+        // refuses a move to a locked step before it asks this screen to save (LP precedent).
+        if (!this.id && (!await this.leaveStep() || !this.id)) return;
+        if (this.studio.index < this.steps.length - 1) return this.studio.next();
+        return this.openRole();
+    }
+    async beforeLeave() {
+        if (this.state.done || !this.state.dirty) return true;
+        if (await this.save()) return true;
+        if (!await this.studio.confirm(this.words.leaveTitle, this.words.leaveLine, this.words.leaveOk)) return false;
+        this.forgetNew();
+        this.state.dirty = false;
+        return true;
+    }
+
+    // ------------------------------------------------------------ the rail
+    get signoffLine() {
+        const r = this.state.r, people = this.state.people;
+        if (r.request_state && r.request_state !== "none") return this.state.data?.status?.request_label || "";
+        switch (r.pb_signoff_path) {
+            case "ask": return people.requested_by_id ? _t("Ask %s", people.requested_by_id.name) : _t("Ask the manager");
+            case "figures": return _t("You send it in");
+            case "agreed": return people.pb_outside_agreed_by_id ? _t("Agreed by %s", people.pb_outside_agreed_by_id.name) : _t("Already agreed");
+            case "none": return _t("No sign-off needed — replacement");
+            default: return _t("Choose who agrees");
+        }
+    }
+    status(key) {
+        const data = this.state.data, r = this.state.r;
+        if (!data) return {state: "todo", text: ""};
+        const rows = data.checks?.rows || [];
+        const bad = (k) => rows.some(x => x.kind === "bad" && x.step === k);
+        const name = (list, id) => (list || []).find(x => x.id === id)?.name || "";
+        let text = "", done = false;
+        if (key === "role") {
+            text = r.title ? [r.title, name(data.options.departments, r.department_id),
+                r.headcount > 1 ? _t("%s seats", r.headcount) : ""].filter(Boolean).join(" · ") : _t("Name the role");
+            done = Boolean(this.id && r.title && r.department_id) && !bad("role");
+        } else if (key === "signoff") {
+            text = this.signoffLine;
+            done = Boolean(this.id && (r.pb_signoff_path || (r.request_state && r.request_state !== "none"))) && !bad("signoff");
+        } else if (key === "team") {
+            const who = name(data.options.recruiters, r.recruiter_id);
+            text = who ? _t("%s recruits", who) : _t("Choose a recruiter");
+            // defaults fill this step: it is done once looked at (or reopened from a saved draft)
+            done = Boolean(this.id && r.recruiter_id && r.requested_by_id && (this.studio.state.seen.team || this.state.reopened)) && !bad("team");
+        } else {
+            const n = rows.filter(x => x.kind === "bad").length;
+            text = !this.id ? this.words.finishFirst : n ? issuesWord(n) : _t("Ready to open");
+        }
+        let state = done ? "done" : "todo";
+        if (!done && this.id && key !== "check" && this.studio.state.seen[key]) state = "warn";
+        if (this.state.err?.step === key) state = "warn";
+        return {state, text};
+    }
+
+    // ------------------------------------------------------- check and open
+    goRole(id, replace = false) {
+        const opts = {additionalContext: {pb_role_id: id}};
+        if (replace) opts.stackPosition = "replaceCurrentAction";
+        return this.action.doAction(HUB, opts);
+    }
+    async openRole() {
+        if (this.state.busy || !this.id) return;
+        this.state.busy = true;
+        try {
+            if (!await this.save()) return;
+            if (!this.state.data.checks?.can_open) return;
+            let result;
+            try {
+                result = await this.orm.silent.call(MODEL, "open", [this.id]);
+            } catch (error) {
+                this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+                return;
+            }
+            if (!result.ok) {
+                if (result.moved) return this.goRole(result.id, true);
+                if (result.checks) this.state.data.checks = result.checks;
+                if (result.message) this.state.err = {step: "check", field: "", message: result.message};
+                return;
+            }
+            this.forgetNew();
+            this.state.dirty = false;
+            this.state.done = result;
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    get doneProps() {
+        const d = this.state.done;
+        return {
+            title: isOpen(d.title || this.state.r.title || ""),
+            line: d.request_label ? _t("The request: %s", d.request_label) : "",
+            backLabel: this.words.backLabel, onBack: () => this.studio.exit(),
+            openLabel: this.words.goRole, onOpen: () => this.goRole(d.id),
+        };
+    }
+    async discard() {
+        if (!this.id || this.state.busy) return;
+        const ok = await this.studio.confirm({title: this.words.cancelTitle, line: this.words.cancelLine,
+            ok: this.words.cancelOk, cancel: this.words.keep, safe: "cancel", align: "end"});
+        if (!ok) return;
+        this.state.busy = true;
+        try {
+            const result = await this.orm.silent.call(MODEL, "discard", [this.id]);
+            if (result.ok) {
+                this.state.dirty = false;
+                this.forgetNew();
+                return this.studio.exit();
+            }
+            this.studio.toast(result.message, {kind: "error"});
+        } catch (error) {
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    async confirmAgreed() {
+        if (!this.id || this.state.busy) return;
+        if (this.state.dirty && !await this.save()) return;
+        this.state.busy = true;
+        try {
+            const result = await this.orm.silent.call(MODEL, "confirm_agreed", [this.id]);
+            if (result.ok === false) {
+                this.refuse(result);
+                return;
+            }
+            const data = await this.orm.silent.call(MODEL, "load", [this.id]);
+            if (data.ok !== false) this.accept(data);
+            this.studio.toast(this.words.confirmed, {kind: "ok"});
+        } catch (error) {
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            this.state.busy = false;
+        }
+    }
+}
+registry.category("actions").add("pb_hiring_role_studio", PbRoleStudio);

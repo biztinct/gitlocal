@@ -345,6 +345,13 @@ WHAT THIS MODULE IS
             'pb_hiring/static/src/xml/hiring_connections.xml',
             'pb_hiring/static/src/xml/linkedin_job_slots.xml',
             'pb_hiring/static/src/xml/job_boards.xml',
+            # OPENROLE P1: the guided "Open a role" screen. Its own component on
+            # the shared shell — after the board files, order-insensitive.
+            'pb_hiring/static/src/scss/role_studio.scss',
+            'pb_hiring/static/src/js/role_studio_words.js',
+            'pb_hiring/static/src/js/role_studio_steps.js',
+            'pb_hiring/static/src/js/role_studio.js',
+            'pb_hiring/static/src/xml/role_studio.xml',
         ],
         'web.assets_frontend': [
             'pb_hiring/static/src/js/interview_booking.js',

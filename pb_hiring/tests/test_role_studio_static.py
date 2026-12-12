@@ -1,0 +1,189 @@
+# -*- coding: utf-8 -*-
+"""OPENROLE P1 — the "Open a role" screen's files, read as text (S1–S8).
+
+Cloned from `pb_leave_setup/tests/test_policy_static.py`: what nothing at
+runtime would report — a vendor word on screen, an icon name that silently
+draws a tick, a string that never reaches the Vietnamese or Indonesian page,
+a restyled shell class, a lost pb_learn anchor.
+"""
+
+import ast
+import re
+from pathlib import Path
+
+from lxml import etree
+
+from odoo.modules.module import get_module_path
+from odoo.tests import TransactionCase, tagged
+
+ROOT = Path(get_module_path('pb_hiring'))
+JS = ('role_studio.js', 'role_studio_steps.js', 'role_studio_words.js')
+XML = 'role_studio.xml'
+SCSS = 'role_studio.scss'
+PY = 'models/role_studio.py'
+VENDOR = re.compile(r'(?i)\bodoo\b')
+EMOJI = re.compile('[\U0001F000-\U0001FAFF☀-➿]')
+#: Strings this phase added to files it edits (the board, the role page, the palette).
+EDITED_JS = ("Continue set-up", "Being set up. Finish it and open it",
+             "The sign-off is confirmed.",
+             "That could not be saved. Check your answers and try again.")
+EDITED_XML = ("Continue set-up", "Confirm the sign-off",
+              "Open a role in a few steps, then publish it and meet candidates. "
+              "The hiring request only has to be agreed before an offer is sent.")
+
+
+def _read(*parts):
+    return (ROOT.joinpath(*parts)).read_text(encoding='utf-8')
+
+
+def _xml_texts(source):
+    tree = etree.fromstring(source.encode('utf-8'))
+    out = set()
+    for node in tree.iter():
+        if not isinstance(node.tag, str):
+            continue
+        for text in (node.text, node.tail):
+            if text and re.search(r'[A-Za-z]', text):
+                out.add(text.strip())
+        if node.tag[:1].isupper():
+            continue                    # a component: its attributes are expressions
+        for attr in ('title', 'placeholder', 'aria-label', 'label', 'alt'):
+            if node.get(attr) and re.search(r'[A-Za-z]', node.get(attr)):
+                out.add(node.get(attr).strip())
+    return out
+
+
+def _js_strings(source):
+    return set(re.findall(r'\b_t\(\s*"((?:\\.|[^"\\])*)"', source))
+
+
+def _py_strings(source):
+    tree = ast.parse(source)
+    return {node.args[0].value for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            and node.func.id == '_' and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)}
+
+
+@tagged('post_install', '-at_install', 'openrole_p1')
+class TestRoleStudioStatic(TransactionCase):
+
+    def test_s1_no_vendor_word_and_no_emoji(self):
+        for name in JS:
+            src = _read('static', 'src', 'js', name)
+            self.assertNotRegex(src, EMOJI, name)
+            for msg in _js_strings(src):
+                self.assertNotRegex(msg, VENDOR, (name, msg))
+        xml = _read('static', 'src', 'xml', XML)
+        self.assertNotRegex(xml, EMOJI)
+        for msg in _xml_texts(xml):
+            self.assertNotRegex(msg, VENDOR, msg)
+        for msg in _py_strings(_read(PY)):
+            self.assertNotRegex(msg, VENDOR, msg)
+        self.assertNotRegex(_read(PY), EMOJI)
+        action = etree.fromstring(_read('views', 'role_studio_action.xml').encode('utf-8'))
+        for text in action.xpath('//field/text()'):
+            self.assertNotRegex(text, VENDOR)
+
+    def test_s2_every_icon_name_exists(self):
+        icons = (Path(get_module_path('pb_import_kit')) / 'static/src/js/import_icons.js').read_text()
+        known = set(re.findall(r'^    (\w+):', icons, re.M))
+        self.assertIn('userPlus', known, 'the icon registry did not parse')
+        used = set()
+        sources = [_read('static', 'src', 'xml', XML),
+                   _read('static', 'src', 'xml', 'hiring_board_p1.xml')]
+        sources += [_read('static', 'src', 'js', name) for name in JS]
+        for src in sources:
+            for call in re.findall(r'\b(?:icon|gsIcon|ic)\(([^)]*)\)', src):
+                used |= set(re.findall(r"""['"](\w+)['"]""", call))
+        used |= set(re.findall(r'icon:\s*"(\w+)"', _read('static', 'src', 'js', 'hiring_palette.js')))
+        self.assertTrue(used)
+        self.assertFalse(sorted(used - known), 'unknown icon names draw a tick')
+
+    def test_s3_exact_translation_import_and_literal_first_argument(self):
+        for name in JS:
+            src = _read('static', 'src', 'js', name)
+            if '_t(' not in src:
+                continue
+            self.assertIn('import { _t } from "@web/core/l10n/translation";', src, name)
+            for match in re.finditer(r'\b_t\(\s*(.)', src):
+                self.assertEqual(match.group(1), '"', (name, src[match.start():match.start() + 40]))
+
+    def test_s4_every_new_string_reaches_vietnamese_and_indonesian(self):
+        import polib
+        wanted = {}
+        for name in JS:
+            for msg in _js_strings(_read('static', 'src', 'js', name)):
+                wanted.setdefault(msg.replace('\\"', '"'), set()).add('odoo-javascript')
+        for msg in _xml_texts(_read('static', 'src', 'xml', XML)):
+            wanted.setdefault(msg, set()).add('odoo-javascript')
+        for msg in EDITED_JS + EDITED_XML:
+            wanted.setdefault(msg, set()).add('odoo-javascript')
+        for msg in _py_strings(_read(PY)):
+            wanted.setdefault(msg, set()).add('odoo-python')
+        self.assertGreater(len(wanted), 100)
+        for lang in ('vi_VN', 'id_ID'):
+            catalog = polib.pofile(str(ROOT / 'i18n' / ('%s.po' % lang)))
+            entries = {}
+            for entry in catalog:
+                entries.setdefault(entry.msgid, []).append(entry)
+            for msg, flags in wanted.items():
+                with self.subTest(lang=lang, msg=msg):
+                    found = entries.get(msg)
+                    self.assertTrue(found, 'no %s entry' % lang)
+                    self.assertTrue(any(e.msgstr for e in found), 'empty msgstr')
+                    self.assertFalse(any(VENDOR.search(e.msgstr) for e in found))
+                    comments = '\n'.join(e.comment or '' for e in found)
+                    self.assertIn('module: pb_hiring', comments)
+                    for flag in flags:
+                        self.assertIn(flag, comments)
+                    self.assertTrue(any(path.startswith('code:addons/pb_hiring/')
+                                        for e in found for path, _line in e.occurrences))
+        # the three new fields and the four choices, as the model shows them
+        vi = self.env['pb.hiring.requisition'].with_context(lang='vi_VN')
+        if self.env['res.lang']._lang_get('vi_VN'):
+            labels = dict(vi._fields['pb_signoff_path']._description_selection(vi.env))
+            self.assertNotEqual(labels['ask'], 'Ask the manager')
+
+    def test_s5_the_action_tag_is_registered_in_js_and_xml(self):
+        self.assertIn('registry.category("actions").add("pb_hiring_role_studio"',
+                      _read('static', 'src', 'js', 'role_studio.js'))
+        self.assertIn('<field name="tag">pb_hiring_role_studio</field>',
+                      _read('views', 'role_studio_action.xml'))
+        act = self.env.ref('pb_hiring.action_pb_hiring_role_studio')
+        self.assertEqual((act.tag, act.path, act.name),
+                         ('pb_hiring_role_studio', 'open-a-role', 'Open a role'))
+
+    def test_s6_the_shell_is_used_not_restyled(self):
+        src = re.sub(r'/\*.*?\*/', '', _read('static', 'src', 'scss', SCSS), flags=re.S)
+        src = re.sub(r'//[^\n]*', '', src)
+        selectors = re.findall(r'([^{};]+)\{', src)
+        self.assertTrue(selectors)
+        for sel in selectors:
+            self.assertNotIn('.pbgs-', sel, 'a pbgs- class is restyled: %s' % sel.strip())
+        self.assertFalse(re.search(r'(?<![\w-])(min|max)\(', src.replace('unquote(', '')),
+                         'bare Sass min()/max() breaks the whole bundle')
+        self.assertIn('.pbor', src)
+
+    def test_s7_the_learning_anchors_stay(self):
+        board = _read('static', 'src', 'xml', 'hiring_board.xml')
+        self.assertIn('data-coach="hi-raise"', board)
+        self.assertIn('data-coach="hi-wizard"', board)
+        self.assertIn('data-coach="hi-askform"', _read('static', 'src', 'xml', 'hiring_requests_p3.xml'))
+        self.assertNotIn('startOpenRole', board, 'the quick dialog is retired')
+        self.assertNotIn('state.openingRole', _read('static', 'src', 'xml', 'hiring_requests_p3.xml'))
+
+    def test_s8_the_new_files_are_in_the_manifest_and_the_gates(self):
+        manifest = ast.literal_eval(_read('__manifest__.py'))
+        assets = manifest['assets']['web.assets_backend']
+        for path in ('static/src/scss/role_studio.scss', 'static/src/js/role_studio_words.js',
+                     'static/src/js/role_studio_steps.js', 'static/src/js/role_studio.js',
+                     'static/src/xml/role_studio.xml'):
+            self.assertIn('pb_hiring/' + path, assets)
+        self.assertIn('views/role_studio_action.xml', manifest['data'])
+        self.assertEqual(manifest['version'], '19.0.2.32.0')
+        gates = _read('tests', 'test_hiring.py')
+        for name in ("'role_studio.js'", "'role_studio_steps.js'", "'role_studio_words.js'",
+                     "'role_studio.xml'", "'role_studio.py'", "'role_studio_action.xml'"):
+            self.assertIn(name, gates)

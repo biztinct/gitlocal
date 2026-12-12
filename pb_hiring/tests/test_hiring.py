@@ -540,7 +540,9 @@ class TestSourceGates(TransactionCase):
         """A Python habit here is a JS SyntaxError, and the asset pipeline
         concatenates without ever parsing — so one of these blanks
         `web.assets_backend` for every user with a clean server log (R2)."""
-        for fname in ('hiring_board.js', 'hiring_palette.js'):
+        # OPENROLE P1 (R16): the "Open a role" screen's files join the gate.
+        for fname in ('hiring_board.js', 'hiring_palette.js', 'role_studio.js',
+                      'role_studio_steps.js', 'role_studio_words.js'):
             src = _src('static', 'src', 'js', fname)
             self.assertFalse(
                 _RE_ADJACENT_STRINGS.search(src),
@@ -557,7 +559,9 @@ class TestSourceGates(TransactionCase):
         # to SAY `t-as="lt"`, and a gate that forbids it is a gate that
         # forbids its own explanation.
         src = re.sub(r'<!--.*?-->', '', _src('static', 'src', 'xml',
-                                             'hiring_board.xml'), flags=re.S)
+                                             'hiring_board.xml')
+                     + _src('static', 'src', 'xml', 'role_studio.xml'),
+                     flags=re.S)
         for name in re.findall(r't-as="(\w+)"', src):
             self.assertNotIn(name, reserved,
                              'hiring_board.xml uses the reserved name %s'
@@ -575,6 +579,9 @@ class TestSourceGates(TransactionCase):
         used = set(re.findall(r"ic\('([A-Za-z0-9_]+)'",
                               _src('static', 'src', 'xml',
                                    'hiring_board.xml')))
+        # OPENROLE P1 (R16): the "Open a role" screen draws `icon('name')`.
+        used |= set(re.findall(r"\bicon\('([A-Za-z0-9_]+)'",
+                               _src('static', 'src', 'xml', 'role_studio.xml')))
         for fname in ('hiring_board.js', 'hiring_palette.js'):
             src = _src('static', 'src', 'js', fname)
             used |= set(re.findall(r'icon:\s*"([A-Za-z0-9_]+)"', src))
@@ -594,6 +601,8 @@ class TestSourceGates(TransactionCase):
         checked, which is the half a person can read.
         """
         for parts in (('static', 'src', 'xml', 'hiring_board.xml'),
+                      ('static', 'src', 'xml', 'role_studio.xml'),
+                      ('views', 'role_studio_action.xml'),
                       ('views', 'hiring_views.xml'),
                       ('views', 'portal_templates.xml'),
                       ('data', 'mail_template_data.xml'),
@@ -611,6 +620,9 @@ class TestSourceGates(TransactionCase):
         for parts in (('models', 'hiring_automation.py'),
                       ('models', 'pb_hiring.py'),
                       ('models', 'posting.py'),
+                      ('models', 'role_studio.py'),
+                      ('static', 'src', 'js', 'role_studio_words.js'),
+                      ('static', 'src', 'xml', 'role_studio.xml'),
                       ('static', 'src', 'xml', 'hiring_board.xml'),
                       ('views', 'portal_templates.xml')):
             src = _src(*parts)

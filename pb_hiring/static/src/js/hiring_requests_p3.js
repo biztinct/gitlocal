@@ -22,35 +22,26 @@ const ASK_DEBOUNCE = 250;
 
 patch(PbHiringBoard.prototype, {
     // ------------------------------------------------------- open a role
-    startOpenRole() {
-        const j = this.state.journey || {};
-        this.state.openingRole = {
-            title: "", department_id: "", country_id: "", headcount: 1,
-            recruiter_id: j.me && (j.recruiters || []).some((u) => u.id === j.me) ? j.me : "",
-            busy: false,
-        };
+    // OPENROLE P1: the quick five-field dialog is retired. "Open a role"
+    // opens the guided screen; a role still being set up is continued there.
+    openRoleStudio(roleId = false) {
+        const ctx = roleId ? { pb_role_id: roleId } : {};
+        return this.action.doAction("pb_hiring.action_pb_hiring_role_studio", { additionalContext: ctx });
     },
 
-    async saveOpenRole() {
-        const f = this.state.openingRole;
-        if (!f || f.busy) { return; }
-        if (!f.title.trim() || !f.department_id) {
-            this.notif.add(_t("A role needs a name and a department."), { type: "warning" });
-            return;
+    // A talent lead confirms a sign-off a recruiter recorded as "Already
+    // agreed" (the guided screen only opens roles being set up).
+    async confirmSignoff(row) {
+        const d = row || this.state.drawer;
+        if (!d) { return; }
+        try {
+            await this.orm.call("pb.hiring.role.studio", "confirm_agreed", [d.id]);
+            this.notif.add(_t("The sign-off is confirmed."), { type: "success" });
+        } catch (e) {
+            this.notif.add(_t("That could not be saved. Check your answers and try again."), { type: "danger" });
         }
-        f.busy = true;
-        const res = await this.act("new_role", {
-            title: f.title, department_id: Number(f.department_id),
-            country_id: Number(f.country_id) || false,
-            headcount: Number(f.headcount) || 1,
-            recruiter_id: Number(f.recruiter_id) || false,
-        }, { reload: false });
-        f.busy = false;
-        if (res && res.id) {
-            this.state.openingRole = null;
-            await this.load();
-            await this.openRole(res.id, { tab: "board" });
-        }
+        await this.refresh();
+        await this.openRole(d.id, { tab: this.state.roleTab || "board" });
     },
 
     // ---------------------------------------------------- ask a manager
@@ -197,16 +188,18 @@ patch(PbHiringBoard.prototype, {
         const d = this.state.drawer;
         if (!d || !this.state.canRecruit) { return null; }
         const r = this.req;
+        // OPENROLE P1: a role being set up has ONE primary, Continue set-up (`cont`);
+        // the other presses stay where they were, quieter (P6 tidies them).
         if (d.state === "setup" && r.state === "none") {
-            return { text: _t("Publish it, add candidates, or ask a manager for the hiring request. The request only matters when you send an offer."),
-                     ask: true, publish: !d.is_confidential };
+            return { text: _t("Being set up. Finish it and open it"),
+                     ask: true, publish: !d.is_confidential, cont: true };
         }
         if (d.state === "setup" && ["asked", "writing"].includes(r.state) && r.asked) {
             return { text: _t("%(who)s has the request · %(when)s. Meanwhile, publish it or add candidates.", { who: r.asked.name, when: r.reminded_ago || "" }),
-                     remind: true, publish: !d.is_confidential };
+                     remind: true, publish: !d.is_confidential, cont: true };
         }
         if (d.state === "setup") {
-            return { text: _t("Open it for candidates whenever you are ready."), publish: !d.is_confidential, open: !!d.is_confidential };
+            return { text: _t("Open it for candidates whenever you are ready."), publish: !d.is_confidential, open: !!d.is_confidential, cont: true };
         }
         return null;
     },

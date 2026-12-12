@@ -700,10 +700,13 @@ export class PbHiringBoard extends Component {
                      run: () => this.openRole(r.id, { tab: "details", section: "request" }) };
         }
         if (r.state === "setup") {
-            if (["none", "not_approved"].includes(r.request_state) && s.canRecruit) {
-                return { text: r.request_state === "none"
-                    ? _t("Publish it, add candidates, or ask a manager for the request")
-                    : _t("The request was not approved. Talk to the manager, then ask again"),
+            // OPENROLE P1: a role being set up is finished in the guided screen.
+            if (r.request_state === "none" && s.canRecruit) {
+                return { text: _t("Being set up. Finish it and open it"), label: _t("Continue set-up"), tone: "ghost",
+                         run: () => this.openRoleStudio(r.id) };
+            }
+            if (r.request_state === "not_approved" && s.canRecruit) {
+                return { text: _t("The request was not approved. Talk to the manager, then ask again"),
                          label: _t("Ask a manager"), tone: "ghost", run: () => this.startAsk(r) };
             }
             if (["asked", "writing"].includes(r.request_state) && r.asked_name) {
@@ -712,8 +715,8 @@ export class PbHiringBoard extends Component {
                          run: s.canRecruit ? () => this.remindNow(r) : null };
             }
             return s.canRecruit
-                ? { text: _t("Open it for candidates whenever you are ready"), label: _t("Publish"), tone: "ghost",
-                    run: () => this.act("publish", { requisition_id: r.id }) }
+                ? { text: _t("Open it for candidates whenever you are ready"), label: _t("Continue set-up"), tone: "ghost",
+                    run: () => this.openRoleStudio(r.id) }
                 : { text: _t("Being set up") };
         }
         if (r.state === "open") {

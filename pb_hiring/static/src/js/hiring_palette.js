@@ -411,3 +411,15 @@ palette.add("hiring_bank", {
     action: { xmlid: HUB_XMLID, lens: "bank" },
     keywords: ["talent pool"],
 }, { sequence: 4020 });
+
+// OPENROLE P1: the guided "Open a role" screen — the hiring team's own door.
+palette.add("hiring_open_role", {
+    id: "hiring_open_role",
+    label: _t("Open a role"),
+    sublabel: _t("Hiring"),
+    icon: "userPlus",
+    groups: HIRING_BOARD_GATE,
+    requires: "pb_hiring_role_studio",
+    action: { xmlid: "pb_hiring.action_pb_hiring_role_studio" },
+    keywords: ["new role", "vacancy", "hire"],
+}, { sequence: 4030 });
