@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Leave set-up part 1 (Opus LEAVESETUP P1): the groundwork for leave approval paths, switched off for every company (no screen changes). Felt at release: the last approver on a route can record the leave without the Time off role; a stuck request can only be approved around its route by a Time off administrator; unpaid is read from the kind's pay answer; the pay-month check looks at the person's own company | Ready. 34 numbered tests pass, no new failing test by name; upgrade-only run on a server clone of p0clone with 0 errors, 0 managed routes, no company adopted. Report `docs/handovers/leavesetup/LEAVESETUP_P1_REPORT.md` | branch tip on 19.1 (LEAVESETUP P1 commits `9f91cefa2`..) | biz_approval_workflow 19.0.1.12.0, pb_approval_config 19.0.1.15.0, pb_timeoff 19.0.1.24.0, pb_leave_setup 19.0.1.4.0 on all five databases | 12 December 2026, 6:30 pm Sydney. Owner asked for the phased build in conversation; weekend release window |
 
 ## Released
 

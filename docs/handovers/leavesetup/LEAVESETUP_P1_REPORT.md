@@ -230,9 +230,9 @@ Default-equivalent = what `_lp_legacy_is_default()` answers (bound published unm
 | payobook | 7 SG Company | **none** (leave not on the engine) | — | no — no route (adoption would seed one first) | 55/2/4/16 | none | none |
 | payobook_template | 1 My Company | `''`/any → wf 2 | rev 2: seeded two steps | **yes** | 53/2/2/16 | uid 300 | uid 300 |
 | p0clone | 1 My Company | `''`/any → wf 2 | rev 2: seeded two steps | **yes** | 53/2/2/16 | uid 300 | uid 300 |
-| rize | 1 Rize Farms | `''`/any → wf 2 | **rev 4 (published 11 Dec)**: ONE step "manager if validation_type **eq ''**" | no — customised (and broken, see below) | 47/2/44/15 | uid 653 (pool of 3) | **none** |
-| rize | 377 Rize — Employee preview | `''`/any → wf 17523 | rev 1: seeded two steps | **yes** | 47/2/9/15 | uid 2 | uid 2 |
-| sudima | 1 Sudima Panels Vietnam | `''`/any → wf 2 | rev 3: review by manager (skip if none) ; any-of team "HR final approval" [uid 2] | no — customised | 53/2/2/16 | uid 300 | uid 300 |
+| rize | 1 (main company) | `''`/any → wf 2 | **rev 4 (published 11 Dec)**: ONE step "manager if validation_type **eq ''**" | no — customised (and broken, see below) | 47/2/44/15 | uid 653 (pool of 3) | **none** |
+| rize | 377 (employee preview) | `''`/any → wf 17523 | rev 1: seeded two steps | **yes** | 47/2/9/15 | uid 2 | uid 2 |
+| sudima | 1 | `''`/any → wf 2 | rev 3: review by manager (skip if none) ; any-of team "HR final approval" [uid 2] | no — customised | 53/2/2/16 | uid 300 | uid 300 |
 
 No database has `pb_leave_path` yet (as expected before P1).
 
