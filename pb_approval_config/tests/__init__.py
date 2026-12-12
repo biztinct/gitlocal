@@ -27,3 +27,5 @@ from . import test_p8_hr_lead
 from . import test_groupings_people
 # GROUPINGS P3 — a route step looks at one grouping.
 from . import test_groupings_route
+# LEAVESETUP P1 — routes another screen owns stay off the Matrix.
+from . import test_leavesetup_managed

@@ -40,7 +40,10 @@ WHAT IT NEVER DOES
 """,
     # 19.0.1.12.0 — GROUPINGS P2: People & backups split by a grouping
     # (behind the `pb_group.groupings` flag, off by default).
-    'version': '19.0.1.14.1',
+    # 19.0.1.15.0 — LEAVESETUP P1: the Matrix hides and refuses to edit a
+    # route another screen owns (`managed_by`); the builder draws an
+    # `adapter` step as a read-only chip.
+    'version': '19.0.1.15.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

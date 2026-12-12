@@ -110,6 +110,8 @@ export function whoLabel(who, roles, people, groupings) {
         return _t("Any one of %s", w.label || _t("the team"));
     }
     if (w.mode === "preparer") { return _t("Whoever sent it in"); }
+    // LEAVESETUP P1: the record names the person; the step carries the words
+    if (w.mode === "adapter") { return w.label || ""; }
     return "";
 }
 
@@ -139,6 +141,7 @@ function whoPhrase(who, roles, people, groupings) {
     if (w.mode === "team") {
         return _t("any member of %s", w.label || _t("the team"));
     }
+    if (w.mode === "adapter") { return w.label || ""; }
     return "";
 }
 

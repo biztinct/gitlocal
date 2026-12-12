@@ -831,7 +831,8 @@ export class ApprovalBuilder extends Component {
     // =========================================================== the picker
     openPicker(key) {
         const step = this.steps.find((one) => one.key === key);
-        if (!step) { return; }
+        // LEAVESETUP P1: a step whose person the record names has no picker
+        if (!step || (step.who || {}).mode === "adapter") { return; }
         this.state.picker = { key, title: step.title, who: copy(step.who) };
     }
 

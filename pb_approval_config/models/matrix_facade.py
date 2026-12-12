@@ -222,6 +222,18 @@ class PbApprovalMatrix(models.AbstractModel):
     def _engine(self):
         return self.env['biz.approval.engine']
 
+    # ------------------------------------- LEAVESETUP P1: managed routes
+    #: A binding of a route another screen owns (`managed_by`) is invisible
+    #: here: no row, list, picker or count of this screen is built from one.
+    UNMANAGED = [('workflow_id.managed_by', '=', False)]
+
+    @api.model
+    def _refuse_managed(self, workflow):
+        """A route another screen owns is changed there, never here."""
+        if workflow and workflow.sudo().managed_by:
+            raise UserError(_("This route is set from Leave set-up."))
+        return True
+
     # ============================================================= the grid
     @api.model
     def get_matrix(self, company_id=None):
@@ -232,7 +244,7 @@ class PbApprovalMatrix(models.AbstractModel):
         Binding = self.env['biz.approval.binding'].sudo()
         processes = Process.search([], limit=MAX_ROWS)
         bindings = Binding.search([('company_id', '=', company.id),
-                                   ('active', '=', True)])
+                                   ('active', '=', True)] + self.UNMANAGED)
         by_process = {}
         for binding in bindings:
             by_process.setdefault(binding.process_id.id, []).append(binding)
@@ -278,7 +290,8 @@ class PbApprovalMatrix(models.AbstractModel):
         workflow = binding.workflow_id if binding else \
             self.env['biz.approval.workflow'].sudo().search(
                 [('company_id', '=', company.id),
-                 ('process_id', '=', process.id)], limit=1)
+                 ('process_id', '=', process.id),
+                 ('managed_by', '=', False)], limit=1)
         published = workflow.published_version_id if workflow else None
         draft = workflow.draft_version_id if workflow else None
         version = published or draft
@@ -405,6 +418,9 @@ class PbApprovalMatrix(models.AbstractModel):
         if not workflow.exists():
             raise UserError(_("That workflow no longer exists."))
         R.check_process(self.env, workflow.sudo().process_id)
+        # opening a route here starts a draft of it: never one another
+        # screen owns (LEAVESETUP P1)
+        self._refuse_managed(workflow)
         draft = workflow.draft_version_id
         if not draft:
             draft = workflow.action_new_draft()
@@ -706,6 +722,7 @@ class PbApprovalMatrix(models.AbstractModel):
         if not version.exists():
             raise UserError(_("That draft no longer exists."))
         R.check_process(self.env, version.sudo().workflow_id.process_id)
+        self._refuse_managed(version.sudo().workflow_id)
         if version.status != 'draft':
             raise UserError(_(
                 "That version is in use and cannot be changed. Start a new "
@@ -1034,9 +1051,10 @@ class PbApprovalMatrix(models.AbstractModel):
                 effective_from=None, reason=None, confirmations=None):
         """Make this draft the one future requests follow."""
         self._require_config()
-        R.check_process(self.env, self.env['biz.approval.workflow.version']
-                        .sudo().browse(int(version_id)).exists()
-                        .workflow_id.process_id)
+        found = self.env['biz.approval.workflow.version'].sudo().browse(
+            int(version_id)).exists()
+        R.check_process(self.env, found.workflow_id.process_id)
+        self._refuse_managed(found.workflow_id)
         result = self._engine().publish(
             int(version_id), expected_draft_revision, effective_from,
             _clip(reason), confirmations or [])
@@ -1934,7 +1952,8 @@ class PbApprovalMatrix(models.AbstractModel):
                 ('company_id', '=', company.id),
                 ('process_id', '=', process.id),
                 ('scope_key', '!=', ''), ('active', '=', True),
-                ('workflow_id.name', '!=', NO_APPROVAL_NAME)])
+                ('workflow_id.name', '!=', NO_APPROVAL_NAME)]
+                + self.UNMANAGED)
             waiting = Request.search_count([
                 ('company_id', '=', company.id),
                 ('process_id', '=', process.id),
@@ -1984,9 +2003,20 @@ class PbApprovalMatrix(models.AbstractModel):
                 skipped.append({'process_key': process.key, 'name': process.name,
                                 'why': _('Not connected yet')})
                 continue
+            if Binding.search_count([('company_id', '=', company.id),
+                                     ('process_id', '=', process.id),
+                                     ('active', '=', True),
+                                     ('workflow_id.managed_by', '!=', False)],
+                                    limit=1):
+                # LEAVESETUP P1: this company's routes for it are set on
+                # another screen; switching only the Matrix's one off here
+                # would change nothing anybody meets.
+                skipped.append({'process_key': process.key, 'name': process.name,
+                                'why': _("This route is set from Leave set-up.")})
+                continue
             active = Binding.search([('company_id', '=', company.id),
                                      ('process_id', '=', process.id),
-                                     ('active', '=', True)])
+                                     ('active', '=', True)] + self.UNMANAGED)
             before_default = active.filtered(lambda b: not (b.scope_key or ''))
             narrower = active - before_default
             if len(before_default) == 1 \
@@ -2048,7 +2078,8 @@ class PbApprovalMatrix(models.AbstractModel):
         def mine(ids, process):
             rows = Binding.browse([int(i) for i in ids or []]).exists()
             return rows.filtered(lambda b: b.company_id == company
-                                 and b.process_id == process)
+                                 and b.process_id == process
+                                 and not b.workflow_id.managed_by)
 
         restored = []
         for note in (undo or [])[:MAX_ROWS]:
@@ -2069,7 +2100,8 @@ class PbApprovalMatrix(models.AbstractModel):
                 other = mine([pair[0]], process)
                 workflow = Workflow.browse(int(pair[1])).exists()
                 if other and workflow and workflow.company_id == company \
-                        and workflow.process_id == process:
+                        and workflow.process_id == process \
+                        and not workflow.managed_by:
                     other.write({'workflow_id': workflow.id})
             restored.append(process.name)
 
@@ -2101,7 +2133,7 @@ class PbApprovalMatrix(models.AbstractModel):
         Binding = self.env['biz.approval.binding'].sudo()
         rows = Binding.search([('company_id', '=', company.id),
                                ('process_id', '=', process.id),
-                               ('active', '=', True)])
+                               ('active', '=', True)] + self.UNMANAGED)
         here = rows.filtered(lambda b: (b.scope_key or '') == scope_key)[:1]
         default = rows.filtered(lambda b: not (b.scope_key or ''))[:1]
         exceptions = rows.filtered(
@@ -2167,8 +2199,8 @@ class PbApprovalMatrix(models.AbstractModel):
         rows = []
         for workflow in self.env['biz.approval.workflow'].sudo().search([
                 ('company_id', '=', company.id),
-                ('process_id', '=', process.id), ('active', '=', True)],
-                limit=MAX_ROWS):
+                ('process_id', '=', process.id), ('active', '=', True),
+                ('managed_by', '=', False)], limit=MAX_ROWS):
             version = workflow.published_version_id
             rows.append({
                 'workflow_id': workflow.id,
@@ -2199,7 +2231,8 @@ class PbApprovalMatrix(models.AbstractModel):
         existing = Binding.sudo().search([
             ('company_id', '=', company.id),
             ('process_id', '=', process.id),
-            ('scope_key', '=', scope_key), ('active', '=', True)], limit=1)
+            ('scope_key', '=', scope_key), ('active', '=', True)]
+            + self.UNMANAGED, limit=1)
         if existing and expected_revision is not None \
                 and int(expected_revision) != existing.revision:
             raise UserError(_(
@@ -2228,6 +2261,7 @@ class PbApprovalMatrix(models.AbstractModel):
         if not workflow or workflow.company_id != company \
                 or workflow.process_id != process:
             raise UserError(_("Choose a route for this to follow."))
+        self._refuse_managed(workflow)
         label = self._scope_label(company, scope_key)
         if existing:
             existing.write({'workflow_id': workflow.id, 'scope_label': label})

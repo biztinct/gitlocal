@@ -6399,3 +6399,9 @@ msgstr ""
 #: code:addons/pb_approval_config/static/src/js/picker_drawer.js:0
 msgid "Nobody works here yet."
 msgstr ""
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "This route is set from Leave set-up."
+msgstr ""

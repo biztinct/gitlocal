@@ -221,8 +221,10 @@ def seed_company(env, company):
     Responsibility = env['biz.approval.responsibility'].sudo()
 
     # ------------------------------------------------------- the route
+    # LEAVESETUP P1 (LS-G3): never a route another screen owns
     workflow = Workflow.search([('company_id', '=', company.id),
-                                ('process_id', '=', process.id)], limit=1)
+                                ('process_id', '=', process.id),
+                                ('managed_by', '=', False)], limit=1)
     if not workflow:
         workflow = Workflow.create({
             'name': GENERIC_WORKFLOW_NAME,
@@ -275,6 +277,7 @@ def seed_company(env, company):
         ('process_id', '=', process.id),
         ('scope_key', '=', ''),
         ('active', '=', True),
+        ('workflow_id.managed_by', '=', False),
     ], limit=1)
     if not binding:
         Binding.create({

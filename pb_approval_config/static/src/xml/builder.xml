@@ -200,8 +200,8 @@
                         <t t-if="st.kind === 'notify'">Who is told</t>
                         <t t-else="">Who decides</t>
                       </span>
-                      <span t-if="st.kind === 'notify'" class="pbim-chip pbam-chip-plain"
-                            t-esc="whoOf(st)"/>
+                      <span t-if="st.kind === 'notify' or st.who.mode === 'adapter'"
+                            class="pbim-chip pbam-chip-plain" t-esc="whoOf(st)"/>
                       <button t-else="" class="pbim-chip pbam-chip-act"
                               title="Change who decides this"
                               t-on-click="() => this.openPicker(st.key)">
