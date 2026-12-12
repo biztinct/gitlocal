@@ -16,3 +16,4 @@ from . import test_context_scrub
 from . import test_wf2p2b_single_notice
 # APPROVALS P8 — groups ("any one of") and stuck requests that re-try.
 from . import test_p8_groups_and_retry
+from . import test_leavesetup_adapter

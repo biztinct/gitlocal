@@ -200,3 +200,21 @@ msgstr "unit mereka"
 #: code:addons/biz_approval_workflow/models/engine.py:0
 msgid "Nobody works here yet."
 msgstr "Belum ada yang bekerja di sini."
+
+#. module: biz_approval_workflow
+#: model:ir.model.fields,field_description:biz_approval_workflow.field_biz_approval_workflow__managed_by
+msgid "Set on another screen"
+msgstr "Diatur di layar lain"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Named for this request"
+msgstr "Ditunjuk untuk permintaan ini"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/adapter.py:0
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Nobody can be found to decide this step yet."
+msgstr "Belum ada orang yang bisa memutuskan langkah ini."

@@ -33,6 +33,13 @@ class BizApprovalWorkflow(models.Model):
     parent_workflow_id = fields.Many2one(
         'biz.approval.workflow', string='Started from',
         help='Set when this route began as a copy of another one.')
+    #: LEAVESETUP P1 — set when another screen owns this route (for example
+    #: `leave_path`: one route per leave approval path, written by Leave
+    #: set-up). Empty for every route a person builds on the Matrix, which
+    #: hides and refuses to edit a managed one. The engine itself treats a
+    #: managed route like any other.
+    managed_by = fields.Char(string='Set on another screen', index=True,
+                             copy=False, readonly=True)
     version_ids = fields.One2many('biz.approval.workflow.version',
                                   'workflow_id')
     published_version_id = fields.Many2one(

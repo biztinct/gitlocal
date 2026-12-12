@@ -38,7 +38,10 @@ Nothing here ever approves on its own: escalation reminds, escalates and — onl
 when configured — reassigns to a named backup. A route with no steps is a
 published choice ("no approval needed"), never an escalation outcome.
 """,
-    'version': '19.0.1.11.0',
+    # 19.0.1.12.0 — LEAVESETUP P1: who mode `adapter` (the record names the
+    # person, `_approval_slot_uids`) and `biz.approval.workflow.managed_by`
+    # (a NEW COLUMN — upgrade this module first, AM137).
+    'version': '19.0.1.12.0',
     'category': 'Extra Tools',
     'license': 'LGPL-3',
     'author': 'Payobook',

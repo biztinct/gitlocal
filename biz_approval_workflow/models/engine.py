@@ -521,9 +521,45 @@ class BizApprovalEngine(models.AbstractModel):
             uid = ctx.get('submitter_uid')
             return self._people_payload([uid] if uid else [],
                                         _('Sent this in')), None
+        if mode == 'adapter':
+            return self._resolve_adapter_step(who, ctx, company, record)
         return [], {'level': 'block', 'code': 'bad_who',
                     'msg': _("This step does not say who decides it."),
                     'fixes': []}
+
+    # ------------------------------------------ LEAVESETUP P1: adapter mode
+    def _resolve_adapter_step(self, who, ctx, company, record=None):
+        """A step whose people the RECORD names (`who.mode == 'adapter'`).
+
+        The record answers `_approval_slot_uids(slot)`; this keeps the people
+        who are active and may hold a seat in the company. Nobody left stops
+        the step with `slot_missing` and the record's own sentence, so the
+        hourly re-try (`_cron_retry_stuck`) asks again like for any other
+        stuck step. Several people are treated like a `people` step with
+        `all = False`: any one of them decides (the step is never joint), and
+        a single person has no backup.
+
+        Without a record (a preview or the coverage scan) the example may
+        carry `slot_uids = {slot: [uid, ...]}`; otherwise nobody is found.
+        """
+        slot = who.get('slot') or ''
+        reason = ''
+        if record is not None:
+            uids = record._approval_slot_uids(slot) or []
+        else:
+            uids = (ctx.get('slot_uids') or {}).get(slot) or []
+        users = self.env['res.users'].sudo().browse(
+            [u for u in uids if u]).exists().filtered(
+            lambda u: u.active and u._can_hold_approval_seat(company))
+        if not users:
+            if record is not None:
+                reason = record._approval_slot_missing_reason(slot)
+            return [], {'level': 'block', 'code': 'slot_missing',
+                        'msg': reason or _(
+                            "Nobody can be found to decide this step yet."),
+                        'fixes': []}
+        via = who.get('label') or _('Named for this request')
+        return self._people_payload(users.ids, via), None
 
     # ------------------------------------------- GROUPINGS P3: by grouping
     #
@@ -1043,6 +1079,11 @@ class BizApprovalEngine(models.AbstractModel):
                     continue
                 if step_grouping_ref(step['who']):
                     grouping_steps.setdefault(step['key'], step)
+                    continue
+                if step['who'].get('mode') == 'adapter':
+                    # LEAVESETUP P1: like a manager step, the person depends
+                    # on the record, not on the place — a real request
+                    # resolves (or stops on) its own.
                     continue
                 people, issue = self._resolve_step_people(
                     step, ctx, workflow.company_id, on_date)

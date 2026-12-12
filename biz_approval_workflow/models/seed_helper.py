@@ -194,8 +194,11 @@ class BizApprovalSeed(models.AbstractModel):
         Version = self.env['biz.approval.workflow.version'].sudo()
         Binding = self.env['biz.approval.binding'].sudo()
 
+        # LEAVESETUP P1 (LS-G3): a route another screen owns (`managed_by`)
+        # is never "the" default route of a process, nor is its binding.
         workflow = Workflow.search([('company_id', '=', company.id),
-                                    ('process_id', '=', process.id)], limit=1)
+                                    ('process_id', '=', process.id),
+                                    ('managed_by', '=', False)], limit=1)
         #: What THIS call made, so a refusal can take it back with it.
         mine = self.env['biz.approval.workflow']
         if not workflow:
@@ -263,7 +266,8 @@ class BizApprovalSeed(models.AbstractModel):
         binding = Binding.search([
             ('company_id', '=', company.id),
             ('process_id', '=', process.id),
-            ('scope_key', '=', ''), ('active', '=', True)], limit=1)
+            ('scope_key', '=', ''), ('active', '=', True),
+            ('workflow_id.managed_by', '=', False)], limit=1)
         if not binding:
             Binding.create({
                 'company_id': company.id,
@@ -289,7 +293,8 @@ class BizApprovalSeed(models.AbstractModel):
         Version = self.env['biz.approval.workflow.version'].sudo()
         workflow = Workflow.search([
             ('company_id', '=', company.id), ('process_id', '=', process.id),
-            ('name', '=', NO_APPROVAL_NAME)], limit=1)
+            ('name', '=', NO_APPROVAL_NAME), ('managed_by', '=', False)],
+            limit=1)
         if not workflow:
             workflow = Workflow.create({
                 'name': NO_APPROVAL_NAME,
@@ -335,11 +340,13 @@ class BizApprovalSeed(models.AbstractModel):
         workflow = self.ensure_no_approval_workflow(
             company, process_key, reason=reason)
 
+        # a route another screen owns keeps its binding (LEAVESETUP P1)
         Binding.search([
             ('company_id', '=', company.id),
             ('process_id', '=', process.id),
             ('scope_key', '=', ''), ('active', '=', True),
-            ('workflow_id', '!=', workflow.id)]).write({'active': False})
+            ('workflow_id', '!=', workflow.id),
+            ('workflow_id.managed_by', '=', False)]).write({'active': False})
         binding = Binding.search([
             ('company_id', '=', company.id),
             ('process_id', '=', process.id),

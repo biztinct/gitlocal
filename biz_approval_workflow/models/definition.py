@@ -28,7 +28,12 @@ STEP_KINDS = ('review', 'approve', 'joint', 'any', 'notify', 'fast')
 DECISION_KINDS = ('review', 'approve', 'joint', 'any', 'fast')
 
 # How a step finds its people.
-WHO_MODES = ('country', 'role', 'manager', 'skip', 'people', 'team', 'preparer')
+WHO_MODES = ('country', 'role', 'manager', 'skip', 'people', 'team', 'preparer',
+             'adapter')
+#: LEAVESETUP P1 — the step kinds an `adapter` step may be. The record's own
+#: model names the people (`_approval_slot_uids`), so "everyone must approve"
+#: and "any one of a pool" (joint / any) have nothing to count.
+ADAPTER_KINDS = ('review', 'approve', 'notify')
 
 # Typed condition operators. There is deliberately no expression language here:
 # a configuration screen must never be able to hand the server something to
@@ -164,6 +169,10 @@ def who_label(who, role_names=None, user_names=None, grouping_names=None):
         return 'Any one of %s' % (who.get('label') or 'the team')
     if mode == 'preparer':
         return 'The person who sent it in'
+    if mode == 'adapter':
+        # LEAVESETUP P1: the record's own model names the person; the step
+        # carries the words for it ("Department head", a named person)
+        return who.get('label') or ''
     return ''
 
 
@@ -400,6 +409,26 @@ def validate(definition, capabilities=None, env=None, role_info=None):
                      key)
             for uid in members:
                 deciders.add('user:%s' % uid)
+        elif mode == 'adapter':
+            # LEAVESETUP P1 — "the record's own model says who". The slot is
+            # `<name>` or `<name>:<detail>`; the name must be one the model
+            # declared in `capabilities['slots']`, exactly as a condition's
+            # fact must be one it declared in `capabilities['facts']`.
+            if kind not in ADAPTER_KINDS:
+                _err(errors, 'bad_who', 'Step "%s" does not say who decides '
+                                        'it.' % title, key)
+                continue
+            slot = who.get('slot')
+            if not slot or not isinstance(slot, str) or not slot.strip():
+                _err(errors, 'bad_slot', 'Step "%s" does not say who decides '
+                                         'it.' % title, key)
+            else:
+                slots = capabilities.get('slots') or {}
+                if slot.split(':', 1)[0] not in slots:
+                    _err(errors, 'unknown_slot',
+                         'Step "%s" asks for somebody this kind of request '
+                         'cannot name.' % title, key)
+                deciders.add('adapter:%s' % slot)
         elif mode in ('manager', 'skip'):
             if not capabilities.get('manager_mode', True):
                 _err(errors, 'no_manager_mode',

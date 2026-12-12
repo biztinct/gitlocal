@@ -202,6 +202,23 @@ class BizApprovalAdapterMixin(models.AbstractModel):
             ('user_id', 'in', uids)])
         return employees.mapped('parent_id.parent_id.user_id').ids
 
+    # ------------------------------------------- LEAVESETUP P1: named slots
+    def _approval_slot_uids(self, slot):
+        """Users behind a step whose who mode is ``adapter``.
+
+        ``slot`` is the step's own ``who['slot']`` (``<name>`` or
+        ``<name>:<detail>``), one of the names this model declared in
+        ``_approval_capabilities()['slots']``. The engine drops inactive users
+        and users who may not hold a seat; nobody left stops the step with
+        ``slot_missing`` and `_approval_slot_missing_reason`, and the hourly
+        re-try asks again. The default names nobody.
+        """
+        return []
+
+    def _approval_slot_missing_reason(self, slot):
+        """The sentence a stuck ``adapter`` step shows. Plain words, no keys."""
+        return _("Nobody can be found to decide this step yet.")
+
     # ------------------------------------------------------- conveniences
     def action_approval_submit(self):
         self.ensure_one()
