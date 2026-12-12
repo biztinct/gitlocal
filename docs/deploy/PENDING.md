@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › Open a role, steps 6 "Advert" and 7 "Application form" (Opus OPENROLE P4): advert from a template, read as a page, text edited in a dialog, sent to the hiring manager for comments; at Open a written advert becomes the advert in use; the role's own application form — pick a form, take a question out or put it back, required or not, see it as a candidate | Ready — tests 199 of 199 (studio + neighbours), whole hiring suite = old baseline (same 13), browser walk done; no stored field, normal tier | `0ad15caaa` on 19.1 | pb_hiring 19.0.2.35.0 · payobook, payobook_template, p0clone, rize, sudima | 12 December 2026, 10:25 pm Sydney, Claude OPENROLE |
 
 ## Released
 
