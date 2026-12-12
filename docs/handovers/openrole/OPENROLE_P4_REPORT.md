@@ -157,7 +157,44 @@ recruiters. No server clone (no stored field). Screenshots read, then deleted.
 
 ## 6. Release
 
-FILLED IN BELOW
+`WHO=ClaudeOPENROLE tools/release.sh normal pb_hiring pb_hiring` at `c1760d279`
+(code commits `94fb1ae83`, `dfab7d7f4` — the tested `d7029b83d` rebased twice
+over LEAVESETUP P3's commits, no change to `pb_hiring`, `pb_guided_studio` or
+`pb_import_kit`), Saturday 12 December 2026, 10:23 pm Sydney — weekend,
+inside the window. `/opt/deploy-notes.md`: LEAVESETUP P3 had released at 11:21
+UTC (DONE) and dropped its clone; no open START. `PENDING.md`: LEAVESETUP P3's
+row was already released (they recorded it in `18b2056e8`); no other ready row.
+No server clone was used (no stored field).
+
+Run `pbrel-20261212-112304-5441`, **RESULT: OK**. Timings: backup 0 s (nightly
+2026-12-11, 15 h old, all five), stop 5 s, upgrades payobook 32 s,
+payobook_template 24 s, p0clone 24 s, rize 24 s, sudima 25 s (all `errors=0`),
+crons 67/45/54/97/95 before = after, warm 21 s; about 2.5 minutes down.
+
+| Database | pb_hiring |
+|---|---|
+| payobook | 19.0.2.35.0 |
+| payobook_template | 19.0.2.35.0 |
+| p0clone | 19.0.2.35.0 |
+| rize | 19.0.2.35.0 |
+| sudima | 19.0.2.35.0 |
+
+Nothing created or changed by hand on rize or sudima.
+
+Live check (payobook.com, `demo.recruiter`, signed in through
+`/web/session/authenticate`): Hiring › Open a role → "DEMO Studio check P4",
+first department → draft 1029 → step 6 "What will candidates read?" with Field /
+Sales / Tech / Finance roles (Field = Usual choice) → picked Field roles: the
+page drawn, "Saved", side card "93 words · About 1 minute to read · Started from
+Field roles"; the share button read "Send it to DEMO Recruiter for comments" and
+was **not pressed** → step 7 "What do candidates fill in?": the demo company's five
+forms (incl. its own "Standard (my version)"), 12 questions, 6 locked; took one
+out → toast with Undo, "Put a question back" listed it; side card "11 questions ·
+8 required · Offered in English, Tiếng Việt, Bahasa Indonesia" → Check rows
+"Advert: Field roles · 93 words", "Application form: Standard · 11 questions",
+"When you open it" with the two advert lines → Cancel this set-up: back on Hiring
+after 3.3 s. Database: role 1029 `closed`, one draft advert, **0** advert-share
+emails queued. Console clean.
 
 ## 7. New gotchas
 
