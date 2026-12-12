@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › a team head's "Raise a hiring request" opens the guided screen in four steps (Opus OPENROLE P6b): The role · What it will cost · Interviews · Check and send; nothing exists until "Send the request", then the request is made by the old pop-up's own verb (same state, recruiter, notice); "Continue your request" on the board; the 4-step pop-up is gone; a team head's own request page no longer errors on its interview rounds | Ready — tests 18 of 18 (openrole_p6b), whole pb_hiring suite = old list; browser walk 81 lines clean. Normal tier. Live check: walk to Check and CANCEL only | `abe272be1` | pb_hiring 19.0.2.38.0, pb_learn 19.0.20.13.45 (anchor registry only) — payobook, payobook_template, p0clone, rize, sudima | 13 December 2026, Claude OPENROLE |
 
 ## Released
 
