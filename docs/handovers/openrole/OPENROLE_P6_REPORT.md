@@ -183,7 +183,37 @@ Four scripts, all lines PASS on the final code (46 + 20 + 11 + 19 = 96):
 
 ## 6. Release
 
-RELEASE_SECTION
+`WHO=ClaudeOPENROLE tools/release.sh normal pb_guided_studio,pb_hiring pb_guided_studio,pb_hiring`
+at `9908fe3ef` (code commits `90c05ea5b`, `d18a2840c` + the docs commit; nothing
+else had landed on `19.1`), Sunday 13 December 2026, 3:09 am Sydney — weekend,
+inside the window. `/opt/deploy-notes.md`: no open START. `PENDING.md`: no other
+row (the P6b handover in the worktree is a draft, not a release row).
+
+Run `pbrel-20261212-160858-59312`, **RESULT: OK**. Timings: backup 0 s (last
+night's nightly), stop 5 s, upgrades payobook 116 s, payobook_template 86 s,
+p0clone 86 s, rize 92 s, sudima 87 s (all `errors=0` — the shell's upgrade
+reloads every screen that uses it), crons 67/45/54/97/95 before = after, warm
+26 s; 484 s down, 501 s in all.
+
+| Database | pb_guided_studio | pb_hiring |
+|---|---|---|
+| payobook | 19.0.1.9.4 | 19.0.2.37.0 |
+| payobook_template | 19.0.1.9.4 | 19.0.2.37.0 |
+| p0clone | 19.0.1.9.4 | 19.0.2.37.0 |
+| rize | 19.0.1.9.4 | 19.0.2.37.0 |
+| sudima | 19.0.1.9.4 | 19.0.2.37.0 |
+
+Nothing created or changed by hand on rize or sudima.
+
+Live check (payobook.com, `demo.recruiter`, signed in through
+`/web/session/authenticate`): the existing open demo role "Demo Export Manager"
+(946) → role page tabs Board · Interviews · Offers · Details · Activity; Offers
+draws the offer part ("Nobody has been picked for this role yet…"); Details has
+Request / Advert and publishing and no "Open the record"; **Edit the set-up** →
+the studio, chip "Open", the band, all nine steps visited ("What is this role?" …
+"How does this role stand?", no Open button) → Back to Hiring → the role's page.
+**Nothing written**: no studio save / close / advert / file / form / places call
+was made (checked on the network); console clean.
 
 ## 7. Small faults — the mock-up's 24 findings
 
