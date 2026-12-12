@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › Open a role becomes a guided screen (Opus OPENROLE P1): name the role, choose who agrees the cost (ask the manager / I have the figures / already agreed / no sign-off for a replacement), name the hiring team, check and open; a role being set up gets Continue set-up; the quick five-field dialog is gone | **Ready**, tier risky (three new columns on the role, no data written). Local: openrole_p1 29/29, recruit_p3 35/35, recruit_p1 19/19, rfit_f1–f4 67/67, whole pb_hiring 11+4 of 637 = the same 15 as before the change; after rebase 64/64. Server clone (copy of p0clone): upgrade 0 errors, columns present, 64/64, studio walked; dropped. Browser walk: four sign-off paths, recruiter + talent lead, 1440/1180/820/390, dark, en/vi/id, keyboard, console clean. Report `docs/handovers/openrole/OPENROLE_P1_REPORT.md` | `f3ee9db55` | pb_hiring 19.0.2.32.0 · payobook, payobook_template, p0clone, rize, sudima | 12 December 2026 (Claude OPENROLE) |
 
 ## Released
 

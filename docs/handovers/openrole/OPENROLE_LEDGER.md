@@ -51,7 +51,14 @@ Most likely to bite in P1:
 
 | Id | Phase | Gotcha |
 |---|---|---|
-| — | — | (none yet) |
+| OR1 | P1 | **The shell has no dark palette.** `.pbgs-choice` is `background: white` by rule and `GsExample` paints `--pbgs-p-dark` (= `--pbim-primary-dark`), which the Hiring dark tokens (`pbhr-dark-tokens`) turn LIGHT — so putting the Hiring dark tokens on a shell screen gives white tiles with light text and a pale "Try it" card. The studio therefore stays on the light palette under an OS dark preference (like every other guided screen); the board and role page around it keep their dark theme. A dark studio needs a token-only change in `pb_guided_studio` (tiles on `--pbgs-card`, an explicit dark example colour), not screen CSS. |
+| OR2 | P1 | **A locked step is refused before `onLeaveStep`.** `studio.go()` returns early for a locked key, so on a brand-new record "Save and continue" / Ctrl+Enter / Alt+↓ do NOTHING unless the screen's `primary()` saves step 1 itself first (`if (!this.id && !await this.leaveStep()) return;`, Leave policies does the same). |
+| OR3 | P1 | **Local asset bundle is stale after a JS/XML edit** on a running local server: delete `/web/assets/%` attachments and restart (or the walk tests old code). Minified bundles drop comments — grep for code, not a comment, when checking which build is served. |
+| OR4 | P1 | **Walk language = `res.users.lang` written the way the product's language switcher does** (`pb_theme/static/src/js/language_switcher.js`: write `lang`, reload). On the local copy users created with `lang: vi_VN` came back `en_US` after the first login, so the page stayed English while the catalogue was fine. Check `/web/session/get_session_info` → `user_context.lang` before judging a translation. |
+| OR5 | P1 | **`.po` msgids that already exist with only `#. odoo-python` never reach the browser.** Before appending, look the msgid up: if it exists, ADD `#. odoo-javascript` + a `#: code:` line to that block (and keep its msgstr) instead of appending a duplicate. Model strings (field labels, selection labels, action names) need their `#: model:` line on the SAME block as the code use. |
+| OR6 | P1 | **A to-do's "assigned to you" email** goes out from `mail.activity.create` whenever the assignee is not the current user; `with_context(mail_activity_quick_update=True)` keeps it quiet. Used for the talent-lead confirmation to-do while hiring emails (`pb_hiring.notify_mail`) are off. |
+| OR7 | P1 | **The DevTools Chrome profile is often locked by another session.** Headless Chrome through `playwright-core` (copied into the scratchpad) with `executablePath` = the system Google Chrome works for the walk, isolated per run, no profile clash. |
+| OR8 | P1 | **`ops/claude_clone.sh` copies p0clone only** (fixed rail). p0clone has no hiring users: the walk on the clone uses `admin` with a password written straight into the clone (a pbkdf2 hash via passlib) — setting `password` from an `odoo-bin shell` on the clone did not take. |
 
 ## Phase log
 
