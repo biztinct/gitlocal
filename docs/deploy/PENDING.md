@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › lessons and the PayAI helper follow the guided "Open a role" (Opus OPENROLE P7, programme close-out): lessons L16 / L39 / L40, the Hiring walkthrough and the practice screen teach the nine-step set-up, Edit the set-up and the Offers tab; a role's notes show on its Activity tab; the interview sheet finds anyone by name (no longer only the first 600 people); Ctrl+Enter works again in every guided set-up screen on a Mac; Indonesian for the role page, Details, Offers and the board; the Standard template named in Indonesian | Ready — tests (same 36 pre-existing failures as before) and browser walk passed; Ctrl+Enter fix proven on Claude's server clone. No hold. Upgrading pb_guided_studio and pb_learn takes about 8 minutes down | `987bdaf1e`, `3dd6521a9` | pb_hiring 19.0.2.39.0, pb_learn 19.0.20.13.46, pb_payroll_ai_insights 19.0.3.14.10, pb_guided_studio 19.0.1.9.5 → payobook, payobook_template, p0clone, rize, sudima (never abm); tier normal | 13 December 2026, Claude OPENROLE |
 
 ## Released
 

@@ -52,17 +52,21 @@ Add employee, with mix-and-match templates.
   Details tab are updated ONCE, in P6**, when the screens are final (exception to
   "lessons follow screen changes", told to the owner).
 
-## Phases
+## Phases (as built — all released to the five databases)
 
-| Phase | Delivers | Stored-field change |
-|---|---|---|
-| **P1 The studio** | New client action + facade; steps 1–3 and Check and open; sign-off choices; budget check card; "Continue set-up"; the quick dialog retired; released | 3 fields on the role |
-| **P2 Stages** | Named stage templates (make, rename, "Save as a new template" — talent lead); step 4: pick a template, remove/add stages for this role, reset; kind of role → template; candidate's-journey card; recruiter may shape their OWN role's stages; "Open with the usual set-up" shortcut appears | preset fields |
-| **P3 Interviews** | Step 5: per interview round — interviewers, scorecard, format, length; kept on `pb.hiring.step`, pre-fills the schedule sheet; interview plan part of the template (format/length/scorecard, never people) | step fields |
-| **P4 Advert + form** | Step 6: advert from a template, edit text, share / make final; step 7: pick an application form, role's own copy, questions on/off | save-advert verb |
-| **P5 Where it goes + after the offer** | Step 8: channels (ready ones first, the rest folded, no engineer links), "Open and publish"; step 9 card "After the offer" | maybe none |
-| **P6 Retire the old screens** | Studio opens any role (edit mode, Close / Open again); Details tab slimmed (offer flow re-homed); nine-step form off every door; "Raise a hiring request" → studio; label renames; small faults (findings list); lessons, helper text, Details-tab sentences | none |
-| **P7 Close-out** | vi/id pass, full-suite baseline, close-out doc, memory | none |
+| Phase | Released (Sydney) | Delivered | Stored-field change |
+|---|---|---|---|
+| **P1 The studio** | 12 Dec, 6:50 pm | The guided screen (client action + facade); steps 1–3 and Check and open; four sign-off choices; budget check card; "Being set up" + "Continue set-up"; the five-field quick dialog retired | 3 fields on the role |
+| **P2 Stages** | 12 Dec, 7:52 pm | Named stage templates (three starters per company + the company's own; talent lead makes/renames); step 4 (pick, remove/add for this role, reset); kind of role → template; candidate's-journey card; recruiter shapes their OWN role; "Open with the usual set-up" | preset fields |
+| **P3 Interviews** | 12 Dec, 9:10 pm | Step 5 per round (interviewers, format, length, scorecard, focus) on `pb.hiring.step`; schedule sheet pre-fill; the plan travels with the template (never people) | step + template-round fields |
+| **P4 Advert + form** | 12 Dec, 10:25 pm | Step 6 Advert (template, page, edit dialog, share, final at Open); step 7 Application form (pick, take out / put back, required, reset, preview) | none |
+| **P5 Where it goes + after the offer** | 13 Dec, 1:24 am | Step 8 (ready places first, rest folded, quiet roles locked, usual plan); "Open and publish"; read-only "After the offer" card on step 9; done card | none (risky tier: opening changed) |
+| **P6 Retire the old screens** | 13 Dec, 3:17 am | Edit mode for any role ("Edit the set-up", locks say why, Close / Open it again on Summary); the nine-step form off every door; role page Offers tab + slimmer Details; Escape on the shell's question | none |
+| **P6b The team head's request** | 13 Dec, 4:32 am | "Raise a hiring request" = the same screen in request mode (four steps, nothing stored until Send the request); the 4-step pop-up retired | none |
+| **P7 Close-out** | 13 Dec (see P7 report) | Lessons (L16, L39, L40, sc_hiring, practice replica) and the helper's description follow the screens; Activity tab shows the role's notes; the sheet's people search asks the server; Ctrl+Enter fixed for Mac on the live server; catalogue tidy + vi/id pass; close-out document | none (a translation-only migration) |
+
+The plan had DR8 "lessons and helper text in P6"; they moved to P7 once P6
+was split (P6 / P6b). See `OPENROLE_CLOSEOUT.md` for the finished picture.
 
 Each phase: own handover `OPENROLE_P<n>_HANDOVER.md`, own report
 `OPENROLE_P<n>_REPORT.md`, release when its tests and browser walk are clean.
