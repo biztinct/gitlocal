@@ -281,9 +281,10 @@ export class PbApprovalMatrix extends Component {
             fast: _t("Already needs no approval"),
             covered: _t("Decided with another process"),
             soon: _t("Not connected yet, so nothing is checked"),
+            managed: _t("Set on Leave set-up"),
         };
         const out = [];
-        for (const key of ["fast", "covered", "soon"]) {
+        for (const key of ["fast", "covered", "soon", "managed"]) {
             const rows = this.shownRows.filter((row) => row.bulk === key);
             if (rows.length) { out.push({ key, label: reasons[key], rows }); }
         }
@@ -637,8 +638,22 @@ export class PbApprovalMatrix extends Component {
         return (result && result.made) || [];
     }
 
-    /** Open a row: its builder if it has a route, the starting points if not. */
+    /** LEAVESETUP P2: the Time off row's door to Leave set-up (an xmlid,
+     *  never a bare tag), on its "Who approves" step. */
+    openLeaveSetUp(row) {
+        const door = row.leave_set_up.door;
+        return this.env.services.action.doAction(door.xmlid, {
+            additionalContext: { pb_ls_step: door.step },
+        });
+    }
+
+    /** Open a row: its builder if it has a route, the starting points if not.
+     *  A company whose leave follows its approval paths sets them on Leave
+     *  set-up: that row opens it instead (LEAVESETUP P2). */
     async openRow(row) {
+        if (row.leave_set_up && row.leave_set_up.managed) {
+            return this.openLeaveSetUp(row);
+        }
         if (row.workflow_id) {
             this.state.builderFor = row.workflow_id;
             return;

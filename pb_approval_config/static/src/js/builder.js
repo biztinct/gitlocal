@@ -412,6 +412,20 @@ export class ApprovalBuilder extends Component {
         });
     }
 
+    /** LEAVESETUP P2 (FACTS §1.3): a condition on a list of values — the
+     *  seeded leave route's "the kind of leave says so" — has no control here
+     *  (the yes / no picker would turn it into a bool and break it). It is
+     *  shown in words, read-only, and saved back exactly as it came. */
+    fixedCondition(step) {
+        const cond = step.condition;
+        if (!cond || !Array.isArray(cond.value)) { return ""; }
+        if (cond.fact === "validation_type") {
+            return _t("only when the kind of leave says so");
+        }
+        const spec = this.conditionFacts.find((one) => one.key === cond.fact) || {};
+        return _t("only when %s matches what was set", spec.label || cond.fact);
+    }
+
     async setCondition(key, ev) {
         const fact = ev.target.value;
         await this.edit(() => {

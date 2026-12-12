@@ -9,6 +9,7 @@ such routes.
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import file_open
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
     manager_step, role_step, route,
@@ -141,3 +142,74 @@ class TestManagedRoutes(MatrixCase):
         self.assertEqual(self.env['biz.approval.binding'].search_count([
             ('workflow_id', 'in', self.managed.ids), ('active', '=', True)]),
             2)
+
+    # ------------------------------------------------ LEAVESETUP P2: 17, 19
+    def _leave_set_up_here(self):
+        if 'pb_lp_adopted' not in self.company._fields \
+                or not self.env.ref('pb_leave_setup.action_pb_leave_set_up',
+                                    raise_if_not_found=False):
+            self.skipTest('Leave set-up is not installed here')
+
+    def test_17_the_time_off_row_opens_leave_set_up(self):
+        self._leave_set_up_here()
+        Matrix = self.as_admin('pb.approval.matrix')
+        door = {'xmlid': 'pb_leave_setup.action_pb_leave_set_up',
+                'step': 'approve'}
+        # not on approval paths: the row as today, plus a quiet link
+        row = self._row(Matrix.get_matrix(self.company.id), 'leave')
+        self.assertEqual(row['workflow_id'], self.legacy.id)
+        self.assertEqual(row['leave_set_up'], {
+            'managed': False, 'line': '', 'door': door,
+            'label': 'Kinds of leave and approval paths'})
+        self.assertNotIn('leave_set_up', self._row(
+            Matrix.get_matrix(self.company.id), 'payrun'))
+        # on approval paths: a summary and one door, no builder
+        self.company._lp_ensure_company()
+        self.company.sudo().pb_lp_adopted = True
+        row = self._row(Matrix.get_matrix(self.company.id), 'leave')
+        self.assertTrue(row['leave_set_up']['managed'])
+        self.assertEqual(row['leave_set_up']['door'], door)
+        self.assertEqual(row['leave_set_up']['label'], 'Open Leave set-up')
+        self.assertRegex(row['leave_set_up']['line'],
+                         r'^Set on Leave set-up · \d+ approval paths? in use$')
+        self.assertEqual(row['route_labels'], [row['leave_set_up']['line']])
+        self.assertEqual(row['workflow_id'], 0, 'no builder behind the row')
+        self.assertEqual(row['bulk'], 'managed')
+        # and the refusal stays behind it
+        with self.assertRaisesRegex(UserError, SET_ELSEWHERE):
+            Matrix.create_workflow('blank', 'leave', self.company.id)
+        with self.assertRaisesRegex(UserError, SET_ELSEWHERE):
+            Matrix.set_scheme_binding('leave', 'division:1', 'none',
+                                      company_id=self.company.id)
+        # the static side: the door is an xmlid, and the row opens it
+        room = file_open('pb_approval_config/static/src/js/matrix_room.js').read()
+        self.assertIn('openLeaveSetUp(row)', room)
+        self.assertIn('row.leave_set_up && row.leave_set_up.managed', room)
+
+    def test_19_a_list_condition_survives_the_builder(self):
+        Matrix = self.as_admin('pb.approval.matrix')
+        payload = Matrix.get_workflow(self.legacy.id)
+        definition = payload['draft']['definition']
+        step = definition['steps'][0]
+        step['condition'] = {'fact': 'validation_type', 'op': 'in',
+                             'value': ['manager', 'both']}
+        Matrix.save_draft(payload['draft']['version_id'],
+                          payload['draft']['draft_revision'], definition)
+        again = Matrix.get_workflow(self.legacy.id)
+        saved = again['draft']['definition']['steps'][0]['condition']
+        self.assertEqual(saved, {'fact': 'validation_type', 'op': 'in',
+                                 'value': ['manager', 'both']})
+        Matrix.save_draft(again['draft']['version_id'],
+                          again['draft']['draft_revision'],
+                          again['draft']['definition'])
+        third = Matrix.get_workflow(self.legacy.id)
+        self.assertEqual(
+            third['draft']['definition']['steps'][0]['condition'], saved,
+            'opened and saved again: unchanged')
+        # the screen shows it in words and offers no control over it
+        builder = file_open('pb_approval_config/static/src/xml/builder.xml').read()
+        script = file_open('pb_approval_config/static/src/js/builder.js').read()
+        self.assertIn('t-if="fixedCondition(st)"', builder)
+        self.assertIn('t-if="st.condition and !fixedCondition(st)"', builder)
+        self.assertIn('_t("only when the kind of leave says so")', script)
+        self.assertIn('Array.isArray(cond.value)', script)

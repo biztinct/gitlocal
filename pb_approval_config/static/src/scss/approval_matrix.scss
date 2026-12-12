@@ -251,6 +251,14 @@
         font-size: 12.5px; color: var(--pbim-text); margin-top: 3px;
     }
     .pbam-ar { color: var(--pbim-muted); display: inline-flex; }
+    // LEAVESETUP P2: the Time off row's door to Leave set-up
+    .pbam-lsu { margin-top: 6px; }
+    .pbam-lsu .pbim-btn { display: inline-flex; align-items: center; gap: 6px; }
+    .pbam-lsu-link {
+        display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0;
+        background: none; color: var(--pbim-primary-strong, #5A4BB0); font-size: 12px; font-weight: 600;
+    }
+    .pbam-lsu-link:hover { text-decoration: underline; }
     .pbam-applies { font-size: 13px; font-weight: 600; }
     .pbam-applies-s {
         font-size: 11.5px; color: var(--pbim-muted); font-weight: 500;
@@ -433,6 +441,7 @@
         padding: 8px 10px; border-radius: 9px; font-size: 12.5px;
         background: var(--pbim-line-2);
     }
+    .pbam-cond-fixed { font-weight: 600; color: var(--pbim-text); }
 
     // ------------------------------------------------------- add a step
     .pbam-addrow {

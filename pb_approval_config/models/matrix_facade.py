@@ -234,6 +234,54 @@ class PbApprovalMatrix(models.AbstractModel):
             raise UserError(_("This route is set from Leave set-up."))
         return True
 
+    # ------------------------------------- LEAVESETUP P2: the Time off row
+    #: The page that sets who approves leave (pb_leave_setup). Named, never
+    #: imported: this module does not depend on it.
+    LEAVE_SET_UP = 'pb_leave_setup.action_pb_leave_set_up'
+
+    @api.model
+    def _leave_on_paths(self, company):
+        """Does this company's leave follow its approval paths (Leave set-up,
+        `res.company.pb_lp_adopted`)? False when that module is not here."""
+        return bool('pb_lp_adopted' in company._fields
+                    and company.sudo().pb_lp_adopted)
+
+    @api.model
+    def _refuse_leave_on_paths(self, company, process):
+        """Leave of a company on its approval paths is set on Leave set-up:
+        no new route and no route for one place here (a place's route would
+        outrank every path, FACTS §3)."""
+        if process.key == 'leave' and self._leave_on_paths(company):
+            raise UserError(_("This route is set from Leave set-up."))
+        return True
+
+    @api.model
+    def _leave_set_up_row(self, company):
+        """The Time off row's door to Leave set-up: for a company on its
+        paths, a summary that replaces the builder; for any other, a quiet
+        link beside the row as it is today."""
+        if 'pb.leave.path.use' not in self.env or not self.env.ref(
+                self.LEAVE_SET_UP, raise_if_not_found=False):
+            return {}
+        door = {'xmlid': self.LEAVE_SET_UP, 'step': 'approve'}
+        if not self._leave_on_paths(company):
+            return {'leave_set_up': {
+                'managed': False, 'line': '', 'door': door,
+                'label': _("Kinds of leave and approval paths")}}
+        groups = self.env['pb.leave.path.use'].sudo()._read_group(
+            [('company_id', '=', company.id),
+             ('leave_type_id.active', '=', True)], ['path_id'])
+        count = len(groups)
+        line = (_("Set on Leave set-up · 1 approval path in use")
+                if count == 1 else
+                _("Set on Leave set-up · %s approval paths in use", count))
+        return {'leave_set_up': {'managed': True, 'line': line, 'door': door,
+                                 'label': _("Open Leave set-up")},
+                'route_labels': [line], 'workflow_id': 0, 'bulk': 'managed',
+                'version': '', 'fast': False,
+                'needs_people': 0, 'status': 'live', 'exceptions': 0,
+                'sub': ''}
+
     # ============================================================= the grid
     @api.model
     def get_matrix(self, company_id=None):
@@ -343,7 +391,7 @@ class PbApprovalMatrix(models.AbstractModel):
         else:
             bulk = ''
 
-        return {
+        row = {
             'process_key': process.key,
             'name': process.name,
             'area': process.area or 'other',
@@ -363,6 +411,9 @@ class PbApprovalMatrix(models.AbstractModel):
             'workflow_id': workflow.id if workflow else 0,
             'needs_people': self._gap_count(published) if published else 0,
         }
+        if process.key == 'leave':
+            row.update(self._leave_set_up_row(company))
+        return row
 
     def _gap_count(self, version):
         """How many places this published route cannot find a person for."""
@@ -386,6 +437,7 @@ class PbApprovalMatrix(models.AbstractModel):
         if not process:
             raise UserError(_("That kind of request is not in the list."))
         R.check_process(self.env, process)
+        self._refuse_leave_on_paths(company, process)
         preset = next((p for p in _preset_rows() if p['key'] == preset_key),
                       None)
         if not preset:
@@ -2222,6 +2274,7 @@ class PbApprovalMatrix(models.AbstractModel):
         if not process:
             raise UserError(_("That kind of request is not in the list."))
         R.check_process(self.env, process)
+        self._refuse_leave_on_paths(company, process)
         scope_key = scope_key or ''
         if not scope_key:
             raise UserError(_(

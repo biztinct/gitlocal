@@ -248,7 +248,8 @@
                                 t-att-selected="st.min_amount === bd.value"
                                 t-esc="bd.label"/>
                       </select>
-                      <select class="pbam-input pbam-input-sm"
+                      <span t-if="fixedCondition(st)" class="pbam-cond-fixed" t-esc="fixedCondition(st)"/>
+                      <select t-else="" class="pbam-input pbam-input-sm"
                               t-on-change="(ev) => this.setCondition(st.key, ev)">
                         <option value=""
                                 t-att-selected="!st.condition">
@@ -261,7 +262,7 @@
                           only when <t t-esc="ft.label"/> says so
                         </option>
                       </select>
-                      <select t-if="st.condition" class="pbam-input pbam-input-sm"
+                      <select t-if="st.condition and !fixedCondition(st)" class="pbam-input pbam-input-sm"
                               t-on-change="(ev) => this.setConditionValue(st.key, ev)">
                         <option value="true" t-att-selected="st.condition.value === true">is yes</option>
                         <option value="false" t-att-selected="st.condition.value === false">is no</option>

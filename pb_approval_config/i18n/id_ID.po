@@ -793,3 +793,45 @@ msgstr "Belum ada yang bekerja di sini."
 #: code:addons/pb_approval_config/models/matrix_facade.py:0
 msgid "This route is set from Leave set-up."
 msgstr "Rute ini diatur dari Pengaturan cuti."
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Set on Leave set-up · 1 approval path in use"
+msgstr "Diatur di Pengaturan cuti · 1 alur persetujuan dipakai"
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Set on Leave set-up · %s approval paths in use"
+msgstr "Diatur di Pengaturan cuti · %s alur persetujuan dipakai"
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Open Leave set-up"
+msgstr "Buka Pengaturan cuti"
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/matrix_facade.py:0
+msgid "Kinds of leave and approval paths"
+msgstr "Jenis cuti dan alur persetujuan"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/matrix_room.js:0
+msgid "Set on Leave set-up"
+msgstr "Diatur di Pengaturan cuti"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "only when the kind of leave says so"
+msgstr "hanya jika jenis cuti memintanya"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "only when %s matches what was set"
+msgstr "hanya jika %s cocok dengan yang diatur"

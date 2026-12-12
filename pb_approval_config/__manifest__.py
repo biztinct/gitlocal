@@ -43,7 +43,9 @@ WHAT IT NEVER DOES
     # 19.0.1.15.0 — LEAVESETUP P1: the Matrix hides and refuses to edit a
     # route another screen owns (`managed_by`); the builder draws an
     # `adapter` step as a read-only chip.
-    'version': '19.0.1.15.0',
+    # 19.0.1.16.0 — LEAVESETUP P2: the Time off row's door to Leave set-up,
+    # an `in [...]` condition shown read-only in the builder.
+    'version': '19.0.1.16.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

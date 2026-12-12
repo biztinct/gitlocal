@@ -295,6 +295,14 @@
                           </t>
                           <span t-if="!rw.route_labels.length" class="pbim-sub">Not written yet</span>
                         </div>
+                        <div t-if="rw.leave_set_up" class="pbam-lsu">
+                          <button t-if="rw.leave_set_up.managed" class="pbim-btn primary pbim-btn-sm" t-on-click.stop="() => this.openLeaveSetUp(rw)">
+                            <span t-esc="rw.leave_set_up.label"/> <t t-out="ic('arrowRight',13)"/>
+                          </button>
+                          <button t-else="" class="pbam-lsu-link" t-on-click.stop="() => this.openLeaveSetUp(rw)">
+                            <t t-out="ic('umbrella',12)"/> <span t-esc="rw.leave_set_up.label"/>
+                          </button>
+                        </div>
                       </td>
                       <td>
                         <div class="pbam-applies">
@@ -309,7 +317,7 @@
                       </td>
                       <td class="pbam-ver" t-esc="rw.version"/>
                       <td class="pbam-chev">
-                        <button class="pbam-iconbtn" title="Where this applies"
+                        <button t-if="!(rw.leave_set_up and rw.leave_set_up.managed)" class="pbam-iconbtn" title="Where this applies"
                                 t-on-click.stop="() => this.openScope(rw)">
                           <t t-out="ic('building',15)"/>
                         </button>
