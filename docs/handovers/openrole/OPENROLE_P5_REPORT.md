@@ -164,7 +164,41 @@ not screen words — §8).
 
 ## 6. Release
 
-TBD
+`WHO=ClaudeOPENROLE tools/release.sh risky pb_hiring pb_hiring` at `23e51d605`
+(code commits `3dd4e0d19`, `2edac5f3b` + the docs commit; nothing else had
+landed on `19.1`), Sunday 13 December 2026, 1:21 am Sydney — weekend, inside
+the window. Paused 11:35 pm–12:55 am at the owner's request before the release
+(the whole-module runs were stopped and re-run in full afterwards).
+`/opt/deploy-notes.md`: no open START (my clone was dropped at 12:18 UTC with
+its DONE line). `PENDING.md`: no other row.
+
+Run `pbrel-20261212-142128-1568`, **RESULT: OK**. Timings: backup 0 s (nightly
+2026-12-11, 18 h old, all five), stop 16 s, upgrades payobook 35 s,
+payobook_template 25 s, p0clone 26 s, rize 26 s, sudima 26 s (all `errors=0`),
+crons 67/45/54/97/95 before = after, warm 26 s; 167 s down, 184 s in all.
+
+| Database | pb_hiring | `pb_hiring_role_plan_channel_rel` | roles with places chosen |
+|---|---|---|---|
+| payobook | 19.0.2.36.0 | made | 0 |
+| payobook_template | 19.0.2.36.0 | made | 0 |
+| p0clone | 19.0.2.36.0 | made | 0 |
+| rize | 19.0.2.36.0 | made | 0 |
+| sudima | 19.0.2.36.0 | made | 0 |
+
+Nothing created or changed by hand on rize or sudima.
+
+Live check (payobook.com, `demo.recruiter`, signed in through
+`/web/session/authenticate`): Hiring › Open a role → "DEMO Studio check P5",
+first department → draft 1030 → step 8 "Where should this role be seen?":
+Careers page (on), Employee referrals (on), VietnamWorks (Vietnam), Agencies;
+"Not ready yet (13)" folded; side card "2 places when you open it"; one switch
+→ Saved, then Reset → Check: "Where it goes: Careers page, Employee referrals",
+the After the offer card ("Offer letter — Vietnam", "Nobody named yet — the
+recruiter chooses on the offer · Online signing is not set up yet", 6 checks / 5
+required, 6 documents · When the background check is clear, the pre-joining
+list); the button read **"Open and publish" and was NOT pressed** → Cancel this
+set-up → back on Hiring. Database: role 1030 `closed`, request `none`, not
+advertised, referrals closed, no advert pack, places not chosen. Console clean.
 
 ## 7. New gotchas
 
