@@ -110,6 +110,8 @@ msgstr "Kirim lamaran saya"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/controllers/application.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Sending…"
 msgstr "Mengirim…"
 
@@ -202,6 +204,8 @@ msgstr "Lamaran diterima"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/controllers/application.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "What happens next"
 msgstr "Apa yang terjadi selanjutnya"
 
@@ -7163,3 +7167,399 @@ msgstr "Peran ini ditayangkan dari penayangan peran."
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "The request is agreed, so its figures stay as they are."
 msgstr "Permintaan sudah disetujui, jadi angkanya tetap seperti ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Continue"
+msgstr "Lanjutkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What role do you need?"
+msgstr "Posisi apa yang Anda butuhkan?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Tell us the basics. The hiring team takes it from there."
+msgstr "Sampaikan hal-hal pokoknya. Tim rekrutmen melanjutkan dari situ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What it will cost"
+msgstr "Biayanya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What will it cost, and by when?"
+msgstr "Berapa biayanya, dan dibutuhkan kapan?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The figures your sign-off is based on."
+msgstr "Angka yang menjadi dasar persetujuan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Who should interview?"
+msgstr "Siapa yang sebaiknya mewawancarai?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Up to three discussions, each with what to look for."
+msgstr "Hingga tiga diskusi, masing-masing dengan apa yang perlu dilihat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Check and send"
+msgstr "Periksa dan kirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Ready to send your request?"
+msgstr "Siap mengirim permintaan Anda?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Nothing reaches anyone until you send it."
+msgstr "Tidak ada yang menerima apa pun sampai Anda mengirimnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "New request"
+msgstr "Permintaan baru"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Not sent yet"
+msgstr "Belum dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Steps to raise a request"
+msgstr "Langkah mengajukan permintaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The request so far"
+msgstr "Permintaan sejauh ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Send the request"
+msgstr "Kirim permintaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Cancel this request"
+msgstr "Batalkan permintaan ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Cancel this request?"
+msgstr "Batalkan permintaan ini?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Your answers are cleared. Nothing was sent."
+msgstr "Jawaban Anda dihapus. Tidak ada yang terkirim."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Cancel the request"
+msgstr "Batalkan permintaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep writing"
+msgstr "Lanjutkan menulis"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Your request is with the hiring team"
+msgstr "Permintaan Anda sudah di tim rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "See the request"
+msgstr "Lihat permintaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Ready to send"
+msgstr "Siap dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add the cost"
+msgstr "Tambahkan biaya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Name an interviewer"
+msgstr "Sebutkan pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add another discussion"
+msgstr "Tambah diskusi lain"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Who interviews"
+msgstr "Pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Or attach a job description file"
+msgstr "Atau lampirkan file deskripsi pekerjaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Cost"
+msgstr "Biaya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Raising a hiring request is for the person who runs that part of the business."
+msgstr "Mengajukan permintaan rekrutmen adalah tugas orang yang memimpin bagian itu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Discussion %s"
+msgstr "Diskusi %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 discussion"
+msgstr "1 diskusi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s discussions"
+msgstr "%s diskusi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Remove discussion %s"
+msgstr "Hapus diskusi %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "About the job"
+msgstr "Tentang pekerjaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "When you press Send the request"
+msgstr "Saat Anda menekan Kirim permintaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Continue your request"
+msgstr "Lanjutkan permintaan Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Raise a hiring request"
+msgstr "Ajukan permintaan rekrutmen"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The hiring team sets this up once your request is in."
+msgstr "Tim rekrutmen menyiapkan ini setelah permintaan Anda masuk."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The hiring team sets this."
+msgstr "Tim rekrutmen yang mengatur ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Choose the country."
+msgstr "Pilih negaranya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Say who they will report to."
+msgstr "Sebutkan kepada siapa mereka akan melapor."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Add the level."
+msgstr "Tambahkan tingkatnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Say what the person needs to be able to do."
+msgstr "Sebutkan apa yang harus bisa dilakukan orang itu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Or attach a job description file."
+msgstr "Atau lampirkan file deskripsi pekerjaan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Add the expected yearly cost."
+msgstr "Tambahkan perkiraan biaya per tahun."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Choose the currency."
+msgstr "Pilih mata uangnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Say when the person is needed by."
+msgstr "Sebutkan kapan orang itu dibutuhkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Name at least one interviewer and what they look for."
+msgstr "Sebutkan setidaknya satu pewawancara dan apa yang mereka lihat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Discussion %s needs an interviewer and what they look for. Until then it is left out."
+msgstr "Diskusi %s butuh pewawancara dan apa yang mereka lihat. Sampai saat itu diskusi ini tidak disertakan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Expected yearly cost: %s"
+msgstr "Perkiraan biaya per tahun: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Needed by %s"
+msgstr "Dibutuhkan sebelum %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Interviews: %(n)s %(word)s"
+msgstr "Wawancara: %(n)s %(word)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "discussion"
+msgstr "diskusi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "discussions"
+msgstr "diskusi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "%s recruits it and gets an email and a to-do about it."
+msgstr "%s yang merekrut dan menerima email serta tugas tentang ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "%s recruits it."
+msgstr "%s yang merekrut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "You recruit it."
+msgstr "Anda yang merekrut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It waits on the Hiring board until the hiring team names a recruiter."
+msgstr "Permintaan menunggu di papan Rekrutmen sampai tim rekrutmen menunjuk perekrut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Next, send it in for sign-off from the role's page, under Details. Sending it in is your agreement."
+msgstr "Selanjutnya, kirim untuk disetujui dari halaman posisi, di bagian Detail. Mengirimnya berarti Anda setuju."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is agreed as soon as it is sent in."
+msgstr "Permintaan langsung disetujui begitu dikirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Once sent in, it waits for %s to agree."
+msgstr "Setelah dikirim, permintaan menunggu persetujuan %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is over budget, so %s will be told when you send it in."
+msgstr "Permintaan melebihi anggaran, jadi %s akan diberi tahu saat Anda mengirimnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Choose a reporting manager in this company."
+msgstr "Pilih manajer pelapor di perusahaan ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "the Head of HR"
+msgstr "Kepala HR"

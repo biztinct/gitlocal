@@ -12,6 +12,16 @@
  * The draft is a real role in `state='setup'` (DR2), created by the server
  * when step 1 is first left. Until then the step-1 answers are mirrored to
  * sessionStorage (`pb_or_new:<company>:<user>`), so a reload loses nothing.
+ *
+ * OPENROLE P6b — REQUEST MODE. A team head (may raise a hiring request, is not
+ * on the hiring team) gets the same screen in four steps (`requestSteps()`:
+ * The role · What it will cost · Interviews · Check and send). The server
+ * decides the mode (`blank()` answers `mode: "request"`); a door that knows it
+ * already passes `pb_mode: "request"` so the rail never flashes nine steps.
+ * Nothing exists on the server until "Send the request": the answers live in
+ * this state and in sessionStorage (`pb_or_req:<company>:<user>`, files are not
+ * kept), the server checks them (`request_check`) and `send_request` makes the
+ * request through the old wizard's own verb.
  */
 import { Component, markup, onMounted, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
@@ -25,7 +35,9 @@ import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert
     RoleSoFar, RoleExample, fieldId, stagesSummary, interviewsSummary, advertSummary, formSummary,
     placesSummary, nowSummary } from "./role_studio_steps";
 import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate, planConfirm,
-    planConfirmTitle, replaceTitle, shareTitle, sentNote, noEmailNote, takenOut, lastStepWords, editStepWords } from "./role_studio_words";
+    planConfirmTitle, replaceTitle, shareTitle, sentNote, noEmailNote, takenOut, lastStepWords, editStepWords,
+    requestSteps, requestWords, discussionsWord } from "./role_studio_words";
+import { money } from "./role_studio_steps";
 
 const MODEL = "pb.hiring.role.studio";
 const HUB = "pb_hiring.action_pb_hiring_hub";
@@ -38,6 +50,14 @@ const KEYS = ["title", "department_id", "country_id", "location", "headcount", "
 const KEPT_NEW = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
     "is_confidential"];
 const REPLACEMENTS = ["replacement", "sensitive_replacement"];
+/** OPENROLE P6b: what request mode sends (the server keeps only the old wizard's
+ *  fields, `REQUEST_FIELD_STEP`), plus `interviews` and the files' names. */
+const REQ_KEYS = ["title", "department_id", "country_id", "role_type", "headcount", "location",
+    "reporting_manager_id", "pb_role_level", "requirements", "budget_cost", "currency_id",
+    "pb_target_close_date", "pb_assignment"];
+/** The first bytes of a PDF, an old Word file and a new one (the server checks again). */
+const FILE_MAGIC = ["%PDF", "\xd0\xcf\x11\xe0", "PK\x03\x04"];
+const BLANK_ROUND = () => ({employee_id: false, name: "", has_email: true, focus: ""});
 
 function isAccess(error) {
     return Boolean(error?.data?.name?.endsWith("AccessError"));
@@ -53,7 +73,10 @@ export class PbRoleStudio extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         this.words = words();
-        this.steps = roleSteps();
+        this.reqWords = requestWords();
+        const ctx = this.props.action?.context || {};
+        // OPENROLE P6b: a door that knows it is a team head's request says so (the server decides)
+        this.steps = ctx.pb_mode === "request" ? requestSteps() : roleSteps();
         this.groups = railGroups();
         this.state = useState({id: false, data: null, r: {}, people: {}, team: null, touched: {}, loading: true,
             failed: false, denied: false, reopened: false, err: null, band: "", dirty: false, busy: false, done: null,
@@ -67,7 +90,9 @@ export class PbRoleStudio extends Component {
             // OPENROLE P5: the "After the offer" card on step 9 ({busy, failed, data})
             after: null,
             // OPENROLE P6: a file on its way up ("jd" / "assignment"); the close question
-            fileBusy: "", closeAsk: null});
+            fileBusy: "", closeAsk: null,
+            // OPENROLE P6b: request mode — step 1 passed the server's check; the files held here
+            request: ctx.pb_mode === "request", reqOk: false, files: {jd: null, assignment: null}});
         // OD3: the shell's own "Skip to the end" is hidden; the footer offers
         // "Open with the usual set-up" instead, so there are never two.
         this.noSkip = {show: false};
@@ -81,20 +106,20 @@ export class PbRoleStudio extends Component {
         this.bodyCache = {raw: null, html: markup("")};
         // OPENROLE P5: step 8 switches waiting in that queue (only the last reply redraws)
         this.placesPending = 0;
-        const ctx = this.props.action?.context || {};
         this.state.id = Number(ctx.pb_role_id || this.props.state?.role || router.current.role) || false;
         this.startStep = this.props.state?.step || ctx.pb_role_step || false;
         this.studio = useGuidedStudio({
             steps: this.steps, status: (key) => this.status(key), backXmlid: HUB,
-            locked: (key) => !this.id && key !== "role",
+            locked: (key) => (this.state.request ? !this.state.reqOk : !this.id) && key !== "role",
             onLeaveStep: (from) => this.leaveStep(from),
             onSelect: (key) => {
                 if (key === "signoff") this.refreshBudget();
-                if (key === "check") this.loadAfter();      // OPENROLE P5
+                if (key === "check" && !this.state.request) this.loadAfter();      // OPENROLE P5
             },
             primary: () => this.primary(),
             beforeLeave: () => this.beforeLeave(),
-            dirty: () => this.state.dirty,
+            // OPENROLE P6b: a request's answers stay in this tab; nothing on the server to lose
+            dirty: () => !this.state.request && this.state.dirty,
             inactive: () => !this.state.data || Boolean(this.state.done) || this.state.busy || this.state.closing,
         });
         // the shell already honoured `?step=` for this action (D5): a reopened draft keeps it
@@ -164,6 +189,12 @@ export class PbRoleStudio extends Component {
             keepOpen: () => { this.state.closeAsk = null; },
             closeRole: () => this.closeRole(),
             reopenRole: () => this.reopenRole(),
+            // OPENROLE P6b — request mode
+            reqWords: this.reqWords,
+            send: () => this.sendRequest(),
+            reqRound: (index, patch) => this.reqRound(index, patch),
+            addRound: () => this.addRound(),
+            removeRound: (index) => this.removeRound(index),
         };
         onMounted(() => this.load());
     }
@@ -172,8 +203,12 @@ export class PbRoleStudio extends Component {
     set id(value) { this.state.id = value; }
 
     // ------------------------------------------------------------------ header
-    get crumbs() { return [this.words.crumbHiring, this.state.r.title || this.words.newRole]; }
+    get crumbs() {
+        const none = this.state.request ? this.reqWords.newRequest : this.words.newRole;
+        return [this.words.crumbHiring, this.state.r.title || none];
+    }
     get chip() {
+        if (this.state.request) return {tone: "", label: this.reqWords.notSent};
         if (!this.id) return null;
         // OPENROLE P6: an open, filled or closed role says so
         if (this.mode === "live") return {tone: "ok", label: this.words.liveChip};
@@ -223,7 +258,12 @@ export class PbRoleStudio extends Component {
                 this.state.loading = false;
                 return this.goRole(data.id, true);
             }
+            this.setRequest(data.mode === "request");
             this.accept(data);
+            if (this.state.request) {
+                this.startRequest();
+                return;
+            }
             this.applyMode();
             if (!this.id) {
                 this.restoreNew();
@@ -257,6 +297,191 @@ export class PbRoleStudio extends Component {
         this.state.r = {...data.role};
         this.state.people = {...(data.people || {})};
         this.state.team = data.team || null;
+    }
+
+    // ------------------------------------------------------ request mode (P6b)
+    /** The rail's four or nine steps, changed in place (the shell holds this array). */
+    setRequest(on) {
+        if (on === this.state.request && this.steps.length === (on ? 4 : 9)) return;
+        this.state.request = on;
+        this.setupWords = null;
+        this.steps.splice(0, this.steps.length, ...(on ? requestSteps() : roleSteps()));
+        if (!this.steps.some(st => st.key === this.studio.state.step)) this.studio.select(this.steps[0].key);
+    }
+    startRequest() {
+        this.state.reopened = false;
+        this.state.r.interviews = [BLANK_ROUND()];
+        this.state.files = {jd: null, assignment: null};
+        this.state.reqOk = false;
+        this.studio.state.saved = "saved";
+        this.restoreRequest();
+        this.studio.select("role");
+        this.refreshCheck(true);
+        this.refreshBudget(true);
+    }
+    get reqKey() {
+        const me = this.state.data?.me;
+        return me ? `pb_or_req:${me.company_id}:${me.uid}` : "";
+    }
+    rememberRequest() {
+        if (!this.reqKey) return;
+        try {
+            const r = Object.fromEntries(REQ_KEYS.map(k => [k, this.state.r[k]]));
+            r.interviews = this.state.r.interviews;
+            const people = {reporting_manager_id: this.state.people.reporting_manager_id || false};
+            sessionStorage.setItem(this.reqKey, JSON.stringify({r, people}));
+        } catch { /* storage may be off */ }
+    }
+    forgetRequest() {
+        try { if (this.reqKey) sessionStorage.removeItem(this.reqKey); } catch { /* storage may be off */ }
+    }
+    restoreRequest() {
+        let kept = null;
+        try { kept = JSON.parse(sessionStorage.getItem(this.reqKey) || "null"); } catch { kept = null; }
+        const r = kept && typeof kept === "object" ? kept.r : null;
+        if (!r || typeof r !== "object" || !String(r.title || "").trim()) return;
+        for (const key of REQ_KEYS) {
+            if (Object.hasOwn(r, key)) this.state.r[key] = r[key];
+        }
+        const rounds = Array.isArray(r.interviews) ? r.interviews.filter(x => x && typeof x === "object") : [];
+        this.state.r.interviews = rounds.length
+            ? rounds.slice(0, this.state.data.rounds_max || 3).map(x => ({...BLANK_ROUND(), ...x}))
+            : [BLANK_ROUND()];
+        const boss = kept.people?.reporting_manager_id;
+        if (boss && boss.id === this.state.r.reporting_manager_id) this.state.people.reporting_manager_id = boss;
+        else if (!this.state.r.reporting_manager_id) delete this.state.people.reporting_manager_id;
+        this.state.reqOk = Boolean(String(this.state.r.title || "").trim() && this.state.r.department_id
+            && this.state.r.country_id);
+        this.state.dirty = true;
+        this.state.reopened = true;     // the steps answered before count as looked at
+        this.studio.toast(this.words.restored, {kind: "info", action: {label: this.words.startAgain,
+            run: () => { this.forgetRequest(); this.startAgain(); }}});
+    }
+    /** What the request still needs and what will happen (the server's own list). */
+    refreshCheck(now = false) {
+        if (!this.state.data) return;
+        this.studio.later("reqcheck", now ? 0 : 300, async () => {
+            try {
+                await this.studio.ask("reqcheck", (v) => this.orm.silent.call(MODEL, "request_check", [v, false]),
+                    [this.vals()], (res) => { if (res && res.checks) this.state.data.checks = res.checks; });
+            } catch { /* the step's own check says what is wrong */ }
+        });
+    }
+    /** Leaving a step: the server checks it; step 1 needs a name, department and country. */
+    async checkStep(from) {
+        let res;
+        try {
+            res = await this.orm.silent.call(MODEL, "request_check", [this.vals(), from || false]);
+        } catch (error) {
+            this.studio.toast(isAccess(error) ? this.reqWords.noAccess : this.words.saveFailed, {kind: "error"});
+            return false;
+        }
+        if (res.checks) this.state.data.checks = res.checks;
+        if (res.ok === false) {
+            this.refuse(res);
+            return false;
+        }
+        if (this.state.err && (this.state.err.step === from || !this.state.err.step)) this.state.err = null;
+        if (from === "role") this.state.reqOk = true;
+        return true;
+    }
+    reqRound(index, patch) {
+        const row = (this.state.r.interviews || [])[index];
+        if (!row) return;
+        Object.assign(row, patch);
+        if (this.state.err?.step === "interviews") this.state.err = null;
+        this.markDirty();
+    }
+    addRound() {
+        const list = this.state.r.interviews;
+        if (!list || list.length >= (this.state.data?.rounds_max || 3)) return;
+        list.push(BLANK_ROUND());
+        this.markDirty();
+    }
+    removeRound(index) {
+        const list = this.state.r.interviews;
+        if (!list || !list[index]) return;
+        list.splice(index, 1);
+        if (!list.length) list.push(BLANK_ROUND());
+        if (this.state.err?.step === "interviews") this.state.err = null;
+        this.markDirty();
+    }
+    /** A file is held in the browser until "Send the request" (the server checks it again). */
+    async holdFile(kind, file) {
+        const step = kind === "jd" ? "role" : "interviews";
+        const field = kind === "jd" ? "pb_jd_file" : "pb_assignment_file";
+        const refuse = () => { this.state.err = {ok: false, step, field, message: this.reqWords.badFile}; };
+        if (!file || this.state.fileBusy) return;
+        if (file.size > 10 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(file.name)) return refuse();
+        this.state.fileBusy = kind;
+        try {
+            const data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || "").split(",").pop());
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+            });
+            const head = atob(data.slice(0, 8));
+            if (!FILE_MAGIC.some(magic => head.startsWith(magic))) return refuse();
+            this.state.files[kind] = {name: file.name, data};
+            if (this.state.err?.field === field) this.state.err = null;
+            this.markDirty();
+        } catch {
+            refuse();
+        } finally {
+            this.state.fileBusy = "";
+        }
+    }
+    async sendRequest() {
+        if (this.state.busy || !this.state.request || this.state.closing) return;
+        this.state.busy = true;
+        try {
+            let result;
+            try {
+                result = await this.orm.silent.call(MODEL, "send_request", [this.vals(true)]);
+            } catch (error) {
+                this.studio.toast(isAccess(error) ? this.reqWords.noAccess : this.words.saveFailed, {kind: "error"});
+                return;
+            }
+            if (result.ok === false) {
+                if (result.checks) this.state.data.checks = result.checks;
+                this.refuse(result);
+                return;
+            }
+            this.forgetRequest();
+            this.state.dirty = false;
+            this.state.done = {...result, request: true};
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    requestStatus(key) {
+        const data = this.state.data, r = this.state.r, rw = this.reqWords;
+        const rows = data.checks?.rows || [];
+        const bad = (k) => rows.some(x => x.kind === "bad" && x.step === k);
+        const seen = this.studio.state.seen;
+        let text = "", done = false;
+        if (key === "role") {
+            const dept = (data.options.departments || []).find(x => x.id === r.department_id)?.name || "";
+            text = r.title ? [r.title, dept].filter(Boolean).join(" · ") : _t("Name the role");
+            done = this.state.reqOk && !bad("role");
+        } else if (key === "signoff") {
+            const cur = data.currency && data.currency.id === r.currency_id ? data.currency
+                : {symbol: (data.options.currencies || []).find(c => c.id === r.currency_id)?.name || "", position: "after"};
+            text = Number(r.budget_cost) > 0 ? money(r.budget_cost, cur) : rw.addCost;
+            done = Boolean(seen.signoff || this.state.reopened) && !bad("signoff");
+        } else if (key === "interviews") {
+            const n = (r.interviews || []).filter(x => x.employee_id && String(x.focus || "").trim()).length;
+            text = n ? discussionsWord(n) : rw.addInterviewer;
+            done = n > 0 && !bad("interviews");
+        } else {
+            const n = rows.filter(x => x.kind === "bad").length;
+            text = n ? issuesWord(n) : rw.readyToSend;
+        }
+        let state = done ? "done" : "todo";
+        if (!done && key !== "check" && seen[key]) state = "warn";
+        if (this.state.err?.step === key) state = "warn";
+        return {state, text};
     }
 
     // ------------------------------------------------------------- the draft
@@ -298,6 +523,12 @@ export class PbRoleStudio extends Component {
         this.pendingSave.revision++;
         this.state.dirty = true;
         this.state.err = null;
+        if (this.state.request) {
+            // OPENROLE P6b: kept in this tab, checked by the server, never saved there
+            this.rememberRequest();
+            this.refreshCheck();
+            return;
+        }
         const retry = this.studio.state.saved === "failed";
         this.studio.state.saved = "unsaved";
         this.rememberNew();
@@ -311,6 +542,11 @@ export class PbRoleStudio extends Component {
         r[key] = value;
         this.state.touched[key] = true;
         this.state.band = "";
+        if (this.state.request) {
+            if (key === "budget_cost") this.state.tryCost = null;
+            if (["budget_cost", "currency_id", "department_id"].includes(key)) this.refreshBudget();
+            return this.markDirty();
+        }
         if (key === "role_type" && r.pb_signoff_path === "none" && !REPLACEMENTS.includes(value)) {
             // OD1: "No sign-off needed" is for replacements only.
             r.pb_signoff_path = false;
@@ -754,10 +990,25 @@ export class PbRoleStudio extends Component {
         }
         return null;
     }
-    vals() {
+    vals(withFiles = false) {
+        if (this.state.request) return this.requestVals(withFiles);
         const out = {};
         for (const key of KEYS) {
             if (key in this.state.r) out[key] = this.state.r[key];
+        }
+        return JSON.parse(JSON.stringify(out));
+    }
+    /** OPENROLE P6b: the request as the server reads it (files only when sending). */
+    requestVals(withFiles) {
+        const r = this.state.r, out = {};
+        for (const key of REQ_KEYS) {
+            if (key in r) out[key] = r[key];
+        }
+        out.interviews = (r.interviews || []).map(x => ({employee_id: x.employee_id || false, focus: x.focus || ""}));
+        for (const kind of ["jd", "assignment"]) {
+            const held = this.state.files?.[kind];
+            out[`${kind}_filename`] = held ? held.name : "";
+            if (withFiles && held) out[`${kind}_file`] = held.data;
         }
         return JSON.parse(JSON.stringify(out));
     }
@@ -819,7 +1070,8 @@ export class PbRoleStudio extends Component {
         this.studio.state.saved = this.id ? "saved" : "unsaved";
         return true;
     }
-    async leaveStep() {
+    async leaveStep(from) {
+        if (this.state.request) return this.checkStep(from);
         if (!this.id && !this.ready) {
             this.refuse(this.validate() || {ok: false, step: "role", field: "title", message: this.words.needName});
             return false;
@@ -829,6 +1081,14 @@ export class PbRoleStudio extends Component {
     }
     async primary() {
         if (this.studio.state.moving || this.state.loading || this.state.busy || !this.state.data) return;
+        if (this.state.request) {
+            // OPENROLE P6b (OR2): the other steps open once step 1 passed the server's check
+            if (this.studio.index < this.steps.length - 1) {
+                if (!this.state.reqOk && !await this.checkStep("role")) return;
+                return this.studio.next();
+            }
+            return this.sendRequest();
+        }
         // A new role: the other steps are locked until step 1 is saved, and the shell
         // refuses a move to a locked step before it asks this screen to save (LP precedent).
         if (!this.id && (!await this.leaveStep() || !this.id)) return;
@@ -838,7 +1098,8 @@ export class PbRoleStudio extends Component {
         return this.openRole();
     }
     async beforeLeave() {
-        if (this.state.done || !this.state.dirty) return true;
+        // OPENROLE P6b: a request's answers stay in this tab ("Continue your request")
+        if (this.state.done || !this.state.dirty || this.state.request) return true;
         if (await this.save()) return true;
         if (!await this.studio.confirm(this.words.leaveTitle, this.words.leaveLine, this.words.leaveOk)) return false;
         this.forgetNew();
@@ -880,6 +1141,7 @@ export class PbRoleStudio extends Component {
     status(key) {
         const data = this.state.data, r = this.state.r;
         if (!data) return {state: "todo", text: ""};
+        if (this.state.request) return this.requestStatus(key);
         const rows = data.checks?.rows || [];
         const bad = (k) => rows.some(x => x.kind === "bad" && x.step === k);
         const name = (list, id) => (list || []).find(x => x.id === id)?.name || "";
@@ -973,6 +1235,16 @@ export class PbRoleStudio extends Component {
     }
     get doneProps() {
         const d = this.state.done;
+        if (d.request) {
+            // OPENROLE P6b: the request's page, on Details › Request (where the old wizard landed)
+            return {
+                title: this.reqWords.doneTitle,
+                line: d.request_label || "",
+                backLabel: this.words.backLabel, onBack: () => this.closeTo(() => this.studio.exit()),
+                openLabel: this.reqWords.seeRequest,
+                onOpen: () => this.goRole(d.id, false, {pb_role_tab: "details", pb_role_section: "request"}),
+            };
+        }
         return {
             title: isOpen(d.title || this.state.r.title || ""),
             line: d.request_label ? _t("The request: %s", d.request_label) : "",
@@ -981,6 +1253,7 @@ export class PbRoleStudio extends Component {
         };
     }
     async discard() {
+        if (this.state.request) return this.discardRequest();
         if (!this.id || this.state.busy) return;
         const ok = await this.studio.confirm({title: this.words.cancelTitle, line: this.words.cancelLine,
             ok: this.words.cancelOk, cancel: this.words.keep, safe: "cancel", align: "end"});
@@ -1002,6 +1275,17 @@ export class PbRoleStudio extends Component {
             this.state.busy = false;
         }
     }
+    /** OPENROLE P6b: nothing was sent — the answers are cleared and the screen closes. */
+    async discardRequest() {
+        if (this.state.busy || this.state.closing) return;
+        const w = this.reqWords;
+        const ok = await this.studio.confirm({title: w.cancelTitle, line: w.cancelLine, ok: w.cancelOk,
+            cancel: w.keepWriting, safe: "cancel", align: "end"});
+        if (!ok) return;
+        this.forgetRequest();
+        this.state.dirty = false;
+        return this.closeTo(() => this.studio.exit());
+    }
     /** Leave for Hiring with every button dimmed until the next screen is drawn. */
     async closeTo(go) {
         if (this.state.closing) return;
@@ -1017,6 +1301,7 @@ export class PbRoleStudio extends Component {
     /** A PDF or Word document under 10 MB, read in the browser and checked again
      *  by the server (type, size, first bytes). */
     async fileSave(kind, file) {
+        if (this.state.request) return this.holdFile(kind, file);
         if (!this.id || !file || this.state.fileBusy) return;
         const step = kind === "jd" ? "advert" : "interviews";
         const field = kind === "jd" ? "pb_jd_file" : "pb_assignment_file";
@@ -1044,6 +1329,10 @@ export class PbRoleStudio extends Component {
         }
     }
     async fileRemove(kind) {
+        if (this.state.request) {
+            this.state.files[kind] = null;
+            return this.markDirty();
+        }
         if (!this.id || this.state.fileBusy) return;
         if (this.state.dirty && !await this.save()) return;
         this.state.fileBusy = kind;

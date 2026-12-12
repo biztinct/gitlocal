@@ -550,3 +550,66 @@ export function noLead(country) {
 export function isOpen(title) {
     return _t("%s is open", title);
 }
+
+/** OPENROLE P6b — request mode: a team head's "Raise a hiring request" in four
+ *  steps. The keys are the studio's own (the server answers refusals with them,
+ *  G-5); `next` names the footer button. */
+export function requestSteps() {
+    return [
+        {key: "role", group: "required", title: _t("The role"), next: _t("Continue"),
+         heading: _t("What role do you need?"), lead: _t("Tell us the basics. The hiring team takes it from there."),
+         lockHint: _t("Name the role first")},
+        {key: "signoff", group: "required", title: _t("What it will cost"), next: _t("Continue"),
+         heading: _t("What will it cost, and by when?"), lead: _t("The figures your sign-off is based on."),
+         lockHint: _t("Name the role first")},
+        {key: "interviews", group: "required", title: _t("Interviews"), next: _t("Continue"),
+         heading: _t("Who should interview?"), lead: _t("Up to three discussions, each with what to look for."),
+         lockHint: _t("Name the role first")},
+        {key: "check", group: "finish", title: _t("Check and send"),
+         heading: _t("Ready to send your request?"), lead: _t("Nothing reaches anyone until you send it."),
+         lockHint: _t("Name the role first")},
+    ];
+}
+export function requestWords() {
+    return {
+        newRequest: _t("New request"),
+        notSent: _t("Not sent yet"),
+        rail: _t("Steps to raise a request"),
+        aside: _t("The request so far"),
+        sendRequest: _t("Send the request"),
+        cancelRequest: _t("Cancel this request"),
+        cancelTitle: _t("Cancel this request?"),
+        cancelLine: _t("Your answers are cleared. Nothing was sent."),
+        cancelOk: _t("Cancel the request"),
+        keepWriting: _t("Keep writing"),
+        doneTitle: _t("Your request is with the hiring team"),
+        seeRequest: _t("See the request"),
+        whatNext: _t("What happens next"),
+        readyToSend: _t("Ready to send"),
+        addCost: _t("Add the cost"),
+        addInterviewer: _t("Name an interviewer"),
+        addDiscussion: _t("Add another discussion"),
+        interviewer: _t("Who interviews"),
+        attachJd: _t("Or attach a job description file"),
+        badFile: _t("Use a PDF or Word document smaller than 10 MB."),
+        reportsTo: _t("Reports to"),
+        level: _t("Level"),
+        cost: _t("Cost"),
+        neededBy: _t("Needed by"),
+        interviews: _t("Interviews"),
+        sending: _t("Sending…"),
+        noAccess: _t("Raising a hiring request is for the person who runs that part of the business."),
+    };
+}
+export function discussionWord(n) {
+    return _t("Discussion %s", n);
+}
+export function discussionsWord(n) {
+    return n === 1 ? _t("1 discussion") : _t("%s discussions", n);
+}
+export function removeDiscussion(n) {
+    return _t("Remove discussion %s", n);
+}
+export function takeOutFile(name) {
+    return _t("Take out %s", name);
+}

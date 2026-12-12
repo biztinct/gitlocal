@@ -473,7 +473,12 @@ class PbHiring(models.AbstractModel):
                        'kind_label': dict(s._fields['kind'].selection).get(
                            s.kind, ''),
                        'owner': s.owner_id.name or '',
-                       'stage': s.stage_id.name or '',
+                       # OPENROLE P6b: sudo — only the round's stage NAME. A
+                       # team head who raised the request holds no read on
+                       # recruitment stages, and their own request's page
+                       # answered an AccessError (the old wizard's rounds
+                       # carried a stage too).
+                       'stage': s.stage_id.sudo().name or '',
                        'days': s.days_expected or 0}
                       for s in req.step_ids],
             'selected_applicant_id': req.selected_applicant_id.id,

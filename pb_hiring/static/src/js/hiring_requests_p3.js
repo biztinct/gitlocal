@@ -16,6 +16,7 @@
  */
 import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
 import { PbHiringBoard } from "./hiring_board";
 
 const ASK_DEBOUNCE = 250;
@@ -29,6 +30,27 @@ patch(PbHiringBoard.prototype, {
         // OPENROLE P6: "Edit the set-up" opens any role; a door may name the step
         if (roleId && step) { ctx.pb_role_step = step; }
         return this.action.doAction("pb_hiring.action_pb_hiring_role_studio", { additionalContext: ctx });
+    },
+
+    /** OPENROLE P6b: a team head raises a hiring request in the guided screen
+     *  (request mode, four steps). The context only spares the rail a flash of
+     *  nine steps; the server decides the mode. */
+    raiseRequest() {
+        return this.action.doAction("pb_hiring.action_pb_hiring_role_studio",
+            { additionalContext: { pb_mode: "request" } });
+    },
+
+    /** A request a team head left half-way in this tab (the guided screen keeps
+     *  its answers in sessionStorage under this key until it is sent or
+     *  cancelled): the button says "Continue your request". */
+    get requestDraft() {
+        try {
+            const key = `pb_or_req:${user.activeCompany?.id}:${user.userId}`;
+            const kept = JSON.parse(sessionStorage.getItem(key) || "null");
+            return Boolean(kept && kept.r && String(kept.r.title || "").trim());
+        } catch {
+            return false;
+        }
     },
 
     /** OPENROLE P6: a set-up item on the role page opens the step that owns it

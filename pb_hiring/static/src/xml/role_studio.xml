@@ -33,8 +33,8 @@
     </div>
     <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="words.backLabel" chip="chip"
                   loading="state.loading" state="state.failed" rootClass="'pbor'" groups="groups"
-                  railLabel="words.rail" asideLabel="words.aside" kbdHint="true" nextDisabled="state.busy" skip="noSkip"
-                  progress="!editing">
+                  railLabel="state.request ? reqWords.rail : words.rail" asideLabel="state.request ? reqWords.aside : words.aside"
+                  kbdHint="true" nextDisabled="state.busy" skip="noSkip" progress="!editing" showSaved="!state.request">
       <!-- OPENROLE P6: an open or ended role goes back to its own page -->
       <t t-set-slot="back">
         <button type="button" class="pbgs-btn pbgs-btn--out pbgs-btn--sm" t-att-disabled="state.closing" t-on-click="() => this.backToHiring()"><t t-out="icon('back')"/><t t-esc="words.backLabel"/></button>
@@ -135,8 +135,8 @@
           <small t-elif="fwhy('department_id')" class="pbor-line" t-esc="fwhy('department_id')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('country_id') ? 'is-bad' : ''}}">
-          <span>Country</span>
-          <select t-att-id="fid('country_id')" t-att-disabled="fro('country_id')" t-on-change="(ev) => this.onSelect('country_id', ev)">
+          <span>Country<em t-if="request" aria-hidden="true">*</em></span>
+          <select t-att-id="fid('country_id')" t-att-aria-required="request ? 'true' : false" t-att-disabled="fro('country_id')" t-on-change="(ev) => this.onSelect('country_id', ev)">
             <option value="" t-att-selected="!r.country_id" t-esc="words.choose"/>
             <optgroup t-if="usualCountries.length" t-att-label="words.usualCountries">
               <option t-foreach="usualCountries" t-as="co" t-key="co.id" t-att-value="co.id" t-att-selected="co.id === r.country_id" t-esc="co.name"/>
@@ -167,13 +167,46 @@
       <h3>Why is it needed?</h3>
       <GsChoiceTiles t-props="typeProps"/>
     </section>
-    <section class="pbgs-card pbgs-pad pbgs-col">
+    <!-- OPENROLE P6b: a team head's request asks the old wizard's step 2 here; the
+         kind of role, Confidential and More are the hiring team's -->
+    <section t-if="request" class="pbgs-card pbgs-pad pbgs-col">
+      <h3>About the job</h3>
+      <div class="pbgs-grid">
+        <OrPeople label="api.labels.reportsTo" person="person('reporting_manager_id')" field="'reporting_manager_id'" required="true"
+                  find="api.find" onPick="(row) => this.pickPerson('reporting_manager_id', row)" error="err('reporting_manager_id')"/>
+        <label t-attf-class="pbgs-f {{err('pb_role_level') ? 'is-bad' : ''}}">
+          <span>Level<em aria-hidden="true">*</em></span>
+          <input t-att-id="fid('pb_role_level')" type="text" maxlength="200" autocomplete="off" aria-required="true" t-att-value="r.pb_role_level" t-att-placeholder="words.levelPlaceholder"
+                 t-att-aria-invalid="err('pb_role_level') ? 'true' : false" t-on-input="(ev) => this.onText('pb_role_level', ev)"/>
+          <small t-if="err('pb_role_level')" class="pbor-err" role="alert" t-esc="err('pb_role_level')"/>
+        </label>
+      </div>
+      <label t-attf-class="pbgs-f {{err('requirements') ? 'is-bad' : ''}}">
+        <span>What the person needs to be able to do<em t-if="!jdFile" aria-hidden="true">*</em></span>
+        <textarea t-att-id="fid('requirements')" class="pbgs-in pbor-text" rows="4" maxlength="6000" t-att-placeholder="words.needsPlaceholder" t-att-value="r.requirements or ''"
+                  t-att-aria-invalid="err('requirements') ? 'true' : false" t-on-input="(ev) => this.onText('requirements', ev)"/>
+        <small t-if="err('requirements')" class="pbor-err" role="alert" t-esc="err('requirements')"/>
+      </label>
+      <div class="pbor-file" t-att-id="fid('pb_jd_file')" tabindex="-1">
+        <t t-if="jdFile">
+          <span class="pbor-place-ic" t-out="icon('paperclip',15)"/><b class="pbor-file-n" t-esc="jdFile.name"/>
+          <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-att-aria-label="removeJdLabel()" t-att-title="removeJdLabel()" t-att-disabled="s.fileBusy" t-on-click="() => this.api.fileRemove('jd')"><t t-out="icon('x',15)"/></button>
+        </t>
+        <label t-else="" class="pbgs-btn pbgs-btn--out pbor-file-pick">
+          <t t-out="icon(jdIcon,15)"/><span t-esc="rw.attachJd"/>
+          <input type="file" class="pbor-file-in" accept=".pdf,.doc,.docx" t-att-disabled="s.fileBusy" t-on-change="pickJd"/>
+        </label>
+        <small class="pbor-line" t-esc="words.attachHint"/>
+      </div>
+      <small t-if="err('pb_jd_file')" class="pbor-err" role="alert" t-esc="err('pb_jd_file')"/>
+    </section>
+    <section t-if="!request" class="pbgs-card pbgs-pad pbgs-col">
       <h3>What kind of role is it?</h3>
       <GsChoiceTiles t-props="kindProps"/>
       <p t-if="fwhy('scorecard_family')" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="fwhy('scorecard_family')"/></p>
     </section>
-    <section class="pbgs-card pbgs-pad"><GsSwitchRow t-props="confidentialProps"/></section>
-    <details class="pbgs-card pbor-more">
+    <section t-if="!request" class="pbgs-card pbgs-pad"><GsSwitchRow t-props="confidentialProps"/></section>
+    <details t-if="!request" class="pbgs-card pbor-more">
       <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> More</summary>
       <div class="pbgs-pad pbgs-grid">
         <label class="pbgs-f">
@@ -230,8 +263,28 @@
   </t>
 
   <t t-name="pb_hiring.RoleStudioStepSignoff">
+    <!-- OPENROLE P6b: a team head's request — the cost, its currency and when the
+         person is needed (the old wizard's step 4); the budget check is beside it -->
+    <section t-if="request" class="pbgs-card pbgs-pad pbgs-col">
+      <div t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/></div>
+      <div class="pbgs-grid">
+        <label t-attf-class="pbgs-f {{err('currency_id') ? 'is-bad' : ''}}">
+          <span>Currency<em aria-hidden="true">*</em></span>
+          <select t-att-id="fid('currency_id')" aria-required="true" t-on-change="(ev) => this.onSelect('currency_id', ev)">
+            <option value="" t-att-selected="!r.currency_id" t-esc="words.choose"/>
+            <option t-foreach="opts.currencies" t-as="cur" t-key="cur.id" t-att-value="cur.id" t-att-selected="cur.id === r.currency_id" t-esc="cur.name"/>
+          </select>
+          <small t-if="err('currency_id')" class="pbor-err" role="alert" t-esc="err('currency_id')"/>
+        </label>
+        <label t-attf-class="pbgs-f {{err('pb_target_close_date') ? 'is-bad' : ''}}">
+          <span>Needed by<em aria-hidden="true">*</em></span>
+          <input t-att-id="fid('pb_target_close_date')" type="date" aria-required="true" t-att-min="today" t-att-value="r.pb_target_close_date or ''" t-on-change="(ev) => this.onText('pb_target_close_date', ev)"/>
+          <small t-if="err('pb_target_close_date')" class="pbor-err" role="alert" t-esc="err('pb_target_close_date')"/>
+        </label>
+      </div>
+    </section>
     <!-- OPENROLE P6 (§3.2): an open role — the request as it stands, one door to it -->
-    <t t-if="editing and card">
+    <t t-elif="editing and card">
       <section class="pbgs-card pbgs-pad pbgs-col pbor-reqcard">
         <h3 t-esc="words.requestTitle"/>
         <p class="pbgs-sub"><b t-esc="card.label"/><t t-if="waitsLine"><span aria-hidden="true"> · </span><t t-esc="waitsLine"/></t></p>
@@ -247,6 +300,7 @@
       <h3>The request is already under way</h3>
       <p class="pbgs-sub"><b t-esc="requestLabel"/></p>
       <p class="pbgs-sub">It carries on as it is. Nothing here changes it.</p>
+      <div t-if="motionFacts.length" class="pbgs-facts pbor-motion"><t t-foreach="motionFacts" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-esc="ft[1]"/></t></div>
     </section>
     <t t-else="">
       <section class="pbgs-card pbgs-pad pbgs-col">
@@ -436,6 +490,32 @@
 
   <!-- ============ step 5: interviews (OPENROLE P3) ============ -->
   <t t-name="pb_hiring.RoleStudioStepInterviews">
+    <!-- OPENROLE P6b: a team head's request — up to three discussions, each with who
+         interviews and what they look for (one is enough to send) -->
+    <t t-if="request">
+      <section t-foreach="talks" t-as="rd" t-key="rd_index" class="pbgs-card pbgs-pad pbgs-col pbor-iv" role="group" t-att-aria-label="talkLabel(rd_index)">
+        <div class="pbor-iv-h">
+          <span class="pbor-stage-n" t-esc="rd_index + 1"/>
+          <span class="pbor-stage-t"><b t-esc="talkLabel(rd_index)"/></span>
+          <button t-if="talks.length &gt; 1" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost pbor-stage-x"
+                  t-att-aria-label="removeTalkLabel(rd_index)" t-att-title="removeTalkLabel(rd_index)" t-on-click="() => this.api.removeRound(rd_index)"><t t-out="icon('x',15)"/></button>
+        </div>
+        <div class="pbgs-grid">
+          <OrPeople label="rw.interviewer" person="talker(rd)" field="'iv_person_' + rd_index" required="true"
+                    find="api.find" onPick="(row) => this.pickTalker(rd_index, row)" error="err('iv_person_' + rd_index)"/>
+          <label t-attf-class="pbgs-f {{err('iv_focus_' + rd_index) ? 'is-bad' : ''}}">
+            <span><t t-esc="words.focus"/><em aria-hidden="true">*</em></span>
+            <input t-att-id="fid('iv_focus_' + rd_index)" type="text" maxlength="200" autocomplete="off" aria-required="true" t-att-value="rd.focus or ''"
+                   t-att-placeholder="words.focusPlaceholder" t-on-input="(ev) => this.onTalkFocus(rd_index, ev)"/>
+            <small t-if="err('iv_focus_' + rd_index)" class="pbor-err" role="alert" t-esc="err('iv_focus_' + rd_index)"/>
+          </label>
+        </div>
+      </section>
+      <button t-if="canAddTalk" type="button" class="pbor-add" t-on-click="() => this.api.addRound()">
+        <span class="pbor-add-ic" t-out="icon('plus',15)"/><span class="pbor-stage-t"><b t-esc="rw.addDiscussion"/></span>
+      </button>
+    </t>
+    <t t-else="">
     <section t-if="!rounds.length" class="pbgs-card pbgs-pad pbgs-col pbor-iv-none">
       <p class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noRoundsCard"/></p>
       <button type="button" class="pbgs-btn pbgs-btn--out pbor-iv-jump" t-on-click="() => this.api.jump('stages')"><t t-out="icon('layers',15)"/><t t-esc="words.goStages"/></button>
@@ -517,6 +597,7 @@
       <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-on-click="() => this.api.savePlanToTemplate()"><t t-out="icon('save',14)"/><t t-esc="words.saveToTemplate"/></button>
     </p>
     <p t-if="rounds.length and ro and data.mode !== 'ended'" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="lk.why"/></p>
+    </t>
     <!-- OPENROLE P6 (§4): an assignment after the recruiter review, with its brief -->
     <section class="pbgs-card pbgs-pad pbgs-col pbor-assign">
       <GsSwitchRow t-props="assignmentProps"/>
@@ -737,6 +818,25 @@
 
   <!-- ============ the last step: check and open ============ -->
   <t t-name="pb_hiring.RoleStudioStepCheck">
+    <!-- OPENROLE P6b: a team head's request — the gaps with their jumps, what happens
+         next, ONE primary "Send the request", and Cancel this request -->
+    <t t-if="request">
+      <section class="pbgs-card pbgs-pad pbgs-col">
+        <GsChecklist rows="rows" onJump="(key) => this.api.jump(key)"/>
+      </section>
+      <section class="pbgs-card pbgs-pad pbor-open">
+        <div class="pbor-open-copy">
+          <h3><t t-if="reqBlocked">Not ready yet</t><t t-else="">When you press Send the request</t></h3>
+          <ol t-if="next.length" class="pbor-next"><li t-foreach="next" t-as="ln" t-key="ln_index" t-esc="ln"/></ol>
+        </div>
+        <button type="button" class="pbgs-btn pbgs-btn--pri pbgs-btn--big" t-att-disabled="reqBlocked or s.busy or s.closing" t-on-click="() => this.api.send()">
+          <t t-out="icon(s.busy ? 'loader' : 'send',16)"/><t t-esc="s.busy ? rw.sending : rw.sendRequest"/>
+        </button>
+      </section>
+      <button t-if="!s.closing" type="button" class="pbgs-btn pbgs-btn--ghost pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.discard()" t-esc="rw.cancelRequest"/>
+      <p t-else="" class="pbor-quiet pbor-closing" role="status"><t t-out="icon('loader',14)"/><span>Closing…</span></p>
+    </t>
+    <t t-else="">
     <section class="pbgs-card pbgs-pad pbgs-col">
       <p t-if="!r.id" class="pbgs-sub" t-esc="words.finishFirst"/>
       <GsChecklist t-else="" rows="rows" onJump="(key) => this.api.jump(key)"/>
@@ -771,6 +871,7 @@
     <button t-if="showClose and !s.closing" type="button" class="pbgs-btn pbgs-btn--ghost pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.askClose()"><t t-out="icon('archive',15)"/><t t-esc="words.closeRole"/></button>
     <button t-if="r.id and data.can_reopen" type="button" class="pbgs-btn pbgs-btn--out pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.reopenRole()"><t t-out="icon('undo',15)"/><t t-esc="words.reopenRole"/></button>
     <p t-if="s.closing" class="pbor-quiet pbor-closing" role="status"><t t-out="icon('loader',14)"/><span>Closing…</span></p>
+    </t>
   </t>
 
   <!-- ============ side card 1: the role so far ============ -->
@@ -779,14 +880,16 @@
       <div class="pbgs-pv-h">
         <div t-attf-class="pbgs-ring {{r.title ? '' : 'is-empty'}}"><svg aria-hidden="true" viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" pathLength="100" t-att-stroke-dasharray="ringDash"/></svg><b t-esc="initials"/></div>
         <div class="pbgs-pv-nm">
-          <div class="pbgs-lab">The role so far</div>
-          <b t-esc="r.title or words.newRole"/>
+          <div t-if="request" class="pbgs-lab">The request so far</div>
+          <div t-else="" class="pbgs-lab">The role so far</div>
+          <b t-esc="r.title or (request ? rw.newRequest : words.newRole)"/>
           <small t-if="r.name" t-esc="r.name"/>
         </div>
       </div>
       <div class="pbgs-pv-b">
         <div class="pbgs-facts"><t t-foreach="facts" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-att-class="ft[2] ? 'is-no' : ''" t-esc="ft[1]"/></t></div>
         <div t-if="editing" class="pbgs-lab" t-esc="words.summaryLab"/>
+        <div t-elif="request" class="pbgs-lab" t-esc="rw.readyToSend"/>
         <div t-else="" class="pbgs-lab">Ready to open</div>
         <GsChecklist rows="readiness"/>
       </div>
@@ -807,7 +910,7 @@
       <t t-if="managerFills"><p class="pbor-ex-line" t-esc="words.managerFills"/></t>
       <t t-elif="b">
         <b class="pbor-ex-big" t-esc="big"/>
-        <GsSplitBar t-if="b.status !== 'unknown'" parts="parts"/>
+        <GsSplitBar t-if="showBar" parts="parts"/>
         <div class="pbor-ex-rows"><div t-foreach="rows" t-as="row" t-key="row_index"><span t-esc="row[0]"/><b t-esc="row[1]"/></div></div>
         <p t-if="b.note" class="pbor-ex-note" t-esc="b.note"/>
       </t>
@@ -849,7 +952,7 @@
         <li t-foreach="placeRows" t-as="row" t-key="row.id" class="pbor-chain-i"><span class="pbor-chain-dot" aria-hidden="true"/><span><b t-esc="row.name"/> · <t t-esc="row.line"/></span></li>
       </ol>
     </GsExample>
-    <GsExample t-else="" title="words.nextTitle">
+    <GsExample t-else="" title="nextTitle">
       <ol t-if="next.length" class="pbor-next pbor-next--dark"><li t-foreach="next" t-as="ln" t-key="ln_index" t-esc="ln"/></ol>
       <p t-else="" class="pbor-ex-line" t-esc="words.finishFirst"/>
     </GsExample>

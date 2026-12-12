@@ -21,7 +21,8 @@ import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, ov
     suggestLine, planDiffers, modeShort, wordsWord, advertLine, readMinutes, shareTo, sharedOn, commentsWord,
     questionsWord, requiredWord, formLine, formChanged, fromForm, fromFormChanged, takeOut, putBackOne, requiredFor,
     offeredIn, notReadyWord, placesBig, placesRail, placeSwitch, checksLine, docsLine, itemsWord,
-    andMore, waitsOn, fromPlan, removeFile } from "./role_studio_words";
+    andMore, waitsOn, fromPlan, removeFile, discussionWord, discussionsWord, removeDiscussion,
+    takeOutFile } from "./role_studio_words";
 
 /** OPENROLE P3: the interview rounds (`hiring_common.ROUND_KEYS`), for the plan
  *  preview before the first save. */
@@ -108,6 +109,15 @@ export function money(amount, cur) {
         .format(Number(amount) || 0);
     if (!cur || !cur.symbol) return text;
     return cur.position === "before" ? `${cur.symbol}${text}` : `${text} ${cur.symbol}`;
+}
+
+/** OPENROLE P6b: a date as a person reads it ("13 Dec 2026"), never "2026-12-13". */
+export function dayWord(iso) {
+    try {
+        return new Intl.DateTimeFormat(undefined, {dateStyle: "medium"}).format(new Date(`${iso}T00:00:00`));
+    } catch {
+        return String(iso || "");
+    }
 }
 
 /** A field id the shell can focus after a refusal (`studio.select(key, {focus})`). */
@@ -208,6 +218,9 @@ class StepBase extends Component {
     get opts() { return this.s.data.options; }
     // ---- OPENROLE P6: edit mode — the server's lock for this step, and for one field
     get editing() { return Boolean(this.r.id) && (this.data.mode || "setup") !== "setup"; }
+    /** OPENROLE P6b: a team head's request (four steps, nothing saved until sent). */
+    get request() { return this.data?.mode === "request"; }
+    get rw() { return this.api.reqWords; }
     get live() { return Boolean(this.r.id) && this.data.mode === "live"; }
     get lk() { return this.api.lockOf(this.constructor.stepKey); }
     get ro() { return Boolean(this.lk.locked); }
@@ -227,8 +240,18 @@ class StepBase extends Component {
 
 export class StepRole extends StepBase {
     static template = "pb_hiring.RoleStudioStepRole";
-    static components = {GsChoiceTiles, GsSwitchRow};
+    static components = {GsChoiceTiles, GsSwitchRow, OrPeople};
     static stepKey = "role";
+    // ---- OPENROLE P6b: a team head's request asks who they report to, the level and
+    // what the person must be able to do on step 1 (or a job description file instead)
+    get jdFile() { return this.s.files?.jd || false; }
+    pickJd(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (file) this.api.fileSave("jd", file);
+    }
+    get jdIcon() { return this.s.fileBusy === "jd" ? "loader" : "paperclip"; }
+    removeJdLabel() { return takeOutFile(this.jdFile ? this.jdFile.name : ""); }
     get planLine() { return this.data.plan_name ? fromPlan(this.data.plan_name) : ""; }
     get usualCountries() { return this.opts.countries.filter(c => c.usual); }
     get otherCountries() { return this.opts.countries.filter(c => !c.usual); }
@@ -301,6 +324,17 @@ export class StepSignoff extends StepBase {
     }
     get today() { return this.data.today; }
     get requestLabel() { return this.data.status?.request_label || ""; }
+    /** OPENROLE P6b: a request already under way (a team head's, say) shows the
+     *  figures it carries, read-only — the request itself is handled on its page. */
+    get motionFacts() {
+        const r = this.r, out = [];
+        const cur = this.data.currency && this.data.currency.id === r.currency_id ? this.data.currency
+            : {symbol: (this.opts.currencies || []).find(c => c.id === r.currency_id)?.name || "", position: "after"};
+        if (Number(r.budget_cost) > 0) out.push([_t("Expected yearly cost"), money(r.budget_cost, cur)]);
+        if (r.pb_target_close_date) out.push([this.rw.neededBy, dayWord(r.pb_target_close_date)]);
+        if (r.requirements) out.push([_t("What the person needs to be able to do"), r.requirements]);
+        return out;
+    }
 }
 
 export class StepTeam extends StepBase {
@@ -396,14 +430,28 @@ export class StepInterviews extends StepBase {
                 value: Boolean(this.r.pb_assignment), onChange: v => this.set("pb_assignment", v),
                 disabled: this.fro("pb_assignment")};
     }
-    get brief() { return this.data.files?.assignment || false; }
+    get brief() { return (this.request ? this.s.files?.assignment : this.data.files?.assignment) || false; }
     pickBrief(ev) {
         const file = ev.target.files && ev.target.files[0];
         ev.target.value = "";
         if (file) this.api.fileSave("assignment", file);
     }
     get briefIcon() { return this.s.fileBusy === "assignment" ? "loader" : "paperclip"; }
-    removeBriefLabel() { return removeFile(this.brief ? this.brief.name : ""); }
+    removeBriefLabel() {
+        const name = this.brief ? this.brief.name : "";
+        return this.request ? takeOutFile(name) : removeFile(name);
+    }
+    // ---- OPENROLE P6b: a request's discussions — up to three, who interviews and what to look for
+    get talks() { return this.r.interviews || []; }
+    get canAddTalk() { return this.talks.length < (this.data.rounds_max || 3); }
+    talkLabel(index) { return discussionWord(index + 1); }
+    removeTalkLabel(index) { return removeDiscussion(index + 1); }
+    talker(rd) { return rd.employee_id ? {id: rd.employee_id, name: rd.name, has_email: rd.has_email} : false; }
+    pickTalker(index, row) {
+        this.api.reqRound(index, row ? {employee_id: row.id, name: row.name, has_email: row.has_email}
+            : {employee_id: false, name: "", has_email: true});
+    }
+    onTalkFocus(index, ev) { this.api.reqRound(index, {focus: ev.target.value}); }
     get modeTiles() {
         return (this.iv.modes || []).map(([value, label]) => ({value, label, icon: MODE_ICONS[value] || "circle"}));
     }
@@ -612,11 +660,14 @@ export class StepCheck extends StepBase {
         const n = this.stepNumber;
         // OPENROLE P3: the Interviews row is never a problem, but when it carries a
         // hint (a round with nobody on it) it offers the way back to step 5.
-        const jumps = (row) => row.kind !== "ok" || (row.step === "interviews" && row.line);
+        // (P6b: a request's own Interviews row names its interviewers — no jump needed)
+        const jumps = (row) => row.kind !== "ok" || (row.step === "interviews" && row.line && !this.request);
         return (this.data.checks?.rows || []).map(row => ({...row,
             jump: jumps(row) && row.step && row.step !== "check" ? goToStep(n[row.step]) : false}));
     }
     get blocked() { return !this.r.id || !this.data.checks?.can_open; }
+    /** OPENROLE P6b: "Send the request" waits for every required answer. */
+    get reqBlocked() { return !this.data.checks?.can_send; }
     get next() { return this.data.checks?.next || []; }
 }
 
@@ -635,6 +686,7 @@ export class RoleSoFar extends StepBase {
     }
     name(list, id) { return (list || []).find(x => x.id === id)?.name || ""; }
     get facts() {
+        if (this.request) return this.requestFacts;
         const o = this.opts, r = this.r, none = this.words.notSet;
         const where = [this.name(o.departments, r.department_id), this.name(o.countries, r.country_id)].filter(Boolean).join(" · ");
         const type = o.role_types.find(t => t.value === r.role_type);
@@ -658,6 +710,25 @@ export class RoleSoFar extends StepBase {
                    !(this.data.where_now || []).some(row => row.live)]
                 : [this.words.placesFact, placesSummary(this.data.places, this.words.notAdvertised),
                    !this.data.places?.planned_n],
+        ];
+    }
+    /** OPENROLE P6b: what a team head's request says so far. */
+    get requestFacts() {
+        const o = this.opts, r = this.r, none = this.words.notSet, rw = this.rw;
+        const where = [this.name(o.departments, r.department_id), this.name(o.countries, r.country_id)].filter(Boolean).join(" · ");
+        const type = o.role_types.find(t => t.value === r.role_type);
+        const cur = this.data.currency && this.data.currency.id === r.currency_id ? this.data.currency
+            : {symbol: this.name(o.currencies, r.currency_id), position: "after"};
+        const talks = (r.interviews || []).filter(x => x.employee_id && String(x.focus || "").trim()).length;
+        return [
+            [_t("Where"), where || none, !where],
+            [_t("Seats"), r.headcount ? seatsWord(Number(r.headcount)) : none, !r.headcount],
+            [_t("Why"), type ? roleTypeTitles()[type.value] : none, !type],
+            [rw.reportsTo, this.person("reporting_manager_id").name || none, !this.person("reporting_manager_id")],
+            [rw.level, r.pb_role_level || none, !r.pb_role_level],
+            [rw.cost, Number(r.budget_cost) > 0 ? money(r.budget_cost, cur) : none, !(Number(r.budget_cost) > 0)],
+            [rw.neededBy, r.pb_target_close_date ? dayWord(r.pb_target_close_date) : none, !r.pb_target_close_date],
+            [rw.interviews, talks ? discussionsWord(talks) : none, !talks],
         ];
     }
     get advertFact() {
@@ -684,6 +755,7 @@ export class RoleSoFar extends StepBase {
         return stagesSummary(st);
     }
     get readiness() {
+        if (this.request) return (this.data.checks?.rows || []).map(row => ({kind: row.kind, title: row.title}));
         if (!this.r.id) return [{kind: "warn", title: this.words.finishFirst}];
         return (this.data.checks?.rows || []).map(row => ({kind: row.kind, title: row.title}));
     }
@@ -716,7 +788,7 @@ export class RoleExample extends StepBase {
         return out;
     }
     // ---- OPENROLE P2: THE CANDIDATE'S JOURNEY (step 4)
-    get onStages() { return this.props.step === "stages"; }
+    get onStages() { return this.props.step === "stages" && !this.request; }
     get journey() { return journeyRows(this.data.stages); }
     get toOffer() { return daysToOffer(this.data.stages); }
     get journeyBig() { return this.toOffer ? aboutToOffer(this.toOffer) : this.words.noHistory; }
@@ -744,7 +816,8 @@ export class RoleExample extends StepBase {
         return at < 0 ? "" : index === at ? "is-here" : index < at ? "is-past" : "";
     }
     // ---- OPENROLE P3: THE INTERVIEW PLAN (step 5)
-    get onInterviews() { return this.props.step === "interviews"; }
+    // OPENROLE P6b: a team head's request shows "What happens next" here instead
+    get onInterviews() { return this.props.step === "interviews" && !this.request; }
     get planRows() {
         const short = modeShort();
         return (this.data.interviews?.rounds || []).map(rd => ({
@@ -758,7 +831,7 @@ export class RoleExample extends StepBase {
     }
     get planBig() { return planBig(this.planTotal); }
     // ---- OPENROLE P4: THE ADVERT (step 6) — real counts, "about" a reading time
-    get onAdvert() { return this.props.step === "advert"; }
+    get onAdvert() { return this.props.step === "advert" && !this.request; }
     get advertDraft() { return this.data.advert?.draft || false; }
     get advertBig() {
         const d = this.advertDraft;
@@ -774,7 +847,7 @@ export class RoleExample extends StepBase {
         return out;
     }
     // ---- OPENROLE P4: WHAT A CANDIDATE FILLS IN (step 7)
-    get onForm() { return this.props.step === "form"; }
+    get onForm() { return this.props.step === "form" && !this.request; }
     get formMine() { return this.data.form?.mine || false; }
     get formBig() { return this.formMine ? questionsWord(this.formMine.fields.length) : this.words.noForm; }
     get formRows() {
@@ -784,7 +857,7 @@ export class RoleExample extends StepBase {
                 offeredIn((mine.languages || []).join(", "))];
     }
     // ---- OPENROLE P5: WHO WILL SEE IT (step 8) — the real count of planned places
-    get onPlaces() { return this.props.step === "places"; }
+    get onPlaces() { return this.props.step === "places" && !this.request; }
     get placesBlock() { return this.data.places || {rows: []}; }
     get placesBig() {
         const pl = this.placesBlock;
@@ -806,6 +879,11 @@ export class RoleExample extends StepBase {
         if (b.status === "within") return this.words.within;
         return this.words.unknown;
     }
+    /** OPENROLE P6b: a team head is not told what is left in the budget (the server
+     *  sends no figure), so there is no bar for them. */
+    get known() { return Boolean(this.b) && this.b.remaining !== null && this.b.remaining !== undefined; }
+    get showBar() { return Boolean(this.b) && this.b.status !== "unknown" && this.known; }
+    get nextTitle() { return this.request ? this.rw.whatNext : this.words.nextTitle; }
     get parts() {
         const b = this.b;
         if (!b || b.status === "unknown") return [{value: 1, tone: "base"}];
@@ -816,7 +894,7 @@ export class RoleExample extends StepBase {
         const b = this.b;
         if (!b) return [];
         const out = [];
-        if (b.status !== "unknown") out.push([this.words.leftIn, money(b.remaining, this.cur)]);
+        if (b.status !== "unknown" && this.known) out.push([this.words.leftIn, money(b.remaining, this.cur)]);
         out.push([this.words.thisRole, money(b.cost, this.cur)]);
         out.push([this.words.toldIfOver, b.told.length ? b.told.join(", ") : this.words.nobodyNamed]);
         return out;

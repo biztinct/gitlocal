@@ -87,8 +87,10 @@
               <button t-if="state.canRecruit" class="pbim-btn primary" data-coach="hi-raise" t-on-click="() =&gt; this.openRoleStudio()">
                 <t t-out="ic('plus',15)"/> Open a role
               </button>
-              <button t-elif="state.canRaise" class="pbim-btn primary" data-coach="hi-raise" t-on-click="startRaise">
-                <t t-out="ic('plus',15)"/> Raise a hiring request
+              <!-- OPENROLE P6b: a team head raises the request in the guided screen
+                   (request mode); a request left half-way is continued there. -->
+              <button t-elif="state.canRaise" class="pbim-btn primary" data-coach="hi-raise" t-on-click="() =&gt; this.raiseRequest()">
+                <t t-if="requestDraft"><t t-out="ic('arrowRight',15)"/> Continue your request</t><t t-else=""><t t-out="ic('plus',15)"/> Raise a hiring request</t>
               </button>
             </div>
           </div>
@@ -244,8 +246,8 @@
             <button t-if="state.canRecruit" class="pbim-btn primary" t-on-click="() =&gt; this.openRoleStudio()">
               <t t-out="ic('plus',15)"/> Open the first role
             </button>
-            <button t-elif="state.canRaise" class="pbim-btn primary" t-on-click="startRaise">
-              <t t-out="ic('plus',15)"/> Raise a hiring request
+            <button t-elif="state.canRaise" class="pbim-btn primary" t-on-click="() =&gt; this.raiseRequest()">
+              <t t-if="requestDraft"><t t-out="ic('arrowRight',15)"/> Continue your request</t><t t-else=""><t t-out="ic('plus',15)"/> Raise a hiring request</t>
             </button>
           </div>
 
@@ -415,34 +417,9 @@
         </t>
       </div>
 
+      <!-- OPENROLE P6b: the team head's 4-step "Raise a hiring request" pop-up is
+           retired — the button opens the guided screen in request mode. -->
       <!-- ==================================================================
-           RAISE A HIRING REQUEST
-           ================================================================== -->
-      <div t-if="state.raising" class="pbim-modal-scrim pbhr-scrim" t-on-click="cancelRaise"><div class="pbim-modal pbhr-dialog pbhr-wizard" data-coach="hi-wizard" role="dialog" aria-modal="true" aria-label="Raise a hiring request" t-on-click.stop="() =&gt; {}">
-<div class="pbim-modal__head"><div><span class="pbhr-eyebrow">BUILD YOUR TEAM</span><div class="pbhr-drawer-title">Let’s shape your next hire.</div><div class="pbhr-drawer-sub">Requested by <t t-esc="state.journey.requestor"/> · Saved first; you send it in from the role.</div></div><button class="pbim-btn ghost" t-on-click="cancelRaise" aria-label="Close request" title="Close"><t t-out="ic('x',16)"/></button></div>
-<nav class="pbhr-wizard-steps" aria-label="Request steps"><span t-foreach="requestSteps" t-as="step" t-key="step_index" t-att-class="{on:state.raising.step === step_index,done:state.raising.step &gt; step_index}"><b t-esc="step_index + 1"/><t t-esc="step"/></span></nav>
-<div class="pbim-modal__body pbhr-form">
-<t t-if="state.raising.step === 0"><h3 class="pbhr-f--wide">Who does your team need?</h3>
-<label class="pbhr-f pbhr-f--wide"><span>Position title</span><input class="pbhr-in" t-model="state.raising.title" placeholder="e.g. Senior Product Designer"/></label>
-<label class="pbhr-f"><span>Department / function</span><select class="pbhr-in" t-model="state.raising.department_id"><option value="">Choose department</option><option t-foreach="state.departments" t-as="option" t-key="option.id" t-att-value="option.id" t-esc="option.name"/></select></label>
-<label class="pbhr-f"><span>Country of position</span><select class="pbhr-in" t-model="state.raising.country_id"><option value="">Choose country</option><option t-foreach="state.journey.countries" t-as="option" t-key="option.id" t-att-value="option.id" t-esc="option.name"/></select></label>
-<label class="pbhr-f"><span>Reason for the position</span><select class="pbhr-in" t-model="state.raising.role_type"><option t-foreach="state.roleTypes" t-as="option" t-key="option.key" t-att-value="option.key" t-esc="option.label"/></select></label>
-<label class="pbhr-f"><span>Number of openings</span><input class="pbhr-in" type="number" min="1" t-model.number="state.raising.headcount"/></label>
-<label class="pbhr-f pbhr-f--wide"><span>City / work location</span><input class="pbhr-in" t-model="state.raising.location" placeholder="Office, field location or remote"/></label></t>
-<t t-if="state.raising.step === 1"><h3 class="pbhr-f--wide">Give the role a clear purpose.</h3>
-<label class="pbhr-f"><span>Reporting manager</span><select class="pbhr-in" t-model="state.raising.reporting_manager_id"><option value="">Choose manager</option><option t-foreach="state.journey.managers" t-as="option" t-key="option.id" t-att-value="option.id" t-esc="option.name"/></select></label>
-<label class="pbhr-f"><span>Role level / seniority</span><input class="pbhr-in" t-model="state.raising.role_level" placeholder="e.g. Individual contributor, Lead"/></label>
-<label class="pbhr-f pbhr-f--wide"><span>Define the role</span><textarea class="pbhr-in" rows="5" t-model="state.raising.requirements" placeholder="Purpose, responsibilities, must-have experience and success in the first 90 days"/></label>
-<label class="pbhr-f pbhr-f--wide"><span>Or attach an existing / sample JD</span><input class="pbhr-in" type="file" accept=".pdf,.doc,.docx" t-on-change="(event) =&gt; this.requestUpload(event, 'jd')"/><small t-if="state.raising.jd_filename" t-esc="state.raising.jd_filename"/></label></t>
-<t t-if="state.raising.step === 2"><h3 class="pbhr-f--wide">Make every conversation count.</h3><p class="pbhr-f--wide">Applications received → Shortlist → Recruiter review → your discussions. Each discussion has a named owner and a clear focus.</p>
-<t t-foreach="state.raising.interviews" t-as="round" t-key="round_index"><label class="pbhr-f"><span>Discussion <t t-esc="round_index + 1"/> · interviewer</span><select class="pbhr-in" t-model="round.owner_id"><option value="">Choose interviewer</option><option t-foreach="state.journey.users" t-as="option" t-key="option.id" t-att-value="option.id" t-esc="option.name"/></select></label><label class="pbhr-f"><span>Discussion focus</span><input class="pbhr-in" t-model="round.focus" placeholder="What will this conversation assess?"/></label></t>
-<label class="pbhr-f pbhr-f--wide"><span><input type="checkbox" t-model="state.raising.assignment"/> Include an assignment after the recruiter review</span></label>
-<label t-if="state.raising.assignment" class="pbhr-f pbhr-f--wide"><span>Assignment brief</span><input class="pbhr-in" type="file" accept=".pdf,.doc,.docx" t-on-change="(event) =&gt; this.requestUpload(event, 'assignment')"/><small t-esc="state.raising.assignment_filename"/></label></t>
-<t t-if="state.raising.step === 3"><h3 class="pbhr-f--wide">Ready for a considered decision.</h3><div class="pbhr-review-summary pbhr-f--wide"><b t-esc="state.raising.title"/><span t-esc="state.raising.location"/><p>Sending it in is your agreement. The Head of HR agrees it next; the role does not wait for it — only the offer does.</p></div>
-<label class="pbhr-f"><span>Annual budget for this request</span><input type="number" min="1" class="pbhr-in" t-model.number="state.raising.budget_cost"/></label>
-<label class="pbhr-f"><span>Budget currency</span><select class="pbhr-in" t-model="state.raising.currency_id"><option t-foreach="state.journey.currencies" t-as="option" t-key="option.id" t-att-value="option.id" t-esc="option.name"/></select></label>
-<label class="pbhr-f pbhr-f--wide"><span>When should the position be closed?</span><input type="date" class="pbhr-in" t-model="state.raising.target_close_date"/></label></t>
-</div><div class="pbim-modal__foot"><button t-if="state.raising.step &gt; 0" class="pbim-btn ghost" t-on-click="() =&gt; state.raising.step--">← Back</button><button t-else="" class="pbim-btn ghost" t-on-click="cancelRaise">Cancel</button><span class="pbhr-step-count" t-esc="stepOf(state.raising.step + 1, 4)"/><button t-if="state.raising.step &lt; 3" class="pbim-btn primary" t-on-click="nextRequestStep">Continue →</button><button data-biz-validate="true" t-else="" class="pbim-btn primary" t-att-disabled="state.savingRequest" t-on-click="saveRaise"><t t-esc="state.savingRequest ? tr('Saving…') : tr('Create hiring request')"/></button></div></div></div><!-- ==================================================================
            WRITE AN ADVERT
            ================================================================== -->
       <div t-if="state.writingJd" class="pbim-modal-scrim pbhr-scrim" t-on-click="cancelJd">

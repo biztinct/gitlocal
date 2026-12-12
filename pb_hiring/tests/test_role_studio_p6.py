@@ -516,7 +516,7 @@ class TestRoleStudioStaticP6(P3Case):
         self.assertNotIn('startJd', p3)                        # Write one
         # the anchors stay (R15)
         raw = _read('static', 'src', 'xml', 'hiring_board.xml')
-        for anchor in ('hi-raise', 'hi-wizard', 'hi-ask'):
+        for anchor in ('hi-raise', 'hi-ask'):       # hi-wizard: retired in P6b
             self.assertIn('data-coach="%s"' % anchor, raw)
         self.assertIn('data-coach="hi-askform"', _read('static', 'src', 'xml', 'hiring_requests_p3.xml'))
 

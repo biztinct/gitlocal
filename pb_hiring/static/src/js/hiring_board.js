@@ -182,7 +182,6 @@ export class PbHiringBoard extends Component {
             loaded: false, formPick: null,
             journey: { stages: [], managers: [], users: [], currencies: [], company_sections: [] },
             drawerSection: "candidates", stageMove: null, messageForm: null,
-            savingRequest: false,
             // ---- RECRUIT P3, requests without friction ----
             openingRole: null, asking: null, askPeople: [], declining: null,
             budgetEdit: null, jdTemplatePick: "",
@@ -215,7 +214,6 @@ export class PbHiringBoard extends Component {
             drawerBusy: false,
 
             // one dialog at a time, each one plain state
-            raising: null,
             writingJd: null,
             moving: null,
 
@@ -613,12 +611,6 @@ export class PbHiringBoard extends Component {
         return _t("Step %(n)s of %(total)s", { n, total });
     }
 
-    /** The request wizard's four tab names, translatable (they were an array
-     *  literal inside the template, which no extractor reads). */
-    get requestSteps() {
-        return [_t("The role"), _t("Responsibilities"), _t("Interview plan"), _t("Budget & review")];
-    }
-
     stageMeta(r) {
         const key = this.stageOf(r);
         const index = JOURNEY_STAGES.findIndex((st) => st.key === key);
@@ -916,38 +908,8 @@ export class PbHiringBoard extends Component {
     }
 
     // ------------------------------------------------------- raise a request
-    startRaise() {
-        this.state.raising = {
-            title: "", role_type: "new_role", department_id: "",
-            headcount: 1, budget_cost: 0, location: "",
-            country_id: "", target_close_date: "", requirements: "",
-            step: 0, role_level: "", reporting_manager_id: "", currency_id: this.state.journey.currency_id,
-            assignment: false, jd_file: "", jd_filename: "", assignment_file: "", assignment_filename: "",
-            interviews: [1,2,3].map(() => ({ owner_id: "", focus: "" })),
-        };
-    }
-
-    validateRequestStep() {
-        const f = this.state.raising;
-        let warning = "";
-        if (!f.title.trim() || !f.department_id || !f.country_id) warning = _t("Add the role title, department and country.");
-        else if (f.step >= 1 && (!f.reporting_manager_id || !f.role_level.trim() || (!f.requirements.trim() && !f.jd_file))) warning = _t("Add the reporting manager, role level and a role description or JD attachment.");
-        else if (f.step >= 2 && f.interviews.some(r => !r.owner_id || !r.focus.trim())) warning = _t("Choose an interviewer and focus for each discussion.");
-        else if (f.step >= 3 && (!f.target_close_date || !f.currency_id || Number(f.budget_cost) <= 0)) warning = _t("Add a target closing date and a positive annual budget with its currency.");
-        if (warning) { this.notif.add(warning, {type: "warning"}); return false; }
-        return true;
-    }
-    nextRequestStep() { if (this.validateRequestStep()) this.state.raising.step++; }
-    async requestUpload(event, kind) {
-        const file = event.target.files[0];
-        if (!file) return;
-        if (file.size > 10 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(file.name)) {
-            this.notif.add(_t("Use a PDF or Word document smaller than 10 MB."), {type: "warning"}); event.target.value = ""; return;
-        }
-        const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(",")[1]); reader.onerror = reject; reader.readAsDataURL(file); });
-        this.state.raising[kind + "_file"] = data;
-        this.state.raising[kind + "_filename"] = file.name;
-    }
+    // OPENROLE P6b: the team head's 4-step pop-up is retired; "Raise a hiring
+    // request" opens the guided screen in request mode (hiring_requests_p3.js).
     /** A step on the strip: only its roles; pressed again, the step filter
      *  goes (every other filter stays). From another tab it opens Roles. */
     chooseJourney(key) {
@@ -996,26 +958,6 @@ export class PbHiringBoard extends Component {
             applicant_id: cards[0].id, applicant_ids: cards.map((c) => c.id), many: true,
             name: _t("%s people", cards.length), key: "phone", values: {}, preview: null, busy: false,
         };
-    }
-
-    cancelRaise() { this.state.raising = null; }
-
-    async saveRaise() {
-        const form = this.state.raising;
-        if (!form.title || !form.department_id) {
-            this.notif.add(
-                _t("A hiring request needs a role name and the part of the business it is for."),
-                { type: "warning" });
-            return;
-        }
-        if (this.state.savingRequest || !this.validateRequestStep()) return;
-        this.state.savingRequest = true;
-        const res = await this.act("create", { ...form });
-        this.state.savingRequest = false;
-        if (res) {
-            this.state.raising = null;
-            if (res.id) { await this.openDrawer(res.id); }
-        }
     }
 
     // ---------------------------------------------------------- the advert
@@ -2205,7 +2147,7 @@ export class PbHiringBoard extends Component {
     // ------------------------------------------------------------ keyboard
     get anyDialog() {
         const s = this.state;
-        return !!(s.outcome || s.moveMenu || s.showStages || s.noteForm || s.messageForm || s.raising
+        return !!(s.outcome || s.moveMenu || s.showStages || s.noteForm || s.messageForm
             || s.openingRole || s.asking || s.declining || s.budgetEdit
             || s.writingJd || s.moving || s.scheduling || s.rescheduling || s.noShowing || s.debriefing
             || s.rejecting || s.noting || s.overriding || s.lineForm || s.letter || s.signing || s.coverForm);

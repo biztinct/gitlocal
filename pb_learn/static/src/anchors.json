@@ -1467,12 +1467,6 @@
       "desc": "One offer's row on Hiring › Offers. Emitted once per offer, so a point-at lands on the first row; its ⋯ menu offers only what the role's Offer panel would.",
       "reserved": true
     },
-    "hi-wizard": {
-      "screen": "hiring_request",
-      "file": "pb_hiring/static/src/xml/hiring_board.xml",
-      "desc": "The request wizard a manager raises: Let's shape your next hire. Kept; the lessons teach Open a role now.",
-      "reserved": true
-    },
     "hi-setup": {
       "screen": "hiring",
       "file": "pb_hiring/static/src/xml/hiring_board.xml",

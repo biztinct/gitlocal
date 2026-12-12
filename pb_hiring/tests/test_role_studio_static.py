@@ -169,7 +169,9 @@ class TestRoleStudioStatic(TransactionCase):
     def test_s7_the_learning_anchors_stay(self):
         board = _read('static', 'src', 'xml', 'hiring_board.xml')
         self.assertIn('data-coach="hi-raise"', board)
-        self.assertIn('data-coach="hi-wizard"', board)
+        # OPENROLE P6b: the request wizard is retired; its anchor left the
+        # registry in the same commit (`pb_learn` anchors.json)
+        self.assertNotIn('data-coach="hi-wizard"', board)
         self.assertIn('data-coach="hi-askform"', _read('static', 'src', 'xml', 'hiring_requests_p3.xml'))
         self.assertNotIn('startOpenRole', board, 'the quick dialog is retired')
         self.assertNotIn('state.openingRole', _read('static', 'src', 'xml', 'hiring_requests_p3.xml'))
@@ -580,7 +582,10 @@ class TestRoleStudioStaticP5(TransactionCase):
     def test_p5_s3_nine_steps_wired_in_order(self):
         from odoo.addons.pb_hiring.models.role_studio import STEPS
         words = _read('static', 'src', 'js', 'role_studio_words.js')
-        keys = re.findall(r'\{key: "(\w+)", group:', words)
+        # OPENROLE P6b: only the nine steps of `roleSteps()` (request mode has its own four)
+        nine = words[words.index('export function roleSteps()'):]
+        nine = nine[:nine.index('\n}\n')]
+        keys = re.findall(r'\{key: "(\w+)", group:', nine)
         self.assertEqual(keys, list(STEPS))
         self.assertIn('key: "places", group: "optional"', words)
         xml = _read('static', 'src', 'xml', XML)

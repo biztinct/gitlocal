@@ -42,12 +42,13 @@ import base64
 import binascii
 import logging
 import math
+from datetime import timedelta
 
 from psycopg2 import IntegrityError
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
-from odoo.tools import html2plaintext, is_html_empty
+from odoo.tools import html2plaintext, is_html_empty, mute_logger
 from odoo.tools.misc import format_date
 
 from odoo.addons.biz_approval_workflow.models import definition as route_doc
@@ -58,7 +59,8 @@ from .forms_p2 import lang_word
 from .hiring_common import (
     DOCREQ_TRIGGERS, GROUP_USER, INTERVIEW_MODES, P_DOCREQ_TRIGGER,
     P_INTERVIEW_DURATION, P_NOTIFY_MAIL, P_REFERRAL_ANNOUNCE, P_REFERRAL_AUTO,
-    ROUND_KEYS, SENSITIVE_TYPES, advisory, as_id, flag, fold, number, text)
+    ROUND_KEYS, SENSITIVE_TYPES, advisory, as_id, counted, flag, fold, number,
+    text)
 from .joining_p6 import DEFAULT_PREJOIN
 from .requests_p3 import SENT_STATES, _email_of
 
@@ -158,6 +160,25 @@ QUIET_REFERRALS = 'pb_openrole_quiet_referrals'
 PLACE_RANK = {'careers': 0, 'referral': 1, 'board': 2, 'social': 2, 'agency': 3}
 #: How many names a row of "After the offer" lists.
 AFTER_NAMES = 5
+#: OPENROLE P6b — request mode (a team head's "Raise a hiring request"):
+#: four steps, and the fields the old 4-step wizard sent (`journey._act_create`,
+#: FACTS §13.4), each on the request-mode step that asks it. Nothing else a
+#: team head sends is ever written (test 4).
+REQUEST_STEPS = ('role', 'signoff', 'interviews', 'check')
+REQUEST_FIELD_STEP = {
+    'title': 'role', 'department_id': 'role', 'country_id': 'role',
+    'role_type': 'role', 'headcount': 'role', 'location': 'role',
+    'reporting_manager_id': 'role', 'pb_role_level': 'role',
+    'requirements': 'role',
+    'budget_cost': 'signoff', 'currency_id': 'signoff',
+    'pb_target_close_date': 'signoff',
+    'pb_assignment': 'interviews',
+}
+#: The discussions a request may name (the wizard's three).
+REQUEST_ROUNDS = 3
+#: A second "Send the request" for the same request inside this many seconds
+#: (a double press) makes nothing new (test 10).
+REQUEST_TWIN_SECONDS = 120
 
 
 class HiringRequisitionRoleStudio(models.Model):
@@ -336,6 +357,18 @@ class PbHiringRoleStudio(models.AbstractModel):
         if not self._hiring()._can_recruit():
             raise AccessError(_(
                 "Opening a role is for the hiring team. Ask your talent lead."))
+
+    def _raise_gate(self):
+        """OPENROLE P6b: who may raise a hiring request — the model's own
+        rule (`_require_raise`: the hiring team, or whoever runs a part of
+        the business), refused in its own plain words."""
+        self.env['pb.hiring.requisition']._require_raise()
+
+    def _gate_or_raise(self):
+        """The hiring team, or a team head working on a request (the people
+        search and the budget check serve both)."""
+        if not self._hiring()._can_recruit():
+            self._raise_gate()
 
     def _role(self, role_id, mode='read'):
         req = self.env['pb.hiring.requisition'].browse(as_id(role_id)).exists()
@@ -523,7 +556,14 @@ class PbHiringRoleStudio(models.AbstractModel):
                 'company_id': self.env.company.id}
 
     @api.model
-    def blank(self):
+    def blank(self, mode=False):
+        """A new role. OPENROLE P6b: a person who may raise a request but is
+        not on the hiring team (a team head) gets REQUEST MODE whatever door
+        they came by; the hiring team always gets the full screen (test 1),
+        `mode='request'` from them is ignored."""
+        if not self._hiring()._can_recruit() \
+                and self.env['pb.hiring.requisition']._can_raise():
+            return self._request_blank()
         self._gate()
         company = self.env.company
         options = self._options()
@@ -679,16 +719,31 @@ class PbHiringRoleStudio(models.AbstractModel):
         return req.request_state in SENT_STATES \
             and req.request_state != 'not_approved'
 
-    def _edit_rule(self, req, step):
+    def _edit_rule(self, req, step, mode=None):
         """{'locked': bool, 'why': str, 'fields': {field: why}} — what this
-        person may change on `step` of `req` (handover §3.2)."""
+        person may change on `step` of `req` (handover §3.2).
+
+        OPENROLE P6b: `mode='request'` (no role yet — a team head's request
+        is kept in the browser until it is sent) is the FOURTH mode of the
+        same table: only the four request steps are open, and on them only
+        the fields of `REQUEST_FIELD_STEP` (the old wizard's payload) — every
+        other studio field of that step is locked for the team head."""
         out = {'locked': False, 'why': '', 'fields': {}}
 
         def lock(why):
             out.update(locked=True, why=why)
             return out
 
-        mode = self._mode(req)
+        mode = mode or self._mode(req)
+        if mode == 'request':
+            if step not in REQUEST_STEPS:
+                return lock(_("The hiring team sets this up once your request "
+                              "is in."))
+            for key, at in FIELD_STEP.items():
+                if REQUEST_FIELD_STEP.get(key, at) == step \
+                        and key not in REQUEST_FIELD_STEP:
+                    out['fields'][key] = _("The hiring team sets this.")
+            return out
         if mode == 'ended':
             return lock(_("This role is filled") if req.state == 'filled'
                         else _("This role is closed"))
@@ -855,29 +910,36 @@ class PbHiringRoleStudio(models.AbstractModel):
         refused = self._locked(req, step, field)
         if refused:
             return refused
+        name, content, refused = self._file_checked(step, field, name, data)
+        if refused:
+            return refused
+        vals = {field: content, name_field: name}
+        if kind == 'assignment':
+            vals['pb_assignment'] = True
+        req.with_context(lang='en_US').write(vals)
+        return self._payload(req)
+
+    def _file_checked(self, step, field, name, data):
+        """(name, base64 bytes, refusal): a PDF or Word document under 10 MB,
+        by its name AND its first bytes (P6; shared with request mode)."""
         name = str(name or '').strip()[:200]
+        no = self._refusal(step, field, _(
+            "Use a PDF or Word document smaller than 10 MB."))
         if not name.lower().endswith(FILE_TYPES):
-            return self._refusal(step, field, _(
-                "Use a PDF or Word document smaller than 10 MB."))
+            return name, None, no
         raw = data if isinstance(data, str) else ''
         if ',' in raw[:100] and raw[:5] == 'data:':
             raw = raw.split(',', 1)[1]
         if not raw or len(raw) > 14000000:
-            return self._refusal(step, field, _(
-                "Use a PDF or Word document smaller than 10 MB."))
+            return name, None, no
         try:
             content = base64.b64decode(raw, validate=True)
         except (binascii.Error, ValueError):
             content = b''
         if not content or len(content) > FILE_MAX \
                 or not content.startswith(FILE_MAGIC):
-            return self._refusal(step, field, _(
-                "Use a PDF or Word document smaller than 10 MB."))
-        vals = {field: base64.b64encode(content), name_field: name}
-        if kind == 'assignment':
-            vals['pb_assignment'] = True
-        req.with_context(lang='en_US').write(vals)
-        return self._payload(req)
+            return name, None, no
+        return name, base64.b64encode(content), None
 
     @api.model
     def file_remove(self, role_id, kind):
@@ -941,8 +1003,10 @@ class PbHiringRoleStudio(models.AbstractModel):
     @api.model
     def find_people(self, query='', limit=8, department_id=False):
         """Active employees of my companies by name, accent-blind (R78); the
-        department's own people first."""
-        self._gate()
+        department's own people first. OPENROLE P6b: a team head picks who
+        the person reports to and who interviews from the same list (the old
+        request wizard sent them every employee's name)."""
+        self._gate_or_raise()
         # sudo: a name search across my companies' staff, the boundary in the
         # domain (R89); only names, jobs and departments leave this method.
         rows = self.env['hr.employee'].sudo().search_read(
@@ -972,9 +1036,15 @@ class PbHiringRoleStudio(models.AbstractModel):
     @api.model
     def budget_check(self, vals):
         """The product's own sums (`_read_budget`) on an unsaved record
-        (GS-15). Nothing is written."""
-        self._gate()
+        (GS-15). Nothing is written. OPENROLE P6b: a team head sees the same
+        verdict, the cost and who is told — never what is left in the
+        department's budget (the manager's own request page does not show it
+        either), and never for a saved role."""
+        hiring_team = self._hiring()._can_recruit()
+        self._gate_or_raise()
         vals = vals if isinstance(vals, dict) else {}
+        if not hiring_team:
+            vals = dict(vals, id=False)
         Model = self.env['pb.hiring.requisition']
         dept = self.env['hr.department'].sudo().browse(
             as_id(vals.get('department_id'))).exists()
@@ -1015,8 +1085,12 @@ class PbHiringRoleStudio(models.AbstractModel):
                             exc_info=True)
             told = []
         return {
-            'status': status, 'remaining': remaining, 'over_by': over,
-            'cost': cost, 'note': note or '', 'told': sorted(set(told)),
+            'status': status, 'remaining': remaining if hiring_team else None,
+            'over_by': over,
+            # the product's note names what is left — not for a team head
+            'cost': cost,
+            'note': (note or '') if hiring_team or status == 'unknown' else '',
+            'told': sorted(set(told)),
             'currency': self._currency(budget_cur),
             'department': dept.name if dept else '',
         }
@@ -3364,3 +3438,390 @@ class PbHiringRoleStudio(models.AbstractModel):
                 "here. Close it from its own page.")}
         req.action_close(note=_("Set-up was cancelled."))
         return {'ok': True}
+
+    # =====================================================================
+    #  Request mode (OPENROLE P6b)
+    #
+    #  A team head (may raise, may not recruit) gets the same screen in four
+    #  steps: The role · What it will cost · Interviews · Check and send. The
+    #  answers stay in the browser until "Send the request" (no role exists
+    #  before that — the board, its counts and every other reader of roles
+    #  are untouched; a stored "being written" flag would have needed a seam
+    #  in each of them). `send_request` then calls the old wizard's own verb,
+    #  `pb.hiring._act_create`, so what happens to the request afterwards —
+    #  its state, the recruiter from the country rule, the notice told once,
+    #  the job's fields — is exactly what the wizard produced (test 9). Only
+    #  the discussions go through the studio's one seam for rounds
+    #  (`_pb_round_step`), with the interviewer as the round's panel.
+    # =====================================================================
+    def _request_options(self):
+        """The four lists request mode draws — never the hiring team's."""
+        options = self._options()
+        return {key: options[key] for key in
+                ('departments', 'countries', 'role_types', 'currencies')}
+
+    def _request_blank(self):
+        self._raise_gate()
+        company = self.env.company
+        me = self._my_employee(company)
+        mine = self.env['hr.department'].sudo().search([
+            ('manager_id', '=', me.id),
+            ('company_id', 'in', self._company_ids())]) if me else False
+        role = {
+            'id': False, 'name': '', 'title': '',
+            # the part of the business they run, when it is only one
+            'department_id': mine.id if mine and len(mine) == 1 else False,
+            'country_id': company.country_id.id or False, 'location': '',
+            'headcount': 1, 'role_type': 'new_role',
+            'reporting_manager_id': me.id or False, 'pb_role_level': '',
+            'requirements': '', 'budget_cost': 0.0,
+            'currency_id': company.currency_id.id,
+            'pb_target_close_date': False, 'pb_assignment': False,
+            'state': 'setup', 'request_state': 'none',
+        }
+        people = {'reporting_manager_id': self._person(me.sudo())} if me else {}
+        out, rounds, files, _refused = self._request_read(role)
+        dept_company, dept = self._request_company(out or {})
+        return {
+            'ok': True, 'mode': 'request', 'role': role, 'people': people,
+            'options': self._request_options(), 'me': self._me(company),
+            'can_template': False, 'team': {'paused': ''},
+            'steps': list(REQUEST_STEPS),
+            'locks': {step: self._edit_rule(None, step, 'request')
+                      for step in STEPS},
+            'files': {'jd': False, 'assignment': False},
+            'rounds_max': REQUEST_ROUNDS,
+            'checks': self._request_rows(out or {}, rounds or [], files or {},
+                                         dept_company, dept),
+            'status': {'state': 'setup', 'request_state': 'none',
+                       'request_label': ''},
+            'stamp': False, 'today': str(fields.Date.context_today(self)),
+            'currency': self._currency(company.currency_id),
+        }
+
+    def _request_company(self, out):
+        dept = self.env['hr.department'].sudo().browse(
+            out.get('department_id') or 0).exists()
+        return (dept.company_id if dept else False) or self.env.company, dept
+
+    def _request_read(self, vals):
+        """(values, rounds, files, refusal): only the old wizard's fields
+        (`REQUEST_FIELD_STEP`, test 4), typed and checked as the studio
+        checks them; up to three discussions; which files are attached."""
+        vals = vals if isinstance(vals, dict) else {}
+        out, refused = self._clean({k: vals[k] for k in REQUEST_FIELD_STEP
+                                    if k in vals})
+        if refused:
+            refused['step'] = REQUEST_FIELD_STEP.get(refused.get('field'),
+                                                     refused['step'])
+            return None, None, None, refused
+        company, dept = self._request_company(out)
+        Emp = self.env['hr.employee'].sudo().with_context(active_test=False)
+        manager = Emp.browse(out.get('reporting_manager_id') or 0).exists()
+        if manager and dept and manager.company_id \
+                and manager.company_id != company:
+            # the old wizard's own rule and words (`journey._act_create`)
+            return None, None, None, self._refusal(
+                'role', 'reporting_manager_id',
+                _('Choose a reporting manager in this company.'))
+        raw = vals.get('interviews')
+        raw = raw if isinstance(raw, (list, tuple)) else []
+        rounds = []
+        for index, row in enumerate(raw[:REQUEST_ROUNDS]):
+            if not isinstance(row, dict):
+                continue
+            eid = as_id(row.get('employee_id'))
+            focus = str(row.get('focus') or '').strip()[:FOCUS_LIMIT]
+            if not eid and not focus:
+                continue
+            emp = Emp.browse(eid).exists() if eid else Emp
+            field = 'iv_person_%s' % index
+            if eid and not emp:
+                return None, None, None, self._refusal('interviews', field, _(
+                    "That person is no longer available. Pick another."))
+            if emp and not emp.active:
+                return None, None, None, self._refusal('interviews', field, _(
+                    "%s is no longer with the company. Pick someone else.",
+                    emp.name))
+            if emp and dept and emp.company_id != company:
+                return None, None, None, self._refusal('interviews', field, _(
+                    "%s works for another company. Choose someone in this "
+                    "role's company.", emp.name))
+            rounds.append({'index': index, 'employee': emp, 'focus': focus})
+        files = {kind: bool(str(vals.get(kind + '_filename') or '').strip())
+                 for kind in ('jd', 'assignment')}
+        if not out.get('pb_assignment'):
+            files['assignment'] = False
+        return out, rounds, files, None
+
+    def _request_rows(self, out, rounds, files, company, dept):
+        """`{rows, next, can_send}` for request mode — the wizard's required
+        answers (minus two of its three discussions), each on its step."""
+        rows = []
+
+        def row(kind, title, step, field='', line='', message=''):
+            rows.append({'kind': kind, 'title': title, 'line': line,
+                         'step': step, 'field': field,
+                         'message': message or title})
+
+        title = (out.get('title') or '').strip()
+        if not title:
+            row('bad', _("Give the role a name."), 'role', 'title')
+        if not dept:
+            row('bad', _("Choose the department."), 'role', 'department_id')
+        if not out.get('country_id'):
+            row('bad', _("Choose the country."), 'role', 'country_id')
+        paused = self._pause_sentence(company, dept) if dept else ''
+        if paused:
+            row('bad', _("Hiring is paused here"), 'role', 'department_id',
+                line=paused, message=paused)
+        if not out.get('reporting_manager_id'):
+            row('bad', _("Say who they will report to."), 'role',
+                'reporting_manager_id')
+        if not (out.get('pb_role_level') or '').strip():
+            row('bad', _("Add the level."), 'role', 'pb_role_level')
+        if not (out.get('requirements') or '').strip() and not files.get('jd'):
+            row('bad', _("Say what the person needs to be able to do."),
+                'role', 'requirements',
+                line=_("Or attach a job description file."))
+        if not (out.get('budget_cost') or 0.0) > 0:
+            row('bad', _("Add the expected yearly cost."), 'signoff',
+                'budget_cost')
+        if not out.get('currency_id'):
+            row('bad', _("Choose the currency."), 'signoff', 'currency_id')
+        if not out.get('pb_target_close_date'):
+            row('bad', _("Say when the person is needed by."), 'signoff',
+                'pb_target_close_date')
+        whole = [rd for rd in rounds if rd['employee'] and rd['focus']]
+        if not whole:
+            row('bad', _("Name at least one interviewer and what they look "
+                         "for."), 'interviews', 'iv_person_0')
+        for rd in rounds:
+            if not (rd['employee'] and rd['focus']):
+                row('warn', _("Discussion %s needs an interviewer and what "
+                              "they look for. Until then it is left out.",
+                              rd['index'] + 1), 'interviews',
+                    'iv_%s_%s' % ('focus' if rd['employee'] else 'person',
+                                  rd['index']))
+        # over budget: told, never blocked (the product's own sums)
+        Model = self.env['pb.hiring.requisition']
+        cur = self.env['res.currency'].browse(out.get('currency_id') or 0) \
+            .exists() or company.currency_id
+        me = self._my_employee(company)
+        rec = Model.new({
+            'company_id': company.id, 'department_id': dept.id if dept else False,
+            'currency_id': cur.id, 'budget_cost': out.get('budget_cost') or 0.0,
+            'country_id': out.get('country_id') or False,
+            'requested_by_id': me.id or False, 'title': title})
+        over_names = ''
+        if dept and (out.get('budget_cost') or 0.0) > 0:
+            status, remaining, budget_cur, _note = rec._read_budget()
+            if status == 'over':
+                try:
+                    over_names = ', '.join(sorted(set(
+                        rec._budget_people().mapped('name'))))
+                except Exception:       # noqa: BLE001 — names, never a crash
+                    over_names = ''
+                over = (out.get('budget_cost') or 0.0) - remaining
+                row('warn', _("Over budget by %s",
+                              rec._money(over, budget_cur or cur)), 'signoff',
+                    'budget_cost',
+                    line=_("%s will be told. Nothing is blocked.", over_names)
+                    if over_names else
+                    _("Nobody is named to be told yet. Nothing is blocked."))
+        bad_steps = {r['step'] for r in rows if r['kind'] == 'bad'}
+        if 'role' not in bad_steps:
+            row('ok', _("%(title)s · %(n)s to hire", title=title,
+                        n=out.get('headcount') or 1), 'role',
+                line=' · '.join(x for x in (
+                    dept.name if dept else '',
+                    self.env['res.country'].browse(out.get('country_id') or 0)
+                    .exists().name or '') if x))
+        if 'signoff' not in bad_steps:
+            row('ok', _("Expected yearly cost: %s",
+                        rec._money(out.get('budget_cost') or 0.0, cur)),
+                'signoff', line=_("Needed by %s", self._day(
+                    out.get('pb_target_close_date'))))
+        if whole:
+            row('ok', _("Interviews: %(n)s %(word)s", n=len(whole),
+                        word=counted(len(whole), _("discussion"),
+                                     _("discussions"))), 'interviews',
+                line=', '.join(rd['employee'].name for rd in whole))
+        order = {'bad': 0, 'warn': 1, 'ok': 2}
+        rows.sort(key=lambda r: order[r['kind']])
+        return {'rows': rows,
+                'next': self._request_next(out, company, dept, over_names),
+                'can_send': not any(r['kind'] == 'bad' for r in rows)}
+
+    def _request_next(self, out, company, dept, over_names=''):
+        """WHAT HAPPENS NEXT, in order and true to the code that runs: the
+        country rule names the recruiter at once and `_notify_recruiters`
+        tells them (when hiring emails are on); the request then waits for
+        its sender to send it in, and the company's route agrees it."""
+        lines = []
+        country = self.env['res.country'].browse(
+            out.get('country_id') or 0).exists()
+        rule = self._rule(company, country) if dept else False
+        recruiter = rule.recruiter_id if rule else self.env['res.users']
+        mail = flag(self.env, P_NOTIFY_MAIL)
+        if recruiter and recruiter.id != self.env.uid:
+            lines.append(
+                _("%s recruits it and gets an email and a to-do about it.",
+                  recruiter.name) if mail
+                else _("%s recruits it.", recruiter.name))
+        elif recruiter:
+            lines.append(_("You recruit it."))
+        else:
+            lines.append(_("It waits on the Hiring board until the hiring "
+                           "team names a recruiter."))
+        lead = self._lead_of(rule)
+        if mail and lead and lead != recruiter and lead != self.env.user:
+            lines.append(_("%s, the talent lead, is told.", lead.name))
+        lines.append(_("Next, send it in for sign-off from the role's page, "
+                       "under Details. Sending it in is your agreement."))
+        if self._route_is_fast(company):
+            lines.append(_("It is agreed as soon as it is sent in."))
+        else:
+            rec = self.env['pb.hiring.requisition'].new(
+                {'company_id': company.id})
+            # the product's own words for who agrees; an unsaved request has no
+            # route seats yet, so its search by record id is skipped quietly
+            with mute_logger('odoo.domains'):
+                names = rec._agree_holders_names()
+            lines.append(_("Once sent in, it waits for %s to agree.", names))
+        if over_names:
+            lines.append(_("It is over budget, so %s will be told when you "
+                           "send it in.", over_names))
+        lines.append(_("Offers do not wait for sign-off in this company.")
+                     if advisory(self.env) else
+                     _("An offer cannot be sent until the request is "
+                       "agreed."))
+        return lines
+
+    @api.model
+    def request_check(self, vals, step=False):
+        """What the request still needs, and what will happen — saves
+        nothing, makes nothing (tests 2, 3, 6). Leaving step 1 is refused
+        while the role has no name, department or country (the old wizard's
+        first step); every other gap is listed on Check and send."""
+        self._raise_gate()
+        out, rounds, files, refused = self._request_read(vals)
+        if refused:
+            return refused
+        company, dept = self._request_company(out)
+        checks = self._request_rows(out, rounds, files, company, dept)
+        if step == 'role':
+            first = next((r for r in checks['rows'] if r['kind'] == 'bad'
+                          and r['step'] == 'role' and r['field'] in
+                          ('title', 'department_id', 'country_id')), None)
+            if first:
+                return dict(self._refusal('role', first['field'],
+                                          first['message']), checks=checks)
+        return {'ok': True, 'checks': checks}
+
+    def _request_twin(self, out, dept):
+        """The same request sent a moment ago by the same person (a double
+        press): it is answered, never made twice (test 10)."""
+        me = self.env['hr.employee'].sudo().search(
+            [('user_id', '=', self.env.uid)], limit=1)
+        since = self.env.cr.now() - timedelta(seconds=REQUEST_TWIN_SECONDS)
+        # sudo: the person's own requests of the last two minutes, by id only
+        return self.env['pb.hiring.requisition'].sudo().search([
+            ('create_uid', '=', self.env.uid),
+            ('requested_by_id', '=', me.id or False),
+            ('title', '=', (out.get('title') or '').strip()),
+            ('department_id', '=', dept.id),
+            ('country_id', '=', out.get('country_id') or False),
+            ('headcount', '=', out.get('headcount') or 1),
+            ('state', '=', 'setup'), ('request_state', '=', 'writing'),
+            ('create_date', '>=', since)], order='id desc', limit=1)
+
+    def _request_rounds(self, req, rounds):
+        """The discussions, through the studio's one seam for rounds
+        (`_pb_round_step`), written as the old wizard wrote them (name,
+        order, who runs it, focus, interview) plus the interviewer as the
+        round's panel (P3's field)."""
+        Stage = self.env['hr.recruitment.stage']
+        for rd in rounds:
+            emp = rd['employee']
+            if not (emp and rd['focus']):
+                continue
+            n = rd['index'] + 1
+            key = 'discussion_%s' % n
+            login = emp.user_id
+            owner = login.id if login and not login.share \
+                and req.company_id in login.company_ids else False
+            # sudo: the request was just made by this person (the old wizard
+            # wrote its steps as the person; a step carries no secret).
+            rec = req.sudo()
+            step = rec._pb_round_step(key) if Stage._pb_stage(key) else \
+                self.env['pb.hiring.step'].sudo().create(
+                    {'requisition_id': req.id, 'name': 'Discussion %s' % n})
+            step.write({'name': 'Discussion %s' % n, 'sequence': n * 10,
+                        'owner_id': owner, 'notes': rd['focus'],
+                        'kind': 'interview',
+                        'pb_panel_employee_ids': [(6, 0, emp.ids)]})
+
+    @api.model
+    def send_request(self, vals):
+        """"Send the request": the role is made NOW, by the old wizard's own
+        verb (`pb.hiring._act_create` — `_require_raise`, the caller as
+        "asked for by", `_request_write('writing')`, the recruiter from the
+        country rule and their notice, told once), then the discussions.
+        Refused, with nothing made, while anything required is missing."""
+        self._raise_gate()
+        out, rounds, files, refused = self._request_read(vals)
+        if refused:
+            return refused
+        vals = vals if isinstance(vals, dict) else {}
+        company, dept = self._request_company(out)
+        checks = self._request_rows(out, rounds, files, company, dept)
+        bad = next((r for r in checks['rows'] if r['kind'] == 'bad'), None)
+        if bad:
+            return dict(self._refusal(bad['step'], bad['field'],
+                                      bad['message']), checks=checks)
+        payload = {
+            'title': (out.get('title') or '').strip(),
+            'role_type': out.get('role_type') or 'new_role',
+            'department_id': dept.id, 'headcount': out.get('headcount') or 1,
+            'budget_cost': out.get('budget_cost') or 0.0,
+            'location': out.get('location') or '',
+            'requirements': out.get('requirements') or '',
+            'country_id': out.get('country_id') or False,
+            'role_level': out.get('pb_role_level') or '',
+            'assignment': bool(out.get('pb_assignment')),
+            'target_close_date': out.get('pb_target_close_date') or False,
+            'reporting_manager_id': out.get('reporting_manager_id') or False,
+            'currency_id': out.get('currency_id') or False,
+        }
+        for kind, (step, field) in (('jd', ('role', 'pb_jd_file')),
+                                    ('assignment', ('interviews',
+                                                    'pb_assignment_file'))):
+            if not files.get(kind):
+                continue
+            name, content, refused = self._file_checked(
+                step, field, vals.get(kind + '_filename'),
+                vals.get(kind + '_file'))
+            if refused:
+                return dict(refused, checks=checks)
+            payload[kind + '_file'] = content.decode()
+            payload[kind + '_filename'] = name
+        twin = self._request_twin(out, dept)
+        if twin:
+            return {'ok': True, 'already': True, 'id': twin.id,
+                    'name': twin.name, 'title': twin.title,
+                    'next': checks['next']}
+        Model = self.env['pb.hiring.requisition']
+        try:
+            with self.env.cr.savepoint():
+                made = self._hiring()._act_create(payload)
+                req = Model.browse(made['id'])
+                self._request_rounds(req, rounds)
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError, ValueError,
+                TypeError) as err:
+            return self._error(err)
+        return {'ok': True, 'id': req.id, 'name': req.name,
+                'title': req.title, 'next': checks['next'],
+                'request_label': req._request_chip()[0]}
