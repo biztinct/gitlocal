@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """LEAVESETUP P2 — the Leave set-up page's server half.
+(P3: steps 3–5 in full, the shared-kind confirm, a new company on its paths.)
 
 One page, five steps (Kinds of leave · Who approves · Allowance and pay ·
 Holidays · Check and finish). Everything here is for `self.env.company`: a
@@ -20,7 +21,7 @@ The example ("Try an example") is a read: it builds an UNSAVED leave
 """
 import logging
 import math
-from datetime import timedelta
+from datetime import date, timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -46,6 +47,8 @@ EXTRAS = {
     'payrun_on': 'pb_lp_payrun_on',
 }
 STEP_KINDS = ('manager', 'manager2', 'head', 'hr', 'payroll', 'person')
+#: The two teams a path may ask, as People & backups names them.
+TEAM_ROLES = {'hr': 'hr_lead', 'payroll': 'payroll_mgr'}
 READY_ORDER = {key: index for index, (key, _label) in enumerate(READY_KEYS)}
 #: The values a kind's old "who approves it" can hold.
 VALIDATION_VALUES = ('hr', 'manager', 'both', 'no_validation')
@@ -197,9 +200,10 @@ class PbLeaveSetUp(models.AbstractModel):
         return bool(Matrix is not None and Matrix._can_config())
 
     @api.model
-    def get_people_action(self):
-        """People & backups on the Approvals page, for a reader who may open
-        it; else False. Read when the link is pressed."""
+    def get_people_action(self, role_key='hr_lead'):
+        """People & backups on the Approvals page, on one team (`hr_lead` or
+        `payroll_mgr`), for a reader who may open it; else False. Read when
+        the link is pressed."""
         self._require_read()
         if not self._ls_people_door():
             return False
@@ -208,7 +212,9 @@ class PbLeaveSetUp(models.AbstractModel):
                 'pb_approval_config.action_pb_approval_matrix')
         except ValueError:
             return False
-        action['params'] = {'tab': 'people', 'role_key': 'hr_lead'}
+        if role_key not in TEAM_ROLES.values():
+            role_key = 'hr_lead'
+        action['params'] = {'tab': 'people', 'role_key': role_key}
         return action
 
     # =========================================================== the old route
@@ -318,10 +324,12 @@ class PbLeaveSetUp(models.AbstractModel):
                 if u.path_id == path]
             row['warn'] = self._ls_path_warnings(path, seats, company)
             path_rows.append(row)
+        TO = self.env['pb.timeoff'].sudo()
         kind_rows = [{
             'id': kind.id,
             'name': kind.name or '',
             'active': bool(kind.active),
+            'country': TO._type_country(kind),
             'main_path_id': main.get(kind.id, False),
             'exceptions': [{'use_id': u.id,
                             'division': {'id': u.division_id.id,
@@ -334,9 +342,10 @@ class PbLeaveSetUp(models.AbstractModel):
                 or kind.pb_pay_funding == 'unconfigured')),
         } for kind in kinds]
         divisions = self.env['pb.division'].sudo().search([])
+        adopted = bool(company.pb_lp_adopted)
         out = {
             'company': {'id': company.id, 'name': company.name or ''},
-            'adopted': bool(company.pb_lp_adopted),
+            'adopted': adopted,
             'can_write': self._can_write(),
             'can_adopt': self._can_write() and self._ls_can_adopt(),
             'paths': path_rows,
@@ -353,12 +362,34 @@ class PbLeaveSetUp(models.AbstractModel):
             'seats': {key: users.mapped('name')
                       for key, users in seats.items()},
             'people_door': self._ls_people_door(),
-            'legacy': self._ls_legacy(company),
+            # P3 (C4): what decides today, while it still does (an adopted
+            # company's old route decides nothing; ~10 queries saved)
+            'legacy': (self._ls_legacy(company) if not adopted
+                       else {'state': 'adopted', 'lines': []}),
             'allowance': self._ls_allowance(company, kind_rows),
+            'holidays': self._ls_holidays(company),
         }
+        out['in_use'] = self._ls_in_use(kind_rows)
         out['checks'] = self._ls_checks(company, out, paths, seats, divisions)
         out['steps'] = self._ls_steps(out)
+        # P3 §A3: finished = nothing left to fix; the counts of its one line
+        out['finished'] = not any(c['level'] == 'fix' for c in out['checks'])
+        out['summary'] = {
+            'kinds_on': sum(1 for k in kind_rows if k['active']),
+            'paths_in_use': len(out['in_use']),
+            'countries': sum(1 for c in out['holidays']['countries']
+                             if c['count']),
+        }
         return out
+
+    @staticmethod
+    def _ls_in_use(kind_rows):
+        """The paths a switched-on kind follows (main path or exception)."""
+        in_use = {k['main_path_id'] for k in kind_rows if k['active']}
+        in_use |= {e['path_id'] for k in kind_rows if k['active']
+                   for e in k['exceptions']}
+        in_use.discard(False)
+        return sorted(in_use)
 
     @api.model
     def _ls_path_warnings(self, path, seats, company):
@@ -385,42 +416,65 @@ class PbLeaveSetUp(models.AbstractModel):
         Edition = self.env.get('pb.leave.policy.edition')
         policies = []
         if Edition is not None:
-            for edition in Edition.sudo().search([
-                    ('state', '=', 'published'),
-                    ('company_id', 'in', (company.id, False))],
-                    order='name', limit=20):
+            editions = Edition.sudo().search([
+                ('state', '=', 'published'),
+                ('company_id', 'in', (company.id, False))],
+                order='name', limit=20)
+            people = {}
+            if editions:
+                people = {edition.id: n for edition, n in
+                          self.env['hr.employee'].sudo()._read_group(
+                              [('company_id', '=', company.id),
+                               ('pb_leave_policy_id', 'in', editions.ids)],
+                              ['pb_leave_policy_id'], ['__count'])}
+            for edition in editions:
                 policies.append({'id': edition.id, 'name': edition.name or '',
-                                 'country': edition.country_id.name or ''})
+                                 'country': edition.country_id.name or '',
+                                 'people': people.get(edition.id, 0)})
         return {'pay_open': sum(1 for k in kind_rows if k['pay_open']),
                 'policies': policies}
 
     @api.model
-    def get_holidays(self):
-        """Step 4's summary, read when the step opens: the countries people
-        work in and the next three holidays, from the Holiday calendar's own
-        server half (its own gate: a reader who may not open it gets none)."""
-        self._require_read()
-        TO = self.env['pb.timeoff'].sudo()
-        countries = self._safe(TO._hol_people_countries, default=[])
-        coming = self._safe(TO.get_next_holidays, default={}) or {}
-        return {
-            'countries': [{'code': c.code or '', 'name': c.name or ''}
-                          for c in countries],
-            'next': [{'name': item.get('name') or '',
-                      'label': item.get('label') or item.get('date') or '',
-                      'country': item.get('country') or ''}
-                     for item in (coming.get('items') or [])[:3]],
-        }
+    def _ls_holidays(self, company):
+        """Step 4: one row per country of work that has people in this
+        company — its holiday calendar, how many holidays this year and the
+        next three, read through the Holiday calendar's own helpers for this
+        company only. Nothing is edited here."""
+        TO = self.env['pb.timeoff'].sudo().with_context(
+            allowed_company_ids=[company.id])
+        today = self.env['pb.holidays']._today()
+        year = str(today.year)
+        labels = self._safe(TO._hol_kind_labels, default={})
+        rows = []
+        for country in self._safe(TO._hol_people_countries, default=[]):
+            found = self._safe(
+                lambda c=country: TO._hol_country_rows(
+                    c, date(today.year, 1, 1), date(today.year + 1, 12, 31),
+                    today), default=[])
+            calendar = self._safe(lambda c=country: TO._hol_main_calendar(c),
+                                  default=None)
+            count = sum(1 for r in found if r['date'][:4] == year)
+            rows.append({
+                'code': country.code or '', 'name': country.name or '',
+                'calendar': calendar.name if calendar else '',
+                'count': count,
+                'next': [{'name': entry['name'], 'label': entry['label'] or '',
+                          'days': entry['days']}
+                         for entry in (TO._hol_entry(r, today, labels, set())
+                                       for r in found
+                                       if r['date_to'] >= today.isoformat())
+                         ][:3],
+            })
+        return {'year': today.year, 'countries': rows}
 
     @api.model
     def _ls_steps(self, data):
         """The rail: one live line per step (GUIDED_STUDIO_STANDARD §2.2)."""
         on = sum(1 for k in data['kinds'] if k['active'])
-        in_use = {k['main_path_id'] for k in data['kinds'] if k['active']}
-        in_use |= {e['path_id'] for k in data['kinds'] if k['active']
-                   for e in k['exceptions']}
-        in_use.discard(False)
+        in_use = data['in_use']
         fixes = sum(1 for c in data['checks'] if c['level'] == 'fix')
+        countries = data['holidays']['countries']
+        bare = sum(1 for c in countries if not c['count'])
         policies = len(data['allowance']['policies'])
         pay_open = data['allowance']['pay_open']
         return {
@@ -438,7 +492,14 @@ class PbLeaveSetUp(models.AbstractModel):
                          else _('1 leave policy') if policies == 1
                          else _('%s leave policies', policies) if policies
                          else _('Set on each kind'))},
-            'holidays': {'state': 'done', 'line': _('Public holidays')},
+            # done when every country with people has a holiday this year
+            'holidays': {
+                'state': 'warn' if bare else 'done',
+                'line': (_('1 country has no holidays') if bare == 1
+                         else _('%s countries have no holidays', bare) if bare
+                         else _('1 country') if len(countries) == 1
+                         else _('%s countries', len(countries)) if countries
+                         else _('Nobody to plan for yet'))},
             'check': {'state': 'warn' if fixes else 'done',
                       'line': (_('1 to fix') if fixes == 1
                                else _('%s to fix', fixes) if fixes
@@ -459,12 +520,17 @@ class PbLeaveSetUp(models.AbstractModel):
             used.setdefault(kind['main_path_id'], set()).add(kind['id'])
             for exc in kind['exceptions']:
                 used.setdefault(exc['path_id'], set()).add(kind['id'])
+        if not active:
+            out.append({'key': 'kinds', 'level': 'fix',
+                        'line': _("No kind of leave is switched on."),
+                        'fix': None, 'go': {'step': 'kinds'}})
         if not data['adopted']:
             out.append({'key': 'adopt', 'level': 'fix',
                         'line': _("Leave approvals do not follow approval "
                                   "paths yet."),
                         'fix': None, 'go': {'step': 'approve',
                                             'focus': 'adopt'}})
+        door = data.get('people_door')
         heads = {}
         if divisions:
             heads = self.env['pb.division'].sudo()._heads_by_division(
@@ -480,6 +546,9 @@ class PbLeaveSetUp(models.AbstractModel):
                     out.append({'key': 'team:%s:%d' % (team, path.id),
                                 'level': 'fix', 'line': words % path.name,
                                 'fix': None,
+                                # P3: "Choose who" opens People & backups
+                                # on that team (for a reader who may)
+                                'people': TEAM_ROLES[team] if door else False,
                                 'go': {'step': 'approve',
                                        'focus': 'path:%d' % path.id}})
             for step in path.step_ids.filtered(lambda s: s.kind == 'person'):
@@ -526,6 +595,27 @@ class PbLeaveSetUp(models.AbstractModel):
                                 'args': [exc['use_id']]},
                         'go': {'step': 'approve',
                                'focus': 'kind:%d' % kind['id']}})
+        # P3 §A3: a country with people and no holiday this year
+        year = data['holidays']['year']
+        for country in data['holidays']['countries']:
+            if not country['count']:
+                out.append({
+                    'key': 'holidays:%s' % country['code'], 'level': 'fix',
+                    'line': _('%(country)s has people but no holidays in '
+                              '%(year)s.', country=country['name'],
+                              year=year),
+                    'fix': None, 'go': {'step': 'holidays'}})
+        # a switched-on kind for a country nobody works in: nobody can ask
+        # for it (the request form offers a kind by country of work)
+        where = {c['code'] for c in data['holidays']['countries']}
+        for kind in data['kinds']:
+            if kind['active'] and kind['country'] and where \
+                    and kind['country'] not in where:
+                out.append({
+                    'key': 'reach:%d' % kind['id'], 'level': 'look',
+                    'line': _('Nobody can ask for %s: nobody works in its '
+                              'country.', kind['name']),
+                    'fix': None, 'go': {'step': 'kinds'}})
         open_pay = [k for k in data['kinds'] if k['pay_open']]
         if open_pay:
             out.append({
@@ -539,11 +629,36 @@ class PbLeaveSetUp(models.AbstractModel):
 
     # ================================================================ writes
     @api.model
-    def _ls_assign(self, kind, path, company):
+    def _ls_ls5(self):
+        return UserError(_(
+            "Other companies use this kind of leave too. \"No approval\" "
+            "would apply to them as well, so it cannot be set from here. Make "
+            "a kind of leave for this company only instead."))
+
+    @api.model
+    def _ls_confirm(self, companies):
+        """P3 (C1): the question the screen asks before a shared kind's
+        change reaches other companies' main paths."""
+        names = sorted(companies.mapped('name'), key=lambda n: (n or '').lower())
+        line = (_("This kind is shared with 1 other company. It changes for "
+                  "them too.") if len(names) == 1 else
+                _("This kind is shared with %s other companies. It changes "
+                  "for them too.", len(names)))
+        return {'confirm': {'line': line, 'companies': names}}
+
+    @api.model
+    def _ls_assign(self, kind, path, company, confirmed=False):
         """Put a kind on a path in this company: its main path, or — for a
         path for one part of the business — an exception on top of it
         (LS4). LS5 and the "approved at once" rule are said here, in words,
-        before anything is written."""
+        before anything is written.
+
+        P3 (C1): a kind several companies share moves on or off "No
+        approval" for all of them (LS5, P1's mirror). That is never silent:
+        without `confirmed` nothing is written and the answer is
+        `{confirm: {line, companies}}` naming the other companies. Putting it
+        ON "No approval" is offered only to a person who works in every one
+        of them; anybody else keeps the P2 refusal."""
         Use = self.env['pb.leave.path.use'].sudo()
         main = self._ls_main(kind, company)
         if not main:
@@ -568,34 +683,43 @@ class PbLeaveSetUp(models.AbstractModel):
                             'division_id': path.division_id.id,
                             'path_id': path.id})
             return True
+        others = Use.browse()
+        if not kind.company_id and main.path_id != path:
+            others = Use.search([('leave_type_id', '=', kind.id),
+                                 ('division_id', '=', False),
+                                 ('company_id', '!=', company.id)])
         if path.ready_key == 'none' and main.path_id != path:
-            if Use.search_count([('company_id', '=', company.id),
+            moving = others.filtered(lambda u: u.path_id.ready_key != 'none')
+            # LS5: stock approves a "No approval" kind at once in EVERY
+            # company that uses it
+            if moving and not (self.env.su or moving.company_id
+                               <= self.env.user.company_ids):
+                raise self._ls_ls5()
+            if Use.search_count([('company_id', 'in',
+                                  (company | moving.company_id).ids),
                                  ('leave_type_id', '=', kind.id),
                                  ('division_id', '!=', False)]):
                 raise UserError(_(
                     "Remove this kind's paths for parts of the business "
                     "first: leave that is approved at once never follows "
                     "them."))
-            if not kind.company_id and Use.search_count([
-                    ('leave_type_id', '=', kind.id),
-                    ('division_id', '=', False),
-                    ('company_id', '!=', company.id),
-                    ('path_id.ready_key', '!=', 'none')]):
-                # LS5: stock approves a "No approval" kind at once in EVERY
-                # company that uses it
-                raise UserError(_(
-                    "Other companies use this kind of leave too. \"No "
-                    "approval\" would apply to them as well, so it cannot be "
-                    "set from here. Make a kind of leave for this company "
-                    "only instead."))
+            if moving and not confirmed:
+                return self._ls_confirm(moving.company_id)
+        elif main.path_id.ready_key == 'none' and path.ready_key != 'none':
+            moving = others.filtered(lambda u: u.path_id.ready_key == 'none')
+            if moving and not confirmed:
+                return self._ls_confirm(moving.company_id)
         if main.path_id != path:
             main.write({'path_id': path.id})
         return True
 
     @api.model
-    def set_kind_path(self, kind_id, path_id, division_id=False):
+    def set_kind_path(self, kind_id, path_id, division_id=False,
+                      confirmed=False):
         """Put a kind of leave on a path (main row, or the exception of the
-        path's part of the business)."""
+        path's part of the business). A shared kind's move that would change
+        other companies too answers `{confirm: {line, companies}}` and writes
+        nothing until it is repeated with `confirmed=True` (C1)."""
         self._require_write()
         company = self._ls_company()
         kind = self._ls_kind(kind_id, company)
@@ -605,9 +729,12 @@ class PbLeaveSetUp(models.AbstractModel):
                               "business."))
         try:
             with self.env.cr.savepoint():
-                self._ls_assign(kind, path, company)
+                done = self._ls_assign(kind, path, company,
+                                       confirmed=bool(confirmed))
         except ValidationError as exc:
             raise UserError(self._ls_words(exc))
+        if isinstance(done, dict):
+            return done
         main = self._ls_main(kind, company)
         return {'kind_id': kind.id, 'main_path_id': main.path_id.id,
                 'exceptions': self.env['pb.leave.path.use'].sudo().search_count([
@@ -798,7 +925,11 @@ class PbLeaveSetUp(models.AbstractModel):
                                 "Choose a path for the same part of the "
                                 "business."))
                         for use in uses:
-                            self._ls_assign(use.leave_type_id, target, company)
+                            if isinstance(self._ls_assign(
+                                    use.leave_type_id, target, company), dict):
+                                # a shared kind would change other companies
+                                # too: that is asked kind by kind, on the board
+                                raise self._ls_ls5()
                 path.unlink()
         except ValidationError as exc:
             raise UserError(self._ls_words(exc))
@@ -1179,6 +1310,7 @@ class PbLeaveSetUp(models.AbstractModel):
         `leave_validation_type`)."""
         vals = dict(vals or {})
         path_id = vals.pop('path_id', False)
+        confirmed = bool(vals.pop('path_confirmed', False))
         vals.pop('approval', None)
         out = super().save_kind(kind_id, vals, switch_on=switch_on)
         if path_id:
@@ -1190,15 +1322,56 @@ class PbLeaveSetUp(models.AbstractModel):
                                   "be a kind's main path."))
             try:
                 with self.env.cr.savepoint():
-                    self._ls_assign(kind, path, company)
+                    done = self._ls_assign(kind, path, company,
+                                           confirmed=confirmed)
             except ValidationError as exc:
                 raise UserError(self._ls_words(exc))
             out = self.get_kind(kind.id)
+            if isinstance(done, dict):
+                # the rest is saved; the path waits for the person's yes (C1)
+                out.update(done, confirm_path_id=path.id)
         return out
 
 
 class ResCompanyLeaveSetUp(models.Model):
     _inherit = 'res.company'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """LEAVESETUP P3 (C2): a company made from now on starts on its
+        approval paths. P1's `create` (below this one) gave it the four
+        ready-made paths and a main path per kind; here its leave route is
+        laid (idempotent: whichever of this and the Approvals page's own
+        company seed runs second finds it there) and, being the seeded one,
+        it is switched over. Never blocks the company: a failure is logged
+        and the company stays on its route, with the banner on Leave set-up.
+        `pb_lp_keep_legacy` in the context leaves it on its route (the older
+        test suites that are about that route)."""
+        companies = super().create(vals_list)
+        if not self.env.context.get('pb_lp_keep_legacy'):
+            for company in companies:
+                company._lp_adopt_new()
+        return companies
+
+    def _lp_adopt_new(self):
+        self.ensure_one()
+        company = self.sudo()
+        try:
+            with self.env.cr.savepoint():
+                if not company._lp_engine_managed():
+                    self.env['hr.leave'].sudo()._approval_seed_default(company)
+                if company._lp_legacy_is_default():
+                    company._lp_adopt()
+        except Exception:       # noqa: BLE001 — a company must still be created
+            _logger.exception('pb_leave_setup LEAVESETUP P3: company %s (%s) '
+                              'left on its leave route', company.id,
+                              company.name)
+            return False
+        _logger.info('pb_leave_setup LEAVESETUP P3: new company %s (%s) %s',
+                     company.id, company.name,
+                     'on approval paths' if company.pb_lp_adopted
+                     else 'left on its leave route')
+        return bool(company.pb_lp_adopted)
 
     def _lp_auto_adopt(self):
         """LEAVESETUP P2 (LS3): adopt every company whose leave route still

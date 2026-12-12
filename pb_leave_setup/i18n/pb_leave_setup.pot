@@ -1588,6 +1588,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "An outside fund"
 msgstr ""
 
@@ -1906,6 +1908,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0 model:ir.model.fields.selection,name:pb_leave_setup.selection__hr_leave_type__pb_ls_earning__none
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Given by HR"
 msgstr ""
 
@@ -2124,6 +2128,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Nobody (unpaid)"
 msgstr ""
 
@@ -2136,6 +2142,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Not counted"
 msgstr ""
 
@@ -2154,6 +2162,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Not decided yet"
 msgstr ""
 
@@ -2243,6 +2253,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Partly paid"
 msgstr ""
 
@@ -4200,6 +4212,8 @@ msgstr ""
 #. module: pb_leave_setup
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__division_id
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__division_id
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
 msgid "Part of the business"
 msgstr ""
 
@@ -4481,6 +4495,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "Ready-made paths cannot be changed. Copy it to make your own."
 msgstr ""
 
@@ -4571,6 +4587,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "Not on approval paths yet"
 msgstr ""
 
@@ -4823,6 +4841,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "Choose where its kinds go."
 msgstr ""
 
@@ -5707,4 +5727,286 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 msgid "Who approves leave"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(country)s has people but no holidays in %(year)s."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%(n)s holidays in %(year)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s approval paths in use"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s countries"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s countries have no holidays"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s kinds of leave on"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "%s more are not shown here. Find them in step 1."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "%s saved"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 approval path in use"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 country"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 country has no holidays"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 holiday in %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 kind of leave on"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Back to Settings"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Calendar: %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change holidays"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change it for %s too?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change it for all of them"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Choose who"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Decided (%s)"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Holidays are not counted as leave days. Each country's holidays are kept on its holiday calendar."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How many days, and is it paid?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Kind"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave policies in use"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "No holiday calendar yet"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "No holidays in %s yet."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "No kind of leave is switched on yet. Switch one on in step 1."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "No kind of leave is switched on."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. Days and pay are set on each kind of leave, above."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody can ask for %s: nobody works in its country."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nobody has a country of work yet, so there are no holidays to show."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody to plan for yet"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Open"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "See a request the way an employee does"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Still to decide (%s)"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Switched-on kinds of leave"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "That could not be opened just now."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The Approvals page"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The leave request form"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The manager's approvals"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind is shared with %s other companies. It changes for them too."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind is shared with 1 other company. It changes for them too."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Undo"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Where this shows"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Which days is everyone off?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "holidays for %s countries"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "holidays for 1 country"
 msgstr ""

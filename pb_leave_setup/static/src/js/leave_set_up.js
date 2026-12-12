@@ -4,10 +4,15 @@
  *
  * One page on the shared guided shell (`pb_guided_studio`), five steps:
  * Kinds of leave (the existing Kinds of leave screen, embedded) · Who approves
- * (`LsWhoApproves`) · Allowance and pay · Holidays · Check and finish. The
- * aside holds what is set so far and "Try an example" (`LsExample`), which
- * asks the server who WOULD be asked — the same questions the route asks a
- * real request — and saves nothing.
+ * (`LsWhoApproves`) · Allowance and pay (`LsAllowance`, P3) · Holidays ·
+ * Check and finish (the finished state, P3). The aside holds what is set so
+ * far and "Try an example" (`LsExample`), which asks the server who WOULD be
+ * asked — the same questions the route asks a real request — and saves
+ * nothing.
+ *
+ * P3: also the Workforce › Settings step "How is leave set up?" (pb_settings
+ * mounts it through the actions registry with `inSettings`): no top bar of
+ * its own there (the Settings page draws one), its own five-step rail stays.
  *
  * No drafts: every control saves the moment it changes (`run`), the top bar
  * shows "Saved", and the page is read again from the server.
@@ -21,14 +26,18 @@ import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
-import { GsChecklist, GsExample } from "@pb_guided_studio/js/parts";
+import { GsChecklist, GsDone, GsExample } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { PbLeaveKinds } from "./leave_setup";
 import { LsPersonSearch, LsWhoApproves, MODEL, refusal } from "./leave_set_up_board";
+import { LsAllowance } from "./leave_set_up_allowance";
 
 export const LEAVE_SET_UP = "pb_leave_setup.action_pb_leave_set_up";
 const STEP_KEYS = ["kinds", "approve", "allowance", "holidays", "check"];
 const FIX_CALLS = ["remove_exception", "delete_path"];
+/** The everyday door to the Holiday calendar (Mission Control's Time off lens), and the plain screen. */
+const HOLIDAYS_DOOR = "pb_mission.action_pb_workforce";
+const HOLIDAYS_SCREEN = "pb_timeoff.action_pb_holidays";
 
 function setUpSteps() {
     return [
@@ -37,9 +46,9 @@ function setUpSteps() {
         { key: "approve", group: "required", title: _t("Who approves"),
           heading: _t("Who approves each kind?"), lead: _t("Every kind has one main path. Move a kind to change who is asked.") },
         { key: "allowance", group: "optional", title: _t("Allowance and pay"),
-          heading: _t("How many days, and what is paid?"), lead: _t("A leave policy decides this for the kinds it covers.") },
+          heading: _t("How many days, and is it paid?"), lead: _t("A leave policy decides this for the kinds it covers.") },
         { key: "holidays", group: "optional", title: _t("Holidays"),
-          heading: _t("Which public holidays apply?"), lead: _t("Holidays follow the country a person works in.") },
+          heading: _t("Which days is everyone off?"), lead: _t("Holidays follow the country a person works in.") },
         { key: "check", group: "finish", title: _t("Check and finish"),
           heading: _t("Anything that does not add up?"), lead: _t("Everything about leave, read together.") },
     ];
@@ -113,7 +122,7 @@ export class LsExample extends Component {
 
 export class PbLeaveSetUp extends Component {
     static template = "pb_leave_setup.LeaveSetUp";
-    static components = { GuidedStudio, GsChecklist, PbLeaveKinds, LsWhoApproves, LsExample };
+    static components = { GuidedStudio, GsChecklist, GsDone, PbLeaveKinds, LsWhoApproves, LsAllowance, LsExample };
     static props = { "*": true };
     icon = gsIcon;
 
@@ -123,17 +132,18 @@ export class PbLeaveSetUp extends Component {
         this.steps = setUpSteps();
         const asked = this.props.state?.step || this.props.action?.context?.pb_ls_step;
         this.state = useState({ data: null, loading: true, failed: false, focus: null, kindsFocus: "",
-            kindsKey: 1, holidays: null, holidaysFailed: false, fixing: "" });
+            kindsKey: 1, fixing: "" });
         this.studio = useGuidedStudio({
             steps: this.steps, status: (key) => this.status(key), backXmlid: "pb_settings.action_pb_settings_hub",
             initialStep: STEP_KEYS.includes(asked) ? asked : undefined, arrowsMove: true,
-            onSelect: (key) => { if (key === "holidays") { this.loadHolidays(); } },
             inactive: () => !this.state.data,
         });
         onMounted(() => this.load());
     }
 
     get d() { return this.state.data; }
+    /** Inside a Settings step (pb_settings' builder step): the Settings page draws the top bar. */
+    get inSettings() { return Boolean(this.props.inSettings); }
     get asideLabel() { return _t("Leave set-up so far"); }
     get crumbs() { return [_t("Workforce"), _t("Settings"), _t("Leave set-up")]; }
     get backLabel() { return _t("Back"); }
@@ -147,7 +157,6 @@ export class PbLeaveSetUp extends Component {
         this.state.failed = false;
         try {
             this.accept(await this.orm.silent.call(MODEL, "get_set_up", []));
-            if (this.studio.state.step === "holidays") { this.loadHolidays(); }
         } catch {
             this.state.failed = true;
         } finally {
@@ -200,26 +209,55 @@ export class PbLeaveSetUp extends Component {
     }
     async kindsChanged() { await this.run(async () => true); }
 
-    // ------------------------------------------------------------ step 3 and 4
-    openPolicies() { return this.action.doAction("pb_leave_setup.action_pb_leave_policies"); }
-    openHolidays() { return this.action.doAction("pb_timeoff.action_pb_holidays"); }
-    async loadHolidays() {
-        if (this.state.holidays) { return; }
+    // ------------------------------------------------------------ step 4
+    /** That country's Holiday calendar (Time off › Holiday calendar, the country picked); Back returns here. */
+    async openHolidays(country) {
         try {
-            this.state.holidays = await this.orm.silent.call(MODEL, "get_holidays", []);
+            await this.action.doAction(HOLIDAYS_DOOR, { additionalContext: {
+                pb_shell_lens: "timeoff", pb_cmd: `tab_holidays:${country.code}` } });
         } catch {
-            this.state.holidaysFailed = true;
+            await this.action.doAction(HOLIDAYS_SCREEN);
         }
     }
-    get payOpenWords() {
-        const n = this.d.allowance.pay_open;
-        return n === 1 ? _t("1 kind of leave has no pay answer yet.") : _t("%s kinds of leave have no pay answer yet.", n);
+    holidayCount(country) {
+        const n = country.count, year = this.d.holidays.year;
+        return n === 1 ? _t("1 holiday in %s", year) : _t("%(n)s holidays in %(year)s", { n, year });
     }
-    showPayOpen() { this.go({ step: "kinds", focus: "pay" }); }
+    get noHolidaysWords() { return _t("No holidays in %s yet.", this.d.holidays.year); }
+    calendarWords(country) { return country.calendar ? _t("Calendar: %s", country.calendar) : _t("No holiday calendar yet"); }
 
     // ------------------------------------------------------------ step 5
     get fixes() { return this.d.checks.filter((c) => c.level === "fix"); }
     get looks() { return this.d.checks.filter((c) => c.level !== "fix"); }
+    /** "Choose who": People & backups on the team a path asks and nobody is in. */
+    async choosePeople(check) {
+        try {
+            const action = await this.orm.call(MODEL, "get_people_action", [check.people]);
+            if (action) { await this.action.doAction(action); }
+        } catch (error) {
+            this.studio.toast(refusal(error, _t("That could not be opened just now.")), { kind: "error" });
+        }
+    }
+    // the finished state (P3 §A3)
+    get doneLine() {
+        const s = this.d.summary;
+        return [
+            s.kinds_on === 1 ? _t("1 kind of leave on") : _t("%s kinds of leave on", s.kinds_on),
+            s.paths_in_use === 1 ? _t("1 approval path in use") : _t("%s approval paths in use", s.paths_in_use),
+            s.countries === 1 ? _t("holidays for 1 country") : _t("holidays for %s countries", s.countries),
+        ].join(" · ");
+    }
+    get doneTitle() { return _t("Leave is set up"); }
+    get exampleLabel() { return _t("See a request the way an employee does"); }
+    get settingsLabel() { return _t("Back to Settings"); }
+    /** "See a request the way an employee does": the Try an example card, in view and focused. */
+    showExample() {
+        requestAnimationFrame(() => {
+            const card = this.studio.rootEl?.querySelector(".pblsu-ex");
+            card?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+            card?.querySelector("select, input, button")?.focus({ preventScroll: true });
+        });
+    }
     async fix(check) {
         if (!check.fix || !FIX_CALLS.includes(check.fix.call)) { return; }
         this.state.fixing = check.key;
@@ -248,7 +286,11 @@ export class PbLeaveSetUp extends Component {
         const rows = this.fixes.slice(0, 4).map((c) => ({ kind: "warn", title: c.line }));
         return rows.length ? rows : [{ kind: "ok", title: _t("Nothing to fix") }];
     }
-    get ringDash() { return (this.studio.count / this.steps.length * 100) + " 100"; }
+    /** Full only when the page is finished (every step done means no check left to fix). */
+    get ringDash() {
+        const done = this.d.finished ? this.steps.length : Math.min(this.studio.count, this.steps.length - 1);
+        return (done / this.steps.length * 100) + " 100";
+    }
     get exampleKind() { return this.state.focus?.kind || 0; }
 }
 

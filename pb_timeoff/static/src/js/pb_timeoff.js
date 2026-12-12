@@ -657,6 +657,13 @@ export class PbTimeoff extends Component {
         else if (cmd.name === "tab_balances") { this.setTab("balances"); }
         else if (cmd.name === "tab_calendar") { this.setTab("calendar"); }
         else if (cmd.name === "tab_holidays") { this.setTab("holidays"); }
+        // LEAVESETUP P3: Leave set-up's "Change holidays" opens one country's holidays
+        // (`tab_holidays:<country code>`; a country with no people here keeps the line as it is)
+        else if (cmd.name.startsWith("tab_holidays:")) {
+            const code = cmd.name.slice("tab_holidays:".length);
+            if ((this.state.scopeInfo.countries || []).some((c) => c.code === code)) { this.pickCountry(code); }
+            this.setTab("holidays");
+        }
         else if (cmd.name === "tab_records") { this.setTab("records"); }
         else if (cmd.name === "tab_reports") { this.setTab("reports"); }
     }

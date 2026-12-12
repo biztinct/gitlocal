@@ -103,7 +103,10 @@ class LeaveSetupCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company = cls.env['res.company'].create({'name': 'DEMO LS Alpha'})
+        # P3 (C2) switches a new company onto its paths at creation; this
+        # fixture is the story of a company still on its leave route
+        cls.company = cls.env['res.company'].with_context(
+            pb_lp_keep_legacy=True).create({'name': 'DEMO LS Alpha'})
         cls.env.user.write({'company_ids': [(4, cls.company.id)]})
         cls.Path = cls.env['pb.leave.path']
         cls.Use = cls.env['pb.leave.path.use']

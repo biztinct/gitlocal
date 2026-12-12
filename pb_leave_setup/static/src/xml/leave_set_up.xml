@@ -12,12 +12,12 @@
 
   <t t-name="pb_leave_setup.LeaveSetUp">
     <div t-if="state.failed" class="pbim pbgs"><div class="pbgs-work pbgs-work--one"><section class="pbgs-card pbgs-fail" role="alert"><h2>Leave set-up could not be opened.</h2><div class="pbgs-nav"><button class="pbgs-btn pbgs-btn--pri" t-on-click="load">Try again</button></div></section></div></div>
-    <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="backLabel" loading="state.loading" rootClass="'pblsu'" asideLabel="asideLabel">
+    <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="backLabel" loading="state.loading" rootClass="'pblsu'" asideLabel="asideLabel" top="!inSettings" railCoach="'ls-rail'" asideCoach="'ls-aside'">
       <t t-if="d">
 
         <!-- ================================ 1. kinds of leave -->
         <t t-if="studio.current.key === 'kinds'">
-          <PbLeaveKinds t-key="state.kindsKey" embedded="true" action="props.action" focus="state.kindsFocus" onChanged="() => this.kindsChanged()" onGoApprove="(id) => this.goApprove(id)"/>
+          <PbLeaveKinds t-key="state.kindsKey" embedded="true" action="props.action" focus="state.kindsFocus" onChanged="() => this.kindsChanged()" onGoApprove="(id) => this.goApprove(id)" confirm="(spec) => studio.confirm(spec)"/>
         </t>
 
         <!-- ================================ 2. who approves -->
@@ -25,44 +25,41 @@
           <LsWhoApproves data="d" studio="studio" focus="state.focus" run="(fn, o) => this.run(fn, o)" onData="(data) => this.accept(data)"/>
         </t>
 
-        <!-- ================================ 3. allowance and pay -->
+        <!-- ================================ 3. allowance and pay (P3) -->
         <t t-elif="studio.current.key === 'allowance'">
-          <div class="pblsu-sums">
-            <section class="pbgs-card pblsu-sum"><b t-esc="d.allowance.policies.length"/><small>leave policies in use</small></section>
-            <section class="pbgs-card pblsu-sum" t-att-class="{ 'is-warn': d.allowance.pay_open }"><b t-esc="d.allowance.pay_open"/><small>kinds with pay still to decide</small></section>
-          </div>
-          <section t-if="d.allowance.pay_open" class="pbgs-hint pbgs-hint--warn"><t t-out="icon('triangleAlert')"/><div class="pbgs-hint-t"><b t-esc="payOpenWords"/><button class="pbgs-link" t-on-click="showPayOpen">Show them</button></div></section>
-          <section class="pbgs-card">
-            <div class="pbgs-pad pbgs-between"><h3>Leave policies</h3><button class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="openPolicies">Open leave policies <t t-out="icon('arrowRight', 14)"/></button></div>
-            <div t-foreach="d.allowance.policies" t-as="po" t-key="po.id" class="pblsu-line"><span><b t-esc="po.name"/><small t-esc="po.country"/></span></div>
-            <p t-if="!d.allowance.policies.length" class="pbgs-pad pblsu-quiet">No leave policy yet. Days and pay are set on each kind of leave.</p>
-          </section>
-          <p class="pblsu-quiet">A leave policy sets the yearly days, what carries over and what is paid. The kinds it does not cover are set on the kind itself, in step 1.</p>
+          <LsAllowance data="d" studio="studio" run="(fn, o) => this.run(fn, o)"/>
         </t>
 
-        <!-- ================================ 4. holidays -->
+        <!-- ================================ 4. holidays (P3): one card per country of work with people -->
         <t t-elif="studio.current.key === 'holidays'">
-          <section class="pbgs-card">
-            <div class="pbgs-pad pbgs-between"><h3>Countries people work in</h3><button class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="openHolidays">Open the holiday calendar <t t-out="icon('arrowRight', 14)"/></button></div>
-            <div t-if="!state.holidays and !state.holidaysFailed" class="pbgs-pad"><div class="pbgs-skeleton"/></div>
-            <p t-elif="state.holidaysFailed or !state.holidays.countries.length" class="pbgs-pad pblsu-quiet">Nothing to show here. Open the holiday calendar to see and add holidays.</p>
-            <t t-else="">
-              <div class="pbgs-pad pblsu-tags"><span t-foreach="state.holidays.countries" t-as="co" t-key="co.code" class="pbgs-chip" t-esc="co.name"/></div>
-              <div t-foreach="state.holidays.next" t-as="ho" t-key="ho_index" class="pblsu-line"><span><b t-esc="ho.name"/><small><t t-esc="ho.label"/><t t-if="ho.country"> · <t t-esc="ho.country"/></t></small></span></div>
-            </t>
-          </section>
-          <p class="pblsu-quiet">Public holidays are not counted as leave. They are set once for each country on the holiday calendar.</p>
+          <div t-if="d.holidays.countries.length" class="pblsu-hols" data-coach="ls-holidays">
+            <section t-foreach="d.holidays.countries" t-as="co" t-key="co.code" class="pbgs-card pblsu-hol" t-att-class="{ 'is-warn': !co.count }">
+              <header class="pblsu-hol-h"><b t-esc="co.name"/><span t-if="co.count" class="pbgs-chip is-ok" t-esc="holidayCount(co)"/><span t-else="" class="pbgs-chip is-warn"><t t-out="icon('triangleAlert', 12)"/> <t t-esc="noHolidaysWords"/></span></header>
+              <small class="pblsu-quiet" t-esc="calendarWords(co)"/>
+              <ul t-if="co.next.length" class="pblsu-hol-next">
+                <li t-foreach="co.next" t-as="ho" t-key="ho_index"><b t-esc="ho.label"/><span t-esc="ho.name"/></li>
+              </ul>
+              <div class="pblsu-hol-b"><button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="() => this.openHolidays(co)">Change holidays <t t-out="icon('arrowRight', 14)"/></button></div>
+            </section>
+          </div>
+          <p t-else="" class="pbgs-card pbgs-pad pblsu-quiet">Nobody has a country of work yet, so there are no holidays to show.</p>
+          <p class="pblsu-quiet">Holidays are not counted as leave days. Each country's holidays are kept on its holiday calendar.</p>
         </t>
 
         <!-- ================================ 5. check and finish -->
         <t t-else="">
-          <section t-if="!fixes.length" class="pbgs-card pblsu-allgood"><span class="pblsu-allgood-ic" t-out="icon('checkCircle', 34)"/><h2>Leave is set up</h2><p>Nothing needs fixing. You can change anything later from this page.</p></section>
-          <section t-if="d.checks.length" class="pbgs-card">
+          <div t-if="d.finished" class="pblsu-done" data-coach="ls-finished">
+            <GsDone title="doneTitle" line="doneLine"
+                    backLabel="inSettings ? exampleLabel : settingsLabel" onBack="() => inSettings ? this.showExample() : this.finish()"
+                    openLabel="inSettings ? undefined : exampleLabel" onOpen="() => this.showExample()"/>
+          </div>
+          <section t-if="d.checks.length" class="pbgs-card" data-coach="ls-checks">
             <div t-foreach="fixes.concat(looks)" t-as="ck" t-key="ck.key" class="pblsu-chk" t-att-class="'is-' + ck.level">
               <span class="pblsu-chk-ic" t-out="icon(ck.level === 'fix' ? 'triangleAlert' : 'info', 16)"/>
               <span class="pblsu-chk-t"><b t-esc="ck.line"/><small t-if="ck.level === 'fix'">Needs fixing</small><small t-else="">For your information</small></span>
               <span class="pblsu-chk-b">
                 <button t-if="ck.fix and d.can_write" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-att-disabled="state.fixing === ck.key" t-on-click="() => this.fix(ck)" t-esc="ck.fix.label"/>
+                <button t-if="ck.people" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="() => this.choosePeople(ck)"><t t-out="icon('users', 14)"/>Choose who</button>
                 <button t-if="ck.go" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-on-click="() => this.go(ck.go)">Show me <t t-out="icon('arrowRight', 14)"/></button>
               </span>
             </div>
@@ -71,8 +68,11 @@
       </t>
 
       <t t-set-slot="primary">
-        <button t-if="studio.current.key === 'check'" class="pbgs-btn pbgs-btn--pri" t-on-click="finish">Finish <t t-out="icon('check')"/></button>
-        <button t-else="" class="pbgs-btn pbgs-btn--pri" t-att-disabled="studio.state.moving" t-on-click="() => studio.next()">Continue <t t-out="icon('arrowRight')"/></button>
+        <t t-if="studio.current.key === 'check'">
+          <!-- inside Settings there is nowhere to go back to: the page is already Settings -->
+          <button t-if="!inSettings" class="pbgs-btn pbgs-btn--pri" t-on-click="finish">Finish <t t-out="icon('check')"/></button>
+        </t>
+        <button t-else="" class="pbgs-btn pbgs-btn--pri" data-coach="ls-next" t-att-disabled="studio.state.moving" t-on-click="() => studio.next()">Continue <t t-out="icon('arrowRight')"/></button>
       </t>
 
       <t t-set-slot="facts">
@@ -83,13 +83,49 @@
             <div class="pbgs-lab">Ready</div><GsChecklist rows="readiness"/></div>
         </section>
       </t>
-      <t t-set-slot="example"><LsExample t-if="d" data="d" studio="studio" kindId="exampleKind"/></t>
+      <t t-set-slot="example">
+        <LsExample t-if="d" data="d" studio="studio" kindId="exampleKind"/>
+        <!-- P3 §A4: the mock-up's "Where this shows", on the Who approves step -->
+        <section t-if="d and studio.current.key === 'approve'" class="pblsu-where" data-coach="ls-where">
+          <div class="pbgs-lab">Where this shows</div>
+          <ul>
+            <li><t t-out="icon('fileText', 14)"/>The leave request form</li>
+            <li><t t-out="icon('inbox', 14)"/>The manager's approvals</li>
+            <li><t t-out="icon('listChecks', 14)"/>The Approvals page</li>
+          </ul>
+        </section>
+      </t>
     </GuidedStudio>
+  </t>
+
+  <!-- ============================================ step 3: allowance and pay (P3) -->
+  <t t-name="pb_leave_setup.LsAllowance">
+    <div class="pblsu-allow" data-coach="ls-allowance">
+      <div t-if="!state.loaded" class="pbgs-skeleton"/>
+      <section t-elif="state.failed" class="pbgs-hint pbgs-hint--warn" role="alert"><t t-out="icon('triangleAlert')"/><div class="pbgs-hint-t"><b>The kinds of leave could not be read just now.</b><button class="pbgs-link" t-on-click="load">Try again</button></div></section>
+      <t t-else="">
+        <t t-if="open.length">
+          <h3 class="pblsu-sub is-warn"><t t-out="icon('triangleAlert', 15)"/> <t t-esc="openLabel"/></h3>
+          <GsListEditor label="openLabel" columns="columns" rows="open" readonly="!d.can_write" onSave="(row, key, value) => this.save(row, key, value)"/>
+        </t>
+        <h3 t-if="open.length and settled.length" class="pblsu-sub" t-esc="settledLabel"/>
+        <GsListEditor t-if="settled.length or !open.length" label="settledLabel" columns="columns" rows="settled" readonly="!d.can_write" empty="listWords.empty" onSave="(row, key, value) => this.save(row, key, value)"/>
+        <small t-if="moreWords" class="pblsu-quiet" t-esc="moreWords"/>
+      </t>
+      <section class="pbgs-card" data-coach="ls-policies">
+        <div class="pbgs-pad pbgs-between"><h3>Leave policies in use</h3><button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="openPolicies">Leave policies <t t-out="icon('arrowRight', 14)"/></button></div>
+        <div t-foreach="d.allowance.policies" t-as="po" t-key="po.id" class="pblsu-line">
+          <span><b t-esc="po.name"/><small t-esc="policyLine(po)"/></span>
+          <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-on-click="() => this.openPolicy(po)">Open <t t-out="icon('arrowRight', 14)"/></button>
+        </div>
+        <p t-if="!d.allowance.policies.length" class="pbgs-pad pblsu-quiet">No leave policy yet. Days and pay are set on each kind of leave, above.</p>
+      </section>
+    </div>
   </t>
 
   <!-- ============================================ try an example -->
   <t t-name="pb_leave_setup.LsExample">
-    <GsExample title="title" busy="state.busy" failed="state.failed" onRetry="() => this.schedule()">
+    <div class="pblsu-ex" data-coach="ls-example"><GsExample title="title" busy="state.busy" failed="state.failed" onRetry="() => this.schedule()">
       <t t-set-slot="inputs">
         <label class="pblsu-ex-wide"><span>Kind of leave</span>
           <select class="pblsu-ex-in" t-on-change="setKind"><option t-foreach="kinds" t-as="ki" t-key="ki.id" t-att-value="ki.id" t-att-selected="ki.id === kindId" t-esc="ki.name"/></select>
@@ -111,7 +147,7 @@
         <small t-foreach="state.out.notes" t-as="no" t-key="no_index" class="pblsu-note"><t t-out="icon('info', 13)"/> <span t-esc="no"/></small>
       </t>
       <small class="pblsu-note">Nothing is sent. Change the kind, the person or the days to see the answer change.</small>
-    </GsExample>
+    </GsExample></div>
   </t>
 
   <!-- ============================================ person picker -->
@@ -135,10 +171,11 @@
     <div class="pblsu-who">
 
       <!-- not on approval paths yet -->
-      <section t-if="!d.adopted" id="pblsu-adopt" class="pbgs-hint pblsu-banner" t-att-class="{ 'is-flash': state.flash === 'adopt' }">
+      <section t-if="!d.adopted" id="pblsu-adopt" class="pbgs-hint pblsu-banner" data-coach="ls-adopt" t-att-class="{ 'is-flash': state.flash === 'adopt' }">
         <t t-out="icon('info')"/>
         <div class="pbgs-hint-t">
           <b t-esc="bannerLine"/>
+          <small t-if="todayLine" class="pblsu-quiet pblsu-today" t-esc="todayLine"/>
           <span>Your own paths can be drafted now. They start working when you switch to approval paths.</span>
           <span class="pblsu-banner-b">
             <button class="pbgs-link" t-on-click="openAdopt">See what changes</button>
@@ -166,7 +203,7 @@
       </div>
 
       <div class="pbgs-rp-wrap" t-att-class="{ 'is-open': state.editor }">
-        <div class="pblsu-lanes">
+        <div class="pblsu-lanes" data-coach="ls-lanes">
           <section t-foreach="d.paths" t-as="pa" t-key="pa.id" t-att-id="'pblsu-lane-' + pa.id" class="pbgs-card pblsu-lane"
                    t-att-class="{ 'is-over': state.over === pa.id, 'is-flash': state.flash === 'lane-' + pa.id, 'is-part': pa.division }"
                    t-on-dragover="(ev) => this.onDragOver(pa, ev)" t-on-dragleave="(ev) => this.onDragLeave(pa, ev)" t-on-drop="(ev) => this.onDrop(pa, ev)">
@@ -210,7 +247,7 @@
               </t>
             </div>
           </section>
-          <button t-if="canWrite" type="button" class="pblsu-lane pblsu-addlane" t-on-click="newPath">
+          <button t-if="canWrite" type="button" class="pblsu-lane pblsu-addlane" data-coach="ls-addpath" t-on-click="newPath">
             <t t-out="icon('plus', 22)"/><b>Add your own path</b><small>For example: manager, then department head, then a named person.</small>
           </button>
         </div>
@@ -226,11 +263,11 @@
             <p t-if="E.readonly" class="pblsu-quiet">Ready-made paths cannot be changed. Copy it to make your own.</p>
           </t>
           <t t-else="">
-            <label class="pbgs-f" t-att-class="{ 'is-bad': E.errors.name }"><span>Name</span>
+            <label class="pbgs-f" t-att-class="{ 'is-bad': E.errors.name }" data-coach="ls-path-name"><span>Name</span>
               <input type="text" maxlength="80" t-att-value="E.name" placeholder="For example: Manager, then department head" t-on-input="setName"/>
               <small t-if="E.errors.name" role="alert" t-esc="E.errors.name"/>
             </label>
-            <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.division_id }"><span>For which part of the business <i t-esc="d.division_word"/></span>
+            <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.division_id }" data-coach="ls-path-part"><span>For which part of the business <i t-esc="d.division_word"/></span>
               <select t-on-change="setDivision" t-att-aria-label="d.division_word">
                 <option value="0" t-att-selected="!E.division_id">The whole company</option>
                 <option t-foreach="d.divisions" t-as="dv" t-key="dv.id" t-att-value="dv.id" t-att-selected="dv.id === E.division_id" t-esc="dv.name"/>
@@ -261,7 +298,7 @@
             <div t-if="canAdd" class="pbgs-f"><span>Add a step</span>
               <div class="pblsu-picks">
                 <button t-foreach="freeKinds" t-as="fk" t-key="fk.key" type="button" class="pblsu-pick" t-on-click="() => this.addStep(fk.key)"><t t-out="icon('plus', 13)"/><t t-esc="fk.label"/></button>
-                <button type="button" class="pblsu-pick" t-att-class="{ 'is-on': E.named }" t-on-click="openNamed"><t t-out="icon('user', 13)"/>A named person</button>
+                <button type="button" class="pblsu-pick" t-att-class="{ 'is-on': E.named }" data-coach="ls-named" t-on-click="openNamed"><t t-out="icon('user', 13)"/>A named person</button>
               </div>
               <div t-if="E.named" class="pblsu-named">
                 <LsPersonSearch method="'search_people'" value="E.named.user" onPick="(row) => E.named.user = row" label="w.person"/>
@@ -288,7 +325,7 @@
 
       <!-- extra checks -->
       <h3 class="pblsu-sub">Extra checks, for every kind</h3>
-      <section class="pbgs-card pbgs-pad pbgs-stack">
+      <section class="pbgs-card pbgs-pad pbgs-stack" data-coach="ls-extras">
         <GsSwitchRow label="w.long" line="w.longLine" value="d.extras.long_on" disabled="!canWrite" saved="state.saved === 'long_on'" onChange="(v) => this.setExtra('long_on', v)"/>
         <div t-if="d.extras.long_on" class="pblsu-days"><GsField type="'number'" label="w.days" value="d.extras.long_days" min="1" disabled="!canWrite" saved="state.saved === 'long_days'" onCommit="(v) => this.setExtra('long_days', v)"/></div>
         <GsSwitchRow label="w.unpaid" line="w.unpaidLine" value="d.extras.unpaid_on" disabled="!canWrite" saved="state.saved === 'unpaid_on'" onChange="(v) => this.setExtra('unpaid_on', v)"/>
@@ -297,7 +334,7 @@
 
       <!-- always true -->
       <h3 class="pblsu-sub">Always true</h3>
-      <section class="pbgs-card">
+      <section class="pbgs-card" data-coach="ls-always">
         <div class="pblsu-line"><span><b>Nobody approves their own leave</b><small>If a step would land on the person who asked, it is skipped and HR is asked.</small></span><span class="pbgs-chip is-ok">Always on</span></div>
         <div class="pblsu-line"><span><b>No manager on record: the HR team is asked</b><small>A request never waits for someone who does not exist.</small></span><span class="pbgs-chip is-ok">Always on</span></div>
         <div class="pblsu-line"><span><b>A named person is away or has left: their stand-in is asked</b><small>Also when the named person is the one asking.</small></span><span class="pbgs-chip is-ok">Always on</span></div>

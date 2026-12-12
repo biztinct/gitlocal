@@ -336,6 +336,8 @@ msgstr "Sudah aktif"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "An outside fund"
 msgstr "Dana dari luar"
 
@@ -729,6 +731,8 @@ msgstr "Beri nama jenis cuti ini."
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: model:ir.model.fields.selection,name:pb_leave_setup.selection__hr_leave_type__pb_ls_earning__none
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Given by HR"
 msgstr "Diberikan oleh HR"
 
@@ -996,6 +1000,8 @@ msgstr "Tidak ada (langsung disetujui)"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Nobody (unpaid)"
 msgstr "Tidak ada (tanpa upah)"
 
@@ -1011,6 +1017,8 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Not counted"
 msgstr "Tidak dihitung"
 
@@ -1029,6 +1037,8 @@ msgstr "Tidak dihitung dari jatah: orang mengajukan saat membutuhkannya."
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Not decided yet"
 msgstr "Belum ditentukan"
 
@@ -1137,6 +1147,8 @@ msgstr "Cuti berbayar memerlukan pihak yang membayar."
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Partly paid"
 msgstr "Dibayar sebagian"
 
@@ -4429,6 +4441,8 @@ msgstr "Hanya untuk alur buatan sendiri yang berlaku bagi satu bagian usaha."
 #. module: pb_leave_setup
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__division_id
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__division_id
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
 msgid "Part of the business"
 msgstr "Bagian usaha"
 
@@ -4710,6 +4724,8 @@ msgstr "Hari libur nasional"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "Ready-made paths cannot be changed. Copy it to make your own."
 msgstr "Alur siap pakai tidak dapat diubah. Salin untuk membuat alur Anda sendiri."
 
@@ -4800,6 +4816,8 @@ msgstr "%s aktif"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "Not on approval paths yet"
 msgstr "Belum memakai alur persetujuan"
 
@@ -5052,6 +5070,8 @@ msgstr "Hapus pengecualian"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "Choose where its kinds go."
 msgstr "Pilih ke mana jenis-jenisnya dipindah."
 
@@ -5937,3 +5957,285 @@ msgstr "Jenis cuti, siapa yang menyetujui, jatah dan hari libur, di satu tempat.
 #: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 msgid "Who approves leave"
 msgstr "Siapa yang menyetujui cuti"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(country)s has people but no holidays in %(year)s."
+msgstr "%(country)s punya karyawan tetapi belum ada hari libur pada %(year)s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%(n)s holidays in %(year)s"
+msgstr "%(n)s hari libur pada %(year)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s approval paths in use"
+msgstr "%s alur persetujuan dipakai"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s countries"
+msgstr "%s negara"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s countries have no holidays"
+msgstr "%s negara belum punya hari libur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s kinds of leave on"
+msgstr "%s jenis cuti aktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "%s more are not shown here. Find them in step 1."
+msgstr "%s lagi tidak ditampilkan di sini. Lihat di langkah 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "%s saved"
+msgstr "%s disimpan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 approval path in use"
+msgstr "1 alur persetujuan dipakai"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 country"
+msgstr "1 negara"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 country has no holidays"
+msgstr "1 negara belum punya hari libur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 holiday in %s"
+msgstr "1 hari libur pada %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 kind of leave on"
+msgstr "1 jenis cuti aktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Back to Settings"
+msgstr "Kembali ke Pengaturan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Calendar: %s"
+msgstr "Kalender: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change holidays"
+msgstr "Ubah hari libur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change it for %s too?"
+msgstr "Ubah juga untuk %s?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change it for all of them"
+msgstr "Ubah untuk semuanya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Choose who"
+msgstr "Pilih orangnya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Decided (%s)"
+msgstr "Sudah ditentukan (%s)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Holidays are not counted as leave days. Each country's holidays are kept on its holiday calendar."
+msgstr "Hari libur tidak dihitung sebagai hari cuti. Hari libur tiap negara ada di kalender hari liburnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How many days, and is it paid?"
+msgstr "Berapa hari, dan apakah dibayar?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Kind"
+msgstr "Jenis"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave policies in use"
+msgstr "Kebijakan cuti yang dipakai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "No holiday calendar yet"
+msgstr "Belum ada kalender hari libur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "No holidays in %s yet."
+msgstr "Belum ada hari libur pada %s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "No kind of leave is switched on yet. Switch one on in step 1."
+msgstr "Belum ada jenis cuti yang aktif. Aktifkan satu di langkah 1."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "No kind of leave is switched on."
+msgstr "Belum ada jenis cuti yang aktif."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. Days and pay are set on each kind of leave, above."
+msgstr "Belum ada kebijakan cuti. Hari dan upah diatur pada tiap jenis cuti di atas."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody can ask for %s: nobody works in its country."
+msgstr "Tidak ada yang bisa mengajukan %s: tidak ada yang bekerja di negaranya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nobody has a country of work yet, so there are no holidays to show."
+msgstr "Belum ada yang punya negara kerja, jadi belum ada hari libur untuk ditampilkan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody to plan for yet"
+msgstr "Belum ada yang perlu direncanakan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Open"
+msgstr "Buka"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "See a request the way an employee does"
+msgstr "Lihat pengajuan seperti yang dilihat karyawan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Still to decide (%s)"
+msgstr "Masih harus ditentukan (%s)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Switched-on kinds of leave"
+msgstr "Jenis cuti yang aktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "That could not be opened just now."
+msgstr "Belum bisa dibuka sekarang."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The Approvals page"
+msgstr "Halaman Persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The leave request form"
+msgstr "Formulir pengajuan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The manager's approvals"
+msgstr "Persetujuan milik manajer"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind is shared with %s other companies. It changes for them too."
+msgstr "Jenis ini dipakai bersama %s perusahaan lain. Perubahannya juga berlaku untuk mereka."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind is shared with 1 other company. It changes for them too."
+msgstr "Jenis ini dipakai bersama 1 perusahaan lain. Perubahannya juga berlaku untuknya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Undo"
+msgstr "Urungkan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Where this shows"
+msgstr "Tampil di mana"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Which days is everyone off?"
+msgstr "Hari apa saja semua orang libur?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "holidays for %s countries"
+msgstr "hari libur untuk %s negara"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "holidays for 1 country"
+msgstr "hari libur untuk 1 negara"

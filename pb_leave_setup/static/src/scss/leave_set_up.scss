@@ -143,6 +143,24 @@
         small { color: var(--pbgs-quiet, #64748B); }
         &.is-warn b { color: var(--pbgs-warn, #B45309); } }
     .pblsu-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    // P3: step 3, the kinds edited in place and the policies under them
+    .pblsu-allow { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .pblsu-sub.is-warn { color: var(--pbgs-warn, #B45309); display: flex; align-items: center; gap: 6px; margin-bottom: -4px; }
+    // P3: step 4, one card per country of work
+    .pblsu-hols { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+    .pblsu-hol { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+        &.is-warn { border-color: var(--pbgs-warn, #B45309); } }
+    .pblsu-hol-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        > b { font: 800 15px var(--pbgs-display, inherit); letter-spacing: -.01em; } }
+    .pblsu-hol-next { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px;
+        li { display: flex; gap: 10px; min-width: 0; }
+        b { flex: none; min-width: 88px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        span { min-width: 0; overflow-wrap: anywhere; color: var(--pbgs-quiet, #64748B); } }
+    .pblsu-hol-b { margin-top: 2px; }
+    // P3: step 5's finished state sits above the information rows
+    .pblsu-done { margin-bottom: 12px; }
+    // P3 (C4): what today's set-up does, under the banner's bold line
+    .pblsu-today { display: block; }
 
     // ------------------------------------------------ step 5
     .pblsu-chk {
@@ -177,6 +195,11 @@
         li.is-end i { background: #87d8ad; color: #12341F; }
     }
     .pblsu-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; }
+    // P3 §A4: "Where this shows" under the example on step 2 (the mock-up's dark card)
+    .pblsu-where { background: var(--pbgs-p-dark, #241F52); color: #ECEAF6; border-radius: 14px; padding: 14px 16px;
+        .pbgs-lab { color: #B3AED2; }
+        ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+        li { display: flex; gap: 8px; align-items: center; } }
 
     // ------------------------------------------------ narrow screens (standard §5)
     @media (max-width: 759px) {

@@ -331,6 +331,8 @@ msgstr "Đã bật"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "An outside fund"
 msgstr "Quỹ bên ngoài"
 
@@ -723,6 +725,8 @@ msgstr "Hãy đặt tên cho loại nghỉ."
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
 #: model:ir.model.fields.selection,name:pb_leave_setup.selection__hr_leave_type__pb_ls_earning__none
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Given by HR"
 msgstr "Do nhân sự cấp"
 
@@ -987,6 +991,8 @@ msgstr "Không ai (duyệt ngay)"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Nobody (unpaid)"
 msgstr "Không ai (không lương)"
 
@@ -1000,6 +1006,8 @@ msgstr "Không ai giữ quá %s ngày; không cộng thêm cho đến khi họ d
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Not counted"
 msgstr "Không tính"
 
@@ -1018,6 +1026,8 @@ msgstr "Không trừ vào số ngày được hưởng: nhân viên xin khi cầ
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Not decided yet"
 msgstr "Chưa quyết định"
 
@@ -1124,6 +1134,8 @@ msgstr "Nghỉ có lương cần có bên chi trả."
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
 msgid "Partly paid"
 msgstr "Hưởng một phần lương"
 
@@ -4406,6 +4418,8 @@ msgstr "Chỉ dành cho luồng bạn tự tạo áp dụng cho một bộ phậ
 #. module: pb_leave_setup
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__division_id
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__division_id
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
 msgid "Part of the business"
 msgstr "Bộ phận"
 
@@ -4687,6 +4701,8 @@ msgstr "Ngày lễ"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "Ready-made paths cannot be changed. Copy it to make your own."
 msgstr "Không thể sửa luồng duyệt có sẵn. Hãy sao chép để tạo luồng của riêng bạn."
 
@@ -4777,6 +4793,8 @@ msgstr "%s loại đang bật"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "Not on approval paths yet"
 msgstr "Chưa dùng luồng duyệt"
 
@@ -5029,6 +5047,8 @@ msgstr "Xoá ngoại lệ"
 #. module: pb_leave_setup
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_set_up.py:0
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "Choose where its kinds go."
 msgstr "Hãy chọn nơi chuyển các loại nghỉ của nó."
 
@@ -5914,3 +5934,285 @@ msgstr "Các loại nghỉ, ai duyệt, số ngày và ngày lễ, ở một nơ
 #: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
 msgid "Who approves leave"
 msgstr "Ai duyệt nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(country)s has people but no holidays in %(year)s."
+msgstr "%(country)s có nhân viên nhưng chưa có ngày lễ nào trong năm %(year)s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%(n)s holidays in %(year)s"
+msgstr "%(n)s ngày lễ trong năm %(year)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s approval paths in use"
+msgstr "%s luồng duyệt đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s countries"
+msgstr "%s quốc gia"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s countries have no holidays"
+msgstr "%s quốc gia chưa có ngày lễ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s kinds of leave on"
+msgstr "%s loại nghỉ đang bật"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "%s more are not shown here. Find them in step 1."
+msgstr "Còn %s loại không hiện ở đây. Xem ở bước 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "%s saved"
+msgstr "Đã lưu %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 approval path in use"
+msgstr "1 luồng duyệt đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 country"
+msgstr "1 quốc gia"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 country has no holidays"
+msgstr "1 quốc gia chưa có ngày lễ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 holiday in %s"
+msgstr "1 ngày lễ trong năm %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 kind of leave on"
+msgstr "1 loại nghỉ đang bật"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Back to Settings"
+msgstr "Quay lại Cài đặt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Calendar: %s"
+msgstr "Lịch: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change holidays"
+msgstr "Sửa ngày lễ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change it for %s too?"
+msgstr "Đổi luôn cho %s?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change it for all of them"
+msgstr "Đổi cho tất cả"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Choose who"
+msgstr "Chọn người"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Decided (%s)"
+msgstr "Đã quyết định (%s)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Holidays are not counted as leave days. Each country's holidays are kept on its holiday calendar."
+msgstr "Ngày lễ không bị tính là ngày nghỉ phép. Ngày lễ của mỗi quốc gia nằm trên lịch ngày lễ của quốc gia đó."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How many days, and is it paid?"
+msgstr "Bao nhiêu ngày, và có được trả lương không?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Kind"
+msgstr "Loại nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave policies in use"
+msgstr "Chính sách nghỉ phép đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "No holiday calendar yet"
+msgstr "Chưa có lịch ngày lễ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "No holidays in %s yet."
+msgstr "Chưa có ngày lễ nào trong năm %s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "No kind of leave is switched on yet. Switch one on in step 1."
+msgstr "Chưa bật loại nghỉ nào. Hãy bật một loại ở bước 1."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "No kind of leave is switched on."
+msgstr "Chưa bật loại nghỉ nào."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. Days and pay are set on each kind of leave, above."
+msgstr "Chưa có chính sách nghỉ phép. Số ngày và lương được đặt trên từng loại nghỉ ở trên."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody can ask for %s: nobody works in its country."
+msgstr "Không ai xin được %s: không có ai làm việc ở quốc gia của loại nghỉ này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nobody has a country of work yet, so there are no holidays to show."
+msgstr "Chưa ai có quốc gia làm việc, nên chưa có ngày lễ để hiển thị."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody to plan for yet"
+msgstr "Chưa có ai để lên lịch"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Open"
+msgstr "Mở"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "See a request the way an employee does"
+msgstr "Xem một đơn nghỉ như nhân viên thấy"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Still to decide (%s)"
+msgstr "Còn phải quyết định (%s)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Switched-on kinds of leave"
+msgstr "Các loại nghỉ đang bật"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "That could not be opened just now."
+msgstr "Hiện chưa mở được."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The Approvals page"
+msgstr "Trang Phê duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The leave request form"
+msgstr "Mẫu đơn xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The manager's approvals"
+msgstr "Danh sách duyệt của quản lý"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind is shared with %s other companies. It changes for them too."
+msgstr "Loại nghỉ này dùng chung với %s công ty khác. Thay đổi cũng áp dụng cho họ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind is shared with 1 other company. It changes for them too."
+msgstr "Loại nghỉ này dùng chung với 1 công ty khác. Thay đổi cũng áp dụng cho công ty đó."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_allowance.js:0
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Where this shows"
+msgstr "Hiển thị ở đâu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Which days is everyone off?"
+msgstr "Những ngày nào mọi người được nghỉ?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "holidays for %s countries"
+msgstr "ngày lễ cho %s quốc gia"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "holidays for 1 country"
+msgstr "ngày lễ cho 1 quốc gia"

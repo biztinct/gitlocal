@@ -400,7 +400,8 @@ class TestLeaveSetupP2(LeaveSetupCase):
 
     # ================================================================= 13
     def test_13_the_migration_adopts_only_the_seeded_route(self):
-        custom = self.env['res.company'].create({'name': 'DEMO LS P2 Custom'})
+        custom = self.env['res.company'].with_context(
+            pb_lp_keep_legacy=True).create({'name': 'DEMO LS P2 Custom'})
         if not custom._lp_legacy_workflow():
             self.env['hr.leave']._approval_seed_default(custom)
         legacy = custom._lp_legacy_workflow()

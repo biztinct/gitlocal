@@ -119,14 +119,14 @@
             <button class="pbim-btn primary" t-on-click="retry"><t t-out="icon('refresh', 14)"/> <span>Try again</span></button>
           </div>
 
-          <div t-elif="state.rows.length" class="pbim-tablewrap pblk-tablewrap">
+          <div t-elif="state.rows.length" class="pbim-tablewrap pblk-tablewrap" data-coach="ls-kinds">
             <table class="pbim-table pblk-table">
               <thead>
                 <tr>
                   <th>Kind of leave</th>
                   <th>Country</th>
                   <th>Taken in</th>
-                  <th t-if="paths.length">Who approves</th>
+                  <th t-if="paths.length" class="pblk-path" data-coach="ls-kind-path">Who approves</th>
                   <th>Allowance</th>
                   <th>Pay</th>
                   <th>Status</th>
@@ -146,6 +146,13 @@
                         <span t-if="kd.hr_only" class="pblk-tag">Only HR enters it</span>
                         <span t-if="kd.policy" class="pblk-tag">Set by your leave policy</span>
                       </small>
+                      <!-- LEAVESETUP P3: on a phone who approves sits under the name -->
+                      <span t-if="paths.length" class="pblk-path-m" t-on-click.stop="() => {}" t-on-keydown.stop="() => {}">
+                        <select t-if="state.canWrite" class="pblk-pathsel" aria-label="Who approves" t-on-change="(ev) => this.setRowPath(kd, ev)">
+                          <option t-foreach="paths" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === kd.path_id" t-esc="op.name"/>
+                        </select>
+                        <span t-else="" t-esc="pathName(kd.path_id)"/>
+                      </span>
                     </span>
                   </td>
                   <td><span t-if="kd.country" class="pbim-chip" t-esc="kd.country"/><span t-else="" class="pblk-dash">Every country</span></td>

@@ -23,6 +23,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useFilterKit, pbfIcon } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
 import { HubBackChip, hubBack, returnCrumb } from "@pb_hub/js/hub_nav";
+import { setKindPath, sharedAsk } from "./leave_set_up_board";
 
 const PAGE = 60;
 const GLANCE_FILTERS = {
@@ -121,6 +122,11 @@ export class PbLeaveKinds extends Component {
     get paths() { return this.state.board.paths || []; }
     pathName(id) { return (this.paths.find((p) => p.id === id) || {}).name || ""; }
     partsLabel(n) { return _t("+%s parts", n); }
+    /** LEAVESETUP P3 (C1): a kind other companies share asks before it changes for them too
+     *  (Leave set-up hands its own dialog in; on its own, the browser's). */
+    ask(spec) {
+        return this.props.confirm ? this.props.confirm(spec) : Promise.resolve(window.confirm(`${spec.title}\n${spec.line}`));
+    }
     /** Who approves it, changed right on the row: saved at once. */
     async setRowPath(row, ev) {
         const pathId = parseInt(ev.target.value, 10) || 0;
@@ -128,7 +134,11 @@ export class PbLeaveKinds extends Component {
         if (!pathId || pathId === before) { return; }
         row.path_id = pathId;
         try {
-            await this.orm.call("pb.leave.setup", "set_kind_path", [row.id, pathId]);
+            if (await setKindPath(this.orm, (spec) => this.ask(spec), row.id, pathId) === false) {
+                row.path_id = before;
+                ev.target.value = String(before || "");
+                return;
+            }
             await this.props.onChanged?.();
         } catch (e) {
             row.path_id = before;
@@ -436,8 +446,15 @@ export class PbLeaveKinds extends Component {
         }
         this.state.busy = true;
         try {
-            const k = await this.orm.call("pb.leave.setup", "save_kind",
-                                          [this.K.id || 0, this._payload()], { switch_on: !!switchOn });
+            let k = await this.orm.call("pb.leave.setup", "save_kind",
+                                        [this.K.id || 0, this._payload()], { switch_on: !!switchOn });
+            if (k.confirm) {
+                // P3 (C1): the rest is saved; the path changes for every company that shares the kind only on a yes
+                if (await this.ask(sharedAsk(k.confirm))) {
+                    await this.orm.call("pb.leave.setup", "set_kind_path", [k.id, k.confirm_path_id], { confirmed: true });
+                    k = await this.orm.call("pb.leave.setup", "get_kind", [k.id]);
+                }
+            }
             this._setKind(k);
             this.notif.add(switchOn ? _t("Saved and switched on. People can ask for it now.") : _t("Saved."),
                            { type: "success" });

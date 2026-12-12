@@ -29,6 +29,26 @@ export function refusal(error, fallback) {
     return error?.data?.message || error?.message?.data?.message || fallback;
 }
 
+/** The question asked before a shared kind's change reaches other companies (P3, C1): who they are, then the
+ *  server's line. For `studio.confirm` (a promise of true / false). */
+export function sharedAsk(confirm) {
+    return {
+        title: _t("Change it for %s too?", confirm.companies.join(", ")), line: confirm.line,
+        ok: _t("Change it for all of them"), safe: "cancel",
+    };
+}
+
+/**
+ * Put a kind on a path; a kind other companies share asks first (`{confirm}`), then repeats with `confirmed`.
+ * Answers `false` when the person says no (nothing was written), else the server's answer.
+ */
+export async function setKindPath(orm, ask, kindId, pathId) {
+    const answer = await orm.call(MODEL, "set_kind_path", [kindId, pathId]);
+    if (!answer || !answer.confirm) { return answer; }
+    if (!(await ask(sharedAsk(answer.confirm)))) { return false; }
+    return orm.call(MODEL, "set_kind_path", [kindId, pathId], { confirmed: true });
+}
+
 /**
  * A person picker: type a few letters, pick one of the people the server
  * offers (`search_people`: logins of this company; `search_employees`: the
@@ -188,7 +208,7 @@ export class LsWhoApproves extends Component {
     async move(path, kindId = this.state.sel) {
         if (!kindId || !this.canWrite) { return; }
         this.state.sel = 0;
-        const ok = await this.props.run(() => this.orm.call(MODEL, "set_kind_path", [kindId, path.id]));
+        const ok = await this.props.run(() => setKindPath(this.orm, (ask) => this.props.studio.confirm(ask), kindId, path.id));
         if (ok) { this.state.flash = "kind-" + kindId; }
     }
     moveTo(kind, ev) {
@@ -400,5 +420,10 @@ export class LsWhoApproves extends Component {
             return _t("Today the steps set under Approvals decide who approves leave, not these paths.");
         }
         return (legacy.lines || [])[0] || "";
+    }
+    /** P3 (C4): what today's set-up does, in one quiet line, when the bold line does not already say it. */
+    get todayLine() {
+        const first = ((this.d.legacy || {}).lines || [])[0] || "";
+        return first === this.bannerLine ? "" : first;
     }
 }
