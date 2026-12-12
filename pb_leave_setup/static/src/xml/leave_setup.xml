@@ -278,7 +278,7 @@
           <div class="pblk-two">
             <label class="pblk-field">
               <span>Company</span>
-              <select class="pblk-in" t-on-change="(ev) => this.set('company_id', parseInt(ev.target.value || '0', 10) || 0)">
+              <select class="pblk-in" t-on-change="(ev) => this.onId('company_id', ev)">
                 <option value="0" t-att-selected="!D.company_id">Every company</option>
                 <option t-foreach="options.companies or []" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === D.company_id" t-esc="op.name"/>
               </select>
@@ -306,7 +306,7 @@
           </div>
           <label class="pblk-field">
             <span>Who approves it</span>
-            <select class="pblk-in" t-on-change="(ev) => this.set('path_id', parseInt(ev.target.value, 10) || false)">
+            <select class="pblk-in" t-on-change="(ev) => this.onId('path_id', ev)">
               <option t-foreach="paths" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === D.path_id"><t t-esc="op.name"/><t t-if="op.steps.length"> (<t t-esc="op.steps.join(' → ')"/>)</t></option>
             </select>
             <small t-if="K.exceptions" class="pblk-muted" t-esc="partsLabel(K.exceptions)"/>

@@ -231,7 +231,7 @@
               <small t-if="E.errors.name" role="alert" t-esc="E.errors.name"/>
             </label>
             <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.division_id }"><span>For which part of the business <i t-esc="d.division_word"/></span>
-              <select t-on-change="(ev) => this.setDivision(parseInt(ev.target.value, 10) || 0)" t-att-aria-label="d.division_word">
+              <select t-on-change="setDivision" t-att-aria-label="d.division_word">
                 <option value="0" t-att-selected="!E.division_id">The whole company</option>
                 <option t-foreach="d.divisions" t-as="dv" t-key="dv.id" t-att-value="dv.id" t-att-selected="dv.id === E.division_id" t-esc="dv.name"/>
               </select>

@@ -258,7 +258,7 @@ export class LsWhoApproves extends Component {
     get canAdd() { return this.E.steps.length < MAX_STEPS; }
     touch() { this.E.errors = {}; }
     setName(ev) { this.E.name = ev.target.value; this.touch(); }
-    setDivision(id) { this.E.division_id = id; this.touch(); }
+    setDivision(ev) { this.E.division_id = parseInt(ev.target.value, 10) || 0; this.touch(); }
     addStep(kind) {
         if (!this.canAdd) { return; }
         this.E.steps.push({ id: 0, kind, user: false, standin: false });

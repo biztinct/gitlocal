@@ -367,6 +367,8 @@ export class PbLeaveKinds extends Component {
         this.updatePreview();
     }
     onInput(field, ev) { this.set(field, ev.target.value); }
+    /** A picked record id (a template cannot call parseInt: LS-G20). */
+    onId(field, ev) { this.set(field, parseInt(ev.target.value || "0", 10) || (field === "path_id" ? false : 0)); }
     onCheck(field, ev) { this.set(field, !!ev.target.checked); }
     onName(lang, ev) {
         this.D.names[lang] = ev.target.value;
