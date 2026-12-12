@@ -45,12 +45,15 @@ from psycopg2 import IntegrityError
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
+from odoo.tools import html2plaintext, is_html_empty
 from odoo.tools.misc import format_date
 
 from odoo.addons.biz_approval_workflow.models import definition as route_doc
 
+from .forms_p2 import lang_word
 from .hiring_common import (
-    GROUP_USER, INTERVIEW_MODES, P_INTERVIEW_DURATION, P_NOTIFY_MAIL, ROUND_KEYS,
+    GROUP_USER, INTERVIEW_MODES, P_INTERVIEW_DURATION, P_NOTIFY_MAIL,
+    P_REFERRAL_ANNOUNCE, P_REFERRAL_AUTO, ROUND_KEYS, SENSITIVE_TYPES,
     advisory, as_id, flag, fold, number)
 from .requests_p3 import _email_of
 
@@ -112,6 +115,11 @@ LENGTHS = (30, 45, 60, 90)
 MIN_MINUTES, MAX_MINUTES = 15, 240
 FOCUS_LIMIT = 200
 MAX_PANEL = 20
+#: OPENROLE P4 — step 6. The two plain-text lines of the advert the studio
+#: writes itself; the body is written in the advert's own form (a dialog).
+ADVERT_LIMITS = {'title': 120, 'summary': 300}
+#: Reading speed behind "about N minutes to read" (words per minute).
+READ_WPM = 200
 
 
 class HiringRequisitionRoleStudio(models.Model):
@@ -477,6 +485,9 @@ class PbHiringRoleStudio(models.AbstractModel):
                 stage_ids=[row['id'] for row in stages['library'] if row['on']],
                 preset=self.env['pb.hiring.stage.preset'].sudo().browse(
                     stages['usual_id'] or 0).exists()),
+            # OPENROLE P4: the templates and the usual ones, for reading
+            'advert': self._advert_block(company=company),
+            'form': self._form_block(company=company),
             'checks': {'rows': [], 'next': [], 'can_open': False},
             'status': {'state': 'setup', 'request_state': 'none',
                        'request_label': ''},
@@ -532,6 +543,8 @@ class PbHiringRoleStudio(models.AbstractModel):
             'team': self._team(company, rec.department_id, rec.country_id),
             'stages': self._stages_block(req),
             'interviews': self._interviews_block(req),
+            'advert': self._advert_block(req),          # OPENROLE P4
+            'form': self._form_block(req),              # OPENROLE P4
             'checks': self._checks(req),
             'status': {'state': req.state, 'request_state': req.request_state,
                        'request_label': req._request_chip()[0]},
@@ -1095,10 +1108,15 @@ class PbHiringRoleStudio(models.AbstractModel):
                 "This role is already open. Change it from its own page.")),
                 moved=True, id=req.id)
         if not self._can_shape(req):
-            raise AccessError(
-                _("Its recruiter or the talent lead can change the interviews.")
-                if step == 'interviews' else
-                _("Its recruiter or the talent lead can change the stages."))
+            if step == 'interviews':
+                raise AccessError(_(
+                    "Its recruiter or the talent lead can change the interviews."))
+            if step == 'form':
+                raise AccessError(_(
+                    "Its recruiter or the talent lead can change the application "
+                    "form."))
+            raise AccessError(_(
+                "Its recruiter or the talent lead can change the stages."))
         return req, None
 
     def _shaped(self, req, extra=None):
@@ -1591,6 +1609,544 @@ class PbHiringRoleStudio(models.AbstractModel):
                  people=people_word), line
 
     # =====================================================================
+    #  Step 6 — the advert (OPENROLE P4)
+    #
+    #  The advert is the role's numbered `pb.hiring.jd` versions. While a role
+    #  is set up there is ONE working draft: picking a template or typing the
+    #  title rewrites the newest version while it is a draft; a new version
+    #  is made only when there is none or the newest is final. The body is
+    #  edited in the advert's own form, in a dialog (`advert_edit_action`);
+    #  nothing here is a rich-text editor. At Open a written draft is made
+    #  final (`open()`), which makes it the advert in use.
+    #
+    #  Gate (handover §3.2): the advert's own rule — any recruiter who may
+    #  act on the role (`_role(…, 'write')` = access + company +
+    #  `_require_recruit`), the role being set up. NOT `_shape_gate`.
+    # =====================================================================
+    @staticmethod
+    def _newest_advert(req):
+        return req.sudo().jd_ids.sorted(lambda j: (j.version, j.id),
+                                        reverse=True)[:1]
+
+    @staticmethod
+    def _advert_text(body):
+        """The words of an advert body ('' when the html holds none)."""
+        if is_html_empty(body or ''):
+            return ''
+        return (html2plaintext(body or '') or '').strip()
+
+    def _advert_words(self, body):
+        return len(self._advert_text(body).split())
+
+    def _advert_written(self, jd):
+        return bool(jd) and bool(self._advert_text(jd.body))
+
+    def _jd_templates(self, company):
+        return self.env['pb.hiring.jd.template'].sudo().search(
+            [('company_id', '=', company.id)])
+
+    def _advert_block(self, req=None, company=None):
+        """What step 6, its side card and the rail draw (handover §3.1)."""
+        Model = self.env['pb.hiring.requisition']
+        rec = req.sudo() if req else None
+        company = rec.company_id if rec else (company or self.env.company)
+        probe = rec or Model.new({'company_id': company.id})
+        usual = self.env['pb.hiring.jd.template']._for_role(probe)
+        templates = [{'id': t.id, 'name': t.name or '', 'family': t.family or '',
+                      'usual': t == usual} for t in self._jd_templates(company)]
+        out = {'templates': templates, 'draft': False, 'shared': False,
+               'comments': [], 'comments_n': 0, 'share_to': False,
+               'can_edit': True}
+        if not rec:
+            return out
+        jd = self._newest_advert(req)
+        if jd:
+            out['draft'] = {
+                'jd_id': jd.id, 'version': jd.version or 1,
+                'title': jd.title or '', 'summary': jd.summary or '',
+                'body': str(jd.body or ''),
+                'words': self._advert_words(jd.body),
+                'template_id': jd.template_id.id or False,
+                'template_name': jd.template_id.name or '',
+                'state': jd.state,
+            }
+            if jd.shared_with_id:
+                out['shared'] = {'name': jd.shared_with_id.name or '',
+                                 'on': self._day(jd.shared_on)}
+            comments = jd.comment_ids.sorted('id', reverse=True)
+            out['comments_n'] = len(comments)
+            out['comments'] = [{'who': c.author_name or '',
+                                'when': self._day(c.create_date),
+                                'text': c.body or ''} for c in comments[:5]]
+        manager = jd._jd_manager() if jd else (
+            rec.asked_employee_id or rec.requested_by_id
+            or rec.reporting_manager_id)
+        out['share_to'] = {'id': manager.id, 'name': manager.name or ''} \
+            if manager else False
+        out['can_edit'] = bool(self._hiring()._can_recruit(req))
+        return out
+
+    def _advert_gate(self, role_id):
+        """(role, refusal) for the advert verbs."""
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return req, dict(self._refusal('advert', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        return req, None
+
+    def _advert_reply(self, req, extra=None):
+        out = {'ok': True, 'advert': self._advert_block(req),
+               'checks': self._checks(req)}
+        out.update(extra or {})
+        return out
+
+    def _working_advert(self, req, empty=False):
+        """The draft step 6 writes into: the newest version while it is a
+        draft; otherwise a new version — carrying the final one's words when
+        the newest is final (a new version starts from what is in use); when
+        the role has none, from the usual template, or with an empty body
+        when `empty` (the title / summary save, handover §3.2)."""
+        Jd = self.env['pb.hiring.jd'].sudo()
+        newest = self._newest_advert(req)
+        if newest and newest.state == 'draft':
+            return newest
+        rec = req.sudo()
+        if newest:
+            return Jd.create({
+                'requisition_id': rec.id, 'title': newest.title or rec.title,
+                'body': newest.body or '', 'summary': newest.summary or False,
+                'template_id': newest.template_id.id or False})
+        if empty:
+            return Jd.create({'requisition_id': rec.id, 'title': rec.title,
+                              'body': ''})
+        words = rec._pb_advert_from_template(needs=True)
+        return Jd.create({
+            'requisition_id': rec.id, 'title': words['title'] or rec.title,
+            'body': words['body'], 'summary': words['summary'],
+            'template_id': words['template'].id or False})
+
+    @api.model
+    def advert_start(self, role_id, template_id):
+        """Write the advert from a template (handover §3.2). A draft is
+        overwritten; a new version only when there is none or the newest is
+        final. The role's advert template follows."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        rec = req.sudo()
+        tpl = self.env['pb.hiring.jd.template'].sudo().browse(
+            as_id(template_id)).exists()
+        if not tpl or not tpl.active or tpl.company_id != rec.company_id:
+            return self._refusal('advert', 'template', _(
+                "That template is no longer there. Pick another."))
+        words = rec._pb_advert_from_template(tpl, needs=True)
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                # sudo: the gate above passed (the advert's own rule, as on
+                # the Details tab); the versions are written as the system.
+                newest = self._newest_advert(req)
+                vals = {'title': words['title'] or rec.title,
+                        'body': words['body'], 'summary': words['summary'],
+                        'template_id': tpl.id}
+                if newest and newest.state == 'draft':
+                    newest.write(vals)
+                else:
+                    self.env['pb.hiring.jd'].sudo().create(
+                        dict(vals, requisition_id=rec.id))
+                rec.write({'jd_template_id': tpl.id})
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: advert not written: %s', err)
+            return self._refusal('advert', 'template', _(
+                "That could not be saved. Check your answers and try again."))
+        return self._advert_reply(req)
+
+    @api.model
+    def advert_save(self, role_id, vals):
+        """The advert's title and one-line summary, as plain text. Nothing
+        else in `vals` is read (test 4)."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        vals = vals if isinstance(vals, dict) else {}
+        out = {}
+        for key, limit in ADVERT_LIMITS.items():
+            if key in vals:
+                text = ' '.join(str(vals.get(key) or '').split())[:limit]
+                out[key] = text or False
+        if 'title' in out and not out['title']:
+            return self._refusal('advert', 'advert_title',
+                                 _("Give the advert a title."))
+        if not out:
+            return self._advert_reply(req)
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                self._working_advert(req, empty=True).write(out)
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: advert not saved: %s', err)
+            return self._refusal('advert', '', _(
+                "That could not be saved. Check your answers and try again."))
+        return self._advert_reply(req)
+
+    @api.model
+    def advert_edit_action(self, role_id):
+        """The advert's own slim form in a dialog, on the working draft (made
+        from the usual template when the role has none)."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        req.lock_for_update()
+        jd = self._working_advert(req)
+        view = self.env.ref('pb_hiring.view_pb_hiring_jd_studio_body')
+        return {
+            'ok': True,
+            'action': {
+                'type': 'ir.actions.act_window', 'res_model': 'pb.hiring.jd',
+                'res_id': jd.id, 'name': _("Edit the advert"),
+                'view_mode': 'form', 'views': [[view.id, 'form']],   # RC13
+                'target': 'new',
+                'context': {'dialog_size': 'extra-large'},
+            },
+        }
+
+    @api.model
+    def advert_share(self, role_id, employee_id=False):
+        """Email the draft to the hiring manager for comments — an explicit
+        press; the screen's confirm names the person."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        jd = self._newest_advert(req)
+        if not (jd and jd.state == 'draft' and self._advert_written(jd)):
+            return self._refusal('advert', 'share', _("Write the advert first."))
+        employee = None
+        if as_id(employee_id):
+            employee = self.env['hr.employee'].sudo().browse(
+                as_id(employee_id)).exists()
+            if not employee or (employee.company_id
+                                and employee.company_id != req.company_id):
+                return self._refusal('advert', 'share', _(
+                    "Choose someone who works in this role's company."))
+        try:
+            with self.env.cr.savepoint():
+                sent = jd.sudo().action_share(employee or None)
+        except AccessError:
+            raise
+        except UserError as err:
+            return self._refusal('advert', 'share', str(err))
+        return self._advert_reply(req, {'mailed': bool(sent.get('mailed')),
+                                        'who': sent.get('who') or ''})
+
+    def _advert_row(self, req):
+        """The Check row for step 6 — never a blocker."""
+        jd = self._newest_advert(req)
+        if not self._advert_written(jd):
+            return _("Advert: not written yet — the usual template is used "
+                     "when you publish")
+        words = self._advert_words(jd.body)
+        if jd.template_id:
+            return _("Advert: %(name)s · %(n)s words", name=jd.template_id.name,
+                     n=words)
+        return _("Advert: %s words", words)
+
+    def _advert_lines(self, req):
+        """What Open does with the advert, in true words (handover §3.3):
+        a written draft becomes the advert in use — and, through
+        `_become_current` / `_on_opened`, opens referrals when the company
+        has them switch on by itself, telling colleagues only when that
+        switch is on too."""
+        jd = self._newest_advert(req)
+        if not (jd and jd.state == 'draft' and self._advert_written(jd)):
+            return []
+        lines = [_("The advert you wrote becomes the advert in use.")]
+        rec = req.sudo()
+        if flag(self.env, P_REFERRAL_AUTO) and not rec.is_confidential \
+                and rec.role_type not in SENSITIVE_TYPES:
+            lines.append(_("The role opens to referrals.")
+                         if not flag(self.env, P_REFERRAL_ANNOUNCE) else
+                         _("The role opens to referrals, and colleagues get an "
+                           "email about it."))
+        return lines
+
+    def _make_advert_final(self, req):
+        """At Open: the newest version, when it is a draft with words, is
+        made final — it becomes the advert in use (`_become_current`). No
+        advert, or an empty one: nothing (Publish still writes one)."""
+        jd = self._newest_advert(req)
+        if jd and jd.state == 'draft' and self._advert_written(jd):
+            # sudo: the caller passed `open()`'s gate; the same press the
+            # Details tab's "Make it final" does as the system.
+            jd.sudo().action_make_final()
+            return jd
+        return False
+
+    # =====================================================================
+    #  Step 7 — the application form (OPENROLE P4)
+    #
+    #  A role always holds its OWN copy of a form template (`pb_form_id`,
+    #  made on create). The studio swaps the copy for another template's,
+    #  takes questions off it, puts the template's questions back and makes
+    #  one required or not — on the copy only; a template is never changed
+    #  here. Gate: P2's `_shape_gate(step='form')` and no candidate yet.
+    # =====================================================================
+    def _kind_words(self):
+        """The kind of a question as a person says it (by how the page
+        draws it)."""
+        return {
+            'text': _("Short answer"), 'textarea': _("Long answer"),
+            'email': _("Email address"), 'tel': _("Phone number"),
+            'country': _("Country"), 'file': _("File"),
+            'portfolio': _("File or link"), 'money': _("Amount"),
+            'choice': _("One choice"), 'multi': _("Several choices"),
+            'yes_no': _("Yes or no"), 'number': _("Number"), 'date': _("Date"),
+            'url': _("Link"), 'consent': _("Tick to agree"),
+        }
+
+    def _question_row(self, fld, kinds):
+        loc = fld.with_context(lang=self.env.lang)
+        label = loc.label or fld.key
+        kind = kinds.get(fld.widget, '')
+        if fold(kind) == fold(label):
+            kind = ''                   # "Email address · Email address" says nothing
+        return {'id': fld.id, 'key': fld.key, 'label': label,
+                'kind_label': kind,
+                'required': bool(fld.required or fld.locked),
+                'locked': bool(fld.locked), 'builtin': bool(fld.builtin)}
+
+    @staticmethod
+    def _shape_of(form):
+        return {f.key: bool(f.required or f.locked) for f in form.field_ids}
+
+    def _answered(self, req):
+        """Has anybody applied to this role yet (archived candidates too)?"""
+        return bool(self.env['hr.applicant'].sudo().with_context(
+            active_test=False).search_count([('pb_requisition_id', '=', req.id)],
+                                            limit=1))
+
+    def _form_templates(self, company):
+        return self.env['pb.hiring.form'].sudo().search(
+            [('company_id', '=', company.id), ('is_template', '=', True)])
+
+    def _form_block(self, req=None, company=None):
+        """What step 7, its side card and the rail draw (handover §4.1).
+        Before the first save the default template is shown for reading."""
+        Form = self.env['pb.hiring.form'].sudo()
+        rec = req.sudo() if req else None
+        company = rec.company_id if rec else (company or self.env.company)
+        kinds = self._kind_words()
+        if rec:
+            mine = rec.pb_form_id
+            if not mine:
+                mine = rec._pb_ensure_form()
+            origin = mine.with_context(active_test=False).origin_template_id \
+                if mine else Form
+        else:
+            mine = Form
+            origin = Form._default_template(company)
+        templates = [{'id': t.id, 'name': t.with_context(lang=self.env.lang).name or '',
+                      'n_fields': len(t.field_ids), 'usual': bool(t.is_default),
+                      'current': bool(origin) and t == origin}
+                     for t in self._form_templates(company)]
+        shown = mine or origin
+        block = {'templates': templates, 'mine': False,
+                 'can_shape': self._can_shape(req) if rec else True,
+                 'can_build': bool(self._hiring()._can_write()),
+                 'answered': self._answered(req) if rec else False}
+        if not shown:
+            return block
+        fields_ = shown.field_ids.sorted(lambda f: (f.sequence, f.id))
+        keys = set(fields_.mapped('key'))
+        removed = []
+        if mine and origin:
+            for fld in origin.field_ids.sorted(lambda f: (f.sequence, f.id)):
+                if fld.key not in keys:
+                    row = self._question_row(fld, kinds)
+                    removed.append({'origin_field_id': fld.id, 'key': fld.key,
+                                    'label': row['label'],
+                                    'kind_label': row['kind_label']})
+        block['mine'] = {
+            'id': mine.id if mine else False,
+            'name': shown.with_context(lang=self.env.lang).name or '',
+            'origin_id': origin.id if origin else False,
+            'origin_name': origin.with_context(lang=self.env.lang).name or ''
+            if origin else '',
+            'preview_url': '/hiring/preview/%s' % shown.id,
+            'languages': [lang_word(code) for code in shown._pb_langs()],
+            'fields': [self._question_row(f, kinds) for f in fields_],
+            'removed': removed,
+            'changed': bool(mine and origin)
+            and self._shape_of(mine) != self._shape_of(origin),
+        }
+        return block
+
+    def _form_gate(self, role_id):
+        """(role, refusal) for the form verbs: P2's shaping rule, the role
+        being set up, and nobody has applied with the form yet."""
+        req, refused = self._shape_gate(role_id, step='form')
+        if refused:
+            return req, refused
+        if self._answered(req):
+            return req, dict(self._refusal('form', '', _(
+                "People have already applied with this form, so it stays as "
+                "it is.")), form=self._form_block(req))
+        rec = req.sudo()
+        if not rec.pb_form_id:
+            rec._pb_ensure_form()
+        return req, None
+
+    def _form_reply(self, req, extra=None):
+        out = {'ok': True, 'form': self._form_block(req),
+               'checks': self._checks(req)}
+        out.update(extra or {})
+        return out
+
+    def _form_no(self, req, field, message):
+        return dict(self._refusal('form', field, message),
+                    form=self._form_block(req))
+
+    def _form_try(self, req, fn):
+        """Run one form change in a savepoint; a refusal in plain words."""
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                fn()
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: application form not changed: %s', err)
+            return self._form_no(req, '', _(
+                "That could not be saved. Check your answers and try again."))
+        return None
+
+    def _use_form(self, req, src):
+        # sudo: `_form_gate` passed; the copy is made as the system, as the
+        # board's `form_copy_to_role` does (that verb keeps `_require_write`).
+        return self._form_try(req, lambda: req.sudo()._pb_use_form(src))
+
+    @api.model
+    def form_pick(self, role_id, template_id):
+        """This role gets its own copy of another form template."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        src = self.env['pb.hiring.form'].sudo().browse(as_id(template_id)).exists()
+        if not (src and src.active and src.is_template
+                and src.company_id == req.company_id):
+            return self._form_no(req, 'template', _(
+                "That form is no longer there. Pick another."))
+        return self._use_form(req, src) or self._form_reply(req)
+
+    @api.model
+    def form_reset(self, role_id):
+        """Back to a fresh copy of the template the role's form came from."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        origin = req.sudo().pb_form_id.with_context(
+            active_test=False).origin_template_id
+        if not origin:
+            return self._form_no(req, 'template', _(
+                "The form this one came from is no longer there. Pick a form "
+                "above."))
+        return self._use_form(req, origin) or self._form_reply(req)
+
+    def _my_question(self, req, field_id):
+        fld = self.env['pb.hiring.form.field'].sudo().browse(
+            as_id(field_id)).exists()
+        return fld if fld and fld.form_id == req.sudo().pb_form_id else False
+
+    @api.model
+    def form_field_off(self, role_id, field_id):
+        """Take a question off this role's form (never a locked one)."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        fld = self._my_question(req, field_id)
+        if not fld:
+            return self._form_no(req, 'question', _(
+                "That question is no longer on the form."))
+        if fld.locked:
+            return self._form_no(req, 'question', _(
+                "%s is always asked.", fld.with_context(lang=self.env.lang).label))
+        label = fld.with_context(lang=self.env.lang).label or fld.key
+        key = fld.key
+        refused = self._form_try(req, fld._pb_remove)
+        return refused or self._form_reply(req, {'removed_key': key,
+                                                 'removed_label': label})
+
+    @api.model
+    def form_field_on(self, role_id, origin_field_id):
+        """Put a question of the form's template back, at its place in the
+        template, in every language."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        mine = req.sudo().pb_form_id
+        origin = mine.with_context(active_test=False).origin_template_id
+        src = self.env['pb.hiring.form.field'].sudo().browse(
+            as_id(origin_field_id)).exists()
+        if not (src and origin and src.form_id == origin):
+            return self._form_no(req, 'question', _(
+                "That question is not on the form this one came from."))
+        if src.key in set(mine.field_ids.mapped('key')):
+            return self._form_no(req, 'question', _(
+                "That question is already on the form."))
+        Hiring = self.env['pb.hiring']
+
+        def put_back():
+            # its place: just after the nearest question that comes before it
+            # in the template (sequences are clean tens after the first pass)
+            Hiring._pb_resequence(mine)
+            have = {f.key: f for f in mine.field_ids}
+            order = origin.field_ids.sorted(lambda f: (f.sequence, f.id)).mapped('key')
+            before = [k for k in order[:order.index(src.key)] if k in have]
+            src._pb_copy_to(mine, (have[before[-1]].sequence + 1) if before else 0)
+            mine.invalidate_recordset(['field_ids'])
+            Hiring._pb_resequence(mine)
+        return self._form_try(req, put_back) or self._form_reply(req)
+
+    @api.model
+    def form_field_required(self, role_id, field_id, required):
+        """Make one question required or not (never a locked one)."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        fld = self._my_question(req, field_id)
+        if not fld:
+            return self._form_no(req, 'question', _(
+                "That question is no longer on the form."))
+        if fld.locked:
+            return self._form_no(req, 'question', _(
+                "%s is always asked.", fld.with_context(lang=self.env.lang).label))
+        return self._form_try(req, lambda: fld.write({'required': bool(required)})) \
+            or self._form_reply(req)
+
+    def _form_row(self, req):
+        """The Check row for step 7 — never a blocker."""
+        form = req.sudo().pb_form_id
+        if not form:
+            return _("Application form: the usual form is used")
+        n = len(form.field_ids)
+        name = form.with_context(lang=self.env.lang).name or ''
+        return _("Application form: %(name)s · 1 question", name=name) if n == 1 \
+            else _("Application form: %(name)s · %(n)s questions", name=name, n=n)
+
+    # =====================================================================
     #  Check and open
     # =====================================================================
     def _signoff_words(self, req):
@@ -1710,6 +2266,9 @@ class PbHiringRoleStudio(models.AbstractModel):
         # nobody on it is a quiet hint on the row, not a problem.
         title, line = self._interviews_row(req)
         row('ok', title, line, 'interviews')
+        # OPENROLE P4: the advert and the application form — never blockers
+        row('ok', self._advert_row(req), '', 'advert')
+        row('ok', self._form_row(req), '', 'form')
         order = {'bad': 0, 'warn': 1, 'ok': 2}
         rows.sort(key=lambda r: order[r['kind']])
         return {'rows': rows, 'next': self._next_lines(req),
@@ -1759,6 +2318,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             _("The role opens on the Hiring board. %s recruits it.",
               rec.recruiter_id.name) if rec.recruiter_id
             else _("The role opens on the Hiring board."))
+        lines += self._advert_lines(req)        # OPENROLE P4 §3.3
         lead = self._lead_of(req._pb_country_rule())
         if lead and lead != rec.recruiter_id and lead != self.env.user:
             lines.append(_("%s, the talent lead, is told.", lead.name))
@@ -1885,6 +2445,11 @@ class PbHiringRoleStudio(models.AbstractModel):
             with self.env.cr.savepoint():
                 if req.request_state == 'none':
                     self._act_on_signoff(req)
+                # OPENROLE P4 (§3.3): a written draft becomes the advert in
+                # use BEFORE the role opens, so the job is made with its words
+                # and referrals open (where they open by themselves) in
+                # `_on_opened` — once, with the rest of the opening.
+                self._make_advert_final(req)
                 req._open_for_candidates()
         except AccessError:
             raise

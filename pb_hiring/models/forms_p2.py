@@ -336,16 +336,8 @@ class PbHiringForm(models.Model):
         new = Form.create(base)
         _copy_raw(self.env, 'pb_hiring_form', src.id, new.id,
                   [f for f in FORM_TRANSLATED if f != 'name' or 'name' not in (vals or {})])
-        Field = self.env['pb.hiring.form.field'].sudo().with_context(lang='en_US')
         for fld in src.field_ids.sorted('sequence'):
-            nf = Field.create({
-                'form_id': new.id, 'sequence': fld.sequence, 'kind': fld.kind,
-                'key': fld.key, 'label': fld.label or '', 'required': fld.required,
-                'min_words': fld.min_words, 'max_words': fld.max_words,
-                'file_kinds': fld.file_kinds, 'max_mb': fld.max_mb,
-                'portfolio_mode': fld.portfolio_mode,
-            })
-            _copy_raw(self.env, 'pb_hiring_form_field', fld.id, nf.id, FIELD_TRANSLATED)
+            fld._pb_copy_to(new, fld.sequence)
         self.env['pb.hiring.form'].invalidate_model()
         self.env['pb.hiring.form.field'].invalidate_model()
         return new
@@ -704,6 +696,40 @@ class PbHiringFormField(models.Model):
                     rec.max_words and rec.min_words > rec.max_words):
                 raise ValidationError(_('The fewest words must be less than the most words.'))
 
+    def _pb_copy_to(self, form, sequence):
+        """This question onto `form` at `sequence`, every language of it (the
+        raw JSON of each translated column), as the system. `_pb_clone` copies
+        a form's rows with it; OPENROLE P4 puts one question back with it."""
+        self.ensure_one()
+        fld = self.sudo().with_context(lang='en_US')
+        new = self.env['pb.hiring.form.field'].sudo().with_context(lang='en_US').create({
+            'form_id': form.id, 'sequence': sequence, 'kind': fld.kind,
+            'key': fld.key, 'label': fld.label or '', 'required': fld.required,
+            'min_words': fld.min_words, 'max_words': fld.max_words,
+            'file_kinds': fld.file_kinds, 'max_mb': fld.max_mb,
+            'portfolio_mode': fld.portfolio_mode,
+        })
+        _copy_raw(self.env, 'pb_hiring_form_field', fld.id, new.id, FIELD_TRANSLATED)
+        return new
+
+    def _pb_remove(self):
+        """Take this question off its form (never a locked one). Returns
+        `(saved, label)` — `saved` is what the builder's Undo puts back.
+        The board's `form_field_remove` and Open a role's step 7 both use it."""
+        self.ensure_one()
+        fld = self.sudo()
+        if fld.locked:
+            raise UserError(_('%s is always asked, so it cannot be removed. You can rename it.',
+                              fld.with_context(lang='en_US').label))
+        saved = {'form_id': fld.form_id.id, 'sequence': fld.sequence, 'kind': fld.kind,
+                 'key': fld.key, 'required': fld.required, 'min_words': fld.min_words,
+                 'max_words': fld.max_words, 'file_kinds': fld.file_kinds or '',
+                 'max_mb': fld.max_mb, 'portfolio_mode': fld.portfolio_mode,
+                 'raw': {f: _raw(fld, f).get(fld.id) or {} for f in FIELD_TRANSLATED}}
+        label = fld.with_context(lang='en_US').label
+        fld.unlink()
+        return saved, label
+
     def _pb_accept(self):
         """The `accept` attribute and the suffixes allowed."""
         self.ensure_one()
@@ -823,6 +849,20 @@ class HiringRequestForm(models.Model):
         form = tpl._pb_clone({'requisition_id': req.id})
         req.write({'pb_form_id': form.id})
         return form
+
+    def _pb_use_form(self, src):
+        """The role gets its own copy of `src`; its old copy is put away
+        (answers already given keep pointing at it). Returns `(new, old)`.
+        As the system: the CALLER gates it — the board's `form_copy_to_role`
+        (talent lead) and Open a role's step 7 (OPENROLE P4)."""
+        self.ensure_one()
+        req = self.sudo()
+        old = req.pb_form_id
+        if old:
+            old.write({'active': False})
+        new = src.sudo()._pb_clone({'requisition_id': req.id})
+        req.write({'pb_form_id': new.id})
+        return new, old
 
     @api.model
     def _pb_fill_forms(self):
@@ -1178,16 +1218,7 @@ class PbHiringForms(models.AbstractModel):
         if not fld:
             raise UserError(_('That question is no longer on the form.'))
         self._pb_form(fld.form_id.id)
-        if fld.locked:
-            raise UserError(_('%s is always asked, so it cannot be removed. You can rename it.',
-                              fld.with_context(lang='en_US').label))
-        saved = {'form_id': fld.form_id.id, 'sequence': fld.sequence, 'kind': fld.kind,
-                 'key': fld.key, 'required': fld.required, 'min_words': fld.min_words,
-                 'max_words': fld.max_words, 'file_kinds': fld.file_kinds or '',
-                 'max_mb': fld.max_mb, 'portfolio_mode': fld.portfolio_mode,
-                 'raw': {f: _raw(fld, f).get(fld.id) or {} for f in FIELD_TRANSLATED}}
-        label = fld.with_context(lang='en_US').label
-        fld.unlink()
+        saved, label = fld._pb_remove()
         return {'saved': saved, 'note': _('“%s” removed. Answers people already gave are kept.', label)}
 
     def _act_form_field_restore(self, payload):
@@ -1246,11 +1277,7 @@ class PbHiringForms(models.AbstractModel):
             raise UserError(_('Choose a role.'))
         if req.company_id != src.company_id:
             raise UserError(_('That role belongs to another company — use one of its own forms.'))
-        old = req.pb_form_id
-        if old:
-            old.write({'active': False})
-        new = src._pb_clone({'requisition_id': req.id})
-        req.write({'pb_form_id': new.id})
+        new, old = req._pb_use_form(src)
         return {'id': new.id, 'old_id': old.id or False,
                 'note': _('%(role)s now uses a copy of %(form)s. Answers already given are kept.',
                           role=req.title or '', form=src.with_context(lang='en_US').name)}

@@ -397,3 +397,99 @@ class TestRoleStudioStaticP3(TransactionCase):
         self.assertEqual(Round._fields['scorecard_id'].ondelete, 'set null')
         for name in ('pb_panel_employee_ids', 'pb_mode', 'pb_minutes'):
             self.assertNotRegex(Step._fields[name].string, VENDOR)
+
+
+# =========================================================================
+#  OPENROLE P4 — step 6 "Advert", step 7 "Application form", the dialog form
+# =========================================================================
+P4_VIEW = 'views/role_studio_advert_views.xml'
+P4_VIEW_LINE = 'model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body'
+
+
+@tagged('post_install', '-at_install', 'openrole_p4')
+class TestRoleStudioStaticP4(TransactionCase):
+
+    def _catalogue(self, lang):
+        import polib
+        entries = {}
+        for entry in polib.pofile(str(ROOT / 'i18n' / ('%s.po' % lang))):
+            entries.setdefault(entry.msgid, []).append(entry)
+        return entries
+
+    def test_p4_s1_new_strings_and_the_view_reach_both_catalogues(self):
+        words = _read('static', 'src', 'js', 'role_studio_words.js')
+        for msg in ("Advert", "What will candidates read?",
+                    "Start from a template. Change the words to fit this role.",
+                    "Application form", "What do candidates fill in?",
+                    "Pick a form, then take out what this role does not need.",
+                    "Edit the text", "Always asked", "See it as a candidate",
+                    "It becomes the advert in use when you open the role."):
+            self.assertIn('_t("%s"' % msg, words)
+        view = etree.fromstring(_read(*P4_VIEW.split('/')).encode('utf-8'))
+        form = view.xpath('//form')[0]
+        view_strings = {form.get('string')} | {b.get('string') for b in form.iter('button')} \
+            | {f.get('placeholder') for f in form.iter('field') if f.get('placeholder')}
+        self.assertEqual(len(view_strings), 4)
+        for lang in ('vi_VN', 'id_ID'):
+            entries = self._catalogue(lang)
+            for msg in view_strings:
+                with self.subTest(lang=lang, msg=msg):
+                    found = entries.get(msg)
+                    self.assertTrue(found and any(e.msgstr for e in found), 'no %s entry' % lang)
+                    self.assertFalse(any(VENDOR.search(e.msgstr) for e in found))
+                    self.assertIn(P4_VIEW_LINE, [path for e in found for path, _l in e.occurrences])
+            # the dialog's title is also the action's name, worded on the server
+            found = entries['Edit the advert']
+            self.assertIn('odoo-python', '\n'.join(e.comment or '' for e in found))
+
+    def test_p4_s2_steps_six_and_seven_are_wired(self):
+        words = _read('static', 'src', 'js', 'role_studio_words.js')
+        for key in ('advert', 'form'):
+            self.assertIn('key: "%s", group: "optional"' % key, words)
+        self.assertLess(words.index('key: "interviews"'), words.index('key: "advert"'))
+        self.assertLess(words.index('key: "advert"'), words.index('key: "form"'))
+        self.assertLess(words.index('key: "form"'), words.index('key: "check"'))
+        xml = _read('static', 'src', 'xml', XML)
+        self.assertIn('<StepAdvert t-elif="studio.current.key === \'advert\'"', xml)
+        self.assertIn('<StepForm t-elif="studio.current.key === \'form\'"', xml)
+        self.assertIn('t-elif="onAdvert"', xml)
+        self.assertIn('t-elif="onForm"', xml)
+        # the candidate preview is a real link in a new tab
+        self.assertIn('t-att-href="mine.preview_url" target="_blank" rel="noopener"', xml)
+        self.assertNotRegex(xml, r't-on-[a-z]+="\([^)]*\)\s*=>\s*\{')
+        self.assertNotRegex(xml, r't-as="(lt|gt|and|or)"')
+        # the advert's body: ONE markup per new body (LP12), never a new one per draw
+        root = _read('static', 'src', 'js', 'role_studio.js')
+        self.assertIn('advertMarkup(body)', root)
+        self.assertEqual(root.count('markup('), 2, 'the cache and its empty start only')
+        self.assertNotIn('markup(', _read('static', 'src', 'js', 'role_studio_steps.js'))
+        # no rich-text editor inside the studio (handover §2)
+        for name in JS:
+            self.assertNotIn('html_field', _read('static', 'src', 'js', name))
+            self.assertNotIn('Wysiwyg', _read('static', 'src', 'js', name))
+        scss = re.sub(r'//[^\n]*', '', _read('static', 'src', 'scss', SCSS))
+        self.assertIn('.pbor-page', scss)
+        for sel in re.findall(r'([^{};]+)\{', scss):
+            self.assertNotIn('.pbgs-', sel)
+
+    def test_p4_s3_the_view_is_slim_and_white_labelled(self):
+        src = _read(*P4_VIEW.split('/'))
+        self.assertNotIn('Odoo', re.sub(r'<!--.*?-->', '', src, flags=re.S))
+        tree = etree.fromstring(src.encode('utf-8'))
+        form = tree.xpath('//form')[0]
+        self.assertEqual([f.get('name') for f in form.iter('field')], ['body'])
+        self.assertFalse(tree.xpath('//chatter | //header | //notebook'))
+        view = self.env.ref('pb_hiring.view_pb_hiring_jd_studio_body')
+        self.assertEqual((view.model, view.mode), ('pb.hiring.jd', 'primary'))
+        self.assertFalse(view.inherit_id)
+        default = self.env['pb.hiring.jd'].get_views([(False, 'form')])['views']['form']['id']
+        self.assertNotEqual(default, view.id, 'never the default advert form')
+
+    def test_p4_s4_version_manifest_and_gates(self):
+        manifest = ast.literal_eval(_read('__manifest__.py'))
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 2, 35, 0))
+        self.assertIn(P4_VIEW, manifest['data'])
+        self.assertGreater(manifest['data'].index(P4_VIEW),
+                           manifest['data'].index('views/hiring_views.xml'))
+        gates = _read('tests', 'test_hiring.py')
+        self.assertIn("('views', 'role_studio_advert_views.xml')", gates)

@@ -603,6 +603,7 @@ class TestSourceGates(TransactionCase):
         for parts in (('static', 'src', 'xml', 'hiring_board.xml'),
                       ('static', 'src', 'xml', 'role_studio.xml'),
                       ('views', 'role_studio_action.xml'),
+                      ('views', 'role_studio_advert_views.xml'),
                       ('views', 'hiring_views.xml'),
                       ('views', 'portal_templates.xml'),
                       ('data', 'mail_template_data.xml'),

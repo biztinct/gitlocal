@@ -43,3 +43,4 @@ from . import test_role_studio
 from . import test_role_studio_static
 from . import test_role_studio_p2
 from . import test_role_studio_p3
+from . import test_role_studio_p4

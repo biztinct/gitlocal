@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <!-- OPENROLE P4: the advert's text, edited from Open a role (step 6) in a
+       dialog. A slim primary form on pb.hiring.jd: the body only (the html
+       field as on the advert's own form, hiring_views.xml), no chatter, no
+       status bar, no other field. Opened ONLY by its xml id
+       (`pb.hiring.role.studio.advert_edit_action`, views [[id, 'form']]);
+       the high priority keeps it from ever being the model's default form. -->
+  <record id="view_pb_hiring_jd_studio_body" model="ir.ui.view">
+    <field name="name">pb.hiring.jd.studio_body</field>
+    <field name="model">pb.hiring.jd</field>
+    <field name="mode">primary</field>
+    <field name="priority">200</field>
+    <field name="arch" type="xml">
+      <form string="Edit the advert">
+        <sheet>
+          <field name="body" nolabel="1"
+                 placeholder="What a candidate reads. This goes onto the careers page word for word…"/>
+        </sheet>
+        <footer>
+          <button string="Save" special="save" class="btn-primary"/>
+          <button string="Discard" special="cancel" class="btn-secondary"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+</odoo>

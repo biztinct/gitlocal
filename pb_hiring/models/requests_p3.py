@@ -479,6 +479,30 @@ class HiringRequestP3(models.Model):
             word=counted(sent, _('colleague was'), _('colleagues were'))))
         return sent
 
+    def _pb_advert_from_template(self, tpl=None, needs=False):
+        """`{title, body, summary, template}` of an advert written from a
+        template — the ONE place the words are put together (OPENROLE P4).
+
+        `tpl` empty: the role's advert template, else `_for_role`. With
+        `needs` (Publish, and Open a role's step 6) the role's "what the
+        person needs to be able to do" goes under the template's words and
+        an empty result falls back to the title — exactly what `_ensure_advert`
+        always wrote. Without it the template's body alone (the Details tab's
+        "Start from a template", unchanged)."""
+        self.ensure_one()
+        tpl = tpl or self.jd_template_id or self.env[
+            'pb.hiring.jd.template']._for_role(self)
+        body = (tpl.body if tpl else '') or ''
+        if needs:
+            if self.requirements:
+                body = body + str(Markup('<h2>%s</h2><p>%s</p>') % (
+                    _('What the person needs to be able to do'),
+                    self.requirements))
+            if not body.strip():
+                body = str(Markup('<p>%s</p>') % (self.title or ''))
+        return {'title': self.title, 'body': body, 'summary': False,
+                'template': tpl}
+
     def _ensure_advert(self):
         """Publishing a role with no advert in use: the newest draft becomes
         final, or one is written from the role family's template (G-17). A
@@ -491,17 +515,10 @@ class HiringRequestP3(models.Model):
         if draft and (draft.body or '').strip():
             draft.action_make_final()
             return draft
-        tpl = self.jd_template_id or self.env[
-            'pb.hiring.jd.template']._for_role(self)
-        body = tpl.body if tpl else ''
-        if self.requirements:
-            body = (body or '') + str(Markup('<h2>%s</h2><p>%s</p>') % (
-                _('What the person needs to be able to do'),
-                self.requirements))
-        if not (body or '').strip():
-            body = str(Markup('<p>%s</p>') % (self.title or ''))
-        jd = Jd.create({'requisition_id': self.id, 'title': self.title,
-                        'body': body, 'template_id': tpl.id or False})
+        words = self._pb_advert_from_template(needs=True)
+        tpl = words['template']
+        jd = Jd.create({'requisition_id': self.id, 'title': words['title'],
+                        'body': words['body'], 'template_id': tpl.id or False})
         jd.action_make_final()
         self._log_role(_(
             "The advert was written from the %s template. Change it on the "

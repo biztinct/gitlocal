@@ -425,9 +425,12 @@ class PbHiringP3(models.AbstractModel):
             as_id(payload.get('template_id'))).exists()
         if not tpl:
             raise UserError(_("Pick a template."))
+        # OPENROLE P4: the words come from the one helper Publish also uses
+        # (the template's body alone here, as before).
+        words = req.sudo()._pb_advert_from_template(tpl)
         jd = self.env['pb.hiring.jd'].sudo().create({
-            'requisition_id': req.id, 'title': req.title,
-            'body': tpl.body or '', 'template_id': tpl.id})
+            'requisition_id': req.id, 'title': words['title'],
+            'body': words['body'], 'template_id': tpl.id})
         req.sudo().write({'jd_template_id': tpl.id})
         return {'id': jd.id, 'jd_id': jd.id,
                 'note': _("Version %(n)s started from %(t)s. Edit it, share "
