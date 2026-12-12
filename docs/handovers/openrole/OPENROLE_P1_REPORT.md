@@ -163,7 +163,33 @@ Screenshots read, then deleted.
 
 ## 6. Release
 
-RELEASE
+`WHO=ClaudeOPENROLE tools/release.sh risky pb_hiring pb_hiring` at `2a5e895f0`
+(Saturday 12 December 2026, 6:47 pm Sydney — weekend, inside the window).
+`/opt/deploy-notes.md` showed no release in progress; `PENDING.md` had no other
+row (Codex had already released the two Groupings rows that morning; LEAVESETUP
+P1 released at 6:23 pm and was rebased under this phase).
+
+Run `pbrel-20261212-074728-74641`, **RESULT: OK**. Timings: backup 0 s (nightly
+2026-12-11, 12 h old, all five), stop 5 s, upgrades payobook 27 s,
+payobook_template 23 s, p0clone 23 s, rize 25 s, sudima 23 s (all `errors=0`),
+crons 67/45/54/97/95 before = after, warm 28 s; about 150 s down.
+
+| Database | pb_hiring |
+|---|---|
+| payobook | 19.0.2.32.0 |
+| payobook_template | 19.0.2.32.0 |
+| p0clone | 19.0.2.32.0 |
+| rize | 19.0.2.32.0 |
+| sudima | 19.0.2.32.0 |
+
+Live check (payobook.com, `demo.recruiter`, signed in through
+`/web/session/authenticate` because the login form has reCAPTCHA): Hiring › Open
+a role → "What role are you opening?" → title "DEMO Studio check", first
+department → Save and continue → saved as draft 1026 → Check and open → Cancel
+this set-up → confirm. Database: role 1026 `closed`, request `none`, closing
+note "Set-up was cancelled.", no to-do. Console clean. (The page URL had not
+yet changed three seconds after the confirm; on the local copy the same press
+returned to Hiring.) Nothing was created or changed by hand on rize or sudima.
 
 ## 7. New gotchas
 

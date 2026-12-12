@@ -64,3 +64,4 @@ Most likely to bite in P1:
 
 | Phase | Date | Version | Commit | Released | Notes |
 |---|---|---|---|---|---|
+| P1 | 2026-12-12 | pb_hiring 19.0.2.32.0 | `3f2a7b8b3`, `f3ee9db55`, `2a5e895f0` | ×5, 6:50 pm Sydney, `pbrel-20261212-074728-74641` OK | studio steps 1–3 + Check and open; 4 sign-off ways; Continue set-up; quick dialog retired; OR1–OR8 |
