@@ -59,9 +59,16 @@ Most likely to bite in P1:
 | OR6 | P1 | **A to-do's "assigned to you" email** goes out from `mail.activity.create` whenever the assignee is not the current user; `with_context(mail_activity_quick_update=True)` keeps it quiet. Used for the talent-lead confirmation to-do while hiring emails (`pb_hiring.notify_mail`) are off. |
 | OR7 | P1 | **The DevTools Chrome profile is often locked by another session.** Headless Chrome through `playwright-core` (copied into the scratchpad) with `executablePath` = the system Google Chrome works for the walk, isolated per run, no profile clash. |
 | OR8 | P1 | **`ops/claude_clone.sh` copies p0clone only** (fixed rail). p0clone has no hiring users: the walk on the clone uses `admin` with a password written straight into the clone (a pbkdf2 hash via passlib) — setting `password` from an `odoo-bin shell` on the clone did not take. |
+| OR9 | P2 | **A role being set up has no stage history.** `_avg_days` is keyed by the role's job, and a studio draft gets its job only when it is opened, so "typical days" on step 4 were always empty. The journey card reads the board's own sums over the company's stage log (`_avg_days(..., domain=[('company_id','=',…)])`) until the role has history of its own. |
+| OR10 | P2 | **`preset_save` edit used to write `stage_ids` on every call.** A rename-only call (`{id, name}`) would have emptied a template. It now writes stages only when `stage_ids` is in the payload; the matrix toggle always sends them. |
+| OR11 | P2 | **P1's static test pinned the manifest version** (`== '19.0.2.32.0'`), so any later bump fails it. Changed to "at least"; later phases pin their own version in their own static test. |
+| OR12 | P2 | **`seed_journey` runs on every module load (data file), before post-migrations.** The 2.33.0 migration therefore logs "0 starter templates made" — the data file already laid them. Check the rows, not the migration's log line. In SQL, a preset made by code has `is_standard` NULL, not false: count with `coalesce(is_standard, false) = false`. |
+| OR13 | P2 | **Local copies made with `createdb -T` have no filestore.** The walk console then shows 500s for the website logo, the favicon and `/bus/websocket_worker_bundle` (an attachment file that is not there). Environment only — filter them, or copy the filestore like P1's runner did. |
+| OR14 | P2 | **`ops/claude_clone.sh status` = "inactive" does not mean the clone is free.** The service is stopped for the whole of somebody's `up`. Read `/opt/deploy-notes.md` for an open `claude_clone up` START first: P2's `up` (08:28 UTC) collided with LEAVESETUP's (08:26) and stopped theirs. |
 
 ## Phase log
 
 | Phase | Date | Version | Commit | Released | Notes |
 |---|---|---|---|---|---|
 | P1 | 2026-12-12 | pb_hiring 19.0.2.32.0 | `3f2a7b8b3`, `f3ee9db55`, `2a5e895f0` | ×5, 6:50 pm Sydney, `pbrel-20261212-074728-74641` OK | studio steps 1–3 + Check and open; 4 sign-off ways; Continue set-up; quick dialog retired; OR1–OR8 |
+| P2 | 2026-12-12 | pb_hiring 19.0.2.33.0 | `3113d4020`, `6acf90e96`, `2a5b00033` | ×5, 7:52 pm Sydney, `pbrel-20261212-085228-15332` OK | named stage templates + three starters per company; step 4 Stages; journey card; Open with the usual set-up; set-up add/rename templates; OR9–OR14 |
