@@ -1399,7 +1399,7 @@
     "hi-raise": {
       "screen": "hiring",
       "file": "pb_hiring/static/src/xml/hiring_board.xml",
-      "desc": "Open a role (the hiring team) — or Raise a hiring request (a team's manager without the hiring tier). One button, two labels, one anchor."
+      "desc": "Open a role (the hiring team) — or Raise a hiring request (a team's manager without the hiring tier). One button, two labels, one anchor; both open the guided set-up (nine steps, or four for a request)."
     },
     "hi-numbers": {
       "screen": "hiring",
@@ -1491,17 +1491,23 @@
     "hi-askform": {
       "screen": "hiring_request",
       "file": "pb_hiring/static/src/xml/hiring_requests_p3.xml",
-      "desc": "The Ask a manager dialog."
+      "desc": "The Ask a manager dialog. Not taught since OPENROLE P7: the practice second view is the guided set-up, and asking the manager is its step 2.",
+      "reserved": true
     },
     "hb-head": {
       "screen": "hiringrole",
       "file": "pb_hiring/static/src/xml/hiring_board_p1.xml",
       "desc": "A role's page header: All roles, the title, its chips (department, openings, request, channels) and actions."
     },
+    "hb-editsetup": {
+      "screen": "hiringrole",
+      "file": "pb_hiring/static/src/xml/hiring_board_p1.xml",
+      "desc": "Edit the set-up on an open, filled or closed role: the same guided set-up (OPENROLE P6)."
+    },
     "hb-tabs": {
       "screen": "hiringrole",
       "file": "pb_hiring/static/src/xml/hiring_board_p1.xml",
-      "desc": "Board / Interviews / Details / Activity.",
+      "desc": "Board / Interviews / Offers / Details / Activity (OPENROLE P6 added Offers).",
       "reserved": true
     },
     "hb-board": {
@@ -2827,11 +2833,11 @@
     "rep-pr-cal": "The practice worksheet's Calibration button (a Try target).",
     "rep-pr-send": "The practice review's Send for approval button — guarded in Try, like every control that would write.",
     "rep-dr-exact": "The practice Decision Room's line comparing the exact cost with the estimate.",
-    "rep-hi-open": "The practice Open a role dialog: the five things.",
-    "rep-hi-openbtn": "The practice Open the role button (a Try target; it changes nothing).",
-    "rep-hi-route": "The practice request's label as it moves: Waiting on the manager, Sent in, Head of HR agreed, Request agreed.",
-    "rep-hi-rule": "The practice Ask a manager dialog's line on the one rule: no offer until the request is agreed. Drawn only here — the product says it in the offer's own refusal.",
-    "rep-hi-send": "The practice Ask a manager dialog's Send the request — guarded in Try.",
+    "rep-hi-open": "The practice guided set-up's step 1, What role are you opening?",
+    "rep-hi-openbtn": "The practice set-up's Save and continue (a Try target; it saves nothing).",
+    "rep-hi-rail": "The practice set-up's rail: nine steps under Required, From the kind of role, and Finish.",
+    "rep-hi-signoff": "The practice rail's Budget and sign-off line (step 2 and its four choices).",
+    "rep-hi-next": "The practice set-up's When you open it card, with the one rule as its last line.",
     "rep-hb-numbers": "The practice role page's quiet numbers (people in play, waiting on you, …).",
     "rep-hb-scores": "The practice candidate panel's scorecard decisions for Discussion 1, two of them not yet in.",
     "rep-hb-confirm": "The practice Post-offer panel's Confirm they joined — guarded in Try.",

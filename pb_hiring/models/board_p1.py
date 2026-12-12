@@ -56,6 +56,9 @@ BOARD_CANDIDATES = 600
 #: The Vietnamese name of the seeded Standard preset (the 19.0.2.8.0 migration
 #: fills it on existing rows that still carry the product's English).
 STANDARD_VI = 'Tiêu chuẩn'
+#: OPENROLE P7: its Indonesian name (the 19.0.2.39.0 migration fills existing
+#: rows that still carry the product's English).
+STANDARD_ID = 'Standar'
 
 #: OPENROLE P2 — the three starter templates every company gets once
 #: (`_ensure_starters`): English name, kind of role, the OPTIONAL stage keys
@@ -146,9 +149,13 @@ class PbHiringStagePreset(models.Model):
             preset = Preset.create({'name': 'Standard', 'company_id': company.id,
                                     'is_standard': True, 'sequence': 0,
                                     'stage_ids': [(6, 0, stages.ids)]})
-            if self.env['res.lang'].sudo().search_count(
-                    [('code', '=', 'vi_VN'), ('active', '=', True)]):
-                preset.update_field_translations('name', {'vi_VN': STANDARD_VI})
+            Lang = self.env['res.lang'].sudo()
+            names = {code: name for code, name in
+                     (('vi_VN', STANDARD_VI), ('id_ID', STANDARD_ID))
+                     if Lang.search_count([('code', '=', code),
+                                           ('active', '=', True)])}
+            if names:
+                preset.update_field_translations('name', names)
             made += 1
         return made
 
@@ -793,6 +800,9 @@ class PbHiringBoardP1(models.AbstractModel):
             'total': len(cards),
             'capped': len(cards) >= BOARD_CANDIDATES,
             'activity': self._safe(lambda: self._role_activity(req), default=[]),
+            # OPENROLE P7: the role's own notes (closed, opened again, the
+            # request's trail, comments) — they lived on the retired form.
+            'notes': self._safe(lambda: self._role_notes(req), default=[]),
         }
 
     @api.model
@@ -842,6 +852,35 @@ class PbHiringBoardP1(models.AbstractModel):
             'to': lg.to_stage_id.name or '',
             'by': lg.by_user_id.name or '',
         } for lg in logs]
+
+    @api.model
+    def _role_notes(self, req, limit=50):
+        """OPENROLE P7: the Activity tab's notes — every message on the role
+        that has words in it ("Closed. …", "The request is agreed. …", a
+        comment), newest first, read-only. Tracked-field changes carry no
+        words and are left out. Read as the system (named read): the caller
+        was already let into this role by `get_requisition`'s own gate — the
+        same people who see the tab's moves."""
+        if not req:
+            return []
+        msgs = self.env['mail.message'].sudo().search(
+            [('model', '=', 'pb.hiring.requisition'), ('res_id', '=', req.id),
+             ('message_type', '!=', 'user_notification')],
+            order='date desc, id desc', limit=limit * 2)
+        out = []
+        for msg in msgs:
+            text = ' '.join(html2plaintext(msg.body or '').split())
+            if not text:
+                continue
+            out.append({
+                'id': msg.id,
+                'at': str(msg.date or ''),
+                'by': msg.author_id.name or '',
+                'text': text[:1000],
+            })
+            if len(out) >= limit:
+                break
+        return out
 
     # --------------------------------------------------------- the drawer
     @api.model

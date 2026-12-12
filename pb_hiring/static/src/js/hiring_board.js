@@ -237,6 +237,7 @@ export class PbHiringBoard extends Component {
             debriefing: null,
             rejecting: null,
             panelQ: "",
+            panelHits: null,
 
             // ---- A3, the offer ----
             // The drawer's second half. `journey` is the path strip and the
@@ -1106,6 +1107,7 @@ export class PbHiringBoard extends Component {
         }
         if (this._scheduleRequest !== request) { return; }
         this.state.panelQ = "";
+        this.state.panelHits = null;
         this.state.scheduling = {
             applicant_id: candidate.id,
             name: candidate.name,
@@ -1145,9 +1147,46 @@ export class PbHiringBoard extends Component {
         const people = (d && d.panel_people) || [];
         const q = (this.state.panelQ || "").trim().toLowerCase();
         if (!q) { return people.slice(0, 40); }
+        // OPENROLE P7 (OR16): the list above holds a company's first 600
+        // people only; once the server has answered for this name, its rows
+        // (the whole company, accent-blind) are the choices.
+        const hits = this.state.panelHits;
+        if (hits && hits.q === q && d === this.state.scheduling) { return hits.rows.slice(0, 40); }
         // Folded on the server so an accent cannot hide a colleague (R78).
         return people.filter((p) => p.fold.includes(q)
                              || p.name.toLowerCase().includes(q)).slice(0, 40);
+    }
+
+    /** OPENROLE P7 (OR16): typing a name in the schedule sheet asks the server
+     *  (the guided set-up's own people search, the sheet's own gate), so an
+     *  interviewer past a company's first 600 people can be found. */
+    onPanelQuery(ev) {
+        const q = ev.target.value || "";
+        this.state.panelQ = q;
+        clearTimeout(this._panelTimer);
+        const term = q.trim().toLowerCase();
+        const form = this.state.scheduling;
+        if (!form || !term) { this.state.panelHits = null; return; }
+        this._panelTimer = setTimeout(() => this.panelSearch(form.requisition_id, term), 250);
+    }
+
+    async panelSearch(roleId, term) {
+        const seq = (this._panelSeq = (this._panelSeq || 0) + 1);
+        let rows;
+        try {
+            rows = await this.orm.silent.call("pb.hiring.role.studio", "interview_people", [roleId, term]);
+        } catch {
+            return; // the sheet keeps filtering its own list
+        }
+        const form = this.state.scheduling;
+        if (seq !== this._panelSeq || !form || form.requisition_id !== roleId) { return; }
+        const known = new Set((form.panel_people || []).map((p) => p.id));
+        const found = (rows || []).map((r) => ({ id: r.id, name: r.name || "", role: r.role || "",
+                                                 fold: (r.name || "").toLowerCase() }));
+        for (const row of found) {
+            if (!known.has(row.id)) { form.panel_people.push(row); known.add(row.id); }
+        }
+        this.state.panelHits = { q: term, rows: found };
     }
 
     onPanel(id) {
@@ -1199,6 +1238,7 @@ export class PbHiringBoard extends Component {
     // ----------------------------------------------------------- moving one
     startReschedule(interview) {
         this.state.panelQ = "";
+        this.state.panelHits = null;
         this.state.rescheduling = {
             interview_id: interview.id,
             name: interview.candidate,

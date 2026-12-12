@@ -3483,9 +3483,9 @@ export const SCREENS = {
 
     /* --------------------------------------------- Lifecycle › Hiring
        LEARN REFRESH 2 — the rebuilt board (RECRUIT P1–P8). A role is opened
-       in five fields; its request is a chip on the card; the first card
-       opens the role's own page (`hiringrole`), and Open a role opens the
-       second view (`hiring_request`). */
+       in the guided set-up (OPENROLE); its request is a chip on the card; the
+       first card opens the role's own page (`hiringrole`), and Open a role
+       opens the second view (`hiring_request`, the set-up's step 1). */
     hiring() {
         const h = PRACTICE.hiring;
         const roles = h.roles.map((r, i) => `
@@ -3502,7 +3502,7 @@ export const SCREENS = {
                 <span class="lrn-push"></span>
                 <button class="lrn-btn sm ghost" data-coach="hi-tools">${ic("settings")}${esc(tx(B("Hiring tools", "Công cụ tuyển dụng")))}</button>
                 <button class="lrn-btn sm ghost" data-coach="hi-setup" ${navAttr("hiringsetup")}>${ic("sliders")}${esc(tx(B("Set up hiring", "Thiết lập tuyển dụng")))}</button>
-                <button class="lrn-btn sm ghost" data-coach="hi-ask" ${navAttr("hiring_request")}>${ic("send")}${esc(tx(B("Ask a manager for a request", "Nhờ quản lý gửi đề xuất")))}</button>
+                <button class="lrn-btn sm ghost" data-coach="hi-ask">${ic("send")}${esc(tx(B("Ask a manager for a request", "Nhờ quản lý gửi đề xuất")))}</button>
                 <button class="lrn-btn sm pri" data-coach="hi-raise" ${navAttr("hiring_request")}>${ic("plus")}${esc(tx(B("Open a role", "Mở một vị trí")))}</button>
             </div>
             ${quietNums(h.numbers, ATTR_HI_NUMS)}
@@ -3522,43 +3522,68 @@ export const SCREENS = {
             <div class="lrn-yroles" data-coach="hi-row">${roles}</div>`;
     },
 
-    /* Open a role, and Ask a manager — the two dialogs, drawn side by side
-       over the board so one lesson can read both. */
+    /* OPENROLE P7 (2026-12-13) — Open a role is the guided set-up
+       (pb_hiring role_studio.xml on the shared guided screen): the rail of
+       nine steps in three groups, step 1 "What role are you opening?" with
+       Save and continue, and the two side cards. Only step 1 is drawn — the
+       other eight are names on the rail, as the lesson says. Save and
+       continue is a Try target; it saves nothing here. */
     hiring_request() {
-        const h = PRACTICE.hiring;
-        const fields = h.open.fields.map(([k, v]) => `<div class="lrn-kv2"><span>${esc(tx(k))}</span><b>${esc(tx(v))}</b></div>`).join("");
-        const chips = h.ask.chips.map((x, i) => `${i ? `<span class="lrn-rline"></span>` : ""}<span class="lrn-ystage ${
-            i === h.ask.chips.length - 1 ? "on" : ""}">${esc(tx(x))}</span>`).join("");
+        const st = PRACTICE.hiring.studio;
+        const rail = st.rail.map(([group, rows]) => `
+            <span class="lrn-zeyebrow lrn-zsetgh">${esc(tx(group))}</span>${rows.map(([title, line, mark]) => `
+            <div class="lrn-zrailrow ${mark === "on" ? "cur" : ""}" ${mark === "signoff" ? 'data-coach="rep-hi-signoff"' : ""}>
+                <span class="lrn-wdot">${ic(mark === "on" ? "pencil" : "check-circle")}</span>
+                <span><b>${esc(tx(title))}</b><br><span class="lrn-sub2">${esc(tx(line))}</span></span>
+            </div>`).join("")}`).join("");
+        const fields = st.fields.map(([k, v]) => `<div class="lrn-kv2"><span>${esc(tx(k))}</span><b>${esc(tx(v))}</b></div>`).join("");
+        const tiles = (list) => list.map(([label, on]) => `<span class="lrn-ztile ${on ? "on" : ""}">${on ? ic("check") : ""}${esc(tx(label))}</span>`).join("");
+        const facts = st.facts.map(([k, v]) => `<div class="lrn-kv2"><span>${esc(tx(k))}</span><b>${esc(tx(v))}</b></div>`).join("");
+        const checks = st.checks.map((x) => `<div class="lrn-kv2"><span>${ic("clock")}${esc(tx(x))}</span></div>`).join("");
+        const next = st.next.map((x) => `<li>${esc(tx(x))}</li>`).join("");
         return `
-            <div class="lrn-grid g2 top">
-                <div class="lrn-panel lrn-zdialog" data-coach="rep-hi-open">
-                    <span class="lrn-zeyebrow">${esc(tx(B("Open a role", "Mở một vị trí")))}</span>
-                    <h3>${esc(tx(h.open.title))}</h3>
+            <div class="lrn-zhead">
+                <span class="lrn-sub2">${st.crumbs.map((c) => esc(tx(c))).join(" › ")}</span>
+                <span class="lrn-chip warn">${esc(tx(st.chip))}</span>
+                <span class="lrn-push"></span>
+                <button class="lrn-btn sm ghost" ${navAttr("hiring")}>${ic("chevron-left")}${esc(tx(st.back))}</button>
+            </div>
+            <div class="lrn-zbp">
+                <nav class="lrn-zbprail lrn-zsetrail" data-coach="rep-hi-rail">${rail}</nav>
+                <div class="lrn-zbpmain lrn-panel" data-coach="rep-hi-open">
+                    <div class="lrn-zeyebrow">${esc(tx(st.eyebrow))}</div>
+                    <h3 class="lrn-zsetq">${esc(tx(st.heading))}</h3>
+                    <p class="lrn-note">${esc(tx(st.lead))}</p>
                     ${fields}
-                    <div class="lrn-strip">
-                        <button class="lrn-btn sm ghost" ${navAttr("hiring")}>${esc(tx(B("Cancel", "Huỷ")))}</button>
-                        <button class="lrn-btn sm pri" data-coach="rep-hi-openbtn">${ic("plus")}${esc(tx(B("Open the role", "Mở vị trí")))}</button>
+                    <span class="lrn-sub2">${esc(tx(st.why))}</span>
+                    <div class="lrn-ztiles">${tiles(st.whyTiles)}</div>
+                    <span class="lrn-sub2">${esc(tx(st.kind))}</span>
+                    <div class="lrn-ztiles">${tiles(st.kindTiles)}</div>
+                    <div class="lrn-strip lrn-zfoot">
+                        <span class="lrn-push"></span>
+                        <span class="lrn-sub2">Ctrl${SP}+${SP}Enter</span>
+                        <button class="lrn-btn sm pri" data-coach="rep-hi-openbtn">${esc(tx(st.save))}${ic("arrow-right")}</button>
                     </div>
                 </div>
-                <div class="lrn-panel lrn-zdialog" data-coach="hi-askform">
-                    <span class="lrn-zeyebrow">${esc(tx(B("Ask a manager", "Nhờ quản lý")))}</span>
-                    <h3>${esc(tx(h.ask.title))}</h3>
-                    <div class="lrn-kv2"><span>${esc(tx(B("Which manager?", "Quản lý nào?")))}</span><b>${esc(h.ask.manager)}</b></div>
-                    <div class="lrn-kv2"><span>${esc(tx(B("Remind them every", "Nhắc họ mỗi")))}</span><b>${esc(tx(h.ask.every))}</b></div>
-                    <span class="lrn-sub2">${esc(tx(B("What the role's chip says, as it moves", "Nhãn trên thẻ vị trí, theo từng bước")))}</span>
-                    <div class="lrn-ystages" data-coach="rep-hi-route">${chips}</div>
-                    <p class="lrn-note">${esc(tx(h.ask.budget))}</p>
-                    <div class="lrn-ylocked" data-coach="rep-hi-rule">${ic("lock")}<span>${esc(tx(h.ask.rule))}</span></div>
-                    <div class="lrn-strip">
-                        <button class="lrn-btn sm ghost" ${navAttr("hiring")}>${esc(tx(B("Cancel", "Huỷ")))}</button>
-                        <button class="lrn-btn sm pri" data-coach="rep-hi-send">${ic("send")}${esc(tx(B("Send the request", "Gửi đề xuất")))}</button>
+                <aside class="lrn-zpay">
+                    <div class="lrn-panel">
+                        <div class="lrn-zeyebrow">${esc(tx(st.sofar))}</div>
+                        <div><b>${esc(tx(st.fields[0][1]))}</b></div>
+                        ${facts}
+                        <div class="lrn-zeyebrow">${esc(tx(st.ready))}</div>
+                        ${checks}
                     </div>
-                </div>
+                    <div class="lrn-panel" data-coach="rep-hi-next">
+                        <div class="lrn-zeyebrow">${esc(tx(st.nextTitle))}</div>
+                        <ol class="lrn-note">${next}</ol>
+                    </div>
+                </aside>
             </div>`;
     },
 
     /* ------------------------------- Lifecycle › Hiring › one role's page
-       hiring_board_p1.xml: the header's chips and actions, the four tabs,
+       hiring_board_p1.xml: the header's chips and actions (Edit the set-up
+       opens the guided set-up, OPENROLE P6), the five tabs,
        the quiet numbers, the columns (one per stage this role shows), the
        Closed rail, and the candidate drawer drawn open on Hoa. Below it,
        Nam after his signature — the Post-offer countdown. */
@@ -3590,6 +3615,7 @@ export const SCREENS = {
                 <div><h3>${esc(tx(r.title))}</h3><span class="lrn-strip">${chips}</span></div>
                 <span class="lrn-push"></span>
                 <button class="lrn-btn sm ghost" data-coach="hb-compare">${esc(tx(B("Compare finalists", "So sánh ứng viên cuối")))}</button>
+                <button class="lrn-btn sm ghost" data-coach="hb-editsetup" ${navAttr("hiring_request")}>${ic("pencil")}${esc(tx(B("Edit the set-up", "Sửa phần thiết lập")))}</button>
                 <button class="lrn-btn sm ghost">${ic("user-plus")}${esc(tx(B("Add a candidate", "Thêm ứng viên")))}</button>
                 <button class="lrn-btn sm pri" data-coach="hb-publish">${ic("send")}${esc(tx(B("Publish to…", "Đăng lên…")))}</button>
             </div>
@@ -3657,7 +3683,7 @@ export const SCREENS = {
                     <section class="lrn-panel" data-coach="hs-presets">
                         <h3>${esc(tx(B("Which columns a new role shows", "Các cột mà một vị trí mới hiển thị")))}</h3>
                         <div class="lrn-strip">${presets}</div>
-                        <button class="lrn-btn sm">${ic("plus")}${esc(tx(B("Add a preset", "Thêm mẫu cột")))}</button>
+                        <button class="lrn-btn sm">${ic("plus")}${esc(tx(B("Add a template", "Thêm mẫu")))}</button>
                     </section>
                     <section class="lrn-panel" data-coach="hs-switches">
                         <h3>${esc(tx(B("Switches", "Công tắc")))}</h3>

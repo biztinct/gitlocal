@@ -396,6 +396,18 @@
     }
     .pbhr-act-when { flex: 0 0 150px; color: var(--pbim-muted); font-variant-numeric: tabular-nums; }
     .pbhr-act-by { color: var(--pbim-muted); }
+    // OPENROLE P7: the role's notes above its board moves
+    .pbhr-notes { margin-bottom: 12px; }
+    .pbhr-act-head {
+        display: flex; align-items: center; gap: 8px; padding: 8px 16px 6px;
+        font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--pbim-muted);
+        border-bottom: 1px solid var(--pbim-line-2);
+    }
+    .pbhr-act-tx { overflow-wrap: anywhere; }
+    @media (max-width: 600px) {
+        .pbhr-act-row { flex-wrap: wrap; gap: 2px 14px; }
+        .pbhr-act-when { flex-basis: 100%; }
+    }
     .pbhr-linkish {
         border: 0; background: transparent; padding: 0; font: inherit; font-weight: 700;
         color: var(--pbim-primary-strong); cursor: pointer;

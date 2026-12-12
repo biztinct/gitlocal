@@ -10258,8 +10258,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Hiring › <b>Overview</b> › <b>Open a role</b>. Five things and the role exists; you can publish it and meet candidates straight away.",
-            "vi": "Tuyển dụng › <b>Tổng quan</b> › <b>Mở một vị trí</b>. Năm điều và vị trí được tạo; bạn có thể đăng tin và gặp ứng viên ngay."
+            "en": "Hiring › <b>Overview</b> › <b>Open a role</b>. A guided set-up: answer the three required steps, and the rest come filled in from the kind of role.",
+            "vi": "Tuyển dụng › <b>Tổng quan</b> › <b>Mở một vị trí</b>. Phần thiết lập có hướng dẫn: trả lời ba bước bắt buộc, phần còn lại được điền sẵn theo loại vị trí."
           },
           "capability": "any",
           "kind": "p",
@@ -10275,15 +10275,22 @@
             {
               "anchor": "hi-raise",
               "text": {
-                "en": "Press Open a role and fill the five fields",
-                "vi": "Bấm Mở một vị trí và điền năm thông tin"
+                "en": "Press Open a role and answer The role, Budget and sign-off and Hiring team",
+                "vi": "Bấm Mở một vị trí và trả lời Vị trí, Ngân sách và phê duyệt và Đội tuyển dụng"
               }
             },
             {
-              "anchor": "hi-ask",
+              "anchor": "",
               "text": {
-                "en": "Press Ask a manager for a request — they get one page by email",
-                "vi": "Bấm Nhờ quản lý gửi đề xuất — họ nhận một trang qua email"
+                "en": "On Budget and sign-off, pick Ask the manager — they get a short page when you open the role",
+                "vi": "Ở Ngân sách và phê duyệt, chọn Nhờ quản lý — họ nhận một trang ngắn khi bạn mở vị trí"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Open with the usual set-up, or check the other steps and open it on Check and open",
+                "vi": "Bấm Mở với thiết lập thông thường, hoặc xem các bước còn lại rồi mở ở Kiểm tra và mở"
               }
             },
             {
@@ -10297,8 +10304,8 @@
         },
         {
           "body": {
-            "en": "Only the offer waits for the request. Run a team but are not on the hiring team? Your button reads Raise a hiring request.",
-            "vi": "Chỉ lời mời nhận việc phải chờ đề xuất. Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng."
+            "en": "Only the offer waits for the request. Run a team but are not on the hiring team? Your button reads Raise a hiring request: four steps, then Send the request.",
+            "vi": "Chỉ lời mời nhận việc phải chờ đề xuất. Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: bốn bước, rồi bấm Gửi đề xuất."
           },
           "capability": "any",
           "kind": "ok",
@@ -19636,8 +19643,8 @@
         {
           "act": "click",
           "affects": {
-            "en": "It opens a short window. Nothing is saved until you open the role.",
-            "vi": "Nút này mở một cửa sổ ngắn. Chưa có gì được lưu cho tới khi bạn mở vị trí."
+            "en": "It opens the guided set-up. Nothing is saved until you leave step 1.",
+            "vi": "Nút này mở phần thiết lập có hướng dẫn. Chưa có gì được lưu cho tới khi bạn rời bước 1."
           },
           "anchor": "hi-raise",
           "body": "",
@@ -19685,8 +19692,8 @@
             "vi": "Nút chính, ở góc trên bên phải. Với nhóm tuyển dụng, nút ghi Mở một vị trí."
           },
           "means": {
-            "en": "Five things, and the role exists. For a team's manager the button reads Raise a hiring request.",
-            "vi": "Năm thông tin là có vị trí. Với quản lý một nhóm, nút ghi Đề xuất tuyển dụng."
+            "en": "It opens a guided set-up of nine steps. For a team's manager the button reads Raise a hiring request.",
+            "vi": "Nút mở phần thiết lập có hướng dẫn gồm chín bước. Với quản lý một nhóm, nút ghi Đề xuất tuyển dụng."
           },
           "modes": [
             "watch"
@@ -19704,8 +19711,8 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Open the role makes it at once. You can publish it straight away.",
-            "vi": "Mở vị trí tạo nó ngay. Bạn có thể đăng tin luôn."
+            "en": "Leaving step 1 saves the role. The board shows it as Being set up.",
+            "vi": "Rời bước 1 sẽ lưu vị trí. Bảng hiện vị trí là Đang thiết lập."
           },
           "anchor": "rep-hi-open",
           "body": "",
@@ -19713,12 +19720,12 @@
           "key": "five",
           "kicker": "",
           "look": {
-            "en": "The five fields: What is the role called?, Department, Country, How many seats?, Who recruits it?",
-            "vi": "Năm ô: Tên vị trí là gì?, Phòng ban, Quốc gia, Cần tuyển bao nhiêu người?, Ai phụ trách tuyển?"
+            "en": "Role name, Department, Country, How many people, Why is it needed? and What kind of role is it?",
+            "vi": "Tên vị trí, Phòng ban, Quốc gia, Bao nhiêu người, Vì sao cần vị trí này? và Đây là loại vị trí nào?"
           },
           "means": {
-            "en": "The columns and the application form fill in from the department and country.",
-            "vi": "Các cột và mẫu đơn ứng tuyển được điền sẵn theo phòng ban và quốc gia."
+            "en": "The kind of role fills in the usual stages, interviews, advert and form.",
+            "vi": "Loại vị trí điền sẵn giai đoạn, phỏng vấn, tin tuyển dụng và mẫu đơn thường dùng."
           },
           "modes": [
             "try"
@@ -19728,29 +19735,29 @@
           "timeout": 0,
           "tip": "",
           "title": {
-            "en": "Five things, and the role exists",
-            "vi": "Năm điều, và vị trí được tạo"
+            "en": "Step 1: What role are you opening?",
+            "vi": "Bước 1: Bạn đang mở vị trí nào?"
           },
           "value": ""
         },
         {
           "act": "observe",
           "affects": {
-            "en": "Sending that page in is their agreement. They are reminded until they do.",
-            "vi": "Gửi trang đó đi chính là sự đồng ý của họ. Họ được nhắc cho tới khi gửi."
+            "en": "After the three, Open with the usual set-up opens the role at once.",
+            "vi": "Sau ba bước đó, Mở với thiết lập thông thường sẽ mở vị trí ngay."
           },
-          "anchor": "hi-askform",
+          "anchor": "rep-hi-rail",
           "body": "",
           "guard": false,
-          "key": "ask",
+          "key": "rail",
           "kicker": "",
           "look": {
-            "en": "The Ask a manager window: Which manager? and Remind them every.",
-            "vi": "Cửa sổ Nhờ quản lý: Quản lý nào? và Nhắc họ mỗi."
+            "en": "The steps on the left: Required, From the kind of role, and Finish.",
+            "vi": "Các bước bên trái: Bắt buộc, Theo loại vị trí, và Hoàn tất."
           },
           "means": {
-            "en": "The manager gets one page by email, with no sign-in.",
-            "vi": "Quản lý nhận một trang qua email, không cần đăng nhập."
+            "en": "Three steps are yours to answer. The rest come filled in from the kind of role.",
+            "vi": "Ba bước là phần bạn trả lời. Phần còn lại được điền sẵn theo loại vị trí."
           },
           "modes": [
             "try"
@@ -19760,29 +19767,29 @@
           "timeout": 0,
           "tip": "",
           "title": {
-            "en": "Ask the manager for the request",
-            "vi": "Nhờ quản lý gửi đề xuất"
+            "en": "Nine steps, three groups",
+            "vi": "Chín bước, ba nhóm"
           },
           "value": ""
         },
         {
           "act": "observe",
           "affects": {
-            "en": "Only the offer waits for Request agreed. Everything else on the role carries on.",
-            "vi": "Chỉ lời mời nhận việc phải chờ Yêu cầu đã được đồng ý. Mọi việc khác của vị trí vẫn tiếp tục."
+            "en": "No sign-off needed is only for a replacement. A new seat always needs sign-off.",
+            "vi": "Không cần phê duyệt chỉ dành cho vị trí thay thế. Một chỗ mới luôn cần phê duyệt."
           },
-          "anchor": "rep-hi-route",
+          "anchor": "rep-hi-signoff",
           "body": "",
           "guard": false,
-          "key": "route",
+          "key": "signoff",
           "kicker": "",
           "look": {
-            "en": "The labels in a row: Waiting on Lê Thu Trang, Sent in, Head of HR agreed, Request agreed.",
-            "vi": "Các nhãn nối nhau: Đang chờ Lê Thu Trang, Đã gửi, Trưởng phòng nhân sự đã đồng ý, Yêu cầu đã được đồng ý."
+            "en": "Four choices: Ask the manager, I have the figures, Already agreed, No sign-off needed.",
+            "vi": "Bốn lựa chọn: Nhờ quản lý, Tôi có số liệu, Đã đồng ý, Không cần phê duyệt."
           },
           "means": {
-            "en": "This is what the role's card says as the request moves.",
-            "vi": "Đây là điều thẻ của vị trí ghi khi đề xuất đi từng bước."
+            "en": "Ask the manager sends them a short page when you open the role.",
+            "vi": "Nhờ quản lý sẽ gửi cho họ một trang ngắn khi bạn mở vị trí."
           },
           "modes": [
             "try"
@@ -19792,29 +19799,61 @@
           "timeout": 0,
           "tip": "",
           "title": {
-            "en": "The label moves to Request agreed",
-            "vi": "Nhãn chuyển thành Yêu cầu đã được đồng ý"
+            "en": "Budget and sign-off",
+            "vi": "Ngân sách và phê duyệt"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Only the offer waits for the request. Everything else on the role carries on.",
+            "vi": "Chỉ lời mời nhận việc phải chờ đề xuất. Mọi việc khác của vị trí vẫn tiếp tục."
+          },
+          "anchor": "rep-hi-next",
+          "body": "",
+          "guard": false,
+          "key": "next",
+          "kicker": "",
+          "look": {
+            "en": "The card When you open it, with real names.",
+            "vi": "Thẻ Khi bạn mở vị trí, kèm tên thật."
+          },
+          "means": {
+            "en": "It says what opening the role will do. Nothing has happened yet.",
+            "vi": "Thẻ cho biết việc mở vị trí sẽ làm gì. Chưa có gì xảy ra."
+          },
+          "modes": [
+            "try"
+          ],
+          "nav": "",
+          "screen": "hiring_request",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "When you open it",
+            "vi": "Khi bạn mở vị trí"
           },
           "value": ""
         },
         {
           "act": "click",
           "affects": {
-            "en": "Here, in the practice company, it sends nothing.",
-            "vi": "Ở đây, trong công ty thực hành, nó không gửi gì cả."
+            "en": "Here, in the practice company, it saves nothing.",
+            "vi": "Ở đây, trong công ty thực hành, nó không lưu gì cả."
           },
-          "anchor": "rep-hi-send",
+          "anchor": "rep-hi-openbtn",
           "body": "",
           "guard": true,
-          "key": "send",
+          "key": "save",
           "kicker": "",
           "look": {
-            "en": "The Send the request button, at the foot of the window.",
-            "vi": "Nút Gửi đề xuất, ở cuối cửa sổ."
+            "en": "The Save and continue button, at the foot of step 1.",
+            "vi": "Nút Lưu và tiếp tục, ở cuối bước 1."
           },
           "means": {
-            "en": "On your own Payobook, pressing it emails the manager their page.",
-            "vi": "Trên Payobook của bạn, bấm nút này sẽ gửi email trang đề xuất cho quản lý."
+            "en": "On your own Payobook, it saves the role as Being set up and goes to step 2. Nobody is emailed yet.",
+            "vi": "Trên Payobook của bạn, nút này lưu vị trí là Đang thiết lập và chuyển sang bước 2. Chưa ai nhận email."
           },
           "modes": [
             "try"
@@ -19824,15 +19863,15 @@
           "timeout": 0,
           "tip": "",
           "title": {
-            "en": "Send the request",
-            "vi": "Gửi đề xuất"
+            "en": "Save and continue",
+            "vi": "Lưu và tiếp tục"
           },
           "value": ""
         }
       ],
       "tagline": {
-        "en": "The Hiring board, a role in five fields, and the request its manager sends in.",
-        "vi": "Bảng Tuyển dụng, một vị trí với năm thông tin, và đề xuất mà quản lý gửi."
+        "en": "The Hiring board, a role in the guided set-up, and how its cost is agreed.",
+        "vi": "Bảng Tuyển dụng, một vị trí trong phần thiết lập có hướng dẫn, và cách đồng ý chi phí."
       }
     },
     {
@@ -24588,8 +24627,8 @@
     {
       "action_tags": "pb_hiring_board",
       "blurb": {
-        "en": "Open a role in five fields, and ask its manager for the hiring request by email.",
-        "vi": "Mở một vị trí với năm thông tin, và nhờ quản lý gửi đề xuất tuyển dụng qua email."
+        "en": "Open a role in the guided set-up: nine steps, three of them required.",
+        "vi": "Mở một vị trí trong phần thiết lập có hướng dẫn: chín bước, ba bước bắt buộc."
       },
       "hub": null,
       "key": "hiring_request",
@@ -24601,8 +24640,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Open the role, then ask the manager. They get one page by email; sending it in is their agreement.",
-        "vi": "Hãy mở vị trí, rồi nhờ quản lý. Họ nhận một trang qua email; gửi trang đó đi chính là sự đồng ý của họ."
+        "en": "Answer The role, Budget and sign-off and Hiring team, then press Open with the usual set-up or check the rest.",
+        "vi": "Trả lời Vị trí, Ngân sách và phê duyệt và Đội tuyển dụng, rồi bấm Mở với thiết lập thông thường hoặc kiểm tra các bước còn lại."
       },
       "open": "",
       "places": [],
@@ -24635,8 +24674,8 @@
     {
       "action_tags": "pb_hiring_setup",
       "blurb": {
-        "en": "Hiring set-up: the stages, the columns a new role shows, forms, scorecards, emails, rules and who does what.",
-        "vi": "Thiết lập tuyển dụng: các giai đoạn, cột mà một vị trí mới hiển thị, mẫu đơn, phiếu đánh giá, email, quy tắc và ai làm việc gì."
+        "en": "Hiring set-up: the stages, the stage templates new roles start from, forms, scorecards, emails, rules and who does what.",
+        "vi": "Thiết lập tuyển dụng: các giai đoạn, mẫu giai đoạn cho vị trí mới, mẫu đơn, phiếu đánh giá, email, quy tắc và ai làm việc gì."
       },
       "hub": null,
       "key": "hiringsetup",
@@ -30654,8 +30693,8 @@
         {
           "duration_min": 8,
           "goal": {
-            "en": "Read the Hiring board, open a role in five fields, ask its manager for the hiring request, and know the one thing that waits for it.",
-            "vi": "Đọc bảng Tuyển dụng, mở một vị trí với năm thông tin, nhờ quản lý gửi đề xuất tuyển dụng, và biết điều duy nhất phải chờ nó."
+            "en": "Read the Hiring board, open a role in the guided set-up, choose how its cost is agreed, and know the one thing that waits for the request.",
+            "vi": "Đọc bảng Tuyển dụng, mở một vị trí trong phần thiết lập có hướng dẫn, chọn cách đồng ý chi phí, và biết điều duy nhất phải chờ đề xuất."
           },
           "key": "L16",
           "name": {
@@ -30856,8 +30895,8 @@
             },
             {
               "affects": {
-                "en": "The new role lands on step 1, Set up, with No request yet.",
-                "vi": "Vị trí mới nằm ở bước 1, Thiết lập, với nhãn Chưa có đề xuất."
+                "en": "Nothing is made until you leave step 1. Nobody is emailed until you open the role.",
+                "vi": "Chưa có gì được tạo cho tới khi bạn rời bước 1. Chưa ai nhận email cho tới khi bạn mở vị trí."
               },
               "anchor": "hi-raise",
               "body": "",
@@ -30872,8 +30911,8 @@
                 "vi": "Nút Mở một vị trí, ở góc trên bên phải."
               },
               "means": {
-                "en": "It asks five things, and the role exists.",
-                "vi": "Nút này hỏi năm thông tin, và vị trí được tạo."
+                "en": "It opens the guided set-up: nine steps in three groups, one question at a time.",
+                "vi": "Nút này mở phần thiết lập có hướng dẫn: chín bước chia ba nhóm, mỗi lần một câu hỏi."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -30885,8 +30924,8 @@
               },
               "screen": "hiring",
               "tip": {
-                "en": "Run a team but are not on the hiring team? Your button reads Raise a hiring request, and opens a four-part form instead.",
-                "vi": "Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng, và mở một biểu mẫu bốn phần."
+                "en": "Run a team but are not on the hiring team? Your button reads Raise a hiring request: the same screen in four steps.",
+                "vi": "Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: cùng màn hình đó, với bốn bước."
               },
               "title": {
                 "en": "Press Open a role",
@@ -30896,24 +30935,24 @@
             },
             {
               "affects": {
-                "en": "Left as The hiring rule for the country decides, the country's hiring rule picks the recruiter.",
-                "vi": "Để ở Theo quy tắc tuyển dụng của quốc gia, quy tắc tuyển dụng của quốc gia sẽ chọn người tuyển."
+                "en": "Save and continue saves the role. It shows on the board as Being set up, with Continue set-up.",
+                "vi": "Lưu và tiếp tục sẽ lưu vị trí. Vị trí hiện trên bảng là Đang thiết lập, kèm nút Tiếp tục thiết lập."
               },
               "anchor": "rep-hi-open",
               "body": "",
               "consequence": "",
               "kicker": {
-                "en": "Five things",
-                "vi": "Năm điều"
+                "en": "Step 1",
+                "vi": "Bước 1"
               },
               "lines": [],
               "look": {
-                "en": "The five fields: What is the role called?, Department, Country, How many seats?, Who recruits it?",
-                "vi": "Năm ô: Tên vị trí là gì?, Phòng ban, Quốc gia, Cần tuyển bao nhiêu người?, Ai phụ trách tuyển?"
+                "en": "Step 1, The role: Role name, Department, Country, How many people, Why is it needed? and What kind of role is it?",
+                "vi": "Bước 1, Vị trí: Tên vị trí, Phòng ban, Quốc gia, Bao nhiêu người, Vì sao cần vị trí này? và Đây là loại vị trí nào?"
               },
               "means": {
-                "en": "The role's columns and its application form fill in from the department and the country.",
-                "vi": "Các cột của vị trí và mẫu đơn ứng tuyển được điền sẵn theo phòng ban và quốc gia."
+                "en": "The kind of role fills in the usual stages, interviews, advert and form for the steps after it.",
+                "vi": "Loại vị trí điền sẵn giai đoạn, phỏng vấn, tin tuyển dụng và mẫu đơn thường dùng cho các bước sau."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -30921,71 +30960,71 @@
               "moment_which": "",
               "screen": "hiring_request",
               "tip": {
-                "en": "Open the role saves it at once. You can publish it straight away.",
-                "vi": "Mở vị trí lưu nó ngay. Bạn có thể đăng tin luôn."
+                "en": "Leave half-way and nothing is lost. Continue set-up on its card brings you back.",
+                "vi": "Rời đi giữa chừng cũng không mất gì. Nút Tiếp tục thiết lập trên thẻ của nó đưa bạn quay lại."
               },
               "title": {
-                "en": "Name, department, country, seats, recruiter",
-                "vi": "Tên, phòng ban, quốc gia, số chỗ, người tuyển"
+                "en": "What role are you opening?",
+                "vi": "Bạn đang mở vị trí nào?"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Sending that page in is their agreement. Payobook reminds them until they do.",
-                "vi": "Gửi trang đó đi chính là sự đồng ý của họ. Payobook nhắc họ cho tới khi họ gửi."
+                "en": "Once the three required steps are answered, Open with the usual set-up opens the role straight away.",
+                "vi": "Khi ba bước bắt buộc đã xong, Mở với thiết lập thông thường sẽ mở vị trí ngay."
               },
-              "anchor": "hi-askform",
+              "anchor": "rep-hi-rail",
               "body": "",
               "consequence": "",
               "kicker": {
-                "en": "Ask",
-                "vi": "Nhờ gửi"
+                "en": "The steps",
+                "vi": "Các bước"
               },
               "lines": [],
               "look": {
-                "en": "The Ask a manager window: Which manager? and Remind them every.",
-                "vi": "Cửa sổ Nhờ quản lý: Quản lý nào? và Nhắc họ mỗi."
+                "en": "The steps on the left, under Required, From the kind of role, and Finish.",
+                "vi": "Các bước bên trái, dưới Bắt buộc, Theo loại vị trí, và Hoàn tất."
               },
               "means": {
-                "en": "The manager gets one page by email, with no sign-in. It saves as they type.",
-                "vi": "Quản lý nhận một trang qua email, không cần đăng nhập. Trang tự lưu khi họ gõ."
+                "en": "The role, Budget and sign-off and Hiring team are yours to answer. Stages to Where it goes come filled in from the kind of role.",
+                "vi": "Vị trí, Ngân sách và phê duyệt và Đội tuyển dụng là phần bạn trả lời. Từ Giai đoạn tới Đăng ở đâu được điền sẵn theo loại vị trí."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "screen": "hiring_request",
-              "tip": "",
+              "tip": {
+                "en": "Change only what this role needs. The line under each step says what it holds now.",
+                "vi": "Chỉ đổi những gì vị trí này cần. Dòng dưới mỗi bước cho biết bước đó đang có gì."
+              },
               "title": {
-                "en": "Ask a manager for the request",
-                "vi": "Nhờ quản lý gửi đề xuất"
+                "en": "Nine steps, in three groups",
+                "vi": "Chín bước, chia ba nhóm"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "A request over budget is flagged to the people who watch the budget. Nothing is blocked.",
-                "vi": "Đề xuất vượt ngân sách được báo cho những người theo dõi ngân sách. Không có gì bị chặn."
+                "en": "Already agreed waits for the talent lead to press Confirm the sign-off on the role's page.",
+                "vi": "Đã đồng ý chờ trưởng nhóm tuyển dụng bấm Xác nhận phê duyệt trên trang của vị trí."
               },
-              "anchor": "rep-hi-route",
+              "anchor": "rep-hi-signoff",
               "body": "",
-              "consequence": {
-                "en": "Affects this one role. Reversible: yes — a request that was not approved can be asked for again. Verify first: the manager you ask has an email address, or you get a link to send them yourself.",
-                "vi": "Ảnh hưởng: chỉ vị trí này. Hoàn tác: có — đề xuất không được duyệt có thể nhờ gửi lại. Kiểm tra trước: quản lý bạn nhờ có địa chỉ email, nếu không bạn nhận một đường dẫn để tự gửi cho họ."
-              },
+              "consequence": "",
               "kicker": {
-                "en": "Who agrees",
-                "vi": "Ai đồng ý"
+                "en": "Sign-off",
+                "vi": "Phê duyệt"
               },
               "lines": [],
               "look": {
-                "en": "The labels in a row: Waiting on Lê Thu Trang, Sent in, Head of HR agreed, Request agreed.",
-                "vi": "Các nhãn nối nhau: Đang chờ Lê Thu Trang, Đã gửi, Trưởng phòng nhân sự đã đồng ý, Yêu cầu đã được đồng ý."
+                "en": "Step 2, Budget and sign-off: Ask the manager, I have the figures, Already agreed, No sign-off needed.",
+                "vi": "Bước 2, Ngân sách và phê duyệt: Nhờ quản lý, Tôi có số liệu, Đã đồng ý, Không cần phê duyệt."
               },
               "means": {
-                "en": "The manager sends it in, then the Head of HR agrees it. The label turns green.",
-                "vi": "Quản lý gửi đề xuất, rồi Trưởng phòng nhân sự đồng ý. Nhãn chuyển sang màu xanh."
+                "en": "Ask the manager sends them a short page to fill in when you open the role. No sign-off needed is only for a replacement.",
+                "vi": "Nhờ quản lý sẽ gửi cho họ một trang ngắn để điền khi bạn mở vị trí. Không cần phê duyệt chỉ dành cho vị trí thay thế."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -30994,17 +31033,17 @@
               "screen": "hiring_request",
               "tip": "",
               "title": {
-                "en": "Waiting → Sent in → Request agreed",
-                "vi": "Đang chờ → Đã gửi → Yêu cầu đã được đồng ý"
+                "en": "Four ways its cost is agreed",
+                "vi": "Bốn cách đồng ý chi phí"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "An offer cannot be sent while the label is not Request agreed.",
-                "vi": "Không gửi được lời mời nhận việc khi nhãn chưa là Yêu cầu đã được đồng ý."
+                "en": "Its last line is the one rule: an offer cannot be sent until the request is agreed.",
+                "vi": "Dòng cuối là quy tắc duy nhất: chưa thể gửi lời mời nhận việc cho đến khi yêu cầu được đồng ý."
               },
-              "anchor": "rep-hi-rule",
+              "anchor": "rep-hi-next",
               "body": "",
               "consequence": "",
               "kicker": {
@@ -31013,12 +31052,12 @@
               },
               "lines": [],
               "look": {
-                "en": "The line with the lock: the one thing that waits.",
-                "vi": "Dòng có biểu tượng khoá: điều duy nhất phải chờ."
+                "en": "The card When you open it: who is asked, where the role opens, and what waits.",
+                "vi": "Thẻ Khi bạn mở vị trí: ai được nhờ, vị trí mở ở đâu, và điều gì phải chờ."
               },
               "means": {
-                "en": "Everything else in Hiring records and tells. Only the offer waits for the request.",
-                "vi": "Mọi thứ khác trong Tuyển dụng chỉ ghi nhận và thông báo. Chỉ lời mời nhận việc phải chờ đề xuất."
+                "en": "It lists what opening the role will do, with real names. Nothing has happened yet.",
+                "vi": "Thẻ liệt kê những gì việc mở vị trí sẽ làm, kèm tên thật. Chưa có gì xảy ra."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -31026,12 +31065,12 @@
               "moment_which": "",
               "screen": "hiring_request",
               "tip": {
-                "en": "The next lesson opens this role's own board, where the candidates are.",
-                "vi": "Bài học tiếp theo mở bảng riêng của vị trí này, nơi có các ứng viên."
+                "en": "With the careers page ready, the last step's button reads Open and publish.",
+                "vi": "Khi trang tuyển dụng đã sẵn sàng, nút ở bước cuối ghi Mở và đăng tuyển."
               },
               "title": {
-                "en": "No offer until the request is agreed",
-                "vi": "Chưa có đề xuất được đồng ý thì chưa gửi lời mời"
+                "en": "When you open it, one thing waits",
+                "vi": "Khi bạn mở vị trí, một điều phải chờ"
               },
               "visual": "none"
             }
@@ -31077,16 +31116,16 @@
         "owner"
       ],
       "search": {
-        "en": "hiring, open a role, hiring request, ask a manager, new job, request agreed",
-        "vi": "tuyển dụng, mở một vị trí, đề xuất tuyển dụng, nhờ quản lý, vị trí mới, yêu cầu đã được đồng ý"
+        "en": "hiring, open a role, hiring request, ask a manager, new job, request agreed, sign-off, set up a role",
+        "vi": "tuyển dụng, mở một vị trí, đề xuất tuyển dụng, nhờ quản lý, vị trí mới, yêu cầu đã được đồng ý, phê duyệt, thiết lập vị trí"
       },
       "section": "payroll",
       "sequence": 380,
       "sidebar_key": "",
       "star": true,
       "summary": {
-        "en": "Open a role in five fields, ask its manager for the hiring request, and follow every role on one board, four steps each.",
-        "vi": "Mở một vị trí với năm thông tin, nhờ quản lý gửi đề xuất tuyển dụng, và theo dõi mọi vị trí trên một bảng, mỗi vị trí bốn bước."
+        "en": "Open a role in the guided set-up, choose how its cost is agreed, and follow every role on one board, four steps each.",
+        "vi": "Mở một vị trí trong phần thiết lập có hướng dẫn, chọn cách đồng ý chi phí, và theo dõi mọi vị trí trên một bảng, mỗi vị trí bốn bước."
       }
     },
     {
@@ -31186,6 +31225,42 @@
               "title": {
                 "en": "One role, on its own page",
                 "vi": "Một vị trí, trên trang riêng của nó"
+              },
+              "visual": "none"
+            },
+            {
+              "affects": {
+                "en": "Its last step is Summary. There the talent lead can Close this role, or Open it again.",
+                "vi": "Bước cuối là Tóm tắt. Ở đó trưởng nhóm tuyển dụng có thể Đóng vị trí này, hoặc Mở lại."
+              },
+              "anchor": "hb-editsetup",
+              "body": "",
+              "consequence": "",
+              "kicker": {
+                "en": "Change it later",
+                "vi": "Đổi sau này"
+              },
+              "lines": [],
+              "look": {
+                "en": "The Edit the set-up button, top right of an open role.",
+                "vi": "Nút Sửa phần thiết lập, ở góc trên bên phải của một vị trí đang mở."
+              },
+              "means": {
+                "en": "It opens the same guided set-up. On an open role a change applies straight away; a locked answer says why.",
+                "vi": "Nút này mở cùng phần thiết lập có hướng dẫn. Với vị trí đang mở, thay đổi có hiệu lực ngay; câu trả lời bị khoá sẽ cho biết lý do."
+              },
+              "moment_chain": "",
+              "moment_from": "",
+              "moment_to": "",
+              "moment_which": "",
+              "screen": "hiringrole",
+              "tip": {
+                "en": "The tabs are Board, Interviews, Offers, Details and Activity. Offers holds the offer work; Activity keeps every move and note.",
+                "vi": "Các tab là Bảng, Phỏng vấn, Lời mời, Chi tiết và Hoạt động. Lời mời chứa việc gửi lời mời; Hoạt động lưu mọi lần chuyển và ghi chú."
+              },
+              "title": {
+                "en": "Edit the set-up, on the same screen",
+                "vi": "Sửa phần thiết lập, trên cùng màn hình"
               },
               "visual": "none"
             },
@@ -33105,8 +33180,8 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Rename a stage, choose the columns a new role shows, know what each set-up card is for, and read how long hiring takes.",
-            "vi": "Đổi tên một giai đoạn, chọn các cột mà một vị trí mới hiển thị, biết mỗi thẻ thiết lập dùng để làm gì, và đọc xem tuyển dụng mất bao lâu."
+            "en": "Rename a stage, shape the stage templates new roles start from, know what each set-up card is for, and read how long hiring takes.",
+            "vi": "Đổi tên một giai đoạn, chỉnh các mẫu giai đoạn mà vị trí mới bắt đầu từ đó, biết mỗi thẻ thiết lập dùng để làm gì, và đọc xem tuyển dụng mất bao lâu."
           },
           "key": "L40",
           "name": {
@@ -33120,12 +33195,12 @@
                 {
                   "correct": true,
                   "feedback": {
-                    "en": "Yes. A preset fills in new roles. Change an open role's columns on that role.",
-                    "vi": "Đúng vậy. Mẫu cột chỉ áp dụng cho vị trí mới. Muốn đổi cột của một vị trí đang mở thì đổi trên chính vị trí đó."
+                    "en": "Yes. A template fills in new roles. Change an open role's stages with Edit the set-up on that role.",
+                    "vi": "Đúng vậy. Mẫu chỉ áp dụng cho vị trí mới. Muốn đổi giai đoạn của một vị trí đang mở thì bấm Sửa phần thiết lập trên chính vị trí đó."
                   },
                   "label": {
-                    "en": "Nothing — they keep their own columns; only new roles use the preset",
-                    "vi": "Không sao cả — chúng giữ các cột của mình; chỉ vị trí mới dùng mẫu cột"
+                    "en": "Nothing — they keep their own columns; only new roles use the template",
+                    "vi": "Không sao cả — chúng giữ các cột của mình; chỉ vị trí mới dùng mẫu"
                   }
                 },
                 {
@@ -33142,8 +33217,8 @@
                 {
                   "correct": false,
                   "feedback": {
-                    "en": "Let's rethink that. A preset only chooses columns. It never moves a candidate.",
-                    "vi": "Hãy nghĩ lại một chút. Mẫu cột chỉ chọn cột. Nó không bao giờ chuyển một ứng viên."
+                    "en": "Let's rethink that. A template only chooses columns. It never moves a candidate.",
+                    "vi": "Hãy nghĩ lại một chút. Mẫu chỉ chọn cột. Nó không bao giờ chuyển một ứng viên."
                   },
                   "label": {
                     "en": "Their candidates go back to Applications received",
@@ -33152,8 +33227,8 @@
                 }
               ],
               "prompt": {
-                "en": "The talent lead changes the column preset for Retail in Vietnam. What happens to the Retail roles already open?",
-                "vi": "Trưởng nhóm tuyển dụng đổi mẫu cột cho Bán lẻ ở Việt Nam. Các vị trí Bán lẻ đang mở sẽ ra sao?"
+                "en": "The talent lead changes the Field and operations roles template. What happens to the field roles already open?",
+                "vi": "Trưởng nhóm tuyển dụng đổi mẫu Vị trí hiện trường và vận hành. Các vị trí hiện trường đang mở sẽ ra sao?"
               }
             }
           ],
@@ -33240,35 +33315,38 @@
               "anchor": "hs-presets",
               "body": "",
               "consequence": {
-                "en": "Affects roles opened from now on. Reversible: yes — change the preset back. Verify first: existing roles keep their own columns, so nothing on an open board moves.",
-                "vi": "Ảnh hưởng: các vị trí mở từ bây giờ. Hoàn tác: có — đổi mẫu cột trở lại. Kiểm tra trước: vị trí hiện có giữ các cột của mình, nên không có gì trên bảng đang mở bị dịch chuyển."
+                "en": "Affects roles opened from now on. Reversible: yes — change the template back. Verify first: existing roles keep their own columns, so nothing on an open board moves.",
+                "vi": "Ảnh hưởng: các vị trí mở từ bây giờ. Hoàn tác: có — đổi mẫu trở lại. Kiểm tra trước: vị trí hiện có giữ các cột của mình, nên không có gì trên bảng đang mở bị dịch chuyển."
               },
               "kicker": {
-                "en": "Columns",
-                "vi": "Cột"
+                "en": "Templates",
+                "vi": "Mẫu"
               },
               "lines": [],
               "look": {
-                "en": "Which columns a new role shows: one row per preset, a tick per column.",
-                "vi": "Các cột mà một vị trí mới hiển thị: mỗi mẫu cột một dòng, mỗi cột một dấu tích."
+                "en": "Which columns a new role shows: one row per template, a tick per column.",
+                "vi": "Các cột mà một vị trí mới hiển thị: mỗi mẫu một dòng, mỗi cột một dấu tích."
               },
               "means": {
-                "en": "A preset picks the columns for a department, a country, or both. The row marked the fallback covers the rest.",
-                "vi": "Một mẫu cột chọn các cột cho một phòng ban, một quốc gia, hoặc cả hai. Dòng ghi mẫu dự phòng áp cho mọi trường hợp còn lại."
+                "en": "Standard is the fallback. Each other template is for a kind of role, and carries its interview format, length and scorecard.",
+                "vi": "Tiêu chuẩn là mẫu dự phòng. Mỗi mẫu khác dành cho một loại vị trí, và mang theo hình thức, thời lượng và phiếu đánh giá của các buổi phỏng vấn."
               },
               "moment_chain": "",
               "moment_from": "",
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Preview as a board, to see the columns before a role uses them.",
-                "vi": "Xem thử dạng bảng, để thấy các cột trước khi một vị trí dùng chúng."
+                "en": "Add a template, to make one for another kind of role.",
+                "vi": "Thêm mẫu, để tạo mẫu cho một loại vị trí khác."
               },
               "screen": "hiringsetup",
-              "tip": "",
+              "tip": {
+                "en": "Only the talent lead makes or changes templates. A recruiter shapes their own role's stages in its set-up.",
+                "vi": "Chỉ trưởng nhóm tuyển dụng tạo hoặc đổi mẫu. Chuyên viên tuyển dụng chỉnh giai đoạn của vị trí mình trong phần thiết lập của vị trí đó."
+              },
               "title": {
-                "en": "Which columns a new role shows",
-                "vi": "Các cột mà một vị trí mới hiển thị"
+                "en": "Stage templates for new roles",
+                "vi": "Mẫu giai đoạn cho vị trí mới"
               },
               "visual": "none"
             },
@@ -46542,5 +46620,5 @@
       }
     }
   ],
-  "version": "0382c79cf882"
+  "version": "9cc0338b1d75"
 }

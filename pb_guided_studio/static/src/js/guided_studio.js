@@ -171,14 +171,31 @@ export function useGuidedStudio(options) {
         beforeUnload: ev => {
             if (options.dirty?.()) { ev.preventDefault(); ev.returnValue = ""; }
         }});
+    // D3: keys typed in another screen's dialog are not ours. Nothing focused (body) still counts as ours.
+    const ownsKey = ev => {
+        if (ev.defaultPrevented || ev.repeat || options.inactive?.()) return false;
+        const root = studio.rootEl;
+        const target = ev.target;
+        return Boolean(root) && (target === document.body || target === document.documentElement || root.contains(target));
+    };
+    // OPENROLE P7 (OR41): Ctrl/Cmd+Enter is taken on the DOCUMENT, on its way up — after the screen's own
+    // controls (one that answers Ctrl+Enter itself still wins: it prevents the default) and before the web
+    // client's hotkey service on `window`. On a Mac, Control alone is that service's overlay key; the core
+    // web build on the server then cancels the very next key (Enter) while it clears the overlays, so a
+    // `window` listener never saw Ctrl+Enter there. Stopping here keeps the key ours, as the button is.
+    // A screen that listens in the capture phase (`capture: true`) already took the key on `window`.
+    useExternalListener(document, "keydown", ev => {
+        if (options.capture || !(ev.ctrlKey || ev.metaKey) || ev.key !== "Enter") return;
+        if (!ownsKey(ev) || state.dialog) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        studio.primary();
+    });
     // `capture: true` takes the keys before the screen's own controls see them (a control that answers
     // Enter itself does not swallow Ctrl+Enter), and Esc on the in-page dialog stops there.
     useExternalListener(window, "keydown", ev => {
-        if (ev.defaultPrevented || ev.repeat || options.inactive?.()) return;
-        // D3: keys typed in another screen's dialog are not ours. Nothing focused (body) still counts as ours.
+        if (!ownsKey(ev)) return;
         const root = studio.rootEl;
-        const target = ev.target;
-        if (!root || (target !== document.body && target !== document.documentElement && !root.contains(target))) return;
         if (state.dialog) {
             if (ev.key === "Escape") {
                 ev.preventDefault();

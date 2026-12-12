@@ -39,7 +39,7 @@
           <!-- RECRUIT P5: every finalist's scorecards side by side -->
           <t t-call="pb_hiring.P5CompareButton"/>
           <!-- OPENROLE P6: one door to change the role, in the guided set-up -->
-          <button t-if="state.canRecruit and state.drawer.state !== 'setup'" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.openRoleStudio(state.drawer.id)">
+          <button t-if="state.canRecruit and state.drawer.state !== 'setup'" type="button" class="pbim-btn ghost" data-coach="hb-editsetup" t-on-click="() =&gt; this.openRoleStudio(state.drawer.id)">
             <t t-out="ic('pencil',14)"/> Edit the set-up
           </button>
           <button t-if="board.can_setup" type="button" class="pbim-btn ghost" t-on-click="openSetup" title="Stages, presets, emails and switches">
@@ -208,12 +208,24 @@
 
       <!-- ============ ACTIVITY ============ -->
       <t t-else="">
-        <div t-if="!(board.activity or []).length" class="pbim-panel pbhr-empty">
+        <div t-if="!(board.activity or []).length and !(board.notes or []).length" class="pbim-panel pbhr-empty">
           <div class="pbhr-empty-ic"><t t-out="ic('history',28)"/></div>
           <h2>Nothing has moved yet</h2>
           <p>Every move on this board is written down here — who moved whom, from where to where, and when.</p>
         </div>
-        <div t-else="" class="pbim-panel pbhr-activity">
+        <!-- OPENROLE P7: the role's own notes (closed, opened again, the request's trail, comments) -->
+        <div t-if="(board.notes or []).length" class="pbim-panel pbhr-activity pbhr-notes">
+          <div class="pbhr-act-head"><t t-out="ic('messageSquare',15)"/> Notes on this role</div>
+          <div t-foreach="board.notes" t-as="nt" t-key="nt.id" class="pbhr-act-row">
+            <span class="pbhr-act-when" t-esc="whenShort(nt.at)"/>
+            <span class="pbhr-act-tx">
+              <t t-esc="nt.text"/>
+              <span t-if="nt.by" class="pbhr-act-by"> <t t-esc="byLabel(nt.by)"/></span>
+            </span>
+          </div>
+        </div>
+        <div t-if="(board.activity or []).length" class="pbim-panel pbhr-activity">
+          <div t-if="(board.notes or []).length" class="pbhr-act-head"><t t-out="ic('history',15)"/> Moves on the board</div>
           <div t-foreach="board.activity" t-as="ac" t-key="ac_index" class="pbhr-act-row">
             <span class="pbhr-act-when" t-esc="whenShort(ac.at)"/>
             <span class="pbhr-act-tx">

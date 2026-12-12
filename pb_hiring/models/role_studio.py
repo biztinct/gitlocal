@@ -1920,9 +1920,15 @@ class PbHiringRoleStudio(models.AbstractModel):
     @api.model
     def interview_people(self, role_id, term=''):
         """Employees of the role's company matching a name (accent-blind),
-        at most 20 — the board's own panel list (`_panel_people`)."""
+        at most 20 — the board's own panel list (`_panel_people`).
+
+        OPENROLE P7 (OR16): the board's schedule sheet asks here too when a
+        name is typed (its own list stops at 600 people), so the door is the
+        sheet's: `_require_recruit(role)` — someone standing in may search
+        only on the roles they cover, as they may only arrange on those."""
         self._gate()
         req = self._role(role_id)
+        self._hiring()._require_recruit(req)
         q = fold(term or '').strip()
         rows = self._hiring()._panel_people(req.sudo(), limit=5000)
         return [{'id': r['id'], 'name': r['name'], 'role': r['role']}

@@ -3262,11 +3262,11 @@ const STATIONS = {
            a role is opened first and its request is asked for on the way. */
         id: "hiring", icon: "briefcase", star: true, mins: 8, after: null,
         roles: ["hr", "owner"],
-        search: B("hiring, open a role, hiring request, ask a manager, new job, request agreed",
-                  "tuyển dụng, mở một vị trí, đề xuất tuyển dụng, nhờ quản lý, vị trí mới, yêu cầu đã được đồng ý"),
+        search: B("hiring, open a role, hiring request, ask a manager, new job, request agreed, sign-off, set up a role",
+                  "tuyển dụng, mở một vị trí, đề xuất tuyển dụng, nhờ quản lý, vị trí mới, yêu cầu đã được đồng ý, phê duyệt, thiết lập vị trí"),
         title: B("Hiring", "Tuyển dụng"),
-        desc: B("Open a role in five fields, ask its manager for the hiring request, and follow every role on one board, four steps each.",
-                "Mở một vị trí với năm thông tin, nhờ quản lý gửi đề xuất tuyển dụng, và theo dõi mọi vị trí trên một bảng, mỗi vị trí bốn bước."),
+        desc: B("Open a role in the guided set-up, choose how its cost is agreed, and follow every role on one board, four steps each.",
+                "Mở một vị trí trong phần thiết lập có hướng dẫn, chọn cách đồng ý chi phí, và theo dõi mọi vị trí trên một bảng, mỗi vị trí bốn bước."),
         outline: {
           what: B("Hiring › Overview. Quiet numbers on top, a four-step strip, and a card per role with its request chip and what is next. Hiring › Applicants puts everyone who applied, for every role, on one board. Hiring › Offers lists every offer with its papers, its check and its joining date.",
                   "Tuyển dụng › Tổng quan. Các con số nhỏ ở trên, một dải bốn bước, và mỗi vị trí một thẻ có nhãn đề xuất và việc tiếp theo. Tuyển dụng › Ứng viên đặt mọi người đã ứng tuyển, của mọi vị trí, trên một bảng. Tuyển dụng › Lời mời liệt kê mọi lời mời kèm giấy tờ, kiểm tra lý lịch và ngày vào làm."),
@@ -6208,8 +6208,8 @@ const LESSONS = {
   L16: {
     id: "L16", station: "hiring", mins: 8,
     title: B("Open a role, and get its request agreed", "Mở một vị trí, và có được đề xuất được đồng ý"),
-    goal: B("Read the Hiring board, open a role in five fields, ask its manager for the hiring request, and know the one thing that waits for it.",
-            "Đọc bảng Tuyển dụng, mở một vị trí với năm thông tin, nhờ quản lý gửi đề xuất tuyển dụng, và biết điều duy nhất phải chờ nó."),
+    goal: B("Read the Hiring board, open a role in the guided set-up, choose how its cost is agreed, and know the one thing that waits for the request.",
+            "Đọc bảng Tuyển dụng, mở một vị trí trong phần thiết lập có hướng dẫn, chọn cách đồng ý chi phí, và biết điều duy nhất phải chờ đề xuất."),
     /* LEARNREV P5b — the four lines, beside the real Hiring board. No
        manifest yet: every step cites the template line its labels come from. */
     steps: [
@@ -6272,72 +6272,72 @@ const LESSONS = {
       },
       {
         screen: "hiring", anchor: "hi-raise",
-        /* source: pb_hiring/static/src/xml/hiring_board.xml:86 */
+        /* source: pb_hiring/static/src/xml/hiring_board.xml:87 (OPENROLE P1) */
         kicker: B("Start", "Bắt đầu"),
         title: B("Press Open a role", "Bấm Mở một vị trí"),
         look: B("The Open a role button, top right.",
                 "Nút Mở một vị trí, ở góc trên bên phải."),
-        means: B("It asks five things, and the role exists.",
-                 "Nút này hỏi năm thông tin, và vị trí được tạo."),
-        affects: B("The new role lands on step 1, Set up, with No request yet.",
-                   "Vị trí mới nằm ở bước 1, Thiết lập, với nhãn Chưa có đề xuất."),
+        means: B("It opens the guided set-up: nine steps in three groups, one question at a time.",
+                 "Nút này mở phần thiết lập có hướng dẫn: chín bước chia ba nhóm, mỗi lần một câu hỏi."),
+        affects: B("Nothing is made until you leave step 1. Nobody is emailed until you open the role.",
+                   "Chưa có gì được tạo cho tới khi bạn rời bước 1. Chưa ai nhận email cho tới khi bạn mở vị trí."),
         press: B("Open a role.", "Mở một vị trí."),
-        tip: B("Run a team but are not on the hiring team? Your button reads Raise a hiring request, and opens a four-part form instead.",
-               "Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng, và mở một biểu mẫu bốn phần."),
+        tip: B("Run a team but are not on the hiring team? Your button reads Raise a hiring request: the same screen in four steps.",
+               "Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: cùng màn hình đó, với bốn bước."),
       },
       {
         screen: "hiring_request", anchor: "rep-hi-open",
-        /* source: pb_learn/static/src/engine/screens.js:2634 + pb_hiring/static/src/xml/hiring_requests_p3.xml:191 */
-        kicker: B("Five things", "Năm điều"),
-        title: B("Name, department, country, seats, recruiter", "Tên, phòng ban, quốc gia, số chỗ, người tuyển"),
-        look: B("The five fields: What is the role called?, Department, Country, How many seats?, Who recruits it?",
-                "Năm ô: Tên vị trí là gì?, Phòng ban, Quốc gia, Cần tuyển bao nhiêu người?, Ai phụ trách tuyển?"),
-        means: B("The role's columns and its application form fill in from the department and the country.",
-                 "Các cột của vị trí và mẫu đơn ứng tuyển được điền sẵn theo phòng ban và quốc gia."),
-        affects: B("Left as The hiring rule for the country decides, the country's hiring rule picks the recruiter.",
-                   "Để ở Theo quy tắc tuyển dụng của quốc gia, quy tắc tuyển dụng của quốc gia sẽ chọn người tuyển."),
-        tip: B("Open the role saves it at once. You can publish it straight away.",
-               "Mở vị trí lưu nó ngay. Bạn có thể đăng tin luôn."),
+        /* source: pb_hiring/static/src/xml/role_studio.xml:116 + pb_hiring/static/src/js/role_studio_words.js:15 */
+        kicker: B("Step 1", "Bước 1"),
+        title: B("What role are you opening?", "Bạn đang mở vị trí nào?"),
+        look: B("Step 1, The role: Role name, Department, Country, How many people, Why is it needed? and What kind of role is it?",
+                "Bước 1, Vị trí: Tên vị trí, Phòng ban, Quốc gia, Bao nhiêu người, Vì sao cần vị trí này? và Đây là loại vị trí nào?"),
+        means: B("The kind of role fills in the usual stages, interviews, advert and form for the steps after it.",
+                 "Loại vị trí điền sẵn giai đoạn, phỏng vấn, tin tuyển dụng và mẫu đơn thường dùng cho các bước sau."),
+        affects: B("Save and continue saves the role. It shows on the board as Being set up, with Continue set-up.",
+                   "Lưu và tiếp tục sẽ lưu vị trí. Vị trí hiện trên bảng là Đang thiết lập, kèm nút Tiếp tục thiết lập."),
+        tip: B("Leave half-way and nothing is lost. Continue set-up on its card brings you back.",
+               "Rời đi giữa chừng cũng không mất gì. Nút Tiếp tục thiết lập trên thẻ của nó đưa bạn quay lại."),
       },
       {
-        screen: "hiring_request", anchor: "hi-askform",
-        /* source: pb_hiring/static/src/xml/hiring_requests_p3.xml:234 */
-        kicker: B("Ask", "Nhờ gửi"),
-        title: B("Ask a manager for the request", "Nhờ quản lý gửi đề xuất"),
-        look: B("The Ask a manager window: Which manager? and Remind them every.",
-                "Cửa sổ Nhờ quản lý: Quản lý nào? và Nhắc họ mỗi."),
-        means: B("The manager gets one page by email, with no sign-in. It saves as they type.",
-                 "Quản lý nhận một trang qua email, không cần đăng nhập. Trang tự lưu khi họ gõ."),
-        affects: B("Sending that page in is their agreement. Payobook reminds them until they do.",
-                   "Gửi trang đó đi chính là sự đồng ý của họ. Payobook nhắc họ cho tới khi họ gửi."),
+        screen: "hiring_request", anchor: "rep-hi-rail",
+        /* source: pb_hiring/static/src/js/role_studio_words.js:13-52 */
+        kicker: B("The steps", "Các bước"),
+        title: B("Nine steps, in three groups", "Chín bước, chia ba nhóm"),
+        look: B("The steps on the left, under Required, From the kind of role, and Finish.",
+                "Các bước bên trái, dưới Bắt buộc, Theo loại vị trí, và Hoàn tất."),
+        means: B("The role, Budget and sign-off and Hiring team are yours to answer. Stages to Where it goes come filled in from the kind of role.",
+                 "Vị trí, Ngân sách và phê duyệt và Đội tuyển dụng là phần bạn trả lời. Từ Giai đoạn tới Đăng ở đâu được điền sẵn theo loại vị trí."),
+        affects: B("Once the three required steps are answered, Open with the usual set-up opens the role straight away.",
+                   "Khi ba bước bắt buộc đã xong, Mở với thiết lập thông thường sẽ mở vị trí ngay."),
+        tip: B("Change only what this role needs. The line under each step says what it holds now.",
+               "Chỉ đổi những gì vị trí này cần. Dòng dưới mỗi bước cho biết bước đó đang có gì."),
       },
       {
-        screen: "hiring_request", anchor: "rep-hi-route",
-        /* source: pb_learn/static/src/engine/screens.js:2649 + pb_hiring/static/src/xml/hiring_board.xml:291 */
-        kicker: B("Who agrees", "Ai đồng ý"),
-        title: B("Waiting → Sent in → Request agreed", "Đang chờ → Đã gửi → Yêu cầu đã được đồng ý"),
-        look: B("The labels in a row: Waiting on Lê Thu Trang, Sent in, Head of HR agreed, Request agreed.",
-                "Các nhãn nối nhau: Đang chờ Lê Thu Trang, Đã gửi, Trưởng phòng nhân sự đã đồng ý, Yêu cầu đã được đồng ý."),
-        means: B("The manager sends it in, then the Head of HR agrees it. The label turns green.",
-                 "Quản lý gửi đề xuất, rồi Trưởng phòng nhân sự đồng ý. Nhãn chuyển sang màu xanh."),
-        affects: B("A request over budget is flagged to the people who watch the budget. Nothing is blocked.",
-                   "Đề xuất vượt ngân sách được báo cho những người theo dõi ngân sách. Không có gì bị chặn."),
-        consequence: B("Affects this one role. Reversible: yes — a request that was not approved can be asked for again. Verify first: the manager you ask has an email address, or you get a link to send them yourself.",
-                       "Ảnh hưởng: chỉ vị trí này. Hoàn tác: có — đề xuất không được duyệt có thể nhờ gửi lại. Kiểm tra trước: quản lý bạn nhờ có địa chỉ email, nếu không bạn nhận một đường dẫn để tự gửi cho họ."),
+        screen: "hiring_request", anchor: "rep-hi-signoff",
+        /* source: pb_hiring/static/src/js/role_studio_words.js:78 (signoffTiles) */
+        kicker: B("Sign-off", "Phê duyệt"),
+        title: B("Four ways its cost is agreed", "Bốn cách đồng ý chi phí"),
+        look: B("Step 2, Budget and sign-off: Ask the manager, I have the figures, Already agreed, No sign-off needed.",
+                "Bước 2, Ngân sách và phê duyệt: Nhờ quản lý, Tôi có số liệu, Đã đồng ý, Không cần phê duyệt."),
+        means: B("Ask the manager sends them a short page to fill in when you open the role. No sign-off needed is only for a replacement.",
+                 "Nhờ quản lý sẽ gửi cho họ một trang ngắn để điền khi bạn mở vị trí. Không cần phê duyệt chỉ dành cho vị trí thay thế."),
+        affects: B("Already agreed waits for the talent lead to press Confirm the sign-off on the role's page.",
+                   "Đã đồng ý chờ trưởng nhóm tuyển dụng bấm Xác nhận phê duyệt trên trang của vị trí."),
       },
       {
-        screen: "hiring_request", anchor: "rep-hi-rule",
-        /* source: pb_learn/static/src/engine/screens.js:2651 */
+        screen: "hiring_request", anchor: "rep-hi-next",
+        /* source: pb_hiring/models/role_studio.py:3206 (_next_lines) + pb_hiring/static/src/xml/role_studio.xml:900 */
         kicker: B("The one rule", "Quy tắc duy nhất"),
-        title: B("No offer until the request is agreed", "Chưa có đề xuất được đồng ý thì chưa gửi lời mời"),
-        look: B("The line with the lock: the one thing that waits.",
-                "Dòng có biểu tượng khoá: điều duy nhất phải chờ."),
-        means: B("Everything else in Hiring records and tells. Only the offer waits for the request.",
-                 "Mọi thứ khác trong Tuyển dụng chỉ ghi nhận và thông báo. Chỉ lời mời nhận việc phải chờ đề xuất."),
-        affects: B("An offer cannot be sent while the label is not Request agreed.",
-                   "Không gửi được lời mời nhận việc khi nhãn chưa là Yêu cầu đã được đồng ý."),
-        tip: B("The next lesson opens this role's own board, where the candidates are.",
-               "Bài học tiếp theo mở bảng riêng của vị trí này, nơi có các ứng viên."),
+        title: B("When you open it, one thing waits", "Khi bạn mở vị trí, một điều phải chờ"),
+        look: B("The card When you open it: who is asked, where the role opens, and what waits.",
+                "Thẻ Khi bạn mở vị trí: ai được nhờ, vị trí mở ở đâu, và điều gì phải chờ."),
+        means: B("It lists what opening the role will do, with real names. Nothing has happened yet.",
+                 "Thẻ liệt kê những gì việc mở vị trí sẽ làm, kèm tên thật. Chưa có gì xảy ra."),
+        affects: B("Its last line is the one rule: an offer cannot be sent until the request is agreed.",
+                   "Dòng cuối là quy tắc duy nhất: chưa thể gửi lời mời nhận việc cho đến khi yêu cầu được đồng ý."),
+        tip: B("With the careers page ready, the last step's button reads Open and publish.",
+               "Khi trang tuyển dụng đã sẵn sàng, nút ở bước cuối ghi Mở và đăng tuyển."),
       },
     ],
     quiz: {
@@ -6393,6 +6393,20 @@ const LESSONS = {
                    "Bấm một nhãn sẽ mở phần của vị trí nằm sau nhãn đó."),
         press: B("All roles, top left, to go back to the board of every role.",
                  "Mọi vị trí, ở góc trên bên trái, để về bảng của tất cả vị trí."),
+      },
+      {
+        screen: "hiringrole", anchor: "hb-editsetup",
+        /* source: pb_hiring/static/src/xml/hiring_board_p1.xml:42 (OPENROLE P6) */
+        kicker: B("Change it later", "Đổi sau này"),
+        title: B("Edit the set-up, on the same screen", "Sửa phần thiết lập, trên cùng màn hình"),
+        look: B("The Edit the set-up button, top right of an open role.",
+                "Nút Sửa phần thiết lập, ở góc trên bên phải của một vị trí đang mở."),
+        means: B("It opens the same guided set-up. On an open role a change applies straight away; a locked answer says why.",
+                 "Nút này mở cùng phần thiết lập có hướng dẫn. Với vị trí đang mở, thay đổi có hiệu lực ngay; câu trả lời bị khoá sẽ cho biết lý do."),
+        affects: B("Its last step is Summary. There the talent lead can Close this role, or Open it again.",
+                   "Bước cuối là Tóm tắt. Ở đó trưởng nhóm tuyển dụng có thể Đóng vị trí này, hoặc Mở lại."),
+        tip: B("The tabs are Board, Interviews, Offers, Details and Activity. Offers holds the offer work; Activity keeps every move and note.",
+               "Các tab là Bảng, Phỏng vấn, Lời mời, Chi tiết và Hoạt động. Lời mời chứa việc gửi lời mời; Hoạt động lưu mọi lần chuyển và ghi chú."),
       },
       {
         screen: "hiringrole", anchor: "hb-publish",
@@ -6552,8 +6566,8 @@ const LESSONS = {
   L40: {
     id: "L40", station: "hiringsetup", mins: 7,
     title: B("Set hiring up your way, and read its numbers", "Thiết lập tuyển dụng theo cách của bạn, và đọc số liệu"),
-    goal: B("Rename a stage, choose the columns a new role shows, know what each set-up card is for, and read how long hiring takes.",
-            "Đổi tên một giai đoạn, chọn các cột mà một vị trí mới hiển thị, biết mỗi thẻ thiết lập dùng để làm gì, và đọc xem tuyển dụng mất bao lâu."),
+    goal: B("Rename a stage, shape the stage templates new roles start from, know what each set-up card is for, and read how long hiring takes.",
+            "Đổi tên một giai đoạn, chỉnh các mẫu giai đoạn mà vị trí mới bắt đầu từ đó, biết mỗi thẻ thiết lập dùng để làm gì, và đọc xem tuyển dụng mất bao lâu."),
     /* LEARNREV P5b — the four lines, beside Hiring set-up and the hiring
        numbers. No manifest yet: every step cites its template line. Both
        screens now have Vietnamese in pb_hiring vi_VN.po, so the old
@@ -6589,18 +6603,22 @@ const LESSONS = {
       {
         screen: "hiringsetup", anchor: "hs-presets",
         /* source: pb_hiring/static/src/xml/hiring_setup.xml:79 */
-        kicker: B("Columns", "Cột"),
-        title: B("Which columns a new role shows", "Các cột mà một vị trí mới hiển thị"),
-        look: B("Which columns a new role shows: one row per preset, a tick per column.",
-                "Các cột mà một vị trí mới hiển thị: mỗi mẫu cột một dòng, mỗi cột một dấu tích."),
-        means: B("A preset picks the columns for a department, a country, or both. The row marked the fallback covers the rest.",
-                 "Một mẫu cột chọn các cột cho một phòng ban, một quốc gia, hoặc cả hai. Dòng ghi mẫu dự phòng áp cho mọi trường hợp còn lại."),
+        /* OPENROLE P2–P3: named stage templates, each for a kind of role, with
+           the interview plan (format, length, scorecard — never people). */
+        kicker: B("Templates", "Mẫu"),
+        title: B("Stage templates for new roles", "Mẫu giai đoạn cho vị trí mới"),
+        look: B("Which columns a new role shows: one row per template, a tick per column.",
+                "Các cột mà một vị trí mới hiển thị: mỗi mẫu một dòng, mỗi cột một dấu tích."),
+        means: B("Standard is the fallback. Each other template is for a kind of role, and carries its interview format, length and scorecard.",
+                 "Tiêu chuẩn là mẫu dự phòng. Mỗi mẫu khác dành cho một loại vị trí, và mang theo hình thức, thời lượng và phiếu đánh giá của các buổi phỏng vấn."),
         affects: B("New roles start from it. Existing roles keep their own columns.",
                    "Vị trí mới bắt đầu từ mẫu đó. Vị trí hiện có giữ các cột của mình."),
-        press: B("Preview as a board, to see the columns before a role uses them.",
-                 "Xem thử dạng bảng, để thấy các cột trước khi một vị trí dùng chúng."),
-        consequence: B("Affects roles opened from now on. Reversible: yes — change the preset back. Verify first: existing roles keep their own columns, so nothing on an open board moves.",
-                       "Ảnh hưởng: các vị trí mở từ bây giờ. Hoàn tác: có — đổi mẫu cột trở lại. Kiểm tra trước: vị trí hiện có giữ các cột của mình, nên không có gì trên bảng đang mở bị dịch chuyển."),
+        press: B("Add a template, to make one for another kind of role.",
+                 "Thêm mẫu, để tạo mẫu cho một loại vị trí khác."),
+        tip: B("Only the talent lead makes or changes templates. A recruiter shapes their own role's stages in its set-up.",
+               "Chỉ trưởng nhóm tuyển dụng tạo hoặc đổi mẫu. Chuyên viên tuyển dụng chỉnh giai đoạn của vị trí mình trong phần thiết lập của vị trí đó."),
+        consequence: B("Affects roles opened from now on. Reversible: yes — change the template back. Verify first: existing roles keep their own columns, so nothing on an open board moves.",
+                       "Ảnh hưởng: các vị trí mở từ bây giờ. Hoàn tác: có — đổi mẫu trở lại. Kiểm tra trước: vị trí hiện có giữ các cột của mình, nên không có gì trên bảng đang mở bị dịch chuyển."),
       },
       {
         screen: "hiringsetup", anchor: "hs-switches",
@@ -6672,14 +6690,14 @@ const LESSONS = {
       },
     ],
     quiz: {
-      question: B("The talent lead changes the column preset for Retail in Vietnam. What happens to the Retail roles already open?",
-                  "Trưởng nhóm tuyển dụng đổi mẫu cột cho Bán lẻ ở Việt Nam. Các vị trí Bán lẻ đang mở sẽ ra sao?"),
+      question: B("The talent lead changes the Field and operations roles template. What happens to the field roles already open?",
+                  "Trưởng nhóm tuyển dụng đổi mẫu Vị trí hiện trường và vận hành. Các vị trí hiện trường đang mở sẽ ra sao?"),
       options: [
         {
-          text: B("Nothing — they keep their own columns; only new roles use the preset", "Không sao cả — chúng giữ các cột của mình; chỉ vị trí mới dùng mẫu cột"),
+          text: B("Nothing — they keep their own columns; only new roles use the template", "Không sao cả — chúng giữ các cột của mình; chỉ vị trí mới dùng mẫu"),
           correct: true,
-          explanation: B("Yes. A preset fills in new roles. Change an open role's columns on that role.",
-                         "Đúng vậy. Mẫu cột chỉ áp dụng cho vị trí mới. Muốn đổi cột của một vị trí đang mở thì đổi trên chính vị trí đó."),
+          explanation: B("Yes. A template fills in new roles. Change an open role's stages with Edit the set-up on that role.",
+                         "Đúng vậy. Mẫu chỉ áp dụng cho vị trí mới. Muốn đổi giai đoạn của một vị trí đang mở thì bấm Sửa phần thiết lập trên chính vị trí đó."),
         },
         {
           text: B("Their boards change at once", "Bảng của chúng thay đổi ngay"),
@@ -6690,8 +6708,8 @@ const LESSONS = {
         {
           text: B("Their candidates go back to Applications received", "Ứng viên của chúng quay về Hồ sơ đã nhận"),
           correct: false,
-          explanation: B("Let's rethink that. A preset only chooses columns. It never moves a candidate.",
-                         "Hãy nghĩ lại một chút. Mẫu cột chỉ chọn cột. Nó không bao giờ chuyển một ứng viên."),
+          explanation: B("Let's rethink that. A template only chooses columns. It never moves a candidate.",
+                         "Hãy nghĩ lại một chút. Mẫu chỉ chọn cột. Nó không bao giờ chuyển một ứng viên."),
         },
       ],
     },
@@ -11064,16 +11082,16 @@ const SCREEN_CTX = {
     chips: ["raisehire", "whynooffer", "whatpage", "whatnext"],
   },
   hiring_request: {
-    blurb: B("Open a role in five fields, and ask its manager for the hiring request by email.",
-             "Mở một vị trí với năm thông tin, và nhờ quản lý gửi đề xuất tuyển dụng qua email."),
-    next: B("Open the role, then ask the manager. They get one page by email; sending it in is their agreement.",
-            "Hãy mở vị trí, rồi nhờ quản lý. Họ nhận một trang qua email; gửi trang đó đi chính là sự đồng ý của họ."),
+    blurb: B("Open a role in the guided set-up: nine steps, three of them required.",
+             "Mở một vị trí trong phần thiết lập có hướng dẫn: chín bước, ba bước bắt buộc."),
+    next: B("Answer The role, Budget and sign-off and Hiring team, then press Open with the usual set-up or check the rest.",
+            "Trả lời Vị trí, Ngân sách và phê duyệt và Đội tuyển dụng, rồi bấm Mở với thiết lập thông thường hoặc kiểm tra các bước còn lại."),
     chips: ["raisehire", "whynooffer", "whatnext"],
   },
   hiringsetup: {
     open: "pb_hiring.action_pb_hiring_setup",
-    blurb: B("Hiring set-up: the stages, the columns a new role shows, forms, scorecards, emails, rules and who does what.",
-             "Thiết lập tuyển dụng: các giai đoạn, cột mà một vị trí mới hiển thị, mẫu đơn, phiếu đánh giá, email, quy tắc và ai làm việc gì."),
+    blurb: B("Hiring set-up: the stages, the stage templates new roles start from, forms, scorecards, emails, rules and who does what.",
+             "Thiết lập tuyển dụng: các giai đoạn, mẫu giai đoạn cho vị trí mới, mẫu đơn, phiếu đánh giá, email, quy tắc và ai làm việc gì."),
     next: B("Read the stage names as a candidate's manager would. Rename what is unclear; it changes on every board at once.",
             "Hãy đọc tên các giai đoạn như một quản lý của ứng viên sẽ đọc. Đổi tên chỗ chưa rõ; nó thay đổi trên mọi bảng cùng lúc."),
     chips: ["hiringsetup", "whatpage"],
@@ -13318,15 +13336,16 @@ const QA = [
     watch: "sc_hiring",
     try: "sc_hiring",
     blocks: [
-      { k: "p", v: B("Hiring › <b>Overview</b> › <b>Open a role</b>. Five things and the role exists; you can publish it and meet candidates straight away.",
-                     "Tuyển dụng › <b>Tổng quan</b> › <b>Mở một vị trí</b>. Năm điều và vị trí được tạo; bạn có thể đăng tin và gặp ứng viên ngay.") },
+      { k: "p", v: B("Hiring › <b>Overview</b> › <b>Open a role</b>. A guided set-up: answer the three required steps, and the rest come filled in from the kind of role.",
+                     "Tuyển dụng › <b>Tổng quan</b> › <b>Mở một vị trí</b>. Phần thiết lập có hướng dẫn: trả lời ba bước bắt buộc, phần còn lại được điền sẵn theo loại vị trí.") },
       { k: "steps", v: [
-        { t: B("Press Open a role and fill the five fields", "Bấm Mở một vị trí và điền năm thông tin"), a: "hi-raise" },
-        { t: B("Press Ask a manager for a request — they get one page by email", "Bấm Nhờ quản lý gửi đề xuất — họ nhận một trang qua email"), a: "hi-ask" },
+        { t: B("Press Open a role and answer The role, Budget and sign-off and Hiring team", "Bấm Mở một vị trí và trả lời Vị trí, Ngân sách và phê duyệt và Đội tuyển dụng"), a: "hi-raise" },
+        { t: B("On Budget and sign-off, pick Ask the manager — they get a short page when you open the role", "Ở Ngân sách và phê duyệt, chọn Nhờ quản lý — họ nhận một trang ngắn khi bạn mở vị trí") },
+        { t: B("Press Open with the usual set-up, or check the other steps and open it on Check and open", "Bấm Mở với thiết lập thông thường, hoặc xem các bước còn lại rồi mở ở Kiểm tra và mở") },
         { t: B("Watch the label on the card turn to Request agreed", "Theo dõi nhãn trên thẻ chuyển thành Yêu cầu đã được đồng ý"), a: "hi-reqchip" },
       ] },
-      { k: "ok", v: B("Only the offer waits for the request. Run a team but are not on the hiring team? Your button reads Raise a hiring request.",
-                      "Chỉ lời mời nhận việc phải chờ đề xuất. Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng.") },
+      { k: "ok", v: B("Only the offer waits for the request. Run a team but are not on the hiring team? Your button reads Raise a hiring request: four steps, then Send the request.",
+                      "Chỉ lời mời nhận việc phải chờ đề xuất. Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: bốn bước, rồi bấm Gửi đề xuất.") },
       { k: "src", v: B("Hiring › Overview.", "Tuyển dụng › Tổng quan.") },
     ],
   },
@@ -14119,11 +14138,12 @@ const PRACTICE_ANCHORS = {
   "rep-pr-send": "The practice review's Send for approval button — guarded in Try, like every control that would write.",
   "rep-dr-exact": "The practice Decision Room's line comparing the exact cost with the estimate.",
   /* LEARN REFRESH 2 — the rebuilt Hiring. */
-  "rep-hi-open": "The practice Open a role dialog: the five things.",
-  "rep-hi-openbtn": "The practice Open the role button (a Try target; it changes nothing).",
-  "rep-hi-route": "The practice request's label as it moves: Waiting on the manager, Sent in, Head of HR agreed, Request agreed.",
-  "rep-hi-rule": "The practice Ask a manager dialog's line on the one rule: no offer until the request is agreed. Drawn only here — the product says it in the offer's own refusal.",
-  "rep-hi-send": "The practice Ask a manager dialog's Send the request — guarded in Try.",
+  /* OPENROLE P7 — Open a role is the guided set-up: its step 1, its rail and its side cards. */
+  "rep-hi-open": "The practice guided set-up's step 1, What role are you opening?",
+  "rep-hi-openbtn": "The practice set-up's Save and continue (a Try target; it saves nothing).",
+  "rep-hi-rail": "The practice set-up's rail: nine steps under Required, From the kind of role, and Finish.",
+  "rep-hi-signoff": "The practice rail's Budget and sign-off line (step 2 and its four choices).",
+  "rep-hi-next": "The practice set-up's When you open it card, with the one rule as its last line.",
   "rep-hb-numbers": "The practice role page's quiet numbers (people in play, waiting on you, …).",
   "rep-hb-scores": "The practice candidate panel's scorecard decisions for Discussion 1, two of them not yet in.",
   "rep-hb-confirm": "The practice Post-offer panel's Confirm they joined — guarded in Try.",
@@ -16317,8 +16337,8 @@ const SCENARIOS = [
 
   /* ------------------------------------------------------------ sc_hiring
      LEARN REFRESH 2 — over the rebuilt board. Watch reads the real board and
-     presses nothing. Try opens the two dialogs in the practice company; its
-     Send the request is guarded. */
+     presses nothing. Try opens the guided set-up's step 1 in the practice
+     company (OPENROLE P7); its Save and continue is guarded. */
   {
     key: "sc_hiring",
     icon: "briefcase",
@@ -16329,8 +16349,8 @@ const SCENARIOS = [
     /* ONECHAT OC1 — what "let me practise …" is matched against: English,
        Vietnamese with marks, Vietnamese without. Never on two scenarios. */
     match: ["open a role", "start hiring", "hire someone", "hiring request", "a new role", "ask for a hire", "mở vị trí", "tuyển dụng", "đề xuất tuyển dụng", "tuyển người", "mo vi tri", "tuyen dung", "de xuat tuyen dung", "tuyen nguoi", "tuyển thêm người", "mở vị trí tuyển dụng", "tuyen them nguoi", "mo vi tri tuyen dung"],
-    tagline: B("The Hiring board, a role in five fields, and the request its manager sends in.",
-               "Bảng Tuyển dụng, một vị trí với năm thông tin, và đề xuất mà quản lý gửi."),
+    tagline: B("The Hiring board, a role in the guided set-up, and how its cost is agreed.",
+               "Bảng Tuyển dụng, một vị trí trong phần thiết lập có hướng dẫn, và cách đồng ý chi phí."),
     entry: { nav: "hiring", screen: "hiring" },
     steps: [
       {
@@ -16382,8 +16402,8 @@ const SCENARIOS = [
           look: B("The Open a role button, top right.", "Nút Mở một vị trí, ở góc trên bên phải."),
           means: B("A role comes first. Its request is asked for on the way.",
                    "Vị trí có trước. Đề xuất được nhờ gửi dọc đường."),
-          affects: B("It opens a short window. Nothing is saved until you open the role.",
-                     "Nút này mở một cửa sổ ngắn. Chưa có gì được lưu cho tới khi bạn mở vị trí."),
+          affects: B("It opens the guided set-up. Nothing is saved until you leave step 1.",
+                     "Nút này mở phần thiết lập có hướng dẫn. Chưa có gì được lưu cho tới khi bạn rời bước 1."),
           press: B("Open a role.", "Mở một vị trí."),
         },
       },
@@ -16394,8 +16414,8 @@ const SCENARIOS = [
           title: B("Where a role starts", "Nơi một vị trí bắt đầu"),
           look: B("The main button, top right. For the hiring team it reads Open a role.",
                   "Nút chính, ở góc trên bên phải. Với nhóm tuyển dụng, nút ghi Mở một vị trí."),
-          means: B("Five things, and the role exists. For a team's manager the button reads Raise a hiring request.",
-                   "Năm thông tin là có vị trí. Với quản lý một nhóm, nút ghi Đề xuất tuyển dụng."),
+          means: B("It opens a guided set-up of nine steps. For a team's manager the button reads Raise a hiring request.",
+                   "Nút mở phần thiết lập có hướng dẫn gồm chín bước. Với quản lý một nhóm, nút ghi Đề xuất tuyển dụng."),
           affects: B("Nothing is made until somebody presses it. I will not press it.",
                      "Chưa có gì được tạo cho tới khi có người bấm. Tôi sẽ không bấm."),
         },
@@ -16403,53 +16423,66 @@ const SCENARIOS = [
       {
         key: "five", anchor: "rep-hi-open", screen: "hiring_request", act: "observe", modes: ["try"],
         say: {
-          /* source: pb_learn/static/src/engine/screens.js:2634 + pb_hiring/static/src/xml/hiring_requests_p3.xml:191 */
-          title: B("Five things, and the role exists", "Năm điều, và vị trí được tạo"),
-          look: B("The five fields: What is the role called?, Department, Country, How many seats?, Who recruits it?",
-                  "Năm ô: Tên vị trí là gì?, Phòng ban, Quốc gia, Cần tuyển bao nhiêu người?, Ai phụ trách tuyển?"),
-          means: B("The columns and the application form fill in from the department and country.",
-                   "Các cột và mẫu đơn ứng tuyển được điền sẵn theo phòng ban và quốc gia."),
-          affects: B("Open the role makes it at once. You can publish it straight away.",
-                     "Mở vị trí tạo nó ngay. Bạn có thể đăng tin luôn."),
+          /* source: pb_hiring/static/src/xml/role_studio.xml:116 + pb_hiring/static/src/js/role_studio_words.js:15 */
+          title: B("Step 1: What role are you opening?", "Bước 1: Bạn đang mở vị trí nào?"),
+          look: B("Role name, Department, Country, How many people, Why is it needed? and What kind of role is it?",
+                  "Tên vị trí, Phòng ban, Quốc gia, Bao nhiêu người, Vì sao cần vị trí này? và Đây là loại vị trí nào?"),
+          means: B("The kind of role fills in the usual stages, interviews, advert and form.",
+                   "Loại vị trí điền sẵn giai đoạn, phỏng vấn, tin tuyển dụng và mẫu đơn thường dùng."),
+          affects: B("Leaving step 1 saves the role. The board shows it as Being set up.",
+                     "Rời bước 1 sẽ lưu vị trí. Bảng hiện vị trí là Đang thiết lập."),
         },
       },
       {
-        key: "ask", anchor: "hi-askform", screen: "hiring_request", act: "observe", modes: ["try"],
+        key: "rail", anchor: "rep-hi-rail", screen: "hiring_request", act: "observe", modes: ["try"],
         say: {
-          /* source: pb_hiring/static/src/xml/hiring_requests_p3.xml:234 */
-          title: B("Ask the manager for the request", "Nhờ quản lý gửi đề xuất"),
-          look: B("The Ask a manager window: Which manager? and Remind them every.",
-                  "Cửa sổ Nhờ quản lý: Quản lý nào? và Nhắc họ mỗi."),
-          means: B("The manager gets one page by email, with no sign-in.",
-                   "Quản lý nhận một trang qua email, không cần đăng nhập."),
-          affects: B("Sending that page in is their agreement. They are reminded until they do.",
-                     "Gửi trang đó đi chính là sự đồng ý của họ. Họ được nhắc cho tới khi gửi."),
+          /* source: pb_hiring/static/src/js/role_studio_words.js:13-52 */
+          title: B("Nine steps, three groups", "Chín bước, ba nhóm"),
+          look: B("The steps on the left: Required, From the kind of role, and Finish.",
+                  "Các bước bên trái: Bắt buộc, Theo loại vị trí, và Hoàn tất."),
+          means: B("Three steps are yours to answer. The rest come filled in from the kind of role.",
+                   "Ba bước là phần bạn trả lời. Phần còn lại được điền sẵn theo loại vị trí."),
+          affects: B("After the three, Open with the usual set-up opens the role at once.",
+                     "Sau ba bước đó, Mở với thiết lập thông thường sẽ mở vị trí ngay."),
         },
       },
       {
-        key: "route", anchor: "rep-hi-route", screen: "hiring_request", act: "observe", modes: ["try"],
+        key: "signoff", anchor: "rep-hi-signoff", screen: "hiring_request", act: "observe", modes: ["try"],
         say: {
-          /* source: pb_learn/static/src/engine/screens.js:2649 + pb_hiring/static/src/xml/hiring_board.xml:291 */
-          title: B("The label moves to Request agreed", "Nhãn chuyển thành Yêu cầu đã được đồng ý"),
-          look: B("The labels in a row: Waiting on Lê Thu Trang, Sent in, Head of HR agreed, Request agreed.",
-                  "Các nhãn nối nhau: Đang chờ Lê Thu Trang, Đã gửi, Trưởng phòng nhân sự đã đồng ý, Yêu cầu đã được đồng ý."),
-          means: B("This is what the role's card says as the request moves.",
-                   "Đây là điều thẻ của vị trí ghi khi đề xuất đi từng bước."),
-          affects: B("Only the offer waits for Request agreed. Everything else on the role carries on.",
-                     "Chỉ lời mời nhận việc phải chờ Yêu cầu đã được đồng ý. Mọi việc khác của vị trí vẫn tiếp tục."),
+          /* source: pb_hiring/static/src/js/role_studio_words.js:78 (signoffTiles) */
+          title: B("Budget and sign-off", "Ngân sách và phê duyệt"),
+          look: B("Four choices: Ask the manager, I have the figures, Already agreed, No sign-off needed.",
+                  "Bốn lựa chọn: Nhờ quản lý, Tôi có số liệu, Đã đồng ý, Không cần phê duyệt."),
+          means: B("Ask the manager sends them a short page when you open the role.",
+                   "Nhờ quản lý sẽ gửi cho họ một trang ngắn khi bạn mở vị trí."),
+          affects: B("No sign-off needed is only for a replacement. A new seat always needs sign-off.",
+                     "Không cần phê duyệt chỉ dành cho vị trí thay thế. Một chỗ mới luôn cần phê duyệt."),
         },
       },
       {
-        key: "send", anchor: "rep-hi-send", screen: "hiring_request", act: "click", guard: true, modes: ["try"],
+        key: "next", anchor: "rep-hi-next", screen: "hiring_request", act: "observe", modes: ["try"],
         say: {
-          /* source: pb_learn/static/src/engine/screens.js:2654 + pb_hiring/static/src/xml/hiring_requests_p3.xml:260 */
-          title: B("Send the request", "Gửi đề xuất"),
-          look: B("The Send the request button, at the foot of the window.",
-                  "Nút Gửi đề xuất, ở cuối cửa sổ."),
-          means: B("On your own Payobook, pressing it emails the manager their page.",
-                   "Trên Payobook của bạn, bấm nút này sẽ gửi email trang đề xuất cho quản lý."),
-          affects: B("Here, in the practice company, it sends nothing.",
-                     "Ở đây, trong công ty thực hành, nó không gửi gì cả."),
+          /* source: pb_hiring/models/role_studio.py:3206 (_next_lines) */
+          title: B("When you open it", "Khi bạn mở vị trí"),
+          look: B("The card When you open it, with real names.",
+                  "Thẻ Khi bạn mở vị trí, kèm tên thật."),
+          means: B("It says what opening the role will do. Nothing has happened yet.",
+                   "Thẻ cho biết việc mở vị trí sẽ làm gì. Chưa có gì xảy ra."),
+          affects: B("Only the offer waits for the request. Everything else on the role carries on.",
+                     "Chỉ lời mời nhận việc phải chờ đề xuất. Mọi việc khác của vị trí vẫn tiếp tục."),
+        },
+      },
+      {
+        key: "save", anchor: "rep-hi-openbtn", screen: "hiring_request", act: "click", guard: true, modes: ["try"],
+        say: {
+          /* source: pb_guided_studio/static/src/xml/guided_studio.xml:50 */
+          title: B("Save and continue", "Lưu và tiếp tục"),
+          look: B("The Save and continue button, at the foot of step 1.",
+                  "Nút Lưu và tiếp tục, ở cuối bước 1."),
+          means: B("On your own Payobook, it saves the role as Being set up and goes to step 2. Nobody is emailed yet.",
+                   "Trên Payobook của bạn, nút này lưu vị trí là Đang thiết lập và chuyển sang bước 2. Chưa ai nhận email."),
+          affects: B("Here, in the practice company, it saves nothing.",
+                     "Ở đây, trong công ty thực hành, nó không lưu gì cả."),
         },
       },
     ],

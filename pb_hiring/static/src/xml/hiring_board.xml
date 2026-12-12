@@ -556,7 +556,7 @@
                   <t t-esc="panelName(pid)"/> <t t-out="ic('x',11)"/>
                 </button>
               </div>
-              <input class="pbhr-in" type="text" t-model="state.panelQ" placeholder="Type a name…"/>
+              <input class="pbhr-in" type="text" t-model="state.panelQ" t-on-input="onPanelQuery" placeholder="Type a name…"/>
               <div class="pbhr-people">
                 <button t-foreach="panelChoices" t-as="pp" t-key="pp.id" class="pbhr-person" t-att-class="{ on: onPanel(pp.id) }" t-on-click="() =&gt; this.togglePanel(pp.id)">
                   <span class="pbhr-person-n" t-esc="pp.name"/>

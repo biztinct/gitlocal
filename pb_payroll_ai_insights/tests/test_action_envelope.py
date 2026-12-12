@@ -285,6 +285,30 @@ class TestActionEnvelope(TransactionCase):
                              {'type': 'open_walkthrough', 'walkthrough': walk,
                               'label': 'Show me'}, question)
 
+    # -- OPENROLE P7: opening a role is the guided set-up ---------------------
+    def test_18b_the_prompt_describes_the_guided_set_up(self):
+        """The helper's picture of Hiring follows the screens: Open a role is a
+        nine-step guided set-up (the five-field box is gone), a team head's
+        request is the same screen in four steps, and a role's page has an
+        Offers tab. Both "open a role" and "raise a hiring request" still go
+        to the Hiring walkthrough."""
+        from odoo.addons.pb_payroll_ai_insights.models.payroll_ai_engine import (
+            ONBOARDING_SYSTEM_PROMPT,
+        )
+        for words in ('Open with the usual set-up', 'Budget and sign-off',
+                      'Check and open', 'Raise a hiring request',
+                      'Send the request', 'Edit the set-up', 'Offers',
+                      'Continue set-up'):
+            self.assertIn(words, ONBOARDING_SYSTEM_PROMPT, words)
+        for gone in ('five things', 'Board, Interviews, Details, Activity'):
+            self.assertNotIn(gone, ONBOARDING_SYSTEM_PROMPT, gone)
+        if 'learn.intent' not in self.env:
+            self.skipTest("pb_learn is not installed on this database")
+        for question in ("How do I open a role?", "How do I raise a hiring request?"):
+            self.assertEqual(self.engine._content_handoff(question),
+                             {'type': 'open_walkthrough', 'walkthrough': 'sc_hiring',
+                              'label': 'Show me'}, question)
+
     # -- LEARN REFRESH step 5: a lesson when no walkthrough answers ----------
     def test_19_a_question_with_no_walkthrough_gets_its_lesson(self):
         """The station's own search words pick a lesson, through the same

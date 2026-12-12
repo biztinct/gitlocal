@@ -1795,8 +1795,9 @@ const PRACTICE = {
 
   /* ----------------------------------------------- Hiring › Overview
      LEARN REFRESH 2 (2026-10-05) — redrawn over the rebuilt Hiring (RECRUIT
-     P1–P8, pb_hiring 19.0.2.7). A role is OPENED in five fields and can meet
-     candidates at once; its hiring request is a chip on the card and matters
+     P1–P8, pb_hiring 19.0.2.7). A role is OPENED in the guided set-up
+     (OPENROLE, 2026-12) and can meet candidates at once; its hiring request
+     is a chip on the card and matters
      only when an offer is sent. Four steps on every role (hiring_board.js
      JOURNEY_STAGES): Set up · Prepare & publish · Meet your candidates ·
      Welcome aboard. The role Nam was hired into is the one at step 3. */
@@ -1830,31 +1831,60 @@ const PRACTICE = {
         req: [B("No request yet", "Chưa có đề xuất"), "warn"], chips: [],
         next: B("Put it on the careers page", "Đưa lên trang tuyển dụng"), btn: B("Publish", "Đăng tin") },
     ],
-    /* "Open a role" — the five things (hiring_requests_p3.xml P3Overlays). */
-    open: {
-      title: B("Five things, and the role exists.", "Chỉ cần năm thông tin là có vị trí."),
+    /* OPENROLE P7 (2026-12-13) — "Open a role" is the guided set-up now
+       (pb_hiring role_studio.xml + role_studio_words.js): nine steps in three
+       groups on the rail, step 1 "What role are you opening?", Save and
+       continue, the side cards "The role so far" and "When you open it". The
+       practice draws step 1 and the rail only, never all nine steps. Labels
+       are the product's own words and its vi_VN catalogue. "Non-tech" and
+       "Go-to-market" are shown in English in every language (owner decision
+       pending), so they are EN(). The role is not saved yet, so steps 4–8
+       read "Finish step 1 first", as the product's rail does. */
+    studio: {
+      crumbs: [B("Hiring", "Tuyển dụng"), B("New role", "Vị trí mới")],
+      chip: B("Being set up", "Đang thiết lập"),
+      rail: [
+        [B("Required", "Bắt buộc"), [
+          [B("The role", "Vị trí"), B("Cashier — Hải Phòng · Retail — Hải Phòng", "Thu ngân — Hải Phòng · Bán lẻ — Hải Phòng"), "on"],
+          [B("Budget and sign-off", "Ngân sách và phê duyệt"), B("Ask the manager", "Nhờ quản lý"), "signoff"],
+          [B("Hiring team", "Đội tuyển dụng"), B("Choose a recruiter", "Chọn chuyên viên tuyển dụng"), ""]]],
+        [B("From the kind of role", "Theo loại vị trí"), [
+          [B("Stages", "Giai đoạn"), B("Finish step 1 first", "Hãy hoàn tất bước 1 trước"), ""],
+          [B("Interviews", "Phỏng vấn"), B("Finish step 1 first", "Hãy hoàn tất bước 1 trước"), ""],
+          [B("Advert", "Tin tuyển dụng"), B("Finish step 1 first", "Hãy hoàn tất bước 1 trước"), ""],
+          [B("Application form", "Mẫu đơn ứng tuyển"), B("Finish step 1 first", "Hãy hoàn tất bước 1 trước"), ""],
+          [B("Where it goes", "Đăng ở đâu"), B("Finish step 1 first", "Hãy hoàn tất bước 1 trước"), ""]]],
+        [B("Finish", "Hoàn tất"), [
+          [B("Check and open", "Kiểm tra và mở"), B("Finish step 1 first", "Hãy hoàn tất bước 1 trước"), ""]]],
+      ],
+      eyebrow: B("Step 1 of 9", "Bước 1/9"),
+      heading: B("What role are you opening?", "Bạn đang mở vị trí nào?"),
+      lead: B("The name, the team and why it is needed.", "Tên, nhóm và lý do cần tuyển."),
       fields: [
-        [B("What is the role called?", "Tên vị trí là gì?"), B("Cashier — Hải Phòng", "Thu ngân — Hải Phòng")],
+        [B("Role name", "Tên vị trí"), B("Cashier — Hải Phòng", "Thu ngân — Hải Phòng")],
         [B("Department", "Phòng ban"), B("Retail — Hải Phòng", "Bán lẻ — Hải Phòng")],
         [B("Country", "Quốc gia"), B("Vietnam", "Việt Nam")],
-        [B("How many seats?", "Cần tuyển bao nhiêu người?"), EN("1")],
-        [B("Who recruits it?", "Ai phụ trách tuyển?"), B("The hiring rule for the country decides", "Theo quy tắc tuyển dụng của quốc gia")],
+        [B("Where they would work", "Nơi làm việc"), B("Hải Phòng store", "Cửa hàng Hải Phòng")],
+        [B("How many people", "Bao nhiêu người"), EN("1")],
       ],
-    },
-    /* "Ask a manager for a request" and what the chip says as it moves
-       (requests_p3.py `_request_chip`). The manager's send-in IS their
-       agreement; the Head of HR agrees after it unless the company's route
-       says no approval is needed. Over budget tells people; it blocks nothing. */
-    ask: {
-      title: B("A hiring request, from the manager", "Yêu cầu tuyển dụng, do quản lý lập"),
-      manager: "Lê Thu Trang",
-      every: B("2 working days", "2 ngày làm việc"),
-      chips: [B("Waiting on Lê Thu Trang", "Đang chờ Lê Thu Trang"), B("Sent in", "Đã gửi"),
-              B("Head of HR agreed", "Trưởng phòng nhân sự đã đồng ý"), B("Request agreed", "Yêu cầu đã được đồng ý")],
-      budget: B("Over budget tells the people who watch the budget. Nothing is blocked.",
-                "Vượt ngân sách thì những người theo dõi ngân sách được báo. Không có gì bị chặn."),
-      rule: B("The one thing that waits: an offer cannot be sent until the request is agreed.",
-              "Điều duy nhất phải chờ: không gửi được lời mời nhận việc khi đề xuất chưa được đồng ý."),
+      why: B("Why is it needed?", "Vì sao cần vị trí này?"),
+      whyTiles: [[B("New role", "Vị trí mới"), false], [B("One more", "Thêm một"), true],
+                 [B("Replacement", "Thay thế"), false], [B("Quiet replacement", "Thay thế kín"), false]],
+      kind: B("What kind of role is it?", "Đây là loại vị trí nào?"),
+      kindTiles: [[B("Tech", "Kỹ thuật"), false], [EN("Non-tech"), false], [B("Operations", "Vận hành"), true],
+                  [EN("Go-to-market"), false], [B("Other", "Khác"), false]],
+      save: B("Save and continue", "Lưu và tiếp tục"),
+      back: B("Back to Hiring", "Quay lại Tuyển dụng"),
+      sofar: B("The role so far", "Vị trí cho đến nay"),
+      facts: [[B("Department", "Phòng ban"), B("Retail — Hải Phòng", "Bán lẻ — Hải Phòng")],
+              [B("How many people", "Bao nhiêu người"), EN("1")]],
+      ready: B("Ready to open", "Sẵn sàng mở"),
+      checks: [B("Name the role", "Đặt tên vị trí"), B("Choose a recruiter", "Chọn chuyên viên tuyển dụng")],
+      nextTitle: B("When you open it", "Khi bạn mở vị trí"),
+      /* role_studio.py `_next_lines` for "Ask the manager", no recruiter yet. */
+      next: [B("Lê Thu Trang gets an email asking for the hiring request.", "Lê Thu Trang nhận email đề nghị gửi yêu cầu tuyển dụng."),
+             B("The role opens on the Hiring board.", "Vị trí được mở trên bảng Tuyển dụng."),
+             B("An offer cannot be sent until the request is agreed.", "Chưa thể gửi lời mời nhận việc cho đến khi yêu cầu được đồng ý.")],
     },
   },
 
@@ -1869,7 +1899,8 @@ const PRACTICE = {
     title: B("Store assistant — Hà Nội", "Nhân viên bán hàng — Hà Nội"),
     chips: [[B("Retail — Hà Nội", "Bán lẻ — Hà Nội"), ""], [B("2 openings · 0 filled", "2 chỗ trống · đã tuyển 0"), ""],
             [B("Request agreed", "Yêu cầu đã được đồng ý"), "ok"], [EN("Published · 3 channels"), "b"]],
-    tabs: [B("Board", "Bảng"), B("Interviews", "Phỏng vấn"), B("Details", "Chi tiết"), B("Activity", "Hoạt động")],
+    /* OPENROLE P6: the offer work has its own tab, between Interviews and Details. */
+    tabs: [B("Board", "Bảng"), B("Interviews", "Phỏng vấn"), B("Offers", "Lời mời"), B("Details", "Chi tiết"), B("Activity", "Hoạt động")],
     numbers: [[B("people in play", "người đang trong quy trình"), 9], [B("waiting on you", "đang chờ bạn"), 1],
               [B("interviews this week", "buổi phỏng vấn tuần này"), 4], [B("opinions late", "ý kiến bị trễ"), 2],
               [B("offers out", "lời mời đã gửi"), 1]],
@@ -1944,7 +1975,12 @@ const PRACTICE = {
     ],
     meaning: B("Worth a conversation. From here they go to a recruiter review or straight to a hiring manager review.",
                "Đáng để trao đổi. Từ đây họ chuyển sang chuyên viên tuyển dụng xem xét hoặc thẳng tới quản lý tuyển dụng xem xét."),
-    presets: [[B("Standard", "Chuẩn"), B("the fallback", "mẫu dự phòng")], [B("Retail · Vietnam", "Bán lẻ · Việt Nam"), B("6 columns", "6 cột")]],
+    /* OPENROLE P2: named stage templates — Standard (the fallback) and the
+       three starters every company got, each for a kind of role. */
+    presets: [[B("Standard", "Tiêu chuẩn"), B("the fallback", "mẫu dự phòng")],
+              [B("Technical roles", "Vị trí kỹ thuật"), B("Tech", "Kỹ thuật")],
+              [B("Functional roles", "Vị trí chức năng"), EN("Non-tech")],
+              [B("Field and operations roles", "Vị trí hiện trường và vận hành"), B("Operations", "Vận hành")]],
     switches: [
       [B("Let line managers move candidates on their own roles", "Cho phép quản lý trực tiếp chuyển ứng viên trên vị trí của họ"), false],
       [B("Email candidates from here", "Gửi email cho ứng viên từ đây"), true],
