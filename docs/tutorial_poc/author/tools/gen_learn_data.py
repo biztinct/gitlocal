@@ -187,6 +187,11 @@ SCREEN_ACTION_TAGS = {
     # in SCREEN_CTX, so the live page always grounds on hub_settings; this is
     # the practice copy's second view, detected by its owner's tag.
     'hub_settings_first': 'pb_settings_hub',
+    # LEAVESETUP P3 — Leave set-up opens full-page from ⌘K and from its
+    # Settings card (pb_leave_setup leave_set_up.js registers
+    # "pb_leave_set_up"); no sidebar leaf, no hub place. Inside Workforce ›
+    # Settings it is drawn by the Settings page and grounds on that page.
+    'leavesetup': 'pb_leave_set_up',
     # LEARN REFRESH step 4 — the wider app. Every Lifecycle board (NAV P2:
     # now People, Hiring and Talent tabs), People › Pay and the Decision Room
     # are hub TABS and ground by their place; the

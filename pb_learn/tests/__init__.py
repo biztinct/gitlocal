@@ -71,3 +71,5 @@ from . import test_plainwords_p1b
 from . import test_plainwords_p2b
 # SETTINGSFLOW P5 — the practice copy of Settings, and every Settings place lessons name.
 from . import test_settingsflow_p5
+# LEAVESETUP P3 — Leave set-up's two walkthroughs and three answers (test 10).
+from . import test_leavesetup_lessons

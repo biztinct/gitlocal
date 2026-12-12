@@ -11173,7 +11173,7 @@ const SCREEN_CTX = {
              "Bạn xem ai đang nghỉ, đọc các đơn trong Hàng chờ phê duyệt và kiểm tra số ngày phép còn lại của từng nhân viên."),
     next: B("Choose Apply for to file a request for someone else. If the employee has already sent one, find the existing request and check its dates and status.",
             "Bạn chọn Đăng ký thay để gửi đơn cho người khác. Nếu nhân viên đã gửi đơn, hãy tìm đơn hiện có để kiểm tra ngày nghỉ và trạng thái."),
-    chips: ["approveot", "whatnext"],
+    chips: ["approveot", "leavewho", "whatnext"],
   },
   wfovertime: {
     name: B("Overtime", "Tăng ca"),
@@ -11192,6 +11192,20 @@ const SCREEN_CTX = {
     next: B("Read each open flag. If the record is wrong, choose Fix. Before locking, check which company and dates the lock will cover.",
                   "Bạn đọc từng cảnh báo còn mở. Nếu bản ghi sai, hãy chọn Điều chỉnh. Trước khi khóa, hãy kiểm tra thao tác sẽ áp dụng cho công ty nào và những ngày nào."),
     chips: ["lockweek", "whatnext"],
+  },
+  /* LEAVESETUP P3 — Leave set-up (pb_leave_setup, client action
+     pb_leave_set_up): one page, five steps. It opens full-page from ⌘K and
+     from Workforce › Settings, so its action tag is how the helper knows it
+     is on screen. No station of its own: two walkthroughs (sc_leavesetup,
+     sc_leaveapprove) and three answers teach it. */
+  leavesetup: {
+    name: B("Leave set-up", "Thiết lập nghỉ phép"),
+    open: "pb_leave_setup.action_pb_leave_set_up",
+    blurb: B("Leave set-up: the kinds of leave, who approves each kind, days and pay, holidays, and a last check. One page, five steps.",
+             "Thiết lập nghỉ phép: các loại nghỉ, ai duyệt từng loại, số ngày và lương, ngày lễ, và một bước kiểm tra cuối. Một trang, năm bước."),
+    next: B("Open Who approves first. Every kind of leave sits on one approval path. Then press Continue to the end and fix what Check and finish lists.",
+            "Hãy mở Ai duyệt trước. Mỗi loại nghỉ nằm trên một luồng duyệt. Sau đó bấm Tiếp tục đến cuối và sửa những gì Kiểm tra và hoàn tất liệt kê."),
+    chips: ["leavewho", "leavepart", "leaveatonce", "whatnext"],
   },
   formbuilder: {
     open: "pb_form_studio.action_pb_form_library",
@@ -13089,6 +13103,10 @@ const QA = [
     blocks: [
       { k: "p", v: B("In Settings › Approvals › <b>Approval Matrix</b>. Each process, such as pay runs, has one route: the list of people who must say yes, in order. Open its row, change the steps in the builder, and publish.",
                      "Ở Cài đặt › Phê duyệt › <b>Ma trận phê duyệt</b>. Mỗi quy trình có một lộ trình. Mở dòng của nó, sửa các bước trong phần dựng lộ trình, rồi ban hành.") },
+      /* LEAVESETUP P3 — leave is no longer changed on the Approvals page: its
+         Time off row is a summary card that opens Leave set-up. */
+      { k: "p", v: B("Leave is the exception. Who approves each kind of leave is set in Workforce › Settings › <b>Leave set-up</b>, on its Who approves step.",
+                     "Nghỉ phép là ngoại lệ. Ai duyệt từng loại nghỉ được thiết lập ở Lực lượng lao động › Cài đặt › <b>Thiết lập nghỉ phép</b>, tại bước Ai duyệt.") },
       { k: "steps", v: [
         { t: B("Find the process in the table and open it", "Tìm quy trình trong bảng và mở nó"), a: "am-table" },
         { t: B("Change the steps: Review, Final approval, Joint approval (several people together), Only when… an amount", "Sửa các bước: Xem lại, Phê duyệt cuối, Cùng phê duyệt, Chỉ khi… trên một mức tiền") },
@@ -13101,6 +13119,87 @@ const QA = [
                       "Có người vắng mặt? Hãy dùng Con người & người thay thế › Sắp xếp người trực thay thay vì sửa lộ trình.") },
       { k: "src", v: B("The Approval Matrix and its route builder.",
                        "Ma trận phê duyệt và phần dựng lộ trình.") },
+    ],
+  },
+  /* -- Leave set-up (LEAVESETUP P3) ----------------------------------------
+     Who approves leave lives on Leave set-up's Who approves step, not on the
+     Approvals page. Words are the page's own (pb_leave_setup i18n). */
+  {
+    id: "leavewho", screens: ["leavesetup", "wftimeoff", "approvals", "hub_workforce"],
+    label: B("Who approves leave?", "Ai duyệt nghỉ phép?"),
+    match: ["who approves leave", "who approves my leave", "who approves time off", "leave approver", "change who approves leave",
+            "ai duyet nghi phep", "ai duyệt đơn nghỉ", "người duyệt nghỉ phép", "nguoi duyet nghi phep"],
+    showMe: ["ls-lanes", "ls-example"],
+    watch: "sc_leaveapprove",
+    blocks: [
+      { k: "p", v: B("Each kind of leave follows one <b>approval path</b>: the people asked, in order. You see and change it in Workforce › Settings › <b>Leave set-up</b>, on the Who approves step.",
+                     "Mỗi loại nghỉ đi theo một <b>luồng duyệt</b>: những người được hỏi, theo thứ tự. Bạn xem và đổi nó ở Lực lượng lao động › Cài đặt › <b>Thiết lập nghỉ phép</b>, tại bước Ai duyệt.") },
+      { k: "steps", v: [
+        { t: B("Open Leave set-up, from ⌘K or from Workforce › Settings", "Mở Thiết lập nghỉ phép, từ ⌘K hoặc từ Lực lượng lao động › Cài đặt"), a: "ls-rail" },
+        { t: B("On Who approves, find the lane the kind of leave sits in", "Ở bước Ai duyệt, tìm làn chứa loại nghỉ đó"), a: "ls-lanes" },
+        { t: B("Try it: pick the kind and a person to see who is asked, in order", "Thử tính: chọn loại nghỉ và một người để xem ai được hỏi, theo thứ tự"), a: "ls-example" },
+      ] },
+      { k: "eg", v: B("Annual leave sits on Manager, then HR. Mai asks for three days. Her manager is asked first, then the HR team.",
+                      "Nghỉ phép năm nằm ở Quản lý, rồi đến nhân sự. Mai xin nghỉ ba ngày. Quản lý của Mai được hỏi trước, rồi đến bộ phận nhân sự.") },
+      { k: "ok", v: B("Four paths are ready-made: Manager only; Manager, then HR; HR only; No approval. Nobody ever approves their own leave.",
+                      "Có bốn luồng sẵn: Chỉ quản lý duyệt; Quản lý, rồi đến nhân sự; Chỉ nhân sự duyệt; Không cần duyệt. Không ai tự duyệt đơn nghỉ của chính mình.") },
+      { k: "warn", v: B("If the page says the company is not on approval paths yet, its older setting still decides. See what changes shows both before you switch.",
+                        "Nếu trang ghi công ty chưa dùng luồng duyệt, cách thiết lập cũ vẫn quyết định. Xem điều gì thay đổi cho thấy cả hai trước khi bạn chuyển.") },
+      { k: "src", v: B("Leave set-up, the Who approves step.",
+                       "Thiết lập nghỉ phép, bước Ai duyệt.") },
+    ],
+  },
+  {
+    id: "leavepart", screens: ["leavesetup", "approvals", "hub_workforce"],
+    label: B("How do I add an approver for one department?", "Làm sao để thêm người duyệt cho một phòng ban?"),
+    match: ["add an approver for one department", "approver for one department", "different approver for a department",
+            "leave approver for one team", "approval path for one part",
+            "them nguoi duyet cho mot phong ban", "người duyệt cho một phòng ban", "nguoi duyet cho phong ban"],
+    showMe: ["ls-addpath", "ls-path-part"],
+    watch: "sc_leaveapprove",
+    blocks: [
+      { k: "p", v: B("Make your own approval path for that part of the business. In Leave set-up, on Who approves, press <b>Add your own path</b>.",
+                     "Tạo một luồng duyệt của riêng bạn cho bộ phận đó. Trong Thiết lập nghỉ phép, tại bước Ai duyệt, bấm <b>Thêm luồng của riêng bạn</b>.") },
+      { k: "steps", v: [
+        { t: B("Add your own path and give it a name", "Thêm luồng của riêng bạn và đặt tên cho nó"), a: "ls-addpath" },
+        { t: B("Under For which part of the business, pick the part", "Ở mục Cho bộ phận nào, chọn bộ phận đó"), a: "ls-path-part" },
+        { t: B("Add the steps. For one person by name, use A named person and choose a stand-in", "Thêm các bước. Với một người cụ thể, dùng Một người được chỉ định và chọn người thay thế"), a: "ls-named" },
+        { t: B("Save, then move a kind of leave into the new lane", "Lưu, rồi chuyển một loại nghỉ vào làn mới"), a: "ls-lanes" },
+      ] },
+      { k: "eg", v: B("The Warehouse division wants its own lead to approve annual leave. You add a path for Warehouse with a named person and a stand-in. You move Annual leave into it. Everyone else keeps Manager, then HR.",
+                      "Khối Kho muốn trưởng khối của mình duyệt nghỉ phép năm. Bạn thêm một luồng cho Kho với một người được chỉ định và người thay thế. Bạn chuyển Nghỉ phép năm vào đó. Những người khác vẫn theo Quản lý, rồi đến nhân sự.") },
+      { k: "ok", v: B("Want each department's own head? Add the step Department head to a path instead. No named person is needed.",
+                      "Muốn trưởng phòng của từng phòng duyệt? Hãy thêm bước Trưởng phòng vào một luồng. Không cần người được chỉ định.") },
+      { k: "warn", v: B("A path for one part sits on top of the kind's main path, for those people only. The parts of the business are set in Settings › Group.",
+                        "Luồng cho một bộ phận nằm chồng lên luồng chính của loại nghỉ, chỉ cho những người đó. Các bộ phận được thiết lập ở Cài đặt › Tập đoàn.") },
+      { k: "src", v: B("Leave set-up, the Who approves step, and its path editor.",
+                       "Thiết lập nghỉ phép, bước Ai duyệt, và phần soạn luồng.") },
+    ],
+  },
+  {
+    id: "leaveatonce", screens: ["leavesetup", "wftimeoff", "approvals", "hub_workforce"],
+    label: B("Why was this leave approved at once?", "Vì sao đơn nghỉ này được duyệt ngay?"),
+    match: ["leave approved at once", "approved at once", "approved straight away", "leave approved without approval",
+            "nobody approved my leave", "why was this leave approved",
+            "duoc duyet ngay", "được duyệt ngay", "don nghi duoc duyet ngay", "vì sao đơn nghỉ được duyệt ngay"],
+    showMe: ["ls-lanes", "ls-example"],
+    watch: "sc_leaveapprove",
+    blocks: [
+      { k: "p", v: B("Its kind of leave is on the <b>No approval</b> path, so nobody is asked. Or the company is not on approval paths yet, and its older setting said nobody approves that kind.",
+                     "Loại nghỉ đó nằm ở luồng <b>Không cần duyệt</b>, nên không ai được hỏi. Hoặc công ty chưa dùng luồng duyệt, và cách thiết lập cũ ghi rằng không ai duyệt loại nghỉ đó.") },
+      { k: "steps", v: [
+        { t: B("In Leave set-up, on Who approves, find the kind's lane", "Trong Thiết lập nghỉ phép, tại bước Ai duyệt, tìm làn của loại nghỉ đó"), a: "ls-lanes" },
+        { t: B("Try it with that kind and that person: it says Approved at once, and why", "Thử tính với loại nghỉ và người đó: nó ghi Được duyệt ngay, và lý do"), a: "ls-example" },
+        { t: B("A banner at the top means the company is not on approval paths yet", "Một thông báo ở phía trên nghĩa là công ty chưa dùng luồng duyệt"), a: "ls-adopt" },
+      ] },
+      { k: "eg", v: B("Hùng's sick leave was approved the moment he sent it. In Leave set-up, Sick leave sits on No approval. Try it with Hùng also says Approved at once.",
+                      "Đơn nghỉ ốm của Hùng được duyệt ngay khi gửi. Trong Thiết lập nghỉ phép, Nghỉ ốm nằm ở Không cần duyệt. Thử tính với Hùng cũng ghi Được duyệt ngay.") },
+      { k: "ok", v: B("To have it checked, move the kind to another path. New requests follow the new path.",
+                      "Muốn có người kiểm tra, hãy chuyển loại nghỉ sang luồng khác. Đơn mới đi theo luồng mới.") },
+      { k: "warn", v: B("Leave with no approval still tells payroll when that month's pay is already being worked out.",
+                        "Đơn nghỉ không cần duyệt vẫn báo cho bộ phận tính lương khi lương tháng đó đang được tính.") },
+      { k: "src", v: B("Leave set-up: the Who approves step and Try it.",
+                       "Thiết lập nghỉ phép: bước Ai duyệt và Thử tính.") },
     ],
   },
   {
@@ -16839,6 +16938,271 @@ const SCENARIOS = [
                    "Giới hạn theo tháng và theo năm công ty bạn áp dụng."),
           affects: B("Hours past a ceiling are never lost. The card shows them as bonus hours before you approve.",
                      "Giờ vượt mức trần không bao giờ bị mất. Thẻ hiện chúng thành giờ thưởng trước khi bạn duyệt."),
+        },
+      },
+    ],
+  },
+
+  /* -------------------------------------------------------- sc_leavesetup
+     LEAVESETUP P3 — the Leave set-up page, its five steps. Watch only: no
+     practice copy of the page exists. The page has no door per step, so the
+     walk presses Continue (ls-next, which only moves to the next step and
+     saves nothing — useGuidedStudio.next with no onLeaveStep) to reach each
+     one; those cards describe the step they arrive at. */
+  {
+    key: "sc_leavesetup",
+    icon: "calendar",
+    line: "workforce",
+    modes: ["watch"],
+    screens: ["leavesetup"],
+    name: B("Set up leave", "Thiết lập nghỉ phép"),
+    match: ["set up leave", "leave set-up", "leave setup", "kinds of leave", "leave allowance", "set up holidays",
+            "thiết lập nghỉ phép", "các loại nghỉ", "số ngày nghỉ phép", "thiet lap nghi phep", "cac loai nghi", "so ngay nghi phep"],
+    tagline: B("Kinds of leave, who approves them, days and pay, holidays and a last check, on one page.",
+               "Các loại nghỉ, ai duyệt, số ngày và lương, ngày lễ và một bước kiểm tra cuối, trên một trang."),
+    entry: { nav: "leavesetup" },
+    steps: [
+      {
+        key: "rail", anchor: "ls-rail", nav: "leavesetup", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/js/leave_set_up.js:42 (the five steps) + leave_set_up.xml:15 (railCoach) */
+          kicker: B("Workforce › Settings › Leave set-up", "Lực lượng lao động › Cài đặt › Thiết lập nghỉ phép"),
+          title: B("One page, five steps", "Một trang, năm bước"),
+          look: B("The steps on the left: Kinds of leave, Who approves, Allowance and pay, Holidays, Check and finish.",
+                  "Các bước bên trái: Các loại nghỉ, Ai duyệt, Số ngày và lương, Ngày lễ, Kiểm tra và hoàn tất."),
+          means: B("Everything about leave is set here. Each step shows a tick when it is done, or a warning.",
+                   "Mọi điều về nghỉ phép được thiết lập ở đây. Mỗi bước hiện dấu tích khi đã xong, hoặc một cảnh báo."),
+          affects: B("A change is saved as you make it. Press any step to jump to it.",
+                     "Mỗi thay đổi được lưu ngay khi bạn làm. Bấm vào bước nào để đi tới bước đó."),
+          tip: B("I only read and press Continue. Nothing is changed by this walkthrough.",
+                 "Tôi chỉ đọc và bấm Tiếp tục. Lượt hướng dẫn này không thay đổi gì."),
+        },
+      },
+      {
+        key: "kinds", anchor: "ls-kinds", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_setup.xml:122 (the kinds list) + :129 (Who approves column) */
+          kicker: B("1 · Kinds of leave", "1 · Các loại nghỉ"),
+          title: B("Which kinds of leave do people take?", "Mọi người nghỉ những loại nghỉ nào?"),
+          look: B("One row for each kind of leave: its country, Who approves, the days and the pay.",
+                  "Mỗi loại nghỉ một dòng: quốc gia, Ai duyệt, số ngày và lương."),
+          means: B("Change who approves right on the row. Click a row to open the kind and change everything else.",
+                   "Đổi người duyệt ngay trên dòng. Bấm vào một dòng để mở loại nghỉ đó và sửa mọi thứ khác."),
+          affects: B("Only kinds that are switched on can be asked for.",
+                     "Chỉ những loại nghỉ đang bật mới được dùng để xin nghỉ."),
+        },
+      },
+      {
+        key: "toapprove", anchor: "ls-next", act: "click", guard: false,
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:75 (Continue) + leave_set_up.js:46 (step 2) */
+          kicker: B("2 · Who approves", "2 · Ai duyệt"),
+          title: B("Who approves each kind?", "Ai duyệt từng loại nghỉ?"),
+          look: B("Continue opens step 2: one lane for each approval path, with its kinds of leave inside.",
+                  "Tiếp tục mở bước 2: mỗi luồng duyệt một làn, bên trong là các loại nghỉ của nó."),
+          means: B("Every kind has one main path. Move a kind to another lane to change who is asked.",
+                   "Mỗi loại nghỉ có một luồng chính. Chuyển loại nghỉ sang làn khác để đổi người được hỏi."),
+          affects: B("New requests follow the new path. The walkthrough Who approves leave shows this step in full.",
+                     "Đơn mới đi theo luồng mới. Lượt hướng dẫn Ai duyệt nghỉ phép trình bày đầy đủ bước này."),
+        },
+      },
+      {
+        key: "toallow", anchor: "ls-next", act: "click", guard: false,
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:102 (LsAllowance) + leave_set_up_allowance.js */
+          kicker: B("3 · Allowance and pay", "3 · Số ngày và lương"),
+          title: B("How many days, and is it paid?", "Bao nhiêu ngày, và có được trả lương không?"),
+          look: B("Each kind that is on: its days a year, Is it paid? and Who pays.",
+                  "Mỗi loại nghỉ đang bật: số ngày mỗi năm, Có được trả lương không? và Bên chi trả."),
+          means: B("Kinds with no pay answer come first, under Still to decide. Change a value right in the list.",
+                   "Các loại nghỉ chưa có câu trả lời về lương đứng đầu, trong mục Còn phải quyết định. Sửa giá trị ngay trong danh sách."),
+          affects: B("The answer decides whether a day of this leave is paid on the payslip.",
+                     "Câu trả lời quyết định một ngày nghỉ loại này có được trả lương trên phiếu lương hay không."),
+        },
+      },
+      {
+        key: "policies", anchor: "ls-policies", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:115 (Leave policies in use, Open, Leave policies) */
+          title: B("Leave policies in use", "Chính sách nghỉ phép đang dùng"),
+          look: B("The leave policies in use, each with Open, and Leave policies for the full list.",
+                  "Các chính sách nghỉ phép đang dùng, mỗi chính sách có nút Mở, và Chính sách nghỉ phép cho cả danh sách."),
+          means: B("A leave policy decides the days for the kinds it covers. Those rows say Set by your leave policy.",
+                   "Chính sách nghỉ phép quyết định số ngày cho các loại nghỉ nó áp dụng. Các dòng đó ghi Theo chính sách nghỉ phép."),
+          affects: B("To change those days, open the policy, not the row.",
+                     "Muốn đổi số ngày đó, hãy mở chính sách, không phải dòng."),
+        },
+      },
+      {
+        key: "toholidays", anchor: "ls-next", act: "click", guard: false,
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:34 (one card per country of work, Change holidays) */
+          kicker: B("4 · Holidays", "4 · Ngày lễ"),
+          title: B("Which days is everyone off?", "Những ngày nào mọi người được nghỉ?"),
+          look: B("One card for each country where people work: its holiday calendar, how many holidays this year, and the next three.",
+                  "Mỗi quốc gia có người làm việc một thẻ: lịch ngày lễ, số ngày lễ năm nay, và ba ngày lễ sắp tới."),
+          means: B("Holidays follow the country a person works in. Change holidays opens that country's calendar.",
+                   "Ngày lễ theo quốc gia nơi người đó làm việc. Sửa ngày lễ mở lịch của quốc gia đó."),
+          affects: B("A holiday is not counted as a leave day. A country with no holidays this year is flagged.",
+                     "Ngày lễ không bị tính là ngày nghỉ phép. Quốc gia chưa có ngày lễ nào trong năm nay sẽ được đánh dấu."),
+        },
+      },
+      {
+        key: "tocheck", anchor: "ls-next", act: "click", guard: false,
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:50 (checks, Show me, Choose who, Leave is set up) */
+          kicker: B("5 · Check and finish", "5 · Kiểm tra và hoàn tất"),
+          /* title kept free of "add": the generator reads it as a writing verb on a press */
+          title: B("The last check", "Bước kiểm tra cuối"),
+          look: B("Anything that does not add up? A list of checks, each with Show me. Some have a one-press fix.",
+                  "Có điều gì chưa khớp không? Một danh sách kiểm tra, mỗi mục có Cho tôi xem. Một số mục có nút sửa ngay."),
+          means: B("A team that nobody is in offers Choose who. When nothing is left to fix, the page says Leave is set up.",
+                   "Một nhóm chưa có ai sẽ có nút Chọn người. Khi không còn gì phải sửa, trang ghi Nghỉ phép đã được thiết lập."),
+          affects: B("From there, See a request the way an employee does shows who would be asked.",
+                     "Từ đó, Xem một đơn nghỉ như nhân viên thấy cho biết ai sẽ được hỏi."),
+        },
+      },
+      {
+        key: "aside", anchor: "ls-aside", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:78 (Leave set-up so far) + :86 (Try it: Who is asked) */
+          title: B("Leave set-up so far, and Try it", "Thiết lập nghỉ phép đến nay, và Thử tính"),
+          look: B("The right-hand side: how far you are, what is ready, and Try it.",
+                  "Cột bên phải: bạn đã làm đến đâu, những gì đã sẵn sàng, và Thử tính."),
+          means: B("Try it takes a kind, a person, the days and a first day, and lists who is asked, in order.",
+                   "Thử tính nhận một loại nghỉ, một người, số ngày và ngày đầu tiên, rồi liệt kê ai được hỏi, theo thứ tự."),
+          affects: B("Nothing is sent. It reads today's set-up, so it changes as you change things.",
+                     "Không có gì được gửi. Nó đọc thiết lập hiện tại, nên thay đổi khi bạn thay đổi."),
+        },
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------ sc_leaveapprove
+     LEAVESETUP P3 — who approves leave, on step 2 of Leave set-up. Watch
+     only. Two presses besides Continue, both screen-only: Add your own path
+     opens the path editor (newPath: client state, nothing saved until Save)
+     and A named person opens its two person boxes (openNamed). The walk
+     never presses Save. */
+  {
+    key: "sc_leaveapprove",
+    icon: "users",
+    line: "workforce",
+    modes: ["watch"],
+    screens: ["leavesetup"],
+    name: B("Who approves leave", "Ai duyệt nghỉ phép"),
+    match: ["who approves leave", "leave approval", "approval path", "approval paths", "leave approver",
+            "ai duyệt nghỉ phép", "luồng duyệt", "người duyệt nghỉ phép", "ai duyet nghi phep", "luong duyet", "nguoi duyet nghi phep"],
+    tagline: B("Ready-made paths, your own path, a named person with a stand-in, one part of the business, and Try it.",
+               "Luồng có sẵn, luồng của riêng bạn, một người được chỉ định cùng người thay thế, một bộ phận, và Thử tính."),
+    entry: { nav: "leavesetup" },
+    steps: [
+      {
+        key: "kindpath", anchor: "ls-kind-path", nav: "leavesetup", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_setup.xml:129 (Who approves column, one picker per row) */
+          kicker: B("Workforce › Settings › Leave set-up", "Lực lượng lao động › Cài đặt › Thiết lập nghỉ phép"),
+          title: B("Who approves, on every row", "Ai duyệt, trên từng dòng"),
+          look: B("The Who approves column of the kinds of leave.",
+                  "Cột Ai duyệt trong danh sách các loại nghỉ."),
+          means: B("Each kind of leave follows one approval path. Pick another path right on the row.",
+                   "Mỗi loại nghỉ đi theo một luồng duyệt. Chọn luồng khác ngay trên dòng."),
+          affects: B("New requests for that kind follow the path you pick.",
+                     "Đơn mới của loại nghỉ đó đi theo luồng bạn chọn."),
+          tip: B("I only read. Nothing is saved by this walkthrough.", "Tôi chỉ đọc. Lượt hướng dẫn này không lưu gì."),
+        },
+      },
+      {
+        key: "toapprove", anchor: "ls-next", act: "click", guard: false,
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:75 (Continue) */
+          kicker: B("2 · Who approves", "2 · Ai duyệt"),
+          title: B("Who approves each kind?", "Ai duyệt từng loại nghỉ?"),
+          look: B("Continue opens the second step: the approval paths, side by side.",
+                  "Tiếp tục mở bước thứ hai: các luồng duyệt, đặt cạnh nhau."),
+          means: B("An approval path is the list of people asked, in order, before leave is approved.",
+                   "Luồng duyệt là danh sách người được hỏi, theo thứ tự, trước khi đơn nghỉ được duyệt."),
+          affects: B("If a banner says the company is not on approval paths yet, the older setting still decides. See what changes shows both.",
+                     "Nếu một thông báo ghi công ty chưa dùng luồng duyệt, cách thiết lập cũ vẫn quyết định. Xem điều gì thay đổi cho thấy cả hai."),
+        },
+      },
+      {
+        key: "lanes", anchor: "ls-lanes", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:206 (lanes, Move here, Move to…) + models/leave_path.py:59 (ready-made paths) */
+          title: B("Four ready-made paths", "Bốn luồng có sẵn"),
+          look: B("One lane for each path: Manager only; Manager, then HR; HR only; No approval.",
+                  "Mỗi luồng một làn: Chỉ quản lý duyệt; Quản lý, rồi đến nhân sự; Chỉ nhân sự duyệt; Không cần duyệt."),
+          means: B("Drag a kind to another lane. Or pick the kind, then Move here. On a phone, use Move to….",
+                   "Kéo một loại nghỉ sang làn khác. Hoặc chọn loại nghỉ, rồi Chuyển vào đây. Trên điện thoại, dùng Chuyển đến…."),
+          affects: B("A kind on No approval is approved at once. Nobody is asked.",
+                     "Loại nghỉ nằm ở Không cần duyệt được duyệt ngay. Không ai được hỏi."),
+        },
+      },
+      {
+        key: "ownpath", anchor: "ls-addpath", act: "click", guard: false,
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:250 (Add your own path) + leave_set_up_board.js newPath (opens the editor only) */
+          title: B("Your own path", "Luồng của riêng bạn"),
+          look: B("Add your own path, after the last lane. It opens the path editor.",
+                  "Thêm luồng của riêng bạn, sau làn cuối cùng. Nút này mở phần soạn luồng."),
+          means: B("Make a path the ready-made ones do not cover, for example manager, then department head.",
+                   "Tạo một luồng mà các luồng có sẵn chưa có, ví dụ quản lý, rồi đến trưởng phòng."),
+          affects: B("Nothing is kept until you press Save in the editor.",
+                     "Chưa có gì được giữ lại cho tới khi bạn bấm Lưu trong phần soạn luồng."),
+        },
+      },
+      {
+        key: "pathname", anchor: "ls-path-name", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:266 (Name) + :278 (Who is asked, in order) + models/leave_path.py:78 (step kinds) */
+          title: B("A name, then who is asked, in order", "Một cái tên, rồi ai được hỏi, theo thứ tự"),
+          look: B("Name, then Who is asked, in order, and Add a step.",
+                  "Tên, rồi Ai được hỏi, theo thứ tự, và Thêm bậc."),
+          means: B("A step is their manager, their manager's manager, the department head, the HR team or the payroll team.",
+                   "Một bước là quản lý trực tiếp, quản lý cấp trên của quản lý, trưởng phòng, bộ phận nhân sự hoặc bộ phận tính lương."),
+          affects: B("People are asked one after another. Four steps is the most a path can have.",
+                     "Mọi người được hỏi lần lượt từng người. Một luồng có tối đa bốn bước."),
+        },
+      },
+      {
+        key: "part", anchor: "ls-path-part", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:270 (For which part of the business) + :275 */
+          title: B("For one part of the business", "Cho một bộ phận"),
+          look: B("For which part of the business: The whole company, or one part such as a division.",
+                  "Cho bộ phận nào: Toàn công ty, hoặc một bộ phận chẳng hạn một khối."),
+          means: B("A path for one part sits on top of the kind's main path, for those people only.",
+                   "Luồng cho một bộ phận nằm chồng lên luồng chính của loại nghỉ, chỉ cho những người đó."),
+          affects: B("Everyone else keeps the kind's main path. Move a kind into that lane to use it.",
+                     "Những người khác vẫn theo luồng chính của loại nghỉ. Chuyển một loại nghỉ vào làn đó để dùng nó."),
+        },
+      },
+      {
+        key: "named", anchor: "ls-named", act: "click", guard: false,
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:301 (A named person) + :307 (the stand-in line) */
+          title: B("A named person, and a stand-in", "Một người được chỉ định, và người thay thế"),
+          look: B("A named person opens two boxes: the person, and a stand-in.",
+                  "Một người được chỉ định mở hai ô: người đó, và người thay thế."),
+          means: B("Name someone by name, such as the finance lead. A stand-in is required.",
+                   "Ghi đích danh một người, chẳng hạn trưởng tài chính. Bắt buộc có người thay thế."),
+          affects: B("The stand-in is asked when the person is away, has left, or is the one asking.",
+                     "Người thay thế được hỏi khi người đó vắng mặt, đã nghỉ việc, hoặc chính là người xin nghỉ."),
+        },
+      },
+      {
+        key: "example", anchor: "ls-example", act: "observe",
+        say: {
+          /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:127 (LsExample: Kind of leave, Who is asking, Days, First day) */
+          kicker: B("Try it", "Thử tính"),
+          title: B("See who would be asked", "Xem ai sẽ được hỏi"),
+          look: B("Who is asked: pick a kind of leave, the person asking, the days and the first day.",
+                  "Ai được hỏi: chọn loại nghỉ, người xin nghỉ, số ngày và ngày đầu tiên."),
+          means: B("It lists who is asked, in order, and why a step is skipped. A kind on No approval says Approved at once.",
+                   "Nó liệt kê ai được hỏi, theo thứ tự, và lý do một bước bị bỏ qua. Loại nghỉ ở Không cần duyệt ghi Được duyệt ngay."),
+          affects: B("Nothing is sent. Use it before and after a change.",
+                     "Không có gì được gửi. Hãy dùng nó trước và sau một thay đổi."),
         },
       },
     ],

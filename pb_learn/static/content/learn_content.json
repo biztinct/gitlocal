@@ -6970,6 +6970,16 @@
           "steps": []
         },
         {
+          "body": {
+            "en": "Leave is the exception. Who approves each kind of leave is set in Workforce › Settings › <b>Leave set-up</b>, on its Who approves step.",
+            "vi": "Nghỉ phép là ngoại lệ. Ai duyệt từng loại nghỉ được thiết lập ở Lực lượng lao động › Cài đặt › <b>Thiết lập nghỉ phép</b>, tại bước Ai duyệt."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
           "body": "",
           "capability": "any",
           "kind": "steps",
@@ -8635,6 +8645,237 @@
       "blocks": [
         {
           "body": {
+            "en": "Its kind of leave is on the <b>No approval</b> path, so nobody is asked. Or the company is not on approval paths yet, and its older setting said nobody approves that kind.",
+            "vi": "Loại nghỉ đó nằm ở luồng <b>Không cần duyệt</b>, nên không ai được hỏi. Hoặc công ty chưa dùng luồng duyệt, và cách thiết lập cũ ghi rằng không ai duyệt loại nghỉ đó."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "ls-lanes",
+              "text": {
+                "en": "In Leave set-up, on Who approves, find the kind's lane",
+                "vi": "Trong Thiết lập nghỉ phép, tại bước Ai duyệt, tìm làn của loại nghỉ đó"
+              }
+            },
+            {
+              "anchor": "ls-example",
+              "text": {
+                "en": "Try it with that kind and that person: it says Approved at once, and why",
+                "vi": "Thử tính với loại nghỉ và người đó: nó ghi Được duyệt ngay, và lý do"
+              }
+            },
+            {
+              "anchor": "ls-adopt",
+              "text": {
+                "en": "A banner at the top means the company is not on approval paths yet",
+                "vi": "Một thông báo ở phía trên nghĩa là công ty chưa dùng luồng duyệt"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "Hùng's sick leave was approved the moment he sent it. In Leave set-up, Sick leave sits on No approval. Try it with Hùng also says Approved at once.",
+            "vi": "Đơn nghỉ ốm của Hùng được duyệt ngay khi gửi. Trong Thiết lập nghỉ phép, Nghỉ ốm nằm ở Không cần duyệt. Thử tính với Hùng cũng ghi Được duyệt ngay."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "To have it checked, move the kind to another path. New requests follow the new path.",
+            "vi": "Muốn có người kiểm tra, hãy chuyển loại nghỉ sang luồng khác. Đơn mới đi theo luồng mới."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Leave with no approval still tells payroll when that month's pay is already being worked out.",
+            "vi": "Đơn nghỉ không cần duyệt vẫn báo cho bộ phận tính lương khi lương tháng đó đang được tính."
+          },
+          "capability": "any",
+          "kind": "warn",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Leave set-up: the Who approves step and Try it.",
+            "vi": "Thiết lập nghỉ phép: bước Ai duyệt và Thử tính."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "leaveatonce",
+      "label": {
+        "en": "Why was this leave approved at once?",
+        "vi": "Vì sao đơn nghỉ này được duyệt ngay?"
+      },
+      "offer": true,
+      "phrases": [
+        "leave approved at once",
+        "approved at once",
+        "approved straight away",
+        "leave approved without approval",
+        "nobody approved my leave",
+        "why was this leave approved",
+        "duoc duyet ngay",
+        "được duyệt ngay",
+        "don nghi duoc duyet ngay",
+        "vì sao đơn nghỉ được duyệt ngay",
+        "Why was this leave approved at once?",
+        "Vì sao đơn nghỉ này được duyệt ngay?"
+      ],
+      "practice_key": "",
+      "screens": "leavesetup,wftimeoff,approvals,hub_workforce",
+      "show_me": [
+        "ls-lanes",
+        "ls-example"
+      ],
+      "simpler": "",
+      "try": "",
+      "watch": "sc_leaveapprove"
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "Make your own approval path for that part of the business. In Leave set-up, on Who approves, press <b>Add your own path</b>.",
+            "vi": "Tạo một luồng duyệt của riêng bạn cho bộ phận đó. Trong Thiết lập nghỉ phép, tại bước Ai duyệt, bấm <b>Thêm luồng của riêng bạn</b>."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "ls-addpath",
+              "text": {
+                "en": "Add your own path and give it a name",
+                "vi": "Thêm luồng của riêng bạn và đặt tên cho nó"
+              }
+            },
+            {
+              "anchor": "ls-path-part",
+              "text": {
+                "en": "Under For which part of the business, pick the part",
+                "vi": "Ở mục Cho bộ phận nào, chọn bộ phận đó"
+              }
+            },
+            {
+              "anchor": "ls-named",
+              "text": {
+                "en": "Add the steps. For one person by name, use A named person and choose a stand-in",
+                "vi": "Thêm các bước. Với một người cụ thể, dùng Một người được chỉ định và chọn người thay thế"
+              }
+            },
+            {
+              "anchor": "ls-lanes",
+              "text": {
+                "en": "Save, then move a kind of leave into the new lane",
+                "vi": "Lưu, rồi chuyển một loại nghỉ vào làn mới"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "The Warehouse division wants its own lead to approve annual leave. You add a path for Warehouse with a named person and a stand-in. You move Annual leave into it. Everyone else keeps Manager, then HR.",
+            "vi": "Khối Kho muốn trưởng khối của mình duyệt nghỉ phép năm. Bạn thêm một luồng cho Kho với một người được chỉ định và người thay thế. Bạn chuyển Nghỉ phép năm vào đó. Những người khác vẫn theo Quản lý, rồi đến nhân sự."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Want each department's own head? Add the step Department head to a path instead. No named person is needed.",
+            "vi": "Muốn trưởng phòng của từng phòng duyệt? Hãy thêm bước Trưởng phòng vào một luồng. Không cần người được chỉ định."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "A path for one part sits on top of the kind's main path, for those people only. The parts of the business are set in Settings › Group.",
+            "vi": "Luồng cho một bộ phận nằm chồng lên luồng chính của loại nghỉ, chỉ cho những người đó. Các bộ phận được thiết lập ở Cài đặt › Tập đoàn."
+          },
+          "capability": "any",
+          "kind": "warn",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Leave set-up, the Who approves step, and its path editor.",
+            "vi": "Thiết lập nghỉ phép, bước Ai duyệt, và phần soạn luồng."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "leavepart",
+      "label": {
+        "en": "How do I add an approver for one department?",
+        "vi": "Làm sao để thêm người duyệt cho một phòng ban?"
+      },
+      "offer": true,
+      "phrases": [
+        "add an approver for one department",
+        "approver for one department",
+        "different approver for a department",
+        "leave approver for one team",
+        "approval path for one part",
+        "them nguoi duyet cho mot phong ban",
+        "người duyệt cho một phòng ban",
+        "nguoi duyet cho phong ban",
+        "How do I add an approver for one department?",
+        "Làm sao để thêm người duyệt cho một phòng ban?"
+      ],
+      "practice_key": "",
+      "screens": "leavesetup,approvals,hub_workforce",
+      "show_me": [
+        "ls-addpath",
+        "ls-path-part"
+      ],
+      "simpler": "",
+      "try": "",
+      "watch": "sc_leaveapprove"
+    },
+    {
+      "blocks": [
+        {
+          "body": {
             "en": "People › <b>Exits</b>. The leaver works their notice, IT, HR, Finance and Admin sign them off, and the final settlement waits for all four.",
             "vi": "Con người › <b>Nghỉ việc</b>. Người nghỉ làm hết thời gian báo trước, IT, Nhân sự, Tài chính và Quản trị viên xác nhận bàn giao, và quyết toán chờ đủ cả bốn."
           },
@@ -8721,6 +8962,118 @@
       "simpler": "",
       "try": "sc_exits",
       "watch": "sc_exits"
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "Each kind of leave follows one <b>approval path</b>: the people asked, in order. You see and change it in Workforce › Settings › <b>Leave set-up</b>, on the Who approves step.",
+            "vi": "Mỗi loại nghỉ đi theo một <b>luồng duyệt</b>: những người được hỏi, theo thứ tự. Bạn xem và đổi nó ở Lực lượng lao động › Cài đặt › <b>Thiết lập nghỉ phép</b>, tại bước Ai duyệt."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "ls-rail",
+              "text": {
+                "en": "Open Leave set-up, from ⌘K or from Workforce › Settings",
+                "vi": "Mở Thiết lập nghỉ phép, từ ⌘K hoặc từ Lực lượng lao động › Cài đặt"
+              }
+            },
+            {
+              "anchor": "ls-lanes",
+              "text": {
+                "en": "On Who approves, find the lane the kind of leave sits in",
+                "vi": "Ở bước Ai duyệt, tìm làn chứa loại nghỉ đó"
+              }
+            },
+            {
+              "anchor": "ls-example",
+              "text": {
+                "en": "Try it: pick the kind and a person to see who is asked, in order",
+                "vi": "Thử tính: chọn loại nghỉ và một người để xem ai được hỏi, theo thứ tự"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "Annual leave sits on Manager, then HR. Mai asks for three days. Her manager is asked first, then the HR team.",
+            "vi": "Nghỉ phép năm nằm ở Quản lý, rồi đến nhân sự. Mai xin nghỉ ba ngày. Quản lý của Mai được hỏi trước, rồi đến bộ phận nhân sự."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Four paths are ready-made: Manager only; Manager, then HR; HR only; No approval. Nobody ever approves their own leave.",
+            "vi": "Có bốn luồng sẵn: Chỉ quản lý duyệt; Quản lý, rồi đến nhân sự; Chỉ nhân sự duyệt; Không cần duyệt. Không ai tự duyệt đơn nghỉ của chính mình."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "If the page says the company is not on approval paths yet, its older setting still decides. See what changes shows both before you switch.",
+            "vi": "Nếu trang ghi công ty chưa dùng luồng duyệt, cách thiết lập cũ vẫn quyết định. Xem điều gì thay đổi cho thấy cả hai trước khi bạn chuyển."
+          },
+          "capability": "any",
+          "kind": "warn",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Leave set-up, the Who approves step.",
+            "vi": "Thiết lập nghỉ phép, bước Ai duyệt."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "leavewho",
+      "label": {
+        "en": "Who approves leave?",
+        "vi": "Ai duyệt nghỉ phép?"
+      },
+      "offer": true,
+      "phrases": [
+        "who approves leave",
+        "who approves my leave",
+        "who approves time off",
+        "leave approver",
+        "change who approves leave",
+        "ai duyet nghi phep",
+        "ai duyệt đơn nghỉ",
+        "người duyệt nghỉ phép",
+        "nguoi duyet nghi phep",
+        "Who approves leave?",
+        "Ai duyệt nghỉ phép?"
+      ],
+      "practice_key": "",
+      "screens": "leavesetup,wftimeoff,approvals,hub_workforce",
+      "show_me": [
+        "ls-lanes",
+        "ls-example"
+      ],
+      "simpler": "",
+      "try": "",
+      "watch": "sc_leaveapprove"
     },
     {
       "blocks": [
@@ -20679,6 +21032,634 @@
     },
     {
       "entry": {
+        "nav": "leavesetup",
+        "screen": ""
+      },
+      "icon": "calendar",
+      "key": "sc_leavesetup",
+      "line": "workforce",
+      "modes": [
+        "watch"
+      ],
+      "name": {
+        "en": "Set up leave",
+        "vi": "Thiết lập nghỉ phép"
+      },
+      "phrases": [
+        "set up leave",
+        "leave set-up",
+        "leave setup",
+        "kinds of leave",
+        "leave allowance",
+        "set up holidays",
+        "thiết lập nghỉ phép",
+        "các loại nghỉ",
+        "số ngày nghỉ phép",
+        "thiet lap nghi phep",
+        "cac loai nghi",
+        "so ngay nghi phep",
+        "Set up leave",
+        "Thiết lập nghỉ phép"
+      ],
+      "retired": false,
+      "screens": [
+        "leavesetup"
+      ],
+      "steps": [
+        {
+          "act": "observe",
+          "affects": {
+            "en": "A change is saved as you make it. Press any step to jump to it.",
+            "vi": "Mỗi thay đổi được lưu ngay khi bạn làm. Bấm vào bước nào để đi tới bước đó."
+          },
+          "anchor": "ls-rail",
+          "body": "",
+          "guard": false,
+          "key": "rail",
+          "kicker": {
+            "en": "Workforce › Settings › Leave set-up",
+            "vi": "Lực lượng lao động › Cài đặt › Thiết lập nghỉ phép"
+          },
+          "look": {
+            "en": "The steps on the left: Kinds of leave, Who approves, Allowance and pay, Holidays, Check and finish.",
+            "vi": "Các bước bên trái: Các loại nghỉ, Ai duyệt, Số ngày và lương, Ngày lễ, Kiểm tra và hoàn tất."
+          },
+          "means": {
+            "en": "Everything about leave is set here. Each step shows a tick when it is done, or a warning.",
+            "vi": "Mọi điều về nghỉ phép được thiết lập ở đây. Mỗi bước hiện dấu tích khi đã xong, hoặc một cảnh báo."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "leavesetup",
+          "screen": "",
+          "timeout": 0,
+          "tip": {
+            "en": "I only read and press Continue. Nothing is changed by this walkthrough.",
+            "vi": "Tôi chỉ đọc và bấm Tiếp tục. Lượt hướng dẫn này không thay đổi gì."
+          },
+          "title": {
+            "en": "One page, five steps",
+            "vi": "Một trang, năm bước"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Only kinds that are switched on can be asked for.",
+            "vi": "Chỉ những loại nghỉ đang bật mới được dùng để xin nghỉ."
+          },
+          "anchor": "ls-kinds",
+          "body": "",
+          "guard": false,
+          "key": "kinds",
+          "kicker": {
+            "en": "1 · Kinds of leave",
+            "vi": "1 · Các loại nghỉ"
+          },
+          "look": {
+            "en": "One row for each kind of leave: its country, Who approves, the days and the pay.",
+            "vi": "Mỗi loại nghỉ một dòng: quốc gia, Ai duyệt, số ngày và lương."
+          },
+          "means": {
+            "en": "Change who approves right on the row. Click a row to open the kind and change everything else.",
+            "vi": "Đổi người duyệt ngay trên dòng. Bấm vào một dòng để mở loại nghỉ đó và sửa mọi thứ khác."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Which kinds of leave do people take?",
+            "vi": "Mọi người nghỉ những loại nghỉ nào?"
+          },
+          "value": ""
+        },
+        {
+          "act": "click",
+          "affects": {
+            "en": "New requests follow the new path. The walkthrough Who approves leave shows this step in full.",
+            "vi": "Đơn mới đi theo luồng mới. Lượt hướng dẫn Ai duyệt nghỉ phép trình bày đầy đủ bước này."
+          },
+          "anchor": "ls-next",
+          "body": "",
+          "guard": false,
+          "key": "toapprove",
+          "kicker": {
+            "en": "2 · Who approves",
+            "vi": "2 · Ai duyệt"
+          },
+          "look": {
+            "en": "Continue opens step 2: one lane for each approval path, with its kinds of leave inside.",
+            "vi": "Tiếp tục mở bước 2: mỗi luồng duyệt một làn, bên trong là các loại nghỉ của nó."
+          },
+          "means": {
+            "en": "Every kind has one main path. Move a kind to another lane to change who is asked.",
+            "vi": "Mỗi loại nghỉ có một luồng chính. Chuyển loại nghỉ sang làn khác để đổi người được hỏi."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Who approves each kind?",
+            "vi": "Ai duyệt từng loại nghỉ?"
+          },
+          "value": ""
+        },
+        {
+          "act": "click",
+          "affects": {
+            "en": "The answer decides whether a day of this leave is paid on the payslip.",
+            "vi": "Câu trả lời quyết định một ngày nghỉ loại này có được trả lương trên phiếu lương hay không."
+          },
+          "anchor": "ls-next",
+          "body": "",
+          "guard": false,
+          "key": "toallow",
+          "kicker": {
+            "en": "3 · Allowance and pay",
+            "vi": "3 · Số ngày và lương"
+          },
+          "look": {
+            "en": "Each kind that is on: its days a year, Is it paid? and Who pays.",
+            "vi": "Mỗi loại nghỉ đang bật: số ngày mỗi năm, Có được trả lương không? và Bên chi trả."
+          },
+          "means": {
+            "en": "Kinds with no pay answer come first, under Still to decide. Change a value right in the list.",
+            "vi": "Các loại nghỉ chưa có câu trả lời về lương đứng đầu, trong mục Còn phải quyết định. Sửa giá trị ngay trong danh sách."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "How many days, and is it paid?",
+            "vi": "Bao nhiêu ngày, và có được trả lương không?"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "To change those days, open the policy, not the row.",
+            "vi": "Muốn đổi số ngày đó, hãy mở chính sách, không phải dòng."
+          },
+          "anchor": "ls-policies",
+          "body": "",
+          "guard": false,
+          "key": "policies",
+          "kicker": "",
+          "look": {
+            "en": "The leave policies in use, each with Open, and Leave policies for the full list.",
+            "vi": "Các chính sách nghỉ phép đang dùng, mỗi chính sách có nút Mở, và Chính sách nghỉ phép cho cả danh sách."
+          },
+          "means": {
+            "en": "A leave policy decides the days for the kinds it covers. Those rows say Set by your leave policy.",
+            "vi": "Chính sách nghỉ phép quyết định số ngày cho các loại nghỉ nó áp dụng. Các dòng đó ghi Theo chính sách nghỉ phép."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Leave policies in use",
+            "vi": "Chính sách nghỉ phép đang dùng"
+          },
+          "value": ""
+        },
+        {
+          "act": "click",
+          "affects": {
+            "en": "A holiday is not counted as a leave day. A country with no holidays this year is flagged.",
+            "vi": "Ngày lễ không bị tính là ngày nghỉ phép. Quốc gia chưa có ngày lễ nào trong năm nay sẽ được đánh dấu."
+          },
+          "anchor": "ls-next",
+          "body": "",
+          "guard": false,
+          "key": "toholidays",
+          "kicker": {
+            "en": "4 · Holidays",
+            "vi": "4 · Ngày lễ"
+          },
+          "look": {
+            "en": "One card for each country where people work: its holiday calendar, how many holidays this year, and the next three.",
+            "vi": "Mỗi quốc gia có người làm việc một thẻ: lịch ngày lễ, số ngày lễ năm nay, và ba ngày lễ sắp tới."
+          },
+          "means": {
+            "en": "Holidays follow the country a person works in. Change holidays opens that country's calendar.",
+            "vi": "Ngày lễ theo quốc gia nơi người đó làm việc. Sửa ngày lễ mở lịch của quốc gia đó."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Which days is everyone off?",
+            "vi": "Những ngày nào mọi người được nghỉ?"
+          },
+          "value": ""
+        },
+        {
+          "act": "click",
+          "affects": {
+            "en": "From there, See a request the way an employee does shows who would be asked.",
+            "vi": "Từ đó, Xem một đơn nghỉ như nhân viên thấy cho biết ai sẽ được hỏi."
+          },
+          "anchor": "ls-next",
+          "body": "",
+          "guard": false,
+          "key": "tocheck",
+          "kicker": {
+            "en": "5 · Check and finish",
+            "vi": "5 · Kiểm tra và hoàn tất"
+          },
+          "look": {
+            "en": "Anything that does not add up? A list of checks, each with Show me. Some have a one-press fix.",
+            "vi": "Có điều gì chưa khớp không? Một danh sách kiểm tra, mỗi mục có Cho tôi xem. Một số mục có nút sửa ngay."
+          },
+          "means": {
+            "en": "A team that nobody is in offers Choose who. When nothing is left to fix, the page says Leave is set up.",
+            "vi": "Một nhóm chưa có ai sẽ có nút Chọn người. Khi không còn gì phải sửa, trang ghi Nghỉ phép đã được thiết lập."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "The last check",
+            "vi": "Bước kiểm tra cuối"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Nothing is sent. It reads today's set-up, so it changes as you change things.",
+            "vi": "Không có gì được gửi. Nó đọc thiết lập hiện tại, nên thay đổi khi bạn thay đổi."
+          },
+          "anchor": "ls-aside",
+          "body": "",
+          "guard": false,
+          "key": "aside",
+          "kicker": "",
+          "look": {
+            "en": "The right-hand side: how far you are, what is ready, and Try it.",
+            "vi": "Cột bên phải: bạn đã làm đến đâu, những gì đã sẵn sàng, và Thử tính."
+          },
+          "means": {
+            "en": "Try it takes a kind, a person, the days and a first day, and lists who is asked, in order.",
+            "vi": "Thử tính nhận một loại nghỉ, một người, số ngày và ngày đầu tiên, rồi liệt kê ai được hỏi, theo thứ tự."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Leave set-up so far, and Try it",
+            "vi": "Thiết lập nghỉ phép đến nay, và Thử tính"
+          },
+          "value": ""
+        }
+      ],
+      "tagline": {
+        "en": "Kinds of leave, who approves them, days and pay, holidays and a last check, on one page.",
+        "vi": "Các loại nghỉ, ai duyệt, số ngày và lương, ngày lễ và một bước kiểm tra cuối, trên một trang."
+      }
+    },
+    {
+      "entry": {
+        "nav": "leavesetup",
+        "screen": ""
+      },
+      "icon": "users",
+      "key": "sc_leaveapprove",
+      "line": "workforce",
+      "modes": [
+        "watch"
+      ],
+      "name": {
+        "en": "Who approves leave",
+        "vi": "Ai duyệt nghỉ phép"
+      },
+      "phrases": [
+        "who approves leave",
+        "leave approval",
+        "approval path",
+        "approval paths",
+        "leave approver",
+        "ai duyệt nghỉ phép",
+        "luồng duyệt",
+        "người duyệt nghỉ phép",
+        "ai duyet nghi phep",
+        "luong duyet",
+        "nguoi duyet nghi phep",
+        "Who approves leave",
+        "Ai duyệt nghỉ phép"
+      ],
+      "retired": false,
+      "screens": [
+        "leavesetup"
+      ],
+      "steps": [
+        {
+          "act": "observe",
+          "affects": {
+            "en": "New requests for that kind follow the path you pick.",
+            "vi": "Đơn mới của loại nghỉ đó đi theo luồng bạn chọn."
+          },
+          "anchor": "ls-kind-path",
+          "body": "",
+          "guard": false,
+          "key": "kindpath",
+          "kicker": {
+            "en": "Workforce › Settings › Leave set-up",
+            "vi": "Lực lượng lao động › Cài đặt › Thiết lập nghỉ phép"
+          },
+          "look": {
+            "en": "The Who approves column of the kinds of leave.",
+            "vi": "Cột Ai duyệt trong danh sách các loại nghỉ."
+          },
+          "means": {
+            "en": "Each kind of leave follows one approval path. Pick another path right on the row.",
+            "vi": "Mỗi loại nghỉ đi theo một luồng duyệt. Chọn luồng khác ngay trên dòng."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "leavesetup",
+          "screen": "",
+          "timeout": 0,
+          "tip": {
+            "en": "I only read. Nothing is saved by this walkthrough.",
+            "vi": "Tôi chỉ đọc. Lượt hướng dẫn này không lưu gì."
+          },
+          "title": {
+            "en": "Who approves, on every row",
+            "vi": "Ai duyệt, trên từng dòng"
+          },
+          "value": ""
+        },
+        {
+          "act": "click",
+          "affects": {
+            "en": "If a banner says the company is not on approval paths yet, the older setting still decides. See what changes shows both.",
+            "vi": "Nếu một thông báo ghi công ty chưa dùng luồng duyệt, cách thiết lập cũ vẫn quyết định. Xem điều gì thay đổi cho thấy cả hai."
+          },
+          "anchor": "ls-next",
+          "body": "",
+          "guard": false,
+          "key": "toapprove",
+          "kicker": {
+            "en": "2 · Who approves",
+            "vi": "2 · Ai duyệt"
+          },
+          "look": {
+            "en": "Continue opens the second step: the approval paths, side by side.",
+            "vi": "Tiếp tục mở bước thứ hai: các luồng duyệt, đặt cạnh nhau."
+          },
+          "means": {
+            "en": "An approval path is the list of people asked, in order, before leave is approved.",
+            "vi": "Luồng duyệt là danh sách người được hỏi, theo thứ tự, trước khi đơn nghỉ được duyệt."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Who approves each kind?",
+            "vi": "Ai duyệt từng loại nghỉ?"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "A kind on No approval is approved at once. Nobody is asked.",
+            "vi": "Loại nghỉ nằm ở Không cần duyệt được duyệt ngay. Không ai được hỏi."
+          },
+          "anchor": "ls-lanes",
+          "body": "",
+          "guard": false,
+          "key": "lanes",
+          "kicker": "",
+          "look": {
+            "en": "One lane for each path: Manager only; Manager, then HR; HR only; No approval.",
+            "vi": "Mỗi luồng một làn: Chỉ quản lý duyệt; Quản lý, rồi đến nhân sự; Chỉ nhân sự duyệt; Không cần duyệt."
+          },
+          "means": {
+            "en": "Drag a kind to another lane. Or pick the kind, then Move here. On a phone, use Move to….",
+            "vi": "Kéo một loại nghỉ sang làn khác. Hoặc chọn loại nghỉ, rồi Chuyển vào đây. Trên điện thoại, dùng Chuyển đến…."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Four ready-made paths",
+            "vi": "Bốn luồng có sẵn"
+          },
+          "value": ""
+        },
+        {
+          "act": "click",
+          "affects": {
+            "en": "Nothing is kept until you press Save in the editor.",
+            "vi": "Chưa có gì được giữ lại cho tới khi bạn bấm Lưu trong phần soạn luồng."
+          },
+          "anchor": "ls-addpath",
+          "body": "",
+          "guard": false,
+          "key": "ownpath",
+          "kicker": "",
+          "look": {
+            "en": "Add your own path, after the last lane. It opens the path editor.",
+            "vi": "Thêm luồng của riêng bạn, sau làn cuối cùng. Nút này mở phần soạn luồng."
+          },
+          "means": {
+            "en": "Make a path the ready-made ones do not cover, for example manager, then department head.",
+            "vi": "Tạo một luồng mà các luồng có sẵn chưa có, ví dụ quản lý, rồi đến trưởng phòng."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "Your own path",
+            "vi": "Luồng của riêng bạn"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "People are asked one after another. Four steps is the most a path can have.",
+            "vi": "Mọi người được hỏi lần lượt từng người. Một luồng có tối đa bốn bước."
+          },
+          "anchor": "ls-path-name",
+          "body": "",
+          "guard": false,
+          "key": "pathname",
+          "kicker": "",
+          "look": {
+            "en": "Name, then Who is asked, in order, and Add a step.",
+            "vi": "Tên, rồi Ai được hỏi, theo thứ tự, và Thêm bậc."
+          },
+          "means": {
+            "en": "A step is their manager, their manager's manager, the department head, the HR team or the payroll team.",
+            "vi": "Một bước là quản lý trực tiếp, quản lý cấp trên của quản lý, trưởng phòng, bộ phận nhân sự hoặc bộ phận tính lương."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "A name, then who is asked, in order",
+            "vi": "Một cái tên, rồi ai được hỏi, theo thứ tự"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Everyone else keeps the kind's main path. Move a kind into that lane to use it.",
+            "vi": "Những người khác vẫn theo luồng chính của loại nghỉ. Chuyển một loại nghỉ vào làn đó để dùng nó."
+          },
+          "anchor": "ls-path-part",
+          "body": "",
+          "guard": false,
+          "key": "part",
+          "kicker": "",
+          "look": {
+            "en": "For which part of the business: The whole company, or one part such as a division.",
+            "vi": "Cho bộ phận nào: Toàn công ty, hoặc một bộ phận chẳng hạn một khối."
+          },
+          "means": {
+            "en": "A path for one part sits on top of the kind's main path, for those people only.",
+            "vi": "Luồng cho một bộ phận nằm chồng lên luồng chính của loại nghỉ, chỉ cho những người đó."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "For one part of the business",
+            "vi": "Cho một bộ phận"
+          },
+          "value": ""
+        },
+        {
+          "act": "click",
+          "affects": {
+            "en": "The stand-in is asked when the person is away, has left, or is the one asking.",
+            "vi": "Người thay thế được hỏi khi người đó vắng mặt, đã nghỉ việc, hoặc chính là người xin nghỉ."
+          },
+          "anchor": "ls-named",
+          "body": "",
+          "guard": false,
+          "key": "named",
+          "kicker": "",
+          "look": {
+            "en": "A named person opens two boxes: the person, and a stand-in.",
+            "vi": "Một người được chỉ định mở hai ô: người đó, và người thay thế."
+          },
+          "means": {
+            "en": "Name someone by name, such as the finance lead. A stand-in is required.",
+            "vi": "Ghi đích danh một người, chẳng hạn trưởng tài chính. Bắt buộc có người thay thế."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "A named person, and a stand-in",
+            "vi": "Một người được chỉ định, và người thay thế"
+          },
+          "value": ""
+        },
+        {
+          "act": "observe",
+          "affects": {
+            "en": "Nothing is sent. Use it before and after a change.",
+            "vi": "Không có gì được gửi. Hãy dùng nó trước và sau một thay đổi."
+          },
+          "anchor": "ls-example",
+          "body": "",
+          "guard": false,
+          "key": "example",
+          "kicker": {
+            "en": "Try it",
+            "vi": "Thử tính"
+          },
+          "look": {
+            "en": "Who is asked: pick a kind of leave, the person asking, the days and the first day.",
+            "vi": "Ai được hỏi: chọn loại nghỉ, người xin nghỉ, số ngày và ngày đầu tiên."
+          },
+          "means": {
+            "en": "It lists who is asked, in order, and why a step is skipped. A kind on No approval says Approved at once.",
+            "vi": "Nó liệt kê ai được hỏi, theo thứ tự, và lý do một bước bị bỏ qua. Loại nghỉ ở Không cần duyệt ghi Được duyệt ngay."
+          },
+          "modes": [
+            "watch"
+          ],
+          "nav": "",
+          "screen": "",
+          "timeout": 0,
+          "tip": "",
+          "title": {
+            "en": "See who would be asked",
+            "vi": "Xem ai sẽ được hỏi"
+          },
+          "value": ""
+        }
+      ],
+      "tagline": {
+        "en": "Ready-made paths, your own path, a named person with a stand-in, one part of the business, and Try it.",
+        "vi": "Luồng có sẵn, luồng của riêng bạn, một người được chỉ định cùng người thay thế, một bộ phận, và Thử tính."
+      }
+    },
+    {
+      "entry": {
         "nav": "wftime",
         "screen": ""
       },
@@ -24159,6 +25140,13 @@
           }
         },
         {
+          "key": "leavewho",
+          "label": {
+            "en": "Who approves leave?",
+            "vi": "Ai duyệt nghỉ phép?"
+          }
+        },
+        {
           "key": "whatnext",
           "label": {
             "en": "What should I do next here?",
@@ -24252,6 +25240,60 @@
       ]
     },
     {
+      "action_tags": "pb_leave_set_up",
+      "blurb": {
+        "en": "Leave set-up: the kinds of leave, who approves each kind, days and pay, holidays, and a last check. One page, five steps.",
+        "vi": "Thiết lập nghỉ phép: các loại nghỉ, ai duyệt từng loại, số ngày và lương, ngày lễ, và một bước kiểm tra cuối. Một trang, năm bước."
+      },
+      "hub": null,
+      "key": "leavesetup",
+      "live_fallback": "",
+      "models": [],
+      "name": {
+        "en": "Leave set-up",
+        "vi": "Thiết lập nghỉ phép"
+      },
+      "navs": [],
+      "next_step": {
+        "en": "Open Who approves first. Every kind of leave sits on one approval path. Then press Continue to the end and fix what Check and finish lists.",
+        "vi": "Hãy mở Ai duyệt trước. Mỗi loại nghỉ nằm trên một luồng duyệt. Sau đó bấm Tiếp tục đến cuối và sửa những gì Kiểm tra và hoàn tất liệt kê."
+      },
+      "open": "pb_leave_setup.action_pb_leave_set_up",
+      "places": [],
+      "sequence": 580,
+      "sidebar_key": "",
+      "suggest": [
+        {
+          "key": "leavewho",
+          "label": {
+            "en": "Who approves leave?",
+            "vi": "Ai duyệt nghỉ phép?"
+          }
+        },
+        {
+          "key": "leavepart",
+          "label": {
+            "en": "How do I add an approver for one department?",
+            "vi": "Làm sao để thêm người duyệt cho một phòng ban?"
+          }
+        },
+        {
+          "key": "leaveatonce",
+          "label": {
+            "en": "Why was this leave approved at once?",
+            "vi": "Vì sao đơn nghỉ này được duyệt ngay?"
+          }
+        },
+        {
+          "key": "whatnext",
+          "label": {
+            "en": "What should I do next here?",
+            "vi": "Tôi nên làm gì tiếp theo ở đây?"
+          }
+        }
+      ]
+    },
+    {
       "action_tags": "pb_form_library",
       "blurb": {
         "en": "Form builder: every field your company added, where it appears, who can see it and what uses it.",
@@ -24272,7 +25314,7 @@
       },
       "open": "pb_form_studio.action_pb_form_library",
       "places": [],
-      "sequence": 580,
+      "sequence": 590,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24307,7 +25349,7 @@
       "places": [
         "pb_insights_hub:report_builder"
       ],
-      "sequence": 590,
+      "sequence": 600,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24347,7 +25389,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 600,
+      "sequence": 610,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24387,7 +25429,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 610,
+      "sequence": 620,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24427,7 +25469,7 @@
       },
       "open": "pb_doc_studio.action_pb_doc_studio",
       "places": [],
-      "sequence": 620,
+      "sequence": 630,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24467,7 +25509,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 630,
+      "sequence": 640,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24507,7 +25549,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 640,
+      "sequence": 650,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24547,7 +25589,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 650,
+      "sequence": 660,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24587,7 +25629,7 @@
       },
       "open": "biz_access.action_pb_access_board",
       "places": [],
-      "sequence": 660,
+      "sequence": 670,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24627,7 +25669,7 @@
       },
       "open": "pb_govt_reports.action_pb_filing_flow",
       "places": [],
-      "sequence": 670,
+      "sequence": 680,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24671,7 +25713,7 @@
         "pb_compliance_hub:young",
         "pb_compliance_hub:audit"
       ],
-      "sequence": 680,
+      "sequence": 690,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24793,7 +25835,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 690,
+      "sequence": 700,
       "sidebar_key": "",
       "suggest": [
         {
@@ -24976,7 +26018,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 700,
+      "sequence": 710,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25179,7 +26221,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 710,
+      "sequence": 720,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25308,7 +26350,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 720,
+      "sequence": 730,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25474,7 +26516,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 730,
+      "sequence": 740,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25556,7 +26598,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 740,
+      "sequence": 750,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25715,7 +26757,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 750,
+      "sequence": 760,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25817,7 +26859,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 760,
+      "sequence": 770,
       "sidebar_key": "",
       "suggest": [
         {
@@ -25909,7 +26951,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 770,
+      "sequence": 780,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26088,7 +27130,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 780,
+      "sequence": 790,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26180,7 +27222,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 790,
+      "sequence": 800,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26416,7 +27458,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 800,
+      "sequence": 810,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26463,7 +27505,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 810,
+      "sequence": 820,
       "sidebar_key": "",
       "suggest": [
         {
@@ -26622,7 +27664,7 @@
       },
       "open": "",
       "places": [],
-      "sequence": 820,
+      "sequence": 830,
       "sidebar_key": "",
       "suggest": [
         {
@@ -45500,5 +46542,5 @@
       }
     }
   ],
-  "version": "dae445f1a99e"
+  "version": "982efe81da50"
 }

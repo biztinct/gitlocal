@@ -53,7 +53,9 @@ MENU_STEPS = {
     'Payroll': ('Bank layouts', 'Insurance & Tax'),
     'People': ('Documents', 'Journeys', 'Journey checklists', 'Job structure', 'Pay scales', 'Pay bands'),
     'Hiring': ('Hiring set-up',),
-    'Workforce': ('Set up Workforce', 'Workforce setup', 'Kinds of leave', 'Attendance connectors',
+    # LEAVESETUP P2/P3: the leave step's category is "Leave set-up" (the
+    # Kinds of leave table moved into it).
+    'Workforce': ('Set up Workforce', 'Workforce setup', 'Leave set-up', 'Attendance connectors',
                   'Employee self-service'),
     'Home': ('Announcements', 'Ask HR'),
     'Talent': ('Review forms', 'Survey question library', 'Goal years'),

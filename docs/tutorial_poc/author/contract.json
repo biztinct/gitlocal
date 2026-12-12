@@ -1954,6 +1954,48 @@
         "lessons L43, L44, L45, L46, L47, L48",
         "anchors.json product block (rb-*, xl-*, pd-*, ds-*, dh-*, dm-*, dc-*)"
       ]
+    },
+    {
+      "id": "leavesetup-lesson-anchors",
+      "kind": "contains",
+      "why": "The walkthroughs \"Set up leave\" and \"Who approves leave\" and the answers leavewho / leavepart / leaveatonce point at data-coach anchors laid on pb_leave_setup's Leave set-up page, a module pb_learn does not depend on. Nothing over there reads them, so a tidy-up could drop one and a walkthrough would spotlight nothing. The words the content quotes are pinned too, and the action the helper opens (SCREEN_CTX leavesetup `open`).",
+      "files": [
+        "pb_leave_setup/static/src/xml/leave_set_up.xml",
+        "pb_leave_setup/static/src/xml/leave_setup.xml",
+        "pb_leave_setup/views/leave_setup_actions.xml",
+        "pb_leave_setup/static/src/js/leave_set_up.js"
+      ],
+      "expect": [
+        "railCoach=\"'ls-rail'\"",
+        "asideCoach=\"'ls-aside'\"",
+        "data-coach=\"ls-next\"",
+        "data-coach=\"ls-kinds\"",
+        "data-coach=\"ls-kind-path\"",
+        "data-coach=\"ls-adopt\"",
+        "data-coach=\"ls-lanes\"",
+        "data-coach=\"ls-addpath\"",
+        "data-coach=\"ls-path-name\"",
+        "data-coach=\"ls-path-part\"",
+        "data-coach=\"ls-named\"",
+        "data-coach=\"ls-example\"",
+        "data-coach=\"ls-policies\"",
+        "id=\"action_pb_leave_set_up\"",
+        "_t(\"Who approves\")",
+        "_t(\"Allowance and pay\")",
+        "_t(\"Check and finish\")",
+        "<b>Add your own path</b>",
+        "For which part of the business",
+        ">A named person</button>",
+        "The stand-in is asked when the person is away, has left, or is the one asking.",
+        "<h3>Leave policies in use</h3>",
+        "Nothing is sent."
+      ],
+      "fixture": [],
+      "taughtIn": [
+        "walkthroughs sc_leavesetup, sc_leaveapprove",
+        "intents leavewho, leavepart, leaveatonce, changeroute",
+        "anchors.json product block (ls-*)"
+      ]
     }
   ],
   "anchorLint": {
@@ -2032,7 +2074,9 @@
       "pb_doc_studio_hiring/static/src/xml/offer_studio.xml",
       "pb_doc_studio_hiring/static/src/xml/offer_board.xml",
       "pb_doc_studio_me/static/src/xml/cert_studio.xml",
-      "pb_doc_contracts/static/src/xml/contract_doc.xml"
+      "pb_doc_contracts/static/src/xml/contract_doc.xml",
+      "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "pb_leave_setup/static/src/xml/leave_setup.xml"
     ]
   },
   "tokenLint": {

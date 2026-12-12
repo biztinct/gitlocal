@@ -47,7 +47,11 @@
     # request panel shows; the practice copy draws Time Off's six tabs.
     # 19.0.20.13.42 — TIMEOFF2 P7: wf-leave-calendar's description says By
     # person comes first (owner ruling O14).
-    'version': '19.0.20.13.43',
+    # 19.0.20.13.43 — GROUPINGS P4: groupings in approvals and workflows.
+    # 19.0.20.13.44 — LEAVESETUP P3: Leave set-up (screen `leavesetup`, anchors
+    # ls-*), walkthroughs "Set up leave" and "Who approves leave", answers
+    # leavewho / leavepart / leaveatonce; "change who approves" sends leave there.
+    'version': '19.0.20.13.44',
     'category': 'Human Resources/Payroll',
     'summary': 'Guided Journey, always-on Coach and bilingual lesson spine for the Pay Run desk',
     'author': 'Biztinct',

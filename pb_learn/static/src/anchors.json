@@ -1088,6 +1088,113 @@
       "desc": "Groupings card (groupings on): Add a grouping, one tile per grouping with its units and No value, Edit units, the built-in Departments marked Main.",
       "reserved": true
     },
+    "ls-rail": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Leave set-up's five-step rail (the shell draws it from railCoach): Kinds of leave, Who approves, Allowance and pay, Holidays, Check and finish."
+    },
+    "ls-aside": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Leave set-up's right-hand column (asideCoach): Leave set-up so far, Ready, and Try it (Who is asked)."
+    },
+    "ls-next": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Leave set-up's Continue button (steps 1-4): moves to the next step and saves nothing. The walkthroughs press it to reach each step."
+    },
+    "ls-kinds": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_setup.xml",
+      "desc": "Step 1, the Kinds of leave list embedded in Leave set-up: one row per kind, click a row for its drawer."
+    },
+    "ls-kind-path": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_setup.xml",
+      "desc": "Step 1, the Who approves column header: each row has an approval path picker."
+    },
+    "ls-adopt": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 2 banner, only for a company not on approval paths yet: See what changes, Use approval paths."
+    },
+    "ls-lanes": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 2, one lane per approval path (Manager only; Manager, then HR; HR only; No approval; your own), kinds inside, Move here / Move to…."
+    },
+    "ls-addpath": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 2, Add your own path (opens the path editor; nothing saved until Save)."
+    },
+    "ls-path-name": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Path editor: Name."
+    },
+    "ls-path-part": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Path editor: For which part of the business (the whole company, or one part)."
+    },
+    "ls-named": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Path editor: A named person (opens the person and stand-in boxes)."
+    },
+    "ls-extras": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 2, Extra checks, for every kind: long leave, unpaid leave, the pay month already being worked out.",
+      "reserved": true
+    },
+    "ls-always": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 2, Always true: the four rules that are always on.",
+      "reserved": true
+    },
+    "ls-example": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Try it (Who is asked): kind of leave, who is asking, days, first day; who is asked, in order. Nothing is sent."
+    },
+    "ls-where": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 2 only, Where this shows: the leave request form, the manager's approvals, the Approvals page.",
+      "reserved": true
+    },
+    "ls-allowance": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 3, Allowance and pay: switched-on kinds with days a year, Is it paid?, Who pays; Still to decide (N) first.",
+      "reserved": true
+    },
+    "ls-policies": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 3, Leave policies in use, each with Open, and Leave policies."
+    },
+    "ls-holidays": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 4, one card per country of work with people: calendar, holidays this year, the next three, Change holidays.",
+      "reserved": true
+    },
+    "ls-checks": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 5, the checks: Show me, one-press fixes, Choose who.",
+      "reserved": true
+    },
+    "ls-finished": {
+      "screen": "leavesetup",
+      "file": "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "desc": "Step 5, the finished state: Leave is set up, See a request the way an employee does.",
+      "reserved": true
+    },
     "ex-money": {
       "screen": "explorer",
       "file": "pb_explorer/static/src/xml/explorer.xml",
@@ -2843,7 +2950,9 @@
       "pb_doc_studio_hiring/static/src/xml/offer_studio.xml",
       "pb_doc_studio_hiring/static/src/xml/offer_board.xml",
       "pb_doc_studio_me/static/src/xml/cert_studio.xml",
-      "pb_doc_contracts/static/src/xml/contract_doc.xml"
+      "pb_doc_contracts/static/src/xml/contract_doc.xml",
+      "pb_leave_setup/static/src/xml/leave_set_up.xml",
+      "pb_leave_setup/static/src/xml/leave_setup.xml"
     ],
     "replica": [
       "pb_learn/static/src/engine/screens.js",

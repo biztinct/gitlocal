@@ -40,6 +40,9 @@ NO_OWN_STATION = {
     # CLOCK-3: a lens inside Time — its step is in Time's lesson (L21) and it
     # has its own walkthrough (sc_wfclocks), no lesson of its own yet
     'wfclocks': '',
+    # LEAVESETUP P3: Leave set-up is taught by two walkthroughs and three
+    # answers, no lesson of its own
+    'leavesetup': '',
 }
 
 
