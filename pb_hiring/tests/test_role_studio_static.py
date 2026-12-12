@@ -182,8 +182,104 @@ class TestRoleStudioStatic(TransactionCase):
                      'static/src/xml/role_studio.xml'):
             self.assertIn('pb_hiring/' + path, assets)
         self.assertIn('views/role_studio_action.xml', manifest['data'])
-        self.assertEqual(manifest['version'], '19.0.2.32.0')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 2, 32, 0))
         gates = _read('tests', 'test_hiring.py')
         for name in ("'role_studio.js'", "'role_studio_steps.js'", "'role_studio_words.js'",
                      "'role_studio.xml'", "'role_studio.py'", "'role_studio_action.xml'"):
             self.assertIn(name, gates)
+
+
+# =========================================================================
+#  OPENROLE P2 — step 4 "Stages", the journey card, named templates
+# =========================================================================
+#: Strings P2 added to files outside the role studio's own (the studio's own
+#: files are read whole by the P1 tests above, so their new strings are
+#: checked there too).
+P2_JS = ("Give the template a name, or pick a department or a country.",
+         "Any kind of role", "the fallback", "Click to rename")
+P2_XML = ("Add a template", "Template name", "Kind of role", "Any kind of role")
+P2_PY = ("Keep a template name under 60 characters.",
+         "There is already a template called %s. Pick another name.",
+         "That kind of role is not one of the options.", "Template %s added.")
+
+
+@tagged('post_install', '-at_install', 'openrole_p2')
+class TestRoleStudioStaticP2(TransactionCase):
+
+    def test_p2_s1_new_strings_reach_both_catalogues(self):
+        import polib
+        wanted = {msg: 'odoo-javascript' for msg in P2_JS + P2_XML}
+        wanted.update({msg: 'odoo-python' for msg in P2_PY})
+        steps = _read('static', 'src', 'js', 'role_studio_words.js')
+        for msg in ("Stages", "Which stages will candidates go through?",
+                    "Start from a template, then remove what this role does not need.",
+                    "From the kind of role", "Open with the usual set-up",
+                    "The candidate's journey", "Suggested — check it"):
+            self.assertIn('_t("%s")' % msg.replace('"', '\\"'), steps)
+            wanted[msg] = 'odoo-javascript'
+        for lang in ('vi_VN', 'id_ID'):
+            catalog = polib.pofile(str(ROOT / 'i18n' / ('%s.po' % lang)))
+            entries = {}
+            for entry in catalog:
+                entries.setdefault(entry.msgid, []).append(entry)
+            for msg, flag in wanted.items():
+                with self.subTest(lang=lang, msg=msg):
+                    found = entries.get(msg)
+                    self.assertTrue(found and any(e.msgstr for e in found), 'no %s entry' % lang)
+                    self.assertFalse(any(VENDOR.search(e.msgstr) for e in found))
+                    self.assertIn(flag, '\n'.join(e.comment or '' for e in found))
+                    self.assertTrue(any(path.startswith('code:addons/pb_hiring/')
+                                        for e in found for path, _line in e.occurrences))
+
+    def test_p2_s2_starter_names_are_plain_and_translated(self):
+        from odoo.addons.pb_hiring.models.board_p1 import STARTERS
+        self.assertEqual([s[1] for s in STARTERS], ['tech', 'non_tech', 'operations'])
+        for name, _kind, keys, words in STARTERS:
+            self.assertNotRegex(name, VENDOR)
+            self.assertEqual(set(words), {'vi_VN', 'id_ID'})
+            for text in words.values():
+                self.assertTrue(text.strip())
+                self.assertNotRegex(text, VENDOR)
+            self.assertTrue(set(keys) <= {'panel_review', 'phone', 'assignment', 'discussion_1',
+                                          'discussion_2', 'discussion_3', 'reference'},
+                            'starters hold optional stages only')
+
+    def test_p2_s3_step_four_is_wired_and_the_shell_is_not_restyled(self):
+        words = _read('static', 'src', 'js', 'role_studio_words.js')
+        self.assertIn('key: "stages", group: "optional"', words)
+        self.assertLess(words.index('key: "team"'), words.index('key: "stages"'))
+        self.assertLess(words.index('key: "stages"'), words.index('key: "check"'))
+        xml = _read('static', 'src', 'xml', XML)
+        self.assertIn('<StepStages t-elif="studio.current.key === \'stages\'"', xml)
+        self.assertIn('t-set-slot="footer-extra"', xml)
+        self.assertIn('skip="noSkip"', xml)
+        self.assertIn('pb_hiring.RoleStudioStepStages', xml)
+        # no inline statements in handlers (RC32), no reserved loop names (LP12)
+        self.assertNotRegex(xml, r't-on-[a-z]+="\([^)]*\)\s*=>\s*\{')
+        self.assertNotRegex(xml, r't-as="(lt|gt|and|or)"')
+        scss = re.sub(r'//[^\n]*', '', _read('static', 'src', 'scss', SCSS))
+        for sel in re.findall(r'([^{};]+)\{', scss):
+            self.assertNotIn('.pbgs-', sel)
+        self.assertIn('.pbor-stage', scss)
+        self.assertIn('.pbor-chain', scss)
+        self.assertIn('prefers-reduced-motion', scss)
+
+    def test_p2_s4_icons_of_the_edited_set_up_page_exist(self):
+        icons = (Path(get_module_path('pb_import_kit')) / 'static/src/js/import_icons.js').read_text()
+        known = set(re.findall(r'^    (\w+):', icons, re.M))
+        used = set()
+        for src in (_read('static', 'src', 'xml', 'hiring_setup.xml'), _read('static', 'src', 'xml', XML)):
+            for call in re.findall(r'\b(?:icon|ic)\(([^)]*)\)', src):
+                used |= set(re.findall(r"""['"](\w+)['"]""", call))
+        used |= set(re.findall(r'icon:\s*"(\w+)"', _read('static', 'src', 'js', 'role_studio.js')))
+        self.assertIn('lock', used)
+        self.assertFalse(sorted(used - known))
+
+    def test_p2_s5_version_and_migration(self):
+        manifest = ast.literal_eval(_read('__manifest__.py'))
+        self.assertEqual(manifest['version'], '19.0.2.33.0')
+        self.assertTrue((ROOT / 'migrations' / '19.0.2.33.0' / 'post-10_openrole_p2.py').exists())
+        field = self.env['pb.hiring.requisition']._fields['pb_stage_preset_id']
+        self.assertEqual((field.comodel_name, field.ondelete, field.copy),
+                         ('pb.hiring.stage.preset', 'set null', False))
+        self.assertNotRegex(field.string, VENDOR)

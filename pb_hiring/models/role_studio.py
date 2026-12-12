@@ -116,6 +116,13 @@ class HiringRequisitionRoleStudio(models.Model):
     pb_outside_agreed_by_id = fields.Many2one(
         'hr.employee', string='Agreed by', copy=False, ondelete='set null')
     pb_outside_agreed_on = fields.Date(string='Agreed on', copy=False)
+    # OPENROLE P2: the template a studio-made role started from (step 4).
+    # Empty for roles made by the other doors and for every role made before
+    # P2 (no backfill).
+    pb_stage_preset_id = fields.Many2one(
+        'pb.hiring.stage.preset', string='Stage template', copy=False,
+        ondelete='set null', index=True,
+        help='The stage template this role started from in Open a role.')
 
 
 class PbHiringRoleStudioDoors(models.AbstractModel):
@@ -362,6 +369,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'me': self._me(company), 'can_template': self._hiring()._can_write(),
             'signoff_facts': self._signoff_facts(company),
             'team': self._team(company, False, False),
+            'stages': self._stages_block(company=company),
             'checks': {'rows': [], 'next': [], 'can_open': False},
             'status': {'state': 'setup', 'request_state': 'none',
                        'request_label': ''},
@@ -415,6 +423,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'can_template': self._hiring()._can_write(),
             'signoff_facts': self._signoff_facts(company, req),
             'team': self._team(company, rec.department_id, rec.country_id),
+            'stages': self._stages_block(req),
             'checks': self._checks(req),
             'status': {'state': req.state, 'request_state': req.request_state,
                        'request_label': req._request_chip()[0]},
@@ -691,10 +700,25 @@ class PbHiringRoleStudio(models.AbstractModel):
             if refused:
                 return refused
             changes = {k: v for k, v in out.items() if self._differs(req, k, v)}
+            # OPENROLE P2 (§4.4): a new kind (or department, or country) on a
+            # draft whose stages were never changed for it re-applies the
+            # usual template; changed stages are kept (step 4 says so).
+            follow = bool(set(changes) & {'scorecard_family', 'department_id',
+                                          'country_id'}) \
+                and not self._stages_changed(req)
             try:
                 with self.env.cr.savepoint():
                     if changes:
                         req.with_context(lang='en_US').write(changes)
+                    if follow:
+                        usual = self._role_usual(req)
+                        wanted = self._optional_of(usual)
+                        mine = set(self._optional(
+                            req.sudo().pb_visible_stage_ids).ids)
+                        if (usual != req.sudo().pb_stage_preset_id
+                                or wanted != mine) and \
+                                not self._busy_refusal(req, mine - wanted):
+                            self._write_stages(req, wanted, usual)
             except AccessError:
                 raise
             except (UserError, ValidationError, IntegrityError, ValueError,
@@ -741,6 +765,14 @@ class PbHiringRoleStudio(models.AbstractModel):
         for key in ('scorecard_family', 'pb_staff_posting'):
             if not out.get(key):
                 out.pop(key, None)      # the model's own default decides
+        # OPENROLE P2 (§4.4 + addendum 2): the template is worked out FIRST
+        # and its stages passed in, which skips the model's own matching.
+        preset = self._usual_preset(company, dept, country,
+                                    out.get('scorecard_family'))
+        out['pb_visible_stage_ids'] = [(6, 0, self._start_ids(preset))]
+        out['pb_stage_preset_id'] = preset.id or False
+        if not out.get('scorecard_family') and preset.scorecard_family:
+            out['scorecard_family'] = preset.scorecard_family
         try:
             with self.env.cr.savepoint():
                 req = Model.with_context(lang='en_US').create(out)
@@ -750,6 +782,340 @@ class PbHiringRoleStudio(models.AbstractModel):
                 TypeError) as err:
             return self._error(err)
         return self._payload(req)
+
+    # =====================================================================
+    #  Step 4 — the stages (OPENROLE P2)
+    #
+    #  A role keeps a SET of the company's stages (DR5): order and names stay
+    #  company-wide. Per role a person removes an optional stage or adds one
+    #  back; a template (`pb.hiring.stage.preset`) is where a role starts.
+    #  "Optional" = a working stage (open family) that is not always on.
+    # =====================================================================
+    def _stage_rows(self):
+        """Every working stage in board order (the global sequence)."""
+        return self.env['hr.recruitment.stage'].sudo().search(
+            [('pb_key', '!=', False), ('pb_family', '=', 'open')],
+            order='sequence,id')
+
+    @staticmethod
+    def _optional(stages):
+        return stages.filtered(lambda s: s.pb_key and s.pb_family == 'open'
+                               and not s.pb_always_on)
+
+    def _start_ids(self, preset):
+        """The stages a template gives a new role — the same fallbacks as
+        `_pb_default_stage_ids` (an empty template gives Standard's stages,
+        then every working stage). Never empty."""
+        ids = preset.sudo().stage_ids.ids if preset else []
+        if not ids:
+            ids = self.env['pb.hiring.stage.preset']._standard_stages().ids
+        if not ids:
+            ids = self._stage_rows().ids
+        return ids
+
+    def _optional_of(self, preset):
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        return set(self._optional(Stage.browse(self._start_ids(preset))).ids)
+
+    def _usual_preset(self, company, dept=None, country=None, kind=None):
+        """The template a studio-made role starts with (handover §4.4 as
+        changed by the addendum, item 2): (1) the country rule's Stage set —
+        a tenant's own country set-up is never overridden by a starter;
+        (2) a named template of the chosen kind (lowest sequence, then id);
+        (3) department + country → department → country → Standard."""
+        Preset = self.env['pb.hiring.stage.preset'].sudo()
+        rec = self.env['pb.hiring.requisition'].new({
+            'company_id': company.id,
+            'department_id': dept.id if dept else False,
+            'country_id': country.id if country else False})
+        preset = rec._pb_country_preset()
+        if preset:
+            return preset
+        if kind:
+            named = Preset.search(Preset._named_domain(company)
+                                  + [('scorecard_family', '=', kind)],
+                                  order='sequence,id', limit=1)
+            if named:
+                return named
+        return rec._pb_default_preset()
+
+    def _role_usual(self, req):
+        rec = req.sudo()
+        return self._usual_preset(rec.company_id, rec.department_id,
+                                  rec.country_id, rec.scorecard_family)
+
+    def _role_base(self, req, usual=None):
+        """The template the role is measured against: the one it started
+        from, else (roles made before P2) the usual one."""
+        return req.sudo().pb_stage_preset_id or usual or self._role_usual(req)
+
+    def _stages_changed(self, req, usual=None):
+        rec = req.sudo()
+        mine = set(self._optional(rec.pb_visible_stage_ids).ids)
+        return mine != self._optional_of(self._role_base(req, usual))
+
+    def _busy(self, req):
+        """{stage id: candidates of THIS role sitting there}."""
+        if not req:
+            return {}
+        # sudo: a count per stage for a role the caller may read; no names.
+        groups = self.env['hr.applicant'].sudo()._read_group(
+            [('pb_requisition_id', '=', req.id)], ['stage_id'], ['__count'])
+        return {stage.id: count for stage, count in groups if stage}
+
+    def _busy_refusal(self, req, removing):
+        busy = self._busy(req)
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        for stage in Stage.browse(sorted(removing)).sorted('sequence'):
+            count = busy.get(stage.id) or 0
+            if count == 1:
+                return self._refusal('stages', 'stages', _(
+                    "Move the person in %s first.", stage.name))
+            if count:
+                return self._refusal('stages', 'stages', _(
+                    "Move the %(n)s people in %(stage)s first.", n=count,
+                    stage=stage.name))
+        return None
+
+    def _can_shape(self, req):
+        """OD4: the talent lead, the role's own recruiter, or somebody
+        standing in for that recruiter may shape THIS role's stages."""
+        hiring = self._hiring()
+        if hiring._can_write():
+            return True
+        recruiter = req.sudo().recruiter_id
+        if not recruiter:
+            return False
+        return recruiter.id == self.env.uid or \
+            recruiter.id in (hiring._covered_uids() or [])
+
+    def _kinds(self):
+        return {row['value']: row['label']
+                for row in self._labels('scorecard_family')}
+
+    def _stages_block(self, req=None, company=None, dept=None, country=None,
+                      kind=None):
+        """What step 4 and the journey card draw (handover §4.3)."""
+        Preset = self.env['pb.hiring.stage.preset'].sudo()
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        rec = req.sudo() if req else None
+        if rec:
+            company, dept = rec.company_id, rec.department_id
+            country, kind = rec.country_id, rec.scorecard_family
+        company = company or self.env.company
+        usual = self._usual_preset(company, dept, country, kind)
+        base = self._role_base(req, usual) if rec else usual
+        stages = self._stage_rows()
+        always = stages.filtered('pb_always_on')
+        if rec:
+            mine = set(self._optional(rec.pb_visible_stage_ids).ids)
+        else:
+            mine = self._optional_of(usual)
+        changed = bool(rec) and mine != self._optional_of(base)
+        kinds = self._kinds()
+
+        listed = list(Preset.search(Preset._named_domain(company),
+                                    order='sequence,id'))
+        for extra in (base, usual):
+            if extra and extra not in listed and not extra.is_standard:
+                listed.append(extra)
+        standard = Preset.search([('company_id', '=', company.id),
+                                  ('is_standard', '=', True)], limit=1)
+        if standard and standard not in listed:
+            listed.append(standard)
+        templates = []
+        for preset in listed:
+            templates.append({
+                'id': preset.id, 'name': preset.name or '',
+                'kind': preset.scorecard_family or False,
+                'kind_label': kinds.get(preset.scorecard_family, ''),
+                'count': len(always) + len(self._optional_of(preset)),
+                'stage_ids': sorted(self._optional_of(preset)),
+                'usual': preset == usual,
+                'scope': 'standard' if preset.is_standard
+                else ('named' if preset._is_named() else 'matched'),
+            })
+        # Typical days per stage — the board's own sums (`_avg_days`): this
+        # role's history once it has some, else the company's (a role being
+        # set up has none). Never a made-up number (GS-15).
+        hiring = self._hiring()
+        days = (hiring._avg_days(rec, []) if rec and rec.job_id else {}) or \
+            hiring._avg_days(False, [], domain=[('company_id', '=', company.id)],
+                             limit=20000) or {}
+        busy = self._busy(req) if rec else {}
+        library = [{
+            'id': st.id, 'key': st.pb_key, 'name': st.name or '',
+            'meaning': st.pb_meaning or '',
+            'always_on': bool(st.pb_always_on),
+            'optional': not st.pb_always_on,
+            'on': bool(st.pb_always_on) or st.id in mine,
+            'days': days.get(st.id) or False,
+            'busy': busy.get(st.id, 0),
+        } for st in stages]
+        return {
+            'templates': templates, 'library': library,
+            'preset_id': base.id or False, 'preset_name': base.name or '',
+            'usual_id': usual.id or False, 'usual_name': usual.name or '',
+            'changed': changed,
+            'kind_moved': bool(changed and usual and usual != base),
+            'count': len(always) + len(mine),
+            'can_shape': self._can_shape(req) if rec else True,
+            'can_template': bool(self._hiring()._can_write()),
+            'offer_id': (Stage._pb_stage('offer').id or False),
+        }
+
+    def _write_stages(self, req, optional_ids, preset):
+        """The role's set = the chosen optional stages + every always-on
+        working stage; and the template it now follows."""
+        always = self._stage_rows().filtered('pb_always_on')
+        req.with_context(lang='en_US').write({
+            'pb_visible_stage_ids': [(6, 0, sorted(set(optional_ids))
+                                      + always.ids)],
+            'pb_stage_preset_id': preset.id if preset else False,
+        })
+
+    def _shape_gate(self, role_id):
+        """(role, refusal) for the three shaping verbs."""
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return req, dict(self._refusal('stages', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        if not self._can_shape(req):
+            raise AccessError(_(
+                "Its recruiter or the talent lead can change the stages."))
+        return req, None
+
+    def _shaped(self, req, extra=None):
+        out = {'ok': True, 'stages': self._stages_block(req),
+               'checks': self._checks(req)}
+        out.update(extra or {})
+        return out
+
+    def _try_write_stages(self, req, wanted, preset):
+        current = set(self._optional(req.sudo().pb_visible_stage_ids).ids)
+        refused = self._busy_refusal(req, current - wanted)
+        if refused:
+            return refused
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                self._write_stages(req, wanted, preset)
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError, ValueError,
+                TypeError) as err:
+            _logger.info('pb_hiring: stages not saved: %s', err)
+            return self._refusal('stages', 'stages', _(
+                "That could not be saved. Check your answers and try again."))
+        return None
+
+    @api.model
+    def stage_plan(self, vals):
+        """The template a kind + department + country would give, with its
+        stages. Saves nothing (test 16)."""
+        self._gate()
+        vals = vals if isinstance(vals, dict) else {}
+        dept = self.env['hr.department'].sudo().browse(
+            as_id(vals.get('department_id'))).exists()
+        if dept and dept.company_id and dept.company_id not in self.env.companies:
+            dept = self.env['hr.department']
+        company = (dept.company_id if dept else False) or self.env.company
+        country = self.env['res.country'].browse(
+            as_id(vals.get('country_id'))).exists()
+        kind = vals.get('scorecard_family') or False
+        if kind not in self._kinds():
+            kind = False
+        return self._stages_block(company=company, dept=dept, country=country,
+                                  kind=kind)
+
+    @api.model
+    def stages_save(self, role_id, stage_ids, preset_id=False):
+        """Step 4: this role's optional stages (always-on ones are implied)
+        and, when a template tile was picked, that template."""
+        self._gate()
+        req, refused = self._shape_gate(role_id)
+        if refused:
+            return refused
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        preset = self._role_base(req)
+        if preset_id:
+            pick = self.env['pb.hiring.stage.preset'].sudo().browse(
+                as_id(preset_id)).exists()
+            if not pick or not pick.active or pick.company_id != req.company_id:
+                return self._refusal('stages', 'stages', _(
+                    "That template is no longer there. Pick another."))
+            preset = pick
+        ids = [as_id(i) for i in (stage_ids or []) if as_id(i)]
+        wanted = set(self._optional(Stage.browse(ids).exists()).ids)
+        if not wanted:
+            return self._refusal('stages', 'stages', _(
+                "Keep at least one stage between the shortlist and the offer."))
+        refused = self._try_write_stages(req, wanted, preset)
+        return refused or self._shaped(req)
+
+    @api.model
+    def stages_reset(self, role_id):
+        """Back to the template's own stages (the one the role started from,
+        else the usual one)."""
+        self._gate()
+        req, refused = self._shape_gate(role_id)
+        if refused:
+            return refused
+        preset = self._role_base(req)
+        refused = self._try_write_stages(req, self._optional_of(preset), preset)
+        return refused or self._shaped(req)
+
+    @api.model
+    def template_from_role(self, role_id, name, kind=False):
+        """The talent lead keeps this role's stages as a new named template
+        (OD4) — and the role now follows it."""
+        self._gate()
+        if not self._hiring()._can_write():
+            raise AccessError(_("Making a template is for the talent lead."))
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return dict(self._refusal('stages', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        Preset = self.env['pb.hiring.stage.preset']
+        name = str(name or '').strip()
+        if not name:
+            return self._refusal('stages', 'template_name', _(
+                "Give the template a name."))
+        if len(name) > 60:
+            return self._refusal('stages', 'template_name', _(
+                "Keep a template name under 60 characters."))
+        company = req.company_id
+        if Preset._named_name_taken(company, name):
+            return self._refusal('stages', 'template_name', _(
+                "There is already a template called %s. Pick another name.",
+                name))
+        kind = kind or False
+        if kind and kind not in self._kinds():
+            return self._refusal('stages', 'template_kind', _(
+                "That kind of role is not one of the options."))
+        mine = self._optional(req.sudo().pb_visible_stage_ids)
+        if not mine:
+            return self._refusal('stages', 'stages', _(
+                "Keep at least one stage between the shortlist and the offer."))
+        seq = max(Preset.sudo().search(Preset._named_domain(company))
+                  .mapped('sequence') or [0]) + 10
+        try:
+            with self.env.cr.savepoint():
+                preset = Preset.with_context(lang='en_US').create({
+                    'name': name, 'company_id': company.id, 'sequence': seq,
+                    'scorecard_family': kind, 'stage_ids': [(6, 0, mine.ids)]})
+                req.with_context(lang='en_US').write(
+                    {'pb_stage_preset_id': preset.id})
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: template not made: %s', err)
+            return self._refusal('stages', 'template_name', _(
+                "That could not be saved. Check your answers and try again."))
+        return self._shaped(req, {'template': {'id': preset.id,
+                                               'name': preset.name}})
 
     # =====================================================================
     #  Check and open
@@ -860,6 +1226,13 @@ class PbHiringRoleStudio(models.AbstractModel):
             row('ok', _("%s recruits", rec.recruiter_id.name),
                 _("%s is the hiring manager", rec.requested_by_id.name)
                 if rec.requested_by_id else '', 'team')
+        # OPENROLE P2: the stages row (never blocks — a role always has some)
+        n_stages = len(self._stage_rows().filtered('pb_always_on')) + \
+            len(self._optional(rec.pb_visible_stage_ids))
+        preset = rec.pb_stage_preset_id
+        row('ok', _("Stages: %(name)s · %(n)s stages", name=preset.name,
+                    n=n_stages) if preset else
+            _("Stages: %s stages", n_stages), '', 'stages')
         order = {'bad': 0, 'warn': 1, 'ok': 2}
         rows.sort(key=lambda r: order[r['kind']])
         return {'rows': rows, 'next': self._next_lines(req),

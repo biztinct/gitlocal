@@ -41,3 +41,4 @@ from . import test_p8_hr_leads
 # OPENROLE P1: the guided "Open a role" screen
 from . import test_role_studio
 from . import test_role_studio_static
+from . import test_role_studio_p2

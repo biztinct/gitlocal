@@ -77,6 +77,11 @@ P_SIGNOFF_ADVISORY = 'pb_hiring.signoff_advisory'
 # RFIT F1 (RF-D10): OFF = a recruiter's private note is for its author and
 # the talent lead only; shares are ignored (never deleted).
 P_NOTE_SHARING = 'pb_hiring.note_sharing'
+# OPENROLE P2: the three starter stage templates are laid ONCE per company.
+# The parameter is `<prefix>.<company id>` = '1'; once set, a starter the
+# company renamed or removed is never put back by an upgrade. Not a switch:
+# no default, never shown on a screen.
+P_STARTERS_LAID = 'pb_hiring.stage_starters_laid'
 
 DEFAULTS = {
     P_INTERVIEW_LOCK: '1',

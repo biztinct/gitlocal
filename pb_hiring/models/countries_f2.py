@@ -202,13 +202,16 @@ class HiringRequisitionCountryF2(models.Model):
         return named
 
     # Stage set: a NEW role in a country with its own set starts with it.
-    def _pb_default_stage_ids(self):
+    # OPENROLE P2: answered as the PRESET (`_pb_default_preset` in board_p1
+    # asks this first), so the studio can name the template a role started
+    # from; `_pb_default_stage_ids` reads the same answer.
+    def _pb_country_preset(self):
         rule = self._pb_country_rule()
         preset = rule.stage_preset_id.sudo() if rule else False
         if preset and preset.active and preset.company_id == self.company_id \
                 and preset.stage_ids:
-            return preset.stage_ids.ids
-        return super()._pb_default_stage_ids()
+            return preset
+        return super()._pb_country_preset()
 
     def _pb_country_signer(self):
         rule = self._pb_country_rule()

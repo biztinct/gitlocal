@@ -815,6 +815,8 @@ def seed_journey(env):
     # columns of its own gets them (idempotent: a role's own set is never
     # touched once it has one).
     env['pb.hiring.stage.preset']._ensure_standard()
+    # OPENROLE P2: three starter templates per company, laid once.
+    env['pb.hiring.stage.preset']._ensure_starters()
     env['pb.hiring.requisition']._pb_fill_visible_stages()
     source = json.loads((Path(__file__).parent.parent / 'data/journey_content.json').read_text())
     for company in env['res.company'].sudo().search([]):

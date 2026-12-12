@@ -40,7 +40,7 @@ from odoo.tools import html2plaintext
 from .hiring_common import (
     GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_CANDIDATE_MAIL,
     P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, P_NOTE_SHARING, P_SIGNOFF_ADVISORY,
-    SCREEN_TAGS, as_id, flag, leg,
+    P_STARTERS_LAID, ROLE_FAMILIES, SCREEN_TAGS, as_id, flag, leg,
 )
 from .journey import ALWAYS_ON, FAMILY, HIDDEN_BY_DEFAULT, OUTCOMES
 
@@ -56,6 +56,24 @@ BOARD_CANDIDATES = 600
 #: The Vietnamese name of the seeded Standard preset (the 19.0.2.8.0 migration
 #: fills it on existing rows that still carry the product's English).
 STANDARD_VI = 'Tiêu chuẩn'
+
+#: OPENROLE P2 — the three starter templates every company gets once
+#: (`_ensure_starters`): English name, kind of role, the OPTIONAL stage keys
+#: (always-on stages show anyway), and the product's own vi / id names.
+#: Technical is a short loop with an assignment, Functional the longest,
+#: Field and operations the shortest.
+STARTERS = (
+    ('Technical roles', 'tech',
+     ('phone', 'assignment', 'discussion_1', 'discussion_2'),
+     {'vi_VN': 'Vị trí kỹ thuật', 'id_ID': 'Peran teknis'}),
+    ('Functional roles', 'non_tech',
+     ('phone', 'discussion_1', 'discussion_2', 'discussion_3', 'reference'),
+     {'vi_VN': 'Vị trí chức năng', 'id_ID': 'Peran fungsional'}),
+    ('Field and operations roles', 'operations',
+     ('phone', 'discussion_1'),
+     {'vi_VN': 'Vị trí hiện trường và vận hành',
+      'id_ID': 'Peran lapangan dan operasional'}),
+)
 
 SWITCHES = {
     'candidate_mail': P_CANDIDATE_MAIL,
@@ -119,6 +137,75 @@ class PbHiringStagePreset(models.Model):
             made += 1
         return made
 
+    # ------------------------------------------- OPENROLE P2: named templates
+    @api.model
+    def _named_domain(self, company):
+        """A NAMED template: no department, no country, not Standard. It is
+        never returned by `_match`; it is picked by a kind of role (the
+        studio), by a country's Stage set, or by hand on step 4."""
+        return [('company_id', '=', company.id), ('is_standard', '=', False),
+                ('department_id', '=', False), ('country_id', '=', False)]
+
+    def _is_named(self):
+        self.ensure_one()
+        return not (self.is_standard or self.department_id or self.country_id)
+
+    @api.model
+    def _named_name_taken(self, company, name, exclude=None):
+        """Named templates are unique by (company, lower(name)) — checked
+        here, not by a SQL constraint (existing rows may already clash)."""
+        key = (name or '').strip().lower()
+        if not key:
+            return False
+        rows = self.sudo().with_context(lang='en_US').search(
+            self._named_domain(company))
+        return any(p.id != (exclude.id if exclude else 0)
+                   and (p.name or '').strip().lower() == key for p in rows)
+
+    @api.model
+    def _ensure_starters(self, company=None):
+        """Three named templates per company — Technical, Functional, Field
+        and operations — so step 4 of Open a role is never a single tile.
+
+        Idempotent. Laid only for a company that has a Standard preset and
+        NO named template yet, and only once: the company is remembered in
+        `P_STARTERS_LAID.<id>`, so a starter somebody renamed or removed is
+        never renamed back or made again. Returns how many were made."""
+        Preset = self.sudo().with_context(active_test=False, lang='en_US')
+        Param = self.env['ir.config_parameter'].sudo()
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        langs = {code for code in ('vi_VN', 'id_ID')
+                 if self.env['res.lang'].sudo().search_count(
+                     [('code', '=', code), ('active', '=', True)])}
+        companies = company or self.env['res.company'].sudo().search([])
+        made = 0
+        for co in companies:
+            key = '%s.%s' % (P_STARTERS_LAID, co.id)
+            if Param.get_param(key):
+                continue
+            if not Preset.search_count([('company_id', '=', co.id),
+                                        ('is_standard', '=', True)]):
+                continue                # no Standard yet: the seed comes back
+            if Preset.search_count(self._named_domain(co)):
+                Param.set_param(key, '1')       # the company has its own
+                continue
+            for seq, (name, kind, keys, words) in enumerate(STARTERS, 1):
+                stages = Stage.browse()
+                for stage_key in keys:
+                    stages |= Stage._pb_stage(stage_key)
+                stages = stages.filtered(lambda s: s.pb_family == 'open')
+                preset = Preset.create({
+                    'name': name, 'company_id': co.id, 'sequence': seq * 10,
+                    'scorecard_family': kind,
+                    'stage_ids': [(6, 0, stages.ids)]})
+                own = {lang: text for lang, text in words.items()
+                       if lang in langs}
+                if own:
+                    preset.update_field_translations('name', own)
+                made += 1
+            Param.set_param(key, '1')
+        return made
+
     @api.model
     def _match(self, company, department=None, country=None):
         """department + country, then department, then country, then the
@@ -165,12 +252,25 @@ class HiringRequestColumns(models.Model):
                     (6, 0, rec._pb_default_stage_ids())]})
         return records
 
+    def _pb_country_preset(self):
+        """The country rule's Stage set for this role, when it has a usable
+        one (countries_f2 overrides). Empty here."""
+        return self.env['pb.hiring.stage.preset']
+
+    def _pb_default_preset(self):
+        """OPENROLE P2: the PRESET a new role starts from — the country
+        rule's Stage set, else department + country → department → country
+        → Standard. Works on an unsaved record (`new`) too."""
+        self.ensure_one()
+        return self._pb_country_preset() or \
+            self.env['pb.hiring.stage.preset']._match(
+                self.company_id, self.department_id, self.country_id)
+
     def _pb_default_stage_ids(self):
         """Never empty: the matching preset, else Standard, else every open
         stage."""
         self.ensure_one()
-        preset = self.env['pb.hiring.stage.preset']._match(
-            self.company_id, self.department_id, self.country_id)
+        preset = self._pb_default_preset()
         ids = preset.stage_ids.ids if preset else []
         if not ids:
             ids = self.env['pb.hiring.stage.preset']._standard_stages().ids
@@ -676,15 +776,20 @@ class PbHiringBoardP1(models.AbstractModel):
         }
 
     @api.model
-    def _avg_days(self, req, cards):
+    def _avg_days(self, req, cards, domain=None, limit=5000):
         """Typical days in each stage for THIS role, from the stage log:
-        each finished stay, and today's stays where nobody has finished one."""
-        if not req.job_id:
-            return {}
+        each finished stay, and today's stays where nobody has finished one.
+
+        OPENROLE P2: `domain` widens the same sums to other stays (the
+        studio's journey card asks for the company's history while a role
+        being set up has none of its own)."""
+        if domain is None:
+            if not req.job_id:
+                return {}
+            domain = [('job_id', '=', req.job_id.id)]
         logs = self.env['pb.hiring.stage.log'].sudo().search_read(
-            [('job_id', '=', req.job_id.id)],
-            ['applicant_id', 'to_stage_id', 'at'], order='applicant_id, at',
-            limit=5000)
+            domain, ['applicant_id', 'to_stage_id', 'at'],
+            order='applicant_id, at', limit=limit)
         spans = {}
         prev = None
         for lg in logs:
@@ -1040,6 +1145,8 @@ class PbHiringBoardP1(models.AbstractModel):
         mail_on = flag(self.env, P_CANDIDATE_MAIL)
         lm_on = self._line_managers_move()
         n_presets = len(presets.filtered(lambda p: not p.is_standard))
+        kinds = dict(self.env['pb.hiring.stage.preset']._fields['scorecard_family']
+                     ._description_selection(self.env))
         stage_status = _("%(n)s stages, %(p)s presets, last changed by %(who)s on %(when)s",
                          n=len(stages), p=n_presets,
                          who=last.write_uid.name or _('the system'),
@@ -1089,7 +1196,12 @@ class PbHiringBoardP1(models.AbstractModel):
                 'department_id': p.department_id.id, 'department': p.department_id.name or '',
                 'country_id': p.country_id.id, 'country': p.country_id.name or '',
                 'stage_ids': p.stage_ids.ids,
+                # OPENROLE P2: a named template shows its kind of role
+                'named': p._is_named(),
+                'scorecard_family': p.scorecard_family or False,
+                'kind_label': kinds.get(p.scorecard_family, ''),
             } for p in presets],
+            'kinds': [{'value': k, 'label': v} for k, v in kinds.items()],
             'roles_count': len(roles),
             'departments': self._safe(lambda: self._departments(co_ids), default=[]),
             'countries': self.env['res.country'].sudo().search_read([], ['name']),
@@ -1145,31 +1257,66 @@ class PbHiringBoardP1(models.AbstractModel):
             s.write({'sequence': band.get(s.pb_family, 0) + (order[s.id] + 1) * 10})
         return {'note': _("New order saved.")}
 
+    @staticmethod
+    def _preset_kind(payload):
+        """OPENROLE P2: the kind of role a template is for — one of the role
+        families, or nothing."""
+        kind = payload.get('scorecard_family') or False
+        if kind and kind not in dict(ROLE_FAMILIES):
+            raise UserError(_("That kind of role is not one of the options."))
+        return kind
+
     def _act_preset_save(self, payload):
         self._require_write()
         Preset = self.env['pb.hiring.stage.preset'].sudo()
         Stage = self.env['hr.recruitment.stage'].sudo()
         stage_ids = Stage.browse([as_id(i) for i in payload.get('stage_ids') or []]).exists() \
             .filtered(lambda s: s.pb_family == 'open').ids
-        vals = {'stage_ids': [(6, 0, stage_ids)]}
+        name = (payload.get('name') or '').strip()
+        if len(name) > 60:
+            raise UserError(_("Keep a template name under 60 characters."))
         if payload.get('id'):
             preset = Preset.browse(as_id(payload['id'])).exists()
             if not preset:
                 raise UserError(_("That preset is no longer there."))
-            if payload.get('name'):
-                vals['name'] = payload['name'].strip()
-            preset.write(vals)
+            vals = {}
+            # OPENROLE P2: a rename or a kind alone leaves the stages as they are
+            if 'stage_ids' in payload:
+                vals['stage_ids'] = [(6, 0, stage_ids)]
+            if name:
+                if preset._is_named() and Preset._named_name_taken(
+                        preset.company_id, name, exclude=preset):
+                    raise UserError(_("There is already a template called %s. Pick another name.", name))
+                vals['name'] = name
+            if 'scorecard_family' in payload:
+                vals['scorecard_family'] = self._preset_kind(payload)
+            if vals:
+                preset.write(vals)
             return {'id': preset.id, 'note': _("Preset saved. New roles pick it up; existing roles keep their own columns.")}
         dep = self.env['hr.department'].sudo().browse(as_id(payload.get('department_id'))).exists()
         ctry = self.env['res.country'].sudo().browse(as_id(payload.get('country_id'))).exists()
+        kind = self._preset_kind(payload)
         if not dep and not ctry:
-            raise UserError(_("Pick a department, a country, or both."))
+            if not name:
+                raise UserError(_("Pick a department, a country, or both."))
+            # OPENROLE P2 (OD4): a NAMED template — a name and a kind of role,
+            # tied to no department and no country.
+            company = self.env.company
+            if Preset._named_name_taken(company, name):
+                raise UserError(_("There is already a template called %s. Pick another name.", name))
+            if not stage_ids:
+                stage_ids = self.env['pb.hiring.stage.preset']._standard_stages().ids
+            seq = max(Preset.search(Preset._named_domain(company)).mapped('sequence') or [0]) + 10
+            preset = Preset.with_context(lang='en_US').create({
+                'name': name, 'company_id': company.id, 'sequence': seq,
+                'scorecard_family': kind, 'stage_ids': [(6, 0, stage_ids)]})
+            return {'id': preset.id, 'note': _("Template %s added.", name)}
         company = dep.company_id if dep and dep.company_id else self.env.company
         if Preset.search_count([('company_id', '=', company.id), ('is_standard', '=', False),
                                 ('department_id', '=', dep.id or False),
                                 ('country_id', '=', ctry.id or False)]):
             raise UserError(_("There is already a preset for that department and country."))
-        name = (payload.get('name') or '').strip() or ' · '.join(
+        name = name or ' · '.join(
             [n for n in (dep.name if dep else _('Any department'),
                          ctry.name if ctry else _('any country')) if n])
         if not stage_ids:
@@ -1177,6 +1324,7 @@ class PbHiringBoardP1(models.AbstractModel):
         preset = Preset.create({'name': name, 'company_id': company.id,
                                 'department_id': dep.id or False,
                                 'country_id': ctry.id or False,
+                                'scorecard_family': kind,
                                 'stage_ids': [(6, 0, stage_ids)]})
         return {'id': preset.id, 'note': _("Preset added. New roles in %s pick it up.", name)}
 
@@ -1188,8 +1336,11 @@ class PbHiringBoardP1(models.AbstractModel):
             raise UserError(_("That preset is no longer there."))
         if preset.is_standard:
             raise UserError(_("The Standard preset is the fallback every role needs. Change its columns instead."))
+        # OPENROLE P2: the kind travels with Undo too, so a named template
+        # comes back as it was (name, kind, stages).
         saved = {'name': preset.name, 'department_id': preset.department_id.id,
-                 'country_id': preset.country_id.id, 'stage_ids': preset.stage_ids.ids}
+                 'country_id': preset.country_id.id, 'stage_ids': preset.stage_ids.ids,
+                 'scorecard_family': preset.scorecard_family or False}
         preset.unlink()
         return {'saved': saved, 'note': _("Preset removed. Roles made from it keep their columns.")}
 
