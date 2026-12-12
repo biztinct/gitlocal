@@ -11200,7 +11200,9 @@ const SCREEN_CTX = {
      sc_leaveapprove) and three answers teach it. */
   leavesetup: {
     name: B("Leave set-up", "Thiết lập nghỉ phép"),
-    open: "pb_leave_setup.action_pb_leave_set_up",
+    // the address that always opens on step 1 (Kinds of leave): a walkthrough starts there even when the page
+    // was last left on another step (the plain action reopens the remembered step)
+    open: "pb_leave_setup.action_pb_leave_kinds",
     blurb: B("Leave set-up: the kinds of leave, who approves each kind, days and pay, holidays, and a last check. One page, five steps.",
              "Thiết lập nghỉ phép: các loại nghỉ, ai duyệt từng loại, số ngày và lương, ngày lễ, và một bước kiểm tra cuối. Một trang, năm bước."),
     next: B("Open Who approves first. Every kind of leave sits on one approval path. Then press Continue to the end and fix what Check and finish lists.",

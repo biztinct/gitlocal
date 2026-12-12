@@ -25258,7 +25258,7 @@
         "en": "Open Who approves first. Every kind of leave sits on one approval path. Then press Continue to the end and fix what Check and finish lists.",
         "vi": "Hãy mở Ai duyệt trước. Mỗi loại nghỉ nằm trên một luồng duyệt. Sau đó bấm Tiếp tục đến cuối và sửa những gì Kiểm tra và hoàn tất liệt kê."
       },
-      "open": "pb_leave_setup.action_pb_leave_set_up",
+      "open": "pb_leave_setup.action_pb_leave_kinds",
       "places": [],
       "sequence": 580,
       "sidebar_key": "",
@@ -46542,5 +46542,5 @@
       }
     }
   ],
-  "version": "982efe81da50"
+  "version": "0382c79cf882"
 }

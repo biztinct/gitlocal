@@ -212,6 +212,8 @@ export class PbLeaveSetUp extends Component {
     // ------------------------------------------------------------ step 4
     /** That country's Holiday calendar (Time off › Holiday calendar, the country picked); Back returns here. */
     async openHolidays(country) {
+        // the way back (breadcrumb) lands on this step again
+        this.props.updateActionState?.({ step: "holidays" });
         try {
             await this.action.doAction(HOLIDAYS_DOOR, { additionalContext: {
                 pb_shell_lens: "timeoff", pb_cmd: `tab_holidays:${country.code}` } });
