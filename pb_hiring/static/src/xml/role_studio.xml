@@ -33,7 +33,12 @@
     </div>
     <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="words.backLabel" chip="chip"
                   loading="state.loading" state="state.failed" rootClass="'pbor'" groups="groups"
-                  railLabel="words.rail" asideLabel="words.aside" kbdHint="true" nextDisabled="state.busy" skip="noSkip">
+                  railLabel="words.rail" asideLabel="words.aside" kbdHint="true" nextDisabled="state.busy" skip="noSkip"
+                  progress="!editing">
+      <!-- OPENROLE P6: an open or ended role goes back to its own page -->
+      <t t-set-slot="back">
+        <button type="button" class="pbgs-btn pbgs-btn--out pbgs-btn--sm" t-att-disabled="state.closing" t-on-click="() => this.backToHiring()"><t t-out="icon('back')"/><t t-esc="words.backLabel"/></button>
+      </t>
       <t t-set-slot="state">
         <div class="pbgs-work pbgs-work--one">
           <section class="pbgs-card pbgs-fail">
@@ -48,6 +53,7 @@
         </div>
       </t>
       <t t-if="state.data">
+        <div t-if="modeBand" class="pbgs-hint pbgs-hint--quiet pbor-band" role="status"><t t-out="icon(bandIcon)"/><span t-esc="modeBand"/></div>
         <div t-if="state.err and state.err.message" class="pbgs-hint pbgs-hint--warn" role="alert"><t t-out="icon('triangleAlert')"/><span t-esc="state.err.message"/></div>
         <div t-if="state.band" class="pbgs-hint" role="status"><t t-out="icon('info')"/><span t-esc="state.band"/></div>
         <StepRole t-if="studio.current.key === 'role'" api="api"/>
@@ -102,27 +108,35 @@
   </t>
 
   <!-- ============ step 1: the role ============ -->
+  <!-- OPENROLE P6: why a step of an open role cannot change (the ended band says it once) -->
+  <t t-name="pb_hiring.RoleStudioLock">
+    <p t-if="ro and data.mode !== 'ended'" class="pbor-quiet pbor-lockline"><t t-out="icon('lock',14)"/><span t-esc="lk.why"/></p>
+  </t>
+
   <t t-name="pb_hiring.RoleStudioStepRole">
+    <t t-call="pb_hiring.RoleStudioLock"/>
     <div t-if="paused" class="pbgs-hint pbgs-hint--warn" role="alert"><t t-out="icon('pause')"/><span t-esc="paused"/></div>
+    <p t-if="planLine" class="pbor-quiet"><t t-out="icon('layers',14)"/><span t-esc="planLine"/></p>
     <section class="pbgs-card pbgs-pad pbgs-col">
       <div class="pbgs-grid">
         <label t-attf-class="pbgs-f pbor-wide {{err('title') ? 'is-bad' : ''}}">
           <span>Role name<em aria-hidden="true">*</em></span>
           <input t-att-id="fid('title')" type="text" maxlength="120" autocomplete="off" t-att-value="r.title" t-att-placeholder="words.titlePlaceholder"
-                 aria-required="true" t-att-aria-invalid="err('title') ? 'true' : false" t-on-input="(ev) => this.onText('title', ev)"/>
+                 t-att-disabled="fro('title')" aria-required="true" t-att-aria-invalid="err('title') ? 'true' : false" t-on-input="(ev) => this.onText('title', ev)"/>
           <small t-if="err('title')" class="pbor-err" role="alert" t-esc="err('title')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('department_id') ? 'is-bad' : ''}}">
           <span>Department<em aria-hidden="true">*</em></span>
-          <select t-att-id="fid('department_id')" aria-required="true" t-att-aria-invalid="err('department_id') ? 'true' : false" t-on-change="(ev) => this.onSelect('department_id', ev)">
+          <select t-att-id="fid('department_id')" aria-required="true" t-att-aria-invalid="err('department_id') ? 'true' : false" t-att-disabled="fro('department_id')" t-on-change="(ev) => this.onSelect('department_id', ev)">
             <option value="" t-att-selected="!r.department_id" t-esc="words.choose"/>
             <option t-foreach="opts.departments" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === r.department_id" t-esc="op.name"/>
           </select>
           <small t-if="err('department_id')" class="pbor-err" role="alert" t-esc="err('department_id')"/>
+          <small t-elif="fwhy('department_id')" class="pbor-line" t-esc="fwhy('department_id')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('country_id') ? 'is-bad' : ''}}">
           <span>Country</span>
-          <select t-att-id="fid('country_id')" t-on-change="(ev) => this.onSelect('country_id', ev)">
+          <select t-att-id="fid('country_id')" t-att-disabled="fro('country_id')" t-on-change="(ev) => this.onSelect('country_id', ev)">
             <option value="" t-att-selected="!r.country_id" t-esc="words.choose"/>
             <optgroup t-if="usualCountries.length" t-att-label="words.usualCountries">
               <option t-foreach="usualCountries" t-as="co" t-key="co.id" t-att-value="co.id" t-att-selected="co.id === r.country_id" t-esc="co.name"/>
@@ -135,15 +149,15 @@
         </label>
         <label t-attf-class="pbgs-f {{err('location') ? 'is-bad' : ''}}">
           <span>Where they would work</span>
-          <input t-att-id="fid('location')" type="text" maxlength="120" autocomplete="off" t-att-value="r.location" t-att-placeholder="words.wherePlaceholder" t-on-input="(ev) => this.onText('location', ev)"/>
+          <input t-att-id="fid('location')" type="text" maxlength="120" autocomplete="off" t-att-value="r.location" t-att-placeholder="words.wherePlaceholder" t-att-disabled="fro('location')" t-on-input="(ev) => this.onText('location', ev)"/>
           <small t-if="err('location')" class="pbor-err" role="alert" t-esc="err('location')"/>
         </label>
         <div t-attf-class="pbgs-f {{err('headcount') ? 'is-bad' : ''}}">
           <span><label t-att-for="fid('headcount')">How many people</label></span>
           <div class="pbor-stepper">
-            <button type="button" class="pbgs-btn pbgs-btn--sm" t-att-aria-label="words.fewerSeats" t-att-title="words.fewerSeats" t-att-disabled="(r.headcount or 1) &lt;= 1" t-on-click="() => this.seats(-1)" t-out="icon('minus',15)"/>
-            <input t-att-id="fid('headcount')" type="number" min="1" max="500" step="1" inputmode="numeric" t-att-value="r.headcount" t-on-input="onSeats"/>
-            <button type="button" class="pbgs-btn pbgs-btn--sm" t-att-aria-label="words.moreSeats" t-att-title="words.moreSeats" t-att-disabled="(r.headcount or 1) &gt;= 500" t-on-click="() => this.seats(1)" t-out="icon('plus',15)"/>
+            <button type="button" class="pbgs-btn pbgs-btn--sm" t-att-aria-label="words.fewerSeats" t-att-title="words.fewerSeats" t-att-disabled="fro('headcount') or (r.headcount or 1) &lt;= 1" t-on-click="() => this.seats(-1)" t-out="icon('minus',15)"/>
+            <input t-att-id="fid('headcount')" type="number" min="1" max="500" step="1" inputmode="numeric" t-att-value="r.headcount" t-att-disabled="fro('headcount')" t-on-input="onSeats"/>
+            <button type="button" class="pbgs-btn pbgs-btn--sm" t-att-aria-label="words.moreSeats" t-att-title="words.moreSeats" t-att-disabled="fro('headcount') or (r.headcount or 1) &gt;= 500" t-on-click="() => this.seats(1)" t-out="icon('plus',15)"/>
           </div>
           <small t-if="err('headcount')" class="pbor-err" role="alert" t-esc="err('headcount')"/>
         </div>
@@ -156,6 +170,7 @@
     <section class="pbgs-card pbgs-pad pbgs-col">
       <h3>What kind of role is it?</h3>
       <GsChoiceTiles t-props="kindProps"/>
+      <p t-if="fwhy('scorecard_family')" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="fwhy('scorecard_family')"/></p>
     </section>
     <section class="pbgs-card pbgs-pad"><GsSwitchRow t-props="confidentialProps"/></section>
     <details class="pbgs-card pbor-more">
@@ -163,21 +178,72 @@
       <div class="pbgs-pad pbgs-grid">
         <label class="pbgs-f">
           <span>Level</span>
-          <input t-att-id="fid('pb_role_level')" type="text" maxlength="200" autocomplete="off" t-att-value="r.pb_role_level" t-att-placeholder="words.levelPlaceholder" t-on-input="(ev) => this.onText('pb_role_level', ev)"/>
+          <input t-att-id="fid('pb_role_level')" type="text" maxlength="200" autocomplete="off" t-att-value="r.pb_role_level" t-att-placeholder="words.levelPlaceholder" t-att-disabled="fro('pb_role_level')" t-on-input="(ev) => this.onText('pb_role_level', ev)"/>
         </label>
         <label t-if="opts.staff_posting" class="pbgs-f">
           <span>Who can apply</span>
-          <select t-att-id="fid('pb_staff_posting')" t-on-change="(ev) => this.onSelect('pb_staff_posting', ev)">
+          <select t-att-id="fid('pb_staff_posting')" t-att-disabled="fro('pb_staff_posting')" t-on-change="(ev) => this.onSelect('pb_staff_posting', ev)">
             <option t-foreach="opts.staff_posting" t-as="op" t-key="op.value" t-att-value="op.value" t-att-selected="op.value === r.pb_staff_posting" t-esc="op.label"/>
           </select>
+        </label>
+        <!-- OPENROLE P6 (§4): fields only the old step form had -->
+        <label t-attf-class="pbgs-f {{err('target_start_date') ? 'is-bad' : ''}}">
+          <span>Wanted by</span>
+          <input t-att-id="fid('target_start_date')" type="date" t-att-value="r.target_start_date or ''" t-att-disabled="fro('target_start_date')" t-on-change="(ev) => this.onText('target_start_date', ev)"/>
+          <small t-if="err('target_start_date')" class="pbor-err" role="alert" t-esc="err('target_start_date')"/>
+        </label>
+        <label class="pbgs-f pbor-wide">
+          <span>Anything else</span>
+          <textarea t-att-id="fid('remarks')" class="pbgs-in pbor-text" rows="3" maxlength="2000" t-att-placeholder="words.remarksPlaceholder" t-att-value="r.remarks or ''" t-att-disabled="fro('remarks')" t-on-input="(ev) => this.onText('remarks', ev)"/>
         </label>
       </div>
     </details>
   </t>
 
   <!-- ============ step 2: budget and sign-off ============ -->
+  <!-- OPENROLE P6 (§4): the request's figures, reachable whatever way it is agreed -->
+  <t t-name="pb_hiring.RoleStudioMoney">
+    <details t-if="moneyFold" class="pbgs-card pbor-more" t-att-open="editing and card and card.editable ? true : undefined">
+      <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> <t t-esc="words.moneyFold"/></summary>
+      <div class="pbgs-pad pbgs-col">
+        <div t-if="moneyFold.cost" t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/></div>
+        <div class="pbgs-grid">
+          <label t-if="moneyFold.currency and opts.currencies.length &gt; 1" class="pbgs-f">
+            <span>Currency</span>
+            <select t-att-id="fid('currency_id')" t-att-disabled="fro('currency_id')" t-on-change="(ev) => this.onSelect('currency_id', ev)">
+              <option t-foreach="opts.currencies" t-as="cur" t-key="cur.id" t-att-value="cur.id" t-att-selected="cur.id === r.currency_id" t-esc="cur.name"/>
+            </select>
+          </label>
+          <label t-if="moneyFold.dates" t-attf-class="pbgs-f {{err('pb_target_close_date') ? 'is-bad' : ''}}">
+            <span>Needed by</span>
+            <input t-att-id="fid('pb_target_close_date')" type="date" t-att-value="r.pb_target_close_date or ''" t-att-disabled="fro('pb_target_close_date')" t-on-change="(ev) => this.onText('pb_target_close_date', ev)"/>
+            <small t-if="err('pb_target_close_date')" class="pbor-err" role="alert" t-esc="err('pb_target_close_date')"/>
+          </label>
+        </div>
+        <label t-if="moneyFold.dates" t-attf-class="pbgs-f {{err('requirements') ? 'is-bad' : ''}}">
+          <span>What the person needs to be able to do</span>
+          <textarea t-att-id="fid('requirements')" class="pbgs-in pbor-text" rows="4" maxlength="6000" t-att-placeholder="words.needsPlaceholder" t-att-value="r.requirements or ''" t-att-disabled="fro('requirements')" t-on-input="(ev) => this.onText('requirements', ev)"/>
+          <small t-if="err('requirements')" class="pbor-err" role="alert" t-esc="err('requirements')"/>
+        </label>
+      </div>
+    </details>
+  </t>
+
   <t t-name="pb_hiring.RoleStudioStepSignoff">
-    <section t-if="inMotion" class="pbgs-card pbgs-pad pbgs-col">
+    <!-- OPENROLE P6 (§3.2): an open role — the request as it stands, one door to it -->
+    <t t-if="editing and card">
+      <section class="pbgs-card pbgs-pad pbgs-col pbor-reqcard">
+        <h3 t-esc="words.requestTitle"/>
+        <p class="pbgs-sub"><b t-esc="card.label"/><t t-if="waitsLine"><span aria-hidden="true"> · </span><t t-esc="waitsLine"/></t></p>
+        <div t-if="card.rows.length" class="pbgs-facts"><t t-foreach="card.rows" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-esc="ft[1]"/></t></div>
+        <div class="pbor-template-row">
+          <button type="button" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.api.goRequest()"><t t-out="icon('arrowUpRight',15)"/><t t-esc="words.goRequest"/></button>
+        </div>
+      </section>
+      <t t-call="pb_hiring.RoleStudioLock"/>
+      <t t-call="pb_hiring.RoleStudioMoney"/>
+    </t>
+    <section t-elif="inMotion" class="pbgs-card pbgs-pad pbgs-col">
       <h3>The request is already under way</h3>
       <p class="pbgs-sub"><b t-esc="requestLabel"/></p>
       <p class="pbgs-sub">It carries on as it is. Nothing here changes it.</p>
@@ -253,27 +319,44 @@
       </section>
 
       <div t-if="r.pb_signoff_path === 'none'" class="pbgs-hint pbgs-hint--quiet"><t t-out="icon('info')"/><span>Nobody is asked. The request is recorded as agreed when you open the role.</span></div>
+      <t t-call="pb_hiring.RoleStudioMoney"/>
     </t>
   </t>
 
   <!-- ============ step 3: the hiring team ============ -->
   <t t-name="pb_hiring.RoleStudioStepTeam">
+    <t t-call="pb_hiring.RoleStudioLock"/>
     <section class="pbgs-card pbgs-pad pbgs-col">
       <div class="pbgs-grid">
         <OrPeople label="api.labels.hiringManager" person="person('requested_by_id')" field="'requested_by_id'" required="true"
-                  find="api.find" onPick="(row) => this.pickPerson('requested_by_id', row)" error="err('requested_by_id')"/>
+                  find="api.find" onPick="(row) => this.pickPerson('requested_by_id', row)" error="err('requested_by_id')" disabled="fro('requested_by_id')"/>
         <label t-attf-class="pbgs-f {{err('recruiter_id') ? 'is-bad' : ''}}">
           <span>Recruiter<em aria-hidden="true">*</em></span>
-          <select t-att-id="fid('recruiter_id')" aria-required="true" t-on-change="(ev) => this.onSelect('recruiter_id', ev)">
+          <select t-att-id="fid('recruiter_id')" aria-required="true" t-att-disabled="fro('recruiter_id')" t-on-change="(ev) => this.onSelect('recruiter_id', ev)">
             <option value="" t-att-selected="!r.recruiter_id" t-esc="words.choose"/>
             <option t-foreach="opts.recruiters" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === r.recruiter_id" t-esc="op.name"/>
           </select>
           <small t-if="err('recruiter_id')" class="pbor-err" role="alert" t-esc="err('recruiter_id')"/>
         </label>
         <OrPeople label="api.labels.reportsTo" person="person('reporting_manager_id')" field="'reporting_manager_id'"
-                  find="api.find" onPick="(row) => this.pickPerson('reporting_manager_id', row)" error="err('reporting_manager_id')"/>
+                  find="api.find" onPick="(row) => this.pickPerson('reporting_manager_id', row)" error="err('reporting_manager_id')" disabled="fro('reporting_manager_id')"/>
       </div>
     </section>
+    <!-- OPENROLE P6 (§4): the recruiter's manager, which only the old step form asked -->
+    <details class="pbgs-card pbor-more" t-att-open="r.recruiter_manager_id ? true : undefined">
+      <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> More</summary>
+      <div class="pbgs-pad pbgs-grid">
+        <label t-attf-class="pbgs-f {{err('recruiter_manager_id') ? 'is-bad' : ''}}">
+          <span t-esc="words.recruiterManager"/>
+          <select t-att-id="fid('recruiter_manager_id')" t-att-disabled="fro('recruiter_manager_id')" t-on-change="(ev) => this.onSelect('recruiter_manager_id', ev)">
+            <option value="" t-att-selected="!r.recruiter_manager_id" t-esc="words.notSet"/>
+            <option t-foreach="managerOptions" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === r.recruiter_manager_id" t-esc="op.name"/>
+          </select>
+          <small t-if="err('recruiter_manager_id')" class="pbor-err" role="alert" t-esc="err('recruiter_manager_id')"/>
+          <small t-else="" class="pbor-line" t-esc="words.recruiterManagerLine"/>
+        </label>
+      </div>
+    </details>
     <p class="pbor-quiet">
       <t t-out="icon(hasLead ? 'userCheck' : 'info',14)"/><span t-esc="leadLine"/>
       <button t-if="!hasLead and data.can_template" type="button" class="pbgs-link" t-on-click="() => this.api.openCountries()">Hiring set-up</button>
@@ -282,7 +365,8 @@
 
   <!-- ============ step 4: stages (OPENROLE P2) ============ -->
   <t t-name="pb_hiring.RoleStudioStepStages">
-    <section class="pbgs-card pbgs-pad pbgs-col">
+    <!-- OPENROLE P6: an open role removes or adds back stages; it keeps its template -->
+    <section t-if="!editing" class="pbgs-card pbgs-pad pbgs-col">
       <h3>Start from a template</h3>
       <GsChoiceTiles t-props="tileProps"/>
       <p t-if="movedLine" class="pbor-quiet pbor-moved">
@@ -305,7 +389,7 @@
                   t-att-aria-label="removeLabel(row)" t-att-title="removeLabel(row)" t-on-click="() => this.api.removeStage(row)"><t t-out="icon('x',15)"/></button>
         </li>
       </ol>
-      <div t-if="hidden.length and st.can_shape" class="pbor-addback">
+      <div t-if="hidden.length and st.can_shape and !ro" class="pbor-addback">
         <div class="pbgs-lab">Add a stage back</div>
         <button t-foreach="hidden" t-as="row" t-key="row.id" type="button" class="pbor-add" t-att-disabled="!canShape"
                 t-att-aria-label="addLabel(row)" t-on-click="() => this.api.addStage(row)">
@@ -315,11 +399,11 @@
       </div>
       <p class="pbor-quiet">
         <t t-out="icon('layers',14)"/><span t-esc="sourceLine"/>
-        <button t-if="st.changed and st.can_shape" type="button" class="pbgs-link" t-att-disabled="s.stagesBusy" t-on-click="() => this.api.resetStages()" t-esc="words.reset"/>
+        <button t-if="st.changed and canShape" type="button" class="pbgs-link" t-att-disabled="s.stagesBusy" t-on-click="() => this.api.resetStages()" t-esc="words.reset"/>
       </p>
-      <p t-if="!st.can_shape" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyStages"/></p>
+      <p t-if="ro and data.mode !== 'ended'" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="lk.why"/></p>
     </section>
-    <section t-if="st.can_template" class="pbgs-card pbgs-pad pbgs-col pbor-template">
+    <section t-if="st.can_template and !editing" class="pbgs-card pbgs-pad pbgs-col pbor-template">
       <div t-if="!form.open" class="pbor-template-row">
         <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="s.stagesBusy" t-on-click="() => this.openForm()"><t t-out="icon('save',15)"/><t t-esc="words.saveTemplate"/></button>
         <button type="button" class="pbgs-link" t-on-click="() => this.api.manageTemplates()" t-esc="words.manageTemplates"/>
@@ -432,11 +516,28 @@
       <t t-out="icon('layers',14)"/><span t-esc="differsLine"/>
       <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-on-click="() => this.api.savePlanToTemplate()"><t t-out="icon('save',14)"/><t t-esc="words.saveToTemplate"/></button>
     </p>
-    <p t-if="rounds.length and !canShape" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyInterviews"/></p>
+    <p t-if="rounds.length and ro and data.mode !== 'ended'" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="lk.why"/></p>
+    <!-- OPENROLE P6 (§4): an assignment after the recruiter review, with its brief -->
+    <section class="pbgs-card pbgs-pad pbgs-col pbor-assign">
+      <GsSwitchRow t-props="assignmentProps"/>
+      <div t-if="r.pb_assignment" class="pbor-file" t-att-id="fid('pb_assignment_file')" tabindex="-1">
+        <t t-if="brief">
+          <span class="pbor-place-ic" t-out="icon('paperclip',15)"/><b class="pbor-file-n" t-esc="brief.name"/>
+          <button t-if="!fro('pb_assignment')" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-att-aria-label="removeBriefLabel()" t-att-title="removeBriefLabel()" t-att-disabled="s.fileBusy" t-on-click="() => this.api.fileRemove('assignment')"><t t-out="icon('x',15)"/></button>
+        </t>
+        <label t-elif="!fro('pb_assignment')" class="pbgs-btn pbgs-btn--out pbor-file-pick">
+          <t t-out="icon(briefIcon,15)"/><span t-esc="s.fileBusy === 'assignment' ? words.uploading : words.attachBrief"/>
+          <input type="file" class="pbor-file-in" accept=".pdf,.doc,.docx" t-att-disabled="s.fileBusy" t-on-change="pickBrief"/>
+        </label>
+        <small class="pbor-line" t-esc="words.attachHint"/>
+      </div>
+      <small t-if="err('pb_assignment_file')" class="pbor-err" role="alert" t-esc="err('pb_assignment_file')"/>
+    </section>
   </t>
 
   <!-- ============ step 6: the advert (OPENROLE P4) ============ -->
   <t t-name="pb_hiring.RoleStudioStepAdvert">
+    <t t-call="pb_hiring.RoleStudioLock"/>
     <section class="pbgs-card pbgs-pad pbgs-col">
       <h3>Start from a template</h3>
       <GsChoiceTiles t-props="tileProps"/>
@@ -467,8 +568,34 @@
         <div t-if="ad.can_edit" class="pbor-template-row">
           <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!canEdit" t-on-click="() => this.api.editAdvert()"><t t-out="icon('pencil',15)"/><t t-esc="words.editText"/></button>
         </div>
+        <!-- OPENROLE P6 (§3.2): on an open role a new draft becomes the advert in use here -->
+        <div t-if="ad.can_make_final" class="pbor-confirm">
+          <span t-esc="words.draftDiffers"/>
+          <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!canEdit" t-on-click="() => this.api.makeFinal()"><t t-out="icon('check',15)"/><t t-esc="words.makeFinal"/></button>
+        </div>
+        <div t-if="ad.stale" class="pbor-confirm">
+          <span t-esc="words.staleLine"/>
+          <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!canEdit" t-on-click="() => this.api.republish()"><t t-out="icon('refresh',15)"/><t t-esc="words.republish"/></button>
+        </div>
+        <small t-if="err('make_final') or err('republish')" class="pbor-err" role="alert" t-esc="err('make_final') or err('republish')"/>
       </t>
       <p t-if="!ad.can_edit" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyAdvert"/></p>
+    </section>
+    <!-- OPENROLE P6 (§4): a job description file, as the team head's request takes one -->
+    <section class="pbgs-card pbgs-pad pbgs-col">
+      <h3 t-esc="words.attachJd"/>
+      <div class="pbor-file" t-att-id="fid('pb_jd_file')" tabindex="-1">
+        <t t-if="jdFile">
+          <span class="pbor-place-ic" t-out="icon('paperclip',15)"/><b class="pbor-file-n" t-esc="jdFile.name"/>
+          <button t-if="!ro" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-att-aria-label="removeJdLabel()" t-att-title="removeJdLabel()" t-att-disabled="s.fileBusy" t-on-click="() => this.api.fileRemove('jd')"><t t-out="icon('x',15)"/></button>
+        </t>
+        <label t-elif="!ro" class="pbgs-btn pbgs-btn--out pbor-file-pick">
+          <t t-out="icon(jdIcon,15)"/><span t-esc="s.fileBusy === 'jd' ? words.uploading : words.attachJd"/>
+          <input type="file" class="pbor-file-in" accept=".pdf,.doc,.docx" t-att-disabled="s.fileBusy" t-on-change="pickJd"/>
+        </label>
+        <small class="pbor-line" t-esc="words.attachHint"/>
+      </div>
+      <small t-if="err('pb_jd_file')" class="pbor-err" role="alert" t-esc="err('pb_jd_file')"/>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col">
       <h3>Comments</h3>
@@ -529,7 +656,7 @@
         <button t-if="mine.changed and canShape" type="button" class="pbgs-link" t-on-click="() => this.api.resetForm()" t-esc="words.reset"/>
       </p>
       <p t-if="fm.answered" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.answeredForm"/></p>
-      <p t-elif="!fm.can_shape" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyForm"/></p>
+      <p t-elif="ro and data.mode !== 'ended'" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="lk.why"/></p>
     </section>
     <section t-if="mine" class="pbgs-card pbgs-pad pbor-template-row">
       <a class="pbgs-btn pbgs-btn--out" t-att-href="mine.preview_url" target="_blank" rel="noopener"><t t-out="icon('eye',15)"/><t t-esc="words.seeAsCandidate"/></a>
@@ -540,6 +667,22 @@
   <!-- ============ step 8: where it goes (OPENROLE P5) ============ -->
   <t t-name="pb_hiring.RoleStudioStepPlaces">
     <div t-if="pl.confidential" class="pbgs-hint pbgs-hint--quiet" role="status"><t t-out="icon('eyeOff')"/><span t-esc="words.keptQuiet"/></div>
+    <!-- OPENROLE P6 (§3.2): an open role shows where it is now, from its publishing -->
+    <section t-if="editing" class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('places')" tabindex="-1">
+      <h3 t-esc="words.whereNow"/>
+      <p t-if="!nowRows.length" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.notPostedAnywhere"/></p>
+      <ul t-else="" class="pbor-went">
+        <li t-foreach="nowRows" t-as="pc" t-key="pc_index" t-attf-class="pbor-went-i {{pc.live ? 'is-done' : ''}}">
+          <span class="pbor-went-ic" t-out="icon(pc.live ? 'checkCircle' : 'circle',16)"/>
+          <span class="pbor-stage-t"><b t-esc="pc.name"/><small t-esc="pc.line"/></span>
+        </li>
+      </ul>
+      <p t-if="ro and data.mode !== 'ended'" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="lk.why"/></p>
+      <div t-if="data.mode === 'live'" class="pbor-template-row">
+        <button type="button" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.api.goPublishing()"><t t-out="icon('arrowUpRight',15)"/><t t-esc="words.openPublishing"/></button>
+      </div>
+    </section>
+    <t t-else="">
     <section class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('places')" tabindex="-1">
       <h3 t-esc="words.readyNow"/>
       <p t-if="!readyRows.length" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noPlaceReady"/></p>
@@ -568,6 +711,7 @@
       </ul>
       <p t-if="pl.can_setup" class="pbgs-pad pbor-nr-foot"><button type="button" class="pbgs-link" t-on-click="() => this.api.setUpPlaces()" t-esc="words.setUpPlaces"/></p>
     </details>
+    </t>
   </t>
 
   <!-- ============ step 9's card: after the offer (OPENROLE P5, read-only) ============ -->
@@ -596,8 +740,9 @@
     <section class="pbgs-card pbgs-pad pbgs-col">
       <p t-if="!r.id" class="pbgs-sub" t-esc="words.finishFirst"/>
       <GsChecklist t-else="" rows="rows" onJump="(key) => this.api.jump(key)"/>
+      <p t-if="editing and data.closing_note and data.mode === 'ended'" class="pbor-quiet"><t t-out="icon('info',14)"/><span><b t-esc="words.whyClosed"/> · <t t-esc="data.closing_note"/></span></p>
     </section>
-    <section class="pbgs-card pbgs-pad pbor-open">
+    <section t-if="!editing" class="pbgs-card pbgs-pad pbor-open">
       <div class="pbor-open-copy">
         <h3><t t-if="blocked">Not ready yet</t><t t-elif="data.places and data.places.has_careers">When you press Open and publish</t><t t-else="">When you press Open the role</t></h3>
         <ol t-if="next.length" class="pbor-next"><li t-foreach="next" t-as="ln" t-key="ln_index" t-esc="ln"/></ol>
@@ -607,7 +752,24 @@
       </button>
     </section>
     <AfterOffer t-if="r.id" api="api"/>
-    <button t-if="r.id and !s.closing" type="button" class="pbgs-btn pbgs-btn--ghost pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.discard()">Cancel this set-up</button>
+    <!-- OPENROLE P6 (§3.4): close it with a short reason, or open it again -->
+    <section t-if="s.closeAsk" class="pbgs-card pbgs-pad pbgs-col pbor-close" role="group" aria-labelledby="pbor-close-h" t-on-keydown="onCloseKey">
+      <h3 id="pbor-close-h" t-esc="words.closeTitle"/>
+      <p class="pbgs-sub" t-esc="words.closeLine"/>
+      <label t-attf-class="pbgs-f {{err('closing_note') ? 'is-bad' : ''}}">
+        <span>Reason<em aria-hidden="true">*</em></span>
+        <textarea id="pbor-f-closing_note" class="pbgs-in pbor-text" rows="2" maxlength="500" aria-required="true" t-att-placeholder="words.closePlaceholder"
+                  t-att-value="s.closeAsk.reason" t-att-aria-invalid="err('closing_note') ? 'true' : false" t-on-input="onReason"/>
+        <small t-if="err('closing_note')" class="pbor-err" role="alert" t-esc="err('closing_note')"/>
+      </label>
+      <div class="pbor-template-row pbor-close-b">
+        <button type="button" class="pbgs-btn" t-att-disabled="s.closeAsk.busy" t-on-click="() => this.api.closeRole()"><t t-out="icon(s.closeAsk.busy ? 'loader' : 'archive',15)"/><t t-esc="words.closeOk"/></button>
+        <button type="button" class="pbgs-btn pbgs-btn--pri" t-att-disabled="s.closeAsk.busy" t-on-click="() => this.api.keepOpen()" t-esc="words.keepOpen"/>
+      </div>
+    </section>
+    <button t-if="showCancel and !s.closing" type="button" class="pbgs-btn pbgs-btn--ghost pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.discard()">Cancel this set-up</button>
+    <button t-if="showClose and !s.closing" type="button" class="pbgs-btn pbgs-btn--ghost pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.askClose()"><t t-out="icon('archive',15)"/><t t-esc="words.closeRole"/></button>
+    <button t-if="r.id and data.can_reopen" type="button" class="pbgs-btn pbgs-btn--out pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.reopenRole()"><t t-out="icon('undo',15)"/><t t-esc="words.reopenRole"/></button>
     <p t-if="s.closing" class="pbor-quiet pbor-closing" role="status"><t t-out="icon('loader',14)"/><span>Closing…</span></p>
   </t>
 
@@ -624,7 +786,8 @@
       </div>
       <div class="pbgs-pv-b">
         <div class="pbgs-facts"><t t-foreach="facts" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-att-class="ft[2] ? 'is-no' : ''" t-esc="ft[1]"/></t></div>
-        <div class="pbgs-lab">Ready to open</div>
+        <div t-if="editing" class="pbgs-lab" t-esc="words.summaryLab"/>
+        <div t-else="" class="pbgs-lab">Ready to open</div>
         <GsChecklist rows="readiness"/>
       </div>
     </section>
@@ -632,7 +795,12 @@
 
   <!-- ============ side card 2: budget check / when you open it ============ -->
   <t t-name="pb_hiring.RoleStudioExample">
-    <GsExample t-if="onSignoff" title="words.budgetTitle" busy="s.budgetBusy" failed="s.budgetFailed" onRetry="() => this.api.refreshBudget(true)">
+    <!-- OPENROLE P6: THIS ROLE NOW, on an open, filled or closed role -->
+    <GsExample t-if="onNow" title="words.nowTitle">
+      <b class="pbor-ex-big" t-esc="nowBig"/>
+      <div class="pbor-ex-rows"><div t-foreach="nowRows" t-as="row" t-key="row_index"><span t-esc="row[0]"/><b t-esc="row[1]"/></div></div>
+    </GsExample>
+    <GsExample t-elif="onSignoff" title="words.budgetTitle" busy="s.budgetBusy" failed="s.budgetFailed" onRetry="() => this.api.refreshBudget(true)">
       <t t-set-slot="inputs">
         <label class="pbor-try"><span t-esc="words.tryFigure"/><input type="number" min="0" step="1" t-att-value="tryValue" t-on-input="onTry"/></label>
       </t>

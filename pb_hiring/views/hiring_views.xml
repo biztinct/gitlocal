@@ -22,7 +22,8 @@
         <field name="name">pb.hiring.requisition.list</field>
         <field name="model">pb.hiring.requisition</field>
         <field name="arch" type="xml">
-            <list string="Hiring requests">
+            <!-- OPENROLE P6: a row opens the role's page, New opens Open a role -->
+            <list string="Hiring requests" js_class="pb_hiring_role_list">
                 <field name="name"/>
                 <field name="title" width="240px"/>
                 <field name="department_id" optional="show"/>

@@ -328,7 +328,10 @@ export class PbHiringBoard extends Component {
             const ctx = (this.props.action && this.props.action.context) || {};
             const roleId = this.props.roleId || ctx.pb_role_id;
             if (roleId && this.state.allowed) {
-                await this.openRole(Number(roleId));
+                // OPENROLE P6: a door may name the role's tab ("Go to the request")
+                const roleTab = this.props.roleTab || ctx.pb_role_tab;
+                await this.openRole(Number(roleId), roleTab
+                    ? { tab: roleTab, section: this.props.roleSection || ctx.pb_role_section || "" } : {});
                 // OPENROLE P5: "Open the role's publishing" lands on the role's publish panel
                 if ((this.props.openPublish || ctx.pb_publish) && this.state.canRecruit
                         && this.state.drawer && this.p7OpenSheet) { await this.p7OpenSheet(); }
@@ -801,16 +804,21 @@ export class PbHiringBoard extends Component {
     async openDrawer(id) { await this.openRole(id); }
 
     async openRole(id, { tab = "board", section = "" } = {}) {
+        // OPENROLE P6: the candidate's offer has its own tab, "Offers"; an old
+        // link to Details › offer lands there.
+        if (section === "offer") { tab = "offers"; }
         const changed = !this.state.drawer || this.state.drawer.id !== id;
         Object.assign(this.state, {
             view: "role", roleTab: tab, cand: null, sel: [], focusId: null,
             boardFilter: "", colLimit: {}, colOpen: {}, moveMenu: null, outcome: null,
         });
         this._publishView();
+        this._syncOfferSection(tab);
         if (changed) { this.state.drawer = null; this.state.roleLoading = true; }
         try {
             this.state.drawer = await this.orm.call("pb.hiring", "get_requisition", [id]);
             this.state.drawerSection = section || (changed ? "request" : this.state.drawerSection);
+            this._syncOfferSection(tab);
         } catch (e) {
             this.fail(e);
             this.backHome();
@@ -863,6 +871,18 @@ export class PbHiringBoard extends Component {
     setRoleTab(tab) {
         this.state.roleTab = tab;
         this.state.cand = null;
+        this._syncOfferSection(tab);
+    }
+
+    /** OPENROLE P6: the Offers tab shows the role's offer part (the section
+     *  key `offer` of the role's details, unchanged); Details shows Request or
+     *  Advert and publishing. */
+    _syncOfferSection(tab) {
+        if (tab === "offers") {
+            this.state.drawerSection = "offer";
+        } else if (tab === "details" && !["request", "jd"].includes(this.state.drawerSection)) {
+            this.state.drawerSection = "request";
+        }
     }
 
     openSetup() {
@@ -1691,9 +1711,9 @@ export class PbHiringBoard extends Component {
 
     get detailSections() {
         return [
-            { key: "request", label: _t("Request & role") },
-            { key: "jd", label: _t("Advert & publishing") },
-            { key: "offer", label: _t("Offer & joining") },
+            // OPENROLE P6: the offer moved to the role's own "Offers" tab
+            { key: "request", label: _t("Request") },
+            { key: "jd", label: _t("Advert and publishing") },
         ];
     }
 
@@ -1956,7 +1976,7 @@ export class PbHiringBoard extends Component {
     async advance(card) {
         const key = this.nextKeyFor(card);
         if (!key) {
-            this.notif.add(_t("They are at the last working column. The offer comes next, from the Details tab."), { type: "info" });
+            this.notif.add(_t("They are at the last working column. The offer comes next, from the Offers tab."), { type: "info" });
             return;
         }
         await this.moveTo([card.id], key);
@@ -2045,7 +2065,8 @@ export class PbHiringBoard extends Component {
     get recruiterLabel() { return _t("%s recruits", (this.state.drawer && this.state.drawer.recruiter) || ""); }
 
     tabLabel(key) {
-        return { board: _t("Board"), interviews: _t("Interviews"), details: _t("Details"), activity: _t("Activity") }[key] || key;
+        return { board: _t("Board"), interviews: _t("Interviews"), offers: _t("Offers"), details: _t("Details"),
+                 activity: _t("Activity") }[key] || key;
     }
 
     bulkNotThisTime() {

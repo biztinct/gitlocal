@@ -62,6 +62,11 @@ export class PbHiringHub extends Component {
         const role = ctx.pb_role_id ? { roleId: ctx.pb_role_id } : {};
         // OPENROLE P5: Open a role's done card opens the role on its publishing.
         if (ctx.pb_role_id && ctx.pb_publish) { role.openPublish = true; }
+        // OPENROLE P6: "Go to the request" lands on the role's Details › Request
+        if (ctx.pb_role_id && ctx.pb_role_tab) {
+            role.roleTab = ctx.pb_role_tab;
+            role.roleSection = ctx.pb_role_section || "";
+        }
 
         const extraLenses = this.extraLenses();
 

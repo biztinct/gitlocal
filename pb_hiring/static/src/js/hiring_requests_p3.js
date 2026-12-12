@@ -24,9 +24,20 @@ patch(PbHiringBoard.prototype, {
     // ------------------------------------------------------- open a role
     // OPENROLE P1: the quick five-field dialog is retired. "Open a role"
     // opens the guided screen; a role still being set up is continued there.
-    openRoleStudio(roleId = false) {
+    openRoleStudio(roleId = false, step = false) {
         const ctx = roleId ? { pb_role_id: roleId } : {};
+        // OPENROLE P6: "Edit the set-up" opens any role; a door may name the step
+        if (roleId && step) { ctx.pb_role_step = step; }
         return this.action.doAction("pb_hiring.action_pb_hiring_role_studio", { additionalContext: ctx });
+    },
+
+    /** OPENROLE P6: a set-up item on the role page opens the step that owns it
+     *  for the hiring team; anybody else reads it on Details. */
+    openSetupStep(step) {
+        const d = this.state.drawer;
+        if (!d) { return; }
+        if (this.state.canRecruit) { return this.openRoleStudio(d.id, step); }
+        return this.openRole(d.id, { tab: "details", section: "request" });
     },
 
     // A talent lead confirms a sign-off a recruiter recorded as "Already

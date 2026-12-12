@@ -364,3 +364,24 @@ class TestGuidedStudioStatic(TransactionCase):
         dark = [round(.85 * m + .15 * i) for m, i in zip(rgb('#A5A8B8'), rgb('#D6D4E0'))]
         for bg in ('#14131C', '#1C1B26'):
             self.assertGreaterEqual(ratio(dark, rgb(bg)), 4.5, bg)
+
+    def test_36_escape_closes_the_in_page_question_through_the_hotkey_service(self):
+        """OPENROLE P6 (OR20): the web client's hotkey service takes Escape before any window listener, so the
+        in-page question (`studio.confirm`) registers "escape" through that service while it is open — the safe
+        answer, the same as its keep button — and removes it on close and on destroy. Code, not comments (OR3)."""
+        src = (ROOT / 'static/src/js/guided_studio.js').read_text()
+        code = re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', src, flags=re.S))
+        self.assertIn('const hotkey = useService("hotkey");', code)
+        confirm = code[code.index('confirm(title, line, label) {'):code.index('closeDialog(ok) {')]
+        self.assertIn('removeEscape = hotkey.add("escape", () => studio.closeDialog(false)', confirm)
+        self.assertLess(confirm.index('removeEscape?.();'), confirm.index('hotkey.add("escape"'),
+                        'a second question never leaves the first one registered')
+        close = code[code.index('closeDialog(ok) {'):]
+        close = close[:close.index('},')]
+        self.assertIn('removeEscape?.();', close)
+        self.assertIn('removeEscape = null;', close)
+        destroy = code[code.index('onWillDestroy(() => {'):]
+        self.assertIn('removeEscape?.();', destroy[:destroy.index('});')])
+        # additive: the old window listener's Escape (capture screens) is still there, and no prop changed
+        self.assertIn('if (ev.key === "Escape") {', code)
+        self.assertIn('studio.closeDialog(false);', code)

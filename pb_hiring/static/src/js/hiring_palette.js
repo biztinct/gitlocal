@@ -278,14 +278,17 @@ palette.add("hiring_setup_tab", {
     action: { xmlid: HUB_XMLID, lens: "setup" },
 }, { sequence: 3506 });
 
+// OPENROLE P6 (§5.1): the board's Roles view, not the raw list (whose rows
+// opened the old nine-step form).
 palette.add("hiring_requests", {
     id: "hiring_requests",
     label: _t("Hiring requests"),
     sublabel: _t("Hiring"),
     icon: "briefcase",
-    groups: HIRING_GATE,
-    requires: "pb_hiring_board",
-    action: { xmlid: "pb_hiring.action_pb_hiring_requisition" },
+    groups: HIRING_HUB_GATE,
+    probe: PROBE,
+    requires: "pb_hiring_hub",
+    action: { xmlid: HUB_XMLID, lens: "roles" },
 }, { sequence: 3510 });
 
 palette.add("hiring_jds", {

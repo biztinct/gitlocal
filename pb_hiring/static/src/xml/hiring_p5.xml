@@ -102,13 +102,13 @@
   <t t-name="pb_hiring.P5Rounds">
     <div t-if="state.drawer.rounds" class="pbhr-p5-rounds">
       <div class="pbhr-sec">Rounds and scorecards</div>
-      <p class="pbhr-p5-lede">Every conversation has a scorecard. The kind of role chooses one for each round; pick another for any round.</p>
+      <p class="pbhr-p5-lede">Every conversation has a scorecard. The kind of role chooses one for each round; the role's set-up can pick another for any round.</p>
+      <!-- OPENROLE P6: the kind of role and each round's scorecard are changed in the role's set-up -->
       <div class="pbhr-p5-family">
         <span>Kind of role</span>
-        <div class="pbhr-su-seg" role="radiogroup" aria-label="Kind of role">
-          <button t-foreach="state.drawer.role_families" t-as="fam" t-key="fam.key" type="button" class="pbhr-su-seg-b" t-att-class="{ on: state.drawer.scorecard_family === fam.key }" t-att-disabled="!state.canWrite" role="radio" t-att-aria-checked="state.drawer.scorecard_family === fam.key ? 'true' : 'false'" t-on-click="() =&gt; this.setRoleFamily(fam.key)" t-esc="fam.label"/>
-        </div>
+        <b t-esc="roleFamilyLabel"/>
       </div>
+      <p t-if="state.canRecruit" class="pbhr-setup-door"><t t-out="ic('layers',13)"/> <span>Change the kind of role, or a round's scorecard, in the role's set-up.</span> <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.openSetupStep('interviews')">Interviews</button></p>
       <div t-if="!state.drawer.rounds.length" class="pbhr-p4-empty">This role shows no interview rounds. Show Recruiter review or a Discussion column on the board and it appears here.</div>
       <div t-foreach="state.drawer.rounds" t-as="rd" t-key="rd.step_id or rd.stage_key" class="pbhr-p5-round">
         <span class="pbhr-p5-round-n" t-esc="rd_index + 1"/>
@@ -117,9 +117,7 @@
           <small><t t-if="rd.owner"><t t-esc="rd.owner"/> · </t><t t-esc="roundSource(rd)"/></small>
           <small t-if="rd.panel" class="pbhr-p5-round-panel"><span>Interviewers</span> · <t t-esc="rd.panel"/></small>
         </div>
-        <select class="pbhr-in pbhr-p5-round-pick" t-att-disabled="!state.canWrite" t-on-change="(ev) =&gt; this.setRoundScorecard(rd, ev.target.value)" t-att-aria-label="rd.name">
-          <option t-foreach="state.drawer.scorecard_choices" t-as="cc" t-key="cc.id" t-att-value="cc.id" t-att-selected="cc.id === rd.scorecard_id" t-esc="cc.name"/>
-        </select>
+        <span class="pbhr-p5-round-card" t-esc="roundCardName(rd)"/>
       </div>
     </div>
   </t>
@@ -329,7 +327,7 @@
         <span class="pbhr-foot-gap"/>
         <button t-if="state.data.can_edit" class="pbim-btn ghost" t-on-click="() =&gt; this.scNew(false)"><t t-out="ic('plus',14)"/> New scorecard</button>
       </div>
-      <p class="pbhr-su-lede">What every interviewer answers after a conversation: written answers, star ratings, scored lines or yes/no questions — and always the decision, Yes, Maybe, No or Hold. A role picks one per round from its kind of role; a round can name its own on the role's Details tab. The starting five are examples to edit.</p>
+      <p class="pbhr-su-lede">What every interviewer answers after a conversation: written answers, star ratings, scored lines or yes/no questions — and always the decision, Yes, Maybe, No or Hold. A role picks one per round from its kind of role; a round can name its own in the role's set-up, on the Interviews step. The starting five are examples to edit.</p>
 
       <div t-if="!sc.cards.length" class="pbhr-p4-empty">No scorecards yet. Press “New scorecard” to start one.</div>
       <div t-else="" class="pbhr-p5-sc-wrap">

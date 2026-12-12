@@ -251,7 +251,84 @@ export function words() {
         whereItWent: _t("Where it went"),
         stillToDo: _t("Still to do"),
         openPublishing: _t("Open the role's publishing"),
+        // OPENROLE P6 — edit mode: an open, filled or closed role
+        liveChip: _t("Open"),
+        filledChip: _t("Filled"),
+        closedChip: _t("Closed"),
+        liveBand: _t("This role is open — changes apply straight away."),
+        filledBand: _t("This role is filled. Open it again to change it."),
+        closedBand: _t("This role is closed. Open it again to change it."),
+        goRequest: _t("Go to the request"),
+        requestTitle: _t("The request"),
+        moneyFold: _t("More about the money and timing"),
+        whereNow: _t("Where it is now"),
+        notPostedAnywhere: _t("It is not on any place yet."),
+        makeFinal: _t("Make it the advert in use"),
+        republish: _t("Republish"),
+        draftDiffers: _t("This draft is not the advert in use yet."),
+        staleLine: _t("The job boards still have the older words."),
+        attachJd: _t("Attach a job description file"),
+        attachBrief: _t("Attach the assignment brief"),
+        attachHint: _t("A PDF or Word document, up to 10 MB."),
+        uploading: _t("Uploading…"),
+        includeAssignment: _t("Include an assignment"),
+        assignmentLine: _t("Candidates get a task to do after the recruiter review."),
+        recruiterManager: _t("Recruiter's manager"),
+        recruiterManagerLine: _t("Hears about the role with the recruiter."),
+        remarksPlaceholder: _t("Anything the hiring team should know"),
+        closeRole: _t("Close this role"),
+        closeTitle: _t("Why is it being closed?"),
+        closeLine: _t("It comes off the careers page and referrals, and a request still waiting is withdrawn. Its candidates stay on the board."),
+        closePlaceholder: _t("For example, the team found someone inside"),
+        closeOk: _t("Close the role"),
+        keepOpen: _t("Keep it open"),
+        closeWhy: _t("Say in a few words why it is closed."),
+        closedNote: _t("The role is closed."),
+        reopenRole: _t("Open it again"),
+        reopenTitle: _t("Open this role again?"),
+        reopenLine: _t("It goes back to being set up. Open it for candidates when it is ready."),
+        reopenOk: _t("Open it again"),
+        keepClosed: _t("Keep it as it is"),
+        reopenedNote: _t("The role is being set up again."),
+        nowTitle: _t("This role now"),
+        summaryLab: _t("Where it stands"),
+        whyClosed: _t("Why it was closed"),
     };
+}
+
+/** OPENROLE P6: the last step is "Check and open" while a role is set up and
+ *  "Summary" once it is open, filled or closed (no Open button then). */
+export function lastStepWords(mode) {
+    if (mode === "live") {
+        return {title: _t("Summary"), heading: _t("How does this role stand?"),
+                lead: _t("Changes apply as you make them. Nothing here needs saving.")};
+    }
+    if (mode === "ended") {
+        return {title: _t("Summary"), heading: _t("How did this role end?"),
+                lead: _t("It is read-only now. Open it again to change it.")};
+    }
+    return {title: _t("Check and open"), heading: _t("Ready to open this role?"), lead: _t("One button does the rest.")};
+}
+/** OPENROLE P6: the questions of steps 1–8 on an open or ended role (the set-up
+ *  ones speak of opening it). Steps not named keep their set-up words. */
+export function editStepWords() {
+    return {
+        role: {heading: _t("What is this role?")},
+        signoff: {heading: _t("How is the cost of this role agreed?"),
+                  lead: _t("The request carries on from the role's page.")},
+        stages: {lead: _t("Remove a stage, or add one back.")},
+        advert: {lead: _t("A change is a new draft until you make it the advert in use.")},
+        places: {heading: _t("Where can this role be seen?"), lead: _t("It goes out from the role's publishing.")},
+    };
+}
+export function waitsOn(name) {
+    return _t("Waiting on %s", name);
+}
+export function fromPlan(name) {
+    return _t("From the approved plan: %s", name);
+}
+export function removeFile(name) {
+    return _t("Remove %s", name);
 }
 
 /** OPENROLE P5 — sentences with a number or a name in them. */

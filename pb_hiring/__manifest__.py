@@ -183,7 +183,7 @@ WHAT THIS MODULE IS
     # request in Time Off's read-only form (no Save / Discard) when it is there.
     # 19.0.2.32.0 — OPENROLE P1: the guided "Open a role" screen (three new
     # fields on the role: pb_signoff_path, pb_outside_agreed_by_id/_on).
-    'version': '19.0.2.36.0',
+    'version': '19.0.2.37.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -353,6 +353,7 @@ WHAT THIS MODULE IS
             'pb_hiring/static/src/js/role_studio_steps.js',
             'pb_hiring/static/src/js/role_studio.js',
             'pb_hiring/static/src/xml/role_studio.xml',
+            'pb_hiring/static/src/js/role_list.js',  # OPENROLE P6: list rows open the role's page
         ],
         'web.assets_frontend': [
             'pb_hiring/static/src/js/interview_booking.js',

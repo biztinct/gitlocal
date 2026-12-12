@@ -23,16 +23,18 @@ import { GsDone } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert, StepForm, StepPlaces, StepCheck,
     RoleSoFar, RoleExample, fieldId, stagesSummary, interviewsSummary, advertSummary, formSummary,
-    placesSummary } from "./role_studio_steps";
+    placesSummary, nowSummary } from "./role_studio_steps";
 import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate, planConfirm,
-    planConfirmTitle, replaceTitle, shareTitle, sentNote, noEmailNote, takenOut } from "./role_studio_words";
+    planConfirmTitle, replaceTitle, shareTitle, sentNote, noEmailNote, takenOut, lastStepWords, editStepWords } from "./role_studio_words";
 
 const MODEL = "pb.hiring.role.studio";
 const HUB = "pb_hiring.action_pb_hiring_hub";
 const KEYS = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
     "is_confidential", "pb_role_level", "pb_staff_posting", "budget_cost", "currency_id", "pb_target_close_date",
     "requirements", "requested_by_id", "recruiter_id", "reporting_manager_id", "ask_message", "remind_every_days",
-    "pb_signoff_path", "pb_outside_agreed_by_id", "pb_outside_agreed_on"];
+    "pb_signoff_path", "pb_outside_agreed_by_id", "pb_outside_agreed_on",
+    // OPENROLE P6 (§4)
+    "remarks", "target_start_date", "recruiter_manager_id", "pb_assignment"];
 const KEPT_NEW = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
     "is_confidential"];
 const REPLACEMENTS = ["replacement", "sensitive_replacement"];
@@ -63,7 +65,9 @@ export class PbRoleStudio extends Component {
             // OPENROLE P4: an advert or form call in flight
             sideBusy: false,
             // OPENROLE P5: the "After the offer" card on step 9 ({busy, failed, data})
-            after: null});
+            after: null,
+            // OPENROLE P6: a file on its way up ("jd" / "assignment"); the close question
+            fileBusy: "", closeAsk: null});
         // OD3: the shell's own "Skip to the end" is hidden; the footer offers
         // "Open with the usual set-up" instead, so there are never two.
         this.noSkip = {show: false};
@@ -147,6 +151,19 @@ export class PbRoleStudio extends Component {
                 this.state.tryCost = value === "" ? null : Number(value);
                 this.refreshBudget();
             },
+            // OPENROLE P6 — edit mode
+            lockOf: (key) => this.lockOf(key),
+            fileSave: (kind, file) => this.fileSave(kind, file),
+            fileRemove: (kind) => this.fileRemove(kind),
+            makeFinal: () => this.sideCall("advert_make_final", [this.id], this.words.readOnlyAdvert),
+            republish: () => this.sideCall("advert_republish", [this.id], this.words.readOnlyAdvert),
+            goRequest: () => this.goRole(this.id, false, {pb_role_tab: "details", pb_role_section: "request"}),
+            goPublishing: () => this.goRole(this.id, false, {pb_publish: true}),
+            askClose: () => this.askClose(),
+            closeReason: (value) => { if (this.state.closeAsk) this.state.closeAsk.reason = value; },
+            keepOpen: () => { this.state.closeAsk = null; },
+            closeRole: () => this.closeRole(),
+            reopenRole: () => this.reopenRole(),
         };
         onMounted(() => this.load());
     }
@@ -156,7 +173,44 @@ export class PbRoleStudio extends Component {
 
     // ------------------------------------------------------------------ header
     get crumbs() { return [this.words.crumbHiring, this.state.r.title || this.words.newRole]; }
-    get chip() { return this.id ? {tone: "primary", label: this.words.draftChip} : null; }
+    get chip() {
+        if (!this.id) return null;
+        // OPENROLE P6: an open, filled or closed role says so
+        if (this.mode === "live") return {tone: "ok", label: this.words.liveChip};
+        if (this.mode === "ended") {
+            return {tone: "", label: this.state.r.state === "filled" ? this.words.filledChip : this.words.closedChip};
+        }
+        return {tone: "primary", label: this.words.draftChip};
+    }
+
+    // ------------------------------------------------------------ edit mode
+    /** OPENROLE P6: `setup` (being set up), `live` (open — changes apply at once) or
+     *  `ended` (filled or closed — read-only). The server decides (`load`). */
+    get mode() { return this.state.data?.mode || "setup"; }
+    get editing() { return Boolean(this.id) && this.mode !== "setup"; }
+    lockOf(key) { return this.state.data?.locks?.[key] || {locked: false, why: "", fields: {}}; }
+    /** The quiet band under the title on an open or ended role (GS-8). */
+    get modeBand() {
+        if (this.mode === "live") return this.words.liveBand;
+        if (this.mode === "ended") return this.state.r.state === "filled" ? this.words.filledBand : this.words.closedBand;
+        return "";
+    }
+    get bandIcon() { return this.mode === "live" ? "info" : "lock"; }
+    /** The last step is "Check and open" while a role is set up, "Summary" after. */
+    applyMode() {
+        // the set-up questions on an open or ended role ("What role are you opening?" no longer fits)
+        if (!this.setupWords) this.setupWords = this.steps.map(st => ({heading: st.heading, lead: st.lead}));
+        const edit = this.editing ? editStepWords() : {};
+        this.steps.forEach((st, i) => Object.assign(st, this.setupWords[i], edit[st.key] || {}));
+        Object.assign(this.steps.at(-1), lastStepWords(this.mode));
+    }
+    /** "Back to Hiring": a role being set up goes back the way it came; an open or
+     *  ended role goes back to its own page (OR17: the role travels in the context). */
+    backToHiring() {
+        if (!this.editing) return this.studio.exit();
+        return this.closeTo(() => this.action.doAction(HUB, {additionalContext: {pb_role_id: this.id},
+            clearBreadcrumbs: true}));
+    }
 
     // ------------------------------------------------------------------ loading
     async load() {
@@ -170,6 +224,7 @@ export class PbRoleStudio extends Component {
                 return this.goRole(data.id, true);
             }
             this.accept(data);
+            this.applyMode();
             if (!this.id) {
                 this.restoreNew();
                 this.studio.state.saved = "unsaved";       // G-3
@@ -184,7 +239,8 @@ export class PbRoleStudio extends Component {
                 const rows = data.checks?.rows || [];
                 const first = this.steps.find(s => s.key !== "check" && rows.some(r => r.kind === "bad" && r.step === s.key));
                 const asked = this.steps.some(s => s.key === this.startStep) && this.startStep;
-                this.studio.select(asked || first?.key || "check");
+                // OPENROLE P6: an open or ended role opens on the step asked for, else on step 1
+                this.studio.select(asked || (this.editing ? "role" : first?.key || "check"));
                 if (this.studio.current?.key === "check") this.loadAfter();     // OPENROLE P5
                 this.props.updateActionState?.({role: this.id});
             }
@@ -777,6 +833,8 @@ export class PbRoleStudio extends Component {
         // refuses a move to a locked step before it asks this screen to save (LP precedent).
         if (!this.id && (!await this.leaveStep() || !this.id)) return;
         if (this.studio.index < this.steps.length - 1) return this.studio.next();
+        // OPENROLE P6: an open or ended role has no Open button on its summary
+        if (this.editing) return;
         return this.openRole();
     }
     async beforeLeave() {
@@ -811,6 +869,7 @@ export class PbRoleStudio extends Component {
             && !bad("role") && !bad("signoff") && !bad("team");
     }
     get showUsual() {
+        if (this.editing) return false;         // OPENROLE P6: nothing to open
         const at = this.studio.index, team = this.steps.findIndex(st => st.key === "team");
         return at >= team && this.studio.current.key !== "check" && this.requiredAnswered;
     }
@@ -825,6 +884,12 @@ export class PbRoleStudio extends Component {
         const bad = (k) => rows.some(x => x.kind === "bad" && x.step === k);
         const name = (list, id) => (list || []).find(x => x.id === id)?.name || "";
         let text = "", done = false;
+        if (this.editing && key === "check") {
+            // OPENROLE P6: the summary of an open, filled or closed role
+            const label = this.mode === "live" ? this.words.liveChip
+                : r.state === "filled" ? this.words.filledChip : this.words.closedChip;
+            return {state: this.state.err?.step === key ? "warn" : "todo", text: label};
+        }
         if (key === "role") {
             text = r.title ? [r.title, name(data.options.departments, r.department_id),
                 r.headcount > 1 ? _t("%s seats", r.headcount) : ""].filter(Boolean).join(" · ") : _t("Name the role");
@@ -851,7 +916,8 @@ export class PbRoleStudio extends Component {
         } else if (key === "places") {
             // OPENROLE P5: the usual places arrive chosen — it ticks once looked at
             const seen = this.studio.state.seen.places || this.state.reopened;
-            text = !this.id ? this.words.finishFirst : seen ? placesSummary(data.places, this.words.notAdvertised)
+            text = !this.id ? this.words.finishFirst : this.editing ? nowSummary(data.where_now, this.words.notAdvertised)
+                : seen ? placesSummary(data.places, this.words.notAdvertised)
                 : this.words.suggested;
             done = Boolean(this.id && seen) && !bad("places");
         } else if (key === "advert" || key === "form") {
@@ -864,6 +930,8 @@ export class PbRoleStudio extends Component {
             const n = rows.filter(x => x.kind === "bad").length;
             text = !this.id ? this.words.finishFirst : n ? issuesWord(n) : _t("Ready to open");
         }
+        // OPENROLE P6: on an open or ended role every step holds what the role has
+        if (this.editing && key !== "check") done = !bad(key);
         let state = done ? "done" : "todo";
         if (!done && this.id && key !== "check" && this.studio.state.seen[key]) state = "warn";
         if (this.state.err?.step === key) state = "warn";
@@ -871,8 +939,8 @@ export class PbRoleStudio extends Component {
     }
 
     // ------------------------------------------------------- check and open
-    goRole(id, replace = false) {
-        const opts = {additionalContext: {pb_role_id: id}};
+    goRole(id, replace = false, extra = {}) {
+        const opts = {additionalContext: {pb_role_id: id, ...extra}};
         if (replace) opts.stackPosition = "replaceCurrentAction";
         return this.action.doAction(HUB, opts);
     }
@@ -945,6 +1013,115 @@ export class PbRoleStudio extends Component {
             throw error;
         }
     }
+    // ------------------------------------------------- files (OPENROLE P6)
+    /** A PDF or Word document under 10 MB, read in the browser and checked again
+     *  by the server (type, size, first bytes). */
+    async fileSave(kind, file) {
+        if (!this.id || !file || this.state.fileBusy) return;
+        const step = kind === "jd" ? "advert" : "interviews";
+        const field = kind === "jd" ? "pb_jd_file" : "pb_assignment_file";
+        if (file.size > 10 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(file.name)) {
+            this.state.err = {ok: false, step, field, message: _t("Use a PDF or Word document smaller than 10 MB.")};
+            return;
+        }
+        if (this.state.dirty && !await this.save()) return;
+        this.state.fileBusy = kind;
+        this.studio.state.saved = "saving";
+        try {
+            const data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || "").split(",").pop());
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+            });
+            const result = await this.orm.silent.call(MODEL, "file_save", [this.id, kind, file.name, data]);
+            this.takeEdit(result);
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            this.state.fileBusy = "";
+        }
+    }
+    async fileRemove(kind) {
+        if (!this.id || this.state.fileBusy) return;
+        if (this.state.dirty && !await this.save()) return;
+        this.state.fileBusy = kind;
+        this.studio.state.saved = "saving";
+        try {
+            this.takeEdit(await this.orm.silent.call(MODEL, "file_remove", [this.id, kind]));
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            this.state.fileBusy = "";
+        }
+    }
+    /** A whole payload back from an edit-mode verb, or its refusal. */
+    takeEdit(result) {
+        this.studio.state.saved = "saved";
+        if (!result || result.ok === false) {
+            if (result) this.state.err = result;
+            return false;
+        }
+        this.state.err = null;
+        this.accept(result);
+        this.applyMode();
+        return true;
+    }
+
+    // ---------------------------------- close it / open it again (OPENROLE P6)
+    askClose() {
+        if (!this.id || this.state.busy) return;
+        this.state.closeAsk = {reason: "", busy: false};
+        // the question draws on the next render: focus its reason box once it is there
+        const focus = (tries) => {
+            const box = document.getElementById("pbor-f-closing_note");
+            if (box) box.focus();
+            else if (tries) requestAnimationFrame(() => focus(tries - 1));
+        };
+        focus(20);
+    }
+    async closeRole() {
+        const ask = this.state.closeAsk;
+        if (!ask || ask.busy) return;
+        if (!String(ask.reason || "").trim()) {
+            this.state.err = {ok: false, step: "check", field: "closing_note", message: this.words.closeWhy};
+            return;
+        }
+        if (this.state.dirty && !await this.save()) return;
+        ask.busy = true;
+        this.state.busy = true;
+        try {
+            const result = await this.orm.silent.call(MODEL, "close", [this.id, ask.reason]);
+            if (this.takeEdit(result)) {
+                this.state.closeAsk = null;
+                this.studio.toast(this.words.closedNote, {kind: "ok"});
+            }
+        } catch (error) {
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            if (this.state.closeAsk) this.state.closeAsk.busy = false;
+            this.state.busy = false;
+        }
+    }
+    async reopenRole() {
+        if (!this.id || this.state.busy) return;
+        const ok = await this.studio.confirm({title: this.words.reopenTitle, line: this.words.reopenLine,
+            ok: this.words.reopenOk, cancel: this.words.keepClosed, safe: "cancel", align: "end"});
+        if (!ok) return;
+        this.state.busy = true;
+        try {
+            if (this.takeEdit(await this.orm.silent.call(MODEL, "reopen", [this.id]))) {
+                this.studio.toast(this.words.reopenedNote, {kind: "ok"});
+            }
+        } catch (error) {
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            this.state.busy = false;
+        }
+    }
+
     async confirmAgreed() {
         if (!this.id || this.state.busy) return;
         if (this.state.dirty && !await this.save()) return;

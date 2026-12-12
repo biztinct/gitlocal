@@ -340,6 +340,17 @@ patch(PbHiringBoard.prototype, {
         await this.reloadRole();
     },
     roundSource(rd) { return rd.picked ? _t("picked for this round") : _t("from the kind of role"); },
+    // OPENROLE P6: read here, changed in the role's set-up (Interviews step)
+    get roleFamilyLabel() {
+        const d = this.state.drawer;
+        const fam = d && (d.role_families || []).find((f) => f.key === d.scorecard_family);
+        return fam ? fam.label : _t("Not set");
+    },
+    roundCardName(rd) {
+        const d = this.state.drawer;
+        const card = d && (d.scorecard_choices || []).find((c) => c.id === rd.scorecard_id);
+        return card ? card.name : "";
+    },
 
     // ======================================================== FINALISTS
     async openCompare() {

@@ -3789,8 +3789,10 @@ msgid "Engineering, data and product"
 msgstr "Teknik, data, dan produk"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Expected yearly cost"
 msgstr "Perkiraan biaya per tahun"
 
@@ -6595,3 +6597,569 @@ msgstr "Aktif setelah tempat dipilih di Buka posisi. Nonaktif: tempat yang biasa
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
 msgid "When you press Open and publish"
 msgstr "Saat Anda menekan Buka dan tayangkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "A PDF or Word document, up to 10 MB."
+msgstr "Dokumen PDF atau Word, maksimal 10 MB."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Advert and publishing"
+msgstr "Iklan dan penayangan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Anything else"
+msgstr "Hal lain"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Anything the hiring team should know"
+msgstr "Hal yang perlu diketahui tim rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Attach a job description file"
+msgstr "Lampirkan berkas deskripsi pekerjaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Attach the assignment brief"
+msgstr "Lampirkan ringkasan tugas"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Attached file"
+msgstr "Berkas terlampir"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Budget"
+msgstr "Anggaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Candidates get a task to do after the recruiter review."
+msgstr "Kandidat mendapat tugas setelah tinjauan perekrut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Change a template from a role that is being set up."
+msgstr "Ubah templat dari peran yang sedang disiapkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Change it on the role's page, under Details."
+msgstr "Ubah di halaman peran, di bagian Detail."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Change the kind of role, or a round's scorecard, in the role's set-up."
+msgstr "Ubah jenis peran, atau kartu penilaian sebuah putaran, di penyiapan peran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Changes apply as you make them. Nothing here needs saving."
+msgstr "Perubahan berlaku saat Anda membuatnya. Tidak ada yang perlu disimpan di sini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Close the role"
+msgstr "Tutup peran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Close this role"
+msgstr "Tutup peran ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Closed"
+msgstr "Ditutup"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "Confirmed budget"
+msgstr "Anggaran yang dikonfirmasi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Edit the set-up"
+msgstr "Ubah penyiapan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Every conversation has a scorecard. The kind of role chooses one for each round; the role's set-up can pick another for any round."
+msgstr "Setiap percakapan punya kartu penilaian. Jenis peran memilih satu untuk setiap putaran; penyiapan peran dapat memilih yang lain untuk putaran mana pun."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Filled"
+msgstr "Terisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "For example, the team found someone inside"
+msgstr "Misalnya, tim menemukan orang dari dalam"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the approved plan: %s"
+msgstr "Dari rencana yang disetujui: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Go to the request"
+msgstr "Buka permintaannya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Hears about the role with the recruiter."
+msgstr "Mendapat kabar tentang peran ini bersama perekrut."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "How did this role end?"
+msgstr "Bagaimana peran ini berakhir?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "How does this role stand?"
+msgstr "Bagaimana keadaan peran ini?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Include an assignment"
+msgstr "Sertakan tugas"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "It comes off the careers page and referrals, and a request still waiting is withdrawn. Its candidates stay on the board."
+msgstr "Peran ini diturunkan dari halaman karier dan rujukan, dan permintaan yang masih menunggu ditarik. Kandidatnya tetap ada di papan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "It goes back to being set up. Open it for candidates when it is ready."
+msgstr "Peran ini kembali ke tahap penyiapan. Buka untuk kandidat saat sudah siap."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It has candidates — the team cannot change now"
+msgstr "Sudah ada kandidat — timnya tidak bisa diubah lagi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is not advertised yet."
+msgstr "Peran ini belum diiklankan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "It is not on any place yet."
+msgstr "Belum tayang di mana pun."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is open already. Change where it goes from the role's publishing."
+msgstr "Peran ini sudah terbuka. Ubah tempat tayangnya dari penayangan peran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "It is read-only now. Open it again to change it."
+msgstr "Sekarang hanya bisa dibaca. Buka lagi untuk mengubahnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep it as it is"
+msgstr "Biarkan seperti ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep it open"
+msgstr "Biarkan tetap terbuka"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Make a template from a role that is being set up."
+msgstr "Buat templat dari peran yang sedang disiapkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Make it the advert in use"
+msgstr "Jadikan iklan yang dipakai"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Make the offer from the role's Offers tab."
+msgstr "Buat penawaran dari tab Penawaran pada peran ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "More about the money and timing"
+msgstr "Lebih lanjut tentang biaya dan waktu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "No advert yet. Write it in the role's set-up, share it with the manager for input, then make it final.\n      Publishing without one writes it from the suggested template."
+msgstr "Belum ada iklan. Tulis di penyiapan peran, bagikan ke manajer untuk masukan, lalu jadikan final.\n      Jika ditayangkan tanpa iklan, iklan ditulis dari templat yang disarankan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Offers"
+msgstr "Penawaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "On an open role only the talent lead changes the stages."
+msgstr "Pada peran yang terbuka, hanya talent lead yang mengubah tahapannya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Only the hiring team can change this role."
+msgstr "Hanya tim rekrutmen yang dapat mengubah peran ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open"
+msgstr "Terbuka"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open it again"
+msgstr "Buka lagi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open this role again?"
+msgstr "Buka lagi peran ini?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Pick another form, or take questions out, in the role's set-up."
+msgstr "Pilih formulir lain, atau keluarkan pertanyaan, di penyiapan peran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Read the line on the role's Offers tab. Nothing is blocked; it is your call."
+msgstr "Baca catatannya di tab Penawaran pada peran ini. Tidak ada yang diblokir; keputusannya di tangan Anda."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Reason"
+msgstr "Alasan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Recruiter's manager"
+msgstr "Atasan perekrut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Republish"
+msgstr "Tayangkan ulang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Request"
+msgstr "Permintaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Say in a few words why it is closed."
+msgstr "Jelaskan singkat mengapa peran ini ditutup."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Summary"
+msgstr "Ringkasan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That file cannot go there."
+msgstr "Berkas ini tidak bisa diletakkan di sana."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "The advert was written from the %s template. Change it with Edit the set-up on the role's page."
+msgstr "Iklan ditulis dari templat %s. Ubah lewat Ubah penyiapan di halaman peran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The job boards still have the older words."
+msgstr "Papan lowongan masih memuat kata-kata lama."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The request"
+msgstr "Permintaan rekrutmen"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The request has been sent in, so its figures stay as they are."
+msgstr "Permintaan sudah dikirim, jadi angkanya tetap seperti ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "The request needs at least one interview round. Name what each round should find out in the role's set-up."
+msgstr "Permintaan memerlukan setidaknya satu putaran wawancara. Tuliskan apa yang perlu diketahui tiap putaran di penyiapan peran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The role is being set up again."
+msgstr "Peran ini sedang disiapkan lagi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The role is closed."
+msgstr "Peran ini sudah ditutup."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The role is open: its request is handled on the role's page."
+msgstr "Peran ini terbuka: permintaannya diurus di halaman peran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The talent lead can change the kind of role once it is open."
+msgstr "Setelah peran terbuka, talent lead yang dapat mengubah jenis peran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "They are at the last working column. The offer comes next, from the Offers tab."
+msgstr "Mereka di kolom kerja terakhir. Berikutnya penawaran, dari tab Penawaran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This draft is not the advert in use yet."
+msgstr "Draf ini belum menjadi iklan yang dipakai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "This role is closed"
+msgstr "Peran ini sudah ditutup"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This role is closed. Open it again to change it."
+msgstr "Peran ini sudah ditutup. Buka lagi untuk mengubahnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "This role is filled"
+msgstr "Peran ini sudah terisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This role is filled. Open it again to change it."
+msgstr "Peran ini sudah terisi. Buka lagi untuk mengubahnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This role is open — changes apply straight away."
+msgstr "Peran ini terbuka — perubahan langsung berlaku."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This role now"
+msgstr "Peran ini sekarang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Uploading…"
+msgstr "Mengunggah…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/js/role_studio.js:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Use a PDF or Word document smaller than 10 MB."
+msgstr "Gunakan dokumen PDF atau Word yang lebih kecil dari 10 MB."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Waiting on %s"
+msgstr "Menunggu %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Wanted by"
+msgstr "Dibutuhkan sebelum"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "What every interviewer answers after a conversation: written answers, star ratings, scored lines or yes/no questions — and always the decision, Yes, Maybe, No or Hold. A role picks one per round from its kind of role; a round can name its own in the role's set-up, on the Interviews step. The starting five are examples to edit."
+msgstr "Yang dijawab setiap pewawancara setelah percakapan: jawaban tertulis, peringkat bintang, baris bernilai atau pertanyaan ya/tidak — dan selalu keputusannya: Ya, Mungkin, Tidak atau Tunda. Setiap peran memilih satu per putaran dari jenis perannya; sebuah putaran dapat memakai kartunya sendiri di penyiapan peran, pada langkah Wawancara. Lima kartu awal adalah contoh untuk diubah."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Where it is now"
+msgstr "Di mana sekarang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Where it is now: %s"
+msgstr "Sekarang di: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Where it is now: not advertised anywhere"
+msgstr "Sekarang: belum diiklankan di mana pun"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Where it stands"
+msgstr "Keadaannya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Why is it being closed?"
+msgstr "Mengapa peran ini ditutup?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Why it was closed"
+msgstr "Alasan ditutup"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "Write it, or start again from a template, in the role's set-up."
+msgstr "Tulis iklannya, atau mulai lagi dari templat, di penyiapan peran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What is this role?"
+msgstr "Peran apa ini?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "How is the cost of this role agreed?"
+msgstr "Bagaimana biaya peran ini disetujui?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The request carries on from the role's page."
+msgstr "Permintaan dilanjutkan dari halaman peran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Remove a stage, or add one back."
+msgstr "Hapus tahap, atau tambahkan kembali."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "A change is a new draft until you make it the advert in use."
+msgstr "Setiap perubahan menjadi draf baru sampai Anda menjadikannya iklan yang dipakai."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Where can this role be seen?"
+msgstr "Di mana peran ini bisa dilihat?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "It goes out from the role's publishing."
+msgstr "Peran ini ditayangkan dari penayangan peran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The request is agreed, so its figures stay as they are."
+msgstr "Permintaan sudah disetujui, jadi angkanya tetap seperti ini."

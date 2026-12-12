@@ -23,8 +23,9 @@
             <span t-if="state.drawer and (state.drawer.country or state.drawer.location)" class="pbhr-role-where"> · <t t-esc="state.drawer.country or state.drawer.location"/></span>
           </h1>
           <div t-if="state.drawer" class="pbhr-role-chips">
-            <button t-if="state.drawer.department" type="button" class="pbhr-pill" t-on-click="() =&gt; this.openRole(state.drawer.id, { tab: 'details', section: 'request' })"><t t-esc="state.drawer.department"/></button>
-            <button type="button" class="pbhr-pill" t-on-click="() =&gt; this.openRole(state.drawer.id, { tab: 'details', section: 'request' })"><t t-esc="seatsLabel"/></button>
+            <!-- OPENROLE P6: the team and the seats are set-up; the hiring team changes them in the set-up -->
+            <button t-if="state.drawer.department" type="button" class="pbhr-pill" t-on-click="() =&gt; this.openSetupStep('role')"><t t-esc="state.drawer.department"/></button>
+            <button type="button" class="pbhr-pill" t-on-click="() =&gt; this.openSetupStep('role')"><t t-esc="seatsLabel"/></button>
             <button type="button" class="pbhr-pill" t-att-class="'is-' + requestChip.tone" t-on-click="() =&gt; this.openRole(state.drawer.id, { tab: 'details', section: 'request' })"><t t-esc="requestChip.label"/></button>
             <!-- RECRUIT P7: how many channels the role is live on; opens Publish to… -->
             <button type="button" class="pbhr-pill" t-att-class="state.drawer.p7_live ? 'is-info' : ''" t-on-click="() =&gt; state.canRecruit ? this.p7OpenSheet() : this.openRole(state.drawer.id, { tab: 'details', section: 'jd' })">
@@ -37,6 +38,10 @@
         <div class="pbhr-role-acts" t-if="state.drawer">
           <!-- RECRUIT P5: every finalist's scorecards side by side -->
           <t t-call="pb_hiring.P5CompareButton"/>
+          <!-- OPENROLE P6: one door to change the role, in the guided set-up -->
+          <button t-if="state.canRecruit and state.drawer.state !== 'setup'" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.openRoleStudio(state.drawer.id)">
+            <t t-out="ic('pencil',14)"/> Edit the set-up
+          </button>
           <button t-if="board.can_setup" type="button" class="pbim-btn ghost" t-on-click="openSetup" title="Stages, presets, emails and switches">
             <t t-out="ic('sliders',14)"/> Set up hiring
           </button>
@@ -63,7 +68,7 @@
 
       <!-- ============ the four tabs ============ -->
       <div class="pbhr-tabs pbhr-role-tabs" data-coach="hb-tabs" role="tablist">
-        <button t-foreach="[['board', 'Board', 'layoutList'], ['interviews', 'Interviews', 'calendar'], ['details', 'Details', 'fileText'], ['activity', 'Activity', 'history']]" t-as="rt" t-key="rt[0]" class="pbhr-tab" role="tab" t-att-class="{ on: state.roleTab === rt[0] }" t-att-aria-selected="state.roleTab === rt[0] ? 'true' : 'false'" t-on-click="() =&gt; this.setRoleTab(rt[0])">
+        <button t-foreach="[['board', 'Board', 'layoutList'], ['interviews', 'Interviews', 'calendar'], ['offers', 'Offers', 'send'], ['details', 'Details', 'fileText'], ['activity', 'Activity', 'history']]" t-as="rt" t-key="rt[0]" class="pbhr-tab" role="tab" t-att-class="{ on: state.roleTab === rt[0] }" t-att-aria-selected="state.roleTab === rt[0] ? 'true' : 'false'" t-on-click="() =&gt; this.setRoleTab(rt[0])">
           <t t-out="ic(rt[2],15)"/> <t t-esc="tabLabel(rt[0])"/>
           <span t-if="rt[0] === 'board' and state.drawer" class="pbhr-tab-n" t-esc="cards.length"/>
           <span t-if="rt[0] === 'interviews' and state.drawer" class="pbhr-tab-n" t-esc="(board.interviews or []).length"/>
@@ -194,8 +199,10 @@
         </t>
       </t>
 
-      <!-- ============ DETAILS ============ -->
-      <t t-elif="state.roleTab === 'details'">
+      <!-- ============ OFFERS and DETAILS (OPENROLE P6) ============
+           One template, pb_hiring.RoleDetails, as before: other modules add to
+           it by xpath. The Offers tab shows its offer part, Details the rest. -->
+      <t t-elif="state.roleTab === 'details' or state.roleTab === 'offers'">
         <t t-if="state.drawer" t-call="pb_hiring.RoleDetails"/>
       </t>
 

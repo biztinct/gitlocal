@@ -80,7 +80,10 @@
       </div>
       <p t-if="req.can_send_in and req.missing and req.missing.length and req.state !== 'none'" class="pbhr-p3-hint">Still to fill in before it can be sent: <t t-esc="req.missing.join(', ')"/>.</p>
       <!-- RFIT F2 (§6b): the steps send-in waits for, written right here -->
-      <t t-call="pb_hiring.F2RequestSteps"/>
+      <!-- OPENROLE P6: the hiring team names the interview rounds in the role's
+           set-up; a manager who cannot open it still writes them here -->
+      <t t-if="!state.canRecruit" t-call="pb_hiring.F2RequestSteps"/>
+      <p t-elif="req.missing_steps and req.state !== 'none'" class="pbhr-setup-door"><t t-out="ic('layers',13)"/> <span>The request needs at least one interview round. Name what each round should find out in the role's set-up.</span> <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.openSetupStep('interviews')">Interviews</button></p>
 
       <!-- the money (RECRUIT P4: the hiring team's, and the request's own writer's) -->
       <p t-if="req.figures_locked" class="pbhr-p4-lockline"><t t-out="ic('lock',12)"/> The budget figures are with the hiring team.</p>
@@ -130,23 +133,16 @@
 
   <!-- ============ Details → Advert: versions, share, comments, final ============ -->
   <t t-name="pb_hiring.P3Advert">
-    <div class="pbhr-sec">
-      The advert
-      <span class="pbhr-p3-sec-acts" t-if="advert.can_edit">
-        <select class="pbhr-in pbhr-p3-tpl" t-model="state.jdTemplatePick" aria-label="Template">
-          <option value="">From a template…</option>
-          <option t-foreach="advert.templates" t-as="tp" t-key="tp.id" t-att-value="tp.id"><t t-esc="tp.name"/><t t-if="tp.id === advert.suggested_id"> · suggested</t></option>
-        </select>
-        <button class="pbim-btn ghost pbhr-sec-btn" t-att-disabled="!state.jdTemplatePick and !advert.suggested_id" t-on-click="() =&gt; this.jdFromTemplate()"><t t-out="ic('fileText',14)"/> Start</button>
-        <button class="pbim-btn ghost pbhr-sec-btn" t-on-click="startJd"><t t-out="ic('plus',14)"/> Write one</button>
-      </span>
-    </div>
+    <div class="pbhr-sec">The advert</div>
+    <!-- OPENROLE P6: the advert is written in the role's set-up (template, words);
+         the versions below keep Share, Make final and Edit. -->
+    <p t-if="advert.can_edit" class="pbhr-setup-door"><t t-out="ic('layers',13)"/> <span>Write it, or start again from a template, in the role's set-up.</span> <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.openSetupStep('advert')">Advert</button></p>
     <div t-if="advert.stale" class="pbhr-p3-rule is-info">
       <t t-out="ic('refresh',15)"/>
       <span>The advert changed since the job boards' packs were made. <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.republish()">Republish</button></span>
     </div>
     <div t-if="!advert.versions.length" class="pbhr-mini-empty">
-      No advert yet. Start from a template for this kind of role (the suggested one fits its department), share it with the manager for input, then make it final.
+      No advert yet. Write it in the role's set-up, share it with the manager for input, then make it final.
       Publishing without one writes it from the suggested template.
     </div>
     <div t-else="" class="pbhr-list">

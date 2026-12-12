@@ -31,6 +31,9 @@ function firstStep(owner, options) {
 export function useGuidedStudio(options) {
     const owner = useComponent();
     const action = useService("action");
+    // OPENROLE P6 (OR20): the web client's hotkey service takes Escape before any window listener sees it, so
+    // the in-page question registers its own "escape" through that service while it is open (newest wins).
+    const hotkey = useService("hotkey");
     const steps = options.steps;
     const state = useState({step: firstStep(owner, options).key, seen: {}, saved: "saved", moving: false,
         toast: null, dialog: null, turn: 0});
@@ -38,6 +41,7 @@ export function useGuidedStudio(options) {
     const serial = new Map();
     let destroyed = false;
     let answer;
+    let removeEscape = null;
     let returnFocus;
     let rootRef = null;
     let focusField = "";
@@ -124,9 +128,14 @@ export function useGuidedStudio(options) {
             state.dialog = {title: ask.title, line: ask.line || "", ok: ask.ok || "", cancel: ask.cancel || "",
                 safe: ["ok", "cancel"].includes(ask.safe) ? ask.safe : "", scrimCancels: Boolean(ask.scrimCancels),
                 align: ask.align === "end" ? "end" : ""};
+            // Escape gives the safe answer, the same as the "keep" button (Cancel); removed again on close.
+            removeEscape?.();
+            removeEscape = hotkey.add("escape", () => studio.closeDialog(false), {bypassEditableProtection: true});
             return new Promise(resolve => { answer = resolve; });
         },
         closeDialog(ok) {
+            removeEscape?.();
+            removeEscape = null;
             state.dialog = null;
             answer?.(ok);
             answer = null;
@@ -197,6 +206,8 @@ export function useGuidedStudio(options) {
     }, {capture: Boolean(options.capture)});
     onWillDestroy(() => {
         destroyed = true;
+        removeEscape?.();
+        removeEscape = null;
         timers.forEach(clearTimeout);
         answer?.(false);
     });

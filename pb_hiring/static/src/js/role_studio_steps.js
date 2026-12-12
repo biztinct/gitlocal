@@ -21,7 +21,7 @@ import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, ov
     suggestLine, planDiffers, modeShort, wordsWord, advertLine, readMinutes, shareTo, sharedOn, commentsWord,
     questionsWord, requiredWord, formLine, formChanged, fromForm, fromFormChanged, takeOut, putBackOne, requiredFor,
     offeredIn, notReadyWord, placesBig, placesRail, placeSwitch, checksLine, docsLine, itemsWord,
-    andMore } from "./role_studio_words";
+    andMore, waitsOn, fromPlan, removeFile } from "./role_studio_words";
 
 /** OPENROLE P3: the interview rounds (`hiring_common.ROUND_KEYS`), for the plan
  *  preview before the first save. */
@@ -84,6 +84,13 @@ export function placesSummary(block, notAdvertised) {
     const names = block?.planned || [];
     if (!block || block.confidential || !names.length) return notAdvertised;
     return placesRail(names[0], names.length - 1);
+}
+
+/** OPENROLE P6: on an open or ended role, where it is now (the publishing panel's
+ *  live rows), in the same "Careers page + 1 more" form. */
+export function nowSummary(rows, notAdvertised) {
+    const live = (rows || []).filter(row => row.live).map(row => row.name);
+    return live.length ? placesRail(live[0], live.length - 1) : notAdvertised;
 }
 
 /** Minutes a round takes: its own length, else the company's usual one. */
@@ -188,6 +195,8 @@ export class OrPeople extends Component {
 
 class StepBase extends Component {
     static props = {api: Object};
+    /** OPENROLE P6: the step key whose lock (`_edit_rule` on the server) this step reads. */
+    static stepKey = "";
     setup() {
         this.s = useState(this.props.api.state);
         this.words = words();
@@ -197,6 +206,13 @@ class StepBase extends Component {
     get r() { return this.s.r; }
     get data() { return this.s.data; }
     get opts() { return this.s.data.options; }
+    // ---- OPENROLE P6: edit mode — the server's lock for this step, and for one field
+    get editing() { return Boolean(this.r.id) && (this.data.mode || "setup") !== "setup"; }
+    get live() { return Boolean(this.r.id) && this.data.mode === "live"; }
+    get lk() { return this.api.lockOf(this.constructor.stepKey); }
+    get ro() { return Boolean(this.lk.locked); }
+    fro(field) { return this.ro || Boolean(this.lk.fields?.[field]); }
+    fwhy(field) { return this.lk.locked ? "" : this.lk.fields?.[field] || ""; }
     err(field) { return this.s.err && this.s.err.field === field ? this.s.err.message : ""; }
     fid(field) { return fieldId(field); }
     set(key, value) { this.api.change(key, value); }
@@ -212,6 +228,8 @@ class StepBase extends Component {
 export class StepRole extends StepBase {
     static template = "pb_hiring.RoleStudioStepRole";
     static components = {GsChoiceTiles, GsSwitchRow};
+    static stepKey = "role";
+    get planLine() { return this.data.plan_name ? fromPlan(this.data.plan_name) : ""; }
     get usualCountries() { return this.opts.countries.filter(c => c.usual); }
     get otherCountries() { return this.opts.countries.filter(c => !c.usual); }
     get typeTiles() {
@@ -223,15 +241,17 @@ export class StepRole extends StepBase {
         return this.opts.kinds.map(o => ({value: o.value, title: o.label, line: lines[o.value] || ""}));
     }
     get typeProps() {
-        return {options: this.typeTiles, value: this.r.role_type, usual: "new_role", onChange: v => this.set("role_type", v)};
+        return {options: this.typeTiles, value: this.r.role_type, usual: "new_role", onChange: v => this.set("role_type", v),
+                disabled: this.fro("role_type")};
     }
     get kindProps() {
         return {options: this.kindTiles, value: this.r.scorecard_family, usual: this.s.team?.kind || undefined,
-                onChange: v => this.set("scorecard_family", v)};
+                onChange: v => this.set("scorecard_family", v), disabled: this.fro("scorecard_family")};
     }
     get confidentialProps() {
-        return {label: _t("Confidential"), line: this.words.confidentialLine, value: Boolean(this.r.is_confidential),
-                onChange: v => this.set("is_confidential", v)};
+        return {label: _t("Confidential"), line: this.fwhy("is_confidential") || this.words.confidentialLine,
+                value: Boolean(this.r.is_confidential), onChange: v => this.set("is_confidential", v),
+                disabled: this.fro("is_confidential")};
     }
     seats(delta) {
         const n = Math.max(1, Math.min(500, (Number(this.r.headcount) || 1) + delta));
@@ -250,6 +270,18 @@ export class StepRole extends StepBase {
 export class StepSignoff extends StepBase {
     static template = "pb_hiring.RoleStudioStepSignoff";
     static components = {OrPeople, GsBigNumber};
+    static stepKey = "signoff";
+    /** OPENROLE P6: an open role's request, read-only, with one door to it. */
+    get card() { return this.data.request_card || null; }
+    get waitsLine() { return this.card && this.card.waits ? waitsOn(this.card.waits) : ""; }
+    /** OPENROLE P6 (§4): the figures each way of agreeing does not already ask for,
+     *  in one fold — so every way can still give them. */
+    get moneyFold() {
+        const path = this.r.pb_signoff_path;
+        if (this.editing) return {cost: true, currency: true, dates: true};
+        if (path === "figures") return null;
+        return {cost: path !== "agreed", currency: true, dates: true};
+    }
     get tiles() { return signoffTiles(); }
     get replacement() { return ["replacement", "sensitive_replacement"].includes(this.r.role_type); }
     get inMotion() { return this.r.request_state && this.r.request_state !== "none"; }
@@ -260,7 +292,7 @@ export class StepSignoff extends StepBase {
         const cur = this.opts.currencies.find(c => c.id === this.r.currency_id);
         return {label: _t("Expected yearly cost"), value: this.r.budget_cost || "", step: 1,
                 suffix: cur ? cur.symbol || cur.name : "", error: this.err("budget_cost"),
-                onChange: v => this.set("budget_cost", v === "" ? 0 : Number(v))};
+                onChange: v => this.set("budget_cost", v === "" ? 0 : Number(v)), disabled: this.fro("budget_cost")};
     }
     get remindOptions() { return [1, 2, 3, 5, 7].map(n => ({value: n, label: remindEvery(n)})); }
     get canConfirm() {
@@ -274,6 +306,14 @@ export class StepSignoff extends StepBase {
 export class StepTeam extends StepBase {
     static template = "pb_hiring.RoleStudioStepTeam";
     static components = {OrPeople};
+    static stepKey = "team";
+    /** OPENROLE P6 (§4): the recruiter's manager — anyone on the hiring team, plus
+     *  whoever is set already. */
+    get managerOptions() {
+        const list = this.opts.recruiters || [];
+        const id = this.r.recruiter_manager_id;
+        return !id || list.some(u => u.id === id) ? list : [...list, {id, name: this.words.notSet}];
+    }
     get leadLine() {
         const team = this.s.team || {};
         return team.lead_name ? leadTold(team.lead_name) : noLead(team.country_name);
@@ -287,12 +327,13 @@ export class StepTeam extends StepBase {
 export class StepStages extends StepBase {
     static template = "pb_hiring.RoleStudioStepStages";
     static components = {GsChoiceTiles};
+    static stepKey = "stages";
     setup() {
         super.setup();
         this.form = useState({open: false, name: "", kind: ""});
     }
     get st() { return this.data.stages || {}; }
-    get canShape() { return Boolean(this.st.can_shape) && !this.s.stagesBusy; }
+    get canShape() { return Boolean(this.st.can_shape) && !this.ro && !this.s.stagesBusy; }
     get tileProps() {
         return {
             options: (this.st.templates || []).map(t => ({value: t.id, title: t.name, line: tileLine(t.count, t.kind_label)})),
@@ -339,15 +380,30 @@ export class StepStages extends StepBase {
  *  this role; every change saves at once through the root (`interviewSave`). */
 export class StepInterviews extends StepBase {
     static template = "pb_hiring.RoleStudioStepInterviews";
-    static components = {OrPeople};
+    static components = {OrPeople, GsSwitchRow};
+    static stepKey = "interviews";
     setup() {
         super.setup();
         this.other = useState({});
     }
     get iv() { return this.data.interviews || {}; }
     get rounds() { return this.iv.rounds || []; }
-    get canShape() { return Boolean(this.iv.can_shape); }
+    get canShape() { return Boolean(this.iv.can_shape) && !this.ro; }
     get lengths() { return this.iv.lengths || []; }
+    // ---- OPENROLE P6 (§4): the assignment after the recruiter review, and its brief
+    get assignmentProps() {
+        return {label: this.words.includeAssignment, line: this.words.assignmentLine,
+                value: Boolean(this.r.pb_assignment), onChange: v => this.set("pb_assignment", v),
+                disabled: this.fro("pb_assignment")};
+    }
+    get brief() { return this.data.files?.assignment || false; }
+    pickBrief(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (file) this.api.fileSave("assignment", file);
+    }
+    get briefIcon() { return this.s.fileBusy === "assignment" ? "loader" : "paperclip"; }
+    removeBriefLabel() { return removeFile(this.brief ? this.brief.name : ""); }
     get modeTiles() {
         return (this.iv.modes || []).map(([value, label]) => ({value, label, icon: MODE_ICONS[value] || "circle"}));
     }
@@ -413,9 +469,19 @@ export class StepInterviews extends StepBase {
 export class StepAdvert extends StepBase {
     static template = "pb_hiring.RoleStudioStepAdvert";
     static components = {GsChoiceTiles};
+    static stepKey = "advert";
     get ad() { return this.data.advert || {}; }
     get draft() { return this.ad.draft || false; }
-    get canEdit() { return Boolean(this.ad.can_edit) && !this.s.sideBusy; }
+    get canEdit() { return Boolean(this.ad.can_edit) && !this.ro && !this.s.sideBusy; }
+    // ---- OPENROLE P6 (§4): a job description file, as the team head's request takes one
+    get jdFile() { return this.data.files?.jd || false; }
+    pickJd(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (file) this.api.fileSave("jd", file);
+    }
+    get jdIcon() { return this.s.fileBusy === "jd" ? "loader" : "paperclip"; }
+    removeJdLabel() { return removeFile(this.jdFile ? this.jdFile.name : ""); }
     get tileProps() {
         const usual = (this.ad.templates || []).find(t => t.usual);
         return {
@@ -443,9 +509,10 @@ export class StepAdvert extends StepBase {
 export class StepForm extends StepBase {
     static template = "pb_hiring.RoleStudioStepForm";
     static components = {GsChoiceTiles};
+    static stepKey = "form";
     get fm() { return this.data.form || {}; }
     get mine() { return this.fm.mine || false; }
-    get canShape() { return Boolean(this.fm.can_shape) && !this.fm.answered && !this.s.sideBusy; }
+    get canShape() { return Boolean(this.fm.can_shape) && !this.fm.answered && !this.ro && !this.s.sideBusy; }
     get tileProps() {
         const usual = (this.fm.templates || []).find(t => t.usual);
         const current = (this.fm.templates || []).find(t => t.current);
@@ -472,6 +539,10 @@ export class StepForm extends StepBase {
  *  "Set up places" for the talent lead). */
 export class StepPlaces extends StepBase {
     static template = "pb_hiring.RoleStudioStepPlaces";
+    static stepKey = "places";
+    /** OPENROLE P6: an open or ended role shows where it is now (the publishing
+     *  panel's own rows), not the plan. */
+    get nowRows() { return this.data.where_now || []; }
     get pl() { return this.data.places || {rows: []}; }
     get readyRows() { return this.pl.rows.filter(row => row.ready); }
     get notReady() { return this.pl.rows.filter(row => !row.ready); }
@@ -516,6 +587,22 @@ export class AfterOffer extends StepBase {
 export class StepCheck extends StepBase {
     static template = "pb_hiring.RoleStudioStepCheck";
     static components = {GsChecklist, AfterOffer};
+    static stepKey = "check";
+    // ---- OPENROLE P6 (§3.4): close it with a reason / open it again
+    onReason(ev) { this.api.closeReason(ev.target.value); }
+    onCloseKey(ev) {
+        if (ev.key === "Escape") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.api.keepOpen();
+        } else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.api.closeRole();
+        }
+    }
+    get showCancel() { return Boolean(this.r.id) && !this.editing && Boolean(this.data.can_discard); }
+    get showClose() { return Boolean(this.r.id) && this.data.can_close && !this.showCancel && !this.s.closeAsk; }
     /** OPENROLE P5: "Open and publish" when the plan has the careers page. */
     get openLabel() { return this.data.places?.has_careers ? this.words.openPublish : this.words.openRole; }
     get stepNumber() {
@@ -566,8 +653,11 @@ export class RoleSoFar extends StepBase {
             [this.words.advertFact, this.advertFact, !this.r.id || !this.data.advert?.draft?.words],
             [this.words.formFact, formSummary(this.data.form) || none, !this.data.form?.mine],
             // OPENROLE P5
-            [this.words.placesFact, placesSummary(this.data.places, this.words.notAdvertised),
-             !this.data.places?.planned_n],
+            this.editing
+                ? [this.words.placesFact, nowSummary(this.data.where_now, this.words.notAdvertised),
+                   !(this.data.where_now || []).some(row => row.live)]
+                : [this.words.placesFact, placesSummary(this.data.places, this.words.notAdvertised),
+                   !this.data.places?.planned_n],
         ];
     }
     get advertFact() {
@@ -611,7 +701,20 @@ export class RoleExample extends StepBase {
         this.timer = null;
         onWillUnmount(() => clearInterval(this.timer));
     }
-    get onSignoff() { return this.props.step === "signoff"; }
+    get onSignoff() { return this.props.step === "signoff" && !this.onNow; }
+    // ---- OPENROLE P6: THIS ROLE NOW (an open, filled or closed role)
+    get onNow() { return this.editing && ["role", "team", "places", "check"].includes(this.props.step); }
+    get nowBig() {
+        if (this.data.mode === "live") return this.words.liveChip;
+        return this.r.state === "filled" ? this.words.filledChip : this.words.closedChip;
+    }
+    get nowRows() {
+        const out = [[this.words.requestTitle, this.data.status?.request_label || ""]];
+        const live = (this.data.where_now || []).filter(row => row.live).map(row => row.name);
+        out.push([this.words.whereNow, live.length ? live.join(", ") : this.words.notAdvertised]);
+        if (this.data.closing_note && this.data.mode === "ended") out.push([this.words.whyClosed, this.data.closing_note]);
+        return out;
+    }
     // ---- OPENROLE P2: THE CANDIDATE'S JOURNEY (step 4)
     get onStages() { return this.props.step === "stages"; }
     get journey() { return journeyRows(this.data.stages); }

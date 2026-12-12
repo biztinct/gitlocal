@@ -1038,8 +1038,9 @@
   <t t-name="pb_hiring.RoleDetails">
     <div class="pbhr-scrim pbhr-details">
       <div class="pbim-panel pbhr-details-body">
-        <nav class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav><!-- ========================= the money ========================= -->
-            <div class="pbhr-money" t-att-class="'pbhr-money--' + state.drawer.budget_status">
+        <nav t-if="state.roleTab !== 'offers'" class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav><!-- ========================= the money ========================= -->
+            <!-- OPENROLE P6: the budget is shown once, with the request (finding 12) -->
+            <div t-if="state.drawerSection === 'request'" class="pbhr-money" t-att-class="'pbhr-money--' + state.drawer.budget_status">
               <div class="pbhr-money-ic">
                 <t t-out="ic(budgetIcon(state.drawer.budget_status),22)"/>
               </div>
@@ -1412,18 +1413,11 @@
                 <small><t t-esc="state.drawer.app_form.n_fields"/> questions<t t-if="state.drawer.app_form.origin"> · copied from <t t-esc="state.drawer.app_form.origin"/></t> · this role's own copy</small>
               </div>
               <div class="pbhr-appform-acts">
-                <button t-if="state.drawer.form_templates" type="button" class="pbim-btn ghost" t-on-click="() =&gt; { state.formPick = state.formPick === null ? '' : null; }"><t t-out="ic('refresh',13)"/> Change</button>
                 <a class="pbim-btn ghost" t-att-href="state.drawer.app_form.preview_url" target="_blank" rel="noopener"><t t-out="ic('eye',13)"/> Preview</a>
                 <button type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.openForms(state.drawer.app_form.id)"><t t-out="ic('pencil',13)"/> Edit</button>
               </div>
-              <div t-if="state.formPick !== null and state.drawer.form_templates" class="pbhr-appform-pick">
-                <select class="pbhr-in" t-model="state.formPick">
-                  <option value="">Start again from a template…</option>
-                  <option t-foreach="state.drawer.form_templates" t-as="ft" t-key="ft.id" t-att-value="ft.id" t-esc="ft.name"/>
-                </select>
-                <button type="button" class="pbim-btn primary" t-att-disabled="!state.formPick" t-on-click="changeRoleForm"><t t-out="ic('check',13)"/> Use it</button>
-                <small>The role gets its own copy. Answers people already gave are kept.</small>
-              </div>
+              <!-- OPENROLE P6: the form is picked in the role's set-up -->
+              <p t-if="state.canRecruit" class="pbhr-setup-door"><t t-out="ic('layers',13)"/> <span>Pick another form, or take questions out, in the role's set-up.</span> <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.openSetupStep('form')">Application form</button></p>
             </div>
             <!-- RECRUIT P3: shared for input, made final, from a template -->
             <t t-call="pb_hiring.P3Advert"/>
@@ -1458,9 +1452,8 @@
             </t>
       </div>
       <div class="pbim-modal__foot pbhr-drawer-foot">
-            <button class="pbim-btn ghost pbhr-quiet" t-on-click="() =&gt; this.act('open_requisition', { requisition_id: state.drawer.id }, { reload: false })">
-              <t t-out="ic('external',14)"/> Open the record
-            </button>
+            <!-- OPENROLE P6: the old step form has no door here any more; the
+                 role page's header has "Edit the set-up". -->
             <button t-if="state.drawer.job_id" class="pbim-btn ghost pbhr-quiet" t-on-click="() =&gt; this.act('open_job', { requisition_id: state.drawer.id }, { reload: false })">
               <t t-out="ic('briefcase',14)"/> The job
             </button>
