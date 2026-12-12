@@ -44,3 +44,5 @@ Add a row whenever a gotcha is hit. Every handover in this programme references 
   "approved" with no decision, then stuck on the leave-policy evidence check. Not adoptable as default-equivalent (LS3).
 - LS-G12 (P1). `ops/claude_clone.sh` uses ONE fixed name (`claude_clone`, port 8099) for every Claude session; another session
   (OPENROLE) used and dropped it minutes before this phase. Read the tail of `/opt/deploy-notes.md` before `up`, and `drop` after.
+- LS-G13 (P1 review, Fable). The ten deviations in `LEAVESETUP_P1_REPORT.md` §6 are accepted as built. Notably: the `lp:` kind and the `lp_*` facts
+  are sent only for an ADOPTED company, and People & backups still counts seats that managed routes need.
