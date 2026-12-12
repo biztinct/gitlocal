@@ -49,7 +49,9 @@ from odoo.tools.misc import format_date
 
 from odoo.addons.biz_approval_workflow.models import definition as route_doc
 
-from .hiring_common import GROUP_USER, P_NOTIFY_MAIL, advisory, as_id, flag, fold
+from .hiring_common import (
+    GROUP_USER, INTERVIEW_MODES, P_INTERVIEW_DURATION, P_NOTIFY_MAIL, ROUND_KEYS,
+    advisory, as_id, flag, fold, number)
 from .requests_p3 import _email_of
 
 _logger = logging.getLogger(__name__)
@@ -104,6 +106,12 @@ CHECKLIST_STEP = {
     'needs': ('signoff', 'requirements'), 'budget': ('signoff', 'budget_cost'),
     'close_by': ('signoff', 'pb_target_close_date'),
 }
+#: OPENROLE P3 — step 5. The lengths offered as one press; any whole number
+#: of minutes from 15 to 240 is accepted (0 = the company's usual length).
+LENGTHS = (30, 45, 60, 90)
+MIN_MINUTES, MAX_MINUTES = 15, 240
+FOCUS_LIMIT = 200
+MAX_PANEL = 20
 
 
 class HiringRequisitionRoleStudio(models.Model):
@@ -124,6 +132,69 @@ class HiringRequisitionRoleStudio(models.Model):
         ondelete='set null', index=True,
         help='The stage template this role started from in Open a role.')
 
+    def _pb_rounds(self):
+        """OPENROLE P3: the role page's Rounds card also names the round's
+        interviewers (read-only), when step 5 chose some."""
+        rows = super()._pb_rounds()
+        Step = self.env['pb.hiring.step'].sudo()
+        for row in rows:
+            step = Step.browse(row.get('step_id') or 0).exists()
+            row['panel'] = ', '.join(step.pb_panel_employee_ids.mapped('name')) \
+                if step else ''
+        return rows
+
+
+class HiringStepInterviewPlan(models.Model):
+    """OPENROLE P3: what a round of a role is set to in Open a role, step 5.
+    Empty on every existing row = today's behaviour (the schedule sheet's
+    usual values). Read by `get_schedule_defaults`, never by `schedule()`."""
+    _inherit = 'pb.hiring.step'
+
+    pb_panel_employee_ids = fields.Many2many(
+        'hr.employee', 'pb_hiring_step_panel_rel', 'step_id', 'employee_id',
+        string='Interviewers', copy=False)
+    pb_mode = fields.Selection(INTERVIEW_MODES, string='Format')
+    pb_minutes = fields.Integer(string='Length (minutes)', default=0)
+
+
+class PbHiringStagePresetRound(models.Model):
+    """OPENROLE P3: a stage template's interview plan — format, length and
+    scorecard for one round. Never people, never focus."""
+    _name = 'pb.hiring.stage.preset.round'
+    _description = 'Interview plan of a stage template'
+    _order = 'preset_id, id'
+
+    preset_id = fields.Many2one(
+        'pb.hiring.stage.preset', string='Stage template', required=True,
+        index=True, ondelete='cascade')
+    stage_key = fields.Char(string='Round', required=True)
+    mode = fields.Selection(INTERVIEW_MODES, string='Format')
+    minutes = fields.Integer(string='Length (minutes)', default=0)
+    scorecard_id = fields.Many2one(
+        'pb.hiring.scorecard', string='Scorecard', ondelete='set null')
+    company_id = fields.Many2one(
+        'res.company', related='preset_id.company_id', store=True, index=True,
+        readonly=True)
+
+    @api.constrains('preset_id', 'stage_key')
+    def _check_round(self):
+        # Unique by (template, round) — checked here, not by SQL.
+        for rec in self:
+            if rec.stage_key not in ROUND_KEYS:
+                raise ValidationError(_("That stage is not an interview round."))
+            if self.sudo().search_count([('preset_id', '=', rec.preset_id.id),
+                                         ('stage_key', '=', rec.stage_key),
+                                         ('id', '!=', rec.id)]):
+                raise ValidationError(_(
+                    "This template already has a plan for that round."))
+
+
+class HiringPresetInterviewPlan(models.Model):
+    _inherit = 'pb.hiring.stage.preset'
+
+    round_ids = fields.One2many(
+        'pb.hiring.stage.preset.round', 'preset_id', string='Interview plan')
+
 
 class PbHiringRoleStudioDoors(models.AbstractModel):
     """The role page learns whether a talent lead still has to confirm a
@@ -141,6 +212,36 @@ class PbHiringRoleStudioDoors(models.AbstractModel):
             req and self._can_write() and req.pb_signoff_path == 'agreed'
             and req.request_state == 'none' and req.state in ('setup', 'open'))
         return row
+
+    @api.model
+    def get_schedule_defaults(self, applicant_id, step_id=None, mode=None):
+        """OPENROLE P3 (§4.2): with a step, ALSO the round's interviewers,
+        format and length as step 5 set them — a key is left out when the
+        step has no value, so the sheet keeps its usual one. Access is the
+        same as before (the parent checks it first). Without a step the reply
+        is exactly the old one."""
+        res = super().get_schedule_defaults(applicant_id, step_id=step_id, mode=mode)
+        if not as_id(step_id):
+            return res
+        # sudo: the caller passed the parent's recruit check for this
+        # candidate's role; only that role's own step is read.
+        app = self.env['hr.applicant'].sudo().browse(as_id(applicant_id)).exists()
+        step = self.env['pb.hiring.step'].sudo().browse(as_id(step_id)).exists()
+        req = app.pb_requisition_id if app else False
+        if not (step and req and step.requisition_id == req):
+            return res
+        people = step.pb_panel_employee_ids.filtered(
+            lambda e: e.active and e.company_id == req.company_id)
+        if people:
+            res['panel_employee_ids'] = people.ids
+            res['panel_people'] = [
+                {'id': e.id, 'name': e.name or '', 'role': e.job_title or '',
+                 'fold': fold(e.name or '')} for e in people]
+        if step.pb_mode:
+            res['mode'] = step.pb_mode
+        if step.pb_minutes:
+            res['duration_minutes'] = step.pb_minutes
+        return res
 
 
 class PbHiringRoleStudio(models.AbstractModel):
@@ -364,12 +465,18 @@ class PbHiringRoleStudio(models.AbstractModel):
             role['pb_staff_posting'] = 'outside'
         else:
             role.pop('pb_staff_posting')
+        stages = self._stages_block(company=company)
         return {
             'ok': True, 'role': role, 'people': {}, 'options': options,
             'me': self._me(company), 'can_template': self._hiring()._can_write(),
             'signoff_facts': self._signoff_facts(company),
             'team': self._team(company, False, False),
-            'stages': self._stages_block(company=company),
+            'stages': stages,
+            'interviews': self._interviews_block(
+                company=company,
+                stage_ids=[row['id'] for row in stages['library'] if row['on']],
+                preset=self.env['pb.hiring.stage.preset'].sudo().browse(
+                    stages['usual_id'] or 0).exists()),
             'checks': {'rows': [], 'next': [], 'can_open': False},
             'status': {'state': 'setup', 'request_state': 'none',
                        'request_label': ''},
@@ -424,6 +531,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'signoff_facts': self._signoff_facts(company, req),
             'team': self._team(company, rec.department_id, rec.country_id),
             'stages': self._stages_block(req),
+            'interviews': self._interviews_block(req),
             'checks': self._checks(req),
             'status': {'state': req.state, 'request_state': req.request_state,
                        'request_label': req._request_chip()[0]},
@@ -715,10 +823,14 @@ class PbHiringRoleStudio(models.AbstractModel):
                         wanted = self._optional_of(usual)
                         mine = set(self._optional(
                             req.sudo().pb_visible_stage_ids).ids)
-                        if (usual != req.sudo().pb_stage_preset_id
-                                or wanted != mine) and \
+                        before = req.sudo().pb_stage_preset_id
+                        if (usual != before or wanted != mine) and \
                                 not self._busy_refusal(req, mine - wanted):
                             self._write_stages(req, wanted, usual)
+                            # OPENROLE P3 (§4.4): a new template brings its
+                            # interview plan (never people, never focus).
+                            if usual != before:
+                                self._apply_plan(req, usual)
             except AccessError:
                 raise
             except (UserError, ValidationError, IntegrityError, ValueError,
@@ -776,6 +888,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         try:
             with self.env.cr.savepoint():
                 req = Model.with_context(lang='en_US').create(out)
+                self._apply_plan(req, preset)       # OPENROLE P3 §4.4
         except AccessError:
             raise
         except (UserError, ValidationError, IntegrityError, ValueError,
@@ -974,25 +1087,28 @@ class PbHiringRoleStudio(models.AbstractModel):
             'pb_stage_preset_id': preset.id if preset else False,
         })
 
-    def _shape_gate(self, role_id):
-        """(role, refusal) for the three shaping verbs."""
+    def _shape_gate(self, role_id, step='stages'):
+        """(role, refusal) for the shaping verbs of step 4 and step 5."""
         req = self._role(role_id, 'write')
         if req.state != 'setup':
-            return req, dict(self._refusal('stages', '', _(
+            return req, dict(self._refusal(step, '', _(
                 "This role is already open. Change it from its own page.")),
                 moved=True, id=req.id)
         if not self._can_shape(req):
-            raise AccessError(_(
-                "Its recruiter or the talent lead can change the stages."))
+            raise AccessError(
+                _("Its recruiter or the talent lead can change the interviews.")
+                if step == 'interviews' else
+                _("Its recruiter or the talent lead can change the stages."))
         return req, None
 
     def _shaped(self, req, extra=None):
         out = {'ok': True, 'stages': self._stages_block(req),
+               'interviews': self._interviews_block(req),
                'checks': self._checks(req)}
         out.update(extra or {})
         return out
 
-    def _try_write_stages(self, req, wanted, preset):
+    def _try_write_stages(self, req, wanted, preset, plan=False):
         current = set(self._optional(req.sudo().pb_visible_stage_ids).ids)
         refused = self._busy_refusal(req, current - wanted)
         if refused:
@@ -1001,6 +1117,8 @@ class PbHiringRoleStudio(models.AbstractModel):
         try:
             with self.env.cr.savepoint():
                 self._write_stages(req, wanted, preset)
+                if plan:
+                    self._apply_plan(req, preset)   # OPENROLE P3 §4.4
         except AccessError:
             raise
         except (UserError, ValidationError, IntegrityError, ValueError,
@@ -1039,6 +1157,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             return refused
         Stage = self.env['hr.recruitment.stage'].sudo()
         preset = self._role_base(req)
+        followed = req.sudo().pb_stage_preset_id
         if preset_id:
             pick = self.env['pb.hiring.stage.preset'].sudo().browse(
                 as_id(preset_id)).exists()
@@ -1051,7 +1170,11 @@ class PbHiringRoleStudio(models.AbstractModel):
         if not wanted:
             return self._refusal('stages', 'stages', _(
                 "Keep at least one stage between the shortlist and the offer."))
-        refused = self._try_write_stages(req, wanted, preset)
+        # OPENROLE P3 (§4.4): picking ANOTHER template (a tile, or the
+        # kind-changed Reset) brings its interview plan; removing or adding
+        # a stage under the same template does not.
+        refused = self._try_write_stages(
+            req, wanted, preset, plan=bool(preset_id) and preset != followed)
         return refused or self._shaped(req)
 
     @api.model
@@ -1108,6 +1231,9 @@ class PbHiringRoleStudio(models.AbstractModel):
                     'scorecard_family': kind, 'stage_ids': [(6, 0, mine.ids)]})
                 req.with_context(lang='en_US').write(
                     {'pb_stage_preset_id': preset.id})
+                # OPENROLE P3 (§4.4): the role's interview plan goes with it
+                # (format, length, scorecard — never people).
+                self._write_preset_plan(preset, self._role_plan(req))
         except AccessError:
             raise
         except (UserError, ValidationError, IntegrityError) as err:
@@ -1116,6 +1242,353 @@ class PbHiringRoleStudio(models.AbstractModel):
                 "That could not be saved. Check your answers and try again."))
         return self._shaped(req, {'template': {'id': preset.id,
                                                'name': preset.name}})
+
+    # =====================================================================
+    #  Step 5 — interviews (OPENROLE P3)
+    #
+    #  A round = a visible stage whose key is in ROUND_KEYS, exactly as
+    #  `_pb_rounds()` lists them; its settings live on the role's step for
+    #  that stage (made through `_pb_round_step`, the one way steps for a
+    #  round are made). They pre-fill the schedule sheet on the board
+    #  (`get_schedule_defaults`); `schedule()` itself never reads them.
+    # =====================================================================
+    def _minutes_usual(self):
+        return number(self.env, P_INTERVIEW_DURATION, 45) or 45
+
+    @staticmethod
+    def _round_stages(stages):
+        """The interview rounds among `stages`, in ROUND_KEYS order."""
+        order = {key: n for n, key in enumerate(ROUND_KEYS)}
+        out, seen = [], set()
+        for st in sorted((s for s in stages if s.pb_key in order),
+                         key=lambda s: (order[s.pb_key], s.sequence, s.id)):
+            if st.pb_key not in seen:
+                seen.add(st.pb_key)
+                out.append(st)
+        return out
+
+    def _role_rounds(self, req):
+        return self._round_stages(req._pb_board_stages())
+
+    @staticmethod
+    def _round_steps(req):
+        """{stage id: the role's step for it} — lowest sequence when several;
+        a step pointing at a hidden stage is simply not looked up."""
+        steps = {}
+        for step in req.sudo().step_ids.sorted(lambda s: (s.sequence, s.id)):
+            if step.stage_id and step.stage_id.id not in steps:
+                steps[step.stage_id.id] = step
+        return steps
+
+    @staticmethod
+    def _emp_row(emp):
+        return {'id': emp.id, 'name': emp.name or '', 'role': emp.job_title or ''}
+
+    def _suggest(self, req):
+        """One-press interviewers: the hiring manager and the recruiter, as
+        employees of the role's company — only those that exist."""
+        rec = req.sudo()
+        out, seen = [], set()
+        manager = rec.requested_by_id
+        if manager and manager.active and manager.company_id == rec.company_id:
+            out.append(dict(self._emp_row(manager), why='manager'))
+            seen.add(manager.id)
+        if rec.recruiter_id:
+            emp = self.env['hr.employee'].sudo().search(
+                [('user_id', '=', rec.recruiter_id.id),
+                 ('company_id', '=', rec.company_id.id)], limit=1)
+            if emp and emp.id not in seen:
+                out.append(dict(self._emp_row(emp), why='recruiter'))
+        return out
+
+    @staticmethod
+    def _preset_plan(preset):
+        """{round key: (format, minutes, scorecard id)} of a template."""
+        if not preset:
+            return {}
+        return {row.stage_key: (row.mode or False, row.minutes or 0,
+                                row.scorecard_id.id or False)
+                for row in preset.sudo().round_ids}
+
+    def _role_plan(self, req):
+        """The same shape for the role's own visible rounds (empty values
+        where the round has no step or nothing set)."""
+        steps = self._round_steps(req)
+        out = {}
+        for st in self._role_rounds(req):
+            step = steps.get(st.id)
+            out[st.pb_key] = (step.pb_mode or False, step.pb_minutes or 0,
+                              step.scorecard_id.id or False) \
+                if step else (False, 0, False)
+        return out
+
+    def _plan_differs(self, req, preset):
+        theirs = self._preset_plan(preset)
+        empty = (False, 0, False)
+        return any(values != theirs.get(key, empty)
+                   for key, values in self._role_plan(req).items())
+
+    def _apply_plan(self, req, preset):
+        """§4.4: a template's format, length and scorecard onto the role's
+        rounds that are in its working set. People and focus are never
+        touched; a template with no plan changes nothing."""
+        plan = self._preset_plan(preset)
+        if not plan:
+            return
+        rec = req.sudo()
+        for st in self._role_rounds(req):
+            values = plan.get(st.pb_key)
+            if not values:
+                continue
+            mode, minutes, card = values
+            card = self.env['pb.hiring.scorecard'].sudo().browse(card or 0).exists()
+            step = rec._pb_round_step(st.pb_key)
+            step.write({'pb_mode': mode or False, 'pb_minutes': minutes or 0,
+                        'scorecard_id': card.id if card and card.active
+                        and card.company_id == rec.company_id else False})
+
+    def _write_preset_plan(self, preset, plan):
+        """Put a role's plan into a template, round by round: a round with
+        nothing set drops its row. Rounds the role does not show keep the
+        template's own row (the template may have stages this role left
+        out). As the calling talent lead — the access rows apply."""
+        Row = self.env['pb.hiring.stage.preset.round']
+        rows = {row.stage_key: row for row in preset.round_ids}
+        for key, (mode, minutes, card) in plan.items():
+            row = rows.get(key)
+            if not (mode or minutes or card):
+                if row:
+                    row.unlink()
+                continue
+            vals = {'mode': mode or False, 'minutes': minutes or 0,
+                    'scorecard_id': card or False}
+            if row:
+                row.write(vals)
+            else:
+                Row.create(dict(vals, preset_id=preset.id, stage_key=key))
+
+    def _interviews_block(self, req=None, company=None, stage_ids=None,
+                          preset=None):
+        """What step 5, its side card and the rail draw (handover §4.1).
+        Before the first save (`req` empty) the rounds of the planned stages
+        are shown with the template's plan and nobody on them."""
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        Card = self.env['pb.hiring.scorecard']
+        modes = [[key, label] for key, label in self.env['pb.hiring.interview']
+                 ._fields['mode']._description_selection(self.env)]
+        usual_len = self._minutes_usual()
+        rec = req.sudo() if req else None
+        if rec:
+            company = rec.company_id
+            stages = self._role_rounds(req)
+            steps = self._round_steps(req)
+            plan = {}
+        else:
+            company = company or self.env.company
+            stages = self._round_stages(Stage.browse(stage_ids or []).exists())
+            steps = {}
+            plan = self._preset_plan(preset)
+        rounds = []
+        for st in stages:
+            key = st.pb_key
+            step = steps.get(st.id)
+            if rec:
+                usual = rec._pb_scorecard_for(stage_key=key)
+            else:
+                usual = Card._resolve(company, None, key)
+            if step:
+                people = step.pb_panel_employee_ids
+                mode, minutes = step.pb_mode or False, step.pb_minutes or 0
+                card, focus = step.scorecard_id.id or False, step.notes or ''
+            else:
+                people = self.env['hr.employee']
+                mode, minutes, card = plan.get(key, (False, 0, False))
+                focus = ''
+            rounds.append({
+                'stage_id': st.id, 'key': key, 'name': st.name or '',
+                'meaning': st.pb_meaning or '',
+                'step_id': step.id if step else False,
+                'people': [self._emp_row(emp) for emp in people],
+                'mode': mode, 'minutes': minutes, 'minutes_usual': usual_len,
+                'scorecard_id': card,
+                'scorecard_usual': {'id': usual.id, 'name': usual.name or ''}
+                if usual else False,
+                'focus': focus,
+            })
+        can_template = bool(self._hiring()._can_write())
+        template = rec.pb_stage_preset_id if rec else self.env[
+            'pb.hiring.stage.preset']
+        named = bool(template and template.active and template._is_named())
+        return {
+            'rounds': rounds, 'modes': modes, 'lengths': list(LENGTHS),
+            'min_minutes': MIN_MINUTES, 'max_minutes': MAX_MINUTES,
+            'scorecards': [{'id': c.id, 'name': c.name or ''} for c in
+                           Card.sudo().search([('company_id', '=', company.id)])],
+            'suggest': self._suggest(req) if rec else [],
+            'can_shape': self._can_shape(req) if rec else True,
+            'can_template': can_template,
+            'template_id': template.id if named else False,
+            'template_name': (template.name or '') if named else '',
+            'plan_differs': bool(can_template and named
+                                 and self._plan_differs(req, template)),
+        }
+
+    @api.model
+    def interview_people(self, role_id, term=''):
+        """Employees of the role's company matching a name (accent-blind),
+        at most 20 — the board's own panel list (`_panel_people`)."""
+        self._gate()
+        req = self._role(role_id)
+        q = fold(term or '').strip()
+        rows = self._hiring()._panel_people(req.sudo(), limit=5000)
+        return [{'id': r['id'], 'name': r['name'], 'role': r['role']}
+                for r in rows if not q or q in r['fold']][:20]
+
+    @api.model
+    def interview_save(self, role_id, stage_id, vals):
+        """Step 5: one round's interviewers, format, length, scorecard and
+        focus. Only the keys sent are written. The talent lead, the role's
+        recruiter or someone standing in for them (P2's `_shape_gate`)."""
+        self._gate()
+        req, refused = self._shape_gate(role_id, step='interviews')
+        if refused:
+            return refused
+        vals = vals if isinstance(vals, dict) else {}
+        rec = req.sudo()
+        stage = self.env['hr.recruitment.stage'].sudo().browse(
+            as_id(stage_id)).exists()
+
+        def no(field, message):
+            return dict(self._refusal('interviews', field, message),
+                        stage_id=stage.id or False,
+                        interviews=self._interviews_block(req))
+
+        if not stage or stage.pb_key not in ROUND_KEYS:
+            return no('stage', _("That stage is not an interview round."))
+        if stage.id not in {st.id for st in self._role_rounds(req)}:
+            return no('stage', _("That round is not on this role's stages. "
+                                 "Add it back on Stages first."))
+        out = {}
+        if 'people' in vals:
+            raw = vals.get('people') or []
+            ids = list(dict.fromkeys(as_id(i) for i in raw if as_id(i))) \
+                if isinstance(raw, (list, tuple)) else []
+            emps = self.env['hr.employee'].sudo().with_context(
+                active_test=False).browse(ids).exists()
+            if len(emps) != len(ids):
+                return no('people', _(
+                    "That person is no longer available. Pick another."))
+            if len(emps) > MAX_PANEL:
+                return no('people', _("Keep it to %s interviewers or fewer.",
+                                      MAX_PANEL))
+            for emp in emps:
+                if not emp.active:
+                    return no('people', _(
+                        "%s is no longer with the company. Pick someone else.",
+                        emp.name))
+                if emp.company_id != rec.company_id:
+                    return no('people', _(
+                        "%s works for another company. Choose someone in this "
+                        "role's company.", emp.name))
+            out['pb_panel_employee_ids'] = [(6, 0, emps.ids)]
+        if 'mode' in vals:
+            mode = vals.get('mode') or False
+            if mode and mode not in dict(INTERVIEW_MODES):
+                return no('mode', _("That format is not one of the options."))
+            out['pb_mode'] = mode
+        if 'minutes' in vals:
+            raw = vals.get('minutes')
+            try:
+                minutes = int(raw or 0)
+                valid = minutes == 0 or MIN_MINUTES <= minutes <= MAX_MINUTES
+            except (TypeError, ValueError, OverflowError):
+                valid = False
+            if not valid or isinstance(raw, bool):
+                return no('minutes', _("Type a length from 15 to 240 minutes."))
+            out['pb_minutes'] = minutes
+        if 'scorecard_id' in vals:
+            cid = as_id(vals.get('scorecard_id'))
+            card = self.env['pb.hiring.scorecard'].sudo().with_context(
+                active_test=False).browse(cid).exists() if cid else False
+            if cid and not (card and card.active
+                            and card.company_id == rec.company_id):
+                return no('scorecard_id', _(
+                    "That scorecard is not in use here. Pick another."))
+            out['scorecard_id'] = card.id if card else False
+        if 'focus' in vals:
+            out['notes'] = str(vals.get('focus') or '').strip()[:FOCUS_LIMIT] \
+                or False
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                # sudo: the gate above passed; steps for a round are made
+                # through the one seam (`_pb_round_step`), as the board does.
+                step = rec._pb_round_step(stage.pb_key)
+                if out:
+                    step.write(out)
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError, ValueError,
+                TypeError) as err:
+            _logger.info('pb_hiring: interview round not saved: %s', err)
+            return no('', _(
+                "That could not be saved. Check your answers and try again."))
+        return {'ok': True, 'step_id': step.id,
+                'interviews': self._interviews_block(req),
+                'checks': self._checks(req)}
+
+    @api.model
+    def template_plan_save(self, role_id):
+        """The talent lead puts this role's interview plan into the template
+        it follows (§4.4). Format, length and scorecard only."""
+        self._gate()
+        if not self._hiring()._can_write():
+            raise AccessError(_("Changing a template is for the talent lead."))
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return dict(self._refusal('interviews', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        preset = req.sudo().pb_stage_preset_id
+        if not (preset and preset.active and preset._is_named()):
+            return dict(self._refusal('interviews', 'template', _(
+                "This role does not follow a named template, so there is no "
+                "template to save to.")), interviews=self._interviews_block(req))
+        try:
+            with self.env.cr.savepoint():
+                self._write_preset_plan(
+                    self.env['pb.hiring.stage.preset'].browse(preset.id),
+                    self._role_plan(req))
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: interview plan not saved: %s', err)
+            return dict(self._refusal('interviews', 'template', _(
+                "That could not be saved. Check your answers and try again.")),
+                interviews=self._interviews_block(req))
+        return {'ok': True, 'interviews': self._interviews_block(req),
+                'template': {'id': preset.id, 'name': preset.name or ''}}
+
+    def _interviews_row(self, req):
+        """The Check row for step 5 — never a blocker (§5.1)."""
+        rounds = self._role_rounds(req)
+        if not rounds:
+            return _("Interviews: no interview rounds"), ''
+        steps = self._round_steps(req)
+        empty = [st.name for st in rounds
+                 if not (steps.get(st.id) and steps[st.id].pb_panel_employee_ids)]
+        n, staffed = len(rounds), len(rounds) - len(empty)
+        rounds_word = _("1 round") if n == 1 else _("%s rounds", n)
+        if not staffed:
+            people_word = _("no interviewers yet")
+        elif staffed == 1:
+            people_word = _("1 has interviewers")
+        else:
+            people_word = _("%s have interviewers", staffed)
+        line = _("Nobody yet for %s. Choose them when you book.",
+                 ', '.join(empty)) if empty and staffed else ''
+        return _("Interviews: %(rounds)s · %(people)s", rounds=rounds_word,
+                 people=people_word), line
 
     # =====================================================================
     #  Check and open
@@ -1233,6 +1706,10 @@ class PbHiringRoleStudio(models.AbstractModel):
         row('ok', _("Stages: %(name)s · %(n)s stages", name=preset.name,
                     n=n_stages) if preset else
             _("Stages: %s stages", n_stages), '', 'stages')
+        # OPENROLE P3: the interviews row — never a blocker; a round with
+        # nobody on it is a quiet hint on the row, not a problem.
+        title, line = self._interviews_row(req)
+        row('ok', title, line, 'interviews')
         order = {'bad': 0, 'warn': 1, 'ok': 2}
         rows.sort(key=lambda r: order[r['kind']])
         return {'rows': rows, 'next': self._next_lines(req),
@@ -1331,8 +1808,10 @@ class PbHiringRoleStudio(models.AbstractModel):
         return True
 
     def _ensure_round(self, req):
-        """Stop-gap until P3: a request sent in names at least one interview
-        round. One step per round column the role shows, the usual way."""
+        """The fallback (P1, kept by P3 §4.3): a request sent in names at
+        least one interview round. Steps made on step 5 are rounds already,
+        so nothing is added then; with none, one step per round column the
+        role shows, through `_pb_round_step` (which reuses a round's step)."""
         if req.sudo().step_ids:
             return
         from .hiring_common import ROUND_KEYS

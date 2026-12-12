@@ -102,6 +102,9 @@ access_hiring_message_system,Hiring email templates system,model_pb_hiring_messa
 access_pb_hiring_stage_preset_staff,Stage presets read,model_pb_hiring_stage_preset,base.group_user,1,0,0,0
 access_pb_hiring_stage_preset_manager,Stage presets talent lead,model_pb_hiring_stage_preset,pb_hiring.group_hiring_manager,1,1,1,1
 access_pb_hiring_stage_preset_system,Stage presets system,model_pb_hiring_stage_preset,base.group_system,1,1,1,1
+access_pb_hiring_stage_preset_round_user,Template interview plan read,model_pb_hiring_stage_preset_round,pb_hiring.group_hiring_user,1,0,0,0
+access_pb_hiring_stage_preset_round_manager,Template interview plan talent lead,model_pb_hiring_stage_preset_round,pb_hiring.group_hiring_manager,1,1,1,1
+access_pb_hiring_stage_preset_round_system,Template interview plan system,model_pb_hiring_stage_preset_round,base.group_system,1,1,1,1
 access_hiring_message_manager,Hiring email templates talent lead,model_pb_hiring_message_template,pb_hiring.group_hiring_manager,1,1,1,1
 access_pb_hiring_form_user,Application forms read,model_pb_hiring_form,pb_hiring.group_hiring_user,1,0,0,0
 access_pb_hiring_form_manager,Application forms talent lead,model_pb_hiring_form,pb_hiring.group_hiring_manager,1,1,1,1

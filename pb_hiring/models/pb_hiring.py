@@ -576,7 +576,7 @@ class PbHiring(models.AbstractModel):
         return out
 
     @api.model
-    def _panel_people(self, req):
+    def _panel_people(self, req, limit=600):
         """Who can be put on a panel: this company's people, folded for
         searching.
 
@@ -590,7 +590,7 @@ class PbHiring(models.AbstractModel):
             else (self.env.companies.ids or [self.env.company.id])
         rows = self.env['hr.employee'].sudo().search_read(
             [('company_id', 'in', co_ids)], ['id', 'name', 'job_title'],
-            limit=600)
+            limit=limit)
         return sorted(
             [{'id': r['id'], 'name': r['name'] or '',
               'role': r.get('job_title') or '',

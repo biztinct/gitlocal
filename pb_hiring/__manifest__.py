@@ -183,7 +183,7 @@ WHAT THIS MODULE IS
     # request in Time Off's read-only form (no Save / Discard) when it is there.
     # 19.0.2.32.0 — OPENROLE P1: the guided "Open a role" screen (three new
     # fields on the role: pb_signoff_path, pb_outside_agreed_by_id/_on).
-    'version': '19.0.2.33.0',
+    'version': '19.0.2.34.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

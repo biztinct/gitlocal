@@ -75,6 +75,21 @@ STARTERS = (
       'id_ID': 'Peran lapangan dan operasional'}),
 )
 
+#: OPENROLE P3 — the interview plan a starter is laid WITH, only when the
+#: starter itself is made (never added to an existing one): (format,
+#: minutes) per round key; no scorecard. Recruiter review is a 30-minute
+#: phone call; discussions are 45 minutes on video for Technical and
+#: Functional, 60 minutes in person for Field and operations.
+STARTER_PLANS = {
+    'tech': {'phone': ('phone', 30), 'discussion_1': ('video', 45),
+             'discussion_2': ('video', 45), 'discussion_3': ('video', 45)},
+    'non_tech': {'phone': ('phone', 30), 'discussion_1': ('video', 45),
+                 'discussion_2': ('video', 45), 'discussion_3': ('video', 45)},
+    'operations': {'phone': ('phone', 30), 'discussion_1': ('in_person', 60),
+                   'discussion_2': ('in_person', 60),
+                   'discussion_3': ('in_person', 60)},
+}
+
 SWITCHES = {
     'candidate_mail': P_CANDIDATE_MAIL,
     'line_managers_move': P_LINE_MANAGERS_MOVE,
@@ -194,10 +209,15 @@ class PbHiringStagePreset(models.Model):
                 for stage_key in keys:
                     stages |= Stage._pb_stage(stage_key)
                 stages = stages.filtered(lambda s: s.pb_family == 'open')
+                plan = STARTER_PLANS.get(kind, {})
                 preset = Preset.create({
                     'name': name, 'company_id': co.id, 'sequence': seq * 10,
                     'scorecard_family': kind,
-                    'stage_ids': [(6, 0, stages.ids)]})
+                    'stage_ids': [(6, 0, stages.ids)],
+                    # OPENROLE P3: the plan, for the rounds this starter shows
+                    'round_ids': [(0, 0, {'stage_key': key, 'mode': plan[key][0],
+                                          'minutes': plan[key][1]})
+                                  for key in keys if key in plan]})
                 own = {lang: text for lang, text in words.items()
                        if lang in langs}
                 if own:
