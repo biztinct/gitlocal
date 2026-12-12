@@ -31524,24 +31524,27 @@
             },
             {
               "affects": {
-                "en": "Before they join lists what to prepare, with dates counted back from the joining date.",
-                "vi": "Trước khi vào làm liệt kê việc cần chuẩn bị, với ngày tính lùi từ ngày vào làm."
+                "en": "Confirm they joined makes their employee record, a contract and their sign-in, and starts the welcome checklist under People › Joiners.",
+                "vi": "Xác nhận đã vào làm tạo hồ sơ nhân viên, hợp đồng và tài khoản đăng nhập của họ, và bắt đầu danh sách chào đón ở Con người › Người mới."
               },
               "anchor": "hb-joining",
               "body": "",
-              "consequence": "",
+              "consequence": {
+                "en": "Affects this person: a candidate becomes a colleague. Reversible: no, not from here. Verify first: the day they really started — if they did not come, press Did not join instead.",
+                "vi": "Ảnh hưởng: người này — một ứng viên trở thành đồng nghiệp. Hoàn tác: không, không làm được từ đây. Kiểm tra trước: ngày họ thật sự bắt đầu — nếu họ không đến, hãy bấm Không đến nhận việc."
+              },
               "kicker": {
                 "en": "After the yes",
                 "vi": "Sau lời đồng ý"
               },
               "lines": [],
               "look": {
-                "en": "The Joining panel and its Before they join list.",
-                "vi": "Phần Vào làm và danh sách Trước khi vào làm."
+                "en": "The Joining panel: its Before they join list, and Confirm they joined.",
+                "vi": "Phần Vào làm: danh sách Trước khi vào làm, và nút Xác nhận đã vào làm."
               },
               "means": {
-                "en": "A signed offer moves the person to Post-offer. They are still a candidate.",
-                "vi": "Lời mời đã ký đưa người đó sang Chờ nhận việc. Họ vẫn là ứng viên."
+                "en": "A signed offer moves the person to Post-offer. They stay a candidate until you confirm the day they started.",
+                "vi": "Lời mời đã ký đưa người đó sang Chờ nhận việc. Họ vẫn là ứng viên cho tới khi bạn xác nhận ngày họ bắt đầu."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -31552,42 +31555,6 @@
               "title": {
                 "en": "Signed is not joined",
                 "vi": "Đã ký chưa phải là đã vào làm"
-              },
-              "visual": "none"
-            },
-            {
-              "affects": {
-                "en": "It makes their employee record, a contract and their sign-in, and starts the welcome checklist under People › Joiners.",
-                "vi": "Nút này tạo hồ sơ nhân viên, hợp đồng và tài khoản đăng nhập của họ, và bắt đầu danh sách chào đón ở Con người › Người mới."
-              },
-              "anchor": "rep-hb-confirm",
-              "body": "",
-              "consequence": {
-                "en": "Affects this person: a candidate becomes a colleague. Reversible: no, not from here. Verify first: the day they really started — if they did not come, press Did not join instead.",
-                "vi": "Ảnh hưởng: người này — một ứng viên trở thành đồng nghiệp. Hoàn tác: không, không làm được từ đây. Kiểm tra trước: ngày họ thật sự bắt đầu — nếu họ không đến, hãy bấm Không đến nhận việc."
-              },
-              "kicker": {
-                "en": "Day one",
-                "vi": "Ngày đầu tiên"
-              },
-              "lines": [],
-              "look": {
-                "en": "The Confirm they joined button, for the day they start.",
-                "vi": "Nút Xác nhận đã vào làm, dành cho ngày họ bắt đầu."
-              },
-              "means": {
-                "en": "It turns the candidate into a colleague, on the day they really started.",
-                "vi": "Nút này biến ứng viên thành đồng nghiệp, vào đúng ngày họ thật sự bắt đầu."
-              },
-              "moment_chain": "",
-              "moment_from": "",
-              "moment_to": "",
-              "moment_which": "",
-              "screen": "hiringrole",
-              "tip": "",
-              "title": {
-                "en": "Confirm they joined",
-                "vi": "Xác nhận đã vào làm — ngày đầu tiên"
               },
               "visual": "none"
             }
@@ -46620,5 +46587,5 @@
       }
     }
   ],
-  "version": "9cc0338b1d75"
+  "version": "0fcbf52ef553"
 }

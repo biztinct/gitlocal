@@ -6510,27 +6510,17 @@ const LESSONS = {
       },
       {
         screen: "hiringrole", anchor: "hb-joining",
-        /* source: pb_hiring/static/src/xml/hiring_p6.xml:71 */
+        /* source: pb_hiring/static/src/xml/hiring_p6.xml:57-71. OPENROLE P7: the
+           Joining panel and its Confirm they joined are one step now, so the
+           lesson keeps ten steps with "Edit the set-up" added. */
         kicker: B("After the yes", "Sau lời đồng ý"),
         title: B("Signed is not joined", "Đã ký chưa phải là đã vào làm"),
-        look: B("The Joining panel and its Before they join list.",
-                "Phần Vào làm và danh sách Trước khi vào làm."),
-        means: B("A signed offer moves the person to Post-offer. They are still a candidate.",
-                 "Lời mời đã ký đưa người đó sang Chờ nhận việc. Họ vẫn là ứng viên."),
-        affects: B("Before they join lists what to prepare, with dates counted back from the joining date.",
-                   "Trước khi vào làm liệt kê việc cần chuẩn bị, với ngày tính lùi từ ngày vào làm."),
-      },
-      {
-        screen: "hiringrole", anchor: "rep-hb-confirm",
-        /* source: pb_learn/static/src/engine/screens.js:2713 + pb_hiring/static/src/xml/hiring_p6.xml:57 */
-        kicker: B("Day one", "Ngày đầu tiên"),
-        title: B("Confirm they joined", "Xác nhận đã vào làm — ngày đầu tiên"),
-        look: B("The Confirm they joined button, for the day they start.",
-                "Nút Xác nhận đã vào làm, dành cho ngày họ bắt đầu."),
-        means: B("It turns the candidate into a colleague, on the day they really started.",
-                 "Nút này biến ứng viên thành đồng nghiệp, vào đúng ngày họ thật sự bắt đầu."),
-        affects: B("It makes their employee record, a contract and their sign-in, and starts the welcome checklist under People › Joiners.",
-                   "Nút này tạo hồ sơ nhân viên, hợp đồng và tài khoản đăng nhập của họ, và bắt đầu danh sách chào đón ở Con người › Người mới."),
+        look: B("The Joining panel: its Before they join list, and Confirm they joined.",
+                "Phần Vào làm: danh sách Trước khi vào làm, và nút Xác nhận đã vào làm."),
+        means: B("A signed offer moves the person to Post-offer. They stay a candidate until you confirm the day they started.",
+                 "Lời mời đã ký đưa người đó sang Chờ nhận việc. Họ vẫn là ứng viên cho tới khi bạn xác nhận ngày họ bắt đầu."),
+        affects: B("Confirm they joined makes their employee record, a contract and their sign-in, and starts the welcome checklist under People › Joiners.",
+                   "Xác nhận đã vào làm tạo hồ sơ nhân viên, hợp đồng và tài khoản đăng nhập của họ, và bắt đầu danh sách chào đón ở Con người › Người mới."),
         consequence: B("Affects this person: a candidate becomes a colleague. Reversible: no, not from here. Verify first: the day they really started — if they did not come, press Did not join instead.",
                        "Ảnh hưởng: người này — một ứng viên trở thành đồng nghiệp. Hoàn tác: không, không làm được từ đây. Kiểm tra trước: ngày họ thật sự bắt đầu — nếu họ không đến, hãy bấm Không đến nhận việc."),
       },
