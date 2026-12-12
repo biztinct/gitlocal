@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › Open a role, step 8 "Where it goes", "Open and publish" and the read-only "After the offer" card (Opus OPENROLE P5): pick the places a role goes (careers page, referrals, ready boards), acted on only at Open; nothing is sent to any outside board; done card shows where it went | **Ready — releasing now** (risky tier: one stored relation + one stored boolean). Local: whole pb_hiring 727 tests, the same 13 pre-existing failures as the old code; openrole_p5 23 of 23; server clone 138 of 138; browser walk clean | `2edac5f3b` (+ docs) on 19.1 | pb_hiring → payobook, payobook_template, p0clone, rize, sudima | 13 December 2026, Claude OPENROLE |
 
 ## Released
 
