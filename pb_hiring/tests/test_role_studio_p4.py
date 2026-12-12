@@ -225,12 +225,14 @@ class TestRoleStudioP4(P3Case):
             with self.assertRaises(AccessError):
                 call()
         req.sudo()._open_for_candidates()
+        # OPENROLE P6 (§3.2, test 12): an open role is changed here now (edit
+        # mode); it is no longer sent away ("moved") — see test_role_studio_p6.
         for res in (S.advert_start(req.id, self.tpl_tech.id),
                     S.advert_save(req.id, {'title': 'X'}),
-                    S.advert_edit_action(req.id),
-                    S.advert_share(req.id, self.manager.id)):
-            self.assertEqual((res['ok'], res.get('moved')), (False, True), res)
-        self.assertEqual(self._jds(req).template_id, self.tpl_sales, 'nothing written')
+                    S.advert_edit_action(req.id)):
+            self.assertTrue(res['ok'], res)
+            self.assertFalse(res.get('moved'), res)
+        self.assertEqual(self._jds(req)[-1:].template_id, self.tpl_tech)
 
     def test_08_open_makes_a_written_draft_final_once(self):
         S = self._studio(self.recruiter)
@@ -419,12 +421,13 @@ class TestRoleStudioP4(P3Case):
         self.assertEqual(req.sudo().pb_form_id, form)
         self.assertTrue(city.required)
         self.assertTrue(S.load(req.id)['form']['answered'])
-        # an open role
+        # an open role nobody applied to: OPENROLE P6 (§3.2, test 12) changes
+        # it here now — it is no longer sent away ("moved")
         opened = self._new(title='DEMO Opened Form')
         opened.sudo()._open_for_candidates()
-        for call in calls(opened):
-            res = call()
-            self.assertEqual((res['ok'], res.get('moved')), (False, True), res)
+        res = S.form_pick(opened.id, self.f_field.id)
+        self.assertTrue(res['ok'], res)
+        self.assertFalse(res.get('moved'), res)
 
     def test_17_templates_never_change(self):
         before = {t.id: self._snapshot(t) for t in (self.f_standard, self.f_field)}

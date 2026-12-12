@@ -145,14 +145,18 @@ class TestRoleStudio(P3Case):
                          ('setup', 'none', 'DEMO Renamed'))
 
     def test_07_an_open_role_is_not_edited_here(self):
+        # OPENROLE P6 (§3.1, test 12): an open role now opens in edit mode and
+        # its title changes here; it is no longer sent away ("moved").
         req = self._new()
         req.sudo()._open_for_candidates()
         res = self._studio(self.recruiter).save(req.id, {'title': 'DEMO Changed'})
-        self.assertFalse(res['ok'])
-        self.assertTrue(res.get('moved'))
-        self.assertEqual(req.title, 'DEMO Field Officer')
-        self.assertEqual(self._studio(self.recruiter).load(req.id),
-                         {'ok': False, 'moved': True, 'id': req.id})
+        self.assertTrue(res['ok'], res)
+        self.assertFalse(res.get('moved'))
+        self.assertEqual(req.title, 'DEMO Changed')
+        load = self._studio(self.recruiter).load(req.id)
+        self.assertTrue(load['ok'])
+        self.assertEqual(load['mode'], 'live')
+        self.assertNotIn('moved', load)
 
     def test_08_hiring_paused_is_refused_on_step_one(self):
         if 'pb_hiring_pause' not in self.env['hr.department']._fields:

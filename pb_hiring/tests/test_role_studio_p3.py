@@ -169,9 +169,11 @@ class TestRoleStudioP3(P3Case):
         self.assertFalse(self._steps(req, 'discussion_1'), 'nothing was written')
         self.assertFalse(self._steps(req, 'discussion_3'))
         req.sudo()._open_for_candidates()
+        # OPENROLE P6 (§3.2, test 12): its recruiter changes an open role's
+        # interviews here now (edit mode) — no longer sent away ("moved")
         res = studio.interview_save(req.id, d1.id, {'minutes': 45})
-        self.assertFalse(res['ok'])
-        self.assertTrue(res.get('moved'))
+        self.assertTrue(res['ok'], res)
+        self.assertFalse(res.get('moved'))
 
     def test_05_the_recruiter_picks_a_scorecard_here_not_on_the_board(self):
         req = self._new()

@@ -521,8 +521,8 @@ class HiringRequestP3(models.Model):
                         'body': words['body'], 'template_id': tpl.id or False})
         jd.action_make_final()
         self._log_role(_(
-            "The advert was written from the %s template. Change it on the "
-            "role's Details tab — Advert & publishing.",
+            "The advert was written from the %s template. Change it with "
+            "Edit the set-up on the role's page.",
             tpl.name if tpl else _('standard')))
         return jd
 
@@ -1476,8 +1476,8 @@ class HiringBgvP3(models.Model):
         people = self._hr_lead_users()
         summary = _('Background check: %(what)s came back for %(who)s',
                     what=item.name or '', who=self.candidate_name or '')
-        note = item.note or _("Read the line on the role's Offer & joining "
-                              "tab. Nothing is blocked; it is your call.")
+        note = item.note or _("Read the line on the role's Offers tab. "
+                              "Nothing is blocked; it is your call.")
         for user in people:
             leg(self.env, 'the adverse to-do for %s' % user.login,
                 lambda u=user: _todo(req, u, summary, note))

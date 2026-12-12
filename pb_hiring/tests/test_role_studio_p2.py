@@ -322,7 +322,9 @@ class TestRoleStudioP2(P3Case):
         keep = list(self._optional_ids(req) - set(self._stage('assignment').ids))
         res = self._studio(self.recruiter).stages_save(req.id, keep)
         self.assertFalse(res['ok'])
-        self.assertTrue(res.get('moved'))
+        # OPENROLE P6: refused because on an open role only the talent lead
+        # changes the stages (locked) — no longer sent away ("moved")
+        self.assertTrue(res.get('locked'))
         self.assertIn('assignment', self._keys(req.pb_visible_stage_ids))
         res = self._studio(self.recruiter).stages_reset(req.id)
         self.assertFalse(res['ok'])

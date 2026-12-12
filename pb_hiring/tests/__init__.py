@@ -45,3 +45,4 @@ from . import test_role_studio_p2
 from . import test_role_studio_p3
 from . import test_role_studio_p4
 from . import test_role_studio_p5
+from . import test_role_studio_p6

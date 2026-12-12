@@ -17,8 +17,11 @@ invites agencies.
 
 import logging
 
+from psycopg2 import IntegrityError, errorcodes
+
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError
+from odoo.tools import mute_logger
 
 from .agency_p7 import COOLING_DEFAULT, P_COOLING_MONTHS
 from .channels_p7 import (CHANNEL_KINDS, ICONS, ROLE_CHANNEL_STATES, TRACKED_KINDS,
@@ -97,9 +100,33 @@ class PbHiringP7(models.AbstractModel):
                     out |= row
                 continue
             if not row:
-                row = RC.create({'requisition_id': req.id, 'channel_id': ch.id})
+                row = self._p7_row_make(req, ch)
             out |= row
         return out
+
+    @api.model
+    def _p7_row_make(self, req, ch):
+        """OPENROLE P6 (§10 item 2): make one role-channel row, tolerating a
+        twin made at the same moment by another read of the panel. The insert
+        runs in a savepoint; on the unique refusal the row is read again, and
+        when this transaction cannot see the other one's row yet (its snapshot
+        is older) the server retries the request (`ConcurrencyError`) instead
+        of showing "A role is on each channel once"."""
+        RC = self.env['pb.hiring.role.channel'].sudo()
+        try:
+            # the refused insert is expected here, not a "bad query" in the log
+            with mute_logger('odoo.sql_db'), self.env.cr.savepoint():
+                return RC.create({'requisition_id': req.id, 'channel_id': ch.id})
+        except IntegrityError as err:
+            if getattr(err, 'pgcode', None) != errorcodes.UNIQUE_VIOLATION:
+                raise
+        row = RC.search([('requisition_id', '=', req.id),
+                         ('channel_id', '=', ch.id)], limit=1)
+        if row:
+            return row
+        raise ConcurrencyError(
+            'pb_hiring: the publishing row of %s was made by another request'
+            % req.id)
 
     @api.model
     def _p7_apps(self, req):

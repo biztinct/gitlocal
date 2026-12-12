@@ -866,12 +866,10 @@ class PbHiringOffer(models.Model):
                 'url': '/web/content/%s?download=true' % self.attachment_id.id}
 
     def action_open_requisition(self):
+        # OPENROLE P6 (§5.1): the role's page on the Hiring board, not the
+        # old nine-step form.
         self.ensure_one()
-        return {'type': 'ir.actions.act_window',
-                'res_model': 'pb.hiring.requisition',
-                'res_id': self.requisition_id.id, 'view_mode': 'form',
-                'views': [[False, 'form']],
-                'name': self.requisition_id.display_name}
+        return self.requisition_id._pb_role_page_action()
 
     def action_copy_link(self):
         self.ensure_one()

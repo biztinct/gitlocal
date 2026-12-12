@@ -38,6 +38,8 @@ role also check the record as the user and that the role's company is one
 the person is working in. No context key is ever a permission (RF1).
 """
 
+import base64
+import binascii
 import logging
 import math
 
@@ -58,7 +60,7 @@ from .hiring_common import (
     P_INTERVIEW_DURATION, P_NOTIFY_MAIL, P_REFERRAL_ANNOUNCE, P_REFERRAL_AUTO,
     ROUND_KEYS, SENSITIVE_TYPES, advisory, as_id, flag, fold, number, text)
 from .joining_p6 import DEFAULT_PREJOIN
-from .requests_p3 import _email_of
+from .requests_p3 import SENT_STATES, _email_of
 
 _logger = logging.getLogger(__name__)
 
@@ -79,15 +81,20 @@ WHITELIST = (
     'requirements', 'requested_by_id', 'recruiter_id', 'reporting_manager_id',
     'ask_message', 'remind_every_days', 'pb_signoff_path',
     'pb_outside_agreed_by_id', 'pb_outside_agreed_on',
+    # OPENROLE P6 (§4): fields only the old nine-step form could change
+    'remarks', 'target_start_date', 'recruiter_manager_id', 'pb_assignment',
 )
 M2O = {
     'department_id': 'hr.department', 'country_id': 'res.country',
     'currency_id': 'res.currency', 'requested_by_id': 'hr.employee',
     'recruiter_id': 'res.users', 'reporting_manager_id': 'hr.employee',
     'pb_outside_agreed_by_id': 'hr.employee',
+    'recruiter_manager_id': 'res.users',
 }
 TEXT_LIMITS = {'title': 120, 'location': 120, 'pb_role_level': 200,
-               'requirements': 6000, 'ask_message': 2000}
+               'requirements': 6000, 'ask_message': 2000, 'remarks': 2000}
+#: Date fields of the whitelist (typed and compared as dates).
+DATE_KEYS = ('pb_target_close_date', 'pb_outside_agreed_on', 'target_start_date')
 SELECTIONS = ('role_type', 'scorecard_family', 'pb_signoff_path',
               'pb_staff_posting')
 #: The step that holds each field — a refusal lands there (GS-20).
@@ -103,7 +110,25 @@ FIELD_STEP = {
     'pb_outside_agreed_on': 'signoff',
     'requested_by_id': 'team', 'recruiter_id': 'team',
     'reporting_manager_id': 'team',
+    # OPENROLE P6
+    'remarks': 'role', 'target_start_date': 'role',
+    'recruiter_manager_id': 'team', 'pb_assignment': 'interviews',
 }
+#: OPENROLE P6 (§3.2): on an open role step 2 keeps only the request's own
+#: figures, and only while the request has not been sent in.
+LIVE_SIGNOFF_FIELDS = ('budget_cost', 'currency_id', 'pb_target_close_date',
+                       'requirements')
+#: OPENROLE P6 (§4): the two files the old form held — the same limits as the
+#: team head's request wizard (`journey._act_create`): a PDF or Word document
+#: under 10 MB. kind -> (file field, name field, step).
+FILE_KINDS = {
+    'jd': ('pb_jd_file', 'pb_jd_filename', 'advert'),
+    'assignment': ('pb_assignment_file', 'pb_assignment_filename', 'interviews'),
+}
+FILE_TYPES = ('.pdf', '.doc', '.docx')
+FILE_MAX = 10 * 1024 * 1024
+#: The first bytes of a PDF, an old Word file and a new one (a zip).
+FILE_MAGIC = (b'%PDF', b'\xd0\xcf\x11\xe0', b'PK\x03\x04')
 #: `_request_checklist()` keys → the step (and field) that answers them.
 CHECKLIST_STEP = {
     'role': ('role', 'country_id'), 'why': ('role', 'role_type'),
@@ -174,6 +199,16 @@ class HiringRequisitionRoleStudio(models.Model):
         if len(self) == 1 and self.id in held:
             return bool(self.sudo().referral_open)
         return super()._open_referrals()
+
+    def _pb_role_page_action(self):
+        """OPENROLE P6 (§5.1): the role's own page on the Hiring board — the
+        hub with the role in its context, as every deep link to a role does
+        (FACTS §14 row 17). A client action, so no `views` (RC13)."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'pb_hiring.action_pb_hiring_hub')
+        action['context'] = {'pb_role_id': self.id}
+        return action
 
     def _pb_rounds(self):
         """OPENROLE P3: the role page's Rounds card also names the round's
@@ -566,6 +601,12 @@ class PbHiringRoleStudio(models.AbstractModel):
             'pb_outside_agreed_on': str(req.pb_outside_agreed_on)
             if req.pb_outside_agreed_on else False,
             'state': req.state, 'request_state': req.request_state,
+            # OPENROLE P6 (§4)
+            'remarks': req.remarks or '',
+            'target_start_date': str(req.target_start_date)
+            if req.target_start_date else False,
+            'recruiter_manager_id': rec.recruiter_manager_id.id or False,
+            'pb_assignment': bool(req.pb_assignment),
         }
         if 'pb_staff_posting' in Model._fields:
             role['pb_staff_posting'] = req.pb_staff_posting or 'outside'
@@ -573,7 +614,8 @@ class PbHiringRoleStudio(models.AbstractModel):
                   ('requested_by_id', 'reporting_manager_id',
                    'pb_outside_agreed_by_id') if rec[key]}
         company = req.company_id or self.env.company
-        return {
+        mode = self._mode(req)
+        return dict({
             'ok': True, 'role': role, 'people': people,
             'options': self._options(), 'me': self._me(company),
             'can_template': self._hiring()._can_write(),
@@ -591,14 +633,297 @@ class PbHiringRoleStudio(models.AbstractModel):
             'stamp': str(req.write_date),
             'today': str(fields.Date.context_today(self)),
             'currency': self._currency(req.currency_id or company.currency_id),
-        }
+        }, **self._edit_payload(req, mode))
 
     @api.model
     def load(self, role_id):
+        """Any role the person may read: being set up, open, filled or
+        closed (OPENROLE P6 §3.1). `mode` and each step's `lock` say what may
+        change; every verb takes its gate from the same `_edit_rule`."""
         self._gate()
         req = self._role(role_id)
-        if req.state != 'setup':
-            return {'ok': False, 'moved': True, 'id': req.id}
+        return self._payload(req)
+
+    # =====================================================================
+    #  Edit mode (OPENROLE P6)
+    #
+    #  The studio opens any role. `_mode` names the three ways it is shown:
+    #  `setup` (being set up — every P1–P5 rule as before), `live` (open
+    #  for candidates — changes apply at once, §3.2) and `ended` (filled or
+    #  closed — read-only). `_edit_rule(req, step)` is the ONE place that
+    #  decides what this person may change on a step; `load()` hands the
+    #  screen the same answers (`locks`), and `save()` and every step verb
+    #  refuse exactly what it locks (test 3).
+    # =====================================================================
+    @staticmethod
+    def _mode(req):
+        if req.state == 'setup':
+            return 'setup'
+        if req.state == 'open':
+            return 'live'
+        return 'ended'
+
+    def _may_recruit(self, req):
+        """`_require_recruit(req)` as a yes/no (a cover answers only for the
+        roles of the recruiter it stands in for)."""
+        try:
+            self._hiring()._require_recruit(req)
+        except AccessError:
+            return False
+        return True
+
+    @staticmethod
+    def _request_sent(req):
+        """The request has gone in (the manager's page is read-only then —
+        `_page_save`'s own rule, `SENT_STATES` minus "not approved")."""
+        return req.request_state in SENT_STATES \
+            and req.request_state != 'not_approved'
+
+    def _edit_rule(self, req, step):
+        """{'locked': bool, 'why': str, 'fields': {field: why}} — what this
+        person may change on `step` of `req` (handover §3.2)."""
+        out = {'locked': False, 'why': '', 'fields': {}}
+
+        def lock(why):
+            out.update(locked=True, why=why)
+            return out
+
+        mode = self._mode(req)
+        if mode == 'ended':
+            return lock(_("This role is filled") if req.state == 'filled'
+                        else _("This role is closed"))
+        if not self._may_recruit(req):
+            return lock(_("Only the hiring team can change this role."))
+        hiring = self._hiring()
+        if step in ('stages', 'interviews', 'form'):
+            if mode == 'live' and step == 'stages':
+                if not hiring._can_write():
+                    return lock(_("On an open role only the talent lead "
+                                  "changes the stages."))
+            elif not self._can_shape(req):
+                return lock({
+                    'stages': _("Its recruiter or the talent lead can change "
+                                "the stages."),
+                    'interviews': _("Its recruiter or the talent lead can "
+                                    "change the interviews."),
+                    'form': _("Its recruiter or the talent lead can change "
+                              "the application form."),
+                }[step])
+            if step == 'form' and self._answered(req):
+                return lock(_("People have already applied with this form, so "
+                              "it stays as it is."))
+            return out
+        if mode != 'live':
+            return out
+        if step == 'role':
+            if self._answered(req):
+                out['fields']['department_id'] = _(
+                    "It has candidates — the team cannot change now")
+            if not hiring._can_write():
+                out['fields']['scorecard_family'] = _(
+                    "The talent lead can change the kind of role once it is "
+                    "open.")
+            out['fields']['is_confidential'] = _(
+                "Change it on the role's page, under Details.")
+        elif step == 'signoff':
+            if self._request_sent(req):
+                return lock(_("The request is agreed, so its figures stay as "
+                              "they are.") if req.request_state == 'agreed'
+                            else _("The request has been sent in, so its figures "
+                                   "stay as they are."))
+            for key in (k for k, st in FIELD_STEP.items()
+                        if st == 'signoff' and k not in LIVE_SIGNOFF_FIELDS):
+                out['fields'][key] = _(
+                    "The role is open: its request is handled on the role's "
+                    "page.")
+        elif step == 'places':
+            return lock(_("It is open already. Change where it goes from the "
+                          "role's publishing."))
+        return out
+
+    def _after_live_write(self, req, changes):
+        """What the model does around a change on an open role, and nothing
+        more (§3.2): a new recruiter hears about the role through the usual
+        notice (`_notify_recruiters`, told once — RF28; never about their
+        own press), and the role's job follows through `_ensure_job` — the
+        one existing sync (needs, recruiter, manager, how many). The job's
+        NAME is not renamed: a job can be shared by several roles and
+        `_ensure_job` never renames one (report §2)."""
+        rec = req.sudo()
+        if 'recruiter_id' in changes and rec.recruiter_id \
+                and rec.recruiter_id.id != self.env.uid:
+            req._leg('the recruiter notice', rec._notify_recruiters)
+        if rec.job_id and set(changes) & {'requirements', 'recruiter_id',
+                                          'reporting_manager_id', 'headcount'}:
+            req._leg('the job of %s' % rec.name, rec._ensure_job)
+
+    def _locked(self, req, step, field=''):
+        """A refusal for `step` (and `field`) when `_edit_rule` locks it."""
+        rule = self._edit_rule(req, step)
+        why = rule['why'] if rule['locked'] else rule['fields'].get(field)
+        if not why:
+            return None
+        return dict(self._refusal(step, field, why), locked=True)
+
+    @staticmethod
+    def _clean_draft(req):
+        """A draft nobody was asked about and nobody applied to: its set-up
+        can simply be cancelled (P1's "Cancel this set-up")."""
+        return bool(req.state == 'setup' and req.request_state == 'none'
+                    and not req.sudo().asked_on
+                    and not req.sudo().applicant_ids)
+
+    def _plan_name(self, req):
+        """The approved plan a role came from (`pb_plan_hiring`, probed)."""
+        if 'pb_plan_id' not in req._fields:
+            return ''
+        return req.sudo().pb_plan_id.display_name or ''
+
+    def _files(self, req):
+        rec = req.sudo()
+        out = {}
+        for kind, (field, name, _step) in FILE_KINDS.items():
+            out[kind] = {'name': rec[name] or _("Attached file")} \
+                if rec[field] else False
+        return out
+
+    def _request_card(self, req):
+        """Step 2 on an open role: the request in plain words, who it waits
+        on, the money facts, and whether its figures may still change."""
+        rec = req.sudo()
+        label, tone = req._request_chip()
+        waits = ''          # "Waiting on X" is already the label while asked
+        if req.request_state in ('sent_in', 'hr_ok'):
+            waits = req._agree_holders_names() or ''
+        cur = rec.currency_id
+        rows = []
+        if rec.budget_cost:
+            rows.append([_("Expected yearly cost"),
+                         req._money(rec.budget_cost, cur)])
+        if rec.budget_confirmed:
+            rows.append([_("Confirmed budget"),
+                         req._money(rec.budget_confirmed, cur)])
+        if rec.budget_note:
+            rows.append([_("Budget"), rec.budget_note])
+        return {'label': label, 'tone': tone, 'waits': waits, 'rows': rows,
+                'editable': not self._request_sent(req)}
+
+    def _where_now(self, req):
+        """Step 8 on an open (or ended) role: where it is now, from the
+        publishing panel's own rows (`get_publish_panel`)."""
+        hiring = self._hiring()
+        if not self._may_recruit(req):
+            return False
+        panel = hiring._safe(lambda: hiring.get_publish_panel(req.id),
+                             default=None)
+        if not panel:
+            return False
+        return [{'name': row.get('name') or '', 'icon': row.get('icon') or 'link',
+                 'live': bool(row.get('live')),
+                 'line': row.get('state_label') or ''}
+                for row in panel.get('rows') or []]
+
+    def _edit_payload(self, req, mode):
+        out = {
+            'mode': mode,
+            'locks': {step: self._edit_rule(req, step) for step in STEPS},
+            'files': self._files(req),
+            'plan_name': self._plan_name(req),
+            'can_close': bool(req.state in ('setup', 'open')
+                              and self._hiring()._can_write()),
+            'can_reopen': bool(req.state in ('filled', 'closed')
+                               and self._hiring()._can_write()),
+            'closing_note': req.sudo().closing_note or '',
+            'can_discard': self._clean_draft(req),
+        }
+        if mode != 'setup':
+            out['request_card'] = self._request_card(req)
+            out['where_now'] = self._where_now(req)
+        return out
+
+    # --------------------------------------------------------- the files
+    @api.model
+    def file_save(self, role_id, kind, name, data):
+        """Attach a job description (step 6) or an assignment brief (step 5):
+        a PDF or Word document under 10 MB, checked here, not trusted from
+        the browser."""
+        self._gate()
+        req = self._role(role_id, 'write')
+        if kind not in FILE_KINDS:
+            return self._refusal('role', '', _("That file cannot go there."))
+        field, name_field, step = FILE_KINDS[kind]
+        refused = self._locked(req, step, field)
+        if refused:
+            return refused
+        name = str(name or '').strip()[:200]
+        if not name.lower().endswith(FILE_TYPES):
+            return self._refusal(step, field, _(
+                "Use a PDF or Word document smaller than 10 MB."))
+        raw = data if isinstance(data, str) else ''
+        if ',' in raw[:100] and raw[:5] == 'data:':
+            raw = raw.split(',', 1)[1]
+        if not raw or len(raw) > 14000000:
+            return self._refusal(step, field, _(
+                "Use a PDF or Word document smaller than 10 MB."))
+        try:
+            content = base64.b64decode(raw, validate=True)
+        except (binascii.Error, ValueError):
+            content = b''
+        if not content or len(content) > FILE_MAX \
+                or not content.startswith(FILE_MAGIC):
+            return self._refusal(step, field, _(
+                "Use a PDF or Word document smaller than 10 MB."))
+        vals = {field: base64.b64encode(content), name_field: name}
+        if kind == 'assignment':
+            vals['pb_assignment'] = True
+        req.with_context(lang='en_US').write(vals)
+        return self._payload(req)
+
+    @api.model
+    def file_remove(self, role_id, kind):
+        self._gate()
+        req = self._role(role_id, 'write')
+        if kind not in FILE_KINDS:
+            return self._refusal('role', '', _("That file cannot go there."))
+        field, name_field, step = FILE_KINDS[kind]
+        refused = self._locked(req, step, field)
+        if refused:
+            return refused
+        req.with_context(lang='en_US').write({field: False, name_field: False})
+        return self._payload(req)
+
+    # ------------------------------------------- close it / open it again
+    @api.model
+    def close(self, role_id, note):
+        """Close a role being set up or open (§3.4) with a short reason —
+        the model's `action_close(note)`. The talent lead's decision, as the
+        board's own `close` verb (`_act_close` → `_require_write`)."""
+        self._gate()
+        req = self._role(role_id, 'write')
+        self._hiring()._require_write()
+        note = ' '.join(str(note or '').split())[:500]
+        if not note:
+            return self._refusal('check', 'closing_note', _(
+                "Say in a few words why it is closed."))
+        try:
+            with self.env.cr.savepoint():
+                req.action_close(note=note)
+        except UserError as err:
+            return self._refusal('check', '', str(err))
+        return self._payload(req)
+
+    @api.model
+    def reopen(self, role_id):
+        """Open a filled or closed role again — `action_reopen` (it goes back
+        to being set up). The talent lead's decision, as closing it."""
+        self._gate()
+        req = self._role(role_id, 'write')
+        self._hiring()._require_write()
+        try:
+            with self.env.cr.savepoint():
+                req.action_reopen()
+        except UserError as err:
+            return self._refusal('check', '', str(err))
         return self._payload(req)
 
     @api.model
@@ -732,6 +1057,11 @@ class PbHiringRoleStudio(models.AbstractModel):
                     if rec.id not in recruiters:
                         return None, self._refusal(step, key, _(
                             "Choose a recruiter from the hiring team."))
+                if key == 'recruiter_manager_id' and (
+                        rec.share or not rec.active
+                        or not set(rec.company_ids.ids) & set(self._company_ids())):
+                    return None, self._refusal(step, key, _(
+                        "Choose someone who works in one of your companies."))
                 if key == 'currency_id' and not rec.active:
                     return None, self._refusal(step, key, _(
                         "That currency is not in use. Pick another."))
@@ -760,7 +1090,7 @@ class PbHiringRoleStudio(models.AbstractModel):
                     out[key] = max(1, min(int(value or 2), 10))
                 except (TypeError, ValueError, OverflowError):
                     out[key] = 2
-            elif key in ('pb_target_close_date', 'pb_outside_agreed_on'):
+            elif key in DATE_KEYS:
                 if not value:
                     out[key] = False
                     continue
@@ -768,7 +1098,7 @@ class PbHiringRoleStudio(models.AbstractModel):
                     out[key] = fields.Date.to_date(value)
                 except (TypeError, ValueError):
                     return None, self._refusal(step, key, _("Pick a date."))
-            elif key == 'is_confidential':
+            elif key in ('is_confidential', 'pb_assignment'):
                 out[key] = bool(value)
             elif key in SELECTIONS:
                 allowed = dict(Model._fields[key]._description_selection(self.env))
@@ -800,12 +1130,14 @@ class PbHiringRoleStudio(models.AbstractModel):
         current = req[key]
         if key in M2O:
             return (current.id or False) != (value or False)
-        if key in ('pb_target_close_date', 'pb_outside_agreed_on'):
+        if key in DATE_KEYS:
             return (current or False) != (value or False)
         if key == 'budget_cost':
             return abs((current or 0.0) - (value or 0.0)) > 1e-9
-        if key in ('headcount', 'remind_every_days', 'is_confidential'):
-            return current != value
+        if key in ('headcount', 'remind_every_days', 'is_confidential',
+                   'pb_assignment'):
+            return bool(current) != bool(value) if key in (
+                'is_confidential', 'pb_assignment') else current != value
         return (current or False) != (value or False)
 
     def _error(self, error):
@@ -833,15 +1165,25 @@ class PbHiringRoleStudio(models.AbstractModel):
                 "That could not be saved. Check your answers and try again."))
         Model = self.env['pb.hiring.requisition']
         req = self._role(role_id, 'write') if role_id else Model
-        if req and req.state != 'setup':
-            return dict(self._refusal('role', '', _(
-                "This role is already open. Change it from its own page.")),
-                moved=True, id=req.id)
         out, refused = self._clean(vals)
         if refused:
             return refused
         if req:
             req.lock_for_update()
+            live = self._mode(req) != 'setup'
+            # OPENROLE P6 (§3.1): every changed field passes its step's rule
+            # (`_edit_rule`) — the same answer the screen drew its locks from.
+            rules = {}
+            for key in sorted(out, key=lambda k: STEPS.index(FIELD_STEP[k])):
+                if not self._differs(req, key, out[key]):
+                    continue
+                step = FIELD_STEP[key]
+                if step not in rules:
+                    rules[step] = self._edit_rule(req, step)
+                rule = rules[step]
+                why = rule['why'] if rule['locked'] else rule['fields'].get(key)
+                if why:
+                    return dict(self._refusal(step, key, why), locked=True)
             for key in ('role_type', 'currency_id', 'pb_staff_posting'):
                 if key in out and not out[key]:
                     out.pop(key)        # required on the model: keep the saved one
@@ -855,22 +1197,26 @@ class PbHiringRoleStudio(models.AbstractModel):
                 if (dept.company_id or req.company_id) != req.company_id:
                     return self._refusal('role', 'department_id', _(
                         "Choose a department of %s.", req.company_id.name))
-            refused = self._none_refused(
-                out.get('pb_signoff_path', req.pb_signoff_path),
-                out.get('role_type', req.role_type))
-            if refused:
-                return refused
+            if not live:
+                refused = self._none_refused(
+                    out.get('pb_signoff_path', req.pb_signoff_path),
+                    out.get('role_type', req.role_type))
+                if refused:
+                    return refused
             changes = {k: v for k, v in out.items() if self._differs(req, k, v)}
             # OPENROLE P2 (§4.4): a new kind (or department, or country) on a
             # draft whose stages were never changed for it re-applies the
             # usual template; changed stages are kept (step 4 says so).
-            follow = bool(set(changes) & {'scorecard_family', 'department_id',
-                                          'country_id'}) \
+            # Never on an open role (P6): its stages are the talent lead's.
+            follow = not live and bool(set(changes) & {
+                'scorecard_family', 'department_id', 'country_id'}) \
                 and not self._stages_changed(req)
             try:
                 with self.env.cr.savepoint():
                     if changes:
                         req.with_context(lang='en_US').write(changes)
+                    if live and changes:
+                        self._after_live_write(req, changes)
                     if follow:
                         usual = self._role_usual(req)
                         wanted = self._optional_of(usual)
@@ -1141,12 +1487,13 @@ class PbHiringRoleStudio(models.AbstractModel):
         })
 
     def _shape_gate(self, role_id, step='stages'):
-        """(role, refusal) for the shaping verbs of step 4 and step 5."""
+        """(role, refusal) for the shaping verbs of steps 4, 5 and 7. On a
+        role being set up nothing changed (P2–P4: AccessError for somebody
+        who may not shape it); on an open or ended role the step's rule
+        (`_edit_rule`, OPENROLE P6) answers with a refusal."""
         req = self._role(role_id, 'write')
-        if req.state != 'setup':
-            return req, dict(self._refusal(step, '', _(
-                "This role is already open. Change it from its own page.")),
-                moved=True, id=req.id)
+        if self._mode(req) != 'setup':
+            return req, self._locked(req, step)
         if not self._can_shape(req):
             if step == 'interviews':
                 raise AccessError(_(
@@ -1216,6 +1563,10 @@ class PbHiringRoleStudio(models.AbstractModel):
         Stage = self.env['hr.recruitment.stage'].sudo()
         preset = self._role_base(req)
         followed = req.sudo().pb_stage_preset_id
+        if self._mode(req) != 'setup':
+            # OPENROLE P6 (§3.2): an open role removes or adds back stages;
+            # it does not move to another template (the tiles are hidden).
+            preset_id = False
         if preset_id:
             pick = self.env['pb.hiring.stage.preset'].sudo().browse(
                 as_id(preset_id)).exists()
@@ -1256,9 +1607,10 @@ class PbHiringRoleStudio(models.AbstractModel):
             raise AccessError(_("Making a template is for the talent lead."))
         req = self._role(role_id, 'write')
         if req.state != 'setup':
+            # OPENROLE P6: templates are made from a role being set up
             return dict(self._refusal('stages', '', _(
-                "This role is already open. Change it from its own page.")),
-                moved=True, id=req.id)
+                "Make a template from a role that is being set up.")),
+                locked=True)
         Preset = self.env['pb.hiring.stage.preset']
         name = str(name or '').strip()
         if not name:
@@ -1604,9 +1956,10 @@ class PbHiringRoleStudio(models.AbstractModel):
             raise AccessError(_("Changing a template is for the talent lead."))
         req = self._role(role_id, 'write')
         if req.state != 'setup':
+            # OPENROLE P6: templates are changed from a role being set up
             return dict(self._refusal('interviews', '', _(
-                "This role is already open. Change it from its own page.")),
-                moved=True, id=req.id)
+                "Change a template from a role that is being set up.")),
+                locked=True, interviews=self._interviews_block(req))
         preset = req.sudo().pb_stage_preset_id
         if not (preset and preset.active and preset._is_named()):
             return dict(self._refusal('interviews', 'template', _(
@@ -1724,16 +2077,22 @@ class PbHiringRoleStudio(models.AbstractModel):
         out['share_to'] = {'id': manager.id, 'name': manager.name or ''} \
             if manager else False
         out['can_edit'] = bool(self._hiring()._can_recruit(req))
+        # OPENROLE P6 (§3.2): on an open role a written draft that is not
+        # the advert in use can be made the advert in use here; a role
+        # already advertised with older words offers Republish.
+        live = self._mode(req) == 'live'
+        out['can_make_final'] = bool(
+            live and jd and jd.state == 'draft' and self._advert_written(jd)
+            and jd != rec.jd_current_id)
+        out['stale'] = bool(live and rec.published and rec.advert_stale)
         return out
 
     def _advert_gate(self, role_id):
-        """(role, refusal) for the advert verbs."""
+        """(role, refusal) for the advert verbs: the advert's own rule (any
+        recruiter who may act on the role) while it is set up or open; a
+        filled or closed role is read-only (`_edit_rule`, OPENROLE P6)."""
         req = self._role(role_id, 'write')
-        if req.state != 'setup':
-            return req, dict(self._refusal('advert', '', _(
-                "This role is already open. Change it from its own page.")),
-                moved=True, id=req.id)
-        return req, None
+        return req, self._locked(req, 'advert')
 
     def _advert_reply(self, req, extra=None):
         out = {'ok': True, 'advert': self._advert_block(req),
@@ -1887,6 +2246,45 @@ class PbHiringRoleStudio(models.AbstractModel):
         return self._advert_reply(req, {'mailed': bool(sent.get('mailed')),
                                         'who': sent.get('who') or ''})
 
+    @api.model
+    def advert_make_final(self, role_id):
+        """OPENROLE P6: on an open role, the newest written draft becomes the
+        advert in use — the advert's own "Make final" (`action_make_final`),
+        behind the same gate the role page's press has (`_require_recruit`
+        on the role, `_act_make_final`)."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        jd = self._newest_advert(req)
+        if not (jd and jd.state == 'draft' and self._advert_written(jd)):
+            return self._refusal('advert', 'make_final', _(
+                "Write the advert first."))
+        try:
+            with self.env.cr.savepoint():
+                jd.sudo().action_make_final()
+        except UserError as err:
+            return self._refusal('advert', 'make_final', str(err))
+        return self._advert_reply(req)
+
+    @api.model
+    def advert_republish(self, role_id):
+        """OPENROLE P6: the role page's "Republish" (`_act_republish`) — the
+        job-board packs are made again from the advert in use."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        if not req.sudo().published:
+            return self._refusal('advert', 'republish', _(
+                "It is not advertised yet."))
+        try:
+            with self.env.cr.savepoint():
+                self.env['pb.hiring.posting'].publish_for(req.id)
+        except UserError as err:
+            return self._refusal('advert', 'republish', str(err))
+        return self._advert_reply(req)
+
     def _advert_row(self, req):
         """The Check row for step 6 — never a blocker."""
         jd = self._newest_advert(req)
@@ -2024,7 +2422,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         being set up, and nobody has applied with the form yet."""
         req, refused = self._shape_gate(role_id, step='form')
         if refused:
-            return req, refused
+            return req, dict(refused, form=self._form_block(req))
         if self._answered(req):
             return req, dict(self._refusal('form', '', _(
                 "People have already applied with this form, so it stays as "
@@ -2327,9 +2725,10 @@ class PbHiringRoleStudio(models.AbstractModel):
         role still being set up — the rule publishing has today."""
         req = self._role(role_id, 'write')
         if req.state != 'setup':
-            return req, dict(self._refusal('places', '', _(
-                "This role is already open. Change it from its own page.")),
-                moved=True, id=req.id)
+            # OPENROLE P6 (§3.2): read-only once open ("Where it is now")
+            return req, dict(self._locked(req, 'places') or self._refusal(
+                'places', '', _("It is open already. Change where it goes "
+                                "from the role's publishing.")), locked=True)
         return req, None
 
     def _places_reply(self, req):
@@ -2369,6 +2768,15 @@ class PbHiringRoleStudio(models.AbstractModel):
 
     def _places_row(self, req, state=None):
         """The Check row for step 8 — never a blocker."""
+        if self._mode(req) != 'setup':
+            # OPENROLE P6: where it is now, not the plan
+            if self._quiet_why(req.sudo()):
+                return _("Where it goes: kept quiet — only the hiring team "
+                         "sees it")
+            live = [row['name'] for row in (self._where_now(req) or [])
+                    if row['live']]
+            return _("Where it is now: %s", ', '.join(live)) if live else \
+                _("Where it is now: not advertised anywhere")
         probe, company, channels, ready, planned = state or self._place_state(req)
         if self._quiet_why(probe):
             return _("Where it goes: kept quiet — only the hiring team sees it")
@@ -2591,16 +2999,19 @@ class PbHiringRoleStudio(models.AbstractModel):
             rows.append({'kind': kind, 'title': title, 'line': line or '',
                          'step': step, 'field': field})
 
+        # OPENROLE P6: an open, filled or closed role is a summary — nothing
+        # here blocks, and its request is shown as it stands.
+        live = self._mode(req) != 'setup'
         if not (req.title or '').strip() or not req.department_id:
             row('bad', _("Name the role and its department"), '', 'role',
                 'title')
         paused = self._pause_sentence(req.company_id, req.department_id, req)
         if paused:
-            row('bad', _("Hiring is paused here"), paused, 'role',
-                'department_id')
+            row('warn' if live else 'bad', _("Hiring is paused here"), paused,
+                'role', 'department_id')
         path = req.pb_signoff_path
         missing = set()
-        if req.request_state == 'none':
+        if req.request_state == 'none' and not live:
             if not path:
                 row('bad', _("Choose who agrees the cost"),
                     _("Pick one of the four ways on step 2."), 'signoff',
@@ -2665,7 +3076,10 @@ class PbHiringRoleStudio(models.AbstractModel):
                         n=seats),
                 ' · '.join(x for x in (rec.department_id.name,
                                        rec.country_id.name) if x), 'role')
-        if 'signoff' not in bad_steps and (path or req.request_state != 'none'):
+        if live:
+            row('ok', _("The request: %s", req._request_chip()[0]), '',
+                'signoff')
+        elif 'signoff' not in bad_steps and (path or req.request_state != 'none'):
             row('ok', self._signoff_words(req), '', 'signoff')
         if 'team' not in bad_steps and rec.recruiter_id:
             row('ok', _("%s recruits", rec.recruiter_id.name),
@@ -2689,6 +3103,8 @@ class PbHiringRoleStudio(models.AbstractModel):
         row('ok', self._places_row(req), '', 'places')
         order = {'bad': 0, 'warn': 1, 'ok': 2}
         rows.sort(key=lambda r: order[r['kind']])
+        if live:
+            return {'rows': rows, 'next': [], 'can_open': False}
         return {'rows': rows, 'next': self._next_lines(req),
                 'can_open': not any(r['kind'] == 'bad' for r in rows)}
 
@@ -2942,10 +3358,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         """Cancel a clean draft: closed with a note, never deleted."""
         self._gate()
         req = self._role(role_id, 'write')
-        clean = (req.state == 'setup' and req.request_state == 'none'
-                 and not req.sudo().asked_on
-                 and not req.sudo().applicant_ids)
-        if not clean:
+        if not self._clean_draft(req):
             return {'ok': False, 'message': _(
                 "This role has moved on, so its set-up cannot be cancelled "
                 "here. Close it from its own page.")}

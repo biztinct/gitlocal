@@ -1051,7 +1051,7 @@ class PbHiringBoardP1(models.AbstractModel):
                 why = req._offer_block_reason() if req else ''
                 if why:
                     return {'text': why}
-                return {'text': _("Make the offer from the role's Details tab — Offer & joining.")}
+                return {'text': _("Make the offer from the role's Offers tab.")}
             return {'text': _("Offer accepted. Joined is set from the offer when they start.")}
         done = ivs.filtered(lambda i: i.state == 'done')
         if done and all(i.feedback_in >= i.feedback_total for i in done[:1]):

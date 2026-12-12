@@ -541,8 +541,10 @@ class TestSourceGates(TransactionCase):
         concatenates without ever parsing — so one of these blanks
         `web.assets_backend` for every user with a clean server log (R2)."""
         # OPENROLE P1 (R16): the "Open a role" screen's files join the gate.
+        # OPENROLE P6 (R16): the list's row door joins it too.
         for fname in ('hiring_board.js', 'hiring_palette.js', 'role_studio.js',
-                      'role_studio_steps.js', 'role_studio_words.js'):
+                      'role_studio_steps.js', 'role_studio_words.js',
+                      'role_list.js'):
             src = _src('static', 'src', 'js', fname)
             self.assertFalse(
                 _RE_ADJACENT_STRINGS.search(src),

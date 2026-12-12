@@ -176,7 +176,8 @@ class TestRoleStudioP5(P3Case):
         req.sudo()._open_for_candidates()
         for res in (self._studio().places_save(req.id, [self.ch['careers'].id]),
                     self._studio().places_reset(req.id)):
-            self.assertEqual((res['ok'], res.get('moved'), res['step']),
+            # OPENROLE P6: read-only on an open role (locked), not sent away
+            self.assertEqual((res['ok'], res.get('locked'), res['step']),
                              (False, True, 'places'))
         self.assertFalse(req.pb_plan_set)
 
