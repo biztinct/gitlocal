@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Leave set-up part 3 (Opus LEAVESETUP P3): Allowance and pay, Holidays and Check and finish in full; the old kinds table in Settings is replaced by Leave set-up shown in place; the links on the "is set up" card work and the card is compact; shared kinds ask before changing other companies; new companies start on approval paths; two Learn lessons and helper answers | Ready. 12 numbered tests pass, no failing name outside the baseline; clone upgraded twice with 0 errors; headless Chrome walk at 1440 and 390 px, console clean. Report `docs/handovers/leavesetup/LEAVESETUP_P3_REPORT.md`, close-out `LEAVESETUP_CLOSEOUT.md` | LEAVESETUP P3 commits on 19.1 | pb_leave_setup 19.0.1.6.0, pb_settings 19.0.1.20.4, pb_timeoff 19.0.1.24.1, pb_learn 19.0.20.13.44, pb_approval_config 19.0.1.16.1 on all five databases | 12 December 2026, 10:15 pm Sydney. Phased build asked by the owner in conversation; weekend release window |
 
 ## Released
 
