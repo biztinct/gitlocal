@@ -141,7 +141,34 @@ read, then deleted.
 
 ## 6. Release
 
-RELEASE_SECTION
+`WHO=ClaudeOPENROLE tools/release.sh risky pb_hiring pb_hiring` at `91c184213`
+(Saturday 12 December 2026, 9:07 pm Sydney — weekend, inside the window).
+`/opt/deploy-notes.md` had no open START (LEAVESETUP had released and dropped its
+clone; my own clone was dropped at 09:52 UTC); `PENDING.md` had no other row.
+
+Run `pbrel-20261212-100746-59668`, **RESULT: OK**. Timings: backup 0 s (nightly
+2026-12-11, 14 h old, all five), stop 16 s, upgrades payobook 35 s,
+payobook_template 25 s, p0clone 25 s, rize 27 s, sudima 28 s (all `errors=0`),
+crons 67/45/54/97/95 before = after, warm 24 s; 168 s down, 183 s in all.
+
+| Database | pb_hiring | Template plan rows after the upgrade |
+|---|---|---|
+| payobook | 19.0.2.34.0 | 0 |
+| payobook_template | 19.0.2.34.0 | 0 |
+| p0clone | 19.0.2.34.0 | 0 |
+| rize | 19.0.2.34.0 | 0 |
+| sudima | 19.0.2.34.0 | 0 |
+
+0 plan rows everywhere, as intended: the starters already there keep no plan
+(§8 question 1). Nothing created or changed by hand on rize or sudima.
+
+Live check (payobook.com, `demo.recruiter`, signed in through
+`/web/session/authenticate`): Hiring › Open a role → "DEMO Studio check P3", first
+department → saved as draft 1028 → step 5 "Who interviews, and how?" with Recruiter
+review, Discussion 1, Discussion 2 → Recruiter review set to video, 60 min →
+"Saved", plan card "About 2 h 30 min of interviews for each candidate" → Check row
+"Interviews: 3 rounds · no interviewers yet" → Cancel this set-up: "Closing…" shown,
+back on Hiring after 3.0 s; role 1028 `closed`. Console clean.
 
 ## 7. New gotchas
 

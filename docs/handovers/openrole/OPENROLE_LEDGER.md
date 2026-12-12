@@ -77,3 +77,4 @@ Most likely to bite in P1:
 |---|---|---|---|---|---|
 | P1 | 2026-12-12 | pb_hiring 19.0.2.32.0 | `3f2a7b8b3`, `f3ee9db55`, `2a5e895f0` | ×5, 6:50 pm Sydney, `pbrel-20261212-074728-74641` OK | studio steps 1–3 + Check and open; 4 sign-off ways; Continue set-up; quick dialog retired; OR1–OR8 |
 | P2 | 2026-12-12 | pb_hiring 19.0.2.33.0 | `3113d4020`, `6acf90e96`, `2a5b00033` | ×5, 7:52 pm Sydney, `pbrel-20261212-085228-15332` OK | named stage templates + three starters per company; step 4 Stages; journey card; Open with the usual set-up; set-up add/rename templates; OR9–OR14 |
+| P3 | 2026-12-12 | pb_hiring 19.0.2.34.0 | `e6c538ac8`, `5a5846cfa`, `91c184213` | ×5, 9:10 pm Sydney, `pbrel-20261212-100746-59668` OK | step 5 Interviews (people, format, length, scorecard, focus per round); schedule sheet pre-fill; interview plan in templates (+ starters made from now on); Closing… on cancel; OR15–OR19 |
