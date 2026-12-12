@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › Open a role, step 4 "Stages" (Opus OPENROLE P2): named stage templates (three starters per company: Technical, Functional, Field and operations), pick one, remove or add back a stage for this role, Reset, "Save as a new template" for the talent lead; the candidate's journey card; "Open with the usual set-up" once the required steps are answered; Hiring set-up adds and renames templates | Ready, no hold. Tests: openrole_p2 23/23, openrole_p1 29/29, recruit_p1/p3, rfit_f2 all pass (124/124); whole pb_hiring 11+2 of 660 = same 13 as old code; server clone 71/71 + walk; local browser walk (recruiter, talent lead, second recruiter, widths, vi, id, keyboard) clean | `6acf90e96` (with `3113d4020`) | pb_hiring 19.0.2.33.0 (stored field + migration → risky) on payobook, payobook_template, p0clone, rize, sudima | 12 December 2026, 7:55 pm Sydney, Claude OPENROLE |
 
 ## Released
 
