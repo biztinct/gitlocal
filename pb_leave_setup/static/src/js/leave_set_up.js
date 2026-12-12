@@ -25,6 +25,7 @@ import { Component, onMounted, onWillUnmount, useEffect, useState } from "@odoo/
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { useSetupAction } from "@web/search/action_hook";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { GsChecklist, GsDone, GsExample } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
@@ -138,6 +139,11 @@ export class PbLeaveSetUp extends Component {
             initialStep: STEP_KEYS.includes(asked) ? asked : undefined, arrowsMove: true,
             inactive: () => !this.state.data,
         });
+        // the way back from a door (Holidays, Leave policies, People & backups) lands on the step it left;
+        // inside Settings the step belongs to the Settings page's own state, not to this screen's
+        if (!this.props.inSettings) {
+            useSetupAction({ getLocalState: () => ({ step: this.studio.state.step }) });
+        }
         onMounted(() => this.load());
     }
 
@@ -212,8 +218,6 @@ export class PbLeaveSetUp extends Component {
     // ------------------------------------------------------------ step 4
     /** That country's Holiday calendar (Time off › Holiday calendar, the country picked); Back returns here. */
     async openHolidays(country) {
-        // the way back (breadcrumb) lands on this step again
-        this.props.updateActionState?.({ step: "holidays" });
         try {
             await this.action.doAction(HOLIDAYS_DOOR, { additionalContext: {
                 pb_shell_lens: "timeoff", pb_cmd: `tab_holidays:${country.code}` } });

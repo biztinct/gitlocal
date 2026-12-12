@@ -60,8 +60,9 @@ export function kindRow(kind, keep = null) {
 export function allowanceColumns() {
     const byPolicy = _t("Set by your leave policy");
     return [
-        { key: "name", label: _t("Kind"), type: "static", show: (row) => row.name },
-        { key: "days", label: _t("Days a year"), type: "number", min: 0,
+        // a kind's name never breaks inside a word, and "Given by HR" fits the days column (phones scroll the list)
+        { key: "name", label: _t("Kind"), type: "static", show: (row) => row.name, width: "minmax(150px,1.6fr)" },
+        { key: "days", label: _t("Days a year"), type: "number", min: 0, width: "minmax(110px,.8fr)",
             readonly: (row) => (row.policy ? byPolicy
                 : row.earning === "none" ? (row.counted ? _t("Given by HR") : _t("Not counted")) : false) },
         { key: "pay", label: _t("Is it paid?"), type: "select",

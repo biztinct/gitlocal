@@ -168,13 +168,16 @@ class TestLeavesetupLessons(TransactionCase):
     def test_05_the_page_is_a_screen_the_helper_can_detect_and_open(self):
         screen = self.screens.get('leavesetup')
         self.assertTrue(screen)
-        self.assertEqual(screen['open'], 'pb_leave_setup.action_pb_leave_set_up')
+        # the address that always opens on step 1 (a walkthrough starts there even when the page was left on
+        # another step); the same page, the same tag
+        self.assertEqual(screen['open'], 'pb_leave_setup.action_pb_leave_kinds')
         self.assertIn('pb_leave_set_up', screen['action_tags'].split(','))
         self.assertEqual(screen['name']['en'], 'Leave set-up')
         self.assertEqual(screen['name']['vi'], 'Thiết lập nghỉ phép')
         self.assertEqual([c['key'] for c in screen['suggest']][:3], list(INTENTS))
         actions = _read('pb_leave_setup/views/leave_setup_actions.xml')
-        self.assertIn('id="action_pb_leave_set_up"', actions)
+        self.assertIn('id="action_pb_leave_kinds"', actions)
+        self.assertIn("<field name=\"context\">{'pb_ls_step': 'kinds'}</field>", actions)
         self.assertIn('<field name="tag">pb_leave_set_up</field>', actions)
 
     # ------------------------------------------------------------ the answers
