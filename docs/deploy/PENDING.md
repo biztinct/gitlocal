@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring › Open a role, step 5 "Interviews" (Opus OPENROLE P3): who interviews each round, format, length, scorecard, what to look for; the board's schedule sheet fills them in when the round is picked; a template carries format, length and scorecard (never people); "Closing…" while Cancel this set-up returns to Hiring | **Ready, no hold.** Local: `openrole_p3` 22 of 22; related tags 157 of 158 (the one failure is pre-existing); whole suite 682 tests, the same 13 pre-existing failures as the old code; browser walk passed; server clone 93 of 93 and step 5 walked | `openrole` on 19.1 | pb_hiring 19.0.2.34.0 (stored fields + a new model: risky) · payobook, payobook_template, p0clone, rize, sudima | 12 December 2026 (Saturday), Claude OPENROLE |
 
 ## Released
 
