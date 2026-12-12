@@ -164,11 +164,45 @@ scripts, every line PASS on the final code (37 + 44 = 81). Screenshots read, the
 
 ## 6. Release
 
-**RELEASE_PLACEHOLDER**
+`WHO=ClaudeOPENROLE tools/release.sh normal pb_hiring,pb_learn pb_hiring,pb_learn`
+at `4feb49f38` (the feature commit `abe272be1` + the docs commit; nothing else
+had landed on `19.1`), Sunday 13 December 2026, 4:25 am Sydney — weekend, inside
+the window. `/opt/deploy-notes.md`: no open START. `PENDING.md`: no other row.
+
+Run `pbrel-20261212-172516-417`, **RESULT: OK**. Timings: backup 0 s (last
+night's nightly, 21 h old, all five), stop 5 s, upgrades payobook 94 s,
+payobook_template 73 s, p0clone 72 s, rize 76 s, sudima 73 s (all `errors=0`),
+crons 67/45/54/97/95 before = after, warm 26 s; about 7 minutes in all.
+
+| Database | pb_hiring | pb_learn |
+|---|---|---|
+| payobook | 19.0.2.38.0 | 19.0.20.13.45 |
+| payobook_template | 19.0.2.38.0 | 19.0.20.13.45 |
+| p0clone | 19.0.2.38.0 | 19.0.20.13.45 |
+| rize | 19.0.2.38.0 | 19.0.20.13.45 |
+| sudima | 19.0.2.38.0 | 19.0.20.13.45 |
+
+Nothing created or changed by hand on rize or sudima.
+
+Live check (payobook.com, `demo.hiringmanager` — heads "DEMO Sales Vietnam", no
+hiring group — signed in through `/web/session/authenticate`): the board says
+"Raise a hiring request" → the guided screen in four steps, "What role do you
+need?", the department they run pre-chosen → Continue ×3 → "Ready to send your
+request?" with the gaps listed and Send off → **Cancel the request** → back to
+Hiring. Network: only `blank`, `request_check`, `budget_check` — **no
+`send_request`**; database: no role made in the last 30 minutes. Console clean.
+
+**Found on the live site (not caused by this phase): Ctrl+Enter does nothing in
+the guided screens on payobook.com.** Something installed only there calls
+`preventDefault()` on Ctrl+Enter before the shell's window listener sees it
+(probe: the key reaches the document, the window listener gets it already
+"prevented"). The same is true of the full Open a role screen (checked without
+saving: step 1 with no name, Ctrl+Enter, no refusal shown). The Continue / Save
+and continue buttons and Alt+↓ work; on the local copy Ctrl+Enter works. OR41.
 
 ## 7. New gotchas
 
-OR36–OR40 added to `OPENROLE_LEDGER.md`.
+OR36–OR41 added to `OPENROLE_LEDGER.md`.
 
 ## 8. Places that still describe the old screens (for P7)
 
@@ -190,4 +224,5 @@ Also seen, for P7: P6's `removeFile(name)` gives the remove-file button the labe
 1. **"Send the request" hands the request to the hiring team; it is not yet "sent in" for sign-off.** As with the old pop-up, the team head then presses "Send it in" on the request's page (that press is their agreement, then the route's sign-off). Should "Send the request" also send it in, in one press? (It would change what happens after a request is raised — kept out of this phase by the parity rule.)
 2. **One discussion is enough to send** (the old pop-up demanded three). Keep it so?
 3. **A half-written request lives in that browser tab only** (no server draft). Enough, or should a team head be able to continue on another device (needs a stored draft hidden from every hiring list)?
-4. The team head's budget check shows only within / over by / no budget — never what is left in the department. Should a department's own head see what is left in their own department?
+4. **Ctrl+Enter on payobook.com** (§6): fix in the shared guided screen (listen in the capture phase) in P7, or find the live-only module that swallows it? It has been so since P1; buttons work.
+5. The team head's budget check shows only within / over by / no budget — never what is left in the department. Should a department's own head see what is left in their own department?
