@@ -31,7 +31,7 @@
 
           <!-- ===================== header ===================== -->
           <div class="pblk-head">
-            <div class="pblk-head-id">
+            <div t-if="!props.embedded" class="pblk-head-id">
               <h1 class="pbim-h1">Kinds of leave</h1>
               <p class="pbim-sub">Every kind of leave your people can take, how it is paid, and how the days build up.</p>
             </div>
@@ -52,7 +52,7 @@
           </div>
 
           <!-- ===================== the set-up check ===================== -->
-          <section t-if="hasChecks" class="pblk-check" aria-label="Set-up check">
+          <section t-if="hasChecks and !props.embedded" class="pblk-check" aria-label="Set-up check">
             <div class="pblk-check-head">
               <span class="pblk-check-ic"><t t-out="icon('listChecks', 18)"/></span>
               <b>Set-up check</b>
@@ -90,7 +90,7 @@
           </section>
 
           <!-- ======================= the numbers ======================= -->
-          <t t-call="pb_import_kit.QuietGlance">
+          <t t-if="!props.embedded" t-call="pb_import_kit.QuietGlance">
             <t t-set="qGlance" t-value="glance"/>
             <t t-set="qGlanceOn" t-value="glanceOn"/>
           </t>
@@ -126,6 +126,7 @@
                   <th>Kind of leave</th>
                   <th>Country</th>
                   <th>Taken in</th>
+                  <th t-if="paths.length">Who approves</th>
                   <th>Allowance</th>
                   <th>Pay</th>
                   <th>Status</th>
@@ -149,6 +150,14 @@
                   </td>
                   <td><span t-if="kd.country" class="pbim-chip" t-esc="kd.country"/><span t-else="" class="pblk-dash">Every country</span></td>
                   <td t-esc="kd.unit_label"/>
+                  <td t-if="paths.length" class="pblk-path" t-on-click.stop="() => {}" t-on-keydown.stop="() => {}">
+                    <select t-if="state.canWrite" class="pblk-pathsel" aria-label="Who approves" t-on-change="(ev) => this.setRowPath(kd, ev)">
+                      <option t-foreach="paths" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === kd.path_id" t-esc="op.name"/>
+                    </select>
+                    <span t-else="" t-esc="pathName(kd.path_id)"/>
+                    <button t-if="kd.exceptions and props.onGoApprove" type="button" class="pblk-tag pblk-parts" t-on-click="() => this.goParts(kd)" t-esc="partsLabel(kd.exceptions)"/>
+                    <span t-elif="kd.exceptions" class="pblk-tag" t-esc="partsLabel(kd.exceptions)"/>
+                  </td>
                   <td><span t-att-class="kd.counted ? '' : 'pblk-dash'" t-esc="kd.earning_label"/></td>
                   <td><span t-att-class="kd.pay_open ? 'pblk-warn' : ''" t-esc="kd.pay_label"/></td>
                   <td><span class="pbim-badge pblk-badge" t-att-class="'is-' + kd.state" t-esc="kd.state_label"/></td>
@@ -297,9 +306,11 @@
           </div>
           <label class="pblk-field">
             <span>Who approves it</span>
-            <select class="pblk-in" t-on-change="(ev) => this.set('approval', ev.target.value)">
-              <option t-foreach="options.approval or []" t-as="op" t-key="op.key" t-att-value="op.key" t-att-selected="op.key === D.approval" t-esc="op.label"/>
+            <select class="pblk-in" t-on-change="(ev) => this.set('path_id', parseInt(ev.target.value, 10) || false)">
+              <option t-foreach="paths" t-as="op" t-key="op.id" t-att-value="op.id" t-att-selected="op.id === D.path_id"><t t-esc="op.name"/><t t-if="op.steps.length"> (<t t-esc="op.steps.join(' → ')"/>)</t></option>
             </select>
+            <small t-if="K.exceptions" class="pblk-muted" t-esc="partsLabel(K.exceptions)"/>
+            <button t-if="props.onGoApprove" type="button" class="pblk-link" t-on-click="goApprove">Change who is on a path in step 2</button>
           </label>
           <label class="pblk-switch">
             <input type="checkbox" t-att-checked="D.hr_only" t-on-change="(ev) => this.onCheck('hr_only', ev)"/>

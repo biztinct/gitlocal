@@ -1,6 +1,7 @@
 /** @odoo-module **/
 /**
- * The doors into the Kinds of leave screen (WDGAP S5-A).
+ * The doors into Leave set-up (LEAVESETUP P2; was the Kinds of leave screen,
+ * WDGAP S5-A, whose xmlid now opens Leave set-up on its first step).
  *
  *   1. Settings › HR › "Kinds of leave". A soft-registry category: the
  *      registry key is WRITTEN OUT, not imported, so this module does not
@@ -26,24 +27,46 @@ export const LEAVE_SETUP_GATE = [
     "base.group_system",
 ];
 const XMLID = "pb_leave_setup.action_pb_leave_kinds";
+const SET_UP = "pb_leave_setup.action_pb_leave_set_up";
 
 registry.category("pb_settings_category").add("leave_kinds", {
     key: "leave_kinds",
     group: "hr",
     icon: "umbrella",
-    label: _t("Kinds of leave"),
-    blurb: _t("Every kind of leave people can take, how it is paid and how the days build up."),
+    label: _t("Leave set-up"),
+    blurb: _t("Kinds of leave, who approves them, allowances and holidays, in one place."),
     groups: LEAVE_SETUP_GATE,
     cards: [{
         id: "leave_kinds",
-        xmlid: XMLID,
+        xmlid: SET_UP,
         icon: "umbrella",
-        label: _t("Kinds of leave"),
-        sub: _t("Add, review and switch on kinds of leave, with ready-made kinds for each country."),
+        label: _t("Leave set-up"),
+        sub: _t("Kinds of leave, who approves them, allowances and holidays, in one place."),
     }],
 }, { sequence: 42 });
 
 const palette = registry.category("pb_hub_palette");
+
+palette.add("wf_leave_set_up", {
+    id: "wf_leave_set_up",
+    label: _t("Leave set-up"),
+    sublabel: _t("Workforce › Settings"),
+    icon: "umbrella",
+    groups: LEAVE_SETUP_GATE,
+    requires: "pb_leave_set_up",
+    action: { xmlid: SET_UP },
+}, { sequence: 3825 });
+
+palette.add("wf_leave_who_approves", {
+    id: "wf_leave_who_approves",
+    label: _t("Who approves leave"),
+    sublabel: _t("Leave set-up"),
+    icon: "users",
+    groups: LEAVE_SETUP_GATE,
+    requires: "pb_leave_set_up",
+    // the palette hands `lens` over as `context[lensKey]` (pb_hub hub_nav)
+    action: { xmlid: SET_UP, lens: "approve", lensKey: "pb_ls_step" },
+}, { sequence: 3826 });
 
 palette.add("wf_leave_kinds", {
     id: "wf_leave_kinds",

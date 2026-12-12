@@ -30,7 +30,9 @@ Nothing is created or switched on by installing it.
     # (a balance correction by HR lowers it), not allocated - taken.
     # 19.0.1.4.0 — LEAVESETUP P1: leave approval paths (models, mirror,
     # compiler, adoption API; dark — no company adopted, no screen).
-    'version': '19.0.1.4.0',
+    # 19.0.1.5.0 — LEAVESETUP P2: the Leave set-up page (kinds, who approves,
+    # allowance, holidays, check), default-equivalent companies adopted.
+    'version': '19.0.1.5.0',
     'category': 'Human Resources/Time Off',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',
@@ -71,6 +73,10 @@ Nothing is created or switched on by installing it.
             'pb_leave_setup/static/src/xml/policy_home.xml',
             'pb_leave_setup/static/src/xml/policy_example.xml',
             'pb_leave_setup/static/src/xml/policy_studio.xml',
+            'pb_leave_setup/static/src/scss/leave_set_up.scss',
+            'pb_leave_setup/static/src/js/leave_set_up_board.js',
+            'pb_leave_setup/static/src/js/leave_set_up.js',
+            'pb_leave_setup/static/src/xml/leave_set_up.xml',
         ],
         'web.assets_frontend': [
             'pb_leave_setup/static/src/scss/leave_setup_portal.scss',

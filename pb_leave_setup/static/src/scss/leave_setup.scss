@@ -72,6 +72,16 @@
         font-size: 11px; font-weight: 700; border-radius: 6px; padding: 0 6px;
         background: var(--pbim-slate-soft, #EEF1F5); color: var(--pbim-slate, #475569);
     }
+    // LEAVESETUP P2: who approves, on the row (Leave set-up step 1)
+    .pblk-path { white-space: nowrap; }
+    .pblk-pathsel {
+        max-width: 190px; padding: 5px 8px; border: 1px solid var(--pbim-line, #E2E8F0);
+        border-radius: 9px; background: var(--pbim-surface, #fff); font-size: 13px; font-weight: 500;
+        &:hover { border-color: var(--pbim-primary, #5A4BB0); }
+    }
+    .pblk-parts { margin-left: 6px; border: 0; cursor: pointer; background: var(--pbim-amber-soft, #FEF3C7); color: #6B3F02; }
+    .pblk-link { align-self: flex-start; border: 0; background: none; padding: 0; color: var(--pbim-primary, #5A4BB0);
+        font-weight: 600; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
     .pblk-dash, .pblk-muted { color: var(--pbim-muted, #64748B); }
     .pblk-table td .pblk-dash { white-space: nowrap; }
     .pblk-muted { font-size: 12.5px; }
@@ -294,3 +304,11 @@
 @keyframes pblk-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pblk-slide { from { transform: translateX(24px); opacity: .4; } to { transform: none; opacity: 1; } }
 @keyframes pblk-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+// LEAVESETUP P2: the screen inside Leave set-up's first step. The page around
+// it gives the padding, the background and the title.
+.pbim.pblk.pblk--embedded {
+    &.pbim-page { min-height: 0; padding: 0; background: transparent; overflow: visible; }
+    .pbim-wrap { max-width: none; }
+    .pblk-head { margin-bottom: 10px; }
+}

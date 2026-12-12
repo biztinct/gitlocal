@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- ====================================================================
+       LEAVESETUP P2: the Leave set-up page (class prefix pblsu-; pbls- is
+       taken by another module's global styles).
+
+       Comments ruled with `=`, never a doubled hyphen. No `t-as` variable is
+       named lt / gt / lte / gte / and / or / not / in. Each translatable
+       sentence sits on ONE line.
+       ==================================================================== -->
+
+  <t t-name="pb_leave_setup.LeaveSetUp">
+    <div t-if="state.failed" class="pbim pbgs"><div class="pbgs-work pbgs-work--one"><section class="pbgs-card pbgs-fail" role="alert"><h2>Leave set-up could not be opened.</h2><div class="pbgs-nav"><button class="pbgs-btn pbgs-btn--pri" t-on-click="load">Try again</button></div></section></div></div>
+    <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="backLabel" loading="state.loading" rootClass="'pblsu'" asideLabel="asideLabel">
+      <t t-if="d">
+
+        <!-- ================================ 1. kinds of leave -->
+        <t t-if="studio.current.key === 'kinds'">
+          <PbLeaveKinds t-key="state.kindsKey" embedded="true" action="props.action" focus="state.kindsFocus" onChanged="() => this.kindsChanged()" onGoApprove="(id) => this.goApprove(id)"/>
+        </t>
+
+        <!-- ================================ 2. who approves -->
+        <t t-elif="studio.current.key === 'approve'">
+          <LsWhoApproves data="d" studio="studio" focus="state.focus" run="(fn, o) => this.run(fn, o)" onData="(data) => this.accept(data)"/>
+        </t>
+
+        <!-- ================================ 3. allowance and pay -->
+        <t t-elif="studio.current.key === 'allowance'">
+          <div class="pblsu-sums">
+            <section class="pbgs-card pblsu-sum"><b t-esc="d.allowance.policies.length"/><small>leave policies in use</small></section>
+            <section class="pbgs-card pblsu-sum" t-att-class="{ 'is-warn': d.allowance.pay_open }"><b t-esc="d.allowance.pay_open"/><small>kinds with pay still to decide</small></section>
+          </div>
+          <section t-if="d.allowance.pay_open" class="pbgs-hint pbgs-hint--warn"><t t-out="icon('triangleAlert')"/><div class="pbgs-hint-t"><b t-esc="payOpenWords"/><button class="pbgs-link" t-on-click="showPayOpen">Show them</button></div></section>
+          <section class="pbgs-card">
+            <div class="pbgs-pad pbgs-between"><h3>Leave policies</h3><button class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="openPolicies">Open leave policies <t t-out="icon('arrowRight', 14)"/></button></div>
+            <div t-foreach="d.allowance.policies" t-as="po" t-key="po.id" class="pblsu-line"><span><b t-esc="po.name"/><small t-esc="po.country"/></span></div>
+            <p t-if="!d.allowance.policies.length" class="pbgs-pad pblsu-quiet">No leave policy yet. Days and pay are set on each kind of leave.</p>
+          </section>
+          <p class="pblsu-quiet">A leave policy sets the yearly days, what carries over and what is paid. The kinds it does not cover are set on the kind itself, in step 1.</p>
+        </t>
+
+        <!-- ================================ 4. holidays -->
+        <t t-elif="studio.current.key === 'holidays'">
+          <section class="pbgs-card">
+            <div class="pbgs-pad pbgs-between"><h3>Countries people work in</h3><button class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="openHolidays">Open the holiday calendar <t t-out="icon('arrowRight', 14)"/></button></div>
+            <div t-if="!state.holidays and !state.holidaysFailed" class="pbgs-pad"><div class="pbgs-skeleton"/></div>
+            <p t-elif="state.holidaysFailed or !state.holidays.countries.length" class="pbgs-pad pblsu-quiet">Nothing to show here. Open the holiday calendar to see and add holidays.</p>
+            <t t-else="">
+              <div class="pbgs-pad pblsu-tags"><span t-foreach="state.holidays.countries" t-as="co" t-key="co.code" class="pbgs-chip" t-esc="co.name"/></div>
+              <div t-foreach="state.holidays.next" t-as="ho" t-key="ho_index" class="pblsu-line"><span><b t-esc="ho.name"/><small><t t-esc="ho.label"/><t t-if="ho.country"> · <t t-esc="ho.country"/></t></small></span></div>
+            </t>
+          </section>
+          <p class="pblsu-quiet">Public holidays are not counted as leave. They are set once for each country on the holiday calendar.</p>
+        </t>
+
+        <!-- ================================ 5. check and finish -->
+        <t t-else="">
+          <section t-if="!fixes.length" class="pbgs-card pblsu-allgood"><span class="pblsu-allgood-ic" t-out="icon('checkCircle', 34)"/><h2>Leave is set up</h2><p>Nothing needs fixing. You can change anything later from this page.</p></section>
+          <section t-if="d.checks.length" class="pbgs-card">
+            <div t-foreach="fixes.concat(looks)" t-as="ck" t-key="ck.key" class="pblsu-chk" t-att-class="'is-' + ck.level">
+              <span class="pblsu-chk-ic" t-out="icon(ck.level === 'fix' ? 'triangleAlert' : 'info', 16)"/>
+              <span class="pblsu-chk-t"><b t-esc="ck.line"/><small t-if="ck.level === 'fix'">Needs fixing</small><small t-else="">For your information</small></span>
+              <span class="pblsu-chk-b">
+                <button t-if="ck.fix and d.can_write" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-att-disabled="state.fixing === ck.key" t-on-click="() => this.fix(ck)" t-esc="ck.fix.label"/>
+                <button t-if="ck.go" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-on-click="() => this.go(ck.go)">Show me <t t-out="icon('arrowRight', 14)"/></button>
+              </span>
+            </div>
+          </section>
+        </t>
+      </t>
+
+      <t t-set-slot="primary">
+        <button t-if="studio.current.key === 'check'" class="pbgs-btn pbgs-btn--pri" t-on-click="finish">Finish <t t-out="icon('check')"/></button>
+        <button t-else="" class="pbgs-btn pbgs-btn--pri" t-att-disabled="studio.state.moving" t-on-click="() => studio.next()">Continue <t t-out="icon('arrowRight')"/></button>
+      </t>
+
+      <t t-set-slot="facts">
+        <section t-if="d" class="pbgs-card">
+          <div class="pbgs-pv-h"><div class="pbgs-ring"><svg aria-hidden="true" viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" pathLength="100" t-att-stroke-dasharray="ringDash"/></svg><b t-translation="off">LS</b></div>
+            <div class="pbgs-pv-nm"><div class="pbgs-lab">Leave set-up so far</div><b t-esc="d.company.name"/><small t-if="d.adopted">Uses approval paths</small><small t-else="">Not on approval paths yet</small></div></div>
+          <div class="pbgs-pv-b"><div class="pbgs-facts"><t t-foreach="facts" t-as="fa" t-key="fa_index"><span t-esc="fa[0]"/><b t-esc="fa[1]"/></t></div>
+            <div class="pbgs-lab">Ready</div><GsChecklist rows="readiness"/></div>
+        </section>
+      </t>
+      <t t-set-slot="example"><LsExample t-if="d" data="d" studio="studio" kindId="exampleKind"/></t>
+    </GuidedStudio>
+  </t>
+
+  <!-- ============================================ try an example -->
+  <t t-name="pb_leave_setup.LsExample">
+    <GsExample title="title" busy="state.busy" failed="state.failed" onRetry="() => this.schedule()">
+      <t t-set-slot="inputs">
+        <label class="pblsu-ex-wide"><span>Kind of leave</span>
+          <select class="pblsu-ex-in" t-on-change="setKind"><option t-foreach="kinds" t-as="ki" t-key="ki.id" t-att-value="ki.id" t-att-selected="ki.id === kindId" t-esc="ki.name"/></select>
+        </label>
+        <div class="pblsu-ex-wide"><LsPersonSearch method="'search_employees'" value="state.person" onPick="(row) => this.setPerson(row)" label="askingLabel" dark="true"/></div>
+        <label><span>Days</span><input class="pblsu-ex-in" type="number" min="0.5" max="366" step="0.5" t-att-value="state.days" t-on-change="setDays"/></label>
+        <label><span>First day</span><input class="pblsu-ex-in" type="date" t-att-value="state.date" t-on-change="setDate"/></label>
+      </t>
+      <t t-if="state.out">
+        <ol class="pblsu-tl">
+          <li class="is-ask"><i t-out="icon('user', 13)"/><span><b t-esc="asksLabel"/><small t-esc="daysLabel"/></span></li>
+          <t t-set="nth" t-value="0"/>
+          <li t-foreach="asked" t-as="row" t-key="row_index" t-att-class="'is-' + row.state">
+            <i><t t-if="row.state === 'dropped'" t-out="icon('minus', 13)"/><t t-else="" t-esc="asked.slice(0, row_index + 1).filter((x) => x.state !== 'dropped').length"/></i>
+            <span><b t-esc="names(row)"/><small t-if="row.names.length and row.who !== names(row)" t-esc="row.who"/><small t-if="row.why" class="pblsu-why" t-esc="row.why"/></span>
+          </li>
+          <li class="is-end"><i t-out="icon('check', 13)"/><span><b t-esc="verdict"/></span></li>
+        </ol>
+        <small t-foreach="state.out.notes" t-as="no" t-key="no_index" class="pblsu-note"><t t-out="icon('info', 13)"/> <span t-esc="no"/></small>
+      </t>
+      <small class="pblsu-note">Nothing is sent. Change the kind, the person or the days to see the answer change.</small>
+    </GsExample>
+  </t>
+
+  <!-- ============================================ person picker -->
+  <t t-name="pb_leave_setup.LsPersonSearch">
+    <div class="pblsu-ps" t-att-class="{ 'is-dark': props.dark, 'is-bad': props.error }">
+      <span class="pblsu-ps-l" t-esc="props.label"/>
+      <button t-if="!typing" type="button" class="pblsu-ps-v" t-att-disabled="props.disabled" t-on-click="edit"><t t-out="icon('user', 13)"/><span t-esc="props.value.name"/><small>Change</small></button>
+      <t t-else="">
+        <input type="text" class="pblsu-ps-in" autocomplete="off" t-att-value="state.term" t-att-placeholder="placeholder" t-att-aria-label="props.label" t-att-disabled="props.disabled" t-on-input="onInput" t-on-focus="onFocus" t-on-blur="close" t-on-keydown="onKey"/>
+        <div t-if="state.open" class="pblsu-ps-list" role="listbox">
+          <button t-foreach="state.rows" t-as="pr" t-key="pr.id" type="button" role="option" t-on-mousedown.prevent="() => this.pick(pr)"><b t-esc="pr.name"/><small t-if="pr.job" t-esc="pr.job"/></button>
+          <small t-if="!state.rows.length" class="pblsu-ps-none">Nobody found</small>
+        </div>
+      </t>
+      <small t-if="props.error" class="pblsu-err" role="alert" t-esc="props.error"/>
+    </div>
+  </t>
+
+  <!-- ============================================ step 2: the board -->
+  <t t-name="pb_leave_setup.LsWhoApproves">
+    <div class="pblsu-who">
+
+      <!-- not on approval paths yet -->
+      <section t-if="!d.adopted" id="pblsu-adopt" class="pbgs-hint pblsu-banner" t-att-class="{ 'is-flash': state.flash === 'adopt' }">
+        <t t-out="icon('info')"/>
+        <div class="pbgs-hint-t">
+          <b t-esc="bannerLine"/>
+          <span>Your own paths can be drafted now. They start working when you switch to approval paths.</span>
+          <span class="pblsu-banner-b">
+            <button class="pbgs-link" t-on-click="openAdopt">See what changes</button>
+            <button t-if="d.can_adopt" class="pbgs-btn pbgs-btn--pri pbgs-btn--sm" t-on-click="openAdopt">Use approval paths</button>
+          </span>
+        </div>
+      </section>
+
+      <section t-if="state.adopt" class="pbgs-card pbgs-pad pbgs-stack pblsu-adopt" role="region" aria-label="What changes">
+        <div class="pbgs-between"><h3>Switch to approval paths</h3><button type="button" class="pbgs-rp-x" aria-label="Close" t-on-click="closeAdopt" t-out="icon('x', 16)"/></div>
+        <div><div class="pbgs-lab">Today</div><ul class="pblsu-list"><li t-foreach="state.adopt.today" t-as="tl" t-key="tl_index" t-esc="tl"/></ul></div>
+        <div><div class="pbgs-lab">After</div><ul class="pblsu-list"><li t-foreach="state.adopt.after" t-as="al" t-key="al_index" t-esc="al"/></ul></div>
+        <div><div class="pbgs-lab">What changes</div><ul class="pblsu-list"><li t-foreach="state.adopt.changes" t-as="cl" t-key="cl_index" t-esc="cl"/></ul></div>
+        <div t-if="state.adopt.warnings.length" class="pbgs-hint pbgs-hint--warn"><t t-out="icon('triangleAlert')"/><div class="pbgs-hint-t"><span t-foreach="state.adopt.warnings" t-as="wl" t-key="wl_index" t-esc="wl"/></div></div>
+        <div class="pbgs-nav"><button class="pbgs-btn" t-on-click="closeAdopt">Cancel</button><button t-if="d.can_adopt" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.adoptBusy" t-on-click="adopt">Use approval paths</button></div>
+        <small t-if="!d.can_adopt" class="pblsu-quiet">Only a Time off administrator can switch this on.</small>
+      </section>
+
+      <div class="pblsu-tools">
+        <span t-if="selected" class="pbgs-chip is-primary" role="status" t-esc="pickLine"/>
+        <span class="pbgs-sp"/>
+        <button t-if="offCount" type="button" class="pbgs-link" t-on-click="() => state.showOff = !state.showOff">
+          <t t-if="state.showOff">Hide switched-off kinds</t><t t-else="">Show switched-off kinds</t>
+        </button>
+      </div>
+
+      <div class="pbgs-rp-wrap" t-att-class="{ 'is-open': state.editor }">
+        <div class="pblsu-lanes">
+          <section t-foreach="d.paths" t-as="pa" t-key="pa.id" t-att-id="'pblsu-lane-' + pa.id" class="pbgs-card pblsu-lane"
+                   t-att-class="{ 'is-over': state.over === pa.id, 'is-flash': state.flash === 'lane-' + pa.id, 'is-part': pa.division }"
+                   t-on-dragover="(ev) => this.onDragOver(pa, ev)" t-on-dragleave="(ev) => this.onDragLeave(pa, ev)" t-on-drop="(ev) => this.onDrop(pa, ev)">
+            <header class="pblsu-lane-h">
+              <b t-esc="pa.name"/>
+              <span t-if="pa.division" class="pbgs-chip is-warn" t-esc="onlyWords(pa)"/>
+              <span t-if="pa.own" class="pbgs-chip is-primary">Yours</span>
+              <span class="pbgs-sp"/>
+              <button t-if="selected and canWrite and !onLane(pa)" type="button" class="pblsu-movehere" t-on-click="() => this.move(pa)" t-esc="moveLabel(pa)"/>
+              <span t-else="" class="pbgs-chip" t-esc="countWords(pa)"/>
+              <button type="button" class="pbgs-link" t-on-click="() => this.openPath(pa)"><t t-if="pa.own and canWrite">Edit</t><t t-else="">View</t></button>
+            </header>
+            <div class="pblsu-chain">
+              <span class="pblsu-who-c is-sent"><t t-out="icon('user', 13)"/>Person asks</span>
+              <t t-if="!pa.steps.length"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c is-none"><t t-out="icon('zap', 13)"/>Approved at once</span></t>
+              <t t-foreach="pa.steps" t-as="ps" t-key="ps.id"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c"><t t-out="icon(ps.kind === 'hr' or ps.kind === 'payroll' ? 'users' : 'user', 13)"/><t t-esc="stepWords(ps)"/></span></t>
+            </div>
+            <small t-if="teamWarn(pa)" class="pblsu-lane-warn"><t t-out="icon('triangleAlert', 13)"/> <t t-esc="teamWarn(pa)"/></small>
+            <small t-if="pa.own and !d.adopted" class="pblsu-quiet">Starts working when you switch to approval paths.</small>
+            <div class="pblsu-kinds">
+              <t t-if="pa.division">
+                <span t-foreach="laneExceptions(pa)" t-as="ex" t-key="ex.use_id" t-att-id="'pblsu-kind-' + ex.kind.id" class="pblsu-kind is-ex" t-att-class="{ 'is-off': !ex.kind.active }">
+                  <t t-esc="ex.kind.name"/>
+                  <button t-if="canWrite" type="button" class="pblsu-kind-x" t-att-aria-label="stopWords(pa)" t-on-click="() => this.removeException(ex)" t-out="icon('x', 12)"/>
+                </span>
+                <small t-if="!laneExceptions(pa).length" class="pblsu-quiet" t-esc="emptyPartWords(pa)"/>
+              </t>
+              <t t-else="">
+                <span t-foreach="laneKinds(pa)" t-as="ki" t-key="ki.id" class="pblsu-kind-w">
+                  <button type="button" t-att-id="'pblsu-kind-' + ki.id" class="pblsu-kind" t-att-class="{ 'is-sel': state.sel === ki.id, 'is-off': !ki.active, 'is-flash': state.flash === 'kind-' + ki.id }"
+                          t-att-draggable="canWrite ? 'true' : 'false'" t-att-aria-pressed="state.sel === ki.id ? 'true' : 'false'" t-att-disabled="!canWrite"
+                          t-on-dragstart="(ev) => this.onDragStart(ki, ev)" t-on-click="() => this.pick(ki)">
+                    <t t-esc="ki.name"/><small t-if="ki.exceptions.length" t-esc="exceptWords(ki)"/>
+                  </button>
+                  <select t-if="canWrite" class="pblsu-moveto" t-att-aria-label="moveToWords(ki)" t-on-change="(ev) => this.moveTo(ki, ev)">
+                    <option value="">Move to…</option>
+                    <option t-foreach="moveOptions(ki)" t-as="mo" t-key="mo.id" t-att-value="mo.id" t-esc="mo.name"/>
+                  </select>
+                </span>
+                <small t-if="!laneKinds(pa).length" class="pblsu-quiet">No kinds here.</small>
+              </t>
+            </div>
+          </section>
+          <button t-if="canWrite" type="button" class="pblsu-lane pblsu-addlane" t-on-click="newPath">
+            <t t-out="icon('plus', 22)"/><b>Add your own path</b><small>For example: manager, then department head, then a named person.</small>
+          </button>
+        </div>
+
+        <!-- the path editor -->
+        <GsRowPanel t-if="state.editor" title="editorTitle" eyebrow="w.path" wide="true" onClose="() => this.closeEditor()" onSave="E.readonly or !canWrite ? undefined : () => this.savePath()" saving="E.saving">
+          <t t-if="E.readonly or !canWrite">
+            <div class="pblsu-chain">
+              <span class="pblsu-who-c is-sent"><t t-out="icon('user', 13)"/>Person asks</span>
+              <t t-if="!E.steps.length"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c is-none">Approved at once</span></t>
+              <t t-foreach="E.steps" t-as="es" t-key="es_index"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c" t-esc="es.kind === 'person' and es.user ? es.user.name : (stepLabels[es.kind] or '')"/></t>
+            </div>
+            <p t-if="E.readonly" class="pblsu-quiet">Ready-made paths cannot be changed. Copy it to make your own.</p>
+          </t>
+          <t t-else="">
+            <label class="pbgs-f" t-att-class="{ 'is-bad': E.errors.name }"><span>Name</span>
+              <input type="text" maxlength="80" t-att-value="E.name" placeholder="For example: Manager, then department head" t-on-input="setName"/>
+              <small t-if="E.errors.name" role="alert" t-esc="E.errors.name"/>
+            </label>
+            <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.division_id }"><span>For which part of the business <i t-esc="d.division_word"/></span>
+              <select t-on-change="(ev) => this.setDivision(parseInt(ev.target.value, 10) || 0)" t-att-aria-label="d.division_word">
+                <option value="0" t-att-selected="!E.division_id">The whole company</option>
+                <option t-foreach="d.divisions" t-as="dv" t-key="dv.id" t-att-value="dv.id" t-att-selected="dv.id === E.division_id" t-esc="dv.name"/>
+              </select>
+              <small t-if="E.division_id">Only these people follow this path. Everyone else keeps the kind's main path.</small>
+              <small t-if="E.errors.division_id" role="alert" t-esc="E.errors.division_id"/>
+            </div>
+            <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.steps }"><span>Who is asked, in order</span>
+              <ol class="pblsu-steps">
+                <li t-foreach="E.steps" t-as="es" t-key="es_index">
+                  <span class="pblsu-steps-n" t-esc="es_index + 1"/>
+                  <span class="pblsu-steps-t">
+                    <t t-if="es.kind !== 'person'" t-esc="stepLabels[es.kind]"/>
+                    <t t-else="">
+                      <LsPersonSearch method="'search_people'" value="es.user" onPick="(row) => this.pickPerson(es_index, 'user', row)" label="w.person" error="stepError(es_index, 'user_id')"/>
+                      <LsPersonSearch method="'search_people'" value="es.standin" onPick="(row) => this.pickPerson(es_index, 'standin', row)" label="w.standin" error="stepError(es_index, 'standin_user_id')"/>
+                    </t>
+                  </span>
+                  <span class="pblsu-steps-b">
+                    <button type="button" class="pbgs-rp-x" t-att-disabled="!es_index" aria-label="Move earlier" title="Move earlier" t-on-click="() => this.shiftStep(es_index, -1)" t-out="icon('arrowUp', 14)"/>
+                    <button type="button" class="pbgs-rp-x" t-att-disabled="es_last" aria-label="Move later" title="Move later" t-on-click="() => this.shiftStep(es_index, 1)" t-out="icon('arrowDown', 14)"/>
+                    <button type="button" class="pbgs-rp-x" aria-label="Remove this step" title="Remove this step" t-on-click="() => this.removeStep(es_index)" t-out="icon('x', 14)"/>
+                  </span>
+                </li>
+              </ol>
+              <small t-if="E.errors.steps" role="alert" t-esc="E.errors.steps"/>
+            </div>
+            <div t-if="canAdd" class="pbgs-f"><span>Add a step</span>
+              <div class="pblsu-picks">
+                <button t-foreach="freeKinds" t-as="fk" t-key="fk.key" type="button" class="pblsu-pick" t-on-click="() => this.addStep(fk.key)"><t t-out="icon('plus', 13)"/><t t-esc="fk.label"/></button>
+                <button type="button" class="pblsu-pick" t-att-class="{ 'is-on': E.named }" t-on-click="openNamed"><t t-out="icon('user', 13)"/>A named person</button>
+              </div>
+              <div t-if="E.named" class="pblsu-named">
+                <LsPersonSearch method="'search_people'" value="E.named.user" onPick="(row) => E.named.user = row" label="w.person"/>
+                <LsPersonSearch method="'search_people'" value="E.named.standin" onPick="(row) => E.named.standin = row" label="w.standin"/>
+                <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="addNamed">Add</button>
+                <small>The stand-in is asked when the person is away, has left, or is the one asking.</small>
+                <small t-if="E.errors.named" class="pblsu-err" role="alert" t-esc="E.errors.named"/>
+              </div>
+            </div>
+            <small t-else="" class="pblsu-quiet">Four steps is the most a path can have.</small>
+          </t>
+          <t t-set-slot="footer">
+            <button t-if="E.readonly and canWrite" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="copyPath"><t t-out="icon('copy', 14)"/>Copy</button>
+            <t t-if="!E.readonly and E.id and canWrite">
+              <span t-if="E.uses" class="pblsu-move"><small t-esc="usesWords"/>
+                <select t-att-aria-label="usesWords" t-on-change="(ev) => { E.moveTo = ev.target.value; E.errors = {}; }"><option value="">Choose</option><option t-foreach="moveChoices" t-as="mc" t-key="mc.value" t-att-value="mc.value" t-esc="mc.label"/></select>
+              </span>
+              <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost pblsu-danger" t-on-click="removePath">Remove this path</button>
+              <small t-if="E.errors.move" class="pblsu-err" role="alert" t-esc="E.errors.move"/>
+            </t>
+          </t>
+        </GsRowPanel>
+      </div>
+
+      <!-- extra checks -->
+      <h3 class="pblsu-sub">Extra checks, for every kind</h3>
+      <section class="pbgs-card pbgs-pad pbgs-stack">
+        <GsSwitchRow label="w.long" line="w.longLine" value="d.extras.long_on" disabled="!canWrite" saved="state.saved === 'long_on'" onChange="(v) => this.setExtra('long_on', v)"/>
+        <div t-if="d.extras.long_on" class="pblsu-days"><GsField type="'number'" label="w.days" value="d.extras.long_days" min="1" disabled="!canWrite" saved="state.saved === 'long_days'" onCommit="(v) => this.setExtra('long_days', v)"/></div>
+        <GsSwitchRow label="w.unpaid" line="w.unpaidLine" value="d.extras.unpaid_on" disabled="!canWrite" saved="state.saved === 'unpaid_on'" onChange="(v) => this.setExtra('unpaid_on', v)"/>
+        <GsSwitchRow label="w.payrun" line="w.payrunLine" value="d.extras.payrun_on" disabled="!canWrite" saved="state.saved === 'payrun_on'" onChange="(v) => this.setExtra('payrun_on', v)"/>
+      </section>
+
+      <!-- always true -->
+      <h3 class="pblsu-sub">Always true</h3>
+      <section class="pbgs-card">
+        <div class="pblsu-line"><span><b>Nobody approves their own leave</b><small>If a step would land on the person who asked, it is skipped and HR is asked.</small></span><span class="pbgs-chip is-ok">Always on</span></div>
+        <div class="pblsu-line"><span><b>No manager on record: the HR team is asked</b><small>A request never waits for someone who does not exist.</small></span><span class="pbgs-chip is-ok">Always on</span></div>
+        <div class="pblsu-line"><span><b>A named person is away or has left: their stand-in is asked</b><small>Also when the named person is the one asking.</small></span><span class="pbgs-chip is-ok">Always on</span></div>
+        <div class="pblsu-line"><span><b>Leave with no approval still tells payroll</b><small>When that month’s pay is already being worked out. Payroll is told, not asked.</small></span><span class="pbgs-chip is-ok">Always on</span></div>
+      </section>
+
+      <!-- who the teams are -->
+      <section class="pbgs-card pbgs-pad pblsu-seats">
+        <span><t t-out="icon('users', 15)"/> <b>HR team:</b> <t t-esc="teamLine.hr"/></span>
+        <span><t t-out="icon('users', 15)"/> <b>Payroll team:</b> <t t-esc="teamLine.pay"/></span>
+        <button t-if="d.people_door" type="button" class="pbgs-link" t-on-click="openPeople">Change in People &amp; backups</button>
+      </section>
+    </div>
+  </t>
+
+</templates>

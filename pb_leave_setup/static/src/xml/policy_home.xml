@@ -3,7 +3,7 @@
   <t t-name="pb_leave_setup.PolicyHome">
     <div class="pbim pbgs">
       <header class="pbgs-top"><div class="pbgs-crumb"><span>Time off</span> › <b>Leave policies</b></div><span class="pbgs-sp"/>
-        <button class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="kinds"><t t-out="icon('back')"/>Kinds of leave</button>
+        <button class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="kinds"><t t-out="icon('back')"/>Leave set-up</button>
       </header>
       <main class="pblp-home pbgs-stack">
         <div class="pbgs-between"><div class="pbgs-q"><h1>Leave policies</h1><p>The rules behind each country's leave: how many days, what carries over, what is paid.</p></div>

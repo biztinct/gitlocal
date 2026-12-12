@@ -4171,10 +4171,12 @@ msgid "%(person)s has no department, so no department head can be asked."
 msgstr "%(person)s tidak punya departemen, jadi tidak ada kepala departemen yang bisa dimintai."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_path.py:0
 #: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
 #: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__person
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "A named person"
 msgstr "Orang yang ditunjuk"
 
@@ -4253,8 +4255,10 @@ msgid "Choose the kind's main path first."
 msgstr "Pilih dulu alur utama jenis cuti ini."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "Choose the person and a stand-in."
 msgstr "Pilih orangnya dan seorang pengganti."
 
@@ -4435,7 +4439,9 @@ msgid "Path"
 msgstr "Alur"
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__user_id
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "Person"
 msgstr "Orang"
 
@@ -4537,8 +4543,10 @@ msgid "The same step cannot be asked twice."
 msgstr "Langkah yang sama tidak dapat diminta dua kali."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "The stand-in must be someone else."
 msgstr "Pengganti harus orang lain."
 
@@ -4602,3 +4610,1330 @@ msgstr "Persetujuan cuti tidak dapat diaktifkan untuk %s."
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__kind
 msgid "Who"
 msgstr "Siapa"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "only sometimes"
+msgstr "hanya kadang-kadang"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Copy of %s"
+msgstr "Salinan dari %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s cannot approve (no active login here), so HR is asked."
+msgstr "%s tidak dapat menyetujui (tidak ada akun aktif di sini), jadi HR yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "when the kind says so"
+msgstr "jika jenis cuti memintanya"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the HR team yet: the request would wait."
+msgstr "Belum ada orang di tim HR: permintaan akan menunggu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the payroll team yet: the request would wait."
+msgstr "Belum ada orang di tim penggajian: permintaan akan menunggu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s is already asked at an earlier step."
+msgstr "%s sudah ditanya di langkah sebelumnya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s is the one asking, so they are not asked; HR is asked instead."
+msgstr "%s adalah orang yang mengajukan, jadi tidak ditanya; HR yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "A person with no manager on record goes to the HR team instead of waiting."
+msgstr "Orang tanpa atasan di catatan dikirim ke tim HR alih-alih menunggu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Only a Time off administrator can switch leave to approval paths."
+msgstr "Hanya administrator cuti yang dapat memindahkan cuti ke alur persetujuan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "when the kind says \"%s\""
+msgstr "jika jenis cuti menyatakan \"%s\""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "A step"
+msgstr "Satu langkah"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "So every request is approved at once today."
+msgstr "Jadi saat ini setiap permintaan langsung disetujui."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the HR team yet."
+msgstr "Belum ada orang di tim HR."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the payroll team yet."
+msgstr "Belum ada orang di tim penggajian."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Public holidays"
+msgstr "Hari libur nasional"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Ready-made paths cannot be changed. Copy it to make your own."
+msgstr "Alur siap pakai tidak dapat diubah. Salin untuk membuat alur Anda sendiri."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Give the path a name."
+msgstr "Beri nama alur ini."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose who is asking."
+msgstr "Pilih siapa yang mengajukan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Works in %(part)s, so the %(part)s path \"%(path)s\" is used."
+msgstr "Bekerja di %(part)s, jadi alur \"%(path)s\" untuk %(part)s yang dipakai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This starts working when you switch to approval paths."
+msgstr "Ini mulai berlaku saat Anda beralih ke alur persetujuan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Added because a step above has nobody to ask."
+msgstr "Ditambahkan karena langkah di atas tidak punya orang untuk ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(names)s and %(more)s more"
+msgstr "%(names)s dan %(more)s lainnya"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(path)s: %(count)s (%(names)s)"
+msgstr "%(path)s: %(count)s (%(names)s)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nothing is set up under Approvals for leave: each kind's own \"who approves it\" decides."
+msgstr "Belum ada pengaturan cuti di Persetujuan: \"siapa yang menyetujui\" milik tiap jenis cuti yang menentukan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave is approved at once: nobody is asked."
+msgstr "Cuti langsung disetujui: tidak ada yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(n)s. %(who)s: nobody is asked: the step's rule can never be true."
+msgstr "%(n)s. %(who)s: tidak ada yang ditanya: aturan langkah ini tidak pernah terpenuhi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(n)s. %(who)s, %(when)s"
+msgstr "%(n)s. %(who)s, %(when)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(n)s. %(who)s"
+msgstr "%(n)s. %(who)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 switched on"
+msgstr "1 aktif"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s switched on"
+msgstr "%s aktif"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Not on approval paths yet"
+msgstr "Belum memakai alur persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s with pay to decide"
+msgstr "%s belum ditentukan pembayarannya"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 to fix"
+msgstr "1 perlu diperbaiki"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave approvals do not follow approval paths yet."
+msgstr "Persetujuan cuti belum mengikuti alur persetujuan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" asks the HR team, and nobody is in it."
+msgstr "\"%s\" meminta tim HR, tetapi belum ada orangnya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" asks the payroll team, and nobody is in it."
+msgstr "\"%s\" meminta tim penggajian, tetapi belum ada orangnya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind of leave is approved at once for everyone, so a path for one part of the business would never apply. Choose its main path first."
+msgstr "Jenis cuti ini langsung disetujui untuk semua orang, jadi alur untuk satu bagian usaha tidak akan pernah berlaku. Pilih alur utamanya dahulu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Remove this kind's paths for parts of the business first: leave that is approved at once never follows them."
+msgstr "Hapus dahulu alur bagian usaha untuk jenis ini: cuti yang langsung disetujui tidak pernah mengikutinya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Other companies use this kind of leave too. \"No approval\" would apply to them as well, so it cannot be set from here. Make a kind of leave for this company only instead."
+msgstr "Perusahaan lain juga memakai jenis cuti ini. \"Tanpa persetujuan\" juga akan berlaku bagi mereka, jadi tidak dapat diatur dari sini. Buat jenis cuti khusus untuk perusahaan ini saja."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose a part of the business."
+msgstr "Pilih satu bagian usaha."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose who is asked at each step."
+msgstr "Pilih siapa yang ditanya di setiap langkah."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Approved at once. Payroll is told because %s pay is being worked out."
+msgstr "Langsung disetujui. Penggajian diberi tahu karena gaji %s sedang dihitung."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Approved at once. Nobody is asked."
+msgstr "Langsung disetujui. Tidak ada yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Over %s days, so HR is also asked."
+msgstr "Lebih dari %s hari, jadi HR juga ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Unpaid leave, so HR is also asked."
+msgstr "Cuti tidak dibayar, jadi HR juga ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s pay is being worked out, so payroll is also asked."
+msgstr "Gaji %s sedang dihitung, jadi penggajian juga ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "No manager on the employee record, so HR is asked."
+msgstr "Tidak ada atasan di data karyawan, jadi HR yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody above their manager on record, so HR is asked."
+msgstr "Tidak ada orang di atas atasannya di catatan, jadi HR yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "No department head on record, so HR is asked."
+msgstr "Tidak ada kepala departemen di catatan, jadi HR yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody notices a difference: each kind follows the path its own setting already named."
+msgstr "Tidak ada yang berubah terasa: setiap jenis mengikuti alur yang sudah disebut pengaturannya sendiri."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "What is set under Approvals stops deciding leave. It is kept in its history."
+msgstr "Pengaturan di Persetujuan tidak lagi menentukan cuti. Pengaturan itu tetap tersimpan di riwayat."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave that was approved at once is now asked of the people on each kind's path."
+msgstr "Cuti yang dulu langsung disetujui kini ditanyakan kepada orang-orang di alur tiap jenis."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave starts going through approvals, on each kind's path."
+msgstr "Cuti mulai melalui persetujuan, sesuai alur tiap jenis."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 request already waiting finishes the old way."
+msgstr "1 permintaan yang sedang menunggu selesai dengan cara lama."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s requests already waiting finish the old way."
+msgstr "%s permintaan yang sedang menunggu selesai dengan cara lama."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s has left or cannot sign in."
+msgstr "%s sudah keluar atau tidak dapat masuk."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 path in use"
+msgstr "1 alur dipakai"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s paths in use"
+msgstr "%s alur dipakai"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 leave policy"
+msgstr "1 kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s to fix"
+msgstr "%s perlu diperbaiki"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "All clear"
+msgstr "Semua beres"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%(path)s\" is for %(part)s, which has nobody in it yet."
+msgstr "\"%(path)s\" untuk %(part)s, yang belum ada orangnya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" is used by no kind of leave."
+msgstr "\"%s\" tidak dipakai jenis cuti mana pun."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s has no pay answer yet."
+msgstr "%s belum punya jawaban soal pembayaran."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s kinds of leave have no pay answer yet."
+msgstr "%s jenis cuti belum punya jawaban soal pembayaran."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Neither %(person)s nor their stand-in %(standin)s can approve now: the request would wait."
+msgstr "Baik %(person)s maupun penggantinya %(standin)s tidak dapat menyetujui sekarang: permintaan akan menunggu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s leave policies"
+msgstr "%s kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Set on each kind"
+msgstr "Diatur di tiap jenis"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Remove it"
+msgstr "Hapus"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(kind)s is approved at once, so its path for %(part)s never applies."
+msgstr "%(kind)s langsung disetujui, jadi alurnya untuk %(part)s tidak pernah berlaku."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%(path)s\" names %(who)s, who has left or cannot sign in."
+msgstr "\"%(path)s\" menyebut %(who)s, yang sudah keluar atau tidak dapat masuk."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Remove the exception"
+msgstr "Hapus pengecualian"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose where its kinds go."
+msgstr "Pilih ke mana jenis-jenisnya dipindah."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose a path for the same part of the business."
+msgstr "Pilih alur untuk bagian usaha yang sama."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(person)s is the one asking, so their stand-in %(standin)s decides."
+msgstr "%(person)s adalah yang mengajukan, jadi penggantinya %(standin)s yang memutuskan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(person)s has left or cannot sign in, so their stand-in %(standin)s is asked."
+msgstr "%(person)s sudah keluar atau tidak dapat masuk, jadi penggantinya %(standin)s yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(person)s is away today, so their stand-in %(standin)s is asked."
+msgstr "%(person)s sedang tidak ada hari ini, jadi penggantinya %(standin)s yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Which kinds of leave do people take?"
+msgstr "Jenis cuti apa saja yang diambil orang?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Change who approves right on the row. Click a row for everything else."
+msgstr "Ubah siapa yang menyetujui langsung di baris. Klik baris untuk hal lainnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who approves"
+msgstr "Siapa yang menyetujui"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who approves each kind?"
+msgstr "Siapa yang menyetujui tiap jenis?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Every kind has one main path. Move a kind to change who is asked."
+msgstr "Setiap jenis punya satu alur utama. Pindahkan jenis untuk mengubah siapa yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Allowance and pay"
+msgstr "Jatah dan pembayaran"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How many days, and what is paid?"
+msgstr "Berapa hari, dan apa yang dibayar?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "A leave policy decides this for the kinds it covers."
+msgstr "Kebijakan cuti menentukan ini untuk jenis yang dicakupnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Holidays"
+msgstr "Hari libur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Which public holidays apply?"
+msgstr "Hari libur nasional mana yang berlaku?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Holidays follow the country a person works in."
+msgstr "Hari libur mengikuti negara tempat seseorang bekerja."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Check and finish"
+msgstr "Periksa dan selesai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Anything that does not add up?"
+msgstr "Ada yang tidak cocok?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Everything about leave, read together."
+msgstr "Semua tentang cuti, dibaca bersama."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who is asked"
+msgstr "Siapa yang ditanya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who is asking"
+msgstr "Siapa yang mengajukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s asks"
+msgstr "%s mengajukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 day of %s"
+msgstr "1 hari %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%(n)s days of %(kind)s"
+msgstr "%(n)s hari %(kind)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Approved at once"
+msgstr "Langsung disetujui"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Approved after 1 approval"
+msgstr "Disetujui setelah 1 persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Approved after %s approvals"
+msgstr "Disetujui setelah %s persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Leave set-up so far"
+msgstr "Pengaturan cuti sejauh ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Workforce"
+msgstr "Tenaga kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Settings"
+msgstr "Pengaturan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+#: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_set_up
+msgid "Leave set-up"
+msgstr "Pengaturan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Back"
+msgstr "Kembali"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 kind of leave has no pay answer yet."
+msgstr "1 jenis cuti belum punya jawaban soal pembayaran."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Done."
+msgstr "Selesai."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Kinds switched on"
+msgstr "Jenis yang aktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Paths of your own"
+msgstr "Alur buatan Anda"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Uses approval paths"
+msgstr "Memakai alur persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Yes"
+msgstr "Ya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Not yet"
+msgstr "Belum"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Extra checks on"
+msgstr "Pemeriksaan tambahan aktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "HR team"
+msgstr "Tim HR"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Nobody yet"
+msgstr "Belum ada"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Payroll team"
+msgstr "Tim penggajian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Nothing to fix"
+msgstr "Tidak ada yang perlu diperbaiki"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Type a name"
+msgstr "Ketik nama"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Approval path"
+msgstr "Alur persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Stand-in (needed)"
+msgstr "Pengganti (wajib)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Long leave also goes to HR"
+msgstr "Cuti panjang juga ke HR"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "When one request is longer than the days below."
+msgstr "Jika satu permintaan lebih lama dari jumlah hari di bawah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Longer than this many days"
+msgstr "Lebih lama dari jumlah hari ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Unpaid leave also goes to HR"
+msgstr "Cuti tidak dibayar juga ke HR"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Uses the kind of leave's own pay answer."
+msgstr "Memakai jawaban pembayaran milik jenis cuti itu sendiri."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Ask payroll when that month's pay is already being worked out"
+msgstr "Tanyakan penggajian jika gaji bulan itu sedang dihitung"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "So a finished payslip is never changed quietly."
+msgstr "Agar slip gaji yang sudah jadi tidak pernah berubah diam-diam."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s: pick a path below"
+msgstr "%s: pilih alur di bawah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s only"
+msgstr "Hanya %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Stop using this path for %s"
+msgstr "Berhenti memakai alur ini untuk %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Move a kind here to use this path for %s only."
+msgstr "Pindahkan jenis ke sini untuk memakai alur ini hanya bagi %s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Move %s to"
+msgstr "Pindahkan %s ke"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "except %s"
+msgstr "kecuali %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%(person)s or %(standin)s"
+msgstr "%(person)s atau %(standin)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Use for %s"
+msgstr "Pakai untuk %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Move here"
+msgstr "Pindahkan ke sini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change your path"
+msgstr "Ubah alur Anda"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Your own path"
+msgstr "Alur Anda sendiri"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Path saved."
+msgstr "Alur disimpan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "That could not be copied."
+msgstr "Tidak dapat disalin."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Their main path"
+msgstr "Alur utamanya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "1 kind uses this path. Move it first:"
+msgstr "1 jenis memakai alur ini. Pindahkan dahulu:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s kinds use this path. Move them first:"
+msgstr "%s jenis memakai alur ini. Pindahkan dahulu:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Remove this path?"
+msgstr "Hapus alur ini?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Its kinds move first. Requests already waiting keep their path."
+msgstr "Jenis-jenisnya dipindah dahulu. Permintaan yang menunggu tetap pada alurnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Nothing uses it."
+msgstr "Tidak ada yang memakainya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Path removed."
+msgstr "Alur dihapus."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "nobody yet"
+msgstr "belum ada"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "That could not be read just now."
+msgstr "Tidak dapat dibaca saat ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Leave now follows these approval paths."
+msgstr "Cuti kini mengikuti alur persetujuan ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Today the steps set under Approvals decide who approves leave, not these paths."
+msgstr "Saat ini langkah di Persetujuan yang menentukan siapa menyetujui cuti, bukan alur ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave set-up could not be opened."
+msgstr "Pengaturan cuti tidak dapat dibuka."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "leave policies in use"
+msgstr "kebijakan cuti dipakai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "kinds with pay still to decide"
+msgstr "jenis yang pembayarannya belum ditentukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Open leave policies"
+msgstr "Buka kebijakan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. Days and pay are set on each kind of leave."
+msgstr "Belum ada kebijakan cuti. Hari dan pembayaran diatur di tiap jenis cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A leave policy sets the yearly days, what carries over and what is paid. The kinds it does not cover are set on the kind itself, in step 1."
+msgstr "Kebijakan cuti mengatur hari per tahun, sisa yang dibawa dan yang dibayar. Jenis yang tidak dicakup diatur di jenis itu sendiri, di langkah 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Countries people work in"
+msgstr "Negara tempat orang bekerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Open the holiday calendar"
+msgstr "Buka kalender hari libur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing to show here. Open the holiday calendar to see and add holidays."
+msgstr "Tidak ada yang ditampilkan. Buka kalender hari libur untuk melihat dan menambah hari libur."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Public holidays are not counted as leave. They are set once for each country on the holiday calendar."
+msgstr "Hari libur nasional tidak dihitung sebagai cuti. Diatur sekali untuk tiap negara di kalender hari libur."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave is set up"
+msgstr "Cuti sudah diatur"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing needs fixing. You can change anything later from this page."
+msgstr "Tidak ada yang perlu diperbaiki. Anda dapat mengubah apa pun nanti dari halaman ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Needs fixing"
+msgstr "Perlu diperbaiki"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For your information"
+msgstr "Sebagai informasi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Show me"
+msgstr "Tunjukkan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Finish"
+msgstr "Selesai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Continue"
+msgstr "Lanjut"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Ready"
+msgstr "Siap"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "First day"
+msgstr "Hari pertama"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing is sent. Change the kind, the person or the days to see the answer change."
+msgstr "Tidak ada yang dikirim. Ubah jenis, orang atau jumlah hari untuk melihat jawabannya berubah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change"
+msgstr "Ubah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nobody found"
+msgstr "Tidak ada yang ditemukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Your own paths can be drafted now. They start working when you switch to approval paths."
+msgstr "Alur Anda sendiri bisa disiapkan sekarang. Alur itu berlaku saat Anda beralih ke alur persetujuan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "See what changes"
+msgstr "Lihat apa yang berubah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Use approval paths"
+msgstr "Pakai alur persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Switch to approval paths"
+msgstr "Beralih ke alur persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Today"
+msgstr "Saat ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "What changes"
+msgstr "Apa yang berubah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only a Time off administrator can switch this on."
+msgstr "Hanya administrator cuti yang dapat mengaktifkan ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Hide switched-off kinds"
+msgstr "Sembunyikan jenis yang nonaktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Show switched-off kinds"
+msgstr "Tampilkan jenis yang nonaktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Yours"
+msgstr "Milik Anda"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Edit"
+msgstr "Ubah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "View"
+msgstr "Lihat"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Person asks"
+msgstr "Orang mengajukan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Starts working when you switch to approval paths."
+msgstr "Berlaku saat Anda beralih ke alur persetujuan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Move to…"
+msgstr "Pindahkan ke…"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No kinds here."
+msgstr "Belum ada jenis di sini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Add your own path"
+msgstr "Tambah alur Anda sendiri"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For example: manager, then department head, then a named person."
+msgstr "Contoh: atasan, lalu kepala departemen, lalu orang yang ditunjuk."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For which part of the business"
+msgstr "Untuk bagian usaha mana"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The whole company"
+msgstr "Seluruh perusahaan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only these people follow this path. Everyone else keeps the kind's main path."
+msgstr "Hanya orang-orang ini yang mengikuti alur ini. Yang lain tetap pada alur utama jenis itu."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Who is asked, in order"
+msgstr "Siapa yang ditanya, berurutan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The stand-in is asked when the person is away, has left, or is the one asking."
+msgstr "Pengganti ditanya jika orang itu sedang tidak ada, sudah keluar, atau dia sendiri yang mengajukan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Four steps is the most a path can have."
+msgstr "Satu alur paling banyak empat langkah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Copy"
+msgstr "Salin"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Choose"
+msgstr "Pilih"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Remove this path"
+msgstr "Hapus alur ini"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Extra checks, for every kind"
+msgstr "Pemeriksaan tambahan, untuk semua jenis"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Always true"
+msgstr "Selalu berlaku"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nobody approves their own leave"
+msgstr "Tidak ada yang menyetujui cutinya sendiri"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "If a step would land on the person who asked, it is skipped and HR is asked."
+msgstr "Jika satu langkah jatuh ke orang yang mengajukan, langkah itu dilewati dan HR yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Always on"
+msgstr "Selalu aktif"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No manager on record: the HR team is asked"
+msgstr "Tidak ada atasan di catatan: tim HR yang ditanya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A request never waits for someone who does not exist."
+msgstr "Permintaan tidak pernah menunggu orang yang tidak ada."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A named person is away or has left: their stand-in is asked"
+msgstr "Orang yang ditunjuk sedang tidak ada atau sudah keluar: penggantinya yang ditanya"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Also when the named person is the one asking."
+msgstr "Juga jika orang yang ditunjuk itu sendiri yang mengajukan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave with no approval still tells payroll"
+msgstr "Cuti tanpa persetujuan tetap memberi tahu penggajian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "When that month’s pay is already being worked out. Payroll is told, not asked."
+msgstr "Jika gaji bulan itu sedang dihitung. Penggajian diberi tahu, bukan ditanya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "HR team:"
+msgstr "Tim HR:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Payroll team:"
+msgstr "Tim penggajian:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change in People & backups"
+msgstr "Ubah di Orang & cadangan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Move earlier"
+msgstr "Pindahkan lebih awal"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Move later"
+msgstr "Pindahkan lebih akhir"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For example: Manager, then department head"
+msgstr "Contoh: Atasan, lalu kepala departemen"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_setup.js:0
+msgid "+%s parts"
+msgstr "+%s bagian"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+msgid "Change who is on a path in step 2"
+msgstr "Ubah orang di alur pada langkah 2"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
+msgid "Kinds of leave, who approves them, allowances and holidays, in one place."
+msgstr "Jenis cuti, siapa yang menyetujui, jatah dan hari libur, di satu tempat."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
+msgid "Who approves leave"
+msgstr "Siapa yang menyetujui cuti"

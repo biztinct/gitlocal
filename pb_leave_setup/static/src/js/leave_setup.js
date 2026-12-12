@@ -16,7 +16,7 @@
  * R3 — every sentence a person reads is a `_t()` literal or comes from the
  *      server already translated.
  */
-import { Component, useState, onWillStart, useExternalListener } from "@odoo/owl";
+import { Component, useState, onMounted, onWillStart, useExternalListener } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -33,7 +33,7 @@ const GLANCE_FILTERS = {
 };
 /** The drawer's fields, as `get_kind` answers them and `save_kind` takes them. */
 const FIELDS = [
-    "name", "names", "company_id", "country", "unit", "counted", "approval", "hr_only",
+    "name", "names", "company_id", "country", "unit", "counted", "path_id", "hr_only",
     "backdate_ok", "backdate_alert", "document", "carry_cap", "pay", "pay_pct", "funding",
     "employer_pct", "earning", "days_per_year", "waiting_months", "max_balance", "take_ahead",
     "expire_months", "earn_from", "steps",
@@ -43,7 +43,9 @@ function blankKind(board) {
     return {
         id: 0, name: "", names: { en: "", vi: "", id: "" },
         company_id: board.default_company_id || 0, country: "",
-        unit: "day", counted: true, approval: "hr", hr_only: false, backdate_ok: false,
+        // LEAVESETUP P2: a new kind starts on the ready-made "HR only" path
+        unit: "day", counted: true, path_id: ((board.paths || []).find((p) => p.ready_key === "hr") || {}).id || false,
+        hr_only: false, backdate_ok: false,
         backdate_alert: true, document: false, carry_cap: 0, pay: "paid", pay_pct: 100,
         funding: "employer", employer_pct: 0, earning: "none", days_per_year: 0,
         waiting_months: 0, max_balance: 0, take_ahead: false, expire_months: 0,
@@ -89,11 +91,16 @@ export class PbLeaveKinds extends Component {
             model: "pb.leave.setup",
             noun: _t("kinds of leave"),
             ctx: { other: false },
+            // LEAVESETUP P2: Leave set-up's "Show them" opens the kinds with no pay answer
+            initial: this.props.focus === "pay" ? { filters: GLANCE_FILTERS.pay_open } : null,
             onChange: () => this.loadPage(),
         });
         this._previewSeq = 0;
         this._previewTimer = null;
         useExternalListener(window, "keydown", (ev) => this.onKey(ev));
+        // LEAVESETUP P2: inside Leave set-up's step the list gets the width;
+        // the filters open from "Show the filters" (not remembered from here)
+        onMounted(() => { if (this.props.embedded) { this.kit.ui.panel = false; } });
         onWillStart(async () => {
             await this.load();
             const ctx = (this.props.action && this.props.action.context) || {};
@@ -101,10 +108,38 @@ export class PbLeaveKinds extends Component {
                 await this.openStarter();
             }
         });
+
     }
 
     openPolicies() {
         return this.action.doAction("pb_leave_setup.action_pb_leave_policies");
+    }
+
+    // ------------------------------------------- LEAVESETUP P2: approval paths
+    /** The company's approval paths a kind can be on (not those for one part
+     *  of the business), from the board. */
+    get paths() { return this.state.board.paths || []; }
+    pathName(id) { return (this.paths.find((p) => p.id === id) || {}).name || ""; }
+    partsLabel(n) { return _t("+%s parts", n); }
+    /** Who approves it, changed right on the row: saved at once. */
+    async setRowPath(row, ev) {
+        const pathId = parseInt(ev.target.value, 10) || 0;
+        const before = row.path_id;
+        if (!pathId || pathId === before) { return; }
+        row.path_id = pathId;
+        try {
+            await this.orm.call("pb.leave.setup", "set_kind_path", [row.id, pathId]);
+            await this.props.onChanged?.();
+        } catch (e) {
+            row.path_id = before;
+            ev.target.value = String(before || "");
+            this.notif.add(this._msg(e, _t("That could not be saved.")), { type: "danger" });
+        }
+    }
+    goParts(row) { this.props.onGoApprove?.(row.id); }
+    goApprove() {
+        const id = this.K && this.K.id;
+        this.closeKind().then(() => this.props.onGoApprove?.(id));
     }
 
     icon(name, size = 16) { return pbfIcon(name, size); }
@@ -404,6 +439,7 @@ export class PbLeaveKinds extends Component {
             this._setKind(k);
             this.notif.add(switchOn ? _t("Saved and switched on. People can ask for it now.") : _t("Saved."),
                            { type: "success" });
+            await this.props.onChanged?.();
             if (k.home === false && !this.state.showOther) {
                 // saved for a country the list hides: show it rather than lose it
                 await this.setShowOther(true);
@@ -429,6 +465,7 @@ export class PbLeaveKinds extends Component {
             this.notif.add(on ? _t("Switched on. People can ask for it now.")
                               : _t("Switched off. Nobody can ask for it; what was taken stays recorded."),
                            { type: "success" });
+            await this.props.onChanged?.();
             await this.refresh();
         } catch (e) {
             this.notif.add(this._msg(e, _t("That could not be done.")), { type: "danger" });

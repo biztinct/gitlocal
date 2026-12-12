@@ -4148,10 +4148,12 @@ msgid "%(person)s has no department, so no department head can be asked."
 msgstr "%(person)s chưa thuộc phòng ban nào, nên không thể hỏi trưởng phòng."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_path.py:0
 #: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
 #: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__person
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "A named person"
 msgstr "Một người được chỉ định"
 
@@ -4230,8 +4232,10 @@ msgid "Choose the kind's main path first."
 msgstr "Hãy chọn luồng chính của loại nghỉ trước."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "Choose the person and a stand-in."
 msgstr "Chọn người duyệt và một người thay thế."
 
@@ -4412,7 +4416,9 @@ msgid "Path"
 msgstr "Luồng duyệt"
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__user_id
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "Person"
 msgstr "Người duyệt"
 
@@ -4514,8 +4520,10 @@ msgid "The same step cannot be asked twice."
 msgstr "Không thể hỏi cùng một bước hai lần."
 
 #. module: pb_leave_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
 msgid "The stand-in must be someone else."
 msgstr "Người thay thế phải là một người khác."
 
@@ -4579,3 +4587,1330 @@ msgstr "Không thể bật duyệt nghỉ phép cho %s."
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__kind
 msgid "Who"
 msgstr "Ai duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "only sometimes"
+msgstr "chỉ đôi khi"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Copy of %s"
+msgstr "Bản sao của %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s cannot approve (no active login here), so HR is asked."
+msgstr "%s không thể duyệt (không có tài khoản đang hoạt động ở đây), nên bộ phận nhân sự được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "when the kind says so"
+msgstr "khi loại nghỉ yêu cầu"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the HR team yet: the request would wait."
+msgstr "Chưa có ai trong nhóm nhân sự: yêu cầu sẽ phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the payroll team yet: the request would wait."
+msgstr "Chưa có ai trong nhóm tính lương: yêu cầu sẽ phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s is already asked at an earlier step."
+msgstr "%s đã được hỏi ở một bước trước."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s is the one asking, so they are not asked; HR is asked instead."
+msgstr "%s là người xin nghỉ, nên không được hỏi; bộ phận nhân sự được hỏi thay."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "A person with no manager on record goes to the HR team instead of waiting."
+msgstr "Người chưa có quản lý trong hồ sơ sẽ được chuyển cho nhóm nhân sự thay vì phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Only a Time off administrator can switch leave to approval paths."
+msgstr "Chỉ quản trị viên nghỉ phép mới có thể chuyển việc nghỉ phép sang luồng duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "when the kind says \"%s\""
+msgstr "khi loại nghỉ ghi \"%s\""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "A step"
+msgstr "Một bước"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "So every request is approved at once today."
+msgstr "Vì vậy hiện nay mọi yêu cầu đều được duyệt ngay."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the HR team yet."
+msgstr "Chưa có ai trong nhóm nhân sự."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is in the payroll team yet."
+msgstr "Chưa có ai trong nhóm tính lương."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Public holidays"
+msgstr "Ngày lễ"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Ready-made paths cannot be changed. Copy it to make your own."
+msgstr "Không thể sửa luồng duyệt có sẵn. Hãy sao chép để tạo luồng của riêng bạn."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Give the path a name."
+msgstr "Hãy đặt tên cho luồng duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose who is asking."
+msgstr "Hãy chọn người xin nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Works in %(part)s, so the %(part)s path \"%(path)s\" is used."
+msgstr "Làm việc tại %(part)s, nên luồng \"%(path)s\" của %(part)s được dùng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This starts working when you switch to approval paths."
+msgstr "Điều này có hiệu lực khi bạn chuyển sang luồng duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Added because a step above has nobody to ask."
+msgstr "Được thêm vì một bước phía trên không có ai để hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(names)s and %(more)s more"
+msgstr "%(names)s và %(more)s loại khác"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(path)s: %(count)s (%(names)s)"
+msgstr "%(path)s: %(count)s (%(names)s)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nothing is set up under Approvals for leave: each kind's own \"who approves it\" decides."
+msgstr "Chưa thiết lập gì cho nghỉ phép trong mục Phê duyệt: mục \"ai duyệt\" của từng loại nghỉ quyết định."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave is approved at once: nobody is asked."
+msgstr "Nghỉ phép được duyệt ngay: không ai được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(n)s. %(who)s: nobody is asked: the step's rule can never be true."
+msgstr "%(n)s. %(who)s: không ai được hỏi: điều kiện của bước này không bao giờ đúng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(n)s. %(who)s, %(when)s"
+msgstr "%(n)s. %(who)s, %(when)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(n)s. %(who)s"
+msgstr "%(n)s. %(who)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 switched on"
+msgstr "1 loại đang bật"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s switched on"
+msgstr "%s loại đang bật"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Not on approval paths yet"
+msgstr "Chưa dùng luồng duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s with pay to decide"
+msgstr "%s loại chưa quyết định lương"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 to fix"
+msgstr "1 việc cần sửa"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave approvals do not follow approval paths yet."
+msgstr "Việc duyệt nghỉ phép chưa theo luồng duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" asks the HR team, and nobody is in it."
+msgstr "\"%s\" hỏi nhóm nhân sự, nhưng nhóm này chưa có ai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" asks the payroll team, and nobody is in it."
+msgstr "\"%s\" hỏi nhóm tính lương, nhưng nhóm này chưa có ai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "This kind of leave is approved at once for everyone, so a path for one part of the business would never apply. Choose its main path first."
+msgstr "Loại nghỉ này được duyệt ngay cho mọi người, nên luồng cho một bộ phận sẽ không bao giờ áp dụng. Hãy chọn luồng chính của nó trước."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Remove this kind's paths for parts of the business first: leave that is approved at once never follows them."
+msgstr "Hãy xoá các luồng theo bộ phận của loại nghỉ này trước: nghỉ được duyệt ngay sẽ không bao giờ theo chúng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Other companies use this kind of leave too. \"No approval\" would apply to them as well, so it cannot be set from here. Make a kind of leave for this company only instead."
+msgstr "Các công ty khác cũng dùng loại nghỉ này. \"Không cần duyệt\" cũng sẽ áp dụng cho họ, nên không thể đặt ở đây. Hãy tạo một loại nghỉ chỉ cho công ty này."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose a part of the business."
+msgstr "Hãy chọn một bộ phận."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose who is asked at each step."
+msgstr "Hãy chọn người được hỏi ở mỗi bước."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Approved at once. Payroll is told because %s pay is being worked out."
+msgstr "Được duyệt ngay. Bộ phận lương được báo vì lương %s đang được tính."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Approved at once. Nobody is asked."
+msgstr "Được duyệt ngay. Không ai được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Over %s days, so HR is also asked."
+msgstr "Hơn %s ngày, nên bộ phận nhân sự cũng được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Unpaid leave, so HR is also asked."
+msgstr "Nghỉ không lương, nên bộ phận nhân sự cũng được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s pay is being worked out, so payroll is also asked."
+msgstr "Lương %s đang được tính, nên bộ phận lương cũng được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "No manager on the employee record, so HR is asked."
+msgstr "Hồ sơ nhân viên không có quản lý, nên bộ phận nhân sự được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody above their manager on record, so HR is asked."
+msgstr "Hồ sơ không có ai trên quản lý của họ, nên bộ phận nhân sự được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "No department head on record, so HR is asked."
+msgstr "Hồ sơ không có trưởng phòng, nên bộ phận nhân sự được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody notices a difference: each kind follows the path its own setting already named."
+msgstr "Không ai thấy khác biệt: mỗi loại nghỉ theo đúng luồng mà thiết lập của nó đã chọn."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "What is set under Approvals stops deciding leave. It is kept in its history."
+msgstr "Thiết lập trong mục Phê duyệt không còn quyết định việc nghỉ phép. Nó vẫn được lưu trong lịch sử."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave that was approved at once is now asked of the people on each kind's path."
+msgstr "Nghỉ trước đây được duyệt ngay nay sẽ được hỏi những người trong luồng của từng loại."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Leave starts going through approvals, on each kind's path."
+msgstr "Nghỉ phép bắt đầu được duyệt, theo luồng của từng loại."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 request already waiting finishes the old way."
+msgstr "1 yêu cầu đang chờ sẽ hoàn tất theo cách cũ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s requests already waiting finish the old way."
+msgstr "%s yêu cầu đang chờ sẽ hoàn tất theo cách cũ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s has left or cannot sign in."
+msgstr "%s đã nghỉ việc hoặc không thể đăng nhập."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 path in use"
+msgstr "1 luồng đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s paths in use"
+msgstr "%s luồng đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 leave policy"
+msgstr "1 chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s to fix"
+msgstr "%s việc cần sửa"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "All clear"
+msgstr "Không có vấn đề"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%(path)s\" is for %(part)s, which has nobody in it yet."
+msgstr "\"%(path)s\" dành cho %(part)s, nơi chưa có ai."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" is used by no kind of leave."
+msgstr "\"%s\" không được loại nghỉ nào dùng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s has no pay answer yet."
+msgstr "%s chưa có câu trả lời về lương."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s kinds of leave have no pay answer yet."
+msgstr "%s loại nghỉ chưa có câu trả lời về lương."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Neither %(person)s nor their stand-in %(standin)s can approve now: the request would wait."
+msgstr "Cả %(person)s và người thay thế %(standin)s đều không thể duyệt lúc này: yêu cầu sẽ phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s leave policies"
+msgstr "%s chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Set on each kind"
+msgstr "Đặt trên từng loại nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Remove it"
+msgstr "Xoá nó"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(kind)s is approved at once, so its path for %(part)s never applies."
+msgstr "%(kind)s được duyệt ngay, nên luồng cho %(part)s không bao giờ áp dụng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%(path)s\" names %(who)s, who has left or cannot sign in."
+msgstr "\"%(path)s\" có %(who)s, người đã nghỉ việc hoặc không thể đăng nhập."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Remove the exception"
+msgstr "Xoá ngoại lệ"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose where its kinds go."
+msgstr "Hãy chọn nơi chuyển các loại nghỉ của nó."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose a path for the same part of the business."
+msgstr "Hãy chọn một luồng cho cùng bộ phận."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(person)s is the one asking, so their stand-in %(standin)s decides."
+msgstr "%(person)s là người xin nghỉ, nên người thay thế %(standin)s quyết định."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(person)s has left or cannot sign in, so their stand-in %(standin)s is asked."
+msgstr "%(person)s đã nghỉ việc hoặc không thể đăng nhập, nên người thay thế %(standin)s được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%(person)s is away today, so their stand-in %(standin)s is asked."
+msgstr "%(person)s vắng mặt hôm nay, nên người thay thế %(standin)s được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Which kinds of leave do people take?"
+msgstr "Mọi người nghỉ những loại nghỉ nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Change who approves right on the row. Click a row for everything else."
+msgstr "Đổi người duyệt ngay trên dòng. Bấm vào dòng để xem mọi thứ khác."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who approves"
+msgstr "Ai duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who approves each kind?"
+msgstr "Ai duyệt từng loại nghỉ?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Every kind has one main path. Move a kind to change who is asked."
+msgstr "Mỗi loại nghỉ có một luồng chính. Chuyển loại nghỉ để đổi người được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Allowance and pay"
+msgstr "Số ngày và lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How many days, and what is paid?"
+msgstr "Bao nhiêu ngày, và phần nào được trả lương?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "A leave policy decides this for the kinds it covers."
+msgstr "Chính sách nghỉ phép quyết định điều này cho các loại nó bao gồm."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Holidays"
+msgstr "Ngày lễ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Which public holidays apply?"
+msgstr "Những ngày lễ nào được áp dụng?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Holidays follow the country a person works in."
+msgstr "Ngày lễ theo quốc gia nơi người đó làm việc."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Check and finish"
+msgstr "Kiểm tra và hoàn tất"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Anything that does not add up?"
+msgstr "Có điều gì chưa khớp không?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Everything about leave, read together."
+msgstr "Mọi thứ về nghỉ phép, được đọc cùng nhau."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who is asked"
+msgstr "Ai được hỏi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Who is asking"
+msgstr "Ai xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%s asks"
+msgstr "%s xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 day of %s"
+msgstr "1 ngày %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "%(n)s days of %(kind)s"
+msgstr "%(n)s ngày %(kind)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Approved at once"
+msgstr "Được duyệt ngay"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Approved after 1 approval"
+msgstr "Được duyệt sau 1 lượt duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Approved after %s approvals"
+msgstr "Được duyệt sau %s lượt duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Leave set-up so far"
+msgstr "Thiết lập nghỉ phép đến nay"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Workforce"
+msgstr "Nhân sự"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Settings"
+msgstr "Cài đặt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+#: model:ir.actions.client,name:pb_leave_setup.action_pb_leave_set_up
+msgid "Leave set-up"
+msgstr "Thiết lập nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Back"
+msgstr "Quay lại"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "1 kind of leave has no pay answer yet."
+msgstr "1 loại nghỉ chưa có câu trả lời về lương."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Done."
+msgstr "Xong."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Kinds switched on"
+msgstr "Loại nghỉ đang bật"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Paths of your own"
+msgstr "Luồng của riêng bạn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Uses approval paths"
+msgstr "Dùng luồng duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Yes"
+msgstr "Có"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Not yet"
+msgstr "Chưa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Extra checks on"
+msgstr "Kiểm tra thêm đang bật"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "HR team"
+msgstr "Nhóm nhân sự"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Nobody yet"
+msgstr "Chưa có ai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Payroll team"
+msgstr "Nhóm tính lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Nothing to fix"
+msgstr "Không có gì cần sửa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Type a name"
+msgstr "Nhập tên"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Approval path"
+msgstr "Luồng duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Stand-in (needed)"
+msgstr "Người thay thế (bắt buộc)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Long leave also goes to HR"
+msgstr "Nghỉ dài cũng chuyển cho bộ phận nhân sự"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "When one request is longer than the days below."
+msgstr "Khi một yêu cầu dài hơn số ngày bên dưới."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Longer than this many days"
+msgstr "Dài hơn số ngày này"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Unpaid leave also goes to HR"
+msgstr "Nghỉ không lương cũng chuyển cho bộ phận nhân sự"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Uses the kind of leave's own pay answer."
+msgstr "Dùng câu trả lời về lương của chính loại nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Ask payroll when that month's pay is already being worked out"
+msgstr "Hỏi bộ phận lương khi lương tháng đó đang được tính"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "So a finished payslip is never changed quietly."
+msgstr "Để phiếu lương đã xong không bị thay đổi âm thầm."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s: pick a path below"
+msgstr "%s: chọn một luồng bên dưới"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s only"
+msgstr "Chỉ %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Stop using this path for %s"
+msgstr "Ngừng dùng luồng này cho %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Move a kind here to use this path for %s only."
+msgstr "Chuyển một loại nghỉ vào đây để chỉ dùng luồng này cho %s."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Move %s to"
+msgstr "Chuyển %s đến"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "except %s"
+msgstr "trừ %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%(person)s or %(standin)s"
+msgstr "%(person)s hoặc %(standin)s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Use for %s"
+msgstr "Dùng cho %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Move here"
+msgstr "Chuyển vào đây"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Change your path"
+msgstr "Đổi luồng của bạn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Your own path"
+msgstr "Luồng của riêng bạn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Path saved."
+msgstr "Đã lưu luồng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "That could not be copied."
+msgstr "Không thể sao chép."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Their main path"
+msgstr "Luồng chính của chúng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "1 kind uses this path. Move it first:"
+msgstr "1 loại nghỉ đang dùng luồng này. Hãy chuyển nó trước:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s kinds use this path. Move them first:"
+msgstr "%s loại nghỉ đang dùng luồng này. Hãy chuyển chúng trước:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Remove this path?"
+msgstr "Xoá luồng này?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Its kinds move first. Requests already waiting keep their path."
+msgstr "Các loại nghỉ của nó được chuyển trước. Yêu cầu đang chờ giữ nguyên luồng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Nothing uses it."
+msgstr "Không có gì dùng nó."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Path removed."
+msgstr "Đã xoá luồng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "nobody yet"
+msgstr "chưa có ai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "That could not be read just now."
+msgstr "Không thể đọc lúc này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Leave now follows these approval paths."
+msgstr "Nghỉ phép giờ theo các luồng duyệt này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Today the steps set under Approvals decide who approves leave, not these paths."
+msgstr "Hiện nay các bước trong mục Phê duyệt quyết định ai duyệt nghỉ phép, không phải các luồng này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave set-up could not be opened."
+msgstr "Không thể mở thiết lập nghỉ phép."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "leave policies in use"
+msgstr "chính sách nghỉ phép đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "kinds with pay still to decide"
+msgstr "loại nghỉ chưa quyết định lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Open leave policies"
+msgstr "Mở chính sách nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. Days and pay are set on each kind of leave."
+msgstr "Chưa có chính sách nghỉ phép. Số ngày và lương được đặt trên từng loại nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A leave policy sets the yearly days, what carries over and what is paid. The kinds it does not cover are set on the kind itself, in step 1."
+msgstr "Chính sách nghỉ phép đặt số ngày mỗi năm, phần được chuyển sang và phần được trả lương. Các loại không thuộc chính sách được đặt trên chính loại đó, ở bước 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Countries people work in"
+msgstr "Các quốc gia nơi mọi người làm việc"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Open the holiday calendar"
+msgstr "Mở lịch ngày lễ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing to show here. Open the holiday calendar to see and add holidays."
+msgstr "Không có gì để hiển thị. Mở lịch ngày lễ để xem và thêm ngày lễ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Public holidays are not counted as leave. They are set once for each country on the holiday calendar."
+msgstr "Ngày lễ không tính là ngày nghỉ phép. Chúng được đặt một lần cho mỗi quốc gia trên lịch ngày lễ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave is set up"
+msgstr "Nghỉ phép đã được thiết lập"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing needs fixing. You can change anything later from this page."
+msgstr "Không có gì cần sửa. Bạn có thể đổi bất cứ điều gì sau này tại trang này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Needs fixing"
+msgstr "Cần sửa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For your information"
+msgstr "Để bạn biết"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Show me"
+msgstr "Cho tôi xem"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Finish"
+msgstr "Hoàn tất"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Continue"
+msgstr "Tiếp tục"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "First day"
+msgstr "Ngày đầu tiên"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing is sent. Change the kind, the person or the days to see the answer change."
+msgstr "Không có gì được gửi. Đổi loại nghỉ, người hoặc số ngày để xem câu trả lời thay đổi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change"
+msgstr "Đổi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nobody found"
+msgstr "Không tìm thấy ai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Your own paths can be drafted now. They start working when you switch to approval paths."
+msgstr "Bạn có thể soạn luồng của riêng mình ngay bây giờ. Chúng có hiệu lực khi bạn chuyển sang luồng duyệt."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "See what changes"
+msgstr "Xem điều gì thay đổi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Use approval paths"
+msgstr "Dùng luồng duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Switch to approval paths"
+msgstr "Chuyển sang luồng duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Today"
+msgstr "Hiện nay"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "What changes"
+msgstr "Điều gì thay đổi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only a Time off administrator can switch this on."
+msgstr "Chỉ quản trị viên nghỉ phép mới có thể bật điều này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Hide switched-off kinds"
+msgstr "Ẩn các loại nghỉ đang tắt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Show switched-off kinds"
+msgstr "Hiện các loại nghỉ đang tắt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Yours"
+msgstr "Của bạn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Edit"
+msgstr "Sửa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "View"
+msgstr "Xem"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Person asks"
+msgstr "Người xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Starts working when you switch to approval paths."
+msgstr "Có hiệu lực khi bạn chuyển sang luồng duyệt."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Move to…"
+msgstr "Chuyển đến…"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No kinds here."
+msgstr "Chưa có loại nghỉ nào ở đây."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Add your own path"
+msgstr "Thêm luồng của riêng bạn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For example: manager, then department head, then a named person."
+msgstr "Ví dụ: quản lý, rồi trưởng phòng, rồi một người được chỉ định."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For which part of the business"
+msgstr "Cho bộ phận nào"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The whole company"
+msgstr "Toàn công ty"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only these people follow this path. Everyone else keeps the kind's main path."
+msgstr "Chỉ những người này theo luồng này. Những người khác vẫn theo luồng chính của loại nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Who is asked, in order"
+msgstr "Ai được hỏi, theo thứ tự"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The stand-in is asked when the person is away, has left, or is the one asking."
+msgstr "Người thay thế được hỏi khi người đó vắng mặt, đã nghỉ việc, hoặc chính là người xin nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Four steps is the most a path can have."
+msgstr "Một luồng có tối đa bốn bước."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Copy"
+msgstr "Sao chép"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Choose"
+msgstr "Chọn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Remove this path"
+msgstr "Xoá luồng này"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Extra checks, for every kind"
+msgstr "Kiểm tra thêm, cho mọi loại nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Always true"
+msgstr "Luôn đúng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nobody approves their own leave"
+msgstr "Không ai tự duyệt nghỉ phép của mình"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "If a step would land on the person who asked, it is skipped and HR is asked."
+msgstr "Nếu một bước rơi vào chính người xin nghỉ, bước đó được bỏ qua và bộ phận nhân sự được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Always on"
+msgstr "Luôn bật"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No manager on record: the HR team is asked"
+msgstr "Không có quản lý trong hồ sơ: nhóm nhân sự được hỏi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A request never waits for someone who does not exist."
+msgstr "Yêu cầu không bao giờ phải chờ một người không tồn tại."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A named person is away or has left: their stand-in is asked"
+msgstr "Người được chỉ định vắng mặt hoặc đã nghỉ việc: người thay thế được hỏi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Also when the named person is the one asking."
+msgstr "Cả khi người được chỉ định chính là người xin nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Leave with no approval still tells payroll"
+msgstr "Nghỉ không cần duyệt vẫn báo cho bộ phận lương"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "When that month’s pay is already being worked out. Payroll is told, not asked."
+msgstr "Khi lương tháng đó đang được tính. Bộ phận lương được báo, không phải được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "HR team:"
+msgstr "Nhóm nhân sự:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Payroll team:"
+msgstr "Nhóm tính lương:"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change in People & backups"
+msgstr "Đổi trong Con người & người thay thế"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Move earlier"
+msgstr "Chuyển lên trước"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Move later"
+msgstr "Chuyển xuống sau"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For example: Manager, then department head"
+msgstr "Ví dụ: Quản lý, rồi trưởng phòng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_setup.js:0
+msgid "+%s parts"
+msgstr "+%s bộ phận"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+msgid "Change who is on a path in step 2"
+msgstr "Đổi người trong luồng ở bước 2"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
+msgid "Kinds of leave, who approves them, allowances and holidays, in one place."
+msgstr "Các loại nghỉ, ai duyệt, số ngày và ngày lễ, ở một nơi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_setup_palette.js:0
+msgid "Who approves leave"
+msgstr "Ai duyệt nghỉ phép"
