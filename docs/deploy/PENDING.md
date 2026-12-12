@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Leave set-up part 2 (Opus LEAVESETUP P2): the new Leave set-up page (Kinds of leave with the approval path on each row; Who approves board with ready-made and own paths, named person with stand-in, a path for one part of the business, extra checks, Try an example); companies whose Time off route is the default move onto approval paths at upgrade, the others get a preview and a button; the Approvals page's Time off row opens Leave set-up | Ready. 21 numbered tests pass, failing names identical before and after; clone of p0clone upgraded with 0 errors and its company moved; Chrome walk on the clone at 1440 and 390 px, console clean. Report `docs/handovers/leavesetup/LEAVESETUP_P2_REPORT.md` | LEAVESETUP P2 commits on 19.1 | pb_leave_setup, pb_approval_config, pb_me_team on all five databases | 12 December 2026, 8:20 pm Sydney. Phased build asked by the owner in conversation; weekend release window |
 
 ## Released
 
