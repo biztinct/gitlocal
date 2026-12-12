@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pb_hiring.PremiumSections">
+        <t t-if="props.className !== 'pb-hire-sections' or !screen" t-call="web.Notebook"/>
+        <GuidedStudio t-elif="current" studio="studio" readonly="true" header="false" rootClass="'phr-studio'" asideLabel="screen.preview">
+            <t t-set-slot="back"><span class="phr-symbol" aria-hidden="true" t-out="icon(screen.icon,20)"/></t>
+            <t t-set-slot="crumb"><strong class="phr-title" t-esc="screen.title"/></t>
+            <t t-set-slot="top-extra">
+                <span class="phr-save-state" role="status"><t t-if="record.isNew">New record</t><t t-elif="record.dirty">Unsaved changes</t><t t-else="">Saved</t></span>
+                <button t-if="env.canEditHiring() and hasChanges" class="pbgs-btn pbgs-btn--pri" type="button" t-on-click="save"><t t-out="icon('check',16)"/>Save changes</button>
+            </t>
+            <div class="phr-section-heading"><h1 tabindex="-1" t-esc="current.title"/></div>
+            <div class="phr-field-card" t-ref="activePane"><t t-slot="{{state.currentPage}}"/>
+                <div t-if="kind === 'pb.hiring.jd' and ['draft','feedback'].includes(current.name) and env.canEditHiring()" class="phr-comment">
+                    <label for="phr-jd-comment">Add a comment</label><textarea id="phr-jd-comment" class="form-control" rows="2" maxlength="4000" t-model="feedback.comment"/>
+                    <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!feedback.comment.trim() or feedback.posting" t-on-click="addComment">Post comment</button>
+                </div>
+            </div>
+            <t t-set-slot="primary">
+                <button t-if="index &lt; steps.length-1" type="button" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.go(this.steps[this.index+1].key)">Next<t t-out="icon('arrowRight',16)"/></button>
+                <button t-elif="env.canEditHiring() and hasChanges" type="button" class="pbgs-btn pbgs-btn--pri" t-on-click="save">Save changes</button>
+            </t>
+            <t t-set-slot="facts">
+                <section class="phr-fact-card"><h2>At a glance</h2><div class="pbgs-facts">
+                    <t t-foreach="facts" t-as="fact" t-key="fact.name"><span t-esc="fact.label"/><b t-esc="fact.value || '—'"/></t>
+                </div></section>
+            </t>
+            <t t-set-slot="example">
+                <section class="phr-preview"><div class="phr-preview-title"><t t-out="icon(screen.icon,18)"/><h2 t-esc="screen.preview"/></div>
+                    <t t-if="kind === 'pb.hiring.criterion'"><strong t-esc="value('name') || 'Criterion'"/><div class="phr-stars" aria-label="Five out of five stars" t-translation="off">★★★★★</div><p t-esc="value('help_text')"/></t>
+                    <t t-elif="kind === 'pb.hiring.doc.template' or kind === 'pb.hiring.bgv.template'"><strong t-esc="value('name') || 'Untitled item'"/><p t-esc="value('help_text')"/><span class="phr-chip"><t t-if="record.data.required">Required</t><t t-else="">Optional</t></span><div t-if="kind === 'pb.hiring.doc.template'" class="phr-upload"><t t-out="icon('upload',16)"/>Choose file</div></t>
+                    <t t-elif="kind === 'pb.hiring.visibility.policy'"><strong t-esc="value('audience') || 'Choose an audience'"/><div class="phr-pills"><span>Candidate card</span><span t-foreach="visibleParts" t-as="part" t-key="part" t-esc="part"/></div></t>
+                    <t t-elif="kind === 'pb.hiring.cost.profile'"><strong t-esc="value('config_id') || 'Choose a payroll calculation'"/><p t-if="value('gross_input_id')" t-esc="value('gross_input_id')"/><p>Employer contributions</p><div class="phr-pills"><span t-foreach="record.data.employer_rule_ids.records" t-as="rule" t-key="rule.id" t-esc="rule.data.display_name"/></div><small t-if="!record.data.employer_rule_ids.count">Choose the payroll outputs to include.</small></t>
+                    <t t-elif="kind === 'pb.hiring.jd'"><strong t-esc="value('title') || 'Job title'"/><p t-esc="value('summary') || 'Add a one-line summary.'"/><small>Version <t t-esc="value('version')"/></small></t>
+                    <t t-elif="kind === 'pb.hiring.bgv'"><strong><t t-esc="value('pending_count')"/> required checks pending</strong><p><t t-esc="value('flag_count')"/> flagged for review</p></t>
+                    <t t-elif="kind === 'pb.hiring.offer'"><strong t-esc="value('monthly_total')"/><p>Monthly offer</p><small t-esc="value('pb_sign_status') || 'Signing has not started'"/></t>
+                    <t t-elif="kind === 'pb.hiring.requisition'"><strong t-esc="value('budget_status') || 'Awaiting budget'"/><p t-esc="value('budget_note')"/></t>
+                    <t t-elif="kind === 'pb.hiring.cover'"><strong t-esc="value('cover_user_id') || 'Choose a covering recruiter'"/><p><t t-esc="value('date_from') || 'Start date'"/> – <t t-esc="value('date_to') || 'End date'"/></p></t>
+                    <t t-else=""><strong t-esc="value('partner_name') || 'Candidate'"/><p t-esc="value('email_from')"/><small t-esc="value('partner_phone')"/></t>
+                </section>
+            </t>
+        </GuidedStudio>
+    </t>
+    <t t-name="pb_hiring.PremiumCards" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//button[hasclass('o-kanban-button-new')]" position="replace">
+            <button t-if="canCreate and props.showButtons" type="button" class="btn btn-primary o-kanban-button-new" t-att-disabled="isNewButtonDisabled" t-on-click="() => this.createRecord()" t-esc="screen.add"/>
+        </xpath>
+        <xpath expr="//t[@t-component='props.Renderer']" position="before">
+            <section class="pbim phr-register-head"><div class="phr-register-title"><span class="phr-symbol" t-out="icon(screen.icon,23)"/><h1 t-esc="screen.title"/></div>
+                <div class="phr-filters" t-if="choices.length"><button t-foreach="choices" t-as="item" t-key="item.id" type="button" t-att-aria-pressed="item.isActive ? 'true':'false'" t-att-class="{active:item.isActive}" t-on-click="() => this.filter(item)" t-esc="item.description"/></div>
+                <div class="phr-markets" t-if="markets.missing.length"><article t-foreach="markets.missing" t-as="market" t-key="market.company+'-'+market.country"><span class="phr-chip">No current setup</span><h2 t-esc="market.name"/><p t-esc="market.company_name"/><button t-if="canCreate" type="button" class="btn btn-outline-primary" t-on-click="() => this.market(market)">Set up offer</button></article></div>
+            </section>
+        </xpath>
+    </t>
+    <t t-name="pb_hiring.SourceHistory">
+        <div class="phr-source-history">
+            <t t-set="history" t-value="visits"/>
+            <p t-if="!history.length">No source history recorded.</p>
+            <section t-foreach="history" t-as="visit" t-key="visit.title">
+                <h2 t-esc="visit.title"/>
+                <dl>
+                    <t t-foreach="visit.rows" t-as="row" t-key="row.key">
+                        <dt t-esc="row.label"/><dd t-esc="row.value"/>
+                    </t>
+                </dl>
+            </section>
+        </div>
+    </t>
+    <t t-name="pb_hiring.PayrollInputs"><div class="phr-inputs">
+        <p t-if="!values" class="phr-warning">The saved inputs could not be read. Ask payroll to review them.</p>
+        <p t-elif="!rows.length" class="text-muted">No additional payroll inputs to fill in.</p>
+        <label t-foreach="rows" t-as="row" t-key="row.key"><span><t t-esc="row.name"/><small t-if="row.unit"> · <t t-esc="row.unit"/></small></span>
+            <input class="o_input" type="text" t-att-value="row.value" t-att-readonly="props.readonly or row.structured" t-on-change="ev => this.update(row.key, ev.target)"/>
+        </label>
+    </div></t>
+</templates>

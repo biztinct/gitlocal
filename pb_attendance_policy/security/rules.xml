@@ -1,0 +1,8 @@
+<odoo>
+ <record id="work_rules_company" model="ir.rule"><field name="name">Work rule companies</field><field name="model_id" ref="model_pb_work_rules"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+ <record id="work_arrangement_company" model="ir.rule"><field name="name">Work arrangement companies</field><field name="model_id" ref="model_pb_work_arrangement"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+ <record id="policy_company" model="ir.rule"><field name="name">Attendance policy companies</field><field name="model_id" ref="model_pb_attendance_policy"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+ <record id="band_company" model="ir.rule"><field name="name">Attendance band companies</field><field name="model_id" ref="model_pb_attendance_policy_band"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+ <record id="shift_company" model="ir.rule"><field name="name">Attendance shift rule companies</field><field name="model_id" ref="model_pb_attendance_policy_shift"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="work_recalculation_company" model="ir.rule"><field name="name">Attendance update companies</field><field name="model_id" ref="model_pb_work_recalculation"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+</odoo>

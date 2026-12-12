@@ -1,0 +1,511 @@
+<title>Leave Policy Studio Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: product top bar, then three columns. Left = the steps with a live one-line status each.
+   Middle = the one decision being made now. Right = the policy building itself, plus a worked example you can play with.
+   Single light look on purpose: this is a mock-up of a product screen that only has a light theme. */
+:root{
+  --ink:#1E1B2E; --muted:#64748B; --faint:#94A0B4; --line:#E2E8F0; --line2:#EEF0F6;
+  --canvas:#F4F5FB; --card:#FFFFFF; --soft:#FAFAFD;
+  --p:#5A4BB0; --p-h:#4A3D96; --p-soft:#EDEAF8; --p-light:#CBC2EE; --p-dark:#241F52;
+  --ok:#2E7D4F; --ok-soft:#E4F3EA; --warn:#B45309; --warn-soft:#FDF1DD; --err:#DC2668; --err-soft:#FCE7EF;
+  --teal:#0F8B8D; --teal-soft:#E0F2F2;
+  --display:'Manrope','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(30,27,46,.05),0 8px 24px rgba(30,27,46,.06);
+}
+*{box-sizing:border-box}
+body{background:var(--canvas);color:var(--ink);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--p-dark)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+.gut{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* prototype switcher (not part of the product) */
+.proto{background:var(--p-dark);color:#D8D3F2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:8px;font-size:12.5px}
+.proto b{color:#fff;font-weight:600}
+.proto button{border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600}
+.proto button.on{background:#fff;color:var(--p-dark);border-color:#fff}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.crumb{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.crumb b{color:var(--ink);font-family:var(--display);font-size:15px}
+.top .sp{flex:1}
+.saved{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ok)}
+.saved .ic{width:14px;height:14px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.prog .bar{width:110px;height:6px;border-radius:9px;background:var(--line2);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
+
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600;font-size:13.5px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--p-light);background:var(--p-soft)}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.pri:hover{background:var(--p-h)}
+.btn.out{color:var(--p);border-color:var(--p-light)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--line2);color:var(--ink)}
+.btn.big{padding:12px 20px;font-size:15px;border-radius:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .ic{width:16px;height:16px}
+
+.work{display:grid;grid-template-columns:236px minmax(0,1fr) 328px;gap:20px;align-items:start;padding-block:20px}
+.steps{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:2px}
+.steps h3{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 10px 6px}
+.steps h3:first-child{padding-top:0}
+.step{display:flex;gap:11px;align-items:flex-start;text-align:left;border:0;background:transparent;border-radius:12px;padding:9px 10px;width:100%}
+.step:hover{background:#ECEDF6}
+.step.cur{background:var(--card);box-shadow:var(--shadow)}
+.step .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 12px var(--body);background:var(--line2);color:var(--muted);margin-top:1px}
+.step.cur .dot{background:var(--p);color:#fff}
+.step.done .dot{background:var(--ok-soft);color:var(--ok)}
+.step.warn .dot{background:var(--warn-soft);color:var(--warn)}
+.step .dot .ic{width:14px;height:14px;stroke-width:3}
+.step b{display:block;font-weight:600;font-size:13.5px}
+.step small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.step.done small{color:var(--ok)}
+.step.warn small{color:var(--warn)}
+
+.stage{min-width:0;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:12px;font-weight:600;color:var(--p);letter-spacing:.06em;text-transform:uppercase}
+.q h1{font-size:27px;font-weight:800;line-height:1.15;margin:2px 0 4px}
+.q p{color:var(--muted);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:16px 18px}
+.card h3{font-size:15px;font-weight:700}
+.sub{color:var(--muted);font-size:13px}
+.nav{display:flex;justify-content:space-between;gap:10px;padding-top:4px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--line2);color:var(--muted);white-space:nowrap}
+.chip .ic{width:13px;height:13px}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.p{background:var(--p-soft);color:var(--p)}
+.hint{display:flex;gap:9px;align-items:flex-start;background:var(--p-soft);color:var(--p-dark);border-radius:12px;padding:10px 13px;font-size:13px}
+.hint .ic{color:var(--p);margin-top:1px}
+.hint.warn{background:var(--warn-soft);color:#7A3A06}.hint.warn .ic{color:var(--warn)}
+.hint .sp{flex:1}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+.f em{font-style:normal;color:var(--err)}
+.f i{font-style:normal;font-weight:400;color:var(--faint)}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card);font-size:14px;color:var(--ink);font-weight:500;width:100%;min-width:0}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--p-light);border-color:var(--p)}
+.f input:disabled,.f select:disabled,.f textarea:disabled{background:var(--soft);color:var(--ink);opacity:1;border-style:dashed}
+.seg{display:inline-flex;background:var(--line2);border-radius:10px;padding:3px;flex-wrap:wrap;align-self:flex-start}
+.seg button{border:0;background:transparent;border-radius:8px;padding:5px 12px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tog{width:38px;height:22px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.tog.on{background:var(--p)} .tog.on::after{left:19px}
+.big-n{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--card);max-width:260px}
+.big-n:focus-within{border-color:var(--p);outline:2px solid var(--p-light)}
+.big-n input{border:0;outline:0;font:800 26px var(--display);width:100%;min-width:0;background:transparent;color:var(--ink)}
+.big-n small{color:var(--muted);white-space:nowrap}
+
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.way{display:flex;flex-direction:column;gap:3px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:var(--r);padding:12px 14px;position:relative}
+.way:hover{border-color:var(--p-light)}
+.way.on{border-color:var(--p);background:var(--p-soft)}
+.way b{font-weight:600}
+.way small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.way .usual{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--teal)}
+.way:disabled{cursor:default;opacity:1}
+.way:disabled:not(.on){opacity:.5}
+.row{display:flex;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line2);flex-wrap:wrap}
+.row:first-child{border-top:0}
+.row .txt{flex:1;min-width:180px}
+.row .txt b{font-weight:600;display:block}
+.row .txt small{color:var(--muted);display:block;font-size:12.5px}
+.cardh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.yrs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.yrs div{background:var(--soft);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;text-align:center}
+.yrs span{display:block;font-size:11.5px;color:var(--muted)}
+.yrs b{font:800 18px var(--display)}
+
+/* kinds of leave */
+.kind{border-top:1px solid var(--line2)}
+.kind:first-child{border-top:0}
+.kind > button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:11px 18px;flex-wrap:wrap}
+.kind > button:hover{background:var(--soft)}
+.kind .nm{flex:1;min-width:150px}
+.kind .nm b{font-weight:600;display:block}
+.kind .nm small{color:var(--muted);font-size:12.5px}
+.kind .chev{color:var(--faint);transition:transform .2s}
+.kind.open .chev{transform:rotate(180deg)}
+.kind .ed{padding:4px 18px 16px;display:flex;flex-direction:column;gap:14px;animation:rise .2s}
+.grp{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:12px 18px 4px;display:flex;gap:8px;align-items:center}
+.grp.warn{color:var(--warn)}
+.addk{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line2)}
+.addk button{border:1.5px dashed var(--p-light);background:var(--card);color:var(--p);border-radius:99px;padding:4px 11px;font-weight:600;font-size:12.5px}
+@keyframes rise{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}
+
+/* check + done */
+.check{display:flex;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line2);flex-wrap:wrap}
+.check:first-child{border-top:0}
+.check .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--ok-soft);color:var(--ok)}
+.check.warn .dot{background:var(--warn-soft);color:var(--warn)}
+.check.bad .dot{background:var(--err-soft);color:var(--err)}
+.check .dot .ic{width:14px;height:14px;stroke-width:3}
+.check div{flex:1;min-width:180px}
+.check small{color:var(--muted);display:block}
+.diff{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 18px minmax(0,1fr);gap:8px 10px;align-items:center;font-size:13.5px}
+.diff s{color:var(--muted)}
+.diff b{color:var(--ok);font-weight:700}
+.diff .ic{width:14px;height:14px;color:var(--faint)}
+.launch{padding:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--p-soft);border-color:var(--p-light)}
+.launch h2{font-size:20px}
+.then{counter-reset:n;display:flex;flex-direction:column;gap:8px;padding:0;margin:0;list-style:none}
+.then li{counter-increment:n;display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.then li::before{content:counter(n);width:22px;height:22px;border-radius:50%;background:var(--p-soft);color:var(--p);font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+.done-hero{padding:34px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.done-hero .tick{width:60px;height:60px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.done-hero .tick .ic{width:30px;height:30px;stroke-width:3}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+
+/* right column */
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.pv{overflow:hidden}
+.pv-h{padding:14px 16px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line2)}
+.ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--ok) calc(var(--v)*1%),var(--line2) 0)}
+.ring b{width:48px;height:48px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font:800 15px var(--display);border:3px solid var(--card)}
+.pv-h .nm{min-width:0}
+.pv-h .nm span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.pv-h .nm b{font:800 17px var(--display);display:block;overflow-wrap:anywhere;line-height:1.2}
+.pv-h .nm small{color:var(--muted);font-size:12.5px;display:block}
+.pv-b{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:13px}
+.facts span{color:var(--muted)}
+.facts b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.facts b.no{color:var(--faint);font-weight:400}
+.ready{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ready div{display:flex;gap:8px;align-items:flex-start}
+.ready .ic{width:15px;height:15px;margin-top:2px}
+.ready .y{color:var(--ok)} .ready .w{color:var(--warn)} .ready .n{color:var(--err)}
+.pvo{background:var(--p-dark);color:#fff;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:11px}
+.pvo .eb{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#BDB6E6;display:flex;gap:6px;align-items:center}
+.pvo .eb .ic{width:13px;height:13px}
+.pvo p{font-size:12.5px;color:#D8D3F2;line-height:1.45}
+.pvo label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12.5px;color:#D8D3F2}
+.pvo input,.pvo select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:#fff;padding:5px 8px;font-size:13px;font-weight:600;max-width:150px;min-width:0;color-scheme:dark}
+.pvo input[type=range]{padding:0;accent-color:#CBC2EE;flex:1;max-width:none}
+.pvo .tot{font:800 24px var(--display);line-height:1.15}
+.pvo .tot small{font:500 12.5px var(--body);color:#BDB6E6;display:block;margin-top:2px}
+.pvo .rows{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;border-top:1px solid rgba(255,255,255,.14);padding-top:9px}
+.pvo .rows span:nth-child(odd){color:#BDB6E6}
+.pvo .rows span:nth-child(even){font-weight:700;text-align:right}
+.yr{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.yr div{text-align:center;font-size:9.5px;color:#BDB6E6}
+.yr u{display:block;height:22px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:3px;position:relative}
+.yr u i{position:absolute;inset:0 auto 0 0;background:#8FD5A6;transition:width .3s,left .3s}
+.yr u.q{background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 4px,rgba(253,186,116,.55) 4px 8px)}
+.bar2{display:flex;height:12px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.12)}
+.bar2 i{display:block;transition:flex .3s}
+
+/* home */
+.home{display:flex;flex-direction:column;gap:16px;padding-block:22px;max-width:1080px;margin:0 auto}
+.home-h{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.home-h h1{font-size:26px;font-weight:800}
+.pol{display:flex;gap:14px;align-items:center;padding:14px 18px;flex-wrap:wrap;text-align:left;width:100%;border:0;background:transparent;border-top:1px solid var(--line2)}
+.pol:first-child{border-top:0}
+.pol:hover{background:var(--soft)}
+.flag{width:40px;height:40px;border-radius:11px;background:var(--p-soft);color:var(--p);display:grid;place-items:center;font:800 13px var(--display);flex:none}
+.pol .nm{flex:1;min-width:190px}
+.pol .nm b{font:700 15px var(--display);display:block}
+.pol .nm small{color:var(--muted);font-size:12.5px}
+.pol .kv{font-size:12.5px;color:var(--muted);min-width:96px}
+.pol .kv b{display:block;color:var(--ink);font-size:13.5px;font-weight:600}
+.ro .f input,.ro .f select{pointer-events:none}
+
+@media (max-width:1180px){
+  .work{grid-template-columns:210px minmax(0,1fr)}
+  .side{grid-column:1/-1;position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+}
+@media (max-width:760px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  .steps{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .steps h3{display:none}
+  .step{min-width:170px}
+  .q h1{font-size:22px}
+  .diff{grid-template-columns:1fr 1fr 18px 1fr;font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="proto gut"><b>Prototype</b><span>Open as:</span>
+  <button id="pv-home" onclick="go('home')">The list of policies</button>
+  <button id="pv-next" onclick="openPolicy('next')">A change in progress</button>
+  <button id="pv-live" onclick="openPolicy('live')">A live policy</button>
+  <button id="pv-new" onclick="openPolicy('new')">A brand-new policy</button>
+</div>
+<div id="app"></div>
+
+<script>
+/* ---------- icons (Lucide paths) ---------- */
+const I={check:'<path d="M20 6 9 17l-5-5"/>',left:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',right:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',down:'<path d="m6 9 6 6 6-6"/>',
+alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+play:'<polygon points="6 3 20 12 6 21 6 3"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- words ---------- */
+const CAT={annual:'Annual leave',wellness:'Sick leave',hospitalization:'Hospital stay',maternity:'Maternity',paternity:'Paternity',miscarriage:'Miscarriage',adoption:'Adoption',childcare:'Childcare',bereavement:'Bereavement',marriage:'Marriage',menstrual:'Menstrual',child_marriage:"Child's marriage",family_death:'Death in the family',household_death:'Death in the household',baptism:"Child's baptism or khitan",surrogacy:'Surrogacy',unpaid:'Unpaid leave'};
+const JOIN={review:['HR decides each time','HR types the days for each mid-year joiner.'],daily:['By the day','A share of the year, counted in days.'],monthly:['Whole months only','Only someone starting on the 1st earns that month.'],half_month:['Half-month rule','Start by the cutoff day: the whole month. Later: half.']};
+const EXIT={review:['HR decides each time','HR types the months worked for a part month.'],half_month:['Half-month rule','Leave by the cutoff day: half the month. Later: the whole month.']};
+const CNT={working:'working days',calendar:'calendar days',months:'months'};
+const M=['J','F','M','A','M','J','J','A','S','O','N','D'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const n1=v=>(Math.round(v*100)/100).toLocaleString('en-AU',{maximumFractionDigits:2});
+const money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const dstr=s=>{if(!s)return '';const d=new Date(s+'T00:00');return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- data ---------- */
+const K=(cat,qty,counting,period,pay,funding,o={})=>Object.assign({cat,qty,counting,period,pay,funding,share:1,maxreq:0,med:0,proof:!['annual','wellness','unpaid','hospitalization'].includes(cat),question:'',pages:'8–12',kind:''},o);
+const INDIA=()=>({name:'Rize India · Annual leave',country:'India',cc:'IN',company:'Rize Farms',from:'2026-12-01',fulltime:true,source:'Time Off Policy v1.0',sourceDate:'2025-01-01',people:84,
+  annual:20,join:'half_month',cutoff:15,carryBasis:'service',carry:8,opening:45,exit:'half_month',divisor:30,cashcap:60,
+  ot:false,otMonth:40,otYear:200,otProof:'',flow:'email_form',flowProof:'',notes:'',
+  kinds:[K('annual',20,'working','year','paid','employer',{maxreq:10,pages:'5–8',kind:'IN Annual Leaves'}),K('wellness',12,'working','year','paid','employer',{med:3,kind:'IN Sick Leaves'}),
+   K('maternity',182,'calendar','event','unconfigured','unconfigured',{kind:'IN Maternity Leaves'}),K('paternity',14,'calendar','event','unconfigured','unconfigured',{kind:'IN Paternity Leaves'}),
+   K('miscarriage',42,'calendar','event','paid','employer'),K('bereavement',3,'working','event','unconfigured','unconfigured',{kind:'IN Bereavement Leaves'}),
+   K('marriage',3,'working','year','unconfigured','unconfigured'),K('adoption',84,'calendar','event','unconfigured','unconfigured'),
+   K('surrogacy',84,'calendar','event','unconfigured','unconfigured',{question:'The written policy does not say who is eligible.'}),K('unpaid',0,'working','event','unpaid','none')]});
+let P, BASE, RO=false, MODE='next', view='home', step=1, seen=new Set(), openKind=null;
+const EX={join:'2027-03-20',left:14,years:3,leave:'2027-08-12',taken:6,carried:4,salary:60000,ask:5,otHours:38};
+
+function openPolicy(mode){
+  MODE=mode; RO=mode==='live'; BASE=INDIA(); P=INDIA(); openKind=null;
+  if(mode==='next'){P.from='2027-01-01';P.carry=10;P.kinds[1].qty=14;P.source='Time Off Policy v1.1';P.sourceDate='2026-11-15';seen=new Set([1,2,3]);step=3}
+  if(mode==='live'){seen=new Set([1,2,3,4,5,6,7,8]);step=1}
+  if(mode==='new'){BASE=null;Object.assign(P,{name:'',country:'',cc:'··',from:'',source:'',sourceDate:'',people:0,join:'review',exit:'review',carryBasis:'fixed',opening:0,kinds:[]});seen=new Set();step=1}
+  go('studio');
+}
+function go(v){view=v;render();window.scrollTo(0,0)}
+
+/* ---------- the sums (mirror the rules the product applies) ---------- */
+const D=s=>new Date(s+'T00:00');
+function halfMonths(a,b,isExit){const begin=a.getMonth()+(a.getDate()>P.cutoff?.5:0);const fin=b.getMonth()+1-(isExit&&b.getDate()<=P.cutoff?.5:0);return fin-begin}
+function joinDays(){const d=D(EX.join),y=d.getFullYear(),end=new Date(y,11,31),start=new Date(y,0,1);
+  if(d<=start)return P.annual;
+  if(P.join==='daily')return P.annual*(Math.round((end-d)/864e5)+1)/(Math.round((end-start)/864e5)+1);
+  if(P.join==='half_month')return P.annual*halfMonths(d,end)/12;
+  if(P.join==='monthly'&&d.getDate()===1)return P.annual*(12-d.getMonth())/12;
+  return null}
+function fillJoin(){const d=D(EX.join),m=d.getMonth(),dim=new Date(d.getFullYear(),m+1,0).getDate();
+  return M.map((_,i)=>{if(i>m)return [0,1];if(i<m)return [0,0];
+    if(P.join==='half_month')return d.getDate()>P.cutoff?[.5,.5]:[0,1];
+    if(P.join==='daily')return [(d.getDate()-1)/dim,(dim-d.getDate()+1)/dim];
+    if(P.join==='monthly')return d.getDate()===1?[0,1]:[0,0];
+    return d.getDate()===1?[0,1]:'q'})}
+function carryLimit(y){const l=P.carry*(P.carryBasis==='service'?Math.max(0,y):1);return P.opening?Math.min(l,Math.max(0,P.opening-P.annual)):l}
+function exitCalc(){const e=D(EX.leave),last=new Date(e.getFullYear(),e.getMonth()+1,0).getDate();let months;
+  if(P.exit==='half_month')months=halfMonths(new Date(e.getFullYear(),0,1),e,true);
+  else if(e.getDate()===last)months=e.getMonth()+1; else return null;
+  const earned=months/12*P.annual,unused=Math.max(0,earned+EX.carried-EX.taken),cash=Math.min(P.cashcap,unused);
+  return {months,earned,unused,cash,amount:EX.salary/P.divisor*cash,over:Math.max(0,EX.taken-earned-EX.carried)}}
+function fillExit(){const e=D(EX.leave),m=e.getMonth(),last=new Date(e.getFullYear(),m+1,0).getDate();
+  return M.map((_,i)=>{if(i<m)return [0,1];if(i>m)return [0,0];
+    if(P.exit==='half_month')return e.getDate()<=P.cutoff?[0,.5]:[0,1];
+    return e.getDate()===last?[0,1]:'q'})}
+const yearStrip=f=>`<div class="yr">${f.map((x,i)=>`<div><u class="${x==='q'?'q':''}">${x==='q'?'':`<i style="left:${x[0]*100}%;width:${x[1]*100}%"></i>`}</u>${M[i]}</div>`).join('')}</div>`;
+
+/* ---------- steps ---------- */
+const payWord=k=>k.pay==='unconfigured'||k.funding==='unconfigured'?'Pay to decide':k.pay==='unpaid'?'Unpaid':k.pay==='partial'?`Part paid (${Math.round(k.share*100)}%)`:k.funding==='external'?'Paid by an outside benefit':k.funding==='mixed'?'Paid by company and benefit':'Paid by the company';
+const undecided=()=>P.kinds.filter(k=>k.pay==='unconfigured'||k.funding==='unconfigured');
+const STEPS=[
+ {g:'Required',t:'Who it covers',h:'Who does this policy cover, and from when?',l:'One policy per country. People keep the rules that were live on the day they asked.',
+  ok:()=>P.name&&P.country&&P.from&&P.source,st:()=>P.country?`${P.country}, from ${dstr(P.from)||'…'}`:'Country and start date'},
+ {g:'Required',t:'Yearly leave',h:'How many days a year, and what does a new joiner get?',l:'Type the yearly days, then pick how the first year is shared out.',
+  ok:()=>P.annual>0,st:()=>`${n1(P.annual)} days · ${JOIN[P.join][0].toLowerCase()}`},
+ {g:'Required',t:'Unused days',h:'What happens to days nobody took?',l:'Set how many days move into next year. The rest are lost on 31 December.',
+  ok:()=>true,st:()=>P.carryBasis==='service'?`${n1(P.carry)} days per year of service`:`Up to ${n1(P.carry)} days carried`},
+ {g:'Required',t:'When someone leaves',h:'What is paid out when someone leaves?',l:'Unused days are paid in the final pay, up to a limit.',
+  ok:()=>P.divisor>0,st:()=>`Paid up to ${n1(P.cashcap)} days`},
+ {g:'Required',t:'Other kinds of leave',h:'Which other kinds of leave are there?',l:'One line per kind. Open a line to change it.',
+  ok:()=>P.kinds.length>0,warn:()=>undecided().length>0,st:()=>!P.kinds.length?'None yet':undecided().length?`${P.kinds.length} kinds · ${undecided().length} need a pay decision`:`${P.kinds.length} kinds, all decided`},
+ {g:'Optional, with defaults',t:'Overtime limits',h:'Should overtime be capped?',l:'When on, hours above the cap cannot be paid as overtime.',
+  ok:()=>!P.ot||P.otYear===200||P.otProof,st:()=>P.ot?`${P.otMonth} h a month · ${P.otYear} h a year`:'Off'},
+ {g:'Optional, with defaults',t:'How people ask',h:'How do people ask for leave?',l:'This is what an approver must see before saying yes.',
+  ok:()=>P.flow==='email_form'||P.flowProof,st:()=>P.flow==='portal'?'In Payobook':'Email and leave form'},
+ {g:'Finish',t:'Check and publish',h:'Ready to go live?',l:'Nothing changes for anyone until you publish.',ok:()=>false,st:()=>{const b=checks().filter(c=>c.s!=='ok').length;return b?`${b} thing${b>1?'s':''} to look at`:'Everything is ready'}}];
+
+const dis=()=>RO?'disabled':'';
+const fld=(lab,html,req,opt)=>`<label class="f"><span>${lab}${req?' <em>*</em>':''}${opt?` <i>${opt}</i>`:''}</span>${html}</label>`;
+const inp=(k,type='text',ph='',extra='')=>`<input id="f-${k}" type="${type}" value="${esc(P[k])}" placeholder="${ph}" ${extra} ${dis()} oninput="setv('${k}',this)">`;
+const ways=(k,opts,usual)=>`<div class="ways">${Object.entries(opts).map(([v,[t,s]])=>`<button class="way ${P[k]===v?'on':''}" ${dis()} onclick="pick('${k}','${v}')">${v===usual?'<span class="usual">Usual choice</span>':''}<b>${t}</b><small>${s}</small></button>`).join('')}</div>`;
+const seg=(cur,opts,fn)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" ${dis()} onclick="${fn}('${v}')">${t}</button>`).join('')}</div>`;
+function setv(k,el){P[k]=el.type==='number'?(parseFloat(el.value)||0):el.value;live()}
+function pick(k,v){if(RO)return;P[k]=v;render()}
+
+const BODY={
+1:()=>`<div class="card pad"><div class="grid">
+   ${fld('Name',inp('name','text','e.g. India · Annual leave'),1)}
+   ${fld('Country',`<select id="f-country" ${dis()||(BASE?'disabled':'')} onchange="P.country=this.value;P.cc=this.value.slice(0,2).toUpperCase();live()">${['','India','Vietnam','Indonesia','Singapore'].map(c=>`<option ${P.country===c?'selected':''}>${c}</option>`).join('')}</select>`,1)}
+   ${fld('Starts on',inp('from','date'),1)}
+  </div></div>
+  <div class="card"><div class="row"><div class="txt"><b>Full-time people only</b><small>Part-time people are left out until HR confirms them.</small></div><button class="tog ${P.fulltime?'on':''}" ${dis()} aria-label="Full-time only" onclick="P.fulltime=!P.fulltime;render()"></button></div></div>
+  <div class="card pad"><h3 style="margin-bottom:10px">The written policy this follows</h3><div class="grid">
+   ${fld('Document',inp('source','text','e.g. Time Off Policy v1.0'),1)}
+   ${fld('Date on the document',inp('sourceDate','date'),0,'optional')}
+  </div></div>
+  ${BASE&&!RO?`<div class="hint">${ic('info')}<span>Today's policy ends on <b data-l="prevEnd"></b>, the day before this one starts.</span></div>`:''}`,
+2:()=>`<div class="card pad" style="display:flex;flex-direction:column;gap:6px"><span class="lab">Days of annual leave in a full year</span>
+   <div class="big-n"><input id="f-annual" type="number" min="0" step="0.5" value="${P.annual}" ${dis()} oninput="setv('annual',this)"><small>days a year</small></div></div>
+  <div class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Someone who joins part-way through the year gets</h3>${ways('join',JOIN,'half_month')}
+   ${P.join==='half_month'||P.exit==='half_month'?`<div style="max-width:220px">${fld('Cutoff day of the month',inp('cutoff','number','','min="1" max="27"'))}</div>`:''}</div>`,
+3:()=>`<div class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>How many unused days move into next year?</h3>
+   ${ways('carryBasis',{fixed:['The same for everyone','One limit, whatever the length of service.'],service:['More with each year of service','The limit grows every January.']},'fixed')}
+   <div class="grid">${fld(P.carryBasis==='service'?'Days per year of service':'Days carried at most',inp('carry','number','','min="0" step="0.5"'))}
+   ${fld('Most days anyone can start a year with',inp('opening','number','','min="0" step="0.5"'),0,'0 = no limit')}</div></div>
+  <div class="card pad" style="display:flex;flex-direction:column;gap:10px"><span class="lab">Most days carried, by year of service</span><div class="yrs" data-l="yrs"></div></div>`,
+4:()=>`<div class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>The month they leave counts as</h3>${ways('exit',EXIT,'half_month')}
+   ${P.exit==='half_month'?`<div class="sub">Uses cutoff day <b>${P.cutoff}</b>, set in step 2.</div>`:''}</div>
+  <div class="card pad"><div class="grid">
+   ${fld('A day of pay = monthly pay ÷',inp('divisor','number','','min="1"'))}
+   ${fld('Most days paid out',inp('cashcap','number','','min="0"'))}</div></div>`,
+5:()=>{const und=undecided(),rest=P.kinds.filter(k=>!und.includes(k)),free=Object.keys(CAT).filter(c=>!P.kinds.some(k=>k.cat===c));
+  return `${und.length?`<div class="hint warn">${ic('alert')}<span><b>${und.length} kinds have no pay decision.</b> A pay run stops at these until someone decides.</span></div>`:''}
+  <div class="card">${und.length?`<div class="grp warn">${ic('alert')}Need a pay decision</div>${und.map(kindRow).join('')}<div class="grp">Decided</div>`:''}${rest.map(kindRow).join('')}
+   ${!P.kinds.length?`<div class="pad sub">No kinds yet. Add the first one below.</div>`:''}
+   ${!RO&&free.length?`<div class="addk"><span class="sub" style="align-self:center">Add:</span>${free.map(c=>`<button onclick="addKind('${c}')">${CAT[c]}</button>`).join('')}</div>`:''}</div>`},
+6:()=>`<div class="card"><div class="row"><div class="txt"><b>Cap overtime hours</b><small>Usual answer: off, unless the country's law sets a cap.</small></div><button class="tog ${P.ot?'on':''}" ${dis()} aria-label="Cap overtime" onclick="P.ot=!P.ot;render()"></button></div>
+   ${P.ot?`<div class="row"><div class="grid" style="flex:1">${fld('Most hours a month',inp('otMonth','number','','min="1" max="40"'),0,'up to 40')}
+    <div class="f"><span>Most hours a year</span>${seg(String(P.otYear),[['200','200'],['300','300']],'setOtYear')}</div>
+    ${P.otYear===300?fld('Who allowed 300 hours',inp('otProof','text','e.g. Labour office letter, 3 Mar'),1):''}</div></div>`:''}</div>`,
+7:()=>`<div class="card pad" style="display:flex;flex-direction:column;gap:12px">${ways('flow',{email_form:['Email and leave form',"The manager's email and the signed form are kept as proof."],portal:['In Payobook','People ask and managers approve on screen.']},'email_form')}
+   ${P.flow==='portal'?fld('Who agreed to drop the email and form',inp('flowProof','text','e.g. HR Head, email of 12 Nov'),1):''}</div>
+  <div class="card pad">${fld('Notes for HR',`<textarea id="f-notes" rows="3" ${dis()} placeholder="Anything the written policy leaves open" oninput="P.notes=this.value">${esc(P.notes)}</textarea>`,0,'optional')}</div>`,
+8:()=>{const c=checks(),blocked=c.some(x=>x.s==='bad'),df=diffs();
+  return `<div class="card">${c.map(x=>`<div class="check ${x.s==='ok'?'':x.s}"><span class="dot">${ic(x.s==='ok'?'check':'alert')}</span><div><b>${x.t}</b>${x.d?`<small>${x.d}</small>`:''}</div>${x.go&&!RO?`<button class="btn sm out" onclick="goStep(${x.go})">Go to step ${x.go}</button>`:''}</div>`).join('')}</div>
+  ${BASE&&!RO?`<div class="card"><div class="cardh"><h3>What changes from today's policy</h3><span class="chip p">${df.length} change${df.length===1?'':'s'}</span></div><div class="pad">${df.length?`<div class="diff">${df.map(d=>`<span>${d[0]}</span><s>${d[1]}</s>${ic('right')}<b>${d[2]}</b>`).join('')}</div>`:'<span class="sub">Nothing yet. This would be an exact copy.</span>'}</div></div>`:''}
+  ${RO?'':`<div class="card launch"><div style="flex:1;min-width:240px"><h2>${blocked?'Not ready yet':'Publish this policy'}</h2><ol class="then" style="margin-top:10px">
+    <li>It applies to requests from <b>&nbsp;${dstr(P.from)||'the start date'}</b>.</li>${BASE?`<li>Today's policy ends on <b>&nbsp;${prevEnd()}</b>.</li>`:''}<li>Once live it is locked. To change it, start a new version.</li></ol></div>
+    <button class="btn pri big" ${blocked?'disabled':''} onclick="go('done')">${ic('zap')}Publish</button></div>`}`}
+};
+function kindRow(k){const i=P.kinds.indexOf(k),o=openKind===i,und=k.pay==='unconfigured'||k.funding==='unconfigured';
+  const amt=k.cat==='annual'?`${n1(P.annual)} days a year, set in step 2`:k.qty?`${n1(k.qty)} ${CNT[k.counting]} ${k.period==='year'?'a year':'each time'}`:'No limit';
+  return `<div class="kind ${o?'open':''}"><button onclick="openKind=${o?'null':i};render()" aria-expanded="${o}"><span class="nm"><b>${CAT[k.cat]}</b><small>${amt}</small></span>
+   ${k.question?`<span class="chip warn">${ic('alert')}Open question</span>`:''}${k.proof?'<span class="chip">Proof needed</span>':''}<span class="chip ${und?'warn':k.pay==='unpaid'?'':'ok'}">${payWord(k)}</span><span class="chev">${ic('down')}</span></button>
+   ${o?`<div class="ed"><div class="grid">
+     ${k.cat==='annual'?'':`<label class="f"><span>How many <i>0 = no limit</i></span><input type="number" min="0" value="${k.qty}" ${dis()} oninput="kset(${i},'qty',+this.value||0)"></label>
+     <div class="f"><span>Counted in</span>${seg(k.counting,[['working','Working days'],['calendar','Calendar days'],['months','Months']],`kc${i}`)}</div>
+     <div class="f"><span>Limit applies</span>${seg(k.period,[['year','Each year'],['event','Each time']],`kp${i}`)}</div>`}
+     <label class="f"><span>Most days in one request <i>0 = no limit</i></span><input type="number" min="0" value="${k.maxreq}" ${dis()} oninput="kset(${i},'maxreq',+this.value||0)"></label>
+     <label class="f"><span>Doctor's note after <i>days, 0 = never</i></span><input type="number" min="0" value="${k.med}" ${dis()} oninput="kset(${i},'med',+this.value||0)"></label></div>
+    <div class="f"><span>Pay</span>${seg(und?'unconfigured':k.pay,[['paid','Paid'],['partial','Part paid'],['unpaid','Unpaid'],['unconfigured','Decide later']],`kpay${i}`)}</div>
+    ${k.pay==='paid'||k.pay==='partial'?`<div class="grid"><div class="f"><span>Who pays</span>${seg(k.funding,[['employer','The company'],['external','An outside benefit'],['mixed','Both']],`kf${i}`)}</div>
+     ${k.pay==='partial'?`<label class="f"><span>Share of pay kept (%)</span><input type="number" min="0" max="100" value="${Math.round(k.share*100)}" ${dis()} oninput="kset(${i},'share',(+this.value||0)/100)"></label>`:''}</div>`:''}
+    <div class="row" style="padding:0;border:0"><div class="txt"><b>Proof of the event needed</b><small>For example a certificate.</small></div><button class="tog ${k.proof?'on':''}" ${dis()} aria-label="Proof needed" onclick="kset(${i},'proof',${!k.proof},1)"></button></div>
+    <label class="f"><span>Open question <i>requests of this kind wait for HR while this is filled in</i></span><input type="text" value="${esc(k.question)}" ${dis()} oninput="kset(${i},'question',this.value)"></label>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sub">${k.kind?`Used by the kind of leave <b>${k.kind}</b>`:'Not linked to a kind of leave yet'}</span><span style="flex:1"></span>${RO||k.cat==='annual'?'':`<button class="btn sm ghost" onclick="P.kinds.splice(${i},1);openKind=null;render()">${ic('x')}Remove</button>`}</div></div>`:''}</div>`}
+function kset(i,f,v,re){if(RO)return;P.kinds[i][f]=v;re?render():live()}
+function addKind(c){P.kinds.push(K(c,0,'working','event','unconfigured','unconfigured'));openKind=P.kinds.length-1;render()}
+function setOtYear(v){if(RO)return;P.otYear=+v;render()}
+/* segmented handlers for kinds are created per row */
+function bindKinds(){P.kinds.forEach((k,i)=>{window['kc'+i]=v=>kset(i,'counting',v,1);window['kp'+i]=v=>kset(i,'period',v,1);window['kf'+i]=v=>kset(i,'funding',v,1);
+  window['kpay'+i]=v=>{if(RO)return;k.pay=v;k.funding=v==='unpaid'?'none':v==='unconfigured'?'unconfigured':(['employer','external','mixed'].includes(k.funding)?k.funding:'employer');render()}})}
+
+const prevEnd=()=>{if(!P.from)return '…';const d=D(P.from);d.setDate(d.getDate()-1);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+function checks(){const c=[],u=undecided(),q=P.kinds.filter(k=>k.question);
+  c.push(P.name&&P.country&&P.from&&P.source?{s:'ok',t:`Covers ${P.people} people in ${P.country}`,d:`From ${dstr(P.from)}${P.fulltime?' · full-time only':''}`}:{s:'bad',t:'Name, country, start date and document are needed',go:1});
+  c.push(P.kinds.length?{s:'ok',t:`${P.kinds.length} kinds of leave`}:{s:'bad',t:'Add at least one kind of leave',go:5});
+  if(u.length)c.push({s:'warn',t:`${u.length} kinds have no pay decision`,d:'You can publish. Pay runs stop at these until someone decides.',go:5});
+  if(q.length)c.push({s:'warn',t:`${q.length} open question${q.length>1?'s':''}`,d:'Requests of that kind wait for HR.',go:5});
+  if(P.join==='review')c.push({s:'warn',t:'HR types the days for every mid-year joiner',d:'Pick a rule in step 2 to have it worked out.',go:2});
+  if(P.exit==='review')c.push({s:'warn',t:'HR types the months for every part-month leaver',go:4});
+  if(P.flow==='portal'&&!P.flowProof)c.push({s:'bad',t:'Say who agreed to drop the email and form',go:7});
+  if(P.ot&&P.otYear===300&&!P.otProof)c.push({s:'bad',t:'Say who allowed 300 overtime hours',go:6});
+  if(BASE&&!RO)c.push({s:'ok',t:`Today's policy ends ${prevEnd()}`,d:'Done for you when you publish.'});
+  return c}
+function diffs(){if(!BASE)return [];const d=[],a=(l,x,y)=>{if(x!==y)d.push([l,x,y])};
+  a('Yearly days',n1(BASE.annual),n1(P.annual));a('Joining year',JOIN[BASE.join][0],JOIN[P.join][0]);a('Days carried',n1(BASE.carry),n1(P.carry));
+  a('Start-of-year limit',n1(BASE.opening),n1(P.opening));a('Leaving month',EXIT[BASE.exit][0],EXIT[P.exit][0]);a('Most days paid out',n1(BASE.cashcap),n1(P.cashcap));
+  P.kinds.forEach(k=>{const b=BASE.kinds.find(x=>x.cat===k.cat);if(!b)d.push([CAT[k.cat],'Not there','Added']);else{a(CAT[k.cat]+' days',n1(b.qty),n1(k.qty));a(CAT[k.cat]+' pay',payWord(b),payWord(k))}});
+  BASE.kinds.forEach(b=>{if(!P.kinds.some(k=>k.cat===b.cat))d.push([CAT[b.cat],'There','Removed'])});
+  a('Overtime cap',BASE.ot?'On':'Off',P.ot?'On':'Off');a('How people ask',BASE.flow==='portal'?'In Payobook':'Email and form',P.flow==='portal'?'In Payobook':'Email and form');return d}
+
+/* ---------- right column ---------- */
+function factsHtml(){const done=STEPS.filter((s,i)=>i<7&&seen.has(i+1)&&s.ok()).length,u=undecided().length;
+  const R=[];R.push(P.kinds.length?['y','Has kinds of leave']:['n','No kinds of leave yet']);
+  R.push(u?['w',`${u} kinds wait for a pay decision`]:['y','Every kind has a pay decision']);
+  R.push(P.join==='review'||P.exit==='review'?['w','Some sums are left to HR']:['y','Joiners and leavers are worked out']);
+  return `<div class="pv-h"><div class="ring" style="--v:${RO?100:done/7*100}"><b>${esc(P.cc)}</b></div><div class="nm"><span>${RO?'Live policy':'The policy so far'}</span><b>${esc(P.name)||'New policy'}</b><small>${[P.company,P.country].filter(Boolean).join(' · ')}</small></div></div>
+  <div class="pv-b"><div class="facts">
+   <span>Starts</span><b class="${P.from?'':'no'}">${dstr(P.from)||'Not set'}</b>
+   <span>Covers</span><b>${P.people} people${P.fulltime?', full-time':''}</b>
+   <span>Yearly leave</span><b class="num">${n1(P.annual)} days</b>
+   <span>New joiner</span><b>${JOIN[P.join][0]}</b>
+   <span>Carried over</span><b class="num">${P.carryBasis==='service'?n1(P.carry)+' per year of service':'up to '+n1(P.carry)}</b>
+   <span>On leaving</span><b class="num">paid up to ${n1(P.cashcap)} days</b></div>
+   <div><div class="lab" style="margin-bottom:6px">${RO?'Health':'Ready to go live'}</div><div class="ready">${R.map(r=>`<div><span class="${r[0]}">${ic(r[0]==='y'?'check':'alert')}</span>${r[1]}</div>`).join('')}</div></div></div>`}
+const EXKIND=()=>step===3?'carry':step===4?'exit':step===5?'ask':step===6?'ot':'join';
+function exInputs(){const k=EXKIND();
+  if(k==='join')return `<label>Joins on<input id="ex-join" type="date" value="${EX.join}" min="2027-01-01" max="2027-12-31" oninput="if(this.value){EX.join=this.value;exOut()}"></label>`;
+  if(k==='carry')return `<label>Days left on 31 Dec<input id="ex-left" type="number" min="0" value="${EX.left}" oninput="EX.left=+this.value||0;exOut()"></label><label>Year of service<input id="ex-years" type="range" min="1" max="6" value="${EX.years}" oninput="EX.years=+this.value;exOut()"></label>`;
+  if(k==='exit')return `<label>Last day<input id="ex-leave" type="date" value="${EX.leave}" min="2027-01-01" max="2027-12-31" oninput="if(this.value){EX.leave=this.value;exOut()}"></label><label>Days taken this year<input id="ex-taken" type="number" min="0" value="${EX.taken}" oninput="EX.taken=+this.value||0;exOut()"></label><label>Monthly pay<input id="ex-sal" type="number" min="0" step="1000" value="${EX.salary}" oninput="EX.salary=+this.value||0;exOut()"></label>`;
+  if(k==='ask')return `<label>Asks for (days)<input id="ex-ask" type="range" min="1" max="20" value="${EX.ask}" oninput="EX.ask=+this.value;exOut()"></label>`;
+  return `<label>Overtime this month (hours)<input id="ex-ot" type="range" min="0" max="60" value="${EX.otHours}" oninput="EX.otHours=+this.value;exOut()"></label>`}
+function exResult(){const k=EXKIND();
+  if(k==='join'){const v=joinDays();return `${yearStrip(fillJoin())}<div class="tot num">${v==null?'HR decides':n1(v)+' days'}<small>${v==null?'No rule is set for a start on this day.':'of annual leave in 2027, joining '+dstr(EX.join)}</small></div>`}
+  if(k==='carry'){const lim=carryLimit(EX.years),car=Math.min(lim,EX.left),lost=EX.left-car;
+   return `<div class="bar2"><i style="flex:${car||.001};background:#8FD5A6"></i><i style="flex:${lost||.001};background:#F7A8C4"></i></div><div class="tot num">${n1(car)} carried, ${n1(lost)} lost<small>Year ${EX.years} of service: the limit is ${n1(lim)} days</small></div>
+   <div class="rows"><span>Starts next year with</span><span class="num">${n1(P.annual+car)} days</span></div>`}
+  if(k==='exit'){const r=exitCalc();if(!r)return `${yearStrip(fillExit())}<div class="tot">HR decides<small>No rule is set for a part month.</small></div>`;
+   return `${yearStrip(fillExit())}<div class="tot num">${money(r.amount)}<small>paid for ${n1(r.cash)} unused days</small></div><div class="rows"><span>Earned this year</span><span class="num">${n1(r.earned)}</span><span>Carried in</span><span class="num">${n1(EX.carried)}</span><span>Taken</span><span class="num">− ${n1(EX.taken)}</span><span>A day of pay</span><span class="num">${money(EX.salary/P.divisor)}</span>${r.over?`<span>Days to pay back</span><span class="num">${n1(r.over)}</span>`:''}</div>`}
+  if(k==='ask'){const s=P.kinds[openKind!=null?openKind:1]||P.kinds[0];if(!s)return '<p>Add a kind of leave to try it.</p>';
+   const over=s.maxreq&&EX.ask>s.maxreq,cap=s.cat!=='annual'&&s.qty&&s.counting!=='months'&&EX.ask>s.qty;
+   return `<div class="tot">${over||cap?'Stopped':'Can go ahead'}<small>${EX.ask} days of ${CAT[s.cat].toLowerCase()}</small></div><div class="rows"><span>Limit</span><span>${over?`Over ${n1(s.maxreq)} a request`:cap?`Over ${n1(s.qty)}`:'Within it'}</span><span>Doctor's note</span><span>${s.med&&EX.ask>s.med?'Needed':'Not needed'}</span><span>Proof of event</span><span>${s.proof?'Needed':'Not needed'}</span><span>Pay</span><span>${payWord(s)}</span></div>`}
+  const ok=!P.ot||EX.otHours<=P.otMonth;return `<div class="bar2"><i style="flex:${Math.min(EX.otHours,P.ot?P.otMonth:60)||.001};background:#8FD5A6"></i><i style="flex:${P.ot?Math.max(0,EX.otHours-P.otMonth)||.001:.001};background:#F7A8C4"></i><i style="flex:${Math.max(0,60-Math.max(EX.otHours,P.ot?P.otMonth:0))||.001}"></i></div>
+   <div class="tot num">${ok?EX.otHours+' h can be paid':(EX.otHours-P.otMonth)+' h over the cap'}<small>${P.ot?`Cap: ${P.otMonth} h a month`:'No cap is set'}</small></div>`}
+const EXT={join:'A new joiner',carry:'At the end of the year',exit:'Someone who leaves',ask:'A request',ot:'A busy month'};
+function exOut(){document.getElementById('exOut').innerHTML=exResult()}
+
+/* ---------- render ---------- */
+const L={prevEnd:()=>prevEnd(),yrs:()=>[1,2,3,4].map(y=>`<div><span>Year ${y}</span><b class="num">${n1(carryLimit(y))}</b></div>`).join('')};
+function live(){ // refresh everything except the field being typed in
+  document.querySelectorAll('[data-l]').forEach(e=>e.innerHTML=L[e.dataset.l]());
+  const r=document.getElementById('rail');if(r)r.innerHTML=railHtml();
+  const f=document.getElementById('pvFacts');if(f)f.innerHTML=factsHtml();
+  if(document.getElementById('exOut'))exOut();
+  const pg=document.getElementById('prog');if(pg)pg.innerHTML=progHtml()}
+function railHtml(){let g='',h='';STEPS.forEach((s,i)=>{const n=i+1;if(s.g!==g){g=s.g;h+=`<h3>${g}</h3>`}
+  const done=seen.has(n)&&n!==step&&s.ok(),warn=seen.has(n)&&n!==step&&(s.warn?s.warn():!s.ok()&&n<8);
+  h+=`<button class="step ${n===step?'cur':''} ${warn?'warn':done?'done':''}" onclick="goStep(${n})" ${n===step?'aria-current="step"':''}><span class="dot">${warn?ic('alert'):done?ic('check'):n}</span><span><b>${s.t}</b><small>${s.st()}</small></span></button>`});return h}
+function progHtml(){const d=STEPS.filter((s,i)=>i<7&&seen.has(i+1)&&s.ok()&&!(s.warn&&s.warn())).length;return `<span>${d} of 8 steps done</span><span class="bar"><i style="width:${d/8*100}%"></i></span>`}
+function goStep(n){seen.add(step);step=n;openKind=null;render();window.scrollTo(0,0)}
+function render(){
+  ['home','next','live','new'].forEach(k=>document.getElementById('pv-'+k).classList.toggle('on',view==='home'?k==='home':view!=='done'&&k===MODE));
+  const app=document.getElementById('app');
+  if(view==='home'){app.innerHTML=homeHtml();return}
+  if(view==='done'){app.innerHTML=`<div class="home gut"><div class="card done-hero"><span class="tick">${ic('check')}</span><h1 style="font-size:24px">${esc(P.name)} goes live on ${dstr(P.from)}</h1>
+    <p class="sub">${BASE?`Today's policy ends on ${prevEnd()}. `:''}${P.people} people are covered.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px"><button class="btn pri" onclick="go('home')">Back to Leave policies</button><button class="btn out" onclick="openPolicy('live')">Open the policy</button></div></div></div>`;return}
+  bindKinds();seen.add(step);const s=STEPS[step-1];
+  app.innerHTML=`<div class="top gut"><button class="btn sm out" onclick="go('home')">${ic('left')}Back to Leave policies</button>
+    <div class="crumb">Time off › Leave policies › <b>${esc(P.name)||'New policy'}</b></div><span class="chip ${RO?'ok':'p'}">${RO?'Live since '+dstr(P.from):'Draft'}</span><span class="sp"></span>
+    ${RO?`<button class="btn pri" onclick="openPolicy('next')">${ic('pencil')}Change from a date</button>`:`<span class="saved">${ic('check')}Saved</span><div class="prog" id="prog">${progHtml()}</div><button class="btn sm" onclick="goStep(8)">${ic('zap')}Skip to the end</button>`}</div>
+   <div class="work gut ${RO?'ro':''}"><nav class="steps" id="rail" aria-label="Steps">${railHtml()}</nav>
+    <main class="stage"><div class="q"><div class="eyebrow">Step ${step} of 8 · ${s.g}</div><h1>${RO?s.t:s.h}</h1><p>${RO?'':s.l}</p></div>
+     ${RO&&step===1?`<div class="hint">${ic('lock')}<span>This policy is live and locked, so past requests keep these rules. To change something, start a new version from a date.</span></div>`:''}
+     ${BODY[step]()}
+     <div class="nav">${step>1?`<button class="btn ghost" onclick="goStep(${step-1})">${ic('left')}Back</button>`:'<span></span>'}${step<8?`<button class="btn pri" onclick="goStep(${step+1})">${RO?'Next':'Save and continue'}${ic('right')}</button>`:''}</div></main>
+    <aside class="side"><div class="card pv" id="pvFacts">${factsHtml()}</div>
+     <div class="pvo"><span class="eb">${ic('play')}Try it · ${EXT[EXKIND()]}</span><div style="display:flex;flex-direction:column;gap:7px">${exInputs()}</div><div id="exOut" style="display:flex;flex-direction:column;gap:11px">${exResult()}</div></div></aside></div>`;
+  document.querySelectorAll('[data-l]').forEach(e=>e.innerHTML=L[e.dataset.l]())}
+function homeHtml(){const rows=[['IN','Rize India · Annual leave','India · 84 people','20 days','1 Dec 2026','<span class="chip ok">Live</span><span class="chip p">Change drafted for 1 Jan 2027</span>','next'],
+  ['VN','Rize Vietnam · Annual leave','Vietnam · 96 people','20 days','1 Dec 2026','<span class="chip ok">Live</span>','live'],
+  ['ID','Rize Indonesia · Annual leave','Indonesia · 41 people','20 days','1 Dec 2026','<span class="chip ok">Live</span><span class="chip warn">9 kinds need a pay decision</span>','live'],
+  ['SG','Rize Singapore · Annual leave','Singapore · 10 people','20 days','Not live yet','<span class="chip">Draft · 5 of 8 steps done</span>','next']];
+  return `<div class="top gut"><div class="crumb">Time off › <b>Leave policies</b></div><span class="sp"></span><button class="btn sm out" onclick="">${ic('left')}Kinds of leave</button></div>
+  <div class="home gut"><div class="home-h"><div style="flex:1;min-width:240px"><h1>Leave policies</h1><p class="sub">The rules behind each country's leave: how many days, what carries over, what is paid.</p></div><button class="btn pri" onclick="openPolicy('new')">${ic('plus')}Add a policy</button></div>
+  <div class="card">${rows.map(r=>`<button class="pol" onclick="openPolicy('${r[6]}')"><span class="flag">${r[0]}</span><span class="nm"><b>${r[1]}</b><small>${r[2]}</small></span><span class="kv">Yearly leave<b class="num">${r[3]}</b></span><span class="kv">Live since<b>${r[4]}</b></span><span style="display:flex;gap:6px;flex-wrap:wrap;min-width:150px">${r[5]}</span>${ic('right')}</button>`).join('')}</div>
+  <div class="hint">${ic('info')}<span>A live policy is locked. To change one, open it and press <b>Change from a date</b>. The old rules stay for requests made before that date.</span></div></div>`}
+render();
+</script>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RFIT F2 (RF-D12): every door that opened the raw "Hiring rules" list now
+     opens Hiring set-up › Countries. The raw list stays, for system
+     administrators only. -->
+<odoo>
+    <record id="action_pb_hiring_countries" model="ir.actions.client">
+        <field name="name">Countries</field>
+        <field name="tag">pb_hiring_setup</field>
+        <field name="context">{'pb_setup_focus': 'countries'}</field>
+    </record>
+
+    <record id="action_pb_hiring_country_rule" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+</odoo>

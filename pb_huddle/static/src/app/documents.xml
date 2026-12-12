@@ -1,0 +1,95 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.DocCard">
+    <section class="hud-doc-card" t-att-class="{quiet:['private','old','forgotten','unreadable'].includes(doc.state)}">
+      <t t-if="doc.kept and !findCount(doc) and !['forgotten','private'].includes(doc.state)">
+        <button class="hud-doc-kept" t-on-click="()=>this.openDocument(doc)" t-esc="_t('Kept %s from this file',doc.kept)"/>
+        <t t-if="doc.counts.clash"><small t-esc="doc.counts.clash===1?_t('1 clash still open'):_t('%s clashes still open',doc.counts.clash)"/>
+          <button class="hud-doc-link" t-on-click="()=>this.openDocument(doc,true)" t-esc="_t('See the clash')"/></t>
+      </t>
+      <t t-else="">
+        <strong><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="doc.state==='private'?'lock':'file'"/></t><t t-esc="docTitle(doc)"/></strong>
+        <t t-if="['waiting','reading'].includes(doc.state) and !doc.resting">
+          <t t-set="progress" t-value="s.docProgress[doc.id]"/><small t-if="progress" t-esc="readingPlace(doc,progress)"/>
+          <progress t-att-aria-label="_t('Reading')" t-att-max="progress?.total || 1" t-att-value="progress?.number"/>
+          <small t-esc="_t('You can keep chatting.')"/>
+        </t>
+        <t t-if="findCount(doc) or doc.counts.clash">
+          <p><t t-esc="findCount(doc)===1?_t('1 thing to keep.'):_t('%s things to keep.',findCount(doc))"/> <t t-if="doc.counts.clash" t-esc="doc.counts.clash===1?_t('1 clash.'):_t('%s clashes.',doc.counts.clash)"/></p>
+          <div class="hud-doc-chips"><span t-foreach="docChips(doc)" t-as="chip" t-key="chip[1]" t-esc="chip[1]"/></div>
+          <button class="hud-doc-link" t-on-click="()=>this.openDocument(doc)" t-esc="_t('See what I found')"/>
+        </t>
+        <button t-if="['part','read'].includes(doc.state) and !findCount(doc) and !doc.counts.clash"
+          class="hud-doc-link" t-on-click="()=>this.openDocument(doc)" t-esc="_t('See what I found')"/>
+        <button t-if="canReadFile(doc) and ['old','private','failed','forgotten'].includes(doc.state)" class="hud-doc-link" t-on-click="()=>this.toggleFile(doc)" t-att-disabled="s.busy" t-esc="doc.state==='failed'?_t('Try again'):_t('Read it now')"/>
+      </t>
+    </section>
+  </t>
+  <t t-name="pb_huddle.DocFiles">
+    <h3 t-if="s.place==='brief'" t-esc="_t('Files')"/><h1 t-else="" t-esc="_t('Files')"/>
+    <p class="hud-subtitle" t-esc="_t('Huddle has read %s of %s files in this room.',documents.filter(d=>['read','part'].includes(d.state)).length,documents.length)"/>
+    <div class="hud-group"><p t-if="!documents.length" class="hud-list-empty" t-esc="_t('Files shared in Chat appear here.')"/>
+      <div t-foreach="documents" t-as="doc" t-key="doc.id" class="hud-doc-file">
+        <b t-att-class="'hud-type '+doc.kind" t-esc="docType(doc.name)"/>
+        <button class="hud-doc-name" t-on-click="()=>this.openDocument(doc)"><strong t-esc="doc.name"/><small t-esc="fileStamp(doc)"/></button>
+        <input type="checkbox" role="switch" t-att-aria-label="_t('Read %s',doc.name)" t-att-checked="['waiting','reading','read','part','failed','unreadable'].includes(doc.state)"
+          t-att-disabled="s.busy || s.offline || !docPermission(doc) || (['old','private','forgotten'].includes(doc.state) and !canReadFile(doc))"
+          t-on-change="ev=>{ev.target.checked=!ev.target.checked;this.toggleFile(doc,true)}"/>
+      </div>
+    </div><small class="hud-doc-footnote" t-if="documents.length" t-esc="_t('Switching a file off deletes what Huddle stored from it. What you kept stays.')"/>
+  </t>
+  <t t-name="pb_huddle.DocSheet">
+    <t t-set="doc" t-value="currentDocument"/>
+    <t t-if="!doc"><h2 t-esc="_t('File unavailable')"/></t>
+    <t t-elif="s.offline"><h2 t-esc="doc.name"/><p t-esc="_t('Connect to see what Huddle found.')"/></t>
+    <t t-elif="s.sheet==='docPassage'">
+      <button class="hud-doc-link" t-on-click="()=>{this.backFromPassage()}" t-esc="_t('Back')"/>
+      <h2 t-esc="doc.name"/>
+      <t t-if="s.docPassage"><img t-if="s.docPassage.photo" class="hud-proof-photo" t-att-src="'/huddle/file/'+s.docPassage.photo" t-att-alt="doc.name"/>
+        <t t-else=""><small t-esc="_t('%s of %s · the words Huddle used',s.docPassage.label,s.docPassage.total)"/>
+          <div class="hud-proof-paper"><span t-esc="s.docPassage.before"/><mark t-esc="s.docPassage.quote"/><span t-esc="s.docPassage.after"/></div>
+          <small t-if="!s.docPassage.overview" class="hud-verified"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'shield'"/></t><t t-esc="_t('Checked: these words are really on this page.')"/></small>
+        </t></t>
+      <p t-elif="!s.error" role="status" t-esc="_t('Opening the passage…')"/>
+    </t>
+    <t t-elif="s.sheet==='docClash'">
+      <button class="hud-doc-link" t-on-click="()=>{s.sheet='docReview';this.refreshDocument()}" t-esc="_t('What I found')"/>
+      <h2 t-esc="_t('Clashes with a decision')"/><t t-set="row" t-value="foundRows.find(r=>r.id===s.docClashId)"/>
+      <t t-if="row"><t t-set="decision" t-value="rows('decision').find(d=>d.id===row.decision_id)"/>
+        <div class="hud-clash-box"><small t-esc="_t('The file says')"/><strong t-esc="row.text"/><button class="hud-place" t-on-click="()=>this.openPassage(row)" t-esc="row.place"/></div>
+        <div t-if="decision" class="hud-proof-box"><small t-esc="_t('You decided')"/><strong t-esc="decision.text"/><small t-esc="dayLabel(decision.kept_at.slice(0,10))+' · '+decision.agree_ids.map(id=>who(id)).join(', ')"/></div>
+        <div class="hud-doc-actions" t-if="row.state==='new' and decision and decision.state==='agreed'"><button class="hud-primary" t-on-click="()=>this.editClashVote(row)" t-esc="_t('Put it to a vote')"/><button class="hud-outline" t-on-click="()=>this.standByDecision(row)" t-esc="_t('Our decision stands')"/></div>
+        <small t-esc="_t('Huddle changed nothing. Only a vote can change a decision.')"/>
+      </t><p t-else="" t-esc="fileStamp(doc)"/>
+    </t>
+    <t t-else="">
+      <div class="hud-doc-title"><b t-att-class="'hud-type '+doc.kind" t-esc="docType(doc.name)"/><div><h2 t-esc="_t('What I found')"/><small t-esc="doc.name+' · '+(['read','part'].includes(doc.state)?_t('read %s',fileTotal(doc)):fileStamp(doc))"/></div></div>
+      <p t-if="!s.docReview and !s.error" role="status" t-esc="_t('Opening the file…')"/>
+      <t t-if="s.docReview">
+        <div t-if="s.docReview.summary" class="hud-short"><strong t-esc="_t('In short')"/><p t-esc="s.docReview.summary"/></div>
+        <button t-foreach="foundRows.filter(r=>r.kind==='clash' and r.state==='new')" t-as="row" t-key="row.id" class="hud-clash-box" t-on-click="()=>this.showDocClash(row)">
+          <strong><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'scale'"/></t><t t-esc="_t('Clashes with a decision')"/></strong>
+          <span t-esc="clashSummary(row)"/></button>
+        <t t-if="foundRows.some(r=>r.kind!=='clash')"><h3 t-esc="_t('Worth keeping')"/><div class="hud-group">
+          <div class="hud-doc-row" t-foreach="foundRows.filter(r=>r.kind!=='clash' and (!r.extra or s.docMore))" t-as="row" t-key="row.id">
+            <input type="checkbox" t-att-aria-label="_t('Keep %s',row.text)" t-att-checked="row.state==='kept' || (row.state==='new' and row.ticked)" t-att-disabled="s.busy || row.state!=='new'" t-on-change="()=>this.tickFinding(row)"/>
+            <div><strong t-esc="row.title || row.text"/><p t-if="row.title" t-esc="row.text"/><small><t t-esc="findKind(row)"/> · <t t-if="row.day" t-esc="dayLabel(row.day)+' · '"/><t t-esc="row.owner_id?teamNames(row):row.kind==='task'?_t('You'):_t('Nobody yet')"/></small>
+              <t t-if="['task','goal','strategy'].includes(row.kind) and row.state==='new'">
+                <button class="hud-doc-link" t-att-aria-expanded="s.docPeople===row.id?'true':'false'" t-on-click="()=>s.docPeople=s.docPeople===row.id?null:row.id"><t t-call="pb_huddle.TeamFaces"><t t-set="subject" t-value="row"/></t><t t-esc="_t('Change people')"/></button>
+                <t t-if="s.docPeople===row.id" t-call="pb_huddle.OwnerChoices"><t t-set="choiceKind" t-value="'file'"/><t t-set="subject" t-value="row"/></t></t>
+              <button t-foreach="(row.unknown_names || '').split(', ').filter(n=>n)" t-as="name" t-key="name" class="hud-unknown" t-on-click="()=>admin?this.roomQr():this.open('room')" t-esc="_t('%s · not in this room',name)"/>
+              <small t-if="row.days_before" t-esc="_t('%s days before %s',row.days_before,foundRows.find(r=>r.id===row.anchor_id)?.text || '')"/>
+              <label t-if="row.kind==='date' and !row.day and row.state==='new'"><span t-esc="_t('Choose a day')"/><input type="date" t-on-change="ev=>this.tickFinding(row,ev.target.value)"/></label>
+              <span t-if="row.caution" class="hud-caution" t-esc="_t('Check this one')"/><span t-if="row.from_photo" class="hud-photo-tag" t-esc="_t('From a photo')"/>
+              <button class="hud-place" t-on-click="()=>this.openPassage(row)" t-esc="row.place"/>
+            </div>
+          </div></div>
+          <button t-if="!s.docMore and foundRows.some(r=>r.extra)" class="hud-doc-link" t-on-click="()=>s.docMore=true" t-esc="_t('Show %s more',foundRows.filter(r=>r.extra).length)"/>
+          <div t-if="foundRows.some(r=>r.state==='new' and r.kind!=='clash')" class="hud-doc-footer"><small t-esc="_t('Unticked rows are let go.')"/><button class="hud-primary" t-att-disabled="s.busy || !tickedFinds.length || tickedFinds.some(r=>r.kind==='date' and !r.day)" t-on-click="keepFindings" t-esc="_t('Keep %s',tickedFinds.length)"/></div>
+        </t>
+        <p t-if="!foundRows.length" t-esc="docTitle(doc)"/>
+        <button t-if="canReadFile(doc) and ['read','part'].includes(doc.state)" class="hud-doc-link" t-att-disabled="s.busy" t-on-click="()=>this.lookAgain(doc)" t-esc="s.lookingAgain===doc.id?_t('Looking again…'):_t('Look again for goals and tasks')"/>
+        <button t-if="canReadFile(doc) and ['old','failed','forgotten','private'].includes(doc.state)" class="hud-outline" t-on-click="()=>this.toggleFile(doc)" t-att-disabled="s.busy" t-esc="_t('Read it now')"/>
+      </t>
+    </t>
+  </t>
+</templates>

@@ -1,0 +1,665 @@
+<title>Time Off Workspace Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: the Workforce shell as it is today (dark bar, icon rail), with Time off split into six tabs
+   that share one filter line. Country of work is chosen first and decides which leave columns exist.
+   Single light look on purpose: this mocks a product screen that only has a light theme. */
+:root{
+  --ink:#1E1B2E; --muted:#64748B; --faint:#94A0B4; --line:#E2E8F0; --line2:#EEF0F6;
+  --canvas:#F4F5FB; --card:#FFFFFF; --soft:#FAFAFD;
+  --p:#5A4BB0; --p-h:#4A3D96; --p-soft:#EDEAF8; --p-light:#CBC2EE; --p-dark:#241F52;
+  --g:#2E7D4F; --g-h:#246A42; --g-soft:#E3F2E9; --g-mid:#8FCBA6;
+  --warn:#B45309; --warn-soft:#FDF1DD; --err:#DC2668; --err-soft:#FCE7EF; --blue:#2563EB; --blue-soft:#E5EDFD;
+  --display:'Manrope','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(30,27,46,.05),0 8px 24px rgba(30,27,46,.06);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--canvas);color:var(--ink);font:13.5px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--p-dark)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+.ic{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+.gut{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.sp{flex:1}
+
+.proto{background:var(--p-dark);color:#D8D3F2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:8px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.12)}
+.proto b{color:#fff;font-weight:600}
+.proto button{border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600}
+.proto button.on{background:#fff;color:var(--p-dark);border-color:#fff}
+.nw{display:none;font:700 9.5px var(--body);letter-spacing:.06em;text-transform:uppercase;background:#FFE9A8;color:#6B4A00;border-radius:5px;padding:1px 5px;vertical-align:middle;white-space:nowrap}
+body.shownew .nw{display:inline-block}
+
+.app{display:grid;grid-template-columns:78px minmax(0,1fr)}
+.bar{grid-column:1/-1;background:var(--p-dark);color:#fff;display:flex;align-items:center;gap:12px;padding-block:10px;font-family:var(--display);font-weight:700}
+.bar small{font:500 12px var(--body);color:#B9B2E0}
+.rail{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:8px 6px;align-self:start;position:sticky;top:env(safe-area-inset-top,0px);min-height:calc(100vh - 90px)}
+.rail span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:10px;font:700 9.5px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.rail span.on{background:var(--p-soft);color:var(--p)}
+.rail .ic{width:19px;height:19px}
+.main{min-width:0;padding-block:18px 60px;display:flex;flex-direction:column;gap:14px}
+
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.head h1{font-size:22px;font-weight:800}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:9px 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;display:inline-flex;gap:7px;align-items:center;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--g);border-bottom-color:var(--g)}
+.tabs .ic{width:15px;height:15px}
+
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:7px 13px;font-weight:600;font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--g-mid);background:var(--g-soft)}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.pri:hover{background:var(--g-h)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--line2);color:var(--ink)}
+.btn.danger{color:var(--err)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .ic{width:15px;height:15px}
+.icb{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.icb.ok{color:var(--g)}.icb.ok:hover{background:var(--g-soft)}
+.icb.no{color:var(--err)}.icb.no:hover{background:var(--err-soft)}
+
+.fbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px}
+.fbar label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.cseg{display:flex;gap:4px;flex-wrap:wrap}
+.cseg button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px 4px 5px;font-weight:600;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.cseg button b{font:700 10px var(--body);background:var(--line2);color:var(--muted);border-radius:99px;padding:2px 6px;letter-spacing:.03em}
+.cseg button.on{background:var(--g-soft);border-color:var(--g-mid);color:var(--g-h)}
+.cseg button.on b{background:var(--g);color:#fff}
+.cseg button.all{padding-left:11px}
+.inp{border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--card);font-size:13px;min-width:0}
+.inp:focus{outline:2px solid var(--g-mid);border-color:var(--g)}
+.srch{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:0 9px;background:var(--card);color:var(--faint)}
+.srch input{border:0;outline:0;padding:6px 0;background:transparent;color:var(--ink);width:150px;min-width:0}
+.seg{display:inline-flex;background:var(--line2);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:8px;padding:4px 11px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.ch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ch h3{font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center}
+.ch h3 .ic{color:var(--g)}
+.pad{padding:14px 16px}
+.sub{color:var(--muted);font-size:12.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.scroll{overflow-x:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:600;background:var(--line2);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--g-soft);color:var(--g)}.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.err{background:var(--err-soft);color:var(--err)}.chip.blue{background:var(--blue-soft);color:var(--blue)}
+.tchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:3px;flex:none;display:inline-block}
+.hint{display:flex;gap:9px;align-items:flex-start;background:var(--p-soft);color:var(--p-dark);border-radius:11px;padding:9px 12px;font-size:12.5px}
+.hint .ic{color:var(--p);margin-top:1px}
+.hint.warn{background:var(--warn-soft);color:#7A3A06}.hint.warn .ic{color:var(--warn)}
+.hint.err{background:var(--err-soft);color:#8A1240}.hint.err .ic{color:var(--err)}
+.hint.ok{background:var(--g-soft);color:#1D5535}.hint.ok .ic{color:var(--g)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px var(--body);flex:none}
+.av.sm{width:22px;height:22px;font-size:10px}.av.lg{width:46px;height:46px;font-size:17px}
+.who{display:flex;gap:9px;align-items:center;min-width:0}
+.who b{display:block;font-weight:600;white-space:nowrap}
+.who small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.empty{padding:34px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--display);font-size:15px;margin-bottom:2px}
+
+.glance{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px}
+.glance button{border:0;background:transparent;padding:0;display:inline-flex;gap:7px;align-items:baseline;color:var(--muted)}
+.glance button b{font:800 18px var(--display);color:var(--ink)}
+.glance button.zero b{color:var(--faint)}
+.glance button.amber b{color:var(--warn)}
+.glance button:hover{color:var(--ink)}
+.out{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.vt{display:flex;gap:6px;flex-wrap:wrap}
+.vt button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.vt button.on{background:var(--g-soft);border-color:var(--g-mid);color:var(--g-h)}
+.rq{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line2)}
+.rq:first-child{border-top:0}
+.rq .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rq .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rq .l2{color:var(--muted);font-size:12.5px;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.rq .ctx{display:flex;gap:6px;flex-wrap:wrap}
+.rq input[type=checkbox]{margin-top:8px;accent-color:var(--g)}
+.rq .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+table{border-collapse:collapse;width:100%}
+th{font:600 11.5px var(--body);color:var(--muted);text-align:left;padding:9px 12px;background:var(--soft);border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--soft)}
+td.r,th.r{text-align:right}
+tfoot td{background:var(--soft);font-weight:600;border-bottom:0}
+.bal th.t{min-width:118px}
+.bal th.t small{display:block;font-weight:500;color:var(--faint)}
+.bc b{font:700 14px var(--body)}
+.bc span{color:var(--faint);font-size:12px}
+.bc.low b{color:var(--warn)}
+.bc small{display:block;font-size:10.5px;color:var(--faint);height:14px}
+.sb{display:flex;height:5px;border-radius:9px;background:var(--line2);overflow:hidden;margin-top:4px;width:96px;max-width:100%}
+.sb i{display:block;height:100%}
+.sb .pd,.key .pd{background:repeating-linear-gradient(135deg,var(--warn) 0 3px,#F7D9A8 3px 6px)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.key i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.pick button{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px}
+.pick button:hover{border-color:var(--g-mid);background:var(--g-soft)}
+.pick b{font:700 15px var(--display)}
+.pick small{color:var(--muted)}
+
+.wall{border-collapse:separate;border-spacing:2px;width:auto}
+.wall th,.wall td{padding:0;border:0;background:transparent}
+.wall th.d{width:24px;min-width:24px;text-align:center;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.25;padding-bottom:3px}
+.wall th.d.we{color:var(--faint)}
+.wall th.d.td{color:var(--g);font-weight:800}
+.wall td.n{padding-right:12px;position:sticky;left:0;background:var(--card);z-index:1}
+.wall td.c{height:24px;border-radius:5px;background:#EEF2F6;text-align:center;font:700 10.5px var(--body);color:#065F46}
+.wall td.c.we{background:#E3E8EE}
+.wall td.c.ho{background:var(--p-soft);color:var(--p)}
+.wall td.c.td{box-shadow:0 0 0 2px var(--g)}
+.wall td.c.free{cursor:pointer}
+.wall td.c.free:hover{background:var(--g-soft)}
+.wall td.c.pd{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 6px)}
+.wall td.c.l1{background:#A7F3D0}.wall td.c.l2{background:#6EE7B7}.wall td.c.l3{background:#34D399}.wall td.c.l4{background:#2E7D4F;color:#fff}
+.wall td.c.hot{background:var(--warn-soft);color:var(--warn)}
+.wall tr.cnt td.c{background:transparent;color:var(--muted)}
+.wall tr.cnt td.c.hot{background:var(--warn-soft);color:var(--warn)}
+
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:700px}
+.mg>b{padding:7px 9px;font-size:12px;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line)}
+.mc{min-height:98px;border-top:1px solid var(--line2);border-left:1px solid var(--line2);padding:5px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.mc.we{background:var(--soft)}
+.mc .dn{font-size:11.5px;color:var(--muted);font-weight:600;align-self:flex-end;padding:0 6px}
+.mc.td .dn{background:var(--g);color:#fff;border-radius:99px}
+.ml{border:0;text-align:left;border-radius:6px;padding:2px 6px;font-size:11.5px;font-weight:600;background:color-mix(in srgb,var(--c) 18%,#fff);border-left:3px solid var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ml.pd{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 20%,#fff) 0 4px,#fff 4px 8px)}
+.mh{font-size:10.5px;font-weight:700;color:var(--p);background:var(--p-soft);border-radius:6px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:16px 18px}
+.mm h4{margin:0 0 5px;font:700 12.5px var(--display)}
+.mm .gr{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mm .gr span{aspect-ratio:1;display:grid;place-items:center;font-size:10.5px;border-radius:5px;color:var(--ink)}
+.mm .gr span.we{color:var(--faint)}
+.mm .gr span.h{font-weight:700;color:#fff}
+.mm .gr span.td{box-shadow:0 0 0 2px var(--g)}
+.mm .gr em{font-style:normal;font-size:9.5px;color:var(--faint);text-align:center;font-weight:600}
+.k-pub{background:var(--p)}.k-co{background:#0F8B8D}.k-col{background:#D97706}.k-opt{background:#94A0B4}
+.hl{display:flex;gap:11px;align-items:center;padding:9px 16px;border-top:1px solid var(--line2)}
+.hl:first-child{border-top:0}
+.hl .dt{width:44px;text-align:center;border-radius:9px;background:var(--soft);border:1px solid var(--line);padding:3px 0;flex:none}
+.hl .dt b{display:block;font:800 15px var(--display);line-height:1.1}
+.hl .dt small{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.hl .mid{flex:1;min-width:0}
+.hl.past{opacity:.5}
+
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font:800 23px var(--display);line-height:1.15}
+.stat small{color:var(--muted);font-size:12px}
+.hb{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px}
+.hb .tr{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--line2)}
+.hb .tr i{display:block;height:100%}
+.hb span:last-child{text-align:right;color:var(--muted)}
+.colc{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:170px;padding-top:18px}
+.colc div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px;font-size:10.5px;color:var(--muted);min-width:0}
+.colc i{display:block;width:100%;max-width:30px;background:var(--g);border-radius:5px 5px 0 0;min-height:2px}
+.colc .fut i{background:var(--g-mid)}
+.colc b{font-weight:600;color:var(--ink);font-size:11px}
+.sent{display:flex;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line2)}
+.sent:first-child{border-top:0}
+.sent .mid{flex:1;min-width:0}
+.sent .mid small{display:block;color:var(--muted);font-size:12px;white-space:normal}
+
+.lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lcard{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;gap:12px;align-items:center;background:var(--card)}
+.ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring span{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:800 15px var(--display)}
+.lcard .tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.lcard .tx b{font-weight:600;font-size:13px}
+.lcard .tx small{color:var(--muted);font-size:11.5px}
+.lcard .tx em{font-style:normal;color:var(--warn);font-size:11.5px;font-weight:600}
+.steps{display:flex;flex-direction:column;gap:0}
+.steps div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px dashed var(--line);font-size:12.5px}
+.steps div:first-child{border-top:0}
+.steps div.tot{border-top:1px solid var(--ink);font-weight:700;font-size:14px}
+.neg{color:var(--err)}.pos{color:var(--g)}
+
+.scrim{position:fixed;inset:0;background:rgba(30,27,46,.38);z-index:70}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(940px,100%);background:var(--canvas);z-index:80;box-shadow:-12px 0 40px rgba(30,27,46,.18);display:flex;flex-direction:column;animation:sl .22s ease-out;padding-top:env(safe-area-inset-top,0px)}
+.drawer.narrow{width:min(660px,100%)}
+@keyframes sl{from{transform:translateX(30px);opacity:.3}to{transform:none;opacity:1}}
+.dh{display:flex;gap:12px;align-items:center;padding:13px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.dh h2{font-size:17px;font-weight:800}
+.db{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.df{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding:12px 18px;background:var(--card);border-top:1px solid var(--line);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.ap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600;min-width:0}
+.f .inp{font-size:13.5px;color:var(--ink);font-weight:500;width:100%}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tc button{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.tc button:hover{border-color:var(--g-mid)}
+.tc button.on{border-color:var(--g);background:var(--g-soft)}
+.tc button b{font:800 17px var(--display)}
+.tc button small{color:var(--muted);font-size:11.5px}
+.ck{display:flex;gap:7px;align-items:center;font-weight:500;color:var(--ink);font-size:13px}
+.ck input{accent-color:var(--g)}
+.live{position:sticky;top:0;display:flex;flex-direction:column;gap:12px}
+.big{font:800 34px var(--display);line-height:1}
+.big small{font:600 13px var(--body);color:var(--muted)}
+.lb{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--line2)}
+.lb i{display:block;height:100%;transition:width .35s}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:90;font-weight:500;box-shadow:var(--shadow);max-width:min(92vw,560px);text-align:center}
+.me{max-width:980px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+@media (max-width:980px){.cols,.ap{grid-template-columns:minmax(0,1fr)}.live{position:static}}
+@media (max-width:720px){.app{grid-template-columns:minmax(0,1fr)}.rail{display:none}.hb{grid-template-columns:96px minmax(0,1fr) 54px}.srch input{width:110px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="proto gut">
+  <b>Prototype</b><span>View as</span>
+  <button id="roleHr" class="on" data-a="role" data-v="hr">HR team</button>
+  <button id="roleMe" data-a="role" data-v="me">Employee</button>
+  <span class="sp"></span>
+  <button id="newBtn" class="on" data-a="marknew">Mark what is new</button>
+  <span>Example people and dates · today is Wed 9 Dec 2026</span>
+</div>
+<div class="app">
+  <header class="bar gut"><span>Workforce</span><small>DEMO Group</small></header>
+  <nav class="rail" id="rail" aria-label="Workforce"></nav>
+  <main class="main gut"><div id="view" style="display:contents"></div></main>
+</div>
+<div class="scrim" id="scrim" data-a="close" hidden></div>
+<aside class="drawer" id="drawer" hidden></aside>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ---------- icons (Lucide paths) ---------- */
+const IC={activity:"M22 12h-4l-3 9L9 3l-3 9H2",calendar:"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",clock:"M12 6v6l4 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z",umbrella:"M22 12a10.06 10.06 1 0 0-20 0ZM12 12v8a2 2 0 0 0 4 0M12 2v1",zap:"M13 2 3 14h9l-1 8 10-12h-9l1-8z",inbox:"M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",lock:"M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z",sun:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41",repeat:"m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",pin:"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",chart:"M18 20V10M12 20V4M6 20v-6",settings:"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",shield:"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",plus:"M12 5v14M5 12h14",check:"M20 6 9 17l-5-5",x:"M18 6 6 18M6 6l12 12",search:"M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM21 21l-4.35-4.35",download:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",left:"m15 18-6-6 6-6",right:"m9 18 6-6-6-6",alert:"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01",info:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 16v-4M12 8h.01",clip:"m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48",book:"M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",users:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",scale:"M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1zM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1zM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2",grid:"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const NW='<span class="nw">New</span>';
+
+/* ---------- dates ---------- */
+const TODAY=new Date(2026,11,9), YEAR=2026;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const key=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const fmt=d=>d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==YEAR?' '+d.getFullYear():'');
+const fmtW=d=>WD[d.getDay()]+' '+fmt(d);
+const isoIn=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=v=>{const p=v.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const nd=n=>(Math.round(n*10)/10).toLocaleString('en');
+const days=n=>nd(n)+(n===1?' day':' days');
+const range=(a,b)=>key(a)===key(b)?fmtW(a):fmt(a)+' to '+fmt(b);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- reference data ---------- */
+const COUNTRIES={VN:{n:'Vietnam',cur:'₫',wage:25000000},IN:{n:'India',cur:'₹',wage:90000},ID:{n:'Indonesia',cur:'Rp ',wage:12000000},SG:{n:'Singapore',cur:'S$',wage:5500},HK:{n:'Hong Kong',cur:'HK$',wage:32000}};
+const CK=Object.keys(COUNTRIES);
+const T=(id,n,c,d,o={})=>({id,n,c,days:d,carry:0,...o});
+const TYPES={
+ VN:[T('vn_al','Annual leave','#14B8A6',14,{carry:5,half:1}),T('vn_sk','Sick / wellness','#F59E0B',12,{doc:1,half:1}),T('vn_co','Compensatory days','#06B6D4',0,{earn:1,half:1}),T('vn_ma','Marriage leave','#EC4899',3,{event:1,doc:1}),T('vn_un','Unpaid leave','#6B7280',null)],
+ IN:[T('in_al','Annual / privilege','#14B8A6',18,{carry:10,half:1}),T('in_sk','Sick leave','#F59E0B',12,{doc:1,half:1}),T('in_ca','Casual leave','#3B82F6',8,{half:1}),T('in_co','Compensatory days','#06B6D4',0,{earn:1}),T('in_un','Unpaid leave','#6B7280',null)],
+ ID:[T('id_al','Annual leave','#14B8A6',12,{carry:6,half:1}),T('id_sk','Sick leave','#F59E0B',12,{doc:1}),T('id_co','Compensatory days','#06B6D4',0,{earn:1}),T('id_ma','Marriage leave','#EC4899',3,{event:1,doc:1}),T('id_hj','Hajj leave','#8B5CF6',40,{event:1,doc:1})],
+ SG:[T('sg_al','Annual leave','#14B8A6',14,{carry:7,half:1}),T('sg_sk','Sick leave','#F59E0B',14,{doc:1}),T('sg_ho','Hospitalisation leave','#EF4444',60,{event:1,doc:1}),T('sg_cc','Childcare leave','#A855F7',6,{half:1})],
+ HK:[T('hk_al','Annual leave','#14B8A6',12,{carry:6,half:1}),T('hk_sk','Sick leave','#F59E0B',12,{doc:1}),T('hk_co','Compensation leave','#06B6D4',0,{earn:1})]
+};
+const ALLT=CK.flatMap(c=>TYPES[c]); const typeById=id=>ALLT.find(t=>t.id===id);
+const HOLRAW={
+ VN:[['01-01',"New Year's Day"],['02-16','Tet holiday'],['02-17','Tet (Lunar New Year)'],['02-18','Tet holiday'],['02-19','Tet holiday'],['02-20','Tet holiday'],['04-27',"Hung Kings' Day (observed)"],['04-30','Reunification Day'],['05-01','Labour Day'],['09-01','National Day holiday'],['09-02','National Day'],['12-24','Company day','co']],
+ IN:[['01-14','Makar Sankranti / Pongal','opt'],['01-26','Republic Day'],['03-04','Holi'],['08-15','Independence Day'],['08-28','Raksha Bandhan','opt'],['10-02','Gandhi Jayanti'],['10-20','Dussehra'],['11-09','Diwali (observed)'],['12-25','Christmas Day']],
+ ID:[['01-01',"New Year's Day"],['02-17','Chinese New Year'],['03-19','Nyepi'],['03-20','Idul Fitri'],['03-23','Collective leave','col'],['03-24','Collective leave','col'],['04-03','Good Friday'],['05-01','Labour Day'],['05-14','Ascension Day'],['05-27','Idul Adha'],['06-01','Pancasila Day'],['08-17','Independence Day'],['12-24','Collective leave','col'],['12-25','Christmas Day']],
+ SG:[['01-01',"New Year's Day"],['02-17','Chinese New Year'],['02-18','Chinese New Year'],['04-03','Good Friday'],['05-01','Labour Day'],['05-27','Hari Raya Haji'],['06-01','Vesak Day (observed)'],['08-10','National Day (observed)'],['11-09','Deepavali (observed)'],['12-25','Christmas Day']],
+ HK:[['01-01',"New Year's Day"],['02-17','Lunar New Year'],['02-18','Lunar New Year'],['02-19','Lunar New Year'],['04-03','Good Friday'],['04-06','Easter Monday'],['05-01','Labour Day'],['05-25',"Buddha's Birthday (observed)"],['06-19','Tuen Ng Festival'],['07-01','HKSAR Establishment Day'],['10-01','National Day'],['12-25','Christmas Day']]
+};
+const KIND={pub:'Public holiday',co:'Company holiday',col:'Collective leave',opt:'Optional holiday'};
+const HOL={},HMAP={};
+CK.forEach(c=>{HOL[c]=HOLRAW[c].map(h=>({d:parse(YEAR+'-'+h[0]),n:h[1],k:h[2]||'pub'}));if(c!=='IN')HOL[c].push({d:new Date(2027,0,1),n:"New Year's Day",k:'pub'});HOL[c].forEach(h=>HMAP[c+key(h.d)]=h)});
+const holOn=(c,d)=>HMAP[c+key(d)];
+const isWe=d=>d.getDay()===0||d.getDay()===6;
+const isOff=(c,d)=>{const h=holOn(c,d);return isWe(d)||(h&&h.k!=='opt')};
+function workdays(c,a,b){let n=0;const skip=[];for(let d=a;d<=b;d=add(d,1)){const h=holOn(c,d);if(h&&h.k!=='opt')skip.push({d,why:h.n+' ('+KIND[h.k].toLowerCase()+')'});else if(isWe(d))skip.push({d,why:'weekend'});else n++}return{n,skip}}
+
+/* ---------- example people and requests ---------- */
+const rng=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(912);
+const ri=(a,b)=>a+Math.floor(rng()*(b-a+1));
+const NAMES=['Linh Tran','Minh Hoang','Thao Nguyen','Quang Le','Huong Pham','Duc Vo','Mai Dang','Khoa Bui','Trang Do','Nam Ngo','Lan Duong','Tuan Ly','Priya Nair','Arjun Mehta','Kavya Reddy','Rohan Iyer','Sneha Kulkarni','Vikram Shah','Ananya Das','Karthik Menon','Dewi Lestari','Budi Santoso','Putri Wulandari','Agus Hidayat','Rina Kusuma','Fajar Nugroho','Sari Indah','Yoga Pratama','Wei Ling Tan','Marcus Lim','Hui Min Goh','Daniel Koh','Ka Yan Chan','Wing Ho Lau','Mei Wong','Chun Kit Cheung'];
+const CC=[...Array(12).fill('VN'),...Array(8).fill('IN'),...Array(8).fill('ID'),...Array(4).fill('SG'),...Array(4).fill('HK')];
+const DEPTS=['Operations','Product & Technology','Field Operations','Human Resources','Finance'];
+const MGR={'Operations':'Helen Brooks','Product & Technology':'Samir Patel','Field Operations':'Rudi Hartono','Human Resources':'Grace Ong','Finance':'Peter Walsh'};
+const AVC=['#5A4BB0','#2E7D4F','#0F8B8D','#B45309','#2563EB','#DC2668','#7C3AED','#0E7490'];
+const EMPS=NAMES.map((n,i)=>({id:i,n,c:CC[i],dept:DEPTS[(i*3+Math.floor(i/5))%5],col:AVC[i%8],wage:Math.round(COUNTRIES[CC[i]].wage*(0.7+rng()*0.8)/1000)*1000}));
+const av=(e,s='')=>`<span class="av ${s}" style="background:${e.col}">${e.n.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>`;
+const who=(e,sub)=>`<span class="who">${av(e)}<span><b>${e.n}</b><small>${sub||e.dept}</small></span></span>`;
+
+let REQ=[],rid=1;
+const overlaps=(e,a,b,not)=>REQ.find(r=>r.e===e&&r!==not&&r.st!=='refused'&&r.st!=='sentback'&&r.from<=b&&r.to>=a);
+function mkReq(e,t,from,len,st,o={}){while(isOff(e.c,from))from=add(from,1);let to=from,n=1;while(n<len){to=add(to,1);if(!isOff(e.c,to))n++}
+  if(overlaps(e,from,to))return null;const r={id:rid++,e,t,from,to,days:len,st,note:'',...o};REQ.push(r);return r}
+mkReq(EMPS[0],TYPES.VN[0],new Date(2026,11,22),3,'pending',{note:'Family trip'});
+mkReq(EMPS[1],TYPES.VN[0],new Date(2026,11,8),3,'approved');
+mkReq(EMPS[14],TYPES.IN[1],new Date(2026,11,8),2,'approved',{papers:1});
+mkReq(EMPS[22],TYPES.ID[0],new Date(2026,11,7),4,'approved');
+mkReq(EMPS[5],TYPES.VN[1],new Date(2026,11,3),1,'pending',{back:1,note:'Was unwell, clinic note attached',papers:1});
+mkReq(EMPS[6],TYPES.VN[0],new Date(2026,11,21),4,'pending');
+mkReq(EMPS[9],TYPES.VN[0],new Date(2026,11,22),2,'second');
+mkReq(EMPS[20],TYPES.ID[0],new Date(2026,11,28),3,'sentback',{note:'Sent back: please pick dates after the stock count'});
+mkReq(EMPS[30],TYPES.SG[0],new Date(2026,11,14),2,'refused',{note:'Refused: month-end close'});
+EMPS.forEach(e=>{const k=rng()<.8?(rng()<.3?2:1):0;for(let i=0;i<k;i++){const x=rng(),t=TYPES[e.c][x<.7?0:x<.9?1:2];
+  const from=add(new Date(2026,10,2),ri(0,58)),s=rng();mkReq(e,t,from,ri(1,4),from<=TODAY?'approved':s<.45?'approved':s<.9?'pending':'second')}});
+
+const bal={};
+EMPS.forEach(e=>{bal[e.id]={};TYPES[e.c].forEach((t,ti)=>{const rq=REQ.filter(r=>r.e===e&&r.t===t&&r.st!=='refused'&&r.st!=='sentback').reduce((s,r)=>s+r.days,0);
+  let base=t.days||0,carry=0,expired=0,early=0;
+  if(t.days==null)early=rng()<.2?ri(1,3):0;
+  else if(t.earn){base=rq+ri(0,3)}
+  else if(t.event){early=rng()<.07?Math.min(t.days,3):0}
+  else if(ti===0){carry=ri(0,Math.min(3,t.carry));expired=carry&&rng()<.3?1:0;early=Math.max(0,Math.floor((base+carry-expired-rq)*(.12+rng()*.8)))}
+  else early=Math.min(ri(0,4),Math.max(0,base-rq));
+  const chunks=[];let rem=early;while(rem>0){const n=Math.min(rem,ri(1,3));let d=add(new Date(YEAR,0,5),ri(0,295));while(isOff(e.c,d))d=add(d,1);chunks.push({d,days:n});rem-=n}
+  bal[e.id][t.id]={base,carry,expired,early,chunks,adj:[]}})});
+function B(e,t){const b=bal[e.id][t.id];let taken=b.early,booked=0,pending=0;
+  for(const r of REQ){if(r.e!==e||r.t!==t)continue;if(r.st==='approved'){if(r.from<=TODAY)taken+=r.days;else booked+=r.days}else if(r.st==='pending'||r.st==='second')pending+=r.days}
+  const adj=b.adj.reduce((s,a)=>s+a.days,0),alloc=t.days==null?null:b.base+b.carry-b.expired+adj;
+  return{...b,adjSum:adj,alloc,taken,booked,pending,left:alloc==null?null:alloc-taken-booked}}
+function passbook(e,t){const b=bal[e.id][t.id],L=[];
+  if(b.carry)L.push({d:new Date(YEAR,0,1),w:'Carried over from 2025',v:b.carry,by:'Year opening'});
+  if(t.days!=null&&b.base)L.push({d:t.earn?new Date(YEAR,8,14):new Date(YEAR,0,1),w:t.earn?'Earned for working on a rest day':'Days given for '+YEAR,v:b.base,by:t.earn?'Overtime':'Leave policy'});
+  if(b.expired)L.push({d:new Date(YEAR,2,31),w:'Carried days not used in time',v:-b.expired,by:'Leave policy'});
+  b.chunks.forEach(c=>L.push({d:c.d,w:'Leave taken',v:-c.days,by:MGR[e.dept]}));
+  b.adj.forEach(a=>L.push({d:a.d,w:'Changed by HR: '+a.why,v:a.days,by:'You'}));
+  REQ.filter(r=>r.e===e&&r.t===t).forEach(r=>{if(r.st==='approved')L.push({d:r.from,w:(r.from<=TODAY?'Leave taken':'Booked')+' · '+range(r.from,r.to),v:-r.days,by:MGR[e.dept]});
+    else if(r.st==='pending'||r.st==='second')L.push({d:r.from,w:'Waiting for approval · '+range(r.from,r.to),v:0,wait:r.days,by:''})});
+  L.sort((x,y)=>x.d-y.d);let run=0;L.forEach(l=>{run+=l.v;l.run=run});return L}
+function lastOff(e){let m=null;TYPES[e.c].forEach(t=>bal[e.id][t.id].chunks.forEach(c=>{if(!m||c.d>m)m=c.d}));REQ.forEach(r=>{if(r.e===e&&r.st==='approved'&&r.from<=TODAY&&(!m||r.to>m))m=r.to});return m}
+function othersOff(e,a,b,not){const s=new Map();REQ.forEach(r=>{if(r!==not&&r.e!==e&&r.e.dept===e.dept&&['approved','pending','second'].includes(r.st)&&r.from<=b&&r.to>=a)s.set(r.e.id,r)});return[...s.values()]}
+const onDay=(e,d)=>REQ.find(r=>r.e===e&&['approved','pending','second'].includes(r.st)&&r.from<=d&&r.to>=d);
+
+/* ---------- state ---------- */
+const S={role:'hr',tab:'over',c:'VN',dept:'',q:'',qv:'wait',sel:new Set(),refusing:0,balShow:'left',balChip:'',sort:'name',calMode:'person',month:new Date(2026,11,1),holMode:'year',recMode:'sum',recType:'',pt:'',pd:'2026-12-31',ap:null,drawer:''};
+const ME=EMPS[0];
+const emps=()=>EMPS.filter(e=>(S.c==='ALL'||e.c===S.c)&&(!S.dept||e.dept===S.dept)&&(!S.q||e.n.toLowerCase().includes(S.q.toLowerCase())));
+const stPill=r=>({pending:'<span class="chip warn">Waiting for approval</span>',second:'<span class="chip blue">Second approval</span>',approved:'<span class="chip ok">Approved</span>',refused:'<span class="chip err">Refused</span>',sentback:'<span class="chip warn">Sent back</span>'}[r.st]);
+const tchip=t=>`<span class="tchip"><i class="dot" style="background:${t.c}"></i>${t.n}</span>`;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
+function segbar(b,c){if(!b.alloc)return'<span class="sb"></span>';const w=v=>Math.max(0,v)/b.alloc*100;
+  return`<span class="sb"><i style="width:${w(b.taken)}%;background:${c}"></i><i style="width:${w(b.booked)}%;background:${c};opacity:.45"></i><i class="pd" style="width:${w(Math.min(b.pending,b.left))}%"></i></span>`}
+
+/* ---------- shell ---------- */
+document.getElementById('rail').innerHTML=[['activity','Today'],['calendar','Schedule'],['clock','Time'],['umbrella','Time off',1],['zap','Overtime'],['inbox','Approvals'],['lock','Close'],['sun','Holidays'],['repeat','Patterns'],['pin','Field'],['chart','Insights'],['settings','Settings'],['shield','Access']].map(r=>`<span class="${r[2]?'on':''}">${ic(r[0])}${r[1]}</span>`).join('');
+const TABS=[['over','Overview','inbox',0],['bal','Balances','scale',0],['cal','Leave calendar','grid',0],['hol','Holiday calendar','sun',1],['rec','Leave records','book',1],['rep','Reports','chart',1]];
+function filterBar(allowAll=true){const cnt=c=>EMPS.filter(e=>e.c===c).length;
+  return`<div class="fbar"><label>Country of work</label><div class="cseg">${allowAll?`<button class="all ${S.c==='ALL'?'on':''}" data-a="country" data-v="ALL">All</button>`:''}${CK.map(c=>`<button class="${S.c===c?'on':''}" data-a="country" data-v="${c}"><b>${c}</b>${COUNTRIES[c].n} · ${cnt(c)}</button>`).join('')}</div>
+  <span class="sp"></span><select class="inp" id="fDept" data-i="dept" aria-label="Department"><option value="">All departments</option>${DEPTS.map(d=>`<option ${S.dept===d?'selected':''}>${d}</option>`).join('')}</select>
+  <span class="srch">${ic('search')}<input id="fQ" data-i="q" placeholder="Find a person" value="${esc(S.q)}" aria-label="Find a person"></span></div>`}
+function chooser(what){return`<div class="card pad"><div class="hint">${ic('info')}<span>Choose a country of work first. ${what}</span></div><div class="pick" style="margin-top:14px">${CK.map(c=>`<button data-a="country" data-v="${c}"><span class="chip">${c}</span><b>${COUNTRIES[c].n}</b><small>${EMPS.filter(e=>e.c===c).length} people · ${TYPES[c].length} kinds of leave</small></button>`).join('')}</div></div>`}
+
+function render(){
+  document.getElementById('roleHr').className=S.role==='hr'?'on':'';document.getElementById('roleMe').className=S.role==='me'?'on':'';
+  const v=document.getElementById('view');
+  if(S.role==='me'){v.innerHTML=`<div class="me"><div class="head"><h1>My leave</h1><span class="sp"></span><button class="btn pri" data-a="apply" data-e="${ME.id}">${ic('plus')}Request time off</button></div>${person(ME,true)}</div>`;return}
+  const body={over,bal:balances,cal:calendar,hol:holidays,rec:records,rep:reports}[S.tab]();
+  v.innerHTML=`<div class="head"><h1>Time off</h1><span class="sp"></span><button class="btn pri" data-a="apply">${ic('plus')}Apply for</button></div>
+  <div class="tabs" role="tablist">${TABS.map(t=>`<button role="tab" class="${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${ic(t[2])}${t[1]}${t[3]?NW:''}</button>`).join('')}</div>${body}`;
+}
+
+/* ---------- overview ---------- */
+const QV={wait:['Waiting for approval',r=>r.st==='pending'||r.st==='second'],back:['Backdated requests',r=>r.back],week:['Starting this week',r=>r.from>=new Date(2026,11,7)&&r.from<=new Date(2026,11,13)&&r.st!=='refused'],month:['Approved this month',r=>r.st==='approved'&&r.from.getMonth()===11],sent:['Sent back',r=>r.st==='sentback'],ref:['Refused',r=>r.st==='refused']};
+function over(){
+  const es=new Set(emps()),rs=REQ.filter(r=>es.has(r.e));
+  const outT=rs.filter(r=>r.st==='approved'&&r.from<=TODAY&&r.to>=TODAY),wait=rs.filter(QV.wait[1]);
+  let peak=0;for(let i=0;i<7;i++){const d=add(new Date(2026,11,7),i);peak=Math.max(peak,rs.filter(r=>r.st==='approved'&&r.from<=d&&r.to>=d).length)}
+  const risk=atRisk([...es]).reduce((s,x)=>s+x.lose,0);
+  const list=rs.filter(QV[S.qv][1]).sort((a,b)=>a.from-b.from);
+  const selN=[...S.sel].filter(id=>list.find(r=>r.id===id&&(r.st==='pending'||r.st==='second'))).length;
+  const hs=(S.c==='ALL'?CK:[S.c]).flatMap(c=>HOL[c].filter(h=>h.d>=TODAY).map(h=>({...h,c}))).sort((a,b)=>a.d-b.d).slice(0,5);
+  return filterBar()+`
+  <div class="glance"><button class="${outT.length?'':'zero'}" data-a="tab" data-v="cal"><b class="num">${outT.length}</b>Out today</button>
+   <button class="${wait.length?'amber':'zero'}" data-a="qv" data-v="wait"><b class="num">${wait.length}</b>Waiting for approval</button>
+   <button class="${peak?'':'zero'}" data-a="tab" data-v="cal"><b class="num">${peak}</b>Most out on one day this week</button>
+   <button class="${risk?'amber':'zero'}" data-a="tab" data-v="rep"><b class="num">${nd(risk)}</b>Days that will be lost on 31 Dec ${NW}</button></div>
+  ${outT.length?`<div class="out"><span class="sub">Out today</span>${outT.map(r=>`<span title="${r.e.n} · ${r.t.n} · back ${fmtW(nextWork(r.e.c,r.to))}" style="border-radius:50%;box-shadow:0 0 0 2px ${r.t.c};display:inline-flex">${av(r.e)}</span>`).join('')}</div>`:''}
+  <div class="cols"><div class="card"><div class="ch"><h3>${ic('inbox')}Approval queue</h3><span class="sp"></span>${selN?`<button class="btn pri sm" data-a="bulk">${ic('check')}Approve ${selN} selected</button>`:`<span class="sub">Tick requests to approve several at once ${NW}</span>`}</div>
+   <div class="pad" style="padding-bottom:6px"><div class="vt">${Object.keys(QV).map(k=>`<button class="${S.qv===k?'on':''}" data-a="qv" data-v="${k}">${QV[k][0]} · ${rs.filter(QV[k][1]).length}</button>`).join('')}</div></div>
+   ${list.length?list.map(reqCard).join(''):`<div class="empty"><b>${S.qv==='wait'?'Queue clear':'Nothing here'}</b>${S.qv==='wait'?'No leave requests are waiting for approval.':'No request matches this view and these filters.'}</div>`}
+   <div class="pad sub" style="border-top:1px solid var(--line2)">Showing <b>${list.length}</b> of <b>${list.length}</b></div></div>
+  <div style="display:flex;flex-direction:column;gap:14px"><div class="card"><div class="ch"><h3>${ic('sun')}Next holidays ${NW}</h3></div>${hs.map(h=>holRow(h,S.c==='ALL')).join('')}<div class="pad"><button class="btn sm" data-a="tab" data-v="hol">Open the holiday calendar</button></div></div></div></div>`}
+const nextWork=(c,d)=>{d=add(d,1);while(isOff(c,d))d=add(d,1);return d};
+function reqCard(r){const b=B(r.e,r.t),live=r.st==='pending'||r.st==='second',oth=othersOff(r.e,r.from,r.to,r);
+  const after=b.left==null?null:b.left-(live?r.days:0);
+  const ctx=b.left==null?`<span class="chip">Unpaid · reduces pay</span>`:live?`<span class="chip ${after<0?'err':'ok'}">${nd(b.left)} left now · ${nd(after)} after this</span>`:'';
+  return`<div class="rq">${live?`<input type="checkbox" aria-label="Select request from ${r.e.n}" data-i="sel" data-id="${r.id}" ${S.sel.has(r.id)?'checked':''}>`:''}${av(r.e)}
+  <div class="mid"><div class="l1"><b>${r.e.n}</b>${tchip(r.t)}${stPill(r)}${r.back?'<span class="chip warn">Backdated</span>':''}</div>
+   <div class="l2"><span>${range(r.from,r.to)}</span><b>${nd(r.days)} d</b><span>${COUNTRIES[r.e.c].n} · ${r.e.dept}</span>${r.papers?`<span>${ic('clip')} Papers attached</span>`:''}</div>
+   ${r.note?`<div class="l2">${r.note}</div>`:''}
+   ${live?`<div class="ctx">${ctx}${oth.length?`<span class="chip ${oth.length>=2?'warn':''}">${oth.length} other${oth.length>1?'s':''} in ${r.e.dept} off then: ${oth.map(o=>o.e.n.split(' ')[0]).join(', ')}</span>`:`<span class="chip">Nobody else in ${r.e.dept} is off then</span>`} ${NW}</div>`:''}
+   ${S.refusing===r.id?`<div class="acts"><input class="inp" id="refWhy" placeholder="Reason for refusal…" style="flex:1"><button class="btn sm danger" data-a="refuseGo" data-id="${r.id}">Refuse</button><button class="btn sm ghost" data-a="refuseNo">Cancel</button></div>`:''}</div>
+  ${live?`<div class="acts"><button class="icb ok" title="Approve" aria-label="Approve" data-a="approve" data-id="${r.id}">${ic('check')}</button><button class="icb no" title="Refuse" aria-label="Refuse" data-a="refuse" data-id="${r.id}">${ic('x')}</button></div>`:r.st==='sentback'?`<button class="btn sm" data-a="apply" data-e="${r.e.id}">Ask again</button>`:''}</div>`}
+function holRow(h,showC){const diff=Math.round((h.d-TODAY)/864e5);return`<div class="hl ${diff<0?'past':''}"><span class="dt"><small>${MON[h.d.getMonth()]}</small><b>${h.d.getDate()}</b></span><div class="mid"><b>${h.n}</b><div class="sub">${WD[h.d.getDay()]}${diff>=0?' · in '+diff+' days':''}${[5,1].includes(h.d.getDay())&&h.k!=='opt'?' · long weekend':''}</div></div>${showC?`<span class="chip">${h.c}</span>`:''}<i class="dot k-${h.k}" title="${KIND[h.k]}"></i></div>`}
+
+/* ---------- balances ---------- */
+function balances(){
+  if(S.c==='ALL')return filterBar()+chooser('Each country has its own kinds of leave, so the columns change with the country.');
+  const ts=TYPES[S.c];let es=emps().map(e=>({e,b:ts.map(t=>B(e,t))}));
+  if(S.balChip==='low')es=es.filter(x=>x.b[0].left<=2);
+  if(S.balChip==='wait')es=es.filter(x=>x.b.some(b=>b.pending>0));
+  if(S.balChip==='none')es=es.filter(x=>x.b.every(b=>b.taken===0));
+  if(S.balChip==='lose')es=es.filter(x=>x.b[0].left>ts[0].carry);
+  es.sort(S.sort==='name'?(a,b)=>a.e.n.localeCompare(b.e.n):S.sort==='least'?(a,b)=>a.b[0].left-b.b[0].left:(a,b)=>b.b[0].left-a.b[0].left);
+  const chip=(k,l)=>`<button class="${S.balChip===k?'on':''}" data-a="balChip" data-v="${k}">${l}</button>`;
+  return filterBar()+`<div class="card"><div class="ch"><h3>${ic('scale')}Leave balances</h3><span class="chip ok">${COUNTRIES[S.c].n} · ${ts.length} kinds of leave</span>${NW}<span class="sp"></span>
+   <div class="seg"><button class="${S.balShow==='left'?'on':''}" data-a="balShow" data-v="left">Days left</button><button class="${S.balShow==='taken'?'on':''}" data-a="balShow" data-v="taken">Days taken</button></div>
+   <select class="inp" id="fSort" data-i="sort" aria-label="Sort"><option value="name" ${S.sort==='name'?'selected':''}>Name A–Z</option><option value="least" ${S.sort==='least'?'selected':''}>Least annual leave left</option><option value="most" ${S.sort==='most'?'selected':''}>Most annual leave left</option></select>
+   <button class="btn sm" data-a="dl">${ic('download')}Download</button></div>
+  <div class="pad" style="display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;padding-bottom:10px"><div class="vt">${chip('','Everyone')}${chip('low','2 days or less left')}${chip('wait','Has a request waiting')}${chip('lose','Will lose days on 31 Dec')}${chip('none','Nothing taken this year')}</div><span class="sp"></span>
+   <div class="key"><span><i style="background:var(--g)"></i>Taken</span><span><i style="background:var(--g);opacity:.45"></i>Booked</span><span><i class="pd"></i>Waiting for approval</span><span><i style="background:var(--line2)"></i>Left</span></div></div>
+  ${es.length?`<div class="scroll"><table class="bal"><thead><tr><th>Employee</th>${ts.map(t=>`<th class="t"><span class="tchip"><i class="dot" style="background:${t.c}"></i>${t.n}</span><small>${t.days==null?'not counted':t.earn?'earned days':t.days+' days a year'}</small></th>`).join('')}</tr></thead>
+  <tbody>${es.map(({e,b})=>`<tr class="click" data-a="person" data-e="${e.id}" tabindex="0"><td>${who(e)}</td>${b.map((x,i)=>balCell(x,ts[i])).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr><td>${es.length} people · ${S.balShow==='left'?'days left':'days taken'} in total</td>${ts.map((t,i)=>`<td class="num">${nd(es.reduce((s,x)=>s+(S.balShow==='left'?(x.b[i].left||0):x.b[i].taken),0))}</td>`).join('')}</tr></tfoot></table></div>`:`<div class="empty"><b>Nobody matches</b>Change the filters above to see more people.</div>`}
+  <div class="pad sub">Press a row to open the person's leave cards and leave record.</div></div>`}
+function balCell(b,t){if(b.alloc==null)return`<td class="bc"><b class="num">${b.taken?nd(b.taken):'–'}</b>${b.taken?'<span> d taken</span>':''}<small></small></td>`;
+  if(!b.alloc&&!b.taken)return`<td class="bc"><span>–</span><small>${t.earn?'none earned':''}</small></td>`;
+  const main=S.balShow==='left'?b.left:b.taken;
+  return`<td class="bc ${S.balShow==='left'&&b.left<=2?'low':''}" title="Given ${nd(b.alloc)} · taken ${nd(b.taken)} · booked ${nd(b.booked)} · waiting ${nd(b.pending)} · left ${nd(b.left)}"><b class="num">${nd(main)}</b><span class="num"> / ${nd(b.alloc)}</span>${segbar(b,t.c)}<small>${b.pending?nd(b.pending)+' waiting':b.booked?nd(b.booked)+' booked':''}</small></td>`}
+
+/* ---------- person (drawer and employee view) ---------- */
+function proj(e,t,date){const b=B(e,t),st=[];let v=b.alloc-b.taken;st.push(['Today, after leave already taken',v,1]);
+  REQ.filter(r=>r.e===e&&r.t===t&&r.st==='approved'&&r.from>TODAY&&r.from<=date).forEach(r=>{v-=r.days;st.push(['Booked · '+range(r.from,r.to),-r.days])});
+  if(date>=new Date(2027,0,1)&&!t.earn){const keep=Math.min(v,t.carry),lost=v-keep;if(lost>0)st.push(['Not carried into 2027 (most '+t.carry+' carry over)',-lost]);v=keep+t.days;st.push(['Days given for 2027',t.days])}
+  return{st,v,pending:b.pending}}
+function person(e,full){const ts=TYPES[e.c];if(!S.pt||!ts.find(t=>t.id===S.pt))S.pt=ts[0].id;const pt=typeById(S.pt),pd=parse(S.pd),pj=pt.days==null?null:proj(e,pt,pd);
+  const mine=REQ.filter(r=>r.e===e).sort((a,b)=>b.from-a.from),pb=passbook(e,pt);
+  const cards=ts.map(t=>{const b=B(e,t);if(b.alloc==null)return`<div class="lcard"><div class="ring" style="background:var(--line2)"><span class="num">${nd(b.taken)}</span></div><div class="tx"><b>${t.n}</b><small>${days(b.taken)} taken this year</small><small>Not counted · reduces pay</small></div></div>`;
+    const a=b.alloc||1,p1=b.taken/a*100,p2=(b.taken+b.booked)/a*100,lose=t.carry&&b.left>t.carry?b.left-t.carry:0;
+    return`<div class="lcard"><div class="ring" style="background:conic-gradient(${t.c} 0 ${p1}%,${t.c}77 ${p1}% ${p2}%,var(--line2) ${p2}% 100%)"><span class="num">${nd(b.left)}</span></div>
+    <div class="tx"><b>${t.n}</b><small>${nd(b.left)} left of ${nd(b.alloc)}</small><small>${nd(b.taken)} taken · ${nd(b.booked)} booked${b.pending?' · '+nd(b.pending)+' waiting':''}</small>${lose?`<em>${days(lose)} will be lost on 31 Dec</em>`:t.event&&!b.taken?'<small>For the event, when it happens</small>':''}</div></div>`}).join('');
+  return`${full?'':`<div class="hint">${ic('info')}<span>Works in <b>${COUNTRIES[e.c].n}</b>, so only ${COUNTRIES[e.c].n}'s ${ts.length} kinds of leave apply. Approver: ${MGR[e.dept]}.</span></div>`}
+  <div class="lc">${cards}</div>
+  <div class="g2"><div class="card"><div class="ch"><h3>${ic('calendar')}Balance on a date ${NW}</h3></div><div class="pad" style="display:flex;flex-direction:column;gap:10px">
+    <div class="frow"><label class="f">Kind of leave<select class="inp" id="pType" data-i="pt">${ts.map(t=>`<option value="${t.id}" ${t.id===S.pt?'selected':''}>${t.n}</option>`).join('')}</select></label><label class="f">On this date<input class="inp" type="date" id="pDate" data-i="pd" value="${S.pd}" min="2026-12-09" max="2027-12-31"></label></div>
+    ${pj?`<div class="steps">${pj.st.map(s=>`<div><span>${s[0]}</span><b class="num ${s[2]?'':s[1]<0?'neg':'pos'}">${s[2]?'':s[1]>0?'+':''}${nd(s[1])}</b></div>`).join('')}<div class="tot"><span>Left on ${fmt(pd)}</span><span class="num">${days(pj.v)}</span></div></div>${pj.pending?`<p class="sub">${days(pj.pending)} more would go if the waiting request is approved.</p>`:''}`:'<p class="sub">Unpaid leave has no balance to project.</p>'}</div></div>
+   <div class="card"><div class="ch"><h3>${ic('umbrella')}${full?'My requests':'Requests'}</h3></div>${mine.length?mine.slice(0,6).map(r=>`<div class="sent"><div class="mid"><b>${range(r.from,r.to)}</b> · ${nd(r.days)} d<small>${r.t.n}</small></div>${stPill(r)}${full&&(r.st==='pending'||r.st==='second')?`<button class="btn sm ghost" data-a="withdraw" data-id="${r.id}">Withdraw</button>`:''}</div>`).join(''):'<div class="empty"><b>No requests yet</b>Nothing asked for since November.</div>'}</div></div>
+  <div class="card"><div class="ch"><h3>${ic('book')}Leave record · ${pt.n} ${NW}</h3><span class="sp"></span><span class="sub">Every change, oldest first</span></div>
+   <div class="scroll"><table><thead><tr><th>Date</th><th>What happened</th><th class="r">Days</th><th class="r">Balance after</th><th>By</th></tr></thead><tbody>${pb.length?pb.map(l=>`<tr><td class="num">${fmt(l.d)}</td><td>${l.w}</td><td class="r num ${l.v<0?'neg':l.v>0?'pos':''}">${l.wait?'('+nd(l.wait)+')':(l.v>0?'+':'')+nd(l.v)}</td><td class="r num"><b>${pt.days==null?'–':nd(l.run)}</b></td><td class="sub">${l.by}</td></tr>`).join(''):'<tr><td colspan="5" class="sub">No entries this year.</td></tr>'}</tbody></table></div></div>
+  ${full?`<div class="card"><div class="ch"><h3>${ic('sun')}My next holidays</h3></div>${HOL[e.c].filter(h=>h.d>=TODAY).slice(0,3).map(h=>holRow(h)).join('')}</div>`:''}`}
+function personDrawer(e){S.drawer='person';S.pe=e;open(`<div class="dh">${av(e,'lg')}<div><h2>${e.n}</h2><span class="sub">${e.dept} · ${COUNTRIES[e.c].n}</span></div><span class="sp"></span><button class="btn pri" data-a="apply" data-e="${e.id}">${ic('plus')}Apply for</button><button class="icb" data-a="close" aria-label="Close">${ic('x')}</button></div><div class="db">${person(e)}</div>`)}
+function open(html,narrow){const d=document.getElementById('drawer');d.className='drawer'+(narrow?' narrow':'');d.innerHTML=html;d.hidden=false;document.getElementById('scrim').hidden=false}
+function closeD(){document.getElementById('drawer').hidden=true;document.getElementById('scrim').hidden=true;S.drawer='';S.ap=null}
+
+/* ---------- apply drawer ---------- */
+function applyOpen(eid,dk){const e=eid!=null?EMPS[eid]:null;let from=new Date(2026,11,23),to=new Date(2026,11,28);if(dk){from=to=dk}else if(e&&overlaps(e,from,to)){from=new Date(2026,11,29);to=new Date(2026,11,31)}
+  S.ap={e,t:e?TYPES[e.c][0]:null,from,to,h1:0,h2:0};S.drawer='apply';const me=S.role==='me';
+  open(`<div class="dh"><h2>${me?'Request time off':'Apply for'}</h2><span class="sp"></span><button class="icb" data-a="close" aria-label="Close">${ic('x')}</button></div>
+  <div class="db"><div class="ap"><div class="card pad" style="display:flex;flex-direction:column;gap:14px">
+   ${me?'':`<label class="f">Employee<select class="inp" id="apEmp" data-i="apEmp"><option value="">Search name…</option>${[...EMPS].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option value="${x.id}" ${e===x?'selected':''}>${x.n} · ${COUNTRIES[x.c].n}</option>`).join('')}</select></label>`}
+   <div class="f">Leave type<div id="apTypes"></div></div>
+   <div class="frow"><label class="f">From<input class="inp" type="date" id="apFrom" data-i="apFrom" value="${isoIn(from)}"></label><label class="f">To<input class="inp" type="date" id="apTo" data-i="apTo" value="${isoIn(to)}"></label></div>
+   <div id="apHalf"></div>
+   <label class="f">Note<textarea class="inp" id="apNote" rows="2" placeholder="Optional…"></textarea></label><div id="apDoc"></div></div>
+   <div class="live" id="apLive"></div></div></div>
+  <div class="df" id="apFoot"></div>`);apRender()}
+function apCalc(){const a=S.ap;if(!a.e||!a.t||!(a.from<=a.to))return null;const w=workdays(a.e.c,a.from,a.to);let n=w.n;if(a.t.half&&n>0){if(a.h1)n-=.5;if(a.h2&&n>.5)n-=.5}
+  return{n,skip:w.skip,b:B(a.e,a.t),clash:overlaps(a.e,a.from,a.to),oth:othersOff(a.e,a.from,a.to)}}
+function apRender(){const a=S.ap,$=id=>document.getElementById(id);
+  $('apTypes').innerHTML=a.e?`<div class="tc">${TYPES[a.e.c].map(t=>{const b=B(a.e,t);return`<button type="button" class="${a.t===t?'on':''}" data-a="apType" data-v="${t.id}"><span class="tchip"><i class="dot" style="background:${t.c}"></i>${t.n}</span><b class="num">${b.left==null?'–':nd(b.left)}</b><small>${b.left==null?'unpaid':'days left'+(b.pending?' · '+nd(b.pending)+' waiting':'')}</small></button>`}).join('')}</div><p class="sub" style="font-weight:400;margin-top:6px">Only leave for people working in ${COUNTRIES[a.e.c].n} is shown.</p>`:`<div class="hint">${ic('info')}<span>Choose the employee first. The leave types follow their country of work.</span></div>`;
+  $('apHalf').innerHTML=a.t&&a.t.half?`<div style="display:flex;gap:8px 18px;flex-wrap:wrap"><label class="ck"><input type="checkbox" id="apH1" data-i="apH1" ${a.h1?'checked':''}>First day: afternoon only</label><label class="ck"><input type="checkbox" id="apH2" data-i="apH2" ${a.h2?'checked':''}>Last day: morning only</label></div>`:'';
+  $('apDoc').innerHTML=a.t&&a.t.doc?`<div class="hint warn">${ic('clip')}<span>A document is needed for this kind of leave.</span><span class="sp"></span><button type="button" class="btn sm" data-a="attach">Choose a file</button></div>`:'';
+  const c=apCalc();let live,ok=false;
+  if(!a.e)live=`<div class="card"><div class="empty"><b>The balance shows here</b>Pick a person to see what they have, what is waiting and what this request leaves.</div></div>`;
+  else if(!(a.from<=a.to))live=`<div class="hint err">${ic('alert')}<span>The last day is before the first day. Change one of the dates.</span></div>`;
+  else{const b=c.b,t=a.t,un=b.alloc==null,after=un?null:b.left-c.n,after2=un?null:after-b.pending,short=un?0:Math.max(0,-after);
+    const W=v=>Math.max(0,v)/(b.alloc||1)*100;ok=c.n>0&&!c.clash;
+    live=`<div class="card"><div class="ch"><h3>${ic('scale')}${t.n}</h3></div><div class="pad" style="display:flex;flex-direction:column;gap:10px">
+     ${un?`<div class="big num">${nd(c.n)} <small>unpaid ${c.n===1?'day':'days'}</small></div><p class="sub">Not counted against an allowance. These days reduce pay in the pay run.</p>`:`
+     <div><div class="big num ${after<0?'neg':''}">${nd(after)} <small>days left after this request</small></div></div>
+     <div class="lb"><i style="width:${W(b.taken)}%;background:${t.c}"></i><i style="width:${W(b.booked)}%;background:${t.c};opacity:.45"></i><i style="width:${W(Math.min(c.n,b.left))}%;background:var(--p)"></i></div>
+     <div class="key"><span><i style="background:${t.c}"></i>Taken</span><span><i style="background:${t.c};opacity:.45"></i>Booked</span><span><i style="background:var(--p)"></i>This request</span></div>
+     <div class="steps"><div><span>Given this year${b.carry?' (with '+nd(b.carry)+' carried over)':''}</span><b class="num">${nd(b.alloc)}</b></div><div><span>Already taken</span><b class="num">−${nd(b.taken)}</b></div><div><span>Booked, not yet taken</span><b class="num">−${nd(b.booked)}</b></div>
+      <div><span><b>Available now</b></span><b class="num">${nd(b.left)}</b></div><div><span>This request</span><b class="num neg">−${nd(c.n)}</b></div><div class="tot"><span>Left after this request</span><span class="num ${after<0?'neg':''}">${nd(after)}</span></div>
+      ${b.pending?`<div><span>Still waiting for approval</span><b class="num">${nd(b.pending)}</b></div><div><span>Left if that is approved too</span><b class="num ${after2<0?'neg':''}">${nd(after2)}</b></div>`:''}</div>
+     ${short?`<div class="hint err">${ic('alert')}<span>${days(short)} more than ${a.e.n.split(' ')[0]} has. ${S.role==='me'?'Shorten the dates, or ask HR about unpaid leave.':'You can still file it; '+days(short)+' would be unpaid.'}</span></div>`:t.carry&&after>t.carry?`<div class="hint warn">${ic('alert')}<span>${days(after-t.carry)} would still be lost on 31 Dec. Only ${t.carry} carry over.</span></div>`:''}`}</div></div>
+    <div class="card pad" style="display:flex;flex-direction:column;gap:8px"><b>${c.n?days(c.n)+' counted':'No working days in these dates'}</b><span class="sub">${range(a.from,a.to)}</span>
+     ${c.skip.length?`<div class="steps">${c.skip.map(s=>`<div><span>${fmtW(s.d)}</span><span class="sub">${s.why}, not counted</span></div>`).join('')}</div>`:'<span class="sub">No weekend or holiday falls in these dates.</span>'}</div>
+    ${c.clash?`<div class="hint err">${ic('alert')}<span>${a.e.n.split(' ')[0]} already has leave on ${range(c.clash.from,c.clash.to)} (${c.clash.t.n}). Pick other dates.</span></div>`:''}
+    <div class="card pad" style="display:flex;flex-direction:column;gap:8px"><b>Also away from ${a.e.dept}</b>${c.oth.length?c.oth.map(r=>`<div class="who">${av(r.e,'sm')}<span><b>${r.e.n}</b><small>${range(r.from,r.to)} · ${r.st==='approved'?'approved':'waiting'}</small></span></div>`).join('')+(c.oth.length>=2?`<div class="hint warn">${ic('users')}<span>${c.oth.length} people from this team are already off then.</span></div>`:''):'<span class="sub">Nobody else is off on these dates.</span>'}
+     <span class="sub">Goes to ${MGR[a.e.dept]} for approval.</span></div>`}
+  $('apLive').innerHTML=live;
+  $('apFoot').innerHTML=`<span class="sub">${c&&ok?days(c.n)+' of '+a.t.n.toLowerCase()+' for '+a.e.n:''}</span><span class="sp"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="file" ${ok?'':'disabled'}>${S.role==='me'?'Send for approval':'File leave'}</button>`}
+
+/* ---------- who is off ---------- */
+function calendar(){const m=S.month,y=m.getFullYear(),mo=m.getMonth(),n=new Date(y,mo+1,0).getDate(),ds=[...Array(n)].map((_,i)=>new Date(y,mo,i+1)),es=emps();
+  const hd=ds.map(d=>`<th class="d ${isWe(d)?'we':''} ${key(d)===key(TODAY)?'td':''}">${WD[d.getDay()][0]}<br>${d.getDate()}</th>`).join('');
+  const cnt=ds.map(d=>es.filter(e=>onDay(e,d)).length),lim=Math.max(3,Math.ceil(es.length*.25));
+  let body;
+  if(S.calMode==='person'){body=`<tr class="cnt"><td class="n sub">People off</td>${cnt.map(c=>`<td class="c ${c>=lim?'hot':''}" ${c>=lim?'title="A quarter of these people or more are off"':''}>${c||''}</td>`).join('')}</tr>`+es.map(e=>`<tr><td class="n">${who(e,S.c==='ALL'?COUNTRIES[e.c].n+' · '+e.dept:e.dept)}</td>${ds.map(d=>{const r=onDay(e,d),h=holOn(e.c,d),td=key(d)===key(TODAY)?'td':'';
+    if(r)return`<td class="c ${r.st==='approved'?'':'pd'} ${td}" style="background-color:${r.t.c}" title="${e.n} · ${r.t.n} · ${range(r.from,r.to)} · ${r.st==='approved'?'approved':'waiting for approval'}"></td>`;
+    if(h&&h.k!=='opt')return`<td class="c ho ${td}" title="${h.n} · ${KIND[h.k]} in ${COUNTRIES[e.c].n}">H</td>`;
+    if(isWe(d))return`<td class="c we ${td}"></td>`;
+    return`<td class="c free ${td}" data-a="apply" data-e="${e.id}" data-d="${isoIn(d)}" title="Apply for ${e.n} on ${fmtW(d)}"></td>`}).join('')}</tr>`).join('')}
+  else{const rows=DEPTS.map(dp=>({dp,v:ds.map(d=>es.filter(e=>e.dept===dp&&onDay(e,d)).length)})).filter(r=>r.v.some(x=>x)),mx=Math.max(1,...rows.flatMap(r=>r.v));
+    body=rows.map(r=>`<tr><td class="n"><b>${r.dp}</b></td>${r.v.map((v,i)=>`<td class="c ${isWe(ds[i])?'we':''} ${v?'l'+Math.ceil(v/mx*4):''} ${key(ds[i])===key(TODAY)?'td':''}" title="${r.dp} · ${fmt(ds[i])}: ${v}">${v||''}</td>`).join('')}</tr>`).join('')||''}
+  const used=[...new Set(REQ.filter(r=>es.includes(r.e)).map(r=>r.t.n+'|'+r.t.c))],mth=S.calMode==='month';
+  let inner=es.length&&body?`<div class="pad scroll"><table class="wall"><thead><tr><th></th>${hd}</tr></thead><tbody>${body}</tbody></table></div>`:`<div class="empty"><b>No absences</b>Nobody is scheduled off this month.</div>`;
+  if(mth){const lead=(ds[0].getDay()+6)%7,any=cnt.some(x=>x);
+    const cell=d=>{const rs=es.map(e=>onDay(e,d)).filter(Boolean),hs=(S.c==='ALL'?CK:[S.c]).map(c=>({c,h:holOn(c,d)})).filter(x=>x.h);
+      return`<div class="mc ${isWe(d)?'we':''} ${key(d)===key(TODAY)?'td':''}"><span class="dn">${d.getDate()}</span>${hs.map(x=>`<span class="mh" title="${x.h.n} · ${KIND[x.h.k]} in ${COUNTRIES[x.c].n}">${S.c==='ALL'?x.c+' · ':''}${x.h.n}</span>`).join('')}${rs.slice(0,3).map(r=>`<button class="ml ${r.st==='approved'?'':'pd'}" style="--c:${r.t.c}" data-a="person" data-e="${r.e.id}" title="${r.e.n} · ${r.t.n} · ${range(r.from,r.to)} · ${r.st==='approved'?'approved':'waiting for approval'}">${r.e.n}</button>`).join('')}${rs.length>3?`<span class="sub" style="font-size:11px">+${rs.length-3} more</span>`:''}</div>`};
+    inner=`${any?'':`<div class="pad" style="padding-bottom:0"><div class="hint">${ic('info')}<span>No leave matches these dates and filters.</span></div></div>`}<div class="pad scroll"><div class="mg">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<b>${x}</b>`).join('')}${'<div class="mc we"></div>'.repeat(lead)}${ds.map(cell).join('')}</div></div>`}
+  const seg=(k,l)=>`<button class="${S.calMode===k?'on':''}" data-a="calMode" data-v="${k}">${l}</button>`;
+  return filterBar()+`<div class="card"><div class="ch"><h3>${ic('grid')}${mth?'Leave calendar':S.calMode==='person'?'Who is off':'Absence heatmap'}</h3>${S.calMode==='person'?NW:''}<span class="sp"></span>
+   <div class="seg">${seg('month','Month')}${seg('person','By person')}${seg('dept','By department')}</div>
+   <button class="btn sm" data-a="today">Today</button><button class="icb" data-a="month" data-v="-1" aria-label="Previous month">${ic('left')}</button><b style="min-width:116px;text-align:center">${MONL[mo]} ${y}</b><button class="icb" data-a="month" data-v="1" aria-label="Next month">${ic('right')}</button></div>
+  ${inner}
+  <div class="pad key" style="border-top:1px solid var(--line2)">${S.calMode!=='dept'?used.map(u=>`<span><i style="background:${u.split('|')[1]}"></i>${u.split('|')[0]}</span>`).join('')+`<span><i style="background:repeating-linear-gradient(135deg,#94A0B4 0 3px,#E2E8F0 3px 6px)"></i>Striped = waiting for approval</span>`+(mth?`<span><i style="background:var(--p-soft)"></i>Holiday</span><span>Press a name to open that person</span>`:`<span><i style="background:var(--p-soft)"></i>H = holiday in that person's country</span><span>Press an empty day to apply for that person</span>`):'<span>Darker = more people off. Counts approved and waiting requests.</span>'}</div>
+  ${mth?`<div class="pad sub" style="border-top:1px solid var(--line2)">This is the Leave calendar from the Calendar area. Calendar › Leave calendar would open this same view, now with the country filter, holidays and waiting requests.</div>`:''}</div>`}
+
+/* ---------- holiday calendar ---------- */
+function holidays(){const cmp=S.holMode==='cmp'||S.c==='ALL';
+  const head=`<div class="ch"><h3>${ic('sun')}Holiday calendar ${YEAR}</h3><span class="sp"></span><div class="seg"><button class="${!cmp?'on':''}" data-a="holMode" data-v="year">Year view</button><button class="${cmp?'on':''}" data-a="holMode" data-v="cmp">Compare countries</button></div><button class="btn sm" data-a="demo" data-m="Opens Add a day on the Holidays screen you have today.">${ic('plus')}Add a day</button><button class="btn sm" data-a="demo" data-m="Opens Import calendar on the Holidays screen you have today.">Import calendar</button></div>`;
+  const keyRow=`<div class="key">${Object.keys(KIND).map(k=>`<span><i class="k-${k}"></i>${KIND[k]}</span>`).join('')}</div>`;
+  if(cmp){const all=new Map();CK.forEach(c=>HOL[c].forEach(h=>{if(h.d.getFullYear()!==YEAR)return;const k=key(h.d);if(!all.has(k))all.set(k,{d:h.d});all.get(k)[c]=h}));const rows=[...all.values()].sort((a,b)=>a.d-b.d);
+    return filterBar()+`<div class="card">${head}<div class="pad">${keyRow}</div><div class="scroll"><table><thead><tr><th>Date</th>${CK.map(c=>`<th>${COUNTRIES[c].n}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr style="${r.d<TODAY?'opacity:.5':''}"><td class="num"><b>${fmtW(r.d)}</b></td>${CK.map(c=>`<td>${r[c]?`<span class="tchip"><i class="dot k-${r[c].k}"></i>${r[c].n}</span>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+  const hs=HOL[S.c].filter(h=>h.d.getFullYear()===YEAR),people=EMPS.filter(e=>e.c===S.c).length,left=hs.filter(h=>h.d>=TODAY&&h.k!=='opt').length;
+  const months=[...Array(12)].map((_,mo)=>{const first=new Date(YEAR,mo,1),n=new Date(YEAR,mo+1,0).getDate(),lead=(first.getDay()+6)%7;
+    return`<div class="mm"><h4>${MONL[mo]}</h4><div class="gr">${['M','T','W','T','F','S','S'].map(x=>`<em>${x}</em>`).join('')}${'<span></span>'.repeat(lead)}${[...Array(n)].map((_,i)=>{const d=new Date(YEAR,mo,i+1),h=holOn(S.c,d);return`<span class="${h?'h k-'+h.k:isWe(d)?'we':''} ${key(d)===key(TODAY)?'td':''}" ${h?`title="${h.n} · ${KIND[h.k]}"`:''}>${i+1}</span>`}).join('')}</div></div>`}).join('');
+  return filterBar()+`<div class="cols"><div class="card">${head}<div class="pad" style="display:flex;flex-direction:column;gap:14px">${keyRow}<div class="yr">${months}</div><p class="sub">Example dates. The real screen reads the calendars you publish on the Holidays screen.</p></div></div>
+   <div style="display:flex;flex-direction:column;gap:14px"><div class="stat" style="grid-template-columns:1fr 1fr"><div><b class="num">${hs.filter(h=>h.k!=='opt').length}</b><small>days off in ${YEAR}</small></div><div><b class="num">${left}</b><small>still to come</small></div></div>
+   <div class="card"><div class="ch"><h3>${COUNTRIES[S.c].n} · ${people} people</h3></div>${hs.map(h=>holRow(h)).join('')}</div>
+   <div class="hint">${ic('info')}<span>Holidays are skipped when leave days are counted, and show as <b>H</b> on Who is off.${S.c==='IN'?' Optional holidays are days a person may choose to take.':''}</span></div></div></div>`}
+
+/* ---------- leave records ---------- */
+function records(){if(S.c==='ALL')return filterBar()+chooser('A leave record is kept per kind of leave, and those differ by country.');
+  const ts=TYPES[S.c];if(!ts.find(t=>t.id===S.recType))S.recType=ts[0].id;const t=typeById(S.recType),es=emps().sort((a,b)=>a.n.localeCompare(b.n));
+  const head=`<div class="ch"><h3>${ic('book')}Leave records ${YEAR}</h3><span class="sp"></span><select class="inp" id="recType" data-i="recType" aria-label="Kind of leave">${ts.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${x.n}</option>`).join('')}</select>
+   <div class="seg"><button class="${S.recMode==='sum'?'on':''}" data-a="recMode" data-v="sum">Year summary</button><button class="${S.recMode==='all'?'on':''}" data-a="recMode" data-v="all">Every entry</button></div>
+   <button class="btn sm" data-a="adjust">${ic('plus')}Change a balance</button><button class="btn sm" data-a="dl">${ic('download')}Download</button></div>`;
+  let body;
+  if(S.recMode==='sum'){const rows=es.map(e=>({e,b:B(e,t)})),sum=f=>nd(rows.reduce((s,r)=>s+f(r.b),0));
+    body=`<table><thead><tr><th>Employee</th><th class="r">Carried in</th><th class="r">Given</th><th class="r">Changed by HR</th><th class="r">Expired</th><th class="r">Taken</th><th class="r">Booked</th><th class="r">Waiting</th><th class="r">Left</th></tr></thead><tbody>
+    ${rows.map(({e,b})=>`<tr class="click" data-a="person" data-e="${e.id}" data-t="${t.id}"><td>${who(e)}</td><td class="r num">${nd(b.carry)}</td><td class="r num">${nd(b.base)}</td><td class="r num">${b.adjSum?(b.adjSum>0?'+':'')+nd(b.adjSum):'0'}</td><td class="r num ${b.expired?'neg':''}">${b.expired?'−'+nd(b.expired):'0'}</td><td class="r num">${nd(b.taken)}</td><td class="r num">${nd(b.booked)}</td><td class="r num">${nd(b.pending)}</td><td class="r num"><b>${b.left==null?'–':nd(b.left)}</b></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>${rows.length} people</td><td class="r num">${sum(b=>b.carry)}</td><td class="r num">${sum(b=>b.base)}</td><td class="r num">${sum(b=>b.adjSum)}</td><td class="r num">${sum(b=>b.expired)}</td><td class="r num">${sum(b=>b.taken)}</td><td class="r num">${sum(b=>b.booked)}</td><td class="r num">${sum(b=>b.pending)}</td><td class="r num">${sum(b=>b.left||0)}</td></tr></tfoot></table>`}
+  else{const L=es.flatMap(e=>passbook(e,t).map(l=>({...l,e}))).sort((a,b)=>b.d-a.d).slice(0,80);
+    body=`<table><thead><tr><th>Date</th><th>Employee</th><th>What happened</th><th class="r">Days</th><th class="r">Balance after</th><th>By</th></tr></thead><tbody>${L.map(l=>`<tr><td class="num">${fmt(l.d)}</td><td>${who(l.e)}</td><td>${l.w}</td><td class="r num ${l.v<0?'neg':l.v>0?'pos':''}">${l.wait?'('+nd(l.wait)+')':(l.v>0?'+':'')+nd(l.v)}</td><td class="r num"><b>${t.days==null?'–':nd(l.run)}</b></td><td class="sub">${l.by}</td></tr>`).join('')}</tbody></table>`}
+  return filterBar(false)+`<div class="card">${head}<div class="pad" style="padding-bottom:10px"><span class="sub">${tchip(t)} · ${COUNTRIES[S.c].n} · ${S.recMode==='sum'?'one line per person: what came in, what went out, what is left':'newest first · brackets mean still waiting for approval'}</span></div>${es.length?`<div class="scroll">${body}</div>`:'<div class="empty"><b>Nobody matches</b>Change the filters above.</div>'}</div>`}
+function adjustOpen(){S.drawer='adjust';const t=typeById(S.recType)||TYPES[S.c][0],es=emps();open(`<div class="dh"><h2>Change a balance</h2><span class="sp"></span><button class="icb" data-a="close" aria-label="Close">${ic('x')}</button></div>
+  <div class="db"><div class="card pad" style="display:flex;flex-direction:column;gap:14px"><span>${tchip(t)}</span>
+   <label class="f">Employee<select class="inp" id="adEmp">${es.map(e=>`<option value="${e.id}">${e.n}</option>`).join('')}</select></label>
+   <div class="frow"><label class="f">Days to add or take away<input class="inp" id="adDays" type="number" step="0.5" value="1"></label><label class="f">Reason<input class="inp" id="adWhy" value="Worked on a public holiday"></label></div>
+   <div class="hint">${ic('info')}<span>The change is written to the person's leave record with your name, the date and the reason.</span></div></div></div>
+  <div class="df"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="adjustGo">Save the change</button></div>`,true)}
+
+/* ---------- reports ---------- */
+function atRisk(es){return es.map(e=>{const t=TYPES[e.c][0],b=B(e,t);return{e,t,b,lose:Math.max(0,b.left-t.carry)}}).filter(x=>x.lose>0).sort((a,b)=>b.lose-a.lose)}
+function reports(){const es=emps(),cnt=t=>t.days!=null&&!t.event;
+  let given=0,taken=0,booked=0,left=0;const byT=new Map(),byD=new Map(DEPTS.map(d=>[d,{t:0,b:0,l:0}])),mon=Array(12).fill(0);
+  es.forEach(e=>TYPES[e.c].forEach(t=>{const b=B(e,t);if(cnt(t)){given+=b.alloc;taken+=b.taken;booked+=b.booked;left+=b.left;const d=byD.get(e.dept);d.t+=b.taken;d.b+=b.booked;d.l+=b.left}
+    const k=t.n.replace(' / privilege','').replace('Compensation leave','Compensatory days');if(!byT.has(k))byT.set(k,{c:t.c,v:0});byT.get(k).v+=b.taken+b.booked;
+    b.chunks.forEach(c=>mon[c.d.getMonth()]+=c.days)}));
+  REQ.forEach(r=>{if(es.includes(r.e)&&r.st==='approved')mon[r.from.getMonth()]+=r.days});
+  const mx=Math.max(1,...mon),risk=atRisk(es),riskDays=risk.reduce((s,x)=>s+x.lose,0);
+  const tired=es.map(e=>({e,last:lastOff(e),b:B(e,TYPES[e.c][0])})).filter(x=>(!x.last||(TODAY-x.last)/864e5>75)&&x.b.booked===0&&x.b.left>=4).sort((a,b)=>(a.last||0)-(b.last||0)).slice(0,6);
+  const money=c=>{const v=es.filter(e=>e.c===c).reduce((s,e)=>s+B(e,TYPES[c][0]).left*e.wage/22,0);return COUNTRIES[c].cur+Math.round(v).toLocaleString('en')};
+  const cs=S.c==='ALL'?CK:[S.c],dmax=Math.max(1,...[...byD.values()].map(d=>d.t+d.b+d.l)),tmax=Math.max(1,...[...byT.values()].map(x=>x.v));
+  if(!es.length)return filterBar()+'<div class="card"><div class="empty"><b>Nobody matches</b>Change the filters above.</div></div>';
+  return filterBar()+`<div class="stat"><div><b class="num">${nd(taken)}</b><small>days taken in ${YEAR}</small></div><div><b class="num">${nd(booked)}</b><small>days booked, still to come</small></div><div><b class="num">${nd(left)}</b><small>days left to take</small></div><div><b class="num">${Math.round((taken+booked)/Math.max(1,given)*100)}%</b><small>of this year's leave used or booked</small></div><div><b class="num" style="color:${riskDays?'var(--warn)':'inherit'}">${nd(riskDays)}</b><small>days that will be lost on 31 Dec</small></div></div>
+  <div class="g2"><div class="card"><div class="ch"><h3>${ic('chart')}Taken and left, by department</h3></div><div class="pad">${[...byD].filter(([,d])=>d.t+d.b+d.l).map(([n,d])=>`<div class="hb"><span>${n}</span><span class="tr" title="${n}: ${nd(d.t)} taken, ${nd(d.b)} booked, ${nd(d.l)} left"><i style="width:${d.t/dmax*100}%;background:var(--g)"></i><i style="width:${d.b/dmax*100}%;background:var(--g-mid)"></i><i style="width:${d.l/dmax*100}%;background:#D5DAE3"></i></span><span class="num">${Math.round((d.t+d.b)/Math.max(1,d.t+d.b+d.l)*100)}% used</span></div>`).join('')}
+    <div class="key" style="margin-top:10px"><span><i style="background:var(--g)"></i>Taken</span><span><i style="background:var(--g-mid)"></i>Booked</span><span><i style="background:#D5DAE3"></i>Left</span></div></div></div>
+   <div class="card"><div class="ch"><h3>${ic('calendar')}Days of leave, month by month</h3></div><div class="pad"><div class="colc">${mon.map((v,i)=>`<div class="${i===11?'fut':''}" title="${MONL[i]}: ${nd(v)} days"><b class="num">${nd(v)}</b><i style="height:${v/mx*100}%"></i>${MON[i]}</div>`).join('')}</div><p class="sub" style="margin-top:8px">December includes approved leave still to come.</p></div></div>
+   <div class="card"><div class="ch"><h3>${ic('umbrella')}Days by kind of leave</h3></div><div class="pad">${[...byT].filter(([,x])=>x.v).sort((a,b)=>b[1].v-a[1].v).map(([n,x])=>`<div class="hb"><span>${n}</span><span class="tr"><i style="width:${x.v/tmax*100}%;background:${x.c}"></i></span><span class="num">${nd(x.v)} d</span></div>`).join('')}</div></div>
+   <div class="card"><div class="ch"><h3>${ic('scale')}Value of annual leave not yet taken ${NW}</h3></div>${cs.map(c=>`<div class="sent"><span class="chip">${c}</span><div class="mid"><b>${COUNTRIES[c].n}</b><small>${nd(es.filter(e=>e.c===c).reduce((s,e)=>s+B(e,TYPES[c][0]).left,0))} days across ${es.filter(e=>e.c===c).length} people</small></div><b class="num">${money(c)}</b></div>`).join('')}<div class="pad sub">A day is valued at monthly pay ÷ 22. Each country stays in its own currency; nothing is added across currencies.</div></div>
+   <div class="card"><div class="ch"><h3>${ic('alert')}Days to use before the cut-off</h3><span class="chip warn">${risk.length} people</span></div>${risk.length?risk.slice(0,6).map(x=>`<div class="sent">${av(x.e)}<div class="mid"><b>${x.e.n}</b><small>${nd(x.b.left)} days of ${x.t.n.toLowerCase()} left. Only ${x.t.carry} carry over, so ${days(x.lose)} will be lost on 31 Dec.</small></div><button class="btn sm" data-a="demo" data-m="Reminder sent to ${x.e.n} and ${MGR[x.e.dept]}.">Remind</button></div>`).join(''):'<div class="empty"><b>Nobody will lose days</b>Everyone is within the carry-over limit.</div>'}</div>
+   <div class="card"><div class="ch"><h3>${ic('users')}No break lately ${NW}</h3></div>${tired.length?tired.map(x=>`<div class="sent">${av(x.e)}<div class="mid"><b>${x.e.n}</b><small>${x.last?'No day off since '+fmt(x.last)+'.':'No day off this year.'} Nothing booked. ${nd(x.b.left)} days of annual leave left.</small></div><button class="btn sm" data-a="person" data-e="${x.e.id}">Open</button></div>`).join(''):'<div class="empty"><b>Everyone has had a break</b>Nobody has gone 75 days without leave.</div>'}</div></div>`}
+
+/* ---------- events ---------- */
+function refresh(){render();if(S.drawer==='person')personDrawer(S.pe)}
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a,v=el.dataset.v,r=el.dataset.id?REQ.find(x=>x.id==el.dataset.id):null;
+  if(ev.target.closest('input[type=checkbox]'))return;
+  switch(a){
+   case'role':closeD();S.role=v;render();break;
+   case'marknew':el.classList.toggle('on');document.body.classList.toggle('shownew');break;
+   case'tab':S.tab=v;render();window.scrollTo(0,0);break;
+   case'country':S.c=v;render();break;
+   case'qv':S.qv=v;S.tab='over';render();break;
+   case'approve':r.st=r.st==='pending'&&r.t.id.endsWith('al')&&r.days>=4?'second':'approved';S.sel.delete(r.id);toast(r.st==='second'?'First approval given. Now with HR for the second approval.':'Approved. '+r.e.n+' is told.');render();break;
+   case'refuse':S.refusing=r.id;render();document.getElementById('refWhy').focus();break;
+   case'refuseNo':S.refusing=0;render();break;
+   case'refuseGo':{const w=document.getElementById('refWhy').value.trim();if(!w){toast('A reason is required.');break}r.st='refused';r.note='Refused: '+w;S.refusing=0;toast('Refused. '+r.e.n+' sees your reason.');render();break}
+   case'bulk':{let n=0;REQ.forEach(x=>{if(S.sel.has(x.id)&&(x.st==='pending'||x.st==='second')){x.st='approved';n++}});S.sel.clear();toast(n+' requests approved.');render();break}
+   case'balShow':S.balShow=v;render();break;
+   case'balChip':S.balChip=v;render();break;
+   case'calMode':S.calMode=v;render();break;
+   case'holMode':S.holMode=v;if(v==='year'&&S.c==='ALL')S.c='VN';render();break;
+   case'recMode':S.recMode=v;render();break;
+   case'today':S.month=new Date(2026,11,1);render();break;
+   case'month':S.month=new Date(S.month.getFullYear(),S.month.getMonth()+Number(v),1);render();break;
+   case'person':if(el.dataset.t)S.pt=el.dataset.t;personDrawer(EMPS[el.dataset.e]);break;
+   case'apply':applyOpen(S.role==='me'?ME.id:el.dataset.e!=null?Number(el.dataset.e):null,el.dataset.d?parse(el.dataset.d):null);break;
+   case'apType':S.ap.t=typeById(v);apRender();break;
+   case'attach':toast('In the real screen this opens your files. A photo or a PDF, up to 10 MB.');break;
+   case'file':{const c=apCalc(),p=S.ap;const nr={id:rid++,e:p.e,t:p.t,from:p.from,to:p.to,days:c.n,st:'pending',note:document.getElementById('apNote').value.trim()||(S.role==='me'?'':'Filed by HR')};REQ.push(nr);closeD();S.qv='wait';render();toast('Leave filed. Waiting for approval by '+MGR[nr.e.dept]+'.');break}
+   case'withdraw':REQ=REQ.filter(x=>x!==r);render();toast('Request withdrawn.');break;
+   case'adjust':adjustOpen();break;
+   case'adjustGo':{const e=EMPS[document.getElementById('adEmp').value],d=Number(document.getElementById('adDays').value),w=document.getElementById('adWhy').value.trim();if(!d||!w){toast('Enter the days and a reason.');break}
+     bal[e.id][S.recType].adj.push({d:TODAY,days:d,why:w});closeD();render();toast((d>0?'+':'')+nd(d)+' days for '+e.n+'. Written to the leave record.');break}
+   case'dl':toast('In the real screen this downloads an Excel file of exactly what you see.');break;
+   case'demo':toast(el.dataset.m);break;
+   case'close':closeD();break}});
+document.addEventListener('change',ev=>{const el=ev.target,i=el.dataset.i;if(!i)return;
+  switch(i){case'dept':S.dept=el.value;render();break;case'sort':S.sort=el.value;render();break;case'recType':S.recType=el.value;render();break;
+   case'sel':el.checked?S.sel.add(Number(el.dataset.id)):S.sel.delete(Number(el.dataset.id));render();break;
+   case'pt':S.pt=el.value;refresh();break;case'pd':if(el.value){S.pd=el.value;refresh()}break;
+   case'apEmp':S.ap.e=el.value===''?null:EMPS[el.value];S.ap.t=S.ap.e?TYPES[S.ap.e.c][0]:null;apRender();break;
+   case'apFrom':if(el.value){S.ap.from=parse(el.value);if(S.ap.to<S.ap.from){S.ap.to=S.ap.from;document.getElementById('apTo').value=el.value}apRender()}break;
+   case'apTo':if(el.value){S.ap.to=parse(el.value);apRender()}break;
+   case'apH1':S.ap.h1=el.checked;apRender();break;case'apH2':S.ap.h2=el.checked;apRender();break}});
+document.addEventListener('input',ev=>{if(ev.target.dataset.i==='q'){S.q=ev.target.value;const p=ev.target.selectionStart;render();const n=document.getElementById('fQ');if(n){n.focus();n.setSelectionRange(p,p)}}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeD();if(ev.key==='Enter'&&ev.target.matches('tr.click'))ev.target.click()});
+document.body.classList.add('shownew');render();
+</script>

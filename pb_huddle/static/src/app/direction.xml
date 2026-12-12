@@ -1,0 +1,88 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.DirectionAvatar"><span class="hud-avatar" t-att-style="'background:'+colour(p)" t-att-title="p.name">
+    <img t-if="!s.offline and p.photo" t-att-src="avatarUrl(p)" alt=""/><t t-else="" t-esc="p.name.slice(0,1)"/></span></t>
+  <t t-name="pb_huddle.OwnerChoices"><div class="hud-team-picker" t-att-aria-label="_t('Lead and helpers')">
+    <div t-foreach="people" t-as="p" t-key="p.id" class="hud-person-choice">
+      <button type="button" t-att-title="p.name" t-att-aria-label="p.name" t-att-aria-pressed="teamHas(subject,p.id)?'true':'false'"
+        t-att-disabled="s.busy or s.offline" t-on-click="()=>this.pickTeam(choiceKind,subject,p.id)">
+        <t t-call="pb_huddle.DirectionAvatar"/><span t-esc="p.name"/></button>
+      <span t-if="subject.owner_id===p.id" class="hud-lead-tag" t-esc="_t('Lead')"/>
+      <button type="button" t-elif="teamHas(subject,p.id)" t-att-aria-label="_t('Make %s lead',p.name)" class="hud-set-lead"
+        t-att-disabled="s.busy or s.offline" t-on-click="()=>this.pickTeam(choiceKind,subject,p.id,true)" t-esc="_t('Make lead')"/>
+    </div></div></t>
+  <t t-name="pb_huddle.TeamFaces"><span class="hud-team-faces" t-att-title="teamNames(subject)">
+    <t t-foreach="teamIds(subject).slice(0,3)" t-as="id" t-key="id"><t t-set="p" t-value="person(id)"/><t t-if="p" t-call="pb_huddle.DirectionAvatar"/></t>
+    <small t-if="teamIds(subject).length>3" t-esc="'+'+(teamIds(subject).length-3)"/></span></t>
+  <t t-name="pb_huddle.Plan">
+    <div class="hud-plan"><section><h3 t-if="desktop" t-esc="_t('Where you are going')"/>
+      <article class="hud-brief-block vision"><div class="hud-section-head"><h3 t-esc="_t('Vision')"/><button t-if="briefRows('vision').length and !s.offline" class="hud-doc-link" t-on-click="()=>this.editBrief('vision')" t-esc="_t('Edit')"/></div>
+        <p class="hud-vision-text" t-esc="briefRows('vision')[0]?.text || _t('Say where you are going, in one line.')"/>
+        <button class="hud-doc-link" t-if="!briefRows('vision').length and !s.offline" t-on-click="()=>this.editBrief('vision')" t-esc="_t('Write it')"/>
+        <button class="hud-history-link" t-if="briefRows('vision').length and !s.offline" t-on-click="()=>this.briefHistory('vision')" t-esc="historyLabel(briefRows('vision')[0])"/>
+        <t t-if="!s.offline and s.room.ai_on"><div t-if="s.thinking==='vision'" t-call="pb_huddle.PlanThinking"/>
+          <div t-elif="s.wordings.length" class="hud-wording"><small t-esc="_t('A sharper wording · %s of %s',s.wordingIndex+1,s.wordings.length)"/>
+            <t t-set="wording" t-value="s.wordings[s.wordingIndex]"/><p t-esc="wording.text"/>
+            <button class="hud-place" t-foreach="wording.used" t-as="key" t-key="key" t-on-click="()=>this.openPlanSource(key)" t-esc="sourceLabel(key)"/>
+            <div class="hud-card-actions"><button class="hud-primary" t-att-disabled="s.busy" t-on-click="useWording" t-esc="_t('Use this')"/>
+              <button class="hud-outline" t-on-click="()=>s.wordingIndex=(s.wordingIndex+1)%s.wordings.length" t-esc="_t('Another')"/>
+              <button class="hud-doc-link" t-on-click="clearDrafts" t-esc="_t('Not now')"/></div></div>
+          <t t-elif="canDraftVision"><p t-if="s.draftNotice and !s.sheet" role="status" t-esc="s.draftNotice"/>
+            <button class="hud-doc-link hud-suggest-link" t-on-click="()=>this.suggest('vision')" t-esc="s.draftNotice?_t('Try again'):_t('Suggest wording')"/></t></t>
+      </article>
+      <div class="hud-section-head"><h3 t-esc="_t('Strategy')"/><button t-if="!s.offline" t-on-click="()=>this.editBrief('strategy')" t-esc="_t('Edit')"/></div>
+      <div class="hud-plan-stack"><div t-foreach="briefRows('strategy')" t-as="point" t-key="point.id" class="hud-plan-tile" t-att-class="planClass(rows('goal').find(g=>g.id===s.highlight)?.strategy_key===point.key)">
+        <strong t-esc="point.title"/><small t-esc="point.text"/><span t-if="point.owner_id" class="hud-team-label"><t t-call="pb_huddle.TeamFaces"><t t-set="subject" t-value="point"/></t><t t-esc="teamNames(point)"/></span></div><p t-if="!briefRows('strategy').length" class="hud-list-empty" t-esc="_t('No strategy points yet.')"/></div></section>
+      <section class="hud-goals"><div class="hud-section-head"><h3 t-esc="_t('Goals')"/><button t-if="!s.offline" class="hud-doc-link" t-on-click="()=>this.editItem('goal')" t-esc="_t('Add a goal')"/></div>
+        <p t-if="!rows('goal').length" class="hud-list-empty" t-esc="_t('No goals yet. Say one in Chat and Huddle will spot it.')"/>
+        <div class="hud-plan-stack"><article t-foreach="rows('goal')" t-as="goal" t-key="goal.id" class="hud-plan-tile hud-plan-goal" t-att-class="planClass(s.highlight===goal.id)">
+          <button class="hud-goal-main" t-att-aria-pressed="desktop?(s.highlight===goal.id?'true':'false'):undefined" t-on-click="()=>this.tapGoal(goal)">
+            <span class="hud-goal-heading"><t t-set="p" t-value="person(goal.owner_id)"/><t t-if="goal.owner_id and p" t-call="pb_huddle.DirectionAvatar"/><strong t-esc="goal.name"/></span>
+            <small class="hud-health" t-att-data-health="goal.health" t-esc="healthLabel(goal)"/>
+            <small t-if="goalLabel(goal)" t-esc="goalLabel(goal)"/><progress t-if="goal.progress!=null" max="100" t-att-value="goal.progress" t-att-aria-label="goalLabel(goal)"/>
+            <small t-if="goal.target_day" t-esc="_t('By %s',dayLabel(goal.target_day))"/><small t-if="goal.coach" t-esc="coachLabel(goal)"/>
+            <small t-if="spread(goal)" t-esc="spread(goal)"/></button>
+          <button t-if="desktop" class="hud-doc-link" t-on-click="()=>this.editItem('goal',goal)" t-att-aria-label="_t('Open %s',goal.name)" t-esc="_t('Open goal')"/></article></div></section>
+      <section t-if="desktop"><div class="hud-section-head"><h3 t-esc="_t('Next tasks')"/></div>
+        <div class="hud-plan-stack"><button class="hud-plan-tile" t-foreach="nextTasks" t-as="task" t-key="task.id" t-att-class="planClass(task.goal_id===s.highlight)" t-on-click="()=>this.showItem('task',task.id)">
+          <strong t-esc="task.name"/><small t-esc="[teamNames(task),dayLabel(task.day)].filter(x=>x).join(' · ')"/></button>
+          <p t-if="!nextTasks.length" class="hud-list-empty" t-esc="_t('No open tasks linked to a goal.')"/></div>
+        <button class="hud-doc-link" t-on-click="()=>this.showTasks()" t-esc="_t('All tasks')"/></section>
+    </div>
+  </t>
+  <t t-name="pb_huddle.PlanThinking"><div class="hud-thinking" role="status" t-att-aria-label="_t('Thinking…')"><i/><i/><i/></div></t>
+  <t t-name="pb_huddle.GoalSheet">
+    <h2 t-esc="item?.name || _t('Goal')"/>
+    <form t-on-submit.prevent="saveGoal"><fieldset t-att-disabled="s.offline or s.busy" class="hud-goal-fields">
+      <t t-if="item?.target"><label><span t-esc="_t('So far')"/><input type="number" step="any" t-model="s.form.current"/></label>
+        <button type="button" class="hud-outline" t-att-disabled="s.form.current===''" t-on-click="updateGoalNumber" t-esc="_t('Update the number')"/></t>
+      <label><span t-esc="_t('Name')"/><input required="required" maxlength="120" t-model="s.form.name"/></label>
+      <label t-esc="_t('Who owns it?')"/><t t-call="pb_huddle.OwnerChoices"><t t-set="subject" t-value="s.form"/><t t-set="choiceKind" t-value="'form'"/></t>
+      <div class="hud-goal-coach" t-if="item?.coach"><span t-esc="coachLabel(item)"/>
+        <button type="button" class="hud-doc-link" t-if="item.coach==='no_number' and canSuggest and !s.suggested and !s.thinking" t-on-click="()=>this.suggest('number')" t-esc="s.draftNotice?_t('Try again'):_t('Suggest one')"/></div>
+      <t t-if="s.thinking==='number'" t-call="pb_huddle.PlanThinking"/>
+      <div class="hud-wording" t-if="s.suggested and !s.offline and s.room.ai_on"><p t-esc="_t('Try: %s %s',s.suggested.target,s.suggested.measure)"/>
+        <button type="button" class="hud-outline" t-on-click="()=>this.goalWrite('goal_save',{name:item.name,target_day:item.target_day,goal_id:item.id,...s.suggested})" t-esc="_t('Use this')"/>
+        <button type="button" class="hud-doc-link" t-on-click="clearDrafts" t-esc="_t('Write my own')"/></div>
+      <small t-if="s.draftNotice" role="status" t-esc="s.draftNotice"/>
+      <label><span t-esc="_t('What you count')"/><input maxlength="60" t-model="s.form.measure"/></label>
+      <div class="hud-goal-pair"><label><span t-esc="_t('Target')"/><input type="number" step="any" t-model="s.form.target"/></label>
+        <label t-if="!item?.target"><span t-esc="_t('So far')"/><input type="number" step="any" t-model="s.form.current"/></label></div>
+      <label class="hud-switch"><input type="checkbox" t-model="s.form.money"/><span t-esc="_t('Show as money')"/></label>
+      <label><span t-esc="_t('Target day')"/><input type="date" t-model="s.form.target_day"/></label>
+      <label><span t-esc="_t('Strategy point')"/><select t-model="s.form.strategy_key"><option value="" t-esc="_t('None')"/><option t-foreach="briefRows('strategy')" t-as="point" t-key="point.key" t-att-value="point.key" t-esc="point.title"/></select></label>
+      <button class="hud-primary" type="submit" t-esc="s.form.card?_t('Keep'):_t('Save')"/></fieldset></form>
+    <t t-if="item"><h3 t-esc="_t('Tasks')"/><t t-set="tasks" t-value="rows('task').filter(r=>r.goal_id===item.id)"/><t t-foreach="tasks" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/>
+      <small t-if="!tasks.length" t-esc="_t('No linked tasks yet.')"/>
+      <section t-if="s.pulse[item.id]?.mine and !s.offline"><h3 t-esc="_t('Your gut check')"/><t t-call="pb_huddle.CheckChoices"><t t-set="goal" t-value="item"/></t></section>
+      <button class="hud-line" t-if="item.source" t-on-click="()=>this.sourceMessage(item.source)" t-esc="_t('From the chat')"/>
+      <button class="hud-danger hud-line" t-if="!s.offline" t-on-click="()=>s.sheet='confirmRemoveItem'" t-esc="_t('Remove')"/></t>
+  </t>
+  <t t-name="pb_huddle.CheckChoices"><div class="hud-check-choices"><button type="button" t-foreach="answerChoices" t-as="choice" t-key="choice[0]"
+    t-att-aria-pressed="s.pulse[goal.id]?.mine===choice[0]?'true':'false'" t-att-disabled="s.busy" t-on-click="()=>this.answerCheck(goal,choice[0])" t-esc="choice[1]"/></div></t>
+  <t t-name="pb_huddle.GutCheck"><section t-if="!s.offline and (dueCheck or checkedGoal)" class="hud-gut">
+    <h3><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'lock'"/></t><t t-esc="_t('Gut check · private')"/></h3>
+    <t t-if="dueCheck"><t t-set="goal" t-value="dueCheck"/><strong t-esc="checkQuestion(goal)"/><t t-call="pb_huddle.CheckChoices"/></t>
+    <t t-else=""><strong t-esc="checkedGoal.name"/><p t-esc="spread(checkedGoal)"/><small t-esc="s.pulse[checkedGoal.id]?.room==='counts'?_t('The room sees this spread. Never who said what.'):_t('Your answer stays private.')"/>
+      <button class="hud-doc-link" t-on-click="()=>this.editItem('goal',checkedGoal)" t-esc="_t('Change my answer')"/></t>
+  </section></t>
+</templates>

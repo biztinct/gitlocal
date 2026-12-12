@@ -1,0 +1,97 @@
+<odoo>
+    <record id="rule_room" model="ir.rule">
+        <field name="name">Active membership for room</field>
+        <field name="model_id" ref="model_pb_huddle_room"/>
+        <field name="domain_force">[('active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_member" model="ir.rule">
+        <field name="name">Active membership for member</field>
+        <field name="model_id" ref="model_pb_huddle_member"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_message" model="ir.rule">
+        <field name="name">Active membership for message</field>
+        <field name="model_id" ref="model_pb_huddle_message"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_change" model="ir.rule">
+        <field name="name">Active membership for change</field>
+        <field name="model_id" ref="model_pb_huddle_change"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_task" model="ir.rule">
+        <field name="name">Active membership for task</field>
+        <field name="model_id" ref="model_pb_huddle_task"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_event" model="ir.rule">
+        <field name="name">Active membership for event</field>
+        <field name="model_id" ref="model_pb_huddle_event"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_decision" model="ir.rule">
+        <field name="name">Active membership for decision</field>
+        <field name="model_id" ref="model_pb_huddle_decision"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_goal" model="ir.rule">
+        <field name="name">Active membership for goal</field>
+        <field name="model_id" ref="model_pb_huddle_goal"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_idea" model="ir.rule">
+        <field name="name">Active membership for idea</field>
+        <field name="model_id" ref="model_pb_huddle_idea"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_brief" model="ir.rule">
+        <field name="name">Active membership for brief</field>
+        <field name="model_id" ref="model_pb_huddle_brief"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_capture" model="ir.rule">
+        <field name="name">Active membership for capture</field>
+        <field name="model_id" ref="model_pb_huddle_capture"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_doc" model="ir.rule">
+        <field name="name">Active membership for doc</field>
+        <field name="model_id" ref="model_pb_huddle_doc"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_find" model="ir.rule">
+        <field name="name">Active membership for find</field>
+        <field name="model_id" ref="model_pb_huddle_find"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_vote" model="ir.rule">
+        <field name="name">Active membership for vote</field>
+        <field name="model_id" ref="model_pb_huddle_vote"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ballot" model="ir.rule">
+        <field name="name">Active membership for ballot</field>
+        <field name="model_id" ref="model_pb_huddle_ballot"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ai_log" model="ir.rule">
+        <field name="name">Active membership for usage totals</field>
+        <field name="model_id" ref="model_pb_huddle_ai_log"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ai_budget" model="ir.rule">
+        <field name="name">Active membership for usage totals</field>
+        <field name="model_id" ref="model_pb_huddle_ai_budget"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_minutes" model="ir.rule">
+        <field name="name">Active membership for minutes</field>
+        <field name="model_id" ref="model_pb_huddle_minutes"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_meeting" model="ir.rule">
+        <field name="name">Active membership for meeting</field>
+        <field name="model_id" ref="model_pb_huddle_meeting"/>
+        <field name="domain_force">[('room_id.active_user_ids', 'in', [user.id])]</field>
+    </record>
+</odoo>

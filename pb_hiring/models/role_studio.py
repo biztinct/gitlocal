@@ -1,0 +1,2505 @@
+# -*- coding: utf-8 -*-
+"""OPENROLE P1 — the guided "Open a role" screen, server side.
+
+ONE FACADE, `pb.hiring.role.studio`, behind the client action
+`pb_hiring_role_studio` (`static/src/js/role_studio.js`). It follows the
+Leave policies studio (`pb_leave_setup/models/policy_studio.py`): `blank()`
+for a new role, `save(False, vals)` creates it, later saves write it, every
+refusal comes back as `{ok: False, step, field, message}` already worded for
+the person — and `step` is the step KEY in this programme (G-5).
+
+THE DRAFT IS A REAL ROLE (DR2). Created when step 1 is first left, in
+`state='setup'` with `request_state='none'`, so it shows on the board as
+"Being set up". Nothing is emailed until Open: create passes `recruiter_id`
+(chosen, else the country rule's, else the opener), which is the seam that
+keeps `_assign_recruiter(tell=True)` quiet (FACTS §1.3 row 4).
+
+SIGN-OFF IS FOUR PLAIN CHOICES (DR4, OD1, OD2), stored on the role in
+`pb_signoff_path` and acted on ONLY by `open()`:
+
+  * ``ask``      — `_ask()` the hiring manager (request → asked);
+  * ``figures``  — the role carries the send-in checklist; `open()` makes sure
+                   one interview round exists (stop-gap until P3) and calls
+                   `_request_send_in()`;
+  * ``agreed``   — agreed outside the system: a talent lead's own press marks
+                   the request agreed; a recruiter's press gives each talent
+                   lead one to-do and `confirm_agreed()` finishes it;
+  * ``none``     — replacements only (OD1): marked agreed at once.
+
+"Mark agreed" uses the same seam as `_request_agree()` without a route:
+`_request_write('agreed')` (fires `request_agreed` once, hooks_p8) then
+`_after_approval_transition('agreed')` (stamps `agreed_on`, the standard note,
+the recruiter's mail when hiring emails are on), plus ONE timeline note that
+names who chose what. `state` and `request_state` are never written directly
+(R7).
+
+GATES (R6). Every public method starts with `_gate()`; methods that take a
+role also check the record as the user and that the role's company is one
+the person is working in. No context key is ever a permission (RF1).
+"""
+
+import logging
+import math
+
+from psycopg2 import IntegrityError
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
+from odoo.tools import html2plaintext, is_html_empty
+from odoo.tools.misc import format_date
+
+from odoo.addons.biz_approval_workflow.models import definition as route_doc
+
+from .forms_p2 import lang_word
+from .hiring_common import (
+    GROUP_USER, INTERVIEW_MODES, P_INTERVIEW_DURATION, P_NOTIFY_MAIL,
+    P_REFERRAL_ANNOUNCE, P_REFERRAL_AUTO, ROUND_KEYS, SENSITIVE_TYPES,
+    advisory, as_id, flag, fold, number)
+from .requests_p3 import _email_of
+
+_logger = logging.getLogger(__name__)
+
+SIGNOFF_PATHS = [
+    ('ask', 'Ask the manager'),
+    ('figures', 'I have the figures'),
+    ('agreed', 'Already agreed'),
+    ('none', 'No sign-off needed'),
+]
+#: OD1: "No sign-off needed" is allowed for these kinds of role only.
+REPLACEMENT_TYPES = ('replacement', 'sensitive_replacement')
+
+#: What the screen may write. Everything else in `vals` is ignored (test 6).
+WHITELIST = (
+    'title', 'department_id', 'country_id', 'location', 'headcount',
+    'role_type', 'scorecard_family', 'is_confidential', 'pb_role_level',
+    'pb_staff_posting', 'budget_cost', 'currency_id', 'pb_target_close_date',
+    'requirements', 'requested_by_id', 'recruiter_id', 'reporting_manager_id',
+    'ask_message', 'remind_every_days', 'pb_signoff_path',
+    'pb_outside_agreed_by_id', 'pb_outside_agreed_on',
+)
+M2O = {
+    'department_id': 'hr.department', 'country_id': 'res.country',
+    'currency_id': 'res.currency', 'requested_by_id': 'hr.employee',
+    'recruiter_id': 'res.users', 'reporting_manager_id': 'hr.employee',
+    'pb_outside_agreed_by_id': 'hr.employee',
+}
+TEXT_LIMITS = {'title': 120, 'location': 120, 'pb_role_level': 200,
+               'requirements': 6000, 'ask_message': 2000}
+SELECTIONS = ('role_type', 'scorecard_family', 'pb_signoff_path',
+              'pb_staff_posting')
+#: The step that holds each field — a refusal lands there (GS-20).
+FIELD_STEP = {
+    'title': 'role', 'department_id': 'role', 'country_id': 'role',
+    'location': 'role', 'headcount': 'role', 'role_type': 'role',
+    'scorecard_family': 'role', 'is_confidential': 'role',
+    'pb_role_level': 'role', 'pb_staff_posting': 'role',
+    'budget_cost': 'signoff', 'currency_id': 'signoff',
+    'pb_target_close_date': 'signoff', 'requirements': 'signoff',
+    'ask_message': 'signoff', 'remind_every_days': 'signoff',
+    'pb_signoff_path': 'signoff', 'pb_outside_agreed_by_id': 'signoff',
+    'pb_outside_agreed_on': 'signoff',
+    'requested_by_id': 'team', 'recruiter_id': 'team',
+    'reporting_manager_id': 'team',
+}
+#: `_request_checklist()` keys → the step (and field) that answers them.
+CHECKLIST_STEP = {
+    'role': ('role', 'country_id'), 'why': ('role', 'role_type'),
+    'headcount': ('role', 'headcount'), 'city': ('role', 'location'),
+    'reports_to': ('team', 'reporting_manager_id'),
+    'needs': ('signoff', 'requirements'), 'budget': ('signoff', 'budget_cost'),
+    'close_by': ('signoff', 'pb_target_close_date'),
+}
+#: OPENROLE P3 — step 5. The lengths offered as one press; any whole number
+#: of minutes from 15 to 240 is accepted (0 = the company's usual length).
+LENGTHS = (30, 45, 60, 90)
+MIN_MINUTES, MAX_MINUTES = 15, 240
+FOCUS_LIMIT = 200
+MAX_PANEL = 20
+#: OPENROLE P4 — step 6. The two plain-text lines of the advert the studio
+#: writes itself; the body is written in the advert's own form (a dialog).
+ADVERT_LIMITS = {'title': 120, 'summary': 300}
+#: Reading speed behind "about N minutes to read" (words per minute).
+READ_WPM = 200
+
+
+class HiringRequisitionRoleStudio(models.Model):
+    _inherit = 'pb.hiring.requisition'
+
+    pb_signoff_path = fields.Selection(
+        SIGNOFF_PATHS, string='Sign-off', copy=False,
+        help='How the cost of this role is agreed, chosen in Open a role. '
+             'Nothing happens until the role is opened.')
+    pb_outside_agreed_by_id = fields.Many2one(
+        'hr.employee', string='Agreed by', copy=False, ondelete='set null')
+    pb_outside_agreed_on = fields.Date(string='Agreed on', copy=False)
+    # OPENROLE P2: the template a studio-made role started from (step 4).
+    # Empty for roles made by the other doors and for every role made before
+    # P2 (no backfill).
+    pb_stage_preset_id = fields.Many2one(
+        'pb.hiring.stage.preset', string='Stage template', copy=False,
+        ondelete='set null', index=True,
+        help='The stage template this role started from in Open a role.')
+
+    def _pb_rounds(self):
+        """OPENROLE P3: the role page's Rounds card also names the round's
+        interviewers (read-only), when step 5 chose some."""
+        rows = super()._pb_rounds()
+        Step = self.env['pb.hiring.step'].sudo()
+        for row in rows:
+            step = Step.browse(row.get('step_id') or 0).exists()
+            row['panel'] = ', '.join(step.pb_panel_employee_ids.mapped('name')) \
+                if step else ''
+        return rows
+
+
+class HiringStepInterviewPlan(models.Model):
+    """OPENROLE P3: what a round of a role is set to in Open a role, step 5.
+    Empty on every existing row = today's behaviour (the schedule sheet's
+    usual values). Read by `get_schedule_defaults`, never by `schedule()`."""
+    _inherit = 'pb.hiring.step'
+
+    pb_panel_employee_ids = fields.Many2many(
+        'hr.employee', 'pb_hiring_step_panel_rel', 'step_id', 'employee_id',
+        string='Interviewers', copy=False)
+    pb_mode = fields.Selection(INTERVIEW_MODES, string='Format')
+    pb_minutes = fields.Integer(string='Length (minutes)', default=0)
+
+
+class PbHiringStagePresetRound(models.Model):
+    """OPENROLE P3: a stage template's interview plan — format, length and
+    scorecard for one round. Never people, never focus."""
+    _name = 'pb.hiring.stage.preset.round'
+    _description = 'Interview plan of a stage template'
+    _order = 'preset_id, id'
+
+    preset_id = fields.Many2one(
+        'pb.hiring.stage.preset', string='Stage template', required=True,
+        index=True, ondelete='cascade')
+    stage_key = fields.Char(string='Round', required=True)
+    mode = fields.Selection(INTERVIEW_MODES, string='Format')
+    minutes = fields.Integer(string='Length (minutes)', default=0)
+    scorecard_id = fields.Many2one(
+        'pb.hiring.scorecard', string='Scorecard', ondelete='set null')
+    company_id = fields.Many2one(
+        'res.company', related='preset_id.company_id', store=True, index=True,
+        readonly=True)
+
+    @api.constrains('preset_id', 'stage_key')
+    def _check_round(self):
+        # Unique by (template, round) — checked here, not by SQL.
+        for rec in self:
+            if rec.stage_key not in ROUND_KEYS:
+                raise ValidationError(_("That stage is not an interview round."))
+            if self.sudo().search_count([('preset_id', '=', rec.preset_id.id),
+                                         ('stage_key', '=', rec.stage_key),
+                                         ('id', '!=', rec.id)]):
+                raise ValidationError(_(
+                    "This template already has a plan for that round."))
+
+
+class HiringPresetInterviewPlan(models.Model):
+    _inherit = 'pb.hiring.stage.preset'
+
+    round_ids = fields.One2many(
+        'pb.hiring.stage.preset.round', 'preset_id', string='Interview plan')
+
+
+class PbHiringRoleStudioDoors(models.AbstractModel):
+    """The role page learns whether a talent lead still has to confirm a
+    sign-off recorded as "Already agreed" (the studio only opens roles that
+    are being set up, so the confirmation needs a door on the role page)."""
+    _inherit = 'pb.hiring'
+
+    @api.model
+    def get_requisition(self, requisition_id):
+        row = super().get_requisition(requisition_id)
+        # sudo: one flag about a role the caller has just been allowed to read.
+        req = self.env['pb.hiring.requisition'].sudo().browse(
+            as_id(requisition_id)).exists()
+        row['pb_signoff_confirm'] = bool(
+            req and self._can_write() and req.pb_signoff_path == 'agreed'
+            and req.request_state == 'none' and req.state in ('setup', 'open'))
+        return row
+
+    @api.model
+    def get_schedule_defaults(self, applicant_id, step_id=None, mode=None):
+        """OPENROLE P3 (§4.2): with a step, ALSO the round's interviewers,
+        format and length as step 5 set them — a key is left out when the
+        step has no value, so the sheet keeps its usual one. Access is the
+        same as before (the parent checks it first). Without a step the reply
+        is exactly the old one."""
+        res = super().get_schedule_defaults(applicant_id, step_id=step_id, mode=mode)
+        if not as_id(step_id):
+            return res
+        # sudo: the caller passed the parent's recruit check for this
+        # candidate's role; only that role's own step is read.
+        app = self.env['hr.applicant'].sudo().browse(as_id(applicant_id)).exists()
+        step = self.env['pb.hiring.step'].sudo().browse(as_id(step_id)).exists()
+        req = app.pb_requisition_id if app else False
+        if not (step and req and step.requisition_id == req):
+            return res
+        people = step.pb_panel_employee_ids.filtered(
+            lambda e: e.active and e.company_id == req.company_id)
+        if people:
+            res['panel_employee_ids'] = people.ids
+            res['panel_people'] = [
+                {'id': e.id, 'name': e.name or '', 'role': e.job_title or '',
+                 'fold': fold(e.name or '')} for e in people]
+        if step.pb_mode:
+            res['mode'] = step.pb_mode
+        if step.pb_minutes:
+            res['duration_minutes'] = step.pb_minutes
+        return res
+
+
+class PbHiringRoleStudio(models.AbstractModel):
+    _name = 'pb.hiring.role.studio'
+    _description = 'Open a role'
+
+    # =====================================================================
+    #  Gates and small helpers
+    # =====================================================================
+    def _hiring(self):
+        return self.env['pb.hiring']
+
+    def _gate(self):
+        if not self._hiring()._can_recruit():
+            raise AccessError(_(
+                "Opening a role is for the hiring team. Ask your talent lead."))
+
+    def _role(self, role_id, mode='read'):
+        req = self.env['pb.hiring.requisition'].browse(as_id(role_id)).exists()
+        if not req:
+            raise MissingError(_("This role is no longer available."))
+        req.check_access(mode)
+        if req.company_id and req.company_id not in self.env.companies:
+            raise AccessError(_(
+                "This role belongs to a company you are not working in now."))
+        if mode == 'write':
+            self._hiring()._require_recruit(req)
+        return req
+
+    def _day(self, day):
+        return format_date(self.env, day) if day else ''
+
+    @staticmethod
+    def _refusal(step, field, message):
+        return {'ok': False, 'step': step, 'field': field, 'message': message}
+
+    def _company_ids(self):
+        return self.env.companies.ids or [self.env.company.id]
+
+    def _recruiters(self):
+        """Active internal members of the Recruiter group in my companies —
+        the same list as `journey_options()['recruiters']`."""
+        group = self.env.ref(GROUP_USER, raise_if_not_found=False)
+        if not group:
+            return []
+        co = set(self._company_ids())
+        # sudo: group membership is read to fill a picker, nothing else.
+        users = group.sudo().all_user_ids.filtered(
+            lambda u: u.active and not u.share and set(u.company_ids.ids) & co)
+        return sorted([{'id': u.id, 'name': u.name or ''} for u in users],
+                      key=lambda r: fold(r['name']))
+
+    def _my_employee(self, company=None):
+        Emp = self.env['hr.employee'].sudo()
+        domain = [('user_id', '=', self.env.uid)]
+        if company:
+            hit = Emp.search(domain + [('company_id', '=', company.id)], limit=1)
+            if hit:
+                return hit
+        return Emp.search(domain, limit=1)
+
+    @staticmethod
+    def _person(emp):
+        # sudo by the caller: a name and whether an email exists, never more.
+        if not emp:
+            return False
+        return {'id': emp.id, 'name': emp.name or '',
+                'has_email': bool(_email_of(emp.user_id, emp))}
+
+    def _rule(self, company, country):
+        return self.env['pb.hiring.country.rule'].rule_for(
+            company, country or company.country_id)
+
+    @staticmethod
+    def _lead_of(rule):
+        if not rule:
+            return False
+        return rule.ta_lead_id or rule.recruiter_manager_id
+
+    def _pause_sentence(self, company, dept, req=None):
+        """'' unless hiring is paused for this team (pb_org_structure, when it
+        is installed — it depends on this module, so it is probed)."""
+        Model = self.env['pb.hiring.requisition']
+        if not hasattr(Model, '_pb_pause_sentence'):
+            return ''
+        try:
+            rec = req or Model.new({'department_id': dept.id if dept else False,
+                                    'company_id': company.id})
+            return rec._pb_pause_sentence() or ''
+        except Exception:               # noqa: BLE001 — a hint, never a crash
+            _logger.warning('pb_hiring: could not read the hiring pause',
+                            exc_info=True)
+            return ''
+
+    def _labels(self, field):
+        Model = self.env['pb.hiring.requisition']
+        if field not in Model._fields:
+            return []
+        return [{'value': k, 'label': v} for k, v in
+                Model._fields[field]._description_selection(self.env)]
+
+    def _route_is_fast(self, company, req=None):
+        """Does this company's route for hiring requests ask nobody ("No
+        approval needed")? Then a request sent in is agreed at once."""
+        try:
+            process = self.env['biz.approval.process'].sudo()._by_key(
+                'hiring_request')
+            if not process:
+                return False
+            scopes = []
+            if req:
+                if not req._engine_managed():
+                    return False
+                scopes = [row['key'] for row in req.sudo()._chain_scopes()]
+            _binding, version, _trace, error = self.env[
+                'biz.approval.engine'].sudo()._resolve_binding(
+                    company, process, scopes, 'any')
+            if error or not version:
+                return False
+            steps = route_doc.decision_steps(version.definition)
+            return bool(steps) and all(s['kind'] == 'fast' for s in steps)
+        except Exception:               # noqa: BLE001 — a sentence, never a crash
+            _logger.warning('pb_hiring: could not read the hiring route',
+                            exc_info=True)
+            return False
+
+    # =====================================================================
+    #  What the screen draws
+    # =====================================================================
+    def _options(self):
+        co = self._company_ids()
+        Rule = self.env['pb.hiring.country.rule'].sudo()
+        usual = set(Rule.search([('company_id', 'in', co),
+                                 ('country_id', '!=', False)]).mapped('country_id').ids)
+        for company in self.env['res.company'].sudo().browse(co):
+            if company.country_id:
+                usual.add(company.country_id.id)
+        countries = self.env['res.country'].search_read([], ['name', 'code'],
+                                                        order='name')
+        first = [dict(c, usual=True) for c in countries if c['id'] in usual]
+        rest = [dict(c, usual=False) for c in countries if c['id'] not in usual]
+        Model = self.env['pb.hiring.requisition']
+        return {
+            'departments': self._hiring()._departments(co),
+            'countries': first + rest,
+            'role_types': self._labels('role_type'),
+            'kinds': self._labels('scorecard_family'),
+            'recruiters': self._recruiters(),
+            'currencies': self.env['res.currency'].search_read(
+                [('active', '=', True)], ['name', 'symbol']),
+            'staff_posting': self._labels('pb_staff_posting')
+            if 'pb_staff_posting' in Model._fields else False,
+        }
+
+    def _signoff_facts(self, company, req=None):
+        """The one quiet line under the four choices (handover §4)."""
+        Model = self.env['pb.hiring.requisition']
+        rec = req or Model.new({'company_id': company.id})
+        fast = self._route_is_fast(company, req)
+        if fast:
+            agree = _("In this company a request is agreed as soon as it is "
+                      "sent in.")
+        else:
+            names = rec._agree_holders_names()
+            approver = company.sudo().pb_mr_approver_id.name \
+                if 'pb_mr_approver_id' in company._fields else ''
+            agree = _("Agreed by: %(names)s, then %(approver)s",
+                      names=names, approver=approver) if approver \
+                else _("Agreed by: %s", names)
+        offer = _("Offers do not wait for sign-off in this company.") \
+            if advisory(self.env) else \
+            _("An offer cannot be sent until this is agreed.")
+        return {'agree': agree, 'offer': offer, 'fast': fast,
+                'advisory': advisory(self.env)}
+
+    def _team(self, company, dept, country):
+        """Defaults the screen offers for an untouched field (saves nothing)."""
+        manager = dept.sudo().manager_id if dept else self.env['hr.employee']
+        rule = self._rule(company, country)
+        lead = self._lead_of(rule)
+        kind = False
+        if dept:
+            preset = self.env['pb.hiring.stage.preset']._match(
+                company, dept, country or None)
+            kind = preset.scorecard_family if preset else False
+        recruiter = rule.recruiter_id if rule else self.env['res.users']
+        return {
+            'manager': self._person(manager),
+            'recruiter': {'id': recruiter.id, 'name': recruiter.name or ''}
+            if recruiter else False,
+            'lead_name': lead.name if lead else '',
+            'kind': kind or False,
+            'paused': self._pause_sentence(company, dept) if dept else '',
+            'country_name': (country or company.country_id).name or '',
+        }
+
+    def _me(self, company):
+        emp = self._my_employee(company)
+        return {'uid': self.env.uid, 'name': self.env.user.name or '',
+                'employee': self._person(emp.sudo()) if emp else False,
+                'company_id': self.env.company.id}
+
+    @api.model
+    def blank(self):
+        self._gate()
+        company = self.env.company
+        options = self._options()
+        Model = self.env['pb.hiring.requisition']
+        me_recruits = any(r['id'] == self.env.uid for r in options['recruiters'])
+        role = dict.fromkeys(WHITELIST, False)
+        role.update({
+            'id': False, 'name': '', 'title': '', 'location': '',
+            'pb_role_level': '', 'requirements': '', 'ask_message': '',
+            'headcount': 1, 'role_type': 'new_role', 'is_confidential': False,
+            'budget_cost': 0.0, 'currency_id': company.currency_id.id,
+            'remind_every_days': 2,
+            'recruiter_id': self.env.uid if me_recruits else False,
+            'state': 'setup', 'request_state': 'none',
+        })
+        if 'pb_staff_posting' in Model._fields:
+            role['pb_staff_posting'] = 'outside'
+        else:
+            role.pop('pb_staff_posting')
+        stages = self._stages_block(company=company)
+        return {
+            'ok': True, 'role': role, 'people': {}, 'options': options,
+            'me': self._me(company), 'can_template': self._hiring()._can_write(),
+            'signoff_facts': self._signoff_facts(company),
+            'team': self._team(company, False, False),
+            'stages': stages,
+            'interviews': self._interviews_block(
+                company=company,
+                stage_ids=[row['id'] for row in stages['library'] if row['on']],
+                preset=self.env['pb.hiring.stage.preset'].sudo().browse(
+                    stages['usual_id'] or 0).exists()),
+            # OPENROLE P4: the templates and the usual ones, for reading
+            'advert': self._advert_block(company=company),
+            'form': self._form_block(company=company),
+            'checks': {'rows': [], 'next': [], 'can_open': False},
+            'status': {'state': 'setup', 'request_state': 'none',
+                       'request_label': ''},
+            'stamp': False, 'today': str(fields.Date.context_today(self)),
+            'currency': self._currency(company.currency_id),
+        }
+
+    @staticmethod
+    def _currency(cur):
+        return {'id': cur.id, 'symbol': cur.symbol or cur.name or '',
+                'position': cur.position or 'after',
+                'digits': cur.decimal_places, 'name': cur.name or ''}
+
+    def _payload(self, req):
+        rec = req.sudo()                # names of people and places only
+        Model = self.env['pb.hiring.requisition']
+        role = {
+            'id': req.id, 'name': req.name or '', 'title': req.title or '',
+            'department_id': req.department_id.id or False,
+            'country_id': req.country_id.id or False,
+            'location': req.location or '', 'headcount': req.headcount or 1,
+            'role_type': req.role_type or 'new_role',
+            'scorecard_family': req.scorecard_family or False,
+            'is_confidential': bool(req.is_confidential),
+            'pb_role_level': req.pb_role_level or '',
+            'budget_cost': req.budget_cost or 0.0,
+            'currency_id': req.currency_id.id or False,
+            'pb_target_close_date': str(req.pb_target_close_date)
+            if req.pb_target_close_date else False,
+            'requirements': req.requirements or '',
+            'requested_by_id': rec.requested_by_id.id or False,
+            'recruiter_id': req.recruiter_id.id or False,
+            'reporting_manager_id': rec.reporting_manager_id.id or False,
+            'ask_message': req.ask_message or '',
+            'remind_every_days': req.remind_every_days or 2,
+            'pb_signoff_path': req.pb_signoff_path or False,
+            'pb_outside_agreed_by_id': rec.pb_outside_agreed_by_id.id or False,
+            'pb_outside_agreed_on': str(req.pb_outside_agreed_on)
+            if req.pb_outside_agreed_on else False,
+            'state': req.state, 'request_state': req.request_state,
+        }
+        if 'pb_staff_posting' in Model._fields:
+            role['pb_staff_posting'] = req.pb_staff_posting or 'outside'
+        people = {key: self._person(rec[key]) for key in
+                  ('requested_by_id', 'reporting_manager_id',
+                   'pb_outside_agreed_by_id') if rec[key]}
+        company = req.company_id or self.env.company
+        return {
+            'ok': True, 'role': role, 'people': people,
+            'options': self._options(), 'me': self._me(company),
+            'can_template': self._hiring()._can_write(),
+            'signoff_facts': self._signoff_facts(company, req),
+            'team': self._team(company, rec.department_id, rec.country_id),
+            'stages': self._stages_block(req),
+            'interviews': self._interviews_block(req),
+            'advert': self._advert_block(req),          # OPENROLE P4
+            'form': self._form_block(req),              # OPENROLE P4
+            'checks': self._checks(req),
+            'status': {'state': req.state, 'request_state': req.request_state,
+                       'request_label': req._request_chip()[0]},
+            'stamp': str(req.write_date),
+            'today': str(fields.Date.context_today(self)),
+            'currency': self._currency(req.currency_id or company.currency_id),
+        }
+
+    @api.model
+    def load(self, role_id):
+        self._gate()
+        req = self._role(role_id)
+        if req.state != 'setup':
+            return {'ok': False, 'moved': True, 'id': req.id}
+        return self._payload(req)
+
+    @api.model
+    def team_defaults(self, department_id, country_id=False):
+        """What step 3 offers for a department and a country. Saves nothing."""
+        self._gate()
+        dept = self.env['hr.department'].sudo().browse(
+            as_id(department_id)).exists()
+        if dept and dept.company_id and dept.company_id not in self.env.companies:
+            dept = self.env['hr.department']
+        company = (dept.company_id if dept else False) or self.env.company
+        country = self.env['res.country'].browse(as_id(country_id)).exists()
+        return self._team(company, dept, country)
+
+    @api.model
+    def find_people(self, query='', limit=8, department_id=False):
+        """Active employees of my companies by name, accent-blind (R78); the
+        department's own people first."""
+        self._gate()
+        # sudo: a name search across my companies' staff, the boundary in the
+        # domain (R89); only names, jobs and departments leave this method.
+        rows = self.env['hr.employee'].sudo().search_read(
+            [('company_id', 'in', self._company_ids()), ('active', '=', True)],
+            ['id', 'name', 'job_title', 'department_id', 'work_email',
+             'user_id'], limit=5000)
+        q = fold(query or '').strip()
+        dep = as_id(department_id)
+        out = []
+        for r in rows:
+            if q and q not in fold(r['name'] or ''):
+                continue
+            out.append({
+                'id': r['id'], 'name': r['name'] or '',
+                'job': r.get('job_title') or '',
+                'department': r['department_id'][1] if r.get('department_id') else '',
+                'has_email': bool(r.get('work_email') or r.get('user_id')),
+                'mine': bool(dep and r.get('department_id')
+                             and r['department_id'][0] == dep),
+            })
+        out.sort(key=lambda r: (not r['mine'], fold(r['name'])))
+        return out[:max(1, min(int(limit or 8), 30))]
+
+    # =====================================================================
+    #  The budget check (side card 2 on step 2) — saves nothing
+    # =====================================================================
+    @api.model
+    def budget_check(self, vals):
+        """The product's own sums (`_read_budget`) on an unsaved record
+        (GS-15). Nothing is written."""
+        self._gate()
+        vals = vals if isinstance(vals, dict) else {}
+        Model = self.env['pb.hiring.requisition']
+        dept = self.env['hr.department'].sudo().browse(
+            as_id(vals.get('department_id'))).exists()
+        if dept and dept.company_id and dept.company_id not in self.env.companies:
+            dept = self.env['hr.department']
+        company = (dept.company_id if dept else False) or self.env.company
+        currency = self.env['res.currency'].browse(
+            as_id(vals.get('currency_id'))).exists() or company.currency_id
+        try:
+            cost = float(vals.get('budget_cost') or 0.0)
+        except (TypeError, ValueError):
+            cost = 0.0
+        if not math.isfinite(cost) or cost < 0:
+            cost = 0.0
+        confirmed = 0.0
+        if vals.get('id'):
+            saved = self._role(vals['id'])
+            confirmed = saved.budget_confirmed or 0.0
+        values = {
+            'department_id': dept.id if dept else False,
+            'company_id': company.id, 'currency_id': currency.id,
+            'budget_cost': cost, 'budget_confirmed': confirmed,
+            'country_id': as_id(vals.get('country_id')) or False,
+            'requested_by_id': as_id(vals.get('requested_by_id')) or False,
+            'title': vals.get('title') or '',
+        }
+        rec = Model.new(values)
+        status, remaining, budget_cur, note = rec._read_budget()
+        budget_cur = budget_cur or currency
+        over = 0.0
+        if status == 'over':
+            over = budget_cur.round(cost - remaining) if budget_cur \
+                else cost - remaining
+        try:
+            told = rec._budget_people().mapped('name')
+        except Exception:               # noqa: BLE001 — names, never a crash
+            _logger.warning('pb_hiring: could not list the budget people',
+                            exc_info=True)
+            told = []
+        return {
+            'status': status, 'remaining': remaining, 'over_by': over,
+            'cost': cost, 'note': note or '', 'told': sorted(set(told)),
+            'currency': self._currency(budget_cur),
+            'department': dept.name if dept else '',
+        }
+
+    # =====================================================================
+    #  Saving a step
+    # =====================================================================
+    def _clean(self, vals):
+        """(values, refusal): the whitelist, typed and checked at the door."""
+        Model = self.env['pb.hiring.requisition']
+        recruiters = None
+        out = {}
+        for key in WHITELIST:
+            if key not in vals or key not in Model._fields:
+                continue
+            value = vals[key]
+            step = FIELD_STEP[key]
+            if key in M2O:
+                rid = as_id(value)
+                if not rid:
+                    out[key] = False
+                    continue
+                rec = self.env[M2O[key]].sudo().browse(rid).exists()
+                if not rec:
+                    return None, self._refusal(step, key, _(
+                        "That choice is no longer available. Pick another."))
+                if key == 'department_id' and rec.company_id \
+                        and rec.company_id not in self.env.companies:
+                    return None, self._refusal(step, key, _(
+                        "Choose a department of a company you work in."))
+                if M2O[key] == 'hr.employee' and rec.company_id \
+                        and rec.company_id not in self.env.companies:
+                    return None, self._refusal(step, key, _(
+                        "Choose someone who works in one of your companies."))
+                if key == 'recruiter_id':
+                    if recruiters is None:
+                        recruiters = {r['id'] for r in self._recruiters()}
+                    if rec.id not in recruiters:
+                        return None, self._refusal(step, key, _(
+                            "Choose a recruiter from the hiring team."))
+                if key == 'currency_id' and not rec.active:
+                    return None, self._refusal(step, key, _(
+                        "That currency is not in use. Pick another."))
+                out[key] = rec.id
+            elif key == 'headcount':
+                try:
+                    number = int(value)
+                except (TypeError, ValueError, OverflowError):
+                    number = 0
+                if number < 1 or number > 500:
+                    return None, self._refusal(step, key, _(
+                        "Type how many people, from 1 to 500."))
+                out[key] = number
+            elif key == 'budget_cost':
+                try:
+                    number = float(value or 0.0)
+                    valid = math.isfinite(number) and number >= 0
+                except (TypeError, ValueError, OverflowError):
+                    valid = False
+                if not valid:
+                    return None, self._refusal(step, key, _(
+                        "Type the yearly cost as a number, 0 or more."))
+                out[key] = number
+            elif key == 'remind_every_days':
+                try:
+                    out[key] = max(1, min(int(value or 2), 10))
+                except (TypeError, ValueError, OverflowError):
+                    out[key] = 2
+            elif key in ('pb_target_close_date', 'pb_outside_agreed_on'):
+                if not value:
+                    out[key] = False
+                    continue
+                try:
+                    out[key] = fields.Date.to_date(value)
+                except (TypeError, ValueError):
+                    return None, self._refusal(step, key, _("Pick a date."))
+            elif key == 'is_confidential':
+                out[key] = bool(value)
+            elif key in SELECTIONS:
+                allowed = dict(Model._fields[key]._description_selection(self.env))
+                if not value:
+                    out[key] = False
+                elif value in allowed:
+                    out[key] = value
+                else:
+                    return None, self._refusal(step, key, _(
+                        "That choice is not one of the options."))
+            else:
+                text = str(value or '').strip()
+                out[key] = text[:TEXT_LIMITS.get(key, 2000)] or False
+        if out.get('pb_outside_agreed_on') and \
+                out['pb_outside_agreed_on'] > fields.Date.context_today(self):
+            return None, self._refusal('signoff', 'pb_outside_agreed_on', _(
+                "The day it was agreed cannot be in the future."))
+        return out, None
+
+    def _none_refused(self, path, role_type):
+        if path == 'none' and role_type not in REPLACEMENT_TYPES:
+            return self._refusal('signoff', 'pb_signoff_path', _(
+                "No sign-off is only for replacements. A new seat needs "
+                "sign-off."))
+        return None
+
+    @staticmethod
+    def _differs(req, key, value):
+        current = req[key]
+        if key in M2O:
+            return (current.id or False) != (value or False)
+        if key in ('pb_target_close_date', 'pb_outside_agreed_on'):
+            return (current or False) != (value or False)
+        if key == 'budget_cost':
+            return abs((current or 0.0) - (value or 0.0)) > 1e-9
+        if key in ('headcount', 'remind_every_days', 'is_confidential'):
+            return current != value
+        return (current or False) != (value or False)
+
+    def _error(self, error):
+        """A model refusal, re-worded on the step that caused it (GS-20).
+        Model writes run in English so their messages can be matched."""
+        message = str(error)
+        if 'at least one person' in message:
+            return self._refusal('role', 'headcount', _(
+                "Type how many people, from 1 to 500."))
+        if 'paused' in message.lower():
+            return self._refusal('role', 'department_id', _(
+                "Hiring is paused for this team, so a new role cannot be "
+                "opened here."))
+        _logger.info('pb_hiring: Open a role could not save: %s', message)
+        return self._refusal('role', '', _(
+            "That could not be saved. Check your answers and try again."))
+
+    @api.model
+    def save(self, role_id, vals):
+        """`role_id` False creates the draft role; else writes it while it is
+        being set up. Returns `load()` or a refusal on a step key."""
+        self._gate()
+        if not isinstance(vals, dict):
+            return self._refusal('role', '', _(
+                "That could not be saved. Check your answers and try again."))
+        Model = self.env['pb.hiring.requisition']
+        req = self._role(role_id, 'write') if role_id else Model
+        if req and req.state != 'setup':
+            return dict(self._refusal('role', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        out, refused = self._clean(vals)
+        if refused:
+            return refused
+        if req:
+            req.lock_for_update()
+            for key in ('role_type', 'currency_id', 'pb_staff_posting'):
+                if key in out and not out[key]:
+                    out.pop(key)        # required on the model: keep the saved one
+            if 'title' in out and not out['title']:
+                return self._refusal('role', 'title', _("Give the role a name."))
+            if 'department_id' in out:
+                if not out['department_id']:
+                    return self._refusal('role', 'department_id',
+                                         _("Choose the department."))
+                dept = self.env['hr.department'].sudo().browse(out['department_id'])
+                if (dept.company_id or req.company_id) != req.company_id:
+                    return self._refusal('role', 'department_id', _(
+                        "Choose a department of %s.", req.company_id.name))
+            refused = self._none_refused(
+                out.get('pb_signoff_path', req.pb_signoff_path),
+                out.get('role_type', req.role_type))
+            if refused:
+                return refused
+            changes = {k: v for k, v in out.items() if self._differs(req, k, v)}
+            # OPENROLE P2 (§4.4): a new kind (or department, or country) on a
+            # draft whose stages were never changed for it re-applies the
+            # usual template; changed stages are kept (step 4 says so).
+            follow = bool(set(changes) & {'scorecard_family', 'department_id',
+                                          'country_id'}) \
+                and not self._stages_changed(req)
+            try:
+                with self.env.cr.savepoint():
+                    if changes:
+                        req.with_context(lang='en_US').write(changes)
+                    if follow:
+                        usual = self._role_usual(req)
+                        wanted = self._optional_of(usual)
+                        mine = set(self._optional(
+                            req.sudo().pb_visible_stage_ids).ids)
+                        before = req.sudo().pb_stage_preset_id
+                        if (usual != before or wanted != mine) and \
+                                not self._busy_refusal(req, mine - wanted):
+                            self._write_stages(req, wanted, usual)
+                            # OPENROLE P3 (§4.4): a new template brings its
+                            # interview plan (never people, never focus).
+                            if usual != before:
+                                self._apply_plan(req, usual)
+            except AccessError:
+                raise
+            except (UserError, ValidationError, IntegrityError, ValueError,
+                    TypeError) as err:
+                return self._error(err)
+            return self._payload(req)
+
+        # ---------------------------------------------------- the first save
+        title = (out.get('title') or '').strip()
+        if not title:
+            return self._refusal('role', 'title', _("Give the role a name."))
+        if not out.get('department_id'):
+            return self._refusal('role', 'department_id',
+                                 _("Choose the department."))
+        dept = self.env['hr.department'].sudo().browse(out['department_id'])
+        company = dept.company_id or self.env.company
+        if company not in self.env.companies:
+            return self._refusal('role', 'department_id', _(
+                "Choose a department of a company you work in."))
+        paused = self._pause_sentence(company, dept)
+        if paused:
+            return self._refusal('role', 'department_id', paused)
+        out['role_type'] = out.get('role_type') or 'new_role'
+        refused = self._none_refused(out.get('pb_signoff_path'), out['role_type'])
+        if refused:
+            return refused
+        country = self.env['res.country'].browse(out.get('country_id') or 0).exists()
+        out['company_id'] = company.id
+        if not out.get('currency_id'):
+            out['currency_id'] = company.currency_id.id
+        if not out.get('recruiter_id'):
+            # DR2: passing a recruiter keeps the country-rule notice quiet
+            # until the role is opened (FACTS §1.3 row 4).
+            rule = self._rule(company, country)
+            recruiter = rule.recruiter_id if rule else self.env['res.users']
+            out['recruiter_id'] = recruiter.id if recruiter and recruiter.active \
+                else self.env.uid
+        if not out.get('requested_by_id'):
+            manager = dept.manager_id
+            out['requested_by_id'] = manager.id if manager \
+                else self._my_employee(company).id or False
+        if not out.get('reporting_manager_id'):
+            out['reporting_manager_id'] = out['requested_by_id'] or False
+        for key in ('scorecard_family', 'pb_staff_posting'):
+            if not out.get(key):
+                out.pop(key, None)      # the model's own default decides
+        # OPENROLE P2 (§4.4 + addendum 2): the template is worked out FIRST
+        # and its stages passed in, which skips the model's own matching.
+        preset = self._usual_preset(company, dept, country,
+                                    out.get('scorecard_family'))
+        out['pb_visible_stage_ids'] = [(6, 0, self._start_ids(preset))]
+        out['pb_stage_preset_id'] = preset.id or False
+        if not out.get('scorecard_family') and preset.scorecard_family:
+            out['scorecard_family'] = preset.scorecard_family
+        try:
+            with self.env.cr.savepoint():
+                req = Model.with_context(lang='en_US').create(out)
+                self._apply_plan(req, preset)       # OPENROLE P3 §4.4
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError, ValueError,
+                TypeError) as err:
+            return self._error(err)
+        return self._payload(req)
+
+    # =====================================================================
+    #  Step 4 — the stages (OPENROLE P2)
+    #
+    #  A role keeps a SET of the company's stages (DR5): order and names stay
+    #  company-wide. Per role a person removes an optional stage or adds one
+    #  back; a template (`pb.hiring.stage.preset`) is where a role starts.
+    #  "Optional" = a working stage (open family) that is not always on.
+    # =====================================================================
+    def _stage_rows(self):
+        """Every working stage in board order (the global sequence)."""
+        return self.env['hr.recruitment.stage'].sudo().search(
+            [('pb_key', '!=', False), ('pb_family', '=', 'open')],
+            order='sequence,id')
+
+    @staticmethod
+    def _optional(stages):
+        return stages.filtered(lambda s: s.pb_key and s.pb_family == 'open'
+                               and not s.pb_always_on)
+
+    def _start_ids(self, preset):
+        """The stages a template gives a new role — the same fallbacks as
+        `_pb_default_stage_ids` (an empty template gives Standard's stages,
+        then every working stage). Never empty."""
+        ids = preset.sudo().stage_ids.ids if preset else []
+        if not ids:
+            ids = self.env['pb.hiring.stage.preset']._standard_stages().ids
+        if not ids:
+            ids = self._stage_rows().ids
+        return ids
+
+    def _optional_of(self, preset):
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        return set(self._optional(Stage.browse(self._start_ids(preset))).ids)
+
+    def _usual_preset(self, company, dept=None, country=None, kind=None):
+        """The template a studio-made role starts with (handover §4.4 as
+        changed by the addendum, item 2): (1) the country rule's Stage set —
+        a tenant's own country set-up is never overridden by a starter;
+        (2) a named template of the chosen kind (lowest sequence, then id);
+        (3) department + country → department → country → Standard."""
+        Preset = self.env['pb.hiring.stage.preset'].sudo()
+        rec = self.env['pb.hiring.requisition'].new({
+            'company_id': company.id,
+            'department_id': dept.id if dept else False,
+            'country_id': country.id if country else False})
+        preset = rec._pb_country_preset()
+        if preset:
+            return preset
+        if kind:
+            named = Preset.search(Preset._named_domain(company)
+                                  + [('scorecard_family', '=', kind)],
+                                  order='sequence,id', limit=1)
+            if named:
+                return named
+        return rec._pb_default_preset()
+
+    def _role_usual(self, req):
+        rec = req.sudo()
+        return self._usual_preset(rec.company_id, rec.department_id,
+                                  rec.country_id, rec.scorecard_family)
+
+    def _role_base(self, req, usual=None):
+        """The template the role is measured against: the one it started
+        from, else (roles made before P2) the usual one."""
+        return req.sudo().pb_stage_preset_id or usual or self._role_usual(req)
+
+    def _stages_changed(self, req, usual=None):
+        rec = req.sudo()
+        mine = set(self._optional(rec.pb_visible_stage_ids).ids)
+        return mine != self._optional_of(self._role_base(req, usual))
+
+    def _busy(self, req):
+        """{stage id: candidates of THIS role sitting there}."""
+        if not req:
+            return {}
+        # sudo: a count per stage for a role the caller may read; no names.
+        groups = self.env['hr.applicant'].sudo()._read_group(
+            [('pb_requisition_id', '=', req.id)], ['stage_id'], ['__count'])
+        return {stage.id: count for stage, count in groups if stage}
+
+    def _busy_refusal(self, req, removing):
+        busy = self._busy(req)
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        for stage in Stage.browse(sorted(removing)).sorted('sequence'):
+            count = busy.get(stage.id) or 0
+            if count == 1:
+                return self._refusal('stages', 'stages', _(
+                    "Move the person in %s first.", stage.name))
+            if count:
+                return self._refusal('stages', 'stages', _(
+                    "Move the %(n)s people in %(stage)s first.", n=count,
+                    stage=stage.name))
+        return None
+
+    def _can_shape(self, req):
+        """OD4: the talent lead, the role's own recruiter, or somebody
+        standing in for that recruiter may shape THIS role's stages."""
+        hiring = self._hiring()
+        if hiring._can_write():
+            return True
+        recruiter = req.sudo().recruiter_id
+        if not recruiter:
+            return False
+        return recruiter.id == self.env.uid or \
+            recruiter.id in (hiring._covered_uids() or [])
+
+    def _kinds(self):
+        return {row['value']: row['label']
+                for row in self._labels('scorecard_family')}
+
+    def _stages_block(self, req=None, company=None, dept=None, country=None,
+                      kind=None):
+        """What step 4 and the journey card draw (handover §4.3)."""
+        Preset = self.env['pb.hiring.stage.preset'].sudo()
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        rec = req.sudo() if req else None
+        if rec:
+            company, dept = rec.company_id, rec.department_id
+            country, kind = rec.country_id, rec.scorecard_family
+        company = company or self.env.company
+        usual = self._usual_preset(company, dept, country, kind)
+        base = self._role_base(req, usual) if rec else usual
+        stages = self._stage_rows()
+        always = stages.filtered('pb_always_on')
+        if rec:
+            mine = set(self._optional(rec.pb_visible_stage_ids).ids)
+        else:
+            mine = self._optional_of(usual)
+        changed = bool(rec) and mine != self._optional_of(base)
+        kinds = self._kinds()
+
+        listed = list(Preset.search(Preset._named_domain(company),
+                                    order='sequence,id'))
+        for extra in (base, usual):
+            if extra and extra not in listed and not extra.is_standard:
+                listed.append(extra)
+        standard = Preset.search([('company_id', '=', company.id),
+                                  ('is_standard', '=', True)], limit=1)
+        if standard and standard not in listed:
+            listed.append(standard)
+        templates = []
+        for preset in listed:
+            templates.append({
+                'id': preset.id, 'name': preset.name or '',
+                'kind': preset.scorecard_family or False,
+                'kind_label': kinds.get(preset.scorecard_family, ''),
+                'count': len(always) + len(self._optional_of(preset)),
+                'stage_ids': sorted(self._optional_of(preset)),
+                'usual': preset == usual,
+                'scope': 'standard' if preset.is_standard
+                else ('named' if preset._is_named() else 'matched'),
+            })
+        # Typical days per stage — the board's own sums (`_avg_days`): this
+        # role's history once it has some, else the company's (a role being
+        # set up has none). Never a made-up number (GS-15).
+        hiring = self._hiring()
+        days = (hiring._avg_days(rec, []) if rec and rec.job_id else {}) or \
+            hiring._avg_days(False, [], domain=[('company_id', '=', company.id)],
+                             limit=20000) or {}
+        busy = self._busy(req) if rec else {}
+        library = [{
+            'id': st.id, 'key': st.pb_key, 'name': st.name or '',
+            'meaning': st.pb_meaning or '',
+            'always_on': bool(st.pb_always_on),
+            'optional': not st.pb_always_on,
+            'on': bool(st.pb_always_on) or st.id in mine,
+            'days': days.get(st.id) or False,
+            'busy': busy.get(st.id, 0),
+        } for st in stages]
+        return {
+            'templates': templates, 'library': library,
+            'preset_id': base.id or False, 'preset_name': base.name or '',
+            'usual_id': usual.id or False, 'usual_name': usual.name or '',
+            'changed': changed,
+            'kind_moved': bool(changed and usual and usual != base),
+            'count': len(always) + len(mine),
+            'can_shape': self._can_shape(req) if rec else True,
+            'can_template': bool(self._hiring()._can_write()),
+            'offer_id': (Stage._pb_stage('offer').id or False),
+        }
+
+    def _write_stages(self, req, optional_ids, preset):
+        """The role's set = the chosen optional stages + every always-on
+        working stage; and the template it now follows."""
+        always = self._stage_rows().filtered('pb_always_on')
+        req.with_context(lang='en_US').write({
+            'pb_visible_stage_ids': [(6, 0, sorted(set(optional_ids))
+                                      + always.ids)],
+            'pb_stage_preset_id': preset.id if preset else False,
+        })
+
+    def _shape_gate(self, role_id, step='stages'):
+        """(role, refusal) for the shaping verbs of step 4 and step 5."""
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return req, dict(self._refusal(step, '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        if not self._can_shape(req):
+            if step == 'interviews':
+                raise AccessError(_(
+                    "Its recruiter or the talent lead can change the interviews."))
+            if step == 'form':
+                raise AccessError(_(
+                    "Its recruiter or the talent lead can change the application "
+                    "form."))
+            raise AccessError(_(
+                "Its recruiter or the talent lead can change the stages."))
+        return req, None
+
+    def _shaped(self, req, extra=None):
+        out = {'ok': True, 'stages': self._stages_block(req),
+               'interviews': self._interviews_block(req),
+               'checks': self._checks(req)}
+        out.update(extra or {})
+        return out
+
+    def _try_write_stages(self, req, wanted, preset, plan=False):
+        current = set(self._optional(req.sudo().pb_visible_stage_ids).ids)
+        refused = self._busy_refusal(req, current - wanted)
+        if refused:
+            return refused
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                self._write_stages(req, wanted, preset)
+                if plan:
+                    self._apply_plan(req, preset)   # OPENROLE P3 §4.4
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError, ValueError,
+                TypeError) as err:
+            _logger.info('pb_hiring: stages not saved: %s', err)
+            return self._refusal('stages', 'stages', _(
+                "That could not be saved. Check your answers and try again."))
+        return None
+
+    @api.model
+    def stage_plan(self, vals):
+        """The template a kind + department + country would give, with its
+        stages. Saves nothing (test 16)."""
+        self._gate()
+        vals = vals if isinstance(vals, dict) else {}
+        dept = self.env['hr.department'].sudo().browse(
+            as_id(vals.get('department_id'))).exists()
+        if dept and dept.company_id and dept.company_id not in self.env.companies:
+            dept = self.env['hr.department']
+        company = (dept.company_id if dept else False) or self.env.company
+        country = self.env['res.country'].browse(
+            as_id(vals.get('country_id'))).exists()
+        kind = vals.get('scorecard_family') or False
+        if kind not in self._kinds():
+            kind = False
+        return self._stages_block(company=company, dept=dept, country=country,
+                                  kind=kind)
+
+    @api.model
+    def stages_save(self, role_id, stage_ids, preset_id=False):
+        """Step 4: this role's optional stages (always-on ones are implied)
+        and, when a template tile was picked, that template."""
+        self._gate()
+        req, refused = self._shape_gate(role_id)
+        if refused:
+            return refused
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        preset = self._role_base(req)
+        followed = req.sudo().pb_stage_preset_id
+        if preset_id:
+            pick = self.env['pb.hiring.stage.preset'].sudo().browse(
+                as_id(preset_id)).exists()
+            if not pick or not pick.active or pick.company_id != req.company_id:
+                return self._refusal('stages', 'stages', _(
+                    "That template is no longer there. Pick another."))
+            preset = pick
+        ids = [as_id(i) for i in (stage_ids or []) if as_id(i)]
+        wanted = set(self._optional(Stage.browse(ids).exists()).ids)
+        if not wanted:
+            return self._refusal('stages', 'stages', _(
+                "Keep at least one stage between the shortlist and the offer."))
+        # OPENROLE P3 (§4.4): picking ANOTHER template (a tile, or the
+        # kind-changed Reset) brings its interview plan; removing or adding
+        # a stage under the same template does not.
+        refused = self._try_write_stages(
+            req, wanted, preset, plan=bool(preset_id) and preset != followed)
+        return refused or self._shaped(req)
+
+    @api.model
+    def stages_reset(self, role_id):
+        """Back to the template's own stages (the one the role started from,
+        else the usual one)."""
+        self._gate()
+        req, refused = self._shape_gate(role_id)
+        if refused:
+            return refused
+        preset = self._role_base(req)
+        refused = self._try_write_stages(req, self._optional_of(preset), preset)
+        return refused or self._shaped(req)
+
+    @api.model
+    def template_from_role(self, role_id, name, kind=False):
+        """The talent lead keeps this role's stages as a new named template
+        (OD4) — and the role now follows it."""
+        self._gate()
+        if not self._hiring()._can_write():
+            raise AccessError(_("Making a template is for the talent lead."))
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return dict(self._refusal('stages', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        Preset = self.env['pb.hiring.stage.preset']
+        name = str(name or '').strip()
+        if not name:
+            return self._refusal('stages', 'template_name', _(
+                "Give the template a name."))
+        if len(name) > 60:
+            return self._refusal('stages', 'template_name', _(
+                "Keep a template name under 60 characters."))
+        company = req.company_id
+        if Preset._named_name_taken(company, name):
+            return self._refusal('stages', 'template_name', _(
+                "There is already a template called %s. Pick another name.",
+                name))
+        kind = kind or False
+        if kind and kind not in self._kinds():
+            return self._refusal('stages', 'template_kind', _(
+                "That kind of role is not one of the options."))
+        mine = self._optional(req.sudo().pb_visible_stage_ids)
+        if not mine:
+            return self._refusal('stages', 'stages', _(
+                "Keep at least one stage between the shortlist and the offer."))
+        seq = max(Preset.sudo().search(Preset._named_domain(company))
+                  .mapped('sequence') or [0]) + 10
+        try:
+            with self.env.cr.savepoint():
+                preset = Preset.with_context(lang='en_US').create({
+                    'name': name, 'company_id': company.id, 'sequence': seq,
+                    'scorecard_family': kind, 'stage_ids': [(6, 0, mine.ids)]})
+                req.with_context(lang='en_US').write(
+                    {'pb_stage_preset_id': preset.id})
+                # OPENROLE P3 (§4.4): the role's interview plan goes with it
+                # (format, length, scorecard — never people).
+                self._write_preset_plan(preset, self._role_plan(req))
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: template not made: %s', err)
+            return self._refusal('stages', 'template_name', _(
+                "That could not be saved. Check your answers and try again."))
+        return self._shaped(req, {'template': {'id': preset.id,
+                                               'name': preset.name}})
+
+    # =====================================================================
+    #  Step 5 — interviews (OPENROLE P3)
+    #
+    #  A round = a visible stage whose key is in ROUND_KEYS, exactly as
+    #  `_pb_rounds()` lists them; its settings live on the role's step for
+    #  that stage (made through `_pb_round_step`, the one way steps for a
+    #  round are made). They pre-fill the schedule sheet on the board
+    #  (`get_schedule_defaults`); `schedule()` itself never reads them.
+    # =====================================================================
+    def _minutes_usual(self):
+        return number(self.env, P_INTERVIEW_DURATION, 45) or 45
+
+    @staticmethod
+    def _round_stages(stages):
+        """The interview rounds among `stages`, in ROUND_KEYS order."""
+        order = {key: n for n, key in enumerate(ROUND_KEYS)}
+        out, seen = [], set()
+        for st in sorted((s for s in stages if s.pb_key in order),
+                         key=lambda s: (order[s.pb_key], s.sequence, s.id)):
+            if st.pb_key not in seen:
+                seen.add(st.pb_key)
+                out.append(st)
+        return out
+
+    def _role_rounds(self, req):
+        return self._round_stages(req._pb_board_stages())
+
+    @staticmethod
+    def _round_steps(req):
+        """{stage id: the role's step for it} — lowest sequence when several;
+        a step pointing at a hidden stage is simply not looked up."""
+        steps = {}
+        for step in req.sudo().step_ids.sorted(lambda s: (s.sequence, s.id)):
+            if step.stage_id and step.stage_id.id not in steps:
+                steps[step.stage_id.id] = step
+        return steps
+
+    @staticmethod
+    def _emp_row(emp):
+        return {'id': emp.id, 'name': emp.name or '', 'role': emp.job_title or ''}
+
+    def _suggest(self, req):
+        """One-press interviewers: the hiring manager and the recruiter, as
+        employees of the role's company — only those that exist."""
+        rec = req.sudo()
+        out, seen = [], set()
+        manager = rec.requested_by_id
+        if manager and manager.active and manager.company_id == rec.company_id:
+            out.append(dict(self._emp_row(manager), why='manager'))
+            seen.add(manager.id)
+        if rec.recruiter_id:
+            emp = self.env['hr.employee'].sudo().search(
+                [('user_id', '=', rec.recruiter_id.id),
+                 ('company_id', '=', rec.company_id.id)], limit=1)
+            if emp and emp.id not in seen:
+                out.append(dict(self._emp_row(emp), why='recruiter'))
+        return out
+
+    @staticmethod
+    def _preset_plan(preset):
+        """{round key: (format, minutes, scorecard id)} of a template."""
+        if not preset:
+            return {}
+        return {row.stage_key: (row.mode or False, row.minutes or 0,
+                                row.scorecard_id.id or False)
+                for row in preset.sudo().round_ids}
+
+    def _role_plan(self, req):
+        """The same shape for the role's own visible rounds (empty values
+        where the round has no step or nothing set)."""
+        steps = self._round_steps(req)
+        out = {}
+        for st in self._role_rounds(req):
+            step = steps.get(st.id)
+            out[st.pb_key] = (step.pb_mode or False, step.pb_minutes or 0,
+                              step.scorecard_id.id or False) \
+                if step else (False, 0, False)
+        return out
+
+    def _plan_differs(self, req, preset):
+        theirs = self._preset_plan(preset)
+        empty = (False, 0, False)
+        return any(values != theirs.get(key, empty)
+                   for key, values in self._role_plan(req).items())
+
+    def _apply_plan(self, req, preset):
+        """§4.4: a template's format, length and scorecard onto the role's
+        rounds that are in its working set. People and focus are never
+        touched; a template with no plan changes nothing."""
+        plan = self._preset_plan(preset)
+        if not plan:
+            return
+        rec = req.sudo()
+        for st in self._role_rounds(req):
+            values = plan.get(st.pb_key)
+            if not values:
+                continue
+            mode, minutes, card = values
+            card = self.env['pb.hiring.scorecard'].sudo().browse(card or 0).exists()
+            step = rec._pb_round_step(st.pb_key)
+            step.write({'pb_mode': mode or False, 'pb_minutes': minutes or 0,
+                        'scorecard_id': card.id if card and card.active
+                        and card.company_id == rec.company_id else False})
+
+    def _write_preset_plan(self, preset, plan):
+        """Put a role's plan into a template, round by round: a round with
+        nothing set drops its row. Rounds the role does not show keep the
+        template's own row (the template may have stages this role left
+        out). As the calling talent lead — the access rows apply."""
+        Row = self.env['pb.hiring.stage.preset.round']
+        rows = {row.stage_key: row for row in preset.round_ids}
+        for key, (mode, minutes, card) in plan.items():
+            row = rows.get(key)
+            if not (mode or minutes or card):
+                if row:
+                    row.unlink()
+                continue
+            vals = {'mode': mode or False, 'minutes': minutes or 0,
+                    'scorecard_id': card or False}
+            if row:
+                row.write(vals)
+            else:
+                Row.create(dict(vals, preset_id=preset.id, stage_key=key))
+
+    def _interviews_block(self, req=None, company=None, stage_ids=None,
+                          preset=None):
+        """What step 5, its side card and the rail draw (handover §4.1).
+        Before the first save (`req` empty) the rounds of the planned stages
+        are shown with the template's plan and nobody on them."""
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        Card = self.env['pb.hiring.scorecard']
+        modes = [[key, label] for key, label in self.env['pb.hiring.interview']
+                 ._fields['mode']._description_selection(self.env)]
+        usual_len = self._minutes_usual()
+        rec = req.sudo() if req else None
+        if rec:
+            company = rec.company_id
+            stages = self._role_rounds(req)
+            steps = self._round_steps(req)
+            plan = {}
+        else:
+            company = company or self.env.company
+            stages = self._round_stages(Stage.browse(stage_ids or []).exists())
+            steps = {}
+            plan = self._preset_plan(preset)
+        rounds = []
+        for st in stages:
+            key = st.pb_key
+            step = steps.get(st.id)
+            if rec:
+                usual = rec._pb_scorecard_for(stage_key=key)
+            else:
+                usual = Card._resolve(company, None, key)
+            if step:
+                people = step.pb_panel_employee_ids
+                mode, minutes = step.pb_mode or False, step.pb_minutes or 0
+                card, focus = step.scorecard_id.id or False, step.notes or ''
+            else:
+                people = self.env['hr.employee']
+                mode, minutes, card = plan.get(key, (False, 0, False))
+                focus = ''
+            rounds.append({
+                'stage_id': st.id, 'key': key, 'name': st.name or '',
+                'meaning': st.pb_meaning or '',
+                'step_id': step.id if step else False,
+                'people': [self._emp_row(emp) for emp in people],
+                'mode': mode, 'minutes': minutes, 'minutes_usual': usual_len,
+                'scorecard_id': card,
+                'scorecard_usual': {'id': usual.id, 'name': usual.name or ''}
+                if usual else False,
+                'focus': focus,
+            })
+        can_template = bool(self._hiring()._can_write())
+        template = rec.pb_stage_preset_id if rec else self.env[
+            'pb.hiring.stage.preset']
+        named = bool(template and template.active and template._is_named())
+        return {
+            'rounds': rounds, 'modes': modes, 'lengths': list(LENGTHS),
+            'min_minutes': MIN_MINUTES, 'max_minutes': MAX_MINUTES,
+            'scorecards': [{'id': c.id, 'name': c.name or ''} for c in
+                           Card.sudo().search([('company_id', '=', company.id)])],
+            'suggest': self._suggest(req) if rec else [],
+            'can_shape': self._can_shape(req) if rec else True,
+            'can_template': can_template,
+            'template_id': template.id if named else False,
+            'template_name': (template.name or '') if named else '',
+            'plan_differs': bool(can_template and named
+                                 and self._plan_differs(req, template)),
+        }
+
+    @api.model
+    def interview_people(self, role_id, term=''):
+        """Employees of the role's company matching a name (accent-blind),
+        at most 20 — the board's own panel list (`_panel_people`)."""
+        self._gate()
+        req = self._role(role_id)
+        q = fold(term or '').strip()
+        rows = self._hiring()._panel_people(req.sudo(), limit=5000)
+        return [{'id': r['id'], 'name': r['name'], 'role': r['role']}
+                for r in rows if not q or q in r['fold']][:20]
+
+    @api.model
+    def interview_save(self, role_id, stage_id, vals):
+        """Step 5: one round's interviewers, format, length, scorecard and
+        focus. Only the keys sent are written. The talent lead, the role's
+        recruiter or someone standing in for them (P2's `_shape_gate`)."""
+        self._gate()
+        req, refused = self._shape_gate(role_id, step='interviews')
+        if refused:
+            return refused
+        vals = vals if isinstance(vals, dict) else {}
+        rec = req.sudo()
+        stage = self.env['hr.recruitment.stage'].sudo().browse(
+            as_id(stage_id)).exists()
+
+        def no(field, message):
+            return dict(self._refusal('interviews', field, message),
+                        stage_id=stage.id or False,
+                        interviews=self._interviews_block(req))
+
+        if not stage or stage.pb_key not in ROUND_KEYS:
+            return no('stage', _("That stage is not an interview round."))
+        if stage.id not in {st.id for st in self._role_rounds(req)}:
+            return no('stage', _("That round is not on this role's stages. "
+                                 "Add it back on Stages first."))
+        out = {}
+        if 'people' in vals:
+            raw = vals.get('people') or []
+            ids = list(dict.fromkeys(as_id(i) for i in raw if as_id(i))) \
+                if isinstance(raw, (list, tuple)) else []
+            emps = self.env['hr.employee'].sudo().with_context(
+                active_test=False).browse(ids).exists()
+            if len(emps) != len(ids):
+                return no('people', _(
+                    "That person is no longer available. Pick another."))
+            if len(emps) > MAX_PANEL:
+                return no('people', _("Keep it to %s interviewers or fewer.",
+                                      MAX_PANEL))
+            for emp in emps:
+                if not emp.active:
+                    return no('people', _(
+                        "%s is no longer with the company. Pick someone else.",
+                        emp.name))
+                if emp.company_id != rec.company_id:
+                    return no('people', _(
+                        "%s works for another company. Choose someone in this "
+                        "role's company.", emp.name))
+            out['pb_panel_employee_ids'] = [(6, 0, emps.ids)]
+        if 'mode' in vals:
+            mode = vals.get('mode') or False
+            if mode and mode not in dict(INTERVIEW_MODES):
+                return no('mode', _("That format is not one of the options."))
+            out['pb_mode'] = mode
+        if 'minutes' in vals:
+            raw = vals.get('minutes')
+            try:
+                minutes = int(raw or 0)
+                valid = minutes == 0 or MIN_MINUTES <= minutes <= MAX_MINUTES
+            except (TypeError, ValueError, OverflowError):
+                valid = False
+            if not valid or isinstance(raw, bool):
+                return no('minutes', _("Type a length from 15 to 240 minutes."))
+            out['pb_minutes'] = minutes
+        if 'scorecard_id' in vals:
+            cid = as_id(vals.get('scorecard_id'))
+            card = self.env['pb.hiring.scorecard'].sudo().with_context(
+                active_test=False).browse(cid).exists() if cid else False
+            if cid and not (card and card.active
+                            and card.company_id == rec.company_id):
+                return no('scorecard_id', _(
+                    "That scorecard is not in use here. Pick another."))
+            out['scorecard_id'] = card.id if card else False
+        if 'focus' in vals:
+            out['notes'] = str(vals.get('focus') or '').strip()[:FOCUS_LIMIT] \
+                or False
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                # sudo: the gate above passed; steps for a round are made
+                # through the one seam (`_pb_round_step`), as the board does.
+                step = rec._pb_round_step(stage.pb_key)
+                if out:
+                    step.write(out)
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError, ValueError,
+                TypeError) as err:
+            _logger.info('pb_hiring: interview round not saved: %s', err)
+            return no('', _(
+                "That could not be saved. Check your answers and try again."))
+        return {'ok': True, 'step_id': step.id,
+                'interviews': self._interviews_block(req),
+                'checks': self._checks(req)}
+
+    @api.model
+    def template_plan_save(self, role_id):
+        """The talent lead puts this role's interview plan into the template
+        it follows (§4.4). Format, length and scorecard only."""
+        self._gate()
+        if not self._hiring()._can_write():
+            raise AccessError(_("Changing a template is for the talent lead."))
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return dict(self._refusal('interviews', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        preset = req.sudo().pb_stage_preset_id
+        if not (preset and preset.active and preset._is_named()):
+            return dict(self._refusal('interviews', 'template', _(
+                "This role does not follow a named template, so there is no "
+                "template to save to.")), interviews=self._interviews_block(req))
+        try:
+            with self.env.cr.savepoint():
+                self._write_preset_plan(
+                    self.env['pb.hiring.stage.preset'].browse(preset.id),
+                    self._role_plan(req))
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: interview plan not saved: %s', err)
+            return dict(self._refusal('interviews', 'template', _(
+                "That could not be saved. Check your answers and try again.")),
+                interviews=self._interviews_block(req))
+        return {'ok': True, 'interviews': self._interviews_block(req),
+                'template': {'id': preset.id, 'name': preset.name or ''}}
+
+    def _interviews_row(self, req):
+        """The Check row for step 5 — never a blocker (§5.1)."""
+        rounds = self._role_rounds(req)
+        if not rounds:
+            return _("Interviews: no interview rounds"), ''
+        steps = self._round_steps(req)
+        empty = [st.name for st in rounds
+                 if not (steps.get(st.id) and steps[st.id].pb_panel_employee_ids)]
+        n, staffed = len(rounds), len(rounds) - len(empty)
+        rounds_word = _("1 round") if n == 1 else _("%s rounds", n)
+        if not staffed:
+            people_word = _("no interviewers yet")
+        elif staffed == 1:
+            people_word = _("1 has interviewers")
+        else:
+            people_word = _("%s have interviewers", staffed)
+        line = _("Nobody yet for %s. Choose them when you book.",
+                 ', '.join(empty)) if empty and staffed else ''
+        return _("Interviews: %(rounds)s · %(people)s", rounds=rounds_word,
+                 people=people_word), line
+
+    # =====================================================================
+    #  Step 6 — the advert (OPENROLE P4)
+    #
+    #  The advert is the role's numbered `pb.hiring.jd` versions. While a role
+    #  is set up there is ONE working draft: picking a template or typing the
+    #  title rewrites the newest version while it is a draft; a new version
+    #  is made only when there is none or the newest is final. The body is
+    #  edited in the advert's own form, in a dialog (`advert_edit_action`);
+    #  nothing here is a rich-text editor. At Open a written draft is made
+    #  final (`open()`), which makes it the advert in use.
+    #
+    #  Gate (handover §3.2): the advert's own rule — any recruiter who may
+    #  act on the role (`_role(…, 'write')` = access + company +
+    #  `_require_recruit`), the role being set up. NOT `_shape_gate`.
+    # =====================================================================
+    @staticmethod
+    def _newest_advert(req):
+        return req.sudo().jd_ids.sorted(lambda j: (j.version, j.id),
+                                        reverse=True)[:1]
+
+    @staticmethod
+    def _advert_text(body):
+        """The words of an advert body ('' when the html holds none)."""
+        if is_html_empty(body or ''):
+            return ''
+        return (html2plaintext(body or '') or '').strip()
+
+    def _advert_words(self, body):
+        return len(self._advert_text(body).split())
+
+    def _advert_written(self, jd):
+        return bool(jd) and bool(self._advert_text(jd.body))
+
+    def _jd_templates(self, company):
+        return self.env['pb.hiring.jd.template'].sudo().search(
+            [('company_id', '=', company.id)])
+
+    def _advert_block(self, req=None, company=None):
+        """What step 6, its side card and the rail draw (handover §3.1)."""
+        Model = self.env['pb.hiring.requisition']
+        rec = req.sudo() if req else None
+        company = rec.company_id if rec else (company or self.env.company)
+        probe = rec or Model.new({'company_id': company.id})
+        usual = self.env['pb.hiring.jd.template']._for_role(probe)
+        templates = [{'id': t.id, 'name': t.name or '', 'family': t.family or '',
+                      'usual': t == usual} for t in self._jd_templates(company)]
+        out = {'templates': templates, 'draft': False, 'shared': False,
+               'comments': [], 'comments_n': 0, 'share_to': False,
+               'can_edit': True}
+        if not rec:
+            return out
+        jd = self._newest_advert(req)
+        if jd:
+            out['draft'] = {
+                'jd_id': jd.id, 'version': jd.version or 1,
+                'title': jd.title or '', 'summary': jd.summary or '',
+                'body': str(jd.body or ''),
+                'words': self._advert_words(jd.body),
+                'template_id': jd.template_id.id or False,
+                'template_name': jd.template_id.name or '',
+                'state': jd.state,
+            }
+            if jd.shared_with_id:
+                out['shared'] = {'name': jd.shared_with_id.name or '',
+                                 'on': self._day(jd.shared_on)}
+            comments = jd.comment_ids.sorted('id', reverse=True)
+            out['comments_n'] = len(comments)
+            out['comments'] = [{'who': c.author_name or '',
+                                'when': self._day(c.create_date),
+                                'text': c.body or ''} for c in comments[:5]]
+        manager = jd._jd_manager() if jd else (
+            rec.asked_employee_id or rec.requested_by_id
+            or rec.reporting_manager_id)
+        out['share_to'] = {'id': manager.id, 'name': manager.name or ''} \
+            if manager else False
+        out['can_edit'] = bool(self._hiring()._can_recruit(req))
+        return out
+
+    def _advert_gate(self, role_id):
+        """(role, refusal) for the advert verbs."""
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return req, dict(self._refusal('advert', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        return req, None
+
+    def _advert_reply(self, req, extra=None):
+        out = {'ok': True, 'advert': self._advert_block(req),
+               'checks': self._checks(req)}
+        out.update(extra or {})
+        return out
+
+    def _working_advert(self, req, empty=False):
+        """The draft step 6 writes into: the newest version while it is a
+        draft; otherwise a new version — carrying the final one's words when
+        the newest is final (a new version starts from what is in use); when
+        the role has none, from the usual template, or with an empty body
+        when `empty` (the title / summary save, handover §3.2)."""
+        Jd = self.env['pb.hiring.jd'].sudo()
+        newest = self._newest_advert(req)
+        if newest and newest.state == 'draft':
+            return newest
+        rec = req.sudo()
+        if newest:
+            return Jd.create({
+                'requisition_id': rec.id, 'title': newest.title or rec.title,
+                'body': newest.body or '', 'summary': newest.summary or False,
+                'template_id': newest.template_id.id or False})
+        if empty:
+            return Jd.create({'requisition_id': rec.id, 'title': rec.title,
+                              'body': ''})
+        words = rec._pb_advert_from_template(needs=True)
+        return Jd.create({
+            'requisition_id': rec.id, 'title': words['title'] or rec.title,
+            'body': words['body'], 'summary': words['summary'],
+            'template_id': words['template'].id or False})
+
+    @api.model
+    def advert_start(self, role_id, template_id):
+        """Write the advert from a template (handover §3.2). A draft is
+        overwritten; a new version only when there is none or the newest is
+        final. The role's advert template follows."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        rec = req.sudo()
+        tpl = self.env['pb.hiring.jd.template'].sudo().browse(
+            as_id(template_id)).exists()
+        if not tpl or not tpl.active or tpl.company_id != rec.company_id:
+            return self._refusal('advert', 'template', _(
+                "That template is no longer there. Pick another."))
+        words = rec._pb_advert_from_template(tpl, needs=True)
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                # sudo: the gate above passed (the advert's own rule, as on
+                # the Details tab); the versions are written as the system.
+                newest = self._newest_advert(req)
+                vals = {'title': words['title'] or rec.title,
+                        'body': words['body'], 'summary': words['summary'],
+                        'template_id': tpl.id}
+                if newest and newest.state == 'draft':
+                    newest.write(vals)
+                else:
+                    self.env['pb.hiring.jd'].sudo().create(
+                        dict(vals, requisition_id=rec.id))
+                rec.write({'jd_template_id': tpl.id})
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: advert not written: %s', err)
+            return self._refusal('advert', 'template', _(
+                "That could not be saved. Check your answers and try again."))
+        return self._advert_reply(req)
+
+    @api.model
+    def advert_save(self, role_id, vals):
+        """The advert's title and one-line summary, as plain text. Nothing
+        else in `vals` is read (test 4)."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        vals = vals if isinstance(vals, dict) else {}
+        out = {}
+        for key, limit in ADVERT_LIMITS.items():
+            if key in vals:
+                text = ' '.join(str(vals.get(key) or '').split())[:limit]
+                out[key] = text or False
+        if 'title' in out and not out['title']:
+            return self._refusal('advert', 'advert_title',
+                                 _("Give the advert a title."))
+        if not out:
+            return self._advert_reply(req)
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                self._working_advert(req, empty=True).write(out)
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: advert not saved: %s', err)
+            return self._refusal('advert', '', _(
+                "That could not be saved. Check your answers and try again."))
+        return self._advert_reply(req)
+
+    @api.model
+    def advert_edit_action(self, role_id):
+        """The advert's own slim form in a dialog, on the working draft (made
+        from the usual template when the role has none)."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        req.lock_for_update()
+        jd = self._working_advert(req)
+        view = self.env.ref('pb_hiring.view_pb_hiring_jd_studio_body')
+        return {
+            'ok': True,
+            'action': {
+                'type': 'ir.actions.act_window', 'res_model': 'pb.hiring.jd',
+                'res_id': jd.id, 'name': _("Edit the advert"),
+                'view_mode': 'form', 'views': [[view.id, 'form']],   # RC13
+                'target': 'new',
+                'context': {'dialog_size': 'extra-large'},
+            },
+        }
+
+    @api.model
+    def advert_share(self, role_id, employee_id=False):
+        """Email the draft to the hiring manager for comments — an explicit
+        press; the screen's confirm names the person."""
+        self._gate()
+        req, refused = self._advert_gate(role_id)
+        if refused:
+            return refused
+        jd = self._newest_advert(req)
+        if not (jd and jd.state == 'draft' and self._advert_written(jd)):
+            return self._refusal('advert', 'share', _("Write the advert first."))
+        employee = None
+        if as_id(employee_id):
+            employee = self.env['hr.employee'].sudo().browse(
+                as_id(employee_id)).exists()
+            if not employee or (employee.company_id
+                                and employee.company_id != req.company_id):
+                return self._refusal('advert', 'share', _(
+                    "Choose someone who works in this role's company."))
+        try:
+            with self.env.cr.savepoint():
+                sent = jd.sudo().action_share(employee or None)
+        except AccessError:
+            raise
+        except UserError as err:
+            return self._refusal('advert', 'share', str(err))
+        return self._advert_reply(req, {'mailed': bool(sent.get('mailed')),
+                                        'who': sent.get('who') or ''})
+
+    def _advert_row(self, req):
+        """The Check row for step 6 — never a blocker."""
+        jd = self._newest_advert(req)
+        if not self._advert_written(jd):
+            return _("Advert: not written yet — the usual template is used "
+                     "when you publish")
+        words = self._advert_words(jd.body)
+        if jd.template_id:
+            return _("Advert: %(name)s · %(n)s words", name=jd.template_id.name,
+                     n=words)
+        return _("Advert: %s words", words)
+
+    def _advert_lines(self, req):
+        """What Open does with the advert, in true words (handover §3.3):
+        a written draft becomes the advert in use — and, through
+        `_become_current` / `_on_opened`, opens referrals when the company
+        has them switch on by itself, telling colleagues only when that
+        switch is on too."""
+        jd = self._newest_advert(req)
+        if not (jd and jd.state == 'draft' and self._advert_written(jd)):
+            return []
+        lines = [_("The advert you wrote becomes the advert in use.")]
+        rec = req.sudo()
+        if flag(self.env, P_REFERRAL_AUTO) and not rec.is_confidential \
+                and rec.role_type not in SENSITIVE_TYPES:
+            lines.append(_("The role opens to referrals.")
+                         if not flag(self.env, P_REFERRAL_ANNOUNCE) else
+                         _("The role opens to referrals, and colleagues get an "
+                           "email about it."))
+        return lines
+
+    def _make_advert_final(self, req):
+        """At Open: the newest version, when it is a draft with words, is
+        made final — it becomes the advert in use (`_become_current`). No
+        advert, or an empty one: nothing (Publish still writes one)."""
+        jd = self._newest_advert(req)
+        if jd and jd.state == 'draft' and self._advert_written(jd):
+            # sudo: the caller passed `open()`'s gate; the same press the
+            # Details tab's "Make it final" does as the system.
+            jd.sudo().action_make_final()
+            return jd
+        return False
+
+    # =====================================================================
+    #  Step 7 — the application form (OPENROLE P4)
+    #
+    #  A role always holds its OWN copy of a form template (`pb_form_id`,
+    #  made on create). The studio swaps the copy for another template's,
+    #  takes questions off it, puts the template's questions back and makes
+    #  one required or not — on the copy only; a template is never changed
+    #  here. Gate: P2's `_shape_gate(step='form')` and no candidate yet.
+    # =====================================================================
+    def _kind_words(self):
+        """The kind of a question as a person says it (by how the page
+        draws it)."""
+        return {
+            'text': _("Short answer"), 'textarea': _("Long answer"),
+            'email': _("Email address"), 'tel': _("Phone number"),
+            'country': _("Country"), 'file': _("File"),
+            'portfolio': _("File or link"), 'money': _("Amount"),
+            'choice': _("One choice"), 'multi': _("Several choices"),
+            'yes_no': _("Yes or no"), 'number': _("Number"), 'date': _("Date"),
+            'url': _("Link"), 'consent': _("Tick to agree"),
+        }
+
+    def _question_row(self, fld, kinds):
+        loc = fld.with_context(lang=self.env.lang)
+        label = loc.label or fld.key
+        kind = kinds.get(fld.widget, '')
+        if fold(kind) == fold(label):
+            kind = ''                   # "Email address · Email address" says nothing
+        return {'id': fld.id, 'key': fld.key, 'label': label,
+                'kind_label': kind,
+                'required': bool(fld.required or fld.locked),
+                'locked': bool(fld.locked), 'builtin': bool(fld.builtin)}
+
+    @staticmethod
+    def _shape_of(form):
+        return {f.key: bool(f.required or f.locked) for f in form.field_ids}
+
+    def _answered(self, req):
+        """Has anybody applied to this role yet (archived candidates too)?"""
+        return bool(self.env['hr.applicant'].sudo().with_context(
+            active_test=False).search_count([('pb_requisition_id', '=', req.id)],
+                                            limit=1))
+
+    def _form_templates(self, company):
+        return self.env['pb.hiring.form'].sudo().search(
+            [('company_id', '=', company.id), ('is_template', '=', True)])
+
+    def _form_block(self, req=None, company=None):
+        """What step 7, its side card and the rail draw (handover §4.1).
+        Before the first save the default template is shown for reading."""
+        Form = self.env['pb.hiring.form'].sudo()
+        rec = req.sudo() if req else None
+        company = rec.company_id if rec else (company or self.env.company)
+        kinds = self._kind_words()
+        if rec:
+            mine = rec.pb_form_id
+            if not mine:
+                mine = rec._pb_ensure_form()
+            origin = mine.with_context(active_test=False).origin_template_id \
+                if mine else Form
+        else:
+            mine = Form
+            origin = Form._default_template(company)
+        templates = [{'id': t.id, 'name': t.with_context(lang=self.env.lang).name or '',
+                      'n_fields': len(t.field_ids), 'usual': bool(t.is_default),
+                      'current': bool(origin) and t == origin}
+                     for t in self._form_templates(company)]
+        shown = mine or origin
+        block = {'templates': templates, 'mine': False,
+                 'can_shape': self._can_shape(req) if rec else True,
+                 'can_build': bool(self._hiring()._can_write()),
+                 'answered': self._answered(req) if rec else False}
+        if not shown:
+            return block
+        fields_ = shown.field_ids.sorted(lambda f: (f.sequence, f.id))
+        keys = set(fields_.mapped('key'))
+        removed = []
+        if mine and origin:
+            for fld in origin.field_ids.sorted(lambda f: (f.sequence, f.id)):
+                if fld.key not in keys:
+                    row = self._question_row(fld, kinds)
+                    removed.append({'origin_field_id': fld.id, 'key': fld.key,
+                                    'label': row['label'],
+                                    'kind_label': row['kind_label']})
+        block['mine'] = {
+            'id': mine.id if mine else False,
+            'name': shown.with_context(lang=self.env.lang).name or '',
+            'origin_id': origin.id if origin else False,
+            'origin_name': origin.with_context(lang=self.env.lang).name or ''
+            if origin else '',
+            'preview_url': '/hiring/preview/%s' % shown.id,
+            'languages': [lang_word(code) for code in shown._pb_langs()],
+            'fields': [self._question_row(f, kinds) for f in fields_],
+            'removed': removed,
+            'changed': bool(mine and origin)
+            and self._shape_of(mine) != self._shape_of(origin),
+        }
+        return block
+
+    def _form_gate(self, role_id):
+        """(role, refusal) for the form verbs: P2's shaping rule, the role
+        being set up, and nobody has applied with the form yet."""
+        req, refused = self._shape_gate(role_id, step='form')
+        if refused:
+            return req, refused
+        if self._answered(req):
+            return req, dict(self._refusal('form', '', _(
+                "People have already applied with this form, so it stays as "
+                "it is.")), form=self._form_block(req))
+        rec = req.sudo()
+        if not rec.pb_form_id:
+            rec._pb_ensure_form()
+        return req, None
+
+    def _form_reply(self, req, extra=None):
+        out = {'ok': True, 'form': self._form_block(req),
+               'checks': self._checks(req)}
+        out.update(extra or {})
+        return out
+
+    def _form_no(self, req, field, message):
+        return dict(self._refusal('form', field, message),
+                    form=self._form_block(req))
+
+    def _form_try(self, req, fn):
+        """Run one form change in a savepoint; a refusal in plain words."""
+        req.lock_for_update()
+        try:
+            with self.env.cr.savepoint():
+                fn()
+        except AccessError:
+            raise
+        except (UserError, ValidationError, IntegrityError) as err:
+            _logger.info('pb_hiring: application form not changed: %s', err)
+            return self._form_no(req, '', _(
+                "That could not be saved. Check your answers and try again."))
+        return None
+
+    def _use_form(self, req, src):
+        # sudo: `_form_gate` passed; the copy is made as the system, as the
+        # board's `form_copy_to_role` does (that verb keeps `_require_write`).
+        return self._form_try(req, lambda: req.sudo()._pb_use_form(src))
+
+    @api.model
+    def form_pick(self, role_id, template_id):
+        """This role gets its own copy of another form template."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        src = self.env['pb.hiring.form'].sudo().browse(as_id(template_id)).exists()
+        if not (src and src.active and src.is_template
+                and src.company_id == req.company_id):
+            return self._form_no(req, 'template', _(
+                "That form is no longer there. Pick another."))
+        return self._use_form(req, src) or self._form_reply(req)
+
+    @api.model
+    def form_reset(self, role_id):
+        """Back to a fresh copy of the template the role's form came from."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        origin = req.sudo().pb_form_id.with_context(
+            active_test=False).origin_template_id
+        if not origin:
+            return self._form_no(req, 'template', _(
+                "The form this one came from is no longer there. Pick a form "
+                "above."))
+        return self._use_form(req, origin) or self._form_reply(req)
+
+    def _my_question(self, req, field_id):
+        fld = self.env['pb.hiring.form.field'].sudo().browse(
+            as_id(field_id)).exists()
+        return fld if fld and fld.form_id == req.sudo().pb_form_id else False
+
+    @api.model
+    def form_field_off(self, role_id, field_id):
+        """Take a question off this role's form (never a locked one)."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        fld = self._my_question(req, field_id)
+        if not fld:
+            return self._form_no(req, 'question', _(
+                "That question is no longer on the form."))
+        if fld.locked:
+            return self._form_no(req, 'question', _(
+                "%s is always asked.", fld.with_context(lang=self.env.lang).label))
+        label = fld.with_context(lang=self.env.lang).label or fld.key
+        key = fld.key
+        refused = self._form_try(req, fld._pb_remove)
+        return refused or self._form_reply(req, {'removed_key': key,
+                                                 'removed_label': label})
+
+    @api.model
+    def form_field_on(self, role_id, origin_field_id):
+        """Put a question of the form's template back, at its place in the
+        template, in every language."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        mine = req.sudo().pb_form_id
+        origin = mine.with_context(active_test=False).origin_template_id
+        src = self.env['pb.hiring.form.field'].sudo().browse(
+            as_id(origin_field_id)).exists()
+        if not (src and origin and src.form_id == origin):
+            return self._form_no(req, 'question', _(
+                "That question is not on the form this one came from."))
+        if src.key in set(mine.field_ids.mapped('key')):
+            return self._form_no(req, 'question', _(
+                "That question is already on the form."))
+        Hiring = self.env['pb.hiring']
+
+        def put_back():
+            # its place: just after the nearest question that comes before it
+            # in the template (sequences are clean tens after the first pass)
+            Hiring._pb_resequence(mine)
+            have = {f.key: f for f in mine.field_ids}
+            order = origin.field_ids.sorted(lambda f: (f.sequence, f.id)).mapped('key')
+            before = [k for k in order[:order.index(src.key)] if k in have]
+            src._pb_copy_to(mine, (have[before[-1]].sequence + 1) if before else 0)
+            mine.invalidate_recordset(['field_ids'])
+            Hiring._pb_resequence(mine)
+        return self._form_try(req, put_back) or self._form_reply(req)
+
+    @api.model
+    def form_field_required(self, role_id, field_id, required):
+        """Make one question required or not (never a locked one)."""
+        self._gate()
+        req, refused = self._form_gate(role_id)
+        if refused:
+            return refused
+        fld = self._my_question(req, field_id)
+        if not fld:
+            return self._form_no(req, 'question', _(
+                "That question is no longer on the form."))
+        if fld.locked:
+            return self._form_no(req, 'question', _(
+                "%s is always asked.", fld.with_context(lang=self.env.lang).label))
+        return self._form_try(req, lambda: fld.write({'required': bool(required)})) \
+            or self._form_reply(req)
+
+    def _form_row(self, req):
+        """The Check row for step 7 — never a blocker."""
+        form = req.sudo().pb_form_id
+        if not form:
+            return _("Application form: the usual form is used")
+        n = len(form.field_ids)
+        name = form.with_context(lang=self.env.lang).name or ''
+        return _("Application form: %(name)s · 1 question", name=name) if n == 1 \
+            else _("Application form: %(name)s · %(n)s questions", name=name, n=n)
+
+    # =====================================================================
+    #  Check and open
+    # =====================================================================
+    def _signoff_words(self, req):
+        rec = req.sudo()
+        path = req.pb_signoff_path
+        if req.request_state != 'none':
+            return _("The request: %s", req._request_chip()[0])
+        if path == 'ask':
+            return _("Ask %s for the request", rec.requested_by_id.name or '')
+        if path == 'figures':
+            return _("You send the request in yourself")
+        if path == 'agreed':
+            return _("Agreed by %(who)s on %(when)s",
+                     who=rec.pb_outside_agreed_by_id.name or '',
+                     when=self._day(req.pb_outside_agreed_on))
+        if path == 'none':
+            return _("No sign-off needed: a replacement")
+        return ''
+
+    def _checks(self, req):
+        """`{rows, next, can_open}`. The server decides; the screen draws."""
+        rec = req.sudo()
+        rows = []
+
+        def row(kind, title, line, step, field=''):
+            rows.append({'kind': kind, 'title': title, 'line': line or '',
+                         'step': step, 'field': field})
+
+        if not (req.title or '').strip() or not req.department_id:
+            row('bad', _("Name the role and its department"), '', 'role',
+                'title')
+        paused = self._pause_sentence(req.company_id, req.department_id, req)
+        if paused:
+            row('bad', _("Hiring is paused here"), paused, 'role',
+                'department_id')
+        path = req.pb_signoff_path
+        missing = set()
+        if req.request_state == 'none':
+            if not path:
+                row('bad', _("Choose who agrees the cost"),
+                    _("Pick one of the four ways on step 2."), 'signoff',
+                    'pb_signoff_path')
+            elif path == 'figures':
+                for key, _ok, words in req._request_checklist():
+                    if key == 'rounds' or not words:
+                        continue        # rounds: made at Open until P3
+                    missing.add(key)
+                    step, field = CHECKLIST_STEP.get(key, ('role', ''))
+                    row('bad', _("Add %s", req._join_words(words)),
+                        _("Needed to send the request in."), step, field)
+            elif path == 'agreed':
+                if not rec.pb_outside_agreed_by_id:
+                    row('bad', _("Say who agreed it"), '', 'signoff',
+                        'pb_outside_agreed_by_id')
+                if not req.pb_outside_agreed_on:
+                    row('bad', _("Say when it was agreed"), '', 'signoff',
+                        'pb_outside_agreed_on')
+            elif path == 'none' and req.role_type not in REPLACEMENT_TYPES:
+                row('bad', _("No sign-off is only for replacements"),
+                    _("A new seat needs sign-off. Pick another way."),
+                    'signoff', 'pb_signoff_path')
+            elif path == 'ask':
+                hm = rec.requested_by_id
+                if not hm:
+                    row('bad', _("Choose the hiring manager to ask"), '',
+                        'signoff', 'requested_by_id')
+                elif hm.company_id and hm.company_id != req.company_id:
+                    row('bad', _("%s works for another company", hm.name),
+                        _("Ask somebody in this role's company."), 'signoff',
+                        'requested_by_id')
+                elif not _email_of(hm.user_id, hm):
+                    row('bad', _("%s has no work email", hm.name),
+                        _("Add it to their employee record, or ask someone "
+                          "else."), 'signoff', 'requested_by_id')
+        if not req.country_id and 'role' not in missing:
+            row('warn', _("No country yet"),
+                _("The country decides who recruits and the usual stages."),
+                'role', 'country_id')
+        if not req.recruiter_id:
+            row('warn', _("Nobody recruits it yet"),
+                _("Choose a recruiter on step 3."), 'team', 'recruiter_id')
+        if req.budget_status == 'over' and req.budget_cost:
+            cur = rec.budget_currency_id or rec.currency_id
+            names = ', '.join(sorted(set(req._budget_people().mapped('name'))))
+            row('warn', _("Over budget by %s",
+                          req._money(rec.budget_over_by, cur)),
+                _("%s will be told. Nothing is blocked.", names) if names
+                else _("Nobody is named to be told yet. Nothing is blocked."),
+                'signoff', 'budget_cost')
+        rule = req._pb_country_rule()
+        if not self._lead_of(rule):
+            where = (rec.country_id or rec.company_id.country_id).name \
+                or rec.company_id.name or ''
+            row('warn', _("No talent lead set for %s", where),
+                _("Name one in Hiring set-up, under Countries."), 'team', '')
+        bad_steps = {r['step'] for r in rows if r['kind'] == 'bad'}
+        if 'role' not in bad_steps:
+            seats = req.headcount or 1
+            row('ok', _("%(title)s · %(n)s to hire", title=req.title or '',
+                        n=seats),
+                ' · '.join(x for x in (rec.department_id.name,
+                                       rec.country_id.name) if x), 'role')
+        if 'signoff' not in bad_steps and (path or req.request_state != 'none'):
+            row('ok', self._signoff_words(req), '', 'signoff')
+        if 'team' not in bad_steps and rec.recruiter_id:
+            row('ok', _("%s recruits", rec.recruiter_id.name),
+                _("%s is the hiring manager", rec.requested_by_id.name)
+                if rec.requested_by_id else '', 'team')
+        # OPENROLE P2: the stages row (never blocks — a role always has some)
+        n_stages = len(self._stage_rows().filtered('pb_always_on')) + \
+            len(self._optional(rec.pb_visible_stage_ids))
+        preset = rec.pb_stage_preset_id
+        row('ok', _("Stages: %(name)s · %(n)s stages", name=preset.name,
+                    n=n_stages) if preset else
+            _("Stages: %s stages", n_stages), '', 'stages')
+        # OPENROLE P3: the interviews row — never a blocker; a round with
+        # nobody on it is a quiet hint on the row, not a problem.
+        title, line = self._interviews_row(req)
+        row('ok', title, line, 'interviews')
+        # OPENROLE P4: the advert and the application form — never blockers
+        row('ok', self._advert_row(req), '', 'advert')
+        row('ok', self._form_row(req), '', 'form')
+        order = {'bad': 0, 'warn': 1, 'ok': 2}
+        rows.sort(key=lambda r: order[r['kind']])
+        return {'rows': rows, 'next': self._next_lines(req),
+                'can_open': not any(r['kind'] == 'bad' for r in rows)}
+
+    def _will_be_agreed(self, req, fast=None):
+        if req.request_state == 'agreed':
+            return True
+        if req.request_state != 'none':
+            return False
+        path = req.pb_signoff_path
+        if path == 'none':
+            return True
+        if path == 'agreed':
+            return bool(self._hiring()._can_write())
+        if path == 'figures':
+            return bool(self._route_is_fast(req.company_id, req)
+                        if fast is None else fast)
+        return False
+
+    def _next_lines(self, req):
+        """What Open will do, in order, with real names (handover §5)."""
+        rec = req.sudo()
+        lines = []
+        fast = None
+        if req.request_state == 'none':
+            path = req.pb_signoff_path
+            if path == 'ask' and rec.requested_by_id:
+                lines.append(_("%s gets an email asking for the hiring "
+                               "request.", rec.requested_by_id.name))
+            elif path == 'figures':
+                fast = self._route_is_fast(req.company_id, req)
+                lines.append(
+                    _("The request is sent in and agreed at once.") if fast
+                    else _("The request is sent in for %s to agree.",
+                           req._agree_holders_names()))
+            elif path == 'agreed':
+                lines.append(
+                    _("The request is recorded as agreed.")
+                    if self._hiring()._can_write() else
+                    _("Each talent lead gets a to-do to confirm the "
+                      "sign-off."))
+            elif path == 'none':
+                lines.append(_("The request is recorded as agreed. No "
+                               "sign-off is needed."))
+        lines.append(
+            _("The role opens on the Hiring board. %s recruits it.",
+              rec.recruiter_id.name) if rec.recruiter_id
+            else _("The role opens on the Hiring board."))
+        lines += self._advert_lines(req)        # OPENROLE P4 §3.3
+        lead = self._lead_of(req._pb_country_rule())
+        if lead and lead != rec.recruiter_id and lead != self.env.user:
+            lines.append(_("%s, the talent lead, is told.", lead.name))
+        lines.append(_("You can add candidates and publish it from the "
+                       "role."))
+        if advisory(self.env):
+            lines.append(_("Offers do not wait for sign-off in this company."))
+        elif not self._will_be_agreed(req, fast):
+            lines.append(_("An offer cannot be sent until the request is "
+                           "agreed."))
+        return lines
+
+    @api.model
+    def checks(self, role_id):
+        self._gate()
+        return self._checks(self._role(role_id))
+
+    def _mark_agreed(self, req, note):
+        """The smallest seam that leaves the request agreed: the sanctioned
+        status write (fires `request_agreed` once, hooks_p8) and the agreed
+        reaction (stamp, standard note, recruiter's mail). R7: never a plain
+        write of `request_state`."""
+        if req.request_state == 'agreed':
+            return False
+        req._request_write('agreed')
+        req._after_approval_transition('agreed')
+        req._log_role(note)
+        return True
+
+    def _todo_quiet_aware(self, req, user, summary, note):
+        """One to-do; the "you have a to-do" email only while hiring emails
+        are on (handover §4)."""
+        if not user or user.share or not user.active:
+            return False
+        Activity = self.env['mail.activity'].sudo()
+        if Activity.search_count([('res_model', '=', req._name),
+                                  ('res_id', '=', req.id),
+                                  ('user_id', '=', user.id),
+                                  ('summary', '=', summary)]):
+            return False
+        target = req.sudo()
+        if not flag(self.env, P_NOTIFY_MAIL):
+            target = target.with_context(mail_activity_quick_update=True)
+        target.activity_schedule(
+            'mail.mail_activity_data_todo', summary=summary, note=note,
+            user_id=user.id, date_deadline=fields.Date.context_today(req))
+        return True
+
+    def _ensure_round(self, req):
+        """The fallback (P1, kept by P3 §4.3): a request sent in names at
+        least one interview round. Steps made on step 5 are rounds already,
+        so nothing is added then; with none, one step per round column the
+        role shows, through `_pb_round_step` (which reuses a round's step)."""
+        if req.sudo().step_ids:
+            return
+        from .hiring_common import ROUND_KEYS
+        keys = [s.pb_key for s in req.sudo().pb_visible_stage_ids
+                if s.pb_key in ROUND_KEYS] or ['discussion_1']
+        for key in keys:
+            try:
+                req._pb_round_step(key)
+            except UserError:
+                continue
+        if not req.sudo().step_ids:
+            self.env['pb.hiring.step'].sudo().create({
+                'requisition_id': req.id, 'name': _('Interview'),
+                'kind': 'interview', 'sequence': 10})
+
+    def _act_on_signoff(self, req):
+        path = req.pb_signoff_path
+        rec = req.sudo()
+        me = self.env.user.name or ''
+        if path == 'ask':
+            req._ask(rec.requested_by_id, req.ask_message or '',
+                     req.remind_every_days or 2)
+        elif path == 'figures':
+            self._ensure_round(req)
+            req._request_send_in()
+        elif path == 'none':
+            self._mark_agreed(req, _(
+                "No sign-off needed: a replacement. Recorded by %s.", me))
+        elif path == 'agreed':
+            who = rec.pb_outside_agreed_by_id.name or ''
+            when = self._day(req.pb_outside_agreed_on)
+            if self._hiring()._can_write():
+                self._mark_agreed(req, _(
+                    "Already agreed by %(who)s on %(when)s. Recorded by "
+                    "%(by)s.", who=who, when=when, by=me))
+            else:
+                req._log_role(_(
+                    "Already agreed by %(who)s on %(when)s. Recorded by "
+                    "%(by)s; a talent lead confirms it.", who=who, when=when,
+                    by=me))
+                summary = _("Confirm the sign-off recorded for %s",
+                            req.title or '')
+                note = _(
+                    "%(by)s recorded that %(who)s agreed this role on "
+                    "%(when)s. Open the role in Hiring and press Confirm the "
+                    "sign-off.", by=me, who=who, when=when)
+                for lead in req._talent_leads():
+                    self._todo_quiet_aware(req, lead, summary, note)
+
+    @api.model
+    def open(self, role_id):
+        """Act on the sign-off choice, then open the role for candidates.
+        Runs once: a role already open answers ok and repeats nothing."""
+        self._gate()
+        req = self._role(role_id, 'write')
+        if req.state == 'open':
+            return {'ok': True, 'id': req.id, 'name': req.name,
+                    'title': req.title, 'next': [], 'already': True,
+                    'request_label': req._request_chip()[0]}
+        if req.state != 'setup':
+            return {'ok': False, 'moved': True, 'id': req.id}
+        checks = self._checks(req)
+        if not checks['can_open']:
+            return {'ok': False, 'checks': checks}
+        refused = self._none_refused(req.pb_signoff_path, req.role_type) \
+            if req.request_state == 'none' else None
+        if refused:
+            return dict(refused, checks=checks)
+        lines = checks['next']
+        try:
+            with self.env.cr.savepoint():
+                if req.request_state == 'none':
+                    self._act_on_signoff(req)
+                # OPENROLE P4 (§3.3): a written draft becomes the advert in
+                # use BEFORE the role opens, so the job is made with its words
+                # and referrals open (where they open by themselves) in
+                # `_on_opened` — once, with the rest of the opening.
+                self._make_advert_final(req)
+                req._open_for_candidates()
+        except AccessError:
+            raise
+        except (UserError, ValidationError) as err:
+            return {'ok': False, 'step': 'check', 'field': '',
+                    'message': str(err), 'checks': self._checks(req)}
+        return {'ok': True, 'id': req.id, 'name': req.name,
+                'title': req.title, 'next': lines,
+                'request_label': req._request_chip()[0]}
+
+    @api.model
+    def confirm_agreed(self, role_id):
+        """A talent lead confirms a sign-off a recruiter recorded as agreed
+        outside the system."""
+        self._gate()
+        if not self._hiring()._can_write():
+            raise AccessError(_(
+                "Confirming a sign-off is for the talent lead."))
+        req = self._role(role_id, 'write')
+        if req.pb_signoff_path != 'agreed' or req.request_state != 'none':
+            return {'ok': True, 'changed': False,
+                    'request_label': req._request_chip()[0]}
+        rec = req.sudo()
+        if not rec.pb_outside_agreed_by_id or not req.pb_outside_agreed_on:
+            return self._refusal('signoff', 'pb_outside_agreed_by_id', _(
+                "Say who agreed it and when before confirming."))
+        self._mark_agreed(req, _(
+            "Sign-off confirmed by %(by)s: agreed by %(who)s on %(when)s.",
+            by=self.env.user.name or '', who=rec.pb_outside_agreed_by_id.name,
+            when=self._day(req.pb_outside_agreed_on)))
+        summary = _("Confirm the sign-off recorded for %s", req.title or '')
+        todos = self.env['mail.activity'].sudo().search([
+            ('res_model', '=', req._name), ('res_id', '=', req.id),
+            ('summary', '=', summary)])
+        if todos:
+            todos.action_feedback(feedback=_("Confirmed."))
+        return {'ok': True, 'changed': True,
+                'request_label': req._request_chip()[0]}
+
+    @api.model
+    def discard(self, role_id):
+        """Cancel a clean draft: closed with a note, never deleted."""
+        self._gate()
+        req = self._role(role_id, 'write')
+        clean = (req.state == 'setup' and req.request_state == 'none'
+                 and not req.sudo().asked_on
+                 and not req.sudo().applicant_ids)
+        if not clean:
+            return {'ok': False, 'message': _(
+                "This role has moved on, so its set-up cannot be cancelled "
+                "here. Close it from its own page.")}
+        req.action_close(note=_("Set-up was cancelled."))
+        return {'ok': True}

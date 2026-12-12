@@ -1,0 +1,6 @@
+<odoo>
+    <record id="action_huddle" model="ir.actions.client">
+        <field name="name">Huddle</field>
+        <field name="tag">pb_huddle.app</field>
+    </record>
+</odoo>

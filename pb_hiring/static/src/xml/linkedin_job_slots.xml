@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_hiring.LinkedInJobSlots">
+    <!-- Replace the step as a unit when browser translation has wrapped its text nodes. -->
+    <GuidedStudio t-key="studio.current.key" studio="studio" crumbs="['Hiring','LinkedIn Job Slots']" backLabel="'Back to job boards'"
+        rootClass="'pb-linkedin-slots'" showSaved="false" asideLabel="'Feed readiness'">
+      <div t-if="state.error" class="pbgs-card pbgs-pad" role="alert" t-esc="state.error"/>
+      <section t-if="state.guide" class="pbgs-card pbgs-pad pbgs-stack">
+        <t t-if="studio.current.key === 'slots'">
+          <GsBigNumber label="'Contracted Job Slots'" value="state.slots" suffix="'slots'" step="1" disabled="!guide.can_setup" onChange="v => state.slots = v"/>
+          <small>LinkedIn decides which vacancies occupy the slots.</small>
+        </t>
+        <t t-if="studio.current.key === 'feed'">
+          <h3>Careers feed</h3>
+          <p t-if="!guide.can_setup">Your hiring administrator manages the feed link.</p>
+          <t t-elif="guide.feed_enabled">
+            <t t-call="pb_hiring.LinkedInFeedLinks"/>
+            <button class="pbgs-btn pbgs-btn--ghost" t-on-click="pause" t-att-disabled="state.busy">Pause feed</button>
+          </t>
+          <t t-else="">
+            <p>Preparing the link lets LinkedIn read the vacancies you include.</p>
+            <button class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy or !guide.slots" t-on-click="() => this.save({feed_enabled:true})">Prepare feed link</button>
+          </t>
+        </t>
+        <t t-if="studio.current.key === 'source'">
+          <h3>Add your company’s job source</h3>
+          <t t-if="guide.can_setup and guide.feed_enabled" t-call="pb_hiring.LinkedInFeedLinks"/>
+          <ol><li>In Recruiter, open <strong>Product settings → Job posting</strong>.</li><li>Under automated job sources, choose <strong>Add new job source → LinkedIn Jobs XML</strong>.</li><li>Paste the feed URL, select your company Page and request the connection.</li></ol>
+          <a href="https://www.linkedin.com/help/recruiter/answer/a1314047" target="_blank" rel="noopener">LinkedIn setup instructions ↗</a>
+          <button t-if="guide.can_setup and guide.source_stage === 'draft'" class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy or !guide.feed_enabled" t-on-click="() => this.save({source_stage:'requested'})">I requested the connection</button>
+          <small t-else="" t-esc="status('source').text"/>
+        </t>
+        <t t-if="studio.current.key === 'activation'">
+          <h3>Check configured sources in Recruiter</h3>
+          <p>When LinkedIn shows “ATS source added”, record the confirmation here.</p>
+          <button t-if="guide.can_setup and guide.source_stage !== 'active'" class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy or !guide.feed_enabled" t-on-click="() => this.save({source_stage:'active'})">I confirmed activation in Recruiter</button>
+          <strong t-else="" t-esc="status('activation').text"/>
+        </t>
+        <t t-if="studio.current.key === 'roles'">
+          <h3>Vacancies in your feed</h3>
+          <p t-if="guide.can_setup and !count">Your feed has no vacancies yet.</p>
+          <p>Choose a role in Publish jobs, open LinkedIn’s feed controls and set an expiry date. Candidates apply on your careers page.</p>
+          <small>LinkedIn usually reads an active source every six hours.</small>
+        </t>
+      </section>
+      <t t-set-slot="primary"><button class="pbgs-btn pbgs-btn--pri" t-on-click="() => studio.primary()" t-att-disabled="state.busy or studio.state.moving"><t t-if="studio.current.key === 'roles'">Choose vacancies</t><t t-else="">Continue →</t></button></t>
+      <t t-set-slot="facts"><section class="pbgs-card pbgs-pv-b"><div class="pbgs-lab">Feed readiness</div><h3 t-esc="guide.company || 'LinkedIn Job Slots'"/>
+        <div class="pbgs-facts"><span>Contract capacity</span><b t-esc="guide.slots || 'Not set'"/><span>Careers feed</span><b t-esc="status('feed').text"/><span>LinkedIn source</span><b t-esc="status('activation').text"/><span>Applications go to</span><b>Your careers page</b></div>
+      </section></t>
+      <t t-set-slot="example"><GsExample title="'Preview slot capacity'"><t t-set-slot="inputs"><label>Example vacancies<input type="number" min="0" step="1" t-model="state.sample"/></label></t>
+        <p><strong t-esc="example"/> could occupy a slot if all contracted slots are available.</p></GsExample></t>
+    </GuidedStudio>
+  </t>
+  <t t-name="pb_hiring.LinkedInFeedLinks">
+            <div t-foreach="guide.feeds" t-as="f" t-key="f.id" class="pbgs-stack">
+              <label t-if="f.url" class="pbgs-f"><span t-esc="f.name"/><input readonly="readonly" aria-label="LinkedIn feed URL" t-att-value="f.url"/></label>
+              <button t-if="f.url" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.copy(f.url)">Copy feed URL</button>
+              <p t-if="f.note" t-esc="f.note"/>
+            </div>
+  </t>
+</templates>

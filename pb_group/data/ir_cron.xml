@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- GROUPINGS P1. A new value on an employee record becomes a unit by
+         itself (ledger D3). The screen does the same on every read; this
+         job catches the values nobody has looked at yet. It does nothing
+         while the feature flag `pb_group.groupings` is off. -->
+    <data noupdate="1">
+        <record id="ir_cron_pb_grouping_sync" model="ir.cron">
+            <field name="name">Groupings: new values become units</field>
+            <field name="model_id" ref="model_pb_grouping"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_units()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

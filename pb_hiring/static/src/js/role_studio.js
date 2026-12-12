@@ -1,0 +1,893 @@
+/** @odoo-module **/
+/**
+ * OPENROLE P1 — "Open a role", the guided screen (client action
+ * `pb_hiring_role_studio`, action `pb_hiring.action_pb_hiring_role_studio`).
+ *
+ * The root of the client action: it calls `useGuidedStudio` itself (G-1),
+ * keeps the role being set up in ONE reactive state, saves it when a step is
+ * left (Leave policies' save model: one save in flight, a revision counter,
+ * `studio.state.saved` on show, a refusal keeps the person on the step that
+ * caused it), and hands every step one `api` object.
+ *
+ * The draft is a real role in `state='setup'` (DR2), created by the server
+ * when step 1 is first left. Until then the step-1 answers are mirrored to
+ * sessionStorage (`pb_or_new:<company>:<user>`), so a reload loses nothing.
+ */
+import { Component, markup, onMounted, useState } from "@odoo/owl";
+import { registry } from "@web/core/registry";
+import { router } from "@web/core/browser/router";
+import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
+import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
+import { GsDone } from "@pb_guided_studio/js/parts";
+import { gsIcon } from "@pb_guided_studio/js/icons";
+import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert, StepForm, StepCheck, RoleSoFar,
+    RoleExample, fieldId, stagesSummary, interviewsSummary, advertSummary, formSummary } from "./role_studio_steps";
+import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate, planConfirm,
+    planConfirmTitle, replaceTitle, shareTitle, sentNote, noEmailNote, takenOut } from "./role_studio_words";
+
+const MODEL = "pb.hiring.role.studio";
+const HUB = "pb_hiring.action_pb_hiring_hub";
+const KEYS = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
+    "is_confidential", "pb_role_level", "pb_staff_posting", "budget_cost", "currency_id", "pb_target_close_date",
+    "requirements", "requested_by_id", "recruiter_id", "reporting_manager_id", "ask_message", "remind_every_days",
+    "pb_signoff_path", "pb_outside_agreed_by_id", "pb_outside_agreed_on"];
+const KEPT_NEW = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
+    "is_confidential"];
+const REPLACEMENTS = ["replacement", "sensitive_replacement"];
+
+function isAccess(error) {
+    return Boolean(error?.data?.name?.endsWith("AccessError"));
+}
+
+export class PbRoleStudio extends Component {
+    static template = "pb_hiring.RoleStudio";
+    static props = {"*": true};
+    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert,
+        StepForm, StepCheck, RoleSoFar, RoleExample};
+
+    setup() {
+        this.orm = useService("orm");
+        this.action = useService("action");
+        this.words = words();
+        this.steps = roleSteps();
+        this.groups = railGroups();
+        this.state = useState({id: false, data: null, r: {}, people: {}, team: null, touched: {}, loading: true,
+            failed: false, denied: false, reopened: false, err: null, band: "", dirty: false, busy: false, done: null,
+            budget: null, budgetBusy: false, budgetFailed: false, tryCost: null,
+            // OPENROLE P2: step 4 — a stage call in flight; the template step 1 would give
+            plan: null, stagesBusy: false,
+            // OPENROLE P3: the screen is on its way back to Hiring (§6)
+            closing: false,
+            // OPENROLE P4: an advert or form call in flight
+            sideBusy: false});
+        // OD3: the shell's own "Skip to the end" is hidden; the footer offers
+        // "Open with the usual set-up" instead, so there are never two.
+        this.noSkip = {show: false};
+        this.pendingSave = {revision: 0, promise: null};
+        // OPENROLE P3: step 5 saves go one after another, in the order pressed
+        this.ivQueue = Promise.resolve();
+        this.ivPending = 0;
+        // OPENROLE P4: advert and form calls go one after another too; the advert's
+        // body is turned into markup ONCE per new body from the server (LP12)
+        this.sideQueue = Promise.resolve();
+        this.bodyCache = {raw: null, html: markup("")};
+        const ctx = this.props.action?.context || {};
+        this.state.id = Number(ctx.pb_role_id || this.props.state?.role || router.current.role) || false;
+        this.startStep = this.props.state?.step || ctx.pb_role_step || false;
+        this.studio = useGuidedStudio({
+            steps: this.steps, status: (key) => this.status(key), backXmlid: HUB,
+            locked: (key) => !this.id && key !== "role",
+            onLeaveStep: (from) => this.leaveStep(from),
+            onSelect: (key) => { if (key === "signoff") this.refreshBudget(); },
+            primary: () => this.primary(),
+            beforeLeave: () => this.beforeLeave(),
+            dirty: () => this.state.dirty,
+            inactive: () => !this.state.data || Boolean(this.state.done) || this.state.busy || this.state.closing,
+        });
+        // the shell already honoured `?step=` for this action (D5): a reopened draft keeps it
+        const urlStep = router.current.step;
+        if (!this.startStep && urlStep && this.studio.state.step === urlStep) this.startStep = urlStep;
+        const self = this;
+        this.api = {
+            get state() { return self.state; },
+            steps: this.steps,
+            studio: this.studio,
+            labels: labels(),
+            change: (key, value) => this.change(key, value),
+            pickPerson: (key, row) => this.pickPerson(key, row),
+            find: (q) => this.orm.silent.call(MODEL, "find_people", [q || "", 8, this.state.r.department_id || false]),
+            jump: (key) => this.studio.go(key),
+            open: () => this.openRole(),
+            discard: () => this.discard(),
+            confirmAgreed: () => this.confirmAgreed(),
+            openCountries: () => this.action.doAction("pb_hiring.action_pb_hiring_countries"),
+            refreshBudget: (now) => this.refreshBudget(now),
+            // OPENROLE P2 — step 4
+            pickTemplate: (id) => this.pickTemplate(id),
+            removeStage: (row) => this.removeStage(row),
+            addStage: (row) => this.addStage(row),
+            resetStages: () => this.resetStages(),
+            useUsual: () => this.pickTemplate(this.state.data?.stages?.usual_id, true),
+            saveTemplate: (name, kind) => this.saveTemplate(name, kind),
+            manageTemplates: () => this.action.doAction("pb_hiring.action_pb_hiring_setup"),
+            // OPENROLE P3 — step 5
+            interviewSave: (rd, vals) => this.interviewSave(rd, vals),
+            findInterviewer: (q) => this.orm.silent.call(MODEL, "interview_people", [this.id, q || ""]),
+            savePlanToTemplate: () => this.savePlanToTemplate(),
+            // OPENROLE P4 — step 6
+            advertMarkup: (body) => this.advertMarkup(body),
+            pickAdvert: (id) => this.pickAdvert(id),
+            advertSave: (vals) => this.advertSave(vals),
+            editAdvert: () => this.editAdvert(),
+            shareAdvert: () => this.shareAdvert(),
+            // OPENROLE P4 — step 7
+            pickForm: (id) => this.pickForm(id),
+            questionOff: (row) => this.questionOff(row),
+            questionOn: (row) => this.questionOn(row),
+            questionRequired: (row, value) => this.sideCall("form_field_required", [this.id, row.id, Boolean(value)],
+                this.words.readOnlyForm),
+            resetForm: () => this.sideCall("form_reset", [this.id], this.words.readOnlyForm),
+            openBuilder: () => this.openBuilder(),
+            tryCost: (value) => {
+                this.state.tryCost = value === "" ? null : Number(value);
+                this.refreshBudget();
+            },
+        };
+        onMounted(() => this.load());
+    }
+    icon = gsIcon;
+    get id() { return this.state.id; }
+    set id(value) { this.state.id = value; }
+
+    // ------------------------------------------------------------------ header
+    get crumbs() { return [this.words.crumbHiring, this.state.r.title || this.words.newRole]; }
+    get chip() { return this.id ? {tone: "primary", label: this.words.draftChip} : null; }
+
+    // ------------------------------------------------------------------ loading
+    async load() {
+        this.state.loading = true;
+        this.state.failed = false;
+        this.state.denied = false;
+        try {
+            const data = await this.orm.silent.call(MODEL, this.id ? "load" : "blank", this.id ? [this.id] : []);
+            if (data.ok === false && data.moved) {
+                this.state.loading = false;
+                return this.goRole(data.id, true);
+            }
+            this.accept(data);
+            if (!this.id) {
+                this.restoreNew();
+                this.studio.state.saved = "unsaved";       // G-3
+                this.studio.select("role");
+            } else {
+                // a saved draft keeps its choices: nothing is pre-filled over them
+                for (const key of ["requested_by_id", "reporting_manager_id", "recruiter_id", "scorecard_family"]) {
+                    this.state.touched[key] = true;
+                }
+                this.studio.state.saved = "saved";
+                this.state.reopened = true;
+                const rows = data.checks?.rows || [];
+                const first = this.steps.find(s => s.key !== "check" && rows.some(r => r.kind === "bad" && r.step === s.key));
+                const asked = this.steps.some(s => s.key === this.startStep) && this.startStep;
+                this.studio.select(asked || first?.key || "check");
+                this.props.updateActionState?.({role: this.id});
+            }
+        } catch (error) {
+            this.state.failed = true;
+            this.state.denied = isAccess(error);
+        } finally {
+            this.state.loading = false;
+        }
+    }
+    accept(data) {
+        this.state.data = data;
+        this.state.plan = null;     // the saved role's own stages are the truth now
+        this.state.r = {...data.role};
+        this.state.people = {...(data.people || {})};
+        this.state.team = data.team || null;
+    }
+
+    // ------------------------------------------------------------- the draft
+    get storageKey() {
+        const me = this.state.data?.me;
+        return me ? `pb_or_new:${me.company_id}:${me.uid}` : "";
+    }
+    rememberNew() {
+        if (this.id || !this.storageKey) return;
+        try {
+            const kept = Object.fromEntries(KEPT_NEW.map(k => [k, this.state.r[k]]));
+            sessionStorage.setItem(this.storageKey, JSON.stringify(kept));
+        } catch { /* storage may be off */ }
+    }
+    forgetNew() {
+        try { if (this.storageKey) sessionStorage.removeItem(this.storageKey); } catch { /* storage may be off */ }
+    }
+    restoreNew() {
+        let kept = null;
+        try { kept = JSON.parse(sessionStorage.getItem(this.storageKey) || "null"); } catch { kept = null; }
+        if (!kept || typeof kept !== "object" || !String(kept.title || "").trim()) return;
+        for (const key of KEPT_NEW) {
+            if (Object.hasOwn(kept, key)) this.state.r[key] = kept[key];
+        }
+        this.state.dirty = true;
+        if (this.state.r.department_id) this.refreshTeam();
+        this.studio.toast(this.words.restored, {kind: "info", action: {label: this.words.startAgain, run: () => this.startAgain()}});
+    }
+    startAgain() {
+        this.forgetNew();
+        this.state.dirty = false;
+        this.state.touched = {};
+        this.state.err = null;
+        this.load();
+    }
+
+    // ------------------------------------------------------------- changing
+    markDirty() {
+        this.pendingSave.revision++;
+        this.state.dirty = true;
+        this.state.err = null;
+        const retry = this.studio.state.saved === "failed";
+        this.studio.state.saved = "unsaved";
+        this.rememberNew();
+        if (retry) this.studio.later("save", 250, () => this.save());
+    }
+    change(key, value) {
+        const r = this.state.r;
+        if (key === "headcount" && value !== "") value = Math.round(Number(value));
+        if (key === "budget_cost") value = Number(value) || 0;
+        if (["pb_target_close_date", "pb_outside_agreed_on"].includes(key)) value = value || false;
+        r[key] = value;
+        this.state.touched[key] = true;
+        this.state.band = "";
+        if (key === "role_type" && r.pb_signoff_path === "none" && !REPLACEMENTS.includes(value)) {
+            // OD1: "No sign-off needed" is for replacements only.
+            r.pb_signoff_path = false;
+            this.state.band = _t("No sign-off needed is only for replacements, so step 2 needs another choice.");
+        }
+        if (key === "department_id" || key === "country_id") this.refreshTeam();
+        if (["department_id", "country_id", "scorecard_family"].includes(key)) this.refreshPlan();
+        if (key === "budget_cost") this.state.tryCost = null;
+        if (["budget_cost", "currency_id", "department_id"].includes(key)) this.refreshBudget();
+        this.markDirty();
+    }
+    pickPerson(key, row) {
+        const r = this.state.r;
+        r[key] = row ? row.id : false;
+        if (row) this.state.people[key] = {id: row.id, name: row.name, has_email: row.has_email};
+        else delete this.state.people[key];
+        this.state.touched[key] = true;
+        if (key === "requested_by_id" && !this.state.touched.reporting_manager_id) {
+            r.reporting_manager_id = r.requested_by_id;
+            if (row) this.state.people.reporting_manager_id = this.state.people[key];
+            else delete this.state.people.reporting_manager_id;
+        }
+        this.markDirty();
+    }
+    /** Department or country changed: the server's defaults fill ONLY what the
+     *  person has not touched (handover §3.4). */
+    refreshTeam() {
+        this.studio.later("team", 150, async () => {
+            const r = this.state.r;
+            try {
+                await this.studio.ask("team", (d, c) => this.orm.silent.call(MODEL, "team_defaults", [d, c]),
+                    [r.department_id || false, r.country_id || false], (team) => this.applyTeam(team));
+            } catch { /* the defaults are a convenience; the save says what is wrong */ }
+        });
+    }
+    applyTeam(team) {
+        const r = this.state.r, touched = this.state.touched, people = this.state.people;
+        this.state.team = team;
+        if (this.id) return;
+        if (!touched.requested_by_id) {
+            r.requested_by_id = team.manager ? team.manager.id : false;
+            if (team.manager) people.requested_by_id = team.manager; else delete people.requested_by_id;
+        }
+        if (!touched.reporting_manager_id) {
+            r.reporting_manager_id = r.requested_by_id;
+            if (people.requested_by_id) people.reporting_manager_id = people.requested_by_id;
+            else delete people.reporting_manager_id;
+        }
+        const recruiters = this.state.data?.options?.recruiters || [];
+        if (!touched.recruiter_id && team.recruiter && recruiters.some(u => u.id === team.recruiter.id)) {
+            r.recruiter_id = team.recruiter.id;
+        }
+        if (!touched.scorecard_family && team.kind) r.scorecard_family = team.kind;
+    }
+    refreshBudget(now = false) {
+        if (!this.state.data) return;
+        this.studio.later("budget", now ? 0 : 250, async () => {
+            const r = this.state.r;
+            const cost = this.state.tryCost ?? r.budget_cost;
+            const vals = {id: this.id || false, department_id: r.department_id || false, currency_id: r.currency_id || false,
+                budget_cost: Number(cost) || 0, country_id: r.country_id || false,
+                requested_by_id: r.requested_by_id || false, title: r.title || ""};
+            this.state.budgetBusy = true;
+            try {
+                await this.studio.ask("budget", (v) => this.orm.silent.call(MODEL, "budget_check", [v]), [vals], (answer) => {
+                    this.state.budget = answer;
+                    this.state.budgetFailed = false;
+                    this.state.budgetBusy = false;
+                });
+            } catch {
+                this.state.budgetFailed = true;
+                this.state.budgetBusy = false;
+            }
+        });
+    }
+
+    /** OPENROLE P2: the template step 1's answers would give (saves nothing). */
+    refreshPlan() {
+        if (!this.state.data) return;
+        this.studio.later("plan", 200, async () => {
+            const r = this.state.r;
+            try {
+                await this.studio.ask("plan", (v) => this.orm.silent.call(MODEL, "stage_plan", [v]),
+                    [{department_id: r.department_id || false, country_id: r.country_id || false,
+                      scorecard_family: r.scorecard_family || false}], (plan) => { this.state.plan = plan; });
+            } catch { /* a preview only; the save decides */ }
+        });
+    }
+
+    // --------------------------------------------------------------- stages
+    get stagesBlock() { return this.state.data?.stages || null; }
+    get optionalOn() { return (this.stagesBlock?.library || []).filter(row => row.optional && row.on).map(row => row.id); }
+    /** One stage call at a time, after any pending save of the other steps. */
+    async stageCall(method, args) {
+        if (!this.id || this.state.stagesBusy || !this.stagesBlock?.can_shape) return false;
+        if (this.state.dirty && !await this.save()) return false;
+        if (this.pendingSave.promise) await this.pendingSave.promise;
+        this.state.stagesBusy = true;
+        this.studio.state.saved = "saving";
+        let result;
+        try {
+            result = await this.orm.silent.call(MODEL, method, args);
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? this.words.readOnlyStages : this.words.saveFailed, {kind: "error"});
+            return false;
+        } finally {
+            this.state.stagesBusy = false;
+        }
+        if (result.ok === false) {
+            this.studio.state.saved = "saved";      // nothing was written
+            if (result.moved && result.id) {
+                this.goRole(result.id, true);
+                return false;
+            }
+            this.state.err = result;
+            return false;
+        }
+        this.state.err = null;
+        this.state.data.stages = result.stages;
+        // OPENROLE P3: the rounds follow the stages (and a new template's plan)
+        if (result.interviews) this.state.data.interviews = result.interviews;
+        if (result.checks) this.state.data.checks = result.checks;
+        this.studio.state.saved = "saved";
+        return result;
+    }
+    async setStages(ids, presetId = false) {
+        return this.stageCall("stages_save", [this.id, ids, presetId || false]);
+    }
+    async pickTemplate(id, ask = false) {
+        const st = this.stagesBlock;
+        const tpl = (st?.templates || []).find(t => t.id === id);
+        if (!tpl || (id === st.preset_id && !st.changed)) return;
+        if (st.changed || ask) {
+            const ok = await this.studio.confirm({title: useTemplate(tpl.name), line: this.words.pickTemplateLine,
+                ok: this.words.pickTemplateOk, cancel: this.words.keepStages, safe: "cancel", align: "end"});
+            if (!ok) return;
+        }
+        await this.setStages(tpl.stage_ids, tpl.id);
+    }
+    async removeStage(row) {
+        const before = this.optionalOn, preset = this.stagesBlock.preset_id;
+        const done = await this.setStages(before.filter(id => id !== row.id), preset);
+        if (done) {
+            this.studio.toast(removedNote(row.name), {kind: "ok", action: {label: this.words.undo, icon: "undo",
+                run: () => this.setStages(before, preset)}});
+        }
+    }
+    async addStage(row) {
+        await this.setStages([...this.optionalOn, row.id], this.stagesBlock.preset_id);
+    }
+    async resetStages() {
+        await this.stageCall("stages_reset", [this.id]);
+    }
+    async saveTemplate(name, kind) {
+        if (!String(name || "").trim()) {
+            this.state.err = {ok: false, step: "stages", field: "template_name", message: _t("Give the template a name.")};
+            return false;
+        }
+        const done = await this.stageCall("template_from_role", [this.id, String(name).trim(), kind || false]);
+        if (done) this.studio.toast(this.words.templateSaved, {kind: "ok"});
+        return Boolean(done);
+    }
+
+    // ----------------------------------------------------------- interviews
+    get ivBlock() { return this.state.data?.interviews || null; }
+    /** One round of step 5 changed: it shows at once, and the save joins the queue
+     *  (one call at a time, after any pending save of the other steps). The LAST
+     *  reply redraws the step with what the server kept. */
+    interviewSave(rd, vals) {
+        if (!this.id || !this.ivBlock?.can_shape || this.state.closing) return this.ivQueue;
+        const round = this.ivBlock.rounds.find(x => x.stage_id === rd.stage_id);
+        const send = {...vals};
+        if ("people" in vals) send.people = vals.people.map(p => p.id);
+        if (round) Object.assign(round, vals);
+        this.ivPending++;
+        this.ivQueue = this.ivQueue.then(() => this.interviewCall(rd.stage_id, send));
+        return this.ivQueue;
+    }
+    async interviewCall(stageId, vals) {
+        try {
+            if (this.state.dirty && !await this.save()) return false;
+            if (this.pendingSave.promise) await this.pendingSave.promise;
+            this.studio.state.saved = "saving";
+            let result;
+            try {
+                result = await this.orm.silent.call(MODEL, "interview_save", [this.id, stageId, vals]);
+            } catch (error) {
+                this.studio.state.saved = "failed";
+                this.studio.toast(isAccess(error) ? this.words.readOnlyInterviews : this.words.saveFailed, {kind: "error"});
+                if (this.ivPending === 1) await this.reloadInterviews();
+                return false;
+            }
+            if (result.ok === false) {
+                this.studio.state.saved = "saved";      // nothing was written
+                if (result.moved && result.id) {
+                    this.goRole(result.id, true);
+                    return false;
+                }
+                this.state.err = result;
+                if (result.interviews && this.ivPending === 1) this.state.data.interviews = result.interviews;
+                return false;
+            }
+            if (this.state.err?.step === "interviews") this.state.err = null;
+            if (this.ivPending === 1) this.state.data.interviews = result.interviews;
+            if (result.checks) this.state.data.checks = result.checks;
+            this.studio.state.saved = "saved";
+            return result;
+        } finally {
+            this.ivPending--;
+        }
+    }
+    async reloadInterviews() {
+        try {
+            const data = await this.orm.silent.call(MODEL, "load", [this.id]);
+            if (data.ok !== false) this.state.data.interviews = data.interviews;
+        } catch { /* the next change tries again */ }
+    }
+    async savePlanToTemplate() {
+        const name = this.ivBlock?.template_name;
+        if (!name || this.state.busy) return;
+        const ok = await this.studio.confirm({title: planConfirmTitle(name), line: planConfirm(name),
+            ok: this.words.saveToTemplate, cancel: this.words.keepTemplate, safe: "cancel", align: "end"});
+        if (!ok) return;
+        await this.ivQueue;
+        if (this.state.dirty && !await this.save()) return;
+        this.studio.state.saved = "saving";
+        let result;
+        try {
+            result = await this.orm.silent.call(MODEL, "template_plan_save", [this.id]);
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+            return;
+        }
+        this.studio.state.saved = "saved";
+        if (result.ok === false) {
+            if (result.moved && result.id) return this.goRole(result.id, true);
+            this.state.err = result;
+            if (result.interviews) this.state.data.interviews = result.interviews;
+            return;
+        }
+        this.state.data.interviews = result.interviews;
+        this.studio.toast(this.words.planSaved, {kind: "ok"});
+    }
+
+    // ------------------------------------------------- advert and form (P4)
+    /** One advert or form call at a time, in the order pressed, after any pending
+     *  save of the other steps. The reply redraws the block with what the server
+     *  kept; a refusal keeps the person on the step. */
+    sideCall(method, args, denied) {
+        const run = () => this.sideRun(method, args, denied);
+        const done = this.sideQueue.then(run, run);
+        this.sideQueue = done.catch(() => false);
+        return done;
+    }
+    async sideRun(method, args, denied) {
+        if (!this.id || this.state.closing) return false;
+        if (this.state.dirty && !await this.save()) return false;
+        if (this.pendingSave.promise) await this.pendingSave.promise;
+        this.state.sideBusy = true;
+        this.studio.state.saved = "saving";
+        let result;
+        try {
+            result = await this.orm.silent.call(MODEL, method, args);
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? denied : this.words.saveFailed, {kind: "error"});
+            return false;
+        } finally {
+            this.state.sideBusy = false;
+        }
+        if (result.ok === false) {
+            this.studio.state.saved = "saved";      // nothing was written
+            if (result.moved && result.id) {
+                this.goRole(result.id, true);
+                return false;
+            }
+            this.state.err = result;
+            if (result.form) this.state.data.form = result.form;
+            return false;
+        }
+        if (["advert", "form"].includes(this.state.err?.step)) this.state.err = null;
+        if (result.advert) this.state.data.advert = result.advert;
+        if (result.form) this.state.data.form = result.form;
+        if (result.checks) this.state.data.checks = result.checks;
+        this.studio.state.saved = "saved";
+        return result;
+    }
+    advertMarkup(body) {
+        if (body !== this.bodyCache.raw) this.bodyCache = {raw: body, html: markup(body || "")};
+        return this.bodyCache.html;
+    }
+    async pickAdvert(id) {
+        const ad = this.state.data?.advert, d = ad?.draft;
+        const tpl = (ad?.templates || []).find(t => t.id === id);
+        if (!tpl || (d && d.template_id === id && d.state === "draft")) return;
+        if (d && d.words) {
+            const ok = await this.studio.confirm({title: replaceTitle(tpl.name), line: this.words.replaceLine,
+                ok: this.words.replaceOk, cancel: this.words.replaceKeep, safe: "cancel", align: "end"});
+            if (!ok) return;
+        }
+        await this.sideCall("advert_start", [this.id, id], this.words.readOnlyAdvert);
+    }
+    advertSave(vals) {
+        const d = this.state.data?.advert?.draft;
+        const key = Object.keys(vals)[0];
+        if (d && String(d[key] || "") === String(vals[key] || "").trim()) {
+            // back to what is saved: a refusal about this box no longer applies
+            if (this.state.err?.step === "advert") this.state.err = null;
+            return Promise.resolve(false);
+        }
+        return this.sideCall("advert_save", [this.id, vals], this.words.readOnlyAdvert);
+    }
+    async editAdvert() {
+        const result = await this.sideCall("advert_edit_action", [this.id], this.words.readOnlyAdvert);
+        if (!result || !result.action) return;
+        await this.action.doAction(result.action, {onClose: () => this.reloadSide()});
+    }
+    /** After the advert's dialog closes (Save or Discard): the server's words again. */
+    async reloadSide() {
+        if (!this.id || this.state.closing) return;
+        try {
+            const data = await this.orm.silent.call(MODEL, "load", [this.id]);
+            if (data.ok === false) return;
+            this.state.data.advert = data.advert;
+            this.state.data.form = data.form;
+            this.state.data.checks = data.checks;
+        } catch { /* the next change tries again */ }
+    }
+    async shareAdvert() {
+        const to = this.state.data?.advert?.share_to;
+        if (!to || this.state.sideBusy) return;
+        const ok = await this.studio.confirm({title: shareTitle(to.name), line: this.words.shareLine,
+            ok: this.words.sendIt, cancel: this.words.notNow, safe: "cancel", align: "end"});
+        if (!ok) return;
+        const result = await this.sideCall("advert_share", [this.id, to.id], this.words.readOnlyAdvert);
+        if (result) {
+            this.studio.toast(result.mailed ? sentNote(result.who) : noEmailNote(result.who),
+                {kind: result.mailed ? "ok" : "info"});
+        }
+    }
+    async pickForm(id) {
+        const fm = this.state.data?.form;
+        const tpl = (fm?.templates || []).find(t => t.id === id);
+        if (!tpl || (tpl.current && !fm.mine?.changed)) return;
+        if (fm.mine?.changed) {
+            const ok = await this.studio.confirm({title: useTemplate(tpl.name), line: this.words.useFormLine,
+                ok: this.words.useFormOk, cancel: this.words.keepQuestions, safe: "cancel", align: "end"});
+            if (!ok) return;
+        }
+        await this.sideCall("form_pick", [this.id, id], this.words.readOnlyForm);
+    }
+    async questionOff(row) {
+        const result = await this.sideCall("form_field_off", [this.id, row.id], this.words.readOnlyForm);
+        if (!result) return;
+        const back = (result.form?.mine?.removed || []).find(x => x.key === result.removed_key);
+        const opts = {kind: "ok"};
+        if (back) opts.action = {label: this.words.undo, icon: "undo", run: () => this.questionOn(back)};
+        this.studio.toast(takenOut(result.removed_label || row.label), opts);
+    }
+    questionOn(row) {
+        return this.sideCall("form_field_on", [this.id, row.origin_field_id], this.words.readOnlyForm);
+    }
+    async openBuilder() {
+        const formId = this.state.data?.form?.mine?.id;
+        if (!formId) return;
+        if (this.state.dirty && !await this.save()) return;
+        await this.sideQueue;
+        await this.action.doAction("pb_hiring.action_pb_hiring_forms", {additionalContext: {pb_form_id: formId}});
+    }
+
+    // --------------------------------------------------------------- saving
+    get ready() {
+        const r = this.state.r;
+        return Boolean(String(r.title || "").trim() && r.department_id);
+    }
+    validate() {
+        const r = this.state.r, w = this.words;
+        const fail = (step, field, message) => ({ok: false, step, field, message});
+        if (!String(r.title || "").trim()) return fail("role", "title", w.needName);
+        if (!r.department_id) return fail("role", "department_id", w.needDept);
+        const n = Number(r.headcount);
+        if (!Number.isInteger(n) || n < 1 || n > 500) return fail("role", "headcount", _t("Type how many people, from 1 to 500."));
+        if (!this.id && this.state.team?.paused) return fail("role", "department_id", this.state.team.paused);
+        if (r.pb_outside_agreed_on && r.pb_outside_agreed_on > this.state.data.today) {
+            return fail("signoff", "pb_outside_agreed_on", _t("The day it was agreed cannot be in the future."));
+        }
+        return null;
+    }
+    vals() {
+        const out = {};
+        for (const key of KEYS) {
+            if (key in this.state.r) out[key] = this.state.r[key];
+        }
+        return JSON.parse(JSON.stringify(out));
+    }
+    refuse(result) {
+        this.state.err = result;
+        this.studio.state.saved = "unsaved";
+        if (result.step && this.steps.some(s => s.key === result.step)) {
+            this.studio.select(result.step, {focus: fieldId(result.field)});
+        }
+    }
+    save() {
+        if (!this.pendingSave.promise) {
+            this.pendingSave.promise = this.saveEdits().finally(() => { this.pendingSave.promise = null; });
+        }
+        return this.pendingSave.promise;
+    }
+    async saveEdits() {
+        while (this.state.dirty) {
+            const revision = this.pendingSave.revision;
+            const local = this.validate();
+            if (local) {
+                this.refuse(local);
+                return false;
+            }
+            this.studio.state.saved = "saving";
+            let result;
+            try {
+                result = await this.orm.silent.call(MODEL, "save", [this.id || false, this.vals()]);
+            } catch (error) {
+                this.studio.state.saved = "failed";
+                this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+                return false;
+            }
+            if (result.ok === false) {
+                if (result.moved && result.id) {
+                    this.state.dirty = false;
+                    this.goRole(result.id, true);
+                    return false;
+                }
+                this.refuse(result);
+                return false;
+            }
+            const created = !this.id;
+            this.id = result.role.id;
+            if (created) {
+                this.forgetNew();
+                this.props.updateActionState?.({role: this.id});
+            }
+            if (revision === this.pendingSave.revision) {
+                this.accept(result);
+                this.state.dirty = false;
+            } else {
+                // newer edits are waiting: keep them, take the server's checks
+                this.state.data = result;
+                this.state.r.id = this.id;
+                this.state.r.name = result.role.name;
+            }
+        }
+        this.studio.state.saved = this.id ? "saved" : "unsaved";
+        return true;
+    }
+    async leaveStep() {
+        if (!this.id && !this.ready) {
+            this.refuse(this.validate() || {ok: false, step: "role", field: "title", message: this.words.needName});
+            return false;
+        }
+        if (!this.state.dirty) return true;
+        return this.save();
+    }
+    async primary() {
+        if (this.studio.state.moving || this.state.loading || this.state.busy || !this.state.data) return;
+        // A new role: the other steps are locked until step 1 is saved, and the shell
+        // refuses a move to a locked step before it asks this screen to save (LP precedent).
+        if (!this.id && (!await this.leaveStep() || !this.id)) return;
+        if (this.studio.index < this.steps.length - 1) return this.studio.next();
+        return this.openRole();
+    }
+    async beforeLeave() {
+        if (this.state.done || !this.state.dirty) return true;
+        if (await this.save()) return true;
+        if (!await this.studio.confirm(this.words.leaveTitle, this.words.leaveLine, this.words.leaveOk)) return false;
+        this.forgetNew();
+        this.state.dirty = false;
+        return true;
+    }
+
+    // ------------------------------------------------------------ the rail
+    get signoffLine() {
+        const r = this.state.r, people = this.state.people;
+        if (r.request_state && r.request_state !== "none") return this.state.data?.status?.request_label || "";
+        switch (r.pb_signoff_path) {
+            case "ask": return people.requested_by_id ? _t("Ask %s", people.requested_by_id.name) : _t("Ask the manager");
+            case "figures": return _t("You send it in");
+            case "agreed": return people.pb_outside_agreed_by_id ? _t("Agreed by %s", people.pb_outside_agreed_by_id.name) : _t("Already agreed");
+            case "none": return _t("No sign-off needed — replacement");
+            default: return _t("Choose who agrees");
+        }
+    }
+    /** OD3: the three required steps are answered — "Open with the usual set-up" may show. */
+    get requiredAnswered() {
+        const data = this.state.data, r = this.state.r;
+        if (!this.id || !data) return false;
+        const rows = data.checks?.rows || [];
+        const bad = (k) => rows.some(x => x.kind === "bad" && x.step === k);
+        const signoff = r.pb_signoff_path || (r.request_state && r.request_state !== "none");
+        return Boolean(r.title && r.department_id && signoff && r.recruiter_id && r.requested_by_id)
+            && !bad("role") && !bad("signoff") && !bad("team");
+    }
+    get showUsual() {
+        const at = this.studio.index, team = this.steps.findIndex(st => st.key === "team");
+        return at >= team && this.studio.current.key !== "check" && this.requiredAnswered;
+    }
+    async openUsual() {
+        if (this.studio.state.moving || this.state.busy) return;
+        await this.studio.go("check");
+    }
+    status(key) {
+        const data = this.state.data, r = this.state.r;
+        if (!data) return {state: "todo", text: ""};
+        const rows = data.checks?.rows || [];
+        const bad = (k) => rows.some(x => x.kind === "bad" && x.step === k);
+        const name = (list, id) => (list || []).find(x => x.id === id)?.name || "";
+        let text = "", done = false;
+        if (key === "role") {
+            text = r.title ? [r.title, name(data.options.departments, r.department_id),
+                r.headcount > 1 ? _t("%s seats", r.headcount) : ""].filter(Boolean).join(" · ") : _t("Name the role");
+            done = Boolean(this.id && r.title && r.department_id) && !bad("role");
+        } else if (key === "signoff") {
+            text = this.signoffLine;
+            done = Boolean(this.id && (r.pb_signoff_path || (r.request_state && r.request_state !== "none"))) && !bad("signoff");
+        } else if (key === "team") {
+            const who = name(data.options.recruiters, r.recruiter_id);
+            text = who ? _t("%s recruits", who) : _t("Choose a recruiter");
+            // defaults fill this step: it is done once looked at (or reopened from a saved draft)
+            done = Boolean(this.id && r.recruiter_id && r.requested_by_id && (this.studio.state.seen.team || this.state.reopened)) && !bad("team");
+        } else if (key === "stages") {
+            // OPENROLE P2: it arrives filled from a template, so it ticks only once looked at
+            const seen = this.studio.state.seen.stages || this.state.reopened;
+            text = !this.id ? this.words.finishFirst : seen ? stagesSummary(data.stages) : this.words.suggested;
+            done = Boolean(this.id && seen) && !bad("stages");
+        } else if (key === "interviews") {
+            // OPENROLE P3: filled from the template too — it ticks once looked at
+            const seen = this.studio.state.seen.interviews || this.state.reopened;
+            text = !this.id ? this.words.finishFirst : seen ? interviewsSummary(data.interviews, this.words.noRounds)
+                : this.words.suggested;
+            done = Boolean(this.id && seen) && !bad("interviews");
+        } else if (key === "advert" || key === "form") {
+            // OPENROLE P4: suggested from a template too — it ticks once looked at
+            const seen = this.studio.state.seen[key] || this.state.reopened;
+            const summary = key === "advert" ? advertSummary(data.advert, this.words.notWritten) : formSummary(data.form);
+            text = !this.id ? this.words.finishFirst : seen ? summary : this.words.suggested;
+            done = Boolean(this.id && seen) && !bad(key);
+        } else {
+            const n = rows.filter(x => x.kind === "bad").length;
+            text = !this.id ? this.words.finishFirst : n ? issuesWord(n) : _t("Ready to open");
+        }
+        let state = done ? "done" : "todo";
+        if (!done && this.id && key !== "check" && this.studio.state.seen[key]) state = "warn";
+        if (this.state.err?.step === key) state = "warn";
+        return {state, text};
+    }
+
+    // ------------------------------------------------------- check and open
+    goRole(id, replace = false) {
+        const opts = {additionalContext: {pb_role_id: id}};
+        if (replace) opts.stackPosition = "replaceCurrentAction";
+        return this.action.doAction(HUB, opts);
+    }
+    async openRole() {
+        if (this.state.busy || !this.id) return;
+        this.state.busy = true;
+        try {
+            if (!await this.save()) return;
+            if (!this.state.data.checks?.can_open) return;
+            let result;
+            try {
+                result = await this.orm.silent.call(MODEL, "open", [this.id]);
+            } catch (error) {
+                this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+                return;
+            }
+            if (!result.ok) {
+                if (result.moved) return this.goRole(result.id, true);
+                if (result.checks) this.state.data.checks = result.checks;
+                if (result.message) this.state.err = {step: "check", field: "", message: result.message};
+                return;
+            }
+            this.forgetNew();
+            this.state.dirty = false;
+            this.state.done = result;
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    get doneProps() {
+        const d = this.state.done;
+        return {
+            title: isOpen(d.title || this.state.r.title || ""),
+            line: d.request_label ? _t("The request: %s", d.request_label) : "",
+            backLabel: this.words.backLabel, onBack: () => this.closeTo(() => this.studio.exit()),
+            openLabel: this.words.goRole, onOpen: () => this.goRole(d.id),
+        };
+    }
+    async discard() {
+        if (!this.id || this.state.busy) return;
+        const ok = await this.studio.confirm({title: this.words.cancelTitle, line: this.words.cancelLine,
+            ok: this.words.cancelOk, cancel: this.words.keep, safe: "cancel", align: "end"});
+        if (!ok) return;
+        this.state.busy = true;
+        try {
+            const result = await this.orm.silent.call(MODEL, "discard", [this.id]);
+            if (result.ok) {
+                this.state.dirty = false;
+                this.forgetNew();
+                // OPENROLE P3 (§6): the Hiring page can take a few seconds to draw;
+                // the screen stays busy ("Closing…") until it has replaced this one.
+                return await this.closeTo(() => this.studio.exit());
+            }
+            this.studio.toast(result.message, {kind: "error"});
+        } catch (error) {
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    /** Leave for Hiring with every button dimmed until the next screen is drawn. */
+    async closeTo(go) {
+        if (this.state.closing) return;
+        this.state.closing = true;
+        try {
+            await go();
+        } catch (error) {
+            this.state.closing = false;
+            throw error;
+        }
+    }
+    async confirmAgreed() {
+        if (!this.id || this.state.busy) return;
+        if (this.state.dirty && !await this.save()) return;
+        this.state.busy = true;
+        try {
+            const result = await this.orm.silent.call(MODEL, "confirm_agreed", [this.id]);
+            if (result.ok === false) {
+                this.refuse(result);
+                return;
+            }
+            const data = await this.orm.silent.call(MODEL, "load", [this.id]);
+            if (data.ok !== false) this.accept(data);
+            this.studio.toast(this.words.confirmed, {kind: "ok"});
+        } catch (error) {
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+        } finally {
+            this.state.busy = false;
+        }
+    }
+}
+registry.category("actions").add("pb_hiring_role_studio", PbRoleStudio);

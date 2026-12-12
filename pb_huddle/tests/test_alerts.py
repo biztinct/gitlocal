@@ -1,0 +1,179 @@
+import base64
+import json
+from datetime import timedelta
+from unittest.mock import Mock, patch
+from uuid import uuid4
+
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+from odoo import Command, fields
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged, TransactionCase
+from odoo.addons.mail.tools.web_push import DeviceUnreachableError
+from ..models.push import AlertsAPI, DeliverySession
+
+
+@tagged('post_install', '-at_install', 'huddle')
+class TestHuddleAlerts(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.author, cls.reader = cls.env['res.users'].with_context(no_reset_password=True).create([
+            {'name':'DEMO Writer','login':'demo-alert-writer@example.invalid',
+             'group_ids':[Command.set([cls.env.ref('base.group_system').id])]},
+            {'name':'DEMO Reader','login':'demo-alert-reader@example.invalid',
+             'group_ids':[Command.set([cls.env.ref('base.group_user').id])]}])
+        cls.api = cls.env['pb.huddle.api'].with_user(cls.author)
+        cls.room = cls.api._op_room_create('DEMO Alerts')['id']
+        cls.api._op_member_add(cls.room,cls.reader.id)
+        cls.reader_api = cls.api.with_user(cls.reader)
+        cls.member = cls.reader_api._member(cls.room)
+        cls.actor = cls.api._member(cls.room)
+        for name in ('_call_chat','_call_tools','_call_audio'):
+            guard = patch.object(type(cls.env['pb.huddle.ai']),name,return_value=None)
+            guard.start()
+            cls.addClassCleanup(guard.stop)
+
+    def setUp(self):
+        super().setUp()
+        self.send_via_transport = AlertsAPI._send_push.__get__(self.api)
+        sender = patch.object(type(self.api),'_send_push',autospec=True)
+        self.sender = sender.start()
+        self.addCleanup(sender.stop)
+
+    def device(self, suffix='one'):
+        encode = lambda b: base64.urlsafe_b64encode(b).decode().rstrip('=')
+        return {'endpoint':'https://fcm.googleapis.com/fcm/send/demo-'+suffix,
+                'p256dh':encode(bytes([4])+b'x'*64),'auth':encode(b'x'*16)}
+
+    def alerts(self):
+        return self.api._rows('alert').search([('member_id','=',self.member.id)])
+
+    def post(self, body, private=False):
+        return self.api._op_post(self.room,str(uuid4()),body,off_record=private)
+
+    def test_96_table_and_97_actor_presence(self):
+        for mode in ('mine','all','none'):
+            self.member.alert_mode = mode
+            self.post('Ordinary note')
+            self.post('DEMO Reader, please check',True)
+            task = self.api._op_task_save(self.room,'DEMO plan',self.member.id,anyway=True)
+            dec = self.api._op_decision_add(self.room,'DEMO agreed')
+            self.api._op_vote_start(self.room,dec['id'],'DEMO change?','DEMO changed')
+            self.api._op_meeting_start(self.room)
+            self.api._op_meeting_end(self.room)
+            rows = self.alerts()
+            expected = {'mention','task','decision','vote','minutes'}
+            self.assertEqual(set(rows.mapped('kind')),set() if mode=='none' else expected | ({'message'} if mode=='all' else set()))
+            if mode!='none':
+                self.assertNotIn('Huddle', rows.mapped('title'))
+                self.assertEqual(rows.filtered(lambda r:r.kind=='task').title,'New task')
+                self.assertNotIn('please check',rows.filtered(lambda r:r.kind=='mention').body)
+                self.assertTrue(rows.filtered(lambda r:r.kind=='task').url.endswith('/task/%d'%task['id']))
+            rows.unlink()
+        self.member.alert_mode='all'
+        self.member.present_until=fields.Datetime.now()+timedelta(minutes=1)
+        self.post('Not while reading')
+        self.assertFalse(self.alerts())
+        self.assertFalse(self.api._rows('alert').search_count([('member_id','=',self.actor.id)]))
+
+    def test_98_99_batch_retry_and_dead_device(self):
+        for suffix in ('one','two'):
+            self.reader_api._op_push_subscribe(**self.device(suffix))
+        self.member.alert_mode='all'
+        self.post('First')
+        self.post('Second')
+        rows=self.alerts()
+        rows.write({'send_after':fields.Datetime.now()})
+        self.sender.side_effect=[None,RuntimeError()]
+        self.api._cron_send_alerts()
+        self.assertEqual(set(rows.mapped('state')),{'queued'})
+        payload=self.sender.call_args.args[-1]
+        self.assertEqual(payload['body'],'2 new messages')
+        self.assertLessEqual(len(json.dumps(payload).encode()),4096)
+        rows.write({'send_after':fields.Datetime.now()})
+        self.sender.side_effect=[DeviceUnreachableError('expired')]
+        self.api._cron_send_alerts()
+        self.assertEqual(self.sender.call_count,3)
+        self.assertEqual(set(rows.mapped('state')),{'sent'})
+        self.assertEqual(self.api._rows('push.device').search_count([('user_id','=',self.reader.id)]),1)
+
+    def test_99_three_attempts_and_revocation(self):
+        self.reader_api._op_push_subscribe(**self.device())
+        self.post('DEMO Reader please check')
+        rows=self.alerts()
+        self.sender.side_effect=RuntimeError()
+        for _i in range(3):
+            rows.send_after=fields.Datetime.now()
+            self.api._cron_send_alerts()
+        self.assertEqual(rows.state,'skipped')
+        self.assertEqual(self.sender.call_count,3)
+        self.post('DEMO Reader new message')
+        self.api._op_member_remove(self.room,self.member.id)
+        self.api._cron_send_alerts()
+        self.assertEqual(self.sender.call_count,3)
+        with self.assertRaises(AccessError):
+            self.reader_api._op_push_check(self.room,self.member.id)
+
+    def test_100_morning_in_room_timezone(self):
+        now=fields.Datetime.to_datetime('2026-12-03 22:00:00')
+        self.member.room_id.tz='Australia/Sydney'
+        today=self.api._local_time(self.member.room_id,now).date()
+        self.api._op_task_save(self.room,'DEMO due',self.member.id,str(today))
+        self.api._op_task_save(self.room,'DEMO late',self.member.id,str(today-timedelta(days=1)))
+        self.api._op_event_save(self.room,'DEMO tomorrow',str(today+timedelta(days=1)),time='10:00',attendee_ids=[self.member.id])
+        self.alerts().unlink()
+        with patch.object(fields.Datetime,'now',return_value=now-timedelta(minutes=1)):
+            self.api._cron_hourly()
+        self.assertFalse(self.alerts())
+        with patch.object(fields.Datetime,'now',return_value=now):
+            self.api._cron_hourly()
+            self.api._cron_hourly()
+        self.assertCountEqual(self.alerts().mapped('kind'),['date','due','late'])
+
+    def test_99_withdrawn_message_and_retention(self):
+        self.member.alert_mode = 'all'
+        message = self.post('DEMO Reader draft')
+        row = self.alerts()
+        self.api._op_edit(self.room,message['id'],'Updated note')
+        self.assertNotIn('draft',row.body)
+        self.api._op_remove(self.room,message['id'])
+        self.assertEqual(row.state,'skipped')
+        self.assertFalse(self.reader_api._op_push_check(self.room,self.member.id,row.id))
+        now = fields.Datetime.now()
+        self.api._rows('ai.log').create({'room_id':self.room,'kind':'read','at':now-timedelta(days=181)})
+        self.api._cron_hourly()
+        self.assertFalse(self.api._rows('ai.log').search_count([('room_id','=',self.room),('at','<',now-timedelta(days=180))]))
+
+    def test_99_encrypted_payload_uses_shared_keys(self):
+        data = self.device()
+        public = ec.generate_private_key(ec.SECP256R1()).public_key()
+        data['p256dh'] = base64.urlsafe_b64encode(public.public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)).decode().rstrip('=')
+        self.reader_api._op_push_key(self.room)
+        self.reader_api._op_push_subscribe(**data)
+        phone = self.api._rows('push.device').search([('endpoint','=',data['endpoint'])])
+        payload = {'title':'Huddle','body':'語'*140,'url':f'/huddle#{self.room}/task/1','member':self.member.id,'alert':1}
+        with patch.object(DeliverySession,'post',return_value=Mock(status_code=201)) as transport:
+            self.send_via_transport(phone,payload)
+        packet = transport.call_args.kwargs
+        self.assertEqual(packet['headers']['Content-Encoding'],'aes128gcm')
+        self.assertLessEqual(len(packet['data']),4096)
+        self.assertNotIn(payload['body'].encode(),packet['data'])
+
+    def test_101_subscription_session_only(self):
+        for model in ('push.device','alert'):
+            for user in (self.author,self.reader):
+                self.assertFalse(self.env['pb.huddle.'+model].with_user(user).has_access('read'))
+        data=self.device()
+        self.reader_api._op_push_subscribe(**data)
+        self.reader_api._op_push_subscribe(**data)
+        with self.assertRaises(UserError):
+            self.api._op_push_subscribe(**data)
+        self.api._op_push_unsubscribe(data['endpoint'])
+        self.assertEqual(self.api._rows('push.device').search([('endpoint','=',data['endpoint'])]).user_id,self.reader)
+        self.assertFalse(self.api._op_push_check(self.room,self.member.id))
+        with self.assertRaises(UserError):
+            self.reader_api._op_push_subscribe(**dict(data,endpoint='https://example.invalid/test'))
+        self.reader_api._op_push_unsubscribe(data['endpoint'])
+        self.assertFalse(self.api._rows('push.device').search_count([('endpoint','=',data['endpoint'])]))

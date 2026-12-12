@@ -1,0 +1,231 @@
+// =====================================================================
+//  OPENROLE P1 — "Open a role" on the shared guided shell.
+//
+//  Own prefix `pbor-` only. The shell's `pbgs-` classes are USED in the
+//  markup and never restyled here (GS-26): every rule below is written
+//  against a `pbor-` class. Colours come from the shell's tokens, so the
+//  screen follows the shell. No bare Sass min()/max() (LP13/SF14).
+//
+//  DARK: the shell has no dark palette (tiles are white by rule), so this
+//  screen stays on the light palette like every other guided set-up
+//  screen; the Hiring board around it keeps its own dark theme (OR1).
+// =====================================================================
+
+.pbim.pbgs.pbor {
+    .pbor-wide { grid-column: 1 / -1; }
+    .pbor-short { max-width: 260px; }
+    .pbor-err { color: var(--pbgs-err); font-size: 12px; font-weight: 500; }
+    .pbor-line { color: var(--pbgs-quiet); font-size: 12px; font-weight: 400; }
+    .pbor-text { resize: vertical; min-height: 72px; font: inherit; line-height: 1.45; }
+    .pbor-quiet {
+        display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; margin: 0;
+        color: var(--pbgs-quiet); font-size: 12.5px; line-height: 1.45;
+    }
+    .pbor-quiet > svg { flex: none; margin-top: 2px; }
+    .pbor-quiet > span { flex: 1 1 220px; min-width: 0; }
+
+    // the seats stepper
+    .pbor-stepper { display: flex; gap: 6px; align-items: center; }
+    .pbor-stepper input { width: 84px; text-align: center; flex: none; }
+    .pbor-stepper button { min-width: 36px; min-height: 36px; justify-content: center; }
+
+    // "More" fold on step 1
+    .pbor-more > summary {
+        display: flex; gap: 6px; align-items: center; cursor: pointer; list-style: none;
+        font-weight: 600; color: var(--pbgs-p);
+    }
+    .pbor-more > summary::-webkit-details-marker { display: none; }
+    .pbor-more > summary svg { transition: transform .15s; }
+    .pbor-more[open] > summary svg { transform: rotate(180deg); }
+
+    // the people picker
+    .pbor-people { position: relative; }
+    .pbor-person {
+        display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 5px 6px 5px 8px;
+        border: 1px solid var(--pbgs-line); border-radius: 9px; background: var(--pbgs-card);
+    }
+    .pbor-avatar {
+        width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center;
+        background: var(--pbgs-p-soft); color: var(--pbgs-p);
+    }
+    .pbor-person-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .pbor-person-t b { color: var(--pbgs-ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    .pbor-person-t small { color: var(--pbgs-warn); font-size: 12px; }
+    .pbor-combo { position: relative; display: flex; gap: 6px; align-items: center; }
+    .pbor-combo > input { padding-left: 32px; flex: 1; }
+    .pbor-combo-ic { position: absolute; left: 10px; top: 12px; color: var(--pbgs-quiet); pointer-events: none; line-height: 0; }
+    .pbor-list {
+        position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px;
+        list-style: none; background: var(--pbgs-card); border: 1px solid var(--pbgs-line); border-radius: 10px;
+        box-shadow: var(--pbgs-shadow); max-height: 280px; overflow-y: auto;
+    }
+    .pbor-opt { display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+    .pbor-opt b { color: var(--pbgs-ink); font-size: 13.5px; font-weight: 600; }
+    .pbor-opt small { color: var(--pbgs-quiet); font-size: 12px; }
+    .pbor-opt.is-on, .pbor-opt:hover { background: var(--pbgs-p-soft); }
+    .pbor-list-empty { padding: 8px 10px; color: var(--pbgs-quiet); font-size: 13px; }
+
+    // step 2: the talent lead's confirmation
+    .pbor-confirm {
+        display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 12px;
+        border-radius: 10px; background: var(--pbgs-p-soft); color: var(--pbgs-ink); font-size: 13px;
+    }
+    .pbor-confirm > span { flex: 1 1 220px; min-width: 0; }
+
+    // step 4: what Open does, and the one primary
+    .pbor-open {
+        display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+        background: var(--pbgs-p-soft); border-color: var(--pbgs-p-light);
+    }
+    .pbor-open-copy { flex: 1 1 260px; min-width: 0; }
+    .pbor-open-copy h3 { font-size: 18px; }
+    .pbor-next { margin: 8px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
+    .pbor-cancel { align-self: flex-start; }
+    .pbor-done-next { margin-top: 14px; }
+
+    // side card 2 (dark, the shell's GsExample)
+    .pbor-try { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #D8D3F2; }
+    .pbor-ex-big { display: block; font: 800 24px var(--pbgs-display); margin: 6px 0 10px; color: #fff; }
+    .pbor-ex-rows { margin: 10px 0 4px; }
+    .pbor-ex-rows > div {
+        display: flex; justify-content: space-between; gap: 10px; padding: 5px 0;
+        border-top: 1px solid #4b466f; font-size: 12.5px;
+    }
+    .pbor-ex-rows b { text-align: right; overflow-wrap: anywhere; }
+    .pbor-ex-note, .pbor-ex-line { color: #D8D3F2; font-size: 12.5px; line-height: 1.45; margin: 8px 0 0; }
+    .pbor-next--dark { color: #fff; }
+
+    // ---- OPENROLE P2: step 4 "Stages" and the candidate's journey
+    .pbor-moved { padding: 8px 10px; border-radius: 9px; background: var(--pbgs-p-soft); color: var(--pbgs-ink); }
+    .pbor-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .pbor-stage {
+        display: flex; gap: 12px; align-items: center; padding: 10px 4px;
+        border-top: 1px solid var(--pbgs-line);
+    }
+    .pbor-stage:first-child { border-top: 0; }
+    .pbor-stage-n {
+        flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--pbgs-p-soft); color: var(--pbgs-p); font-size: 12.5px; font-weight: 700;
+    }
+    .pbor-stage.is-fixed .pbor-stage-n { background: var(--pbgs-line); color: var(--pbgs-quiet); }
+    .pbor-stage-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .pbor-stage-t b { color: var(--pbgs-ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    .pbor-stage-t small {
+        color: var(--pbgs-quiet); font-size: 12px; line-height: 1.4;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pbor-stage-d, .pbor-stage-lock {
+        flex: none; display: inline-flex; gap: 4px; align-items: center;
+        color: var(--pbgs-quiet); font-size: 12px; white-space: nowrap;
+    }
+    .pbor-stage-x { flex: none; min-width: 32px; min-height: 32px; justify-content: center; }
+    .pbor-addback { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+    .pbor-add {
+        display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; cursor: pointer;
+        padding: 8px 10px; border: 1px dashed var(--pbgs-line); border-radius: 10px;
+        background: transparent; color: var(--pbgs-ink); font: inherit;
+    }
+    .pbor-add:hover:not(:disabled), .pbor-add:focus-visible { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); }
+    .pbor-add:disabled { opacity: .55; cursor: default; }
+    .pbor-add-ic { flex: none; color: var(--pbgs-p); line-height: 0; }
+    .pbor-template-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    // the journey card (dark)
+    .pbor-play {
+        gap: 6px; justify-self: start; width: auto; margin-bottom: 6px;
+        background: #383261; border-color: #817ba5; color: #fff;
+    }
+    .pbor-play:hover, .pbor-play[aria-pressed="true"] { background: #4b4480; border-color: #a49dd6; color: #fff; }
+    .pbor-ex-nohist { margin: 4px 0 10px; }
+    .pbor-chain { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+    .pbor-chain-i {
+        position: relative; display: flex; gap: 10px; align-items: center; padding: 5px 0;
+        color: #D8D3F2; font-size: 13px;
+    }
+    .pbor-chain-i:not(:last-child)::after {
+        content: ""; position: absolute; left: 5px; top: 19px; bottom: -7px; width: 2px; background: #4b466f;
+    }
+    .pbor-chain-dot {
+        position: relative; z-index: 1; flex: none; width: 12px; height: 12px; border-radius: 50%;
+        border: 2px solid #8d85c9; background: #2b2650; transition: transform .2s, background-color .2s;
+    }
+    .pbor-chain-i.is-past .pbor-chain-dot { background: #8d85c9; }
+    .pbor-chain-i.is-here { color: #fff; font-weight: 600; }
+    .pbor-chain-i.is-here .pbor-chain-dot { background: #fff; border-color: #fff; transform: scale(1.25); }
+
+    // ---- OPENROLE P3: step 5 "Interviews" and the interview plan card
+    .pbor-iv { gap: 14px; }
+    .pbor-iv-h { display: flex; gap: 12px; align-items: center; }
+    .pbor-iv-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    // format and length side by side when both fit on one line each, else one under the other
+    .pbor-iv-grid { display: flex; flex-wrap: wrap; gap: 14px 32px; }
+    .pbor-iv-grid > .pbor-iv-row { flex: 0 1 auto; }
+    .pbor-iv-add { display: flex; flex-direction: column; gap: 8px; }
+    .pbor-iv-min { max-width: 160px; }
+    .pbor-iv-card { max-width: 420px; }
+    .pbor-iv-more > summary { padding: 2px 0; }
+    .pbor-iv-more[open] > summary { margin-bottom: 8px; }
+    .pbor-iv-tpl { padding: 8px 10px; border-radius: 9px; background: var(--pbgs-p-soft); color: var(--pbgs-ink); align-items: center; }
+    .pbor-iv-jump { align-self: flex-start; gap: 6px; }
+    .pbor-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 30px; }
+    .pbor-chip {
+        display: inline-flex; gap: 4px; align-items: center; padding: 3px 4px 3px 10px; border-radius: 999px;
+        background: var(--pbgs-p-soft); color: var(--pbgs-ink); font-size: 13px; font-weight: 600;
+    }
+    .pbor-chip-x {
+        display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+        background: transparent; color: var(--pbgs-quiet); cursor: pointer;
+    }
+    .pbor-chip-x:hover, .pbor-chip-x:focus-visible { background: var(--pbgs-card); color: var(--pbgs-err); }
+    .pbor-chips-none { color: var(--pbgs-quiet); font-size: 13px; }
+    .pbor-suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbor-add--sm { width: auto; padding: 5px 10px; font-size: 13px; }
+    .pbor-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbor-seg-b {
+        display: inline-flex; gap: 6px; align-items: center; min-height: 34px; padding: 5px 11px;
+        border: 1px solid var(--pbgs-line); border-radius: 9px; background: var(--pbgs-card);
+        color: var(--pbgs-ink); font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .pbor-seg-b:hover:not(:disabled), .pbor-seg-b:focus-visible { border-color: var(--pbgs-p); }
+    .pbor-seg-b.is-on { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); color: var(--pbgs-p); font-weight: 600; }
+    .pbor-seg-b:disabled { opacity: .6; cursor: default; }
+    .pbor-closing { align-self: flex-start; align-items: center; flex-wrap: nowrap; }
+    .pbor-closing > span { flex: none; }
+    .pbor-plan .pbor-chain-i { font-size: 12.5px; }
+
+    // ---- OPENROLE P4: step 6 "Advert" (the text read as a page) and step 7 "Application form"
+    .pbor-page {
+        max-height: 420px; overflow-y: auto; padding: 18px 22px; border: 1px solid var(--pbgs-line);
+        border-radius: 12px; background: var(--pbgs-card); box-shadow: inset 0 1px 0 var(--pbgs-line);
+        color: var(--pbgs-ink); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
+    }
+    .pbor-page:focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 2px; }
+    .pbor-page-in h1, .pbor-page-in h2, .pbor-page-in h3 { font-size: 15.5px; font-weight: 700; margin: 14px 0 6px; }
+    .pbor-page-in > :first-child { margin-top: 0; }
+    .pbor-page-in p { margin: 0 0 8px; }
+    .pbor-page-in ul, .pbor-page-in ol { margin: 0 0 8px; padding-inline-start: 20px; }
+    .pbor-page-in img { max-width: 100%; height: auto; }
+    .pbor-comments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .pbor-comments > li {
+        display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 8px 10px;
+        border-radius: 9px; background: var(--pbgs-p-soft); font-size: 13px;
+    }
+    .pbor-comments b { color: var(--pbgs-ink); font-weight: 600; }
+    .pbor-comments small { color: var(--pbgs-quiet); font-size: 12px; align-self: center; }
+    .pbor-comments span { grid-column: 1 / -1; color: var(--pbgs-ink); white-space: pre-line; overflow-wrap: anywhere; }
+    .pbor-req { flex: none; display: inline-flex; gap: 8px; align-items: center; }
+    .pbor-req-t { color: var(--pbgs-quiet); font-size: 12px; white-space: nowrap; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pbor-chain-dot { transition: none; }
+    }
+
+    @media (max-width: 759px) {
+        .pbor-short { max-width: none; }
+        .pbor-stage-t small { white-space: normal; }
+        .pbor-stage-d { display: none; }
+        .pbor-open { flex-direction: column; align-items: stretch; }
+        .pbor-page { max-height: 320px; padding: 14px; }
+        .pbor-req-t { display: none; }
+    }
+}

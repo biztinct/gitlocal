@@ -1,0 +1,475 @@
+// =====================================================================
+//  SETTINGSFLOW P2 — the guided Settings page (main + every menu).
+//  The shell (`pb_guided_studio`) owns the frame, rail, stage and side;
+//  this file styles only what lives inside the step and the side cards,
+//  under the screen's own prefix `pbsf-` (GUIDED_STUDIO_STANDARD §9: never
+//  restyle a `pbgs-` class from a screen's stylesheet).
+// =====================================================================
+
+.pbim.pbgs.pbsf {
+    // ------------------------------------------------ top bar: the ⌘K door
+    .pbsf-search {
+        display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px;
+        border: 1px solid var(--pbgs-line); border-radius: 10px; background: var(--pbgs-soft);
+        color: var(--pbgs-muted); font-size: 13px; white-space: nowrap;
+    }
+    .pbsf-search:hover { border-color: var(--pbgs-p-light); color: var(--pbgs-ink); }
+    .pbsf-kbd { border: 1px solid var(--pbgs-line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 11px; background: var(--pbgs-card); }
+
+    // ------------------------------------------------ rail: Find a setting
+    .pbsf-find {
+        display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 10px;
+        border: 1px solid var(--pbgs-line); border-radius: 10px; background: var(--pbgs-card); color: var(--pbgs-muted);
+    }
+    .pbsf-find:focus-within { border-color: var(--pbgs-p); box-shadow: 0 0 0 3px var(--pbgs-p-soft); }
+    .pbsf-find input { border: 0; background: transparent; outline: 0; flex: 1; min-width: 0; font-size: 13px; color: var(--pbgs-ink); padding: 0; }
+    .pbsf-find input::-webkit-search-cancel-button { cursor: pointer; }
+    .pbsf-nohit { color: var(--pbgs-muted); font-size: 13px; padding: 8px 10px; overflow-wrap: anywhere; }
+
+    // ------------------------------------------------ stage: live facts
+    .pbsf-facts { padding: 6px 18px; }
+    .pbsf-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 0; font-size: 13.5px; }
+    .pbsf-fact + .pbsf-fact { border-top: 1px solid var(--pbgs-line2); }
+    .pbsf-fact > span { color: var(--pbgs-muted); }
+    .pbsf-fact > b { font-weight: 600; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .pbsf-fact > b.is-no { color: var(--pbgs-faint); font-weight: 400; }
+    .pbsf-fact.is-warn > b { color: var(--pbgs-warn); }
+    .pbsf-skel-l { width: 34%; height: 12px; }
+    .pbsf-skel-v { width: 18%; height: 12px; }
+
+    .pbsf-opens { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pbsf-lock {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;
+        padding: 10px 12px; border-radius: 12px; background: var(--pbgs-soft); border: 1px dashed var(--pbgs-line);
+        color: var(--pbgs-muted); font-size: 13px;
+    }
+    .pbsf-lock > span { flex: 1 1 220px; min-width: 0; }
+    .pbsf-quiet { color: var(--pbgs-faint); font-size: 12.5px; margin-top: -6px; }
+
+    // ------------------------------------------------ At a glance
+    .pbsf-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .pbsf-num { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pbsf-num > b { font: 800 26px/1.1 var(--pbgs-display); letter-spacing: -.02em; }
+    .pbsf-num > small { color: var(--pbgs-muted); font-size: 12.5px; }
+    .pbsf-num.is-warn > b { color: var(--pbgs-warn); }
+    .pbsf-skel-num { width: 40px; height: 26px; }
+    .pbsf-warn { align-items: center; }
+    .pbsf-warn > .pbgs-btn { flex: none; }
+    .pbsf-areas-h { margin-top: 4px; }
+    // LEAVESETUP P3 (B2): the "is set up" card: top of the step column, as wide as a step's cards, no tall padding;
+    // the menu tiles follow at the normal 24px section gap
+    .pbsf-done { display: flex; flex-direction: column; max-width: 760px; }
+    .pbsf-done > .pbgs-fail { padding: 22px 24px; gap: 8px; }
+    .pbsf-done > .pbsf-areas-h { margin: 24px 0 10px; }
+    .pbsf-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .pbsf-area {
+        display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0;
+        padding: 12px 14px; border: 1px solid var(--pbgs-line); border-radius: 12px; background: var(--pbgs-card);
+        color: var(--pbgs-ink); transition: border-color .15s, background .15s;
+    }
+    .pbsf-area:hover { border-color: var(--pbgs-p-light); background: var(--pbgs-p-soft); }
+    .pbsf-area > svg { color: var(--pbgs-faint); }
+    .pbsf-area-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .pbsf-area-t > b { font-weight: 700; font-size: 13.5px; }
+    .pbsf-area-t > small { color: var(--pbgs-muted); font-size: 12px; line-height: 1.35; }
+    .pbsf-skel-tile { height: 56px; border-radius: 12px; }
+
+    // ------------------------------------------------ side
+    .pbsf-area-card { padding: 16px; display: flex; flex-direction: column; gap: 4px; flex: none; }
+    .pbsf-area-card .pbgs-lab { color: var(--pbgs-p); }
+    .pbsf-area-name { font: 800 17px/1.25 var(--pbgs-display); overflow-wrap: anywhere; }
+    .pbsf-area-sub { color: var(--pbgs-muted); font-size: 12.5px; margin-bottom: 8px; }
+    .pbsf-area-card .pbgs-link { text-align: left; font-size: 13px; }
+    .pbsf-where {
+        background: var(--pbgs-p-dark); color: #fff; border-radius: 14px; padding: 16px;
+        display: flex; flex-direction: column; gap: 10px; flex: none;
+    }
+    .pbsf-where .pbgs-lab { color: #d8d3f2; }
+    .pbsf-where-t { display: flex; align-items: center; gap: 10px; }
+    .pbsf-where-t > b { font: 700 15px/1.3 var(--pbgs-display); color: #fff; }
+    .pbsf-where-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: #383261; color: #fff; flex: none; }
+    .pbsf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbsf-chips > span { padding: 3px 10px; border-radius: 99px; background: #383261; color: #ECEAF6; font-size: 12px; }
+
+    // ------------------------------------------------ P3: a setting answered on its step
+    .pbsf-inline { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .pbsf-inline--attendance, .pbsf-inline--ess, .pbsf-inline--payai { gap: 0; padding-top: 10px; padding-bottom: 6px; }
+    .pbsf-inline-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+    .pbsf-inline-h .pbgs-lab { overflow-wrap: anywhere; }
+    .pbsf-saved { display: inline-flex; align-items: center; gap: 4px; color: var(--pbgs-ok); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .pbsf-inline-err { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; padding: 9px 12px; border-radius: 10px;
+                       background: var(--pbgs-err-soft); color: var(--pbgs-err); font-size: 13px; overflow-wrap: anywhere; }
+    .pbsf-inline-err > svg { flex: none; margin-top: 2px; }
+    .pbsf-other { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 13px; color: var(--pbgs-muted); }
+    .pbsf-other input { width: 84px; padding: 6px 10px; border: 1px solid var(--pbgs-line); border-radius: 9px; background: var(--pbgs-card); color: var(--pbgs-ink); }
+    .pbsf-other input:focus { border-color: var(--pbgs-p); outline: 0; box-shadow: 0 0 0 3px var(--pbgs-p-soft); }
+    .pbsf-other > b { color: var(--pbgs-ink); font-weight: 600; }
+    .pbsf-other > small { color: var(--pbgs-faint); }
+    .pbsf-other.is-bad input { border-color: var(--pbgs-err); }
+    .pbsf-other.is-bad > small { color: var(--pbgs-err); }
+    .pbsf-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pbsf-person > img, .pbsf-person-b > img { border-radius: 50%; flex: none; object-fit: cover; }
+    .pbsf-person > b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .pbsf-picker { display: flex; flex-direction: column; gap: 8px; }
+    .pbsf-pick-hint { margin: 0; color: var(--pbgs-muted); font-size: 13px; overflow-wrap: anywhere; }
+    .pbsf-people { display: flex; flex-direction: column; gap: 2px; }
+    .pbsf-person-b { display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: transparent;
+                     border-radius: 9px; padding: 6px 8px; color: var(--pbgs-ink); min-width: 0; }
+    .pbsf-person-b > span { overflow-wrap: anywhere; min-width: 0; }
+    .pbsf-person-b:hover, .pbsf-person-b[aria-selected="true"] { background: var(--pbgs-p-soft); }
+    .pbsf-test { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .pbsf-test-out { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+    .pbsf-test-out > svg { flex: none; margin-top: 2px; }
+    .pbsf-test-out.is-ok { color: var(--pbgs-ok); }
+    .pbsf-test-out.is-bad { color: var(--pbgs-warn); }
+    // the right column's picture (inside the dark "Where this shows" card)
+    .pbsf-pv { background: #383261; border-radius: 10px; padding: 12px; display: flex; gap: 8px; color: #ECEAF6; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+    .pbsf-pv--col { flex-direction: column; gap: 4px; }
+    .pbsf-pv b { color: #fff; }
+    .pbsf-pv small { color: #C9C3EA; font-size: 12px; }
+    .pbsf-pv .pbgs-lab { color: #C9C3EA; }
+    .pbsf-pv-faint { opacity: .8; }
+    .pbsf-pv-big { font: 800 26px/1.1 var(--pbgs-display); color: #fff; font-variant-numeric: tabular-nums; }
+    .pbsf-pv-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbsf-pv-chip { padding: 3px 10px; border-radius: 99px; background: var(--pbgs-p); color: #fff; font-size: 12px; }
+    .pbsf-pv-chip.is-off { background: transparent; color: #9C95C6; border: 1px dashed #6E66A3; text-decoration: line-through; }
+    .pbsf-pv-q { align-self: flex-end; max-width: 90%; background: var(--pbgs-p); color: #fff; padding: 6px 10px; border-radius: 12px 12px 3px 12px; }
+    .pbsf-pv-a { align-self: flex-start; max-width: 90%; background: #fff; color: var(--pbgs-ink); padding: 6px 10px; border-radius: 12px 12px 12px 3px; }
+
+    // ------------------------------------------------ P4: First time
+    // the First time / Later on switch: a small two-button segment
+    .pbsf-modes {
+        display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--pbgs-line2);
+        border: 1px solid var(--pbgs-line); flex: none;
+    }
+    .pbsf-modes > button {
+        border: 0; background: transparent; border-radius: 7px; padding: 4px 11px; font-size: 12.5px; font-weight: 600;
+        color: var(--pbgs-muted); white-space: nowrap;
+    }
+    .pbsf-modes > button:hover { color: var(--pbgs-ink); }
+    .pbsf-modes > button.is-on { background: var(--pbgs-card); color: var(--pbgs-p); box-shadow: 0 1px 2px rgba(30, 27, 46, .12); }
+    .pbgs-rail-top .pbsf-modes { display: flex; margin-bottom: 8px; }
+    .pbgs-rail-top .pbsf-modes > button { flex: 1; }
+    // Check and go live: one row per step
+    .pbsf-checks { padding: 4px 18px; }
+    .pbsf-check { gap: 12px; min-width: 0; }
+    .pbsf-check > div { min-width: 0; }
+    .pbsf-check small { overflow-wrap: anywhere; }
+    .pbsf-check-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none;
+                     background: var(--pbgs-p-soft); color: var(--pbgs-p); }
+    .pbsf-pill { flex: none; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .pbsf-pill.is-ok { background: var(--pbgs-ok-soft); color: var(--pbgs-ok); }
+    .pbsf-pill.is-need { background: var(--pbgs-warn-soft); color: var(--pbgs-warn); }
+    .pbsf-pill.is-def { background: var(--pbgs-line2); color: var(--pbgs-muted); }
+    .pbsf-check > .pbgs-link { flex: none; }
+    .pbsf-golive svg { width: 16px; height: 16px; }
+    // side card: the ring beside the name
+    .pbsf-area-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; min-width: 0; }
+    .pbsf-area-top-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pbsf-area-top-t .pbsf-area-sub { margin-bottom: 0; }
+    .pbsf-area-card .pbgs-ready .is-n { color: var(--pbgs-muted); }
+    .pbsf-area-card .pbgs-ready .is-n .pbgs-link { color: var(--pbgs-ink); }
+    // a menu tile's ring
+    .pbsf-area > .pbgs-mring { width: 32px; height: 32px; }
+
+    @media (max-width: 759px) {
+        .pbsf-nums { grid-template-columns: minmax(0, 1fr); }
+        .pbsf-check { flex-wrap: wrap; }
+        .pbgs-rail-top .pbsf-modes { margin: 0 0 6px; }
+        // SHELLMOVE SM19: a side card takes its content's width below 760px unless it stretches.
+        .pbsf-area-card, .pbsf-where { align-self: stretch; min-width: 0; }
+        .pbsf-search > span:not(.pbsf-kbd) { display: none; }
+    }
+}
+
+// Platform administrators: the original application settings, grouped by app.
+.pbim.pbgs.pbsf {
+    .pbsf-native { padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+    .pbsf-native .pbgs-lab { margin-bottom: 4px; }
+    .pbsf-native-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+        border: 0; background: transparent; border-radius: 8px; padding: 7px 8px; color: var(--pbgs-ink); font-size: 13px;
+    }
+    .pbsf-native-row:hover { background: var(--pbgs-p-soft); }
+    .pbsf-native-row > svg { color: var(--pbgs-faint); }
+}
+
+// SETTINGSFLOW P6 — settings changed in place (fields, lists) and the quiet "More options" link.
+.pbim.pbgs.pbsf {
+    .pbsf-inplace { gap: 14px; }
+    .pbsf-inplace--list { padding: 10px 12px 12px; }
+    .pbsf-inline--email { gap: 14px; }
+    .pbsf-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 16px; min-width: 0; }
+    .pbsf-fields--3 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .pbsf-muted { color: var(--pbgs-muted); font-size: 12.5px; }
+    .pbsf-inline-h > .pbsf-muted { text-align: right; }
+    .pbsf-opens--quiet { gap: 14px; }
+    .pbsf-more { font-size: 13px; }
+    .pbsf-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12.5px; color: var(--pbgs-muted); }
+    .pbsf-copy > code { padding: 7px 10px; border-radius: 8px; background: var(--pbgs-line2); color: var(--pbgs-ink); font-size: 12.5px; overflow-wrap: anywhere; user-select: all; }
+    .pbsf-demo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .pbsf-demo > b { font: 800 22px/1.2 var(--pbgs-display); }
+    .pbsf-demo-b { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pbsf-sender-new { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+    .pbsf-sender-go { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .pbsf-pv-bar { display: flex; align-items: center; min-height: 34px; padding: 6px 12px; border-radius: 8px; color: #fff; }
+    .pbsf-pv-bar > b { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); overflow-wrap: anywhere; }
+    .pbsf-pv-line { display: flex; justify-content: space-between; gap: 10px; }
+    @media (max-width: 759px) {
+        .pbsf-fields, .pbsf-fields--3 { grid-template-columns: minmax(0, 1fr); }
+        .pbsf-inline-h { flex-wrap: wrap; }
+        .pbsf-inline-h > .pbsf-muted { text-align: left; }
+    }
+}
+
+// SETTINGSFLOW P7b — choices, embeds and lists with a side panel. An embedded screen keeps its own look; only
+// its page chrome (header, page padding) is taken away, because the Settings step already says where you are.
+.pbim.pbgs.pbsf {
+    .pbsf-sub-h { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pbgs-muted); }
+    .pbsf-ro-note { display: flex; align-items: center; gap: 6px; margin: 0; }
+    .pbsf-prov { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--pbgs-line2); border-radius: 12px; min-width: 0; }
+    .pbsf-prov-h { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pbsf-prov-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+                    background: var(--pbgs-p-soft); color: var(--pbgs-p-dark); font-weight: 800; }
+    .pbsf-prov-t { display: flex; flex-direction: column; min-width: 0; }
+    .pbsf-prov-t small { color: var(--pbgs-muted); }
+    .pbsf-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--pbgs-line); border-radius: 12px;
+                 background: var(--pbgs-soft); align-self: flex-start; max-width: 100%; }
+    .pbsf-tabs > button { border: 0; background: transparent; border-radius: 9px; padding: 6px 12px; color: var(--pbgs-muted); font-weight: 600; font-size: 13px; }
+    .pbsf-tabs > button.is-on { background: var(--pbgs-card); color: var(--pbgs-p-dark); box-shadow: 0 1px 2px rgba(30, 27, 46, .08); }
+    .pbsf-embed { min-width: 0; }
+    .pbsf-embed-h { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+    .pbsf-embed-h small { color: var(--pbgs-muted); }
+    .pbsf-embed .pbim.pbim-page { min-height: 0; padding: 0; background: transparent; overflow: visible; }
+    .pbsf-embed .pbim-wrap { max-width: none; }
+    .pbsf-embed .pbtn-wn-head { display: none; }              // What's new, Plan & usage: their own back chip and title
+    .pbsf-embed .pbcal { padding: 0; max-width: none; }
+    .pbsf-embed .pbcal > h1 { display: none; }                // Personal connections: "Your calendar connections"
+    .pbsf-embed .pbrq-wrap { padding: 0; max-width: none; }
+    .pbsf-embed.payai-provider-settings .payai-provider-card:first-of-type { margin-top: 8px; }
+    // AI providers: the help line once, under the first purpose only
+    .pbsf-embed.payai-provider-settings ~ .pbsf-embed.payai-provider-settings .payai-provider-help { display: none; }
+    .pbsf-pf { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
+    .pbsf-pf > span { font-size: 12.5px; font-weight: 600; color: var(--pbgs-muted); }
+    .pbsf-pf textarea { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--pbgs-line); border-radius: 10px;
+                          background: var(--pbgs-card); color: var(--pbgs-ink); font: inherit; resize: vertical; }
+    .pbsf-pf textarea:focus { border-color: var(--pbgs-p); outline: 0; box-shadow: 0 0 0 3px var(--pbgs-p-soft); }
+    .pbsf-html { border: 1px solid var(--pbgs-line); border-radius: 10px; background: var(--pbgs-card); padding: 8px 10px; min-height: 160px; min-width: 0; }
+    .pbsf-html .o_field_html { display: block; min-width: 0; }
+    .pbsf-poster { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 0; }
+    .pbsf-poster > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .pbsf-upload { align-self: flex-start; }
+    .pbsf-night { margin-bottom: 4px; }
+    .pbsf-inplace--embed, .pbsf-inplace--about { padding: 12px 14px 14px; }
+}
+
+// SETTINGSFLOW P8a — a big screen (a builder) inside a Settings step. While one is open the step list shrinks to
+// icons (56px; hover or keyboard focus opens it OVER the page at 260px; "Keep list open" pins it at 240px) and
+// the side column goes. Under 1040px: one column, the list above as a strip. Only `.pbsf--builder` (added by the
+// Settings page itself) turns any of this on: every other screen on the shared shell is untouched.
+.pbim.pbgs.pbsf {
+    .pbsf-pinrow { display: none; }
+    .pbsf-pin { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 8px;
+                padding: 5px 8px; color: var(--pbgs-p); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .pbsf-pin:hover { background: var(--pbgs-p-soft); }
+    .pbsf-inplace--builder { padding: 0; border: 0; background: transparent; gap: 0; }
+    .pbsf-bld { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .pbsf-bld-bar { display: flex; justify-content: flex-end; margin-top: -6px; }
+    .pbsf-full { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 8px;
+                 padding: 4px 8px; color: #475569; font-size: 12.5px; font-weight: 600; }   // >= 4.5:1 on the canvas
+    .pbsf-full:hover { background: var(--pbgs-p-soft); color: var(--pbgs-p); }
+    .pbsf-bld-fail .pbgs-link { align-self: flex-start; }
+    // the screen keeps its own look; its page padding and height belong to the Settings page now
+    .pbsf-embed--builder > .pbim.pbim-page { min-height: 0; height: auto; padding: 0; background: transparent; overflow: visible; }
+    .pbsf-embed--builder .pbim-wrap { max-width: none; padding-left: 0; padding-right: 0; }
+    .pbsf-embed--builder > .pbim.pbrb { height: auto; min-height: 0; }
+    // P8b: a step with several screens shows them as tabs (Integrations and Mapping, Form builder, Group,
+    // Companies and Tenants); the tab row sits on the canvas above the screen
+    // P8b: a screen whose title block is left out inside Settings keeps its actions on the right edge
+    .pbsf-embed--builder {
+        .ppl-head > .ppl-head-actions:first-child, .grp-head > .grp-head-actions:first-child,
+        .tnx-head > .tnx-head-actions:first-child { margin-left: auto; }
+        // the Approval matrix's hero holds only its two actions here: no empty card around them
+        .pbim-hero.pbam-hero { background: transparent; border: 0; box-shadow: none; padding: 0; }
+    }
+    // Documents: the gallery is a page (it flows in the step); the designer is a workbench (a window-high frame)
+    .pbsf-embed--builder > .pbds { background: transparent; height: auto; min-height: 0; overflow: visible; }
+    .pbsf-embed--builder > .pbds .pbds-gallery { max-width: none; padding: 0 0 24px; }
+    .pbsf-embed--builder > .pbds .pbds-hero { background: transparent; border: 0; box-shadow: none; padding: 0;
+                                                justify-content: flex-end; }
+    .pbsf-embed--builder > .pbds.pbds-is-designer { height: calc(100vh - 150px); min-height: 520px; overflow: hidden;
+                                                    border: 1px solid var(--pbgs-line); border-radius: 14px; }
+    // Bank layouts brings its own page padding and tinted background: the Settings page has its own
+    .pbsf-embed--builder > .pbbl.pbim { padding: 0; background: transparent; min-height: 0; overflow: visible; }
+    .pbsf-tabbed { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .pbsf-tabbed > .pbsf-opens { margin-top: 0; }
+    .pbsf-tabrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 32px; }
+    .pbsf-tabrow > .pbsf-full { margin-left: auto; }
+    // P8b: a workbench (Formula Studio, Mapping, the My Payobook page builder) fills a frame as high as the
+    // window and scrolls inside it, as it does on its own screen
+    .pbsf-embed--tall { position: relative; height: calc(100vh - 150px); min-height: 520px; overflow: hidden;
+                        border: 1px solid var(--pbgs-line); border-radius: 14px; background: var(--pbgs-card); }
+    .pbsf-embed--tall > .pbfs, .pbsf-embed--tall > .pbim.pbms { height: 100%; }
+    .pbsf-embed--tall > .pbfb.pbfb-overlay { position: absolute; inset: 0; z-index: 1; }
+    // the page builder's two side panels give the page in the middle more room than on its own screen
+    @media (min-width: 1101px) {   // below that the page builder is one column already (its own rule)
+        .pbsf-embed--tall > .pbfb.pbfb-overlay .pbfb-work { grid-template-columns: 248px minmax(0, 1fr) 264px; gap: 12px; padding: 12px; }
+    }
+    // P8c: Workflow Studio (an iframe whose inline style asks for 600px): the frame never cuts it (600px + its 1px
+    // border top and bottom)
+    .pbsf-embed--frame { min-height: 602px; }
+    .pbsf-embed--frame > iframe { display: block; }
+    // P8c: the Workforce set-up studio is a guided-studio shell inside the Settings shell. The Settings root's shell
+    // modifiers (pbgs--index / --notop / --wide: guided_studio.scss) are DESCENDANT rules and reach the inner shell;
+    // give back the shell's BASE values and use its own narrow-window arrangement (its <=1179px values, the side
+    // card under the step) at every width from 760px. Below 760px the inner shell's own phone rules apply (these
+    // grid/rail rules stop there so they never beat them). No colour, no state (.is-cur / .is-done / .is-warn).
+    // LEAVESETUP P3: the Leave set-up page in Workforce › Settings' leave step is the same kind of guest (a shell
+    // inside the Settings shell, its own five-step rail): the same base values back and the same arrangement from
+    // 760px (rail and step side by side, its two side cards under the step). Its pieces keep their own styles.
+    .pbsf-embed--studio > .pbim.pbgs.pblsu { height: 100%; }
+    .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step { padding: 9px 10px; }
+    .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step-t { flex: 0 1 auto; }
+    // the frame sits in a card, and the shell's card headings (15px) would beat its rail's group headings (11px)
+    .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps h3 { font-size: 11px; }
+    @media (min-width: 760px) {
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work { grid-template-columns: 210px minmax(0, 1fr); }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps { top: 20px; max-height: none;
+            overflow: visible; margin: 0; padding: 0; }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step { align-items: flex-start; }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step small { white-space: normal;
+            overflow: visible; text-overflow: clip; }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-side { position: static; max-height: none;
+            overflow: visible; grid-column: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            align-items: start; }
+    }
+    .pbsf-embed--studio > .pbim.pbgs.pbws { height: 100%; }
+    .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step { padding: 9px 10px; }
+    .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step-t { flex: 0 1 auto; }
+    // the crumb's bold title is left out inside Settings (the step's title names it): no separator before the company
+    .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-crumb-co::before { content: none; }
+    @media (min-width: 760px) {
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work { grid-template-columns: 210px minmax(0, 1fr); }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps { top: 72px; max-height: none;
+            overflow: visible; margin: 0; padding: 0; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step { align-items: flex-start; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step small { white-space: normal;
+            overflow: visible; text-overflow: clip; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-side { position: static; top: 72px; max-height: none;
+            overflow: visible; grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+        // the shift rows' own narrow-centre arrangement (setup_studio.scss, its <=1040px rules: name and summary on
+        // one line, the bar under them): inside Settings the middle is 250-840px wide at any window width, and the
+        // wide arrangement needs ~520px (it scrolled 50px sideways at 1280 with the Workforce dock open)
+        // (the list's own seven-column template only lines the rows up with the axis, which is hidden here; its fixed
+        // 200px name column would keep the list 22px too wide for a 250px middle)
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shifts { grid-template-columns: minmax(0, 1fr); }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px;
+            padding: 13px 18px; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-nm { grid-column: 1; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-shift-r { grid-column: 2; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-track { grid-column: 1 / -1; grid-row: 2; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-edit,
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-err--row { grid-column: 1 / -1; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-axis-wrap { display: none; }
+        // and its phone arrangement (its <=600px rules: name, then summary and Edit, then the bar) when the list itself
+        // is narrow - the Workforce menu's dock open at 1040-1279px leaves the middle 250-450px wide. Measured on the
+        // list (a container query, as the studio's own day cards do), not on the window
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shifts { container-type: inline-size; }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift-r { flex-wrap: wrap; }
+        @container (max-width: 400px) {
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift { grid-template-columns: minmax(0, 1fr); }
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-nm,
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-shift-r,
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift > .pbws-track { grid-column: 1; grid-row: auto; }
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift-r { justify-content: space-between; }
+            .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-shift .pbws-sum { text-align: left; }
+        }
+        // "Check and go live": the publish card's text keeps its 240px unless the middle is narrower, and its one
+        // large button may take two lines there (it was 40px too wide for a 250px middle)
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-launch-t { min-width: unquote("min(240px, 100%)"); }
+        .pbsf-embed--studio > .pbim.pbgs.pbws .pbws-launch .pbws-btn--lg { white-space: normal; }
+    }
+}
+// SETTINGSFLOW P8b — what the Settings shell's base rule takes from a screen shown inside it, given back.
+// The shell (pb_guided_studio, left untouched) says `.pbim.pbgs button, input, select { font: inherit; color:
+// inherit; }` — specificity (0,2,1). Inside a builder that beats every button rule the screens wrote at (0,2,0)
+// or less: their buttons went 14px / regular weight and took the colour of whatever they sat in (white on a pale
+// button in Mapping's dark bar, dark text on Documents' purple button). These rules restate the screens' OWN
+// values one notch above the shell, (0,2,2) via `div.pbim` and `:not(._)`, and below any variant or state rule
+// of the screens (0,3,0), so those still win. Scoped to `.pbsf-embed--builder`: no screen opened on its own,
+// and no other Settings step, is touched. Values = the computed values on each screen's own page (P8b walk).
+$pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
+// typed text keeps the ink colour (it took the pale colour of a search box's icon otherwise)
+#{$pbsf-in} input:not(._), #{$pbsf-in} select:not(._) { color: var(--pbim-ink, #1B1733); }
+// the shared kit (pb_import_kit): buttons, the small ones, filter chips, segment buttons, the quiet numbers
+#{$pbsf-in} button.pbim-btn { font-size: 13px; font-weight: 800; }
+#{$pbsf-in} button.pbim-btn.pbim-btn-sm { font-size: 11.5px; }
+#{$pbsf-in} button.pbim-fchip, #{$pbsf-in} button.pbim-segbtn { font-size: 12px; font-weight: 700; color: #475569; }
+#{$pbsf-in} button.pbim-gl { font-size: 12px; color: var(--pbim-muted, #64748B); }
+#{$pbsf-in} button.pbim-gl.is-amber { color: var(--pbim-amber, #B45309); }
+#{$pbsf-in} button.pbim-gl.is-rose { color: var(--pbim-rose, #BE123C); }
+// the filter kit (pb_filter_kit): tabs, the filters toggle, ghost buttons, quiet links
+#{$pbsf-in} button.pbf-tab { font-size: 13px; font-weight: 600; color: var(--pbf-mute, #64748B); }
+#{$pbsf-in} button.pbf-tab.on { color: var(--pbf-p, #5A4BB0); }
+#{$pbsf-in} button.pbf-toggle { font-size: 13px; font-weight: 600; color: var(--pbf-ink2, #475569); }
+#{$pbsf-in} button.pbf-toggle.on { color: var(--pbf-p-ink, #241F52); }
+#{$pbsf-in} button.pbf-btn { font-size: 12.5px; font-weight: 600; color: var(--pbf-ink2, #475569); }
+#{$pbsf-in} button.pbf-btn.pbf-btn--ghost { color: var(--pbf-mute, #64748B); }
+#{$pbsf-in} button.pbf-btn.pbf-btn--primary, #{$pbsf-in} button.pbf-btn.pbf-btn--danger-solid { color: #fff; }
+#{$pbsf-in} button.pbf-link { font-size: 12.5px; font-weight: 600; color: var(--pbf-p, #5A4BB0); }
+#{$pbsf-in} button.pbf-link.pbf-link--muted { font-weight: 500; color: var(--pbf-mute, #64748B); }
+// Mapping: the scheme picker on the dark bar, and the mode buttons
+#{$pbsf-in}.pbms .pbms-top button.pbim-btn:not(.primary) { color: #000; }
+#{$pbsf-in} button.pbms-mode { font-size: 11.5px; font-weight: 700; color: var(--pbim-muted, #64748B); }
+#{$pbsf-in} button.pbms-mode.on { color: #fff; }
+// Documents: its coloured buttons (its own page sets `button { font: inherit }` too, so sizes already match)
+#{$pbsf-in}.pbds button.pbds-btn.primary, #{$pbsf-in}.pbds button.pbds-btn.danger,
+#{$pbsf-in}.pbds button.pbds-chip-f.is-on { color: #fff; }
+#{$pbsf-in}.pbds button.pbds-chip-f.is-zero, #{$pbsf-in}.pbds button.pbds-kebab { color: #64748B; }
+@media (min-width: 1040px) {
+    // P8c: every shell class is a CHILD of the Settings root (`> .pbgs-work > .pbgs-steps`): the shell template
+    // nests them so on every Settings page (same elements as before); a shell shown INSIDE a step (the Workforce
+    // set-up studio) no longer matches
+    .pbim.pbgs.pbsf.pbsf--builder {
+        > .pbgs-work { grid-template-columns: 56px minmax(0, 1fr); }
+        &.pbsf--pinned > .pbgs-work { grid-template-columns: 240px minmax(0, 1fr); }
+        > .pbgs-work > .pbgs-side { display: none; }
+        .pbsf-pinrow { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+        // Stacking (rail fix 2026-12-09): the app's main menu in rail mode is an absolute overlay at z-index 25 in the SAME stacking
+        // context (biz_theme `biz-rail-mode`). The slim list therefore rests BELOW it (24) and rises above the builder
+        // beside it (30) only while it is itself open — never while the main menu is hovered open (rule below), so
+        // the two overlays cannot cross. Before: a constant 30 drew the list's icons on top of the opened main menu.
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps {
+            z-index: 24; width: 56px; border-radius: 14px; transition: width .18s, box-shadow .18s, background .18s;
+            margin: 0; padding: 2px 4px 12px;
+        }
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:hover, &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:focus-within {
+            z-index: 30; width: 260px; background: var(--pbgs-card); box-shadow: 0 12px 32px rgba(30, 27, 46, .16); padding: 8px;
+        }
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:hover > .pbgs-rail-top,
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:focus-within > .pbgs-rail-top {
+            background: var(--pbgs-card);
+        }
+        &:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps:not(:hover):not(:focus-within) {
+            scrollbar-width: none;
+            .pbgs-step-t, h3, .pbsf-find, .pbgs-fold, .pbsf-nohit, .pbsf-modes, .pbsf-pin > span { display: none; }
+            .pbgs-step { justify-content: center; padding: 7px 0; }
+            .pbsf-pinrow { justify-content: center; }
+            .pbsf-pin { padding: 6px; }
+        }
+    }
+    body:has(.biz-sidebar:hover) .pbim.pbgs.pbsf.pbsf--builder:not(.pbsf--pinned) > .pbgs-work > .pbgs-steps { z-index: 24; }
+}
+@media (max-width: 1039px) {
+    .pbim.pbgs.pbsf.pbsf--builder {
+        > .pbgs-work { grid-template-columns: minmax(0, 1fr); }
+        > .pbgs-work > .pbgs-side { display: none; }
+        > .pbgs-work > .pbgs-steps { display: flex; position: static; flex-direction: row; overflow-x: auto; overflow-y: visible;
+                      max-height: none; margin: 0; padding: 3px; }
+        > .pbgs-work > .pbgs-steps h3, > .pbgs-work > .pbgs-steps .pbgs-step-t small { display: none; }
+        > .pbgs-work > .pbgs-steps .pbgs-step { width: auto; white-space: nowrap; flex-shrink: 0; align-items: center; }
+        > .pbgs-work > .pbgs-steps .pbgs-rail-top { position: static; flex: 0 0 auto; width: unquote("min(220px, 60vw)");
+                         padding: 0 6px 0 0; background: var(--pbgs-canvas); }
+        > .pbgs-work > .pbgs-steps .pbgs-fold { width: auto; flex-shrink: 0; white-space: nowrap; padding: 6px 10px; }
+    }
+}

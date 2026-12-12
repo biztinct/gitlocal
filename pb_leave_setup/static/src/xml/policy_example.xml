@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_leave_setup.PolicyExample">
+    <GsExample title="title" busy="state.busy" failed="state.failed" onRetry="() => this.schedule()">
+      <t t-set-slot="inputs">
+        <label t-foreach="inputs" t-as="f" t-key="f.key"><span><t t-esc="f.label"/> <b t-if="f.type === 'range'" t-esc="state.inputs[f.key]"/></span>
+          <input t-att-name="'example_'+f.key" t-att-type="f.type" t-att-min="f.min" t-att-max="f.max" t-att-step="f.type === 'number' ? 'any' : false"
+                 t-att-value="state.inputs[f.key]" t-on-input="ev=>this.input(f.key,ev)"/>
+        </label>
+      </t>
+      <t t-if="out and out.ok !== false">
+        <GsYearStrip t-if="kind === 'join' or kind === 'exit'" months="kind === 'join' ? out.months : out.strip"/>
+        <GsSplitBar t-if="kind === 'carry' or kind === 'ot'" parts="bars"/>
+        <strong class="pblp-example-number" t-esc="headline"/><small t-esc="caption"/>
+        <div t-if="rows.length" class="pblp-example-rows"><div t-foreach="rows" t-as="r" t-key="r_index"><span t-esc="r[0]"/><b t-esc="r[1]"/></div></div>
+      </t>
+      <small t-if="out and out.ok === false" t-esc="out.message"/>
+      <small t-if="kind === 'ask'">A real request is also checked against what the person has already taken.</small>
+    </GsExample>
+  </t>
+</templates>

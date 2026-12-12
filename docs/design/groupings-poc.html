@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groupings — design mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --p:#5A4BB0;--p-hover:#4A3D96;--p-dark:#241F52;--p-light:#CBC2EE;--soft:#EDEAF8;--soft2:#DDD6F2;
+  --ink:#1B1733;--muted:#64748B;--text2:#4A5578;
+  --line:#E2E8F0;--line2:#F1F5F9;--bg:#F5F6FA;--surface:#fff;
+  --green:#2E7D4F;--green-soft:#E3F2E9;--amber:#B45309;--amber-soft:#FEF3C7;--rose:#DC2668;--rose-soft:#FCE7EF;
+  --blue:#2563EB;--blue-soft:#E5EDFD;--slate-soft:#EEF1F5;
+  --r:14px;--r-sm:10px;--r-lg:18px;--sh-card:0 1px 3px rgba(16,24,40,.05);--sh-lg:0 24px 60px rgba(30,24,80,.22);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3,h4,p{margin:0}
+svg{flex:none}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+.muted{color:var(--muted)}.small{font-size:12px}.tnum{font-variant-numeric:tabular-nums}
+
+.top{background:var(--p-dark);color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px;height:50px;position:sticky;top:0;z-index:20}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--p);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal}
+.top .tag{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--p-light)}
+.tour{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:50px;z-index:19}
+.tour-in{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tour button{display:flex;align-items:center;gap:9px;padding:13px 14px;font-weight:700;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tour button b{width:22px;height:22px;border-radius:50%;background:var(--slate-soft);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--text2)}
+.tour button.on{color:var(--p);border-color:var(--p)}
+.tour button.on b{background:var(--p);color:#fff}
+.page{max-width:1280px;margin:0 auto;padding:22px 24px 90px;display:flex;flex-direction:column;gap:16px}
+.where{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--p)}
+.h1{font-size:25px;font-weight:800;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:14px;max-width:760px}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:1px dashed var(--p-light);border-radius:var(--r-sm);padding:10px 14px;font-size:13px;color:var(--p-dark)}
+.note svg{margin-top:2px;color:var(--p)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-card);padding:20px 22px}
+.card-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card-h h3{font-size:16px;font-weight:800}
+.card-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.badge-ic{width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--p);display:inline-flex;align-items:center;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid transparent;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;transition:background .14s,border-color .14s}
+.btn.pri{background:var(--p);color:#fff}.btn.pri:hover{background:var(--p-hover)}
+.btn.out{border-color:var(--line);color:var(--p);background:#fff}.btn.out:hover{border-color:var(--p-light);background:var(--soft)}
+.btn.ghost{color:var(--text2)}.btn.ghost:hover{background:var(--line2)}
+.btn.sm{padding:7px 10px;font-size:12px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--soft);color:var(--p);font-size:12px;font-weight:700}
+.chip.grey{background:var(--slate-soft);color:var(--text2)}
+.chip.green{background:var(--green-soft);color:var(--green)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)}
+.chip.rose{background:var(--rose-soft);color:var(--rose)}
+.chip .n{font-weight:600;opacity:.75}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px;color:var(--text2)}
+.pill.on{background:var(--soft);border-color:var(--p-light);color:var(--p)}
+.pill.add{border-style:dashed;color:var(--p)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* idea */
+.vs{border-radius:var(--r);padding:16px 18px;border:1px solid var(--line)}
+.vs.bad{background:#FFFBFC;border-color:#F6CFDD}.vs.good{background:#F7FBF8;border-color:#BFE0CB}
+.vs h4{font-size:13px;font-weight:800;margin-bottom:8px;display:flex;gap:7px;align-items:center}
+.vs ul{margin:0;padding-left:18px;color:var(--text2);font-size:13.5px;display:flex;flex-direction:column;gap:5px}
+.rule{display:flex;gap:12px}.rule .num{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rule b{display:block;font-size:14px}.rule span{color:var(--muted);font-size:13px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:800}
+table.t td{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.us td{background:var(--soft)}
+
+/* grouping cards */
+.gcard{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:11px;background:#fff}
+.gcard.main{border-color:var(--p-light)}
+.gcard h4{font-size:15px;font-weight:800;display:flex;gap:8px;align-items:center}
+.parts{display:flex;gap:6px;flex-wrap:wrap}
+.sugg{display:flex;gap:12px;align-items:center;border:1px dashed var(--p-light);border-radius:var(--r);padding:12px 16px;background:#FBFAFE}
+
+/* people grid */
+.pg td,.pg th{min-width:150px}
+.pg td:first-child,.pg th:first-child{min-width:210px}
+.who{display:flex;gap:8px;align-items:center;font-weight:700}
+.av{width:26px;height:26px;border-radius:50%;background:var(--soft2);color:var(--p-dark);font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cov{font-style:italic;color:var(--muted);font-size:12.5px}
+.cell{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.banner{display:flex;gap:10px;align-items:center;border-radius:var(--r-sm);padding:11px 14px;font-weight:700;font-size:13px}
+.banner.warn{background:var(--amber-soft);color:#7A4A05}.banner.ok{background:var(--green-soft);color:var(--green)}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(27,23,51,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-lg);width:min(880px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow:hidden}
+.modal.narrow{width:min(460px,100%)}
+.m-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.m-h h3{font-size:16px;font-weight:800}.m-h .x{margin-left:auto;width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.m-h .x:hover{background:var(--line2)}
+.m-b{display:flex;min-height:0;flex:1}
+.m-rail{flex:0 0 190px;border-right:1px solid var(--line);padding:16px 12px;background:#FAFAFD;display:flex;flex-direction:column;gap:4px}
+.m-rail .s{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px}
+.m-rail .s.on{background:var(--soft)}
+.m-rail .s b{width:22px;height:22px;border-radius:50%;background:var(--slate-soft);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text2)}
+.m-rail .s.on b{background:var(--p);color:#fff}.m-rail .s.done b{background:var(--green);color:#fff}
+.m-rail .s span{font-weight:700;font-size:13px;display:block}.m-rail .s small{color:var(--muted);font-size:11.5px}
+.m-main{flex:1;padding:18px 22px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.m-f{display:flex;gap:8px;justify-content:flex-end;padding:13px 20px;border-top:1px solid var(--line);align-items:center}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{text-align:left;border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;display:flex;gap:11px;align-items:flex-start;background:#fff;transition:border-color .14s,background .14s}
+.tile:hover{border-color:var(--p-light)}
+.tile.on{border-color:var(--p);background:var(--soft)}
+.tile b{display:block;font-size:14px}.tile small{color:var(--muted);font-size:12px;display:block}
+.tile .meta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.prow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.prow input[type=text]{border:1px solid transparent;border-radius:7px;padding:5px 8px;font-weight:700;min-width:0;flex:1;background:transparent}
+.prow input[type=text]:hover,.prow input[type=text]:focus{border-color:var(--line);background:#fff;outline:0}
+.prow input[type=checkbox]{width:16px;height:16px;accent-color:var(--p)}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-weight:700;font-size:12.5px}
+.inp,select.inp{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;width:100%}
+.inp:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px rgba(90,75,176,.15)}
+.result{background:var(--soft);border-radius:10px;padding:11px 14px;font-size:13.5px}
+.plist button{display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:10px;text-align:left}
+.plist button:hover{background:var(--soft)}
+
+/* route */
+.sentence{background:var(--soft);border-radius:var(--r);padding:14px 16px;font-size:15px;color:var(--p-dark)}
+.sentence b{color:var(--p)}
+.stepc{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.stepc.on{border-color:var(--p);box-shadow:0 0 0 3px rgba(90,75,176,.12)}
+.stepc .num{width:30px;height:30px;border-radius:50%;background:var(--p);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.say{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;font-weight:600}
+.say select{border:1px solid var(--p-light);background:var(--soft);color:var(--p);font-weight:800;border-radius:9px;padding:7px 10px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.gone{border:1px dashed var(--line);border-radius:var(--r);padding:11px 14px;color:var(--muted);font-size:12.5px;display:flex;gap:9px;align-items:center}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand"><i>P</i>Payobook</div><span class="tag">Design mock-up · sample data · nothing is saved</span></div>
+<div class="tour"><div class="tour-in" id="tour"></div></div>
+<div class="page" id="page"></div>
+<div id="modal"></div>
+<script src="approval-matrix-poc/icons.js"></script>
+<script>
+/* ---------- sample world (fictional) ---------- */
+const DEPTS=['Field Operations','Agronomy','Carbon & Innovation','Finance','HR','Legal','Administration','Product & Technology','Engineering','Operations'];
+const FIELDS=[
+ {key:'country',name:'Country of work',icon:'globe',hint:'Where the person works'},
+ {key:'dept',name:'Department',icon:'layers',hint:'Merge departments into units'},
+ {key:'company',name:'Company',icon:'building',hint:'The legal employer'},
+ {key:'site',name:'Work site',icon:'compass',hint:'Office, farm or factory'},
+ {key:'type',name:'Employment type',icon:'briefcase',hint:'Permanent, contract, seasonal'},
+ {key:'crop',name:'Crop line',icon:'sparkle',hint:'A field you added yourself',custom:true},
+];
+const FN=['Linh','Putri','Arjun','Dana','Marcus','Mai','Budi','Priya','Tuan','Sari','Rohan','Hoa','Agus','Neha','Quang','Dewi','Vikram','Lan','Rizky','Anita'];
+const LN=['Tran','Wijaya','Mehta','Whitfield','Lee','Nguyen','Santoso','Sharma','Pham','Kusuma','Iyer','Le','Hidayat','Rao','Vo','Lestari','Nair','Bui','Pratama','Das'];
+const FIXED={0:'Linh Tran',66:'Putri Wijaya',186:'Arjun Mehta',239:'Dana Whitfield',240:'Marcus Lee',5:'Mai Nguyen',70:'Budi Santoso',190:'Priya Sharma'};
+const people=[];
+for(let i=0;i<243;i++){
+  const country=i<66?'Vietnam':i<186?'Indonesia':i<239?'India':'';
+  const site=country==='Vietnam'?(i%3?'Mekong field station':'Hanoi office'):country==='Indonesia'?(i%3?'Java field station':'Jakarta office'):country==='India'?'Bengaluru office':'Singapore head office';
+  people.push({id:i,name:FIXED[i]||FN[(i*7)%20]+' '+LN[(i*3+Math.floor(i/20))%20],country,
+    dept:country?DEPTS[(i*7)%10]:'Administration',company:country==='Indonesia'?'DEMO Harvest Indonesia':'DEMO Harvest Group',
+    site,type:i%5===0?'Contract':i%7===0?'Seasonal':'Permanent',crop:i%4===0?'':i%2?'Rice':'Coffee'});
+}
+const RESP=[
+ {id:'hr',name:'HR lead',what:'Checks the people and the amounts'},
+ {id:'appr',name:'Approver',what:'Signs a request off'},
+ {id:'fin',name:'Finance approver',what:'Releases money'},
+ {id:'pay',name:'Payroll manager',what:'Looks after the pay process'},
+];
+let pid=0;const newId=()=>'p'+(++pid);
+const fieldOf=k=>FIELDS.find(f=>f.key===k);
+function valuesOf(key){const m={};people.forEach(p=>{if(p[key])m[p[key]]=(m[p[key]]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
+const blanksOf=key=>people.filter(p=>!p[key]).length;
+const autoParts=key=>valuesOf(key).map(v=>({id:newId(),name:v,values:[v]}));
+
+const S={
+  screen:0,viewG:'cow',draft:null,picker:null,tryP:5,wf:{gid:'cow',op:'is',part:null},
+  groupings:[
+    {id:'div',name:'Departments',one:'department',field:'dept',main:true,parts:[
+      {id:'field',name:'Field & Agronomy',values:['Field Operations','Agronomy','Carbon & Innovation']},
+      {id:'corp',name:'Corporate',values:['Finance','HR','Legal','Administration']},
+      {id:'tech',name:'Technology',values:['Product & Technology','Engineering']},
+      {id:'ops',name:'Operations',values:['Operations']}]},
+    {id:'cow',name:'Country of work',field:'country',main:false,parts:[
+      {id:'vn',name:'Vietnam',values:['Vietnam']},{id:'id',name:'Indonesia',values:['Indonesia']},{id:'in',name:'India',values:['India']}]},
+  ],
+  assign:{'hr|*':239,'hr|cow|vn':0,'hr|cow|id':66,'fin|*':240,'pay|*':239,'appr|div|field':5,'appr|div|corp':70},
+  routes:[
+    {name:'Time off',steps:[{kind:'manager'},{kind:'resp',resp:'hr',gid:'cow'}]},
+    {name:'Hiring',steps:[{kind:'resp',resp:'appr',gid:'div'}]},
+    {name:'Expenses',steps:[{kind:'resp',resp:'fin',gid:'*'}]},
+    {name:'Pay run',steps:[{kind:'resp',resp:'pay',gid:'*'}]},
+  ],
+};
+S.wf.part='vn';
+const G=id=>S.groupings.find(g=>g.id===id);
+const one=g=>g.one||g.name.toLowerCase();
+const partOf=(p,g)=>g.parts.find(pt=>pt.values.includes(p[g.field]));
+const countPart=(g,pt)=>people.filter(p=>pt.values.includes(p[g.field])).length;
+const unplaced=g=>people.filter(p=>!partOf(p,g)).length;
+const usedBy=(resp,gid)=>S.routes.filter(r=>r.steps.some(s=>s.kind==='resp'&&s.resp===resp&&s.gid===gid)).map(r=>r.name);
+const usesG=gid=>[...new Set(S.routes.filter(r=>r.steps.some(s=>s.gid===gid)).map(r=>r.name))];
+function resolve(p,resp,gid){
+  if(gid!=='*'){const pt=partOf(p,G(gid));const own=pt&&S.assign[resp+'|'+gid+'|'+pt.id];if(own!=null)return{who:people[own],via:pt.name}}
+  const w=S.assign[resp+'|*'];return w!=null?{who:people[w],via:'whole company'}:null;
+}
+function gaps(){const out=[];
+  S.routes.forEach(r=>r.steps.forEach(s=>{if(s.kind!=='resp')return;const whole=S.assign[s.resp+'|*']!=null;if(whole)return;
+    const rn=RESP.find(x=>x.id===s.resp).name;
+    if(s.gid==='*'){out.push({route:r.name,resp:rn,part:'Whole company'});return}
+    G(s.gid).parts.forEach(pt=>{if(S.assign[s.resp+'|'+s.gid+'|'+pt.id]==null&&countPart(G(s.gid),pt))out.push({route:r.name,resp:rn,part:pt.name})});
+  }));return out}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const ppl=n=>n+(n===1?' person':' people');
+
+/* ---------- screens ---------- */
+const TOUR=['The idea','Set up groupings','Name the people','Use it in a route','Use it in a workflow'];
+function render(){
+  document.getElementById('tour').innerHTML=TOUR.map((t,i)=>`<button class="${S.screen===i?'on':''}" onclick="go(${i})"><b>${i+1}</b>${t}</button>`).join('');
+  document.getElementById('page').innerHTML=[idea,setup,peopleScreen,routeScreen,wfScreen][S.screen]();
+  document.getElementById('modal').innerHTML=S.draft?draftModal():S.picker?pickerModal():'';
+}
+function go(i){S.screen=i;render();window.scrollTo(0,0)}
+const next=(i,label)=>`<div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="go(${i})">${label} ${ic('arrowRight',15)}</button></div>`;
+
+function idea(){return `
+<div><div class="where">Proposal</div><h1 class="h1">One company, many ways to split it</h1>
+<p class="lead">A <b>grouping</b> is one way to split your people into units — by country of work, by department, by site, or by a field of your own. Each approval route picks the grouping that suits it.</p></div>
+<div class="grid2">
+  <div class="vs bad"><h4 style="color:var(--rose)">${ic('x',15)} Today</h4><ul>
+    <li>One set of divisions, built only from departments.</li>
+    <li>The same department exists in three countries, so it cannot say "Vietnam".</li>
+    <li>Every route must use that one split.</li>
+    <li>Country of work was added as a separate choice inside each step.</li></ul></div>
+  <div class="vs good"><h4 style="color:var(--green)">${ic('check',15)} Proposed</h4><ul>
+    <li>As many groupings as you need. Each one is split by one field.</li>
+    <li>Units fill themselves from the values already on employee records.</li>
+    <li>Time off can go by country, hiring by department — in the same company.</li>
+    <li>The same groupings work as filters in Workflow Studio.</li></ul></div>
+</div>
+<div class="card"><div class="card-h"><span class="badge-ic">${ic('shield',18)}</span><div><h3>Three rules that keep it simple</h3><p class="muted small">These are what stop it turning into a rules engine.</p></div></div>
+  <div class="grid3">
+    <div class="rule"><span class="num">1</span><div><b>One field per grouping</b><span>So every person sits in exactly one unit. No overlaps to untangle.</span></div></div>
+    <div class="rule"><span class="num">2</span><div><b>It fills itself</b><span>A new country or site appears as a new unit on its own. Merge values when you want bigger units.</span></div></div>
+    <div class="rule"><span class="num">3</span><div><b>Nobody falls through</b><span>A unit with no named person is covered by the whole-company person. You are warned only where a live route would really stop.</span></div></div>
+  </div></div>
+<div class="card"><div class="card-h"><span class="badge-ic">${ic('scale',18)}</span><div><h3>How the leaders do it</h3><p class="muted small">We take the strong idea from each and leave the heavy set-up behind.</p></div></div>
+  <div style="overflow:auto"><table class="t"><thead><tr><th>System</th><th>Their answer</th><th>Good</th><th>Hard for a small team</th></tr></thead><tbody id="vendors">
+    <tr><td><b>Workday</b></td><td>Several kinds of organisation. A role such as "HR Partner" is placed on each one; a step names the role, and the role says which kind to look at.</td><td>Each process can use a different split. Empty spots inherit from the level above.</td><td>Every organisation is built and kept by hand. Unfilled roles are a known cause of stuck requests.</td></tr>
+    <tr><td><b>SAP SuccessFactors</b></td><td>A table per step: each row says "this country + this department → this person".</td><td>Any field can be a column.</td><td>Long tables. If no row matches, the step is skipped without a warning.</td></tr>
+    <tr><td><b>Oracle HCM</b></td><td>Each HR person is given a scope, such as an organisation, that they look after.</td><td>Easy to answer "what does Priya cover?"</td><td>Scopes may overlap, so two people can both match.</td></tr>
+    <tr><td><b>Rippling</b></td><td>Groups built from rules on employee fields, reused everywhere.</td><td>Fill themselves; no upkeep.</td><td>Groups can overlap; someone can be in none.</td></tr>
+    <tr><td><b>BambooHR, Personio</b></td><td>Pick one thing to split by (department, division or location) and put a name beside each value. Each kind of request picks its own.</td><td>The easiest to set up. Closest to this proposal.</td><td>Fixed list of fields; in Personio a request nobody matches is approved automatically.</td></tr>
+    <tr class="us"><td><b>This proposal</b></td><td>Groupings split by one field; a named person per unit; each step picks its grouping.</td><td>Fills itself, one person per unit, a different split per route.</td><td>A split that needs two fields at once (see "Later"). Unlike the others, a request with nobody to decide it stops and tells you — it is never skipped or auto-approved.</td></tr>
+  </tbody></table></div></div>
+<div class="grid2">
+  <div class="card"><div class="card-h"><span class="badge-ic">${ic('refresh',18)}</span><div><h3>What happens to today's set-up</h3></div></div>
+    <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--text2)">
+      <li>Your divisions stay, as the first grouping: "Departments", with the same merged units. You can rename it.</li>
+      <li>It stays the <b>main</b> grouping for board reports and who sees what.</li>
+      <li>"Choose by country of work" steps become "the responsibility for the person's country of work" — same people, no re-entry.</li>
+      <li>Routes in use keep running unchanged.</li></ul></div>
+  <div class="card"><div class="card-h"><span class="badge-ic">${ic('clock',18)}</span><div><h3>Later, not in the first version</h3></div></div>
+    <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--text2)">
+      <li>Splitting one unit further by a second field (Vietnam → by department).</li>
+      <li>Dated changes ("India moves to the Asia unit from 1 March").</li>
+      <li>Groupings on things other than people, such as cost centres.</li></ul></div>
+</div>
+${next(1,'See it: set up groupings')}`}
+
+function gcard(g){const f=fieldOf(g.field),u=unplaced(g),used=usesG(g.id);return `
+<div class="gcard ${g.main?'main':''}">
+  <div class="row"><h4>${ic(f.icon,16)} ${esc(g.name)}</h4>${g.main?`<span class="chip" title="Used for board reports and who sees what">${ic('flag',12)} Main</span>`:''}
+    <span style="margin-left:auto" class="muted small">Split by ${f.name}</span></div>
+  <div class="parts">${g.parts.map(pt=>`<span class="chip">${esc(pt.name)} <span class="n tnum">${countPart(g,pt)}</span></span>`).join('')}
+    ${u?`<span class="chip amber" title="These people are covered by the whole-company person">No value <span class="n tnum">${u}</span></span>`:''}</div>
+  <div class="row"><span class="muted small">${used.length?'Used by '+used.join(', '):'Not used by a route yet'}</span>
+    <span style="margin-left:auto" class="row">${g.main?'':`<button class="btn ghost sm" onclick="makeMain('${g.id}')">Make main</button>`}
+    <button class="btn out sm" onclick="editG('${g.id}')">${ic('pencil',13)} Edit units</button></span></div>
+</div>`}
+function setup(){
+  const taken=S.groupings.map(g=>g.field);
+  const sug=FIELDS.filter(f=>!taken.includes(f.key)).slice(0,2);
+  return `
+<div><div class="where">Settings · Company group</div><h1 class="h1">Groupings</h1>
+<p class="lead">Ways to split your people into units. Approvals and workflows pick the one they need.</p></div>
+<div class="card"><div class="card-h"><span class="badge-ic">${ic('layers',18)}</span><div><h3>Your groupings</h3><p class="muted small">${ppl(people.length)} · each person is in one unit of every grouping</p></div>
+  <div class="r"><button class="btn pri" onclick="addG()">${ic('plus',15)} Add a grouping</button></div></div>
+  <div class="grid2">${S.groupings.map(gcard).join('')}</div>
+  ${sug.length?`<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">${sug.map(f=>`<div class="sugg">${ic('sparkle',16)}<div><b>${f.name}</b> <span class="muted">— ${valuesOf(f.key).length} units ready${blanksOf(f.key)?', '+ppl(blanksOf(f.key))+' with no value':', everyone placed'}</span></div><button class="btn out sm" style="margin-left:auto" onclick="addG('${f.key}')">Add</button></div>`).join('')}</div>`:''}
+</div>
+<div class="note">${ic('info',16)}<span>Try it: press <b>Add a grouping</b>, pick <b>Work site</b>, merge two sites into one unit. It then appears on the next three screens.</span></div>
+${next(2,'Next: name the people')}`}
+
+function peopleScreen(){
+  const g=G(S.viewG)||S.groupings[0];const gp=gaps();
+  const cell=(r,key,label,isWhole)=>{
+    const own=S.assign[key],whole=S.assign[r.id+'|*'];
+    const used=usedBy(r.id,isWhole?'*':g.id).length>0;
+    let body;
+    if(own!=null)body=`<div class="who"><span class="av">${ini(people[own].name)}</span>${esc(people[own].name)}</div><button class="btn out sm" onclick="pick('${key}','${esc(r.name)} · ${esc(label)}')">Change</button>`;
+    else if(!isWhole&&whole!=null)body=`<span class="cov">Covered by ${esc(people[whole].name)}</span><button class="btn out sm" onclick="pick('${key}','${esc(r.name)} · ${esc(label)}')">Give it its own</button>`;
+    else if(used||(isWhole&&usedBy(r.id,g.id).length))body=`<span class="chip rose">${ic('alert',12)} Needs a person</span><button class="btn pri sm" onclick="pick('${key}','${esc(r.name)} · ${esc(label)}')">Name somebody</button>`;
+    else body=`<span class="cov">Nobody · not used yet</span><button class="btn out sm" onclick="pick('${key}','${esc(r.name)} · ${esc(label)}')">Name somebody</button>`;
+    return `<td><div class="cell">${body}</div></td>`};
+  return `
+<div><div class="where">Settings · Approvals · People &amp; backups</div><h1 class="h1">Who fills each responsibility, where</h1>
+<p class="lead">Pick a grouping, then name one person per unit. Empty units are covered by the whole-company person.</p></div>
+${gp.length?`<div class="banner warn">${ic('alert',16)} ${gp.length} ${gp.length===1?'gap':'gaps'} on routes in use: ${gp.map(x=>esc(x.resp+' · '+x.part+' ('+x.route+')')).join(', ')}</div>`
+  :`<div class="banner ok">${ic('check',16)} Every route in use reaches a person.</div>`}
+<div class="card">
+  <div class="row" style="margin-bottom:14px"><span class="eyebrow">Split by</span>
+    ${S.groupings.map(x=>`<button class="pill ${x.id===g.id?'on':''}" onclick="S.viewG='${x.id}';render()">${ic(fieldOf(x.field).icon,14)} ${esc(x.name)}</button>`).join('')}
+    <button class="pill add" onclick="addG()">${ic('plus',14)} New grouping</button></div>
+  <div style="overflow:auto"><table class="t pg"><thead><tr><th>Responsibility</th><th>Whole company</th>${g.parts.map(pt=>`<th>${esc(pt.name)} <span class="tnum" style="font-weight:600">· ${countPart(g,pt)}</span></th>`).join('')}</tr></thead><tbody>
+  ${RESP.map(r=>{const u=usedBy(r.id,g.id),uw=usedBy(r.id,'*');return `<tr><td><b>${r.name}</b><div class="muted small">${r.what}</div>
+     <div style="margin-top:6px" class="parts">${u.length?`<span class="chip green">${esc(u.join(', '))} · by ${esc(one(g))}</span>`:''}${uw.length?`<span class="chip grey">${esc(uw.join(', '))} · whole company</span>`:''}</div></td>
+     ${cell(r,r.id+'|*','Whole company',true)}${g.parts.map(pt=>cell(r,r.id+'|'+g.id+'|'+pt.id,pt.name,false)).join('')}</tr>`}).join('')}
+  </tbody></table></div>
+  ${unplaced(g)?`<p class="muted small" style="margin-top:10px">${ppl(unplaced(g))} with no ${fieldOf(g.field).name.toLowerCase()} — the whole-company person covers them.</p>`:''}
+</div>
+<div class="note">${ic('info',16)}<span>Today this screen warns about <b>every</b> empty box. Here a warning appears only when a route in use would really stop. Switch to <b>Departments</b> to see one.</span></div>
+${next(3,'Next: use it in a route')}`}
+
+function stepText(s){if(s.kind==='manager')return 'their manager';const r=RESP.find(x=>x.id===s.resp).name;
+  return s.gid==='*'?`the <b>${r}</b> for the whole company`:`the <b>${r}</b> for the person's <b>${esc(one(G(s.gid)))}</b>`}
+function routeScreen(){
+  const rt=S.routes[0],st=rt.steps[1];const g=st.gid==='*'?null:G(st.gid);const tp=people[S.tryP];const res=resolve(tp,st.resp,st.gid);
+  const rows=g?g.parts.map(pt=>{const own=S.assign[st.resp+'|'+g.id+'|'+pt.id],w=S.assign[st.resp+'|*'];
+      return `<tr><td><b>${esc(pt.name)}</b> <span class="muted tnum">· ${countPart(g,pt)}</span></td><td>${own!=null?`<span class="who"><span class="av">${ini(people[own].name)}</span>${esc(people[own].name)}</span>`:w!=null?`<span class="cov">${esc(people[w].name)} — whole-company cover</span>`:`<span class="chip rose">${ic('alert',12)} Nobody — requests would stop</span>`}</td></tr>`}).join('')
+    :`<tr><td><b>Everyone</b></td><td>${S.assign[st.resp+'|*']!=null?`<span class="who"><span class="av">${ini(people[S.assign[st.resp+'|*']].name)}</span>${esc(people[S.assign[st.resp+'|*']].name)}</span>`:`<span class="chip rose">Nobody named</span>`}</td></tr>`;
+  const sample=[5,20,70,100,190,239,241];
+  return `
+<div><div class="where">Settings · Approvals · Time off</div><h1 class="h1">Who should decide this step?</h1>
+<p class="lead">One sentence: which responsibility, and for which part of the business.</p></div>
+<div class="sentence">After it is sent in, ${stepText(rt.steps[0])} approves. Then ${stepText(st)} gives final approval.</div>
+<div class="grid2" style="grid-template-columns:minmax(0,5fr) minmax(0,7fr)">
+  <div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">The route</span>
+    <div class="stepc"><span class="num">1</span><div><b>Their manager</b><div class="muted small">Approval level 1</div></div></div>
+    <div class="stepc on"><span class="num">2</span><div><b>${RESP.find(x=>x.id===st.resp).name}</b><div class="muted small">${g?'By '+esc(one(g)):'Whole company'} · final approval</div></div><span class="chip" style="margin-left:auto">Editing</span></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="tiles">
+      <div class="tile">${ic('user',17)}<div><b>Their manager</b><small>For requests about one person.</small></div></div>
+      <div class="tile">${ic('users',17)}<div><b>Their manager's manager</b><small>For the bigger asks.</small></div></div>
+      <div class="tile on">${ic('briefcase',17)}<div><b>Somebody's responsibility</b><small>The right person for each unit.</small></div></div>
+      <div class="tile">${ic('stamp',17)}<div><b>Named people</b><small>A fixed list.</small></div></div>
+    </div>
+    <div class="say">The <select onchange="setStep('resp',this.value)">${RESP.map(r=>`<option value="${r.id}" ${r.id===st.resp?'selected':''}>${r.name}</option>`).join('')}</select>
+      for <select onchange="setStep('gid',this.value)"><option value="*" ${st.gid==='*'?'selected':''}>the whole company</option>
+      ${S.groupings.map(x=>`<option value="${x.id}" ${x.id===st.gid?'selected':''}>the person's ${esc(one(x))}</option>`).join('')}</select></div>
+    <div><span class="eyebrow">This step would go to</span>
+      <table class="t" style="margin-top:6px"><tbody>${rows}</tbody></table>
+      <div class="row" style="margin-top:8px"><button class="btn out sm" onclick="S.viewG='${g?g.id:S.viewG}';go(2)">${ic('users',13)} Name the people</button></div></div>
+    <div class="field"><label>Try a person</label>
+      <select class="inp" onchange="S.tryP=+this.value;render()">${sample.map(i=>`<option value="${i}" ${i===S.tryP?'selected':''}>${esc(people[i].name)} — ${people[i].country||'no country'}, ${people[i].dept}</option>`).join('')}</select>
+      <div class="result">${res?`${esc(tp.name)}'s request goes to <b>${esc(res.who.name)}</b> <span class="muted">(${esc(res.via)})</span>.`:`<b style="color:var(--rose)">Nobody is named for ${esc(tp.name)}.</b> The request would stop.`}</div></div>
+    <div class="gone">${ic('info',15)}<span>"Choose by country of work" is no longer a separate choice. It is this sentence with <b>country of work</b> picked.</span></div>
+  </div>
+</div>
+${next(4,'Next: use it in a workflow')}`}
+
+function wfScreen(){
+  const g=G(S.wf.gid)||S.groupings[0];let pt=g.parts.find(x=>x.id===S.wf.part)||g.parts[0];S.wf.part=pt.id;
+  const n=countPart(g,pt),m=S.wf.op==='is'?n:people.length-n;
+  return `
+<div><div class="where">Workflow Studio · Time off reminder</div><h1 class="h1">Only for matching records</h1>
+<p class="lead">Your groupings appear in the field list, next to the record's own fields.</p></div>
+<div class="sentence">When <b>a time-off request</b> <b>is started by a person</b>, for people whose <b>${esc(one(g))}</b> ${S.wf.op} <b>${esc(pt.name)}</b></div>
+<div class="card" style="max-width:720px"><div class="card-h"><span class="badge-ic">${ic('filter',18)}</span><div><h3>Only for matching records</h3><p class="muted small">All of these match</p></div></div>
+  <div class="row">
+    <select class="inp" style="flex:2;min-width:200px" onchange="S.wf.gid=this.value;S.wf.part=null;render()">
+      <optgroup label="Where the person sits">${S.groupings.map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}${x.main?' (main)':''}</option>`).join('')}</optgroup>
+      <optgroup label="This record"><option disabled>Company</option><option disabled>Employee</option><option disabled>Kind of time off</option><option disabled>Days asked for</option></optgroup></select>
+    <select class="inp" style="flex:1;min-width:90px" onchange="S.wf.op=this.value;render()"><option ${S.wf.op==='is'?'selected':''}>is</option><option ${S.wf.op==='is not'?'selected':''}>is not</option></select>
+    <select class="inp" style="flex:2;min-width:160px" onchange="S.wf.part=this.value;render()">${g.parts.map(x=>`<option value="${x.id}" ${x.id===pt.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+  </div>
+  <div class="result" style="margin-top:12px">${ic('users',14)} <b class="tnum">${m}</b> of ${people.length} people match today. If you merge or rename units later, this filter follows.</div>
+</div>
+<div class="note">${ic('info',16)}<span>A workflow step that says <b>Use Approval Matrix</b> needs nothing extra: the route already knows which grouping to use.</span></div>
+<div class="row" style="justify-content:flex-end"><button class="btn out" onclick="go(0)">Back to the idea</button></div>`}
+
+/* ---------- add / edit a grouping ---------- */
+function addG(key){S.draft={step:key?2:1,field:key||null,parts:key?autoParts(key):[],name:key?fieldOf(key).name:'',ticks:{},edit:null,tryP:5};render()}
+function editG(id){const g=G(id);S.draft={step:2,field:g.field,parts:JSON.parse(JSON.stringify(g.parts)),name:g.name,ticks:{},edit:id,tryP:5};render()}
+function makeMain(id){S.groupings.forEach(g=>g.main=g.id===id);render()}
+function dField(k){const d=S.draft;d.field=k;d.parts=autoParts(k);d.name=fieldOf(k).name;d.ticks={};render()}
+function dTick(id,v){S.draft.ticks[id]=v;render()}
+function dMerge(){const d=S.draft,sel=d.parts.filter(p=>d.ticks[p.id]);if(sel.length<2)return;
+  const keep=sel[0];keep.name=sel.map(p=>p.name).join(' + ');keep.values=sel.flatMap(p=>p.values);
+  d.parts=d.parts.filter(p=>p===keep||!d.ticks[p.id]);d.ticks={};render()}
+function dSplit(id){const d=S.draft,i=d.parts.findIndex(p=>p.id===id),p=d.parts[i];
+  d.parts.splice(i,1,...p.values.map((v,k)=>({id:k?newId():p.id,name:v,values:[v]})));render()}
+function dSave(){const d=S.draft;
+  if(d.edit){const g=G(d.edit);g.parts=d.parts;g.name=d.name||g.name}
+  else{const id='g'+newId();S.groupings.push({id,name:d.name||fieldOf(d.field).name,field:d.field,main:false,parts:d.parts});S.viewG=id}
+  S.draft=null;render()}
+function draftModal(){const d=S.draft,f=d.field&&fieldOf(d.field);
+  const tmpG={field:d.field,parts:d.parts};
+  const steps=[['Split by',f?f.name:'Choose a field'],['Units',d.parts.length?d.parts.length+' units':'—'],['Check and name',d.name||'—']];
+  let main='';
+  if(d.step===1)main=`<div><h3 style="font-size:17px;font-weight:800">What splits your people?</h3><p class="muted small">Pick one field. Its values become the units.</p></div>
+    <div class="tiles">${FIELDS.map(x=>{const b=blanksOf(x.key);return `<button class="tile ${d.field===x.key?'on':''}" onclick="dField('${x.key}')">${ic(x.icon,18)}<div><b>${x.name}</b><small>${x.hint}</small>
+      <div class="meta"><span class="chip grey">${valuesOf(x.key).length} values</span>${b?`<span class="chip amber">${ppl(b)} blank</span>`:`<span class="chip green">Everyone has one</span>`}${x.custom?'<span class="chip">Your field</span>':''}</div></div></button>`}).join('')}</div>`;
+  if(d.step===2){const nt=Object.values(d.ticks).filter(Boolean).length,b=blanksOf(d.field);
+    main=`<div class="row"><div><h3 style="font-size:17px;font-weight:800">The units</h3><p class="muted small">One per value, ready to use. Tick two or more to merge.</p></div>
+      <button class="btn out sm" style="margin-left:auto" ${nt<2?'disabled':''} onclick="dMerge()">${ic('layers',13)} Merge ticked${nt>1?' ('+nt+')':''}</button></div>
+    <div style="display:flex;flex-direction:column;gap:7px">${d.parts.map(p=>`<div class="prow"><input type="checkbox" ${d.ticks[p.id]?'checked':''} onchange="dTick('${p.id}',this.checked)" aria-label="Tick ${esc(p.name)}">
+      <input type="text" value="${esc(p.name)}" onchange="S.draft.parts.find(x=>x.id==='${p.id}').name=this.value" aria-label="Unit name">
+      ${p.values.length>1?`<span class="parts">${p.values.map(v=>`<span class="chip grey">${esc(v)}</span>`).join('')}</span><button class="btn ghost sm" onclick="dSplit('${p.id}')">Split</button>`:''}
+      <span class="muted tnum small" style="white-space:nowrap">${ppl(countPart(tmpG,p))}</span></div>`).join('')}
+      ${b?`<div class="prow" style="border-style:dashed;background:#FFFCF2"><span class="chip amber">No value</span><span class="muted small" style="flex:1">Covered by the whole-company person until their record is filled in.</span><span class="muted tnum small">${ppl(b)}</span></div>`:''}</div>
+    <p class="muted small">${ic('sparkle',12)} A new ${f.name.toLowerCase()} on an employee record becomes a new unit by itself.</p>`}
+  if(d.step===3){const sample=[5,20,70,100,190,239];const tp=people[d.tryP],pt=partOf(tp,tmpG);
+    main=`<div><h3 style="font-size:17px;font-weight:800">Check and name it</h3></div>
+    <div class="field"><label>Name</label><input class="inp" value="${esc(d.name)}" onchange="S.draft.name=this.value"></div>
+    <div class="parts">${d.parts.map(p=>`<span class="chip">${esc(p.name)} <span class="n tnum">${countPart(tmpG,p)}</span></span>`).join('')}${blanksOf(d.field)?`<span class="chip amber">No value <span class="n">${blanksOf(d.field)}</span></span>`:''}</div>
+    <div class="field"><label>Try a person</label><select class="inp" onchange="S.draft.tryP=+this.value;render()">${sample.map(i=>`<option value="${i}" ${i===d.tryP?'selected':''}>${esc(people[i].name)}</option>`).join('')}</select>
+      <div class="result">${esc(tp.name)} is in <b>${pt?esc(pt.name):'no unit — the whole-company person covers them'}</b>.</div></div>`}
+  return `<div class="scrim" onclick="if(event.target===this){S.draft=null;render()}"><div class="modal" role="dialog" aria-label="Grouping">
+    <div class="m-h"><span class="badge-ic">${ic('layers',17)}</span><h3>${d.edit?'Edit grouping':'Add a grouping'}</h3><button class="x" aria-label="Close" onclick="S.draft=null;render()">${ic('x',16)}</button></div>
+    <div class="m-b"><div class="m-rail">${steps.map((s,i)=>`<div class="s ${d.step===i+1?'on':d.step>i+1?'done':''}"><b>${d.step>i+1?ic('check',12):i+1}</b><div><span>${s[0]}</span><small>${esc(s[1])}</small></div></div>`).join('')}</div>
+      <div class="m-main">${main}</div></div>
+    <div class="m-f">${d.step>1&&!(d.edit&&d.step===2)?`<button class="btn ghost" onclick="S.draft.step--;render()">Back</button>`:''}
+      ${d.step<3?`<button class="btn pri" ${d.field?'':'disabled'} onclick="S.draft.step++;render()">Continue ${ic('arrowRight',14)}</button>`:`<button class="btn pri" onclick="dSave()">${ic('check',14)} ${d.edit?'Save':'Create grouping'}</button>`}</div>
+  </div></div>`}
+
+/* ---------- pick a person ---------- */
+function pick(key,title){S.picker={key,title};render()}
+function setP(i){if(i==null)delete S.assign[S.picker.key];else S.assign[S.picker.key]=i;S.picker=null;render()}
+function pickerModal(){const k=S.picker.key.split('|');let list=people;
+  if(k.length===3){const g=G(k[1]),pt=g.parts.find(x=>x.id===k[2]);list=people.filter(p=>pt.values.includes(p[g.field]))}
+  list=list.slice(0,7);
+  return `<div class="scrim" onclick="if(event.target===this){S.picker=null;render()}"><div class="modal narrow" role="dialog" aria-label="Choose a person">
+    <div class="m-h"><h3>${esc(S.picker.title)}</h3><button class="x" aria-label="Close" onclick="S.picker=null;render()">${ic('x',16)}</button></div>
+    <div class="m-main plist" style="gap:2px"><p class="muted small" style="margin-bottom:6px">People who work in this unit come first.</p>
+      ${list.map(p=>`<button onclick="setP(${p.id})"><span class="av">${ini(p.name)}</span><span><b>${esc(p.name)}</b><br><span class="muted small">${p.dept} · ${p.country||'no country'}</span></span></button>`).join('')}</div>
+    <div class="m-f">${S.assign[S.picker.key]!=null?`<button class="btn ghost" onclick="setP(null)">Remove</button>`:''}<button class="btn out" onclick="S.picker=null;render()">Cancel</button></div>
+  </div></div>`}
+function setStep(k,v){S.routes[0].steps[1][k]=v;render()}
+render();
+</script>
+</body>
+</html>

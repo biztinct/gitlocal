@@ -1,0 +1,25 @@
+<odoo>
+  <template id="wall_links" name="Employee workspace navigation">
+    <nav class="pbwh-nav" aria-label="Employee workspace">
+      <a href="/my/wall" t-att-aria-current="'page' if page_name=='company_wall' else None"><i class="fa fa-comments-o" aria-hidden="true"/> The wall</a>
+      <a href="/my/home" t-att-aria-current="'page' if page_name!='company_wall' else None"><i class="fa fa-home" aria-hidden="true"/> My home</a>
+    </nav>
+  </template>
+  <template id="employee_wall" name="The wall">
+    <t t-call="portal.portal_layout"><t t-set="breadcrumbs_searchbar" t-value="False"/>
+      <t t-call="pb_me_portal_comm.wall_links"/><owl-component name="pb_me_portal_comm.Wall"/>
+    </t>
+  </template>
+  <template id="wall_home_links" inherit_id="pb_me_portal.pbme_top">
+    <xpath expr="//header" position="before"><t t-call="pb_me_portal_comm.wall_links"/></xpath>
+  </template>
+  <template id="wall_home_team" inherit_id="pb_me_portal.pbme_bento">
+    <xpath expr="//div[hasclass('pbme-social-main')]/t[@t-call='pb_me_portal.pbme_card_needs']" position="before">
+      <t t-foreach="[c for c in pbme_extra if c['key']=='my_team']" t-as="card"><t t-call="{{ card['template'] }}"/></t>
+    </xpath>
+    <xpath expr="//div[hasclass('pbme-social-main')]/t[@t-foreach and contains(@t-foreach,'!=')]" position="attributes">
+      <attribute name="t-foreach">[c for c in pbme_extra if c['key'] not in ('notices','my_team')]</attribute>
+    </xpath>
+    <xpath expr="//t[@t-foreach='pbme_feed']" position="replace"/>
+  </template>
+</odoo>

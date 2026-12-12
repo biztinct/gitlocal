@@ -1,0 +1,651 @@
+/** @odoo-module **/
+/**
+ * OPENROLE P1 — the steps and side cards of "Open a role".
+ *
+ * One component per step, each handed ONE `api` object by the root
+ * (`role_studio.js`) — the Add employee pattern, without importing from it
+ * (pb_new_hire depends on this module). Every component subscribes itself to
+ * the root's reactive state with `useState(api.state)`, so a change to a value
+ * re-draws the step that shows it.
+ *
+ * Nothing here talks to the server except the people picker's search and the
+ * root's own calls through `api`; nothing here decides who may do what.
+ */
+import { Component, onWillUnmount, useRef, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
+import { GsChoiceTiles, GsSwitchRow, GsBigNumber, GsChecklist, GsExample, GsSplitBar } from "@pb_guided_studio/js/parts";
+import { gsIcon } from "@pb_guided_studio/js/icons";
+import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, overBy, remindEvery, leadTold, noLead,
+    tileLine, templateLine, changedLine, fromTemplate, fromTemplateChanged, kindMoved, removeStage, addStage, aboutDays,
+    aboutToOffer, roundsWord, staffedWord, peopleWord, minutesWord, usualLength, usualCard, planBig, removePerson,
+    suggestLine, planDiffers, modeShort, wordsWord, advertLine, readMinutes, shareTo, sharedOn, commentsWord,
+    questionsWord, requiredWord, formLine, formChanged, fromForm, fromFormChanged, takeOut, putBackOne, requiredFor,
+    offeredIn } from "./role_studio_words";
+
+/** OPENROLE P3: the interview rounds (`hiring_common.ROUND_KEYS`), for the plan
+ *  preview before the first save. */
+const ROUND_KEYS = ["phone", "discussion_1", "discussion_2", "discussion_3"];
+const MODE_ICONS = {in_person: "users", video: "video", phone: "smartphone"};
+
+/** OPENROLE P2: the reduced-motion question, asked once per draw. */
+function reducedMotion() {
+    try {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+        return false;
+    }
+}
+
+/** The working stages a role (or a plan) goes through, in board order. */
+export function journeyRows(block) {
+    return (block?.library || []).filter(row => row.on);
+}
+
+/** "About N days from applying to an offer" — only when typical days are known
+ *  for EVERY working stage before the offer (GS-15: never an invented number). */
+export function daysToOffer(block) {
+    const rows = journeyRows(block);
+    const at = rows.findIndex(row => row.key === "offer");
+    const before = at < 0 ? rows : rows.slice(0, at);
+    if (!before.length || before.some(row => !row.days)) return 0;
+    return Math.max(1, Math.round(before.reduce((sum, row) => sum + Number(row.days), 0)));
+}
+
+/** The one-line summary of a role's stages: "<template> · 8 stages" or
+ *  "<template> · changed for this role". */
+export function stagesSummary(block) {
+    if (!block || !block.preset_name) return "";
+    return block.changed ? changedLine(block.preset_name) : templateLine(block.preset_name, block.count);
+}
+
+/** OPENROLE P3: "3 rounds · 2 have interviewers" — the rail and the Check row. */
+export function interviewsSummary(block, noRounds) {
+    const rounds = block?.rounds || [];
+    if (!rounds.length) return noRounds;
+    return `${roundsWord(rounds.length)} · ${staffedWord(rounds.filter(rd => rd.people.length).length)}`;
+}
+
+/** OPENROLE P4: "<template> · 320 words" / "Not written yet" — the rail and side card 1. */
+export function advertSummary(block, notWritten) {
+    const d = block?.draft;
+    return d && d.words ? advertLine(d.template_name, d.words) : notWritten;
+}
+
+/** OPENROLE P4: "<form> · 9 questions" / "<form> · changed for this role". */
+export function formSummary(block) {
+    const mine = block?.mine;
+    if (!mine) return "";
+    return mine.changed ? formChanged(mine.name) : formLine(mine.name, mine.fields.length);
+}
+
+/** Minutes a round takes: its own length, else the company's usual one. */
+export function roundMinutes(rd) {
+    return Number(rd.minutes) || Number(rd.minutes_usual) || 0;
+}
+
+let pickerSeq = 0;
+
+/** A money amount as a person reads it, with ONE currency symbol (the old
+ *  screen printed "0 ₫ ₫"). */
+export function money(amount, cur) {
+    const digits = cur && Number.isInteger(cur.digits) ? cur.digits : 0;
+    const text = new Intl.NumberFormat(undefined, {minimumFractionDigits: 0, maximumFractionDigits: digits})
+        .format(Number(amount) || 0);
+    if (!cur || !cur.symbol) return text;
+    return cur.position === "before" ? `${cur.symbol}${text}` : `${text} ${cur.symbol}`;
+}
+
+/** A field id the shell can focus after a refusal (`studio.select(key, {focus})`). */
+export function fieldId(name) { return name ? `pbor-f-${name}` : ""; }
+
+/** Pick a person by typing a name — never a select of every member of staff. */
+export class OrPeople extends Component {
+    static template = "pb_hiring.RoleStudioPeople";
+    static props = ["label", "person", "onPick", "find", "field", "required?", "error?", "line?", "disabled?"];
+    setup() {
+        this.state = useState({q: "", open: false, rows: [], active: -1, editing: false, busy: false});
+        this.input = useRef("input");
+        this.listId = `pbor-people-${++pickerSeq}`;
+        this.seq = 0;
+        this.timer = null;
+        this.words = words();
+    }
+    icon = gsIcon;
+    get id() { return fieldId(this.props.field); }
+    get showInput() { return !this.props.person || this.state.editing; }
+    change() {
+        this.state.editing = true;
+        this.state.q = "";
+        this.search("");
+        requestAnimationFrame(() => this.input.el?.focus());
+    }
+    onInput(ev) {
+        this.state.q = ev.target.value;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.search(this.state.q), 250);
+    }
+    onFocus() { if (!this.state.rows.length) this.search(this.state.q); }
+    async search(q) {
+        const mine = ++this.seq;
+        this.state.busy = true;
+        try {
+            const rows = await this.props.find(q);
+            if (mine !== this.seq) return;
+            this.state.rows = rows || [];
+            this.state.active = this.state.rows.length ? 0 : -1;
+            this.state.open = true;
+        } catch {
+            if (mine === this.seq) this.state.rows = [];
+        } finally {
+            if (mine === this.seq) this.state.busy = false;
+        }
+    }
+    pick(row) {
+        this.state.open = false;
+        this.state.editing = false;
+        this.state.q = "";
+        this.props.onPick(row);
+    }
+    clear() {
+        this.state.open = false;
+        this.state.editing = false;
+        this.props.onPick(false);
+    }
+    onKey(ev) {
+        const rows = this.state.rows;
+        if (ev.key === "ArrowDown" && !ev.altKey) {
+            ev.preventDefault();
+            this.state.open = true;
+            this.state.active = Math.min(rows.length - 1, this.state.active + 1);
+        } else if (ev.key === "ArrowUp" && !ev.altKey) {
+            ev.preventDefault();
+            this.state.active = Math.max(0, this.state.active - 1);
+        } else if (ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey) {
+            if (this.state.open && rows[this.state.active]) {
+                ev.preventDefault();
+                this.pick(rows[this.state.active]);
+            }
+        } else if (ev.key === "Escape") {
+            if (this.state.open || this.state.editing) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                this.state.open = false;
+                if (this.props.person) this.state.editing = false;
+            }
+        }
+    }
+    onBlur() { setTimeout(() => { this.state.open = false; }, 150); }
+    optionId(index) { return `${this.listId}-${index}`; }
+}
+
+class StepBase extends Component {
+    static props = {api: Object};
+    setup() {
+        this.s = useState(this.props.api.state);
+        this.words = words();
+    }
+    icon = gsIcon;
+    get api() { return this.props.api; }
+    get r() { return this.s.r; }
+    get data() { return this.s.data; }
+    get opts() { return this.s.data.options; }
+    err(field) { return this.s.err && this.s.err.field === field ? this.s.err.message : ""; }
+    fid(field) { return fieldId(field); }
+    set(key, value) { this.api.change(key, value); }
+    onText(key, ev) { this.api.change(key, ev.target.value); }
+    onSelect(key, ev) {
+        const raw = ev.target.value;
+        this.api.change(key, raw === "" ? false : (isNaN(Number(raw)) ? raw : Number(raw)));
+    }
+    person(key) { return this.s.people[key] || false; }
+    pickPerson(key, row) { this.api.pickPerson(key, row); }
+}
+
+export class StepRole extends StepBase {
+    static template = "pb_hiring.RoleStudioStepRole";
+    static components = {GsChoiceTiles, GsSwitchRow};
+    get usualCountries() { return this.opts.countries.filter(c => c.usual); }
+    get otherCountries() { return this.opts.countries.filter(c => !c.usual); }
+    get typeTiles() {
+        const titles = roleTypeTitles();
+        return this.opts.role_types.map(o => ({value: o.value, title: titles[o.value] || o.label, line: o.label}));
+    }
+    get kindTiles() {
+        const lines = kindLines();
+        return this.opts.kinds.map(o => ({value: o.value, title: o.label, line: lines[o.value] || ""}));
+    }
+    get typeProps() {
+        return {options: this.typeTiles, value: this.r.role_type, usual: "new_role", onChange: v => this.set("role_type", v)};
+    }
+    get kindProps() {
+        return {options: this.kindTiles, value: this.r.scorecard_family, usual: this.s.team?.kind || undefined,
+                onChange: v => this.set("scorecard_family", v)};
+    }
+    get confidentialProps() {
+        return {label: _t("Confidential"), line: this.words.confidentialLine, value: Boolean(this.r.is_confidential),
+                onChange: v => this.set("is_confidential", v)};
+    }
+    seats(delta) {
+        const n = Math.max(1, Math.min(500, (Number(this.r.headcount) || 1) + delta));
+        this.set("headcount", n);
+    }
+    onSeats(ev) {
+        const raw = ev.target.value;
+        this.set("headcount", raw === "" ? "" : Number(raw));
+    }
+    get paused() { return this.s.team?.paused || ""; }
+    get postingProps() {
+        return (this.opts.staff_posting || []).map(o => ({value: o.value, title: o.label, line: ""}));
+    }
+}
+
+export class StepSignoff extends StepBase {
+    static template = "pb_hiring.RoleStudioStepSignoff";
+    static components = {OrPeople, GsBigNumber};
+    get tiles() { return signoffTiles(); }
+    get replacement() { return ["replacement", "sensitive_replacement"].includes(this.r.role_type); }
+    get inMotion() { return this.r.request_state && this.r.request_state !== "none"; }
+    tileOff(value) { return value === "none" && !this.replacement; }
+    pick(value) { if (!this.tileOff(value)) this.set("pb_signoff_path", value); }
+    get facts() { return this.data.signoff_facts || {}; }
+    get costProps() {
+        const cur = this.opts.currencies.find(c => c.id === this.r.currency_id);
+        return {label: _t("Expected yearly cost"), value: this.r.budget_cost || "", step: 1,
+                suffix: cur ? cur.symbol || cur.name : "", error: this.err("budget_cost"),
+                onChange: v => this.set("budget_cost", v === "" ? 0 : Number(v))};
+    }
+    get remindOptions() { return [1, 2, 3, 5, 7].map(n => ({value: n, label: remindEvery(n)})); }
+    get canConfirm() {
+        return this.data.can_template && this.r.id && this.r.pb_signoff_path === "agreed"
+            && this.r.request_state === "none" && this.r.pb_outside_agreed_by_id && this.r.pb_outside_agreed_on;
+    }
+    get today() { return this.data.today; }
+    get requestLabel() { return this.data.status?.request_label || ""; }
+}
+
+export class StepTeam extends StepBase {
+    static template = "pb_hiring.RoleStudioStepTeam";
+    static components = {OrPeople};
+    get leadLine() {
+        const team = this.s.team || {};
+        return team.lead_name ? leadTold(team.lead_name) : noLead(team.country_name);
+    }
+    get hasLead() { return Boolean(this.s.team?.lead_name); }
+}
+
+/** Step 4 — which stages candidates go through (OPENROLE P2). A template is
+ *  where a role starts; per role a stage is removed or added back. Order and
+ *  names are the company's (DR5), so there is nothing to drag or rename here. */
+export class StepStages extends StepBase {
+    static template = "pb_hiring.RoleStudioStepStages";
+    static components = {GsChoiceTiles};
+    setup() {
+        super.setup();
+        this.form = useState({open: false, name: "", kind: ""});
+    }
+    get st() { return this.data.stages || {}; }
+    get canShape() { return Boolean(this.st.can_shape) && !this.s.stagesBusy; }
+    get tileProps() {
+        return {
+            options: (this.st.templates || []).map(t => ({value: t.id, title: t.name, line: tileLine(t.count, t.kind_label)})),
+            value: this.st.preset_id, usual: this.st.usual_id || undefined,
+            onChange: (id) => this.api.pickTemplate(id), disabled: !this.canShape,
+        };
+    }
+    get rows() { return journeyRows(this.st); }
+    get hidden() { return (this.st.library || []).filter(row => row.optional && !row.on); }
+    get sourceLine() {
+        const name = this.st.preset_name || "";
+        return this.st.changed ? fromTemplateChanged(name) : fromTemplate(name);
+    }
+    get movedLine() { return this.st.kind_moved ? kindMoved(this.st.usual_name) : ""; }
+    days(row) { return row.days ? aboutDays(Math.round(row.days)) : ""; }
+    removeLabel(row) { return removeStage(row.name); }
+    addLabel(row) { return addStage(row.name); }
+    get kinds() { return this.opts.kinds || []; }
+    openForm() {
+        this.form.open = true;
+        this.form.name = "";
+        this.form.kind = this.r.scorecard_family || "";
+    }
+    closeForm() { this.form.open = false; }
+    onName(ev) { this.form.name = ev.target.value; }
+    onKind(ev) { this.form.kind = ev.target.value; }
+    async saveTemplate() {
+        const ok = await this.api.saveTemplate(this.form.name, this.form.kind || false);
+        if (ok) this.form.open = false;
+    }
+    onTemplateKey(ev) {
+        if (ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey) {
+            ev.preventDefault();
+            this.saveTemplate();
+        } else if (ev.key === "Escape") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.closeForm();
+        }
+    }
+}
+
+/** Step 5 — who interviews, and how (OPENROLE P3). One card per round of
+ *  this role; every change saves at once through the root (`interviewSave`). */
+export class StepInterviews extends StepBase {
+    static template = "pb_hiring.RoleStudioStepInterviews";
+    static components = {OrPeople};
+    setup() {
+        super.setup();
+        this.other = useState({});
+    }
+    get iv() { return this.data.interviews || {}; }
+    get rounds() { return this.iv.rounds || []; }
+    get canShape() { return Boolean(this.iv.can_shape); }
+    get lengths() { return this.iv.lengths || []; }
+    get modeTiles() {
+        return (this.iv.modes || []).map(([value, label]) => ({value, label, icon: MODE_ICONS[value] || "circle"}));
+    }
+    errFor(rd, field) {
+        const e = this.s.err;
+        if (!e || e.step !== "interviews" || e.stage_id !== rd.stage_id) return "";
+        return !field || e.field === field ? e.message : "";
+    }
+    /** A refusal for this round that no field below shows by itself. */
+    generalErr(rd) {
+        const e = this.s.err;
+        return e && e.step === "interviews" && e.stage_id === rd.stage_id
+            && !["people", "minutes", "scorecard_id"].includes(e.field) ? e.message : "";
+    }
+    pid(rd, what) { return fieldId(`iv_${what}_${rd.stage_id}`); }
+    save(rd, vals) { return this.api.interviewSave(rd, vals); }
+    // ---- interviewers
+    finder(rd) {
+        return async (q) => {
+            const rows = await this.api.findInterviewer(q);
+            return (rows || []).filter(row => !rd.people.some(p => p.id === row.id))
+                .map(row => ({id: row.id, name: row.name, job: row.role, department: "", has_email: true}));
+        };
+    }
+    addPerson(rd, row) {
+        if (!row || rd.people.some(p => p.id === row.id)) return;
+        this.save(rd, {people: [...rd.people, {id: row.id, name: row.name, role: row.role || row.job || ""}]});
+    }
+    removeOne(rd, person) { this.save(rd, {people: rd.people.filter(p => p.id !== person.id)}); }
+    removeLabel(person) { return removePerson(person.name); }
+    suggestions(rd) { return (this.iv.suggest || []).filter(row => !rd.people.some(p => p.id === row.id)); }
+    suggestLabel(row) { return suggestLine(row.name, row.why); }
+    // ---- format and length (press the chosen one again to clear it)
+    pickMode(rd, value) { this.save(rd, {mode: rd.mode === value ? false : value}); }
+    isOther(rd) { return Boolean(this.other[rd.stage_id]) || Boolean(rd.minutes && !this.lengths.includes(rd.minutes)); }
+    pickLength(rd, n) {
+        this.other[rd.stage_id] = false;
+        this.save(rd, {minutes: rd.minutes === n ? 0 : n});
+    }
+    openOther(rd) {
+        this.other[rd.stage_id] = true;
+        requestAnimationFrame(() => document.getElementById(this.pid(rd, "minutes"))?.focus());
+    }
+    onOther(rd, ev) {
+        const raw = String(ev.target.value || "").trim();
+        this.save(rd, {minutes: raw === "" ? 0 : Math.round(Number(raw))});
+    }
+    minutesLabel(n) { return minutesWord(n); }
+    usualLine(rd) { return usualLength(rd.minutes_usual); }
+    // ---- scorecard and focus
+    usualCardLabel(rd) { return rd.scorecard_usual ? usualCard(rd.scorecard_usual.name) : this.words.notSet; }
+    onCard(rd, ev) { this.save(rd, {scorecard_id: Number(ev.target.value) || false}); }
+    onFocus(rd, ev) {
+        const value = String(ev.target.value || "");
+        if (value.trim() !== String(rd.focus || "").trim()) this.save(rd, {focus: value});
+    }
+    get differsLine() { return planDiffers(this.iv.template_name || ""); }
+}
+
+/** Step 6 — the advert (OPENROLE P4). Templates as tiles, the text read as it
+ *  will look (rendered once per change, LP12), the body edited in the advert's
+ *  own form in a dialog, and a press that sends it to the hiring manager. */
+export class StepAdvert extends StepBase {
+    static template = "pb_hiring.RoleStudioStepAdvert";
+    static components = {GsChoiceTiles};
+    get ad() { return this.data.advert || {}; }
+    get draft() { return this.ad.draft || false; }
+    get canEdit() { return Boolean(this.ad.can_edit) && !this.s.sideBusy; }
+    get tileProps() {
+        const usual = (this.ad.templates || []).find(t => t.usual);
+        return {
+            options: (this.ad.templates || []).map(t => ({value: t.id, title: t.name, line: t.family || ""})),
+            value: this.draft ? this.draft.template_id : false, usual: usual ? usual.id : undefined,
+            onChange: (id) => this.api.pickAdvert(id), disabled: !this.canEdit,
+        };
+    }
+    get bodyHtml() { return this.api.advertMarkup(this.draft ? this.draft.body : ""); }
+    get written() { return Boolean(this.draft && this.draft.words); }
+    get isFinal() { return this.draft && this.draft.state === "final"; }
+    onTitle(ev) { this.api.advertSave({title: ev.target.value}); }
+    /** Typing again: a refusal about the title no longer applies (the box shows the
+     *  saved title again after a refusal, so no change event may follow). */
+    onTitleInput() { if (this.s.err?.field === "advert_title") this.s.err = null; }
+    onSummary(ev) { this.api.advertSave({summary: ev.target.value}); }
+    get shareLabel() { return this.ad.share_to ? shareTo(this.ad.share_to.name) : ""; }
+    get sharedLine() { return this.ad.shared ? sharedOn(this.ad.shared.name, this.ad.shared.on) : ""; }
+    get moreComments() { return this.ad.comments_n > (this.ad.comments || []).length; }
+    get commentsLine() { return commentsWord(this.ad.comments_n || 0); }
+}
+
+/** Step 7 — the application form (OPENROLE P4). The role's own copy of a form
+ *  template: swap it, take a question out or put it back, required or not. */
+export class StepForm extends StepBase {
+    static template = "pb_hiring.RoleStudioStepForm";
+    static components = {GsChoiceTiles};
+    get fm() { return this.data.form || {}; }
+    get mine() { return this.fm.mine || false; }
+    get canShape() { return Boolean(this.fm.can_shape) && !this.fm.answered && !this.s.sideBusy; }
+    get tileProps() {
+        const usual = (this.fm.templates || []).find(t => t.usual);
+        const current = (this.fm.templates || []).find(t => t.current);
+        return {
+            options: (this.fm.templates || []).map(t => ({value: t.id, title: t.name, line: questionsWord(t.n_fields)})),
+            value: current ? current.id : false, usual: usual ? usual.id : undefined,
+            onChange: (id) => this.api.pickForm(id), disabled: !this.canShape,
+        };
+    }
+    get rows() { return this.mine ? this.mine.fields : []; }
+    get removed() { return this.mine ? this.mine.removed : []; }
+    get sourceLine() {
+        const name = this.mine.origin_name || this.mine.name || "";
+        return this.mine.changed ? fromFormChanged(name) : fromForm(name);
+    }
+    takeOutLabel(row) { return takeOut(row.label); }
+    putBackLabel(row) { return putBackOne(row.label); }
+    requiredLabel(row) { return requiredFor(row.label); }
+}
+
+export class StepCheck extends StepBase {
+    static template = "pb_hiring.RoleStudioStepCheck";
+    static components = {GsChecklist};
+    get stepNumber() {
+        return Object.fromEntries(this.api.steps.map((st, i) => [st.key, i + 1]));
+    }
+    get rows() {
+        const n = this.stepNumber;
+        // OPENROLE P3: the Interviews row is never a problem, but when it carries a
+        // hint (a round with nobody on it) it offers the way back to step 5.
+        const jumps = (row) => row.kind !== "ok" || (row.step === "interviews" && row.line);
+        return (this.data.checks?.rows || []).map(row => ({...row,
+            jump: jumps(row) && row.step && row.step !== "check" ? goToStep(n[row.step]) : false}));
+    }
+    get blocked() { return !this.r.id || !this.data.checks?.can_open; }
+    get next() { return this.data.checks?.next || []; }
+}
+
+/** Side card 1 — THE ROLE SO FAR (GS-13). */
+export class RoleSoFar extends StepBase {
+    static template = "pb_hiring.RoleStudioSoFar";
+    static props = {api: Object, count: Number};
+    static components = {GsChecklist};
+    get ringDash() {
+        const total = Math.max(1, this.api.steps.length - 1);
+        return `${Math.round(Math.min(total, this.props.count) / total * 100)} 100`;
+    }
+    get initials() {
+        const parts = String(this.r.title || "").trim().split(/\s+/).filter(Boolean);
+        return parts.length ? parts.slice(0, 2).map(p => p[0].toUpperCase()).join("") : "··";
+    }
+    name(list, id) { return (list || []).find(x => x.id === id)?.name || ""; }
+    get facts() {
+        const o = this.opts, r = this.r, none = this.words.notSet;
+        const where = [this.name(o.departments, r.department_id), this.name(o.countries, r.country_id)].filter(Boolean).join(" · ");
+        const type = o.role_types.find(t => t.value === r.role_type);
+        const path = signoffTiles().find(t => t.value === r.pb_signoff_path);
+        const signoff = r.request_state && r.request_state !== "none" ? this.data.status?.request_label : path?.title;
+        return [
+            [_t("Where"), where || none, !where],
+            [_t("Seats"), r.headcount ? seatsWord(Number(r.headcount)) : none, !r.headcount],
+            [_t("Why"), type ? roleTypeTitles()[type.value] : none, !type],
+            [_t("Sign-off"), signoff || none, !signoff],
+            [_t("Hiring manager"), this.person("requested_by_id").name || none, !this.person("requested_by_id")],
+            [_t("Recruiter"), this.name(o.recruiters, r.recruiter_id) || none, !r.recruiter_id],
+            [this.words.stagesFact, this.stagesFact || none, !this.stagesFact],
+            [this.words.interviewsFact, this.interviewsFact || none, !this.interviewsFact],
+            // OPENROLE P4
+            [this.words.advertFact, this.advertFact, !this.r.id || !this.data.advert?.draft?.words],
+            [this.words.formFact, formSummary(this.data.form) || none, !this.data.form?.mine],
+        ];
+    }
+    get advertFact() {
+        return this.r.id ? advertSummary(this.data.advert, this.words.notWritten) : this.words.notWritten;
+    }
+    /** OPENROLE P3: "3 rounds · 4 people" (distinct people over the rounds). Before
+     *  the first save, the rounds of the stages step 1 would give. */
+    get interviewsFact() {
+        const plan = this.s.plan;
+        if (!this.r.id && plan) {
+            const n = (plan.library || []).filter(row => row.on && ROUND_KEYS.includes(row.key)).length;
+            return n ? roundsWord(n) : this.words.noRounds;
+        }
+        const rounds = this.data.interviews?.rounds;
+        if (!rounds) return "";
+        if (!rounds.length) return this.words.noRounds;
+        const people = new Set(rounds.flatMap(rd => rd.people.map(p => p.id))).size;
+        return people ? `${roundsWord(rounds.length)} · ${peopleWord(people)}` : roundsWord(rounds.length);
+    }
+    /** The plan follows step 1 before a save; the saved role's own stages after. */
+    get stagesFact() {
+        const st = this.data.stages, plan = this.s.plan;
+        if (plan && (!this.r.id || !st?.changed)) return stagesSummary(plan);
+        return stagesSummary(st);
+    }
+    get readiness() {
+        if (!this.r.id) return [{kind: "warn", title: this.words.finishFirst}];
+        return (this.data.checks?.rows || []).map(row => ({kind: row.kind, title: row.title}));
+    }
+}
+
+/** Side card 2 — the dark card. On step 2 the budget check (the product's own
+ *  sums, server side, saves nothing); elsewhere "When you open it". */
+export class RoleExample extends StepBase {
+    static template = "pb_hiring.RoleStudioExample";
+    static props = {api: Object, step: String};
+    static components = {GsExample, GsSplitBar};
+    setup() {
+        super.setup();
+        this.play = useState({at: -1});
+        this.timer = null;
+        onWillUnmount(() => clearInterval(this.timer));
+    }
+    get onSignoff() { return this.props.step === "signoff"; }
+    // ---- OPENROLE P2: THE CANDIDATE'S JOURNEY (step 4)
+    get onStages() { return this.props.step === "stages"; }
+    get journey() { return journeyRows(this.data.stages); }
+    get toOffer() { return daysToOffer(this.data.stages); }
+    get journeyBig() { return this.toOffer ? aboutToOffer(this.toOffer) : this.words.noHistory; }
+    get canPlay() { return !reducedMotion() && this.journey.length > 1; }
+    get playing() { return this.play.at >= 0; }
+    playIt() {
+        clearInterval(this.timer);
+        if (this.playing) {
+            this.play.at = -1;
+            return;
+        }
+        this.play.at = 0;
+        const last = this.journey.length - 1;
+        this.timer = setInterval(() => {
+            if (this.play.at >= last) {
+                clearInterval(this.timer);
+                this.timer = setTimeout(() => { this.play.at = -1; }, 900);
+                return;
+            }
+            this.play.at += 1;
+        }, 650);
+    }
+    stepClass(index) {
+        const at = this.play.at;
+        return at < 0 ? "" : index === at ? "is-here" : index < at ? "is-past" : "";
+    }
+    // ---- OPENROLE P3: THE INTERVIEW PLAN (step 5)
+    get onInterviews() { return this.props.step === "interviews"; }
+    get planRows() {
+        const short = modeShort();
+        return (this.data.interviews?.rounds || []).map(rd => ({
+            id: rd.stage_id,
+            line: [rd.name, minutesWord(roundMinutes(rd)), rd.mode ? short[rd.mode] : "",
+                   rd.people.length ? peopleWord(rd.people.length) : ""].filter(Boolean).join(" · "),
+        }));
+    }
+    get planTotal() {
+        return (this.data.interviews?.rounds || []).reduce((sum, rd) => sum + roundMinutes(rd), 0);
+    }
+    get planBig() { return planBig(this.planTotal); }
+    // ---- OPENROLE P4: THE ADVERT (step 6) — real counts, "about" a reading time
+    get onAdvert() { return this.props.step === "advert"; }
+    get advertDraft() { return this.data.advert?.draft || false; }
+    get advertBig() {
+        const d = this.advertDraft;
+        return d && d.words ? wordsWord(d.words) : this.words.notWritten;
+    }
+    get advertRows() {
+        const ad = this.data.advert || {}, d = this.advertDraft, out = [];
+        if (!d || !d.words) return out;
+        out.push([readMinutes(Math.ceil(d.words / 200)), ""]);
+        if (d.template_name) out.push([this.words.templateRow, d.template_name]);
+        if (ad.shared) out.push([sharedOn(ad.shared.name, ad.shared.on), ""]);
+        if (ad.comments_n) out.push([this.words.commentsRow, String(ad.comments_n)]);
+        return out;
+    }
+    // ---- OPENROLE P4: WHAT A CANDIDATE FILLS IN (step 7)
+    get onForm() { return this.props.step === "form"; }
+    get formMine() { return this.data.form?.mine || false; }
+    get formBig() { return this.formMine ? questionsWord(this.formMine.fields.length) : this.words.noForm; }
+    get formRows() {
+        const mine = this.formMine;
+        if (!mine) return [];
+        return [requiredWord(mine.fields.filter(f => f.required).length),
+                offeredIn((mine.languages || []).join(", "))];
+    }
+    get b() { return this.s.budget; }
+    get cur() { return this.b?.currency; }
+    get managerFills() { return this.r.pb_signoff_path === "ask" && !(Number(this.r.budget_cost) > 0) && this.s.tryCost === null; }
+    get big() {
+        const b = this.b;
+        if (!b) return "";
+        if (b.status === "over") return overBy(money(b.over_by, this.cur));
+        if (b.status === "within") return this.words.within;
+        return this.words.unknown;
+    }
+    get parts() {
+        const b = this.b;
+        if (!b || b.status === "unknown") return [{value: 1, tone: "base"}];
+        if (b.status === "over") return [{value: Math.max(0, b.remaining), tone: "base"}, {value: b.over_by, tone: "over"}];
+        return [{value: b.cost, tone: "base"}, {value: Math.max(0, b.remaining - b.cost), tone: "rest"}];
+    }
+    get rows() {
+        const b = this.b;
+        if (!b) return [];
+        const out = [];
+        if (b.status !== "unknown") out.push([this.words.leftIn, money(b.remaining, this.cur)]);
+        out.push([this.words.thisRole, money(b.cost, this.cur)]);
+        out.push([this.words.toldIfOver, b.told.length ? b.told.join(", ") : this.words.nobodyNamed]);
+        return out;
+    }
+    get tryValue() { return this.s.tryCost ?? (this.r.budget_cost || ""); }
+    onTry(ev) { this.api.tryCost(ev.target.value); }
+    get next() { return this.data.checks?.next || []; }
+}

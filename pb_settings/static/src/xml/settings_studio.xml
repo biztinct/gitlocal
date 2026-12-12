@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- =========================================== SETTINGSFLOW P2: the guided Settings page
+       The shared shell in index mode (GUIDED_STUDIO_STANDARD 2.6). Comments use `=` rules:
+       a doubled hyphen inside an XML comment breaks the whole file (W22). -->
+  <t t-name="pb_settings.SettingsStudio">
+    <!-- P4: First time = needed-first steps, a folded list of defaults, then Check and go live
+         (progress, footer and the fold ON); Later on = the P2/P3 index (all three OFF). -->
+    <GuidedStudio studio="studio" index="true" dotIcons="true" progress="meter ? true : false" meter="meter" showSaved="false"
+                  skip="{show: false}" footer="firstTime and !doneCard" header="!doneCard" top="props.top !== false"
+                  crumbs="props.crumbs or []" groups="railGroups" eyebrow="eyebrow" filter="filter" fold="fold"
+                  rootClass="'pbsf ' + (firstTime ? 'pbsf--first ' : '') + (wideStep ? 'pbgs--wide ' : '') + railClass + (props.rootClass or '')" railLabel.translate="Settings steps"
+                  asideLabel.translate="Where this shows">
+      <t t-set-slot="back"><t t-slot="back"/></t>
+      <t t-set-slot="top-extra">
+        <t t-if="props.mode === 'main' and canSwitch" t-call="pb_settings.SettingsStudio.modes"/>
+        <t t-slot="top-extra"/>
+      </t>
+
+      <t t-set-slot="rail-top">
+        <!-- P8a: while a big screen is open the list is icons; this pins it open (remembered per browser) -->
+        <div t-if="builderStep" class="pbsf-pinrow">
+          <button type="button" class="pbsf-pin" t-att-aria-pressed="state.pinned ? 'true' : 'false'" t-att-title="pinTitle"
+                  t-att-aria-label="pinTitle" t-on-click="() => this.togglePin()">
+            <t t-out="icon(state.pinned ? 'shrink' : 'expand', 15)"/><span t-esc="pinLabel"/>
+          </button>
+        </div>
+        <t t-if="props.mode !== 'main' and canSwitch" t-call="pb_settings.SettingsStudio.modes"/>
+        <label t-if="!firstTime" class="pbsf-find">
+          <t t-out="icon('search', 14)"/>
+          <input type="search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off"
+                 t-model="state.query" t-on-keydown="onFindKey"/>
+        </label>
+      </t>
+      <!-- P4: the First time footer's primary: Next, or Go live / Finish on the last step. -->
+      <t t-set-slot="primary">
+        <button t-if="current.key !== 'finish'" type="button" class="pbgs-btn pbgs-btn--pri"
+                t-att-disabled="studio.state.moving" t-on-click="() => this.studio.next()">
+          <t t-esc="nextLabel"/><t t-out="icon('arrowRight')"/>
+        </button>
+        <button t-else="" type="button" class="pbgs-btn pbgs-btn--pri pbgs-btn--big pbsf-golive"
+                t-att-disabled="missing.length or state.busy or !canConfirm" t-on-click="() => this.goLive()">
+          <t t-out="icon('flag', 16)"/><t t-esc="goLabel"/>
+        </button>
+      </t>
+      <t t-set-slot="rail-empty">
+        <p class="pbsf-nohit" t-esc="noHit"/>
+      </t>
+
+      <!-- ===================================== the step -->
+      <t t-set-slot="default">
+        <t t-set="step" t-value="current"/>
+        <!-- P4: First time on a page that is live (just now, or switched back to) -->
+        <!-- LEAVESETUP P3 (B2): a compact card at the top of the step column, the side column beside it -->
+        <div t-if="doneCard" class="pbsf-done">
+          <GsDone title="doneTitle" line="doneLine" backLabel.translate="See every setting" onBack="() => this.setMode('later')"
+                  openLabel="props.mode === 'main' ? homeLabel : undefined" onOpen="() => this.goHome()"/>
+          <t t-if="props.tiles">
+            <div class="pbgs-lab pbsf-areas-h">Each menu's own Settings</div>
+            <t t-call="pb_settings.SettingsStudio.tiles"/>
+          </t>
+        </div>
+        <!-- P4: Check and go live / Check and finish -->
+        <t t-elif="step.key === 'finish'">
+          <section class="pbgs-card pbsf-checks">
+            <div t-foreach="checkRows" t-as="row" t-key="row.step.key" class="pbgs-check pbsf-check">
+              <span class="pbsf-check-ic" t-out="icon(row.step.icon or 'settings', 16)"/>
+              <div><b t-esc="row.step.title"/><small t-if="row.value" t-esc="row.value"/></div>
+              <span t-attf-class="pbsf-pill is-{{row.pill}}" t-esc="row.pillText"/>
+              <button type="button" class="pbgs-link" t-on-click="() => this.jump(row.step)">Change</button>
+            </div>
+          </section>
+          <p t-if="!canConfirm" class="pbsf-quiet">Only an administrator can do this.</p>
+        </t>
+        <t t-elif="step.key === 'glance'">
+          <div class="pbsf-nums">
+            <div t-foreach="glanceNumbers" t-as="n" t-key="n.key" t-attf-class="pbgs-card pbsf-num {{n.tone ? 'is-' + n.tone : ''}}">
+              <b t-if="n.value" class="pbgs-num" t-esc="n.value"/><span t-else="" class="pbgs-skel pbsf-skel-num"/>
+              <small t-esc="n.label"/>
+            </div>
+          </div>
+          <div t-foreach="warnSteps" t-as="w" t-key="w.key" class="pbgs-hint pbgs-hint--warn pbsf-warn">
+            <t t-out="icon('triangleAlert', 16)"/>
+            <span class="pbgs-hint-t"><span><b t-esc="w.title"/>: <t t-esc="warnRow(w).value"/></span></span>
+            <button type="button" class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.jump(w)">Fix it</button>
+          </div>
+          <t t-if="props.tiles">
+            <div class="pbgs-lab pbsf-areas-h">Each menu's own Settings</div>
+            <t t-call="pb_settings.SettingsStudio.tiles"/>
+          </t>
+        </t>
+        <t t-else="">
+          <div t-if="warnRow(step)" class="pbgs-hint pbgs-hint--warn" role="status">
+            <t t-out="icon('triangleAlert', 16)"/>
+            <span class="pbgs-hint-t"><span><b t-esc="step.title"/>: <t t-esc="warnRow(step).value"/></span></span>
+          </div>
+          <section t-if="loading and showFacts(step)" class="pbgs-card pbsf-facts" aria-busy="true">
+            <div class="pbsf-fact"><span class="pbgs-skel pbsf-skel-l"/><span class="pbgs-skel pbsf-skel-v"/></div>
+            <div class="pbsf-fact"><span class="pbgs-skel pbsf-skel-l"/><span class="pbgs-skel pbsf-skel-v"/></div>
+          </section>
+          <section t-elif="!loading and showFacts(step) and rows(step).length" class="pbgs-card pbsf-facts">
+            <div t-foreach="rows(step)" t-as="row" t-key="row_index" t-attf-class="pbsf-fact {{row.tone ? 'is-' + row.tone : ''}}">
+              <span t-esc="row.label"/><b t-att-class="{'is-no': !row.value}" t-esc="value(row)"/>
+            </div>
+          </section>
+          <!-- P3: a small setting answered right here (settings_inline.js) -->
+          <SettingsInline t-if="inline(step)" t-key="step.key" place="'main'" step="step" spec="inline(step)"
+                          values="valuesOf(step)" rows="rows(step)" studio="studio" save.bind="save"
+                          savedField="savedField(step)" error="state.errors[step.ref] or null" refresh="() => this.refreshInPlace(step)"/>
+          <!-- P6: changed right here: fields, or a list edited row by row (settings_inplace.js) -->
+          <SettingsInPlace t-if="inplace(step)" t-key="'ip-' + step.key" place="'main'" step="step" spec="inplace(step)"
+                           values="inplaceValues(step)" rows="rows(step)" studio="studio" save.bind="save"
+                           savedField="savedField(step)" error="state.errors[step.ref] or null"
+                           refresh="() => this.refreshInPlace(step)" unavailable="() => this.inplaceUnavailable(step)"
+                           full="fullScreen(step)" lock.bind="lock"/>
+          <t t-slot="step-extra" step="step"/>
+          <!-- P6 (SF-R18): a step changed in place has no Open button; "More options" is a quiet link,
+               and only where the full screen holds extras. -->
+          <!-- P7a: a list that is one card of several (Group, Companies & Tenants) keeps the others' Open buttons -->
+          <div t-if="inPlace(step) and keptCards(step).length" class="pbsf-opens">
+            <t t-foreach="keptCards(step)" t-as="card" t-key="card.id">
+              <div t-if="lock(card)" class="pbsf-lock">
+                <t t-out="icon('lock', 15)"/><span t-esc="lock(card)"/>
+                <button type="button" class="pbgs-btn pbgs-btn--out" t-att-title="card.label" t-on-click="() => this.open(card)">Ask Payobook</button>
+              </div>
+              <button t-else="" type="button" class="pbgs-btn pbgs-btn--out" t-att-data-card="card.id" t-on-click="() => this.open(card)">
+                <t t-esc="openLabel(card)"/><t t-out="icon('external', 14)"/>
+              </button>
+            </t>
+          </div>
+          <div t-if="step.cards and step.cards.length and inPlace(step)" class="pbsf-opens pbsf-opens--quiet">
+            <t t-if="showMore(step)">
+              <t t-foreach="moreCards(step)" t-as="card" t-key="card.id">
+                <button t-if="!lock(card)" type="button" class="pbgs-link pbsf-more" t-att-data-card="card.id" t-on-click="() => this.open(card)">
+                  <t t-esc="openLabel(card)"/>
+                </button>
+              </t>
+            </t>
+            <button t-if="canMarkRight(step)" type="button" class="pbgs-btn pbgs-btn--out pbsf-right"
+                    t-on-click="() => this.confirmStep(step, true)">
+              <t t-out="icon('check', 14)"/>This is right
+            </button>
+          </div>
+          <div t-elif="step.cards and step.cards.length" class="pbsf-opens">
+            <t t-foreach="step.cards" t-as="card" t-key="card.id">
+              <div t-if="lock(card)" class="pbsf-lock">
+                <t t-out="icon('lock', 15)"/><span t-esc="lock(card)"/>
+                <button type="button" class="pbgs-btn pbgs-btn--out" t-att-title="card.label" t-on-click="() => this.open(card)">Ask Payobook</button>
+              </div>
+              <button t-else="" type="button" t-attf-class="pbgs-btn {{card_first ? 'pbgs-btn--pri' : 'pbgs-btn--out'}}"
+                      t-att-data-card="card.id" t-on-click="() => this.open(card)">
+                <t t-esc="openLabel(card)"/><t t-out="icon('external', 14)"/>
+              </button>
+            </t>
+            <!-- P4: a needed-first step with no data rule is marked done by a person -->
+            <button t-if="canMarkRight(step)" type="button" class="pbgs-btn pbgs-btn--out pbsf-right"
+                    t-on-click="() => this.confirmStep(step, true)">
+              <t t-out="icon('check', 14)"/>This is right
+            </button>
+          </div>
+          <p t-if="step.cards and step.cards.length and !inPlace(step)" class="pbsf-quiet">Opens its full screen. Back brings you here.</p>
+        </t>
+      </t>
+
+      <!-- ===================================== the side -->
+      <t t-set-slot="facts">
+        <!-- P4: First time: how far this page is, and each needed step -->
+        <section t-if="firstTime" class="pbgs-card pbsf-area-card">
+          <div class="pbsf-area-top">
+            <GsRing value="sideProgress.value" max="sideProgress.max" size="48" label="sideProgress.text"/>
+            <div class="pbsf-area-top-t">
+              <div class="pbgs-lab" t-esc="sideLabel"/>
+              <b class="pbsf-area-name" t-esc="props.name"/>
+              <small class="pbsf-area-sub" t-esc="sideProgress.text"/>
+            </div>
+          </div>
+          <div class="pbgs-ready">
+            <div t-foreach="neededSteps" t-as="n" t-key="n.key" t-att-class="live or isDone(n) ? 'is-y' : 'is-n'">
+              <t t-out="icon(live or isDone(n) ? 'checkCircle' : 'circle', 15)"/>
+              <button type="button" class="pbgs-link" t-on-click="() => this.jump(n)" t-esc="n.title"/>
+            </div>
+            <div t-if="optionalCount" class="is-y"><t t-out="icon('checkCircle', 15)"/><span t-esc="defaultsLine"/></div>
+          </div>
+        </section>
+        <section t-else="" class="pbgs-card pbsf-area-card">
+          <div class="pbgs-lab" t-esc="sideLabel"/>
+          <b class="pbsf-area-name" t-esc="props.name"/>
+          <small class="pbsf-area-sub" t-esc="summary"/>
+          <div class="pbgs-ready">
+            <t t-if="warnSteps.length">
+              <div t-foreach="warnSteps" t-as="w" t-key="w.key" class="is-w">
+                <t t-out="icon('triangleAlert', 15)"/>
+                <button type="button" class="pbgs-link" t-on-click="() => this.jump(w)" t-esc="w.title"/>
+              </div>
+            </t>
+            <div t-elif="!loading" class="is-y"><t t-out="icon('checkCircle', 15)"/><span>Everything is working</span></div>
+          </div>
+        </section>
+      </t>
+      <t t-set-slot="example">
+        <section t-if="current.used and current.used.length" class="pbsf-where">
+          <div class="pbgs-lab">Where this shows</div>
+          <div class="pbsf-where-t"><span class="pbsf-where-ic" t-out="icon(current.icon or 'settings', 16)"/><b t-esc="current.title"/></div>
+          <div class="pbsf-chips"><span t-foreach="current.used" t-as="chip" t-key="chip_index" t-esc="chip"/></div>
+          <SettingsInline t-if="inline(current)" t-key="'side-' + current.key" place="'side'" step="current" spec="inline(current)"
+                          values="valuesOf(current)" rows="rows(current)" studio="studio" save.bind="save"
+                          savedField="null" error="null"/>
+          <SettingsInPlace t-if="inplace(current)" t-key="'side-ip-' + current.key" place="'side'" step="current" spec="inplace(current)"
+                           values="inplaceValues(current)" rows="rows(current)" studio="studio" save.bind="save"
+                           savedField="null" error="null" refresh="() => null" unavailable="() => null"/>
+        </section>
+      </t>
+    </GuidedStudio>
+  </t>
+
+  <!-- P4: the First time / Later on switch (main: the top bar; a menu: the top of the rail) -->
+  <t t-name="pb_settings.SettingsStudio.modes">
+    <div class="pbsf-modes" role="group" aria-label="How this page is shown">
+      <button type="button" t-att-class="{'is-on': firstTime}" t-att-aria-pressed="firstTime ? 'true' : 'false'"
+              t-on-click="() => this.setMode('first')">First time</button>
+      <button type="button" t-att-class="{'is-on': !firstTime}" t-att-aria-pressed="firstTime ? 'false' : 'true'"
+              t-on-click="() => this.setMode('later')">Later on</button>
+    </div>
+  </t>
+
+  <!-- One tile per menu with its own Settings (At a glance and the done card); P4: a small ring -->
+  <t t-name="pb_settings.SettingsStudio.tiles">
+    <div t-if="state.hubs === null" class="pbsf-areas"><span class="pbgs-skel pbsf-skel-tile"/><span class="pbgs-skel pbsf-skel-tile"/><span class="pbgs-skel pbsf-skel-tile"/></div>
+    <div t-else="" class="pbsf-areas">
+      <button t-foreach="tiles" t-as="tile" t-key="tile.key" type="button" class="pbsf-area" t-att-data-menu="tile.key" t-on-click="() => tile.open()">
+        <t t-set="ring" t-value="tileProgress(tile)"/>
+        <GsRing t-if="ring" value="ring.value" max="ring.max" size="32" label="ring.text"/>
+        <span class="pbsf-area-t"><b t-esc="tile.name"/><small t-esc="ring ? ring.text : tile.lead"/></span>
+        <t t-out="icon('chevron', 16)"/>
+      </button>
+    </div>
+  </t>
+
+</templates>
