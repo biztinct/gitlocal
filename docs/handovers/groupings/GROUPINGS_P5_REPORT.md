@@ -157,12 +157,12 @@ screenshots deleted.
 
 ## 6. Release
 
-**Not released.** Work finished at about 4:30 pm Sydney on Friday 11 December, after the 12:59 pm close of
-the release window (next window: Saturday from 12:00 am). The PENDING row is added and marked **ready**
-(tier `normal`, module `pb_group`, five databases). No override was set. After release (handover §6):
-pb_group 19.0.2.6.0 on payobook, payobook_template, p0clone, rize, sudima; `pb_group.groupings` still
-'1'; no grouping created by the release; blocked request counts unchanged (11 Dec after P4: payobook 1,
-p0clone 2, others 0).
+Released on Saturday 12 December 2026 at 4:59 pm Sydney. The combined release
+`pbrel-20261212-055108-8950` at `a52631b55` returned OK. All five databases installed
+`pb_group` 19.0.2.6.0 and `pb_approval_config` 19.0.1.14.1. Each upgrade logged zero errors.
+The groupings switch stayed on in each database. Grouping, blocked-request and active scheduled-job
+counts matched their pre-release values. The service was down for 7 minutes 38 seconds.
+Live Chrome showed the searchable “Another field” list and the grouping labels on the trip route.
 
 ## 7. Commits on 19.1
 
