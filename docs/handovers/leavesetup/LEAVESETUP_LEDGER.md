@@ -46,3 +46,29 @@ Add a row whenever a gotcha is hit. Every handover in this programme references 
   (OPENROLE) used and dropped it minutes before this phase. Read the tail of `/opt/deploy-notes.md` before `up`, and `drop` after.
 - LS-G13 (P1 review, Fable). The ten deviations in `LEAVESETUP_P1_REPORT.md` §6 are accepted as built. Notably: the `lp:` kind and the `lp_*` facts
   are sent only for an ADOPTED company, and People & backups still counts seats that managed routes need.
+- LS-G14 (P2). A component prop given as a string literal in a template (`label="'Long leave also goes to HR'"`) is code, never
+  translated: OWL only translates text nodes and plain `title`/`placeholder`/`aria-label`/`alt` attributes of HTML elements. Pass
+  such words from a `_t()` getter (`w.long`), and keep a static test that scans only lowercase-tag attributes.
+- LS-G15 (P2). The class prefix `pbls-` belongs to pb_training's Learning settings, which ships GLOBAL rules (`.pbls-row`). Leave
+  set-up uses `pblsu-`.
+- LS-G16 (P2). Copying a ready-made path cannot be SAVED unchanged: P1's C5 refuses an own path that asks the same people as another
+  path for the same part of the business. `copy_path` therefore returns an unsaved draft the editor opens; the person changes it, then saves.
+- LS-G17 (P2). An own path mirrors `leave_validation_type = 'hr'` (single validation), so stock records only the LAST approver
+  (`first_approver_id` = their employee). When that approver has no employee record in the company (a payroll login, a named person),
+  "First approval" on the leave stays empty; the route's decisions are complete on the approval request and the tracking message
+  names the last approver. Not changed (the recording seam is out of scope).
+- LS-G18 (P2, tooling). The Claude-in-Chrome window on this Mac cannot be narrowed (`innerWidth` stays at the screen width whatever
+  `resize_window` says) and the app refuses to be framed, so a 390 px check needs another browser: a headless Chrome driven over CDP
+  (the Playwright cache has `chromium_headless_shell-1148`; Node 24 has a global `WebSocket`). `/odoo/...` answers with `/bizapp/...`;
+  `?debug=assets` survives only as `/web?debug=assets#action=<xmlid>`.
+- LS-G19 (P2). `get_set_up` on a database with 14–80 kinds costs ~50 queries, flat in the number of kinds: the home-country rule
+  (`_home_domain`, ~9), the old route read through P1's API (`_lp_legacy_*`, ~10) and the two team seats (~7) are most of it.
+  Seeding (`_lp_ensure_company`, ~19) runs only when a ready-made path or a kind's main row is missing.
+- LS-G20 (P2). An OWL template expression cannot call `parseInt`, `Number` or `String` (only `Math`, `Array`, `Object`, `Date`,
+  `JSON`… are known): `t-on-change="(ev) => this.set('x', parseInt(ev.target.value, 10))"` compiles and then throws
+  "vN is not a function" on change, saving nothing. Parse in a method. The Kinds of leave drawer's Company picker had carried this
+  defect unnoticed; local tests and a quick local click-through did not touch it, the clone walk did.
+- LS-G21 (P2, tooling). The clone is not locked: OPENROLE's `claude_clone.sh up` started two minutes after ours and restaged
+  `/tmp/claude-clone` under our upgrade (FileNotFoundError on a staged file). A live release (`release.sh`) also stops the
+  `claude-clone` service (SIGKILL). Read the tail of `/opt/deploy-notes.md` right before `up`, write a NOTE when you are waiting,
+  and re-run `up` (and the walk fixtures) after a release.
