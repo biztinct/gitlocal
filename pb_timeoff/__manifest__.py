@@ -82,7 +82,13 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # (`pb.holidays.catchup_blockers`, the writers' plain refusal; the review
     # now checks with the holiday in place, as stock does). New assets
     # timeoff_fix.{js,xml,scss}. No field, no data, no migration.
-    'version': '19.0.1.23.0',
+    # 19.0.1.24.0 — LEAVESETUP P1: a completed route is recorded by its last
+    # approver whatever their time-off rights (LS1); a blocked route can no
+    # longer be approved past by an ordinary officer; "their manager's
+    # manager" works for people with no login; unpaid reads the pay setting;
+    # the pay-month check counts only the leave's own company's runs;
+    # payroll is told about "no approval" leave in a month being paid.
+    'version': '19.0.1.24.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',

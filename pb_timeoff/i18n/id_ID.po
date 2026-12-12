@@ -5615,3 +5615,35 @@ msgstr "Perbaiki"
 #: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
 msgid "This has changed since you opened it. Look again before adding days."
 msgstr "Ini sudah berubah sejak Anda membukanya. Lihat lagi sebelum menambah hari."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "%(who)s is taking %(what)s, %(dates)s, in a month whose pay is already being worked out. Nobody needed to approve it."
+msgstr "%(who)s mengambil %(what)s, %(dates)s, di bulan yang gajinya sudah sedang dihitung. Tidak perlu persetujuan siapa pun."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "This request is waiting for an approver to be set. Ask whoever looks after approvals."
+msgstr "Permintaan ini menunggu penyetuju ditentukan. Tanyakan kepada orang yang mengurus persetujuan."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "This time off is approved, but it could not be recorded: %(why)s Fix that and try again, or ask somebody who looks after time off."
+msgstr "Cuti ini sudah disetujui, tetapi tidak dapat dicatat: %(why)s Perbaiki itu lalu coba lagi, atau minta bantuan orang yang mengurus cuti."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Time off in a month whose pay is being worked out"
+msgstr "Cuti di bulan yang gajinya sedang dihitung"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/carry_watch.py:0
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#: code:addons/pb_timeoff/models/leave_rules.py:0
+msgid "time off"
+msgstr "cuti"

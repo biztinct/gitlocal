@@ -408,15 +408,10 @@ class PbTimeoffRequest(models.AbstractModel):
         """A kind not counted against a balance that the business marked
         unpaid (its pay setting, or the approval route's own unpaid rule).
         Only then may a screen say "reduces pay"."""
-        if getattr(lt, 'pb_pay_treatment', False) == 'unpaid':
-            return True
-        try:
-            from .hr_leave_approval import UNPAID_CODES, UNPAID_WORDS
-        except ImportError:  # pragma: no cover
-            return False
-        code = (getattr(lt, 'code', '') or '').upper()
-        name = (lt.name or '').lower()
-        return bool(code in UNPAID_CODES or any(w in name for w in UNPAID_WORDS))
+        # LEAVESETUP P1: the one shared rule — the decided pay setting first,
+        # the name/code words only for a kind nobody has decided yet
+        from .hr_leave_approval import kind_is_unpaid
+        return kind_is_unpaid(lt)
 
     @api.model
     def get_apply_kinds(self, employee_id):

@@ -5774,3 +5774,35 @@ msgstr "Sửa ngay"
 #: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
 msgid "This has changed since you opened it. Look again before adding days."
 msgstr "Thông tin đã thay đổi từ lúc bạn mở. Hãy xem lại trước khi thêm ngày."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "%(who)s is taking %(what)s, %(dates)s, in a month whose pay is already being worked out. Nobody needed to approve it."
+msgstr "%(who)s nghỉ %(what)s, %(dates)s, trong tháng đang tính lương. Không cần ai duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "This request is waiting for an approver to be set. Ask whoever looks after approvals."
+msgstr "Yêu cầu này đang chờ chọn người duyệt. Hãy hỏi người phụ trách phê duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "This time off is approved, but it could not be recorded: %(why)s Fix that and try again, or ask somebody who looks after time off."
+msgstr "Đơn nghỉ này đã được duyệt nhưng chưa ghi nhận được: %(why)s Hãy sửa điều đó rồi thử lại, hoặc nhờ người phụ trách nghỉ phép."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Time off in a month whose pay is being worked out"
+msgstr "Nghỉ phép trong tháng đang tính lương"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/carry_watch.py:0
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+#: code:addons/pb_timeoff/models/leave_rules.py:0
+msgid "time off"
+msgstr "nghỉ phép"

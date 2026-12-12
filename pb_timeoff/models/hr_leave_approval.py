@@ -19,6 +19,13 @@ THE LEAVE IS APPROVED BY THE LAST APPROVER, AS THEMSELVES. `_approval_apply`
 calls hr_holidays' own `action_approve`, which re-checks the holidays groups.
 Somebody without them is told so by name and the seat can be moved — never
 approved on their behalf by a background account (safety rail 5).
+
+RECORDING IS NOT APPROVING (LEAVESETUP P1, ruling LS1). Once the ROUTE has
+been completed by the engine — every included approve step done — and the
+person pressing holds an approved seat on its last approve step, writing the
+leave's state is a mechanical recording of a decision the route already made.
+That one case runs elevated (`_pb_records_completed_route`); everything else is
+exactly as above.
 """
 
 import logging
@@ -53,6 +60,30 @@ SINGLE_NOTICE_CREATING = 'pb_leave_single_notice_creating'
 #: with its own condition on the leave type instead.
 UNPAID_WORDS = ('unpaid', 'no pay', 'nopay', 'không lương', 'khong luong')
 UNPAID_CODES = ('UNPAID', 'NOPAY', 'UP', 'LUNPAID')
+
+#: hr_holidays' administrator group: the people who mend a stuck route, and
+#: so the only ones who may still approve a blocked one the old way.
+TIME_OFF_ADMIN_GROUP = 'hr_holidays.group_hr_holidays_manager'
+
+
+def kind_is_unpaid(leave_type):
+    """Is this kind of leave unpaid? ONE rule for every reader (LEAVESETUP P1).
+
+    The kind's own pay setting when it has been decided — "Unpaid" is yes,
+    "Paid" and "Partially paid" are no — else the words in its name or code
+    (`UNPAID_WORDS` / `UNPAID_CODES`), a wide heuristic for kinds nobody has
+    reviewed yet. `pb.timeoff._kind_unpaid` and `hr.leave._leave_unpaid` both
+    ask this.
+    """
+    treatment = getattr(leave_type, 'pb_pay_treatment', False)
+    if treatment == 'unpaid':
+        return True
+    if treatment in ('paid', 'partial'):
+        return False
+    code = (getattr(leave_type, 'code', '') or '').upper()
+    name = (leave_type.name or '').lower()
+    return bool(code in UNPAID_CODES
+                or any(word in name for word in UNPAID_WORDS))
 
 
 class HrLeaveApproval(models.Model):
@@ -128,17 +159,19 @@ class HrLeaveApproval(models.Model):
 
     def _leave_unpaid(self):
         self.ensure_one()
-        leave_type = self.holiday_status_id
-        code = (getattr(leave_type, 'code', '') or '').upper()
-        name = (leave_type.name or '').lower()
-        return bool(code in UNPAID_CODES
-                    or any(word in name for word in UNPAID_WORDS))
+        return kind_is_unpaid(self.holiday_status_id.sudo())
 
     def _leave_over_cutoff(self):
         """Does this fall in a month whose pay is already being worked out?
 
         The one thing that makes a late leave request expensive: pay for that
         period has left draft, so somebody has to redo it.
+
+        THE LEAVE'S OWN COMPANY ONLY (LEAVESETUP P1). A pay run carries no
+        company of its own (LS-G4), so a run counts for this company when at
+        least one of its payslips does (`hr.payslip.company_id`, through the
+        run's `slip_ids`). A run with no payslips, a cancelled run and a run
+        still in draft never count.
         """
         self.ensure_one()
         if 'hr.payslip.run' not in self.env:
@@ -147,10 +180,13 @@ class HrLeaveApproval(models.Model):
             self.date_from.date() if self.date_from else None)
         if not start:
             return False
-        runs = self.env['hr.payslip.run'].sudo().search([
+        company = self.company_id or self.employee_id.sudo().company_id \
+            or self.env.company
+        return bool(self.env['hr.payslip.run'].sudo().search_count([
             ('date_start', '<=', start), ('date_end', '>=', start),
-        ], limit=5)
-        return any(run.state != 'draft' for run in runs)
+            ('state', 'not in', ('draft', 'cancel')),
+            ('slip_ids.company_id', '=', company.id),
+        ], limit=1))
 
     def _approval_context(self):
         self.ensure_one()
@@ -257,6 +293,15 @@ class HrLeaveApproval(models.Model):
         employee = self.employee_id.sudo()
         manager = employee.leave_manager_id or employee.parent_id.user_id
         return manager.ids
+
+    def _approval_skip_manager_uids(self):
+        """"Their manager's manager": the manager of the person's manager on
+        the employee records (LEAVESETUP P1). The engine's default looks the
+        person up through their OWN login, so somebody with no login found
+        nobody at all."""
+        self.ensure_one()
+        user = self.employee_id.sudo().parent_id.parent_id.user_id
+        return user.filtered('active').ids
 
     def _approval_card_count(self, request):
         self.ensure_one()
@@ -402,18 +447,81 @@ class HrLeaveApproval(models.Model):
         return True
 
     def _check_double_validation_rules(self, employees, state):
-        # The final portal supervisor has already passed both workflow steps.
-        # This private marker is scoped to the exact leave being applied.
+        # The route's last approver is recording a route the engine already
+        # completed (`_pb_records_completed_route`, LS1 — the portal-supervisor
+        # seam, generalised). The marker is a module-private object scoped to
+        # this one leave: nothing that arrives over RPC can equal it.
         marker = self.env.context.get('_pb_completed_leave_route')
         if (len(self) == 1 and marker == (_PORTAL_ROUTE_APPLIED, self.id)
                 and state in ('validate1', 'validate')):
             return
         return super()._check_double_validation_rules(employees, state)
 
+    def _pb_records_completed_route(self, request):
+        """LEAVESETUP P1 (LS1) — may THIS person record the route's decision?
+
+        True only when the engine has finished the route: the request is
+        approved, it is this leave's, every included approve / joint step is
+        done, and the current user is the acting user of an approved seat on
+        the LAST of them. Nothing here is a permission to decide anything: the
+        decisions were all made, through `engine.decide`, by the people the
+        route named. Read under sudo — it is the engine's own bookkeeping, and
+        a named person may hold no right to read a step they did not sit on.
+        """
+        self.ensure_one()
+        request = request.sudo()
+        if not (request.state == 'approved'
+                and request.res_model == 'hr.leave'
+                and request.res_id == self.id):
+            return False
+        steps = request.step_ids.filtered(
+            lambda s: s.included and s.kind in ('approve', 'joint')
+        ).sorted('sequence')
+        if not steps or any(step.status != 'done' for step in steps):
+            return False
+        last = steps[-1].seat_ids.filtered(
+            lambda seat: seat.status == 'approved')
+        return self.env.uid in last.acting_user_id.ids
+
     def _approval_apply(self, request):
         """The last approver approves the leave, as themselves."""
         self.ensure_one()
         if self.state in ('validate', 'refuse', 'cancel'):
+            return True
+        if self._pb_records_completed_route(request):
+            # LEAVESETUP P1 (LS1): the route is complete and this person
+            # holds its last approved seat. Recording that is not approving:
+            # hr_holidays' own `action_approve` runs elevated, with the
+            # module-private marker that lets `_check_double_validation_rules`
+            # stand aside for this one leave. `env.uid` stays this person, so
+            # the approvers and the chatter carry their name; constraints and
+            # the leave-policy checks still run.
+            steps = request.sudo().step_ids.filtered(
+                lambda s: s.included and s.kind in ('approve', 'joint')
+            ).sorted('sequence')
+            leave = self.sudo().with_context(**{
+                ENGINE_APPLY: True,
+                '_pb_completed_leave_route': (_PORTAL_ROUTE_APPLIED, self.id)})
+            first_approver = self.env['hr.employee']
+            first_user = steps[0].seat_ids.filtered(
+                lambda s: s.status == 'approved').acting_user_id
+            if len(first_user) == 1:
+                first_approver = self.env['hr.employee'].sudo().search([
+                    ('company_id', '=', self.sudo().company_id.id),
+                    ('user_id', '=', first_user.id)], limit=1)
+            try:
+                if leave.state == 'confirm':
+                    leave.action_approve(check_state=False)
+                if leave.state == 'validate1':
+                    leave.action_approve(check_state=True)
+                    if first_approver:
+                        leave.first_approver_id = first_approver
+            except (UserError, AccessError) as exc:
+                raise UserError(_(
+                    "This time off is approved, but it could not be recorded: "
+                    "%(why)s Fix that and try again, or ask somebody who looks "
+                    "after time off.",
+                    why=(exc.args and exc.args[0]) or ''))
             return True
         # WHO MAY RECORD TIME OFF IS THE TIME-OFF MODULE'S OWN QUESTION, and
         # it has a better answer than any group check written here: the
@@ -423,27 +531,11 @@ class HrLeaveApproval(models.Model):
         # sentence the person reads when it says no, because "You cannot
         # approve this leave" on a screen they never opened is not one.
         leave = self.with_context(**{ENGINE_APPLY: True})
-        first_approver = self.env['hr.employee']
-        if (self.env.su and self.env.user.share and request.state == 'approved'
-                and request.res_model == self._name and request.res_id == self.id
-                and request.company_id in self.env.user._portal_supervisor_companies()):
-            steps = request.step_ids.filtered(
-                lambda s: s.included and s.kind in ('approve', 'joint')).sorted('sequence')
-            if (steps and all(step.status == 'done' for step in steps)
-                    and self.env.uid in steps[-1].seat_ids.filtered(
-                        lambda seat: seat.status == 'approved').acting_user_id.ids):
-                leave = leave.with_context(_pb_completed_leave_route=(_PORTAL_ROUTE_APPLIED, self.id))
-                first_user = steps[0].seat_ids.filtered(lambda s: s.status == 'approved').acting_user_id
-                if len(first_user) == 1:
-                    first_approver = self.env['hr.employee'].search([
-                        ('company_id', '=', self.company_id.id), ('user_id', '=', first_user.id)], limit=1)
         try:
             if leave.state == 'confirm':
                 leave.action_approve(check_state=False)
             if leave.state == 'validate1':
                 leave.action_approve(check_state=True)
-                if first_approver:
-                    leave.first_approver_id = first_approver
         except (UserError, AccessError) as exc:
             raise UserError(_(
                 "This time off is approved, but %(who)s is not allowed to "
@@ -512,7 +604,82 @@ class HrLeaveApproval(models.Model):
                 _logger.warning('pb_timeoff: leave %s could not be sent for '
                                 'approval: %s', leave.id, exc)
         self._single_notice_flush_all(leaves)
+        # LEAVESETUP P1 (LS7): leave nobody had to approve, in a month whose
+        # pay is already being worked out — payroll is TOLD, never asked
+        for leave in leaves:
+            if leave.state == 'validate' and leave.holiday_status_id.sudo() \
+                    .leave_validation_type == 'no_validation':
+                leave._pb_tell_payroll()
         return leaves
+
+    # ---------------------------------------- LEAVESETUP P1: tell payroll
+    def _pb_payroll_people(self):
+        """Who holds "payroll_mgr" for this leave's company, and their backup
+        (active internal logins only). Empty when nobody holds it."""
+        self.ensure_one()
+        Resp = self.env.get('biz.approval.responsibility')
+        if Resp is None:
+            return self.env['res.users']
+        role = self.env['biz.approval.role'].sudo().search(
+            [('key', '=', 'payroll_mgr')], limit=1)
+        if not role:
+            return self.env['res.users']
+        company = self.company_id or self.employee_id.sudo().company_id \
+            or self.env.company
+        row, _via = Resp.sudo().resolve(company, role, [''],
+                                        fields.Date.today())
+        if not row:
+            return self.env['res.users']
+        return (row.user_id | row.backup_user_id).filtered(
+            lambda u: u.active and not u.share)
+
+    def _pb_tell_payroll(self):
+        """One in-app to-do per payroll person, once per leave. Cloned from
+        the "tell HR" alert of a backdated request (`_pb_alert_hr`), without
+        its email: tenants have outgoing mail off on purpose. Never raises —
+        the leave is already recorded."""
+        self.ensure_one()
+        try:
+            if not self._leave_over_cutoff():
+                return False
+            people = self._pb_payroll_people()
+        except Exception:                                   # noqa: BLE001
+            _logger.warning('pb_timeoff: the payroll notice check failed',
+                            exc_info=True)
+            return False
+        if not people:
+            return False
+        leave = self.sudo()
+        summary = _("Time off in a month whose pay is being worked out")
+        told = leave.activity_ids.filtered(
+            lambda a: a.summary == summary).user_id
+        made = 0
+        for user in people - told:
+            try:
+                with self.env.cr.savepoint():
+                    leave.with_context(mail_activity_quick_update=True) \
+                        .activity_schedule(
+                            'mail.mail_activity_data_todo',
+                            user_id=user.id, summary=summary,
+                            note=self._pb_payroll_body())
+                    made += 1
+            except Exception:                               # noqa: BLE001
+                _logger.warning('pb_timeoff: the payroll notice failed',
+                                exc_info=True)
+        return bool(made)
+
+    def _pb_payroll_body(self):
+        self.ensure_one()
+        leave = self.sudo()
+        start, end = leave.request_date_from, leave.request_date_to
+        dates = str(start or '') if not end or end == start else _(
+            "%(start)s to %(end)s", start=start, end=end)
+        return _(
+            "%(who)s is taking %(what)s, %(dates)s, in a month whose pay is "
+            "already being worked out. Nobody needed to approve it.",
+            who=leave.employee_id.name or '',
+            what=leave.holiday_status_id.name or _('time off'),
+            dates=dates)
 
     def _single_notice_flush_all(self, leaves):
         """WF2 P2b: decide every standard to-do that waited on the route."""
@@ -580,6 +747,19 @@ class HrLeaveApproval(models.Model):
                 what='time off %s' % leave.id)
         return None
 
+    def _pb_blocked_route_guard(self):
+        """LEAVESETUP P1 — a route that is stuck is mended, not walked past.
+
+        A leave whose open request has no step waiting (blocked: nobody could
+        be found) used to fall through to the old approval, so any officer
+        could approve it past the route. Only a time-off administrator still
+        can — they are the people who mend a stuck route."""
+        if self.env.user.has_group(TIME_OFF_ADMIN_GROUP):
+            return True
+        raise UserError(_(
+            "This request is waiting for an approver to be set. Ask whoever "
+            "looks after approvals."))
+
     def action_approve(self, check_state=True):
         """One press = one decision on the live route."""
         if self.env.context.get(ENGINE_APPLY):
@@ -593,6 +773,7 @@ class HrLeaveApproval(models.Model):
             step = request.step_ids.filtered(
                 lambda s: s.status == 'active').sorted('sequence')[:1]
             if not step:
+                leave._pb_blocked_route_guard()
                 continue
             self.env['biz.approval.engine'].decide(
                 request.id, step.key, 'approve')
@@ -615,6 +796,7 @@ class HrLeaveApproval(models.Model):
             step = request.step_ids.filtered(
                 lambda s: s.status == 'active').sorted('sequence')[:1]
             if not step:
+                leave._pb_blocked_route_guard()
                 continue
             self.env['biz.approval.engine'].decide(
                 request.id, step.key, 'reject', _("Refused"))

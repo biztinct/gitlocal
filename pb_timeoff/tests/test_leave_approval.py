@@ -138,15 +138,16 @@ class TestLeaveApproval(TransactionCase):
         self.assertFalse(leave.approval_request_id,
                          'and nothing is asked of anybody')
 
-    def test_q05f_an_approver_who_may_not_record_leave_is_told_by_name(self):
-        """Safety rail 4: the last approver records the leave AS THEMSELVES.
+    def test_q05f_the_routes_last_approver_records_the_leave(self):
+        """LEAVESETUP P1 (ruling LS1): recording is not approving.
 
-        The person this route names is neither an officer nor anybody's leave
-        manager, so the time-off module itself refuses them — and the request
-        keeps the decision while saying, by name, why it could not be carried
-        out. (A line manager IS allowed by the time-off module, which is why
-        the manager cases above go through: the answer to "may this person
-        record time off" is that module's, not a group check written here.)
+        Before, the person this route names — neither an officer nor anybody's
+        leave manager — was refused by the time-off module itself, and the
+        request sat at "approved but could not be carried out" naming them.
+        Now the route is the authority: once the engine has completed the
+        request and this person holds the approved seat on its last step, the
+        leave is recorded for them (`_pb_records_completed_route`), still in
+        their name. Deliberately rewritten from the old assertion.
         """
         role = self.env['biz.approval.role'].search(
             [('key', '=', 'hr_lead')], limit=1)
@@ -162,12 +163,13 @@ class TestLeaveApproval(TransactionCase):
         self.env['biz.approval.engine'].with_user(self.plain_user).decide(
             request.id, step.key, 'approve')
         request.invalidate_recordset()
-        self.assertEqual(request.state, 'approved',
-                         'the decision stands…')
-        self.assertIn(self.plain_user.name, request.block_reason or '',
-                      '…and the reason it could not be carried out names them')
+        self.assertEqual(request.state, 'applied', request.block_reason)
+        self.assertFalse(request.block_reason)
         leave.invalidate_recordset()
-        self.assertNotEqual(leave.state, 'validate')
+        self.assertEqual(leave.state, 'validate')
+        self.assertFalse(self.plain_user.has_group(
+            'hr_holidays.group_hr_holidays_user'),
+            'still nobody\'s officer: the route recorded it for them')
 
     def test_q05g_the_catalogue_row_and_the_facts(self):
         process = self.env['biz.approval.process']._by_key(LEAVE_PROCESS_KEY)
