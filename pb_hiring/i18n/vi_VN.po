@@ -4051,6 +4051,7 @@ msgstr "Tần suất"
 #. odoo-python
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/models/offer_approval.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Amount"
 msgstr "Số tiền"
 
@@ -5715,6 +5716,7 @@ msgstr "Lưu thành mẫu chung mới"
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
 msgid "Save"
 msgstr "Lưu"
 
@@ -5843,6 +5845,7 @@ msgstr "Tất cả phòng ban"
 #: code:addons/pb_hiring/static/src/js/hiring_privacy_p4.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Country"
 msgstr "Quốc gia"
 
@@ -9255,6 +9258,8 @@ msgstr "Không hiện trên trang tuyển dụng, không nhận giới thiệu v
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
 msgid "The advert"
 msgstr "Tin tuyển dụng"
 
@@ -10230,12 +10235,14 @@ msgstr "Từ %(t)s · %(q)s câu hỏi"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_forms.js:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "%s questions"
 msgstr "%s câu hỏi"
 
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_forms.js:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Always asked"
 msgstr "Luôn hỏi"
 
@@ -11431,6 +11438,7 @@ msgstr "Nội dung đo"
 #: code:addons/pb_hiring/models/analytics.py:0
 #: code:addons/pb_hiring/models/analytics_p6.py:0
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Number"
 msgstr "Số liệu"
 
@@ -15006,6 +15014,7 @@ msgstr "%s chưa được cài trên hệ thống này — hãy nhờ quản tr�
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "That question is no longer on the form."
 msgstr "Câu hỏi đó không còn trên mẫu đơn."
 
@@ -16562,6 +16571,8 @@ msgstr "Đã đánh dấu tuyển đủ, và vị trí đã được gỡ khỏi
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/pb_hiring.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Sent to %s."
 msgstr "Đã gửi cho %s."
 
@@ -18145,6 +18156,7 @@ msgstr "Thang điểm (1 đến 5)"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Yes or no"
 msgstr "Có hoặc không"
 
@@ -19347,12 +19359,14 @@ msgstr "Họ và tên"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Email address"
 msgstr "Địa chỉ email"
 
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Phone number"
 msgstr "Số điện thoại"
 
@@ -19407,12 +19421,14 @@ msgstr "Sự đồng ý của bạn"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Short answer"
 msgstr "Câu trả lời ngắn"
 
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Long answer"
 msgstr "Câu trả lời dài"
 
@@ -19425,6 +19441,7 @@ msgstr "Một lựa chọn"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Several choices"
 msgstr "Nhiều lựa chọn"
 
@@ -19440,18 +19457,21 @@ msgstr "Có / Không"
 #: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Date"
 msgstr "Ngày"
 
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "File"
 msgstr "Tệp"
 
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/forms_p2.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Link"
 msgstr "Đường dẫn"
 
@@ -25200,3 +25220,511 @@ msgstr "Thời lượng (phút)"
 #: model:ir.model,name:pb_hiring.model_pb_hiring_stage_preset_round
 msgid "Interview plan of a stage template"
 msgstr "Kế hoạch phỏng vấn của mẫu giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Advert"
+msgstr "Tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What will candidates read?"
+msgstr "Ứng viên sẽ đọc gì?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Start from a template. Change the words to fit this role."
+msgstr "Bắt đầu từ một mẫu. Sửa câu chữ cho hợp với vị trí này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Not written yet"
+msgstr "Chưa viết"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No advert yet — pick a template above."
+msgstr "Chưa có tin tuyển dụng — hãy chọn một mẫu ở trên."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Title"
+msgstr "Tiêu đề"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "One-line summary"
+msgstr "Tóm tắt một dòng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "One sentence a candidate reads on a list of jobs"
+msgstr "Một câu ứng viên đọc trong danh sách việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Edit the text"
+msgstr "Sửa nội dung"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Only the hiring team can change the advert"
+msgstr "Chỉ nhóm tuyển dụng mới có thể đổi tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep my text"
+msgstr "Giữ nội dung của tôi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Replace the text"
+msgstr "Thay nội dung"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The words you changed are replaced by the template's."
+msgstr "Những chữ bạn đã sửa sẽ được thay bằng nội dung của mẫu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Send it"
+msgstr "Gửi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Not now"
+msgstr "Để sau"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "They get an email with a link to read it and leave a comment."
+msgstr "Họ nhận một email có đường dẫn để đọc và để lại góp ý."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Nobody is named to send it to. Choose the hiring manager on step 3."
+msgstr "Chưa có ai để gửi. Hãy chọn quản lý tuyển dụng ở bước 3."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Go to step 3"
+msgstr "Đến bước 3"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Write the advert first."
+msgstr "Hãy viết tin tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "It becomes the advert in use when you open the role."
+msgstr "Tin này trở thành tin tuyển dụng đang dùng khi bạn mở vị trí."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Comments"
+msgstr "Góp ý"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This version is already the advert in use. A change makes a new version."
+msgstr "Phiên bản này đã là tin tuyển dụng đang dùng. Mỗi thay đổi tạo một phiên bản mới."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 word"
+msgstr "1 chữ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s words"
+msgstr "%s chữ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(name)s · %(words)s"
+msgstr "%(name)s · %(words)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About 1 minute to read"
+msgstr "Khoảng 1 phút để đọc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About %s minutes to read"
+msgstr "Khoảng %s phút để đọc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Replace the advert's text with %s?"
+msgstr "Thay nội dung tin tuyển dụng bằng mẫu %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Send it to %s for comments"
+msgstr "Gửi cho %s để góp ý"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Send the advert to %s?"
+msgstr "Gửi tin tuyển dụng cho %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Sent to %(name)s on %(day)s"
+msgstr "Đã gửi cho %(name)s ngày %(day)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s has no work email, so no email went out."
+msgstr "%s không có email công việc, nên chưa có email nào được gửi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 comment"
+msgstr "1 góp ý"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s comments"
+msgstr "%s góp ý"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Application form"
+msgstr "Mẫu đơn ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What do candidates fill in?"
+msgstr "Ứng viên điền những gì?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Pick a form, then take out what this role does not need."
+msgstr "Chọn một mẫu đơn, rồi bỏ những gì vị trí này không cần."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Put a question back"
+msgstr "Thêm lại một câu hỏi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "See it as a candidate"
+msgstr "Xem như ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open the form builder"
+msgstr "Mở trình tạo mẫu đơn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Its recruiter or the talent lead can change the application form"
+msgstr "Nhà tuyển dụng của vị trí hoặc trưởng tuyển dụng có thể đổi mẫu đơn ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "People have already applied with this form, so it stays as it is."
+msgstr "Đã có người ứng tuyển bằng mẫu đơn này, nên nó được giữ nguyên."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Use this form"
+msgstr "Dùng mẫu đơn này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep my questions"
+msgstr "Giữ các câu hỏi của tôi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The questions you changed for this role are replaced."
+msgstr "Các câu hỏi bạn đã đổi cho vị trí này sẽ bị thay."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What a candidate fills in"
+msgstr "Ứng viên điền gì"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No form yet"
+msgstr "Chưa có mẫu đơn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 question"
+msgstr "1 câu hỏi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 required"
+msgstr "1 câu bắt buộc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s required"
+msgstr "%s câu bắt buộc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(name)s · %(questions)s"
+msgstr "%(name)s · %(questions)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the form %s"
+msgstr "Từ mẫu đơn %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the form %s · changed for this role"
+msgstr "Từ mẫu đơn %s · đã đổi cho vị trí này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Take out %s"
+msgstr "Bỏ %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Put back %s"
+msgstr "Thêm lại %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Required: %s"
+msgstr "Bắt buộc: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s is off this role's form."
+msgstr "%s đã được bỏ khỏi mẫu đơn của vị trí này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Offered in %s"
+msgstr "Có bằng %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Pick a form"
+msgstr "Chọn một mẫu đơn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "The questions"
+msgstr "Các câu hỏi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Give the advert a title."
+msgstr "Hãy đặt tiêu đề cho tin tuyển dụng."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Edit the advert"
+msgstr "Sửa tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Choose someone who works in this role's company."
+msgstr "Hãy chọn người làm việc tại công ty của vị trí này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Advert: not written yet — the usual template is used when you publish"
+msgstr "Tin tuyển dụng: chưa viết — mẫu thường dùng sẽ được dùng khi bạn đăng tin"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Advert: %(name)s · %(n)s words"
+msgstr "Tin tuyển dụng: %(name)s · %(n)s chữ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Advert: %s words"
+msgstr "Tin tuyển dụng: %s chữ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The advert you wrote becomes the advert in use."
+msgstr "Tin tuyển dụng bạn đã viết trở thành tin đang dùng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The role opens to referrals."
+msgstr "Vị trí được mở để giới thiệu ứng viên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The role opens to referrals, and colleagues get an email about it."
+msgstr "Vị trí được mở để giới thiệu ứng viên, và đồng nghiệp nhận email về việc này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "File or link"
+msgstr "Tệp hoặc đường dẫn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "One choice"
+msgstr "Một lựa chọn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Tick to agree"
+msgstr "Đánh dấu để đồng ý"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Its recruiter or the talent lead can change the application form."
+msgstr "Nhà tuyển dụng của vị trí hoặc trưởng tuyển dụng có thể đổi mẫu đơn ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That form is no longer there. Pick another."
+msgstr "Mẫu đơn đó không còn nữa. Hãy chọn mẫu khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The form this one came from is no longer there. Pick a form above."
+msgstr "Mẫu đơn gốc của mẫu này không còn nữa. Hãy chọn một mẫu đơn ở trên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "%s is always asked."
+msgstr "%s luôn được hỏi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That question is not on the form this one came from."
+msgstr "Câu hỏi đó không có trong mẫu đơn gốc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That question is already on the form."
+msgstr "Câu hỏi đó đã có trong mẫu đơn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Application form: the usual form is used"
+msgstr "Mẫu đơn ứng tuyển: dùng mẫu đơn thường dùng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Application form: %(name)s · 1 question"
+msgstr "Mẫu đơn ứng tuyển: %(name)s · 1 câu hỏi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Application form: %(name)s · %(n)s questions"
+msgstr "Mẫu đơn ứng tuyển: %(name)s · %(n)s câu hỏi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
+msgid "Discard"
+msgstr "Bỏ thay đổi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
+msgid "What a candidate reads. This goes onto the careers page word for word…"
+msgstr "Nội dung ứng viên đọc. Phần này được đăng lên trang tuyển dụng đúng từng chữ…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Started from"
+msgstr "Bắt đầu từ mẫu"

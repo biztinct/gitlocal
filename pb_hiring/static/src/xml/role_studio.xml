@@ -42,6 +42,8 @@
         <StepTeam t-elif="studio.current.key === 'team'" api="api"/>
         <StepStages t-elif="studio.current.key === 'stages'" api="api"/>
         <StepInterviews t-elif="studio.current.key === 'interviews'" api="api"/>
+        <StepAdvert t-elif="studio.current.key === 'advert'" api="api"/>
+        <StepForm t-elif="studio.current.key === 'form'" api="api"/>
         <StepCheck t-else="" api="api"/>
       </t>
       <t t-set-slot="footer-extra">
@@ -419,7 +421,109 @@
     <p t-if="rounds.length and !canShape" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyInterviews"/></p>
   </t>
 
-  <!-- ============ step 6: check and open ============ -->
+  <!-- ============ step 6: the advert (OPENROLE P4) ============ -->
+  <t t-name="pb_hiring.RoleStudioStepAdvert">
+    <section class="pbgs-card pbgs-pad pbgs-col">
+      <h3>Start from a template</h3>
+      <GsChoiceTiles t-props="tileProps"/>
+      <small t-if="err('template')" class="pbor-err" role="alert" t-esc="err('template')"/>
+    </section>
+    <section class="pbgs-card pbgs-pad pbgs-col pbor-ad">
+      <h3>The advert</h3>
+      <p t-if="!draft" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noAdvert"/></p>
+      <t t-else="">
+        <div class="pbgs-grid">
+          <label t-attf-class="pbgs-f pbor-wide {{err('advert_title') ? 'is-bad' : ''}}">
+            <span t-esc="words.advertTitle"/>
+            <input t-att-id="fid('advert_title')" type="text" maxlength="120" autocomplete="off" t-att-value="draft.title"
+                   t-att-disabled="!canEdit" t-att-aria-invalid="err('advert_title') ? 'true' : false" t-on-input="onTitleInput" t-on-change="onTitle"/>
+            <small t-if="err('advert_title')" class="pbor-err" role="alert" t-esc="err('advert_title')"/>
+          </label>
+          <label class="pbgs-f pbor-wide">
+            <span t-esc="words.advertSummary"/>
+            <input t-att-id="fid('advert_summary')" type="text" maxlength="300" autocomplete="off" t-att-value="draft.summary"
+                   t-att-placeholder="words.summaryPlaceholder" t-att-disabled="!canEdit" t-on-change="onSummary"/>
+          </label>
+        </div>
+        <div class="pbor-page" t-att-aria-label="words.advertCard" role="document" tabindex="0">
+          <div t-if="written" class="pbor-page-in" t-out="bodyHtml"/>
+          <p t-else="" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.notWritten"/></p>
+        </div>
+        <p t-if="isFinal" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.finalNote"/></p>
+        <div t-if="ad.can_edit" class="pbor-template-row">
+          <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!canEdit" t-on-click="() => this.api.editAdvert()"><t t-out="icon('pencil',15)"/><t t-esc="words.editText"/></button>
+        </div>
+      </t>
+      <p t-if="!ad.can_edit" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyAdvert"/></p>
+    </section>
+    <section class="pbgs-card pbgs-pad pbgs-col">
+      <h3>Comments</h3>
+      <t t-if="ad.share_to">
+        <p t-if="ad.shared" class="pbor-quiet"><t t-out="icon('send',14)"/><span t-esc="sharedLine"/></p>
+        <ul t-if="ad.comments.length" class="pbor-comments">
+          <li t-foreach="ad.comments" t-as="cm" t-key="cm_index"><b t-esc="cm.who"/><small t-esc="cm.when"/><span t-esc="cm.text"/></li>
+        </ul>
+        <p t-if="moreComments" class="pbor-quiet"><span t-esc="commentsLine"/></p>
+        <div t-if="ad.can_edit" class="pbor-template-row">
+          <button type="button" class="pbgs-btn pbgs-btn--ghost" t-att-id="fid('share')" t-att-disabled="!canEdit or !written or isFinal" t-on-click="() => this.api.shareAdvert()"><t t-out="icon('send',15)"/><t t-esc="shareLabel"/></button>
+          <small t-if="!written" class="pbor-line" t-esc="words.writeFirst"/>
+        </div>
+        <small t-if="err('share')" class="pbor-err" role="alert" t-esc="err('share')"/>
+      </t>
+      <p t-else="" class="pbor-quiet">
+        <t t-out="icon('info',14)"/><span t-esc="words.nobodyToShare"/>
+        <button type="button" class="pbgs-link" t-on-click="() => this.api.jump('team')" t-esc="words.goTeam"/>
+      </p>
+    </section>
+  </t>
+
+  <!-- ============ step 7: the application form (OPENROLE P4) ============ -->
+  <t t-name="pb_hiring.RoleStudioStepForm">
+    <section class="pbgs-card pbgs-pad pbgs-col">
+      <h3>Pick a form</h3>
+      <GsChoiceTiles t-props="tileProps"/>
+      <small t-if="err('template')" class="pbor-err" role="alert" t-esc="err('template')"/>
+    </section>
+    <section t-if="mine" class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('question')" tabindex="-1">
+      <h3>The questions</h3>
+      <ol class="pbor-stages">
+        <li t-foreach="rows" t-as="row" t-key="row.id" t-attf-class="pbor-stage {{row.locked ? 'is-fixed' : ''}}">
+          <span class="pbor-stage-n" t-esc="row_index + 1"/>
+          <span class="pbor-stage-t"><b t-esc="row.label"/><small t-if="row.kind_label" t-esc="row.kind_label"/></span>
+          <span t-if="row.locked" class="pbor-stage-lock" t-att-title="words.alwaysAsked"><t t-out="icon('lock',13)"/><t t-esc="words.alwaysAsked"/></span>
+          <t t-else="">
+            <span class="pbor-req"><span class="pbor-req-t" aria-hidden="true" t-esc="words.required"/>
+              <button type="button" role="switch" class="pbgs-sw-b" t-att-aria-checked="row.required ? 'true' : 'false'"
+                      t-att-aria-label="requiredLabel(row)" t-att-disabled="!canShape" t-on-click="() => this.api.questionRequired(row, !row.required)"/>
+            </span>
+            <button t-if="canShape" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost pbor-stage-x"
+                    t-att-aria-label="takeOutLabel(row)" t-att-title="takeOutLabel(row)" t-on-click="() => this.api.questionOff(row)"><t t-out="icon('x',15)"/></button>
+          </t>
+        </li>
+      </ol>
+      <small t-if="err('question')" class="pbor-err" role="alert" t-esc="err('question')"/>
+      <div t-if="removed.length and canShape" class="pbor-addback">
+        <div class="pbgs-lab" t-esc="words.putBack"/>
+        <button t-foreach="removed" t-as="row" t-key="row.origin_field_id" type="button" class="pbor-add"
+                t-att-aria-label="putBackLabel(row)" t-on-click="() => this.api.questionOn(row)">
+          <span class="pbor-add-ic" t-out="icon('plus',15)"/>
+          <span class="pbor-stage-t"><b t-esc="row.label"/><small t-if="row.kind_label" t-esc="row.kind_label"/></span>
+        </button>
+      </div>
+      <p class="pbor-quiet">
+        <t t-out="icon('layers',14)"/><span t-esc="sourceLine"/>
+        <button t-if="mine.changed and canShape" type="button" class="pbgs-link" t-on-click="() => this.api.resetForm()" t-esc="words.reset"/>
+      </p>
+      <p t-if="fm.answered" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.answeredForm"/></p>
+      <p t-elif="!fm.can_shape" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyForm"/></p>
+    </section>
+    <section t-if="mine" class="pbgs-card pbgs-pad pbor-template-row">
+      <a class="pbgs-btn pbgs-btn--out" t-att-href="mine.preview_url" target="_blank" rel="noopener"><t t-out="icon('eye',15)"/><t t-esc="words.seeAsCandidate"/></a>
+      <button t-if="fm.can_build" type="button" class="pbgs-link" t-on-click="() => this.api.openBuilder()" t-esc="words.openBuilder"/>
+    </section>
+  </t>
+
+  <!-- ============ the last step: check and open ============ -->
   <t t-name="pb_hiring.RoleStudioStepCheck">
     <section class="pbgs-card pbgs-pad pbgs-col">
       <p t-if="!r.id" class="pbgs-sub" t-esc="words.finishFirst"/>
@@ -492,6 +596,15 @@
         </ol>
       </t>
       <p t-else="" class="pbor-ex-line" t-esc="words.planNone"/>
+    </GsExample>
+    <GsExample t-elif="onAdvert" title="words.advertCard">
+      <b class="pbor-ex-big" t-esc="advertBig"/>
+      <div t-if="advertRows.length" class="pbor-ex-rows"><div t-foreach="advertRows" t-as="row" t-key="row_index"><span t-esc="row[0]"/><b t-esc="row[1]"/></div></div>
+      <p class="pbor-ex-line" t-esc="words.advertInUse"/>
+    </GsExample>
+    <GsExample t-elif="onForm" title="words.formCard">
+      <b class="pbor-ex-big" t-esc="formBig"/>
+      <div t-if="formRows.length" class="pbor-ex-rows"><div t-foreach="formRows" t-as="row" t-key="row_index"><span t-esc="row"/></div></div>
     </GsExample>
     <GsExample t-else="" title="words.nextTitle">
       <ol t-if="next.length" class="pbor-next pbor-next--dark"><li t-foreach="next" t-as="ln" t-key="ln_index" t-esc="ln"/></ol>

@@ -18,7 +18,9 @@ import { gsIcon } from "@pb_guided_studio/js/icons";
 import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, overBy, remindEvery, leadTold, noLead,
     tileLine, templateLine, changedLine, fromTemplate, fromTemplateChanged, kindMoved, removeStage, addStage, aboutDays,
     aboutToOffer, roundsWord, staffedWord, peopleWord, minutesWord, usualLength, usualCard, planBig, removePerson,
-    suggestLine, planDiffers, modeShort } from "./role_studio_words";
+    suggestLine, planDiffers, modeShort, wordsWord, advertLine, readMinutes, shareTo, sharedOn, commentsWord,
+    questionsWord, requiredWord, formLine, formChanged, fromForm, fromFormChanged, takeOut, putBackOne, requiredFor,
+    offeredIn } from "./role_studio_words";
 
 /** OPENROLE P3: the interview rounds (`hiring_common.ROUND_KEYS`), for the plan
  *  preview before the first save. */
@@ -61,6 +63,19 @@ export function interviewsSummary(block, noRounds) {
     const rounds = block?.rounds || [];
     if (!rounds.length) return noRounds;
     return `${roundsWord(rounds.length)} · ${staffedWord(rounds.filter(rd => rd.people.length).length)}`;
+}
+
+/** OPENROLE P4: "<template> · 320 words" / "Not written yet" — the rail and side card 1. */
+export function advertSummary(block, notWritten) {
+    const d = block?.draft;
+    return d && d.words ? advertLine(d.template_name, d.words) : notWritten;
+}
+
+/** OPENROLE P4: "<form> · 9 questions" / "<form> · changed for this role". */
+export function formSummary(block) {
+    const mine = block?.mine;
+    if (!mine) return "";
+    return mine.changed ? formChanged(mine.name) : formLine(mine.name, mine.fields.length);
 }
 
 /** Minutes a round takes: its own length, else the company's usual one. */
@@ -384,6 +399,65 @@ export class StepInterviews extends StepBase {
     get differsLine() { return planDiffers(this.iv.template_name || ""); }
 }
 
+/** Step 6 — the advert (OPENROLE P4). Templates as tiles, the text read as it
+ *  will look (rendered once per change, LP12), the body edited in the advert's
+ *  own form in a dialog, and a press that sends it to the hiring manager. */
+export class StepAdvert extends StepBase {
+    static template = "pb_hiring.RoleStudioStepAdvert";
+    static components = {GsChoiceTiles};
+    get ad() { return this.data.advert || {}; }
+    get draft() { return this.ad.draft || false; }
+    get canEdit() { return Boolean(this.ad.can_edit) && !this.s.sideBusy; }
+    get tileProps() {
+        const usual = (this.ad.templates || []).find(t => t.usual);
+        return {
+            options: (this.ad.templates || []).map(t => ({value: t.id, title: t.name, line: t.family || ""})),
+            value: this.draft ? this.draft.template_id : false, usual: usual ? usual.id : undefined,
+            onChange: (id) => this.api.pickAdvert(id), disabled: !this.canEdit,
+        };
+    }
+    get bodyHtml() { return this.api.advertMarkup(this.draft ? this.draft.body : ""); }
+    get written() { return Boolean(this.draft && this.draft.words); }
+    get isFinal() { return this.draft && this.draft.state === "final"; }
+    onTitle(ev) { this.api.advertSave({title: ev.target.value}); }
+    /** Typing again: a refusal about the title no longer applies (the box shows the
+     *  saved title again after a refusal, so no change event may follow). */
+    onTitleInput() { if (this.s.err?.field === "advert_title") this.s.err = null; }
+    onSummary(ev) { this.api.advertSave({summary: ev.target.value}); }
+    get shareLabel() { return this.ad.share_to ? shareTo(this.ad.share_to.name) : ""; }
+    get sharedLine() { return this.ad.shared ? sharedOn(this.ad.shared.name, this.ad.shared.on) : ""; }
+    get moreComments() { return this.ad.comments_n > (this.ad.comments || []).length; }
+    get commentsLine() { return commentsWord(this.ad.comments_n || 0); }
+}
+
+/** Step 7 — the application form (OPENROLE P4). The role's own copy of a form
+ *  template: swap it, take a question out or put it back, required or not. */
+export class StepForm extends StepBase {
+    static template = "pb_hiring.RoleStudioStepForm";
+    static components = {GsChoiceTiles};
+    get fm() { return this.data.form || {}; }
+    get mine() { return this.fm.mine || false; }
+    get canShape() { return Boolean(this.fm.can_shape) && !this.fm.answered && !this.s.sideBusy; }
+    get tileProps() {
+        const usual = (this.fm.templates || []).find(t => t.usual);
+        const current = (this.fm.templates || []).find(t => t.current);
+        return {
+            options: (this.fm.templates || []).map(t => ({value: t.id, title: t.name, line: questionsWord(t.n_fields)})),
+            value: current ? current.id : false, usual: usual ? usual.id : undefined,
+            onChange: (id) => this.api.pickForm(id), disabled: !this.canShape,
+        };
+    }
+    get rows() { return this.mine ? this.mine.fields : []; }
+    get removed() { return this.mine ? this.mine.removed : []; }
+    get sourceLine() {
+        const name = this.mine.origin_name || this.mine.name || "";
+        return this.mine.changed ? fromFormChanged(name) : fromForm(name);
+    }
+    takeOutLabel(row) { return takeOut(row.label); }
+    putBackLabel(row) { return putBackOne(row.label); }
+    requiredLabel(row) { return requiredFor(row.label); }
+}
+
 export class StepCheck extends StepBase {
     static template = "pb_hiring.RoleStudioStepCheck";
     static components = {GsChecklist};
@@ -431,7 +505,13 @@ export class RoleSoFar extends StepBase {
             [_t("Recruiter"), this.name(o.recruiters, r.recruiter_id) || none, !r.recruiter_id],
             [this.words.stagesFact, this.stagesFact || none, !this.stagesFact],
             [this.words.interviewsFact, this.interviewsFact || none, !this.interviewsFact],
+            // OPENROLE P4
+            [this.words.advertFact, this.advertFact, !this.r.id || !this.data.advert?.draft?.words],
+            [this.words.formFact, formSummary(this.data.form) || none, !this.data.form?.mine],
         ];
+    }
+    get advertFact() {
+        return this.r.id ? advertSummary(this.data.advert, this.words.notWritten) : this.words.notWritten;
     }
     /** OPENROLE P3: "3 rounds · 4 people" (distinct people over the rounds). Before
      *  the first save, the rounds of the stages step 1 would give. */
@@ -514,6 +594,32 @@ export class RoleExample extends StepBase {
         return (this.data.interviews?.rounds || []).reduce((sum, rd) => sum + roundMinutes(rd), 0);
     }
     get planBig() { return planBig(this.planTotal); }
+    // ---- OPENROLE P4: THE ADVERT (step 6) — real counts, "about" a reading time
+    get onAdvert() { return this.props.step === "advert"; }
+    get advertDraft() { return this.data.advert?.draft || false; }
+    get advertBig() {
+        const d = this.advertDraft;
+        return d && d.words ? wordsWord(d.words) : this.words.notWritten;
+    }
+    get advertRows() {
+        const ad = this.data.advert || {}, d = this.advertDraft, out = [];
+        if (!d || !d.words) return out;
+        out.push([readMinutes(Math.ceil(d.words / 200)), ""]);
+        if (d.template_name) out.push([this.words.templateRow, d.template_name]);
+        if (ad.shared) out.push([sharedOn(ad.shared.name, ad.shared.on), ""]);
+        if (ad.comments_n) out.push([this.words.commentsRow, String(ad.comments_n)]);
+        return out;
+    }
+    // ---- OPENROLE P4: WHAT A CANDIDATE FILLS IN (step 7)
+    get onForm() { return this.props.step === "form"; }
+    get formMine() { return this.data.form?.mine || false; }
+    get formBig() { return this.formMine ? questionsWord(this.formMine.fields.length) : this.words.noForm; }
+    get formRows() {
+        const mine = this.formMine;
+        if (!mine) return [];
+        return [requiredWord(mine.fields.filter(f => f.required).length),
+                offeredIn((mine.languages || []).join(", "))];
+    }
     get b() { return this.s.budget; }
     get cur() { return this.b?.currency; }
     get managerFills() { return this.r.pb_signoff_path === "ask" && !(Number(this.r.budget_cost) > 0) && this.s.tryCost === null; }

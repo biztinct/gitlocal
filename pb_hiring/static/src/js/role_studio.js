@@ -13,7 +13,7 @@
  * when step 1 is first left. Until then the step-1 answers are mirrored to
  * sessionStorage (`pb_or_new:<company>:<user>`), so a reload loses nothing.
  */
-import { Component, onMounted, useState } from "@odoo/owl";
+import { Component, markup, onMounted, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { router } from "@web/core/browser/router";
 import { _t } from "@web/core/l10n/translation";
@@ -21,10 +21,10 @@ import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { GsDone } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
-import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepCheck, RoleSoFar, RoleExample, fieldId, stagesSummary,
-    interviewsSummary } from "./role_studio_steps";
+import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert, StepForm, StepCheck, RoleSoFar,
+    RoleExample, fieldId, stagesSummary, interviewsSummary, advertSummary, formSummary } from "./role_studio_steps";
 import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate, planConfirm,
-    planConfirmTitle } from "./role_studio_words";
+    planConfirmTitle, replaceTitle, shareTitle, sentNote, noEmailNote, takenOut } from "./role_studio_words";
 
 const MODEL = "pb.hiring.role.studio";
 const HUB = "pb_hiring.action_pb_hiring_hub";
@@ -43,8 +43,8 @@ function isAccess(error) {
 export class PbRoleStudio extends Component {
     static template = "pb_hiring.RoleStudio";
     static props = {"*": true};
-    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepCheck, RoleSoFar,
-        RoleExample};
+    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert,
+        StepForm, StepCheck, RoleSoFar, RoleExample};
 
     setup() {
         this.orm = useService("orm");
@@ -58,7 +58,9 @@ export class PbRoleStudio extends Component {
             // OPENROLE P2: step 4 — a stage call in flight; the template step 1 would give
             plan: null, stagesBusy: false,
             // OPENROLE P3: the screen is on its way back to Hiring (§6)
-            closing: false});
+            closing: false,
+            // OPENROLE P4: an advert or form call in flight
+            sideBusy: false});
         // OD3: the shell's own "Skip to the end" is hidden; the footer offers
         // "Open with the usual set-up" instead, so there are never two.
         this.noSkip = {show: false};
@@ -66,6 +68,10 @@ export class PbRoleStudio extends Component {
         // OPENROLE P3: step 5 saves go one after another, in the order pressed
         this.ivQueue = Promise.resolve();
         this.ivPending = 0;
+        // OPENROLE P4: advert and form calls go one after another too; the advert's
+        // body is turned into markup ONCE per new body from the server (LP12)
+        this.sideQueue = Promise.resolve();
+        this.bodyCache = {raw: null, html: markup("")};
         const ctx = this.props.action?.context || {};
         this.state.id = Number(ctx.pb_role_id || this.props.state?.role || router.current.role) || false;
         this.startStep = this.props.state?.step || ctx.pb_role_step || false;
@@ -109,6 +115,20 @@ export class PbRoleStudio extends Component {
             interviewSave: (rd, vals) => this.interviewSave(rd, vals),
             findInterviewer: (q) => this.orm.silent.call(MODEL, "interview_people", [this.id, q || ""]),
             savePlanToTemplate: () => this.savePlanToTemplate(),
+            // OPENROLE P4 — step 6
+            advertMarkup: (body) => this.advertMarkup(body),
+            pickAdvert: (id) => this.pickAdvert(id),
+            advertSave: (vals) => this.advertSave(vals),
+            editAdvert: () => this.editAdvert(),
+            shareAdvert: () => this.shareAdvert(),
+            // OPENROLE P4 — step 7
+            pickForm: (id) => this.pickForm(id),
+            questionOff: (row) => this.questionOff(row),
+            questionOn: (row) => this.questionOn(row),
+            questionRequired: (row, value) => this.sideCall("form_field_required", [this.id, row.id, Boolean(value)],
+                this.words.readOnlyForm),
+            resetForm: () => this.sideCall("form_reset", [this.id], this.words.readOnlyForm),
+            openBuilder: () => this.openBuilder(),
             tryCost: (value) => {
                 this.state.tryCost = value === "" ? null : Number(value);
                 this.refreshBudget();
@@ -466,6 +486,132 @@ export class PbRoleStudio extends Component {
         this.studio.toast(this.words.planSaved, {kind: "ok"});
     }
 
+    // ------------------------------------------------- advert and form (P4)
+    /** One advert or form call at a time, in the order pressed, after any pending
+     *  save of the other steps. The reply redraws the block with what the server
+     *  kept; a refusal keeps the person on the step. */
+    sideCall(method, args, denied) {
+        const run = () => this.sideRun(method, args, denied);
+        const done = this.sideQueue.then(run, run);
+        this.sideQueue = done.catch(() => false);
+        return done;
+    }
+    async sideRun(method, args, denied) {
+        if (!this.id || this.state.closing) return false;
+        if (this.state.dirty && !await this.save()) return false;
+        if (this.pendingSave.promise) await this.pendingSave.promise;
+        this.state.sideBusy = true;
+        this.studio.state.saved = "saving";
+        let result;
+        try {
+            result = await this.orm.silent.call(MODEL, method, args);
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? denied : this.words.saveFailed, {kind: "error"});
+            return false;
+        } finally {
+            this.state.sideBusy = false;
+        }
+        if (result.ok === false) {
+            this.studio.state.saved = "saved";      // nothing was written
+            if (result.moved && result.id) {
+                this.goRole(result.id, true);
+                return false;
+            }
+            this.state.err = result;
+            if (result.form) this.state.data.form = result.form;
+            return false;
+        }
+        if (["advert", "form"].includes(this.state.err?.step)) this.state.err = null;
+        if (result.advert) this.state.data.advert = result.advert;
+        if (result.form) this.state.data.form = result.form;
+        if (result.checks) this.state.data.checks = result.checks;
+        this.studio.state.saved = "saved";
+        return result;
+    }
+    advertMarkup(body) {
+        if (body !== this.bodyCache.raw) this.bodyCache = {raw: body, html: markup(body || "")};
+        return this.bodyCache.html;
+    }
+    async pickAdvert(id) {
+        const ad = this.state.data?.advert, d = ad?.draft;
+        const tpl = (ad?.templates || []).find(t => t.id === id);
+        if (!tpl || (d && d.template_id === id && d.state === "draft")) return;
+        if (d && d.words) {
+            const ok = await this.studio.confirm({title: replaceTitle(tpl.name), line: this.words.replaceLine,
+                ok: this.words.replaceOk, cancel: this.words.replaceKeep, safe: "cancel", align: "end"});
+            if (!ok) return;
+        }
+        await this.sideCall("advert_start", [this.id, id], this.words.readOnlyAdvert);
+    }
+    advertSave(vals) {
+        const d = this.state.data?.advert?.draft;
+        const key = Object.keys(vals)[0];
+        if (d && String(d[key] || "") === String(vals[key] || "").trim()) {
+            // back to what is saved: a refusal about this box no longer applies
+            if (this.state.err?.step === "advert") this.state.err = null;
+            return Promise.resolve(false);
+        }
+        return this.sideCall("advert_save", [this.id, vals], this.words.readOnlyAdvert);
+    }
+    async editAdvert() {
+        const result = await this.sideCall("advert_edit_action", [this.id], this.words.readOnlyAdvert);
+        if (!result || !result.action) return;
+        await this.action.doAction(result.action, {onClose: () => this.reloadSide()});
+    }
+    /** After the advert's dialog closes (Save or Discard): the server's words again. */
+    async reloadSide() {
+        if (!this.id || this.state.closing) return;
+        try {
+            const data = await this.orm.silent.call(MODEL, "load", [this.id]);
+            if (data.ok === false) return;
+            this.state.data.advert = data.advert;
+            this.state.data.form = data.form;
+            this.state.data.checks = data.checks;
+        } catch { /* the next change tries again */ }
+    }
+    async shareAdvert() {
+        const to = this.state.data?.advert?.share_to;
+        if (!to || this.state.sideBusy) return;
+        const ok = await this.studio.confirm({title: shareTitle(to.name), line: this.words.shareLine,
+            ok: this.words.sendIt, cancel: this.words.notNow, safe: "cancel", align: "end"});
+        if (!ok) return;
+        const result = await this.sideCall("advert_share", [this.id, to.id], this.words.readOnlyAdvert);
+        if (result) {
+            this.studio.toast(result.mailed ? sentNote(result.who) : noEmailNote(result.who),
+                {kind: result.mailed ? "ok" : "info"});
+        }
+    }
+    async pickForm(id) {
+        const fm = this.state.data?.form;
+        const tpl = (fm?.templates || []).find(t => t.id === id);
+        if (!tpl || (tpl.current && !fm.mine?.changed)) return;
+        if (fm.mine?.changed) {
+            const ok = await this.studio.confirm({title: useTemplate(tpl.name), line: this.words.useFormLine,
+                ok: this.words.useFormOk, cancel: this.words.keepQuestions, safe: "cancel", align: "end"});
+            if (!ok) return;
+        }
+        await this.sideCall("form_pick", [this.id, id], this.words.readOnlyForm);
+    }
+    async questionOff(row) {
+        const result = await this.sideCall("form_field_off", [this.id, row.id], this.words.readOnlyForm);
+        if (!result) return;
+        const back = (result.form?.mine?.removed || []).find(x => x.key === result.removed_key);
+        const opts = {kind: "ok"};
+        if (back) opts.action = {label: this.words.undo, icon: "undo", run: () => this.questionOn(back)};
+        this.studio.toast(takenOut(result.removed_label || row.label), opts);
+    }
+    questionOn(row) {
+        return this.sideCall("form_field_on", [this.id, row.origin_field_id], this.words.readOnlyForm);
+    }
+    async openBuilder() {
+        const formId = this.state.data?.form?.mine?.id;
+        if (!formId) return;
+        if (this.state.dirty && !await this.save()) return;
+        await this.sideQueue;
+        await this.action.doAction("pb_hiring.action_pb_hiring_forms", {additionalContext: {pb_form_id: formId}});
+    }
+
     // --------------------------------------------------------------- saving
     get ready() {
         const r = this.state.r;
@@ -634,6 +780,12 @@ export class PbRoleStudio extends Component {
             text = !this.id ? this.words.finishFirst : seen ? interviewsSummary(data.interviews, this.words.noRounds)
                 : this.words.suggested;
             done = Boolean(this.id && seen) && !bad("interviews");
+        } else if (key === "advert" || key === "form") {
+            // OPENROLE P4: suggested from a template too — it ticks once looked at
+            const seen = this.studio.state.seen[key] || this.state.reopened;
+            const summary = key === "advert" ? advertSummary(data.advert, this.words.notWritten) : formSummary(data.form);
+            text = !this.id ? this.words.finishFirst : seen ? summary : this.words.suggested;
+            done = Boolean(this.id && seen) && !bad(key);
         } else {
             const n = rows.filter(x => x.kind === "bad").length;
             text = !this.id ? this.words.finishFirst : n ? issuesWord(n) : _t("Ready to open");

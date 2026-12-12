@@ -193,6 +193,29 @@
     .pbor-closing > span { flex: none; }
     .pbor-plan .pbor-chain-i { font-size: 12.5px; }
 
+    // ---- OPENROLE P4: step 6 "Advert" (the text read as a page) and step 7 "Application form"
+    .pbor-page {
+        max-height: 420px; overflow-y: auto; padding: 18px 22px; border: 1px solid var(--pbgs-line);
+        border-radius: 12px; background: var(--pbgs-card); box-shadow: inset 0 1px 0 var(--pbgs-line);
+        color: var(--pbgs-ink); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
+    }
+    .pbor-page:focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 2px; }
+    .pbor-page-in h1, .pbor-page-in h2, .pbor-page-in h3 { font-size: 15.5px; font-weight: 700; margin: 14px 0 6px; }
+    .pbor-page-in > :first-child { margin-top: 0; }
+    .pbor-page-in p { margin: 0 0 8px; }
+    .pbor-page-in ul, .pbor-page-in ol { margin: 0 0 8px; padding-inline-start: 20px; }
+    .pbor-page-in img { max-width: 100%; height: auto; }
+    .pbor-comments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .pbor-comments > li {
+        display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 8px 10px;
+        border-radius: 9px; background: var(--pbgs-p-soft); font-size: 13px;
+    }
+    .pbor-comments b { color: var(--pbgs-ink); font-weight: 600; }
+    .pbor-comments small { color: var(--pbgs-quiet); font-size: 12px; align-self: center; }
+    .pbor-comments span { grid-column: 1 / -1; color: var(--pbgs-ink); white-space: pre-line; overflow-wrap: anywhere; }
+    .pbor-req { flex: none; display: inline-flex; gap: 8px; align-items: center; }
+    .pbor-req-t { color: var(--pbgs-quiet); font-size: 12px; white-space: nowrap; }
+
     @media (prefers-reduced-motion: reduce) {
         .pbor-chain-dot { transition: none; }
     }
@@ -202,5 +225,7 @@
         .pbor-stage-t small { white-space: normal; }
         .pbor-stage-d { display: none; }
         .pbor-open { flex-direction: column; align-items: stretch; }
+        .pbor-page { max-height: 320px; padding: 14px; }
+        .pbor-req-t { display: none; }
     }
 }

@@ -7,7 +7,8 @@
  */
 import { _t } from "@web/core/l10n/translation";
 
-/** DR1, P1–P3 part: three required steps, Stages, Interviews, Check and open. Keys are the
+/** DR1, P1–P4 part: three required steps, Stages, Interviews, Advert, Application form,
+ *  Check and open. Keys are the
  *  refusal `step` the server answers with (G-5). */
 export function roleSteps() {
     return [
@@ -27,6 +28,14 @@ export function roleSteps() {
         {key: "interviews", group: "optional", title: _t("Interviews"),
          heading: _t("Who interviews, and how?"),
          lead: _t("Set each round once. It fills in the booking for you."),
+         lockHint: _t("Name the role first")},
+        {key: "advert", group: "optional", title: _t("Advert"),
+         heading: _t("What will candidates read?"),
+         lead: _t("Start from a template. Change the words to fit this role."),
+         lockHint: _t("Name the role first")},
+        {key: "form", group: "optional", title: _t("Application form"),
+         heading: _t("What do candidates fill in?"),
+         lead: _t("Pick a form, then take out what this role does not need."),
          lockHint: _t("Name the role first")},
         {key: "check", group: "finish", title: _t("Check and open"),
          heading: _t("Ready to open this role?"), lead: _t("One button does the rest."),
@@ -170,7 +179,109 @@ export function words() {
         saveToTemplate: _t("Save it to the template"),
         planSaved: _t("The template has this plan now."),
         keepTemplate: _t("Keep the template as it is"),
+        // OPENROLE P4 — step 6 "Advert" and its side card
+        advertFact: _t("Advert"),
+        notWritten: _t("Not written yet"),
+        noAdvert: _t("No advert yet — pick a template above."),
+        advertTitle: _t("Title"),
+        advertSummary: _t("One-line summary"),
+        summaryPlaceholder: _t("One sentence a candidate reads on a list of jobs"),
+        editText: _t("Edit the text"),
+        readOnlyAdvert: _t("Only the hiring team can change the advert"),
+        replaceKeep: _t("Keep my text"),
+        replaceOk: _t("Replace the text"),
+        replaceLine: _t("The words you changed are replaced by the template's."),
+        sendIt: _t("Send it"),
+        notNow: _t("Not now"),
+        shareLine: _t("They get an email with a link to read it and leave a comment."),
+        nobodyToShare: _t("Nobody is named to send it to. Choose the hiring manager on step 3."),
+        goTeam: _t("Go to step 3"),
+        writeFirst: _t("Write the advert first."),
+        advertCard: _t("The advert"),
+        advertInUse: _t("It becomes the advert in use when you open the role."),
+        templateRow: _t("Started from"),
+        commentsRow: _t("Comments"),
+        finalNote: _t("This version is already the advert in use. A change makes a new version."),
+        // OPENROLE P4 — step 7 "Application form" and its side card
+        formFact: _t("Application form"),
+        alwaysAsked: _t("Always asked"),
+        required: _t("Required"),
+        putBack: _t("Put a question back"),
+        seeAsCandidate: _t("See it as a candidate"),
+        openBuilder: _t("Open the form builder"),
+        readOnlyForm: _t("Its recruiter or the talent lead can change the application form"),
+        answeredForm: _t("People have already applied with this form, so it stays as it is."),
+        useFormOk: _t("Use this form"),
+        keepQuestions: _t("Keep my questions"),
+        useFormLine: _t("The questions you changed for this role are replaced."),
+        formCard: _t("What a candidate fills in"),
+        noForm: _t("No form yet"),
     };
+}
+
+/** OPENROLE P4 — sentences with a number or a name in them. */
+export function wordsWord(n) {
+    return n === 1 ? _t("1 word") : _t("%s words", n);
+}
+export function advertLine(name, n) {
+    return name ? _t("%(name)s · %(words)s", {name, words: wordsWord(n)}) : wordsWord(n);
+}
+export function readMinutes(n) {
+    return n === 1 ? _t("About 1 minute to read") : _t("About %s minutes to read", n);
+}
+export function replaceTitle(name) {
+    return _t("Replace the advert's text with %s?", name);
+}
+export function shareTo(name) {
+    return _t("Send it to %s for comments", name);
+}
+export function shareTitle(name) {
+    return _t("Send the advert to %s?", name);
+}
+export function sharedOn(name, day) {
+    return _t("Sent to %(name)s on %(day)s", {name, day});
+}
+export function sentNote(name) {
+    return _t("Sent to %s.", name);
+}
+export function noEmailNote(name) {
+    return _t("%s has no work email, so no email went out.", name);
+}
+export function commentsWord(n) {
+    return n === 1 ? _t("1 comment") : _t("%s comments", n);
+}
+export function questionsWord(n) {
+    return n === 1 ? _t("1 question") : _t("%s questions", n);
+}
+export function requiredWord(n) {
+    return n === 1 ? _t("1 required") : _t("%s required", n);
+}
+export function formLine(name, n) {
+    return _t("%(name)s · %(questions)s", {name, questions: questionsWord(n)});
+}
+export function formChanged(name) {
+    return _t("%s · changed for this role", name);
+}
+export function fromForm(name) {
+    return _t("From the form %s", name);
+}
+export function fromFormChanged(name) {
+    return _t("From the form %s · changed for this role", name);
+}
+export function takeOut(label) {
+    return _t("Take out %s", label);
+}
+export function putBackOne(label) {
+    return _t("Put back %s", label);
+}
+export function requiredFor(label) {
+    return _t("Required: %s", label);
+}
+export function takenOut(label) {
+    return _t("%s is off this role's form.", label);
+}
+export function offeredIn(langs) {
+    return _t("Offered in %s", langs);
 }
 
 /** OPENROLE P3 — sentences with a number or a name in them. */
