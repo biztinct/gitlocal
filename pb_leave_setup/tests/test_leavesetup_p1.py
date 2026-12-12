@@ -97,8 +97,8 @@ def _workdays_end(start, days):
         day += timedelta(days=1)
 
 
-@tagged('post_install', '-at_install', 'leavesetup')
-class TestLeaveSetupP1(TransactionCase):
+class LeaveSetupCase(TransactionCase):
+    """The P1 fixture, shared with the P2 tests (`test_leavesetup_p2.py`)."""
 
     @classmethod
     def setUpClass(cls):
@@ -250,6 +250,24 @@ class TestLeaveSetupP1(TransactionCase):
         if active is not None:
             domain.append(('active', '=', active))
         return self.Binding.search(domain)
+
+    def _run(self, start, employee, state, company=None):
+        run = self.env['hr.payslip.run'].sudo().create({
+            'name': 'DEMO LS run', 'date_start': start,
+            'date_end': start + timedelta(days=4)})
+        self.env['hr.payslip'].sudo().create({
+            'name': 'DEMO LS slip', 'employee_id': employee.id,
+            'date_from': start, 'date_to': start + timedelta(days=4),
+            'payslip_run_id': run.id,
+            'company_id': (company or self.company).id})
+        self.env.cr.execute('UPDATE hr_payslip_run SET state = %s '
+                            'WHERE id = %s', (state, run.id))
+        self.env.invalidate_all()
+        return run
+
+
+@tagged('post_install', '-at_install', 'leavesetup')
+class TestLeaveSetupP1(LeaveSetupCase):
 
     # ================================================================= 7
     def test_07_ensure_company_twice(self):
@@ -883,20 +901,6 @@ class TestLeaveSetupP1(TransactionCase):
         self.assertNotIn('x_hr', self.included(not_added).mapped('key'))
 
     # ================================================================ 28
-    def _run(self, start, employee, state, company=None):
-        run = self.env['hr.payslip.run'].sudo().create({
-            'name': 'DEMO LS run', 'date_start': start,
-            'date_end': start + timedelta(days=4)})
-        self.env['hr.payslip'].sudo().create({
-            'name': 'DEMO LS slip', 'employee_id': employee.id,
-            'date_from': start, 'date_to': start + timedelta(days=4),
-            'payslip_run_id': run.id,
-            'company_id': (company or self.company).id})
-        self.env.cr.execute('UPDATE hr_payslip_run SET state = %s '
-                            'WHERE id = %s', (state, run.id))
-        self.env.invalidate_all()
-        return run
-
     def test_28_the_payroll_switch_counts_this_companys_runs(self):
         self.adopt()
         self.company.pb_lp_payrun_on = True

@@ -56,6 +56,13 @@ class TestP8StuckLeave(TransactionCase):
                                 'leave_manager_id': cls.portal_boss.id,
                                 'company_id': cls.company.id})
         cls.env['hr.leave']._approval_seed_default(cls.company)
+        # LEAVESETUP P2: a company on its approval paths sends a request
+        # whose manager cannot hold a seat to the HR team instead of
+        # stopping (DESIGN §3), so this story is told on the company's own
+        # leave route, as it was written
+        if 'pb_lp_adopted' in cls.company._fields \
+                and cls.company.pb_lp_adopted:
+            cls.company._lp_unadopt()
         cls.kind = cls.env['hr.leave.type'].create({
             'name': 'DEMO P8 manager leave', 'requires_allocation': False,
             'leave_validation_type': 'manager',

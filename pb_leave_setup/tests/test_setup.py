@@ -72,7 +72,8 @@ class TestSetup(LeaveSetupCase):
         action = self.env.ref('pb_leave_setup.action_pb_leave_kinds')
         # the web client loads an action under sudo (web/controllers/action.py)
         # and refuses it only for the action's own groups: there are none
-        self.assertEqual(action.tag, 'pb_leave_kinds')
+        # LEAVESETUP P2: the same door now opens Leave set-up on its first step
+        self.assertEqual(action.tag, 'pb_leave_set_up')
         for fname in ('group_ids', 'groups_id'):
             if fname in action._fields:
                 self.assertFalse(action[fname])

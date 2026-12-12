@@ -25,7 +25,9 @@ who has a decision waiting on them:
 Approvals are the approvals inbox's (`pb.approval.inbox`), read and decided
 as the signed-in person: nothing here grants a right.
 """,
-    'version': '19.0.1.2.4',
+    # 19.0.1.2.5 — LEAVESETUP P2: the stuck-leave test pins the company's
+    # own leave route (a company on approval paths sends it to HR instead).
+    'version': '19.0.1.2.5',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

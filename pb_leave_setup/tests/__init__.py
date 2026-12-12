@@ -10,3 +10,4 @@ from . import test_policy_static
 from . import test_leavefix_access
 from . import test_leavefix_studio
 from . import test_leavesetup_p1
+from . import test_leavesetup_p2

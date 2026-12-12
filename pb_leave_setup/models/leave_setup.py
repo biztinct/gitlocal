@@ -213,10 +213,6 @@ class PbLeaveSetup(models.AbstractModel):
                         {'key': 'mixed', 'label': _('Both')},
                         {'key': 'none', 'label': _('Nobody (unpaid)')},
                         {'key': 'unconfigured', 'label': _('Not decided yet')}],
-            'approval': [{'key': 'hr', 'label': _('The HR team')},
-                         {'key': 'manager', 'label': _('Their manager')},
-                         {'key': 'both', 'label': _('Their manager, then HR')},
-                         {'key': 'no_validation', 'label': _('Nobody (approved at once)')}],
             'countries': self._countries(),
             'companies': [{'id': c.id, 'name': c.name, 'country': c.country_id.code or ''}
                           for c in self.env.companies],
@@ -557,7 +553,6 @@ class PbLeaveSetup(models.AbstractModel):
             'country': TO._type_country(kind),
             'unit': kind.request_unit or 'day',
             'counted': bool(kind.requires_allocation),
-            'approval': kind.leave_validation_type or 'hr',
             'hr_only': bool(kind.pb_ls_hr_only),
             'backdate_ok': bool(kind.pb_backdate_ok),
             'backdate_alert': bool(kind.pb_backdate_alert),
@@ -653,11 +648,9 @@ class PbLeaveSetup(models.AbstractModel):
             # value once the kind has been used
             if not kind or counted != bool(kind.requires_allocation):
                 out['requires_allocation'] = counted
-        if 'approval' in vals:
-            appr = vals.get('approval') or 'hr'
-            if appr not in ('hr', 'manager', 'both', 'no_validation'):
-                raise UserError(_('Choose who approves it.'))
-            out['leave_validation_type'] = appr
+        # LEAVESETUP P2 (LS2): who approves a kind is its approval path, saved
+        # by `save_kind` in leave_set_up.py; `leave_validation_type` follows it
+        # through the mirror and is never written from this screen.
         for src, dst in (('hr_only', 'pb_ls_hr_only'), ('backdate_ok', 'pb_backdate_ok'),
                          ('backdate_alert', 'pb_backdate_alert'), ('document', 'support_document'),
                          ('take_ahead', 'pb_ls_take_ahead')):
