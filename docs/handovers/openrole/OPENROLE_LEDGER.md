@@ -1,0 +1,59 @@
+# OPENROLE ledger — binding rules, rulings, gotchas
+
+Read with `OPENROLE_PROGRAM.md` (decisions OD1–OD4, rulings DR1–DR8) and
+`OPENROLE_FACTS.md`. Add a row here whenever a new gotcha is hit (`OR<n>`).
+
+## Binding rules (every phase)
+
+| # | Rule |
+|---|---|
+| R1 | **White label.** The word "Odoo" never appears in anything a user can see or receive: labels, help, toasts, errors, field `string=`/`help=`, selection labels, mails, `.po` msgstr. Technical identifiers, comments, logs, docs keep the real name. Fix any you touch. |
+| R2 | **Plain words, screen words.** One decision per step; title + ONE line (≈8 words). No jargon (requisition, record, state, preset, family, sync, config). Words: role, hiring request, sign-off, hiring manager, recruiter, talent lead, stage, template, advert, application form. |
+| R3 | **Guided Studio standard** `docs/design/GUIDED_STUDIO_STANDARD.md` is binding (FACTS §12.C.1 lists GS-1…28). Use the shell `pb_guided_studio`; never copy it; **never restyle a `pbgs-` class** from a screen stylesheet. Own prefix `pbor-` (grep it free first). Section-10 checklist goes in every report. |
+| R4 | **Design bar.** Indigo `#5A4BB0` through the shell tokens, Lucide icons via `gsIcon()`/`ic()` (name must exist in `pb_import_kit/static/src/js/import_icons.js` — an unknown name silently draws a tick), no emoji, no gradients, ONE solid primary per bar. Light AND dark. |
+| R5 | **Languages.** Every new user-visible string gets `vi_VN` and `id_ID` entries in `pb_hiring/i18n/*.po`, each with the three comment lines (`#. module: pb_hiring`, `#. odoo-javascript` or `#. odoo-python`, `#: code:addons/pb_hiring/<path>:0`). Append as text; never `polib.save()`. Template literals inside attribute expressions are NOT extracted — use `_t` getters. |
+| R6 | **Server gates in the facade.** Model button methods carry no group checks (FACTS §16.2-11). Every public facade method starts with its gate and raises `AccessError` with a plain sentence. Never use a context key as a permission (RF1). No `sudo()` except named, commented reads. |
+| R7 | **`state` and `request_state` are never written directly.** Use `_open_for_candidates()`, `_request_write()`, `_request_send_in()`, `_ask()` (FACTS §1.5, §16.2-10). |
+| R8 | **Money.** No field-level `groups` on budget fields; never add two currencies; no conversion (FACTS §9.2). |
+| R9 | **Data safety.** Nothing created or changed on `rize` or `sudima` by hand. Never delete payobook demo data. Demo/test records are prefixed `DEMO`, never contain "RIZE". No customer data, spreadsheets, PDFs, `RIZE/`, `outputs/` or secrets in a commit (the repo is public). |
+| R10 | **Git.** Work in the worktree, branch `openrole`. One feature = one commit, explicit `git add <paths>` (never `-A`). Before release: `git fetch && git rebase origin/19.1`, re-test, `git push origin HEAD:19.1` (never force). Commit messages end with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. |
+| R11 | **Release.** Only `tools/release.sh <tier> <modules> [upgrade]` from the worktree; read `/opt/deploy-notes.md` on the server and `docs/deploy/PENDING.md` first; Sydney window Mon–Fri 1:00 am–12:59 pm and all weekend, otherwise STOP and report. Five databases (payobook, payobook_template, p0clone, rize, sudima). **Never abm.** One addons directory. Combined-release rule: take every PENDING row marked ready with no hold in the same run; leave rows that wait for the owner's word. Stored fields → tier `risky`. Update PENDING.md after (row → Released) and push it. |
+| R12 | **Testing.** Local Mac copy first (`~/odoo19`, a throw-away copy of a base DB — recipe in `docs/handovers/leavepolicy/LEAVEPOLICY_REPORT.md:220-228` and the newest GROUPINGS report). Stored fields / assets → also a final check on your OWN named clone service on the server (own port, own DB, own module copy, crons + mail off, dropped afterwards — every DB on that box is internet-reachable). Never stop/start the shared service for a test. `--http-port=<free>`, never `--no-http`. Tag syntax: bare tag (`openrole_p1`), not `/pb_hiring:tag` (runs nothing, exits 0) — read "of N tests". Known baseline: ~25 failures + 3–5 errors pre-exist in the pb_hiring suite; compare old vs new on the SAME copy. |
+| R13 | **Browser walk is mandatory.** Every step, console open, light + dark, 1440 / 1180 / 820 / 390 wide, keyboard (Alt+↓/↑, Ctrl+Enter, Tab order), en + vi + id, as recruiter AND talent lead. If the DevTools Chrome is locked by another session do not kill it — use the Claude-in-Chrome tools or headless. Delete screenshots after. |
+| R14 | **Additive only outside `pb_hiring`.** Shell changes must be new props/slots whose default leaves every screen unchanged (SF-R9). Do not import from `pb_new_hire`, `pb_hiring_internal`, `pb_plan_hiring`, `pb_org_structure` (they depend on `pb_hiring`): probe `'field' in Model._fields`. |
+| R15 | **Anchors.** `data-coach="hi-raise"` and `hi-wizard` must stay in `hiring_board.xml`, `hi-askform` in `hiring_requests_p3.xml` (pb_learn lint, FACTS §14) until P6 changes the registry in the same commit. |
+| R16 | **New files join the gates.** Add each new xml/js file to the source gates that list files by name (`tests/test_hiring.py:549-621`), add it to the manifest assets, bump the version. |
+
+## Gotchas inherited (read the cited section before coding)
+
+FACTS §12.C (shell + Leave policies ledger: LP11–LP31, S123, G-1…G-6), §15.5
+(RFIT/RECRUIT: RF1, RF13, RF20, RF27, RF28, RF31, RC13, RC19, RC32, RC65, RC98),
+§16.2 (21 things that bite).
+
+Most likely to bite in P1:
+
+- G-1 `useGuidedStudio` must be called in the client-action root.
+- G-3 a new unsaved role must set `studio.state.saved = "unsaved"`.
+- G-4 no built-in primary on the last step — the final button lives in the step body.
+- G-5 refusal `step` is the step **key** in this programme (not a number).
+- LP12 no new `markup()` per render; no `t-as` named `lt/gt/and/or`; no JS globals
+  (`String`, `Number`, `JSON`, `parseInt`) in templates (RC65).
+- LP13/SF14 bare Sass `min()`/`max()` breaks the WHOLE asset bundle.
+- LP16 a wrong service name or template global blanks the web client with no
+  server error — walk the screen after every asset change.
+- RF27 never a local named `user`/`uid`/`context` in a function that calls `_()`.
+- RC13 any act_window dict handed to `doAction` carries `'views': [[False,'form']]`.
+- RF28 role notices are told once (`pb_told`); a new door must not re-notify.
+- `pb_org_structure` refuses `create` while hiring is paused for the team/job —
+  show its sentence on step 1, do not swallow it.
+
+## New gotchas (this programme)
+
+| Id | Phase | Gotcha |
+|---|---|---|
+| — | — | (none yet) |
+
+## Phase log
+
+| Phase | Date | Version | Commit | Released | Notes |
+|---|---|---|---|---|---|
