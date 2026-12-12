@@ -38,3 +38,5 @@ from . import test_tidy_vietnamese
 from . import test_leave_month_seam
 # APPROVALS P8: the Head of HR seat may hold several people
 from . import test_p8_hr_leads
+# OPENROLE P1: the guided "Open a role" screen
+from . import test_role_studio

@@ -181,7 +181,9 @@ WHAT THIS MODULE IS
 """,
     # 19.0.2.31.10 — TIMEOFF2 P5 (A21): Calendar › Leave calendar opens a
     # request in Time Off's read-only form (no Save / Discard) when it is there.
-    'version': '19.0.2.31.11',
+    # 19.0.2.32.0 — OPENROLE P1: the guided "Open a role" screen (three new
+    # fields on the role: pb_signoff_path, pb_outside_agreed_by_id/_on).
+    'version': '19.0.2.32.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -279,6 +281,7 @@ WHAT THIS MODULE IS
         'data/job_boards_cron.xml',
         'data/rfit_f2.xml',         # RFIT F2: the Countries door
         'data/rfit_f3.xml',         # RFIT F3: staff emails in three languages (every load)
+        'views/role_studio_action.xml',  # OPENROLE P1: the "Open a role" screen
     ],
     'assets': {
         'web.assets_backend': [

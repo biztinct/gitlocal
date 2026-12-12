@@ -82,5 +82,8 @@ from . import facade_f2
 # RFIT F3 (REC-032): staff emails in the reader's language, beside the candidate ones.
 from . import staff_i18n_f3
 from . import staff_mail_f3
+# OPENROLE P1: the guided "Open a role" screen — after every earlier override
+# of the role (countries_f2, signoff_advisory, requests_p3) it calls.
+from . import role_studio
 # RFIT F1 (RF-D1): the one lock. LAST, so its `hr.applicant.write` runs first.
 from . import interview_lock
