@@ -115,6 +115,7 @@
         <div class="pbhr-p5-round-tx">
           <b t-esc="rd.name"/>
           <small><t t-if="rd.owner"><t t-esc="rd.owner"/> · </t><t t-esc="roundSource(rd)"/></small>
+          <small t-if="rd.panel" class="pbhr-p5-round-panel"><span>Interviewers</span> · <t t-esc="rd.panel"/></small>
         </div>
         <select class="pbhr-in pbhr-p5-round-pick" t-att-disabled="!state.canWrite" t-on-change="(ev) =&gt; this.setRoundScorecard(rd, ev.target.value)" t-att-aria-label="rd.name">
           <option t-foreach="state.drawer.scorecard_choices" t-as="cc" t-key="cc.id" t-att-value="cc.id" t-att-selected="cc.id === rd.scorecard_id" t-esc="cc.name"/>

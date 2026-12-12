@@ -145,6 +145,7 @@ msgstr "Vai trò"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:168
 #: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Interviews"
 msgstr "Phỏng vấn"
 
@@ -258,6 +259,7 @@ msgstr "Trách nhiệm"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset__round_ids
 msgid "Interview plan"
 msgstr "Kế hoạch phỏng vấn"
 
@@ -1085,6 +1087,7 @@ msgstr "Đã xếp hàng %s email."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "%s people"
 msgstr "%s người"
 
@@ -4739,6 +4742,7 @@ msgstr "Đã tuyển đủ"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__stage_key
 msgid "Round"
 msgstr "Vòng"
 
@@ -6379,6 +6383,8 @@ msgstr "Vị trí này không có vòng phỏng vấn nào. Hãy hiện cột Ch
 #. odoo-python
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
 #: code:addons/pb_hiring/models/scorecards_p5.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__scorecard_id
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Scorecard"
 msgstr "Phiếu đánh giá"
 
@@ -7372,6 +7378,8 @@ msgstr "Gọi video"
 #: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
 #: code:addons/pb_hiring/static/src/js/hiring_p5.js:0
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_step__pb_mode__in_person
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset_round__mode__in_person
 msgid "In person"
 msgstr "Gặp trực tiếp"
 
@@ -18074,6 +18082,8 @@ msgstr "Kinh doanh & tiếp thị"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Other"
 msgstr "Khác"
 
@@ -18386,6 +18396,8 @@ msgstr "Trong ngân sách"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_interview__mode__video
 #. odoo-python
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_step__pb_mode__video
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset_round__mode__video
 msgid "On a video call"
 msgstr "Qua cuộc gọi video"
 
@@ -18393,6 +18405,8 @@ msgstr "Qua cuộc gọi video"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_interview__mode__phone
 #. odoo-python
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_step__pb_mode__phone
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset_round__mode__phone
 msgid "On the phone"
 msgstr "Qua điện thoại"
 
@@ -22222,6 +22236,7 @@ msgstr "Kết nối tuyển dụng"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Remove %s"
 msgstr "Gỡ %s"
 
@@ -23805,6 +23820,7 @@ msgstr "Cấp bậc"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "More"
 msgstr "Thêm"
 
@@ -24815,6 +24831,7 @@ msgstr "Ứng viên sẽ đi qua những giai đoạn nào?"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__preset_id
 msgid "Stage template"
 msgstr "Mẫu giai đoạn"
 
@@ -24822,3 +24839,364 @@ msgstr "Mẫu giai đoạn"
 #: model:ir.model.fields,help:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
 msgid "The stage template this role started from in Open a role."
 msgstr "Mẫu giai đoạn mà vị trí này bắt đầu khi mở trong Mở một vị trí."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Who interviews, and how?"
+msgstr "Ai phỏng vấn, và phỏng vấn thế nào?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Set each round once. It fills in the booking for you."
+msgstr "Đặt mỗi vòng một lần. Khi đặt lịch, mọi thứ được điền sẵn cho bạn."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__pb_panel_employee_ids
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Interviewers"
+msgstr "Người phỏng vấn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__pb_mode
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__mode
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Format"
+msgstr "Hình thức"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Length"
+msgstr "Thời lượng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What to look for"
+msgstr "Cần tìm hiểu điều gì"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "For example, can they plan a harvest week?"
+msgstr "Ví dụ: họ có lập được kế hoạch cho một tuần thu hoạch không?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Nobody yet — choose when you book"
+msgstr "Chưa có ai — chọn khi đặt lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add an interviewer"
+msgstr "Thêm người phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Minutes"
+msgstr "Phút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No interview rounds"
+msgstr "Không có vòng phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This role has no interview stage. Add one on Stages."
+msgstr "Vị trí này chưa có giai đoạn phỏng vấn. Hãy thêm một giai đoạn ở bước Giai đoạn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Go to Stages"
+msgstr "Đến bước Giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Its recruiter or the talent lead can change the interviews"
+msgstr "Nhà tuyển dụng của vị trí hoặc trưởng tuyển dụng có thể đổi phần phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The interview plan"
+msgstr "Kế hoạch phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No interview rounds yet"
+msgstr "Chưa có vòng phỏng vấn nào"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Save it to the template"
+msgstr "Lưu vào mẫu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The template has this plan now."
+msgstr "Mẫu đã có kế hoạch này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep the template as it is"
+msgstr "Giữ nguyên mẫu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 round"
+msgstr "1 vòng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s rounds"
+msgstr "%s vòng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "no interviewers yet"
+msgstr "chưa có người phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 has interviewers"
+msgstr "1 vòng đã có người phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s have interviewers"
+msgstr "%s vòng đã có người phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 person"
+msgstr "1 người"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s min"
+msgstr "%s phút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Usual · %s min"
+msgstr "Thông thường · %s phút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Usual · %s"
+msgstr "Thông thường · %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s h"
+msgstr "%s giờ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s giờ %(m)s phút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About %s of interviews for each candidate"
+msgstr "Khoảng %s phỏng vấn cho mỗi ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add %s · hiring manager"
+msgstr "Thêm %s · quản lý tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add %s · recruiter"
+msgstr "Thêm %s · nhà tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This plan differs from the template %s"
+msgstr "Kế hoạch này khác với mẫu %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Every new role that starts from %s gets this format, length and scorecard. People are never saved in a template."
+msgstr "Mọi vị trí mới bắt đầu từ %s sẽ dùng hình thức, thời lượng và phiếu đánh giá này. Người phỏng vấn không bao giờ được lưu trong mẫu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Save this plan to %s?"
+msgstr "Lưu kế hoạch này vào %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "in person"
+msgstr "trực tiếp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "video"
+msgstr "video"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "phone"
+msgstr "điện thoại"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Closing…"
+msgstr "Đang đóng…"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That stage is not an interview round."
+msgstr "Giai đoạn này không phải là một vòng phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "This template already has a plan for that round."
+msgstr "Mẫu này đã có kế hoạch cho vòng đó."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Its recruiter or the talent lead can change the interviews."
+msgstr "Nhà tuyển dụng của vị trí hoặc trưởng tuyển dụng có thể đổi phần phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That round is not on this role's stages. Add it back on Stages first."
+msgstr "Vòng này không có trong các giai đoạn của vị trí. Hãy thêm lại ở bước Giai đoạn trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That person is no longer available. Pick another."
+msgstr "Người này không còn nữa. Hãy chọn người khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep it to %s interviewers or fewer."
+msgstr "Tối đa %s người phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "%s is no longer with the company. Pick someone else."
+msgstr "%s không còn làm ở công ty. Hãy chọn người khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "%s works for another company. Choose someone in this role's company."
+msgstr "%s làm cho công ty khác. Hãy chọn người trong công ty của vị trí này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That format is not one of the options."
+msgstr "Hình thức này không có trong các lựa chọn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Type a length from 15 to 240 minutes."
+msgstr "Nhập thời lượng từ 15 đến 240 phút."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That scorecard is not in use here. Pick another."
+msgstr "Phiếu đánh giá này không dùng ở đây. Hãy chọn phiếu khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Changing a template is for the talent lead."
+msgstr "Chỉ trưởng tuyển dụng mới thay đổi được mẫu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "This role does not follow a named template, so there is no template to save to."
+msgstr "Vị trí này không theo một mẫu có tên, nên không có mẫu nào để lưu vào."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Interviews: no interview rounds"
+msgstr "Phỏng vấn: không có vòng phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Nobody yet for %s. Choose them when you book."
+msgstr "Chưa có ai cho %s. Chọn khi đặt lịch."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Interviews: %(rounds)s · %(people)s"
+msgstr "Phỏng vấn: %(rounds)s · %(people)s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__pb_minutes
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__minutes
+msgid "Length (minutes)"
+msgstr "Thời lượng (phút)"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_stage_preset_round
+msgid "Interview plan of a stage template"
+msgstr "Kế hoạch phỏng vấn của mẫu giai đoạn"

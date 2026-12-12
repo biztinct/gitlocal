@@ -277,9 +277,123 @@ class TestRoleStudioStaticP2(TransactionCase):
 
     def test_p2_s5_version_and_migration(self):
         manifest = ast.literal_eval(_read('__manifest__.py'))
-        self.assertEqual(manifest['version'], '19.0.2.33.0')
+        # OR11: "at least" — a later phase pins its own version in its own test.
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 2, 33, 0))
         self.assertTrue((ROOT / 'migrations' / '19.0.2.33.0' / 'post-10_openrole_p2.py').exists())
         field = self.env['pb.hiring.requisition']._fields['pb_stage_preset_id']
         self.assertEqual((field.comodel_name, field.ondelete, field.copy),
                          ('pb.hiring.stage.preset', 'set null', False))
         self.assertNotRegex(field.string, VENDOR)
+
+
+# =========================================================================
+#  OPENROLE P3 — step 5 "Interviews", the plan card, the schedule pre-fill
+# =========================================================================
+P3_MODEL_LINES = (
+    'field_description:pb_hiring.field_pb_hiring_step__pb_panel_employee_ids',
+    'field_description:pb_hiring.field_pb_hiring_step__pb_mode',
+    'field_description:pb_hiring.field_pb_hiring_step__pb_minutes',
+    'field_description:pb_hiring.field_pb_hiring_stage_preset__round_ids',
+    'model:ir.model,name:pb_hiring.model_pb_hiring_stage_preset_round',
+    'selection__pb_hiring_step__pb_mode__in_person',
+    'selection__pb_hiring_step__pb_mode__video',
+    'selection__pb_hiring_step__pb_mode__phone',
+    'selection__pb_hiring_interview__mode__video',
+)
+
+
+@tagged('post_install', '-at_install', 'openrole_p3')
+class TestRoleStudioStaticP3(TransactionCase):
+
+    def _catalogue(self, lang):
+        import polib
+        entries = {}
+        for entry in polib.pofile(str(ROOT / 'i18n' / ('%s.po' % lang))):
+            entries.setdefault(entry.msgid, []).append(entry)
+        return entries
+
+    def test_p3_s1_new_strings_reach_both_catalogues(self):
+        words = _read('static', 'src', 'js', 'role_studio_words.js')
+        for msg in ("Interviews", "Who interviews, and how?",
+                    "Set each round once. It fills in the booking for you.",
+                    "Nobody yet — choose when you book", "The interview plan",
+                    "About %s of interviews for each candidate", "Save it to the template"):
+            self.assertIn('_t("%s"' % msg, words)
+        p5 = _xml_texts(_read('static', 'src', 'xml', 'hiring_p5.xml'))
+        self.assertIn('Interviewers', p5)
+        for lang in ('vi_VN', 'id_ID'):
+            entries = self._catalogue(lang)
+            for msg in ('Interviewers', 'Closing…', 'In person', 'On a video call', 'On the phone',
+                        'Length (minutes)', 'Interview plan of a stage template'):
+                with self.subTest(lang=lang, msg=msg):
+                    found = entries.get(msg)
+                    self.assertTrue(found and any(e.msgstr for e in found), 'no %s entry' % lang)
+                    self.assertFalse(any(VENDOR.search(e.msgstr) for e in found))
+            lines = '\n'.join(path for found in entries.values() for e in found
+                              for path, _line in e.occurrences)
+            for model_line in P3_MODEL_LINES:
+                with self.subTest(lang=lang, line=model_line):
+                    self.assertIn(model_line, lines)
+            # the web needs the javascript flag on a string the screen draws (OR5)
+            other = entries['Other']
+            self.assertIn('odoo-javascript', '\n'.join(e.comment or '' for e in other))
+
+    def test_p3_s2_step_five_and_the_sheet_are_wired(self):
+        words = _read('static', 'src', 'js', 'role_studio_words.js')
+        self.assertIn('key: "interviews", group: "optional"', words)
+        self.assertLess(words.index('key: "stages"'), words.index('key: "interviews"'))
+        self.assertLess(words.index('key: "interviews"'), words.index('key: "check"'))
+        xml = _read('static', 'src', 'xml', XML)
+        self.assertIn('<StepInterviews t-elif="studio.current.key === \'interviews\'"', xml)
+        self.assertIn('pb_hiring.RoleStudioStepInterviews', xml)
+        self.assertIn('t-elif="onInterviews"', xml)
+        self.assertNotRegex(xml, r't-on-[a-z]+="\([^)]*\)\s*=>\s*\{')
+        self.assertNotRegex(xml, r't-as="(lt|gt|and|or)"')
+        board = _read('static', 'src', 'xml', 'hiring_board.xml')
+        self.assertIn('t-on-change="onScheduleStep"', board)
+        self.assertIn("touchSchedule('duration_minutes')", board)
+        self.assertIn("touchSchedule('mode')", board)
+        p5 = _read('static', 'src', 'js', 'hiring_p5.js')
+        self.assertIn('applyRoundDefaults(form, d)', p5)
+        self.assertIn('onScheduleStep(ev)', p5)
+        self.assertIn('rd.panel', _read('static', 'src', 'xml', 'hiring_p5.xml'))
+        scss = re.sub(r'//[^\n]*', '', _read('static', 'src', 'scss', SCSS))
+        self.assertIn('.pbor-iv', scss)
+        for sel in re.findall(r'([^{};]+)\{', scss):
+            self.assertNotIn('.pbgs-', sel)
+
+    def test_p3_s3_icons_exist_and_no_vendor_word(self):
+        icons = (Path(get_module_path('pb_import_kit')) / 'static/src/js/import_icons.js').read_text()
+        known = set(re.findall(r'^    (\w+):', icons, re.M))
+        steps = _read('static', 'src', 'js', 'role_studio_steps.js')
+        mode_icons = re.search(r'MODE_ICONS = \{([^}]*)\}', steps).group(1)
+        used = set(re.findall(r'"(\w+)"', mode_icons)) | {'circle'}
+        self.assertEqual(len(used), 4)
+        self.assertFalse(sorted(used - known), 'unknown icon names draw a tick')
+        for msg in _xml_texts(_read('static', 'src', 'xml', 'hiring_p5.xml')):
+            self.assertNotRegex(msg, VENDOR, msg)
+
+    def test_p3_s4_version_model_access_and_fields(self):
+        manifest = ast.literal_eval(_read('__manifest__.py'))
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 2, 34, 0))
+        csv = _read('security', 'ir.model.access.csv')
+        rows = [ln.split(',') for ln in csv.splitlines()
+                if ',model_pb_hiring_stage_preset_round,' in ln]
+        perms = {r[3]: ''.join(r[4:8]) for r in rows}
+        self.assertEqual(perms, {'pb_hiring.group_hiring_user': '1000',
+                                 'pb_hiring.group_hiring_manager': '1111',
+                                 'base.group_system': '1111'})
+        self.assertTrue(self.env.ref('pb_hiring.rule_stage_preset_round_company'))
+        Step = self.env['pb.hiring.step']
+        panel = Step._fields['pb_panel_employee_ids']
+        self.assertEqual((panel.comodel_name, panel.relation, panel.copy),
+                         ('hr.employee', 'pb_hiring_step_panel_rel', False))
+        self.assertEqual(dict(Step._fields['pb_mode'].selection),
+                         dict(self.env['pb.hiring.interview']._fields['mode'].selection))
+        self.assertFalse(Step._fields['pb_mode'].required)
+        self.assertEqual(Step._fields['pb_minutes'].default(Step), 0)
+        Round = self.env['pb.hiring.stage.preset.round']
+        self.assertEqual(Round._fields['preset_id'].ondelete, 'cascade')
+        self.assertEqual(Round._fields['scorecard_id'].ondelete, 'set null')
+        for name in ('pb_panel_employee_ids', 'pb_mode', 'pb_minutes'):
+            self.assertNotRegex(Step._fields[name].string, VENDOR)

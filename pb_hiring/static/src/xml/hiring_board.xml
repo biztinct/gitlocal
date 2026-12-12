@@ -547,11 +547,11 @@
             </label>
             <label class="pbhr-f">
               <span>How long, in minutes</span>
-              <input class="pbhr-in" type="number" min="5" step="5" t-model.number="state.scheduling.duration_minutes"/>
+              <input class="pbhr-in" type="number" min="5" step="5" t-model.number="state.scheduling.duration_minutes" t-on-input="() =&gt; this.touchSchedule('duration_minutes')"/>
             </label>
             <label class="pbhr-f">
               <span>Which stage of this role</span>
-              <select class="pbhr-in" t-model="state.scheduling.step_id">
+              <select class="pbhr-in" t-model="state.scheduling.step_id" t-on-change="onScheduleStep">
                 <option value="">Not one of the agreed stages</option>
                 <option t-foreach="state.scheduling.steps" t-as="sp" t-key="sp.id" t-att-value="sp.id">
                   <t t-esc="sp.name"/>
@@ -561,7 +561,7 @@
             </label>
             <label class="pbhr-f">
               <span>How it happens</span>
-              <select class="pbhr-in" t-model="state.scheduling.mode">
+              <select class="pbhr-in" t-model="state.scheduling.mode" t-on-change="() =&gt; this.touchSchedule('mode')">
                 <option t-foreach="state.modes" t-as="md" t-key="md.key" t-att-value="md.key" t-esc="md.label"/>
               </select>
             </label>

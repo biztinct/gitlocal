@@ -2507,6 +2507,7 @@ msgstr "Koneksi rekrutmen"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Remove %s"
 msgstr "Hapus %s"
 
@@ -3939,6 +3940,7 @@ msgstr "Tingkat"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "More"
 msgstr "Lainnya"
 
@@ -5036,6 +5038,7 @@ msgstr "Klik untuk mengganti nama"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__preset_id
 msgid "Stage template"
 msgstr "Templat tahap"
 
@@ -5043,3 +5046,426 @@ msgstr "Templat tahap"
 #: model:ir.model.fields,help:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
 msgid "The stage template this role started from in Open a role."
 msgstr "Templat tahap yang menjadi awal peran ini di Buka posisi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Interviews"
+msgstr "Wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Who interviews, and how?"
+msgstr "Siapa yang mewawancarai, dan bagaimana caranya?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Set each round once. It fills in the booking for you."
+msgstr "Atur setiap babak sekali. Saat menjadwalkan, semuanya terisi untuk Anda."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__pb_panel_employee_ids
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Interviewers"
+msgstr "Pewawancara"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__pb_mode
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__mode
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Format"
+msgstr "Bentuk"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Length"
+msgstr "Durasi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__scorecard_id
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Scorecard"
+msgstr "Kartu penilaian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "What to look for"
+msgstr "Apa yang perlu dilihat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "For example, can they plan a harvest week?"
+msgstr "Misalnya, bisakah mereka merencanakan satu minggu panen?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Nobody yet — choose when you book"
+msgstr "Belum ada — pilih saat menjadwalkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add an interviewer"
+msgstr "Tambah pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Other"
+msgstr "Lain"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Minutes"
+msgstr "Menit"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No interview rounds"
+msgstr "Tidak ada babak wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This role has no interview stage. Add one on Stages."
+msgstr "Peran ini tidak punya tahap wawancara. Tambahkan satu di Tahap."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Go to Stages"
+msgstr "Ke Tahap"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Its recruiter or the talent lead can change the interviews"
+msgstr "Perekrut peran ini atau kepala rekrutmen dapat mengubah wawancaranya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The interview plan"
+msgstr "Rencana wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No interview rounds yet"
+msgstr "Belum ada babak wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Save it to the template"
+msgstr "Simpan ke templat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The template has this plan now."
+msgstr "Templat kini memakai rencana ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep the template as it is"
+msgstr "Biarkan templat seperti semula"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 round"
+msgstr "1 babak"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s rounds"
+msgstr "%s babak"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "no interviewers yet"
+msgstr "belum ada pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 has interviewers"
+msgstr "1 sudah punya pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s have interviewers"
+msgstr "%s sudah punya pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 person"
+msgstr "1 orang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s people"
+msgstr "%s orang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s min"
+msgstr "%s menit"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Usual · %s min"
+msgstr "Biasanya · %s menit"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Usual · %s"
+msgstr "Biasanya · %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s h"
+msgstr "%s jam"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s jam %(m)s menit"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About %s of interviews for each candidate"
+msgstr "Sekitar %s wawancara untuk setiap kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add %s · hiring manager"
+msgstr "Tambah %s · manajer perekrutan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add %s · recruiter"
+msgstr "Tambah %s · perekrut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "This plan differs from the template %s"
+msgstr "Rencana ini berbeda dari templat %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Every new role that starts from %s gets this format, length and scorecard. People are never saved in a template."
+msgstr "Setiap peran baru yang dimulai dari %s memakai bentuk, durasi, dan kartu penilaian ini. Orang tidak pernah disimpan di templat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Save this plan to %s?"
+msgstr "Simpan rencana ini ke %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "in person"
+msgstr "tatap muka"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "video"
+msgstr "video"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "phone"
+msgstr "telepon"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Closing…"
+msgstr "Menutup…"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That stage is not an interview round."
+msgstr "Tahap itu bukan babak wawancara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "This template already has a plan for that round."
+msgstr "Templat ini sudah punya rencana untuk babak itu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Its recruiter or the talent lead can change the interviews."
+msgstr "Perekrut peran ini atau kepala rekrutmen dapat mengubah wawancaranya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That round is not on this role's stages. Add it back on Stages first."
+msgstr "Babak itu tidak ada di tahap peran ini. Tambahkan kembali di Tahap dulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That person is no longer available. Pick another."
+msgstr "Orang itu tidak tersedia lagi. Pilih yang lain."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep it to %s interviewers or fewer."
+msgstr "Maksimal %s pewawancara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "%s is no longer with the company. Pick someone else."
+msgstr "%s sudah tidak bekerja di perusahaan. Pilih orang lain."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "%s works for another company. Choose someone in this role's company."
+msgstr "%s bekerja di perusahaan lain. Pilih orang di perusahaan peran ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That format is not one of the options."
+msgstr "Bentuk itu tidak ada di pilihan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Type a length from 15 to 240 minutes."
+msgstr "Ketik durasi dari 15 sampai 240 menit."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That scorecard is not in use here. Pick another."
+msgstr "Kartu penilaian itu tidak dipakai di sini. Pilih yang lain."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Changing a template is for the talent lead."
+msgstr "Mengubah templat adalah tugas kepala rekrutmen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "This role does not follow a named template, so there is no template to save to."
+msgstr "Peran ini tidak mengikuti templat bernama, jadi tidak ada templat untuk disimpan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Interviews: no interview rounds"
+msgstr "Wawancara: tidak ada babak wawancara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Nobody yet for %s. Choose them when you book."
+msgstr "Belum ada untuk %s. Pilih saat menjadwalkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Interviews: %(rounds)s · %(people)s"
+msgstr "Wawancara: %(rounds)s · %(people)s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__pb_minutes
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__minutes
+msgid "Length (minutes)"
+msgstr "Durasi (menit)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset_round__stage_key
+msgid "Round"
+msgstr "Babak"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset__round_ids
+msgid "Interview plan"
+msgstr "Rencana wawancara"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_stage_preset_round
+msgid "Interview plan of a stage template"
+msgstr "Rencana wawancara dari templat tahap"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_interview__mode__in_person
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_step__pb_mode__in_person
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset_round__mode__in_person
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_common.py:0
+msgid "In person"
+msgstr "Tatap muka"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_interview__mode__video
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_step__pb_mode__video
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset_round__mode__video
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_common.py:0
+msgid "On a video call"
+msgstr "Lewat panggilan video"
+
+#. module: pb_hiring
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_interview__mode__phone
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_step__pb_mode__phone
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset_round__mode__phone
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_common.py:0
+msgid "On the phone"
+msgstr "Lewat telepon"

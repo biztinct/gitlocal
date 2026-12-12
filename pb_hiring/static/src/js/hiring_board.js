@@ -1151,11 +1151,27 @@ export class PbHiringBoard extends Component {
             mode: "in_person",
             location: "",
             panel: [],
+            // OPENROLE P3: what the person changed by hand in THIS sheet — a
+            // round's settings never overwrite those (hiring_p5.js)
+            touched: {},
         };
         return this.state.scheduling;
     }
 
     cancelSchedule() { this._scheduleRequest = null; this.state.scheduling = null; }
+
+    /** OPENROLE P3: a field of the scheduling sheet changed by hand. */
+    touchSchedule(field) {
+        const form = this.state.scheduling;
+        if (form && form.touched) { form.touched[field] = true; }
+    }
+
+    /** OPENROLE P3: another stage picked in the sheet (hiring_p5.js re-reads the
+     *  round's settings and the scorecard for it). */
+    onScheduleStep(ev) {
+        const form = this.state.scheduling;
+        if (form) { form.step_id = ev.target.value; }
+    }
 
     get panelChoices() {
         const d = this.state.scheduling || this.state.drawer;
@@ -1175,6 +1191,7 @@ export class PbHiringBoard extends Component {
     togglePanel(id) {
         const form = this.state.scheduling || this.state.rescheduling;
         if (!form) { return; }
+        if (form.touched) { form.touched.panel = true; }
         const at = form.panel.indexOf(id);
         if (at === -1) { form.panel.push(id); } else { form.panel.splice(at, 1); }
     }

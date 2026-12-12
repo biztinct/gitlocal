@@ -21,8 +21,10 @@ import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { GsDone } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
-import { StepRole, StepSignoff, StepTeam, StepStages, StepCheck, RoleSoFar, RoleExample, fieldId, stagesSummary } from "./role_studio_steps";
-import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate } from "./role_studio_words";
+import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepCheck, RoleSoFar, RoleExample, fieldId, stagesSummary,
+    interviewsSummary } from "./role_studio_steps";
+import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate, planConfirm,
+    planConfirmTitle } from "./role_studio_words";
 
 const MODEL = "pb.hiring.role.studio";
 const HUB = "pb_hiring.action_pb_hiring_hub";
@@ -41,7 +43,8 @@ function isAccess(error) {
 export class PbRoleStudio extends Component {
     static template = "pb_hiring.RoleStudio";
     static props = {"*": true};
-    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepStages, StepCheck, RoleSoFar, RoleExample};
+    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepCheck, RoleSoFar,
+        RoleExample};
 
     setup() {
         this.orm = useService("orm");
@@ -53,11 +56,16 @@ export class PbRoleStudio extends Component {
             failed: false, denied: false, reopened: false, err: null, band: "", dirty: false, busy: false, done: null,
             budget: null, budgetBusy: false, budgetFailed: false, tryCost: null,
             // OPENROLE P2: step 4 — a stage call in flight; the template step 1 would give
-            plan: null, stagesBusy: false});
+            plan: null, stagesBusy: false,
+            // OPENROLE P3: the screen is on its way back to Hiring (§6)
+            closing: false});
         // OD3: the shell's own "Skip to the end" is hidden; the footer offers
         // "Open with the usual set-up" instead, so there are never two.
         this.noSkip = {show: false};
         this.pendingSave = {revision: 0, promise: null};
+        // OPENROLE P3: step 5 saves go one after another, in the order pressed
+        this.ivQueue = Promise.resolve();
+        this.ivPending = 0;
         const ctx = this.props.action?.context || {};
         this.state.id = Number(ctx.pb_role_id || this.props.state?.role || router.current.role) || false;
         this.startStep = this.props.state?.step || ctx.pb_role_step || false;
@@ -69,7 +77,7 @@ export class PbRoleStudio extends Component {
             primary: () => this.primary(),
             beforeLeave: () => this.beforeLeave(),
             dirty: () => this.state.dirty,
-            inactive: () => !this.state.data || Boolean(this.state.done) || this.state.busy,
+            inactive: () => !this.state.data || Boolean(this.state.done) || this.state.busy || this.state.closing,
         });
         // the shell already honoured `?step=` for this action (D5): a reopened draft keeps it
         const urlStep = router.current.step;
@@ -97,6 +105,10 @@ export class PbRoleStudio extends Component {
             useUsual: () => this.pickTemplate(this.state.data?.stages?.usual_id, true),
             saveTemplate: (name, kind) => this.saveTemplate(name, kind),
             manageTemplates: () => this.action.doAction("pb_hiring.action_pb_hiring_setup"),
+            // OPENROLE P3 — step 5
+            interviewSave: (rd, vals) => this.interviewSave(rd, vals),
+            findInterviewer: (q) => this.orm.silent.call(MODEL, "interview_people", [this.id, q || ""]),
+            savePlanToTemplate: () => this.savePlanToTemplate(),
             tryCost: (value) => {
                 this.state.tryCost = value === "" ? null : Number(value);
                 this.refreshBudget();
@@ -328,6 +340,8 @@ export class PbRoleStudio extends Component {
         }
         this.state.err = null;
         this.state.data.stages = result.stages;
+        // OPENROLE P3: the rounds follow the stages (and a new template's plan)
+        if (result.interviews) this.state.data.interviews = result.interviews;
         if (result.checks) this.state.data.checks = result.checks;
         this.studio.state.saved = "saved";
         return result;
@@ -368,6 +382,88 @@ export class PbRoleStudio extends Component {
         const done = await this.stageCall("template_from_role", [this.id, String(name).trim(), kind || false]);
         if (done) this.studio.toast(this.words.templateSaved, {kind: "ok"});
         return Boolean(done);
+    }
+
+    // ----------------------------------------------------------- interviews
+    get ivBlock() { return this.state.data?.interviews || null; }
+    /** One round of step 5 changed: it shows at once, and the save joins the queue
+     *  (one call at a time, after any pending save of the other steps). The LAST
+     *  reply redraws the step with what the server kept. */
+    interviewSave(rd, vals) {
+        if (!this.id || !this.ivBlock?.can_shape || this.state.closing) return this.ivQueue;
+        const round = this.ivBlock.rounds.find(x => x.stage_id === rd.stage_id);
+        const send = {...vals};
+        if ("people" in vals) send.people = vals.people.map(p => p.id);
+        if (round) Object.assign(round, vals);
+        this.ivPending++;
+        this.ivQueue = this.ivQueue.then(() => this.interviewCall(rd.stage_id, send));
+        return this.ivQueue;
+    }
+    async interviewCall(stageId, vals) {
+        try {
+            if (this.state.dirty && !await this.save()) return false;
+            if (this.pendingSave.promise) await this.pendingSave.promise;
+            this.studio.state.saved = "saving";
+            let result;
+            try {
+                result = await this.orm.silent.call(MODEL, "interview_save", [this.id, stageId, vals]);
+            } catch (error) {
+                this.studio.state.saved = "failed";
+                this.studio.toast(isAccess(error) ? this.words.readOnlyInterviews : this.words.saveFailed, {kind: "error"});
+                if (this.ivPending === 1) await this.reloadInterviews();
+                return false;
+            }
+            if (result.ok === false) {
+                this.studio.state.saved = "saved";      // nothing was written
+                if (result.moved && result.id) {
+                    this.goRole(result.id, true);
+                    return false;
+                }
+                this.state.err = result;
+                if (result.interviews && this.ivPending === 1) this.state.data.interviews = result.interviews;
+                return false;
+            }
+            if (this.state.err?.step === "interviews") this.state.err = null;
+            if (this.ivPending === 1) this.state.data.interviews = result.interviews;
+            if (result.checks) this.state.data.checks = result.checks;
+            this.studio.state.saved = "saved";
+            return result;
+        } finally {
+            this.ivPending--;
+        }
+    }
+    async reloadInterviews() {
+        try {
+            const data = await this.orm.silent.call(MODEL, "load", [this.id]);
+            if (data.ok !== false) this.state.data.interviews = data.interviews;
+        } catch { /* the next change tries again */ }
+    }
+    async savePlanToTemplate() {
+        const name = this.ivBlock?.template_name;
+        if (!name || this.state.busy) return;
+        const ok = await this.studio.confirm({title: planConfirmTitle(name), line: planConfirm(name),
+            ok: this.words.saveToTemplate, cancel: this.words.keepTemplate, safe: "cancel", align: "end"});
+        if (!ok) return;
+        await this.ivQueue;
+        if (this.state.dirty && !await this.save()) return;
+        this.studio.state.saved = "saving";
+        let result;
+        try {
+            result = await this.orm.silent.call(MODEL, "template_plan_save", [this.id]);
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
+            return;
+        }
+        this.studio.state.saved = "saved";
+        if (result.ok === false) {
+            if (result.moved && result.id) return this.goRole(result.id, true);
+            this.state.err = result;
+            if (result.interviews) this.state.data.interviews = result.interviews;
+            return;
+        }
+        this.state.data.interviews = result.interviews;
+        this.studio.toast(this.words.planSaved, {kind: "ok"});
     }
 
     // --------------------------------------------------------------- saving
@@ -532,6 +628,12 @@ export class PbRoleStudio extends Component {
             const seen = this.studio.state.seen.stages || this.state.reopened;
             text = !this.id ? this.words.finishFirst : seen ? stagesSummary(data.stages) : this.words.suggested;
             done = Boolean(this.id && seen) && !bad("stages");
+        } else if (key === "interviews") {
+            // OPENROLE P3: filled from the template too — it ticks once looked at
+            const seen = this.studio.state.seen.interviews || this.state.reopened;
+            text = !this.id ? this.words.finishFirst : seen ? interviewsSummary(data.interviews, this.words.noRounds)
+                : this.words.suggested;
+            done = Boolean(this.id && seen) && !bad("interviews");
         } else {
             const n = rows.filter(x => x.kind === "bad").length;
             text = !this.id ? this.words.finishFirst : n ? issuesWord(n) : _t("Ready to open");
@@ -579,7 +681,7 @@ export class PbRoleStudio extends Component {
         return {
             title: isOpen(d.title || this.state.r.title || ""),
             line: d.request_label ? _t("The request: %s", d.request_label) : "",
-            backLabel: this.words.backLabel, onBack: () => this.studio.exit(),
+            backLabel: this.words.backLabel, onBack: () => this.closeTo(() => this.studio.exit()),
             openLabel: this.words.goRole, onOpen: () => this.goRole(d.id),
         };
     }
@@ -594,13 +696,26 @@ export class PbRoleStudio extends Component {
             if (result.ok) {
                 this.state.dirty = false;
                 this.forgetNew();
-                return this.studio.exit();
+                // OPENROLE P3 (§6): the Hiring page can take a few seconds to draw;
+                // the screen stays busy ("Closing…") until it has replaced this one.
+                return await this.closeTo(() => this.studio.exit());
             }
             this.studio.toast(result.message, {kind: "error"});
         } catch (error) {
             this.studio.toast(isAccess(error) ? this.words.accessDenied : this.words.saveFailed, {kind: "error"});
         } finally {
             this.state.busy = false;
+        }
+    }
+    /** Leave for Hiring with every button dimmed until the next screen is drawn. */
+    async closeTo(go) {
+        if (this.state.closing) return;
+        this.state.closing = true;
+        try {
+            await go();
+        } catch (error) {
+            this.state.closing = false;
+            throw error;
         }
     }
     async confirmAgreed() {

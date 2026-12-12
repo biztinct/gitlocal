@@ -7,7 +7,7 @@
  */
 import { _t } from "@web/core/l10n/translation";
 
-/** DR1, P1 + P2 part: three required steps, Stages, Check and open. Keys are the
+/** DR1, P1–P3 part: three required steps, Stages, Interviews, Check and open. Keys are the
  *  refusal `step` the server answers with (G-5). */
 export function roleSteps() {
     return [
@@ -23,6 +23,10 @@ export function roleSteps() {
         {key: "stages", group: "optional", title: _t("Stages"),
          heading: _t("Which stages will candidates go through?"),
          lead: _t("Start from a template, then remove what this role does not need."),
+         lockHint: _t("Name the role first")},
+        {key: "interviews", group: "optional", title: _t("Interviews"),
+         heading: _t("Who interviews, and how?"),
+         lead: _t("Set each round once. It fills in the booking for you."),
          lockHint: _t("Name the role first")},
         {key: "check", group: "finish", title: _t("Check and open"),
          heading: _t("Ready to open this role?"), lead: _t("One button does the rest."),
@@ -144,7 +148,78 @@ export function words() {
         pickTemplateLine: _t("The stages you changed for this role are replaced."),
         templateSaved: _t("Saved as a new template."),
         stagesFact: _t("Stages"),
+        // OPENROLE P3 — step 5 and the interview plan card
+        interviewsFact: _t("Interviews"),
+        interviewers: _t("Interviewers"),
+        format: _t("Format"),
+        length: _t("Length"),
+        scorecard: _t("Scorecard"),
+        focus: _t("What to look for"),
+        focusPlaceholder: _t("For example, can they plan a harvest week?"),
+        more: _t("More"),
+        nobodyYet: _t("Nobody yet — choose when you book"),
+        addInterviewer: _t("Add an interviewer"),
+        otherLength: _t("Other"),
+        minutesBox: _t("Minutes"),
+        noRounds: _t("No interview rounds"),
+        noRoundsCard: _t("This role has no interview stage. Add one on Stages."),
+        goStages: _t("Go to Stages"),
+        readOnlyInterviews: _t("Its recruiter or the talent lead can change the interviews"),
+        planTitle: _t("The interview plan"),
+        planNone: _t("No interview rounds yet"),
+        saveToTemplate: _t("Save it to the template"),
+        planSaved: _t("The template has this plan now."),
+        keepTemplate: _t("Keep the template as it is"),
     };
+}
+
+/** OPENROLE P3 — sentences with a number or a name in them. */
+export function roundsWord(n) {
+    return n === 1 ? _t("1 round") : _t("%s rounds", n);
+}
+export function staffedWord(n) {
+    if (!n) return _t("no interviewers yet");
+    return n === 1 ? _t("1 has interviewers") : _t("%s have interviewers", n);
+}
+export function peopleWord(n) {
+    return n === 1 ? _t("1 person") : _t("%s people", n);
+}
+export function minutesWord(n) {
+    return _t("%s min", n);
+}
+export function usualLength(n) {
+    return _t("Usual · %s min", n);
+}
+export function usualCard(name) {
+    return _t("Usual · %s", name);
+}
+export function durationWord(total) {
+    const h = Math.floor(total / 60), m = total % 60;
+    if (!h) return _t("%s min", m);
+    if (!m) return _t("%s h", h);
+    return _t("%(h)s h %(m)s min", {h, m});
+}
+export function planBig(total) {
+    return _t("About %s of interviews for each candidate", durationWord(total));
+}
+export function removePerson(name) {
+    return _t("Remove %s", name);
+}
+export function suggestLine(name, why) {
+    return why === "manager" ? _t("Add %s · hiring manager", name) : _t("Add %s · recruiter", name);
+}
+export function planDiffers(name) {
+    return _t("This plan differs from the template %s", name);
+}
+export function planConfirm(name) {
+    return _t("Every new role that starts from %s gets this format, length and scorecard. People are never saved in a template.", name);
+}
+export function planConfirmTitle(name) {
+    return _t("Save this plan to %s?", name);
+}
+/** The short format words of the plan card ("video", "in person", "phone"). */
+export function modeShort() {
+    return {in_person: _t("in person"), video: _t("video"), phone: _t("phone")};
 }
 
 /** OPENROLE P2 — sentences with a number or a name in them. */

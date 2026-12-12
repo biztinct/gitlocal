@@ -228,17 +228,47 @@ patch(PbHiringBoard.prototype, {
     async loadScheduleDefaults() {
         const form = this.state.scheduling;
         if (!form) { return; }
+        // OPENROLE P3: the sheet's own starting values, put back when the next
+        // stage picked has nothing set for a field the person has not touched.
+        if (!form.base) {
+            form.base = { panel: [...form.panel], duration_minutes: form.duration_minutes, mode: form.mode };
+        }
+        const ask = (form.defaultsAsk || 0) + 1;
+        form.defaultsAsk = ask;
         try {
             const d = await this.orm.call("pb.hiring", "get_schedule_defaults", [form.applicant_id], {
                 step_id: form.step_id || false, mode: form.mode,
             });
-            if (this.state.scheduling !== form) { return; }
+            if (this.state.scheduling !== form || form.defaultsAsk !== ask) { return; }
             Object.assign(form, { scorecards: d.scorecards || [], google: d.google || null,
                                   office: d.office || null });   // RFIT F2: the office clock
             if (!form.scorecardTouched) { form.scorecard_id = d.scorecard_id ? String(d.scorecard_id) : ""; }
+            this.applyRoundDefaults(form, d);
         } catch (e) {
             // The sheet still works without the defaults.
         }
+    },
+    /** OPENROLE P3 (§5.2): the round's interviewers, format and length from Open a
+     *  role, step 5 — only into fields not changed by hand in this sheet. A key
+     *  the reply leaves out means "nothing set": the sheet's own value stays. */
+    applyRoundDefaults(form, d) {
+        const touched = form.touched || {};
+        const base = form.base || {};
+        if (!touched.panel) {
+            const known = new Set((form.panel_people || []).map((p) => p.id));
+            for (const row of d.panel_people || []) {
+                if (!known.has(row.id)) { form.panel_people.push(row); known.add(row.id); }
+            }
+            form.panel = d.panel_employee_ids ? [...d.panel_employee_ids] : [...(base.panel || [])];
+        }
+        if (!touched.duration_minutes) {
+            form.duration_minutes = d.duration_minutes || base.duration_minutes || form.duration_minutes;
+        }
+        if (!touched.mode) { form.mode = d.mode || base.mode || form.mode; }
+    },
+    onScheduleStep(ev) {
+        super.onScheduleStep(ev);
+        this.loadScheduleDefaults();
     },
     onScorecardPick(ev) {
         const form = this.state.scheduling;

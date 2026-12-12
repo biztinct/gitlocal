@@ -15,6 +15,7 @@
           <div class="pbgs-lab">What happens now</div>
           <ol class="pbor-next"><li t-foreach="state.done.next" t-as="ln" t-key="ln_index" t-esc="ln"/></ol>
         </section>
+        <p t-if="state.closing" class="pbor-quiet pbor-closing" role="status"><t t-out="icon('loader',14)"/><span>Closing…</span></p>
       </div>
     </div>
     <GuidedStudio t-else="" studio="studio" crumbs="crumbs" backLabel="words.backLabel" chip="chip"
@@ -40,10 +41,11 @@
         <StepSignoff t-elif="studio.current.key === 'signoff'" api="api"/>
         <StepTeam t-elif="studio.current.key === 'team'" api="api"/>
         <StepStages t-elif="studio.current.key === 'stages'" api="api"/>
+        <StepInterviews t-elif="studio.current.key === 'interviews'" api="api"/>
         <StepCheck t-else="" api="api"/>
       </t>
       <t t-set-slot="footer-extra">
-        <button t-if="showUsual" type="button" class="pbgs-btn pbgs-btn--out pbor-usual" t-att-disabled="state.busy or studio.state.moving" t-on-click="() => this.openUsual()"><t t-out="icon('send',15)"/><t t-esc="words.usualSetup"/></button>
+        <button t-if="showUsual" type="button" class="pbgs-btn pbgs-btn--out pbor-usual" t-att-disabled="state.busy or state.closing or studio.state.moving" t-on-click="() => this.openUsual()"><t t-out="icon('send',15)"/><t t-esc="words.usualSetup"/></button>
       </t>
       <t t-set-slot="facts"><RoleSoFar t-if="state.data" api="api" count="studio.count"/></t>
       <t t-set-slot="example"><RoleExample t-if="state.data" api="api" step="studio.current.key"/></t>
@@ -332,7 +334,92 @@
     </section>
   </t>
 
-  <!-- ============ step 5: check and open ============ -->
+  <!-- ============ step 5: interviews (OPENROLE P3) ============ -->
+  <t t-name="pb_hiring.RoleStudioStepInterviews">
+    <section t-if="!rounds.length" class="pbgs-card pbgs-pad pbgs-col pbor-iv-none">
+      <p class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noRoundsCard"/></p>
+      <button type="button" class="pbgs-btn pbgs-btn--out pbor-iv-jump" t-on-click="() => this.api.jump('stages')"><t t-out="icon('layers',15)"/><t t-esc="words.goStages"/></button>
+    </section>
+    <section t-foreach="rounds" t-as="rd" t-key="rd.stage_id" class="pbgs-card pbgs-pad pbgs-col pbor-iv" t-att-aria-label="rd.name" role="group">
+      <div class="pbor-iv-h">
+        <span class="pbor-stage-n" t-esc="rd_index + 1"/>
+        <span class="pbor-stage-t"><b t-esc="rd.name"/><small t-if="rd.meaning" t-esc="rd.meaning"/></span>
+      </div>
+      <small t-if="generalErr(rd)" class="pbor-err" role="alert" t-esc="generalErr(rd)"/>
+
+      <div class="pbor-iv-row">
+        <div class="pbgs-lab" t-esc="words.interviewers"/>
+        <div class="pbor-chips">
+          <span t-foreach="rd.people" t-as="pp" t-key="pp.id" class="pbor-chip">
+            <span t-esc="pp.name"/>
+            <button t-if="canShape" type="button" class="pbor-chip-x" t-att-aria-label="removeLabel(pp)" t-att-title="removeLabel(pp)" t-on-click="() => this.removeOne(rd, pp)"><t t-out="icon('x',13)"/></button>
+          </span>
+          <span t-if="!rd.people.length" class="pbor-chips-none" t-esc="words.nobodyYet"/>
+        </div>
+        <div t-if="canShape" class="pbor-iv-add">
+          <OrPeople label="words.addInterviewer" person="false" field="'iv_people_' + rd.stage_id" find="finder(rd)" onPick="(row) => this.addPerson(rd, row)" error="errFor(rd, 'people')"/>
+          <div t-if="suggestions(rd).length" class="pbor-suggest">
+            <button t-foreach="suggestions(rd)" t-as="sg" t-key="sg.id" type="button" class="pbor-add pbor-add--sm" t-on-click="() => this.addPerson(rd, sg)">
+              <span class="pbor-add-ic" t-out="icon('userPlus',15)"/><span t-esc="suggestLabel(sg)"/>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pbor-iv-grid">
+        <div class="pbor-iv-row">
+          <div class="pbgs-lab" t-esc="words.format"/>
+          <div class="pbor-seg" role="group" t-att-aria-label="words.format">
+            <button t-foreach="modeTiles" t-as="md" t-key="md.value" type="button" t-attf-class="pbor-seg-b {{rd.mode === md.value ? 'is-on' : ''}}"
+                    t-att-aria-pressed="rd.mode === md.value ? 'true' : 'false'" t-att-disabled="!canShape" t-on-click="() => this.pickMode(rd, md.value)">
+              <t t-out="icon(md.icon,14)"/><span t-esc="md.label"/>
+            </button>
+          </div>
+        </div>
+        <div class="pbor-iv-row">
+          <div class="pbgs-lab" t-esc="words.length"/>
+          <div class="pbor-seg" role="group" t-att-aria-label="words.length">
+            <button t-foreach="lengths" t-as="ln" t-key="ln" type="button" t-attf-class="pbor-seg-b {{rd.minutes === ln and !isOther(rd) ? 'is-on' : ''}}"
+                    t-att-aria-pressed="rd.minutes === ln and !isOther(rd) ? 'true' : 'false'" t-att-disabled="!canShape" t-on-click="() => this.pickLength(rd, ln)" t-esc="minutesLabel(ln)"/>
+            <button type="button" t-attf-class="pbor-seg-b {{isOther(rd) ? 'is-on' : ''}}" t-att-aria-pressed="isOther(rd) ? 'true' : 'false'"
+                    t-att-disabled="!canShape" t-on-click="() => this.openOther(rd)" t-esc="words.otherLength"/>
+          </div>
+          <label t-if="isOther(rd)" t-attf-class="pbgs-f pbor-iv-min {{errFor(rd, 'minutes') ? 'is-bad' : ''}}">
+            <span t-esc="words.minutesBox"/>
+            <input t-att-id="pid(rd, 'minutes')" type="number" min="15" max="240" step="5" inputmode="numeric" t-att-value="rd.minutes or ''"
+                   t-att-disabled="!canShape" t-att-aria-invalid="errFor(rd, 'minutes') ? 'true' : false" t-on-change="(ev) => this.onOther(rd, ev)"/>
+          </label>
+          <small t-if="!rd.minutes" class="pbor-line" t-esc="usualLine(rd)"/>
+          <small t-if="errFor(rd, 'minutes')" class="pbor-err" role="alert" t-esc="errFor(rd, 'minutes')"/>
+        </div>
+      </div>
+
+      <label t-attf-class="pbgs-f pbor-iv-card {{errFor(rd, 'scorecard_id') ? 'is-bad' : ''}}">
+        <span t-esc="words.scorecard"/>
+        <select t-att-id="pid(rd, 'scorecard')" t-att-disabled="!canShape" t-on-change="(ev) => this.onCard(rd, ev)">
+          <option value="" t-att-selected="!rd.scorecard_id" t-esc="usualCardLabel(rd)"/>
+          <option t-foreach="iv.scorecards" t-as="cc" t-key="cc.id" t-att-value="cc.id" t-att-selected="cc.id === rd.scorecard_id" t-esc="cc.name"/>
+        </select>
+        <small t-if="errFor(rd, 'scorecard_id')" class="pbor-err" role="alert" t-esc="errFor(rd, 'scorecard_id')"/>
+      </label>
+
+      <details class="pbor-more pbor-iv-more" t-att-open="rd.focus ? true : undefined">
+        <summary><t t-out="icon('chevronDown',15)"/> <t t-esc="words.more"/></summary>
+        <label class="pbgs-f">
+          <span t-esc="words.focus"/>
+          <input t-att-id="pid(rd, 'focus')" type="text" maxlength="200" autocomplete="off" t-att-value="rd.focus or ''" t-att-placeholder="words.focusPlaceholder"
+                 t-att-disabled="!canShape" t-on-change="(ev) => this.onFocus(rd, ev)"/>
+        </label>
+      </details>
+    </section>
+    <p t-if="rounds.length and iv.can_template and iv.plan_differs" class="pbor-quiet pbor-iv-tpl">
+      <t t-out="icon('layers',14)"/><span t-esc="differsLine"/>
+      <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-on-click="() => this.api.savePlanToTemplate()"><t t-out="icon('save',14)"/><t t-esc="words.saveToTemplate"/></button>
+    </p>
+    <p t-if="rounds.length and !canShape" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="words.readOnlyInterviews"/></p>
+  </t>
+
+  <!-- ============ step 6: check and open ============ -->
   <t t-name="pb_hiring.RoleStudioStepCheck">
     <section class="pbgs-card pbgs-pad pbgs-col">
       <p t-if="!r.id" class="pbgs-sub" t-esc="words.finishFirst"/>
@@ -343,11 +430,12 @@
         <h3><t t-if="blocked">Not ready yet</t><t t-else="">When you press Open the role</t></h3>
         <ol t-if="next.length" class="pbor-next"><li t-foreach="next" t-as="ln" t-key="ln_index" t-esc="ln"/></ol>
       </div>
-      <button type="button" class="pbgs-btn pbgs-btn--pri pbgs-btn--big" t-att-disabled="blocked or s.busy" t-on-click="() => this.api.open()">
+      <button type="button" class="pbgs-btn pbgs-btn--pri pbgs-btn--big" t-att-disabled="blocked or s.busy or s.closing" t-on-click="() => this.api.open()">
         <t t-out="icon(s.busy ? 'loader' : 'send',16)"/><t t-esc="words.openRole"/>
       </button>
     </section>
-    <button t-if="r.id" type="button" class="pbgs-btn pbgs-btn--ghost pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.discard()">Cancel this set-up</button>
+    <button t-if="r.id and !s.closing" type="button" class="pbgs-btn pbgs-btn--ghost pbor-cancel" t-att-disabled="s.busy" t-on-click="() => this.api.discard()">Cancel this set-up</button>
+    <p t-if="s.closing" class="pbor-quiet pbor-closing" role="status"><t t-out="icon('loader',14)"/><span>Closing…</span></p>
   </t>
 
   <!-- ============ side card 1: the role so far ============ -->
@@ -395,6 +483,15 @@
           <span t-esc="row.name"/>
         </li>
       </ol>
+    </GsExample>
+    <GsExample t-elif="onInterviews" title="words.planTitle">
+      <t t-if="planRows.length">
+        <b class="pbor-ex-big" t-esc="planBig"/>
+        <ol class="pbor-chain pbor-plan">
+          <li t-foreach="planRows" t-as="row" t-key="row.id" class="pbor-chain-i"><span class="pbor-chain-dot" aria-hidden="true"/><span t-esc="row.line"/></li>
+        </ol>
+      </t>
+      <p t-else="" class="pbor-ex-line" t-esc="words.planNone"/>
     </GsExample>
     <GsExample t-else="" title="words.nextTitle">
       <ol t-if="next.length" class="pbor-next pbor-next--dark"><li t-foreach="next" t-as="ln" t-key="ln_index" t-esc="ln"/></ol>

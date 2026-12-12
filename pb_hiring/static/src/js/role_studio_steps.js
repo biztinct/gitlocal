@@ -17,7 +17,13 @@ import { GsChoiceTiles, GsSwitchRow, GsBigNumber, GsChecklist, GsExample, GsSpli
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, overBy, remindEvery, leadTold, noLead,
     tileLine, templateLine, changedLine, fromTemplate, fromTemplateChanged, kindMoved, removeStage, addStage, aboutDays,
-    aboutToOffer } from "./role_studio_words";
+    aboutToOffer, roundsWord, staffedWord, peopleWord, minutesWord, usualLength, usualCard, planBig, removePerson,
+    suggestLine, planDiffers, modeShort } from "./role_studio_words";
+
+/** OPENROLE P3: the interview rounds (`hiring_common.ROUND_KEYS`), for the plan
+ *  preview before the first save. */
+const ROUND_KEYS = ["phone", "discussion_1", "discussion_2", "discussion_3"];
+const MODE_ICONS = {in_person: "users", video: "video", phone: "smartphone"};
 
 /** OPENROLE P2: the reduced-motion question, asked once per draw. */
 function reducedMotion() {
@@ -48,6 +54,18 @@ export function daysToOffer(block) {
 export function stagesSummary(block) {
     if (!block || !block.preset_name) return "";
     return block.changed ? changedLine(block.preset_name) : templateLine(block.preset_name, block.count);
+}
+
+/** OPENROLE P3: "3 rounds · 2 have interviewers" — the rail and the Check row. */
+export function interviewsSummary(block, noRounds) {
+    const rounds = block?.rounds || [];
+    if (!rounds.length) return noRounds;
+    return `${roundsWord(rounds.length)} · ${staffedWord(rounds.filter(rd => rd.people.length).length)}`;
+}
+
+/** Minutes a round takes: its own length, else the company's usual one. */
+export function roundMinutes(rd) {
+    return Number(rd.minutes) || Number(rd.minutes_usual) || 0;
 }
 
 let pickerSeq = 0;
@@ -294,6 +312,78 @@ export class StepStages extends StepBase {
     }
 }
 
+/** Step 5 — who interviews, and how (OPENROLE P3). One card per round of
+ *  this role; every change saves at once through the root (`interviewSave`). */
+export class StepInterviews extends StepBase {
+    static template = "pb_hiring.RoleStudioStepInterviews";
+    static components = {OrPeople};
+    setup() {
+        super.setup();
+        this.other = useState({});
+    }
+    get iv() { return this.data.interviews || {}; }
+    get rounds() { return this.iv.rounds || []; }
+    get canShape() { return Boolean(this.iv.can_shape); }
+    get lengths() { return this.iv.lengths || []; }
+    get modeTiles() {
+        return (this.iv.modes || []).map(([value, label]) => ({value, label, icon: MODE_ICONS[value] || "circle"}));
+    }
+    errFor(rd, field) {
+        const e = this.s.err;
+        if (!e || e.step !== "interviews" || e.stage_id !== rd.stage_id) return "";
+        return !field || e.field === field ? e.message : "";
+    }
+    /** A refusal for this round that no field below shows by itself. */
+    generalErr(rd) {
+        const e = this.s.err;
+        return e && e.step === "interviews" && e.stage_id === rd.stage_id
+            && !["people", "minutes", "scorecard_id"].includes(e.field) ? e.message : "";
+    }
+    pid(rd, what) { return fieldId(`iv_${what}_${rd.stage_id}`); }
+    save(rd, vals) { return this.api.interviewSave(rd, vals); }
+    // ---- interviewers
+    finder(rd) {
+        return async (q) => {
+            const rows = await this.api.findInterviewer(q);
+            return (rows || []).filter(row => !rd.people.some(p => p.id === row.id))
+                .map(row => ({id: row.id, name: row.name, job: row.role, department: "", has_email: true}));
+        };
+    }
+    addPerson(rd, row) {
+        if (!row || rd.people.some(p => p.id === row.id)) return;
+        this.save(rd, {people: [...rd.people, {id: row.id, name: row.name, role: row.role || row.job || ""}]});
+    }
+    removeOne(rd, person) { this.save(rd, {people: rd.people.filter(p => p.id !== person.id)}); }
+    removeLabel(person) { return removePerson(person.name); }
+    suggestions(rd) { return (this.iv.suggest || []).filter(row => !rd.people.some(p => p.id === row.id)); }
+    suggestLabel(row) { return suggestLine(row.name, row.why); }
+    // ---- format and length (press the chosen one again to clear it)
+    pickMode(rd, value) { this.save(rd, {mode: rd.mode === value ? false : value}); }
+    isOther(rd) { return Boolean(this.other[rd.stage_id]) || Boolean(rd.minutes && !this.lengths.includes(rd.minutes)); }
+    pickLength(rd, n) {
+        this.other[rd.stage_id] = false;
+        this.save(rd, {minutes: rd.minutes === n ? 0 : n});
+    }
+    openOther(rd) {
+        this.other[rd.stage_id] = true;
+        requestAnimationFrame(() => document.getElementById(this.pid(rd, "minutes"))?.focus());
+    }
+    onOther(rd, ev) {
+        const raw = String(ev.target.value || "").trim();
+        this.save(rd, {minutes: raw === "" ? 0 : Math.round(Number(raw))});
+    }
+    minutesLabel(n) { return minutesWord(n); }
+    usualLine(rd) { return usualLength(rd.minutes_usual); }
+    // ---- scorecard and focus
+    usualCardLabel(rd) { return rd.scorecard_usual ? usualCard(rd.scorecard_usual.name) : this.words.notSet; }
+    onCard(rd, ev) { this.save(rd, {scorecard_id: Number(ev.target.value) || false}); }
+    onFocus(rd, ev) {
+        const value = String(ev.target.value || "");
+        if (value.trim() !== String(rd.focus || "").trim()) this.save(rd, {focus: value});
+    }
+    get differsLine() { return planDiffers(this.iv.template_name || ""); }
+}
+
 export class StepCheck extends StepBase {
     static template = "pb_hiring.RoleStudioStepCheck";
     static components = {GsChecklist};
@@ -302,8 +392,11 @@ export class StepCheck extends StepBase {
     }
     get rows() {
         const n = this.stepNumber;
+        // OPENROLE P3: the Interviews row is never a problem, but when it carries a
+        // hint (a round with nobody on it) it offers the way back to step 5.
+        const jumps = (row) => row.kind !== "ok" || (row.step === "interviews" && row.line);
         return (this.data.checks?.rows || []).map(row => ({...row,
-            jump: row.kind !== "ok" && row.step && row.step !== "check" ? goToStep(n[row.step]) : false}));
+            jump: jumps(row) && row.step && row.step !== "check" ? goToStep(n[row.step]) : false}));
     }
     get blocked() { return !this.r.id || !this.data.checks?.can_open; }
     get next() { return this.data.checks?.next || []; }
@@ -337,7 +430,22 @@ export class RoleSoFar extends StepBase {
             [_t("Hiring manager"), this.person("requested_by_id").name || none, !this.person("requested_by_id")],
             [_t("Recruiter"), this.name(o.recruiters, r.recruiter_id) || none, !r.recruiter_id],
             [this.words.stagesFact, this.stagesFact || none, !this.stagesFact],
+            [this.words.interviewsFact, this.interviewsFact || none, !this.interviewsFact],
         ];
+    }
+    /** OPENROLE P3: "3 rounds · 4 people" (distinct people over the rounds). Before
+     *  the first save, the rounds of the stages step 1 would give. */
+    get interviewsFact() {
+        const plan = this.s.plan;
+        if (!this.r.id && plan) {
+            const n = (plan.library || []).filter(row => row.on && ROUND_KEYS.includes(row.key)).length;
+            return n ? roundsWord(n) : this.words.noRounds;
+        }
+        const rounds = this.data.interviews?.rounds;
+        if (!rounds) return "";
+        if (!rounds.length) return this.words.noRounds;
+        const people = new Set(rounds.flatMap(rd => rd.people.map(p => p.id))).size;
+        return people ? `${roundsWord(rounds.length)} · ${peopleWord(people)}` : roundsWord(rounds.length);
     }
     /** The plan follows step 1 before a save; the saved role's own stages after. */
     get stagesFact() {
@@ -392,6 +500,20 @@ export class RoleExample extends StepBase {
         const at = this.play.at;
         return at < 0 ? "" : index === at ? "is-here" : index < at ? "is-past" : "";
     }
+    // ---- OPENROLE P3: THE INTERVIEW PLAN (step 5)
+    get onInterviews() { return this.props.step === "interviews"; }
+    get planRows() {
+        const short = modeShort();
+        return (this.data.interviews?.rounds || []).map(rd => ({
+            id: rd.stage_id,
+            line: [rd.name, minutesWord(roundMinutes(rd)), rd.mode ? short[rd.mode] : "",
+                   rd.people.length ? peopleWord(rd.people.length) : ""].filter(Boolean).join(" · "),
+        }));
+    }
+    get planTotal() {
+        return (this.data.interviews?.rounds || []).reduce((sum, rd) => sum + roundMinutes(rd), 0);
+    }
+    get planBig() { return planBig(this.planTotal); }
     get b() { return this.s.budget; }
     get cur() { return this.b?.currency; }
     get managerFills() { return this.r.pb_signoff_path === "ask" && !(Number(this.r.budget_cost) > 0) && this.s.tryCost === null; }

@@ -153,6 +153,46 @@
     .pbor-chain-i.is-here { color: #fff; font-weight: 600; }
     .pbor-chain-i.is-here .pbor-chain-dot { background: #fff; border-color: #fff; transform: scale(1.25); }
 
+    // ---- OPENROLE P3: step 5 "Interviews" and the interview plan card
+    .pbor-iv { gap: 14px; }
+    .pbor-iv-h { display: flex; gap: 12px; align-items: center; }
+    .pbor-iv-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    // format and length side by side when both fit on one line each, else one under the other
+    .pbor-iv-grid { display: flex; flex-wrap: wrap; gap: 14px 32px; }
+    .pbor-iv-grid > .pbor-iv-row { flex: 0 1 auto; }
+    .pbor-iv-add { display: flex; flex-direction: column; gap: 8px; }
+    .pbor-iv-min { max-width: 160px; }
+    .pbor-iv-card { max-width: 420px; }
+    .pbor-iv-more > summary { padding: 2px 0; }
+    .pbor-iv-more[open] > summary { margin-bottom: 8px; }
+    .pbor-iv-tpl { padding: 8px 10px; border-radius: 9px; background: var(--pbgs-p-soft); color: var(--pbgs-ink); align-items: center; }
+    .pbor-iv-jump { align-self: flex-start; gap: 6px; }
+    .pbor-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 30px; }
+    .pbor-chip {
+        display: inline-flex; gap: 4px; align-items: center; padding: 3px 4px 3px 10px; border-radius: 999px;
+        background: var(--pbgs-p-soft); color: var(--pbgs-ink); font-size: 13px; font-weight: 600;
+    }
+    .pbor-chip-x {
+        display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+        background: transparent; color: var(--pbgs-quiet); cursor: pointer;
+    }
+    .pbor-chip-x:hover, .pbor-chip-x:focus-visible { background: var(--pbgs-card); color: var(--pbgs-err); }
+    .pbor-chips-none { color: var(--pbgs-quiet); font-size: 13px; }
+    .pbor-suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbor-add--sm { width: auto; padding: 5px 10px; font-size: 13px; }
+    .pbor-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbor-seg-b {
+        display: inline-flex; gap: 6px; align-items: center; min-height: 34px; padding: 5px 11px;
+        border: 1px solid var(--pbgs-line); border-radius: 9px; background: var(--pbgs-card);
+        color: var(--pbgs-ink); font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .pbor-seg-b:hover:not(:disabled), .pbor-seg-b:focus-visible { border-color: var(--pbgs-p); }
+    .pbor-seg-b.is-on { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); color: var(--pbgs-p); font-weight: 600; }
+    .pbor-seg-b:disabled { opacity: .6; cursor: default; }
+    .pbor-closing { align-self: flex-start; align-items: center; flex-wrap: nowrap; }
+    .pbor-closing > span { flex: none; }
+    .pbor-plan .pbor-chain-i { font-size: 12.5px; }
+
     @media (prefers-reduced-motion: reduce) {
         .pbor-chain-dot { transition: none; }
     }
