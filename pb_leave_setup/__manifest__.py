@@ -28,7 +28,9 @@ Nothing is created or switched on by installing it.
 """,
     # 19.0.1.3.5 — TIMEOFF2 P5: the employee's tile reads the balance itself
     # (a balance correction by HR lowers it), not allocated - taken.
-    'version': '19.0.1.3.5',
+    # 19.0.1.4.0 — LEAVESETUP P1: leave approval paths (models, mirror,
+    # compiler, adoption API; dark — no company adopted, no screen).
+    'version': '19.0.1.4.0',
     'category': 'Human Resources/Time Off',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',
@@ -41,9 +43,14 @@ Nothing is created or switched on by installing it.
         'pb_filter_kit',     # the shared filter panel on the list
         'pb_import_kit',     # icons + quiet board pieces
         'pb_hub',            # the command palette registry
+        # LEAVESETUP P1: approval paths run on the approval engine and may be
+        # for one part of the business (both already in the closure above)
+        'biz_approval_workflow',
+        'pb_group',
     ],
     'data': [
         'security/ir.model.access.csv',
+        'security/leave_path_security.xml',
         'views/leave_setup_actions.xml',
         'views/policy_links.xml',
         'views/portal_templates.xml',
@@ -69,6 +76,7 @@ Nothing is created or switched on by installing it.
             'pb_leave_setup/static/src/scss/leave_setup_portal.scss',
         ],
     },
+    'post_init_hook': 'post_init_hook',
     'installable': True,
     'application': False,
     'auto_install': False,

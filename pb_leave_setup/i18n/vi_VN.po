@@ -426,6 +426,9 @@ msgstr "Đóng"
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__company_id
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__company_id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__company_id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__company_id
 msgid "Company"
 msgstr "Công ty"
 
@@ -817,6 +820,7 @@ msgstr "Loại này ở trạng thái tắt cho đến khi bạn bật."
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__leave_type_id
 msgid "Kind of leave"
 msgstr "Loại nghỉ"
 
@@ -914,6 +918,7 @@ msgstr "Số ngày tối đa một người được giữ"
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/leave_setup.xml:0
 #: code:addons/pb_leave_setup/static/src/js/policy_words.js:0
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__name
 msgid "Name"
 msgstr "Tên"
 
@@ -1487,7 +1492,9 @@ msgstr "Không lưu được."
 
 #. module: pb_leave_setup
 #. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__hr
 msgid "The HR team"
 msgstr "Bộ phận nhân sự"
 
@@ -1601,7 +1608,9 @@ msgstr "Thời gian chờ phải từ 0 đến 120 tháng."
 
 #. module: pb_leave_setup
 #. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
 #: code:addons/pb_leave_setup/models/leave_setup.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__manager
 msgid "Their manager"
 msgstr "Quản lý trực tiếp"
 
@@ -4131,3 +4140,442 @@ msgstr "Thêm một tháng cho mỗi con thêm trong cùng lần sinh."
 #: code:addons/pb_leave_setup/static/src/js/policy_studio.js:0
 msgid "This cannot be undone."
 msgstr "Không thể hoàn tác."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "%(person)s has no department, so no department head can be asked."
+msgstr "%(person)s chưa thuộc phòng ban nào, nên không thể hỏi trưởng phòng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__person
+msgid "A named person"
+msgstr "Một người được chỉ định"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "A path can have at most four steps."
+msgstr "Một luồng duyệt có tối đa bốn bước."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "A path for one part of the business cannot be a kind's main path."
+msgstr "Luồng dành cho một bộ phận không thể là luồng chính của loại nghỉ."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__active
+msgid "Active"
+msgstr "Đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Add at least one step. For leave nobody approves, use the ready-made \"No approval\" path."
+msgstr "Thêm ít nhất một bước. Với loại nghỉ không cần ai duyệt, hãy dùng luồng có sẵn \"Không cần duyệt\"."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "An extra HR check applies"
+msgstr "Cần thêm bước kiểm tra của nhân sự"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "An extra payroll check applies"
+msgstr "Cần thêm bước kiểm tra của bộ phận lương"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Another path already has this name."
+msgstr "Đã có luồng duyệt khác mang tên này."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_res_company__pb_lp_long_on
+msgid "Ask HR about long leave"
+msgstr "Hỏi nhân sự khi nghỉ dài ngày"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_res_company__pb_lp_unpaid_on
+msgid "Ask HR about unpaid leave"
+msgstr "Hỏi nhân sự khi nghỉ không lương"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_res_company__pb_lp_payrun_on
+msgid "Ask payroll when that month is being paid"
+msgstr "Hỏi bộ phận lương khi lương tháng đó đang được tính"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Choose a path made for this part of the business."
+msgstr "Chọn luồng duyệt dành cho bộ phận này."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Choose people who work in this company and can sign in."
+msgstr "Chọn người làm việc ở công ty này và có thể đăng nhập."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Choose the kind's main path first."
+msgstr "Hãy chọn luồng chính của loại nghỉ trước."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Choose the person and a stand-in."
+msgstr "Chọn người duyệt và một người thay thế."
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_res_company
+msgid "Companies"
+msgstr "Công ty"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__create_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__create_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__create_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__create_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_service_step__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__create_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__create_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__create_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__create_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_service_step__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__head
+msgid "Department head"
+msgstr "Trưởng phòng"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_hr_leave_allocation__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_hr_leave_type__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_ess_workforce__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_policy_studio__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_service_step__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_setup__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_starters__display_name
+#: model:ir.model.fields,field_description:pb_leave_setup.field_res_company__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path__ready_key__hr
+msgid "HR only"
+msgstr "Chỉ nhân sự duyệt"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_hr_leave__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_hr_leave_allocation__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_hr_leave_type__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_ess_workforce__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_policy_studio__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_service_step__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_setup__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_starters__id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Kinds are using this path. Move them off it first."
+msgstr "Đang có loại nghỉ dùng luồng này. Hãy chuyển chúng sang luồng khác trước."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__use_ids
+msgid "Kinds of leave using it"
+msgstr "Các loại nghỉ đang dùng"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__write_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__write_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__write_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__write_uid
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_service_step__write_uid
+msgid "Last Updated by"
+msgstr "Người cập nhật cuối"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_earning__write_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__write_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__write_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__write_date
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_service_step__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối"
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_pb_leave_path
+msgid "Leave approval path"
+msgstr "Luồng duyệt nghỉ phép"
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_pb_leave_path_use
+msgid "Leave approval path of a kind of leave"
+msgstr "Luồng duyệt của một loại nghỉ"
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_pb_leave_path_step
+msgid "Leave approval path step"
+msgstr "Bước của luồng duyệt nghỉ phép"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_res_company__pb_lp_adopted
+msgid "Leave approval paths in use"
+msgstr "Đang dùng luồng duyệt nghỉ phép"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_res_company__pb_lp_long_days
+msgid "Long leave is more than this many days"
+msgstr "Nghỉ dài là nghỉ quá số ngày này"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path__ready_key__manager
+msgid "Manager only"
+msgstr "Chỉ quản lý duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path__ready_key__both
+msgid "Manager, then HR"
+msgstr "Quản lý, rồi đến nhân sự"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "Neither %(person)s nor their stand-in %(standin)s can approve this right now."
+msgstr "Cả %(person)s lẫn người thay thế %(standin)s đều không thể duyệt lúc này."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path__ready_key__none
+msgid "No approval"
+msgstr "Không cần duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "Nobody who can approve is recorded as the head of %(department)s."
+msgstr "Chưa có ai có thể duyệt được ghi nhận là trưởng phòng %(department)s."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path__division_id
+msgid "Only for a path of your own that applies to one part of the business."
+msgstr "Chỉ dành cho luồng bạn tự tạo áp dụng cho một bộ phận."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__division_id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__division_id
+msgid "Part of the business"
+msgstr "Bộ phận"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__path_id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__path_id
+msgid "Path"
+msgstr "Luồng duyệt"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__user_id
+msgid "Person"
+msgstr "Người duyệt"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__ready_key
+msgid "Ready-made path"
+msgstr "Luồng có sẵn"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__workflow_id
+msgid "Route"
+msgstr "Quy trình duyệt"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__sequence
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__sequence
+msgid "Sequence"
+msgstr "Thứ tự"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path__ready_key
+msgid "Set on the four ready-made paths; empty on a path of your own."
+msgstr "Có ở bốn luồng có sẵn; để trống ở luồng bạn tự tạo."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_res_company__pb_lp_adopted
+msgid "Set when this company's leave follows its approval paths."
+msgstr "Bật khi việc nghỉ phép của công ty này đi theo các luồng duyệt."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__standin_user_id
+msgid "Stand-in"
+msgstr "Người thay thế"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__step_ids
+msgid "Steps"
+msgstr "Các bước"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "That path is no longer in use."
+msgstr "Luồng duyệt đó không còn được dùng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "The approval path \"%(name)s\" could not be set up: %(why)s"
+msgstr "Không thể thiết lập luồng duyệt \"%(name)s\": %(why)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "The number of days must be at least 1."
+msgstr "Số ngày phải từ 1 trở lên."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__payroll
+msgid "The payroll team"
+msgstr "Bộ phận tính lương"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "The person has a department head who can approve"
+msgstr "Người này có trưởng phòng có thể duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "The person has a manager above their manager who can approve"
+msgstr "Người này có quản lý cấp trên của quản lý có thể duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "The person has a manager who can approve"
+msgstr "Người này có quản lý có thể duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "The ready-made paths cannot be changed or removed."
+msgstr "Không thể sửa hoặc xoá các luồng duyệt có sẵn."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "The same person cannot be asked twice."
+msgstr "Không thể hỏi cùng một người hai lần."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "The same step cannot be asked twice."
+msgstr "Không thể hỏi cùng một bước hai lần."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "The stand-in must be someone else."
+msgstr "Người thay thế phải là một người khác."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__manager2
+msgid "Their manager's manager"
+msgstr "Quản lý cấp trên của quản lý"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "This asks the same people as \"%s\". Use that path instead."
+msgstr "Luồng này hỏi đúng những người như \"%s\". Hãy dùng luồng đó."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: model:ir.model.constraint,message:pb_leave_setup.constraint_pb_leave_path_use_exception_once
+#: model:ir.model.constraint,message:pb_leave_setup.constraint_pb_leave_path_use_main_once
+msgid "This kind of leave already has a path here."
+msgstr "Loại nghỉ này đã có luồng duyệt ở đây."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "This kind of leave belongs to another company."
+msgstr "Loại nghỉ này thuộc công ty khác."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "This path belongs to another company."
+msgstr "Luồng duyệt này thuộc công ty khác."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "This step was removed from the approval path."
+msgstr "Bước này đã bị xoá khỏi luồng duyệt."
+
+#. module: pb_leave_setup
+#: model:ir.model,name:pb_leave_setup.model_hr_leave
+msgid "Time Off"
+msgstr "Nghỉ phép"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Time off approvals are not set up yet."
+msgstr "Việc duyệt nghỉ phép chưa được thiết lập."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Time off approvals could not be switched on for %s."
+msgstr "Không thể bật duyệt nghỉ phép cho %s."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__kind
+msgid "Who"
+msgstr "Ai duyệt"
