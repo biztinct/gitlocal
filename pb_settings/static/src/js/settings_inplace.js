@@ -4,8 +4,9 @@
  *
  * The steps that used to say "Open" are changed right here, in the middle of
  * the Settings page: Your company, Branding, Zoho single sign-on, Demo data and
- * Overtime ceilings as fields; Kinds of leave and Job structure as lists edited
- * row by row (the shell's `GsListEditor`). Outgoing email's sender form lives
+ * Overtime ceilings as fields; Job structure as a list edited row by row (the
+ * shell's `GsListEditor`). (Kinds of leave was a list here too until LEAVESETUP
+ * P3 moved it into Leave set-up's step 3; the step now shows Leave set-up.) Outgoing email's sender form lives
  * with its test button in `settings_inline.js`.
  *
  * Every change saves the moment it is made, through a seam that already exists:
@@ -16,8 +17,6 @@
  *   * Demo data — `pb.settings.demo_add` / `demo_remove` (the panel's own Load
  *     and Remove buttons), each asked first;
  *   * Overtime ceilings — `pb.settings.ot_ceiling_save`, this company only;
- *   * Kinds of leave — `pb.leave.setup.save_kind` / `set_active` (the Kinds of
- *     leave screen's own server half, its own rights check);
  *   * Job structure — `pb.org.structure.save_job` / `add_job` / `set_job_active`.
  * Each saved change shows "Saved" by the control and a toast with Undo (a
  * picture, a secret and demo people are the exceptions: there is nothing
@@ -95,8 +94,9 @@ export const INPLACE = {
     zoho_sso: { kind: "zoho", section: "zoho_sso", more: true },
     demo_data: { kind: "demo", more: true },
     "pb_hr_workforce.action_pb_ot_ceiling": { kind: "ot", more: false },
-    leave_kinds: { kind: "list", list: "leave", more: true },
-    "leave_kinds/leave_kinds": { kind: "list", list: "leave", more: true },
+    // LEAVESETUP P3: the whole Leave set-up page (its own five steps), not a second list of the kinds
+    leave_kinds: { kind: "builder", embed: "leave_set_up", keys: "own", more: false },
+    "leave_kinds/leave_kinds": { kind: "builder", embed: "leave_set_up", keys: "own", more: false },
     "pb_org_structure.action_pb_org_jobs": { kind: "list", list: "jobs", more: true },
     // ---- P7a
     "announcements/comm_responsibles": { kind: "list", list: "comm", more: true },
@@ -239,6 +239,9 @@ const BUILDERS = {
     workforce_setup: () => clientAction("pb_workforce_setup_studio", "pbsf-embed--tall pbsf-embed--studio"),
     // Workflow Studio is an iframe app (pb_lifecycle): the frame keeps the iframe's own 600px minimum
     workflow_studio: () => clientAction("pb_workflow_studio", "pbsf-embed--tall pbsf-embed--frame"),
+    // LEAVESETUP P3: Workforce › Settings › How is leave set up? — the Leave set-up page (pb_leave_setup), itself a
+    // guided-studio shell like the Workforce set-up studio; found by its tag, so this module does not depend on it
+    leave_set_up: () => clientAction("pb_leave_set_up", "pbsf-embed--tall pbsf-embed--studio"),
 };
 
 /**
@@ -293,26 +296,6 @@ function hoursText(value) {
     const n = Number(value) || 0;
     return n ? _t("%s h", String(n)) : _t("Not limited");
 }
-
-// ====================================================================== lists
-const PAY = () => [
-    { value: "paid", label: _t("Paid") },
-    { value: "unpaid", label: _t("Unpaid") },
-    { value: "unconfigured", label: _t("Not decided yet") },
-];
-
-function leaveRow(kind) {
-    return {
-        id: kind.id, name: kind.name, on: kind.state === "on", state: kind.state,
-        days: kind.days_per_year || 0,
-        earning: kind.earning || "none", counted: Boolean(kind.counted),
-        pay: kind.pay || "unconfigured", funding: kind.funding || "unconfigured",
-        // the paid share and the company's share, in % (Undo of a Pay change puts them back exactly)
-        pct: kind.pay_pct, employerPct: kind.employer_pct,
-        payLabel: kind.pay_label || "", policy: Boolean(kind.policy),
-    };
-}
-
 
 // ====================================================================== P7a: plain lists
 /** A refused value, shown under its cell in the same words a server refusal is. */
@@ -578,62 +561,6 @@ function names(ids, lookup) {
 }
 
 export const LISTS = {
-    // ------------------------------------------------ Workforce › Settings › Kinds of leave
-    leave: {
-        async load(self, offset) {
-            const [board, page] = await Promise.all([
-                offset ? Promise.resolve(null) : self.orm.call("pb.leave.setup", "get_board", []),
-                self.orm.call("pb.leave.setup", "get_kinds_page", [{}, null, null, offset, GS_LIST_PAGE]),
-            ]);
-            if (board && board.allowed === false) return null;
-            return { rows: (page.rows || []).map(leaveRow), total: page.total || 0,
-                canWrite: board ? Boolean(board.can_write) : undefined };
-        },
-        columns() {
-            return [
-                { key: "name", label: _t("Kind"), type: "text" },
-                { key: "days", label: _t("Days a year"), type: "number", min: 0,
-                    readonly: (row) => (row.policy ? _t("Set by your leave policy")
-                        : row.earning === "none" ? (row.counted ? _t("Given by HR") : _t("Not counted")) : false) },
-                { key: "pay", label: _t("Pay"), type: "select",
-                    options: (row) => (row.pay === "partial" ? [{ value: "partial", label: _t("Partly paid") }, ...PAY()] : PAY()),
-                    readonly: (row) => (row.policy ? row.payLabel : false) },
-                { key: "on", label: _t("On"), type: "switch",
-                    ask: (row, value) => (value ? null : { title: _t("Switch off %s?", row.name),
-                        line: _t("People can no longer ask for it. Days already given stay."), ok: _t("Switch off") }) },
-            ];
-        },
-        /** `was` (Undo only): the row as it was before the change, so who pays and the paid share come back too. */
-        async save(self, row, key, value, was = null) {
-            let answer;
-            if (key === "on") {
-                answer = await self.orm.call("pb.leave.setup", "set_active", [row.id, Boolean(value)]);
-            } else if (key === "name") {
-                answer = await self.orm.call("pb.leave.setup", "save_kind", [row.id, { name: value }]);
-            } else if (key === "days") {
-                answer = await self.orm.call("pb.leave.setup", "save_kind", [row.id, { days_per_year: Number(value) || 0 }]);
-            } else if (key === "pay" && was) {
-                // Undo: the pay, who pays and both shares exactly as they were (not worked out from the changed row)
-                const vals = { pay: value, funding: was.funding };
-                if (was.pct !== undefined && was.pct !== null) vals.pay_pct = was.pct;
-                if (was.employerPct !== undefined && was.employerPct !== null) vals.employer_pct = was.employerPct;
-                answer = await self.orm.call("pb.leave.setup", "save_kind", [row.id, vals]);
-            } else if (key === "pay") {
-                const funding = value === "paid" ? (["employer", "external", "mixed"].includes(row.funding) ? row.funding : "employer")
-                    : value === "unpaid" ? "none" : "unconfigured";
-                answer = await self.orm.call("pb.leave.setup", "save_kind", [row.id, { pay: value, funding }]);
-            }
-            // the Kinds of leave drawer's answer has no list words: keep the row's own
-            return { ...leaveRow(answer), policy: row.policy, payLabel: row.payLabel };
-        },
-        async add(self, text) {
-            return leaveRow(await self.orm.call("pb.leave.setup", "save_kind", [0, { name: text }]));
-        },
-        addLabel: () => _t("Add a kind, for example \"Study leave\""),
-        addedLine: () => _t("Added, switched off. Decide its pay, then switch it on."),
-        empty: () => _t("No kinds of leave yet. Add the first one below."),
-        isOff: (row) => !row.on,
-    },
     // ------------------------------------------------ People › Settings › Job structure
     jobs: {
         async load(self, offset) {

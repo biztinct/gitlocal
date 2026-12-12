@@ -56,6 +56,11 @@
     .pbsf-warn { align-items: center; }
     .pbsf-warn > .pbgs-btn { flex: none; }
     .pbsf-areas-h { margin-top: 4px; }
+    // LEAVESETUP P3 (B2): the "is set up" card: top of the step column, as wide as a step's cards, no tall padding;
+    // the menu tiles follow at the normal 24px section gap
+    .pbsf-done { display: flex; flex-direction: column; max-width: 760px; }
+    .pbsf-done > .pbgs-fail { padding: 22px 24px; gap: 8px; }
+    .pbsf-done > .pbsf-areas-h { margin: 24px 0 10px; }
     .pbsf-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
     .pbsf-area {
         display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0;
@@ -319,6 +324,25 @@
     // give back the shell's BASE values and use its own narrow-window arrangement (its <=1179px values, the side
     // card under the step) at every width from 760px. Below 760px the inner shell's own phone rules apply (these
     // grid/rail rules stop there so they never beat them). No colour, no state (.is-cur / .is-done / .is-warn).
+    // LEAVESETUP P3: the Leave set-up page in Workforce › Settings' leave step is the same kind of guest (a shell
+    // inside the Settings shell, its own five-step rail): the same base values back and the same arrangement from
+    // 760px (rail and step side by side, its two side cards under the step). Its pieces keep their own styles.
+    .pbsf-embed--studio > .pbim.pbgs.pblsu { height: 100%; }
+    .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step { padding: 9px 10px; }
+    .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step-t { flex: 0 1 auto; }
+    // the frame sits in a card, and the shell's card headings (15px) would beat its rail's group headings (11px)
+    .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps h3 { font-size: 11px; }
+    @media (min-width: 760px) {
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work { grid-template-columns: 210px minmax(0, 1fr); }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps { top: 20px; max-height: none;
+            overflow: visible; margin: 0; padding: 0; }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step { align-items: flex-start; }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-steps .pbgs-step small { white-space: normal;
+            overflow: visible; text-overflow: clip; }
+        .pbsf-embed--studio > .pbim.pbgs.pblsu > .pbgs-work > .pbgs-side { position: static; max-height: none;
+            overflow: visible; grid-column: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            align-items: start; }
+    }
     .pbsf-embed--studio > .pbim.pbgs.pbws { height: 100%; }
     .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step { padding: 9px 10px; }
     .pbsf-embed--studio > .pbim.pbgs.pbws > .pbgs-work > .pbgs-steps .pbgs-step-t { flex: 0 1 auto; }

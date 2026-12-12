@@ -181,7 +181,7 @@ export function stepWords() {
         // ------------------------------------------------- Workforce › Settings
         "workforce_workspace/setup": W(_t("How do shifts and working weeks run?"), _t("Seven guided steps, in order."),
             [_t("Schedules"), _t("Pay runs")]),
-        "leave_kinds/leave_kinds": W(_t("Which kinds of leave do people take?"), _t("Ready-made kinds for each country."),
+        "leave_kinds/leave_kinds": W(_t("How is leave set up?"), _t("Kinds, who approves, allowance and holidays — one page."),
             [_t("Leave requests"), _t("Payslips")]),
         "attendance_connectors/attendance_connectors": W(_t("Are office time clocks connected?"),
             _t("An office computer uploads the clock-ins."), [_t("Attendance")]),
@@ -324,8 +324,11 @@ export class SettingsStudio extends Component {
         // `saved` = the control that just saved, `errors` = {ref: the server's message}.
         // P4: `mode` "first" | "later"; `progress` = setup_progress's answer (null:
         // not known, the page is Later on only); `fold` = the defaults are shown.
+        // LEAVESETUP P3 (B2): `doneSeen` = the "is set up" card was left for a step (one of its links, Next / Back);
+        // it comes back on Check and finish, or when First time is chosen again.
         this.state = useState({ query: "", facts: null, hubs: null, values: {}, saved: null, errors: {},
-            mode: "later", progress: null, fold: false, busy: false, inplaceOff: {}, pinned: pinnedAtStart() });
+            mode: "later", progress: null, fold: false, busy: false, inplaceOff: {}, pinned: pinnedAtStart(),
+            doneSeen: false });
         this.action = useService("action");
         // The Later on list is the host's; the shell's list is refilled in place by `applyMode`.
         this.later = this.props.steps;
@@ -340,6 +343,8 @@ export class SettingsStudio extends Component {
             status: (key) => this.status(key),
             initialStep: this.props.initialStep,
             onSelect: (key, from) => {
+                // B2: Check and finish on a live page is the "is set up" card again
+                if (key === "finish") this.state.doneSeen = false;
                 if (key === from) return;
                 this.props.onStep?.(key);
                 // P7b: an embedded screen saves on its own; leaving its step reads the step's facts and First time's
@@ -434,8 +439,8 @@ export class SettingsStudio extends Component {
     get canSwitch() { return Boolean(this.pageProgress); }
     get canConfirm() { return Boolean(this.state.progress && this.state.progress.can_confirm); }
     get live() { return Boolean(this.pageProgress && this.pageProgress.live); }
-    /** First time on a page that is already live: the done card. */
-    get doneCard() { return this.firstTime && this.live; }
+    /** First time on a page that is already live: the done card (until one of its links opens a step, B2). */
+    get doneCard() { return this.firstTime && this.live && !this.state.doneSeen; }
     isNeeded(step) { return Boolean(step && this.pageProgress && this.pageProgress.needed.includes(step.ref)); }
     isDone(step) { return Boolean(step && this.pageProgress && this.pageProgress.done.includes(step.ref)); }
     get neededSteps() { return this.rail.filter((s) => s.group === "required"); }
@@ -495,6 +500,7 @@ export class SettingsStudio extends Component {
     applyMode(mode, initial = false) {
         if (mode === "first" && !this.canSwitch) return;
         this.state.mode = mode;
+        this.state.doneSeen = false;
         const list = mode === "first" ? this.firstSteps() : this.later;
         this.rail.splice(0, this.rail.length, ...list);
         const current = this.studio.state.step;
@@ -687,11 +693,14 @@ export class SettingsStudio extends Component {
     /** P6: a list edited row by row (and the six overtime caps) gets the wide middle; the side cards go under it.
      *  P7b: so do the embeds, About, Calendar providers and the Learning fields (`WIDE_KINDS`). */
     get wideStep() {
+        // LEAVESETUP P3 (B2): the "is set up" card keeps the side column beside it, whatever step is behind it
+        if (this.doneCard) return false;
         const spec = this.inplace(this.current);
         return Boolean(spec && WIDE_KINDS.includes(spec.kind));
     }
     /** P8a: the step shows a whole screen: the list shrinks to icons, the side column goes. */
     get builderStep() {
+        if (this.doneCard) return false;
         const spec = this.inplace(this.current);
         return Boolean(spec && BUILDER_KINDS.includes(spec.kind));
     }
@@ -903,8 +912,11 @@ export class SettingsStudio extends Component {
         return spec && spec.card ? (step.cards || []).filter((c) => c.id === spec.card) : (step.cards || []);
     }
     open(card) { return this.props.openCard(card.card, this.current); }
+    /** LEAVESETUP P3 (B2): a link on the "is set up" card (or under THIS AREA beside it) first leaves the card,
+     *  then opens its step, so the step shows; First time's footer is back, so Back and Next work from there. */
     jump(step) {
         this.state.query = "";
+        if (this.doneCard && step.key !== "finish") this.state.doneSeen = true;
         return this.studio.go(step.key);
     }
 

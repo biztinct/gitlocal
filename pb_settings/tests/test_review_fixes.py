@@ -79,13 +79,18 @@ class TestReviewFixesServer(TransactionCase):
             now = self._list_row(Setup, kind['id'])
             for key in ('pay', 'funding', 'pay_pct', 'employer_pct'):
                 self.assertEqual(now[key], was[key], '%s: %s' % (start, key))
-        # the screen code: Undo hands the adapter the row before the change, and the adapter sends its funding
+        # the screen code: Undo hands the adapter the row before the change, and the adapter sends its funding.
+        # LEAVESETUP P3 moved the Kinds of leave list into Leave set-up's step 3 (pb_leave_setup): the same
+        # adapter, now there; the Settings page's generic list Undo is unchanged.
         js = _code(_src(_JS))
         self.assertIn('const was = { ...row };', js)
         self.assertIn('apply(this.state.rows.find((r) => r.id === row.id) || row, before, was)', js)
-        self.assertIn('const vals = { pay: value, funding: was.funding };', js)
-        self.assertIn('vals.pay_pct = was.pct', js)
-        self.assertIn('vals.employer_pct = was.employerPct', js)
+        moved = _code(_pb_js('pb_leave_setup', 'static/src/js/leave_set_up_allowance.js'))
+        self.assertIn('const was = { ...row };', moved)
+        self.assertIn('saveKindCell(this.orm, now, key, before, was)', moved)
+        self.assertIn('const vals = { pay: value, funding: was.funding };', moved)
+        self.assertIn('vals.pay_pct = was.pct', moved)
+        self.assertIn('vals.employer_pct = was.employerPct', moved)
 
     # -------------------------------------------------- 3: a new journey checklist starts switched off
     def test_f3_a_new_checklist_is_not_used_until_it_is_switched_on(self):

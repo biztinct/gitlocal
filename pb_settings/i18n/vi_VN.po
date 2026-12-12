@@ -5420,3 +5420,15 @@ msgstr "Thư viện trường dữ liệu"
 #: code:addons/pb_settings/static/src/js/settings_inplace.js:0
 msgid "Added for joiners, switched off. Open it to add its steps, then switch it on."
 msgstr "Đã thêm cho người mới, đang tắt. Mở ra để thêm các bước, rồi bật lên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How is leave set up?"
+msgstr "Nghỉ phép được thiết lập thế nào?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Kinds, who approves, allowance and holidays — one page."
+msgstr "Loại nghỉ, ai duyệt, số ngày và ngày lễ — trên một trang."

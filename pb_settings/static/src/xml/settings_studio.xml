@@ -52,14 +52,15 @@
       <t t-set-slot="default">
         <t t-set="step" t-value="current"/>
         <!-- P4: First time on a page that is live (just now, or switched back to) -->
-        <t t-if="doneCard">
+        <!-- LEAVESETUP P3 (B2): a compact card at the top of the step column, the side column beside it -->
+        <div t-if="doneCard" class="pbsf-done">
           <GsDone title="doneTitle" line="doneLine" backLabel.translate="See every setting" onBack="() => this.setMode('later')"
                   openLabel="props.mode === 'main' ? homeLabel : undefined" onOpen="() => this.goHome()"/>
           <t t-if="props.tiles">
             <div class="pbgs-lab pbsf-areas-h">Each menu's own Settings</div>
             <t t-call="pb_settings.SettingsStudio.tiles"/>
           </t>
-        </t>
+        </div>
         <!-- P4: Check and go live / Check and finish -->
         <t t-elif="step.key === 'finish'">
           <section class="pbgs-card pbsf-checks">
