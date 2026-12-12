@@ -72,3 +72,29 @@ Add a row whenever a gotcha is hit. Every handover in this programme references 
   `/tmp/claude-clone` under our upgrade (FileNotFoundError on a staged file). A live release (`release.sh`) also stops the
   `claude-clone` service (SIGKILL). Read the tail of `/opt/deploy-notes.md` right before `up`, write a NOTE when you are waiting,
   and re-run `up` (and the walk fixtures) after a release.
+- LS-G22 (P3). C2 switches a company onto its approval paths AT CREATION (`res.company.create`). A test whose story is a
+  company still on its own leave route must create it with `with_context(pb_lp_keep_legacy=True)` (the P1/P2 fixture
+  `LeaveSetupCase` and P2 test 13 do). Other suites' new companies are adopted now; compare them by name with the baseline.
+- LS-G23 (P3). A word used in the browser must have an `#. odoo-javascript` entry; an entry flagged only `#. odoo-python`
+  is never sent to the browser. P2 left nine such words (e.g. "Not on approval paths yet", "Not decided yet"): they
+  showed in English in Vietnamese and Indonesian. Fixed by adding the flag line (text edit) to the existing entries.
+- LS-G24 (P3). `pb_settings` has a `.pot` and `vi_VN.po` only: no `id_ID.po` at all, so the whole Settings page is
+  English in Indonesian. Its two new P3 lines are in vi + pot only.
+- LS-G25 (P3). A guided page shown INSIDE a Settings step sits in a card: the shell's `.pbgs-card h3` (15px) beats the
+  guest's rail group headings (`.pbgs-steps h3`, 11px, same specificity, earlier). Restate 11px for the guest
+  (settings_studio.scss, `.pblsu`); the Workforce set-up guest may carry the same look.
+- LS-G26 (P3). The Settings "is set up" card is drawn over whatever step is current. When that step is a builder
+  (`builderStep`, e.g. the leave step now) the side column went away with it, taking THIS AREA's links. `wideStep` and
+  `builderStep` answer false while the card is shown.
+- LS-G27 (P3, tooling). Local server: a CSS / XML edit after the server started is NOT picked up, even with
+  `?debug=assets` (the bundle version is kept per process). Restart and `DELETE FROM ir_attachment WHERE url LIKE
+  '/web/assets/%'`. Over CDP, successive `Runtime.evaluate` calls share one global scope: a second `const b` throws
+  "Uncaught" — wrap each step in an IIFE.
+- LS-G28 (P3). A client action gets `props.state` back on a breadcrumb return only from what it exported with
+  `useSetupAction({getLocalState})`; `updateActionState` writes the URL, not that state. Without it Leave set-up came
+  back from any door (Holidays, Leave policies) on step 1. Exported now, except inside Settings (the step there is the
+  Settings page's state).
+- LS-G29 (P3, Learn). A walkthrough's screen opens its `open` address; `action_pb_leave_set_up` reopens the step in the
+  URL, so a walkthrough started after the page was left on step 5 found none of its step-1 anchors. Lessons open
+  `action_pb_leave_kinds` (context `pb_ls_step: 'kinds'`, same page). In Watch, a pressed Continue that is replaced by
+  another button (step 4 → 5: Finish) takes the spotlight with it; the card stays.

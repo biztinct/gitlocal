@@ -136,13 +136,7 @@
     .pblsu-seats { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; font-size: 13px;
         > span { display: inline-flex; gap: 6px; align-items: center; } }
 
-    // ------------------------------------------------ steps 3 and 4
-    .pblsu-sums { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    .pblsu-sum { padding: 12px 16px; display: flex; flex-direction: column;
-        b { font: 800 22px var(--pbgs-display, inherit); font-variant-numeric: tabular-nums; }
-        small { color: var(--pbgs-quiet, #64748B); }
-        &.is-warn b { color: var(--pbgs-warn, #B45309); } }
-    .pblsu-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    // ------------------------------------------------ steps 3 and 4 (P3)
     // P3: step 3, the kinds edited in place and the policies under them
     .pblsu-allow { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .pblsu-sub.is-warn { color: var(--pbgs-warn, #B45309); display: flex; align-items: center; gap: 6px; margin-bottom: -4px; }
@@ -173,9 +167,6 @@
     .pblsu-chk-t { flex: 1; min-width: 0; display: flex; flex-direction: column;
         b { font-weight: 600; } small { color: var(--pbgs-quiet, #64748B); } }
     .pblsu-chk-b { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .pblsu-allgood { padding: 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
-        p { color: var(--pbgs-quiet, #64748B); } }
-    .pblsu-allgood-ic { color: var(--pbgs-ok, #2E7D4F); }
 
     // ------------------------------------------------ try an example (dark card)
     .pblsu-ex-wide { grid-column: 1 / -1; }
