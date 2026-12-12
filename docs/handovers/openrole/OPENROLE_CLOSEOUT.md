@@ -23,7 +23,7 @@ was created or changed by hand on rize or sudima.
 | P5 | Sun 13 Dec, 1:24 am | pb_hiring 19.0.2.36.0 | `pbrel-20261212-142128-1568` (risky) | step 8 Where it goes; "Open and publish"; After the offer card; done card |
 | P6 | Sun 13 Dec, 3:17 am | pb_hiring 19.0.2.37.0, pb_guided_studio 19.0.1.9.4 | `pbrel-20261212-160858-59312` | edit mode (Edit the set-up, locks, Close / Open it again); old nine-step form off every door; Offers tab; Escape on the shell's question |
 | P6b | Sun 13 Dec, 4:32 am | pb_hiring 19.0.2.38.0, pb_learn 19.0.20.13.45 | `pbrel-20261212-172516-417` | team head's "Raise a hiring request" in the same screen (four steps); old 4-step pop-up retired |
-| P7 | Sun 13 Dec — see `OPENROLE_P7_REPORT.md` §6 | pb_hiring 19.0.2.39.0, pb_learn 19.0.20.13.46, pb_payroll_ai_insights 19.0.3.14.10, pb_guided_studio 19.0.1.9.5 | see report | lessons + helper follow the screens; role notes on Activity; sheet people search; Ctrl+Enter on Mac; catalogue tidy and vi/id pass |
+| P7 | Sun 13 Dec, 6:40 am | pb_hiring 19.0.2.39.0, pb_learn 19.0.20.13.46, pb_payroll_ai_insights 19.0.3.14.10, pb_guided_studio 19.0.1.9.5 | `pbrel-20261212-193150-73246` | lessons + helper follow the screens; role notes on Activity; sheet people search; Ctrl+Enter on Mac; catalogue tidy and vi/id pass |
 
 ## 2. The screen as built
 

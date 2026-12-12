@@ -209,7 +209,36 @@ open) — §4.
 
 ## 6. Release
 
-RELEASE_PLACEHOLDER
+`WHO=ClaudeOPENROLE tools/release.sh normal pb_hiring,pb_learn,pb_payroll_ai_insights,pb_guided_studio pb_hiring,pb_learn,pb_payroll_ai_insights,pb_guided_studio`
+at `4f06cb4e0` (pushed to `origin/19.1` first; nothing else had landed),
+Sunday 13 December 2026, 6:31 am Sydney — weekend, inside the window.
+`/opt/deploy-notes.md`: no open START (Claude's clone already dropped).
+`PENDING.md`: no other row.
+
+Run `pbrel-20261212-193150-73246`, **RESULT: OK**. Backup: last night's
+nightly (0 h old, all five). Stop 17 s; upgrades payobook 116 s,
+payobook_template 86 s, p0clone 86 s, rize 91 s, sudima 86 s (all `errors=0`);
+crons before = after on every database; warm 22 s; **495 s down** (8 min
+15 s), 509 s in all.
+
+| Database | pb_hiring | pb_learn | pb_payroll_ai_insights | pb_guided_studio |
+|---|---|---|---|---|
+| payobook | 19.0.2.39.0 | 19.0.20.13.46 | 19.0.3.14.10 | 19.0.1.9.5 |
+| payobook_template | 19.0.2.39.0 | 19.0.20.13.46 | 19.0.3.14.10 | 19.0.1.9.5 |
+| p0clone | 19.0.2.39.0 | 19.0.20.13.46 | 19.0.3.14.10 | 19.0.1.9.5 |
+| rize | 19.0.2.39.0 | 19.0.20.13.46 | 19.0.3.14.10 | 19.0.1.9.5 |
+| sudima | 19.0.2.39.0 | 19.0.20.13.46 | 19.0.3.14.10 | 19.0.1.9.5 |
+
+Nothing created or changed by hand on rize or sudima; abm not touched.
+
+Live check (payobook.com, `demo.recruiter`, headless Chrome): L16 opens in
+Learn, its step 7 reads "Nine steps, in three groups", the practice set-up
+draws the rail's nine lines and "Save and continue"; the real "Open a role"
+screen: **Ctrl+Enter on an empty step 1 now shows "Give the role a name."**
+(it did nothing before). No save, open, send or close call was made (network
+watched); no role made in the last 40 minutes (database); console clean. The
+Standard template reads "Standar" in Indonesian on payobook. Opening the lesson
+wrote the demo recruiter's own Learn progress row (LR53), nothing else.
 
 ## 7. New gotchas
 

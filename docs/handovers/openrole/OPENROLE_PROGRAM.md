@@ -63,7 +63,7 @@ Add employee, with mix-and-match templates.
 | **P5 Where it goes + after the offer** | 13 Dec, 1:24 am | Step 8 (ready places first, rest folded, quiet roles locked, usual plan); "Open and publish"; read-only "After the offer" card on step 9; done card | none (risky tier: opening changed) |
 | **P6 Retire the old screens** | 13 Dec, 3:17 am | Edit mode for any role ("Edit the set-up", locks say why, Close / Open it again on Summary); the nine-step form off every door; role page Offers tab + slimmer Details; Escape on the shell's question | none |
 | **P6b The team head's request** | 13 Dec, 4:32 am | "Raise a hiring request" = the same screen in request mode (four steps, nothing stored until Send the request); the 4-step pop-up retired | none |
-| **P7 Close-out** | 13 Dec (see P7 report) | Lessons (L16, L39, L40, sc_hiring, practice replica) and the helper's description follow the screens; Activity tab shows the role's notes; the sheet's people search asks the server; Ctrl+Enter fixed for Mac on the live server; catalogue tidy + vi/id pass; close-out document | none (a translation-only migration) |
+| **P7 Close-out** | 13 Dec, 6:40 am | Lessons (L16, L39, L40, sc_hiring, practice replica) and the helper's description follow the screens; Activity tab shows the role's notes; the sheet's people search asks the server; Ctrl+Enter fixed for Mac on the live server; catalogue tidy + vi/id pass; close-out document | none (a translation-only migration) |
 
 The plan had DR8 "lessons and helper text in P6"; they moved to P7 once P6
 was split (P6 / P6b). See `OPENROLE_CLOSEOUT.md` for the finished picture.
