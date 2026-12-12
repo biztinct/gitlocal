@@ -493,3 +493,123 @@ class TestRoleStudioStaticP4(TransactionCase):
                            manifest['data'].index('views/hiring_views.xml'))
         gates = _read('tests', 'test_hiring.py')
         self.assertIn("('views', 'role_studio_advert_views.xml')", gates)
+
+
+# =========================================================================
+#  OPENROLE P5 — step 8 "Where it goes", "After the offer", the done card
+# =========================================================================
+#: Words a person setting up a role should never read on step 8 or the card
+#: (handover §2 / §6 static): engineer words, user-visible strings only.
+ENGINEER = re.compile(r'(?i)\b(connection|connections|api|feed|feeds|token|environment|'
+                      r'connector|connectors|catalogue)\b')
+
+
+def _between(src, start, end):
+    at = src.index(start)
+    return src[at:src.index(end, at)]
+
+
+@tagged('post_install', '-at_install', 'openrole_p5')
+class TestRoleStudioStaticP5(TransactionCase):
+
+    def _catalogue(self, lang):
+        import polib
+        entries = {}
+        for entry in polib.pofile(str(ROOT / 'i18n' / ('%s.po' % lang))):
+            entries.setdefault(entry.msgid, []).append(entry)
+        return entries
+
+    def _p5_strings(self):
+        """The user-visible strings this phase added: the P5 words, the two
+        new templates, and the server's step-8 / after-the-offer section."""
+        words = _read('static', 'src', 'js', 'role_studio_words.js')
+        js = _js_strings(_between(words, '// OPENROLE P5 — step 8', '\n}\n')) | \
+            _js_strings(_between(words, '/** OPENROLE P5 — sentences', '/** OPENROLE P4 — sentences')) | \
+            _js_strings(_between(words, 'key: "places"', '{key: "check"'))
+        xml = _read('static', 'src', 'xml', XML)
+        tpl = _xml_texts('<t>%s</t>' % _between(
+            xml, '<!-- ============ step 8: where it goes', '<!-- ============ the last step'))
+        py_src = _read(PY)
+        first = py_src[:py_src.index('#  Step 8 — where it goes (OPENROLE P5)')].count('\n')
+        last = first + _between(py_src, '#  Step 8 — where it goes (OPENROLE P5)',
+                                '#  Check and open').count('\n')
+        py = {node.args[0].value for node in ast.walk(ast.parse(py_src))
+              if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+              and node.func.id == '_' and node.args and isinstance(node.args[0], ast.Constant)
+              and isinstance(node.args[0].value, str) and first <= node.lineno <= last}
+        return js, tpl, py
+
+    def test_p5_s1_strings_reach_both_catalogues_with_the_right_flags(self):
+        js, tpl, py = self._p5_strings()
+        self.assertGreater(len(js), 40)
+        self.assertGreater(len(py), 20)
+        wanted = {m: 'odoo-javascript' for m in js | tpl}
+        wanted.update({m: 'odoo-python' for m in py})
+        fields = {'Places planned': 'pb_plan_channel_ids', 'Places chosen': 'pb_plan_set'}
+        for lang in ('vi_VN', 'id_ID'):
+            entries = self._catalogue(lang)
+            for msg, flag in wanted.items():
+                with self.subTest(lang=lang, msg=msg):
+                    found = entries.get(msg)
+                    self.assertTrue(found and any(e.msgstr for e in found), 'no %s entry' % lang)
+                    self.assertIn(flag, '\n'.join(e.comment or '' for e in found))
+                    self.assertFalse(any(VENDOR.search(e.msgstr) for e in found))
+            for msg, name in fields.items():
+                found = entries.get(msg)
+                self.assertTrue(found and found[0].msgstr, (lang, msg))
+                line = 'model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__%s' % name
+                self.assertIn(line, [path for e in found for path, _l in e.occurrences])
+            # the place names the step shows are read in the person's language too
+            for msg in ('Careers page', 'Employee referrals', 'Agencies', 'Job board',
+                        'Social network'):
+                found = entries.get(msg)
+                self.assertTrue(found and found[0].msgstr, (lang, msg))
+                self.assertIn('odoo-python', '\n'.join(e.comment or '' for e in found))
+
+    def test_p5_s2_no_engineer_word_and_no_vendor_word(self):
+        js, tpl, py = self._p5_strings()
+        for msg in js | tpl | py:
+            self.assertNotRegex(msg, ENGINEER, msg)
+            self.assertNotRegex(msg, VENDOR, msg)
+        for lang in ('vi_VN', 'id_ID'):
+            entries = self._catalogue(lang)
+            for msg in js | tpl | py:
+                for entry in entries.get(msg, []):
+                    self.assertNotRegex(entry.msgstr, VENDOR, (lang, msg))
+
+    def test_p5_s3_nine_steps_wired_in_order(self):
+        from odoo.addons.pb_hiring.models.role_studio import STEPS
+        words = _read('static', 'src', 'js', 'role_studio_words.js')
+        keys = re.findall(r'\{key: "(\w+)", group:', words)
+        self.assertEqual(keys, list(STEPS))
+        self.assertIn('key: "places", group: "optional"', words)
+        xml = _read('static', 'src', 'xml', XML)
+        self.assertIn('<StepPlaces t-elif="studio.current.key === \'places\'"', xml)
+        self.assertIn('t-elif="onPlaces"', xml)
+        self.assertIn('<AfterOffer t-if="r.id" api="api"/>', xml)
+        self.assertIn('t-esc="openLabel"', xml)
+        self.assertNotRegex(xml, r't-on-[a-z]+="\([^)]*\)\s*=>\s*\{')
+        self.assertNotRegex(xml, r't-as="(lt|gt|and|or)"')
+        # the folded card is a real <details>, closed by default
+        self.assertIn('<details t-if="notReady.length" class="pbgs-card pbor-more pbor-notready">', xml)
+        # the done card's door opens the role on its publishing panel
+        root = _read('static', 'src', 'js', 'role_studio.js')
+        self.assertIn('pb_publish: true', root)
+        self.assertIn('ctx.pb_publish', _read('static', 'src', 'js', 'hiring_hub.js'))
+        self.assertIn('this.p7OpenSheet()', _read('static', 'src', 'js', 'hiring_board.js'))
+
+    def test_p5_s4_style_icons_version(self):
+        scss = re.sub(r'//[^\n]*', '', _read('static', 'src', 'scss', SCSS))
+        self.assertIn('.pbor-place', scss)
+        for sel in re.findall(r'([^{};]+)\{', scss):
+            self.assertNotIn('.pbgs-', sel)
+        icons = (Path(get_module_path('pb_import_kit')) / 'static/src/js/import_icons.js').read_text()
+        known = set(re.findall(r'^    (\w+):', icons, re.M))
+        from odoo.addons.pb_hiring.models.channels_p7 import ICONS
+        self.assertFalse(set(ICONS.values()) - known)
+        steps = _read('static', 'src', 'js', 'role_studio_steps.js')
+        used = set(re.findall(r'row\("\w+", "(\w+)"', steps))
+        self.assertEqual(len(used), 5)
+        self.assertFalse(used - known)
+        manifest = ast.literal_eval(_read('__manifest__.py'))
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 2, 36, 0))

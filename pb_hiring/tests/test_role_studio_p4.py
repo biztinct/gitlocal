@@ -248,8 +248,11 @@ class TestRoleStudioP4(P3Case):
         again = S.open(req.id)
         self.assertTrue(again['ok'] and again.get('already'))
         self.assertEqual((len(self._jds(req)), len(req.sudo().message_ids)), (count, notes))
-        # no advert at all: opens, nothing in use
+        # no advert at all: opens, nothing in use. OPENROLE P5: a default Open
+        # now also publishes (the usual places), and publishing writes an
+        # advert — so these two open with the careers page switched off.
         bare = self._openable(title='DEMO Bare')
+        S.places_save(bare.id, [])
         self.assertTrue(S.open(bare.id)['ok'])
         self.assertFalse(bare.sudo().jd_current_id)
         self.assertNotIn('The advert you wrote becomes the advert in use.',
@@ -257,6 +260,7 @@ class TestRoleStudioP4(P3Case):
         # an empty draft: opens, stays a draft
         empty = self._openable(title='DEMO Empty Draft')
         S.advert_save(empty.id, {'summary': 'Nothing written yet.'})
+        S.places_save(empty.id, [])
         self.assertTrue(S.open(empty.id)['ok'])
         self.assertEqual(self._jds(empty).state, 'draft')
         self.assertFalse(empty.sudo().jd_current_id)

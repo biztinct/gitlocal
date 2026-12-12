@@ -50,11 +50,14 @@ from odoo.tools.misc import format_date
 
 from odoo.addons.biz_approval_workflow.models import definition as route_doc
 
+from ..services.job_boards import BOARD_PROVIDERS
+from .channels_p7 import CHANNEL_KINDS, ICONS as CHANNEL_ICONS, seed_text
 from .forms_p2 import lang_word
 from .hiring_common import (
-    GROUP_USER, INTERVIEW_MODES, P_INTERVIEW_DURATION, P_NOTIFY_MAIL,
-    P_REFERRAL_ANNOUNCE, P_REFERRAL_AUTO, ROUND_KEYS, SENSITIVE_TYPES,
-    advisory, as_id, flag, fold, number)
+    DOCREQ_TRIGGERS, GROUP_USER, INTERVIEW_MODES, P_DOCREQ_TRIGGER,
+    P_INTERVIEW_DURATION, P_NOTIFY_MAIL, P_REFERRAL_ANNOUNCE, P_REFERRAL_AUTO,
+    ROUND_KEYS, SENSITIVE_TYPES, advisory, as_id, flag, fold, number, text)
+from .joining_p6 import DEFAULT_PREJOIN
 from .requests_p3 import _email_of
 
 _logger = logging.getLogger(__name__)
@@ -120,6 +123,16 @@ MAX_PANEL = 20
 ADVERT_LIMITS = {'title': 120, 'summary': 300}
 #: Reading speed behind "about N minutes to read" (words per minute).
 READ_WPM = 200
+#: OPENROLE P5 — the nine steps, in DR1's order (the screen's rail is
+#: `role_studio_words.roleSteps()`; the static test keeps the two equal).
+STEPS = ('role', 'signoff', 'team', 'stages', 'interviews', 'advert', 'form',
+         'places', 'check')
+#: `cr.cache` key: role ids whose referrals `open()` keeps closed (P5).
+QUIET_REFERRALS = 'pb_openrole_quiet_referrals'
+#: The order ready places are listed in (handover §4.1).
+PLACE_RANK = {'careers': 0, 'referral': 1, 'board': 2, 'social': 2, 'agency': 3}
+#: How many names a row of "After the offer" lists.
+AFTER_NAMES = 5
 
 
 class HiringRequisitionRoleStudio(models.Model):
@@ -139,6 +152,28 @@ class HiringRequisitionRoleStudio(models.Model):
         'pb.hiring.stage.preset', string='Stage template', copy=False,
         ondelete='set null', index=True,
         help='The stage template this role started from in Open a role.')
+    # OPENROLE P5: step 8 "Where it goes" — a PLAN kept on the draft and acted
+    # on by `open()` only. Never read by the board or the publishing panel.
+    pb_plan_channel_ids = fields.Many2many(
+        'pb.hiring.channel', 'pb_hiring_role_plan_channel_rel',
+        'requisition_id', 'channel_id', string='Places planned', copy=False,
+        help='Where this role goes when it is opened from Open a role.')
+    pb_plan_set = fields.Boolean(
+        string='Places chosen', copy=False, default=False,
+        help='On once the places were chosen in Open a role. Off: the usual '
+             'places are used.')
+
+    def _open_referrals(self):
+        """OPENROLE P5 (addendum item 1): while `open()` of Open a role opens
+        a role whose plan leaves referrals OUT, nothing here opens them — and
+        so nobody is emailed about it. The guard is a set of role ids on the
+        CURSOR (`cr.cache`), put there and taken away by `open()` itself;
+        nothing a browser sends can set it (RF1). Every other door is
+        unchanged."""
+        held = self.env.cr.cache.get(QUIET_REFERRALS) or ()
+        if len(self) == 1 and self.id in held:
+            return bool(self.sudo().referral_open)
+        return super()._open_referrals()
 
     def _pb_rounds(self):
         """OPENROLE P3: the role page's Rounds card also names the round's
@@ -488,6 +523,9 @@ class PbHiringRoleStudio(models.AbstractModel):
             # OPENROLE P4: the templates and the usual ones, for reading
             'advert': self._advert_block(company=company),
             'form': self._form_block(company=company),
+            # OPENROLE P5: the usual places, for reading; the nine steps
+            'places': self._places_block(company=company),
+            'steps': list(STEPS),
             'checks': {'rows': [], 'next': [], 'can_open': False},
             'status': {'state': 'setup', 'request_state': 'none',
                        'request_label': ''},
@@ -545,6 +583,8 @@ class PbHiringRoleStudio(models.AbstractModel):
             'interviews': self._interviews_block(req),
             'advert': self._advert_block(req),          # OPENROLE P4
             'form': self._form_block(req),              # OPENROLE P4
+            'places': self._places_block(req),          # OPENROLE P5
+            'steps': list(STEPS),
             'checks': self._checks(req),
             'status': {'state': req.state, 'request_state': req.request_state,
                        'request_label': req._request_chip()[0]},
@@ -1860,23 +1900,13 @@ class PbHiringRoleStudio(models.AbstractModel):
         return _("Advert: %s words", words)
 
     def _advert_lines(self, req):
-        """What Open does with the advert, in true words (handover §3.3):
-        a written draft becomes the advert in use — and, through
-        `_become_current` / `_on_opened`, opens referrals when the company
-        has them switch on by itself, telling colleagues only when that
-        switch is on too."""
+        """What Open does with the advert, in true words (handover §3.3): a
+        written draft becomes the advert in use. What happens to referrals
+        is the plan's (OPENROLE P5, `_place_lines`)."""
         jd = self._newest_advert(req)
         if not (jd and jd.state == 'draft' and self._advert_written(jd)):
             return []
-        lines = [_("The advert you wrote becomes the advert in use.")]
-        rec = req.sudo()
-        if flag(self.env, P_REFERRAL_AUTO) and not rec.is_confidential \
-                and rec.role_type not in SENSITIVE_TYPES:
-            lines.append(_("The role opens to referrals.")
-                         if not flag(self.env, P_REFERRAL_ANNOUNCE) else
-                         _("The role opens to referrals, and colleagues get an "
-                           "email about it."))
-        return lines
+        return [_("The advert you wrote becomes the advert in use.")]
 
     def _make_advert_final(self, req):
         """At Open: the newest version, when it is a draft with words, is
@@ -2147,6 +2177,392 @@ class PbHiringRoleStudio(models.AbstractModel):
             else _("Application form: %(name)s · %(n)s questions", name=name, n=n)
 
     # =====================================================================
+    #  Step 8 — where it goes (OPENROLE P5)
+    #
+    #  The places a role will be seen, chosen while it is set up and acted on
+    #  ONLY by `open()`: the careers page (`publish_for`), referrals (the body
+    #  of `p7_referrals`), and for boards, social networks and agencies a row
+    #  on the role's publishing panel — nothing is ever sent to an outside
+    #  board from here (handover §2). "Ready" reuses the panel's meanings
+    #  (FACTS §7.4): careers and referrals always; an agency when there is one
+    #  to choose; a board when it can be emailed (`can_send`) or its board
+    #  connection is ready (`_workspace_connection`, no job needed).
+    #
+    #  Until step 8 is saved (`pb_plan_set` False) the plan is the usual one:
+    #  the careers page, and referrals where the company lets them open by
+    #  themselves. A confidential role or a quiet replacement is never
+    #  advertised: every row locked, the plan empty.
+    # =====================================================================
+    def _quiet_why(self, rec):
+        """'' or why this role is never advertised (the referral refusal's
+        own test: confidential, or a quiet replacement)."""
+        if rec.is_confidential:
+            return _("A confidential role is never advertised")
+        if rec.role_type in SENSITIVE_TYPES:
+            return _("A quiet replacement is never advertised")
+        return ''
+
+    def _place_channels(self, probe, company):
+        """The company's channels that apply to this role's country."""
+        Channel = self.env['pb.hiring.channel'].sudo()
+        if not Channel.with_context(active_test=False).search_count(
+                [('company_id', '=', company.id)]):
+            Channel._ensure_for(company)    # the panel's own seed, for a new company
+        return Channel._for_company(company).filtered(
+            lambda ch: ch._applies_to(probe))
+
+    def _place_ready(self, channels, company):
+        """{channel id: ready?} — the panel's own meanings, no job needed."""
+        hiring = self._hiring()
+        agencies = None
+        out = {}
+        for ch in channels:
+            if ch.kind in ('careers', 'referral'):
+                ok = True
+            elif ch.kind == 'agency':
+                if agencies is None:
+                    agencies = hiring._safe(lambda: hiring._agencies(), default=[])
+                ok = bool(agencies)
+            else:
+                ok = bool(ch.contact_email and ch.platform_id)      # can_send
+                provider = BOARD_PROVIDERS.get(ch.key)
+                if not ok and provider:
+                    ok = bool(hiring._safe(
+                        lambda p=provider: hiring._workspace_connection(
+                            p, company)['ready'], default=False))
+            out[ch.id] = ok
+        return out
+
+    def _place_state(self, req=None, company=None):
+        """(probe, company, channels, ready, planned) for a role — or, with
+        no role, for a new one in `company` (blank())."""
+        if req:
+            probe = req.sudo()
+            company = probe.company_id or self.env.company
+        else:
+            company = company or self.env.company
+            probe = self.env['pb.hiring.requisition'].sudo().new(
+                {'company_id': company.id})
+        channels = self._place_channels(probe, company)
+        ready = self._place_ready(channels, company)
+        if self._quiet_why(probe):
+            planned = channels.browse()
+        elif req and probe.pb_plan_set:
+            chosen = probe.pb_plan_channel_ids
+            planned = channels.filtered(
+                lambda ch: ch in chosen and ready.get(ch.id))
+        else:
+            # the usual places: careers, and referrals where they open by
+            # themselves in this company
+            auto = flag(self.env, P_REFERRAL_AUTO)
+            planned = channels.filtered(
+                lambda ch: ready.get(ch.id) and (
+                    ch.kind == 'careers' or (ch.kind == 'referral' and auto)))
+        return probe, company, channels, ready, planned
+
+    @staticmethod
+    def _ranked(planned):
+        """Planned places in the order the step lists them: the careers page,
+        referrals, boards and networks, agencies."""
+        return planned.sorted(lambda ch: (PLACE_RANK.get(ch.kind, 9), ch.sequence, ch.id))
+
+    def _place_does(self, kind):
+        """The true sentence of what Open does for a place."""
+        if kind == 'careers':
+            return _("Goes on your careers page when you open the role")
+        if kind == 'referral':
+            return _("Staff can refer people once the advert is in use")
+        if kind == 'agency':
+            return _("Choose agencies from the role's page after opening")
+        return _("You post it from the role's page after opening — nothing "
+                 "is sent now")
+
+    def _places_block(self, req=None, company=None):
+        """What step 8, its side card and the rail draw (handover §4.1)."""
+        probe, company, channels, ready, planned = self._place_state(
+            req, company)
+        quiet = self._quiet_why(probe)
+        kinds = dict(CHANNEL_KINDS)
+        rows = []
+        for index, ch in enumerate(channels):
+            ok = bool(ready.get(ch.id))
+            rows.append({
+                'channel_id': ch.id, 'key': ch.key, 'name': seed_text(ch.name),
+                'kind': ch.kind,
+                'kind_line': _(kinds[ch.kind]) if kinds.get(ch.kind) else '',
+                'icon': CHANNEL_ICONS.get(ch.kind, 'link'),
+                'ready': ok,
+                'why_not': '' if ok else _("Not set up for %s yet",
+                                           company.name or ''),
+                'on': ch in planned,
+                'locked': bool(quiet), 'locked_why': quiet,
+                'does': self._place_does(ch.kind),
+                '_order': (0, PLACE_RANK.get(ch.kind, 9), index) if ok
+                else (1, 0, index),
+            })
+        rows.sort(key=lambda row: row['_order'])
+        for row in rows:
+            row.pop('_order')
+        names = [seed_text(n) for n in self._ranked(planned).mapped('name')]
+        return {
+            'rows': rows,
+            'ready_n': len([row for row in rows if row['ready']]),
+            'planned_n': len(planned), 'planned': names,
+            'has_careers': any(ch.kind == 'careers' for ch in planned),
+            'confidential': bool(quiet), 'quiet_line': quiet,
+            'usual': not (req and probe.pb_plan_set),
+            # The agency chooser is not built: adding an agency to a role
+            # emails the hiring manager and the agency at once
+            # (`requisition_a3.write` → `_tell_them_about_the_agency`), so the
+            # studio stores no agency (handover §4.2).
+            'agencies': False,
+            'can_edit': bool(self._hiring()._can_recruit(req)) if req else True,
+            'can_setup': bool(self._hiring()._can_write()),
+            'company': company.name or '',
+        }
+
+    def _places_gate(self, role_id):
+        """(role, refusal) for the place verbs: `_gate()` by the caller, then
+        access + company + `_require_recruit` (`_role(…, 'write')`), and the
+        role still being set up — the rule publishing has today."""
+        req = self._role(role_id, 'write')
+        if req.state != 'setup':
+            return req, dict(self._refusal('places', '', _(
+                "This role is already open. Change it from its own page.")),
+                moved=True, id=req.id)
+        return req, None
+
+    def _places_reply(self, req):
+        return {'ok': True, 'places': self._places_block(req),
+                'checks': self._checks(req)}
+
+    @api.model
+    def places_save(self, role_id, channel_ids, agency_ids=None):
+        """Keep the places chosen on step 8. Only channels that apply, are
+        ready and are not locked are kept; anything else is dropped without
+        a word. `agency_ids` is accepted and NOT stored (see `agencies` in
+        the block)."""
+        self._gate()
+        req, refused = self._places_gate(role_id)
+        if refused:
+            return refused
+        probe, company, channels, ready, planned = self._place_state(req)
+        if self._quiet_why(probe):
+            return self._places_reply(req)          # stores nothing
+        wanted = {as_id(x) for x in (channel_ids if isinstance(
+            channel_ids, (list, tuple)) else [])}
+        keep = channels.filtered(
+            lambda ch: ch.id in wanted and ready.get(ch.id))
+        req.write({'pb_plan_channel_ids': [(6, 0, keep.ids)],
+                   'pb_plan_set': True})
+        return self._places_reply(req)
+
+    @api.model
+    def places_reset(self, role_id):
+        """Back to the usual places."""
+        self._gate()
+        req, refused = self._places_gate(role_id)
+        if refused:
+            return refused
+        req.write({'pb_plan_set': False, 'pb_plan_channel_ids': [(5, 0, 0)]})
+        return self._places_reply(req)
+
+    def _places_row(self, req, state=None):
+        """The Check row for step 8 — never a blocker."""
+        probe, company, channels, ready, planned = state or self._place_state(req)
+        if self._quiet_why(probe):
+            return _("Where it goes: kept quiet — only the hiring team sees it")
+        if not planned:
+            return _("Where it goes: nowhere yet — it opens without being "
+                     "advertised")
+        return _("Where it goes: %s", ', '.join(
+            seed_text(n) for n in self._ranked(planned).mapped('name')))
+
+    def _place_lines(self, req, state=None):
+        """What Open does with the places, in true words (handover §4.3 and
+        addendum item 1)."""
+        probe, company, channels, ready, planned = state or self._place_state(req)
+        if self._quiet_why(probe):
+            return [_("It is not advertised anywhere: only the hiring team "
+                      "sees it.")]
+        kinds = set(planned.mapped('kind'))
+        jd = self._newest_advert(req)
+        written = bool(jd and jd.state == 'draft' and self._advert_written(jd))
+        lines = []
+        if 'careers' in kinds:
+            if not written and not probe.jd_current_id:
+                lines.append(_("An advert is written from the usual template."))
+            lines.append(_("It goes on your careers page."))
+        final = written or probe._pb_has_final_jd() or 'careers' in kinds
+        if 'referral' in kinds:
+            if not final:
+                lines.append(_("Referrals open once the advert is written."))
+            elif flag(self.env, P_REFERRAL_AUTO) and \
+                    flag(self.env, P_REFERRAL_ANNOUNCE):
+                lines.append(_("The role opens to referrals, and colleagues "
+                               "get an email about it."))
+            else:
+                lines.append(_("The role opens to referrals."))
+        elif any(ch.kind == 'referral' for ch in channels):
+            lines.append(_("Referrals stay closed."))
+        later = planned.filtered(
+            lambda ch: ch.kind in ('board', 'social', 'agency'))
+        if later:
+            lines.append(_("Still to do from the role's page: %s. Nothing is "
+                           "sent now.", ', '.join(
+                               seed_text(n) for n in self._ranked(later).mapped('name'))))
+        if not planned:
+            lines.append(_("It is not advertised anywhere yet."))
+        return lines
+
+    def _settle_places(self, req, planned):
+        """After the role opened: referrals as the plan says, and a row on
+        the publishing panel for each board, network or agency planned."""
+        rec = req.sudo()
+        kinds = set(planned.mapped('kind'))
+        if 'referral' in kinds:
+            # the body of `p7_referrals` (on), with its own refusal rules
+            if not rec.referral_open and rec.state == 'open' \
+                    and not rec._pb_referral_refusal():
+                rec.write({'referral_open': True})
+        elif rec.referral_open:
+            rec.write({'referral_open': False})     # its off branch
+        # The panel's own seam (`_p7_rows`): every place that applies gets its
+        # row (not posted) NOW, the planned boards, networks and agencies
+        # among them. Made here, in the opening's transaction, the role page's
+        # first two panel reads (the quiet one and "Open the role's
+        # publishing") only read — two reads that both made the rows raced
+        # into "A role is on each channel once" (ledger OR25).
+        self._hiring()._p7_rows(rec)
+
+    def _places_done(self, req, planned):
+        """`open()`'s reply for the done card: each planned place, done or
+        still to do, with the one door to the role's publishing."""
+        rec = req.sudo()
+        out = []
+        for ch in self._ranked(planned):
+            if ch.kind == 'careers':
+                done = bool(rec.job_id and rec.job_id.website_published)
+                line = _("On your careers page") if done else \
+                    _("Not on the careers page yet")
+            elif ch.kind == 'referral':
+                done = bool(rec.referral_open and rec.state == 'open')
+                line = _("Open to referrals") if done else \
+                    _("Referrals open once the advert is written")
+            elif ch.kind == 'agency':
+                done, line = False, _("Choose agencies from the role's page")
+            else:
+                done, line = False, _("Post it from the role's page")
+            out.append({'name': seed_text(ch.name), 'kind': ch.kind,
+                        'icon': CHANNEL_ICONS.get(ch.kind, 'link'),
+                        'done': done, 'line': line,
+                        'door': False if done else 'panel'})
+        return out
+
+    # =====================================================================
+    #  Step 9's card — after the offer (OPENROLE P5, DR1)
+    #
+    #  Read-only: none of it is stored on the role (FACTS §8). Each part is
+    #  read with the product's own chooser so it cannot disagree with what
+    #  happens when an offer is made: the letter `offer._pick_template`, the
+    #  signer `_pb_country_signer`, checks / documents `lines_for(company)`,
+    #  the pre-joining list as `_lay_out_prejoin` lays it out.
+    # =====================================================================
+    def _prejoin_names(self, company, probe):
+        Tpl = self.env['pb.hiring.prejoin.template'].sudo()
+        rows = Tpl.search([('company_id', '=', company.id)])
+        if rows:
+            titles = rows.mapped('title')
+        elif not Tpl.with_context(active_test=False).search_count(
+                [('company_id', '=', company.id)]):
+            # no list yet: the offer lays the starting list out (`_lay_out_prejoin`)
+            titles = [row[2] for row in DEFAULT_PREJOIN]
+        else:
+            titles = []
+        manager = probe.reporting_manager_id
+        short = manager.name if manager and manager.name else \
+            _('the hiring manager')
+        joiner = _("the new joiner")
+        return [(t or '').replace('{manager}', short).replace('{name}', joiner)
+                for t in titles]
+
+    def _sign_ready(self, company):
+        """Is online signing ready for this company? The offer's e-sign press
+        is DocuSign's (`docusign.action_prepare_esign` replaces the Documenso
+        path without `super()`, FACTS §8): its connection must exist and pass
+        its own `_ready()` (enabled and checked) — the same check that press
+        makes."""
+        conn = self.env['pb.hiring.connection'].sudo()._for_company(
+            'docusign', company)
+        if not conn:
+            return False
+        try:
+            conn._ready()
+        except UserError:
+            return False
+        return True
+
+    def _after_links(self, country):
+        """Where each part is set — existing screens only, and only where the
+        person may change it (talent lead)."""
+        links = {}
+        for key, xmlid, model in (
+                ('letter', 'pb_lifecycle.action_letter_template',
+                 'pb.letter.template'),
+                ('checks', 'pb_hiring.action_pb_hiring_bgv_template',
+                 'pb.hiring.bgv.template'),
+                ('documents', 'pb_hiring.action_pb_hiring_doc_template',
+                 'pb.hiring.doc.template')):
+            if self.env.ref(xmlid, raise_if_not_found=False) and \
+                    model in self.env and self.env[model].has_access('write'):
+                links[key] = {'xmlid': xmlid}
+        links['signer'] = {'setup': 'countries', 'country_id': country.id or False}
+        links['prejoin'] = {'setup': 'prejoin'}
+        return links
+
+    @api.model
+    def after_offer(self, role_id=False, vals=None):
+        """What happens after the offer, for the role (or a company + country
+        from `vals` before the first save). Saves nothing."""
+        self._gate()
+        Model = self.env['pb.hiring.requisition']
+        if as_id(role_id):
+            probe = self._role(role_id).sudo()
+            company = probe.company_id or self.env.company
+        else:
+            vals = vals if isinstance(vals, dict) else {}
+            company = self.env.company
+            country = self.env['res.country'].browse(
+                as_id(vals.get('country_id'))).exists()
+            probe = Model.sudo().new({'company_id': company.id,
+                                      'country_id': country.id or False})
+        country = probe.country_id or company.country_id
+        letter = self.env['pb.hiring.offer'].sudo()._pick_template(probe)
+        signer = probe._pb_country_signer()
+        checks = self.env['pb.hiring.bgv.template'].lines_for(company)
+        docs = self.env['pb.hiring.doc.template'].lines_for(company)
+        when = dict(DOCREQ_TRIGGERS).get(
+            text(self.env, P_DOCREQ_TRIGGER, 'on_check_clear'), '')
+        prejoin = self._prejoin_names(company, probe)
+        out = {
+            'ok': True,
+            'country': country.name or '',
+            'letter': {'name': letter.name or ''} if letter else False,
+            'signer': {'name': signer.name or ''} if signer else False,
+            'checks': {'n': len(checks),
+                       'required_n': len(checks.filtered('required')),
+                       'names': checks[:AFTER_NAMES].mapped('name')},
+            'documents': {'n': len(docs),
+                          'names': docs[:AFTER_NAMES].mapped('name'),
+                          'when_label': _(when) if when else ''},
+            'prejoin': {'n': len(prejoin), 'names': prejoin[:AFTER_NAMES]},
+            'sign': {'ready': self._sign_ready(company)},
+        }
+        if self._hiring()._can_write():
+            out['links'] = self._after_links(country)
+        return out
+
+    # =====================================================================
     #  Check and open
     # =====================================================================
     def _signoff_words(self, req):
@@ -2269,6 +2685,8 @@ class PbHiringRoleStudio(models.AbstractModel):
         # OPENROLE P4: the advert and the application form — never blockers
         row('ok', self._advert_row(req), '', 'advert')
         row('ok', self._form_row(req), '', 'form')
+        # OPENROLE P5: where it goes — never a blocker
+        row('ok', self._places_row(req), '', 'places')
         order = {'bad': 0, 'warn': 1, 'ok': 2}
         rows.sort(key=lambda r: order[r['kind']])
         return {'rows': rows, 'next': self._next_lines(req),
@@ -2319,11 +2737,16 @@ class PbHiringRoleStudio(models.AbstractModel):
               rec.recruiter_id.name) if rec.recruiter_id
             else _("The role opens on the Hiring board."))
         lines += self._advert_lines(req)        # OPENROLE P4 §3.3
+        state = self._place_state(req)          # OPENROLE P5 §4.3
+        lines += self._place_lines(req, state)
         lead = self._lead_of(req._pb_country_rule())
         if lead and lead != rec.recruiter_id and lead != self.env.user:
             lines.append(_("%s, the talent lead, is told.", lead.name))
-        lines.append(_("You can add candidates and publish it from the "
-                       "role."))
+        if state[4]:
+            lines.append(_("You can add candidates from the role."))
+        else:
+            lines.append(_("You can add candidates and publish it from the "
+                           "role."))
         if advisory(self.env):
             lines.append(_("Offers do not wait for sign-off in this company."))
         elif not self._will_be_agreed(req, fast):
@@ -2441,6 +2864,11 @@ class PbHiringRoleStudio(models.AbstractModel):
         if refused:
             return dict(refused, checks=checks)
         lines = checks['next']
+        # OPENROLE P5 (§4.3): the plan is read BEFORE anything moves
+        planned = self._place_state(req)[4]
+        kinds = set(planned.mapped('kind'))
+        publishing = False
+        held = self.env.cr.cache.setdefault(QUIET_REFERRALS, set())
         try:
             with self.env.cr.savepoint():
                 if req.request_state == 'none':
@@ -2450,14 +2878,34 @@ class PbHiringRoleStudio(models.AbstractModel):
                 # and referrals open (where they open by themselves) in
                 # `_on_opened` — once, with the rest of the opening.
                 self._make_advert_final(req)
-                req._open_for_candidates()
+                # P5 addendum item 1: referrals left out of the plan are
+                # never opened by the opening itself (so nobody is emailed).
+                if 'referral' not in kinds:
+                    held.add(req.id)
+                if 'careers' in kinds:
+                    # `publish_for` opens the role itself (FACTS §7.1)
+                    publishing = True
+                    self.env['pb.hiring.posting'].publish_for(req.id)
+                    publishing = False
+                else:
+                    req._open_for_candidates()
+                self._settle_places(req, planned)
         except AccessError:
             raise
         except (UserError, ValidationError) as err:
+            if publishing:
+                # the whole opening is rolled back: never half-open (§4.3)
+                return {'ok': False, 'step': 'places', 'field': '',
+                        'message': _("It could not be put on the careers page, "
+                                     "so nothing was opened: %s", str(err)),
+                        'checks': self._checks(req)}
             return {'ok': False, 'step': 'check', 'field': '',
                     'message': str(err), 'checks': self._checks(req)}
+        finally:
+            held.discard(req.id)
         return {'ok': True, 'id': req.id, 'name': req.name,
                 'title': req.title, 'next': lines,
+                'places': self._places_done(req, planned),     # OPENROLE P5
                 'request_label': req._request_chip()[0]}
 
     @api.model
