@@ -25,3 +25,22 @@ Add a row whenever a gotcha is hit. Every handover in this programme references 
 - LS-G3. `seed.lay` takes the first workflow of (company, process) and ignores `kind_key`; with several leave workflows per company never call it to find "the" leave route — filter `managed_by = False`.
 - LS-G4. `hr.payslip.run` has no `company_id`.
 - LS-G5. `hr.leave.type` may be shared by companies (`company_id` empty) while paths, bindings and responsibilities are per company.
+- LS-G6 (P1). A "before" `.pot` exported with `odoo-bin i18n export` from a database whose `--addons-path` puts a `git archive`
+  copy of the old modules first still listed the NEW python code terms of `pb_timeoff`/`biz_approval_workflow`. Do not diff two
+  exports to find a phase's new words: diff the AFTER export against the module's own `vi_VN.po`, limited to the phase's words.
+  (`--addons-path` must come BEFORE the `i18n` sub-command.)
+- LS-G7 (P1). A `models.UniqueIndex` fires at INSERT, before any `@api.constrains`: the caller gets a psycopg2 `UniqueViolation`,
+  not the plain `ValidationError`. `pb.leave.path.use` checks "one row per (company, kind, part)" in `create`/`write` first.
+- LS-G8 (P1). `self.env._(variable)` is never extracted, and a Selection label is a MODEL term, not a python one: a title compiled
+  in the company's language must be an `_lt(...)` constant (exported with `#. odoo-python`), or the python lookup finds nothing.
+- LS-G9 (P1). Steps written through the path (`step_ids` commands) reach the step's own create/unlink one line at a time; a
+  shape check there sees half-written paths. The path writes them under a module-private batch marker and checks once at the end.
+- LS-G10 (P1). With G55's extracted "before" modules, sibling-reading static tests change outcome by layout only:
+  `TestApprovalStaticContract` (icons, area icons), `TestPolicyStatic.test_22_policy_assets`, `TestP7Vietnamese.test_z06c` fail
+  BEFORE and pass after; `test_z06d`/`test_z06e` pass before (vacuously) and fail on the worktree for pb_comp_ben / pb_lifecycle /
+  pb_formula_studio / pb_group catalogues this programme never touched. Judge those by name, not as regressions.
+- LS-G11 (P1, live, read only). rize company 1 published its leave route rev 4 on 11 Dec 2026 with ONE step "their manager when
+  validation_type eq ''" (FACTS §1.3 builder defect). It never holds, so every request takes the fast lane: requests 1053–1055 are
+  "approved" with no decision, then stuck on the leave-policy evidence check. Not adoptable as default-equivalent (LS3).
+- LS-G12 (P1). `ops/claude_clone.sh` uses ONE fixed name (`claude_clone`, port 8099) for every Claude session; another session
+  (OPENROLE) used and dropped it minutes before this phase. Read the tail of `/opt/deploy-notes.md` before `up`, and `drop` after.
