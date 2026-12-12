@@ -327,7 +327,12 @@ export class PbHiringBoard extends Component {
             await this.load();
             const ctx = (this.props.action && this.props.action.context) || {};
             const roleId = this.props.roleId || ctx.pb_role_id;
-            if (roleId && this.state.allowed) { await this.openRole(Number(roleId)); }
+            if (roleId && this.state.allowed) {
+                await this.openRole(Number(roleId));
+                // OPENROLE P5: "Open the role's publishing" lands on the role's publish panel
+                if ((this.props.openPublish || ctx.pb_publish) && this.state.canRecruit
+                        && this.state.drawer && this.p7OpenSheet) { await this.p7OpenSheet(); }
+            }
             const startTab = this.props.startTab || (ctx.pb_focus === "bank" ? "bank" : "");
             if (!roleId && startTab === "bank" && this.state.canBank) { this.setTab("bank"); }
             // NAV P2: the Hiring hub's INTERVIEWS rail item opens this tab.

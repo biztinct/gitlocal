@@ -60,6 +60,8 @@ export class PbHiringHub extends Component {
         const ctx = (this.props.action && this.props.action.context) || {};
         // A deep link may name the role to open on arrival (RECRUIT P1).
         const role = ctx.pb_role_id ? { roleId: ctx.pb_role_id } : {};
+        // OPENROLE P5: Open a role's done card opens the role on its publishing.
+        if (ctx.pb_role_id && ctx.pb_publish) { role.openPublish = true; }
 
         const extraLenses = this.extraLenses();
 

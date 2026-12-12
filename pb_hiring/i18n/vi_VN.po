@@ -25728,3 +25728,449 @@ msgstr "Nội dung ứng viên đọc. Phần này được đăng lên trang tu
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Started from"
 msgstr "Bắt đầu từ mẫu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Where it goes"
+msgstr "Đăng ở đâu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Where should this role be seen?"
+msgstr "Vị trí này sẽ được đăng ở đâu?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Pick the places. It goes out when you open the role."
+msgstr "Chọn nơi đăng. Vị trí được đăng khi bạn mở nó."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Ready now"
+msgstr "Sẵn sàng ngay"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Set up places"
+msgstr "Thiết lập nơi đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The usual places"
+msgstr "Những nơi đăng thường dùng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Changed for this role"
+msgstr "Đã đổi cho vị trí này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Not advertised"
+msgstr "Không đăng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Kept quiet — only the hiring team sees it"
+msgstr "Giữ kín — chỉ đội tuyển dụng thấy"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Who will see it"
+msgstr "Ai sẽ thấy"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No place is ready yet."
+msgstr "Chưa có nơi đăng nào sẵn sàng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Only the hiring team can choose where it goes"
+msgstr "Chỉ đội tuyển dụng mới chọn được nơi đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open and publish"
+msgstr "Mở và đăng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "After the offer"
+msgstr "Sau lời mời nhận việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Set once for the company or country. The same for every role."
+msgstr "Thiết lập một lần cho công ty hoặc quốc gia. Giống nhau cho mọi vị trí."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Offer letter"
+msgstr "Thư mời nhận việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Who signs"
+msgstr "Ai ký"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Background checks"
+msgstr "Kiểm tra lý lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Documents asked for"
+msgstr "Giấy tờ cần nộp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Before the first day"
+msgstr "Trước ngày đầu tiên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No letter template yet — the recruiter writes the letter"
+msgstr "Chưa có mẫu thư — chuyên viên tuyển dụng tự viết thư"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Nobody named yet — the recruiter chooses on the offer"
+msgstr "Chưa có ai — chuyên viên tuyển dụng chọn trên lời mời"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No background checks are asked for"
+msgstr "Không yêu cầu kiểm tra lý lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No documents are asked for"
+msgstr "Không yêu cầu giấy tờ nào"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Nothing is on the list yet"
+msgstr "Danh sách chưa có gì"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Signed online"
+msgstr "Ký trực tuyến"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Online signing is not set up yet"
+msgstr "Chưa thiết lập ký trực tuyến"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Could not read this"
+msgstr "Không đọc được phần này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Where it went"
+msgstr "Đã đăng ở đâu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Still to do"
+msgstr "Còn phải làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open the role's publishing"
+msgstr "Mở phần đăng tuyển của vị trí"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Not ready yet (%s)"
+msgstr "Chưa sẵn sàng (%s)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 place when you open it"
+msgstr "1 nơi đăng khi bạn mở"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s places when you open it"
+msgstr "%s nơi đăng khi bạn mở"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(name)s + %(n)s more"
+msgstr "%(name)s + %(n)s nơi khác"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Put it on %s"
+msgstr "Đăng lên %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 check"
+msgstr "1 mục kiểm tra"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 check, required"
+msgstr "1 mục kiểm tra, bắt buộc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(n)s checks, %(r)s required"
+msgstr "%(n)s mục kiểm tra, %(r)s mục bắt buộc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s checks"
+msgstr "%s mục kiểm tra"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 document"
+msgstr "1 giấy tờ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s documents"
+msgstr "%s giấy tờ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(count)s · %(when)s"
+msgstr "%(count)s · %(when)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 thing to do"
+msgstr "1 việc cần làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s things to do"
+msgstr "%s việc cần làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(names)s and %(n)s more"
+msgstr "%(names)s và %(n)s mục khác"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "A confidential role is never advertised"
+msgstr "Vị trí bảo mật không bao giờ được đăng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "A quiet replacement is never advertised"
+msgstr "Thay người kín không bao giờ được đăng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "An advert is written from the usual template."
+msgstr "Tin tuyển dụng được viết từ mẫu thường dùng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Choose agencies from the role's page"
+msgstr "Chọn đơn vị tuyển dụng từ trang của vị trí"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Choose agencies from the role's page after opening"
+msgstr "Chọn đơn vị tuyển dụng từ trang của vị trí sau khi mở"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Goes on your careers page when you open the role"
+msgstr "Lên trang tuyển dụng của bạn khi bạn mở vị trí"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It could not be put on the careers page, so nothing was opened: %s"
+msgstr "Không thể đưa lên trang tuyển dụng, nên chưa mở gì: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It goes on your careers page."
+msgstr "Vị trí được đăng lên trang tuyển dụng của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is not advertised anywhere yet."
+msgstr "Vị trí chưa được đăng ở đâu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is not advertised anywhere: only the hiring team sees it."
+msgstr "Vị trí không được đăng ở đâu: chỉ đội tuyển dụng thấy."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Not on the careers page yet"
+msgstr "Chưa lên trang tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Not set up for %s yet"
+msgstr "%s chưa thiết lập"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "On your careers page"
+msgstr "Đã lên trang tuyển dụng của bạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Post it from the role's page"
+msgstr "Đăng từ trang của vị trí"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Referrals open once the advert is written"
+msgstr "Nhận giới thiệu khi tin tuyển dụng đã được viết"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Referrals open once the advert is written."
+msgstr "Nhận giới thiệu khi tin tuyển dụng đã được viết."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Referrals stay closed."
+msgstr "Không nhận giới thiệu ứng viên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Staff can refer people once the advert is in use"
+msgstr "Nhân viên có thể giới thiệu ứng viên khi tin tuyển dụng được dùng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Still to do from the role's page: %s. Nothing is sent now."
+msgstr "Còn phải làm từ trang của vị trí: %s. Bây giờ chưa gửi gì."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Where it goes: %s"
+msgstr "Đăng ở đâu: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Where it goes: kept quiet — only the hiring team sees it"
+msgstr "Đăng ở đâu: giữ kín — chỉ đội tuyển dụng thấy"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Where it goes: nowhere yet — it opens without being advertised"
+msgstr "Đăng ở đâu: chưa có — vị trí mở mà không đăng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "You can add candidates from the role."
+msgstr "Bạn có thể thêm ứng viên từ vị trí."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "You post it from the role's page after opening — nothing is sent now"
+msgstr "Bạn đăng từ trang của vị trí sau khi mở — bây giờ chưa gửi gì"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_plan_channel_ids
+msgid "Places planned"
+msgstr "Nơi đăng đã chọn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_requisition__pb_plan_channel_ids
+msgid "Where this role goes when it is opened from Open a role."
+msgstr "Nơi vị trí này được đăng khi mở từ Mở một vị trí."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_plan_set
+msgid "Places chosen"
+msgstr "Đã chọn nơi đăng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_requisition__pb_plan_set
+msgid "On once the places were chosen in Open a role. Off: the usual places are used."
+msgstr "Bật khi đã chọn nơi đăng trong Mở một vị trí. Tắt: dùng những nơi đăng thường dùng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "When you press Open and publish"
+msgstr "Khi bạn bấm Mở và đăng tuyển"

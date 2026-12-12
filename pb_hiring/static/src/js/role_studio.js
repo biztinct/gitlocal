@@ -21,8 +21,9 @@ import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { GsDone } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
-import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert, StepForm, StepCheck, RoleSoFar,
-    RoleExample, fieldId, stagesSummary, interviewsSummary, advertSummary, formSummary } from "./role_studio_steps";
+import { StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert, StepForm, StepPlaces, StepCheck,
+    RoleSoFar, RoleExample, fieldId, stagesSummary, interviewsSummary, advertSummary, formSummary,
+    placesSummary } from "./role_studio_steps";
 import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate, planConfirm,
     planConfirmTitle, replaceTitle, shareTitle, sentNote, noEmailNote, takenOut } from "./role_studio_words";
 
@@ -44,7 +45,7 @@ export class PbRoleStudio extends Component {
     static template = "pb_hiring.RoleStudio";
     static props = {"*": true};
     static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepStages, StepInterviews, StepAdvert,
-        StepForm, StepCheck, RoleSoFar, RoleExample};
+        StepForm, StepPlaces, StepCheck, RoleSoFar, RoleExample};
 
     setup() {
         this.orm = useService("orm");
@@ -60,7 +61,9 @@ export class PbRoleStudio extends Component {
             // OPENROLE P3: the screen is on its way back to Hiring (§6)
             closing: false,
             // OPENROLE P4: an advert or form call in flight
-            sideBusy: false});
+            sideBusy: false,
+            // OPENROLE P5: the "After the offer" card on step 9 ({busy, failed, data})
+            after: null});
         // OD3: the shell's own "Skip to the end" is hidden; the footer offers
         // "Open with the usual set-up" instead, so there are never two.
         this.noSkip = {show: false};
@@ -72,6 +75,8 @@ export class PbRoleStudio extends Component {
         // body is turned into markup ONCE per new body from the server (LP12)
         this.sideQueue = Promise.resolve();
         this.bodyCache = {raw: null, html: markup("")};
+        // OPENROLE P5: step 8 switches waiting in that queue (only the last reply redraws)
+        this.placesPending = 0;
         const ctx = this.props.action?.context || {};
         this.state.id = Number(ctx.pb_role_id || this.props.state?.role || router.current.role) || false;
         this.startStep = this.props.state?.step || ctx.pb_role_step || false;
@@ -79,7 +84,10 @@ export class PbRoleStudio extends Component {
             steps: this.steps, status: (key) => this.status(key), backXmlid: HUB,
             locked: (key) => !this.id && key !== "role",
             onLeaveStep: (from) => this.leaveStep(from),
-            onSelect: (key) => { if (key === "signoff") this.refreshBudget(); },
+            onSelect: (key) => {
+                if (key === "signoff") this.refreshBudget();
+                if (key === "check") this.loadAfter();      // OPENROLE P5
+            },
             primary: () => this.primary(),
             beforeLeave: () => this.beforeLeave(),
             dirty: () => this.state.dirty,
@@ -129,6 +137,12 @@ export class PbRoleStudio extends Component {
                 this.words.readOnlyForm),
             resetForm: () => this.sideCall("form_reset", [this.id], this.words.readOnlyForm),
             openBuilder: () => this.openBuilder(),
+            // OPENROLE P5 — step 8 and the After the offer card
+            placeToggle: (row, on) => this.placeToggle(row, on),
+            placesReset: () => this.sideCall("places_reset", [this.id], this.words.readOnlyPlaces),
+            setUpPlaces: () => this.openSetup({setup: "channels"}),
+            afterLink: (link) => this.openSetup(link),
+            reloadAfter: () => this.loadAfter(),
             tryCost: (value) => {
                 this.state.tryCost = value === "" ? null : Number(value);
                 this.refreshBudget();
@@ -171,6 +185,7 @@ export class PbRoleStudio extends Component {
                 const first = this.steps.find(s => s.key !== "check" && rows.some(r => r.kind === "bad" && r.step === s.key));
                 const asked = this.steps.some(s => s.key === this.startStep) && this.startStep;
                 this.studio.select(asked || first?.key || "check");
+                if (this.studio.current?.key === "check") this.loadAfter();     // OPENROLE P5
                 this.props.updateActionState?.({role: this.id});
             }
         } catch (error) {
@@ -520,11 +535,16 @@ export class PbRoleStudio extends Component {
             }
             this.state.err = result;
             if (result.form) this.state.data.form = result.form;
+            if (result.places && this.placesPending <= 1) this.state.data.places = result.places;
             return false;
         }
-        if (["advert", "form"].includes(this.state.err?.step)) this.state.err = null;
+        if (["advert", "form", "places"].includes(this.state.err?.step)) this.state.err = null;
         if (result.advert) this.state.data.advert = result.advert;
         if (result.form) this.state.data.form = result.form;
+        // OPENROLE P5: a switch still waiting behind this one redraws the step itself
+        if (result.places && !(method === "places_save" && this.placesPending > 1)) {
+            this.state.data.places = result.places;
+        }
         if (result.checks) this.state.data.checks = result.checks;
         this.studio.state.saved = "saved";
         return result;
@@ -611,6 +631,54 @@ export class PbRoleStudio extends Component {
         await this.sideQueue;
         await this.action.doAction("pb_hiring.action_pb_hiring_forms", {additionalContext: {pb_form_id: formId}});
     }
+
+    // ------------------------------------------------- where it goes (P5)
+    /** One switch of step 8: it shows at once, and the whole plan is saved behind
+     *  any pending save (the queued pattern); the last reply redraws the step. */
+    async placeToggle(row, on) {
+        const pl = this.state.data?.places;
+        if (!this.id || !pl || row.locked || !row.ready || this.state.closing) return false;
+        row.on = on;
+        const ids = pl.rows.filter(x => x.ready && !x.locked && x.on).map(x => x.channel_id);
+        this.placesPending++;
+        try {
+            return await this.sideCall("places_save", [this.id, ids], this.words.readOnlyPlaces);
+        } finally {
+            this.placesPending--;
+        }
+    }
+    /** Hiring set-up on one card (the talent lead's links), after the pending save,
+     *  in the same tab. */
+    async openSetup(link) {
+        if (!link) return;
+        if (this.state.dirty && !await this.save()) return;
+        await this.sideQueue;
+        if (link.xmlid) return this.action.doAction(link.xmlid);
+        return this.action.doAction({type: "ir.actions.client", tag: "pb_hiring_setup", name: _t("Hiring set-up"),
+            context: {pb_setup_focus: link.setup, pb_setup_country: link.country_id || false}});
+    }
+    /** "After the offer" (step 9): read after the checks; a failure shows one quiet
+     *  line and never blocks Open. */
+    async loadAfter() {
+        if (!this.state.data || this.state.after?.busy) return;
+        const r = this.state.r;
+        this.state.after = {busy: true, failed: false, data: this.state.after?.data || null};
+        try {
+            const data = await this.orm.silent.call(MODEL, "after_offer",
+                this.id ? [this.id] : [false, {country_id: r.country_id || false}]);
+            this.state.after = {busy: false, failed: false, data};
+        } catch {
+            this.state.after = {busy: false, failed: true, data: null};
+        }
+    }
+    /** The done card's one door: the role's page, on its publishing panel. */
+    openPublishing() {
+        const d = this.state.done;
+        if (!d) return;
+        return this.action.doAction(HUB, {additionalContext: {pb_role_id: d.id, pb_publish: true}});
+    }
+    get donePlaces() { return this.state.done?.places || []; }
+    get doneToDo() { return this.donePlaces.some(p => !p.done); }
 
     // --------------------------------------------------------------- saving
     get ready() {
@@ -780,6 +848,12 @@ export class PbRoleStudio extends Component {
             text = !this.id ? this.words.finishFirst : seen ? interviewsSummary(data.interviews, this.words.noRounds)
                 : this.words.suggested;
             done = Boolean(this.id && seen) && !bad("interviews");
+        } else if (key === "places") {
+            // OPENROLE P5: the usual places arrive chosen — it ticks once looked at
+            const seen = this.studio.state.seen.places || this.state.reopened;
+            text = !this.id ? this.words.finishFirst : seen ? placesSummary(data.places, this.words.notAdvertised)
+                : this.words.suggested;
+            done = Boolean(this.id && seen) && !bad("places");
         } else if (key === "advert" || key === "form") {
             // OPENROLE P4: suggested from a template too — it ticks once looked at
             const seen = this.studio.state.seen[key] || this.state.reopened;
@@ -818,7 +892,8 @@ export class PbRoleStudio extends Component {
             if (!result.ok) {
                 if (result.moved) return this.goRole(result.id, true);
                 if (result.checks) this.state.data.checks = result.checks;
-                if (result.message) this.state.err = {step: "check", field: "", message: result.message};
+                // OPENROLE P5: a careers-page failure is shown here, step 8 marked on the rail
+                if (result.message) this.state.err = {step: result.step || "check", field: "", message: result.message};
                 return;
             }
             this.forgetNew();

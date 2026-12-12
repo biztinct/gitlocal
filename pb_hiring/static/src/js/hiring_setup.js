@@ -12,7 +12,7 @@
  * five seconds. The server (`pb.hiring._require_write`) decides who may
  * change anything; `can_edit` only decides what is OFFERED.
  */
-import { Component, useState, onWillStart, useRef, onWillUnmount } from "@odoo/owl";
+import { Component, useState, onWillStart, onMounted, useRef, onWillUnmount } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
@@ -56,7 +56,19 @@ export class PbHiringSetup extends Component {
             onDrop: ({ element, previous }) => this.onReorder(element, previous),
         });
         onWillStart(() => this.load());
-        onWillUnmount(() => clearTimeout(this._toastTimer));
+        onMounted(() => this.suArrive());
+        onWillUnmount(() => { clearTimeout(this._toastTimer); clearTimeout(this._suTimer); });
+    }
+
+    /** OPENROLE P5: a door may open the page on one more card (Open a role's
+     *  "Set up places" and "Change" links). Countries keeps its own (hiring_f2). */
+    suArrive() {
+        const where = { channels: ".pbhr-su-p7ch", prejoin: ".pbhr-su-p6" }[this.props.setupFocus || ""];
+        if (!where) { return; }
+        this._suTimer = setTimeout(() => {
+            const el = document.querySelector(where);
+            if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        }, 60);
     }
 
     ic(n, s = 16) { return ic(n, s); }

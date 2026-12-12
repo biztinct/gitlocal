@@ -20,7 +20,8 @@ import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, ov
     aboutToOffer, roundsWord, staffedWord, peopleWord, minutesWord, usualLength, usualCard, planBig, removePerson,
     suggestLine, planDiffers, modeShort, wordsWord, advertLine, readMinutes, shareTo, sharedOn, commentsWord,
     questionsWord, requiredWord, formLine, formChanged, fromForm, fromFormChanged, takeOut, putBackOne, requiredFor,
-    offeredIn } from "./role_studio_words";
+    offeredIn, notReadyWord, placesBig, placesRail, placeSwitch, checksLine, docsLine, itemsWord,
+    andMore } from "./role_studio_words";
 
 /** OPENROLE P3: the interview rounds (`hiring_common.ROUND_KEYS`), for the plan
  *  preview before the first save. */
@@ -76,6 +77,13 @@ export function formSummary(block) {
     const mine = block?.mine;
     if (!mine) return "";
     return mine.changed ? formChanged(mine.name) : formLine(mine.name, mine.fields.length);
+}
+
+/** OPENROLE P5: "Careers page + 1 more" / "Not advertised" — the rail and side card 1. */
+export function placesSummary(block, notAdvertised) {
+    const names = block?.planned || [];
+    if (!block || block.confidential || !names.length) return notAdvertised;
+    return placesRail(names[0], names.length - 1);
 }
 
 /** Minutes a round takes: its own length, else the company's usual one. */
@@ -458,9 +466,58 @@ export class StepForm extends StepBase {
     requiredLabel(row) { return requiredFor(row.label); }
 }
 
+/** Step 8 — where it goes (OPENROLE P5). The places this role will be seen,
+ *  kept as a plan on the draft and acted on only by Open. Ready places first;
+ *  the rest folded, each with one plain line (never a set-up link but one quiet
+ *  "Set up places" for the talent lead). */
+export class StepPlaces extends StepBase {
+    static template = "pb_hiring.RoleStudioStepPlaces";
+    get pl() { return this.data.places || {rows: []}; }
+    get readyRows() { return this.pl.rows.filter(row => row.ready); }
+    get notReady() { return this.pl.rows.filter(row => !row.ready); }
+    get canEdit() { return Boolean(this.r.id && this.pl.can_edit) && !this.s.sideBusy; }
+    get foldTitle() { return notReadyWord(this.notReady.length); }
+    get sourceLine() { return this.pl.usual ? this.words.usualPlaces : this.words.changedPlaces; }
+    switchLabel(row) { return placeSwitch(row.name); }
+    toggle(row) {
+        if (row.locked || !row.ready || !this.canEdit) return;
+        this.api.placeToggle(row, !row.on);
+    }
+}
+
+/** Step 9's read-only card "After the offer" (OPENROLE P5, DR1): what happens
+ *  after an offer, set once for the company or country. */
+export class AfterOffer extends StepBase {
+    static template = "pb_hiring.RoleStudioAfterOffer";
+    get after() { return this.s.after || {}; }
+    get rows() {
+        const d = this.after.data, w = this.words;
+        if (!d) return [];
+        const links = d.links || {};
+        const row = (key, icon, title, value, empty, line) => ({key, icon, title, value, empty, line: line || "",
+            link: links[key] || false});
+        return [
+            row("letter", "fileText", w.afterLetter, d.letter ? d.letter.name : w.noLetter, !d.letter),
+            row("signer", "userCheck", w.afterSigner, d.signer ? d.signer.name : w.noSigner, !d.signer,
+                d.sign && d.sign.ready ? w.signOnline : w.signNotReady),
+            row("checks", "shieldCheck", w.afterChecks,
+                d.checks.n ? checksLine(d.checks.n, d.checks.required_n) : w.noChecks, !d.checks.n,
+                andMore(d.checks.names, d.checks.n)),
+            row("documents", "fileCheck", w.afterDocs,
+                d.documents.n ? docsLine(d.documents.n, d.documents.when_label) : w.noDocs, !d.documents.n,
+                andMore(d.documents.names, d.documents.n)),
+            row("prejoin", "listChecks", w.afterPrejoin, d.prejoin.n ? itemsWord(d.prejoin.n) : w.noPrejoin,
+                !d.prejoin.n, andMore(d.prejoin.names, d.prejoin.n)),
+        ];
+    }
+    changeLabel(row) { return `${this.words.change} · ${row.title}`; }
+}
+
 export class StepCheck extends StepBase {
     static template = "pb_hiring.RoleStudioStepCheck";
-    static components = {GsChecklist};
+    static components = {GsChecklist, AfterOffer};
+    /** OPENROLE P5: "Open and publish" when the plan has the careers page. */
+    get openLabel() { return this.data.places?.has_careers ? this.words.openPublish : this.words.openRole; }
     get stepNumber() {
         return Object.fromEntries(this.api.steps.map((st, i) => [st.key, i + 1]));
     }
@@ -508,6 +565,9 @@ export class RoleSoFar extends StepBase {
             // OPENROLE P4
             [this.words.advertFact, this.advertFact, !this.r.id || !this.data.advert?.draft?.words],
             [this.words.formFact, formSummary(this.data.form) || none, !this.data.form?.mine],
+            // OPENROLE P5
+            [this.words.placesFact, placesSummary(this.data.places, this.words.notAdvertised),
+             !this.data.places?.planned_n],
         ];
     }
     get advertFact() {
@@ -619,6 +679,19 @@ export class RoleExample extends StepBase {
         if (!mine) return [];
         return [requiredWord(mine.fields.filter(f => f.required).length),
                 offeredIn((mine.languages || []).join(", "))];
+    }
+    // ---- OPENROLE P5: WHO WILL SEE IT (step 8) — the real count of planned places
+    get onPlaces() { return this.props.step === "places"; }
+    get placesBlock() { return this.data.places || {rows: []}; }
+    get placesBig() {
+        const pl = this.placesBlock;
+        if (pl.confidential) return this.words.keptQuiet;
+        return pl.planned_n ? placesBig(pl.planned_n) : this.words.notAdvertised;
+    }
+    get placeRows() {
+        if (this.placesBlock.confidential) return [];
+        return this.placesBlock.rows.filter(row => row.on).map(row => ({id: row.channel_id, name: row.name,
+            line: row.does}));
     }
     get b() { return this.s.budget; }
     get cur() { return this.b?.currency; }

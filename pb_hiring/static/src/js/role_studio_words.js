@@ -7,9 +7,9 @@
  */
 import { _t } from "@web/core/l10n/translation";
 
-/** DR1, P1–P4 part: three required steps, Stages, Interviews, Advert, Application form,
- *  Check and open. Keys are the
- *  refusal `step` the server answers with (G-5). */
+/** DR1: the nine steps — three required, Stages, Interviews, Advert, Application form,
+ *  Where it goes, Check and open. Keys are the refusal `step` the server answers
+ *  with (G-5) and equal `role_studio.STEPS` on the server. */
 export function roleSteps() {
     return [
         {key: "role", group: "required", title: _t("The role"),
@@ -36,6 +36,10 @@ export function roleSteps() {
         {key: "form", group: "optional", title: _t("Application form"),
          heading: _t("What do candidates fill in?"),
          lead: _t("Pick a form, then take out what this role does not need."),
+         lockHint: _t("Name the role first")},
+        {key: "places", group: "optional", title: _t("Where it goes"),
+         heading: _t("Where should this role be seen?"),
+         lead: _t("Pick the places. It goes out when you open the role."),
          lockHint: _t("Name the role first")},
         {key: "check", group: "finish", title: _t("Check and open"),
          heading: _t("Ready to open this role?"), lead: _t("One button does the rest."),
@@ -216,7 +220,67 @@ export function words() {
         useFormLine: _t("The questions you changed for this role are replaced."),
         formCard: _t("What a candidate fills in"),
         noForm: _t("No form yet"),
+        // OPENROLE P5 — step 8 "Where it goes" and its side card
+        placesFact: _t("Where it goes"),
+        readyNow: _t("Ready now"),
+        setUpPlaces: _t("Set up places"),
+        usualPlaces: _t("The usual places"),
+        changedPlaces: _t("Changed for this role"),
+        notAdvertised: _t("Not advertised"),
+        keptQuiet: _t("Kept quiet — only the hiring team sees it"),
+        whoSees: _t("Who will see it"),
+        noPlaceReady: _t("No place is ready yet."),
+        readOnlyPlaces: _t("Only the hiring team can choose where it goes"),
+        openPublish: _t("Open and publish"),
+        // OPENROLE P5 — "After the offer" on step 9, and the done card
+        afterTitle: _t("After the offer"),
+        afterLead: _t("Set once for the company or country. The same for every role."),
+        afterLetter: _t("Offer letter"),
+        afterSigner: _t("Who signs"),
+        afterChecks: _t("Background checks"),
+        afterDocs: _t("Documents asked for"),
+        afterPrejoin: _t("Before the first day"),
+        noLetter: _t("No letter template yet — the recruiter writes the letter"),
+        noSigner: _t("Nobody named yet — the recruiter chooses on the offer"),
+        noChecks: _t("No background checks are asked for"),
+        noDocs: _t("No documents are asked for"),
+        noPrejoin: _t("Nothing is on the list yet"),
+        signOnline: _t("Signed online"),
+        signNotReady: _t("Online signing is not set up yet"),
+        couldNotRead: _t("Could not read this"),
+        whereItWent: _t("Where it went"),
+        stillToDo: _t("Still to do"),
+        openPublishing: _t("Open the role's publishing"),
     };
+}
+
+/** OPENROLE P5 — sentences with a number or a name in them. */
+export function notReadyWord(n) {
+    return _t("Not ready yet (%s)", n);
+}
+export function placesBig(n) {
+    return n === 1 ? _t("1 place when you open it") : _t("%s places when you open it", n);
+}
+export function placesRail(first, more) {
+    return more ? _t("%(name)s + %(n)s more", {name: first, n: more}) : first;
+}
+export function placeSwitch(name) {
+    return _t("Put it on %s", name);
+}
+export function checksLine(n, required) {
+    if (n === 1) return required === 1 ? _t("1 check, required") : _t("1 check");
+    return required ? _t("%(n)s checks, %(r)s required", {n, r: required}) : _t("%s checks", n);
+}
+export function docsLine(n, when) {
+    const count = n === 1 ? _t("1 document") : _t("%s documents", n);
+    return when ? _t("%(count)s · %(when)s", {count, when}) : count;
+}
+export function itemsWord(n) {
+    return n === 1 ? _t("1 thing to do") : _t("%s things to do", n);
+}
+export function andMore(names, n) {
+    const more = n - names.length;
+    return more > 0 ? _t("%(names)s and %(n)s more", {names: names.join(", "), n: more}) : names.join(", ");
 }
 
 /** OPENROLE P4 — sentences with a number or a name in them. */
