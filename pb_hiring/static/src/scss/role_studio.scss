@@ -95,8 +95,72 @@
     .pbor-ex-note, .pbor-ex-line { color: #D8D3F2; font-size: 12.5px; line-height: 1.45; margin: 8px 0 0; }
     .pbor-next--dark { color: #fff; }
 
+    // ---- OPENROLE P2: step 4 "Stages" and the candidate's journey
+    .pbor-moved { padding: 8px 10px; border-radius: 9px; background: var(--pbgs-p-soft); color: var(--pbgs-ink); }
+    .pbor-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .pbor-stage {
+        display: flex; gap: 12px; align-items: center; padding: 10px 4px;
+        border-top: 1px solid var(--pbgs-line);
+    }
+    .pbor-stage:first-child { border-top: 0; }
+    .pbor-stage-n {
+        flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--pbgs-p-soft); color: var(--pbgs-p); font-size: 12.5px; font-weight: 700;
+    }
+    .pbor-stage.is-fixed .pbor-stage-n { background: var(--pbgs-line); color: var(--pbgs-quiet); }
+    .pbor-stage-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .pbor-stage-t b { color: var(--pbgs-ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    .pbor-stage-t small {
+        color: var(--pbgs-quiet); font-size: 12px; line-height: 1.4;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pbor-stage-d, .pbor-stage-lock {
+        flex: none; display: inline-flex; gap: 4px; align-items: center;
+        color: var(--pbgs-quiet); font-size: 12px; white-space: nowrap;
+    }
+    .pbor-stage-x { flex: none; min-width: 32px; min-height: 32px; justify-content: center; }
+    .pbor-addback { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+    .pbor-add {
+        display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; cursor: pointer;
+        padding: 8px 10px; border: 1px dashed var(--pbgs-line); border-radius: 10px;
+        background: transparent; color: var(--pbgs-ink); font: inherit;
+    }
+    .pbor-add:hover:not(:disabled), .pbor-add:focus-visible { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); }
+    .pbor-add:disabled { opacity: .55; cursor: default; }
+    .pbor-add-ic { flex: none; color: var(--pbgs-p); line-height: 0; }
+    .pbor-template-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    // the journey card (dark)
+    .pbor-play {
+        gap: 6px; justify-self: start; width: auto; margin-bottom: 6px;
+        background: #383261; border-color: #817ba5; color: #fff;
+    }
+    .pbor-play:hover, .pbor-play[aria-pressed="true"] { background: #4b4480; border-color: #a49dd6; color: #fff; }
+    .pbor-ex-nohist { margin: 4px 0 10px; }
+    .pbor-chain { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+    .pbor-chain-i {
+        position: relative; display: flex; gap: 10px; align-items: center; padding: 5px 0;
+        color: #D8D3F2; font-size: 13px;
+    }
+    .pbor-chain-i:not(:last-child)::after {
+        content: ""; position: absolute; left: 5px; top: 19px; bottom: -7px; width: 2px; background: #4b466f;
+    }
+    .pbor-chain-dot {
+        position: relative; z-index: 1; flex: none; width: 12px; height: 12px; border-radius: 50%;
+        border: 2px solid #8d85c9; background: #2b2650; transition: transform .2s, background-color .2s;
+    }
+    .pbor-chain-i.is-past .pbor-chain-dot { background: #8d85c9; }
+    .pbor-chain-i.is-here { color: #fff; font-weight: 600; }
+    .pbor-chain-i.is-here .pbor-chain-dot { background: #fff; border-color: #fff; transform: scale(1.25); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pbor-chain-dot { transition: none; }
+    }
+
     @media (max-width: 759px) {
         .pbor-short { max-width: none; }
+        .pbor-stage-t small { white-space: normal; }
+        .pbor-stage-d { display: none; }
         .pbor-open { flex-direction: column; align-items: stretch; }
     }
 }

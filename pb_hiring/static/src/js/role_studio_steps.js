@@ -11,11 +11,44 @@
  * Nothing here talks to the server except the people picker's search and the
  * root's own calls through `api`; nothing here decides who may do what.
  */
-import { Component, useRef, useState } from "@odoo/owl";
+import { Component, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { GsChoiceTiles, GsSwitchRow, GsBigNumber, GsChecklist, GsExample, GsSplitBar } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
-import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, overBy, remindEvery, leadTold, noLead } from "./role_studio_words";
+import { kindLines, roleTypeTitles, signoffTiles, words, seatsWord, goToStep, overBy, remindEvery, leadTold, noLead,
+    tileLine, templateLine, changedLine, fromTemplate, fromTemplateChanged, kindMoved, removeStage, addStage, aboutDays,
+    aboutToOffer } from "./role_studio_words";
+
+/** OPENROLE P2: the reduced-motion question, asked once per draw. */
+function reducedMotion() {
+    try {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+        return false;
+    }
+}
+
+/** The working stages a role (or a plan) goes through, in board order. */
+export function journeyRows(block) {
+    return (block?.library || []).filter(row => row.on);
+}
+
+/** "About N days from applying to an offer" — only when typical days are known
+ *  for EVERY working stage before the offer (GS-15: never an invented number). */
+export function daysToOffer(block) {
+    const rows = journeyRows(block);
+    const at = rows.findIndex(row => row.key === "offer");
+    const before = at < 0 ? rows : rows.slice(0, at);
+    if (!before.length || before.some(row => !row.days)) return 0;
+    return Math.max(1, Math.round(before.reduce((sum, row) => sum + Number(row.days), 0)));
+}
+
+/** The one-line summary of a role's stages: "<template> · 8 stages" or
+ *  "<template> · changed for this role". */
+export function stagesSummary(block) {
+    if (!block || !block.preset_name) return "";
+    return block.changed ? changedLine(block.preset_name) : templateLine(block.preset_name, block.count);
+}
 
 let pickerSeq = 0;
 
@@ -207,6 +240,60 @@ export class StepTeam extends StepBase {
     get hasLead() { return Boolean(this.s.team?.lead_name); }
 }
 
+/** Step 4 — which stages candidates go through (OPENROLE P2). A template is
+ *  where a role starts; per role a stage is removed or added back. Order and
+ *  names are the company's (DR5), so there is nothing to drag or rename here. */
+export class StepStages extends StepBase {
+    static template = "pb_hiring.RoleStudioStepStages";
+    static components = {GsChoiceTiles};
+    setup() {
+        super.setup();
+        this.form = useState({open: false, name: "", kind: ""});
+    }
+    get st() { return this.data.stages || {}; }
+    get canShape() { return Boolean(this.st.can_shape) && !this.s.stagesBusy; }
+    get tileProps() {
+        return {
+            options: (this.st.templates || []).map(t => ({value: t.id, title: t.name, line: tileLine(t.count, t.kind_label)})),
+            value: this.st.preset_id, usual: this.st.usual_id || undefined,
+            onChange: (id) => this.api.pickTemplate(id), disabled: !this.canShape,
+        };
+    }
+    get rows() { return journeyRows(this.st); }
+    get hidden() { return (this.st.library || []).filter(row => row.optional && !row.on); }
+    get sourceLine() {
+        const name = this.st.preset_name || "";
+        return this.st.changed ? fromTemplateChanged(name) : fromTemplate(name);
+    }
+    get movedLine() { return this.st.kind_moved ? kindMoved(this.st.usual_name) : ""; }
+    days(row) { return row.days ? aboutDays(Math.round(row.days)) : ""; }
+    removeLabel(row) { return removeStage(row.name); }
+    addLabel(row) { return addStage(row.name); }
+    get kinds() { return this.opts.kinds || []; }
+    openForm() {
+        this.form.open = true;
+        this.form.name = "";
+        this.form.kind = this.r.scorecard_family || "";
+    }
+    closeForm() { this.form.open = false; }
+    onName(ev) { this.form.name = ev.target.value; }
+    onKind(ev) { this.form.kind = ev.target.value; }
+    async saveTemplate() {
+        const ok = await this.api.saveTemplate(this.form.name, this.form.kind || false);
+        if (ok) this.form.open = false;
+    }
+    onTemplateKey(ev) {
+        if (ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey) {
+            ev.preventDefault();
+            this.saveTemplate();
+        } else if (ev.key === "Escape") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.closeForm();
+        }
+    }
+}
+
 export class StepCheck extends StepBase {
     static template = "pb_hiring.RoleStudioStepCheck";
     static components = {GsChecklist};
@@ -227,7 +314,10 @@ export class RoleSoFar extends StepBase {
     static template = "pb_hiring.RoleStudioSoFar";
     static props = {api: Object, count: Number};
     static components = {GsChecklist};
-    get ringDash() { return `${Math.round(Math.min(3, this.props.count) / 3 * 100)} 100`; }
+    get ringDash() {
+        const total = Math.max(1, this.api.steps.length - 1);
+        return `${Math.round(Math.min(total, this.props.count) / total * 100)} 100`;
+    }
     get initials() {
         const parts = String(this.r.title || "").trim().split(/\s+/).filter(Boolean);
         return parts.length ? parts.slice(0, 2).map(p => p[0].toUpperCase()).join("") : "··";
@@ -246,7 +336,14 @@ export class RoleSoFar extends StepBase {
             [_t("Sign-off"), signoff || none, !signoff],
             [_t("Hiring manager"), this.person("requested_by_id").name || none, !this.person("requested_by_id")],
             [_t("Recruiter"), this.name(o.recruiters, r.recruiter_id) || none, !r.recruiter_id],
+            [this.words.stagesFact, this.stagesFact || none, !this.stagesFact],
         ];
+    }
+    /** The plan follows step 1 before a save; the saved role's own stages after. */
+    get stagesFact() {
+        const st = this.data.stages, plan = this.s.plan;
+        if (plan && (!this.r.id || !st?.changed)) return stagesSummary(plan);
+        return stagesSummary(st);
     }
     get readiness() {
         if (!this.r.id) return [{kind: "warn", title: this.words.finishFirst}];
@@ -260,7 +357,41 @@ export class RoleExample extends StepBase {
     static template = "pb_hiring.RoleStudioExample";
     static props = {api: Object, step: String};
     static components = {GsExample, GsSplitBar};
+    setup() {
+        super.setup();
+        this.play = useState({at: -1});
+        this.timer = null;
+        onWillUnmount(() => clearInterval(this.timer));
+    }
     get onSignoff() { return this.props.step === "signoff"; }
+    // ---- OPENROLE P2: THE CANDIDATE'S JOURNEY (step 4)
+    get onStages() { return this.props.step === "stages"; }
+    get journey() { return journeyRows(this.data.stages); }
+    get toOffer() { return daysToOffer(this.data.stages); }
+    get journeyBig() { return this.toOffer ? aboutToOffer(this.toOffer) : this.words.noHistory; }
+    get canPlay() { return !reducedMotion() && this.journey.length > 1; }
+    get playing() { return this.play.at >= 0; }
+    playIt() {
+        clearInterval(this.timer);
+        if (this.playing) {
+            this.play.at = -1;
+            return;
+        }
+        this.play.at = 0;
+        const last = this.journey.length - 1;
+        this.timer = setInterval(() => {
+            if (this.play.at >= last) {
+                clearInterval(this.timer);
+                this.timer = setTimeout(() => { this.play.at = -1; }, 900);
+                return;
+            }
+            this.play.at += 1;
+        }, 650);
+    }
+    stepClass(index) {
+        const at = this.play.at;
+        return at < 0 ? "" : index === at ? "is-here" : index < at ? "is-past" : "";
+    }
     get b() { return this.s.budget; }
     get cur() { return this.b?.currency; }
     get managerFills() { return this.r.pb_signoff_path === "ask" && !(Number(this.r.budget_cost) > 0) && this.s.tryCost === null; }

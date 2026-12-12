@@ -4669,3 +4669,377 @@ msgstr "Perubahan terakhir Anda belum disimpan."
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Your unsaved answers are back."
 msgstr "Jawaban Anda yang belum disimpan sudah kembali."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(n)s stages · %(kind)s"
+msgstr "%(n)s tahap · %(kind)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(name)s · %(n)s stages"
+msgstr "%(name)s · %(n)s tahap"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s is off this role's stages."
+msgstr "%s sudah dihapus dari tahap peran ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s stages"
+msgstr "%s tahap"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s · changed for this role"
+msgstr "%s · diubah untuk peran ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 stage"
+msgstr "1 tahap"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About %s days"
+msgstr "Sekitar %s hari"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About %s days from applying to an offer"
+msgstr "Sekitar %s hari dari melamar sampai penawaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About 1 day"
+msgstr "Sekitar 1 hari"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About 1 day from applying to an offer"
+msgstr "Sekitar 1 hari dari melamar sampai penawaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add %s back"
+msgstr "Tambahkan %s lagi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Add a stage back"
+msgstr "Tambahkan tahap lagi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Add a template"
+msgstr "Tambah templat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Always there"
+msgstr "Selalu ada"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Any kind of role"
+msgstr "Semua jenis peran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "For example, Sales roles"
+msgstr "Misalnya, Peran penjualan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the kind of role"
+msgstr "Dari jenis peran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the template %s"
+msgstr "Dari templat %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the template %s · changed for this role"
+msgstr "Dari templat %s · diubah untuk peran ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+msgid "Give the template a name, or pick a department or a country."
+msgstr "Beri nama templat, atau pilih departemen atau negara."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio.js:0
+msgid "Give the template a name."
+msgstr "Beri nama templat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Its recruiter or the talent lead can change the stages"
+msgstr "Perekrut peran ini atau kepala rekrutmen dapat mengubah tahapnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Its recruiter or the talent lead can change the stages."
+msgstr "Perekrut peran ini atau kepala rekrutmen dapat mengubah tahapnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep a template name under 60 characters."
+msgstr "Nama templat maksimal 60 karakter."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep at least one stage between the shortlist and the offer."
+msgstr "Pertahankan setidaknya satu tahap antara daftar pendek dan penawaran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep my stages"
+msgstr "Pertahankan tahap saya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Making a template is for the talent lead."
+msgstr "Membuat templat adalah tugas kepala rekrutmen."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Manage templates"
+msgstr "Kelola templat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Move the %(n)s people in %(stage)s first."
+msgstr "Pindahkan dulu %(n)s orang di %(stage)s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Move the person in %s first."
+msgstr "Pindahkan dulu orang di %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No history yet — days appear after your first hires"
+msgstr "Belum ada riwayat — jumlah hari muncul setelah perekrutan pertama"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open with the usual set-up"
+msgstr "Buka dengan pengaturan biasa"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Play it"
+msgstr "Putar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Remove %s for this role"
+msgstr "Hapus %s untuk peran ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Reset"
+msgstr "Atur ulang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Save template"
+msgstr "Simpan templat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Saved as a new template."
+msgstr "Disimpan sebagai templat baru."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Stages: %(name)s · %(n)s stages"
+msgstr "Tahap: %(name)s · %(n)s tahap"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Stages: %s stages"
+msgstr "Tahap: %s tahap"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Start from a template"
+msgstr "Mulai dari templat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Start from a template, then remove what this role does not need."
+msgstr "Mulai dari templat, lalu hapus yang tidak dibutuhkan peran ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Suggested — check it"
+msgstr "Disarankan — periksa"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Template %s added."
+msgstr "Templat %s ditambahkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Template name"
+msgstr "Nama templat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That kind of role is not one of the options."
+msgstr "Jenis peran itu tidak ada dalam pilihan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That template is no longer there. Pick another."
+msgstr "Templat itu sudah tidak ada. Pilih yang lain."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The candidate's journey"
+msgstr "Perjalanan kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The kind of role changed — Reset to use %s"
+msgstr "Jenis peran berubah — Atur ulang untuk memakai %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The stages you changed for this role are replaced."
+msgstr "Tahap yang Anda ubah untuk peran ini akan diganti."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "There is already a template called %s. Pick another name."
+msgstr "Sudah ada templat bernama %s. Pilih nama lain."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "This role's stages"
+msgstr "Tahap peran ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Use %s?"
+msgstr "Pakai %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Use this template"
+msgstr "Pakai templat ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Which stages will candidates go through?"
+msgstr "Tahap apa saja yang akan dilalui kandidat?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Save as a new template"
+msgstr "Simpan sebagai templat baru"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Undo"
+msgstr "Urungkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Kind of role"
+msgstr "Jenis peran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+msgid "the fallback"
+msgstr "cadangan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+msgid "Click to rename"
+msgstr "Klik untuk mengganti nama"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
+msgid "Stage template"
+msgstr "Templat tahap"
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
+msgid "The stage template this role started from in Open a role."
+msgstr "Templat tahap yang menjadi awal peran ini di Buka posisi."

@@ -42,6 +42,8 @@ export class PbHiringSetup extends Component {
             retEdit: null, retAdd: { country_id: "", months: 12 }, retConfirm: false,
             // WF2 P4a (D17): add a company stage, remove one
             stageAdd: null, removing: null,
+            // OPENROLE P2: rename a template by clicking its name
+            presetEditing: null, presetName: "",
         });
         this.listRef = useRef("stages");
         useSortable({
@@ -246,19 +248,57 @@ export class PbHiringSetup extends Component {
         });
     }
 
-    startAdd() { this.state.adding = { department_id: "", country_id: "" }; }
+    // OPENROLE P2: a template is a name and a kind of role (a "named" one, picked
+    // in Open a role), or a department and/or a country (picked by itself).
+    startAdd() { this.state.adding = { name: "", scorecard_family: "", department_id: "", country_id: "" }; }
+
+    get kinds() { return (this.state.data && this.state.data.kinds) || []; }
 
     async saveAdd() {
         const f = this.state.adding;
-        if (!f || (!f.department_id && !f.country_id)) {
-            this.notif.add(_t("Pick a department, a country, or both."), { type: "warning" });
+        const name = ((f && f.name) || "").trim();
+        if (!f || (!f.department_id && !f.country_id && !name)) {
+            this.notif.add(_t("Give the template a name, or pick a department or a country."), { type: "warning" });
             return;
         }
         const res = await this.call("preset_save", {
+            name,
+            scorecard_family: f.scorecard_family || false,
             department_id: Number(f.department_id) || false,
             country_id: Number(f.country_id) || false,
         });
         if (res) { this.state.adding = null; }
+    }
+
+    get presetRenameTitle() { return this.state.data && this.state.data.can_edit ? _t("Click to rename") : ""; }
+
+    presetLine(preset) {
+        if (preset.is_standard) { return _t("the fallback"); }
+        if (preset.named) { return preset.kind_label || _t("Any kind of role"); }
+        return preset.kind_label || "";
+    }
+
+    startPresetRename(preset) {
+        if (!this.state.data.can_edit || preset.is_standard) { return; }
+        this.state.presetEditing = preset.id;
+        this.state.presetName = preset.name;
+    }
+
+    async savePresetRename(preset) {
+        // Enter saves and removes the input, which then fires blur (same guard as a stage rename)
+        if (this.state.presetEditing !== preset.id) { return; }
+        const name = (this.state.presetName || "").trim();
+        this.state.presetEditing = null;
+        if (!name || name === preset.name) { return; }
+        const old = preset.name;
+        await this.call("preset_save", { id: preset.id, name }, {
+            undo: () => this.call("preset_save", { id: preset.id, name: old }),
+        });
+    }
+
+    onPresetRenameKey(ev, preset) {
+        if (ev.key === "Enter") { ev.preventDefault(); this.savePresetRename(preset); }
+        if (ev.key === "Escape") { ev.preventDefault(); this.state.presetEditing = null; }
     }
 
     async removePreset(preset) {

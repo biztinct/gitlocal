@@ -24480,3 +24480,345 @@ msgstr "Những thay đổi mới nhất của bạn chưa được lưu."
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Your unsaved answers are back."
 msgstr "Các câu trả lời chưa lưu của bạn đã được khôi phục."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(n)s stages · %(kind)s"
+msgstr "%(n)s giai đoạn · %(kind)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%(name)s · %(n)s stages"
+msgstr "%(name)s · %(n)s giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s is off this role's stages."
+msgstr "Đã bỏ %s khỏi các giai đoạn của vị trí này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s stages"
+msgstr "%s giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "%s · changed for this role"
+msgstr "%s · đã đổi cho vị trí này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "1 stage"
+msgstr "1 giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About %s days"
+msgstr "Khoảng %s ngày"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About %s days from applying to an offer"
+msgstr "Khoảng %s ngày từ lúc ứng tuyển đến lúc nhận đề nghị"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About 1 day"
+msgstr "Khoảng 1 ngày"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "About 1 day from applying to an offer"
+msgstr "Khoảng 1 ngày từ lúc ứng tuyển đến lúc nhận đề nghị"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Add %s back"
+msgstr "Thêm lại %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Add a stage back"
+msgstr "Thêm lại một giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Add a template"
+msgstr "Thêm mẫu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Always there"
+msgstr "Luôn có"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Any kind of role"
+msgstr "Mọi loại vị trí"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "For example, Sales roles"
+msgstr "Ví dụ: Vị trí bán hàng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the kind of role"
+msgstr "Theo loại vị trí"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the template %s"
+msgstr "Từ mẫu %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "From the template %s · changed for this role"
+msgstr "Từ mẫu %s · đã đổi cho vị trí này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+msgid "Give the template a name, or pick a department or a country."
+msgstr "Đặt tên cho mẫu, hoặc chọn một phòng ban hay một quốc gia."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio.js:0
+msgid "Give the template a name."
+msgstr "Đặt tên cho mẫu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Its recruiter or the talent lead can change the stages"
+msgstr "Nhà tuyển dụng của vị trí hoặc trưởng tuyển dụng có thể đổi các giai đoạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Its recruiter or the talent lead can change the stages."
+msgstr "Nhà tuyển dụng của vị trí hoặc trưởng tuyển dụng có thể đổi các giai đoạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep a template name under 60 characters."
+msgstr "Tên mẫu không quá 60 ký tự."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep at least one stage between the shortlist and the offer."
+msgstr "Giữ ít nhất một giai đoạn giữa danh sách chọn và đề nghị."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Keep my stages"
+msgstr "Giữ các giai đoạn của tôi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Making a template is for the talent lead."
+msgstr "Chỉ trưởng tuyển dụng mới tạo được mẫu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Manage templates"
+msgstr "Quản lý mẫu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Move the %(n)s people in %(stage)s first."
+msgstr "Hãy chuyển %(n)s người đang ở %(stage)s trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Move the person in %s first."
+msgstr "Hãy chuyển người đang ở %s trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "No history yet — days appear after your first hires"
+msgstr "Chưa có dữ liệu — số ngày sẽ hiện sau những lần tuyển đầu tiên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Open with the usual set-up"
+msgstr "Mở với thiết lập thông thường"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Play it"
+msgstr "Chạy thử"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Remove %s for this role"
+msgstr "Bỏ %s cho vị trí này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Reset"
+msgstr "Đặt lại"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Save template"
+msgstr "Lưu mẫu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Saved as a new template."
+msgstr "Đã lưu thành mẫu mới."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Stages: %(name)s · %(n)s stages"
+msgstr "Giai đoạn: %(name)s · %(n)s giai đoạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Stages: %s stages"
+msgstr "Giai đoạn: %s giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Start from a template"
+msgstr "Bắt đầu từ một mẫu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Start from a template, then remove what this role does not need."
+msgstr "Bắt đầu từ một mẫu, rồi bỏ những gì vị trí này không cần."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Suggested — check it"
+msgstr "Đề xuất — hãy kiểm tra"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Template %s added."
+msgstr "Đã thêm mẫu %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Template name"
+msgstr "Tên mẫu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That kind of role is not one of the options."
+msgstr "Loại vị trí đó không có trong các lựa chọn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "That template is no longer there. Pick another."
+msgstr "Mẫu đó không còn nữa. Hãy chọn mẫu khác."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The candidate's journey"
+msgstr "Hành trình của ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The kind of role changed — Reset to use %s"
+msgstr "Loại vị trí đã đổi — Đặt lại để dùng %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "The stages you changed for this role are replaced."
+msgstr "Các giai đoạn bạn đã đổi cho vị trí này sẽ bị thay thế."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "There is already a template called %s. Pick another name."
+msgstr "Đã có một mẫu tên %s. Hãy chọn tên khác."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "This role's stages"
+msgstr "Các giai đoạn của vị trí này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Use %s?"
+msgstr "Dùng %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Use this template"
+msgstr "Dùng mẫu này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+msgid "Which stages will candidates go through?"
+msgstr "Ứng viên sẽ đi qua những giai đoạn nào?"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
+msgid "Stage template"
+msgstr "Mẫu giai đoạn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_requisition__pb_stage_preset_id
+msgid "The stage template this role started from in Open a role."
+msgstr "Mẫu giai đoạn mà vị trí này bắt đầu khi mở trong Mở một vị trí."

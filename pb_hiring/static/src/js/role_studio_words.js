@@ -7,7 +7,7 @@
  */
 import { _t } from "@web/core/l10n/translation";
 
-/** DR1, P1 part: three required steps and Check and open. Keys are the
+/** DR1, P1 + P2 part: three required steps, Stages, Check and open. Keys are the
  *  refusal `step` the server answers with (G-5). */
 export function roleSteps() {
     return [
@@ -20,6 +20,10 @@ export function roleSteps() {
         {key: "team", group: "required", title: _t("Hiring team"),
          heading: _t("Who is hiring for this role?"), lead: _t("They see the role and its candidates."),
          lockHint: _t("Name the role first")},
+        {key: "stages", group: "optional", title: _t("Stages"),
+         heading: _t("Which stages will candidates go through?"),
+         lead: _t("Start from a template, then remove what this role does not need."),
+         lockHint: _t("Name the role first")},
         {key: "check", group: "finish", title: _t("Check and open"),
          heading: _t("Ready to open this role?"), lead: _t("One button does the rest."),
          lockHint: _t("Name the role first")},
@@ -27,7 +31,7 @@ export function roleSteps() {
 }
 
 export function railGroups() {
-    return {required: _t("Required"), finish: _t("Finish")};
+    return {required: _t("Required"), optional: _t("From the kind of role"), finish: _t("Finish")};
 }
 
 /** Why it is needed — short tile titles; the line is the system's own label
@@ -118,7 +122,70 @@ export function words() {
         finishFirst: _t("Finish step 1 first"),
         couldNotOpen: _t("This role could not be opened here."),
         tryAgain: _t("Try again"),
+        // OPENROLE P2 — step 4 and the journey card
+        usualSetup: _t("Open with the usual set-up"),
+        suggested: _t("Suggested — check it"),
+        alwaysThere: _t("Always there"),
+        readOnlyStages: _t("Its recruiter or the talent lead can change the stages"),
+        journeyTitle: _t("The candidate's journey"),
+        playIt: _t("Play it"),
+        noHistory: _t("No history yet — days appear after your first hires"),
+        reset: _t("Reset"),
+        undo: _t("Undo"),
+        templateName: _t("Template name"),
+        templateNamePlaceholder: _t("For example, Sales roles"),
+        kindNone: _t("Any kind of role"),
+        saveTemplate: _t("Save as a new template"),
+        saveIt: _t("Save template"),
+        cancel: _t("Cancel"),
+        manageTemplates: _t("Manage templates"),
+        pickTemplateOk: _t("Use this template"),
+        keepStages: _t("Keep my stages"),
+        pickTemplateLine: _t("The stages you changed for this role are replaced."),
+        templateSaved: _t("Saved as a new template."),
+        stagesFact: _t("Stages"),
     };
+}
+
+/** OPENROLE P2 — sentences with a number or a name in them. */
+export function stagesWord(n) {
+    return n === 1 ? _t("1 stage") : _t("%s stages", n);
+}
+export function templateLine(name, n) {
+    return _t("%(name)s · %(n)s stages", {name, n});
+}
+export function tileLine(n, kind) {
+    return kind ? _t("%(n)s stages · %(kind)s", {n, kind}) : _t("%s stages", n);
+}
+export function changedLine(name) {
+    return _t("%s · changed for this role", name);
+}
+export function fromTemplate(name) {
+    return _t("From the template %s", name);
+}
+export function fromTemplateChanged(name) {
+    return _t("From the template %s · changed for this role", name);
+}
+export function kindMoved(name) {
+    return _t("The kind of role changed — Reset to use %s", name);
+}
+export function removeStage(name) {
+    return _t("Remove %s for this role", name);
+}
+export function addStage(name) {
+    return _t("Add %s back", name);
+}
+export function removedNote(name) {
+    return _t("%s is off this role's stages.", name);
+}
+export function aboutDays(n) {
+    return n === 1 ? _t("About 1 day") : _t("About %s days", n);
+}
+export function aboutToOffer(n) {
+    return n === 1 ? _t("About 1 day from applying to an offer") : _t("About %s days from applying to an offer", n);
+}
+export function useTemplate(name) {
+    return _t("Use %s?", name);
 }
 
 /** Labels handed to the people picker (a prop, so a `_t` getter). */

@@ -21,8 +21,8 @@ import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { GsDone } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
-import { StepRole, StepSignoff, StepTeam, StepCheck, RoleSoFar, RoleExample, fieldId } from "./role_studio_steps";
-import { roleSteps, railGroups, words, labels, issuesWord, isOpen } from "./role_studio_words";
+import { StepRole, StepSignoff, StepTeam, StepStages, StepCheck, RoleSoFar, RoleExample, fieldId, stagesSummary } from "./role_studio_steps";
+import { roleSteps, railGroups, words, labels, issuesWord, isOpen, removedNote, useTemplate } from "./role_studio_words";
 
 const MODEL = "pb.hiring.role.studio";
 const HUB = "pb_hiring.action_pb_hiring_hub";
@@ -41,7 +41,7 @@ function isAccess(error) {
 export class PbRoleStudio extends Component {
     static template = "pb_hiring.RoleStudio";
     static props = {"*": true};
-    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepCheck, RoleSoFar, RoleExample};
+    static components = {GuidedStudio, GsDone, StepRole, StepSignoff, StepTeam, StepStages, StepCheck, RoleSoFar, RoleExample};
 
     setup() {
         this.orm = useService("orm");
@@ -51,7 +51,12 @@ export class PbRoleStudio extends Component {
         this.groups = railGroups();
         this.state = useState({id: false, data: null, r: {}, people: {}, team: null, touched: {}, loading: true,
             failed: false, denied: false, reopened: false, err: null, band: "", dirty: false, busy: false, done: null,
-            budget: null, budgetBusy: false, budgetFailed: false, tryCost: null});
+            budget: null, budgetBusy: false, budgetFailed: false, tryCost: null,
+            // OPENROLE P2: step 4 — a stage call in flight; the template step 1 would give
+            plan: null, stagesBusy: false});
+        // OD3: the shell's own "Skip to the end" is hidden; the footer offers
+        // "Open with the usual set-up" instead, so there are never two.
+        this.noSkip = {show: false};
         this.pendingSave = {revision: 0, promise: null};
         const ctx = this.props.action?.context || {};
         this.state.id = Number(ctx.pb_role_id || this.props.state?.role || router.current.role) || false;
@@ -84,6 +89,14 @@ export class PbRoleStudio extends Component {
             confirmAgreed: () => this.confirmAgreed(),
             openCountries: () => this.action.doAction("pb_hiring.action_pb_hiring_countries"),
             refreshBudget: (now) => this.refreshBudget(now),
+            // OPENROLE P2 — step 4
+            pickTemplate: (id) => this.pickTemplate(id),
+            removeStage: (row) => this.removeStage(row),
+            addStage: (row) => this.addStage(row),
+            resetStages: () => this.resetStages(),
+            useUsual: () => this.pickTemplate(this.state.data?.stages?.usual_id, true),
+            saveTemplate: (name, kind) => this.saveTemplate(name, kind),
+            manageTemplates: () => this.action.doAction("pb_hiring.action_pb_hiring_setup"),
             tryCost: (value) => {
                 this.state.tryCost = value === "" ? null : Number(value);
                 this.refreshBudget();
@@ -137,6 +150,7 @@ export class PbRoleStudio extends Component {
     }
     accept(data) {
         this.state.data = data;
+        this.state.plan = null;     // the saved role's own stages are the truth now
         this.state.r = {...data.role};
         this.state.people = {...(data.people || {})};
         this.state.team = data.team || null;
@@ -200,6 +214,7 @@ export class PbRoleStudio extends Component {
             this.state.band = _t("No sign-off needed is only for replacements, so step 2 needs another choice.");
         }
         if (key === "department_id" || key === "country_id") this.refreshTeam();
+        if (["department_id", "country_id", "scorecard_family"].includes(key)) this.refreshPlan();
         if (key === "budget_cost") this.state.tryCost = null;
         if (["budget_cost", "currency_id", "department_id"].includes(key)) this.refreshBudget();
         this.markDirty();
@@ -267,6 +282,92 @@ export class PbRoleStudio extends Component {
                 this.state.budgetBusy = false;
             }
         });
+    }
+
+    /** OPENROLE P2: the template step 1's answers would give (saves nothing). */
+    refreshPlan() {
+        if (!this.state.data) return;
+        this.studio.later("plan", 200, async () => {
+            const r = this.state.r;
+            try {
+                await this.studio.ask("plan", (v) => this.orm.silent.call(MODEL, "stage_plan", [v]),
+                    [{department_id: r.department_id || false, country_id: r.country_id || false,
+                      scorecard_family: r.scorecard_family || false}], (plan) => { this.state.plan = plan; });
+            } catch { /* a preview only; the save decides */ }
+        });
+    }
+
+    // --------------------------------------------------------------- stages
+    get stagesBlock() { return this.state.data?.stages || null; }
+    get optionalOn() { return (this.stagesBlock?.library || []).filter(row => row.optional && row.on).map(row => row.id); }
+    /** One stage call at a time, after any pending save of the other steps. */
+    async stageCall(method, args) {
+        if (!this.id || this.state.stagesBusy || !this.stagesBlock?.can_shape) return false;
+        if (this.state.dirty && !await this.save()) return false;
+        if (this.pendingSave.promise) await this.pendingSave.promise;
+        this.state.stagesBusy = true;
+        this.studio.state.saved = "saving";
+        let result;
+        try {
+            result = await this.orm.silent.call(MODEL, method, args);
+        } catch (error) {
+            this.studio.state.saved = "failed";
+            this.studio.toast(isAccess(error) ? this.words.readOnlyStages : this.words.saveFailed, {kind: "error"});
+            return false;
+        } finally {
+            this.state.stagesBusy = false;
+        }
+        if (result.ok === false) {
+            this.studio.state.saved = "saved";      // nothing was written
+            if (result.moved && result.id) {
+                this.goRole(result.id, true);
+                return false;
+            }
+            this.state.err = result;
+            return false;
+        }
+        this.state.err = null;
+        this.state.data.stages = result.stages;
+        if (result.checks) this.state.data.checks = result.checks;
+        this.studio.state.saved = "saved";
+        return result;
+    }
+    async setStages(ids, presetId = false) {
+        return this.stageCall("stages_save", [this.id, ids, presetId || false]);
+    }
+    async pickTemplate(id, ask = false) {
+        const st = this.stagesBlock;
+        const tpl = (st?.templates || []).find(t => t.id === id);
+        if (!tpl || (id === st.preset_id && !st.changed)) return;
+        if (st.changed || ask) {
+            const ok = await this.studio.confirm({title: useTemplate(tpl.name), line: this.words.pickTemplateLine,
+                ok: this.words.pickTemplateOk, cancel: this.words.keepStages, safe: "cancel", align: "end"});
+            if (!ok) return;
+        }
+        await this.setStages(tpl.stage_ids, tpl.id);
+    }
+    async removeStage(row) {
+        const before = this.optionalOn, preset = this.stagesBlock.preset_id;
+        const done = await this.setStages(before.filter(id => id !== row.id), preset);
+        if (done) {
+            this.studio.toast(removedNote(row.name), {kind: "ok", action: {label: this.words.undo, icon: "undo",
+                run: () => this.setStages(before, preset)}});
+        }
+    }
+    async addStage(row) {
+        await this.setStages([...this.optionalOn, row.id], this.stagesBlock.preset_id);
+    }
+    async resetStages() {
+        await this.stageCall("stages_reset", [this.id]);
+    }
+    async saveTemplate(name, kind) {
+        if (!String(name || "").trim()) {
+            this.state.err = {ok: false, step: "stages", field: "template_name", message: _t("Give the template a name.")};
+            return false;
+        }
+        const done = await this.stageCall("template_from_role", [this.id, String(name).trim(), kind || false]);
+        if (done) this.studio.toast(this.words.templateSaved, {kind: "ok"});
+        return Boolean(done);
     }
 
     // --------------------------------------------------------------- saving
@@ -389,6 +490,24 @@ export class PbRoleStudio extends Component {
             default: return _t("Choose who agrees");
         }
     }
+    /** OD3: the three required steps are answered — "Open with the usual set-up" may show. */
+    get requiredAnswered() {
+        const data = this.state.data, r = this.state.r;
+        if (!this.id || !data) return false;
+        const rows = data.checks?.rows || [];
+        const bad = (k) => rows.some(x => x.kind === "bad" && x.step === k);
+        const signoff = r.pb_signoff_path || (r.request_state && r.request_state !== "none");
+        return Boolean(r.title && r.department_id && signoff && r.recruiter_id && r.requested_by_id)
+            && !bad("role") && !bad("signoff") && !bad("team");
+    }
+    get showUsual() {
+        const at = this.studio.index, team = this.steps.findIndex(st => st.key === "team");
+        return at >= team && this.studio.current.key !== "check" && this.requiredAnswered;
+    }
+    async openUsual() {
+        if (this.studio.state.moving || this.state.busy) return;
+        await this.studio.go("check");
+    }
     status(key) {
         const data = this.state.data, r = this.state.r;
         if (!data) return {state: "todo", text: ""};
@@ -408,6 +527,11 @@ export class PbRoleStudio extends Component {
             text = who ? _t("%s recruits", who) : _t("Choose a recruiter");
             // defaults fill this step: it is done once looked at (or reopened from a saved draft)
             done = Boolean(this.id && r.recruiter_id && r.requested_by_id && (this.studio.state.seen.team || this.state.reopened)) && !bad("team");
+        } else if (key === "stages") {
+            // OPENROLE P2: it arrives filled from a template, so it ticks only once looked at
+            const seen = this.studio.state.seen.stages || this.state.reopened;
+            text = !this.id ? this.words.finishFirst : seen ? stagesSummary(data.stages) : this.words.suggested;
+            done = Boolean(this.id && seen) && !bad("stages");
         } else {
             const n = rows.filter(x => x.kind === "bad").length;
             text = !this.id ? this.words.finishFirst : n ? issuesWord(n) : _t("Ready to open");
