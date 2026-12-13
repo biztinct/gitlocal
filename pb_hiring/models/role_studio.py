@@ -1385,7 +1385,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         except (UserError, ValidationError, IntegrityError, ValueError,
                 TypeError) as err:
             return self._error(err)
-        return self._payload(req)
+        return self._payload(req.with_context(lang=self.env.lang))
 
     # =====================================================================
     #  Step 4 — the stages (OPENROLE P2)
