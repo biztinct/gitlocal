@@ -1,0 +1,57 @@
+"""Check the review document against the product catalogue, without a database."""
+
+import re
+import subprocess
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+BANK = (HERE / "CLIENTSETUP_QUESTION_BANK.md").read_text()
+QUESTIONS = [line.strip("|").split("|") for line in BANK.splitlines()
+             if re.match(r"^\| [A-Z]{2}-\d+ \|", line)]
+IDS = {row[0].strip() for row in QUESTIONS}
+
+
+class QuestionBankCoverage(unittest.TestCase):
+    def test_rows(self):
+        self.assertEqual(len(QUESTIONS), len(IDS))
+        for row in QUESTIONS:
+            with self.subTest(question=row[0]):
+                self.assertEqual(len(row), 4 if row[0].strip().startswith("AP-") else 5)
+                self.assertTrue(all(cell.strip() for cell in row))
+                self.assertTrue(row[1].strip().endswith("?"))
+                self.assertNotRegex(row[1], r"(?i)odoo|\b(?:hr|pb|res)\.\w")
+
+    def test_settings_steps_and_shortcuts(self):
+        folder = ROOT / "pb_settings/static/src/js"
+        words = (folder / "settings_studio.js").read_text()
+        refs = set(re.findall(r'^\s*["\']?([\w./]+)["\']?: W\(_t\(', words, re.M))
+        refs.update(re.findall(r'actionCard\("([^"]+)"', (folder / "workspace_settings.js").read_text()))
+        for ref in refs | {"work_overtime/work_rules"}:
+            self.assertIn(f"| `{ref}` |", BANK, ref)
+        for prefix, start, end in re.findall(r"\b([A-Z]{2})-(\d+)(?:–(\d+))?", BANK):
+            for i in range(int(start), int(end or start) + 1):
+                self.assertIn(f"{prefix}-{i:02}", IDS)
+
+    def test_approval_processes(self):
+        files = subprocess.check_output(["git", "grep", "-l", 'model="biz.approval.process"',
+                                         "--", "*.xml"], cwd=ROOT, text=True)
+        keys = set()
+        for name in files.splitlines():
+            for rec in ElementTree.parse(ROOT / name).findall(".//record[@model='biz.approval.process']"):
+                key = rec.findtext("field[@name='key']")
+                if key:
+                    keys.add(key)
+        rows = [r[2].strip().strip("`") for r in QUESTIONS if r[0].strip().startswith("AP-")]
+        self.assertCountEqual(sorted(keys), rows)
+
+    def test_known_limits(self):
+        for key in ("WF-15", "CO-06", "EX-04", "PE-01"):
+            row = next(row for row in QUESTIONS if row[0].strip() == key)
+            self.assertRegex(row[3], "(?i)no setting|no department creation|to-do")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

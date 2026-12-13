@@ -16,3 +16,5 @@ and say what replaced it.
 | CS9 | 2026-12-13 | Four things clients commonly ask for have no setting today (FACTS G1–G4). | They are to-do lines. Do not add fields without the owner's go-ahead. |
 | CS10 | 2026-12-13 | The owner's local checkout is far behind `origin/19.1`. | Always start from a fresh worktree on `origin/19.1`. |
 | CS11 | 2026-12-13 | The prototype's people, files, counts and PayAI results are canned. | Spec §10. |
+| CS12 | 2026-12-13 | Full-block overtime already exists in the dated Workforce rules. The engine validates the block length and applies it in `pb_attendance_policy/work_rules_engine.py`. | Keep T7 and the onboarding to-do disposition until the owner resolves the mismatch. No new field is needed. |
+| CS13 | 2026-12-13 | The employee portal precedent explicitly retains internal-user permissions in `pb_me_portal/models/ess_landing.py`. | A welcome-page redirect alone cannot satisfy the client permission requirement. Keep invitations disabled until the account boundary has been decided and verified. |
