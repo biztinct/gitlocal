@@ -4,12 +4,12 @@ Work in progress. P8 was released on all five databases on 13 December 2026 (run
 
 ## Translation inventory
 
-The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. Counts for the tenant website exclude strings outside this export and require a separate source review.
+The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. The tenant careers website was reviewed from source. Its row covers 61 job-search controls and labels. Company marketing copy is outside this count.
 
 | Module | Vietnamese before | Indonesian before | Vietnamese in draft | Indonesian in draft |
 |---|---:|---:|---:|---:|
 | `pb_doc_studio_hiring` | 1 | 1 | 1 | 1 |
-| `pb_hiring` | 2263 | 5123 | 1272 | 3200 |
+| `pb_hiring` | 2263 | 5123 | 423 | 1987 |
 | `pb_hiring_ai` | 9 | 10 | 1 | 2 |
 | `pb_hiring_internal` | 1 | 1 | 1 | 1 |
 | `pb_joining` | 4 | 7 | 4 | 6 |
@@ -18,7 +18,7 @@ The table counts unique source strings whose translation is absent, empty or ide
 | `pb_pay_package` | 3 | 4 | 1 | 2 |
 | `pb_pay_scales` | 66 | 67 | 5 | 7 |
 | `pb_plan_hiring` | 5 | 5 | 1 | 1 |
-| `rize_website` | Not installed on clone | Not installed on clone | Careers source review pending | Careers source review pending |
+| `rize_website` | 61 | 61 | 0 | 0 |
 
 The [before-change inventory](OPENROLE_TRANSLATION_INVENTORY.md) lists source strings by module and language. It excludes record values that could only be traced to the database.
 
@@ -144,4 +144,6 @@ The draft covers 65 distinct texts across five scorecards, their prompts and hel
 
 ## Verification and release
 
-On a private copy of p0clone, P8 passed 778 of 784 Hiring tests (five failures and one error). The P8 handover recorded 771 of 784 on its own fixture. The candidate migration filled 39 rows on this clone. The first five new translation tests passed. The full candidate suite, both Chrome walkthroughs, release ID, installed versions and production fill counts remain pending.
+On the isolated p0clone copy, released P8 passed 778 of 784 Hiring tests (five failures and one error). The P8 handover recorded 771 of 784 on its fixture. The candidate migration filled 39 rows on the p0clone copy. All four active stage presets, four seeded adverts and six active application forms there had names in both languages after upgrade.
+
+On the populated P8 walkthrough fixture, 9 of 9 localization tests passed at `1c6bef936`. They include the browser translation endpoint, rendering a candidate email, and the new P8 selection labels in both languages. Chrome rendered the Hiring board, five role tabs, set-up, Forms, Job boards, numbers, new and live role set-up, and ten public pages in both languages at 1440 and 390 pixels. The authenticated browser reported zero console errors. A separate team head account opened all four request steps in each language at both widths. These results cover an intermediate build. The final regression comparison, release run ID, five installed-version checks and five seed fill counts are outstanding.
