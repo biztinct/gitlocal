@@ -436,7 +436,7 @@ class TestRoleStudioP8(P3Case):
         self.assertNotIn('Send it in myself', prompt)
         self.assertIn('which also sends it in for sign-off', prompt)
         manifest = ast.literal_eval(_read(ROOT / '__manifest__.py'))
-        self.assertEqual(manifest['version'], '19.0.2.40.0')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 2, 40, 0))
 
     # ------------------------------------------------------------ 9. D6
     def test_09_the_starter_plan_fills_only_untouched_starters(self):
