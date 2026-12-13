@@ -144,6 +144,7 @@ msgstr "Chưa chọn"
 
 #. module: rize_website
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
 msgid "Open roles"
 msgstr "Vị trí đang tuyển"
 
@@ -330,3 +331,29 @@ msgstr "nhóm"
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "these filters"
 msgstr "các bộ lọc này"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Careers at Rize"
+msgstr "Cơ hội nghề nghiệp tại Rize"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Sign in"
+msgstr "Đăng nhập"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Open the app"
+msgstr "Mở ứng dụng"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "My account"
+msgstr "Tài khoản của tôi"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Rize home"
+msgstr "Trang chủ Rize"

@@ -326,7 +326,7 @@
                 <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'back'"/></t>
                 All open roles
               </a>
-              <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span><t t-esc="j.department_id.name or 'Careers at Rize'"/></span>
+              <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span><t t-esc="rz_team_name"/></span>
               <h1 class="rz-cx-rhero__title" t-esc="j.name"/>
               <ul class="rz-cx-meta rz-cx-meta--light">
                 <li><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="c.get('where') or 'Remote'"/></li>
