@@ -1742,7 +1742,7 @@ msgstr "Permintaan sudah dikirim dan tidak ada aturan perekrutan yang menunjuk p
 #. odoo-python
 #: code:addons/pb_hiring/models/requests_p3.py:0
 msgid "Sent in with no recruiter for %s. The talent lead was asked to choose one."
-msgstr "Dikirim tanpa perekrut untuk %s. Talent lead diminta memilih satu."
+msgstr "Dikirim tanpa perekrut untuk %s. Ketua tim rekrutmen diminta memilih satu."
 
 #. module: pb_hiring
 #. odoo-python
@@ -1793,7 +1793,7 @@ msgstr "Belum ada perekrut"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."
-msgstr "Tidak ada aturan perekrutan yang menunjuk perekrut untuk negara ini. Talent lead punya tugas untuk memilih satu."
+msgstr "Tidak ada aturan perekrutan yang menunjuk perekrut untuk negara ini. Ketua tim rekrutmen punya tugas untuk memilih satu."
 
 #. module: pb_hiring
 #. odoo-python
@@ -1847,7 +1847,7 @@ msgstr "juga %s"
 #. odoo-python
 #: code:addons/pb_hiring/models/rules_rfit.py:0
 msgid "Moving the referral credit is for the talent lead."
-msgstr "Memindahkan kredit rujukan adalah tugas talent lead."
+msgstr "Memindahkan kredit rujukan adalah tugas ketua tim rekrutmen."
 
 #. module: pb_hiring
 #. odoo-python
@@ -1926,7 +1926,7 @@ msgstr "Putuskan: simpan untuk nanti atau tutup."
 #. odoo-python
 #: code:addons/pb_hiring/models/facade_p4.py:0
 msgid "Notes here are for you and the talent lead only."
-msgstr "Catatan di sini hanya untuk Anda dan talent lead."
+msgstr "Catatan di sini hanya untuk Anda dan ketua tim rekrutmen."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -1938,13 +1938,13 @@ msgstr "Catatan perekrut dapat dibagikan dengan manajer atau pewawancara"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 msgid "Off: a note is read by the person who wrote it and the talent lead only."
-msgstr "Mati: catatan hanya dibaca oleh penulisnya dan talent lead."
+msgstr "Mati: catatan hanya dibaca oleh penulisnya dan ketua tim rekrutmen."
 
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
 msgid "Nothing written yet. What you write here is never on the timeline: only you and the talent lead read it."
-msgstr "Belum ada catatan. Yang Anda tulis di sini tidak pernah tampil di linimasa: hanya Anda dan talent lead yang membacanya."
+msgstr "Belum ada catatan. Yang Anda tulis di sini tidak pernah tampil di linimasa: hanya Anda dan ketua tim rekrutmen yang membacanya."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -1984,7 +1984,7 @@ msgstr "Belum diatur — permintaan menunggu perekrut"
 #: code:addons/pb_hiring/models/countries_f2.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Talent lead"
-msgstr "Talent lead"
+msgstr "Ketua tim rekrutmen"
 
 #. module: pb_hiring
 #. odoo-python
@@ -1998,7 +1998,7 @@ msgstr "Belum diatur — tidak ada lead yang tahu permintaan baru"
 #: code:addons/pb_hiring/models/countries_f2.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Stands in when the Talent lead is away"
-msgstr "Menggantikan saat Talent lead tidak ada"
+msgstr "Menggantikan saat ketua tim rekrutmen tidak ada"
 
 #. module: pb_hiring
 #. odoo-python
@@ -2497,7 +2497,7 @@ msgstr "Gaji yang diharapkan"
 #. odoo-python
 #: code:addons/pb_hiring/models/cover_routing.py:0
 msgid "Nobody is set to approve cover for %s. A Talent lead can set this in Hiring set-up › Countries."
-msgstr "Belum ada yang ditetapkan untuk menyetujui pengganti di %s. Talent lead dapat mengaturnya di Pengaturan rekrutmen › Negara."
+msgstr "Belum ada yang ditetapkan untuk menyetujui pengganti di %s. Ketua tim rekrutmen dapat mengaturnya di Pengaturan rekrutmen › Negara."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -3035,7 +3035,7 @@ msgstr "Perekrut: %s"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Talent lead: %s"
-msgstr "Talent lead: %s"
+msgstr "Ketua tim rekrutmen: %s"
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -3140,7 +3140,7 @@ msgstr "Pendapat terlambat"
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_feedback_lead
 msgid "An opinion is late (talent lead)"
-msgstr "Pendapat terlambat (talent lead)"
+msgstr "Pendapat terlambat (ketua tim rekrutmen)"
 
 #. module: pb_hiring
 #. odoo-python
@@ -3297,7 +3297,7 @@ msgstr "Saat pewawancara yang terlambat tidak punya email, sekali per wawancara.
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 msgid "When a candidate’s papers are late, to the talent lead."
-msgstr "Saat dokumen kandidat terlambat, ke talent lead."
+msgstr "Saat dokumen kandidat terlambat, ke ketua tim rekrutmen."
 
 #. module: pb_hiring
 #. odoo-python
@@ -3627,7 +3627,7 @@ msgstr "Dikirim ke"
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__pb_noemail_told_at
 msgid "Talent lead told: a panellist has no email"
-msgstr "Talent lead diberi tahu: pewawancara tidak punya email"
+msgstr "Ketua tim rekrutmen diberi tahu: pewawancara tidak punya email"
 
 #. module: pb_hiring
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_offer__signoff_state__none
@@ -3772,7 +3772,7 @@ msgstr "Posisi baru untuk tim Anda"
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 msgid "When a role lands on a recruiter’s desk, to the talent lead — once per role."
-msgstr "Saat sebuah posisi diserahkan ke perekrut, kepada talent lead — sekali per posisi."
+msgstr "Saat sebuah posisi diserahkan ke perekrut, kepada ketua tim rekrutmen — sekali per posisi."
 
 #. module: pb_hiring
 #. odoo-python
@@ -3867,7 +3867,7 @@ msgstr "%s bekerja di perusahaan lain"
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "%s, the talent lead, is told."
-msgstr "%s, talent lead, diberi tahu."
+msgstr "%s, ketua tim rekrutmen, diberi tahu."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -3897,7 +3897,7 @@ msgstr "Catatan untuk mereka"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
 msgid "A recruiter recorded this. As talent lead you can confirm it now."
-msgstr "Perekrut mencatat ini. Sebagai talent lead, Anda bisa mengonfirmasinya sekarang."
+msgstr "Perekrut mencatat ini. Sebagai ketua tim rekrutmen, Anda bisa mengonfirmasinya sekarang."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -3982,7 +3982,7 @@ msgstr "Sudah disetujui oleh %(who)s pada %(when)s. Dicatat oleh %(by)s."
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Already agreed by %(who)s on %(when)s. Recorded by %(by)s; a talent lead confirms it."
-msgstr "Sudah disetujui oleh %(who)s pada %(when)s. Dicatat oleh %(by)s; talent lead yang mengonfirmasi."
+msgstr "Sudah disetujui oleh %(who)s pada %(when)s. Dicatat oleh %(by)s; ketua tim rekrutmen yang mengonfirmasi."
 
 #. module: pb_hiring
 #. odoo-python
@@ -4204,7 +4204,7 @@ msgstr "Sudah dikonfirmasi."
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Confirming a sign-off is for the talent lead."
-msgstr "Konfirmasi persetujuan adalah tugas talent lead."
+msgstr "Konfirmasi persetujuan adalah tugas ketua tim rekrutmen."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -4241,7 +4241,7 @@ msgstr "Departemen"
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Each talent lead gets a to-do to confirm the sign-off."
-msgstr "Setiap talent lead mendapat tugas untuk mengonfirmasi persetujuan."
+msgstr "Setiap ketua tim rekrutmen mendapat tugas untuk mengonfirmasi persetujuan."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -4526,13 +4526,13 @@ msgstr "Tidak perlu persetujuan: pengganti. Dicatat oleh %s."
 #: code:addons/pb_hiring/models/role_studio.py:0
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "No talent lead set for %s"
-msgstr "Belum ada talent lead untuk %s"
+msgstr "Belum ada ketua tim rekrutmen untuk %s"
 
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "No talent lead set yet"
-msgstr "Belum ada talent lead"
+msgstr "Belum ada ketua tim rekrutmen"
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -4660,7 +4660,7 @@ msgstr "Buka posisi"
 #: code:addons/pb_hiring/models/role_studio.py:0
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Opening a role is for the hiring team. Ask your talent lead."
-msgstr "Membuka posisi adalah tugas tim rekrutmen. Tanyakan talent lead Anda."
+msgstr "Membuka posisi adalah tugas tim rekrutmen. Tanyakan ketua tim rekrutmen Anda."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -4808,7 +4808,7 @@ msgstr "Langkah membuka posisi"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 msgid "Talent lead told: %s"
-msgstr "Talent lead diberi tahu: %s"
+msgstr "Ketua tim rekrutmen diberi tahu: %s"
 
 #. module: pb_hiring
 #. odoo-python
@@ -7533,7 +7533,7 @@ msgstr "Penawaran"
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "On an open role only the talent lead changes the stages."
-msgstr "Pada peran yang terbuka, hanya talent lead yang mengubah tahapannya."
+msgstr "Pada peran yang terbuka, hanya ketua tim rekrutmen yang mengubah tahapannya."
 
 #. module: pb_hiring
 #. odoo-python
@@ -7685,7 +7685,7 @@ msgstr "Peran ini terbuka: permintaannya diurus di halaman peran."
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "The talent lead can change the kind of role once it is open."
-msgstr "Setelah peran terbuka, talent lead yang dapat mengubah jenis peran."
+msgstr "Setelah peran terbuka, ketua tim rekrutmen yang dapat mengubah jenis peran."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -9344,7 +9344,7 @@ msgstr "Tugas rumah yang mereka kirim balik, bila ada."
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
 msgid "The talent lead sets it."
-msgstr "Talent lead yang mengaturnya."
+msgstr "Ketua tim rekrutmen yang mengaturnya."
 
 #. module: pb_hiring
 #. odoo-python
@@ -20795,3 +20795,1663 @@ msgstr "— tetap bisa dikirim"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
 msgid "— things are moving\n              on"
 msgstr "— prosesnya sedang berlanjut"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/staff_mail_f3.py:0
+msgid "%(bad)s is not a detail this email can fill. Use one of the chips under the editor instead."
+msgstr "Email ini tidak dapat mengisi %(bad)s. Pilih salah satu detail di bawah editor."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "%(n)s candidate emails · %(m)s language versions missing"
+msgstr "%(n)s email kandidat · %(m)s versi bahasa belum tersedia"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "%s candidate emails in every language."
+msgstr "%s email kandidat tersedia dalam semua bahasa."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid ". When a language is missing, English goes instead and the candidate's timeline says so."
+msgstr ". Jika suatu bahasa belum tersedia, email dikirim dalam bahasa Inggris dan hal ini dicatat di linimasa kandidat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "A new tag…"
+msgstr "Tag baru…"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "A test went to %(to)s, in %(l)s. It is in the mail queue now."
+msgstr "Email uji untuk %(to)s dalam bahasa %(l)s sudah masuk antrean pengiriman."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/journey.py:0
+msgid "Add a candidate email address first."
+msgstr "Tambahkan alamat email kandidat terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Add a department…"
+msgstr "Tambahkan departemen…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Add a detail:"
+msgstr "Tambahkan detail:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Add a rule"
+msgstr "Tambahkan aturan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "After days"
+msgstr "Setelah beberapa hari"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "After hours"
+msgstr "Setelah beberapa jam"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "An opinion is two days late (talent lead)"
+msgstr "Penilaian terlambat dua hari (ketua tim rekrutmen)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "As the candidate gets it"
+msgstr "Tampilan yang diterima kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Back to the standard text, in every language it has."
+msgstr "Teks standar sudah dipulihkan untuk semua bahasa yang tersedia."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Built in — always on unless you switch it off"
+msgstr "Aturan bawaan — aktif sampai Anda menonaktifkannya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_template__button
+msgid "Button words"
+msgstr "Teks tombol"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/journey.py:0
+msgid "Candidate email queued. Delivery is tracked in the mail queue."
+msgstr "Email kandidat sudah masuk antrean. Status pengiriman dapat dilihat di antrean email."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/journey.py:0
+msgid "Candidate emails are switched off in Hiring settings."
+msgstr "Pengiriman email kandidat dinonaktifkan di pengaturan rekrutmen."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Change an email"
+msgstr "Ubah email"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Change the rule"
+msgstr "Ubah aturan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Change this rule"
+msgstr "Ubah aturan ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Check the waiting candidates now"
+msgstr "Periksa kandidat yang menunggu sekarang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/journey.py:0
+msgid "Complete these message details first: %s"
+msgstr "Lengkapi detail pesan berikut terlebih dahulu: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/journey.py:0
+msgid "Configure this candidate email for the company first."
+msgstr "Atur dahulu email kandidat ini untuk perusahaan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Edit the email"
+msgstr "Edit email"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Email sent in %(l)s: “%(s)s”."
+msgstr "Email dikirim dalam bahasa %(l)s: “%(s)s”."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Email sent: “%s”."
+msgstr "Email dikirim: “%s”."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Emails to colleagues"
+msgstr "Email untuk rekan kerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Every email a candidate gets, in the language they applied in. Click one to change its words in"
+msgstr "Setiap email dikirim dalam bahasa yang digunakan kandidat saat melamar. Pilih email untuk mengubah teksnya dalam"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Exactly what the night does, for this company, now"
+msgstr "Jalankan sekarang pemeriksaan yang biasanya dilakukan setiap malam untuk perusahaan ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "Half an hour before an interview."
+msgstr "Setengah jam sebelum wawancara."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Has not run yet"
+msgstr "Belum pernah dijalankan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Internal email (English)"
+msgstr "Email internal (bahasa Inggris)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Internal emails are the administrator's."
+msgstr "Administrator mengelola email internal."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Keep mine"
+msgstr "Pertahankan versi saya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Keep the button words short — under 60 characters."
+msgstr "Gunakan teks tombol yang singkat, kurang dari 60 karakter."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Keep the subject under 200 characters."
+msgstr "Gunakan subjek kurang dari 200 karakter."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "No rules yet. \"Add a rule\" builds one as a sentence."
+msgstr "Belum ada aturan. Pilih “Tambahkan aturan” untuk menyusunnya sebagai kalimat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Nobody by that name."
+msgstr "Tidak ada orang dengan nama tersebut."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Nothing below is sent until \"Email candidates from here\" is on, under Switches."
+msgstr "Email berikut baru akan dikirim setelah “Kirim email kepada kandidat dari sini” diaktifkan di bagian Sakelar."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Nothing has run yet"
+msgstr "Belum ada yang dijalankan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Nothing is sent and nothing changes."
+msgstr "Tidak ada pesan yang dikirim atau data yang diubah."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Off. Press to switch it on."
+msgstr "Nonaktif. Tekan untuk mengaktifkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "On. Press to switch it off."
+msgstr "Aktif. Tekan untuk menonaktifkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "Once a day until the papers are in."
+msgstr "Sekali sehari sampai semua dokumen diterima."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Once per candidate (off: every time it happens)"
+msgstr "Sekali per kandidat (jika dinonaktifkan: setiap kali terjadi)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Open “%s”"
+msgstr "Buka “%s”"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Pick a candidate email…"
+msgstr "Pilih email kandidat…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Pick a stage…"
+msgstr "Pilih tahapan…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Pick somebody"
+msgstr "Pilih seseorang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Pick the four parts; the sentence below is exactly what will happen."
+msgstr "Pilih keempat bagian. Kalimat di bawah menjelaskan apa yang akan terjadi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/facade_p4.py:0
+msgid "Put back as it was."
+msgstr "Telah dikembalikan seperti semula."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Put back the standard words in every language? Your own words go."
+msgstr "Pulihkan teks standar dalam semua bahasa? Teks buatan Anda akan terhapus."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Puts %s where the cursor is"
+msgstr "Sisipkan %s di posisi kursor"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Ran"
+msgstr "Sudah dijalankan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Read it"
+msgstr "Baca"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Remove this rule"
+msgstr "Hapus aturan ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Removed. English goes to these candidates until somebody writes it."
+msgstr "Sudah dihapus. Kandidat ini akan menerima email dalam bahasa Inggris sampai versi bahasa mereka tersedia."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Reset to the standard text"
+msgstr "Pulihkan teks standar"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "Right after somebody applies on the careers page."
+msgstr "Segera setelah kandidat melamar melalui halaman karier."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Right away"
+msgstr "Segera"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Rules"
+msgstr "Aturan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Save (Ctrl+S)"
+msgstr "Simpan (Ctrl+S)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Saved. The next email goes out with these words."
+msgstr "Tersimpan. Email berikutnya akan menggunakan teks ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Send me a test"
+msgstr "Kirim email uji ke saya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Sends this language, with sample details, to your own email"
+msgstr "Kirim versi bahasa ini dengan data contoh ke alamat email Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Showing the English that goes instead"
+msgstr "Menampilkan versi bahasa Inggris yang akan dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Subject (optional) — e.g. {{name}} is waiting for a first look"
+msgstr "Subjek (opsional) — misalnya, {{name}} menunggu tinjauan awal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "That email is no longer there."
+msgstr "Email tersebut sudah tidak tersedia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "That language is not switched on in this system."
+msgstr "Bahasa tersebut belum diaktifkan di sistem ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "The English email needs a subject and some words. It is the one that goes when a language is missing."
+msgstr "Email dalam bahasa Inggris memerlukan subjek dan isi. Versi ini dikirim jika bahasa kandidat belum tersedia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "The day before an interview."
+msgstr "Sehari sebelum wawancara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "The email could not be sent: %s"
+msgstr "Email gagal dikirim: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "The email went out in English: “%(s)s”. The “%(n)s” email has no %(l)s version yet, so English went instead."
+msgstr "Email dikirim dalam bahasa Inggris: “%(s)s”. Email “%(n)s” belum memiliki versi bahasa %(l)s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "The scheduling-link email is switched off for the whole system. Switching this rule on switches it back on."
+msgstr "Email berisi tautan penjadwalan dinonaktifkan di seluruh sistem. Mengaktifkan aturan ini juga mengaktifkan kembali email tersebut."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "The to-do, in a few words — e.g. Give them a first look"
+msgstr "Tulis tugas dengan singkat — misalnya, Tinjau CV kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "The words"
+msgstr "Isi pesan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__action
+msgid "Then"
+msgstr "Lalu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Things that happen by themselves, written as sentences. A rule never stops a move: if it cannot do its part, the move still happens and the log says why. Try a rule on a real candidate before you switch it on."
+msgstr "Aturan menjelaskan tindakan otomatis dalam bentuk kalimat. Jika suatu tindakan gagal, kandidat tetap berpindah tahap dan alasannya dicatat di log. Coba aturan pada kandidat sebelum mengaktifkannya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "This email has no standard text to go back to."
+msgstr "Email ini tidak memiliki teks standar untuk dipulihkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "This would not go out like this."
+msgstr "Email dalam bentuk ini belum dapat dikirim."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Try"
+msgstr "Coba"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Try it on a candidate"
+msgstr "Coba pada kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Try it on a candidate — nothing is sent"
+msgstr "Coba pada kandidat — tidak ada pesan yang dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Type a candidate's name…"
+msgstr "Ketik nama kandidat…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Type the new tag"
+msgstr "Ketik tag baru"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Unsaved words — close anyway?"
+msgstr "Teks belum disimpan. Tetap tutup?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "What ran"
+msgstr "Riwayat pelaksanaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "What the email says (optional). {{name}} and {{role}} are filled in. English — it goes to colleagues."
+msgstr "Isi email (opsional). {{name}} dan {{role}} diisi otomatis. Gunakan bahasa Inggris untuk email kepada rekan kerja."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When a candidate is moved into Recruiter review (an automation you can switch off)."
+msgstr "Saat kandidat dipindahkan ke tahap Tinjauan perekrut (aturan otomatis ini dapat dinonaktifkan)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When a recruiter presses \"Through to the next round\"."
+msgstr "Saat perekrut memilih “Lanjut ke putaran berikutnya”."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When a recruiter sends the assignment from the candidate."
+msgstr "Saat perekrut mengirim tugas dari halaman kandidat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "When a rule runs, waits, or is skipped, it is written here with the reason."
+msgstr "Saat aturan dijalankan, ditunda, atau dilewati, alasannya dicatat di sini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When an interview is arranged, with a calendar file."
+msgstr "Saat wawancara dijadwalkan, dengan berkas kalender terlampir."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When an interview is called off or moved."
+msgstr "Saat wawancara dibatalkan atau dijadwalkan ulang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When somebody is closed at CV reject and \"Send the email\" is ticked."
+msgstr "Saat kandidat ditolak pada tahap peninjauan CV dan “Kirim email” dicentang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When somebody is closed at Interview reject — by a recruiter who ticks \"Send the email\", or when another finalist signs."
+msgstr "Saat kandidat ditolak setelah wawancara dan perekrut mencentang “Kirim email”, atau saat finalis lain menandatangani penawaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When somebody is moved to On hold and \"Send the email\" is ticked."
+msgstr "Saat kandidat dipindahkan ke status Ditunda dan “Kirim email” dicentang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When the candidate is asked for their papers."
+msgstr "Saat kandidat diminta mengirim dokumen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When the new joiner is asked how they want their laptop."
+msgstr "Saat pegawai baru ditanya bagaimana mereka ingin menerima laptop."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When the offer is sent, with the letter attached."
+msgstr "Saat penawaran dikirim beserta surat terlampir."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "When the video link arrives after the invitation went."
+msgstr "Saat tautan video tersedia setelah undangan dikirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Write both the subject and the words, or empty both to remove this language."
+msgstr "Isi subjek dan pesan. Untuk menghapus versi bahasa ini, kosongkan keduanya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Yes, reset"
+msgstr "Ya, pulihkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Your company's own words — Reset brings back the standard text"
+msgstr "Teks khusus perusahaan Anda — pilih Pulihkan untuk memakai teks standar kembali"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Your own login has no email address, so there is nowhere to send the test. Add one in Preferences."
+msgstr "Akun Anda belum memiliki alamat email untuk menerima email uji. Tambahkan alamat di Preferensi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Your rules"
+msgstr "Aturan Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Your words"
+msgstr "Teks Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "candidate emails"
+msgstr "email kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "days in"
+msgstr "hari berlalu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "emails · English only · the administrator's"
+msgstr "email · hanya bahasa Inggris · dikelola administrator"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "how many are in"
+msgstr "jumlah yang sudah diterima"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "how many were asked for"
+msgstr "jumlah yang diminta"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "how to hand it in"
+msgstr "cara menyerahkannya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "language versions missing"
+msgstr "versi bahasa belum tersedia"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "missing"
+msgstr "belum tersedia"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "of your"
+msgstr "dari"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "pay a month"
+msgstr "gaji per bulan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "pay a year"
+msgstr "gaji per tahun"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "rules on"
+msgstr "aturan aktif"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "the date of the next update"
+msgstr "tanggal pembaruan berikutnya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "the email"
+msgstr "email"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "the reason"
+msgstr "alasan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "the recruiter’s scheduling link"
+msgstr "tautan penjadwalan perekrut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "the stage"
+msgstr "tahapan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "the start date"
+msgstr "tanggal mulai"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "the tasks"
+msgstr "tugas"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "their full name"
+msgstr "nama lengkap kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "their laptop page"
+msgstr "halaman laptop kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "their name (older emails)"
+msgstr "nama kandidat (email lama)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "their own page"
+msgstr "halaman pribadi kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "time"
+msgstr "kali"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "version yet, so these candidates get the English one. Write it here and press Save."
+msgstr "belum tersedia. Kandidat akan menerima versi bahasa Inggris. Tulis terjemahannya di sini, lalu pilih Simpan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "waiting to run"
+msgstr "menunggu dijalankan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "where to send it"
+msgstr "tujuan pengiriman"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "who signs it"
+msgstr "orang yang menandatangani"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "your LinkedIn page"
+msgstr "halaman LinkedIn Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "your short introduction"
+msgstr "pengantar singkat Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_i18n_p8.py:0
+msgid "your website"
+msgstr "situs web Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "· last"
+msgstr "· terakhir"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "· sample details,"
+msgstr "· data contoh,"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "— optional; empty means every role"
+msgstr "— opsional. Kosongkan untuk semua posisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "— the button under the email, with their own link"
+msgstr "— tombol di bawah email dengan tautan pribadi kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "A DocuSign envelope already exists for a different PDF. Reconcile it in DocuSign before continuing."
+msgstr "Sudah ada amplop DocuSign untuk PDF lain. Periksa dan cocokkan di DocuSign sebelum melanjutkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "API access verified. Review a draft envelope and its signature fields before sending an offer."
+msgstr "Akses API terverifikasi. Periksa draf amplop dan kolom tanda tangan sebelum mengirim penawaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Accepted by Meta; delivery confirmation is pending."
+msgstr "Meta sudah menerima pesan. Konfirmasi pengantaran masih ditunggu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Add a work email address for every panellist."
+msgstr "Tambahkan alamat email kerja untuk setiap anggota panel."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Another CV is being processed. Your CV remains queued for retry."
+msgstr "CV lain sedang diproses. CV Anda tetap dalam antrean untuk dicoba kembali."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Ask an administrator to configure Google Calendar first."
+msgstr "Minta administrator menyiapkan Google Calendar terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Calendar availability could not be read. Check organiser consent, panel sharing and SDK installation."
+msgstr "Jadwal kosong tidak dapat dibaca. Periksa izin penyelenggara, pengaturan berbagi kalender panel, dan instalasi SDK."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Cancel the active signature request before changing this offer. Signed offers require a new revision."
+msgstr "Batalkan permintaan tanda tangan yang aktif sebelum mengubah penawaran ini. Buat revisi baru untuk penawaran yang sudah ditandatangani."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Cancel the existing request before preparing another. Declined offers need a new offer revision."
+msgstr "Batalkan permintaan yang ada sebelum menyiapkan permintaan baru. Penawaran yang ditolak memerlukan revisi baru."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Cancel the interview from its record."
+msgstr "Batalkan wawancara melalui catatan wawancaranya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Cancelled by the hiring team in Payobook."
+msgstr "Dibatalkan oleh tim rekrutmen di Payobook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Cancelled in the connected calendar."
+msgstr "Dibatalkan di kalender yang terhubung."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Candidate phone needs an international country code."
+msgstr "Nomor telepon kandidat harus menyertakan kode negara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose Google or Microsoft."
+msgstr "Pilih Google atau Microsoft."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Choose a company signatory with an email address and access to this company."
+msgstr "Pilih penanda tangan perusahaan yang memiliki email dan akses ke perusahaan ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose a duration of 15–180 minutes and valid working hours."
+msgstr "Pilih durasi 15–180 menit dan jam kerja yang valid."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Choose a meeting length between 15 and 180 minutes."
+msgstr "Pilih durasi pertemuan antara 15 dan 180 menit."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose a panel from this company."
+msgstr "Pilih panel dari perusahaan ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Choose a supported connection."
+msgstr "Pilih koneksi yang didukung."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Choose a time window of no more than one day."
+msgstr "Pilih rentang waktu paling lama satu hari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose a window of at most fourteen days."
+msgstr "Pilih rentang waktu paling lama empat belas hari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose an available future slot."
+msgstr "Pilih jadwal mendatang yang masih tersedia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "Choose the DocuSign demo or production environment."
+msgstr "Pilih lingkungan demo atau produksi DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Complete %s before checking."
+msgstr "Lengkapi %s sebelum memeriksa."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Complete and check this connection in Hiring connections first."
+msgstr "Lengkapi dan periksa koneksi ini di Koneksi rekrutmen terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Complete offer sign-off before preparing a signature request."
+msgstr "Selesaikan persetujuan penawaran sebelum menyiapkan permintaan tanda tangan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Configure the company public HTTPS address before preparing DocuSign envelopes."
+msgstr "Atur alamat HTTPS publik perusahaan sebelum menyiapkan amplop DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Connect your Google calendar under Calendar → Connect first."
+msgstr "Hubungkan kalender Google Anda melalui Kalender → Hubungkan terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Connect your calendar before checking availability."
+msgstr "Hubungkan kalender Anda sebelum memeriksa jadwal kosong."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Contact your recruiter for joining details"
+msgstr "Hubungi perekrut untuk mengetahui cara bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Create the booking as the organiser whose calendar is connected."
+msgstr "Buat pemesanan melalui akun penyelenggara yang kalendernya sudah terhubung."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Docling and spaCy are ready. Test a representative CV from a candidate record."
+msgstr "Docling dan spaCy siap digunakan. Uji dengan contoh CV dari profil kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign account and API access verified. Enable, then test a draft, signatures and signed-PDF filing with approved test recipients. Webhook delivery still needs that test."
+msgstr "Akun dan akses API DocuSign terverifikasi. Aktifkan, lalu uji pembuatan draf, tanda tangan, dan penyimpanan PDF bertanda tangan bersama penerima uji yang disetujui. Pengiriman webhook juga perlu diuji."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign authentication failed. Check the integration key, user ID, RSA key and signature/impersonation consent."
+msgstr "Autentikasi DocuSign gagal. Periksa kunci integrasi, ID pengguna, kunci RSA, serta izin tanda tangan dan akses atas nama pengguna."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign could not be reached. Check status before retrying a send or cancellation."
+msgstr "DocuSign tidak dapat dihubungi. Periksa status sebelum mencoba mengirim atau membatalkan kembali."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign did not return an access token."
+msgstr "DocuSign tidak mengembalikan token akses."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign did not return an envelope identifier."
+msgstr "DocuSign tidak mengembalikan ID amplop."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign envelope prepared: %s. This action does not send invitations."
+msgstr "Amplop DocuSign telah disiapkan: %s. Undangan belum dikirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign refused the request (HTTP %s). Check API access, consent and account permissions."
+msgstr "DocuSign menolak permintaan (HTTP %s). Periksa akses API, persetujuan, dan izin akun."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign returned an unexpected account API address."
+msgstr "DocuSign mengembalikan alamat API akun yang tidak sesuai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign signers or signing order do not match this offer."
+msgstr "Penanda tangan atau urutan tanda tangan di DocuSign tidak sesuai dengan penawaran ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign status requires review in DocuSign before continuing."
+msgstr "Periksa status di DocuSign sebelum melanjutkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign update received; verification queued."
+msgstr "Pembaruan DocuSign diterima dan masuk antrean verifikasi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Documenso did not return an envelope identifier."
+msgstr "Documenso tidak mengembalikan ID amplop."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Documenso draft prepared: %s. No signature invitation sent."
+msgstr "Draf Documenso telah disiapkan: %s. Undangan tanda tangan belum dikirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Draft prepared in DocuSign. Find the offer reference, place signature fields and review it. Send from Payobook after review."
+msgstr "Draf tersedia di DocuSign. Cari referensi penawaran, tempatkan kolom tanda tangan, dan periksa. Setelah itu, kirim dari Payobook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Draft prepared. Place and review the signature fields in Documenso, then send from this offer."
+msgstr "Draf siap. Tempatkan dan periksa kolom tanda tangan di Documenso, lalu kirim dari penawaran ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Enable this calendar in Hiring connections first."
+msgstr "Aktifkan kalender ini di Koneksi rekrutmen terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Enter the Graph API version shown in your Meta application."
+msgstr "Masukkan versi Graph API yang tertera di aplikasi Meta Anda."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Enter the service address first."
+msgstr "Masukkan alamat layanan terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "Enter the unencrypted RSA private key registered to this DocuSign integration (at least 2048 bits)."
+msgstr "Masukkan kunci privat RSA tanpa enkripsi yang terdaftar untuk integrasi DocuSign ini (minimal 2048 bit)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Every panellist needs a work email address."
+msgstr "Setiap anggota panel memerlukan alamat email kerja."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Every signer needs an email address."
+msgstr "Setiap penanda tangan memerlukan alamat email."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Extraction failed. Check the connection and CV, then use Extract CV to retry."
+msgstr "Ekstraksi gagal. Periksa koneksi dan CV, lalu pilih Ekstrak CV untuk mencoba lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Find a panel interview time"
+msgstr "Cari waktu wawancara panel"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Finish or cancel active DocuSign envelopes before changing the account, sender or environment."
+msgstr "Selesaikan atau batalkan amplop DocuSign yang aktif sebelum mengubah akun, pengirim, atau lingkungan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Guided setup for signing, CVs, calendars and reminders."
+msgstr "Panduan pengaturan tanda tangan, CV, kalender, dan pengingat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Interview entry removed from the calendar."
+msgstr "Jadwal wawancara dihapus dari kalender."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Meta could not be reached. Delivery is not confirmed."
+msgstr "Meta tidak dapat dihubungi. Pengantaran pesan belum dikonfirmasi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Meta refused the request (HTTP %s). Check account approval, token permissions and template status."
+msgstr "Meta menolak permintaan (HTTP %s). Periksa persetujuan akun, izin token, dan status templat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "No outgoing email server is configured. Ask the administrator to connect it."
+msgstr "Server email keluar belum dikonfigurasi. Minta administrator menghubungkannya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "No shared slots were found. Change the date range or panel."
+msgstr "Tidak ditemukan jadwal kosong bersama. Ubah rentang tanggal atau anggota panel."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Only a draft or pending signature request can be cancelled here."
+msgstr "Di sini Anda hanya dapat membatalkan permintaan tanda tangan yang masih berupa draf atau tertunda."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Outgoing server connection passed. Sender verification and controlled inbox delivery still need checking."
+msgstr "Koneksi server email keluar berhasil. Identitas pengirim dan pengantaran ke kotak masuk uji masih perlu diperiksa."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Parser busy; this CV remains queued for the next attempt."
+msgstr "Pemroses sedang sibuk. CV ini tetap dalam antrean untuk percobaan berikutnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Pause one calendar connection before synchronising."
+msgstr "Jeda salah satu koneksi kalender sebelum menyinkronkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Pause your Microsoft connection before connecting Google Calendar."
+msgstr "Jeda koneksi Microsoft sebelum menghubungkan Google Calendar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Phone number and business account IDs must be numeric."
+msgstr "Nomor telepon dan ID akun bisnis harus berupa angka."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Place a required signature field for every signer with the signing provider."
+msgstr "Pada layanan tanda tangan, tempatkan kolom tanda tangan wajib untuk setiap penanda tangan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare a PDF offer letter first."
+msgstr "Siapkan surat penawaran dalam format PDF terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Prepare a PDF offer letter no larger than 10 MB first."
+msgstr "Siapkan surat penawaran dalam format PDF maksimal 10 MB."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare a signing draft first."
+msgstr "Siapkan draf untuk ditandatangani terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare an agreed offer before sending."
+msgstr "Siapkan penawaran yang telah disetujui sebelum mengirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare the signing draft first."
+msgstr "Siapkan draf untuk ditandatangani terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Provider response did not contain a message ID."
+msgstr "Layanan tidak mengembalikan ID pesan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Provider status verified: %s"
+msgstr "Status terverifikasi pada penyedia layanan: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Reconcile matching DocuSign envelopes before preparing another draft."
+msgstr "Cocokkan amplop DocuSign yang sesuai sebelum membuat draf baru."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Reminder skipped: connection, interview or candidate consent is no longer active."
+msgstr "Pengingat dilewati karena koneksi, wawancara, atau persetujuan kandidat sudah tidak aktif."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Remove unexpected recipient types from the DocuSign envelope."
+msgstr "Hapus jenis penerima yang tidak sesuai dari amplop DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Reschedule the interview from the interview record."
+msgstr "Jadwalkan ulang melalui catatan wawancara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Return to Calendar and try connecting again."
+msgstr "Kembali ke Kalender dan coba hubungkan lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Review calendar reschedule reason"
+msgstr "Periksa alasan penjadwalan ulang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Review the PDF, signers and signature positions with the signing provider and tick the review box."
+msgstr "Periksa PDF, penanda tangan, dan posisi tanda tangan pada layanan penyedia, lalu centang kotak pemeriksaan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Run a successful connection check before enabling this feature."
+msgstr "Pastikan pemeriksaan koneksi berhasil sebelum mengaktifkan fitur ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Saved. Run the connection check next."
+msgstr "Tersimpan. Selanjutnya jalankan pemeriksaan koneksi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Select demo or production for DocuSign."
+msgstr "Pilih lingkungan demo atau produksi untuk DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Send attempted; awaiting provider evidence."
+msgstr "Pengiriman sudah dicoba. Menunggu konfirmasi dari penyedia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Set up DocuSign in Hiring connections first."
+msgstr "Siapkan DocuSign di Koneksi rekrutmen terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Set up Offer signing in Hiring connections first."
+msgstr "Siapkan penandatanganan penawaran di Koneksi rekrutmen terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Several matching envelopes exist. Reconcile them in Documenso before continuing."
+msgstr "Ditemukan beberapa amplop yang sesuai. Periksa dan cocokkan di Documenso sebelum melanjutkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signature invitation sent by the signing provider."
+msgstr "Undangan tanda tangan sudah dikirim oleh penyedia layanan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signature invitation sent through the configured signing provider."
+msgstr "Undangan tanda tangan sudah dikirim melalui penyedia yang dikonfigurasi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signature request cancelled."
+msgstr "Permintaan tanda tangan dibatalkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signing envelope %s cancelled; its reference is retained in this history."
+msgstr "Amplop tanda tangan %s dibatalkan. Referensinya tetap tersimpan dalam riwayat ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Status check failed. Use Check signing status to retry."
+msgstr "Pemeriksaan status gagal. Pilih Periksa status tanda tangan untuk mencoba lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "That time has just become busy. Please choose another slot."
+msgstr "Waktu ini baru saja terisi. Silakan pilih jadwal lain."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The CV service has not loaded Docling and spaCy yet."
+msgstr "Layanan CV belum memuat Docling dan spaCy."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "The DocuSign document reference does not match the prepared offer."
+msgstr "Referensi dokumen DocuSign tidak sesuai dengan penawaran yang sudah disiapkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "The DocuSign response exceeds the 15 MB limit."
+msgstr "Respons DocuSign melebihi batas 15 MB."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "The DocuSign user does not have access to the configured account."
+msgstr "Pengguna DocuSign tidak memiliki akses ke akun yang dikonfigurasi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The completed envelope does not contain all required signatures."
+msgstr "Amplop yang telah diselesaikan belum memuat semua tanda tangan wajib."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The connection check could not complete. Ask the administrator to verify the service, credentials and required SDK installation."
+msgstr "Pemeriksaan koneksi gagal. Minta administrator memeriksa layanan, kredensial, dan instalasi SDK yang diperlukan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The envelope does not belong to this offer."
+msgstr "Amplop ini bukan milik penawaran ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The offer PDF changed after the signing draft was created. Reconcile the draft before sending."
+msgstr "PDF penawaran berubah setelah draf tanda tangan dibuat. Cocokkan kembali draf sebelum mengirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The provider signers do not match the offer. Correct the draft before sending."
+msgstr "Penanda tangan di layanan tidak sesuai dengan penawaran. Perbaiki draf sebelum mengirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "The selected template/language is not approved by Meta yet."
+msgstr "Templat atau versi bahasa yang dipilih belum disetujui Meta."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "The send could not be confirmed. Check Meta before attempting another reminder."
+msgstr "Pengiriman belum terkonfirmasi. Periksa di Meta sebelum mencoba mengirim pengingat lain."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The service could not be reached. Check its address and try again."
+msgstr "Layanan tidak dapat dihubungi. Periksa alamatnya dan coba lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The service refused the request (HTTP %s). Check the connection and account permissions."
+msgstr "Layanan menolak permintaan (HTTP %s). Periksa koneksi dan izin akun."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The service response is too large."
+msgstr "Respons layanan terlalu besar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The signature response does not match this offer."
+msgstr "Respons tanda tangan tidak sesuai dengan penawaran ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The signing provider did not return a signed PDF."
+msgstr "Penyedia tanda tangan tidak mengembalikan PDF yang sudah ditandatangani."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The value for %s is too long."
+msgstr "Nilai untuk %s terlalu panjang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "This booking link has expired or has already been used."
+msgstr "Tautan pemesanan ini sudah kedaluwarsa atau telah digunakan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "This connector supports four body parameters without dynamic header or button parameters."
+msgstr "Konektor ini mendukung empat parameter isi tanpa parameter dinamis pada header atau tombol."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "This invitation has already been booked."
+msgstr "Undangan ini sudah digunakan untuk memesan jadwal."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "This number is not verified under the selected WhatsApp business account."
+msgstr "Nomor ini belum terverifikasi di akun WhatsApp Business yang dipilih."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "This offer expects its single original document in DocuSign."
+msgstr "Penawaran ini harus menggunakan satu dokumen aslinya di DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "This offer expects one signed PDF. Review the envelope documents."
+msgstr "Penawaran ini memerlukan satu PDF bertanda tangan. Periksa dokumen di dalam amplop."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Time changed in the calendar. Review the recorded reason and whose side requested the change."
+msgstr "Waktu berubah di kalender. Periksa alasan yang dicatat dan pihak yang meminta perubahan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Unexpected response from Documenso."
+msgstr "Documenso mengembalikan respons yang tidak sesuai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Unknown calendar provider."
+msgstr "Penyedia kalender tidak dikenali."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Unrecognised signing status."
+msgstr "Status tanda tangan tidak dikenali."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Use a reminder template with four body parameters: candidate, role, interview time and joining details."
+msgstr "Gunakan templat pengingat dengan empat parameter isi: kandidat, posisi, waktu wawancara, dan cara bergabung."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Use an HTTPS service address without credentials, query parameters or fragments."
+msgstr "Gunakan alamat layanan HTTPS tanpa kredensial, parameter kueri, atau fragmen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Verified number and approved reminder template. Register the webhook and complete an opted-in test before candidate use."
+msgstr "Nomor dan templat pengingat yang disetujui telah diverifikasi. Daftarkan webhook dan lakukan uji dengan persetujuan penerima sebelum menggunakannya untuk kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Your administrator has paused Google Calendar access."
+msgstr "Administrator menjeda akses Google Calendar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Your administrator has paused Google Calendar synchronisation."
+msgstr "Administrator menjeda sinkronisasi Google Calendar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Your calendar availability was read successfully. Other organisers connect their own accounts."
+msgstr "Jadwal kosong Anda berhasil dibaca. Penyelenggara lain perlu menghubungkan akun masing-masing."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "description"
+msgstr "deskripsi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "help"
+msgstr "bantuan"

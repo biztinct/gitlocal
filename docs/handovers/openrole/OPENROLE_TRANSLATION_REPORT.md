@@ -9,16 +9,18 @@ The table counts unique source strings whose translation is absent, empty or ide
 | Module | Vietnamese before | Indonesian before | Vietnamese in draft | Indonesian in draft |
 |---|---:|---:|---:|---:|
 | `pb_doc_studio_hiring` | 1 | 1 | 1 | 1 |
-| `pb_hiring` | 2263 | 5123 | 1928 | 4234 |
-| `pb_hiring_ai` | 9 | 10 | 2 | 3 |
+| `pb_hiring` | 2263 | 5123 | 1272 | 3200 |
+| `pb_hiring_ai` | 9 | 10 | 1 | 2 |
 | `pb_hiring_internal` | 1 | 1 | 1 | 1 |
 | `pb_joining` | 4 | 7 | 4 | 6 |
-| `pb_new_hire` | 103 | 106 | 94 | 100 |
-| `pb_org_structure` | 10 | 13 | 5 | 8 |
-| `pb_pay_package` | 3 | 4 | 1 | 3 |
-| `pb_pay_scales` | 66 | 67 | 21 | 29 |
-| `pb_plan_hiring` | 5 | 5 | 1 | 3 |
-| `rize_website` | Not installed on clone | Not installed on clone | Source review pending | Source review pending |
+| `pb_new_hire` | 103 | 106 | 28 | 31 |
+| `pb_org_structure` | 10 | 13 | 4 | 6 |
+| `pb_pay_package` | 3 | 4 | 1 | 2 |
+| `pb_pay_scales` | 66 | 67 | 5 | 7 |
+| `pb_plan_hiring` | 5 | 5 | 1 | 1 |
+| `rize_website` | Not installed on clone | Not installed on clone | Careers source review pending | Careers source review pending |
+
+The [before-change inventory](OPENROLE_TRANSLATION_INVENTORY.md) lists source strings by module and language. It excludes record values that could only be traced to the database.
 
 ## Shared terminology
 
@@ -29,7 +31,7 @@ The table counts unique source strings whose translation is absent, empty or ide
 | Sign-off | Ý kiến duyệt | Persetujuan |
 | Hiring manager | Quản lý tuyển dụng | Manajer perekrutan |
 | Recruiter | Chuyên viên tuyển dụng | Perekrut |
-| Talent lead | Trưởng nhóm tuyển dụng | Talent lead |
+| Talent lead | Trưởng nhóm tuyển dụng | Ketua tim rekrutmen |
 | Stage | Giai đoạn | Tahapan |
 | Template | Mẫu chung | Templat |
 | Advert | Tin tuyển dụng | Iklan lowongan |
@@ -142,4 +144,4 @@ The draft covers 65 distinct texts across five scorecards, their prompts and hel
 
 ## Verification and release
 
-The clone uses a private copy of p0clone, with scheduled jobs and outgoing mail disabled. Baseline and candidate runs, Chrome walks, installed versions and fill counts are pending. No translation release has been made.
+On a private copy of p0clone, P8 passed 778 of 784 Hiring tests (five failures and one error). The P8 handover recorded 771 of 784 on its own fixture. The candidate migration filled 39 rows on this clone. The first five new translation tests passed. The full candidate suite, both Chrome walkthroughs, release ID, installed versions and production fill counts remain pending.
