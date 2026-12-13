@@ -150,7 +150,7 @@ The multiline Pay audit also found display reads in `pb_pay/models/pb_pay_change
 
 ## Product seed text
 
-The draft covers 65 distinct texts across five scorecards, their prompts and help, four pre-joining tasks, six background checks and six document requests. The migration checks the English value and each existing translation. It skips archived rows. The XML IDs identify the product check and document lines. Company markers preserve deleted starter rows on upgrade.
+The migration covers 65 distinct texts across five scorecards, their prompts and help, four pre-joining tasks, six background checks and six document requests. The migration checks the English value and each existing translation. It skips archived rows. The XML IDs identify the product check and document lines. Company markers preserve deleted starter rows on upgrade.
 
 ## What still matches English
 
@@ -162,40 +162,40 @@ The browser registration audit checked 2,643 distinct frontend strings in Hiring
 
 ## Release targets
 
-The risky upgrade includes stored field conversions and fills product-owned rows. The normal release script upgrades a module on a database only when it is already installed. The tenant careers module follows that same rule.
+The risky upgrade includes stored field conversions and fills product-owned rows. The release script upgrades a module on a database only when it is already installed. The tenant careers module follows that same rule. A read-only pre-release inventory found twelve shared addons installed on each of the five databases. The tenant careers addon was installed only on `rize`.
 
-## Verification and release
+## Browser verification
 
-On the isolated p0clone copy, released P8 passed 778 of 784 Hiring tests (five failures and one error). The P8 handover recorded 771 of 784 on its fixture. The candidate migration filled 39 rows on the p0clone copy. All four active stage presets, four seeded adverts and six active application forms there had names in both languages after upgrade.
+On the final clone at `9032bc1f1`, Chrome opened the board, five role tabs, two recruiter set-up modes, the team head’s four-step request, Hiring set-up, Forms, Job boards, numbers and ten anonymous pages in both languages. All 88 checks passed at 1,440 px and 390 px. A separate team-head account completed four additional request-mode render checks. Public-page checks asserted HTTP 200, a specific visible translated phrase and no horizontal overflow on every page. Browser and page console error count across the authenticated and public walkthrough was zero. No public form was submitted.
 
-On the populated P8 walkthrough fixture, 22 of 22 tests passed at `2fe21b3a1`, including 11 Hiring localization checks and 11 P8 checks. They include the browser translation endpoint, rendering a candidate email, and the new P8 selection labels in both languages. Chrome rendered the Hiring board, five role tabs, set-up, Forms, Job boards, numbers, new and live role set-up, and ten public pages in both languages at 1440 and 390 pixels. The authenticated browser reported zero console errors. A separate team head account opened all four request steps in each language at both widths. These results cover an intermediate build. The final regression comparison, release run ID, five installed-version checks and five seed fill counts are outstanding.
-
-
-On the final clone at `9032bc1f1`, Chrome opened the board, five role tabs, two recruiter set-up modes, the team head’s four-step request, Hiring set-up, Forms, Job boards, numbers and ten anonymous pages in both languages. Both 1,440 px and 390 px passed. Public-page checks asserted HTTP 200, a specific visible translated phrase and no horizontal overflow on every page. Browser and page console error count across the authenticated and public walkthrough was zero. No public form was submitted.
-
-The final actual webclient responses contained 2,761 Vietnamese and 2,746 Indonesian Hiring messages. All 2,744 Vietnamese and 2,737 Indonesian browser-flagged entries with a distinct translation matched the corresponding returned string. Both languages also returned the expected 327 Pay, 74 Pay Builder, 50 Pay Package and 193 Pay Scales messages.
-
-A read-only pre-release inventory found twelve shared addons installed on each of the five databases. The tenant careers addon was installed only on `rize`.
-
+The webclient responses contained 2,761 Vietnamese and 2,746 Indonesian Hiring messages. All 2,744 Vietnamese and 2,737 Indonesian browser-flagged entries with a distinct translation matched the corresponding returned string. Both languages also returned the expected 327 Pay, 74 Pay Builder, 50 Pay Package and 193 Pay Scales messages.
 
 The expanded Hiring walkthrough exercised 26 checks for each language and width, then repeated them in English. All 156 completed, including the question editor, consent settings, CV review, job-board adverts and connections, counts and mail setup. These checks used 1,440 × 950 and 390 × 844 viewports. There were no runtime page exceptions or page-level overflow. Forms requested two Google Fonts stylesheets that the isolated environment blocked in all three languages. Feature assets loaded.
 
-Eight existing text/background pairs fell below the 4.5:1 normal-text target in all three languages. The lowest was the amber setup badge (2.86:1). The unnamed approver warning measured 3.19:1 and the selected CV tab measured 3.15:1. Secondary copy and badges on retention, mail, scorecards and job boards measured 4.02:1–4.41:1. Stage, board and CV grids scrolled within their containers at phone width in English and both translations.
-
+The final Forms and Hiring-setup check at `9032bc1f1` verified the reader’s localized form title while the editor switched between English and the local questions. The 24 final checks across Vietnamese, Indonesian and English at two widths passed. All four Vietnamese and Indonesian language/width combinations displayed the seeded email names in the viewer’s language and preserved a company-edited name. The CV extractor returned the correct missing-file error before an external request. At 390 px, the Indonesian interviewer header had 24 px clearance and preserved the accessible name “Pewawancara”. The Vietnamese header had 33 px clearance.
 
 On the separately installed tenant careers fixture, 16 of 16 Chrome checks passed. The list and recruitment narrative, a role with no department, the application and an empty search result all rendered in Vietnamese and Indonesian at 1,440 and 390 px. There was no horizontal page overflow or application console error. Four checks verified that loading the tenant catalogue preserves site-edited wording. The isolated browser blocked Google Fonts. The test browser, private service and tunnel were closed. No screenshots were saved.
 
-
-The final Forms and Hiring-setup check at `9032bc1f1` verified the reader’s localized form title while the editor switched between English and the local questions. All four language/width combinations displayed the seeded email names in the viewer’s language and preserved a company-edited name. The CV extractor returned the correct missing-file error before an external request. At 390 px, the Indonesian interviewer header had 24 px clearance and preserved the accessible name “Pewawancara”. The Vietnamese header had 33 px clearance.
-
-
 All 68 shared Pay checks passed on the private walkthrough. Seventeen screens or states were exercised at both widths in both languages, including Pay Bands, Fairness, Review, Changes, Pay Scales, offers, New Hire, the contract drawer, Formula Studio, the employee portal and the printable statement. Both document titles and the language declared by the printable page matched the reader. Primary-action contrast measured 6.84:1 at rest, 8.47:1 on hover and 6.95:1 at keyboard focus, with a visible outline.
+
+## Visual findings
+
+Eight existing text/background pairs fell below the 4.5:1 normal-text target in all three languages. The lowest was the amber setup badge (2.86:1). The unnamed approver warning measured 3.19:1 and the selected CV tab measured 3.15:1. Secondary copy and badges on retention, mail, scorecards and job boards measured 4.02:1–4.41:1. Stage, board and CV grids scrolled within their containers at phone width in English and both translations.
 
 The interactive Pay pages fit at 390 px. The standalone print table required scrolling in all three languages, measuring 509 px in English, 506 px in Vietnamese and 603 px in Indonesian. The offer dialog title abbreviates on phone while the opening control and accessible title retain the full name. One mobile scale check initially encountered the PostgreSQL lock-table limit during a concurrent private database operation. It passed again after the upgrade, including a fresh session with a clean console. The dedicated browsers were closed and the nine temporary check images were removed.
 
+## Regression comparisons
+
+On the isolated p0clone copy, released P8 passed 778 of 784 Hiring tests (five failures and one error). The P8 handover recorded 771 of 784 on its fixture. The candidate migration filled 39 rows on the p0clone copy. All four active stage presets, four seeded adverts and six active application forms there had names in both languages after upgrade.
 
 Released P8 on the original fixture under the current server runtime passed 774 of 784. The ten failing methods are all in the published P8 list. Two published failures depend on the difference between the Sydney database session and the current server’s UTC session. The third exercises a talent-pool copy restriction in the earlier framework checkout. The supplemental run uses the original P8 core and Sydney database timezone on a private server copy.
 
 The first combined run on that server fixture exposed a test harness issue in the new public joining-page check. It affected all three language subcases. The corrected request fixture passed the method independently (1 of 1). An unqualified test-class selector also exercised an unrelated Approvals Vietnamese catalogue test. Both P8 and the candidate lacked the exact same 70 Approvals terms, with no change to that module. The final run scopes the Pay Vietnamese test class to its own module.
 
 On 13 December 2026 the owner approved the release criterion of identical old/new failure names on the same server copy, with any difference from the published handover documented. This approval concerns the test comparison. The combined release window still applies.
+
+## Owner questions
+
+The five stock scorecards and other product starter names now follow the reader’s language when the saved English still matches the seed (question 3). The Indonesian pass covers Hiring setup, forms, CV, privacy, job boards, numbers, candidate pages and mail (question 21). The board, Details, Offers and publishing payloads now read translated field choices (question 22).
+
+The existing low-contrast colors and mobile print widths are outside the translation change. Should those be addressed in a separate accessibility update?
