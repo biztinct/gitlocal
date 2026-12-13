@@ -127,7 +127,13 @@ class TestBoard(TransactionCase):
         link.update_field_translations('body', {'id_ID': 'DEMO personal message'})
         code.active = False
         code.update_field_translations('subject', {'id_ID': False})
-        templates._joining_seed(self.j.company_id)
+        removed = templates.search([('key', '=', 'joining_reminder'), ('company_id', '=', self.j.company_id.id)])
+        self.assertTrue(removed)
+        removed.unlink()
+        templates._joining_seed(self.j.company_id, existing_only=True)
+        self.assertFalse(templates.with_context(active_test=False).search_count([
+            ('key', '=', 'joining_reminder'), ('company_id', '=', self.j.company_id.id),
+        ]))
         self.assertFalse(link._pb_raw('subject').get('id_ID'))
         self.assertEqual(link.with_context(lang='id_ID').body, 'DEMO personal message')
         self.assertFalse(code._pb_raw('subject').get('id_ID'))

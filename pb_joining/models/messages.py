@@ -24,13 +24,15 @@ class Template(models.Model):
         }
 
     @api.model
-    def _joining_seed(self, companies=None):
+    def _joining_seed(self, companies=None, existing_only=False):
         words = self.with_context(lang='en_US')._joining_copy()
         langs = [code for code, label in self.env['res.lang'].get_installed() if code in ('vi_VN', 'id_ID')]
         translations = {lg: self.with_context(lang=lg)._joining_copy() for lg in langs}
         for company in companies or self.env['res.company'].sudo().search([]):
             for key, label in KEYS:
                 row = self.with_context(active_test=False).search([('key', '=', key), ('company_id', '=', company.id)], limit=1)
+                if not row and existing_only:
+                    continue
                 if not row:
                     subject, body, button = words[key]
                     row = self.with_context(lang='en_US').create({'name': label, 'company_id': company.id,
