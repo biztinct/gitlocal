@@ -20,8 +20,8 @@ _logger = logging.getLogger(__name__)
 
 
 def post_init_hook(env):
-    from .models.seed_translations import fill_mail_templates
-    fill_mail_templates(env)
+    from .models.seed_translations import fill_xml_seed_translations
+    fill_xml_seed_translations(env)
     _seed_approval_routes(env)
     gate_hiring_menu(env)
 
