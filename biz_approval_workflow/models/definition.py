@@ -543,6 +543,15 @@ def _validate_condition(condition, facts, title, key, errors):
         _err(errors, 'value_not_list',
              'Step "%s" needs a list of values to compare against.' % title,
              key)
+    # LEAVEUNIFY: an "only when" rule with no answer chosen (an empty text or
+    # an empty list) can never be true, so the step would never ask anybody.
+    # A route saved like that approved time off with nobody asked.
+    if (op in ('eq', 'in') and (value is None or value == '' or (
+            isinstance(value, (list, tuple)) and not value))):
+        _err(errors, 'condition_never_true',
+             'Step "%s" has an "only when" rule with no answer chosen, so it '
+             'would never ask anybody. Choose an answer or remove the '
+             'rule.' % title, key)
     if ftype == 'bool' and not isinstance(value, bool) and op in ('eq', 'ne'):
         _err(errors, 'value_not_bool',
              'Step "%s" must compare a yes/no answer with yes or no.' % title,
@@ -585,6 +594,23 @@ def condition_holds(condition, facts):
     except (TypeError, ValueError):
         return False
     return False
+
+
+def condition_never_true(condition):
+    """LEAVEUNIFY: is this an "only when" rule with no answer chosen?
+
+    ``eq ''`` or ``in []`` can never hold for any request, so the step it sits
+    on never asks anybody. Such a rule is refused at publish
+    (`condition_never_true` error code); this answers the same question for a
+    route that was published before that check existed.
+    """
+    if not condition or not isinstance(condition, dict):
+        return False
+    value = condition.get('value')
+    if condition.get('op') not in ('eq', 'in'):
+        return False
+    return value is None or value == '' or (
+        isinstance(value, (list, tuple)) and not value)
 
 
 def fact_value(facts, key):

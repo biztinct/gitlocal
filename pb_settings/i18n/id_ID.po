@@ -132,3 +132,15 @@ msgstr "Formulir penyiapan"
 #: code:addons/pb_settings/models/setting_source.py:0
 msgid "Manual change"
 msgstr "Perubahan manual"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How is leave set up?"
+msgstr "Bagaimana cuti diatur?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Kinds, who approves, allowance and holidays — one page."
+msgstr "Jenis cuti, siapa yang menyetujui, jatah dan hari libur — satu halaman."

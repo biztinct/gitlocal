@@ -6562,3 +6562,375 @@ msgstr "menurut %s orang tersebut"
 #: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "for the whole company"
 msgstr "untuk seluruh perusahaan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s sampai %(end)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s leave requests need attention."
+msgstr "%s permintaan cuti perlu ditangani."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s policies use email and form"
+msgstr "%s kebijakan memakai email dan formulir"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s requests need attention"
+msgstr "%s permintaan perlu ditangani"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 leave request needs attention."
+msgstr "1 permintaan cuti perlu ditangani."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 policy uses email and form"
+msgstr "1 kebijakan memakai email dan formulir"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 request needs attention"
+msgstr "1 permintaan perlu ditangani"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A change is being prepared in the policy."
+msgstr "Sebuah perubahan sedang disiapkan di kebijakan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "A change to this policy is already being prepared. Open the policy to finish or delete it first."
+msgstr "Perubahan untuk kebijakan ini sedang disiapkan. Buka kebijakan untuk menyelesaikan atau menghapusnya dulu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "A version of this policy already starts on that day. Choose another day."
+msgstr "Sudah ada versi kebijakan ini yang mulai pada hari itu. Pilih hari lain."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Agreed by: %s"
+msgstr "Disetujui oleh: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Approved by %s"
+msgstr "Disetujui oleh %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved on screen by %s. That is kept as the proof the policy asks for, then the time off is recorded."
+msgstr "Disetujui di layar oleh %s. Itu disimpan sebagai bukti yang diminta kebijakan, lalu cuti dicatat."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved on screen in Payobook by %(who)s. Recorded by %(hr)s on %(day)s."
+msgstr "Disetujui di layar Payobook oleh %(who)s. Dicatat oleh %(hr)s pada %(day)s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved with nobody asked, so %s sent it again."
+msgstr "Disetujui tanpa ada yang ditanya, jadi %s mengirimnya lagi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved, but not recorded as time off."
+msgstr "Sudah disetujui, tetapi belum dicatat sebagai cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change how people ask"
+msgstr "Ubah cara mengajukan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Choose tomorrow or a later day. Today's rules can end today at the earliest."
+msgstr "Pilih besok atau hari setelahnya. Aturan hari ini paling cepat berakhir hari ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Days and other rules"
+msgstr "Jumlah hari dan aturan lain"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Done: %s"
+msgstr "Selesai: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Each country's leave policy, and requests that need HR, on one page."
+msgstr "Kebijakan cuti tiap negara, dan permintaan yang perlu ditangani HR, dalam satu halaman."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Email and signed form"
+msgstr "Email dan formulir bertanda tangan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Everyone asks online"
+msgstr "Semua orang mengajukan secara online"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "For example: the HR head, by email on 13 December."
+msgstr "Contoh: kepala HR, lewat email tanggal 13 Desember."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "From which day?"
+msgstr "Mulai hari apa?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "HR also keeps the manager's email and a signed leave form."
+msgstr "HR juga menyimpan email manajer dan formulir cuti bertanda tangan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How do people ask, and is anything stuck?"
+msgstr "Bagaimana orang mengajukan, dan apakah ada yang macet?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "How people ask for leave"
+msgstr "Cara orang mengajukan cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "In use now"
+msgstr "Sedang dipakai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "In use until %s"
+msgstr "Dipakai sampai %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It goes to the right people now. Nothing is recorded until they approve."
+msgstr "Permintaan dikirim ke orang yang tepat sekarang. Tidak ada yang dicatat sampai mereka menyetujui."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It is recorded as approved by %s."
+msgstr "Dicatat sebagai disetujui oleh %s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It still could not be recorded."
+msgstr "Masih belum bisa dicatat."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It was sent in before approvals were set up, so it is on nobody's list to approve."
+msgstr "Permintaan dikirim sebelum persetujuan diatur, jadi tidak ada di daftar persetujuan siapa pun."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Leave that starts on or after this day follows the new way. Leave before it keeps today's rules."
+msgstr "Cuti yang mulai pada hari ini atau setelahnya memakai cara baru. Cuti sebelumnya tetap memakai aturan sekarang."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. People ask in Payobook, and the approvers on step 2 say yes."
+msgstr "Belum ada kebijakan cuti. Orang mengajukan di Payobook, dan penyetuju di langkah 2 menyetujui."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "No version of this policy is in force on that day."
+msgstr "Tidak ada versi kebijakan ini yang berlaku pada hari itu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Nobody was asked to approve it."
+msgstr "Tidak ada yang diminta menyetujuinya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nothing is stuck"
+msgstr "Tidak ada yang macet"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing is stuck. Every approved request is recorded as time off."
+msgstr "Tidak ada yang macet. Semua permintaan yang disetujui sudah dicatat sebagai cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Online"
+msgstr "Online"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Only a Time off administrator can fix leave requests."
+msgstr "Hanya administrator Cuti yang bisa memperbaiki permintaan cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only a Time off administrator can fix these."
+msgstr "Hanya administrator Cuti yang bisa memperbaikinya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "People ask in Payobook. Their approvers say yes on screen."
+msgstr "Orang mengajukan di Payobook. Penyetuju menyetujui di layar."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "People ask in Payobook. Their approvers say yes on screen. Nothing else is needed."
+msgstr "Orang mengajukan di Payobook. Penyetuju menyetujui di layar. Tidak perlu yang lain."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Record it"
+msgstr "Catat"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Requests that need attention"
+msgstr "Permintaan yang perlu ditangani"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Rules and requests"
+msgstr "Aturan dan permintaan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Saved. It starts on %s."
+msgstr "Tersimpan. Mulai berlaku %s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Say who agreed that people ask online."
+msgstr "Tulis siapa yang setuju orang mengajukan secara online."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Send it again"
+msgstr "Kirim lagi"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Send it for approval"
+msgstr "Kirim untuk disetujui"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That could not be done just now."
+msgstr "Itu belum bisa dilakukan sekarang."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That leave policy could not be found. Read the page again."
+msgstr "Kebijakan cuti itu tidak ditemukan. Muat ulang halaman."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That request could not be found. Read the list again."
+msgstr "Permintaan itu tidak ditemukan. Muat ulang daftarnya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "The approval steps were set up wrongly, so it was marked approved with nobody asked. It is not recorded as time off."
+msgstr "Langkah persetujuan salah diatur, jadi permintaan ditandai disetujui tanpa ada yang ditanya. Belum dicatat sebagai cuti."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The approvers on step 2 always decide. Online, their yes on screen is the proof. No extra email or form is needed."
+msgstr "Penyetuju di langkah 2 selalu memutuskan. Secara online, persetujuan mereka di layar adalah buktinya. Tidak perlu email atau formulir tambahan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "The manager's email and a signed leave form are needed before leave is recorded."
+msgstr "Email manajer dan formulir cuti bertanda tangan diperlukan sebelum cuti dicatat."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "This part could not be read just now."
+msgstr "Bagian ini belum bisa dibaca sekarang."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "This request was already fixed or it changed. Read the list again."
+msgstr "Permintaan ini sudah diperbaiki atau sudah berubah. Muat ulang daftarnya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Waiting, but nobody has been asked."
+msgstr "Menunggu, tetapi belum ada yang ditanya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Who agreed to this?"
+msgstr "Siapa yang menyetujui ini?"

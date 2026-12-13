@@ -43,8 +43,9 @@ export class PbLeavePolicies extends Component {
     days(row) { return _t("%s days",row.annual_days); }
     showEnded() { return _t("Show ended (%s)",this.state.data.ended); }
     open(id) { return this.action.doAction(STUDIO,{additionalContext:{pb_lp_edition:id || false}}); }
-    // LEAVESETUP P2: the way back is Leave set-up, on its "Allowance and pay" step
-    kinds() { return this.action.doAction("pb_leave_setup.action_pb_leave_set_up", {additionalContext:{pb_ls_step:"allowance"}}); }
+    // LEAVEUNIFY: the way back is Leave set-up, on "Rules and requests", where each policy's
+    // way of asking and any stuck request sit
+    kinds() { return this.action.doAction("pb_leave_setup.action_pb_leave_set_up", {additionalContext:{pb_ls_step:"rules"}}); }
     get links() {
         return [
             ["action_policy_year_opening",_t("Year opening")],

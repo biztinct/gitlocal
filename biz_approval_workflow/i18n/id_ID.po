@@ -218,3 +218,51 @@ msgstr "Ditunjuk untuk permintaan ini"
 #: code:addons/biz_approval_workflow/models/engine.py:0
 msgid "Nobody can be found to decide this step yet."
 msgstr "Belum ada orang yang bisa memutuskan langkah ini."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Included: its \"only when\" rule has no answer chosen, so it always asks."
+msgstr "Disertakan: aturan \"hanya jika\" belum punya jawaban, jadi langkah ini selalu bertanya."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Nobody was asked to approve this, because a step's \"only when\" rule had no answer chosen. Send it again so the right people are asked."
+msgstr "Tidak ada yang diminta menyetujui ini, karena aturan \"hanya jika\" pada satu langkah belum punya jawaban. Kirim lagi agar orang yang tepat ditanya."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "\"%(what)s\" was not carried out: %(why)s"
+msgstr "\"%(what)s\" tidak dijalankan: %(why)s"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Only somebody who looks after approvals can send this again."
+msgstr "Hanya pengelola persetujuan yang bisa mengirim ini lagi."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Only a request that was approved but not carried out can be sent again."
+msgstr "Hanya permintaan yang sudah disetujui tetapi belum dijalankan yang bisa dikirim lagi."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "People already approved this one. Use Try again instead, so their approval is kept."
+msgstr "Sudah ada yang menyetujui ini. Pakai Coba lagi agar persetujuan mereka tetap tersimpan."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Approved with nobody asked, so it was sent again."
+msgstr "Disetujui tanpa ada yang ditanya, jadi dikirim lagi."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "\"%s\" was sent again: nobody had been asked"
+msgstr "\"%s\" dikirim lagi: belum ada yang ditanya"

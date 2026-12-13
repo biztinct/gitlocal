@@ -1585,3 +1585,51 @@ msgstr "Được chỉ định cho yêu cầu này"
 #: code:addons/biz_approval_workflow/models/engine.py:0
 msgid "Nobody can be found to decide this step yet."
 msgstr "Chưa tìm được ai để quyết định bước này."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Included: its \"only when\" rule has no answer chosen, so it always asks."
+msgstr "Có áp dụng: quy tắc \"chỉ khi\" của bước này chưa chọn câu trả lời, nên bước này luôn hỏi."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Nobody was asked to approve this, because a step's \"only when\" rule had no answer chosen. Send it again so the right people are asked."
+msgstr "Không ai được hỏi để duyệt việc này, vì quy tắc \"chỉ khi\" của một bước chưa chọn câu trả lời. Hãy gửi lại để hỏi đúng người."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "\"%(what)s\" was not carried out: %(why)s"
+msgstr "\"%(what)s\" chưa được thực hiện: %(why)s"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Only somebody who looks after approvals can send this again."
+msgstr "Chỉ người phụ trách phê duyệt mới gửi lại được."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Only a request that was approved but not carried out can be sent again."
+msgstr "Chỉ yêu cầu đã duyệt nhưng chưa thực hiện mới gửi lại được."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "People already approved this one. Use Try again instead, so their approval is kept."
+msgstr "Đã có người duyệt yêu cầu này. Hãy dùng Thử lại để giữ phần duyệt của họ."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Approved with nobody asked, so it was sent again."
+msgstr "Đã được duyệt mà không ai được hỏi, nên đã được gửi lại."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "\"%s\" was sent again: nobody had been asked"
+msgstr "\"%s\" đã được gửi lại: chưa ai được hỏi"
