@@ -396,7 +396,10 @@ class HiringRequisitionAgency(models.Model):
             values = {'email_to': address, 'auto_delete': False}
             if sender:
                 values['email_from'] = sender
-            template.sudo().with_context(lang=lang or 'en_US', pb_agency_name=vendor.name or '').send_mail(
+            template.sudo().with_context(
+                lang=lang or 'en_US', template_preview_lang=lang or 'en_US',
+                pb_agency_name=vendor.name or '',
+            ).send_mail(
                 self.id, force_send=False, email_values=values)
             sent += 1
         return sent
@@ -435,6 +438,7 @@ class HiringVendorInvite(models.Model):
             values['email_from'] = sender
         template.sudo().with_context(
             pb_signup_url=url, pb_person=user.name or '', lang=user.lang or 'en_US',
+            template_preview_lang=user.lang or 'en_US',
             pb_portal_url='%s/my/agency' % self.sudo().get_base_url().rstrip('/'),
         ).send_mail(self.id, force_send=False, email_values=values)
         self.sudo().message_post(body=_("Invited %s to the agency portal.", user.email))
