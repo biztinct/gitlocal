@@ -248,3 +248,23 @@ msgstr "Dòng này của kế hoạch đã có yêu cầu tuyển dụng."
 #: code:addons/pb_plan_hiring/static/src/xml/plan_hiring.xml:0
 msgid "This plan adds nobody, so there is nothing to ask for."
 msgstr "Kế hoạch này không thêm ai, nên không có gì để yêu cầu."
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_decision_room
+msgid "Decision Room data"
+msgstr "Dữ liệu của Phòng Quyết định"
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_decision_plan
+msgid "Decision Room saved plan"
+msgstr "Kế hoạch đã lưu của Phòng Quyết định"
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_hiring_requisition
+msgid "Hiring request"
+msgstr "Yêu cầu tuyển dụng"
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_hiring
+msgid "Payobook Hiring cockpit data"
+msgstr "Dữ liệu bảng Tuyển dụng của Payobook"

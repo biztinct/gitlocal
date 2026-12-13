@@ -30,6 +30,7 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     DELAY_KINDS, NO_SHOW_BY, REQUISITION_STATES, counted,
 )
@@ -140,7 +141,7 @@ class PbHiringAnalytics(models.AbstractModel):
             'delays': [],
             'no_shows': [],
             'agency': [],
-            'states': [{'key': k, 'label': _(v)} for k, v in REQUISITION_STATES],
+            'states': selection_options(self.env, 'pb.hiring.requisition', 'state'),
         }
         if not requests:
             payload['headline'] = _(
@@ -357,7 +358,7 @@ class PbHiringAnalytics(models.AbstractModel):
         """Every time an hour moved, split by whose side moved it."""
         rows = self.env['pb.hiring.reschedule'].sudo().search([
             ('requisition_id', 'in', requests.ids)])
-        labels = {k: _(v) for k, v in DELAY_KINDS}
+        labels = selection_labels(self.env, 'pb.hiring.reschedule', 'delay_kind')
         buckets = {k: {'key': k, 'name': v, 'count': 0, 'late': 0}
                    for k, v in labels.items()}
         for row in rows:
@@ -376,7 +377,7 @@ class PbHiringAnalytics(models.AbstractModel):
         rows = self.env['pb.hiring.interview'].sudo().search([
             ('requisition_id', 'in', requests.ids),
             ('state', '=', 'no_show')])
-        labels = {k: _(v) for k, v in NO_SHOW_BY}
+        labels = selection_labels(self.env, 'pb.hiring.interview', 'no_show_by')
         buckets = {k: {'key': k, 'name': v, 'count': 0} for k, v in labels.items()}
         for row in rows:
             bucket = buckets.setdefault(

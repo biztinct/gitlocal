@@ -19,12 +19,14 @@ WHAT THIS FILE ADDS
     editable until the first opinion lands.
 """
 
+from .seed_translations import fill_fields
 import logging
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .hiring_common import (
+    selection_labels,
     FINAL_KINDS, ROLE_FAMILIES, ROUND_KEYS, SCORECARD_FAMILIES,
     SCORECARD_PART_KINDS, SCORECARD_ROUNDS, as_id,
 )
@@ -85,25 +87,13 @@ RENAMED_SEEDS = (('non_tech', 'Non-tech', 'Business roles'),
 #: The scorecard every earlier opinion was written on (the migration).
 LEGACY_KEY = 'legacy'
 
-#: Every English text the seeds above write. While a record still carries one
-#: word for word it is read in the user's language (vi_VN.po); a talent
-#: lead's own words are shown exactly as typed.
-SEED_TEXTS = ({s[1] for s in SEEDS} | {s[5] for s in SEEDS if s[5]}
-              | {t for s in SEEDS for p in s[6] for t in (p[1], p[2]) if t}
-              | {'Earlier scorecard',
-                 'The five scored lines every interviewer used before scorecards.'})
-
-
-def seed_text(text):
-    return _(text) if text and text in SEED_TEXTS else (text or '')
-
 
 class PbHiringScorecard(models.Model):
     _name = 'pb.hiring.scorecard'
     _description = 'Interview scorecard'
     _order = 'sequence, id'
 
-    name = fields.Char(string='Name', required=True)
+    name = fields.Char(string='Name', required=True, translate=True)
     sequence = fields.Integer(default=10)
     company_id = fields.Many2one(
         'res.company', string='Company', required=True, index=True,
@@ -112,7 +102,7 @@ class PbHiringScorecard(models.Model):
                               default='other', required=True)
     applies_to = fields.Selection(SCORECARD_ROUNDS, string='Which round',
                                   default='any_round', required=True)
-    intro = fields.Text(string='A line for the interviewer',
+    intro = fields.Text(string='A line for the interviewer', translate=True,
                         help='Shown at the top of the interviewer\'s page.')
     part_ids = fields.One2many('pb.hiring.scorecard.part', 'scorecard_id',
                                string='Questions', copy=True)
@@ -133,9 +123,13 @@ class PbHiringScorecard(models.Model):
         """Five scorecards per company, once. Idempotent by `seed_key`
         (archived ones count: a talent lead who archived the Tech card does
         not get it back on the next upgrade)."""
-        Card = self.sudo().with_context(active_test=False)
+        Card = self.sudo().with_context(active_test=False, lang='en_US')
+        params = self.env['ir.config_parameter'].sudo()
         made = 0
         for company in self.env['res.company'].sudo().search([]):
+            marker = 'pb_hiring.scorecards_laid.%s' % company.id
+            if params.get_param(marker):
+                continue
             for seq, (key, name, family, applies, default, intro, parts) in enumerate(SEEDS):
                 if Card.search_count([('company_id', '=', company.id), ('seed_key', '=', key)]):
                     continue
@@ -153,9 +147,20 @@ class PbHiringScorecard(models.Model):
                         'sequence': (n + 1) * 10, 'kind': kind, 'prompt': prompt,
                         'help': help_text or False, 'required': required,
                         'criterion_id': criterion.id if criterion else False}))
-                Card.create(vals)
+                card = Card.create(vals)
+                card._translate_seed(name, intro, parts)
                 made += 1
+            params.set_param(marker, '1')
         return made
+
+    def _translate_seed(self, name, intro, parts):
+        self.ensure_one()
+        changed = int(fill_fields(self, {'name': name, 'intro': intro}))
+        for part in self.part_ids.with_context(lang='en_US'):
+            match = next((p for p in parts if p[0] == part.kind and p[1] == part.prompt), None)
+            if match:
+                changed += fill_fields(part, {'prompt': match[1], 'help': match[2]})
+        return changed
 
     @api.model
     def _rename_kind_seeds(self):
@@ -224,11 +229,11 @@ class PbHiringScorecard(models.Model):
     def _payload(self, with_parts=True):
         self.ensure_one()
         out = {
-            'id': self.id, 'name': seed_text(self.name), 'family': self.family,
-            'family_label': _(dict(SCORECARD_FAMILIES).get(self.family, '')),
+            'id': self.id, 'name': (self.name or ''), 'family': self.family,
+            'family_label': selection_labels(self.env, 'pb.hiring.scorecard', 'family').get(self.family, ''),
             'applies_to': self.applies_to,
-            'applies_label': _(dict(SCORECARD_ROUNDS).get(self.applies_to, '')),
-            'intro': seed_text(self.intro), 'is_default': bool(self.is_default),
+            'applies_label': selection_labels(self.env, 'pb.hiring.scorecard', 'applies_to').get(self.applies_to, ''),
+            'intro': (self.intro or ''), 'is_default': bool(self.is_default),
             'active': bool(self.active), 'seeded': bool(self.seed_key),
             'n_parts': len(self.part_ids),
         }
@@ -251,8 +256,8 @@ class PbHiringScorecardPart(models.Model):
     sequence = fields.Integer(default=10)
     kind = fields.Selection(SCORECARD_PART_KINDS, string='Kind', required=True,
                             default='rating')
-    prompt = fields.Char(string='Question', required=True)
-    help = fields.Char(string='A line under it')
+    prompt = fields.Char(string='Question', required=True, translate=True)
+    help = fields.Char(string='A line under it', translate=True)
     required = fields.Boolean(string='Must be answered', default=False)
     criterion_id = fields.Many2one('pb.hiring.criterion', string='Scoring line',
                                    ondelete='set null')
@@ -262,8 +267,8 @@ class PbHiringScorecardPart(models.Model):
     def _payload(self):
         self.ensure_one()
         return {'id': self.id, 'kind': self.kind,
-                'kind_label': _(dict(SCORECARD_PART_KINDS).get(self.kind, '')),
-                'prompt': seed_text(self.prompt), 'help': seed_text(self.help),
+                'kind_label': selection_labels(self.env, 'pb.hiring.scorecard.part', 'kind').get(self.kind, ''),
+                'prompt': (self.prompt or ''), 'help': (self.help or ''),
                 'required': bool(self.required), 'sequence': self.sequence}
 
 

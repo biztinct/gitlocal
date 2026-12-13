@@ -19,7 +19,7 @@ recruiter notes, the CV and the offer are never sent at all.
 Switched off on every company until the Head of hiring turns it on in Hiring
 set-up, with the company's agreement to send panel notes to its AI service.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

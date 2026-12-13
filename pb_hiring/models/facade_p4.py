@@ -20,6 +20,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import html2plaintext
 
+from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_NOTE_SHARING, SCREEN_TAGS, as_id,
     flag, fold, leg,
@@ -363,7 +364,7 @@ class PbHiringP4(models.AbstractModel):
             'parts': sorted(parts, key=PART_KEYS.index),
             'parts_label': self._parts_label(parts) or _('nothing'),
             'with': req.default_share_with or 'hiring_manager',
-            'withs': [{'key': k, 'label': _(v)} for k, v in SHARE_WITH],
+            'withs': selection_options(self.env, 'pb.hiring.requisition', 'default_share_with'),
             'catalogue': self._part_rows(),
             'people': [{'name': u.name or '', 'role': label}
                        for u, _e, label in req._pb_manager_targets()],
@@ -972,7 +973,7 @@ class PbHiringP4(models.AbstractModel):
             sk_ids = {s for r in rows for s in r.get('skill_ids') or []}
             skills = {s['id']: s['name'] for s in self.env['hr.skill'].sudo()
                       .search_read([('id', 'in', list(sk_ids))], ['name'])}
-        screen = {k: _(v) for k, v in SCREEN_TAGS}
+        screen = selection_labels(self.env, 'hr.applicant', 'pb_screen')
         q = fold(p.get('q') or '')
         built = []
         for r in rows:
@@ -1203,7 +1204,7 @@ class PbHiringP4(models.AbstractModel):
              ('pb_retention_until', '!=', False), ('pb_retention_until', '<=', soon)],
             order='pb_retention_until, id', limit=5000)
         markets = {}
-        modes = {k: _(v) for k, v in PURGE_MODES}
+        modes = selection_labels(self.env, 'pb.hiring.retention.rule', 'purge_mode')
 
         def market(country):
             key = country.id or 0
@@ -1245,7 +1246,7 @@ class PbHiringP4(models.AbstractModel):
             'next_run': str(cron.sudo().nextcall or '') if cron else '',
             'fallback_months': self.env.company.pb_retention_months or 12,
             'can_edit': bool(self._can_write()), 'can_run': bool(self._can_write()),
-            'modes': [{'key': k, 'label': _(v)} for k, v in PURGE_MODES],
+            'modes': selection_options(self.env, 'pb.hiring.retention.rule', 'purge_mode'),
             'countries': self.env['res.country'].sudo().search_read([], ['name']),
         }
 

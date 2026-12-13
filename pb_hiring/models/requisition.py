@@ -31,6 +31,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools.misc import formatLang
 
 from .hiring_common import (
+    selection_labels,
     BUDGET_STATUS, GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_NOTIFY_MAIL,
     P_REFERRAL_AUTO, REQUISITION_STATES, ROLE_TYPES, SENSITIVE_TYPES,
     STEP_KINDS, counted, flag,
@@ -444,7 +445,7 @@ class PbHiringRequisition(models.Model):
             'type': 'ir.actions.client', 'tag': 'display_notification',
             'params': {'type': 'info' if self.budget_status != 'over'
                        else 'warning',
-                       'title': dict(BUDGET_STATUS).get(self.budget_status,
+                       'title': selection_labels(self.env, 'pb.hiring.requisition', 'budget_status').get(self.budget_status,
                                                         ''),
                        'message': self.budget_note or '',
                        'sticky': False},

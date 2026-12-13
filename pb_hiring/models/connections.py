@@ -9,6 +9,7 @@ import requests
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .hiring_common import selection_labels
 from ..services.connection_crypto import encrypt, decrypt
 
 
@@ -138,7 +139,7 @@ class HiringConnection(models.Model):
     def _card(self):
         self.ensure_one()
         cfg = self._config()
-        return dict(key=self.provider, title=dict(PROVIDERS)[self.provider],
+        return dict(key=self.provider, title=selection_labels(self.env, 'pb.hiring.connection', 'provider')[self.provider],
             **{k: v for k, v in SPECS[self.provider].items() if k != 'fields'},
             fields=[dict(key=k, label=l, secret=s, value='' if s else cfg.get(k, ''),
                          stored=bool(self._secret(k)) if s else False) for k, l, s in SPECS[self.provider]['fields']],

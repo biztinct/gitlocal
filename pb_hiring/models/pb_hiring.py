@@ -27,6 +27,7 @@ from datetime import date, timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     BUDGET_STATUS, DEBRIEF_DECISIONS, DELAY_KINDS, FINAL_KINDS, GROUP_ADMIN,
     GROUP_MANAGER, GROUP_USER, INTERVIEW_MODES, INTERVIEW_STATES, NO_SHOW_BY,
@@ -180,10 +181,10 @@ class PbHiring(models.AbstractModel):
             'recruiters': sorted({(r['recruiter_id'], r['recruiter'])
                                   for r in rows if r['recruiter_id']},
                                  key=lambda t: t[1]),
-            'states': [{'key': k, 'label': _(v)} for k, v in REQUISITION_STATES],
-            'role_types': [{'key': k, 'label': _(v)} for k, v in ROLE_TYPES],
-            'budget_states': [{'key': k, 'label': _(v)} for k, v in BUDGET_STATUS],
-            'screen_tags': [{'key': k, 'label': _(v)} for k, v in SCREEN_TAGS],
+            'states': selection_options(self.env, 'pb.hiring.requisition', 'state'),
+            'role_types': selection_options(self.env, 'pb.hiring.requisition', 'role_type'),
+            'budget_states': selection_options(self.env, 'pb.hiring.requisition', 'budget_status'),
+            'screen_tags': selection_options(self.env, 'hr.applicant', 'pb_screen'),
             'rule_count': self._safe(
                 lambda: self.env['pb.hiring.country.rule'].sudo().search_count(
                     [('company_id', 'in', co_ids)]), default=0),
@@ -193,15 +194,13 @@ class PbHiring(models.AbstractModel):
             # server's own lists so the screen can never hold a second copy
             # that drifts out of step with them.
             'interviews': interviews,
-            'interview_states': [{'key': k, 'label': _(v)}
-                                 for k, v in INTERVIEW_STATES],
-            'modes': [{'key': k, 'label': _(v)} for k, v in INTERVIEW_MODES],
-            'step_kinds': [{'key': k, 'label': _(v)} for k, v in STEP_KINDS],
-            'no_show_reasons': [{'key': k, 'label': _(v)} for k, v in NO_SHOW_BY],
-            'delay_kinds': [{'key': k, 'label': _(v)} for k, v in DELAY_KINDS],
-            'decisions': [{'key': k, 'label': _(v)} for k, v in DEBRIEF_DECISIONS],
-            'recommendations': [{'key': k, 'label': _(v)}
-                                for k, v in RECOMMENDATIONS],
+            'interview_states': selection_options(self.env, 'pb.hiring.interview', 'state'),
+            'modes': selection_options(self.env, 'pb.hiring.interview', 'mode'),
+            'step_kinds': selection_options(self.env, 'pb.hiring.interview', 'kind'),
+            'no_show_reasons': selection_options(self.env, 'pb.hiring.interview', 'no_show_by'),
+            'delay_kinds': selection_options(self.env, 'pb.hiring.reschedule', 'delay_kind'),
+            'decisions': selection_options(self.env, 'pb.hiring.interview', 'decision'),
+            'recommendations': selection_options(self.env, 'pb.hiring.feedback', 'recommendation'),
         }
 
     @api.model
@@ -257,7 +256,7 @@ class PbHiring(models.AbstractModel):
             'name': req.name or '',
             'title': req.title or '',
             'role_type': req.role_type or '',
-            'role_type_label': dict(ROLE_TYPES).get(req.role_type, ''),
+            'role_type_label': selection_labels(self.env, 'pb.hiring.requisition', 'role_type').get(req.role_type, ''),
             'department_id': req.department_id.id,
             'department': req.department_id.name or '',
             'country_id': req.country_id.id,
@@ -265,11 +264,11 @@ class PbHiring(models.AbstractModel):
             'location': req.location or '',
             'headcount': req.headcount or 1,
             'state': req.state,
-            'state_label': dict(REQUISITION_STATES).get(req.state, ''),
+            'state_label': selection_labels(self.env, 'pb.hiring.requisition', 'state').get(req.state, ''),
             'waiting': waiting_title,
             'waiting_mine': waiting_mine,
             'budget_status': req.budget_status or 'unknown',
-            'budget_label': dict(BUDGET_STATUS).get(req.budget_status, ''),
+            'budget_label': selection_labels(self.env, 'pb.hiring.requisition', 'budget_status').get(req.budget_status, ''),
             'budget_note': req.budget_note or '',
             'budget_cost': req.budget_cost or 0.0,
             'budget_over_by': req.budget_over_by or 0.0,
@@ -392,11 +391,11 @@ class PbHiring(models.AbstractModel):
             'candidate': rec.candidate_name or '',
             'round_no': rec.round_no or 1,
             'kind': rec.kind or '',
-            'kind_label': dict(STEP_KINDS).get(rec.kind, ''),
+            'kind_label': selection_labels(self.env, 'pb.hiring.interview', 'kind').get(rec.kind, ''),
             'start': str(rec.start or ''),
             'stop': str(rec.stop or ''),
             'mode': rec.mode or '',
-            'mode_label': dict(INTERVIEW_MODES).get(rec.mode, ''),
+            'mode_label': selection_labels(self.env, 'pb.hiring.interview', 'mode').get(rec.mode, ''),
             'location': rec.location or '',
             # Elevate before traversing the employee relation: Odoo filters
             # inactive employees during traversal, which otherwise prefetches
@@ -405,7 +404,7 @@ class PbHiring(models.AbstractModel):
             'panel': [p.name or '' for p in rec.sudo().panel_employee_ids],
             'recruiter': rec.recruiter_id.name or '',
             'state': rec.state,
-            'state_label': dict(INTERVIEW_STATES).get(rec.state, ''),
+            'state_label': selection_labels(self.env, 'pb.hiring.interview', 'state').get(rec.state, ''),
             'feedback_in': rec.feedback_in,
             'feedback_total': rec.feedback_total,
             'feedback_late': rec.feedback_late,
@@ -414,7 +413,7 @@ class PbHiring(models.AbstractModel):
             'late_notice': bool(rec.late_notice),
             'moved_times': len(rec.reschedule_ids),
             'decision': rec.decision or '',
-            'decision_label': dict(DEBRIEF_DECISIONS).get(rec.decision, ''),
+            'decision_label': selection_labels(self.env, 'pb.hiring.interview', 'decision').get(rec.decision, ''),
             'can_debrief': rec.kind in FINAL_KINDS,
             'bucket': bucket,
             # RFIT F1: over and still "Arranged" — it needs its result.
@@ -470,7 +469,7 @@ class PbHiring(models.AbstractModel):
             'job_name': req.job_id.name or '',
             'steps': [{'id': s.id, 'name': s.name or '',
                        'kind': s.kind or '',
-                       'kind_label': dict(s._fields['kind'].selection).get(
+                       'kind_label': dict(s._fields['kind']._description_selection(s.env)).get(
                            s.kind, ''),
                        'owner': s.owner_id.name or '',
                        # OPENROLE P6b: sudo — only the round's stage NAME. A
@@ -488,7 +487,7 @@ class PbHiring(models.AbstractModel):
                                        default=[]),
             'jds': [{'id': j.id, 'version': j.version or 1,
                      'title': j.title or '', 'state': j.state,
-                     'state_label': dict(j._fields['state'].selection).get(
+                     'state_label': dict(j._fields['state']._description_selection(j.env)).get(
                          j.state, ''),
                      'summary': j.summary or '',
                      'is_current': bool(j.is_current),
@@ -530,7 +529,7 @@ class PbHiring(models.AbstractModel):
                  'email': p.platform_email or '',
                  'subject': p.subject or '',
                  'state': p.state,
-                 'state_label': dict(p._fields['state'].selection).get(
+                 'state_label': dict(p._fields['state']._description_selection(p.env)).get(
                      p.state, ''),
                  'sent_on': str(p.sent_on) if p.sent_on else ''}
                 for p in req.posting_ids]
@@ -565,7 +564,7 @@ class PbHiring(models.AbstractModel):
                 'stage_seq': app.stage_id.sequence or 0,
                 'source': app.source_id.name or '',
                 'screen': app.pb_screen or '',
-                'screen_label': dict(SCREEN_TAGS).get(app.pb_screen, ''),
+                'screen_label': selection_labels(self.env, 'hr.applicant', 'pb_screen').get(app.pb_screen, ''),
                 'status': app.application_status or '',
                 'active': bool(app.active),
                 'interviews': mine,
@@ -746,7 +745,7 @@ class PbHiring(models.AbstractModel):
         applicant.action_pb_screen(payload.get('tag'),
                                    job_id=payload.get('job_id'),
                                    reason_id=payload.get('reason_id'))
-        labels = dict(SCREEN_TAGS)
+        labels = selection_labels(self.env, 'hr.applicant', 'pb_screen')
         return {'id': applicant.id,
                 'note': _("%(who)s: %(what)s.",
                           who=applicant.sudo().partner_name or '',
@@ -902,7 +901,7 @@ class PbHiring(models.AbstractModel):
     def _act_interview_panel(self, payload):
         """Who is on this interview's panel, and what each of them said."""
         interview = self._interview(payload)
-        labels = dict(RECOMMENDATIONS)
+        labels = selection_labels(self.env, 'pb.hiring.feedback', 'recommendation')
         return {
             'id': interview.id,
             'rows': [{

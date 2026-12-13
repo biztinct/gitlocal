@@ -31,7 +31,7 @@ from odoo.exceptions import UserError
 from odoo.tools import email_normalize
 
 from .channels_p7 import utm_record
-from .hiring_common import P_NOTIFY_MAIL, flag, number
+from .hiring_common import P_NOTIFY_MAIL, flag, number, selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -119,16 +119,17 @@ class PbHiringAgencySubmission(models.Model):
     company_id = fields.Many2one('res.company', related='requisition_id.company_id',
                                  store=True, index=True)
 
+    @api.depends_context('lang')
     def _compute_coarse(self):
-        labels = dict(COARSE_STAGES)
+        labels = selection_labels(self.env, 'pb.hiring.agency.submission', 'coarse_stage')
         for rec in self:
             if rec.state == 'refused_rule':
                 rec.coarse_stage = False
-                rec.coarse_label = dict(SUBMISSION_STATES)['refused_rule']
+                rec.coarse_label = selection_labels(self.env, 'pb.hiring.agency.submission', 'state')['refused_rule']
                 continue
             if rec.state == 'withdrawn':
                 rec.coarse_stage = False
-                rec.coarse_label = dict(SUBMISSION_STATES)['withdrawn']
+                rec.coarse_label = selection_labels(self.env, 'pb.hiring.agency.submission', 'state')['withdrawn']
                 continue
             key = coarse_of(rec.applicant_id) if rec.applicant_id else 'not_selected'
             rec.coarse_stage = key or False

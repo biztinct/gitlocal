@@ -1793,6 +1793,14 @@ msgstr "Data dan dokumen"
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_onboarding__display_name
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_people_contract_wizard__display_name
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_people_onboard_wizard__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_formula_config__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_formula_config_template__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_payroll_import_batch__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_asset_request__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_journey_template__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_journeys__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_zoho_pipeline__display_name
 msgid "Display Name"
 msgstr "Nama tampilan"
 
@@ -2180,7 +2188,7 @@ msgstr "Gaji kotor %s"
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "HR"
-msgstr "HR"
+msgstr "SDM"
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6513,3 +6521,31 @@ msgstr "Masukkan %s."
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
 msgid "Employer PF of %(pf)s goes to the provident fund. Of the %(allocated)s monthly conveyance allocation, this payslip includes %(paid)s."
 msgstr "PF perusahaan sebesar %(pf)s masuk ke dana simpanan. Dari alokasi transportasi bulanan %(allocated)s, slip gaji ini mencakup %(paid)s."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Basic salary"
+msgstr "Gaji pokok"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Employer PF"
+msgstr "PF dari perusahaan"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_formula_config
+msgid "Excel Formula Configuration"
+msgstr "Konfigurasi rumus gaji"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "House rent allowance"
+msgstr "Tunjangan sewa rumah"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_payslip
+msgid "Pay Slip"
+msgstr "Slip gaji"

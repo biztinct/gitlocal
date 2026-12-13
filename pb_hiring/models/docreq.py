@@ -61,6 +61,11 @@ class PbHiringDocTemplate(models.Model):
         'res.company', string='Company', index=True,
         help='Leave empty and every company uses it.')
 
+    @api.model
+    def _translate_product_templates(self):
+        from .seed_translations import fill_shared_templates
+        fill_shared_templates(self.env)
+
     def _compute_display_name(self):
         for rec in self:
             rec.display_name = rec.name or _('Joining document')

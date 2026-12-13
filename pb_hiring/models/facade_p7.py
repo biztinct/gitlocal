@@ -26,7 +26,7 @@ from odoo.tools import mute_logger
 from .agency_p7 import COOLING_DEFAULT, P_COOLING_MONTHS
 from .channels_p7 import (CHANNEL_KINDS, ICONS, ROLE_CHANNEL_STATES, TRACKED_KINDS,
                           seed_text)
-from .hiring_common import P_PLATFORM_MAIL, as_id, counted, flag, number
+from .hiring_common import P_PLATFORM_MAIL, as_id, counted, flag, number, selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -191,13 +191,13 @@ class PbHiringP7(models.AbstractModel):
         n = apps.get(ch.utm_source_id.id, 0)
         row = {
             'id': rc.id, 'channel_id': ch.id, 'key': ch.key, 'kind': kind,
-            'kind_label': _(dict(CHANNEL_KINDS).get(kind, '')),
+            'kind_label': selection_labels(self.env, 'pb.hiring.channel', 'kind').get(kind, ''),
             'name': seed_text(ch.name), 'icon': ICONS.get(kind, 'link'),
             'hint': seed_text(ch.posting_url_hint), 'source': ch.utm_source_id.name or '',
             'link': link, 'apps': n, 'contact_email': ch.contact_email or '',
             'can_send': bool(ch.contact_email and ch.platform_id),
             'mail_on': mail_on,
-            'state': rc.state, 'state_label': _(dict(ROLE_CHANNEL_STATES).get(rc.state, '')),
+            'state': rc.state, 'state_label': selection_labels(self.env, 'pb.hiring.role.channel', 'state').get(rc.state, ''),
             'posted_on': rc.posted_on.strftime('%d %b %Y').lstrip('0') if rc.posted_on else '',
             'posted_on_iso': str(rc.posted_on or ''),
             'posted_by': rc.posted_by.name or '',

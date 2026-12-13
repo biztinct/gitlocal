@@ -20,6 +20,7 @@ from datetime import timedelta
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError
 
+from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     BUDGET_AGREEMENT, DOCREQ_TRIGGERS, GROUP_MANAGER, GROUP_USER,
     P_DOCREQ_TRIGGER, P_REFERRAL_ANNOUNCE, P_SENDER, REQUEST_STATES,
@@ -91,8 +92,7 @@ class PbHiringP3(models.AbstractModel):
     def get_board(self, limit=None):
         board = super().get_board(limit=limit)
         if board.get('allowed'):
-            board['request_states'] = [{'key': k, 'label': _(v)}
-                                       for k, v in REQUEST_STATES]
+            board['request_states'] = selection_options(self.env, 'pb.hiring.requisition', 'request_state')
             board['can_ask'] = self._can_recruit()
             kpis = board.get('kpis') or {}
             rows = board.get('rows') or []
@@ -137,7 +137,7 @@ class PbHiringP3(models.AbstractModel):
         asked = rec.asked_employee_id
         return {
             'state': rec.request_state,
-            'label': _(dict(REQUEST_STATES).get(rec.request_state, '')),
+            'label': selection_labels(self.env, 'pb.hiring.requisition', 'request_state').get(rec.request_state, ''),
             'chip': rec._request_chip()[0],
             'tone': rec._request_chip()[1],
             'asked': {
@@ -175,8 +175,7 @@ class PbHiringP3(models.AbstractModel):
                 'page_note': note, 'page_tone': tone,
             },
             'budget_agreement': rec.budget_agreement or 'not_yet',
-            'budget_agreements': [{'key': k, 'label': _(v)}
-                                  for k, v in BUDGET_AGREEMENT],
+            'budget_agreements': selection_options(self.env, 'pb.hiring.requisition', 'budget_agreement'),
             'budget_people': people.mapped('name'),
             'budget_people_sentence': _(
                 "Nobody is named yet. Until somebody is, an over-budget "

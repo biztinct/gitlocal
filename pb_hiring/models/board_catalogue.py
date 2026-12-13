@@ -13,6 +13,7 @@ except Exception:  # pragma: no cover — biz_debrand absent on this build
         return value
 from odoo.tools import html2plaintext
 
+from .hiring_common import selection_labels
 from .channels_p7 import utm_record
 from ..services.board_catalogue import BOARDS, CATALOGUE, COUNTRIES, FEED_KEYS, onboarding_request
 from ..services.job_boards import BOARD_PROVIDERS
@@ -161,11 +162,11 @@ class CatalogueWorkspace(models.AbstractModel):
                 ('Feed enabled' if ch.feed_enabled else 'Feed setup required') if spec['route'] == 'feed' else
                 'Careers-page discovery' if spec['route'] == 'discovery' else 'Payobook integration pending')
             if ch.key == 'linkedin' and ch.feed_enabled:
-                status = dict(ch._fields['linkedin_source_stage'].selection)[ch.linkedin_source_stage or 'draft']
+                status = dict(ch._fields['linkedin_source_stage']._description_selection(ch.env))[ch.linkedin_source_stage or 'draft']
             rows.append(dict(spec, enabled=ch.active, status=status, ready=ready,
                              country_label=', '.join(COUNTRIES[c] for c in spec['countries']) or 'All countries',
                              onboarding_stage=ch.onboarding_stage or 'not_started',
-                             onboarding_label=dict(STAGES)[ch.onboarding_stage or 'not_started']))
+                             onboarding_label=selection_labels(self.env, 'pb.hiring.channel', 'onboarding_stage')[ch.onboarding_stage or 'not_started']))
         # The catalogue's guidance talks about the platform by name; a
         # white-label tenant reads its own (WHITELABEL 2026-10-31). The
         # company name is the tenant's own data and is added AFTER the walk.
@@ -241,7 +242,7 @@ class CatalogueWorkspace(models.AbstractModel):
         if type(slots) is not int or not 0 <= slots <= 100000:
             raise UserError(_('Enter the number of Job Slots on your contract.'))
         stage = values.get('source_stage', ch.linkedin_source_stage or 'draft')
-        if stage not in dict(ch._fields['linkedin_source_stage'].selection):
+        if stage not in dict(ch._fields['linkedin_source_stage']._description_selection(ch.env)):
             raise UserError(_('Choose the status shown in LinkedIn Recruiter.'))
         enabled = values.get('feed_enabled', ch.feed_enabled)
         if type(enabled) is not bool or (enabled and (not slots or not ch.active)):

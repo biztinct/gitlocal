@@ -31,6 +31,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     DECISIONS, FEEDBACK_STATES, P_CHASE_EVERY_HOURS, RECOMMENDATION_DECISION,
     RECOMMENDATIONS, as_id, counted, leg, number,
@@ -386,9 +387,8 @@ class PbHiringFeedback(models.Model):
             'decision': self.decision or '',
             'notes': self.notes or '',
             'submitted_on': self._local(self.submitted_at),
-            'decisions': [{'key': k, 'label': _(v)} for k, v in DECISIONS],
-            'recommendations': [{'key': k, 'label': _(v)}
-                                for k, v in RECOMMENDATIONS],
+            'decisions': selection_options(self.env, 'pb.hiring.feedback', 'decision'),
+            'recommendations': selection_options(self.env, 'pb.hiring.feedback', 'recommendation'),
         }
 
     # =====================================================================
@@ -508,7 +508,7 @@ class PbHiringFeedback(models.Model):
             leg(self.env, 'the change note on opinion %s' % self.id,
                 lambda: self.interview_id.sudo().message_post(
                     body=_("%(who)s changed their scorecard: %(what)s.", who=who,
-                           what=dict(DECISIONS).get(decision, ''))))
+                           what=selection_labels(self.env, 'pb.hiring.feedback', 'decision').get(decision, ''))))
         return True
 
     def _entered_words(self):
@@ -535,8 +535,8 @@ class PbHiringFeedback(models.Model):
         rows = interview.feedback_ids.filtered(lambda f: f.state != 'expired')
         if not rows or any(r.state != 'submitted' for r in rows):
             return False
-        labels = dict(DECISIONS)
-        old = dict(RECOMMENDATIONS)
+        labels = selection_labels(self.env, 'pb.hiring.feedback', 'decision')
+        old = selection_labels(self.env, 'pb.hiring.feedback', 'recommendation')
         # `message_post` ESCAPES A PLAIN STRING BODY, so a `<br/>` built into
         # a `_()` sentence lands in the chatter as the four characters
         # `&lt;br/&gt;` and the summary reads as one run-on line with its own

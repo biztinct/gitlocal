@@ -1793,6 +1793,14 @@ msgstr "Thông tin và giấy tờ"
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_onboarding__display_name
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_people_contract_wizard__display_name
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_people_onboard_wizard__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_formula_config__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_formula_config_template__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_payroll_import_batch__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_asset_request__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_journey_template__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_journeys__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_zoho_pipeline__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -2180,7 +2188,7 @@ msgstr "Tổng thu nhập %s"
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "HR"
-msgstr "HR"
+msgstr "Nhân sự"
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6516,3 +6524,46 @@ msgstr "Nhập %s."
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
 msgid "Employer PF of %(pf)s goes to the provident fund. Of the %(allocated)s monthly conveyance allocation, this payslip includes %(paid)s."
 msgstr "Khoản PF %(pf)s do công ty đóng được chuyển vào quỹ dự phòng. Trong khoản đi lại %(allocated)s phân bổ mỗi tháng, phiếu lương này bao gồm %(paid)s."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Basic salary"
+msgstr "Lương cơ bản"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_formula_config_template
+msgid "Country Payroll Starter Template"
+msgstr "Mẫu khởi đầu bảng lương quốc gia"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Employer PF"
+msgstr "PF do công ty đóng"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_formula_config
+msgid "Excel Formula Configuration"
+msgstr "Cấu hình công thức Excel"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "House rent allowance"
+msgstr "Phụ cấp tiền nhà"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_payslip
+msgid "Pay Slip"
+msgstr "Phiếu lương"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_payroll_import_batch
+msgid "Payroll Import Batch"
+msgstr "Đợt nhập liệu lương"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__wp
+msgid "Work Permit"
+msgstr "Giấy phép LĐ"

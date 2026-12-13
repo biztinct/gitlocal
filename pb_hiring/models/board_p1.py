@@ -38,6 +38,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import html2plaintext
 
 from .hiring_common import (
+    selection_labels,
     GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, P_CANDIDATE_MAIL,
     P_INTERVIEW_LOCK, P_LINE_MANAGERS_MOVE, P_NOTE_SHARING, P_SIGNOFF_ADVISORY,
     P_STARTERS_LAID, ROLE_FAMILIES, SCREEN_TAGS, as_id, flag, leg,
@@ -767,7 +768,7 @@ class PbHiringBoardP1(models.AbstractModel):
             'source_label': source,
             'sub': sub,
             'screen': app.pb_screen or '',
-            'screen_label': _(dict(SCREEN_TAGS).get(app.pb_screen, '')),
+            'screen_label': lection_labels(self.env, 'hr.applicant', 'pb_screen').get(app.pb_screen, ''),
             'status': app.application_status or '',
             'waiting': waiting,
             'next_interview_at': str(live[0].start) if live else '',
@@ -987,7 +988,7 @@ class PbHiringBoardP1(models.AbstractModel):
             'linkedin': linkedin,
             'portfolio': app.pb_portfolio or '',
             'screen': app.pb_screen or '',
-            'screen_label': _(dict(SCREEN_TAGS).get(app.pb_screen, '')),
+            'screen_label': _(selection_labels(self.env, 'hr.applicant', 'pb_screen').get(app.pb_screen, '')),
             'reason': app.pb_stage_reason or '',
             'hold_until': str(app.pb_hold_until or ''),
             'money': money,
@@ -1010,7 +1011,7 @@ class PbHiringBoardP1(models.AbstractModel):
         scorecard's questions as columns, one row per panellist with their
         answer to each, the decision chip and who typed it in."""
         from .hiring_common import DECISIONS
-        labels = {k: _(v) for k, v in DECISIONS}
+        labels = selection_labels(self.env, 'pb.hiring.feedback', 'decision')
         card = iv.scorecard_id
         parts = [p._payload() for p in card._parts_sorted()] if card else []
         rows = []
@@ -1023,9 +1024,9 @@ class PbHiringBoardP1(models.AbstractModel):
                 'score': round(f.score_avg or 0.0, 1),
                 'decision': f.decision or '',
                 'decision_label': labels.get(f.decision, '') or
-                dict(f._fields['recommendation'].selection).get(f.recommendation, ''),
+                dict(f._fields['recommendation']._description_selection(f.env)).get(f.recommendation, ''),
                 'verdict': labels.get(f.decision, '') or
-                dict(f._fields['recommendation'].selection).get(f.recommendation, ''),
+                dict(f._fields['recommendation']._description_selection(f.env)).get(f.recommendation, ''),
                 'notes': (f.notes or '')[:600],
                 'answers': {str(a['part_id']): a.get('value') for a in answers if a.get('part_id')},
                 'legacy': [{'prompt': a.get('prompt') or '', 'value': a.get('value')}
@@ -1163,7 +1164,7 @@ class PbHiringBoardP1(models.AbstractModel):
         add(app.create_date, 'applied', _('Applied via %s', source) if source else _('Applied'))
         if app.pb_screen_on and app.pb_screen:
             add(app.pb_screen_on, 'first_look',
-                _('First look: %s', dict(SCREEN_TAGS).get(app.pb_screen, '')),
+                _('First look: %s', selection_labels(self.env, 'hr.applicant', 'pb_screen').get(app.pb_screen, '')),
                 app.pb_screen_by.name)
         for lg in self.env['pb.hiring.stage.log'].sudo().search(
                 [('applicant_id', '=', app.id)], order='at desc', limit=200):

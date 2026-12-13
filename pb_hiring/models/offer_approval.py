@@ -30,7 +30,7 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
     manager_step, register_chain, role_step, route,
 )
 
-from .hiring_common import GROUP_MANAGER, OFFER_PERIODS
+from .hiring_common import GROUP_MANAGER, OFFER_PERIODS, selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -133,7 +133,7 @@ class PbHiringOfferApproval(models.Model):
         if req.department_id:
             chips.append({'label': _('Part of the business'),
                           'value': req.department_id.name})
-        periods = dict(OFFER_PERIODS)
+        periods = selection_labels(self.env, 'pb.hiring.offer.line', 'period')
         return {
             'title': _('What is being offered'),
             'columns': [_('What it is'), _('Amount'), _('How often')],

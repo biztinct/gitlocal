@@ -28,7 +28,7 @@ Staff apply for open roles inside the company.
 
 Built as WDGAP Step 6, phase S6-B.
 """,
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
