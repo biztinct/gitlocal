@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client onboarding answers, examples and details | In progress on a private test copy. Hold for the completed browser, language and access checks. | P3 draft | pb_client_setup 19.0.2.0.0 on all five active databases | 14 December 2026 |
 
 ## Released
 
