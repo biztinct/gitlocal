@@ -131,7 +131,7 @@ Locations below are from the P8 source. Key-only checks validate stored choices 
 | pb_hiring/models/referral.py:94 | read pb.hiring.referral.state |
 | pb_hiring/models/requests_p3.py:445 | translated field selection |
 | pb_hiring/models/requisition.py:447 | read pb.hiring.requisition.budget_status |
-| pb_hiring/models/requisition_approval.py:140 | translated field selection |
+| pb_hiring/models/requisition_approval.py:139 | translated field selection |
 | pb_hiring/models/role_studio.py:2799 | read pb.hiring.channel.kind |
 | pb_hiring/models/scorecards_p5.py:228 | read pb.hiring.scorecard.family |
 | pb_hiring/models/scorecards_p5.py:230 | read pb.hiring.scorecard.applies_to |
@@ -139,6 +139,11 @@ Locations below are from the P8 source. Key-only checks validate stored choices 
 | pb_hiring_internal/models/offer.py:187 | translated field selection |
 | pb_org_structure/models/org_board.py:244 | translated field selection |
 | pb_plan_hiring/models/plan_hiring.py:149 | translated field selection |
+| pb_pay/controllers/portal.py:184 | Read the pay change kind in the employee’s portal language when the reason is empty. |
+| pb_pay/models/pb_pay_apply.py:184 | Read the review state for the apply error. |
+| pb_pay/models/pb_pay_apply.py:415 | Read the pay change kind in the letter recipient’s language when the reason is empty. |
+| pb_pay/models/pb_pay_reviews.py:201 | Read the review state for the review card. |
+| pb_pay_scales/models/review_dated.py:211 | Read the review state for the schedule error. |
 
 The multiline Pay audit also found display reads in `pb_pay/models/pb_pay_change.py`, `pb_pay/models/pb_pay_reviews.py`, `pb_pay/models/pb_pay_apply.py`, `pb_pay/controllers/portal.py` and `pb_pay_scales/models/review_dated.py`. Pay change cards, review cards, apply and schedule messages, employee portal and pay letter use the field description in the reader’s language. The letter uses its existing employee contact or login language. The remaining Pay letter-type lookup validates a technical key.
 
