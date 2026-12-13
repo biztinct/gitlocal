@@ -1767,6 +1767,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_onboarding__display_name
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_people_contract_wizard__display_name
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_people_onboard_wizard__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_formula_config__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_formula_config_template__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_payroll_import_batch__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_asset_request__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_journey_template__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_journeys__display_name
+#: model:ir.model.fields,field_description:pb_new_hire.field_pb_zoho_pipeline__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -6480,4 +6488,494 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
 msgid "Employer PF of %(pf)s goes to the provident fund. Of the %(allocated)s monthly conveyance allocation, this payslip includes %(paid)s."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Basic salary"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_formula_config_template
+msgid "Country Payroll Starter Template"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Employer PF"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_formula_config
+msgid "Excel Formula Configuration"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "House rent allowance"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_payslip
+msgid "Pay Slip"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_payroll_import_batch
+msgid "Payroll Import Batch"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__wp
+msgid "Work Permit"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual THR target"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual basic salary (SGD)"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual offer estimate"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual performance bonus target"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Annual target bonus"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual target in USD"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual taxable insurance premium"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__full
+msgid "Approved full employee and employer rates"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__full_er
+msgid "Approved full employer rate"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Approved fund exception (SGD per month)"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_fund_override
+msgid "Approved monthly self-help fund exception"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_zoho_pipeline
+msgid "Arrival Pipeline"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_asset_request
+msgid "Asset Request"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Choose Revised CTC or Flexible Benefit Plan."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Choose an India package and enter a positive total target."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose fund"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose status"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose tax status"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Choose the employee’s PTKP tax status to see take-home pay."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Citizenship or work pass"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Company cost only"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Company-paid medical per month"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_pay.js:0
+msgid "Could not split this target. Check the amount and try again."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Date of birth for CPF"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Declared self-help fund"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__ep
+msgid "Employment Pass"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "Enter a positive take-home target with pay editing access."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Enter the annual total in whole rupees."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "Enter the approved monthly amount for %s. Enter zero when confirmed."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Enter zero or a positive annual amount for each benefit and bonus."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Enter zero or a positive offer amount."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Exchange rate date"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Gross offer: employee pays income tax"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Guaranteed cost including THR and medical"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Indonesia tax status (PTKP)"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_journey_template
+msgid "Journey Template"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Leave travel allowance"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__ltvp
+msgid "Long-Term Visit Pass with permission to work"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Monthly contributions"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Monthly equivalent including target bonus"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "PR contribution rates"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Paid in the approved bonus month"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_journeys
+msgid "Payobook Journeys cockpit data"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Payroll needs to review this PTKP category before it can calculate income tax."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Payroll pays THR and bonus in the approved payment month."
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__pr
+msgid "Permanent resident"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Permanent resident since"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Regular-month estimate. Final-period tax uses actual year-to-date payroll."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "SGD for one US dollar"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Show the target in US dollars"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_cpf_status
+msgid "Singapore CPF status"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_pr_plan
+msgid "Singapore PR contribution rates"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__citizen
+msgid "Singapore citizen"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_pr_date
+msgid "Singapore permanent resident since"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Special allowance"
+msgstr ""
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__graduated
+msgid "Standard graduated rates"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Start with a total annual CTC"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "The allocations exceed fixed pay. Review the annual salary or benefit amounts."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "The target could not be reached."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Total cost including target bonus"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Total target including bonus (INR)"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Twelve full months at this salary and contribution rate, with target payments in one month. Payroll uses the amounts approved for each pay period."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Use standard fund rate"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Use this total"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Usually 10% of annual basic salary"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Usually one month of basic salary"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "%s (annual FBP allocation)"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Books and periodicals"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Car maintenance and fuel"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_scheme.py:0
+msgid "Choose an empty scheme for the India package template."
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Driver allowance"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Flexible Benefit Plan (FBP)"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Food coupons"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Professional development"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Revised CTC"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Salary calculation method"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Telephone and internet"
 msgstr ""

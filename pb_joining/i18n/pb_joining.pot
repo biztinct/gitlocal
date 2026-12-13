@@ -43,6 +43,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "1 minute"
 msgstr ""
 
@@ -73,6 +74,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "About you"
 msgstr ""
 
@@ -278,6 +280,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Bank account"
 msgstr ""
 
@@ -693,6 +696,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Emergency contact"
 msgstr ""
 
@@ -833,7 +837,9 @@ msgstr ""
 
 #. module: pb_joining
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_joining/models/studio.py:0
+#: code:addons/pb_joining/static/src/js/studio_joining.js:0
 msgid "From %s"
 msgstr ""
 
@@ -1119,12 +1125,16 @@ msgid "Joining board"
 msgstr ""
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_code
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining code"
 msgstr ""
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_back
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining details to fix"
 msgstr ""
 
@@ -1137,7 +1147,9 @@ msgid "Joining is looked after by the hiring team"
 msgstr ""
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_link
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining link"
 msgstr ""
 
@@ -1147,7 +1159,9 @@ msgid "Joining paper signature"
 msgstr ""
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_reminder
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining reminder"
 msgstr ""
 
@@ -1451,6 +1465,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Numbers you already have"
 msgstr ""
 
@@ -1615,6 +1630,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Papers needed before you start"
 msgstr ""
 
@@ -1726,6 +1742,7 @@ msgstr ""
 #: code:addons/pb_joining/controllers/papers.py:0
 #: code:addons/pb_joining/models/joining.py:0
 #: code:addons/pb_joining/models/papers.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Read and sign"
 msgstr ""
 
@@ -2019,6 +2036,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_joining/controllers/papers.py:0
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Sign your papers"
 msgstr ""
 
@@ -2126,6 +2144,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Take a photo and type the number"
 msgstr ""
 
@@ -2138,6 +2157,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Tax and social insurance"
 msgstr ""
 
@@ -2557,6 +2577,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "When, where, what to bring"
 msgstr ""
 
@@ -2575,6 +2596,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Where your pay goes"
 msgstr ""
 
@@ -2587,6 +2609,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Who to call"
 msgstr ""
 
@@ -2663,6 +2686,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Your identity card"
 msgstr ""
 
@@ -2687,6 +2711,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "Your papers"
 msgstr ""
 
@@ -2714,6 +2739,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_joining/models/board_review.py:0
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "bank"
 msgstr ""
 
@@ -2726,6 +2752,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "day"
 msgstr ""
 
@@ -2744,6 +2771,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "emergency"
 msgstr ""
 
@@ -2768,6 +2796,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "id_number"
 msgstr ""
 
@@ -2840,6 +2869,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "papers"
 msgstr ""
 
@@ -2864,6 +2894,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "sign"
 msgstr ""
 
@@ -2876,6 +2907,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-python
 #: code:addons/pb_joining/models/joining.py:0
+#: code:addons/pb_joining/controllers/joining.py:0
 msgid "tax"
 msgstr ""
 
