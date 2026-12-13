@@ -28,6 +28,13 @@ const SEARCH_MS = 200;
 //  Hiring set-up → Countries, Who sees what
 // =========================================================================
 patch(PbHiringSetup.prototype, {
+    get f2InterviewerColumn() {
+        const label = _t("Interviewer");
+        // These syllable breaks let the Indonesian heading wrap on small screens.
+        const text = label === "Pewawancara" ? "Pewa\u00adwan\u00adcara" : label;
+        return { label, text };
+    },
+
     setup() {
         super.setup(...arguments);
         Object.assign(this.state, {

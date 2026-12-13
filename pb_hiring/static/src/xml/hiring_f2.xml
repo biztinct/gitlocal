@@ -207,7 +207,8 @@
         <div class="pbhr-f2-gh" role="row">
           <span role="columnheader">Stage</span>
           <span role="columnheader">Hiring manager</span>
-          <span role="columnheader">Interviewer</span>
+          <t t-set="interviewer" t-value="f2InterviewerColumn"/>
+          <span role="columnheader" t-att-aria-label="interviewer.label" t-esc="interviewer.text"/>
         </div>
         <div t-foreach="f2Vis.grid" t-as="vr" t-key="vr.id" class="pbhr-f2-gr" role="row">
           <span class="pbhr-f2-gs" role="cell" t-esc="vr.name"/>
