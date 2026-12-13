@@ -43,8 +43,8 @@ At an actual 390 × 844 CSS pixels the document width was 390 px. All six steps 
 
 ## Guided Studio review
 
-Items 1, 4, 5, 6 and 8 use the existing Settings index variant, which permits menu-specific step counts, searchable groups, inline editors and editing after go-live. Items 2, 3, 7 and 10 use the existing live facts, questions, finish summary and shared shell. Item 9 covered empty, loading, read failure, retry and phone layout. Item 11 covered the new phrases in both translation catalogues. Item 12 covered the changed module on the clone. Deployment and its live Chrome check are pending.
+Items 1, 4, 5, 6 and 8 use the existing Settings index variant, which permits menu-specific step counts, searchable groups, inline editors and editing after go-live. Items 2, 3, 7 and 10 use the existing live facts, questions, finish summary and shared shell. Item 9 covered empty, loading, read failure, retry and phone layout. Item 11 covered the new phrases in both translation catalogues. Item 12 covered the changed module on the clone. Deployment is verified. The authenticated live Chrome walk remains pending.
 
 ## Version and release
 
-`pb_settings` 19.0.1.21.0. Clone-tested. The Sunday combined release has already run. The next ordinary Sydney window opens Monday 14 December at 01:00. The five active databases remain on their previously released version until a combined release is verified.
+The Settings change was committed in `5cc3838f4`. The combined release shipped `pb_settings` 19.0.1.21.1 to payobook, payobook_template, p0clone, rize and sudima. Release `pbrel-20261213-022453-35986` returned OK on 13 December. The deployed version and content were checked on all five. The desktop and phone results above are from the server clone.
