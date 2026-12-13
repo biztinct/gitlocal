@@ -239,3 +239,23 @@ msgstr ""
 #: code:addons/pb_plan_hiring/static/src/xml/plan_hiring.xml:0
 msgid "This plan adds nobody, so there is nothing to ask for."
 msgstr ""
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_decision_room
+msgid "Decision Room data"
+msgstr ""
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_decision_plan
+msgid "Decision Room saved plan"
+msgstr ""
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_hiring_requisition
+msgid "Hiring request"
+msgstr ""
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_hiring
+msgid "Payobook Hiring cockpit data"
+msgstr ""

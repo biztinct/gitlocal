@@ -1572,3 +1572,33 @@ msgstr ""
 #: code:addons/pb_org_structure/models/org_board.py:0
 msgid "A hiring request for this job is still open. Close it first."
 msgstr ""
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_hiring_posting
+msgid "Advert"
+msgstr ""
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_department
+msgid "Department"
+msgstr ""
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_employee
+msgid "Employee"
+msgstr ""
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_job
+msgid "Job Position"
+msgstr ""
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_orgchart
+msgid "Payobook org chart data"
+msgstr ""
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_exits
+msgid "Payobook Exits cockpit data"
+msgstr ""
