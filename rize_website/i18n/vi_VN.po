@@ -1,0 +1,332 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<option value=\"\">All locations</option>"
+msgstr "<option value=\"\">Tất cả địa điểm</option>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"rz-cx-search__label\">What</span>"
+msgstr "<span class=\"rz-cx-search__label\">Tìm gì</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"rz-cx-search__label\">Where</span>"
+msgstr "<span class=\"rz-cx-search__label\">Ở đâu</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "<span class=\"rz-cx-share__label\">Share this role</span>"
+msgstr "<span class=\"rz-cx-share__label\">Chia sẻ vị trí này</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "<span class=\"rz-cx-share__tip\" aria-live=\"polite\">Link copied</span>"
+msgstr "<span class=\"rz-cx-share__tip\" aria-live=\"polite\">Đã sao chép liên kết</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"visually-hidden\">— remove this filter</span>"
+msgstr "<span class=\"visually-hidden\">— bỏ bộ lọc này</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span>Sort</span>"
+msgstr "<span>Sắp xếp</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "<strong>Not public yet</strong>\n                    <span>Only people signed in can see this role. Applications open once it is agreed and published from Hiring.</span>"
+msgstr "<strong>Chưa công khai</strong> <span>Chỉ người đã đăng nhập mới thấy vị trí này. Ứng viên có thể nộp đơn sau khi vị trí được duyệt và đăng từ mục Tuyển dụng.</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "About this role"
+msgstr "Giới thiệu về vị trí"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "All open roles"
+msgstr "Tất cả vị trí đang tuyển"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Anywhere"
+msgstr "Bất kỳ địa điểm nào"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Apply"
+msgstr "Ứng tuyển"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Apply for this role"
+msgstr "Ứng tuyển vị trí này"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Best match"
+msgstr "Phù hợp nhất"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Clear all"
+msgstr "Xóa tất cả"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Copy link to this role"
+msgstr "Sao chép liên kết đến vị trí này"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Filters"
+msgstr "Bộ lọc"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Job type"
+msgstr "Loại công việc"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Location"
+msgstr "Địa điểm"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "More open roles"
+msgstr "Vị trí đang tuyển khác"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "New"
+msgstr "Mới"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Newest"
+msgstr "Mới nhất"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "No open roles right now"
+msgstr "Hiện chưa có vị trí đang tuyển"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "No roles match"
+msgstr "Không có vị trí nào khớp với"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Not public yet"
+msgstr "Chưa công khai"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Not set"
+msgstr "Chưa chọn"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Open roles"
+msgstr "Vị trí đang tuyển"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Other teams"
+msgstr "Nhóm khác"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Past 30 days"
+msgstr "30 ngày qua"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Past 7 days"
+msgstr "7 ngày qua"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "People wanted"
+msgstr "Số người cần tuyển"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Posted"
+msgstr "Ngày đăng"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Posted %d days ago"
+msgstr "Đăng %d ngày trước"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Posted %d weeks ago"
+msgstr "Đăng %d tuần trước"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Posted %s"
+msgstr "Đăng ngày %s"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Posted today"
+msgstr "Đăng hôm nay"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Posted yesterday"
+msgstr "Đăng hôm qua"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Remote"
+msgstr "Làm việc từ xa"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Role, team or skill"
+msgstr "Vị trí, nhóm hoặc kỹ năng"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Search"
+msgstr "Tìm kiếm"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "See every open role"
+msgstr "Xem tất cả vị trí đang tuyển"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Share by email"
+msgstr "Chia sẻ qua email"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Share on LinkedIn"
+msgstr "Chia sẻ trên LinkedIn"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Share on WhatsApp"
+msgstr "Chia sẻ qua WhatsApp"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Show"
+msgstr "Hiển thị"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Show every role"
+msgstr "Xem tất cả vị trí"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Sort roles"
+msgstr "Sắp xếp vị trí"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Sounds like you? The form takes a few minutes."
+msgstr "Bạn thấy phù hợp? Chỉ mất vài phút để điền đơn."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Takes about five minutes. No account needed."
+msgstr "Mất khoảng năm phút. Không cần tài khoản."
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "Team"
+msgstr "Nhóm"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+msgid "The full description for this role is still being written. You can apply now — the recruiter will walk you through the details on your first call."
+msgstr "Bản mô tả đầy đủ cho vị trí này đang được soạn. Bạn có thể ứng tuyển ngay. Chuyên viên tuyển dụng sẽ trao đổi chi tiết trong cuộc gọi đầu tiên."
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "This filter"
+msgstr "Bộ lọc này"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Try fewer filters or another word — or see every open role."
+msgstr "Hãy bớt bộ lọc, dùng từ khác hoặc xem tất cả vị trí đang tuyển."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "View role"
+msgstr "Xem vị trí"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "countries"
+msgstr "quốc gia"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "open"
+msgstr "đang tuyển"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "people wanted"
+msgstr "người cần tuyển"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "role"
+msgstr "vị trí"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "roles"
+msgstr "vị trí"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "teams"
+msgstr "nhóm"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "these filters"
+msgstr "các bộ lọc này"
