@@ -710,3 +710,35 @@
     --pbnh-muted: var(--pbnh-quiet);
     --pbnh-faint: var(--pbnh-quiet);
 }
+
+// OPENROLE P8 (D5): the dark look of every guided screen. This screen's own tokens read the kit's, which the
+// shell turns dark; only its literal tokens, the literal light fills and inks, and white text on the (lighter,
+// in dark) indigo need a word. The two dark cards (the payslip preview, the phone) stay dark cards. The
+// shell's switch (`pbgs-dark`), nothing else: a light screen is unchanged.
+.pbim.pbnh {
+    @include pbgs-dark {
+        --pbnh-line2: var(--pbgs-line2);
+        --pbnh-soft: var(--pbgs-soft);
+        --pbnh-warn: var(--pbgs-warn);
+        --pbnh-warn-soft: var(--pbgs-warn-soft);
+        --pbnh-teal: var(--pbgs-teal);
+        --pbnh-teal-soft: var(--pbgs-teal-soft);
+        --pbnh-shadow: var(--pbgs-shadow);
+        .pbnh-btn--pri, .pbnh-btn--pri:hover, .pbnh-phone-go, .pbnh-way.is-on .pbnh-tile, .pbnh-ring > b,
+        .pbnh-scheme-dot { color: var(--pbgs-on-p); }
+        .pbnh-hint--warn, .pbnh-hint--warn .pbnh-link, .pbnh-scale-off, .pbnh-drop.is-bad, .pbnh-leg.is-bad,
+        .pbnh-check.is-bad .pbnh-check-t small { color: var(--pbgs-warn-ink); }
+        .pbnh-hint--err, .pbnh-hint--err .pbnh-link { color: var(--pbgs-err-ink); }
+        .pbnh-leg.is-ok { color: var(--pbgs-ok); }
+        .pbnh-hint--quiet, .pbnh-empty, .pbnh-wk > div, .pbnh-pvno { background: var(--pbgs-soft); }
+        .pbnh-dec.is-warn, .pbnh-paidby.is-warn, .pbnh-launch.is-blocked, .pbnh-pvpaid.is-warn {
+            border-color: color-mix(in srgb, var(--pbgs-warn) 45%, transparent);
+        }
+        .pbnh-paidby.is-warn { background: var(--pbgs-warn-soft); }
+        .pbnh-f.is-auto input, .pbnh-f.is-auto select { background: color-mix(in srgb, var(--pbnh-teal-soft) 45%, var(--pbnh-card)); }
+        .pbnh-doc.is-have { background: color-mix(in srgb, var(--pbnh-p-soft) 30%, var(--pbnh-card)); }
+        .pbnh-ed-row.is-changed { background: color-mix(in srgb, var(--pbnh-p-soft) 40%, var(--pbnh-card)); }
+        .pbnh-band i { border-color: var(--pbnh-card); }
+        .pbnh-pvo, .pbnh-phone { background: var(--pbgs-ex-bg); }
+    }
+}

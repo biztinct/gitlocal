@@ -507,3 +507,23 @@ $pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
         .pbsf-filters, .pbsf-state { display: none; }
     }
 }
+
+// OPENROLE P8 (D5): the dark look of every guided screen. The Settings page is written in the shell's tokens,
+// so it follows; what needs a word: "Where this shows" (a dark card that read `--pbgs-p-dark` as a
+// background), white text on the (lighter, in dark) indigo, the "Full screen" link's literal grey, and the
+// screens shown INSIDE a step. A guided screen shown inside (`.pbsf-embed--studio`: Workforce setup, Leave
+// set-up) has the dark look itself; every other embedded screen keeps its own light look ("an embedded screen
+// keeps its own look", P7b) on a light panel of its own — `pbgs-light-island`. The shell's switch
+// (`pbgs-dark`), nothing else: a light screen is unchanged.
+.pbim.pbgs.pbsf {
+    @include pbgs-dark {
+        .pbsf-where { background: var(--pbgs-ex-bg); }
+        .pbsf-pv-chip, .pbsf-pv-q { color: var(--pbgs-on-p); }
+        .pbsf-pv-a { color: #1E1B2E; }
+        .pbsf-full { color: var(--pbgs-muted); }
+        .pbsf-embed:not(.pbsf-embed--studio) {
+            @include pbgs-light-island;
+            background: var(--pbgs-canvas); border-radius: var(--pbgs-r); padding: 12px;
+        }
+    }
+}

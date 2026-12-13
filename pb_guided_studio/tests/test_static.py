@@ -385,3 +385,52 @@ class TestGuidedStudioStatic(TransactionCase):
         # additive: the old window listener's Escape (capture screens) is still there, and no prop changed
         self.assertIn('if (ev.key === "Escape") {', code)
         self.assertIn('studio.closeDialog(false);', code)
+
+    def test_37_dark_look_is_tokens_only_and_complete(self):
+        """OPENROLE P8 (D5, case 10): a dark look for every guided screen, in tokens. `.pbgs-choice` no longer
+        paints a literal white; the dark block defines every token the light block defines; it follows the app's
+        own switch (OS preference unless the product says light, and `data-theme="dark"`); the light values of
+        the new tokens are the literals they replaced (a light screen draws as before); no bare Sass min()/max()."""
+        sheet = (ROOT / 'static/src/scss/guided_studio.scss').read_text()
+        body = re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', sheet, flags=re.S))
+        choice = re.search(r'\.pbgs-choice \{([^}]*)\}', body)[1]
+        self.assertIn('background:var(--pbgs-card)', choice.replace(' ', ''))
+        self.assertNotRegex(choice, r'\bwhite\b|#fff\b|#ffffff\b')
+        light = body[body.index('@mixin pbgs-light-tokens {'):]
+        light = light[:light.index('\n}\n')]
+        self.assertIn('@include pbgs-light-tokens;', body[body.index('.pbim.pbgs {'):][:80], 'the root keeps them')
+        light_tokens = set(re.findall(r'(--pbgs-[\w-]+)\s*:', light)) | {'--pbgs-quiet'}
+        mixin = body[body.index('@mixin pbgs-dark-tokens {'):]
+        mixin = mixin[:mixin.index('\n}\n')]
+        self.assertIn('@include pbgs-dark-kit;', mixin)
+        kit = body[body.index('@mixin pbgs-dark-kit {'):]
+        mixin = kit[:kit.index('\n}\n')] + mixin
+        dark_tokens = set(re.findall(r'(--pbgs-[\w-]+)\s*:', mixin))
+        self.assertGreater(len(light_tokens), 40)
+        self.assertEqual(light_tokens - dark_tokens, set(), 'a light token with no dark value')
+        self.assertIn('color-scheme: dark;', mixin)
+        for kit in ('--pbim-surface', '--pbim-bg', '--pbim-text', '--pbim-primary', '--pbim-line'):
+            self.assertIn(kit + ':', mixin, 'a screen written in kit tokens follows the dark look')
+        self.assertRegex(body, r'@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) '
+                               r'\.pbim\.pbgs \{ @include pbgs-dark-tokens; \}')
+        self.assertIn('html[data-theme="dark"] .pbim.pbgs, body[data-theme="dark"] .pbim.pbgs '
+                      '{ @include pbgs-dark-tokens; }', body)
+        # the new light tokens carry exactly the old literals
+        for token, value in (('--pbgs-hover', '#ECEDF6'), ('--pbgs-on-p', '#fff'), ('--pbgs-knob', '#fff'),
+                             ('--pbgs-warn-ink', '#7A3A06'), ('--pbgs-err-ink', '#8A1240'),
+                             ('--pbgs-quiet-bg', '#F8F9FC'), ('--pbgs-ex-bg', 'var(--pbgs-p-dark)'),
+                             ('--pbgs-ex-muted', '#d8d3f2'), ('--pbgs-toast-bg', 'var(--pbgs-ink)')):
+            self.assertRegex(light, r'%s: %s;' % (re.escape(token), re.escape(value)), token)
+        # outside the token blocks, the parts paint through tokens (the toast's own dark chip excepted)
+        rules = body[body.index('height: 100%;'):body.index('@mixin pbgs-dark-kit')]
+        # the screens' additive API: the same switch, and a light island for an embedded foreign screen
+        self.assertIn('@mixin pbgs-dark {', body)
+        self.assertIn('@mixin pbgs-light-island {', body)
+        self.assertIn('@mixin pbgs-dark-filter {', body)
+        for sel, decl in re.findall(r'([^{};]+)\{([^{}]*)\}', rules):
+            if re.search(r'#[0-9A-Fa-f]{3,8}\b|\bwhite\b', decl.replace('white-space', '')):
+                self.assertIn('pbgs-toast', sel, sel.strip())
+        self.assertNotRegex(re.sub(r'unquote\("[^"]*"\)|color-mix\([^;]*', '', body), r'(?<![\w-])(min|max)\(',
+                            'no bare Sass min()/max() (LP13)')
+        manifest = ast.literal_eval((ROOT / '__manifest__.py').read_text())
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 1, 9, 6))

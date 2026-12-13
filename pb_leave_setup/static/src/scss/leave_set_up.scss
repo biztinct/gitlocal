@@ -208,3 +208,19 @@
     0% { box-shadow: 0 0 0 3px #CBC2EE; }
     100% { box-shadow: 0 0 0 0 rgba(203, 194, 238, 0); }
 }
+
+// OPENROLE P8 (D5): the dark look of every guided screen. Leave set-up is written in the shell's tokens, so
+// it follows; what needs a word: the kinds table and the step strip are their own kit elements (`.pbim`,
+// which re-declare the LIGHT kit tokens) and the filter panel its own (`.pbf`) — they take the shell's dark
+// kit and filter tokens here; a few literal inks of the kinds table; white text on the (lighter, in dark)
+// indigo; and "Where this shows", a dark card that read `--pbgs-p-dark` as a background. The shell's switch
+// (`pbgs-dark`), nothing else: a light screen is unchanged.
+.pbim.pbgs.pblsu {
+    @include pbgs-dark {
+        .pbim { @include pbgs-dark-kit; color: var(--pbim-text); }
+        .pbf { @include pbgs-dark-filter; }
+        .pblk-warn, .pblk-chip, .pblk-parts { color: var(--pbgs-warn); }
+        .pblsu-kind.is-sel, .pblsu-kind.is-sel small, .pblsu-steps-n { color: var(--pbgs-on-p); }
+        .pblsu-where { background: var(--pbgs-ex-bg); }
+    }
+}

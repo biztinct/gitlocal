@@ -6,12 +6,17 @@
 //  against a `pbor-` class. Colours come from the shell's tokens, so the
 //  screen follows the shell. No bare Sass min()/max() (LP13/SF14).
 //
-//  DARK: the shell has no dark palette (tiles are white by rule), so this
-//  screen stays on the light palette like every other guided set-up
-//  screen; the Hiring board around it keeps its own dark theme (OR1).
+//  DARK (OPENROLE P8, D5): the shell has a dark look now and this screen
+//  follows it — every colour below is a shell token (`--pbgs-*`, the "Try
+//  it" card's `--pbgs-ex-*`) or one of this screen's own `--pbor-*` tokens
+//  for the journey card's extra shades (that card is dark in both looks).
 // =====================================================================
 
 .pbim.pbgs.pbor {
+    --pbor-play-h: #4b4480;
+    --pbor-play-h-line: #a49dd6;
+    --pbor-chain: #8d85c9;
+    --pbor-chain-bg: #2b2650;
     .pbor-wide { grid-column: 1 / -1; }
     .pbor-short { max-width: 260px; }
     .pbor-err { color: var(--pbgs-err); font-size: 12px; font-weight: 500; }
@@ -84,16 +89,16 @@
     .pbor-done-next { margin-top: 14px; }
 
     // side card 2 (dark, the shell's GsExample)
-    .pbor-try { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #D8D3F2; }
-    .pbor-ex-big { display: block; font: 800 24px var(--pbgs-display); margin: 6px 0 10px; color: #fff; }
+    .pbor-try { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--pbgs-ex-muted); }
+    .pbor-ex-big { display: block; font: 800 24px var(--pbgs-display); margin: 6px 0 10px; color: var(--pbgs-ex-ink); }
     .pbor-ex-rows { margin: 10px 0 4px; }
     .pbor-ex-rows > div {
         display: flex; justify-content: space-between; gap: 10px; padding: 5px 0;
-        border-top: 1px solid #4b466f; font-size: 12.5px;
+        border-top: 1px solid var(--pbgs-ex-line); font-size: 12.5px;
     }
     .pbor-ex-rows b { text-align: right; overflow-wrap: anywhere; }
-    .pbor-ex-note, .pbor-ex-line { color: #D8D3F2; font-size: 12.5px; line-height: 1.45; margin: 8px 0 0; }
-    .pbor-next--dark { color: #fff; }
+    .pbor-ex-note, .pbor-ex-line { color: var(--pbgs-ex-muted); font-size: 12.5px; line-height: 1.45; margin: 8px 0 0; }
+    .pbor-next--dark { color: var(--pbgs-ex-ink); }
 
     // ---- OPENROLE P2: step 4 "Stages" and the candidate's journey
     .pbor-moved { padding: 8px 10px; border-radius: 9px; background: var(--pbgs-p-soft); color: var(--pbgs-ink); }
@@ -133,25 +138,25 @@
     // the journey card (dark)
     .pbor-play {
         gap: 6px; justify-self: start; width: auto; margin-bottom: 6px;
-        background: #383261; border-color: #817ba5; color: #fff;
+        background: var(--pbgs-ex-field); border-color: var(--pbgs-ex-field-line); color: var(--pbgs-ex-ink);
     }
-    .pbor-play:hover, .pbor-play[aria-pressed="true"] { background: #4b4480; border-color: #a49dd6; color: #fff; }
+    .pbor-play:hover, .pbor-play[aria-pressed="true"] { background: var(--pbor-play-h); border-color: var(--pbor-play-h-line); color: var(--pbgs-ex-ink); }
     .pbor-ex-nohist { margin: 4px 0 10px; }
     .pbor-chain { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
     .pbor-chain-i {
         position: relative; display: flex; gap: 10px; align-items: center; padding: 5px 0;
-        color: #D8D3F2; font-size: 13px;
+        color: var(--pbgs-ex-muted); font-size: 13px;
     }
     .pbor-chain-i:not(:last-child)::after {
-        content: ""; position: absolute; left: 5px; top: 19px; bottom: -7px; width: 2px; background: #4b466f;
+        content: ""; position: absolute; left: 5px; top: 19px; bottom: -7px; width: 2px; background: var(--pbgs-ex-line);
     }
     .pbor-chain-dot {
         position: relative; z-index: 1; flex: none; width: 12px; height: 12px; border-radius: 50%;
-        border: 2px solid #8d85c9; background: #2b2650; transition: transform .2s, background-color .2s;
+        border: 2px solid var(--pbor-chain); background: var(--pbor-chain-bg); transition: transform .2s, background-color .2s;
     }
-    .pbor-chain-i.is-past .pbor-chain-dot { background: #8d85c9; }
-    .pbor-chain-i.is-here { color: #fff; font-weight: 600; }
-    .pbor-chain-i.is-here .pbor-chain-dot { background: #fff; border-color: #fff; transform: scale(1.25); }
+    .pbor-chain-i.is-past .pbor-chain-dot { background: var(--pbor-chain); }
+    .pbor-chain-i.is-here { color: var(--pbgs-ex-ink); font-weight: 600; }
+    .pbor-chain-i.is-here .pbor-chain-dot { background: var(--pbgs-ex-ink); border-color: var(--pbgs-ex-ink); transform: scale(1.25); }
 
     // ---- OPENROLE P3: step 5 "Interviews" and the interview plan card
     .pbor-iv { gap: 14px; }

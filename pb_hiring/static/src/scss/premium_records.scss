@@ -101,3 +101,13 @@
 }
 .phr-studio .phr-comment { margin-top: 16px; label { font-weight: 650; } }
 .phr-workspace .o_form_sheet > .phr-warning { margin: 8px 24px; }
+
+// OPENROLE P8 (D5): the guided screens have a dark look now. A record's own form drawn on the shell (`phr-studio`)
+// is the web client's native form — its fields, chatter and sheet stay light — so it keeps the shell's light
+// look in both (`pbgs-light-island`): never dark tokens around light native fields.
+.pbim.pbgs.phr-studio {
+    @include pbgs-dark {
+        @include pbgs-light-island;
+        background: var(--pbgs-canvas);
+    }
+}

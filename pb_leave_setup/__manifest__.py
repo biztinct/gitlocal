@@ -32,7 +32,7 @@ Nothing is created or switched on by installing it.
     # compiler, adoption API; dark — no company adopted, no screen).
     # 19.0.1.5.0 — LEAVESETUP P2: the Leave set-up page (kinds, who approves,
     # allowance, holidays, check), default-equivalent companies adopted.
-    'version': '19.0.1.6.0',
+    'version': '19.0.1.6.1',
     'category': 'Human Resources/Time Off',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

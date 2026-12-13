@@ -62,3 +62,26 @@
     .pbwr-progress-issues li { padding: 12px 0; border-bottom: 1px solid #dfe5f1; overflow-wrap: anywhere; }
     @media(max-width: 600px) { .pbwr-progress-head { flex-wrap: wrap; } }
 }
+
+// OPENROLE P8 (D5): the dark look of every guided screen. This editor carries its own light palette (its
+// `--pbwr-*` tokens and a few literal fills); in the dark look they take the shell's dark tokens. The shell's
+// switch (`pbgs-dark`), nothing else: the light look is unchanged.
+.pbim.pbgs.pbwr {
+    @include pbgs-dark {
+        --pbwr-ink: var(--pbgs-ink); --pbwr-muted: var(--pbgs-muted); --pbwr-line: var(--pbgs-line);
+        background: var(--pbgs-canvas);
+        input:not([type=checkbox]), aside select { color: var(--pbgs-ink); background: var(--pbgs-card); border-color: var(--pbgs-line); }
+        button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline-color: var(--pbgs-p); }
+        .pbwr-eyebrow { color: var(--pbgs-p); }
+        .pbwr-badge { color: var(--pbgs-p-dark); background: var(--pbgs-p-soft); }
+        .pbwr-card, .pbwr-footer { background: var(--pbgs-card); }
+        .pbwr-person { background: var(--pbgs-soft); border-color: var(--pbgs-p-light); }
+        .pbwr-alert { background: var(--pbgs-warn-soft); border-color: color-mix(in srgb, var(--pbgs-warn) 45%, transparent); color: var(--pbgs-warn-ink); }
+        .pbwr-result { border-top-color: var(--pbgs-ex-line); }
+        .pbwr-progress-counts > div { background: var(--pbgs-soft); border-color: var(--pbgs-line); }
+        .pbwr-progress-counts strong { color: var(--pbgs-ink); }
+        .pbwr-progress-counts span { color: var(--pbgs-muted); }
+        .pbwr-progress-issues li { border-bottom-color: var(--pbgs-line); }
+        progress { accent-color: var(--pbgs-p); }
+    }
+}

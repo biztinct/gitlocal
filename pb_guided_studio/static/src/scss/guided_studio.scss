@@ -1,4 +1,6 @@
-.pbim.pbgs {
+// OPENROLE P8 (D5): the light tokens as a mixin, so a foreign screen embedded in a guided one can keep
+// its own light look (`pbgs-light-island`). The root includes it exactly where the declarations were.
+@mixin pbgs-light-tokens {
     --pbgs-ink: var(--pbim-text, #1E1B2E);
     --pbgs-muted: var(--pbim-muted, #64748B);
     --pbgs-faint: #94A0B4;
@@ -23,6 +25,37 @@
     --pbgs-r: 14px;
     --pbgs-shadow: 0 1px 2px rgba(30, 27, 46, .05), 0 8px 24px rgba(30, 27, 46, .06);
     --pbgs-display: 'Manrope', 'Inter', system-ui, sans-serif;
+    // OPENROLE P8 (D5): every colour the sheet below used to write as a literal is a
+    // token now, so the dark look is one block of tokens (`pbgs-dark-tokens`). The
+    // light values are exactly the old literals: a light screen draws as before.
+    --pbgs-hover: #ECEDF6;
+    --pbgs-on-p: #fff;
+    --pbgs-knob: #fff;
+    --pbgs-warn-ink: #7A3A06;
+    --pbgs-err-ink: #8A1240;
+    --pbgs-quiet-bg: #F8F9FC;
+    --pbgs-toast-bg: var(--pbgs-ink);
+    --pbgs-toast-ink: #fff;
+    --pbgs-scrim: rgba(16, 18, 46, .42);
+    --pbgs-scrim-soft: rgba(16, 18, 46, .32);
+    --pbgs-dlg-shadow: 0 24px 60px rgba(16, 18, 46, .3);
+    // The "Try it" card (GsExample) is a dark card in BOTH looks: its own tokens, so a
+    // screen's palette can never turn it pale (OR1).
+    --pbgs-ex-bg: var(--pbgs-p-dark);
+    --pbgs-ex-ink: #fff;
+    --pbgs-ex-muted: #d8d3f2;
+    --pbgs-ex-line: #4b466f;
+    --pbgs-ex-field: #383261;
+    --pbgs-ex-field-line: #817ba5;
+    --pbgs-ex-ok: #82d6a8;
+    --pbgs-ex-check: #87d8ad;
+    --pbgs-ex-over: #f09ab8;
+    --pbgs-ex-unknown: #69533e;
+    --pbgs-ex-unknown-line: #eeba66;
+}
+
+.pbim.pbgs {
+    @include pbgs-light-tokens;
 
     height: 100%;
     overflow-y: auto;
@@ -67,8 +100,8 @@
         transition: background .15s, border-color .15s, color .15s;
     }
     .pbgs-btn:hover { border-color: var(--pbgs-p-light); background: var(--pbgs-p-soft); }
-    .pbgs-btn--pri { background: var(--pbgs-p); border-color: var(--pbgs-p); color: #fff; }
-    .pbgs-btn--pri:hover { background: var(--pbgs-p-h); border-color: var(--pbgs-p-h); color: #fff; }
+    .pbgs-btn--pri { background: var(--pbgs-p); border-color: var(--pbgs-p); color: var(--pbgs-on-p); }
+    .pbgs-btn--pri:hover { background: var(--pbgs-p-h); border-color: var(--pbgs-p-h); color: var(--pbgs-on-p); }
     .pbgs-btn--out { color: var(--pbgs-p); border-color: var(--pbgs-p-light); }
     .pbgs-btn--sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
     .pbgs-btn--ghost { border-color: transparent; background: transparent; color: var(--pbgs-muted); }
@@ -78,8 +111,8 @@
     .pbgs-btn svg { width: 16px; height: 16px; }
     .pbgs-link { border: 0; background: none; padding: 0; color: var(--pbgs-p); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; font-size: 12.5px; }
     .pbgs-spin {
-        width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45);
-        border-top-color: #fff; animation: pbgs-turn .7s linear infinite; display: inline-block; flex: none;
+        width: 15px; height: 15px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--pbgs-on-p) 45%, transparent);
+        border-top-color: var(--pbgs-on-p); animation: pbgs-turn .7s linear infinite; display: inline-block; flex: none;
     }
     .pbgs-spin--p { border-color: var(--pbgs-p-light); border-top-color: var(--pbgs-p); }
 
@@ -99,7 +132,7 @@
         background: transparent; border-radius: 12px; padding: 9px 10px; width: 100%; color: var(--pbgs-ink);
         transition: background .15s, box-shadow .15s;
     }
-    .pbgs-step:hover { background: #ECEDF6; }
+    .pbgs-step:hover { background: var(--pbgs-hover); }
     .pbgs-step.is-cur { background: var(--pbgs-card); box-shadow: var(--pbgs-shadow); }
     .pbgs-dot {
         width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
@@ -111,7 +144,7 @@
     .pbgs-step.is-warn .pbgs-dot { background: var(--pbgs-warn-soft); color: var(--pbgs-warn); }
     // The current step always shows its number on indigo, whatever its state (after the
     // done / warn rules, same weight: the later rule wins). The template prints the number.
-    .pbgs-step.is-cur .pbgs-dot { background: var(--pbgs-p); color: #fff; }
+    .pbgs-step.is-cur .pbgs-dot { background: var(--pbgs-p); color: var(--pbgs-on-p); }
     .pbgs-step-t { min-width: 0; }
     .pbgs-step b { display: block; font-weight: 600; font-size: 13.5px; }
     .pbgs-step small { display: block; color: var(--pbgs-muted); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -157,13 +190,13 @@
     .pbgs-hint > svg { color: var(--pbgs-p); margin-top: 2px; }
     .pbgs-hint-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .pbgs-hint-t .pbgs-link { align-self: flex-start; }
-    .pbgs-hint--warn { background: var(--pbgs-warn-soft); color: #7A3A06; }
+    .pbgs-hint--warn { background: var(--pbgs-warn-soft); color: var(--pbgs-warn-ink); }
     .pbgs-hint--warn > svg { color: var(--pbgs-warn); }
-    .pbgs-hint--warn .pbgs-link { color: #7A3A06; }
-    .pbgs-hint--err { background: var(--pbgs-err-soft); color: #8A1240; }
+    .pbgs-hint--warn .pbgs-link { color: var(--pbgs-warn-ink); }
+    .pbgs-hint--err { background: var(--pbgs-err-soft); color: var(--pbgs-err-ink); }
     .pbgs-hint--err > svg { color: var(--pbgs-err); }
-    .pbgs-hint--err .pbgs-link { color: #8A1240; }
-    .pbgs-hint--quiet { background: #F8F9FC; color: var(--pbgs-muted); }
+    .pbgs-hint--err .pbgs-link { color: var(--pbgs-err-ink); }
+    .pbgs-hint--quiet { background: var(--pbgs-quiet-bg); color: var(--pbgs-muted); }
     .pbgs-hint--quiet > svg { color: var(--pbgs-faint); }
 
     // ------------------------------------------------ fields
@@ -187,7 +220,7 @@
     .pbgs-ring circle { transition:stroke-dasharray .24s; }
     .pbgs-ring > b {
         position:relative;
-        width: 48px; height: 48px; border-radius: 50%; background: var(--pbgs-p); color: #fff; display: grid; place-items: center;
+        width: 48px; height: 48px; border-radius: 50%; background: var(--pbgs-p); color: var(--pbgs-on-p); display: grid; place-items: center;
         font: 800 16px var(--pbgs-display); border: 3px solid var(--pbgs-card); animation: pbgs-land .3s ease-out;
     }
     .pbgs-ring.is-empty > b { background: var(--pbgs-line2); color: var(--pbgs-faint); }
@@ -223,7 +256,7 @@
         // `--pbgs-toast-bottom` (optional, set by a screen on its own root): lifts the toast above something
         // that sits at the bottom of the screen (a bulk-action bar). Default 28px.
         position: fixed; left: 50%; bottom: calc(var(--pbgs-toast-bottom, 28px) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-        background: var(--pbgs-ink); color: #fff; border-radius: 12px; padding: 10px 10px 10px 14px;
+        background: var(--pbgs-toast-bg); color: var(--pbgs-toast-ink); border-radius: 12px; padding: 10px 10px 10px 14px;
         display: flex; gap: 12px; align-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
         animation: pbgs-toast-in .2s ease-out; width: max-content; max-width: calc(100vw - 32px); font-size: 13.5px;
     }
@@ -240,8 +273,8 @@
     .pbgs-toast :focus-visible { outline-color: #fff; }
 
     // ------------------------------------------------ the in-page dialog
-    .pbgs-scrim { position: fixed; inset: 0; background: rgba(16, 18, 46, .42); z-index: 1060; display: grid; place-items: center; padding: 16px; animation: pbgs-fade .15s; }
-    .pbgs-dlg { width: unquote("min(440px, 100%)"); background: var(--pbgs-card); border-radius: 16px; box-shadow: 0 24px 60px rgba(16, 18, 46, .3); padding: 20px; display: flex; flex-direction: column; gap: 10px; animation: pbgs-rise .2s ease-out; outline: none; }
+    .pbgs-scrim { position: fixed; inset: 0; background: var(--pbgs-scrim); z-index: 1060; display: grid; place-items: center; padding: 16px; animation: pbgs-fade .15s; }
+    .pbgs-dlg { width: unquote("min(440px, 100%)"); background: var(--pbgs-card); border-radius: 16px; box-shadow: var(--pbgs-dlg-shadow); padding: 20px; display: flex; flex-direction: column; gap: 10px; animation: pbgs-rise .2s ease-out; outline: none; }
     .pbgs-dlg h2 { font-size: 19px; font-weight: 800; }
     .pbgs-dlg p { color: var(--pbgs-muted); }
     .pbgs-dlg-b { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
@@ -261,7 +294,7 @@
 
     .pbgs-f:has(input[type="checkbox"]) { display:grid; grid-template-columns:1fr auto; align-items:center; }
     .pbgs-f input[type="checkbox"] { appearance:none; width:38px; height:22px; min-height:22px; padding:0; border:0; border-radius:99px; background:var(--pbgs-line); position:relative; cursor:pointer; }
-    .pbgs-f input[type="checkbox"]::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; background:white; border-radius:50%; transition:left .2s; }
+    .pbgs-f input[type="checkbox"]::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; background:var(--pbgs-knob); border-radius:50%; transition:left .2s; }
     .pbgs-f input[type="checkbox"]:checked { background:var(--pbgs-p); }
     .pbgs-f input[type="checkbox"]:checked::after { left:19px; }
     .pbgs-f input[type="checkbox"]:disabled { cursor:default; }
@@ -282,7 +315,7 @@
     .pbgs-f input:disabled, .pbgs-f select:disabled, .pbgs-f textarea:disabled { color:var(--pbgs-ink); opacity:1; background:var(--pbgs-soft); border-style:dashed; }
     .pbgs-f textarea { min-width:0; width:100%; border:1px solid var(--pbgs-line); border-radius:9px; padding:8px 10px; color:var(--pbgs-ink); font-size:14px; }
     .pbgs-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:12px; }
-    .pbgs-choice { display:flex; flex-direction:column; gap:3px; text-align:left; min-width:0; border:1.5px solid var(--pbgs-line); border-radius:12px; background:white; padding:12px 14px; }
+    .pbgs-choice { display:flex; flex-direction:column; gap:3px; text-align:left; min-width:0; border:1.5px solid var(--pbgs-line); border-radius:12px; background:var(--pbgs-card); padding:12px 14px; }
     .pbgs-choice.is-on { background:var(--pbgs-p-soft); border-color:var(--pbgs-p); }
     .pbgs-choice small { color:var(--pbgs-muted); line-height:1.35; }
     .pbgs-choice:disabled:not(.is-on) { opacity:.55; }
@@ -296,7 +329,7 @@
     .pbgs-sw-t small { color:var(--pbgs-muted); line-height:1.35; }
     .pbgs-sw-saved { display:inline-flex; align-items:center; gap:4px; color:var(--pbgs-ok); font-size:12.5px; font-weight:600; white-space:nowrap; animation:pbgs-fade .2s; }
     .pbgs-sw-b { position:relative; flex:none; width:40px; height:23px; border:0; padding:0; border-radius:99px; background:var(--pbgs-line); transition:background .2s; }
-    .pbgs-sw-b::after { content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:white; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+    .pbgs-sw-b::after { content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:var(--pbgs-knob); box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
     .pbgs-sw-b[aria-checked="true"] { background:var(--pbgs-p); }
     .pbgs-sw-b[aria-checked="true"]::after { transform:translateX(17px); }
     .pbgs-sw-b:disabled { opacity:.55; cursor:default; }
@@ -313,19 +346,19 @@
     .pbgs-check small { color:var(--pbgs-muted); }
     .pbgs-check.is-ok > span, .pbgs-done-tick { color:var(--pbgs-ok); }
     .pbgs-check.is-bad > span { color:var(--pbgs-err); }
-    .pbgs-example { background:var(--pbgs-p-dark); color:white; border-radius:14px; padding:16px; }
-    .pbgs-example h3 { color:white; font-size:17px; margin:3px 0 12px; }
-    .pbgs-example .pbgs-lab, .pbgs-example small { color:#d8d3f2; }
+    .pbgs-example { background:var(--pbgs-ex-bg); color:var(--pbgs-ex-ink); border-radius:14px; padding:16px; }
+    .pbgs-example h3 { color:var(--pbgs-ex-ink); font-size:17px; margin:3px 0 12px; }
+    .pbgs-example .pbgs-lab, .pbgs-example small { color:var(--pbgs-ex-muted); }
     .pbgs-example-inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
     .pbgs-example-inputs label { display:flex; flex-direction:column; font-size:12px; gap:4px; }
-    .pbgs-example-inputs input { width:100%; min-width:0; border:1px solid #817ba5; background:#383261; color:#fff; color-scheme:dark; border-radius:8px; padding:5px 8px; accent-color:#87d8ad; }
+    .pbgs-example-inputs input { width:100%; min-width:0; border:1px solid var(--pbgs-ex-field-line); background:var(--pbgs-ex-field); color:var(--pbgs-ex-ink); color-scheme:dark; border-radius:8px; padding:5px 8px; accent-color:var(--pbgs-ex-check); }
     .pbgs-dim { opacity:.5; }
     .pbgs-year { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:3px; text-align:center; margin:12px 0 6px; }
-    .pbgs-year span, .pbgs-split { display:block; position:relative; overflow:hidden; border-radius:4px; height:7px; background:#4b466f; }
-    .pbgs-year i { position:absolute; height:100%; background:#82d6a8; transition:width .3s,left .3s; }
-    .pbgs-year .is-unknown { background:#69533e; }
-    .pbgs-year .is-unknown svg { display:block; width:100%; height:100%; fill:none; stroke:#eeba66; stroke-width:2px; }
-    .pbgs-split { display:flex; margin:12px 0; } .pbgs-split i { height:100%; background:#82d6a8; transition:width .3s; } .pbgs-split .is-over { background:#f09ab8; }
+    .pbgs-year span, .pbgs-split { display:block; position:relative; overflow:hidden; border-radius:4px; height:7px; background:var(--pbgs-ex-line); }
+    .pbgs-year i { position:absolute; height:100%; background:var(--pbgs-ex-ok); transition:width .3s,left .3s; }
+    .pbgs-year .is-unknown { background:var(--pbgs-ex-unknown); }
+    .pbgs-year .is-unknown svg { display:block; width:100%; height:100%; fill:none; stroke:var(--pbgs-ex-unknown-line); stroke-width:2px; }
+    .pbgs-split { display:flex; margin:12px 0; } .pbgs-split i { height:100%; background:var(--pbgs-ex-ok); transition:width .3s; } .pbgs-split .is-over { background:var(--pbgs-ex-over); }
     .pbgs-skeleton { height:240px; border-radius:14px; background:var(--pbgs-line2); animation:pbgs-pulse 1.4s ease-in-out infinite; }
     .pbgs-stack { display:flex; flex-direction:column; gap:12px; }
     .pbgs-between { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
@@ -349,7 +382,7 @@
     // SETTINGSFLOW P4: a folded group's Show more / Fold away (prop `fold`), and the small ring (`GsRing`).
     .pbgs-fold { border: 0; background: transparent; color: var(--pbgs-p); font-weight: 600; font-size: 12.5px; text-align: left;
                  padding: 6px 10px 6px 47px; border-radius: 10px; width: 100%; }
-    .pbgs-fold:hover { background: #ECEDF6; }
+    .pbgs-fold:hover { background: var(--pbgs-hover); }
     .pbgs-mring { flex: none; display: block; }
     .pbgs-mring-t { fill: none; stroke: var(--pbgs-line2); stroke-width: 5; }
     .pbgs-mring-v { fill: none; stroke: var(--pbgs-ok); stroke-width: 5; stroke-linecap: round; transition: stroke-dasharray .4s; }
@@ -436,7 +469,7 @@
     .pbgs-rp-f { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 14px; border-top:1px solid var(--pbgs-line2); }
     @media (max-width:1239px) {
         .pbgs-rp-wrap.is-open { display:block; }
-        .pbgs-rp-scrim { display:block; position:fixed; inset:0; background:rgba(16, 18, 46, .32); z-index:1040; animation:pbgs-fade .15s; }
+        .pbgs-rp-scrim { display:block; position:fixed; inset:0; background:var(--pbgs-scrim-soft); z-index:1040; animation:pbgs-fade .15s; }
         .pbgs-rp { position:fixed; top:0; right:0; bottom:0; width:340px; max-width:100%; max-height:none; border-radius:0; z-index:1041; }
         .pbgs-rp.pbgs-rp--wide { width:460px; }
     }
@@ -489,4 +522,146 @@
     .pbgs-steps h3, .pbgs-dot, .pbgs-step small, .pbgs-step.is-soon small, .pbgs-btn--ghost, .pbgs-crumb-sep,
     .pbgs-chip, .pbgs-f i, .pbgs-facts > b.is-no, .pbgs-lab, .pbgs-nav-k, .pbgs-ready .is-n, .pbgs-ring.is-empty > b,
     .pbgs-choice small, .pbgs-sw-t small, .pbgs-check small, .pbgs-q p { color: var(--pbgs-quiet); }
+}
+
+// =====================================================================
+//  OPENROLE P8 (D5, owner 2026-12-13): the dark look of every guided screen.
+//
+//  The SAME switch the rest of the app uses (the Hiring board's `pbhr-dark-tokens`,
+//  Goals, HR comms): an OS dark preference unless the product says light, and
+//  `data-theme="dark"`. Tokens only — no screen needs dark CSS of its own for the
+//  shell's parts. The kit's `--pbim-*` tokens are set dark on the root too, so a
+//  screen's own rules written in kit tokens follow. Indigo stays the accent (a
+//  lighter indigo, so it reads as text on a dark page; text on it is dark). The
+//  "Try it" card keeps its own dark-surface tokens (`--pbgs-ex-*`).
+//
+//  Every token of the light block above is defined here (pb_guided_studio
+//  test_36). Selector weight: (0,4,0) and (0,3,1), above a screen's own token
+//  rule on the root (`.pbim.pbgs.<screen>`, (0,3,0)), so a screen's light
+//  literal never leaks into the dark look.
+// =====================================================================
+// The kit's own tokens in the dark look (the Hiring board's values). A screen that draws kit parts inside
+// its own `.pbim` element (which re-declares the light kit tokens) includes this on that element.
+@mixin pbgs-dark-kit {
+    color-scheme: dark;
+    --pbim-bg: #14131C;
+    --pbim-surface: #1C1B26;
+    --pbim-ink: #ECEAF4;
+    --pbim-text: #D6D4E0;
+    --pbim-muted: #A5A8B8;
+    --pbim-line: #2C2B3A;
+    --pbim-line-2: #24232F;
+    --pbim-border: #2C2B3A;
+    --pbim-primary: #9C8DE6;
+    --pbim-primary-hover: #B1A5EE;
+    --pbim-primary-strong: #C9C0F4;
+    --pbim-primary-light: #4E4689;
+    --pbim-primary-dark: #D8D0F7;
+    --pbim-soft: #2A2545;
+    --pbim-soft2: #24203B;
+    --pbim-green: #7BC49A;
+    --pbim-green-soft: #1F3328;
+    --pbim-amber: #E8B45C;
+    --pbim-amber-soft: #3A2F14;
+    --pbim-rose: #F08AA5;
+    --pbim-rose-soft: #40222C;
+    --pbim-cyan: #8FB0F5;
+    --pbim-cyan-soft: #1E2A45;
+    --pbim-slate-soft: #2C2B3A;
+    --pbim-teal: #5CC8C9;
+    --pbim-teal-soft: #16302F;
+    --pbim-ring: rgba(156, 141, 230, .30);
+    --pbim-sh: none;
+    --pbim-sh-lg: 0 14px 30px -10px rgba(0, 0, 0, .65);
+    // the kit's buttons paint a literal white or white text on the indigo (as the Hiring board's dark theme)
+    .pbim-btn.primary, .pbim-btn.primary:hover { color: #14131C; }
+    .pbim-btn.outline, .pbim-btn.ghost, .pbim-btn.danger { background: var(--pbim-surface); }
+    .pbim-btn:disabled { color: var(--pbim-muted); }
+}
+@mixin pbgs-dark-tokens {
+    @include pbgs-dark-kit;
+    // the shell's own tokens — every one the light block defines
+    --pbgs-ink: #ECEAF4;
+    --pbgs-muted: #A5A8B8;
+    --pbgs-faint: #8E91A6;
+    --pbgs-line: #2E2D3D;
+    --pbgs-line2: #262532;
+    --pbgs-canvas: #14131C;
+    --pbgs-card: #1C1B26;
+    --pbgs-soft: #201F2B;
+    --pbgs-p: #9C8DE6;
+    --pbgs-p-h: #B1A5EE;
+    --pbgs-p-soft: #2A2545;
+    --pbgs-p-light: #5A519A;
+    --pbgs-p-dark: #D8D0F7;
+    --pbgs-ok: #7BC49A;
+    --pbgs-ok-soft: #1F3328;
+    --pbgs-warn: #E8B45C;
+    --pbgs-warn-soft: #3A2F14;
+    --pbgs-err: #F08AA5;
+    --pbgs-err-soft: #40222C;
+    --pbgs-teal: #5CC8C9;
+    --pbgs-teal-soft: #16302F;
+    --pbgs-r: 14px;
+    --pbgs-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+    --pbgs-display: 'Manrope', 'Inter', system-ui, sans-serif;
+    --pbgs-hover: #24232F;
+    --pbgs-on-p: #14131C;
+    --pbgs-knob: #F4F3FA;
+    --pbgs-warn-ink: #F3CF8E;
+    --pbgs-err-ink: #F7B5C7;
+    --pbgs-quiet-bg: #201F2B;
+    --pbgs-toast-bg: #2E2C3D;
+    --pbgs-toast-ink: #fff;
+    --pbgs-scrim: rgba(0, 0, 0, .6);
+    --pbgs-scrim-soft: rgba(0, 0, 0, .5);
+    --pbgs-dlg-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+    --pbgs-ex-bg: #2B2552;
+    --pbgs-ex-ink: #fff;
+    --pbgs-ex-muted: #d8d3f2;
+    --pbgs-ex-line: #4b466f;
+    --pbgs-ex-field: #383261;
+    --pbgs-ex-field-line: #817ba5;
+    --pbgs-ex-ok: #82d6a8;
+    --pbgs-ex-check: #87d8ad;
+    --pbgs-ex-over: #f09ab8;
+    --pbgs-ex-unknown: #69533e;
+    --pbgs-ex-unknown-line: #eeba66;
+    --pbgs-quiet: color-mix(in srgb, var(--pbgs-muted) 85%, var(--pbgs-ink));
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .pbim.pbgs { @include pbgs-dark-tokens; }
+}
+html[data-theme="dark"] .pbim.pbgs, body[data-theme="dark"] .pbim.pbgs { @include pbgs-dark-tokens; }
+
+// Additive API for screens (OPENROLE P8, D5). `pbgs-dark`: the same switch as above, for a screen's own few
+// dark-only corrections (`.pbim.pbgs.<screen> { @include pbgs-dark { … } }`) — never a second switch.
+// `pbgs-light-island`: a foreign screen embedded in a guided one (Settings' embedded screens) keeps its own
+// light look inside a dark guided screen. Neither changes anything until a screen uses it.
+@mixin pbgs-dark {
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) & { @content; } }
+    html[data-theme="dark"] &, body[data-theme="dark"] & { @content; }
+}
+// The shared filter panel (pb_filter_kit) in the dark look — tokens only, the Hiring lists' values (RFIT F4).
+@mixin pbgs-dark-filter {
+    --pbf-p: #9C8DE6; --pbf-p-hover: #B1A5EE; --pbf-p-ink: #D8D0F7;
+    --pbf-soft: #2A2545; --pbf-soft2: #322C52; --pbf-light: #4A4270;
+    --pbf-ring: rgba(156, 141, 230, .30);
+    --pbf-ink: #ECEAF4; --pbf-ink2: #D6D4E0; --pbf-mute: #A5A8B8; --pbf-faint: #8E91A6;
+    --pbf-line: #2C2B3A; --pbf-line2: #24232F; --pbf-hover: #22212E; --pbf-well: #181721;
+    --pbf-card: #1C1B26; --pbf-rose: #F08AA5; --pbf-rose-soft: #40222C;
+    --pbf-green: #7BC49A; --pbf-amber: #E8B45C; --pbf-blue: #8FB0F5; --pbf-slate: #8E91A6;
+    --pbf-shadow: none; --pbf-shadow-lg: 0 14px 30px -10px rgba(0, 0, 0, .65);
+    color-scheme: dark;
+}
+@mixin pbgs-light-island {
+    @include pbim-root-vars;
+    @include pbgs-light-tokens;
+    --pbgs-quiet: color-mix(in srgb, var(--pbgs-muted) 85%, var(--pbgs-ink));
+    color-scheme: light;
+    color: var(--pbgs-ink);
+    // the kit's buttons as the kit paints them (the dark look's corrections above stop here)
+    .pbim-btn.primary, .pbim-btn.primary:hover { color: #fff; }
+    .pbim-btn.outline, .pbim-btn.ghost, .pbim-btn.danger { background: #fff; }
+    .pbim-btn:disabled { color: #94A3B8; }
 }

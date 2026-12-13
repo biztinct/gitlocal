@@ -880,3 +880,30 @@
     --pbws-muted: var(--pbws-quiet);
     --pbws-faint: var(--pbws-quiet);
 }
+
+// OPENROLE P8 (D5): the dark look of every guided screen. The page already follows the shell's dark tokens
+// (its own `--pbws-*` read the kit's); only the light fills this sheet writes as literals, its two literal
+// tokens, white text on the (lighter, in dark) indigo, and the two dark cards that read `--pbws-p-dark` as a
+// BACKGROUND need a word. The shell's switch (`pbgs-dark`), nothing else: a light screen is unchanged.
+.pbim.pbws {
+    @include pbgs-dark {
+        --pbws-line2: var(--pbgs-line2);
+        --pbws-warn: var(--pbgs-warn);
+        --pbws-warn-soft: var(--pbgs-warn-soft);
+        --pbws-shadow: var(--pbgs-shadow);
+        .pbws-track, .pbws-edit, .pbws-cell, .pbws-locked, .pbws-selall--muted, .pbws-tbl th, .pbws-sumbox,
+        .pbws-fixed, .pbws-sline.is-spare, .pbws-rule-foot, .pbws-legend i.is-rest, .pbws-md.is-rest,
+        .pbws-dev.is-disabled, .pbws-dev-p, .pbws-rc.is-off, .pbws-run-weeks li, .pbws-pvweek > div,
+        .pbws-pv-empty { background: var(--pbgs-soft); }
+        .pbws-tbl tbody tr:hover td { background: var(--pbgs-hover); }
+        .pbws-track u { background: rgba(255, 255, 255, .14); }
+        .pbws-cell.has, .pbws-cycle-d.has { background: color-mix(in srgb, var(--c) 18%, var(--pbws-card)); }
+        .pbws-rc, .pbws-pvweek > div.has { background: color-mix(in srgb, var(--c) 22%, var(--pbws-card)); }
+        .pbws-rc.is-off { background: var(--pbgs-soft); }
+        .pbws-btn--pri, .pbws-btn--pri:hover, .pbws-md.is-co, .pbws-badge { color: var(--pbgs-on-p); }
+        // the preview card and the bulk bar stay dark cards (the shell's "Try it" surface)
+        .pbws-pvo, .pbws-bulk { background: var(--pbgs-ex-bg); }
+        .pbws-btn--onDark, .pbws-btn--bulkpri { color: var(--pbgs-ex-bg); }
+        .pbws-btn--onDark:hover, .pbws-btn--bulkpri:hover { background: #E9E5FB; border-color: #E9E5FB; color: var(--pbgs-ex-bg); }
+    }
+}
