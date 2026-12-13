@@ -28054,3 +28054,1611 @@ msgstr "· melewati tanggal"
 #: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
 msgid "· tags Source ="
 msgstr "· beri tag Sumber ="
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "%(in)s of %(total)s"
+msgstr "%(in)s dari %(total)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid ": enter it for them"
+msgstr ": isikan untuk mereka"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p6.py:0
+msgid "Added to the list."
+msgstr "Ditambahkan ke daftar."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_agency_submission_ids
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_agency_submission_ids
+msgid "Agency submissions"
+msgstr "Kandidat yang diajukan agensi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Application intake"
+msgstr "Penerimaan lamaran"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_applicant_journey
+msgid "Application profile"
+msgstr "Profil lamaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Applied %s days ago"
+msgstr "Melamar %s hari lalu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Applied longest ago"
+msgstr "Paling lama sejak melamar"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/shared_calendar.py:0
+msgid "Approved time off."
+msgstr "Cuti disetujui."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_editor
+msgid "Assessment and pay"
+msgstr "Penilaian dan gaji"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_assignment_filename
+msgid "Assignment filename"
+msgstr "Nama berkas tugas"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.applicant_connections_form
+msgid "CV and connections"
+msgstr "CV dan koneksi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Calculation inputs"
+msgstr "Masukan perhitungan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/shared_calendar.py:0
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Calendar providers"
+msgstr "Penyedia kalender"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Called off recently"
+msgstr "Baru dibatalkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Choose a candidate"
+msgstr "Pilih kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Choose interviewer"
+msgstr "Pilih pewawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Close %s people as…"
+msgstr "Tutup %s kandidat sebagai…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Close event details"
+msgstr "Tutup detail acara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p7.py:0
+msgid "Closed to referrals"
+msgstr "Ditutup untuk rujukan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p6.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "Confirm they joined"
+msgstr "Konfirmasi sudah bergabung"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "Confirmed a year ("
+msgstr "Dikonfirmasi per tahun ("
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Continue to Google"
+msgstr "Lanjutkan ke Google"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_cost_profile_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Country calculation"
+msgstr "Perhitungan per negara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/forms_p2.py:0
+msgid "Country you live in"
+msgstr "Negara tempat tinggal Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/cover.py:0
+msgid "Cover has started."
+msgstr "Masa penggantian sudah dimulai."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin_template__due_offset_days
+msgid "Days before joining"
+msgstr "Hari sebelum mulai bekerja"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__days_expected
+msgid "Days it should take"
+msgstr "Perkiraan jumlah hari"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+#: model:hr.applicant.refuse.reason,name:pb_hiring.refuse_reason_declined_offer
+msgid "Declined the offer"
+msgstr "Menolak penawaran"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_docreq_item
+msgid "Document asked for"
+msgstr "Dokumen yang diminta"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Electronic signing"
+msgstr "Tanda tangan elektronik"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Employment evidence"
+msgstr "Bukti riwayat kerja"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_review__employment_ids
+msgid "Employment records"
+msgstr "Riwayat pekerjaan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__hour_to
+msgid "End of working day"
+msgstr "Akhir hari kerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p5.js:0
+msgid "Enter %s's opinion"
+msgstr "Masukkan penilaian %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Esc closes · N note"
+msgstr "Esc untuk menutup · N untuk catatan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Every opinion is in"
+msgstr "Semua penilaian sudah masuk"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
+msgid "Evidence checklist"
+msgstr "Daftar periksa bukti"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__pb_sample_pay
+msgid "Example monthly pay"
+msgstr "Contoh gaji bulanan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__expected_join_date
+msgid "Expected to join on"
+msgstr "Perkiraan tanggal mulai kerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "Expected yesterday"
+msgstr "Dijadwalkan kemarin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
+msgid "Go to the overview"
+msgstr "Buka ringkasan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__cover_hr_fallback_id
+msgid "Head of HR fallback"
+msgstr "Pengganti kepala SDM"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_item__adverse_told_on
+msgid "Head of HR told on"
+msgstr "Tanggal pemberitahuan kepada kepala SDM"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition_approval.py:0
+msgid "Hiring request · %s"
+msgstr "Permintaan rekrutmen · %s"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_search
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_search
+msgid "I am recruiting it"
+msgstr "Saya merekrut untuk posisi ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_search
+msgid "I put them forward"
+msgstr "Saya yang mengajukan kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "In the next 7 days"
+msgstr "Dalam 7 hari ke depan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+msgid "In their own words"
+msgstr "Dengan kata-kata mereka sendiri"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_scorecard
+msgid "Interview scorecard"
+msgstr "Kartu penilaian wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "Interview this week"
+msgstr "Wawancara minggu ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Invite somebody at"
+msgstr "Undang seseorang dari"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Join the video call"
+msgstr "Bergabung ke panggilan video"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Joining date passed"
+msgstr "Tanggal mulai sudah lewat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p6.py:0
+msgid "Joining in %s days"
+msgstr "Mulai bekerja dalam %s hari"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "Joining in 30 days"
+msgstr "Mulai bekerja dalam 30 hari"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__laptop_prefs_json
+msgid "Laptop preferences"
+msgstr "Preferensi laptop"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_checked_at
+msgid "Last signing check"
+msgstr "Pemeriksaan tanda tangan terakhir"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Loading providers…"
+msgstr "Memuat penyedia…"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Look at them again"
+msgstr "Tinjau kembali kandidat ini"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__gross_input_id
+msgid "Monthly offer input"
+msgstr "Nilai penawaran bulanan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Move %s people to…"
+msgstr "Pindahkan %s orang ke…"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Moved most recently"
+msgstr "Paling baru dipindahkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Moved to this stage"
+msgstr "Dipindahkan ke tahapan ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "My Google calendar"
+msgstr "Kalender Google saya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
+msgid "No offer matches “"
+msgstr "Tidak ada penawaran yang cocok dengan “"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Nobody is here yet."
+msgstr "Belum ada kandidat di sini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Not advertised yet"
+msgstr "Belum diiklankan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Not the same person"
+msgstr "Orang yang berbeda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Nothing to reorder."
+msgstr "Tidak ada yang perlu diurutkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+msgid "Offer accepted: %s"
+msgstr "Penawaran diterima: %s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__once_per_candidate
+msgid "Once per candidate"
+msgstr "Sekali per kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Open Hiring set-up"
+msgstr "Buka pengaturan rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_form
+msgid "Open the candidate"
+msgstr "Buka profil kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Open the first role"
+msgstr "Buka posisi pertama"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__feedback_due_at
+msgid "Opinions wanted by"
+msgstr "Batas pengiriman penilaian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Or attach the file"
+msgstr "Atau lampirkan berkas"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_users_settings__pb_google_last_sync
+msgid "Pb Google Last Sync"
+msgstr "Sinkronisasi Google terakhir"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_connection_id
+msgid "Pb Sign Connection"
+msgstr "Koneksi tanda tangan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "Possible duplicate"
+msgstr "Kemungkinan duplikat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Possible duplicates"
+msgstr "Kemungkinan duplikat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "Put it in the diary"
+msgstr "Catat di agenda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Recruiters and you"
+msgstr "Perekrut dan Anda"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__pb_department
+msgid "Referrer department"
+msgstr "Departemen pemberi rujukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.applicant_connections_form
+msgid "Reminder preference"
+msgstr "Preferensi pengingat"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Retry failed intake"
+msgstr "Coba lagi penerimaan yang gagal"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.applicant_connections_form
+msgid "Review extracted CV"
+msgstr "Tinjau CV hasil ekstraksi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_skill_ids
+msgid "Reviewed CV skills"
+msgstr "Keterampilan dalam CV yang sudah ditinjau"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Round %s called off"
+msgstr "Putaran %s dibatalkan"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_scorecard_part
+msgid "Scorecard question"
+msgstr "Pertanyaan kartu penilaian"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate
+msgid "Screening decision"
+msgstr "Keputusan penyaringan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
+msgid "Selected candidates"
+msgstr "Kandidat yang dipilih"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Send the invitation"
+msgstr "Kirim undangan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+msgid "Send the offer: %s"
+msgstr "Kirim penawaran: %s"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Send the request in"
+msgstr "Ajukan permintaan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p4.py:0
+msgid "Shared with you: %s"
+msgstr "Dibagikan kepada Anda: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Show a hidden stage"
+msgstr "Tampilkan tahapan tersembunyi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Show all interviews"
+msgstr "Tampilkan semua wawancara"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_recruitment_stage__pb_always_on
+msgid "Shown on every role"
+msgstr "Ditampilkan di setiap posisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Sign in with Google"
+msgstr "Masuk dengan Google"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Sign-in unavailable"
+msgstr "Tidak dapat masuk"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_applicant_journey
+msgid "Source attribution"
+msgstr "Pencatatan sumber kandidat"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_editor
+msgid "Stage and audience"
+msgstr "Tahapan dan audiens"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_form
+msgid "Start a new version"
+msgstr "Mulai versi baru"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__ta_absent_from
+msgid "TA Lead absent from"
+msgstr "Ketua tim rekrutmen absen mulai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
+msgid "Take the tag %s off"
+msgstr "Hapus tag %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p6.py:0
+msgid "Taken off the list."
+msgstr "Dihapus dari daftar."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__escalated_on
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__escalated_on
+msgid "Talent lead told on"
+msgstr "Tanggal pemberitahuan kepada ketua tim rekrutmen"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/interview.py:0
+msgid "The advert says: %s"
+msgstr "Isi iklan lowongan: %s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__employee_id
+msgid "The employee record"
+msgstr "Data pegawai"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_bgv_form
+msgid "The hiring request"
+msgstr "Permintaan rekrutmen"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__attachment_id
+msgid "The letter as a PDF"
+msgstr "Surat dalam format PDF"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "The role's own rule"
+msgstr "Aturan khusus posisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_same_person_id
+msgid "The same person as"
+msgstr "Orang yang sama dengan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "The standard stages"
+msgstr "Tahapan standar"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__reschedule_ids
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "Times it has moved"
+msgstr "Jumlah perubahan jadwal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/pb_hiring.py:0
+msgid "Version %s started."
+msgstr "Versi %s dimulai."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_portfolio
+msgid "Website / portfolio"
+msgstr "Situs web / portofolio"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__week_before_sent_at
+msgid "Week Before Sent At"
+msgstr "Waktu pengiriman seminggu sebelum mulai kerja"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "What the panel said"
+msgstr "Masukan panel"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__coarse_stage
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_agency_submission_form
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_agency_submission_list
+msgid "Where they are now"
+msgstr "Posisi mereka saat ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Who is filling it"
+msgstr "Siapa yang sedang mengisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__panel_employee_ids
+msgid "Who is on the panel"
+msgstr "Siapa anggota panelnya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/cover_approval.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cover__cover_user_id
+msgid "Who is standing in"
+msgstr "Siapa yang menggantikan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Whose side moved it"
+msgstr "Pihak yang meminta perubahan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__join_date_reason
+msgid "Why the date moved"
+msgstr "Alasan perubahan tanggal"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__override_note
+msgid "Why we went ahead"
+msgstr "Alasan kami melanjutkan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_relocation
+msgid "Willing to relocate"
+msgstr "Bersedia pindah lokasi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_work_authorization
+msgid "Work authorization"
+msgstr "Izin kerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Write the first one"
+msgstr "Tulis yang pertama"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
+msgid "Write the question"
+msgstr "Tulis pertanyaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "Yes, they started"
+msgstr "Ya, sudah mulai bekerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "You are standing in"
+msgstr "Anda sedang menggantikan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p6.py:0
+msgid "a contract from %s"
+msgstr "kontrak dari %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+msgid "accepted the offer"
+msgstr "menerima penawaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p6.js:0
+msgid "expected yesterday"
+msgstr "dijadwalkan kemarin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "flagged for review"
+msgstr "ditandai untuk ditinjau"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "not signed in yet"
+msgstr "belum masuk"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition_a3.py:0
+msgid "person has joined"
+msgstr "orang sudah bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition_a3.py:0
+msgid "person has signed"
+msgstr "orang sudah menandatangani"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "“Still on?” asked"
+msgstr "Konfirmasi rencana sudah diminta"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__ask_sent_at
+msgid "\"How did it go?\" sent"
+msgstr "Pertanyaan “Bagaimana hasilnya?” terkirim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/facade_p3.py:0
+msgid "%s has been reminded."
+msgstr "Pengingat sudah dikirim kepada %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p5.py:0
+msgid "%s is ready to edit."
+msgstr "%s siap diedit."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "%s joining in 30 days"
+msgstr "%s mulai bekerja dalam 30 hari"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/channels_p7.py:0
+msgid "%s marked as posted."
+msgstr "%s ditandai sudah dipasang."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "1 opening · %s filled"
+msgstr "1 lowongan · %s terisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "A chat with the team"
+msgstr "Percakapan dengan tim"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_role_channel
+msgid "A role on one channel"
+msgstr "Satu posisi di satu saluran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p5.py:0
+msgid "A yes or no question"
+msgstr "Pertanyaan ya atau tidak"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "Accepted and signing"
+msgstr "Sudah diterima, sedang ditandatangani"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "Add a signed document"
+msgstr "Tambahkan dokumen bertanda tangan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_automation.py:0
+msgid "Agree the advert: %s"
+msgstr "Setujui iklan lowongan: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "An interview arranged"
+msgstr "Wawancara sudah dijadwalkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Application client ID"
+msgstr "ID klien aplikasi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_form_id
+msgid "Application form used"
+msgstr "Formulir lamaran yang digunakan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_ir_attachment__pb_form_key
+#: model:ir.model.fields,field_description:pb_hiring.field_product_document__pb_form_key
+msgid "Application question"
+msgstr "Pertanyaan lamaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Applied most recently"
+msgstr "Paling baru melamar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Arrange an interview"
+msgstr "Jadwalkan wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+msgid "Ask for their papers"
+msgstr "Minta dokumen kandidat"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__requested_by_user_id
+msgid "Asked for by (login)"
+msgstr "Diminta oleh (akun)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_assignment_file
+msgid "Assignment attachment"
+msgstr "Lampiran tugas"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_vendor__hiring_avg_days
+msgid "Average days to fill"
+msgstr "Rata-rata hari untuk mengisi posisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/bgv.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_bgv_item
+#: model:ir.model,name:pb_hiring.model_pb_hiring_bgv_template
+msgid "Background check line"
+msgstr "Butir pemeriksaan latar belakang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/bgv.py:0
+msgid "Background check · %s"
+msgstr "Pemeriksaan latar belakang · %s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_close_requested
+msgid "Board Close Requested"
+msgstr "Penutupan lowongan diminta"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__board_provision_note
+msgid "Board Provision Note"
+msgstr "Catatan pengaturan situs lowongan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__board_provision_state
+msgid "Board Provision State"
+msgstr "Status penyiapan situs lowongan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_experience
+msgid "CV employment history"
+msgstr "Riwayat kerja dalam CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_state
+msgid "CV extraction status"
+msgstr "Status ekstraksi CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_note
+msgid "CV extraction update"
+msgstr "Pembaruan ekstraksi CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__pb_nationality
+msgid "Candidate nationality"
+msgstr "Kewarganegaraan kandidat"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_stage_log
+msgid "Candidate stage move"
+msgstr "Perpindahan tahapan kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/panel_feedback.py:0
+msgid "Chase an opinion: %s"
+msgstr "Tindak lanjuti penilaian: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docreq.py:0
+msgid "Chase the papers: %s"
+msgstr "Tindak lanjuti dokumen: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Check my availability"
+msgstr "Periksa jadwal kosong saya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Check signing status"
+msgstr "Periksa status tanda tangan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Click to read it all"
+msgstr "Klik untuk membaca selengkapnya"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_linkedin
+msgid "Company LinkedIn URL"
+msgstr "URL LinkedIn perusahaan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_payroll_calendar_date__company_wide
+msgid "Company payroll team"
+msgstr "Tim penggajian perusahaan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__scorecards
+msgid "Completed scorecards"
+msgstr "Kartu penilaian yang selesai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Continue to Microsoft"
+msgstr "Lanjutkan ke Microsoft"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__letter_template_id
+msgid "Country offer letter"
+msgstr "Surat penawaran per negara"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_country_id
+msgid "Country they live in"
+msgstr "Negara tempat tinggal kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_palette.js:0
+#: model:ir.actions.act_window,name:pb_hiring.action_pb_hiring_cover
+msgid "Cover for a recruiter"
+msgstr "Gantikan perekrut"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form__is_default
+msgid "Default for new roles"
+msgstr "Bawaan untuk posisi baru"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate
+msgid "Education and salary"
+msgstr "Pendidikan dan gaji"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+msgid "Emails and languages"
+msgstr "Email dan bahasa"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
+msgid "Expected %s days ago"
+msgstr "Dijadwalkan %s hari lalu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/forms_p2.py:0
+msgid "Expected monthly pay"
+msgstr "Gaji bulanan yang diharapkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "Finish the advert: %s"
+msgstr "Selesaikan iklan lowongan: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Google not connected"
+msgstr "Google belum terhubung"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__duration_minutes
+msgid "How long, in minutes"
+msgstr "Durasi dalam menit"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "If it was called off"
+msgstr "Jika dibatalkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Invite somebody there"
+msgstr "Undang seseorang dari sana"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__join_change_ids
+msgid "Joining date changes"
+msgstr "Perubahan tanggal mulai kerja"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__linkedin_source_stage
+msgid "Linkedin Source Stage"
+msgstr "Tahapan sumber LinkedIn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Log how round %s went"
+msgstr "Catat hasil putaran %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Manage payroll dates"
+msgstr "Kelola tanggal penggajian"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Monthly employer cost"
+msgstr "Biaya bulanan pemberi kerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__late_notice
+msgid "Moved at short notice"
+msgstr "Jadwal berubah mendadak"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_automation.py:0
+msgid "Name a recruiter: %s"
+msgstr "Tentukan perekrut: %s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_hold_until
+msgid "Next candidate update"
+msgstr "Kabar berikutnya untuk kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Next card (arrow key)"
+msgstr "Kartu berikutnya (tombol panah)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "No email contact yet"
+msgstr "Belum ada kontak email"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
+msgid "No evidence attached"
+msgstr "Belum ada bukti terlampir"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Nobody here matches."
+msgstr "Tidak ada yang cocok di sini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "Nobody recruiting it"
+msgstr "Belum ada perekrut yang menangani"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Not posted after all"
+msgstr "Ternyata belum dipasang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Note, if it needs one"
+msgstr "Catatan, jika diperlukan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Nothing has moved yet"
+msgstr "Belum ada perpindahan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Nothing matches that"
+msgstr "Tidak ada yang cocok"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+msgid "Offer opened for %s."
+msgstr "Penawaran dibuka untuk %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+msgid "Offer turned down: %s"
+msgstr "Penawaran ditolak: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
+msgid "One column per stage"
+msgstr "Satu kolom per tahapan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Open General settings"
+msgstr "Buka Pengaturan umum"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Open signing provider"
+msgstr "Buka layanan tanda tangan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Open the full record"
+msgstr "Buka data lengkap"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/automation_p8.py:0
+msgid "Open the hiring board"
+msgstr "Buka papan rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Open the other record"
+msgstr "Buka catatan lainnya"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_sidebar_item
+msgid "Payobook Sidebar Item"
+msgstr "Item bilah samping Payobook"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_settings
+msgid "Payobook settings hub"
+msgstr "Pusat pengaturan Payobook"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Payroll calendar view"
+msgstr "Tampilan kalender penggajian"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/shared_calendar.py:0
+msgid "Payroll input cut-off"
+msgstr "Batas pengisian data penggajian"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_agency_portal_url
+msgid "Pb Agency Portal Url"
+msgstr "URL portal agensi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/vendor_ext.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_p7.js:0
+msgid "People %s put forward"
+msgstr "Orang yang diajukan %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/automation_p8.py:0
+msgid "Pick or type the tag."
+msgstr "Pilih atau ketik tag."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Prepare signing draft"
+msgstr "Siapkan draf tanda tangan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Prepare the document"
+msgstr "Siapkan dokumen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p7.js:0
+msgid "Published · 1 channel"
+msgstr "Dipublikasikan · 1 saluran"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_agency_vendor_id
+msgid "Put forward by agency"
+msgstr "Diajukan oleh agensi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Read the budget again"
+msgstr "Baca anggaran kembali"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/journey.py:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_hiring_brand
+msgid "Recruitment identity"
+msgstr "Identitas rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:395
+msgid "Referrals this month"
+msgstr "Rujukan bulan ini"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__pb_designation
+msgid "Referrer designation"
+msgstr "Jabatan pemberi rujukan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "Remove this document"
+msgstr "Hapus dokumen ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+msgid "Remove this question"
+msgstr "Hapus pertanyaan ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Request not sent yet"
+msgstr "Permintaan belum dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Review API publishing"
+msgstr "Tinjau pemasangan melalui API"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Role & interview plan"
+msgstr "Posisi dan rencana wawancara"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_scheduling_sent_at
+msgid "Scheduling link sent"
+msgstr "Tautan penjadwalan terkirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_form
+msgid "Send it to be agreed"
+msgstr "Kirim untuk persetujuan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/pb_hiring_a3.py:0
+msgid "Sent to %s to agree."
+msgstr "Dikirim ke %s untuk disetujui."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "Signed offer %(ref)s"
+msgstr "Penawaran bertanda tangan %(ref)s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__hour_from
+msgid "Start of working day"
+msgstr "Awal hari kerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "Still to fill in: %s"
+msgstr "Masih perlu diisi: %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
+msgid "Stop sharing with %s"
+msgstr "Hentikan berbagi dengan %s"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__ta_absent_until
+msgid "TA Lead absent until"
+msgstr "Ketua tim rekrutmen absen sampai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "Take it off the list"
+msgstr "Hapus dari daftar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "The confirmed budget"
+msgstr "Anggaran yang telah dikonfirmasi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+msgid "The day they started"
+msgstr "Tanggal mulai kerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__summary
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_form
+msgid "The one-line version"
+msgstr "Versi satu kalimat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "The role was closed."
+msgstr "Posisi telah ditutup."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__end
+msgid "To (YYYY or YYYY-MM)"
+msgstr "Sampai (YYYY atau YYYY-MM)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_told
+msgid "Told about this role"
+msgstr "Penerima pemberitahuan posisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/pb_hiring_a3.py:0
+msgid "Waiting on the offer"
+msgstr "Menunggu penawaran"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_search
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_search
+msgid "Waiting to be agreed"
+msgstr "Menunggu persetujuan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_criterion__name
+msgid "What is being judged"
+msgstr "Hal yang dinilai"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_note
+msgid "What the budget says"
+msgstr "Status anggaran"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_building
+msgid "What we are building"
+msgstr "Yang sedang kami bangun"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_doc_template__help_text
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq_item__help_text
+msgid "What we need exactly"
+msgstr "Yang kami perlukan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_stage_log_ids
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_hr_applicant_form_pb_interviews
+msgid "Where they have been"
+msgstr "Tahapan yang sudah dilalui"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__employee_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_search
+msgid "Who put them forward"
+msgstr "Orang yang mengajukan kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p5.py:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_scheduling_link
+msgid "Your scheduling link"
+msgstr "Tautan penjadwalan Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "add one in Channels"
+msgstr "tambahkan di menu Saluran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p5.py:0
+msgid "different scorecards"
+msgstr "kartu penilaian berbeda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p6.js:0
+msgid "expected %s days ago"
+msgstr "dijadwalkan %s hari lalu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "hidden for this role"
+msgstr "disembunyikan untuk posisi ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_automation.py:0
+msgid "job description was"
+msgstr "deskripsi pekerjaan sudah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p5.js:0
+msgid "late · reminded once"
+msgstr "terlambat · sudah diingatkan sekali"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/models/facade_p6.py:0
+#: code:addons/pb_hiring/static/src/js/hiring_p6.js:0
+msgid "nothing on the list"
+msgstr "belum ada dalam daftar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_p5.js:0
+msgid "picked for %s rounds"
+msgstr "dipilih untuk %s putaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "the confirmed budget"
+msgstr "anggaran yang dikonfirmasi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requests_p3.py:0
+msgid "the expected budget"
+msgstr "perkiraan anggaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+msgid "they have started it"
+msgstr "sudah mulai mengisinya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "· not asked any more"
+msgstr "· tidak diminta lagi"
