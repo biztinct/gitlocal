@@ -1,11 +1,14 @@
 """Compare translated payloads with the field metadata a client sees in the same language."""
 
+import ast
 from inspect import unwrap
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.modules.module import get_module_path
 from odoo.tests import tagged
 
 from ..controllers import joining_pages
@@ -190,6 +193,48 @@ class TestSelectionPayloadLanguages(SelectionAssertions, OfferCase):
                             action()
                     self.assertIn(state, str(caught.exception))
 
+    def test_selection_constants_are_only_converted_for_key_checks(self):
+        root = Path(get_module_path('pb_hiring'))
+        trees = {path: ast.parse(path.read_text(encoding='utf-8'))
+                 for folder in ('models', 'controllers') for path in (root / folder).glob('*.py')}
+        selection_lists = {node.args[0].id for tree in trees.values() for node in ast.walk(tree)
+                           if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                           and node.func.attr == 'Selection' and node.args
+                           and isinstance(node.args[0], ast.Name)}
+        for path, tree in trees.items():
+            membership_checks = {operand for node in ast.walk(tree) if isinstance(node, ast.Compare)
+                                 for operator, operand in zip(node.ops, node.comparators)
+                                 if isinstance(operator, (ast.In, ast.NotIn))}
+            for node in ast.walk(tree):
+                if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                        and node.func.id == 'dict' and node.args and isinstance(node.args[0], ast.Name)
+                        and node.args[0].id in selection_lists and node not in membership_checks):
+                    self.fail(f'{path.name}:{node.lineno} reads untranslated {node.args[0].id} labels')
+
+    def test_cover_approval_and_drop_action_notes(self):
+        cover_model = self.env['pb.hiring.cover'].sudo()
+        recruiter = self.env.ref('base.user_admin')
+        stand_in = self.env.ref('base.user_root')
+        offer = self._offer()
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                with patch.object(type(cover_model), '_resolve_approver', return_value=(stand_in, 'rule')):
+                    cover = cover_model.with_context(lang=lang).create({
+                        'recruiter_id': recruiter.id, 'cover_user_id': stand_in.id,
+                        'date_to': fields.Date.today(), 'reason': 'DEMO interview cover',
+                    })
+                    cover.action_submit()
+                source = self.labels(cover, cover._name, 'approver_source')['rule']
+                self.assertTrue(any(source in (msg.body or '') for msg in cover.message_ids))
+                local = offer.with_context(lang=lang)
+                local._chain_state_write('signed')
+                reason = self.labels(local, local._name, 'drop_reason')['other_offer']
+                before = local.message_ids
+                with patch.object(type(local), '_drop_candidate', autospec=True, return_value=True) as move:
+                    local.action_did_not_join(reason='other_offer')
+                self.assertIn(reason, move.call_args.args[-1])
+                self.assertTrue(any(reason in (msg.body or '') for msg in local.message_ids - before))
+
     def test_closed_role_errors_and_advert_state(self):
         platform = self.env['hr.job.platform'].sudo().create({
             'name': 'DEMO Language Board', 'email': 'demo-board@example.com',
@@ -306,7 +351,7 @@ class TestInterviewSelectionPayloadLanguages(SelectionAssertions, InterviewCase)
                 who = self.labels(local, local._name, 'no_show_by')['candidate']
                 before = local.message_ids
                 local.action_no_show('candidate')
-                self.assertTrue(any(who in m.body for m in local.message_ids - before))
+                self.assertTrue(any(who in (m.body or '') for m in local.message_ids - before))
                 with self.assertRaises(UserError) as error:
                     local.reschedule({})
                 self.assertIn(self.labels(local, local._name, 'state')['no_show'], str(error.exception))
@@ -314,9 +359,45 @@ class TestInterviewSelectionPayloadLanguages(SelectionAssertions, InterviewCase)
                 before = local.message_ids
                 local.action_debrief(decision='hold')
                 decision = self.labels(local, local._name, 'decision')['hold']
-                self.assertTrue(any(decision in m.body for m in local.message_ids - before))
+                self.assertTrue(any(decision in (m.body or '') for m in local.message_ids - before))
                 row = local.env['pb.hiring'].sudo()._interview_row(local)
                 self.assertEqual(row['decision_label'], decision)
+
+    def test_finalist_round_and_feedback_summary(self):
+        interview = self._schedule(kind='interview')
+        stage = self.env['hr.recruitment.stage'].sudo().create({
+            'name': 'DEMO Finalist Language', 'pb_key': 'discussion_1', 'job_ids': [(4, self.req.job_id.id)],
+        })
+        self.applicant.sudo().write({'stage_id': stage.id})
+        feedback = interview.feedback_ids.sorted('id')
+        self.assertEqual(len(feedback), 2)
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                local = interview.with_context(lang=lang)
+                rows = feedback.with_context(lang=lang)
+                rows.write({'state': 'submitted'})
+                rows[0].write({'decision': 'maybe'})
+                rows[1].write({'decision': False, 'recommendation': 'strong_yes'})
+                local.scorecard_id = False
+                facade = local.env['pb.hiring'].sudo()
+                finalists = facade.get_finalists(local.requisition_id.id)
+                self.assertOptions(local, finalists['decisions'], rows._name, 'decision')
+                candidate = next(c for c in finalists['candidates'] if c['id'] == self.applicant.id)
+                round_ = next(r for r in candidate['rounds'] if r['interview_id'] == local.id)
+                self.assertEqual(round_['label'], self.labels(local, local._name, 'kind')[local.kind])
+                decisions = self.labels(local, rows._name, 'decision')
+                self.assertEqual(round_['opinions'][0]['decision_label'], decisions['maybe'])
+                strong = self.labels(local, rows._name, 'recommendation')['strong_yes']
+                before = local.message_ids
+                rows[0]._summarise_if_complete()
+                self.assertTrue(any(decisions['maybe'] in (m.body or '') and strong in m.body
+                                    for m in local.message_ids - before))
+                before = local.message_ids
+                parts = rows[0].parts_for_page()
+                values = {'yes_no': 'yes', 'rating': 4, 'line': 4}
+                answers = {part['id']: values.get(part['kind'], 'DEMO comment') for part in parts}
+                rows[0].submit_answers(answers, 'hold')
+                self.assertTrue(any(decisions['hold'] in (m.body or '') for m in local.message_ids - before))
 
     def test_scorecard_verdict_and_interview_calendar(self):
         interview = self._schedule(kind='interview')
@@ -338,3 +419,5 @@ class TestInterviewSelectionPayloadLanguages(SelectionAssertions, InterviewCase)
                 row = next(item for item in block['rows'] if item['id'] == feedback.id)
                 verdict = self.labels(local, feedback._name, 'recommendation')['strong_yes']
                 self.assertEqual((row['decision_label'], row['verdict']), (verdict, verdict))
+                panel = facade._act_interview_panel({'interview_id': local.id})
+                self.assertEqual(next(r for r in panel['rows'] if r['id'] == feedback.id)['verdict'], verdict)
