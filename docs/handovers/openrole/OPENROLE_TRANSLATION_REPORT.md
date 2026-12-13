@@ -4,7 +4,7 @@ Work in progress. P8 was released on all five databases on 13 December 2026 (run
 
 ## Translation inventory
 
-The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. Both time points use the same set of reviewed keys, including the newly extracted conditional screen labels. The Pay menu, pay scales and embedded pay builder are included. The tenant careers website was reviewed from source. Its row covers 66 job-search and navigation controls and labels. Company marketing copy is outside this count.
+The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. Both time points use the same set of reviewed keys, including the newly extracted conditional screen labels. The Pay menu, pay scales and embedded pay builder are included. The tenant careers website was reviewed from source. Its row covers 80 job-search controls, recruitment-process descriptions, vacancy-alert messages and navigation labels. Company marketing copy is outside this count.
 
 | Module | Vietnamese before | Indonesian before | Vietnamese in draft | Indonesian in draft |
 |---|---:|---:|---:|---:|
@@ -20,7 +20,7 @@ The table counts unique source strings whose translation is absent, empty or ide
 | `pb_pay_package` | 4 | 5 | 1 | 2 |
 | `pb_pay_scales` | 66 | 67 | 5 | 6 |
 | `pb_plan_hiring` | 5 | 5 | 1 | 1 |
-| `rize_website` | 66 | 66 | 0 | 0 |
+| `rize_website` | 80 | 80 | 0 | 0 |
 
 The [before-change inventory](OPENROLE_TRANSLATION_INVENTORY.md) lists source strings by module and language. It excludes record values that could only be traced to the database.
 
