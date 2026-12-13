@@ -100,6 +100,20 @@ class TestHiringTranslations(OfferCase):
         fill_xml_seed_translations(self.env)
         self.assertIn('DEMO company wording', mail.with_context(lang='vi_VN').body_html)
 
+    def test_staff_fallback_queues_the_notice_in_the_readers_language(self):
+        from unittest.mock import patch
+        from odoo.addons.pb_hiring.models.seed_translations import fill_xml_seed_translations
+
+        fill_xml_seed_translations(self.env)
+        template = self.env.ref('pb_hiring.mail_template_offer_signed').with_context(lang='en_US')
+        hiring = self.env['pb.hiring']
+        offer = self._offer()
+        with patch.object(type(hiring), '_pb_staff_row', return_value=False):
+            for country, label in (('vn', 'Mở bảng tuyển dụng'), ('id', 'Buka papan rekrutmen')):
+                offer.requisition_id.country_id = self.env.ref('base.' + country)
+                mail_id = template.send_mail(offer.id, email_values={'email_to': 'reader@example.invalid'})
+                self.assertIn(label, self.env['mail.mail'].browse(mail_id).body_html)
+
     def test_offer_letter_follows_candidate_and_keeps_substitutions(self):
         from odoo.addons.pb_hiring.models.seed_translations import fill_xml_seed_translations
 
