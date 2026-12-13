@@ -156,7 +156,7 @@ The draft covers 65 distinct texts across five scorecards, their prompts and hel
 
 Country and brand names, currency and file codes, addresses used as examples, numeric badges, punctuation and strings composed entirely of substitutions keep their original spelling. Indonesian also uses *status*, *video* and *agenda*. The inventory includes technical field names captured by extraction. Product-owned document and background-check seed values are counted in the raw catalogue inventory and translated on the stored row. Historical mail or company-edited text with no exact match in the shipping XML is preserved. Stored notes keep the language in which they were written.
 
-The contract drawer’s Change pay dialog already translated all 21 of its source strings in both languages. The shared Pay review covered 956 visible keys in Pay, 157 in Pay Builder, 103 in Pay Packages and 532 in Pay Scales. The Indonesian Pay catalogue initially lacked translations for all 956 visible keys. Twelve now legitimately match English. In Vietnamese, nine of those 956 match English. The module table also includes technical keys.
+The contract drawer’s Change pay dialog already translated all 21 of its source strings in both languages. The first-visit Learn coach on the Pay screen can still show its English lesson introduction in Indonesian. The coach loads Learn content, which the owner excluded. The shared Pay review covered 956 visible keys in Pay, 157 in Pay Builder, 103 in Pay Packages and 532 in Pay Scales. The Indonesian Pay catalogue initially lacked translations for all 956 visible keys. Twelve now legitimately match English. In Vietnamese, nine of those 956 match English. The module table also includes technical keys.
 
 The browser registration audit checked 2,643 distinct frontend strings in Hiring. It found two Indonesian labels that previously appeared only as Python or model translations and corrected eight missing source references in each language.
 
@@ -184,3 +184,6 @@ Eight existing text/background pairs fell below the 4.5:1 normal-text target in 
 
 
 On the separately installed tenant careers fixture, 16 of 16 Chrome checks passed. The list and recruitment narrative, a role with no department, the application and an empty search result all rendered in Vietnamese and Indonesian at 1,440 and 390 px. There was no horizontal page overflow or application console error. Four checks verified that loading the tenant catalogue preserves site-edited wording. The isolated browser blocked Google Fonts. The test browser, private service and tunnel were closed. No screenshots were saved.
+
+
+The final Forms and Hiring-setup check at `9032bc1f1` verified the reader’s localized form title while the editor switched between English and the local questions. All four language/width combinations displayed the seeded email names in the viewer’s language and preserved a company-edited name. The CV extractor returned the correct missing-file error before an external request. At 390 px, the Indonesian interviewer header had 24 px clearance and preserved the accessible name “Pewawancara”. The Vietnamese header had 33 px clearance.
