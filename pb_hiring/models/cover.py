@@ -173,7 +173,7 @@ class PbHiringCover(models.Model):
             rec.sudo().message_post(body=_(
                 "Sent to %(who)s to agree. %(source)s",
                 who=rec.approver_user_id.name or '',
-                source=dict(rec._fields['approver_source'].selection).get(
+                source=dict(rec._fields['approver_source']._description_selection(rec.env)).get(
                     rec.approver_source, '')))
         return True
 

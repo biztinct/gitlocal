@@ -751,7 +751,7 @@ msgstr "Kosongkan agar level ini tersedia untuk semua perusahaan."
 #: model:ir.model.fields,field_description:pb_org_structure.field_hr_job__pb_level_id
 #: model:ir.model.fields,field_description:pb_org_structure.field_pb_job_level__name
 msgid "Level"
-msgstr "Level"
+msgstr "Tingkat"
 
 #. module: pb_org_structure
 #. odoo-python
@@ -1624,3 +1624,23 @@ msgstr "Ada orang yang memegang jabatan ini. Pindahkan mereka ke jabatan lain du
 #: code:addons/pb_org_structure/models/org_board.py:0
 msgid "A hiring request for this job is still open. Close it first."
 msgstr "Permintaan rekrutmen untuk jabatan ini masih terbuka. Tutup dulu."
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_hiring_posting
+msgid "Advert"
+msgstr "Iklan lowongan"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_department
+msgid "Department"
+msgstr "Departemen"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_employee
+msgid "Employee"
+msgstr "Karyawan"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_job
+msgid "Job Position"
+msgstr "Posisi Pekerjaan"

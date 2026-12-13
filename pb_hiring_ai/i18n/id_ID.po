@@ -459,3 +459,38 @@ msgstr "Diperiksa oleh"
 #: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__used_on
 msgid "Checked on"
 msgstr "Diperiksa pada"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__company_id
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__create_uid
+msgid "Created by"
+msgstr "Dibuat oleh"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__create_date
+msgid "Created on"
+msgstr "Dibuat pada"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__display_name
+msgid "Display Name"
+msgstr "Nama tampilan"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__write_uid
+msgid "Last Updated by"
+msgstr "Terakhir diperbarui oleh"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__write_date
+msgid "Last Updated on"
+msgstr "Terakhir diperbarui pada"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__state
+msgid "State"
+msgstr "Status"

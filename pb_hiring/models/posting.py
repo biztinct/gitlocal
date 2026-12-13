@@ -85,7 +85,7 @@ class PbHiringPosting(models.Model):
         if req.state != 'open':
             raise UserError(_(
                 "Only a role that is open for candidates can be advertised. "
-                "This one is %s.", dict(req._fields['state'].selection).get(
+                "This one is %s.", dict(req._fields['state']._description_selection(req.env)).get(
                     req.state, req.state)))
         if not req.jd_current_id:
             req._ensure_advert()

@@ -1623,3 +1623,28 @@ msgstr "Đang có người giữ chức danh này. Hãy chuyển họ sang chứ
 #: code:addons/pb_org_structure/models/org_board.py:0
 msgid "A hiring request for this job is still open. Close it first."
 msgstr "Yêu cầu tuyển dụng cho chức danh này vẫn đang mở. Hãy đóng nó trước."
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_hiring_posting
+msgid "Advert"
+msgstr "Tin tuyển dụng"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_department
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_employee
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_hr_job
+msgid "Job Position"
+msgstr "Vị trí công việc"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_orgchart
+msgid "Payobook org chart data"
+msgstr "Dữ liệu sơ đồ tổ chức Payobook"

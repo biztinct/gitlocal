@@ -146,7 +146,7 @@ class DecisionPlanHiring(models.Model):
             if req:
                 row['request'] = {
                     'id': req.id, 'name': req.display_name,
-                    'state': dict(req._fields['request_state'].selection).get(
+                    'state': dict(req._fields['request_state']._description_selection(req.env)).get(
                         req.request_state, '') if 'request_state' in req._fields else '',
                 }
                 row['why'] = _("Has a hiring request")

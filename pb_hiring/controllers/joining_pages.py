@@ -216,7 +216,7 @@ class PbHiringJoiningPages(http.Controller):
                 'min_iso': str(fields.Date.context_today(offer) + timedelta(days=1)),
                 'who': row.name or '', 'recruiter': req.recruiter_id.name or '',
                 'recruiter_email': req.recruiter_id.email or '',
-                'answer': dict(offer._fields['week_answer'].selection).get(offer.week_answer, ''),
+                'answer': dict(offer._fields['week_answer']._description_selection(offer.env)).get(offer.week_answer, ''),
                 'answered_by': offer.week_answered_by or '',
                 'state': offer.state,
                 'state_words': {'joined': _('They have started.'),

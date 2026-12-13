@@ -1,0 +1,79 @@
+"""Hiring payloads, seed ownership and catalogue selection references."""
+
+import ast
+from pathlib import Path
+
+from odoo.modules.module import get_module_path
+from odoo.tests import tagged
+
+from .test_offer import OfferCase
+
+
+@tagged('post_install', '-at_install', 'hiring_translations')
+class TestHiringTranslations(OfferCase):
+
+    def test_offer_board_and_candidate_page_follow_the_reader(self):
+        offer = self._offer()
+        for lang, ready, waiting in (
+            ('vi_VN', 'Đang chuẩn bị', 'Đang chờ phản hồi'),
+            ('id_ID', 'Sedang disiapkan', 'Menunggu jawaban'),
+        ):
+            with self.subTest(lang=lang):
+                reader = offer.with_context(lang=lang)
+                facade = reader.env['pb.hiring']
+                row = facade._offer_row(reader, full=True)
+                self.assertEqual(row['state_label'], ready)
+                self.assertEqual(row['decision_label'], waiting)
+                self.assertEqual(reader.page_facts()['decision_label'], waiting)
+                self.assertEqual(row['lines'][0]['period_label'], reader.page_facts()['lines'][0]['period'])
+                self.assertNotEqual(row['lines'][0]['period_label'], 'Every month')
+
+    def test_role_and_filters_use_the_same_translated_state(self):
+        for lang, label in (('vi_VN', 'Đang thiết lập'), ('id_ID', 'Sedang disiapkan')):
+            with self.subTest(lang=lang):
+                facade = self.env['pb.hiring'].sudo().with_context(lang=lang)
+                board = facade.get_board(limit=1)
+                choices = {choice['key']: choice['label'] for choice in board['states']}
+                self.assertEqual(choices['setup'], label)
+                self.assertEqual(facade._row(self.req)['state_label'], choices['open'])
+
+    def test_check_and_documents(self):
+        bgv = self.env['pb.hiring.bgv'].open_for(self.req.id)
+        for lang, label in (('vi_VN', 'Đang kiểm tra'), ('id_ID', 'Sedang diperiksa')):
+            facade = self.env['pb.hiring'].with_context(lang=lang)
+            payload = facade._bgv_payload(bgv.with_context(lang=lang))
+            self.assertEqual(payload['state_label'], label)
+            self.assertNotEqual(payload['items'][0]['result_label'], 'Not looked at yet')
+        offer = self._offer()
+        docs = self.env['pb.hiring.docreq'].open_for(offer.id)
+        for lang in ('vi_VN', 'id_ID'):
+            facade = self.env['pb.hiring'].with_context(lang=lang)
+            self.assertNotEqual(facade._docreq_payload(docs)['state_label'], 'Asked for')
+
+    def test_existing_seed_translations_and_custom_text_are_preserved(self):
+        from odoo.addons.pb_hiring.models.seed_translations import fill_fields
+        row = self.env['pb.hiring.prejoin.template'].create({
+            'company_id': self.company.id, 'title': 'Send the first-day details',
+        })
+        expected = {'title': 'Send the first-day details'}
+        row.update_field_translations('title', {'id_ID': 'Pesan khusus tim'})
+        self.assertTrue(fill_fields(row, expected))
+        self.assertEqual(row.with_context(lang='id_ID').title, 'Pesan khusus tim')
+        self.assertEqual(row.with_context(lang='vi_VN').title, 'Gửi thông tin về ngày làm việc đầu tiên')
+        self.assertFalse(fill_fields(row, expected))
+        row.with_context(lang='en_US').title = 'DEMO bring your pass'
+        self.assertFalse(fill_fields(row, expected))
+
+    def test_payload_builders_use_described_selections(self):
+        for module in ('pb_hiring', 'pb_hiring_internal', 'pb_plan_hiring', 'pb_org_structure'):
+            root = Path(get_module_path(module))
+            for folder in ('models', 'controllers'):
+                for path in (root / folder).glob('*.py'):
+                    tree = ast.parse(path.read_text(encoding='utf-8'))
+                    for node in ast.walk(tree):
+                        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                                and node.func.id == 'dict' and node.args):
+                            continue
+                        arg = node.args[0]
+                        if isinstance(arg, ast.Attribute) and arg.attr == 'selection':
+                            self.fail(f'{module}/{path.name}:{node.lineno} reads raw selection labels')

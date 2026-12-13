@@ -14,7 +14,7 @@
          `noupdate="1"` so a reworded list survives every upgrade.
          ================================================================== -->
 
-    <record id="doc_id" model="pb.hiring.doc.template">
+    <record forcecreate="0" id="doc_id" model="pb.hiring.doc.template">
         <field name="name">Your passport or ID card</field>
         <field name="sequence">10</field>
         <field name="required" eval="True"/>
@@ -22,7 +22,7 @@
         <field name="company_id" eval="False"/>
     </record>
 
-    <record id="doc_degree" model="pb.hiring.doc.template">
+    <record forcecreate="0" id="doc_degree" model="pb.hiring.doc.template">
         <field name="name">Your highest qualification</field>
         <field name="sequence">20</field>
         <field name="required" eval="True"/>
@@ -30,7 +30,7 @@
         <field name="company_id" eval="False"/>
     </record>
 
-    <record id="doc_payslip" model="pb.hiring.doc.template">
+    <record forcecreate="0" id="doc_payslip" model="pb.hiring.doc.template">
         <field name="name">Your last payslip or offer letter</field>
         <field name="sequence">30</field>
         <field name="required" eval="True"/>
@@ -38,7 +38,7 @@
         <field name="company_id" eval="False"/>
     </record>
 
-    <record id="doc_bank" model="pb.hiring.doc.template">
+    <record forcecreate="0" id="doc_bank" model="pb.hiring.doc.template">
         <field name="name">Your bank details</field>
         <field name="sequence">40</field>
         <field name="required" eval="True"/>
@@ -46,7 +46,7 @@
         <field name="company_id" eval="False"/>
     </record>
 
-    <record id="doc_photo" model="pb.hiring.doc.template">
+    <record forcecreate="0" id="doc_photo" model="pb.hiring.doc.template">
         <field name="name">A photograph of you</field>
         <field name="sequence">50</field>
         <field name="required" eval="True"/>
@@ -54,7 +54,7 @@
         <field name="company_id" eval="False"/>
     </record>
 
-    <record id="doc_tax" model="pb.hiring.doc.template">
+    <record forcecreate="0" id="doc_tax" model="pb.hiring.doc.template">
         <field name="name">Your tax code</field>
         <field name="sequence">60</field>
         <!-- OPTIONAL: a first-time employee does not have one yet, and a
@@ -65,5 +65,6 @@
         <field name="company_id" eval="False"/>
     </record>
 
+    <function model="pb.hiring.doc.template" name="_translate_product_templates"/>
 </data>
 </odoo>

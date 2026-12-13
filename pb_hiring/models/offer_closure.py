@@ -84,7 +84,7 @@ class PbHiringOfferClosure(models.Model):
             raise UserError(_(
                 "Somebody can be confirmed as joined once their offer is "
                 "signed. This one is “%s” — record the signed copy first.",
-                dict(self._fields['state'].selection).get(self.state,
+                dict(self._fields['state']._description_selection(self.env)).get(self.state,
                                                           self.state)))
         when = fields.Date.to_date(joined_on) if joined_on else (
             self.expected_join_date or self.start_date

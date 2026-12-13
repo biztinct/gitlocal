@@ -22,6 +22,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     DROP_REASONS, JOIN_STATUS, OFFER_DOC_KINDS, PREJOIN_KINDS, PREJOIN_OWNERS,
     PREJOIN_STATES, UPLOAD_MAX_BYTES, UPLOAD_MIME_OK, as_id, slug_filename,
@@ -75,9 +76,9 @@ class PbHiringP6(models.AbstractModel):
 
     @api.model
     def _item_row(self, item, offer, can_recruit):
-        kinds = {k: _(v) for k, v in PREJOIN_KINDS}
-        owners = {k: _(v) for k, v in PREJOIN_OWNERS}
-        states = {k: _(v) for k, v in PREJOIN_STATES}
+        kinds = selection_labels(self.env, 'pb.hiring.prejoin', 'kind')
+        owners = selection_labels(self.env, 'pb.hiring.prejoin', 'owner')
+        states = selection_labels(self.env, 'pb.hiring.prejoin', 'state')
         manager = offer._manager()
         owner_name = {
             'manager': manager.name if manager else _('the hiring manager'),
@@ -143,7 +144,7 @@ class PbHiringP6(models.AbstractModel):
         done = len([r for r in rows if r['state'] in ('done', 'skipped')])
         late = len([r for r in rows if r['late']])
         nxt = next((r for r in rows if r['state'] == 'open'), None)
-        kinds = {k: _(v) for k, v in OFFER_DOC_KINDS}
+        kinds = selection_labels(self.env, 'pb.hiring.offer.document', 'kind')
         docs = []
         for doc in offer.document_ids.sorted(lambda d: (d.sequence, d.id)):
             att = doc.attachment_id
@@ -166,7 +167,7 @@ class PbHiringP6(models.AbstractModel):
             'offer_name': offer.name or '',
             'state': offer.state,
             'join_status': offer.join_status or '',
-            'join_status_label': _(dict(JOIN_STATUS).get(offer.join_status, '')),
+            'join_status_label': lection_labels(self.env, 'pb.hiring.offer', 'join_status').get(offer.join_status, ''),
             'expected': str(expected or ''),
             'expected_words': _words(self.env, expected, 'EEE d MMM'),
             'expected_long': _words(self.env, expected, 'EEEE d MMMM y'),
@@ -175,7 +176,7 @@ class PbHiringP6(models.AbstractModel):
             'joined_on': str(offer.joined_on or ''),
             'joined_words': _words(self.env, offer.joined_on, 'EEE d MMM y'),
             'dropped_words': ' — '.join(x for x in (
-                _(dict(DROP_REASONS).get(offer.drop_reason, '')), offer.drop_note or '') if x),
+                lection_labels(self.env, 'pb.hiring.offer', 'drop_reason').get(offer.drop_reason, ''), ffer.drop_note or '') if x),
             'dropped_on': str(offer.dropped_on or ''),
             'items': rows, 'done': done, 'total': len(rows), 'late': late,
             'next_item': nxt,
@@ -185,7 +186,7 @@ class PbHiringP6(models.AbstractModel):
             'changes': changes,
             'week': {'sent_at': str(offer.week_before_sent_at or ''),
                      'answer': offer.week_answer or '',
-                     'answer_label': dict(offer._fields['week_answer'].selection).get(
+                     'answer_label': dict(offer._fields['week_answer']._description_selection(offer.env)).get(
                          offer.week_answer, ''),
                      'by': offer.week_answered_by or '',
                      'at': str(offer.week_answered_at or '')},
@@ -197,8 +198,8 @@ class PbHiringP6(models.AbstractModel):
             'can_act': bool(can_recruit and offer.state == 'signed'),
             'can_docs': bool(can_recruit and offer.state in ('signed', 'joined')),
             'confirm_primary': days is not None and days <= CONFIRM_FROM_DAYS,
-            'drop_reasons': [{'key': k, 'label': _(v)} for k, v in DROP_REASONS],
-            'doc_kinds': [{'key': k, 'label': _(v)} for k, v in OFFER_DOC_KINDS],
+            'drop_reasons': selection_options(self.env, 'pb.hiring.offer', 'drop_reason'),
+            'doc_kinds': selection_options(self.env, 'pb.hiring.offer.document', 'kind'),
             'requisition_id': offer.requisition_id.id,
             'manager': offer._manager().name or '',
             'candidate': offer.candidate_name or '',
@@ -314,8 +315,8 @@ class PbHiringP6(models.AbstractModel):
                                                                  'EEE d MMM y')), 'by': ''})
             if offer.state == 'dropped':
                 extra.append({'at': str(offer.write_date or ''), 'kind': 'offer',
-                              'text': _('Did not join: %s', _(dict(DROP_REASONS).get(
-                                  offer.drop_reason, ''))), 'by': ''})
+                              'text': _('Did not join: %s', selection_labels(self.env, 'pb.hiring.offer', 'drop_reason').get(
+                                  offer.drop_reason, '')), 'by': ''})
         if extra:
             items = sorted(items + extra, key=lambda r: r['at'], reverse=True)[:200]
         return items
@@ -333,8 +334,8 @@ class PbHiringP6(models.AbstractModel):
                                      'EEE d MMM y'),
             'joined_on': str(offer.joined_on or ''),
             'join_status': offer.join_status or '',
-            'join_status_label': _(dict(JOIN_STATUS).get(offer.join_status, '')),
-            'drop_words': _(dict(DROP_REASONS).get(offer.drop_reason, '')),
+            'join_status_label': _(selection_labels(self.env, 'pb.hiring.offer', 'join_status').get(offer.join_status, '')),
+            'drop_words': _(selection_labels(self.env, 'pb.hiring.offer', 'drop_reason').get(offer.drop_reason, '')),
             'doc_count': len(offer.document_ids),
         })
         return row
@@ -578,8 +579,8 @@ class PbHiringP6(models.AbstractModel):
         rows = Tpl.search([('company_id', 'in', co_ids)])
         res['prejoin'] = {
             'items': [r._payload() for r in rows],
-            'kinds': [{'key': k, 'label': _(v)} for k, v in PREJOIN_KINDS],
-            'owners': [{'key': k, 'label': _(v)} for k, v in PREJOIN_OWNERS],
+            'kinds': selection_options(self.env, 'pb.hiring.prejoin', 'kind'),
+            'owners': selection_options(self.env, 'pb.hiring.prejoin', 'owner'),
         }
         status = _("%(n)s things on every signed offer · %(names)s", n=len(rows),
                    names=', '.join(rows[:3].mapped('title'))) if rows else \

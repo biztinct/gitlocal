@@ -58,6 +58,7 @@ from ..services.job_boards import BOARD_PROVIDERS
 from .channels_p7 import CHANNEL_KINDS, ICONS as CHANNEL_ICONS, seed_text
 from .forms_p2 import lang_word
 from .hiring_common import (
+    selection_labels,
     DOCREQ_TRIGGERS, GROUP_USER, INTERVIEW_MODES, P_DOCREQ_TRIGGER,
     P_INTERVIEW_DURATION, P_NOTIFY_MAIL, P_REFERRAL_ANNOUNCE, P_REFERRAL_AUTO,
     ROUND_KEYS, SENSITIVE_TYPES, advisory, as_id, counted, flag, fold, number,
@@ -2796,7 +2797,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         probe, company, channels, ready, planned = self._place_state(
             req, company)
         quiet = self._quiet_why(probe)
-        kinds = dict(CHANNEL_KINDS)
+        kinds = selection_labels(self.env, 'pb.hiring.channel', 'kind')
         rows = []
         for index, ch in enumerate(channels):
             ok = bool(ready.get(ch.id))

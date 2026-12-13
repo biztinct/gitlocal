@@ -20,7 +20,7 @@ the Organisation module is installed) says so and makes nothing.
 Nothing here changes a payslip, a contract or an employee. No demo data, no
 email, no scheduled job.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Human Resources',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

@@ -663,3 +663,13 @@ def excerpt(text, limit=240):
     if len(text) <= limit:
         return text
     return text[:limit - 1].rstrip() + '…'
+
+
+def selection_labels(env, model, field):
+    """Selection keys and their labels in the reader's language."""
+    return dict(env[model]._fields[field]._description_selection(env))
+
+
+def selection_options(env, model, field):
+    return [{'key': key, 'label': label}
+            for key, label in env[model]._fields[field]._description_selection(env)]

@@ -31,6 +31,9 @@ msgstr "%(grade)s chưa có số tiền cho bậc 1."
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/js/scales_tab.js:0
+#. odoo-python
+#: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
 msgid "%(grade)s, step %(step)s"
 msgstr "%(grade)s, bậc %(step)s"
 
@@ -240,13 +243,14 @@ msgstr "Cao hơn bậc cao nhất"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_needaction
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Cần xử lý"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__active
 msgid "Active"
-msgstr ""
+msgstr "Đang hoạt động"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -307,6 +311,7 @@ msgstr "Phụ cấp không được nhỏ hơn 0."
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale.py:0
+#: code:addons/pb_pay_scales/models/scale_raise_screen.py:0
 msgid "An amount on a scale cannot be below zero."
 msgstr "Số tiền trên thang không được nhỏ hơn 0."
 
@@ -318,8 +323,9 @@ msgstr "Hãy nhờ người đặt khung lương lập một thang."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_attachment_count
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "Số tệp đính kèm"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -353,6 +359,7 @@ msgstr "Chọn lý do"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
 msgid "Close"
 msgstr "Đóng"
 
@@ -375,18 +382,21 @@ msgstr "Hệ số × lương cơ sở"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__company_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__company_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__company_id
 msgid "Company"
 msgstr "Công ty"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__contract_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__contract_id
 msgid "Contract"
 msgstr "Hợp đồng"
 
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_hr_contract_advantage_change
 msgid "Contract Component Change"
-msgstr ""
+msgstr "Hợp đồng Thành phần Thay đổi"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -402,8 +412,10 @@ msgstr "Quốc gia"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__create_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__create_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__create_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__create_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Tạo bởi"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__create_date
@@ -412,11 +424,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__create_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__create_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__create_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__create_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Tạo vào"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__currency_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__currency_id
 msgid "Currency"
 msgstr "Tiền tệ"
 
@@ -442,8 +457,16 @@ msgstr "Bỏ"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_people_contract_wizard__display_name
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_people_onboard_wizard__display_name
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_updates_desk__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_biz_approval_request_seat__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_letter_template__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_apply__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_review__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_reviews__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_res_company__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Tên hiển thị"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -468,7 +491,7 @@ msgstr "Nhân viên"
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_hr_contract
 msgid "Employee Contract"
-msgstr ""
+msgstr "Hợp đồng nhân viên"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -490,13 +513,15 @@ msgstr "Tìm vị trí"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_follower_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Người theo dõi"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_partner_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Người theo dõi (Đối tác)"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_version__base_rate
@@ -531,6 +556,8 @@ msgstr "Từ thang lương:"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__name
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__grade_id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__grade_id
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__grade_id
 msgid "Grade"
 msgstr "Ngạch"
 
@@ -588,11 +615,15 @@ msgstr "Tăng bậc này theo phần trăm"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__has_message
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "Có tin nhắn"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__source
+#. odoo-javascript
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__method
 msgid "How"
 msgstr "Cách"
 
@@ -622,19 +653,23 @@ msgstr ""
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_needaction
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "Nếu đã chọn, mới thông báo yêu cầu của bạn chú ý."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_has_error
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_has_sms_error
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_has_error
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "Nếu đã chọn, một số thông báo có giao lỗi."
 
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__date_from
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
 msgid "In force from"
 msgstr "Áp dụng từ"
 
@@ -661,8 +696,9 @@ msgstr "Indonesia"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_is_follower
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "Là Follower"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__family_id
@@ -672,7 +708,7 @@ msgstr "Nhóm công việc"
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_pay_band_job
 msgid "Job in a pay band"
-msgstr ""
+msgstr "Chức danh trong khoảng lương"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__job_link_ids
@@ -711,8 +747,10 @@ msgstr "Giữ để giữ chân người lao động"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__write_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__write_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__write_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__write_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Cập nhật lần cuối bởi"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__write_date
@@ -721,8 +759,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__write_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__write_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__write_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__write_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Cập nhật lần cuối vào"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__company_ids
@@ -771,13 +811,15 @@ msgstr "Khớp với một bậc"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_has_error
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Lỗi gửi tin nhắn"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Tin nhắn"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_cell__value
@@ -817,6 +859,7 @@ msgstr "Thang lương mới"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__version_id
 msgid "New version"
 msgstr "Phiên bản mới"
 
@@ -841,6 +884,7 @@ msgstr "Chưa có vị trí."
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
 msgid "Nobody here."
 msgstr "Không có ai."
 
@@ -908,23 +952,27 @@ msgstr "Đang ở %s"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_needaction_counter
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Số của Hành động"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_has_error_counter
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Số lỗi"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_needaction_counter
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Số tin nhắn cần xử lý"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_has_error_counter
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Số tin nhắn bị lỗi gửi"
 
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_hiring_offer
@@ -1061,6 +1109,7 @@ msgstr "Lương không còn khớp bậc. Cần có người quyết định."
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__scale_id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__scale_id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__scale_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__scale_id
 msgid "Pay scale"
 msgstr "Thang lương"
 
@@ -1099,17 +1148,17 @@ msgstr "Thang lương dành cho người phụ trách lương. Hãy xin quản t
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_contracts
 msgid "Payobook contracts cockpit data"
-msgstr ""
+msgstr "Dữ liệu buồng lái hợp đồng Payobook"
 
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_people_contract_wizard
 msgid "Payobook guided contract creation"
-msgstr ""
+msgstr "Tạo hợp đồng có hướng dẫn của Payobook"
 
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_people_onboard_wizard
 msgid "Payobook guided employee onboarding"
-msgstr ""
+msgstr "Tiếp nhận nhân viên có hướng dẫn của Payobook"
 
 #. module: pb_pay_scales
 #. odoo-python
@@ -1162,6 +1211,10 @@ msgstr "Chọn lý do mức lương này khác thang."
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__pinned
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__hr_contract__pb_scale_state__pinned
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_placement__state__pinned
+#. odoo-python
+#: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
+#: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_raise_line__outcome__pinned
 msgid "Pinned"
 msgstr "Giữ cố định"
 
@@ -1214,8 +1267,9 @@ msgstr "Hãy xếp người này vào ngạch và bậc trước."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__rating_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__rating_ids
 msgid "Ratings"
-msgstr ""
+msgstr "Đánh giá"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -1298,8 +1352,9 @@ msgstr "Làm tròn đến một đơn vị lớn hơn 0, hoặc để trống."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_has_sms_error
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Lỗi gửi SMS"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -1360,7 +1415,7 @@ msgstr "Thang lương"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__sequence
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Thứ tự"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale__country_code__sg
@@ -1388,6 +1443,8 @@ msgstr "Bắt đầu từ mức đang trả"
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_cell__step_no
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__step_no
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__step_no
 msgid "Step"
 msgstr "Bậc"
 
@@ -1615,6 +1672,7 @@ msgstr "Vị trí của họ thuộc một ngạch; họ chưa ở bậc nào."
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/js/scales_tab.js:0
+#: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
 msgid "This could not be saved just now."
 msgstr "Chưa lưu được lúc này."
 
@@ -1693,7 +1751,7 @@ msgstr "Bỏ giữ cố định"
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_updates_desk
 msgid "Updates"
-msgstr ""
+msgstr "Cập nhật"
 
 #. module: pb_pay_scales
 #. odoo-python
@@ -1731,13 +1789,15 @@ msgstr "Việt Nam"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__website_message_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Trang web Thông báo"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__website_message_ids
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Trang web giao tiếp history"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_placement__source__hire
@@ -2151,6 +2211,7 @@ msgstr "Không gửi được: %s"
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "It could not be written: %s"
 msgstr "Không ghi được: %s"
 
@@ -2192,6 +2253,7 @@ msgstr "Mức lương cơ sở mới"
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "No month already paid is affected."
 msgstr "Không có tháng đã trả nào bị ảnh hưởng."
 
@@ -2203,6 +2265,7 @@ msgstr "Đợt tăng này không làm đổi lương của ai, nên không có g
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_raise_line__state__skipped
+#: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_apply__state__skipped
 msgid "Not written"
 msgstr "Chưa ghi"
 
@@ -2327,12 +2390,14 @@ msgstr "Lương hiện tại"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
+#: code:addons/pb_pay_scales/static/src/js/review_dated.js:0
 msgid "Past-month re-work"
 msgstr "Tính lại tháng trước"
 
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid ""
 "Past-month re-work is not part of this database. Tell the pay team: they can"
 " work out any difference by hand on the next pay run."
@@ -2420,6 +2485,7 @@ msgstr "Tăng thang lương"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: code:addons/pb_pay_scales/static/src/xml/review_dated.xml:0
 msgid "Re-work those months"
 msgstr "Tính lại các tháng đó"
 
@@ -2545,12 +2611,15 @@ msgstr "Rút lại đợt tăng này? Chưa ai bị đổi lương, và phiên b
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_raise__state__taken_back
+#. odoo-python
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "Taken back"
 msgstr "Đã rút lại"
 
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "Taken back before it started. Nobody's pay changed."
 msgstr "Đã rút lại trước khi bắt đầu. Không ai bị đổi lương."
 
@@ -3147,3 +3216,69 @@ msgstr "Một người không được ghi vào ngày đó:"
 #: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "One person was paid for %(months)s before their new pay was written."
 msgstr "Một người đã được trả lương cho %(months)s trước khi lương mới của họ được ghi."
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_pay_apply
+msgid "A pay change that was written"
+msgstr "Một thay đổi lương đã được ghi"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__approval_request_id
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_biz_approval_request_seat
+msgid "Approval Request Seat"
+msgstr "Vị trí phê duyệt"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__approval_state
+msgid "Approval status"
+msgstr "Trạng thái phê duyệt"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__seat_user_ids
+msgid "Asked to decide"
+msgstr "Được đề nghị quyết định"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_res_company
+msgid "Companies"
+msgstr "Công ty"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__facts_json
+msgid "Facts (JSON)"
+msgstr "Dữ kiện (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_letter_template
+msgid "Letter Template"
+msgstr "Mẫu thư"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_letter_template__letter_type
+msgid "Letter type"
+msgstr "Loại thư"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_pay_review
+msgid "Pay review"
+msgstr "Đợt xét lương"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_pay_reviews
+msgid "Pay review screen"
+msgstr "Màn hình đợt xét lương"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__state
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_apply__state
+msgid "Status"
+msgstr "Trạng thái"

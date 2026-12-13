@@ -241,7 +241,7 @@ class PbOrgStructure(models.AbstractModel):
             'pause_self': bool(job.pb_hiring_pause_self),
             'pause_reason_self': job.pb_hiring_pause_reason_self or '',
             'requests': [{'id': r.id, 'name': r.display_name,
-                          'state': dict(r._fields['state'].selection).get(r.state, '')}
+                          'state': dict(r._fields['state']._description_selection(r.env)).get(r.state, '')}
                          for r in reqs],
             'levels': self._level_rows(job.company_id),
             'can_manage': oc.can_manage(self.env),

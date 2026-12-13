@@ -31,6 +31,9 @@ msgstr "%(grade)s belum punya jumlah untuk tingkat 1."
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/js/scales_tab.js:0
+#. odoo-python
+#: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
 msgid "%(grade)s, step %(step)s"
 msgstr "%(grade)s, tingkat %(step)s"
 
@@ -240,13 +243,14 @@ msgstr "Di atas tingkat tertinggi"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_needaction
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Perlu tindakan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__active
 msgid "Active"
-msgstr ""
+msgstr "Aktif"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -307,6 +311,7 @@ msgstr "Tunjangan tidak boleh di bawah nol."
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale.py:0
+#: code:addons/pb_pay_scales/models/scale_raise_screen.py:0
 msgid "An amount on a scale cannot be below zero."
 msgstr "Jumlah di skala tidak boleh di bawah nol."
 
@@ -318,8 +323,9 @@ msgstr "Minta orang yang mengatur pita gaji untuk membuatnya."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_attachment_count
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "Jumlah lampiran"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -353,6 +359,7 @@ msgstr "Pilih alasan"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
 msgid "Close"
 msgstr "Tutup"
 
@@ -375,11 +382,14 @@ msgstr "Koefisien × tarif dasar"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__company_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__company_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__company_id
 msgid "Company"
 msgstr "Perusahaan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__contract_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__contract_id
 msgid "Contract"
 msgstr "Kontrak"
 
@@ -402,8 +412,10 @@ msgstr "Negara"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__create_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__create_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__create_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__create_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Dibuat oleh"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__create_date
@@ -412,11 +424,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__create_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__create_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__create_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__create_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Dibuat pada"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__currency_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__currency_id
 msgid "Currency"
 msgstr "Mata uang"
 
@@ -442,8 +457,16 @@ msgstr "Buang"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_people_contract_wizard__display_name
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_people_onboard_wizard__display_name
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_updates_desk__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_biz_approval_request_seat__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_letter_template__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_apply__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_review__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_reviews__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__display_name
+#: model:ir.model.fields,field_description:pb_pay_scales.field_res_company__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Nama tampilan"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -468,7 +491,7 @@ msgstr "Karyawan"
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_hr_contract
 msgid "Employee Contract"
-msgstr ""
+msgstr "Kontrak karyawan"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -490,13 +513,15 @@ msgstr "Cari jabatan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_follower_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Pengikut"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_partner_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Pengikut (Mitra)"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_version__base_rate
@@ -531,6 +556,8 @@ msgstr "Dari skala gaji:"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__name
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__grade_id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__grade_id
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__grade_id
 msgid "Grade"
 msgstr "Golongan"
 
@@ -588,11 +615,15 @@ msgstr "Naikkan tingkat ini dengan persentase"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__has_message
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "Ada pesan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__source
+#. odoo-javascript
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__method
 msgid "How"
 msgstr "Cara"
 
@@ -622,19 +653,23 @@ msgstr ""
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_needaction
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "Jika dicentang, pesan baru memerlukan perhatian Anda."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_has_error
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_has_sms_error
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_has_error
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "Jika dicentang, beberapa pesan gagal terkirim."
 
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__date_from
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
 msgid "In force from"
 msgstr "Berlaku sejak"
 
@@ -661,8 +696,9 @@ msgstr "Indonesia"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_is_follower
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "Adalah pengikut"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__family_id
@@ -711,8 +747,10 @@ msgstr "Dipertahankan agar mereka bertahan"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__write_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__write_uid
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__write_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__write_uid
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Terakhir diperbarui oleh"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__write_date
@@ -721,8 +759,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_package__write_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__write_date
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__write_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__write_date
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Terakhir diperbarui pada"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__company_ids
@@ -771,13 +811,15 @@ msgstr "Cocok dengan tingkat"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_has_error
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Kesalahan pengiriman pesan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Pesan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_cell__value
@@ -817,6 +859,7 @@ msgstr "Skala gaji baru"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__version_id
 msgid "New version"
 msgstr "Versi baru"
 
@@ -841,6 +884,7 @@ msgstr "Belum ada jabatan."
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
 msgid "Nobody here."
 msgstr "Tidak ada siapa pun."
 
@@ -908,23 +952,27 @@ msgstr "Sekarang di %s"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_needaction_counter
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Jumlah tindakan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_has_error_counter
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Jumlah kesalahan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_needaction_counter
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Jumlah pesan yang perlu tindakan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_has_error_counter
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Jumlah pesan gagal terkirim"
 
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_hiring_offer
@@ -1061,6 +1109,7 @@ msgstr "Gaji tidak lagi cocok dengan tingkat. Seseorang memutuskan."
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__scale_id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__scale_id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_version__scale_id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__scale_id
 msgid "Pay scale"
 msgstr "Skala gaji"
 
@@ -1099,17 +1148,17 @@ msgstr "Skala gaji untuk orang yang mengurus gaji. Minta akses ke administrator.
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_contracts
 msgid "Payobook contracts cockpit data"
-msgstr ""
+msgstr "Data kokpit kontrak Payobook"
 
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_people_contract_wizard
 msgid "Payobook guided contract creation"
-msgstr ""
+msgstr "Pembuatan kontrak terpandu Payobook"
 
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_people_onboard_wizard
 msgid "Payobook guided employee onboarding"
-msgstr ""
+msgstr "Orientasi karyawan terpandu Payobook"
 
 #. module: pb_pay_scales
 #. odoo-python
@@ -1162,6 +1211,10 @@ msgstr "Pilih alasan gaji ini berbeda dari skala."
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__pinned
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__hr_contract__pb_scale_state__pinned
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_placement__state__pinned
+#. odoo-python
+#: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
+#: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_raise_line__outcome__pinned
 msgid "Pinned"
 msgstr "Ditetapkan"
 
@@ -1214,8 +1267,9 @@ msgstr "Tempatkan orang ini di golongan dan tingkat dulu."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__rating_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__rating_ids
 msgid "Ratings"
-msgstr ""
+msgstr "Penilaian"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -1298,8 +1352,9 @@ msgstr "Bulatkan ke satuan di atas nol, atau kosongkan."
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__message_has_sms_error
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Kesalahan pengiriman SMS"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -1360,7 +1415,7 @@ msgstr "Skala"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__sequence
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Urutan"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale__country_code__sg
@@ -1388,6 +1443,8 @@ msgstr "Mulai dari yang Anda bayar"
 #: code:addons/pb_pay_scales/static/src/xml/scales_tab.xml:0
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_cell__step_no
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_placement__step_no
+#: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__step_no
 msgid "Step"
 msgstr "Tingkat"
 
@@ -1615,6 +1672,7 @@ msgstr "Jabatan mereka ada di golongan; mereka belum di tingkat mana pun."
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/js/scales_tab.js:0
+#: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
 msgid "This could not be saved just now."
 msgstr "Ini belum bisa disimpan sekarang."
 
@@ -1693,7 +1751,7 @@ msgstr "Lepas penetapan"
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_updates_desk
 msgid "Updates"
-msgstr ""
+msgstr "Pembaruan"
 
 #. module: pb_pay_scales
 #. odoo-python
@@ -1731,13 +1789,15 @@ msgstr "Vietnam"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale__website_message_ids
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Pesan situs web"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__website_message_ids
+#: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale_raise__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Riwayat komunikasi situs web"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_placement__source__hire
@@ -2151,6 +2211,7 @@ msgstr "Tidak bisa dikirim: %s"
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "It could not be written: %s"
 msgstr "Tidak bisa dicatat: %s"
 
@@ -2192,6 +2253,7 @@ msgstr "Tarif dasar baru"
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "No month already paid is affected."
 msgstr "Tidak ada bulan yang sudah dibayar yang terpengaruh."
 
@@ -2203,6 +2265,7 @@ msgstr "Kenaikan ini tidak mengubah gaji siapa pun, jadi tidak ada yang dikirim.
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_raise_line__state__skipped
+#: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_apply__state__skipped
 msgid "Not written"
 msgstr "Tidak dicatat"
 
@@ -2327,12 +2390,14 @@ msgstr "Gaji sekarang"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/js/scale_raise.js:0
+#: code:addons/pb_pay_scales/static/src/js/review_dated.js:0
 msgid "Past-month re-work"
 msgstr "Hitung ulang bulan lalu"
 
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid ""
 "Past-month re-work is not part of this database. Tell the pay team: they can"
 " work out any difference by hand on the next pay run."
@@ -2420,6 +2485,7 @@ msgstr "Naikkan skala"
 #. module: pb_pay_scales
 #. odoo-javascript
 #: code:addons/pb_pay_scales/static/src/xml/scale_raise.xml:0
+#: code:addons/pb_pay_scales/static/src/xml/review_dated.xml:0
 msgid "Re-work those months"
 msgstr "Hitung ulang bulan-bulan itu"
 
@@ -2545,12 +2611,15 @@ msgstr "Tarik kembali kenaikan ini? Gaji siapa pun belum berubah, dan versi baru
 
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale_raise__state__taken_back
+#. odoo-python
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "Taken back"
 msgstr "Ditarik kembali"
 
 #. module: pb_pay_scales
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale_raise.py:0
+#: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "Taken back before it started. Nobody's pay changed."
 msgstr "Ditarik kembali sebelum mulai. Gaji siapa pun tidak berubah."
 
@@ -3147,3 +3216,44 @@ msgstr "Satu orang tidak ditulis pada hari itu:"
 #: code:addons/pb_pay_scales/models/review_dated.py:0
 msgid "One person was paid for %(months)s before their new pay was written."
 msgstr "Satu orang sudah dibayar untuk %(months)s sebelum gaji barunya ditulis."
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__approval_request_id
+msgid "Approval"
+msgstr "Persetujuan"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_biz_approval_request_seat
+msgid "Approval Request Seat"
+msgstr "Kursi persetujuan"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__approval_state
+msgid "Approval status"
+msgstr "Status persetujuan"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__seat_user_ids
+msgid "Asked to decide"
+msgstr "Diminta memutuskan"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_res_company
+msgid "Companies"
+msgstr "Perusahaan"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_letter_template
+msgid "Letter Template"
+msgstr "Templat surat"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_letter_template__letter_type
+msgid "Letter type"
+msgstr "Jenis surat"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__state
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__state
+msgid "State"
+msgstr "Status"

@@ -282,7 +282,7 @@ msgstr "Halo {{name}},\nSebelum {{first_day}}, kami memerlukan beberapa rincian 
 #. odoo-python
 #: code:addons/pb_joining/controllers/joining.py:0
 msgid "HR"
-msgstr "HR"
+msgstr "SDM"
 
 #. module: pb_joining
 #. odoo-python

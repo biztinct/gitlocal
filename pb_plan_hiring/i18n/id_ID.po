@@ -249,3 +249,13 @@ msgstr "Baris rencana ini sudah punya permintaan rekrutmen."
 #: code:addons/pb_plan_hiring/static/src/xml/plan_hiring.xml:0
 msgid "This plan adds nobody, so there is nothing to ask for."
 msgstr "Rencana ini tidak menambah siapa pun, jadi tidak ada yang diminta."
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_hiring_requisition
+msgid "Hiring request"
+msgstr "Permintaan rekrutmen"
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_hiring
+msgid "Payobook Hiring cockpit data"
+msgstr "Data kokpit Rekrutmen Payobook"

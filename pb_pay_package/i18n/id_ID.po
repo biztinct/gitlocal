@@ -95,6 +95,7 @@ msgstr "Gaji pokok adalah porsi dari total, dari 1% sampai 100%."
 #. module: pb_pay_package
 #. odoo-javascript
 #: code:addons/pb_pay_package/static/src/xml/build_total.xml:0
+#: code:addons/pb_pay_package/static/src/xml/offer_total.xml:0
 msgid "Build from a total"
 msgstr "Susun dari total"
 
@@ -112,13 +113,16 @@ msgstr "Pilih pos gaji…"
 #. module: pb_pay_package
 #. odoo-javascript
 #: code:addons/pb_pay_package/static/src/xml/build_total.xml:0
+#: code:addons/pb_pay_package/static/src/xml/offer_builder.xml:0
 msgid "Close"
 msgstr "Tutup"
 
 #. module: pb_pay_package
 #: model:ir.model.fields,field_description:pb_pay_package.field_pb_pay_package__display_name
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer_line__display_name
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_pay_builder__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Nama tampilan"
 
 #. module: pb_pay_package
 #. odoo-python
@@ -143,6 +147,9 @@ msgstr "Bahkan dengan %(item)s sebesar %(value)s totalnya %(now)s per bulan, di 
 #. module: pb_pay_package
 #. odoo-javascript
 #: code:addons/pb_pay_package/static/src/xml/build_total.xml:0
+#. odoo-python
+#: code:addons/pb_pay_package/models/offer_builder.py:0
+#: code:addons/pb_pay_package/static/src/xml/offer_builder.xml:0
 msgid "Gross pay"
 msgstr "Gaji kotor"
 
@@ -193,12 +200,14 @@ msgstr "Hanya yang berubah"
 #. module: pb_pay_package
 #. odoo-javascript
 #: code:addons/pb_pay_package/static/src/xml/build_total.xml:0
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer_line__pb_item_code
 msgid "Pay item"
 msgstr "Pos gaji"
 
 #. module: pb_pay_package
 #. odoo-javascript
 #: code:addons/pb_pay_package/static/src/xml/build_total.xml:0
+#: code:addons/pb_pay_package/static/src/xml/offer_builder.xml:0
 msgid "Pay scheme"
 msgstr "Skema gaji"
 
@@ -305,6 +314,7 @@ msgstr "Belum bisa dihitung sekarang. Coba lagi sebentar lagi."
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/package.py:0
+#: code:addons/pb_pay_package/models/offer_total.py:0
 msgid ""
 "This pay scheme does not have the pay items a total can be split into (it "
 "needs at least a basic pay and one item that takes the rest)."
@@ -313,6 +323,7 @@ msgstr "Skema gaji ini tidak punya pos gaji untuk membagi total (perlu setidakny
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/package.py:0
+#: code:addons/pb_pay_package/models/offer_total.py:0
 msgid ""
 "This pay scheme has no gross pay line, so a total package cannot be worked "
 "out on it."
@@ -510,6 +521,7 @@ msgstr "Angka ini menjadi baris gaji bulanan penawaran; bonus, tunjangan, dan ba
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/offer_total.py:0
+#: code:addons/pb_pay_package/models/offer_builder.py:0
 msgid "These figures cannot be used on the offer."
 msgstr "Angka ini tidak bisa dipakai di penawaran."
 
@@ -530,6 +542,7 @@ msgstr "Penawaran ini milik perusahaan tempat Anda tidak bekerja."
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/offer_total.py:0
+#: code:addons/pb_pay_package/models/offer_builder.py:0
 msgid ""
 "This offer has been sent for sign-off, and the numbers are what somebody is "
 "agreeing to. Ask whoever it is waiting on to send it back, then change it "
@@ -547,6 +560,7 @@ msgstr "Penawaran ini sudah dikirim untuk persetujuan, jadi angkanya tidak bisa 
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/offer_total.py:0
+#: code:addons/pb_pay_package/models/offer_builder.py:0
 msgid ""
 "This offer is in %(offer)s but the pay scheme pays in %(scheme)s. Change the"
 " offer's money or pick another scheme."
@@ -564,6 +578,7 @@ msgstr "Ketik total paket dan bagi menjadi gaji pokok dan tunjangan dengan skema
 #. odoo-javascript
 #: code:addons/pb_pay_package/static/src/js/offer_builder.js:0
 #: code:addons/pb_pay_package/static/src/xml/offer_builder.xml:0
+#: model:ir.model,name:pb_pay_package.model_pb_pay_builder
 msgid "Pay Builder"
 msgstr "Penyusun gaji"
 
@@ -584,30 +599,35 @@ msgstr "Gaji Anda"
 #. odoo-javascript
 #: code:addons/pb_pay_package/models/offer_builder.py:0
 #: code:addons/pb_pay_package/static/src/xml/offer_builder.xml:0
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer__pbpb_letter_table
 msgid "Show the pay table in the offer letter"
 msgstr "Tampilkan tabel gaji dalam surat penawaran"
 
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/offer_builder.py:0
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer__pbpb_values
 msgid "Agreed pay amounts"
 msgstr "Jumlah gaji yang disepakati"
 
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/offer_builder.py:0
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer__pbpb_net
 msgid "Monthly take-home"
 msgstr "Gaji bersih per bulan"
 
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/offer_builder.py:0
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer__pbpb_has_net
 msgid "Has a take-home amount"
 msgstr "Ada jumlah gaji bersih"
 
 #. module: pb_pay_package
 #. odoo-python
 #: code:addons/pb_pay_package/models/offer_builder.py:0
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer__pbpb_gross
 msgid "Monthly gross pay"
 msgstr "Gaji kotor per bulan"
 

@@ -1,0 +1,145 @@
+# Hiring translations in Vietnamese and Indonesian
+
+Work in progress. P8 was released on all five databases on 13 December 2026 (run `pbrel-20261213-022453-35986`). The translation release is pending.
+
+## Translation inventory
+
+The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. Counts for the tenant website exclude strings outside this export and require a separate source review.
+
+| Module | Vietnamese before | Indonesian before | Vietnamese in draft | Indonesian in draft |
+|---|---:|---:|---:|---:|
+| `pb_doc_studio_hiring` | 1 | 1 | 1 | 1 |
+| `pb_hiring` | 2263 | 5123 | 1928 | 4234 |
+| `pb_hiring_ai` | 9 | 10 | 2 | 3 |
+| `pb_hiring_internal` | 1 | 1 | 1 | 1 |
+| `pb_joining` | 4 | 7 | 4 | 6 |
+| `pb_new_hire` | 103 | 106 | 94 | 100 |
+| `pb_org_structure` | 10 | 13 | 5 | 8 |
+| `pb_pay_package` | 3 | 4 | 1 | 3 |
+| `pb_pay_scales` | 66 | 67 | 21 | 29 |
+| `pb_plan_hiring` | 5 | 5 | 1 | 3 |
+| `rize_website` | Not installed on clone | Not installed on clone | Source review pending | Source review pending |
+
+## Shared terminology
+
+| English | Vietnamese | Indonesian |
+|---|---|---|
+| Role | vị trí | Posisi |
+| Hiring request | Yêu cầu tuyển dụng | Permintaan rekrutmen |
+| Sign-off | Ý kiến duyệt | Persetujuan |
+| Hiring manager | Quản lý tuyển dụng | Manajer perekrutan |
+| Recruiter | Chuyên viên tuyển dụng | Perekrut |
+| Talent lead | Trưởng nhóm tuyển dụng | Talent lead |
+| Stage | Giai đoạn | Tahapan |
+| Template | Mẫu chung | Templat |
+| Advert | Tin tuyển dụng | Iklan lowongan |
+| Application form | Mẫu đơn ứng tuyển | Formulir lamaran |
+| Offer | Lời mời nhận việc | Penawaran |
+| Interview | Phỏng vấn | Wawancara |
+| Scorecard | Phiếu đánh giá | Kartu penilaian |
+| Careers page | Trang tuyển dụng | Halaman karier |
+| Referral | Giới thiệu | Rujukan |
+
+## Selection labels
+
+Locations below are from the P8 source. Key-only checks validate stored choices independently of language. The job-board validation now reads the described field selection as well.
+
+| File and original line | Change |
+|---|---|
+| pb_hiring/controllers/joining_pages.py:219 | translated field selection |
+| pb_hiring/models/agency_p7.py:127 | read pb.hiring.agency.submission.state |
+| pb_hiring/models/agency_p7.py:131 | read pb.hiring.agency.submission.state |
+| pb_hiring/models/agency_p7.py:123 | read pb.hiring.agency.submission.coarse_stage |
+| pb_hiring/models/analytics_p6.py:206 | read pb.hiring.offer.drop_reason |
+| pb_hiring/models/board_catalogue.py:164 | translated field selection |
+| pb_hiring/models/board_catalogue.py:244 | key validation only |
+| pb_hiring/models/board_catalogue.py:168 | read pb.hiring.channel.onboarding_stage |
+| pb_hiring/models/board_p1.py:1026 | translated field selection |
+| pb_hiring/models/board_p1.py:1028 | translated field selection |
+| pb_hiring/models/board_p1.py:770 | read hr.applicant.pb_screen |
+| pb_hiring/models/board_p1.py:990 | read hr.applicant.pb_screen |
+| pb_hiring/models/board_p1.py:1166 | read hr.applicant.pb_screen |
+| pb_hiring/models/channels_p7.py:242 | read pb.hiring.channel.kind |
+| pb_hiring/models/channels_p7.py:248 | read pb.hiring.channel.connector |
+| pb_hiring/models/channels_p7.py:365 | read pb.hiring.role.channel.state |
+| pb_hiring/models/connections.py:141 | read pb.hiring.connection.provider |
+| pb_hiring/models/cover.py:176 | translated field selection |
+| pb_hiring/models/facade_p3.py:140 | read pb.hiring.requisition.request_state |
+| pb_hiring/models/facade_p5.py:353 | read pb.hiring.scorecard.family |
+| pb_hiring/models/facade_p5.py:377 | read pb.hiring.scorecard.family |
+| pb_hiring/models/facade_p5.py:378 | read pb.hiring.scorecard.applies_to |
+| pb_hiring/models/facade_p5.py:395 | read pb.hiring.requisition.scorecard_family |
+| pb_hiring/models/facade_p5.py:682 | read pb.hiring.interview.kind |
+| pb_hiring/models/facade_p6.py:188 | translated field selection |
+| pb_hiring/models/facade_p6.py:169 | read pb.hiring.offer.join_status |
+| pb_hiring/models/facade_p6.py:336 | read pb.hiring.offer.join_status |
+| pb_hiring/models/facade_p6.py:178 | read pb.hiring.offer.drop_reason |
+| pb_hiring/models/facade_p6.py:317 | read pb.hiring.offer.drop_reason |
+| pb_hiring/models/facade_p6.py:337 | read pb.hiring.offer.drop_reason |
+| pb_hiring/models/facade_p7.py:194 | read pb.hiring.channel.kind |
+| pb_hiring/models/facade_p7.py:200 | read pb.hiring.role.channel.state |
+| pb_hiring/models/interview.py:637 | read pb.hiring.interview.kind |
+| pb_hiring/models/interview.py:1049 | read pb.hiring.interview.kind |
+| pb_hiring/models/interview.py:831 | read pb.hiring.interview.state |
+| pb_hiring/models/interview.py:971 | read pb.hiring.interview.no_show_by |
+| pb_hiring/models/interview.py:1067 | read pb.hiring.interview.decision |
+| pb_hiring/models/joining_p6.py:1074 | translated field selection |
+| pb_hiring/models/joining_p6.py:1114 | translated field selection |
+| pb_hiring/models/joining_p6.py:161 | read pb.hiring.offer.document.kind |
+| pb_hiring/models/joining_p6.py:890 | read pb.hiring.offer.drop_reason |
+| pb_hiring/models/joining_p6.py:1123 | read pb.hiring.offer.drop_reason |
+| pb_hiring/models/joining_p6.py:1129 | read pb.hiring.offer.drop_reason |
+| pb_hiring/models/offer.py:749 | read pb.hiring.offer.candidate_decision |
+| pb_hiring/models/offer.py:649 | read pb.hiring.offer.state |
+| pb_hiring/models/offer.py:818 | read pb.hiring.offer.state |
+| pb_hiring/models/offer.py:456 | read pb.hiring.offer.line.period |
+| pb_hiring/models/offer.py:744 | read pb.hiring.offer.line.period |
+| pb_hiring/models/offer_approval.py:136 | read pb.hiring.offer.line.period |
+| pb_hiring/models/offer_closure.py:87 | translated field selection |
+| pb_hiring/models/panel_feedback.py:539 | read pb.hiring.feedback.recommendation |
+| pb_hiring/models/panel_feedback.py:511 | read pb.hiring.feedback.decision |
+| pb_hiring/models/panel_feedback.py:538 | read pb.hiring.feedback.decision |
+| pb_hiring/models/pb_hiring.py:473 | translated field selection |
+| pb_hiring/models/pb_hiring.py:491 | translated field selection |
+| pb_hiring/models/pb_hiring.py:533 | translated field selection |
+| pb_hiring/models/pb_hiring.py:395 | read pb.hiring.interview.kind |
+| pb_hiring/models/pb_hiring.py:399 | read pb.hiring.interview.mode |
+| pb_hiring/models/pb_hiring.py:408 | read pb.hiring.interview.state |
+| pb_hiring/models/pb_hiring.py:417 | read pb.hiring.interview.decision |
+| pb_hiring/models/pb_hiring.py:568 | read hr.applicant.pb_screen |
+| pb_hiring/models/pb_hiring.py:749 | read hr.applicant.pb_screen |
+| pb_hiring/models/pb_hiring.py:905 | read pb.hiring.feedback.recommendation |
+| pb_hiring/models/pb_hiring.py:260 | read pb.hiring.requisition.role_type |
+| pb_hiring/models/pb_hiring.py:272 | read pb.hiring.requisition.budget_status |
+| pb_hiring/models/pb_hiring.py:268 | read pb.hiring.requisition.state |
+| pb_hiring/models/pb_hiring_a3.py:316 | read pb.hiring.offer.candidate_decision |
+| pb_hiring/models/pb_hiring_a3.py:427 | read pb.hiring.offer.candidate_decision |
+| pb_hiring/models/pb_hiring_a3.py:308 | read pb.hiring.offer.state |
+| pb_hiring/models/pb_hiring_a3.py:421 | read pb.hiring.offer.state |
+| pb_hiring/models/pb_hiring_a3.py:454 | read pb.hiring.offer.line.kind |
+| pb_hiring/models/pb_hiring_a3.py:457 | read pb.hiring.offer.line.period |
+| pb_hiring/models/pb_hiring_a3.py:292 | read pb.hiring.bgv.state |
+| pb_hiring/models/pb_hiring_a3.py:368 | read pb.hiring.bgv.state |
+| pb_hiring/models/pb_hiring_a3.py:381 | read pb.hiring.bgv.item.result |
+| pb_hiring/models/pb_hiring_a3.py:488 | read pb.hiring.bgv.item.result |
+| pb_hiring/models/pb_hiring_a3.py:393 | read pb.hiring.docreq.state |
+| pb_hiring/models/posting.py:88 | translated field selection |
+| pb_hiring/models/referral.py:94 | read pb.hiring.referral.state |
+| pb_hiring/models/requests_p3.py:445 | translated field selection |
+| pb_hiring/models/requisition.py:447 | read pb.hiring.requisition.budget_status |
+| pb_hiring/models/requisition_approval.py:140 | translated field selection |
+| pb_hiring/models/role_studio.py:2799 | read pb.hiring.channel.kind |
+| pb_hiring/models/scorecards_p5.py:228 | read pb.hiring.scorecard.family |
+| pb_hiring/models/scorecards_p5.py:230 | read pb.hiring.scorecard.applies_to |
+| pb_hiring/models/scorecards_p5.py:265 | read pb.hiring.scorecard.part.kind |
+| pb_hiring_internal/models/offer.py:187 | translated field selection |
+| pb_org_structure/models/org_board.py:244 | translated field selection |
+| pb_plan_hiring/models/plan_hiring.py:149 | translated field selection |
+
+## Product seed text
+
+The draft covers 65 distinct texts across five scorecards, their prompts and help, four pre-joining tasks, six background checks and six document requests. The migration checks the English value and each existing translation. It skips archived rows. The XML IDs identify the product check and document lines. Company markers preserve deleted starter rows on upgrade.
+
+## Verification and release
+
+The clone uses a private copy of p0clone, with scheduled jobs and outgoing mail disabled. Baseline and candidate runs, Chrome walks, installed versions and fill counts are pending. No translation release has been made.

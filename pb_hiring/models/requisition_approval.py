@@ -137,7 +137,7 @@ class PbHiringRequisitionApproval(models.Model):
             chips.append({'label': _('Wanted by'),
                           'value': str(self.target_start_date)})
         chips.append({'label': _('Budget'), 'value': dict(
-            self._fields['budget_status'].selection).get(
+            self._fields['budget_status']._description_selection(self.env)).get(
                 self.budget_status, '')})
         return {'title': _('What is being asked for'), 'columns': [],
                 'rows': [], 'chips': chips,

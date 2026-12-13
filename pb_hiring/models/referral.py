@@ -20,7 +20,7 @@ import logging
 
 from odoo import _, api, fields, models, tools
 
-from .hiring_common import REFERRAL_STATES, as_id, flag, P_REFERRAL_MAIL
+from .hiring_common import REFERRAL_STATES, as_id, flag, P_REFERRAL_MAIL, selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -88,10 +88,11 @@ class PbHiringReferral(models.Model):
     @api.depends('applicant_id', 'applicant_id.active',
                  'applicant_id.application_status', 'applicant_id.stage_id',
                  'is_later_claim')
+    @api.depends_context('lang')
     def _compute_state(self):
         """Read as the system: the person who made the referral holds no
         recruitment permission and must still be able to see how it went."""
-        labels = dict(REFERRAL_STATES)
+        labels = selection_labels(self.env, 'pb.hiring.referral', 'state')
         for rec in self:
             # RFIT F1: somebody already on the role is not "received" again.
             key = 'later_claim' if rec.is_later_claim \

@@ -37,7 +37,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import email_normalize, html2plaintext
 
-from .hiring_common import P_PLATFORM_MAIL, as_id, flag
+from .hiring_common import P_PLATFORM_MAIL, as_id, flag, selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -239,13 +239,13 @@ class PbHiringChannel(models.Model):
         self.ensure_one()
         return {
             'id': self.id, 'key': self.key, 'name': seed_text(self.name),
-            'kind': self.kind, 'kind_label': _(dict(CHANNEL_KINDS).get(self.kind, '')),
+            'kind': self.kind, 'kind_label': selection_labels(self.env, 'pb.hiring.channel', 'kind').get(self.kind, ''),
             'icon': ICONS.get(self.kind, 'link'), 'active': bool(self.active),
             'contact_email': self.contact_email or '',
             'hint': seed_text(self.posting_url_hint),
             'source': self.utm_source_id.name or '',
             'connector': self.connector,
-            'connector_label': _(dict(CONNECTORS).get(self.connector, '')),
+            'connector_label': selection_labels(self.env, 'pb.hiring.channel', 'connector').get(self.connector, ''),
             'every_country': bool(self.every_country),
             'country_ids': self.country_ids.ids,
             'countries': ', '.join(self.country_ids.mapped('name')),
@@ -362,7 +362,7 @@ class PbHiringChannelConnector(models.AbstractModel):
     def status(self, role_channel):
         rc = role_channel.sudo()
         return {'state': rc.state,
-                'note': _(dict(ROLE_CHANNEL_STATES).get(rc.state, ''))}
+                'note': selection_labels(self.env, 'pb.hiring.role.channel', 'state').get(rc.state, '')}
 
     def close(self, role_channel):
         rc = role_channel.sudo()

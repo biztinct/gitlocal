@@ -23,6 +23,7 @@ from datetime import date
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     BGV_RESULTS, BGV_STATES, CANDIDATE_DECISIONS, DOCREQ_STATES, OFFER_KINDS,
     OFFER_LETTER_TYPE, OFFER_PERIODS, OFFER_STATES, as_id,
@@ -145,12 +146,10 @@ class PbHiringA3(models.AbstractModel):
         board['covering'] = self._safe(lambda: self._covering(), default=[])
         board['kpis'].update(self._safe(
             lambda: self._offer_kpis(board['offer_rows']), default={}))
-        board['offer_states'] = [{'key': k, 'label': _(v)}
-                                 for k, v in OFFER_STATES]
-        board['bgv_results'] = [{'key': k, 'label': _(v)} for k, v in BGV_RESULTS]
-        board['offer_kinds'] = [{'key': k, 'label': _(v)} for k, v in OFFER_KINDS]
-        board['offer_periods'] = [{'key': k, 'label': _(v)}
-                                  for k, v in OFFER_PERIODS]
+        board['offer_states'] = selection_options(self.env, 'pb.hiring.offer', 'state')
+        board['bgv_results'] = selection_options(self.env, 'pb.hiring.bgv.item', 'result')
+        board['offer_kinds'] = selection_options(self.env, 'pb.hiring.offer.line', 'kind')
+        board['offer_periods'] = selection_options(self.env, 'pb.hiring.offer.line', 'period')
         return board
 
     @api.model
@@ -289,7 +288,7 @@ class PbHiringA3(models.AbstractModel):
                  'done' if bgv and bgv.state == 'complete'
                  else 'warn' if bgv and bgv.state == 'flagged'
                  else 'live' if bgv else 'todo',
-                 (dict(BGV_STATES).get(bgv.state, '') if bgv
+                 (selection_labels(self.env, 'pb.hiring.bgv', 'state').get(bgv.state, '') if bgv
                   else _('Not started')),
                  done=bool(bgv and bgv.state == 'complete')),
             chip('documents', _('Documents'),
@@ -305,7 +304,7 @@ class PbHiringA3(models.AbstractModel):
                      'hr_ok', 'sent', 'accepted', 'signed', 'joined')
                  else 'warn' if offer and offer.state == 'dropped'
                  else 'live' if offer else 'todo',
-                 (dict(OFFER_STATES).get(offer.state, '') if offer
+                 (selection_labels(self.env, 'pb.hiring.offer', 'state').get(offer.state, '') if offer
                   else _('Not drafted')),
                  done=bool(offer and offer.state in (
                      'hr_ok', 'sent', 'accepted', 'signed', 'joined'))),
@@ -313,7 +312,7 @@ class PbHiringA3(models.AbstractModel):
                  'done' if offer and offer.candidate_decision == 'accepted'
                  else 'warn' if offer and offer.candidate_decision == 'declined'
                  else 'live' if offer and offer.state == 'sent' else 'todo',
-                 (dict(CANDIDATE_DECISIONS).get(offer.candidate_decision, '')
+                 (selection_labels(self.env, 'pb.hiring.offer', 'candidate_decision').get(offer.candidate_decision, '')
                   if offer else _('Waiting on the offer')),
                  done=bool(offer and offer.candidate_decision == 'accepted')),
             chip('signed', _('Signed'),
@@ -365,7 +364,7 @@ class PbHiringA3(models.AbstractModel):
         return {
             'id': bgv.id,
             'state': bgv.state,
-            'state_label': dict(BGV_STATES).get(bgv.state, ''),
+            'state_label': selection_labels(self.env, 'pb.hiring.bgv', 'state').get(bgv.state, ''),
             'pending': bgv.pending_count,
             'flags': bgv.flag_count,
             'ready': ready,
@@ -378,7 +377,7 @@ class PbHiringA3(models.AbstractModel):
                 'help': i.help_text or '',
                 'required': bool(i.required),
                 'result': i.result,
-                'result_label': dict(BGV_RESULTS).get(i.result, ''),
+                'result_label': selection_labels(self.env, 'pb.hiring.bgv.item', 'result').get(i.result, ''),
                 'note': i.note or '',
                 'by': i.checked_by_id.name or '',
                 'files': files.get(i.id, 0),
@@ -390,7 +389,7 @@ class PbHiringA3(models.AbstractModel):
         return {
             'id': docreq.id,
             'state': docreq.state,
-            'state_label': dict(DOCREQ_STATES).get(docreq.state, ''),
+            'state_label': selection_labels(self.env, 'pb.hiring.docreq', 'state').get(docreq.state, ''),
             'deadline': str(docreq.deadline or ''),
             'sent_on': str(docreq.sent_on or ''),
             'reminded_on': str(docreq.last_reminder_on or ''),
@@ -418,13 +417,13 @@ class PbHiringA3(models.AbstractModel):
             'applicant_id': offer.applicant_id.id,
             'candidate': offer.candidate_name or '',
             'state': offer.state,
-            'state_label': dict(OFFER_STATES).get(offer.state, ''),
+            'state_label': selection_labels(self.env, 'pb.hiring.offer', 'state').get(offer.state, ''),
             'start_date': str(offer.start_date or ''),
             'monthly_total': offer.monthly_total or 0.0,
             'annual_total': offer.annual_total or 0.0,
             'currency': offer.currency_id.name or '',
             'decision': offer.candidate_decision or 'pending',
-            'decision_label': dict(CANDIDATE_DECISIONS).get(
+            'decision_label': selection_labels(self.env, 'pb.hiring.offer', 'candidate_decision').get(
                 offer.candidate_decision or 'pending', ''),
             'comment': offer.candidate_comment or '',
             'signed_on': str(offer.signed_on or ''),
@@ -451,10 +450,10 @@ class PbHiringA3(models.AbstractModel):
                 'id': ln.id,
                 'name': ln.name or '',
                 'kind': ln.kind or '',
-                'kind_label': dict(OFFER_KINDS).get(ln.kind, ''),
+                'kind_label': selection_labels(self.env, 'pb.hiring.offer.line', 'kind').get(ln.kind, ''),
                 'amount': ln.amount or 0.0,
                 'period': ln.period or '',
-                'period_label': dict(OFFER_PERIODS).get(ln.period, ''),
+                'period_label': selection_labels(self.env, 'pb.hiring.offer.line', 'period').get(ln.period, ''),
                 'note': ln.note or '',
             } for ln in offer.line_ids.sorted(lambda r: (r.sequence, r.id))],
         })
@@ -485,7 +484,7 @@ class PbHiringA3(models.AbstractModel):
         return {'id': item.id,
                 'bgv': self._bgv_payload(item.bgv_id),
                 'note': _("%(what)s: %(answer)s.", what=item.name or '',
-                          answer=dict(BGV_RESULTS).get(item.result, ''))}
+                          answer=selection_labels(self.env, 'pb.hiring.bgv.item', 'result').get(item.result, ''))}
 
     def _act_bgv_override(self, payload):
         bgv = self.env['pb.hiring.bgv'].browse(as_id(payload.get('bgv_id')))

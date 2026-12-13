@@ -442,7 +442,7 @@ class HiringRequestP3(models.Model):
         if self.state != 'setup':
             raise UserError(_(
                 "This role is %s. Open it again first.",
-                dict(self._fields['state'].selection).get(self.state)))
+                dict(self._fields['state']._description_selection(self.env)).get(self.state)))
         self._chain_state_write('open')
         # RFIT F1 (RF-D6): `_on_opened` opens referrals when the advert is
         # final, and that is where employees are told (once per role).

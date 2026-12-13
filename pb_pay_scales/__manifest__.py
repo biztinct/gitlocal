@@ -18,7 +18,7 @@ moves, who keeps their pay and what it costs, signed off once by HR and
 Finance, and written on its start date with a letter for each person. A yearly
 Pay Review applied with a later start date waits for that day the same way.
 """,
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

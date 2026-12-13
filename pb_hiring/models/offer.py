@@ -38,6 +38,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools.misc import format_date, formatLang
 
 from .hiring_common import (
+    selection_labels,
     CANDIDATE_DECISIONS, GROUP_MANAGER, GROUP_USER, OFFER_KINDS,
     OFFER_LETTER_TYPE, OFFER_PERIOD_MONTH, OFFER_PERIOD_YEAR, OFFER_PERIODS,
     OFFER_STATES, P_OFFER_MAIL, UPLOAD_MAX_BYTES, UPLOAD_MIME_OK, as_id,
@@ -453,7 +454,7 @@ class PbHiringOffer(models.Model):
                 'what': ln.name or '',
                 'amount': self._money(ln.amount),
                 # In the letter's language (this module's own translations).
-                'when': self.env._(dict(OFFER_PERIODS)[ln.period])
+                'when': selection_labels(self.env, 'pb.hiring.offer.line', 'period')[ln.period]
                 if ln.period in dict(OFFER_PERIODS) else '',
             } for ln in self.line_ids.sorted(lambda r: (r.sequence, r.id))]
         return Markup(
@@ -646,7 +647,7 @@ class PbHiringOffer(models.Model):
             raise UserError(_(
                 "An offer goes to the candidate once it has been agreed. "
                 "This one is “%s”.",
-                dict(OFFER_STATES).get(self.state, self.state)))
+                selection_labels(self.env, 'pb.hiring.offer', 'state').get(self.state, self.state)))
         ok, _why = self._documents_ready()
         if not self.candidate_email:
             raise UserError(_(
@@ -741,12 +742,12 @@ class PbHiringOffer(models.Model):
             'annual_total': self._money(self.annual_total),
             'lines': [{'name': ln.name or '',
                        'amount': self._money(ln.amount),
-                       'period': dict(OFFER_PERIODS).get(ln.period, '')}
+                       'period': selection_labels(self.env, 'pb.hiring.offer.line', 'period').get(ln.period, '')}
                       for ln in self.line_ids.sorted(
                           lambda r: (r.sequence, r.id))],
             'has_pdf': bool(self.attachment_id),
             'decision': self.candidate_decision or 'pending',
-            'decision_label': dict(CANDIDATE_DECISIONS).get(
+            'decision_label': selection_labels(self.env, 'pb.hiring.offer', 'candidate_decision').get(
                 self.candidate_decision or 'pending', ''),
             'comment': self.candidate_comment or '',
         }
@@ -815,7 +816,7 @@ class PbHiringOffer(models.Model):
             raise UserError(_(
                 "An offer is signed after the candidate has accepted it. This "
                 "one is “%s”.",
-                dict(OFFER_STATES).get(self.state, self.state)))
+                selection_labels(self.env, 'pb.hiring.offer', 'state').get(self.state, self.state)))
         attachment = self.signed_attachment_id
         if content:
             if len(content) > UPLOAD_MAX_BYTES:

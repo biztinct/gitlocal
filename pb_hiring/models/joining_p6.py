@@ -30,6 +30,7 @@ WHAT THIS FILE ADDS, in the order a recruiter meets it:
     numbers can count it (G-58).
 """
 
+from .seed_translations import fill_fields
 import base64
 import json
 import logging
@@ -45,6 +46,7 @@ from odoo.tools.misc import format_date
 from odoo.addons.pb_lifecycle.models.ics import build_ics
 
 from .hiring_common import (
+    selection_labels,
     COUNTRY_DOC_SETS, DEFAULT_DOC_SET, DROP_REASONS, GROUP_MANAGER,
     JOIN_STATUS, OFFER_DOC_KINDS, P_CANDIDATE_MAIL, P_CLOSURE_MAIL,
     P_NOTIFY_MAIL, P_REMINDERS, P_WEEK_BEFORE_DAYS, PREJOIN_KINDS, PREJOIN_OWNERS,
@@ -146,7 +148,7 @@ class PbHiringOfferDocument(models.Model):
                                  index=True, readonly=True)
 
     def _compute_display_name(self):
-        kinds = {k: _(v) for k, v in OFFER_DOC_KINDS}
+        kinds = selection_labels(self.env, 'pb.hiring.offer.document', 'kind')
         for rec in self:
             rec.display_name = rec.label or kinds.get(rec.kind, '')
 
@@ -158,7 +160,7 @@ class PbHiringOfferDocument(models.Model):
         ref = self.offer_id.name or ''
         if self.kind == 'offer_letter':
             return _('Signed offer %(ref)s', ref=ref)
-        what = self.label or dict(OFFER_DOC_KINDS).get(self.kind, '')
+        what = self.label or selection_labels(self.env, 'pb.hiring.offer.document', 'kind').get(self.kind, '')
         return _('%(what)s %(ref)s', what=what, ref=ref)
 
 
@@ -176,7 +178,7 @@ class PbHiringPrejoinTemplate(models.Model):
                                  default=lambda self: self.env.company)
     sequence = fields.Integer(default=10)
     kind = fields.Selection(PREJOIN_KINDS, required=True, default='todo')
-    title = fields.Char(required=True,
+    title = fields.Char(required=True, translate=True,
                         help='{manager} and {name} are filled in per person.')
     owner = fields.Selection(PREJOIN_OWNERS, required=True, default='recruiter')
     due_offset_days = fields.Integer(
@@ -188,14 +190,21 @@ class PbHiringPrejoinTemplate(models.Model):
     def _ensure_defaults(self):
         """The starting list, once per company. Idempotent: a company that
         has a list (even an emptied one) keeps it."""
-        Tpl = self.sudo().with_context(active_test=False)
+        Tpl = self.sudo().with_context(active_test=False, lang='en_US')
+        params = self.env['ir.config_parameter'].sudo()
         made = 0
         for company in self.env['res.company'].sudo().search([]):
+            marker = 'pb_hiring.prejoin_laid.%s' % company.id
+            if params.get_param(marker):
+                continue
+            params.set_param(marker, '1')
             if Tpl.search_count([('company_id', '=', company.id)]):
                 continue
-            Tpl.create([{'company_id': company.id, 'sequence': seq, 'kind': kind,
+            rows = Tpl.create([{'company_id': company.id, 'sequence': seq, 'kind': kind,
                          'title': title, 'owner': owner, 'due_offset_days': days}
                         for seq, kind, title, owner, days in DEFAULT_PREJOIN])
+            for row in rows:
+                fill_fields(row, {'title': row.title})
             made += 1
         return made
 
@@ -884,10 +893,11 @@ class HiringOfferJoining(models.Model):
     pb_drop_words = fields.Char(compute='_compute_join_words')
     pb_board_url = fields.Char(compute='_compute_join_words')
 
+    @api.depends_context('lang')
     def _compute_join_words(self):
         base = self.env['ir.config_parameter'].sudo().get_param(
             'web.base.url', '').rstrip('/')
-        reasons = dict(DROP_REASONS)
+        reasons = selection_labels(self.env, 'pb.hiring.offer', 'drop_reason')
         for rec in self:
             rec.pb_join_words = _words(
                 rec.env, rec.joined_on if rec.state == 'joined'
@@ -983,7 +993,7 @@ class HiringOfferJoining(models.Model):
         code = (country.code or '').upper()
         rows = COUNTRY_DOC_SETS.get(code, DEFAULT_DOC_SET)
         have = set(self.document_ids.mapped('kind'))
-        kinds = {k: _(v) for k, v in OFFER_DOC_KINDS}
+        kinds = selection_labels(self.env, 'pb.hiring.offer.document', 'kind')
         return {'country': country.name or '', 'code': code,
                 'rows': [{'kind': k, 'label': kinds.get(k, k), 'when': when,
                           'have': k in have} for k, when in rows]}
@@ -1071,7 +1081,7 @@ class HiringOfferJoining(models.Model):
         if self.state != 'signed':
             raise UserError(_("The joining date can change until they start. "
                               "This offer is “%s”.",
-                              dict(self._fields['state'].selection).get(self.state, '')))
+                              dict(self._fields['state']._description_selection(self.env)).get(self.state, '')))
         new = fields.Date.to_date(new_date) if new_date else False
         if not new:
             raise UserError(_("Pick the new joining date."))
@@ -1111,7 +1121,7 @@ class HiringOfferJoining(models.Model):
         if self.state != 'signed':
             raise UserError(_("“Did not join” is for a signed offer. This one is "
                               "“%s”.",
-                              dict(self._fields['state'].selection).get(self.state, '')))
+                              dict(self._fields['state']._description_selection(self.env)).get(self.state, '')))
         reason = reason if reason in dict(DROP_REASONS) else 'other'
         note = (note or '').strip()[:_MAX_TEXT]
         self.sudo().write({'state': 'dropped', 'join_status': 'dropped',
@@ -1120,13 +1130,13 @@ class HiringOfferJoining(models.Model):
         leg(self.env, 'the candidate on offer %s' % self.name,
             lambda: self._drop_candidate(
                 'pb_hiring.refuse_reason_did_not_join',
-                ' — '.join(x for x in (dict(DROP_REASONS)[reason], note) if x)))
+                ' — '.join(x for x in (selection_labels(self.env, 'pb.hiring.offer', 'drop_reason')[reason], note) if x)))
         leg(self.env, 'calling off the list on offer %s' % self.name,
             lambda: self.prejoin_ids._cancel())
         who = by_name or self.env.user.name or ''
         self.sudo().message_post(body=_(
             "%(who)s will not join (%(why)s). Recorded by %(by)s.",
-            who=self.candidate_name or '', why=dict(DROP_REASONS)[reason], by=who))
+            who=self.candidate_name or '', why=selection_labels(self.env, 'pb.hiring.offer', 'drop_reason')[reason], by=who))
         self._mail_many('pb_hiring.mail_template_did_not_join',
                         self._addresses('manager', 'talent', 'hr'))
         return True

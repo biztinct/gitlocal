@@ -40,6 +40,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.addons.pb_lifecycle.models.ics import build_ics
 
 from .hiring_common import (
+    selection_labels,
     DEBRIEF_DECISIONS, DELAY_KINDS, FINAL_KINDS, INTERVIEW_MODES,
     INTERVIEW_STATES, NO_SHOW_BY, P_CANDIDATE_MAIL, P_FEEDBACK_HOURS,
     P_INTERVIEW_DURATION, STEP_KINDS, as_id, counted, flag, leg, number,
@@ -634,7 +635,7 @@ class PbHiringInterview(models.Model):
     def _event_title(self):
         self.ensure_one()
         return _('%(what)s: %(who)s — %(role)s',
-                 what=dict(STEP_KINDS).get(self.kind, _('Interview')),
+                 what=selection_labels(self.env, 'pb.hiring.interview', 'kind').get(self.kind, _('Interview')),
                  who=self.candidate_name or _('a candidate'),
                  role=self.requisition_id.title or '')
 
@@ -828,7 +829,7 @@ class PbHiringInterview(models.Model):
             raise UserError(_(
                 "Only an interview that is still going to happen can be "
                 "moved. This one is already marked “%s”.",
-                _(dict(INTERVIEW_STATES).get(self.state, self.state or ''))))
+                selection_labels(self.env, 'pb.hiring.interview', 'state').get(self.state, self.state or '')))
         reason = (values.get('reason') or '').strip()
         kind = values.get('delay_kind') or ''
         if not reason:
@@ -968,7 +969,7 @@ class PbHiringInterview(models.Model):
             self._raise_no_show_todo)
         self.sudo().message_post(body=_(
             "Nobody came — %(who)s. %(note)s",
-            who=dict(NO_SHOW_BY).get(by, ''), note=(note or '').strip()))
+            who=selection_labels(self.env, 'pb.hiring.interview', 'no_show_by').get(by, ''), note=(note or '').strip()))
         return True
 
     def _raise_no_show_todo(self):
@@ -1046,7 +1047,7 @@ class PbHiringInterview(models.Model):
                 "A debrief belongs on the last conversation — a panel or the "
                 "final one. This round is “%(kind)s”. Change the kind of this "
                 "interview if it really was the last one.",
-                kind=dict(STEP_KINDS).get(self.kind, self.kind)))
+                kind=selection_labels(self.env, 'pb.hiring.interview', 'kind').get(self.kind, self.kind)))
         if decision not in dict(DEBRIEF_DECISIONS):
             raise UserError(_(
                 "Say what was decided: we want them, keep them warm, or not "
@@ -1064,7 +1065,7 @@ class PbHiringInterview(models.Model):
                 who=self.candidate_name or '', n=self.round_no or 1))
         self.sudo().message_post(body=_(
             "Debrief: %(what)s. %(notes)s",
-            what=dict(DEBRIEF_DECISIONS).get(decision, ''),
+            what=selection_labels(self.env, 'pb.hiring.interview', 'decision').get(decision, ''),
             notes=(notes or '').strip()))
         return True
 
