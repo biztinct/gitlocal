@@ -136,6 +136,8 @@ skipped". The prototype shows five example topics; the product shows every quest
 that question only), "Not relevant to us" (no setting is made; shows "Marked as not relevant" with
 "Put it back"; the platform administrator sees it in stage 4).
 
+When passing a question on, the recipient starts with a blank answer. They can see the question, its example and its explanation. The sender retains the earlier answer and files privately (owner decision CS20).
+
 4.4 **Right column.** Card "What we understood": the answers so far as plain sentences, ticks,
 amber for flagged. Dark card: a worked example that recalculates on every change — "A day under
 your rules" (a named worker, in 12 minutes late, out at shift end; paid time; which rule applied
@@ -344,3 +346,4 @@ T17 No user-visible string contains "Odoo"; vi_VN and id_ID exist for every new 
 T18 Live tenant: stage 4's button is disabled with the reason.
 
 T19 For every question, both kinds of help can be hidden, either one shown, or both shown. Test all four global choices, independent local overrides, mixed state, topic navigation, keyboard access, narrow width and unchanged answers.
+T20 Pass a question with an existing answer and attachment. The recipient has a blank editor, no earlier summary, and no file or filename. Their invitation contains only the question and link. Saving their own answer preserves the sender’s earlier answer and attachment.

@@ -124,12 +124,32 @@ class TestSetupAnswers(TransactionCase):
                                                             ('subject', '=', 'A set-up question for you')]), 1)
 
     def test_existing_files_and_answers_stay_private_when_passing(self):
-        self.service._attach_answer_file(self.shifts.id, 0, 'example.txt', b'Invented example')
-        with self.assertRaises(UserError):
-            self.service._pass_question(self.shifts.id, 1, self.pay_owner.id, None, None)
+        draft = self.service._save_answer(self.shifts.id, 0, 'save', {'rows': [{'name': 'Orchid private shift'}]})
+        old_file = self.service._attach_answer_file(self.shifts.id, draft.revision, 'orchid-private.txt', b'Invented pay').file_ids
+        self.service._pass_question(self.shifts.id, draft.revision, self.pay_owner.id, None, None)
         reader = self.env['pb.cs.plan'].with_user(self.pay_owner.user_id)
+        current = reader._answer_for(self.shifts.id)[-1]
+        self.assertNotEqual(current, draft)
+        self.assertFalse(current.value)
+        self.assertFalse(current.file_ids)
+        self.assertFalse(draft.active)
+        self.assertEqual(current.prior_answer_id, draft)
+        self.assertEqual(current.passed_by, self.main.user_id)
+        self.assertEqual(current.prior_answer_id.file_ids, old_file)
+        self.assertEqual(old_file.attachment_id.res_id, draft.id)
         with self.assertRaises(AccessError):
-            reader._answer_for(self.shifts.id)
+            old_file.attachment_id.with_user(self.pay_owner.user_id).read(['datas'])
+        self.assertEqual(reader.with_context(active_test=False)._answer_for(self.shifts.id)[-1], current)
+        with self.assertRaises(UserError):
+            reader._save_answer(self.shifts.id, draft.revision, 'save', {'rows': [{'name': 'New shift'}]})
+        reader._save_answer(self.shifts.id, current.revision, 'save', {'rows': [{'name': 'New shift'}]})
+        self.assertEqual(draft.value['rows'][0]['name'], 'Orchid private shift')
+        self.assertEqual(current.value['rows'][0]['name'], 'New shift')
+        mail = self.env['mail.mail'].search([('email_to', '=', self.pay_owner.email)], limit=1)
+        self.assertTrue(mail)
+        self.assertNotIn('Orchid private shift', mail.body_html)
+        self.assertNotIn(old_file.name, mail.body_html)
+        self.assertFalse(mail.attachment_ids)
 
     def test_t19_localized_question_help_and_columns(self):
         import polib

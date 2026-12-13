@@ -62,6 +62,9 @@ class ClientAnswers(http.Controller):
                 'files': answer.file_ids if answer else [], 'choices': [], 'columns': [], 'rows': [],
                 'outcomes': [(k, request.env._(v)) for k, v in LATE],
                 'steps': [(k, request.env._(v)) for k, v in APPROVERS]}
+        prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
+        data['prior_text'] = current._summary(prior.value or {}) if prior else ''
+        data['prior_files'] = prior.file_ids if prior else []
         if current:
             ids = [entry['id'] for topic in rail for entry in topic['entries']]
             if current.process_key:

@@ -79,6 +79,9 @@
             <p t-if="live" class="pbgs-card pbgs-pad">This company is already live. You can read its answers.</p>
             <p t-elif="with_colleague" class="pbgs-card pbgs-pad">Your colleague is answering this question.</p>
             <p t-elif="locked" class="pbgs-card pbgs-pad">Your analyst is filling in this plan.</p>
+            <details t-if="prior_text or prior_files" class="pbgs-card pbgs-pad"><summary>Your earlier answer and files</summary>
+              <p t-if="prior_text" t-out="prior_text"/><ul t-if="prior_files"><li t-foreach="prior_files" t-as="file" t-out="file.name"/></ul>
+            </details>
             <div role="alert" data-error="" hidden="hidden"><span data-error-message=""/><button data-retry="" class="pbgs-btn">Try again</button></div>
             <p class="pbgs-sub" data-network-message="" hidden="hidden">We could not save this answer. Check your connection and try again.</p>
             <div t-if="answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
@@ -129,6 +132,7 @@
                 <button class="cs-link" type="button" data-action="skip">Not relevant to us</button>
               </div>
               <div t-if="not answer.delegated_to" id="cs-pass" class="pbgs-card pbgs-pad" data-pass-panel="" hidden="hidden">
+                <p>Your colleague gets a blank question. Your earlier answer and files stay private.</p>
                 <label>Choose a colleague <select data-pass-person=""><option value="">Invite someone</option>
                   <option t-foreach="colleagues" t-as="colleague" t-att-value="colleague[0]" t-out="colleague[1]"/></select></label>
                 <div data-pass-new=""><label>Name <input data-pass-name="" maxlength="150"/></label>

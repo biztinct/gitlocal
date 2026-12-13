@@ -7487,3 +7487,19 @@ msgstr "Yêu cầu khác"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Open steps"
 msgstr "Mở các bước"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "This question cannot be passed on now."
+msgstr "Hiện không thể chuyển câu hỏi này cho người khác."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your earlier answer and files"
+msgstr "Câu trả lời và tệp trước đây của bạn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your colleague gets a blank question. Your earlier answer and files stay private."
+msgstr "Đồng nghiệp của bạn sẽ nhận một câu hỏi chưa có câu trả lời. Câu trả lời và các tệp trước đây của bạn vẫn được giữ riêng tư."

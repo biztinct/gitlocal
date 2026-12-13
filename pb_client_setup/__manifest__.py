@@ -1,7 +1,7 @@
 {
     'name': 'Client set-up',
     'summary': 'Plan how a company gets ready and welcome the people helping with set-up',
-    'version': '19.0.2.0.0',
+    'version': '19.0.2.0.1',
     'license': 'LGPL-3',
     'depends': ['pb_settings', 'pb_guided_studio', 'auth_signup', 'pb_sidebar'],
     'data': [

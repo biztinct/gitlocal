@@ -7623,3 +7623,19 @@ msgstr "Permintaan lain"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Open steps"
 msgstr "Buka langkah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "This question cannot be passed on now."
+msgstr "Pertanyaan ini belum bisa diteruskan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your earlier answer and files"
+msgstr "Jawaban dan berkas Anda sebelumnya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your colleague gets a blank question. Your earlier answer and files stay private."
+msgstr "Rekan Anda akan menerima pertanyaan yang belum dijawab. Jawaban dan berkas Anda sebelumnya tetap pribadi."

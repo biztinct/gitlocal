@@ -23,7 +23,10 @@ class SetupAnswer(models.Model):
     answered_by = fields.Many2one('res.users', ondelete='restrict')
     delegated_to = fields.Many2one('pb.cs.contact', ondelete='restrict')
     file_ids = fields.One2many('pb.cs.answer.file', 'answer_id')
-    _once = models.Constraint('unique(plan_id, question_id)', 'There is already an answer to this question.')
+    active = fields.Boolean(default=True, required=True)
+    prior_answer_id = fields.Many2one('pb.cs.answer', ondelete='restrict', groups='base.group_system')
+    passed_by = fields.Many2one('res.users', ondelete='restrict')
+    _once = models.Constraint('unique(plan_id, question_id, active)', 'There is already an answer to this question.')
 
 
 class AnswerFile(models.Model):
@@ -48,12 +51,12 @@ class SetupAnswers(models.Model):
             person = self.env['pb.cs.contact'].sudo().search([
                 ('user_id', '=', user.id), ('plan_id.company_id', '=', user.sudo().company_id.id)], limit=1)
             if person:
-                return person.plan_id, person
+                return person.plan_id.with_context(active_test=True), person
         elif not user.share:
             plan = self.sudo().search([('company_id', '=', self.env.company.id), ('analyst_id', '=', user.id),
                                        ('mode', '=', 'analyst')], limit=1)
             if plan:
-                return plan, self.env['pb.cs.contact']
+                return plan.with_context(active_test=True), self.env['pb.cs.contact']
         raise AccessError(self.env._('You do not have a question to answer on this plan.'))
 
     def _question_scope(self, person):
@@ -120,8 +123,8 @@ class SetupAnswers(models.Model):
         plan, person, questions, question, answer = self._answer_for(key, changing=True)
         if revision != (answer.revision or 0):
             raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
-        if answer.value or answer.file_ids or answer.delegated_to or answer.state == 'skipped':
-            raise UserError(self.env._('Only an unanswered question can be passed on here.'))
+        if answer.delegated_to or answer.state == 'skipped':
+            raise UserError(self.env._('This question cannot be passed on now.'))
         if recipient_id:
             recipient = plan.contact_ids.filtered(lambda contact: contact.id == recipient_id)
         else:
@@ -149,11 +152,17 @@ class SetupAnswers(models.Model):
             prompt, link, translated._('Open the question'))
         plan.env['mail.mail'].create({'subject': translated._('A set-up question for you'),
                                       'email_to': recipient.email, 'body_html': body, 'auto_delete': True})
-        vals = {'delegated_to': recipient.id, 'state': 'passed', 'revision': (answer.revision or 0) + 1}
+        vals = {'plan_id': plan.id, 'question_id': question.id, 'delegated_to': recipient.id,
+                'passed_by': self.env.uid, 'state': 'passed', 'revision': (answer.revision or 0) + 1}
+        # Keep the earlier files on their original private record. Every view of
+        # the current answer, including summaries and calculations, starts clean.
         if answer:
-            answer.write(vals)
-        else:
-            plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id))
+            answer.active = False
+            # INSERT checks the unique active answer before the ORM's deferred
+            # updates would otherwise reach the database.
+            answer.flush_recordset(['active'])
+            vals['prior_answer_id'] = answer.id
+        plan.env['pb.cs.answer'].create(vals)
 
     @api.model
     def _copy_leave_steps(self, key, revision):
