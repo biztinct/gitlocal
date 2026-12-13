@@ -104,9 +104,12 @@ class TestRoleStudioP5(P3Case):
         self.assertEqual(ready, sorted(ready, reverse=True), 'ready rows first')
         self.assertEqual(keys[:2], ['careers', 'referral'])
         self.assertTrue(self._rows({'rows': rows})['jobstreet']['ready'], 'can_send')
-        linkedin = self._rows({'rows': rows})['linkedin']
-        self.assertFalse(linkedin['ready'])
-        self.assertTrue(linkedin['why_not'].startswith('Not set up for'))
+        # OPENROLE P8 (D3): a board posted by hand (LinkedIn) is ready without an
+        # email; a feed-only board (Careerjet) stays as P5 made it
+        self.assertTrue(self._rows({'rows': rows})['linkedin']['ready'])
+        careerjet = self._rows({'rows': rows})['careerjet']
+        self.assertFalse(careerjet['ready'])
+        self.assertTrue(careerjet['why_not'].startswith('Not set up for'))
         for row in rows:
             for word in ('connection', 'API', 'feed', 'token'):
                 self.assertNotIn(word.lower(), (row['why_not'] + row['does']).lower())
@@ -134,7 +137,7 @@ class TestRoleStudioP5(P3Case):
             [('company_id', '=', self.other_co.id), ('key', '=', 'careers')])
         res = self._studio().places_save(req.id, [
             self.ch['careers'].id, self.ch['jobstreet'].id,
-            self.ch['linkedin'].id,             # not ready
+            self.ch['careerjet'].id,            # not ready (feed only; OPENROLE P8)
             self.ch['vietnamworks'].id,         # does not apply to Indonesia
             other.id, 999999])                  # another company's, and nothing
         self.assertTrue(res['ok'], res)

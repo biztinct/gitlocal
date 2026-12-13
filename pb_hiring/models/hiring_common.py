@@ -331,9 +331,11 @@ RECOMMENDATION_DECISION = {'strong_yes': 'yes', 'yes': 'yes',
 SCORECARD_FAMILIES = [
     ('recruiter_review', 'Recruiter review'),
     ('tech', 'Tech'),
-    ('non_tech', 'Non-tech'),
+    # OPENROLE P8 (D4, owner 2026-12-13): the labels were "Non-tech" and
+    # "Go-to-market"; the values stay.
+    ('non_tech', 'Business roles'),
     ('operations', 'Operations'),
-    ('gtm', 'Go-to-market'),
+    ('gtm', 'Sales and marketing'),
     ('other', 'Other'),
 ]
 #: The families a ROLE can be (the recruiter review is a round, not a role).

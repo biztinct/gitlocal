@@ -53,6 +53,7 @@ from odoo.tools.misc import format_date
 
 from odoo.addons.biz_approval_workflow.models import definition as route_doc
 
+from ..services.board_catalogue import BOARDS as CATALOGUE_BOARDS
 from ..services.job_boards import BOARD_PROVIDERS
 from .channels_p7 import CHANNEL_KINDS, ICONS as CHANNEL_ICONS, seed_text
 from .forms_p2 import lang_word
@@ -179,6 +180,22 @@ REQUEST_ROUNDS = 3
 #: A second "Send the request" for the same request inside this many seconds
 #: (a double press) makes nothing new (test 10).
 REQUEST_TWIN_SECONDS = 120
+
+#: OPENROLE P8 (D3): the catalogue's boards that are FED from the careers page
+#: (route `feed`: Careerjet, Jooble) or find it themselves (route `discovery`:
+#: Google job search) — never posted by hand, so not "ready" by hand either.
+NOT_BY_HAND = frozenset(b['key'] for b in CATALOGUE_BOARDS
+                        if b['route'] in ('feed', 'discovery'))
+
+
+class _NotSentIn(Exception):
+    """OPENROLE P8 (D1): sending a just-made request in was refused. Raised
+    inside the Send savepoint so nothing is kept; `message` is the product's
+    own plain sentence, shown on Check and send."""
+
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
 
 
 class HiringRequisitionRoleStudio(models.Model):
@@ -2689,8 +2706,19 @@ class PbHiringRoleStudio(models.AbstractModel):
         return Channel._for_company(company).filtered(
             lambda ch: ch._applies_to(probe))
 
+    @staticmethod
+    def _by_hand(ch):
+        """OPENROLE P8 (D3): a board or social channel somebody posts to by
+        hand — every one except the catalogue's feed and discovery routes
+        (Careerjet, Jooble, Google job search), which are fed from the
+        careers page and never posted by hand."""
+        return ch.kind in ('board', 'social') and ch.key not in NOT_BY_HAND
+
     def _place_ready(self, channels, company):
-        """{channel id: ready?} — the panel's own meanings, no job needed."""
+        """{channel id: ready?} — the panel's own meanings, no job needed.
+        OPENROLE P8 (D3, owner 2026-12-13): a board you post to by hand is
+        ready once it applies to the role and is switched on (the only
+        channels listed) — no contact email or checked connection needed."""
         hiring = self._hiring()
         agencies = None
         out = {}
@@ -2701,7 +2729,10 @@ class PbHiringRoleStudio(models.AbstractModel):
                 if agencies is None:
                     agencies = hiring._safe(lambda: hiring._agencies(), default=[])
                 ok = bool(agencies)
+            elif self._by_hand(ch):
+                ok = True
             else:
+                # feed / discovery routes: unchanged (P5)
                 ok = bool(ch.contact_email and ch.platform_id)      # can_send
                 provider = BOARD_PROVIDERS.get(ch.key)
                 if not ok and provider:
@@ -2744,8 +2775,13 @@ class PbHiringRoleStudio(models.AbstractModel):
         referrals, boards and networks, agencies."""
         return planned.sorted(lambda ch: (PLACE_RANK.get(ch.kind, 9), ch.sequence, ch.id))
 
-    def _place_does(self, kind):
+    def _place_does(self, kind, ch=None):
         """The true sentence of what Open does for a place."""
+        if ch is not None and self._by_hand(ch):
+            # OPENROLE P8 (D3): nothing is sent; Open makes its publishing
+            # row "not posted" and the role's publishing lists it to do
+            return _("You post it yourself after opening — the role's "
+                     "publishing reminds you.")
         if kind == 'careers':
             return _("Goes on your careers page when you open the role")
         if kind == 'referral':
@@ -2774,7 +2810,7 @@ class PbHiringRoleStudio(models.AbstractModel):
                                            company.name or ''),
                 'on': ch in planned,
                 'locked': bool(quiet), 'locked_why': quiet,
-                'does': self._place_does(ch.kind),
+                'does': self._place_does(ch.kind, ch),
                 '_order': (0, PLACE_RANK.get(ch.kind, 9), index) if ok
                 else (1, 0, index),
             })
@@ -3581,6 +3617,12 @@ class PbHiringRoleStudio(models.AbstractModel):
         if paused:
             row('bad', _("Hiring is paused here"), 'role', 'department_id',
                 line=paused, message=paused)
+        # OPENROLE P8 (D1): "Send the request" also sends it in, so every
+        # answer the send-in checklist (`_request_checklist`) demands is asked
+        # here, on its step — where the role is based was the only one the
+        # old wizard let through.
+        if not (out.get('location') or '').strip():
+            row('bad', _("Say where the role is based."), 'role', 'location')
         if not out.get('reporting_manager_id'):
             row('bad', _("Say who they will report to."), 'role',
                 'reporting_manager_id')
@@ -3659,11 +3701,12 @@ class PbHiringRoleStudio(models.AbstractModel):
                 'next': self._request_next(out, company, dept, over_names),
                 'can_send': not any(r['kind'] == 'bad' for r in rows)}
 
-    def _request_next(self, out, company, dept, over_names=''):
+    def _request_next(self, out, company, dept, over_names='', sent=None):
         """WHAT HAPPENS NEXT, in order and true to the code that runs: the
         country rule names the recruiter at once and `_notify_recruiters`
-        tells them (when hiring emails are on); the request then waits for
-        its sender to send it in, and the company's route agrees it."""
+        tells them (when hiring emails are on); Send then sends it in
+        (OPENROLE P8, D1) and the company's route agrees it. With `sent` (the
+        request just made) the lines say what DID happen, read from it."""
         lines = []
         country = self.env['res.country'].browse(
             out.get('country_id') or 0).exists()
@@ -3683,8 +3726,20 @@ class PbHiringRoleStudio(models.AbstractModel):
         lead = self._lead_of(rule)
         if mail and lead and lead != recruiter and lead != self.env.user:
             lines.append(_("%s, the talent lead, is told.", lead.name))
-        lines.append(_("Next, send it in for sign-off from the role's page, "
-                       "under Details. Sending it in is your agreement."))
+        if sent:
+            # the sign-off sentence itself is the done card's line
+            # (`_request_headline`), so it is not repeated here
+            if over_names:
+                lines.append(_("It is over budget, so %s were told.",
+                               over_names))
+            lines.append(_("Offers do not wait for sign-off in this company.")
+                         if advisory(self.env) else
+                         _("An offer cannot be sent until the request is "
+                           "agreed."))
+            return lines
+        # OPENROLE P8 (D1): one press — Send the request also sends it in
+        lines.append(_("Sending it is your agreement: it goes straight in "
+                       "for sign-off."))
         if self._route_is_fast(company):
             lines.append(_("It is agreed as soon as it is sent in."))
         else:
@@ -3739,7 +3794,9 @@ class PbHiringRoleStudio(models.AbstractModel):
             ('department_id', '=', dept.id),
             ('country_id', '=', out.get('country_id') or False),
             ('headcount', '=', out.get('headcount') or 1),
-            ('state', '=', 'setup'), ('request_state', '=', 'writing'),
+            # OPENROLE P8 (D1): a request made here leaves already sent in
+            ('state', '=', 'setup'),
+            ('request_state', 'in', ('writing',) + SENT_STATES[:3]),
             ('create_date', '>=', since)], order='id desc', limit=1)
 
     def _request_rounds(self, req, rounds):
@@ -3773,8 +3830,10 @@ class PbHiringRoleStudio(models.AbstractModel):
         """"Send the request": the role is made NOW, by the old wizard's own
         verb (`pb.hiring._act_create` — `_require_raise`, the caller as
         "asked for by", `_request_write('writing')`, the recruiter from the
-        country rule and their notice, told once), then the discussions.
-        Refused, with nothing made, while anything required is missing."""
+        country rule and their notice, told once), then the discussions, then
+        (OPENROLE P8, D1) it is sent in for sign-off by the request page's
+        own "Send it in myself" verb — one press. Refused, with nothing made,
+        while anything required is missing or sending in is refused."""
         self._raise_gate()
         out, rounds, files, refused = self._request_read(vals)
         if refused:
@@ -3816,18 +3875,59 @@ class PbHiringRoleStudio(models.AbstractModel):
         if twin:
             return {'ok': True, 'already': True, 'id': twin.id,
                     'name': twin.name, 'title': twin.title,
-                    'next': checks['next']}
+                    'next': self._request_next(out, company, dept, sent=twin),
+                    'headline': self._request_headline(twin),
+                    'request_label': twin._request_chip()[0]}
         Model = self.env['pb.hiring.requisition']
         try:
             with self.env.cr.savepoint():
                 made = self._hiring()._act_create(payload)
                 req = Model.browse(made['id'])
                 self._request_rounds(req, rounds)
+                # OPENROLE P8 (D1): one press — sent in through the SAME verb
+                # as the request page's "Send it in myself" (`send_in` →
+                # `_act_submit` → `_request_send_in`, its own gate and
+                # checklist). A refusal there undoes everything above.
+                self._request_send(req)
+        except _NotSentIn as err:
+            return dict(self._refusal('check', '', err.message), checks=checks)
         except AccessError:
             raise
         except (UserError, ValidationError, IntegrityError, ValueError,
                 TypeError) as err:
             return self._error(err)
-        return {'ok': True, 'id': req.id, 'name': req.name,
-                'title': req.title, 'next': checks['next'],
+        req.invalidate_recordset()
+        rec = req.sudo()
+        # sudo: who was told about the cost, by name, for the done card only
+        over = ', '.join(sorted(set(rec._budget_people().mapped('name')))) \
+            if rec.budget_status == 'over' else ''
+        return {'ok': True, 'id': req.id, 'name': req.name, 'title': req.title,
+                'next': self._request_next(out, company, dept, over, sent=req),
+                'headline': self._request_headline(req),
+                'request_state': req.request_state,
                 'request_label': req._request_chip()[0]}
+
+    def _request_send(self, req):
+        """Send the just-made request in, as its sender's own press does.
+        Any refusal is raised as `_NotSentIn` so the savepoint around the
+        whole Send rolls back: no request is left half-done."""
+        try:
+            self._hiring().act('send_in', {'requisition_id': req.id})
+        except UserError as err:    # AccessError and ValidationError too
+            message = str(err.args[0]) if err.args else ''
+            raise _NotSentIn(message or _(
+                "The request could not be sent in. Nothing was kept.")) from err
+
+    def _request_headline(self, req):
+        """The one true sentence for the done card, read from the request
+        itself after it was sent in: agreed at once (the company's route
+        needs no sign-off), or who it now waits for (the route's own words,
+        `_agree_holders_names` — its open seats)."""
+        # sudo: the route's open seats are read for a sentence, nothing else
+        rec = req.sudo()
+        if rec.request_state == 'agreed':
+            return _("Agreed — no sign-off is needed for %s.",
+                     rec.company_id.name or '')
+        if rec.request_state in SENT_STATES:
+            return _("Sent for sign-off to %s.", rec._agree_holders_names())
+        return rec._request_chip()[0]

@@ -7591,12 +7591,6 @@ msgstr "Permintaan menunggu di papan Rekrutmen sampai tim rekrutmen menunjuk per
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
-msgid "Next, send it in for sign-off from the role's page, under Details. Sending it in is your agreement."
-msgstr "Selanjutnya, kirim untuk disetujui dari halaman posisi, di bagian Detail. Mengirimnya berarti Anda setuju."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "It is agreed as soon as it is sent in."
 msgstr "Permintaan langsung disetujui begitu dikirim."
 
@@ -8836,3 +8830,65 @@ msgstr "Alasan dibutuhkan"
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 msgid "Write the advert and open it"
 msgstr "Tulis iklannya lalu buka posisinya"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__scorecard_family__non_tech
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset__scorecard_family__non_tech
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_scorecard__family__non_tech
+#: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/models/scorecards_p5.py:0
+msgid "Business roles"
+msgstr "Peran bisnis"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__scorecard_family__gtm
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset__scorecard_family__gtm
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_scorecard__family__gtm
+#: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/models/scorecards_p5.py:0
+msgid "Sales and marketing"
+msgstr "Penjualan dan pemasaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Say where the role is based."
+msgstr "Sebutkan lokasi kerjanya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Sending it is your agreement: it goes straight in for sign-off."
+msgstr "Mengirimnya berarti Anda setuju: permintaan langsung diajukan untuk disetujui."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is over budget, so %s were told."
+msgstr "Permintaan melebihi anggaran, jadi %s sudah diberi tahu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The request could not be sent in. Nothing was kept."
+msgstr "Permintaan tidak bisa dikirim. Tidak ada yang disimpan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Agreed — no sign-off is needed for %s."
+msgstr "Disetujui — %s tidak memerlukan persetujuan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Sent for sign-off to %s."
+msgstr "Dikirim untuk disetujui oleh %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "You post it yourself after opening — the role's publishing reminds you."
+msgstr "Anda menayangkannya sendiri setelah dibuka — penayangan peran akan mengingatkan Anda."

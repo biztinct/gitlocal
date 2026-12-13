@@ -1841,9 +1841,9 @@ const PRACTICE = {
        groups on the rail, step 1 "What role are you opening?", Save and
        continue, the side cards "The role so far" and "When you open it". The
        practice draws step 1 and the rail only, never all nine steps. Labels
-       are the product's own words and its vi_VN catalogue. "Non-tech" and
-       "Go-to-market" are shown in English in every language (owner decision
-       pending), so they are EN(). The role is not saved yet, so steps 4–8
+       are the product's own words and its vi_VN catalogue (OPENROLE P8: the
+       kinds "Business roles" and "Sales and marketing", renamed by the owner
+       2026-12-13, are translated too). The role is not saved yet, so steps 4–8
        read "Finish step 1 first", as the product's rail does. */
     studio: {
       crumbs: [B("Hiring", "Tuyển dụng"), B("New role", "Vị trí mới")],
@@ -1876,8 +1876,8 @@ const PRACTICE = {
       whyTiles: [[B("New role", "Vị trí mới"), false], [B("One more", "Thêm một"), true],
                  [B("Replacement", "Thay thế"), false], [B("Quiet replacement", "Thay thế kín"), false]],
       kind: B("What kind of role is it?", "Đây là loại vị trí nào?"),
-      kindTiles: [[B("Tech", "Kỹ thuật"), false], [EN("Non-tech"), false], [B("Operations", "Vận hành"), true],
-                  [EN("Go-to-market"), false], [B("Other", "Khác"), false]],
+      kindTiles: [[B("Tech", "Kỹ thuật"), false], [B("Business roles", "Khối nghiệp vụ"), false], [B("Operations", "Vận hành"), true],
+                  [B("Sales and marketing", "Kinh doanh và tiếp thị"), false], [B("Other", "Khác"), false]],
       save: B("Save and continue", "Lưu và tiếp tục"),
       back: B("Back to Hiring", "Quay lại Tuyển dụng"),
       sofar: B("The role so far", "Vị trí cho đến nay"),
@@ -1984,7 +1984,7 @@ const PRACTICE = {
        three starters every company got, each for a kind of role. */
     presets: [[B("Standard", "Tiêu chuẩn"), B("the fallback", "mẫu dự phòng")],
               [B("Technical roles", "Vị trí kỹ thuật"), B("Tech", "Kỹ thuật")],
-              [B("Functional roles", "Vị trí chức năng"), EN("Non-tech")],
+              [B("Functional roles", "Vị trí chức năng"), B("Business roles", "Khối nghiệp vụ")],
               [B("Field and operations roles", "Vị trí hiện trường và vận hành"), B("Operations", "Vận hành")]],
     switches: [
       [B("Let line managers move candidates on their own roles", "Cho phép quản lý trực tiếp chuyển ứng viên trên vị trí của họ"), false],

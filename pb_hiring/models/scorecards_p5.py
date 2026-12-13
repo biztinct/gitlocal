@@ -7,8 +7,9 @@ WHAT THIS FILE ADDS
     lines (1–5, the workbook's lines kept as an option) and yes/no questions.
     Every scorecard ENDS with the decision — Yes / Maybe / No / Hold — which is
     not a part, because it is never optional.
-  * Five seeds per company (Recruiter review, Tech, Non-tech, Operations,
-    Go-to-market). They are placeholders for the talent lead's own designs and
+  * Five seeds per company (Recruiter review, Tech, Business roles,
+    Operations, Sales and marketing — named "Non-tech" and "Go-to-market"
+    until OPENROLE P8). They are placeholders for the talent lead's own designs and
     are seeded once per company, keyed by `seed_key`: a talent lead's edits
     survive every upgrade.
   * Which scorecard a round uses: `pb.hiring.step.scorecard_id` (the talent
@@ -52,7 +53,7 @@ SEEDS = [
       ('rating', 'Depth', 'Five: they went two levels deeper than you asked.', True, None),
       ('text', 'Strengths', '', False, None),
       ('text', 'Concerns', '', False, None)]),
-    ('non_tech', 'Non-tech', 'non_tech', 'any_round', True,
+    ('non_tech', 'Business roles', 'non_tech', 'any_round', True,
      'One thing they did well and one thing that worried you is more use than '
      'a paragraph of adjectives.',
      [('rating', 'Communication', 'Five: a person outside their field would have followed every word.',
@@ -68,13 +69,18 @@ SEEDS = [
       ('rating', 'Judgement in scenarios', 'Five: their answer to the scenario is the one you would give.',
        True, None),
       ('text', 'What stood out', '', False, None)]),
-    ('gtm', 'Go-to-market', 'gtm', 'any_round', False,
+    ('gtm', 'Sales and marketing', 'gtm', 'any_round', False,
      'For sales, marketing and partnership roles.',
      [('rating', 'Commercial reasoning', 'Five: they found the money in the case without being led.',
        True, None),
       ('rating', 'Stakeholder skills', 'Five: you would send them to your hardest customer.', True, None),
       ('text', 'What stood out', '', False, None)]),
 ]
+
+#: OPENROLE P8 (D4): seeds renamed with the kind labels (seed key, the old
+#: English name, the new one) — `_rename_kind_seeds`.
+RENAMED_SEEDS = (('non_tech', 'Non-tech', 'Business roles'),
+                 ('gtm', 'Go-to-market', 'Sales and marketing'))
 
 #: The scorecard every earlier opinion was written on (the migration).
 LEGACY_KEY = 'legacy'
@@ -150,6 +156,20 @@ class PbHiringScorecard(models.Model):
                 Card.create(vals)
                 made += 1
         return made
+
+    @api.model
+    def _rename_kind_seeds(self):
+        """OPENROLE P8 (D4, owner 2026-12-13): the two seeded scorecards
+        named after the old kind labels follow the new ones — only where the
+        card still carries the seed's exact English name (a talent lead's own
+        name is never touched). Idempotent. Returns how many were renamed."""
+        Card = self.sudo().with_context(active_test=False)
+        renamed = 0
+        for key, old, new in RENAMED_SEEDS:
+            cards = Card.search([('seed_key', '=', key), ('name', '=', old)])
+            cards.write({'name': new})
+            renamed += len(cards)
+        return renamed
 
     @api.model
     def _legacy_for(self, company):

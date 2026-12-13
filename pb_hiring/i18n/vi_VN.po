@@ -17728,13 +17728,6 @@ msgstr "Kỹ thuật"
 
 #. module: pb_hiring
 #. odoo-python
-#: code:addons/pb_hiring/models/hiring_common.py:0
-#: code:addons/pb_hiring/models/scorecards_p5.py:0
-msgid "Non-tech"
-msgstr "Phi kỹ thuật"
-
-#. module: pb_hiring
-#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__scorecard_family__operations
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset__scorecard_family__operations
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_scorecard__family__operations
@@ -17742,13 +17735,6 @@ msgstr "Phi kỹ thuật"
 #: code:addons/pb_hiring/models/scorecards_p5.py:0
 msgid "Operations"
 msgstr "Vận hành"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/hiring_common.py:0
-#: code:addons/pb_hiring/models/scorecards_p5.py:0
-msgid "Go-to-market"
-msgstr "Kinh doanh & tiếp thị"
 
 #. module: pb_hiring
 #. odoo-python
@@ -26669,12 +26655,6 @@ msgstr "Yêu cầu chờ trên bảng Tuyển dụng cho đến khi đội tuy�
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
-msgid "Next, send it in for sign-off from the role's page, under Details. Sending it in is your agreement."
-msgstr "Tiếp theo, gửi yêu cầu đi phê duyệt từ trang của vị trí, mục Chi tiết. Việc gửi đi chính là sự đồng ý của bạn."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/role_studio.py:0
 msgid "It is agreed as soon as it is sent in."
 msgstr "Yêu cầu được duyệt ngay khi gửi đi."
 
@@ -26707,3 +26687,65 @@ msgstr "Các lần chuyển trên bảng"
 #: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
 msgid "Advertise your roles"
 msgstr "Đăng tin các vị trí của bạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__scorecard_family__non_tech
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset__scorecard_family__non_tech
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_scorecard__family__non_tech
+#: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/models/scorecards_p5.py:0
+msgid "Business roles"
+msgstr "Khối nghiệp vụ"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__scorecard_family__gtm
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset__scorecard_family__gtm
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_scorecard__family__gtm
+#: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/models/scorecards_p5.py:0
+msgid "Sales and marketing"
+msgstr "Kinh doanh và tiếp thị"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Say where the role is based."
+msgstr "Cho biết nơi làm việc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Sending it is your agreement: it goes straight in for sign-off."
+msgstr "Việc gửi đi chính là sự đồng ý của bạn: yêu cầu được chuyển thẳng đi phê duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "It is over budget, so %s were told."
+msgstr "Yêu cầu vượt ngân sách, nên %s đã được báo."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "The request could not be sent in. Nothing was kept."
+msgstr "Không gửi được yêu cầu. Không có gì được lưu lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Agreed — no sign-off is needed for %s."
+msgstr "Đã đồng ý — %s không cần phê duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Sent for sign-off to %s."
+msgstr "Đã gửi để %s phê duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "You post it yourself after opening — the role's publishing reminds you."
+msgstr "Bạn tự đăng sau khi mở — phần đăng tuyển của vị trí sẽ nhắc bạn."

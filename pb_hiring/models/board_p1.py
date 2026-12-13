@@ -234,6 +234,45 @@ class PbHiringStagePreset(models.Model):
         return made
 
     @api.model
+    def _fill_starter_plans(self):
+        """OPENROLE P8 (D6, owner 2026-12-13): the starters laid before P3
+        (19.0.2.33.0) were made without an interview plan. Give each one the
+        usual plan (`STARTER_PLANS`) — but only a starter nobody has touched:
+        still active, still the starter's English name AND kind of role, a
+        named template (no department, country, not Standard), its stage set
+        exactly the starter's, and NO plan row at all. Anything else is left
+        alone. Roles that exist are never changed. Idempotent (a filled one
+        has plan rows). Returns {company id: rows added}."""
+        Preset = self.sudo().with_context(active_test=False, lang='en_US')
+        Round = self.env['pb.hiring.stage.preset.round'].sudo()
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        added = {}
+        for name, kind, keys, _words in STARTERS:
+            stages = Stage.browse()
+            for stage_key in keys:
+                stages |= Stage._pb_stage(stage_key)
+            stages = stages.filtered(lambda s: s.pb_family == 'open')
+            plan = STARTER_PLANS.get(kind, {})
+            rows = [key for key in keys if key in plan]
+            if not rows:
+                continue
+            for preset in Preset.search([('name', '=', name),
+                                         ('scorecard_family', '=', kind),
+                                         ('is_standard', '=', False),
+                                         ('department_id', '=', False),
+                                         ('country_id', '=', False),
+                                         ('active', '=', True)]):
+                if preset.name != name or preset.round_ids \
+                        or set(preset.stage_ids.ids) != set(stages.ids):
+                    continue
+                Round.create([{'preset_id': preset.id, 'stage_key': key,
+                               'mode': plan[key][0], 'minutes': plan[key][1]}
+                              for key in rows])
+                added[preset.company_id.id] = \
+                    added.get(preset.company_id.id, 0) + len(rows)
+        return added
+
+    @api.model
     def _match(self, company, department=None, country=None):
         """department + country, then department, then country, then the
         company's Standard preset — the order the owner's call agreed."""

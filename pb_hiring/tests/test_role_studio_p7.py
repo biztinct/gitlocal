@@ -241,12 +241,11 @@ class TestRoleStudioStaticP7(P3Case):
                               'pb_hiring_scorecard__family'):
                     self.assertIn('model:ir.model.fields.selection,name:pb_hiring.selection__%s__%s'
                                   % (model, key), where, (lang, msg))
-            # "Non-tech" and "Go-to-market" wait for the owner: no selection line added
+            # OPENROLE P8 (D4): "Non-tech" / "Go-to-market" were renamed "Business
+            # roles" / "Sales and marketing" (test_role_studio_p8 case 7); the old
+            # msgids are gone from both catalogues
             for msg in ('Non-tech', 'Go-to-market'):
-                entry = cat.get(msg)
-                if entry:
-                    self.assertFalse([o for o in entry.occurrences
-                                      if o[0].startswith('model:')], (lang, msg))
+                self.assertNotIn(msg, cat, (lang, msg))
         self.assertIn("STANDARD_ID = 'Standar'", _read(ROOT / 'models/board_p1.py'))
 
     def test_s3_no_vendor_word_in_what_openrole_touched(self):

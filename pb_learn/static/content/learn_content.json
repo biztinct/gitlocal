@@ -10304,8 +10304,8 @@
         },
         {
           "body": {
-            "en": "Only the offer waits for the request. Run a team but are not on the hiring team? Your button reads Raise a hiring request: four steps, then Send the request.",
-            "vi": "Chỉ lời mời nhận việc phải chờ đề xuất. Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: bốn bước, rồi bấm Gửi đề xuất."
+            "en": "Only the offer waits for the request. Run a team but are not on the hiring team? Your button reads Raise a hiring request: four steps, then Send the request, which also sends it in for sign-off.",
+            "vi": "Chỉ lời mời nhận việc phải chờ đề xuất. Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: bốn bước, rồi bấm Gửi đề xuất — đề xuất cũng được gửi đi để phê duyệt luôn."
           },
           "capability": "any",
           "kind": "ok",
@@ -30924,8 +30924,8 @@
               },
               "screen": "hiring",
               "tip": {
-                "en": "Run a team but are not on the hiring team? Your button reads Raise a hiring request: the same screen in four steps.",
-                "vi": "Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: cùng màn hình đó, với bốn bước."
+                "en": "Run a team but are not on the hiring team? Your button reads Raise a hiring request: the same screen in four steps. Send the request also sends it in for sign-off — one press.",
+                "vi": "Bạn quản lý một nhóm nhưng không thuộc nhóm tuyển dụng? Nút của bạn ghi Đề xuất tuyển dụng: cùng màn hình đó, với bốn bước. Gửi đề xuất cũng đồng thời gửi đi để phê duyệt — chỉ một lần bấm."
               },
               "title": {
                 "en": "Press Open a role",
@@ -46587,5 +46587,5 @@
       }
     }
   ],
-  "version": "0fcbf52ef553"
+  "version": "22c917f708d2"
 }

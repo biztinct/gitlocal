@@ -1236,10 +1236,12 @@ export class PbRoleStudio extends Component {
     get doneProps() {
         const d = this.state.done;
         if (d.request) {
-            // OPENROLE P6b: the request's page, on Details › Request (where the old wizard landed)
+            // OPENROLE P6b: the request's page, on Details › Request (where the old wizard landed).
+            // OPENROLE P8 (D1): Send also sent it in — the line is the server's true sentence
+            // ("Sent for sign-off to …" / "Agreed — no sign-off is needed for …").
             return {
                 title: this.reqWords.doneTitle,
-                line: d.request_label || "",
+                line: d.headline || d.request_label || "",
                 backLabel: this.words.backLabel, onBack: () => this.closeTo(() => this.studio.exit()),
                 openLabel: this.reqWords.seeRequest,
                 onOpen: () => this.goRole(d.id, false, {pb_role_tab: "details", pb_role_section: "request"}),

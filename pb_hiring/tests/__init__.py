@@ -48,3 +48,4 @@ from . import test_role_studio_p5
 from . import test_role_studio_p6
 from . import test_role_studio_p6b
 from . import test_role_studio_p7
+from . import test_role_studio_p8

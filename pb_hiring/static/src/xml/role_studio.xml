@@ -148,8 +148,9 @@
           <small t-if="err('country_id')" class="pbor-err" role="alert" t-esc="err('country_id')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('location') ? 'is-bad' : ''}}">
-          <span>Where they would work</span>
-          <input t-att-id="fid('location')" type="text" maxlength="120" autocomplete="off" t-att-value="r.location" t-att-placeholder="words.wherePlaceholder" t-att-disabled="fro('location')" t-on-input="(ev) => this.onText('location', ev)"/>
+          <span>Where they would work<em t-if="request" aria-hidden="true">*</em></span>
+          <input t-att-id="fid('location')" type="text" maxlength="120" autocomplete="off" t-att-value="r.location" t-att-placeholder="words.wherePlaceholder" t-att-disabled="fro('location')"
+                 t-att-aria-required="request ? 'true' : false" t-att-aria-invalid="err('location') ? 'true' : false" t-on-input="(ev) => this.onText('location', ev)"/>
           <small t-if="err('location')" class="pbor-err" role="alert" t-esc="err('location')"/>
         </label>
         <div t-attf-class="pbgs-f {{err('headcount') ? 'is-bad' : ''}}">

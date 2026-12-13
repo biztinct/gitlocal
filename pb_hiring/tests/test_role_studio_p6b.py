@@ -177,7 +177,8 @@ class TestRoleStudioP6b(P3Case):
             pb_plan_set=True, target_start_date='2030-01-01',
             recruiter_manager_id=self.lead.id, budget_confirmed=5,
             pb_staff_posting='staff', referral_open=True)
-        self.assertEqual((req.state, req.request_state), ('setup', 'writing'))
+        # OPENROLE P8 (D1): Send also sends it in (was 'writing')
+        self.assertEqual((req.state, req.request_state), ('setup', 'sent_in'))
         self.assertEqual(req.recruiter_id, self.recruiter, 'the country rule decides')
         self.assertFalse(req.pb_signoff_path)
         self.assertFalse(req.is_confidential)
@@ -234,7 +235,8 @@ class TestRoleStudioP6b(P3Case):
         bad = {(r['step'], r['field']) for r in res['checks']['rows'] if r['kind'] == 'bad'}
         self.assertEqual(bad, {
             ('role', 'reporting_manager_id'), ('role', 'pb_role_level'),
-            ('role', 'requirements'), ('signoff', 'budget_cost'),
+            ('role', 'requirements'), ('role', 'location'),     # OPENROLE P8 (D1)
+            ('signoff', 'budget_cost'),
             ('signoff', 'currency_id'), ('signoff', 'pb_target_close_date'),
             ('interviews', 'iv_person_0')})
         self.assertFalse(res['checks']['can_send'])
@@ -299,6 +301,9 @@ class TestRoleStudioP6b(P3Case):
             'assignment': True, 'assignment_file': DOCX, 'assignment_filename': 'task.docx',
             'budget_cost': 120000.0, 'currency_id': self.co.currency_id.id,
             'target_close_date': str(today)})
+        # OPENROLE P8 (D1): the studio's Send also sends it in, so the old
+        # door is compared WITH its own send-in press ("Send it in myself")
+        self._facade(self.stranger).act('send_in', {'requisition_id': made['id']})
         old = self.env['pb.hiring.requisition'].browse(made['id'])
         mails2, todos2 = self._mails(), self._todos()
         a, b = new.sudo(), old.sudo()
@@ -314,7 +319,7 @@ class TestRoleStudioP6b(P3Case):
             with self.subTest(field=name):
                 self.assertEqual(a[name], b[name])
         self.assertTrue(a.pb_form_id and b.pb_form_id, 'both got their form copy')
-        self.assertEqual(a.request_state, 'writing')
+        self.assertEqual(a.request_state, 'sent_in')      # OPENROLE P8 (D1)
         self.assertEqual(a.recruiter_id, self.recruiter)
 
         def rounds(req):
@@ -380,7 +385,7 @@ class TestRoleStudioP6b(P3Case):
         for name, call in calls.items():
             with self.subTest(verb=name), self.assertRaises(AccessError):
                 call()
-        self.assertEqual((req.state, req.request_state), ('setup', 'writing'))
+        self.assertEqual((req.state, req.request_state), ('setup', 'sent_in'))
 
     # ------------------------------------------------------------ 12. discard
     def test_12_a_sent_request_cannot_be_discarded_from_here(self):
@@ -407,7 +412,7 @@ class TestRoleStudioP6b(P3Case):
         self.assertEqual(role['pb_role_level'], 'Senior')
         self.assertTrue(role['pb_assignment'])
         self.assertEqual(res['files']['assignment']['name'], 'task.docx')
-        self.assertEqual(role['request_state'], 'writing')
+        self.assertEqual(role['request_state'], 'sent_in')     # OPENROLE P8 (D1)
         round1 = [rd for rd in res['interviews']['rounds']
                   if rd['stage_id'] == self._stage('discussion_1').id]
         self.assertTrue(round1, 'Discussion 1 is one of the role\'s rounds')
@@ -496,8 +501,6 @@ P6B_PY = (
     "discussion", "discussions", "%s recruits it and gets an email and a to-do about it.",
     "%s recruits it.", "You recruit it.",
     "It waits on the Hiring board until the hiring team names a recruiter.",
-    "Next, send it in for sign-off from the role's page, under Details. Sending it in is your "
-    "agreement.",
     "It is agreed as soon as it is sent in.", "Once sent in, it waits for %s to agree.",
     "It is over budget, so %s will be told when you send it in.",
 )

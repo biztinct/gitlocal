@@ -154,7 +154,7 @@ class TestRoleStudioP2(P3Case):
         self.assertTrue({'screening', 'shortlist', 'offer'} <= board)
 
     def test_06_no_named_template_of_the_kind_uses_the_old_chain(self):
-        # no named template for "Go-to-market": Standard
+        # no named template for "Sales and marketing" (gtm): Standard
         req = self._new(scorecard_family='gtm')
         self.assertEqual(req.pb_stage_preset_id, self.standard)
         self.assertEqual(self._optional_ids(req),
