@@ -32,9 +32,10 @@ import { gsIcon } from "@pb_guided_studio/js/icons";
 import { PbLeaveKinds } from "./leave_setup";
 import { LsPersonSearch, LsWhoApproves, MODEL, refusal } from "./leave_set_up_board";
 import { LsAllowance } from "./leave_set_up_allowance";
+import { LsRules } from "./leave_set_up_rules";
 
 export const LEAVE_SET_UP = "pb_leave_setup.action_pb_leave_set_up";
-const STEP_KEYS = ["kinds", "approve", "allowance", "holidays", "check"];
+const STEP_KEYS = ["kinds", "approve", "rules", "allowance", "holidays", "check"];
 const FIX_CALLS = ["remove_exception", "delete_path"];
 /** The everyday door to the Holiday calendar (Mission Control's Time off lens), and the plain screen. */
 const HOLIDAYS_DOOR = "pb_mission.action_pb_workforce";
@@ -46,6 +47,8 @@ function setUpSteps() {
           heading: _t("Which kinds of leave do people take?"), lead: _t("Change who approves right on the row. Click a row for everything else.") },
         { key: "approve", group: "required", title: _t("Who approves"),
           heading: _t("Who approves each kind?"), lead: _t("Every kind has one main path. Move a kind to change who is asked.") },
+        { key: "rules", group: "required", title: _t("Rules and requests"),
+          heading: _t("How do people ask, and is anything stuck?"), lead: _t("Each country's leave policy, and requests that need HR, on one page.") },
         { key: "allowance", group: "optional", title: _t("Allowance and pay"),
           heading: _t("How many days, and is it paid?"), lead: _t("A leave policy decides this for the kinds it covers.") },
         { key: "holidays", group: "optional", title: _t("Holidays"),
@@ -123,7 +126,7 @@ export class LsExample extends Component {
 
 export class PbLeaveSetUp extends Component {
     static template = "pb_leave_setup.LeaveSetUp";
-    static components = { GuidedStudio, GsChecklist, GsDone, PbLeaveKinds, LsWhoApproves, LsAllowance, LsExample };
+    static components = { GuidedStudio, GsChecklist, GsDone, PbLeaveKinds, LsWhoApproves, LsRules, LsAllowance, LsExample };
     static props = { "*": true };
     icon = gsIcon;
 
@@ -214,6 +217,13 @@ export class PbLeaveSetUp extends Component {
         this.studio.go(target.step);
     }
     async kindsChanged() { await this.run(async () => true); }
+    /** The rules step fixed or found requests: read the rail's line again (quietly). */
+    async attentionChanged(count) {
+        const line = this.d?.steps?.rules;
+        if (line && line.count !== count) {
+            try { await this.reload(); } catch { /* the step itself already shows the answer */ }
+        }
+    }
 
     // ------------------------------------------------------------ step 4
     /** That country's Holiday calendar (Time off › Holiday calendar, the country picked); Back returns here. */

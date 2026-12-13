@@ -8,6 +8,7 @@ go through `action_approve` (G16); leaves fall on worked days from next week
 on (AM99).
 """
 import ast
+import json
 import re
 from datetime import date, timedelta
 from pathlib import Path
@@ -116,7 +117,8 @@ class TestLeaveSetupP2(LeaveSetupCase):
         self.assertEqual([p['ready_key'] for p in data['paths'][:4]],
                          ['manager', 'both', 'hr', 'none'])
         self.assertEqual(set(data['steps']),
-                         {'kinds', 'approve', 'allowance', 'holidays', 'check'})
+                         {'kinds', 'approve', 'rules', 'allowance', 'holidays',
+                          'check'})
         row = self.kind_row(data, kind)
         self.assertEqual(row['main_path_id'], self.ready('both').id)
         self.assertIn(kind.id, self.path_row(data, self.ready('both'))['kinds'])
@@ -459,7 +461,14 @@ class TestLeaveSetupP2(LeaveSetupCase):
         seeded = D.normalise(self.legacy.published_version_id.definition)
         never = dict(seeded['steps'][0], condition={
             'fact': 'validation_type', 'op': 'eq', 'value': ''})
-        self.publish(self.legacy, dict(seeded, steps=[never]))
+        # LEAVEUNIFY: such a rule can no longer be published; a route that was
+        # published with one before (the live defect) is written in place
+        version = self.legacy.published_version_id
+        self.env.cr.execute(
+            'UPDATE biz_approval_workflow_version SET definition = %s '
+            'WHERE id = %s',
+            [json.dumps(dict(seeded, steps=[never])), version.id])
+        version.invalidate_recordset()
         preview = self.fac().adoption_preview()
         self.assertEqual(preview['state'], 'custom')
         self.assertTrue(any("can never be true" in line

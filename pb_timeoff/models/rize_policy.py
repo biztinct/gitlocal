@@ -278,7 +278,22 @@ class LeavePolicyEdition(models.Model):
                 raise UserError(_('Record the policy owner approval for replacing email and form steps.'))
             row.write({'state': 'published', 'published_by': self.env.uid,
                        'published_at': fields.Datetime.now()})
+            row._pb_relink_waiting()
         return True
+
+    def _pb_relink_waiting(self):
+        """LEAVEUNIFY: leave still waiting for approval whose first day falls
+        in this version follows this version's rules (the first day of leave
+        decides which rules apply). Approved leave is never touched."""
+        self.ensure_one()
+        waiting = self.env['hr.leave'].sudo().search([
+            ('state', 'in', ('confirm', 'validate1')),
+            ('employee_id.company_id', '=', self.company_id.id),
+            ('pb_policy_rule_id.edition_id.code', '=', self.code),
+            ('pb_policy_rule_id.edition_id.country_id', '=', self.country_id.id),
+            ('request_date_from', '>=', self.effective_from),
+        ] + ([('request_date_from', '<=', self.effective_to)] if self.effective_to else []))
+        waiting._pb_follow_policy_version()
 
     def _rule_for(self, category):
         self.ensure_one()
@@ -1152,6 +1167,17 @@ class LeavePolicyRequest(models.Model):
         return _classification(leave_type.pb_pay_treatment, leave_type.pb_paid_fraction,
                                leave_type.pb_pay_funding, leave_type.pb_employer_paid_fraction)
 
+    def _pb_follow_policy_version(self):
+        """Point leave that is still waiting at the rule of the policy version
+        in force on its first day (LEAVEUNIFY). Approved leave keeps the rule
+        it was approved under."""
+        for leave in self.filtered(lambda l: l.state in ('confirm', 'validate1')):
+            edition = leave.employee_id._pb_policy_for_date(leave.request_date_from)
+            rule = edition._rule_for(leave.holiday_status_id.pb_policy_category) if edition else False
+            if rule and rule != leave.pb_policy_rule_id:
+                super(LeavePolicyRequest, leave).write({'pb_policy_rule_id': rule.id})
+        return True
+
     def _pb_validate_policy(self):
         for leave in self:
             rule = leave.pb_policy_rule_id
@@ -1177,7 +1203,8 @@ class LeavePolicyRequest(models.Model):
             if edition.full_time_only and not leave.employee_id.sudo().pb_policy_full_time_confirmed:
                 raise UserError(_('HR must verify full-time policy eligibility.'))
             if edition.workflow_mode == 'email_form' and not leave.pb_policy_evidence_ref:
-                raise UserError(_('Record the manager email and completed leave form evidence before approval.'))
+                raise UserError(_('This leave policy asks for the manager\'s email and the signed leave form. '
+                                  'HR adds them to the request, then it can be recorded.'))
             if rule.review_reason and not exception:
                 raise UserError(_('HR interpretation is required: %s', rule.review_reason))
             calendar_days = (leave.request_date_to - leave.request_date_from).days + 1
@@ -1218,7 +1245,11 @@ class LeavePolicyRequest(models.Model):
                 if total > entitled:
                     raise UserError(_('The request exceeds the policy entitlement for this year or event.'))
             # LEAVEFIX B2: the policy's own threshold; 0 = never asks.
+            # LEAVEUNIFY (owner, 13 Dec 2026): when people ask online, the
+            # request itself, sent in ahead and approved on screen, is the
+            # notice on record. Only the email-and-form way asks for more.
             if (rule.category == 'annual' and edition.notice_from_days
+                    and edition.workflow_mode != 'portal'
                     and leave.number_of_days >= edition.notice_from_days and not leave.pb_policy_evidence_ref):
                 raise UserError(_('Advance manager notice is required for annual leave of %s days or more.',
                                   _number(edition.notice_from_days)))

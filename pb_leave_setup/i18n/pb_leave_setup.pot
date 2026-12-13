@@ -6333,3 +6333,375 @@ msgstr ""
 #: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "for the whole company"
 msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "%(start)s to %(end)s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s leave requests need attention."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s policies use email and form"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s requests need attention"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 leave request needs attention."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 policy uses email and form"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 request needs attention"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A change is being prepared in the policy."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "A change to this policy is already being prepared. Open the policy to finish or delete it first."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "A version of this policy already starts on that day. Choose another day."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Agreed by: %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Approved by %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved on screen by %s. That is kept as the proof the policy asks for, then the time off is recorded."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved on screen in Payobook by %(who)s. Recorded by %(hr)s on %(day)s."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved with nobody asked, so %s sent it again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved, but not recorded as time off."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change how people ask"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Choose tomorrow or a later day. Today's rules can end today at the earliest."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Days and other rules"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Done: %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Each country's leave policy, and requests that need HR, on one page."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Email and signed form"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Everyone asks online"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "For example: the HR head, by email on 13 December."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "From which day?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "HR also keeps the manager's email and a signed leave form."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How do people ask, and is anything stuck?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "How people ask for leave"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "In use now"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "In use until %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It goes to the right people now. Nothing is recorded until they approve."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It is recorded as approved by %s."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It still could not be recorded."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It was sent in before approvals were set up, so it is on nobody's list to approve."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Leave that starts on or after this day follows the new way. Leave before it keeps today's rules."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. People ask in Payobook, and the approvers on step 2 say yes."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "No version of this policy is in force on that day."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Nobody was asked to approve it."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nothing is stuck"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing is stuck. Every approved request is recorded as time off."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Online"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Only a Time off administrator can fix leave requests."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only a Time off administrator can fix these."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "People ask in Payobook. Their approvers say yes on screen."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "People ask in Payobook. Their approvers say yes on screen. Nothing else is needed."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Record it"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Requests that need attention"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Rules and requests"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Saved. It starts on %s."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Say who agreed that people ask online."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Send it again"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Send it for approval"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That could not be done just now."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That leave policy could not be found. Read the page again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That request could not be found. Read the list again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "The approval steps were set up wrongly, so it was marked approved with nobody asked. It is not recorded as time off."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The approvers on step 2 always decide. Online, their yes on screen is the proof. No extra email or form is needed."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "The manager's email and a signed leave form are needed before leave is recorded."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "This part could not be read just now."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "This request was already fixed or it changed. Read the list again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Waiting, but nobody has been asked."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Who agreed to this?"
+msgstr ""

@@ -1068,7 +1068,8 @@ class TestLeaveSetupP1(LeaveSetupCase):
         self.assertEqual(request.state, 'approved')
         self.assertNotEqual(leave.state, 'validate')
         self.assertIn('could not be recorded', request.block_reason)
-        self.assertIn('Record the manager email', request.block_reason)
+        self.assertIn("asks for the manager's email and the signed leave form",
+                      request.block_reason)
         self.assertNotIn('not allowed', request.block_reason)
 
     # ================================================================ 34

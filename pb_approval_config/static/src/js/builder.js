@@ -187,11 +187,17 @@ export class ApprovalBuilder extends Component {
             .map(([key, spec]) => ({ key, label: (spec || {}).label || key }));
     }
 
+    /** LEAVEUNIFY: only yes / no facts can be an "only when" rule here —
+     *  the answer picker offers "is yes" and "is no" and nothing else. A
+     *  text or choice fact (e.g. "What this kind of time off asks for") was
+     *  saved with no answer at all, a rule that is never true, and the step
+     *  it sat on never asked anybody. */
     get conditionFacts() {
         return Object.entries(this.capabilities.facts || {})
+            .filter(([, spec]) => ((spec || {}).type || "char") === "bool")
             .map(([key, spec]) => ({
                 key, label: (spec || {}).label || key,
-                type: (spec || {}).type || "char",
+                type: "bool",
             }));
     }
 

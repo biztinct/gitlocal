@@ -5806,3 +5806,9 @@ msgstr "Nghỉ phép trong tháng đang tính lương"
 #: code:addons/pb_timeoff/models/leave_rules.py:0
 msgid "time off"
 msgstr "nghỉ phép"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/rize_policy.py:0
+msgid "This leave policy asks for the manager's email and the signed leave form. HR adds them to the request, then it can be recorded."
+msgstr "Chính sách nghỉ này cần email của quản lý và đơn nghỉ có chữ ký. Nhân sự thêm chúng vào đơn, rồi đơn mới được ghi nhận."

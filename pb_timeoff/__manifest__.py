@@ -88,7 +88,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # manager" works for people with no login; unpaid reads the pay setting;
     # the pay-month check counts only the leave's own company's runs;
     # payroll is told about "no approval" leave in a month being paid.
-    'version': '19.0.1.24.1',
+    'version': '19.0.1.24.2',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -115,8 +115,11 @@ class TestLeavefixChecks(TransactionCase):
 
     # ------------------------------------------------------------------ T2
     def test_t2_notice_threshold_follows_the_policy(self):
+        # the threshold is a rule of the email-and-form way of asking; online
+        # (LEAVEUNIFY) the request itself is the notice, tested below
         policy = self._policy('VN', [{'category': 'annual', 'quantity': 20, 'counting': 'working',
-                                      'limit_period': 'year', 'max_request_days': 0}])
+                                      'limit_period': 'year', 'max_request_days': 0}],
+                              workflow_mode='email_form')
         self.assertEqual(policy.notice_from_days, 10)
         # A row that existed before the column: the ORM fills the default by SQL.
         self.env.cr.execute('UPDATE pb_leave_policy_edition SET notice_from_days = NULL WHERE id = %s', [policy.id])
@@ -126,29 +129,25 @@ class TestLeavefixChecks(TransactionCase):
         policy.invalidate_recordset()
         self.assertEqual((policy.notice_from_days, policy.state, policy.write_date), (10, 'published', stamp))
         self.assertEqual(policy.copy({'effective_from': '2031-01-01'}).notice_from_days, 10)
-        cases = [  # (threshold, last day, evidence, refused)
-            (10, date(2030, 1, 17), False, False),   # 9 days
-            (10, date(2030, 1, 18), False, True),    # 10 days
-            (10, date(2030, 1, 18), 'DEMO notice', False),
-            (5, date(2030, 1, 11), False, True),     # 5 days
-            (5, date(2030, 1, 10), False, False),    # 4 days
-            (0, date(2030, 2, 15), False, False),    # 30 days, 0 = never
-        ]
-        policies = {10: policy}
-        for threshold, end, evidence, refused in cases:
-            with self.subTest(threshold=threshold, end=end, evidence=evidence):
-                if threshold not in policies:
-                    policies[threshold] = self._policy('VN', [{'category': 'annual', 'quantity': 20, 'counting': 'working',
-                                                              'limit_period': 'year', 'max_request_days': 0}],
-                                                       notice_from_days=threshold)
-                leave = self._leave(self._person(policies[threshold]), 'annual', date(2030, 1, 7), end,
-                                    pb_policy_evidence_ref=evidence)
-                if refused:
-                    with self.assertRaisesRegex(UserError, r'^Advance manager notice is required for annual leave of %s days or more\.$' % threshold):
-                        leave._pb_validate_policy()
-                else:
-                    leave._pb_validate_policy()
-        self.assertEqual(policies[0].copy({'effective_from': '2031-01-01'}).notice_from_days, 0)
+        # Email and form: without them any request is refused, in plain words;
+        # with them on the request, long annual leave has its notice too.
+        for end in (date(2030, 1, 9), date(2030, 1, 18)):          # 3 and 10 days
+            with self.subTest(paper=end):
+                with self.assertRaisesRegex(UserError, r"^This leave policy asks for the manager's email and the signed leave form\. "
+                                                       r"HR adds them to the request, then it can be recorded\.$"):
+                    self._leave(self._person(policy), 'annual', date(2030, 1, 7), end)._pb_validate_policy()
+                self._leave(self._person(policy), 'annual', date(2030, 1, 7), end,
+                            pb_policy_evidence_ref='DEMO email and form')._pb_validate_policy()
+        # LEAVEUNIFY (owner, 13 Dec 2026): asked online, the request is the
+        # notice. Long annual leave needs nothing more, whatever the threshold.
+        for threshold, end in ((10, date(2030, 1, 18)), (5, date(2030, 1, 11)), (0, date(2030, 2, 15))):
+            with self.subTest(online=threshold):
+                online = self._policy('VN', [{'category': 'annual', 'quantity': 20, 'counting': 'working',
+                                              'limit_period': 'year', 'max_request_days': 0}],
+                                      notice_from_days=threshold)
+                self.assertEqual(online.workflow_mode, 'portal')
+                self._leave(self._person(online), 'annual', date(2030, 1, 7), end)._pb_validate_policy()
+        self.assertEqual(online.copy({'effective_from': '2031-01-01'}).notice_from_days, 0)
         draft = policy.copy({'effective_from': '2032-01-01'})
         for bad in (-1, float('inf'), float('nan')):
             with self.subTest(bad=bad), self.assertRaises(ValidationError), self.env.cr.savepoint():

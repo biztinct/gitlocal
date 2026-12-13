@@ -363,7 +363,15 @@ class BizApprovalEngine(models.AbstractModel):
             reason = _("Included: the amount is %s or more.",
                        self._fmt_amount(min_amount, ctx))
         condition = step.get('condition')
-        if condition:
+        if condition and D.condition_never_true(condition):
+            # LEAVEUNIFY: an "only when" rule with no answer chosen can never
+            # be true. Skipping the step would approve every request with
+            # nobody asked, so the step is asked instead (fail safe). New
+            # routes cannot be published like this (`condition_never_true`).
+            phrase = _("Included: its \"only when\" rule has no answer "
+                       "chosen, so it always asks.")
+            reason = '%s %s' % (reason, phrase) if reason else phrase
+        elif condition:
             if not D.condition_holds(condition, facts):
                 return False, _("Not needed: %s.",
                                 D.condition_phrase(condition,
@@ -1473,9 +1481,33 @@ class BizApprovalEngine(models.AbstractModel):
         self._run_apply(request, record)
         return True
 
+    def _nobody_asked(self, request):
+        """LEAVEUNIFY: was a step of this request left out only because its
+        "only when" rule had no answer chosen? Then nobody who should have
+        been asked was asked, and the request must not be carried out."""
+        request = request.sudo()
+        specs = {s['key']: s for s in D.normalise(
+            request.version_id.definition)['steps']}
+        return any(
+            not step.included
+            and D.condition_never_true((specs.get(step.key) or {}).get(
+                'condition'))
+            for step in request.step_ids)
+
     def _run_apply(self, request, record=None):
         """Carry out the change, once, under the request lock."""
         record = record if record is not None else request._record()
+        if self._nobody_asked(request):
+            message = _(
+                "Nobody was asked to approve this, because a step's \"only "
+                "when\" rule had no answer chosen. Send it again so the "
+                "right people are asked.")
+            request.write({'state': 'approved', 'block_reason': message})
+            self.env['biz.approval.event']._log(
+                'blocked', _("\"%(what)s\" was not carried out: %(why)s",
+                             what=request.title, why=message),
+                company=request.company_id, request=request)
+            return False
         try:
             with self.env.cr.savepoint():
                 current = (record._approval_context() or {}).get(
@@ -1869,6 +1901,58 @@ class BizApprovalEngine(models.AbstractModel):
             'cancelled', _("\"%s\" was withdrawn", request.title),
             company=request.company_id, request=request)
         return self._request_payload(request)
+
+    @api.model
+    def restart(self, request, reason=None):
+        """LEAVEUNIFY — send a request round again when it was approved with
+        nobody asked.
+
+        Only for a request that is approved, was NOT carried out
+        (`block_reason`) and carries no approval from any person: nothing
+        anybody decided is thrown away. The old attempt is closed as
+        withdrawn (kept in its history, with the reason) and the record is
+        sent in again on today's route, in the name of the person who sent it
+        in the first time. Whoever looks after approvals only.
+        """
+        request = self._as_request(request)
+        if not self._is_admin():
+            raise AccessError(_(
+                "Only somebody who looks after approvals can send this again."))
+        if request.state != 'approved' or not request.block_reason:
+            raise UserError(_(
+                "Only a request that was approved but not carried out can be "
+                "sent again."))
+        if request.decision_ids.filtered(lambda d: d.action == 'approve'):
+            raise UserError(_(
+                "People already approved this one. Use Try again instead, so "
+                "their approval is kept."))
+        self._lock(request)
+        record = request._record()
+        if not record.exists():
+            raise UserError(_("That record no longer exists."))
+        note = reason or _("Approved with nobody asked, so it was sent again.")
+        request.seat_ids.filtered(lambda s: s.status == 'open').write(
+            {'status': 'closed'})
+        request.write({'state': 'cancelled', 'current_step_key': False,
+                       'closed_at': fields.Datetime.now(),
+                       'return_note': note, 'block_reason': False})
+        request._bump_lock()
+        self.env['biz.approval.decision'].create({
+            'request_id': request.id,
+            'company_id': request.company_id.id,
+            'action': 'cancel', 'reason': note,
+            'source_revision': request.source_revision,
+        })
+        self.env['biz.approval.event']._log(
+            'cancelled', _("\"%s\" was sent again: nobody had been asked",
+                           request.title),
+            company=request.company_id, request=request,
+            payload={'reason': note})
+        # sent in again as the person who sent it the first time, so the
+        # people asked, the independence rule and the notices are theirs
+        sender = request.submitter_uid or self.env.user
+        engine = self.with_user(sender).sudo()
+        return engine.submit(record.with_user(sender).sudo())
 
     @api.model
     def repair(self, request):

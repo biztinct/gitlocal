@@ -447,6 +447,8 @@ class PbLeaveSetUp(models.AbstractModel):
             'holidays': self._ls_holidays(company),
         }
         out['in_use'] = self._ls_in_use(kind_rows)
+        # LEAVEUNIFY: how people ask (per policy) and requests that need HR
+        out['rules'] = self._ls_rules_summary(company)
         out['checks'] = self._ls_checks(company, out, paths, seats, divisions)
         out['steps'] = self._ls_steps(out)
         # P3 §A3: finished = nothing left to fix; the counts of its one line
@@ -612,6 +614,24 @@ class PbLeaveSetUp(models.AbstractModel):
                 'line': (_('1 path in use') if len(in_use) == 1
                          else _('%s paths in use', len(in_use)))
                 if data['adopted'] else _('Not on approval paths yet')},
+            # LEAVEUNIFY: requests that need HR come first in the line
+            'rules': {
+                'state': 'warn' if data['rules']['stuck'] else 'done',
+                'count': data['rules']['stuck'],
+                'line': (_('1 request needs attention')
+                         if data['rules']['stuck'] == 1
+                         else _('%s requests need attention',
+                                data['rules']['stuck'])
+                         if data['rules']['stuck']
+                         else _('Everyone asks online')
+                         if data['rules']['policies']
+                         and not data['rules']['paper']
+                         else _('%s policies use email and form',
+                                data['rules']['paper'])
+                         if data['rules']['paper'] > 1
+                         else _('1 policy uses email and form')
+                         if data['rules']['paper']
+                         else _('Nothing is stuck'))},
             'allowance': {
                 'state': 'warn' if pay_open else 'done',
                 'line': (_('%s with pay to decide', pay_open) if pay_open
@@ -767,6 +787,14 @@ class PbLeaveSetUp(models.AbstractModel):
                     'line': _('Nobody can ask for %s: nobody works in its '
                               'country.', kind['name']),
                     'fix': None, 'go': {'step': 'kinds'}})
+        # LEAVEUNIFY: approved leave that was never recorded is a fix
+        stuck = data.get('rules', {}).get('stuck', 0)
+        if stuck:
+            out.append({
+                'key': 'stuck', 'level': 'fix',
+                'line': (_('1 leave request needs attention.') if stuck == 1
+                         else _('%s leave requests need attention.', stuck)),
+                'fix': None, 'go': {'step': 'rules'}})
         open_pay = [k for k in data['kinds'] if k['pay_open']]
         if open_pay:
             out.append({

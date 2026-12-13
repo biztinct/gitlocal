@@ -6539,3 +6539,375 @@ msgstr "theo %s của người đó"
 #: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "for the whole company"
 msgstr "cho toàn công ty"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s đến %(end)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s leave requests need attention."
+msgstr "%s đơn nghỉ cần xử lý."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s policies use email and form"
+msgstr "%s chính sách dùng email và đơn giấy"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s requests need attention"
+msgstr "%s đơn cần xử lý"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 leave request needs attention."
+msgstr "1 đơn nghỉ cần xử lý."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 policy uses email and form"
+msgstr "1 chính sách dùng email và đơn giấy"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "1 request needs attention"
+msgstr "1 đơn cần xử lý"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "A change is being prepared in the policy."
+msgstr "Một thay đổi đang được soạn trong chính sách."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "A change to this policy is already being prepared. Open the policy to finish or delete it first."
+msgstr "Một thay đổi cho chính sách này đang được soạn. Hãy mở chính sách để hoàn tất hoặc xóa nó trước."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "A version of this policy already starts on that day. Choose another day."
+msgstr "Đã có một phiên bản của chính sách này bắt đầu vào ngày đó. Hãy chọn ngày khác."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Agreed by: %s"
+msgstr "Người đồng ý: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Approved by %s"
+msgstr "Đã duyệt bởi %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved on screen by %s. That is kept as the proof the policy asks for, then the time off is recorded."
+msgstr "%s đã duyệt trên màn hình. Việc đó được lưu làm bằng chứng mà chính sách yêu cầu, rồi ngày nghỉ được ghi nhận."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved on screen in Payobook by %(who)s. Recorded by %(hr)s on %(day)s."
+msgstr "Đã duyệt trên màn hình Payobook bởi %(who)s. %(hr)s ghi nhận ngày %(day)s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved with nobody asked, so %s sent it again."
+msgstr "Đã được duyệt mà không ai được hỏi, nên %s đã gửi lại."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Approved, but not recorded as time off."
+msgstr "Đã duyệt, nhưng chưa được ghi nhận là ngày nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Change how people ask"
+msgstr "Đổi cách xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Choose tomorrow or a later day. Today's rules can end today at the earliest."
+msgstr "Hãy chọn ngày mai hoặc muộn hơn. Quy định hôm nay sớm nhất chỉ kết thúc vào hôm nay."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Days and other rules"
+msgstr "Số ngày và quy định khác"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Done: %s"
+msgstr "Xong: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Each country's leave policy, and requests that need HR, on one page."
+msgstr "Chính sách nghỉ của từng quốc gia, và các đơn cần nhân sự xử lý, trên một trang."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Email and signed form"
+msgstr "Email và đơn có chữ ký"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Everyone asks online"
+msgstr "Mọi người xin nghỉ trực tuyến"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "For example: the HR head, by email on 13 December."
+msgstr "Ví dụ: trưởng phòng nhân sự, qua email ngày 13 tháng 12."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "From which day?"
+msgstr "Từ ngày nào?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "HR also keeps the manager's email and a signed leave form."
+msgstr "Nhân sự lưu thêm email của quản lý và đơn nghỉ có chữ ký."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "How do people ask, and is anything stuck?"
+msgstr "Mọi người xin nghỉ thế nào, và có gì bị kẹt không?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "How people ask for leave"
+msgstr "Cách mọi người xin nghỉ"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "In use now"
+msgstr "Đang dùng"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "In use until %s"
+msgstr "Dùng đến %s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It goes to the right people now. Nothing is recorded until they approve."
+msgstr "Đơn được gửi đến đúng người ngay bây giờ. Chưa ghi nhận gì cho đến khi họ duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It is recorded as approved by %s."
+msgstr "Đơn được ghi nhận là do %s duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It still could not be recorded."
+msgstr "Vẫn chưa ghi nhận được."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "It was sent in before approvals were set up, so it is on nobody's list to approve."
+msgstr "Đơn được gửi trước khi thiết lập việc duyệt, nên không có trong danh sách cần duyệt của ai."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Leave that starts on or after this day follows the new way. Leave before it keeps today's rules."
+msgstr "Đơn nghỉ bắt đầu từ ngày này trở đi theo cách mới. Đơn trước đó giữ quy định hiện tại."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No leave policy yet. People ask in Payobook, and the approvers on step 2 say yes."
+msgstr "Chưa có chính sách nghỉ. Mọi người xin nghỉ trong Payobook, và người duyệt ở bước 2 đồng ý."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "No version of this policy is in force on that day."
+msgstr "Không có phiên bản nào của chính sách này áp dụng vào ngày đó."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Nobody was asked to approve it."
+msgstr "Không ai được hỏi để duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nothing is stuck"
+msgstr "Không có gì bị kẹt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Nothing is stuck. Every approved request is recorded as time off."
+msgstr "Không có gì bị kẹt. Mọi đơn đã duyệt đều được ghi nhận là ngày nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Online"
+msgstr "Trực tuyến"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Only a Time off administrator can fix leave requests."
+msgstr "Chỉ quản trị viên Nghỉ phép mới sửa được đơn nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only a Time off administrator can fix these."
+msgstr "Chỉ quản trị viên Nghỉ phép mới sửa được các đơn này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "People ask in Payobook. Their approvers say yes on screen."
+msgstr "Mọi người xin nghỉ trong Payobook. Người duyệt đồng ý trên màn hình."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "People ask in Payobook. Their approvers say yes on screen. Nothing else is needed."
+msgstr "Mọi người xin nghỉ trong Payobook. Người duyệt đồng ý trên màn hình. Không cần gì thêm."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Record it"
+msgstr "Ghi nhận"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Requests that need attention"
+msgstr "Đơn cần xử lý"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
+msgid "Rules and requests"
+msgstr "Quy định và đơn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Saved. It starts on %s."
+msgstr "Đã lưu. Bắt đầu từ %s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Say who agreed that people ask online."
+msgstr "Hãy ghi ai đã đồng ý cho xin nghỉ trực tuyến."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Send it again"
+msgstr "Gửi lại"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Send it for approval"
+msgstr "Gửi đi duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That could not be done just now."
+msgstr "Hiện chưa làm được việc này."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That leave policy could not be found. Read the page again."
+msgstr "Không tìm thấy chính sách nghỉ đó. Hãy tải lại trang."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "That request could not be found. Read the list again."
+msgstr "Không tìm thấy đơn đó. Hãy tải lại danh sách."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "The approval steps were set up wrongly, so it was marked approved with nobody asked. It is not recorded as time off."
+msgstr "Các bước duyệt bị thiết lập sai, nên đơn được đánh dấu đã duyệt mà không ai được hỏi. Đơn chưa được ghi nhận là ngày nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The approvers on step 2 always decide. Online, their yes on screen is the proof. No extra email or form is needed."
+msgstr "Người duyệt ở bước 2 luôn quyết định. Khi xin trực tuyến, việc họ đồng ý trên màn hình là bằng chứng. Không cần thêm email hay đơn giấy."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "The manager's email and a signed leave form are needed before leave is recorded."
+msgstr "Cần email của quản lý và đơn nghỉ có chữ ký trước khi ghi nhận ngày nghỉ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "This part could not be read just now."
+msgstr "Hiện chưa đọc được phần này."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "This request was already fixed or it changed. Read the list again."
+msgstr "Đơn này đã được sửa hoặc đã thay đổi. Hãy tải lại danh sách."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Waiting, but nobody has been asked."
+msgstr "Đang chờ, nhưng chưa ai được hỏi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Who agreed to this?"
+msgstr "Ai đã đồng ý việc này?"

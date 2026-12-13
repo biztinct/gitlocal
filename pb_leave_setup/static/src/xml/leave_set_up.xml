@@ -25,7 +25,12 @@
           <LsWhoApproves data="d" studio="studio" focus="state.focus" run="(fn, o) => this.run(fn, o)" onData="(data) => this.accept(data)"/>
         </t>
 
-        <!-- ================================ 3. allowance and pay (P3) -->
+        <!-- ================================ 3. rules and requests (LEAVEUNIFY) -->
+        <t t-elif="studio.current.key === 'rules'">
+          <LsRules data="d" studio="studio" run="(fn, o) => this.run(fn, o)" onCount="(n) => this.attentionChanged(n)"/>
+        </t>
+
+        <!-- ================================ 4. allowance and pay (P3) -->
         <t t-elif="studio.current.key === 'allowance'">
           <LsAllowance data="d" studio="studio" run="(fn, o) => this.run(fn, o)"/>
         </t>
@@ -120,6 +125,70 @@
         </div>
         <p t-if="!d.allowance.policies.length" class="pbgs-pad pblsu-quiet">No leave policy yet. Days and pay are set on each kind of leave, above.</p>
       </section>
+    </div>
+  </t>
+
+  <!-- ============================================ step 3: rules and requests (LEAVEUNIFY) -->
+  <t t-name="pb_leave_setup.LsRules">
+    <div class="pblsu-rules" data-coach="ls-rules">
+      <div t-if="!state.loaded" class="pbgs-skeleton"/>
+      <section t-elif="state.failed" class="pbgs-hint pbgs-hint--warn" role="alert"><t t-out="icon('triangleAlert')"/><div class="pbgs-hint-t"><b>This part could not be read just now.</b><button class="pbgs-link" t-on-click="load">Try again</button></div></section>
+      <t t-else="">
+
+        <!-- requests that need HR first: they cost people their pay or their day off -->
+        <h3 class="pblsu-sub" t-att-class="{ 'is-warn': fixes.length }"><t t-if="fixes.length" t-out="icon('triangleAlert', 15)"/> Requests that need attention</h3>
+        <section class="pbgs-card" data-coach="ls-attention">
+          <p t-if="!fixes.length" class="pbgs-pad pblsu-quiet pblsu-allclear"><t t-out="icon('checkCircle', 15)"/> Nothing is stuck. Every approved request is recorded as time off.</p>
+          <div t-foreach="fixes" t-as="fx" t-key="fx.key" class="pblsu-fix">
+            <span class="pblsu-fix-t">
+              <b><t t-esc="fx.person"/> · <t t-esc="fx.kind"/></b>
+              <small t-esc="whenWords(fx)"/>
+              <span class="pblsu-fix-p"><t t-out="icon('triangleAlert', 13)"/> <t t-esc="fx.problem"/></span>
+              <small t-if="fx.why" class="pblsu-fix-why" t-esc="fx.why"/>
+              <small t-if="approvedWords(fx)" t-esc="approvedWords(fx)"/>
+            </span>
+            <span class="pblsu-fix-b">
+              <button t-if="canFix" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--pri" t-att-disabled="state.busy === fx.key" t-on-click="() => this.fix(fx)" t-esc="fx.action"/>
+            </span>
+          </div>
+          <p t-if="fixes.length and !canFix" class="pbgs-pad pblsu-quiet">Only a Time off administrator can fix these.</p>
+        </section>
+
+        <!-- how people ask, per leave policy, changed in place -->
+        <h3 class="pblsu-sub">How people ask for leave</h3>
+        <section class="pbgs-card" data-coach="ls-asking">
+          <p t-if="!rows.length" class="pbgs-pad pblsu-quiet">No leave policy yet. People ask in Payobook, and the approvers on step 2 say yes.</p>
+          <div t-foreach="rows" t-as="po" t-key="po.id" class="pblsu-ask" t-att-class="{ 'is-open': state.edit === po.id }">
+            <div class="pblsu-ask-h">
+              <span class="pblsu-ask-c" t-esc="po.code" t-translation="off"/>
+              <span class="pblsu-ask-t">
+                <b t-esc="po.country"/>
+                <small><t t-esc="peopleWords(po)"/> · <t t-esc="periodWords(po)"/></small>
+              </span>
+              <span class="pbgs-chip" t-att-class="po.online ? 'pbgs-chip--ok' : 'pbgs-chip--warn'" t-esc="askWords(po)"/>
+            </div>
+            <small class="pblsu-ask-l" t-esc="askLine(po)"/>
+            <small t-if="agreedWords(po)" class="pblsu-quiet" t-esc="agreedWords(po)"/>
+            <div t-if="state.edit !== po.id" class="pblsu-ask-b">
+              <button t-if="canChange and po.live and !po.draft" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="() => this.open(po)">Change how people ask</button>
+              <small t-if="po.draft" class="pblsu-quiet">A change is being prepared in the policy.</small>
+              <button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--ghost" t-on-click="() => this.openPolicy(po)">Days and other rules <t t-out="icon('arrowRight', 14)"/></button>
+            </div>
+            <div t-else="" class="pblsu-ask-e pbgs-stack">
+              <div class="pbgs-choices" role="group" aria-label="How people ask for leave">
+                <button t-foreach="choices" t-as="ch" t-key="ch_index" type="button" class="pbgs-choice" t-att-class="{ 'is-on': state.online === ch.value }" t-att-aria-pressed="state.online === ch.value ? 'true' : 'false'" t-on-click="() => this.pick(ch.value)"><b t-esc="ch.title"/><small t-esc="ch.line"/></button>
+              </div>
+              <div class="pblsu-ask-f">
+                <label class="pbgs-f"><span t-esc="labels.start"/><input type="date" t-att-min="state.start" t-att-value="state.start" t-on-change="setStart"/><small t-esc="labels.startHint"/></label>
+                <label t-if="state.online" class="pbgs-f"><span t-esc="labels.agreed"/><input type="text" maxlength="200" t-att-value="state.agreed" t-on-input="setAgreed"/><small t-esc="labels.agreedHint"/></label>
+              </div>
+              <small t-if="state.err" class="pblsu-err" role="alert" t-esc="state.err"/>
+              <div class="pbgs-nav"><button type="button" class="pbgs-btn pbgs-btn--sm" t-on-click="close">Cancel</button><button type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--pri" t-att-disabled="state.busy === 'ask:' + po.id" t-on-click="() => this.save(po)">Save</button></div>
+            </div>
+          </div>
+        </section>
+        <p class="pblsu-quiet">The approvers on step 2 always decide. Online, their yes on screen is the proof. No extra email or form is needed.</p>
+      </t>
     </div>
   </t>
 
