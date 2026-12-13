@@ -9,13 +9,13 @@ The table counts unique source strings whose translation is absent, empty or ide
 | Module | Vietnamese before | Indonesian before | Vietnamese in draft | Indonesian in draft |
 |---|---:|---:|---:|---:|
 | `pb_doc_studio_hiring` | 1 | 1 | 1 | 1 |
-| `pb_hiring` | 2456 | 5316 | 98 | 114 |
+| `pb_hiring` | 2458 | 5318 | 98 | 115 |
 | `pb_hiring_ai` | 9 | 10 | 1 | 2 |
 | `pb_hiring_internal` | 1 | 1 | 1 | 1 |
 | `pb_joining` | 4 | 7 | 4 | 6 |
 | `pb_new_hire` | 114 | 117 | 28 | 31 |
 | `pb_org_structure` | 10 | 13 | 4 | 6 |
-| `pb_pay` | 19 | 964 | 18 | 21 |
+| `pb_pay` | 20 | 965 | 18 | 21 |
 | `pb_pay_builder` | 6 | 6 | 2 | 2 |
 | `pb_pay_builder_change` | 0 | 0 | 0 | 0 |
 | `pb_pay_package` | 4 | 5 | 1 | 2 |
