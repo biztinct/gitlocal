@@ -21,3 +21,4 @@ and say what replaced it.
 | CS14 | 2026-12-13 | Owner: propose the existing full-block overtime setting. An administrator checks it before applying it. | Supersedes the overtime example in CS9 and resolves CS12. T7 retains a genuinely unsupported receipt rule and covers the overtime proposal separately. |
 | CS15 | 2026-12-13 | Owner: use restricted client accounts with a handover at launch. | Supersedes the internal-user premise in A3. Keep sign-in, menu-free welcome, assignment limits and a separately authorised handover. |
 | CS16 | 2026-12-13 | Existing settings do not always carry a source. | P1 shows unknown history explicitly. Do not infer the person or the date from today's values, or display superseded provenance after a private update. |
+| CS17 | 2026-12-13 | The owner requested changes to the 352-question bank. The detailed amendments are pending. | Keep the review open and hold P3 question data until the revised bank is approved. |
