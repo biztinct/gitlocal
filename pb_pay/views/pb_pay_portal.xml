@@ -34,9 +34,10 @@
 
   <template id="portal_my_pay" name="Your pay, explained">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Your pay, explained</t>
       <div class="pbme">
         <t t-call="pb_me_portal.ess_hero">
-          <t t-set="hero_title">Your pay, explained</t>
+          <t t-set="hero_title" t-value="additional_title"/>
           <t t-set="hero_sub">What you are paid today, where it sits, and what last changed it.</t>
         </t>
 
