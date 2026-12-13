@@ -1,0 +1,18 @@
+# CLIENTSETUP — ledger (rulings and gotchas)
+
+Append a row whenever you hit something the next phase must know. Never delete a row; strike it
+and say what replaced it.
+
+| No. | Date | What | Why it matters |
+|---|---|---|---|
+| CS1 | 2026-12-12 | Owner: Settings becomes one list; no First time / Later on tabs. | PROGRAM R13, spec §8. |
+| CS2 | 2026-12-13 | Owner: outcome labels are fixed wording (PROGRAM R7). | Earlier labels confused the owner. Do not improvise synonyms. |
+| CS3 | 2026-12-13 | Owner: the requirements document is one line per requirement, not cards. | Must stay readable at 50–60 pages (R9). |
+| CS4 | 2026-12-13 | Owner: onboarding only; menu Settings pages and platform settings stay for good. | R1. No second settings system. |
+| CS5 | 2026-12-13 | Owner: the client sees no menus; Plan is the platform administrator's screen. | R2, R3. Enforce on the server. |
+| CS6 | 2026-12-13 | Owner: Check must work with generated test cases when the client has no data. | R10. |
+| CS7 | 2026-12-13 | Claude: "practice copy" in the prototype = the tenant before go-live; the words do not appear in the product. | PROGRAM A2. No sandbox exists (FACTS G6). Owner told on 13 Dec. |
+| CS8 | 2026-12-13 | Claude: the flow runs inside the tenant database; apex-database settings become "Needs you" lines. | PROGRAM A1. |
+| CS9 | 2026-12-13 | Four things clients commonly ask for have no setting today (FACTS G1–G4). | They are to-do lines. Do not add fields without the owner's go-ahead. |
+| CS10 | 2026-12-13 | The owner's local checkout is far behind `origin/19.1`. | Always start from a fresh worktree on `origin/19.1`. |
+| CS11 | 2026-12-13 | The prototype's people, files, counts and PayAI results are canned. | Spec §10. |

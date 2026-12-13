@@ -1,0 +1,930 @@
+<meta charset="utf-8">
+<title>Client Set-up Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: dark bar picks a stage; each stage is ONE product frame you can click through, with short notes under it. */
+:root{
+  --bg:#F5F4FA; --bg2:#FAF9FD; --card:#FFFFFF; --ink:#1C1A2E; --muted:#5F5B78; --faint:#8E8AA6; --line:#E4E1F2;
+  --p:#5A4BB0; --p-dark:#43378A; --p-soft:#EEEBFA; --on-p:#FFFFFF;
+  --ok:#1F7A4D; --ok-soft:#E5F4EC; --warn:#B4541A; --warn-soft:#FDEFE4; --off:#77738F; --off-soft:#EFEEF5;
+  --bar:#211D3A; --bar-ink:#E9E6F7; --bar-muted:#A9A4C8; --bar-line:#3D3768;
+  --night:#211D3A; --night2:#2F2A52; --night-ink:#ECEAF6; --night-muted:#B3AED2; --mark:#FFF1B8; --mark-ink:#4A3B00;
+  --shadow:0 18px 44px rgba(40,30,90,.14);
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --head:"Manrope","Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14121F; --bg2:#191627; --card:#1E1B2E; --ink:#ECEAF6; --muted:#B1ADC9; --faint:#8783A1; --line:#34304A;
+  --p:#9D8FF0; --p-dark:#C3B9FA; --p-soft:#2C2748; --on-p:#16132A;
+  --ok:#6FD3A0; --ok-soft:#16301F; --warn:#F0A070; --warn-soft:#3A2416; --off:#9A96B4; --off-soft:#27243A;
+  --bar:#0E0C18; --bar-ink:#E9E6F7; --bar-muted:#9A95B8; --bar-line:#2C2748;
+  --night:#0E0C18; --night2:#262140; --night-ink:#ECEAF6; --night-muted:#A9A4C8; --mark:#4A3F12; --mark-ink:#FFE9A0;
+  --shadow:0 18px 44px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14121F; --bg2:#191627; --card:#1E1B2E; --ink:#ECEAF6; --muted:#B1ADC9; --faint:#8783A1; --line:#34304A;
+  --p:#9D8FF0; --p-dark:#C3B9FA; --p-soft:#2C2748; --on-p:#16132A;
+  --ok:#6FD3A0; --ok-soft:#16301F; --warn:#F0A070; --warn-soft:#3A2416; --off:#9A96B4; --off-soft:#27243A;
+  --bar:#0E0C18; --bar-ink:#E9E6F7; --bar-muted:#9A95B8; --bar-line:#2C2748;
+  --night:#0E0C18; --night2:#262140; --night-ink:#ECEAF6; --night-muted:#A9A4C8; --mark:#4A3F12; --mark-ink:#FFE9A0;
+  --shadow:0 18px 44px rgba(0,0,0,.55); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+input,select,textarea{font:inherit;color:var(--ink);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:0}
+textarea{width:100%;min-height:150px;padding:12px;border-radius:12px;line-height:1.6;resize:vertical}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,h4{font-family:var(--head);margin:0;text-wrap:balance}
+p{margin:0}
+small{font-size:12.5px;color:var(--muted)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-variant-numeric:tabular-nums}
+
+.bar{background:var(--bar);color:var(--bar-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:30}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bar)}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar h1{font-size:15px;font-weight:700;margin-right:auto;white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.tabs button{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:500;color:var(--bar-muted);white-space:nowrap}
+.tabs button:hover{color:var(--bar-ink)}
+.tabs button.on{background:#5A4BB0;color:#fff}
+.tabs .sep{width:1px;background:var(--bar-line);margin:4px 6px}
+
+.intro{padding-block:22px 14px}
+.intro h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.intro p{margin-top:6px;color:var(--muted);max-width:68ch;font-size:15px}
+.try{display:inline-flex;gap:8px;align-items:center;margin-top:10px;padding:7px 12px;border-radius:10px;background:var(--p-soft);color:var(--p-dark);font-size:13px;font-weight:500}
+
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn.solid{background:var(--p);color:var(--on-p)}
+.btn.solid:hover{background:var(--p-dark)}
+.btn.ghost{border:1px solid var(--line);color:var(--p-dark);background:var(--card)}
+.btn.ghost:hover{background:var(--p-soft)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.link{color:var(--p);font-weight:600;font-size:12.5px;display:inline-flex;gap:6px;align-items:center}
+.link:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.def{background:var(--off-soft);color:var(--off)}
+.pill.pp{background:var(--p-soft);color:var(--p-dark)}
+
+.frame{border:1px solid var(--line);border-radius:16px;background:var(--bg2);overflow:hidden;box-shadow:var(--shadow)}
+.ftop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.crumb{color:var(--muted);font-size:13px;margin-right:auto;display:flex;gap:8px;align-items:center;min-width:0}
+.crumb b{color:var(--ink)}
+.seg{display:flex;padding:3px;border-radius:10px;background:var(--off-soft)}
+.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--p-dark);box-shadow:0 1px 4px rgba(40,30,90,.14)}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pbar{display:block;width:110px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--p);border-radius:9px;transition:width .35s}
+
+.studio{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:20px;padding:20px 16px;min-height:600px}
+.rail{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rg{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:12px 8px 4px}
+.rg:first-child{margin-top:2px}
+.step{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:12px;width:100%}
+.step:hover{background:var(--p-soft)}
+.step.cur{background:var(--card);box-shadow:0 2px 10px rgba(40,30,90,.10)}
+.step i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--off-soft);color:var(--muted);flex:none}
+.step i .ic{width:13px;height:13px}
+.step.cur i{background:var(--p);color:var(--on-p)}
+.step.warn i{background:var(--warn-soft);color:var(--warn)}
+.step span{display:flex;flex-direction:column;min-width:0}
+.step b{font-size:13.5px;font-weight:600}
+.step small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.warn small{color:var(--warn)}
+
+.mid{min-width:0;display:flex;flex-direction:column;gap:10px}
+.mid h3{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.mid .lead{color:var(--muted);max-width:58ch}
+.panel{padding:6px 16px;margin-top:6px}
+.panel.pad{padding:16px;display:flex;flex-direction:column;gap:12px}
+.navrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.navrow .sp{margin-right:auto;display:flex;gap:16px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:600;font-size:14px}
+.tile:hover{border-color:var(--p)}
+.tile.on{border-color:var(--p);background:var(--p-soft);color:var(--p-dark)}
+.tile em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ok);white-space:nowrap}
+.rowed{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.rowed:first-child{border-top:0}
+.rowed .x{margin-left:auto;color:var(--faint);padding:4px 6px;border-radius:6px;font-weight:700}
+.rowed .x:hover{background:var(--warn-soft);color:var(--warn)}
+.rowed b.k{flex:0 0 150px}
+input.n2{width:62px}input.nm{width:120px}input.wide{flex:1 1 220px}
+.chipstep{display:inline-flex;gap:6px;align-items:center;padding:5px 6px 5px 10px;border-radius:99px;background:var(--p-soft);color:var(--p-dark);font-size:12.5px;font-weight:600}
+.chipstep button{width:16px;height:16px;display:grid;place-items:center;border-radius:50%;font-size:13px;line-height:1}
+.chipstep button:hover{background:var(--card)}
+.arrow{color:var(--faint)}
+.flag{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:500}
+.flag.soft{background:var(--off-soft);color:var(--muted)}
+.facts{display:flex;flex-direction:column}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.fact:first-child{border-top:0}
+.fact span{color:var(--muted)}
+.fact b{text-align:right;overflow-wrap:anywhere}
+
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sofar{padding:16px;display:flex;flex-direction:column;gap:10px}
+.sofar h4{font-size:16px}
+.und{display:flex;flex-direction:column;gap:7px;font-size:13px;margin:0;padding:0;list-style:none}
+.und li{display:flex;gap:8px;align-items:flex-start}
+.und .ic{color:var(--ok);margin-top:2px;width:14px;height:14px}
+.und li.w .ic{color:var(--warn)}
+.tryit{background:var(--night);color:var(--night-ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tryit .eyebrow{color:var(--night-muted)}
+.tryit h4{font-size:15px}
+.tryit p{font-size:12.5px;color:var(--night-muted)}
+.punch{display:flex;gap:8px;flex-wrap:wrap}
+.punch span{background:var(--night2);border-radius:8px;padding:5px 9px;font-size:12.5px;font-weight:600}
+.out{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--night2);padding-top:10px}
+.out div{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.out span{color:var(--night-muted)}
+.out b{text-align:right;font-family:var(--head);font-size:14px}
+
+.own{padding:20px 16px;display:flex;flex-direction:column;gap:14px;min-height:520px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stat{padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;min-width:120px}
+.stat b{font-family:var(--head);font-size:20px}
+.stats .btn,.stats>.pill{margin-left:auto}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:700px}
+th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 14px;font-weight:700}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+td small{display:block}
+tr.diff td{background:var(--warn-soft)}
+
+.proof{padding:16px;display:flex;flex-direction:column;gap:10px}
+.proof h4{font-size:15px}
+.quote{border-left:3px solid var(--p);padding:8px 12px;background:var(--bg2);border-radius:0 10px 10px 0;font-size:13px;color:var(--muted)}
+.quote mark{background:var(--mark);color:var(--mark-ink);padding:0 3px;border-radius:3px}
+.quote small{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.settled{display:flex;gap:10px;align-items:center;padding:11px 14px;font-size:13.5px}
+.settled .ic{color:var(--ok)}
+.settled span{margin-right:auto;min-width:0}
+.reading{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.reading i{display:block;height:100%;width:0;background:var(--p);animation:rd 1.4s ease-out forwards}
+@keyframes rd{to{width:100%}}
+
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.area{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;gap:10px;align-items:flex-start;width:100%}
+.area.on{border-color:var(--p);background:var(--p-soft)}
+.area.fixed{cursor:default}
+.area>span{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.area b{font-size:14px}
+.tick{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;flex:none;color:transparent}
+.area.on .tick{background:var(--p);border-color:var(--p);color:var(--on-p)}
+.tick .ic{width:12px;height:12px}
+
+.gone{opacity:.5;text-decoration:line-through}
+.thread{display:flex;flex-direction:column;gap:8px}
+.msg{padding:9px 12px;border-radius:12px;font-size:13.5px;max-width:86%;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg small{display:block;font-weight:600}
+.day{align-self:center;font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+textarea.paste{min-height:110px}
+.tool{display:flex;gap:4px;flex-wrap:wrap;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--bg2)}
+.tool button{padding:5px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.tool button:hover{background:var(--p-soft);color:var(--p-dark)}
+.editor{min-height:320px;padding:16px 18px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:var(--card);line-height:1.65;font-size:14px;overflow-wrap:anywhere}
+.editor:focus{outline:2px solid var(--p);outline-offset:-1px}
+.editor h4{font-size:16px;margin:0 0 6px}.editor p{margin:0 0 8px}.editor ul{margin:0 0 8px;padding-left:20px}
+.imgph{display:flex;align-items:center;justify-content:center;height:110px;max-width:260px;border:1px dashed var(--line);border-radius:10px;background:var(--off-soft);color:var(--muted);font-size:12.5px;margin:8px 0}
+.dochead{padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.dochead h3{font-size:22px}
+.dsec{padding:14px 20px 8px;font-family:var(--head);font-size:17px;font-weight:800;border-top:1px solid var(--line);background:var(--bg2)}
+.dreq{padding:13px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.dreq .say{font-size:14.5px;font-weight:500;max-width:70ch}
+.rid{color:var(--faint);font-size:12px}
+.dfilter{padding:10px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.dfilter .chips{margin:0;align-items:center}
+.dfilter .chips>span{font-size:12px;color:var(--faint);font-weight:600;min-width:42px}
+.drow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:6px 20px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.drow:hover{background:var(--bg2)}
+.drow .rid{padding-top:2px}
+.drow .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.drow .more{grid-column:2/-1;font-size:13px;color:var(--muted);padding:6px 10px;border-left:3px solid var(--p);background:var(--bg2);border-radius:0 8px 8px 0;margin-bottom:4px}
+.drow .more mark{background:var(--mark);color:var(--mark-ink);padding:0 3px;border-radius:3px}
+.srcchip{font-size:11.5px;font-weight:600;color:var(--muted);padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;background:var(--card)}
+.srcchip:hover,.srcchip.on{border-color:var(--p);color:var(--p-dark);background:var(--p-soft)}
+.kd{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;white-space:nowrap;min-width:70px}
+.kd::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.kd.ok{color:var(--ok)}.kd.pp{color:var(--p)}.kd.warn{color:var(--warn)}.kd.def{color:var(--off)}
+.icb{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:var(--faint)}
+.icb:hover{background:var(--p-soft);color:var(--p-dark)}
+.icb .ic{width:14px;height:14px}
+.acts{display:flex;gap:1px}
+@media (max-width:700px){.drow{grid-template-columns:40px minmax(0,1fr)}.drow .meta{grid-column:2;justify-content:flex-start}}
+.pill{white-space:normal}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--night);color:var(--night-ink);padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;width:max-content;max-width:min(92vw,560px);box-shadow:var(--shadow)}
+.welcome{max-width:760px;margin:0 auto;padding:28px 16px;display:flex;flex-direction:column;gap:14px}
+.welcome h3{font-size:26px;font-weight:800}
+div.area{cursor:default}
+.strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--p-soft);color:var(--p-dark);font-size:13px;font-weight:600;border-bottom:1px solid var(--line)}
+.strip .pbar{background:var(--card)}
+.strip .link{margin-left:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.chip.on{background:var(--p-soft);border-color:var(--p);color:var(--p-dark)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;margin-left:auto}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.def{background:var(--line)}
+.from{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:8px 12px;border-radius:10px;background:var(--off-soft)}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding-block:18px 36px}
+.note{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.note h4{font-size:14px;display:flex;gap:8px;align-items:center}
+.note p{color:var(--muted);font-size:13.5px}
+.note.good h4 .ic{color:var(--ok)}
+.note.care h4 .ic{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.sec{padding-block:10px 22px;display:flex;flex-direction:column;gap:12px}
+.sec>h3{font-size:18px}
+.sec>p{color:var(--muted);max-width:75ch}
+.opt{padding:16px;display:flex;flex-direction:column;gap:8px;width:100%;height:100%}
+.opt:hover{border-color:var(--p)}
+.opt h4{font-size:16px}
+.opt p{color:var(--muted);font-size:13.5px}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+
+@media (max-width:1020px){
+  .studio{grid-template-columns:200px minmax(0,1fr)}
+  .side{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+}
+@media (max-width:700px){
+  .studio{grid-template-columns:minmax(0,1fr)}
+  .rail{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail .rg,.rail .chips{display:none}
+  .step{width:auto;flex:none}
+  .step small{display:none}
+  .intro h2{font-size:22px}
+  .rowed b.k{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+<symbol id="i-case" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-grad" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+</defs></svg>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="bar"><div class="wrap">
+  <h1>Client set-up</h1>
+  <div class="tabs" id="tabs" role="tablist">
+    <button data-v="how">How it works</button><span class="sep"></span>
+    <button data-v="scope">1 · Plan</button>
+    <button data-v="ans">2 · Answers</button>
+    <button data-v="req">3 · Requirements</button>
+    <button data-v="sys">4 · Into the system</button>
+    <button data-v="trial">5 · Check</button><span class="sep"></span>
+    <button data-v="cover">Every area</button>
+    <button data-v="onepage">Settings, one page</button>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="v-how" hidden>
+  <div class="intro">
+    <h2>One set-up flow for every client, in every area of the product</h2>
+    <p>The client tells us how they work, in whatever form suits them. Each answer already knows which setting it belongs to. Nothing is retyped. The example client, Lotus Garments, is made up.</p>
+  </div>
+  <div class="sec">
+    <h3>Five stages</h3>
+    <div class="grid">
+      <button class="card opt" data-go="scope"><span class="eyebrow">Stage 1</span><h4>Plan</h4><p>The platform administrator ticks the areas and trims the questions. The client never sees this part. They get a welcome page showing what they will be asked.</p><span class="link">Open ${arrow}</span></button>
+      <button class="card opt" data-go="ans"><span class="eyebrow">Stage 2</span><h4>Answers</h4><p>Six ways to answer. Any question can be marked "not relevant". Anything PayAI works out can be edited before it is accepted.</p><span class="link">Open ${arrow}</span></button>
+      <button class="card opt" data-go="req"><span class="eyebrow">Stage 3</span><h4>Requirements</h4><p>Files, chat threads and a notepad, sorted by source. One button reads all of it and writes a requirements document, area by area, with a link from each line to its setting.</p><span class="link">Open ${arrow}</span></button>
+      <button class="card opt" data-go="sys"><span class="eyebrow">Stage 4</span><h4>Into the system</h4><p>Every setting with what was understood and where it came from. Requirements with no setting yet go on a "to be done" list.</p><span class="link">Open ${arrow}</span></button>
+      <button class="card opt" data-go="trial"><span class="eyebrow">Stage 5</span><h4>Check</h4><p>Examples run through the set-up in six areas. Use the client's past data, or test cases made from their rules when they have no data. The client signs each area off.</p><span class="link">Open ${arrow}</span></button>
+    </div>
+  </div>
+  <div class="sec">
+    <h3>Six ways to answer, so no client is forced into our choices</h3>
+    <div class="grid">
+      <div class="card note"><h4>${ic:check}One tap, or their own value</h4><p>The usual answer is marked. "Something else" always opens a box for their own time, number or words.</p></div>
+      <div class="card note"><h4>${ic:list}A list they build</h4><p>Shifts, kinds of leave, allowances, sites. As many rows as they have, each with their own names and numbers.</p></div>
+      <div class="card note"><h4>${ic:pen}Rules they write as sentences</h4><p>"From 10 minutes late, workers lose 4 hours." Any number of rules, different for different groups of people.</p></div>
+      <div class="card note"><h4>${ic:shield}An approval path</h4><p>One screen for every kind of request across the product. Steps in order, with limits such as "only above 5,000,000 ₫".</p></div>
+      <div class="card note"><h4>${ic:chat}Their own words</h4><p>Type, paste an email, or speak. PayAI splits it into rules, shows which words each rule came from, and the client confirms.</p></div>
+      <div class="card note"><h4>${ic:file}A file</h4><p>Handbook, shift table, payslip, employee list. Read the same way as their own words, with the page shown as proof.</p></div>
+    </div>
+  </div>
+  <div class="sec">
+    <h3>How an answer reaches the configuration</h3>
+    <p>Every question in the question list carries the name of the setting it fills. We write that link once per feature. After that it works for every client. An answer then takes one of three roads.</p>
+    <div class="grid">
+      <div class="card note good"><h4><span class="pill ok">Updates the setting</span></h4><p>The answer has the same shape as the setting. A shift row becomes a shift. An approval path becomes a row in the approval matrix.</p></div>
+      <div class="card note"><h4><span class="pill pp">We can do this: draft ready for checking</span></h4><p>The product can do it, but the request came from plain words or a file. PayAI drafts the setting. You look at it once before it is used.</p></div>
+      <div class="card note care"><h4><span class="pill def">We can't do this yet: on the to-do list</span></h4><p>Nothing in the product matches. It is kept with the client's exact words, ready to become an add-on or an improvement.</p></div>
+    </div>
+  </div>
+  <div class="sec">
+    <h3>Who sees what</h3>
+    <div class="grid">
+      <div class="card note"><h4>${ic:shield}Platform administrator</h4><p>Sets up the plan: areas, questions, who fills it in. Sees every stage, the settings behind each answer and the to-do list.</p></div>
+      <div class="card note"><h4>${ic:users}Our analyst</h4><p>Works beside the client. Fills in answers on calls, pastes chats and notes, keeps the requirements document tidy.</p></div>
+      <div class="card note"><h4>${ic:building}The client</h4><p>Sees only the guided steps: welcome, answers, requirements, checks. No menus, no settings pages, nothing else of the product until go-live.</p></div>
+    </div>
+    <p>This flow is for onboarding only. The Settings page inside each menu and the platform settings stay exactly where they are for the long term. After go-live, changes are made there.</p>
+  </div>
+  <div class="sec">
+    <h3>What happened to the three options</h3>
+    <p>They are now one flow. The Set-up form is the backbone (stages 1 and 2). Files first became the Requirements pile (stage 3). The Set-up room became the questions PayAI raises for the client and your "to be done" list.</p>
+  </div>
+</section>
+
+<!-- ============ 1 SCOPE ============ -->
+<section id="v-scope" hidden>
+  <div class="intro">
+    <span class="eyebrow">Stage 1 · platform administrator</span>
+    <h2>Plan: decide what this client will be asked</h2>
+    <p>You tick the areas, remove questions that do not apply and choose who fills it in. The client does not see this screen. They see a welcome page with only their own areas.</p>
+    <span class="try">${ic:spark}Try it: tick an area, remove a question, then switch to "Client's welcome page" at the top of the frame.</span>
+  </div>
+  <div class="frame" id="scope"></div>
+  <div class="notes">
+    <div class="card note good"><h4>${ic:check}Covers every setting</h4><p>Each feature brings its own questions, including the workspace settings Payobook sets with the client's input. The build starts with a full count of every settings screen.</p></div>
+    <div class="card note good"><h4>${ic:check}Trimmed for each client</h4><p>Only you can add or remove areas and questions. The client can still mark a question "not relevant" while answering.</p></div>
+    <div class="card note"><h4>Three ways to fill it in</h4><p>The client by link. Our analyst during calls. Or an Excel sheet that goes out and comes back in.</p></div>
+  </div>
+</section>
+
+<!-- ============ 2 ANSWERS ============ -->
+<section id="v-ans" hidden>
+  <div class="intro">
+    <span class="eyebrow">Stage 2 · the client or our analyst</span>
+    <h2>Answer in the shape that fits</h2>
+    <p>Five topics, each showing a different way to answer. Everything can be changed, added to or removed. Nothing is limited to our choices.</p>
+    <span class="try">${ic:spark}Try it: change a shift, add a rule, mark a topic "Not relevant to us". In "In your own words", press Edit on what PayAI understood.</span>
+  </div>
+  <div class="frame" id="ans"></div>
+  <div class="notes">
+    <div class="card note good"><h4>${ic:check}Their own values everywhere</h4><p>Times, numbers and names are typed by the client. Our suggestions are only a starting row they can change or delete.</p></div>
+    <div class="card note good"><h4>${ic:check}Plain words become rules</h4><p>The client writes as they would in an email. Each rule found is shown with the words it came from, and added to the right topic when they say it is right.</p></div>
+    <div class="card note care"><h4>${ic:alert}Watch out</h4><p>Reading plain words can go wrong. That is why nothing is used until the client confirms it, and why stage 4 tests the result on real days.</p></div>
+  </div>
+</section>
+
+<!-- ============ 3 REQUIREMENTS ============ -->
+<section id="v-req" hidden>
+  <div class="intro">
+    <span class="eyebrow">Stage 3 · the client or our analyst</span>
+    <h2>Requirements: collect everything, get one tidy document</h2>
+    <p>"Collect" keeps files, chat threads and a notepad, each in its own place. "Requirements document" is what PayAI writes from them: one line per requirement, arranged by area, built to stay readable at hundreds of lines.</p>
+    <span class="try">${ic:spark}Try it: open Zalo and paste a message, write in the Notepad, press "Read everything". In the document, press a source tag to see the original words, and filter by where it came from.</span>
+  </div>
+  <div class="frame" id="req"></div>
+  <div class="notes">
+    <div class="card note good"><h4>${ic:check}Room to write</h4><p>A real notepad with headings, lists and pictures, in pages. Chats keep their date and sender, and new pastes are added under the old ones.</p></div>
+    <div class="card note good"><h4>${ic:check}One document, always current</h4><p>Form answers, files, chats and notes end up in the same document. Each line shows its source and opens the setting it became.</p></div>
+    <div class="card note care"><h4>${ic:alert}Watch out</h4><p>Reading can be wrong. Every line can be edited or dropped, and nothing reaches live settings before the checks in stage 5.</p></div>
+  </div>
+</section>
+
+<!-- ============ 4 INTO THE SYSTEM ============ -->
+<section id="v-sys" hidden>
+  <div class="intro">
+    <span class="eyebrow">Stage 4 · you see this</span>
+    <h2>Every setting, what was understood, and where it came from</h2>
+    <p>Built from stages 2 and 3. Under each setting you see the requirement behind it and its source. What the product cannot do yet sits in its own list.</p>
+    <span class="try">${ic:spark}Try it: press a setting name to see where it opens. Press the button to update the settings. Scroll to the to-do list.</span>
+  </div>
+  <div class="frame" id="sys"></div>
+  <div class="notes">
+    <div class="card note good"><h4>${ic:check}Traceable both ways</h4><p>From a setting you can see who asked for it and where. From a requirement you can see which setting it became.</p></div>
+    <div class="card note good"><h4>${ic:check}A build list that writes itself</h4><p>Requirements with no setting are collected with the client's words, ready to become an add-on or an improvement.</p></div>
+    <div class="card note"><h4>Safe by design</h4><p>Answers go into a practice copy first. Live settings change only after the client signs the checks.</p></div>
+  </div>
+</section>
+
+<!-- ============ 5 CHECK ============ -->
+<section id="v-trial" hidden>
+  <div class="intro">
+    <span class="eyebrow">Stage 5 · the client sees this</span>
+    <h2>Check: real examples through the new set-up</h2>
+    <p>Each area is tested before go-live. With the client's past data, only the differences are shown. With no data, test cases are made from their rules and they say whether each result is right.</p>
+    <span class="try">${ic:spark}Try it: switch between "Their past data" and "Test cases made for them". Decide each line, then sign the area off.</span>
+  </div>
+  <div class="frame" id="trial"></div>
+  <div class="notes">
+    <div class="card note good"><h4>${ic:check}Why this ends the to and fro</h4><p>Clients rarely spot a wrong rule in a list. They spot a wrong payslip or a wrong leave balance at once.</p></div>
+    <div class="card note good"><h4>${ic:check}A signed record per area</h4><p>The sign-off names who agreed, when, and on which rules. Useful when a result is questioned later.</p></div>
+    <div class="card note good"><h4>${ic:check}Works with no data</h4><p>Test cases are built around the edges of each rule, such as 9 and 10 minutes late. They also show where no rule was given, so gaps are found before real data arrives.</p></div>
+  </div>
+</section>
+
+<!-- ============ EVERY AREA ============ -->
+<section id="v-cover" hidden>
+  <div class="intro">
+    <h2>Every area where the client must tell us something</h2>
+    <p>The same six ways to answer cover the whole product. This is the starting question list, area by area.</p>
+  </div>
+  <div class="sec">
+    <div class="card tblwrap">
+      <table class="cmp">
+        <thead><tr><th>Area</th><th>What we ask</th><th>How they answer</th><th>Where it lands</th></tr></thead>
+        <tbody>
+          <tr><td>Company and look</td><td>Legal name, tax number, address, logo, colours, languages</td><td>Own values, a file</td><td>Settings › Your company, Branding</td></tr>
+          <tr><td>Your workspace (set by Payobook)</td><td>Web address, how people sign in, email sender, main administrator, history to bring over, go-live date</td><td>One tap, own values</td><td>Platform settings</td></tr>
+          <tr><td>People and jobs</td><td>Departments, jobs and levels, sites, who reports to whom</td><td>A file (employee list), a list</td><td>People › Job structure, Org chart</td></tr>
+          <tr><td>Who runs the system</td><td>Who is HR, payroll, finance, each manager</td><td>A list of people</td><td>Access</td></tr>
+          <tr><td>Shifts and attendance</td><td>Shifts, breaks, working week, holidays, late and overtime rules, clock machines</td><td>Lists, rules, own words, photos of the machine</td><td>Workforce › Settings</td></tr>
+          <tr><td>Time off</td><td>Kinds of leave, days per year, carry-over, who can take what</td><td>A list, rules</td><td>Time off › Settings</td></tr>
+          <tr><td>Pay</td><td>Pay day, what makes up pay, allowances, deductions, payslip look, bank file</td><td>A list, a file (payslip), own words</td><td>Payroll › Pay scheme, Payslip, Bank layouts</td></tr>
+          <tr><td>Insurance and tax</td><td>Which funds, any special rates, who is exempt</td><td>One tap, rules</td><td>Payroll › Insurance and tax</td></tr>
+          <tr><td>Claims, travel, loans</td><td>What can be claimed, limits, daily travel amounts, loan rules</td><td>A list with limits</td><td>Payroll › Claims, Per-diem, Loans</td></tr>
+          <tr><td>Approvals, for every area</td><td>Who says yes to leave, overtime, claims, offers, pay changes, pay runs, documents</td><td>Approval paths</td><td>Approval matrix</td></tr>
+          <tr><td>Hiring</td><td>Hiring stages, interview forms, offer letter, who signs</td><td>A list, a file</td><td>Hiring › Settings</td></tr>
+          <tr><td>Letters and documents</td><td>Contract, offer, warning and other letters in their wording</td><td>Files</td><td>People › Documents</td></tr>
+          <tr><td>Joining and leaving</td><td>Steps when someone joins, changes job or leaves</td><td>A list</td><td>People › Journey checklists</td></tr>
+          <tr><td>Reviews, goals, learning</td><td>Review cycle, rating scale, goal periods, must-do courses</td><td>One tap, a list</td><td>Talent › Settings, Learning</td></tr>
+          <tr><td>Other systems</td><td>Accounting, single sign-on, anything payroll must feed</td><td>One tap, own words</td><td>Settings › Integrations</td></tr>
+          <tr><td>Anything else</td><td>"Is there anything about how you work that we did not ask?"</td><td>Own words</td><td>Sorted by PayAI, or your list</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="sec">
+    <h3>Situations the flow handles</h3>
+    <div class="grid">
+      <div class="card note"><h4>Different rules for different people</h4><p>Every rule has a "for whom" box: everyone, workers, managers, one site, one country.</p></div>
+      <div class="card note"><h4>"We do not know yet"</h4><p>The usual choice is used for now and the question stays open on both sides.</p></div>
+      <div class="card note"><h4>"Someone else knows"</h4><p>The question goes to a colleague by link. The rest of the form carries on.</p></div>
+      <div class="card note"><h4>Two answers disagree</h4><p>A file says one thing and an answer says another. Both are shown side by side and the client picks.</p></div>
+      <div class="card note"><h4>The product cannot do it yet</h4><p>It goes to your list with the client's words. You decide whether to build it or agree another way.</p></div>
+      <div class="card note"><h4>After go-live</h4><p>Changes are made in each menu's Settings page, as today. The onboarding answers and the requirements document stay as the record.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ONE PAGE ============ -->
+<section id="v-onepage" hidden>
+  <div class="intro">
+    <span class="eyebrow">Agreed</span>
+    <h2>Settings as one page, with no First time and Later on tabs</h2>
+    <p>Each setting appears once. While a company is still getting ready, a strip on top says what is left. After go-live the strip goes away and the page stays the same.</p>
+    <span class="try">${ic:spark}Try it: switch between "Still setting up" and "Already live" on the right of the frame.</span>
+  </div>
+  <div class="frame" id="o4"></div>
+  <div class="notes">
+    <div class="card note good"><h4>${ic:check}One list, one place to look</h4><p>The tabs become small filters on the same list: needs an answer, standard, set. Nothing is shown twice.</p></div>
+    <div class="card note good"><h4>${ic:check}Every setting says where it came from</h4><p>"Answered by Ms Hoa in the set-up form on 9 Dec" sits above the value. The answer and the setting are linked.</p></div>
+    <div class="card note"><h4>Settings stay for good</h4><p>The Settings page in each menu and the platform settings remain. Onboarding fills them the first time. After that, this is where changes are made.</p></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const I=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+// fill icon placeholders written in the static markup
+document.querySelectorAll('main section').forEach(s=>{s.innerHTML=s.innerHTML.replace(/\$\{arrow\}/g,I('arrow')).replace(/\$\{ic:(\w+)\}/g,(m,n)=>I(n))});
+const fmt=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return((h?h+' h ':'')+(r||!h?r+' min':'')).trim()};
+const tm=s=>{const[a,b]=(s||'0:0').split(':');return a*60+ +b};
+const clk=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const VIEWS=['how','scope','ans','req','sys','trial','cover','onepage'];
+function show(v){
+  if(!VIEWS.includes(v))v='how';
+  VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='sys')rSys();if(v==='ans')rAns();if(v==='scope')rScope();if(v==='req')rReq();
+  window.scrollTo(0,0);
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;show(b.dataset.v)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){location.hash=b.dataset.go;show(b.dataset.go)}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- shared state ---------- */
+const AREAS=[
+ {id:'plat',n:'Your workspace',d:'Set by Payobook, with your input',who:'Ms Hoa, HR',icon:'shield',fixed:1,more:2,qs:['Web address for your people','How people sign in','Name and address emails come from','Who is the main administrator','How much history to bring over','Go-live date']},
+ {id:'co',n:'Company and look',d:'Name, logo, colours',who:'Ms Hoa, HR',icon:'building',fixed:1,more:2,qs:['Legal name and tax number','Registered address','Logo and colours','Languages on screen and on payslips']},
+ {id:'ppl',n:'People and jobs',d:'Jobs, sites, who runs what',who:'Ms Hoa, HR',icon:'users',fixed:1,more:3,qs:['Departments and sites','Jobs and levels','Who reports to whom','Employee list (file)','Who is HR, payroll and finance']},
+ {id:'pay',n:'Payroll',d:'Pay day, allowances, payslip',who:'Mr Quan, Finance',icon:'cash',more:6,qs:['Pay day','What makes up pay','Allowances and who gets them','Deductions','Payslip look','Bank file format','Insurance and tax specials','Tet or 13th-month bonus']},
+ {id:'time',n:'Shifts and attendance',d:'Shifts, late and overtime rules',who:'Mr Binh, Plant',icon:'clock',more:3,qs:['Shifts and breaks','Working week','Public holidays','Late rules','Overtime rules and rates','Rounding','Clock machines','Who may fix a missed punch','Roster rules, such as most days in a row']},
+ {id:'leave',n:'Time off',d:'Kinds of leave, days a year',who:'Ms Hoa, HR',icon:'calendar',more:2,qs:['Kinds of leave','Days per year','Carry-over to next year','Extra days for long service','Half days allowed']},
+ {id:'claims',n:'Claims and travel',d:'What can be claimed, limits',who:'Mr Quan, Finance',icon:'file',more:1,qs:['What can be claimed','Limit for each kind','Receipt rules','Daily travel amounts','How claims are paid']},
+ {id:'hire',n:'Hiring',d:'Stages, forms, offer letter',who:'Ms Hoa, HR',icon:'case',more:4,qs:['Hiring stages','Interview forms','Offer letter wording','Who signs offers']},
+ {id:'talent',n:'Reviews and goals',d:'Review cycle, rating scale',who:'Ms Hoa, HR',icon:'target',more:2,qs:['Review cycle','Rating scale','Goal periods','Probation length']},
+ {id:'learn',n:'Learning',d:'Must-do courses',who:'Ms Hoa, HR',icon:'grad',more:1,qs:['Must-do courses','Who assigns courses']}];
+const KINDS=[['leave','Time off request','leave'],['ot','Overtime','time'],['claim','Expense claim','claims'],['offer','Job offer','hire'],['paychg','Change to someone’s pay','pay'],['payrun','Pay run','pay']];
+const WHAT={none:'nothing is taken off',mins:'the minutes late are not paid',h05:'30 minutes are not paid',h1:'1 hour is not paid',h4:'4 hours are not paid',bonus:'the attendance bonus is lost for that day'};
+const LOST={none:0,mins:12,h05:30,h1:60,h4:240,bonus:0};
+const WHO=['Everyone','Workers','Managers'];
+const STEPS=['Their manager','Manager’s manager','HR','Finance','Payroll lead','Director'];
+const A={qa:'plat',rm:{},mode:'client',skip:{},xl:null,scope:{plat:1,co:1,ppl:1,pay:1,time:1,leave:1,claims:1,hire:0,talent:0,learn:0},t:'hours',
+ shifts:[{n:'Day',s:'07:30',e:'16:30',b:60},{n:'Night',s:'19:30',e:'04:30',b:60}],
+ late:[{f:1,t:9,w:'bonus',who:'Everyone'}],
+ payday:1,payown:'',
+ appr:{leave:['Their manager'],ot:['Their manager','HR'],claim:['Their manager','Finance · above 5,000,000 ₫'],offer:['HR','Director'],paychg:['HR','Director'],payrun:['Payroll lead','Finance']},
+ words:{stage:'write',res:{},txt:{},edit:null},applied:false};
+const PAYDAY=['Last working day of the month','5th of the next month','10th of the next month'];
+const kinds=()=>KINDS.filter(k=>A.scope[k[2]]);
+
+/* ---------- 1 scope ---------- */
+const qcount=a=>a.qs.filter((_,j)=>!A.rm[a.id+':'+j]).length+a.more;
+function rScope(){
+  A.view=A.view||'admin';
+  const on=AREAS.filter(a=>A.scope[a.id]),q=on.reduce((s,a)=>s+qcount(a),0)+kinds().length,an=A.mode==='analyst',adm=A.view==='admin';
+  if(!A.scope[A.qa])A.qa='plat';
+  const cur=AREAS.find(a=>a.id===A.qa),ppl={};
+  on.forEach(a=>{const w=an?'Our analyst, with the client on calls':a.who;ppl[w]=(ppl[w]||0)+qcount(a)});
+  let h=`<div class="ftop"><span class="crumb">${I('building')}<b>Lotus Garments</b> · ${adm?'Set-up plan':'Getting set up'}</span>${adm?'':'<span class="pill def">Client screen, no menus</span>'}<div class="seg" role="group" aria-label="View"><button data-view="admin" class="${adm?'on':''}">Administrator's plan</button><button data-view="client" class="${adm?'':'on'}">Client's welcome page</button></div></div>`;
+  if(!adm){
+    h+=`<div class="welcome"><span class="eyebrow">Welcome, Ms Hoa</span><h3>Let's set up Payobook for Lotus Garments</h3><p class="lead" style="color:var(--muted)">About ${q} short questions, saved as you go. Here is what we will ask about.</p>
+     <div class="areas">${on.map(a=>`<div class="area">${I(a.icon)}<span><b>${a.n}</b><small>${qcount(a)} questions · ${an?'with your analyst':a.who}</small></span></div>`).join('')}<div class="area">${I('shield')}<span><b>Who approves what</b><small>${kinds().length} kinds of request</small></span></div></div>
+     <div class="card panel"><div class="rowed"><b class="k">1 · Answer</b><span>Tap, type, or tell us in your own words.</span></div><div class="rowed"><b class="k">2 · Send what you have</b><span>Handbook, shift table, a payslip, chats.</span></div><div class="rowed"><b class="k">3 · Check examples</b><span>See real cases under your rules and confirm them.</span></div></div>
+     <div class="navrow"><small style="margin-right:auto">Not sure about something? Skip it or pass it to a colleague.</small><button class="btn solid" data-go="ans">Start ${I('arrow')}</button></div></div>`;
+    $('#scope').innerHTML=h;return}
+  const xl=A.xl==='down'?`<div class="flag soft">${I('file')}Lotus-set-up-questions.xlsx: ${q} questions on ${on.length+1} sheets. No file is made in this mock-up.</div>`
+   :A.xl==='up'?`<ul class="und"><li>${I('check')}<span>58 answers read from the sheet</span></li><li>${I('check')}<span>54 matched a question and are filled in</span></li><li class="w">${I('help')}<span>3 unclear, turned into questions for the client</span></li><li>${I('check')}<span>1 extra remark, added to Requirements</span></li></ul>`:'';
+  h+=`<div class="studio" style="grid-template-columns:minmax(0,1fr) 300px"><div class="mid"><h3>What will they use?</h3><p class="lead">Tick what is needed now. More can be added later.</p>
+  <div class="areas">${AREAS.map(a=>`<button class="area ${A.scope[a.id]?'on':''} ${a.fixed?'fixed':''}" data-area="${a.id}" aria-pressed="${!!A.scope[a.id]}">${I(a.icon)}<span><b>${a.n}</b><small>${a.fixed&&a.id!=='plat'?'Always needed':a.d}</small></span><i class="tick">${I('check')}</i></button>`).join('')}</div>
+  <h3 style="font-size:18px;margin-top:12px">Questions in the plan</h3><p class="lead">Remove what does not apply to this client. It can be put back any time.</p>
+  <div class="chips">${on.map(a=>`<button class="chip ${a.id===A.qa?'on':''}" data-qa="${a.id}">${a.n} ${qcount(a)}</button>`).join('')}</div>
+  <div class="card panel">${cur.qs.map((x,j)=>{const g=A.rm[cur.id+':'+j];return`<div class="rowed"><span class="${g?'gone':''}">${x}</span>${g?`<button class="link" style="margin-left:auto" data-rm="${cur.id}:${j}">Put back</button>`:`<button class="x" data-rm="${cur.id}:${j}" aria-label="Remove question">×</button>`}</div>`}).join('')}<div class="rowed"><small>and ${cur.more} more in this area</small></div></div>
+  <div class="navrow"><button class="btn solid" data-view="client">See what the client gets ${I('arrow')}</button></div></div>
+  <aside class="side"><div class="card sofar"><span class="eyebrow">The plan</span><h4 class="num">About ${q} questions</h4>
+   <small>Who fills it in?</small><div class="seg" role="group" aria-label="Who fills it in"><button data-mode="client" class="${an?'':'on'}">The client</button><button data-mode="analyst" class="${an?'on':''}">Our analyst</button></div>
+   <div class="facts">${Object.entries(ppl).map(([n,c])=>`<div class="fact"><span>${n}</span><b class="num">${c}</b></div>`).join('')}<div class="fact"><span>Who approves what</span><b class="num">${kinds().length} kinds</b></div></div></div>
+   <div class="card sofar"><span class="eyebrow">Prefer a spreadsheet?</span><h4>Excel, out and back</h4><small>One sheet per area. The same questions, with an answer column and a notes column.</small><div class="prow"><button class="btn ghost sm" data-xl="down">${I('file')}Download</button><button class="btn ghost sm" data-xl="up">${I('upload')}Import filled sheet</button></div>${xl}</div></aside></div>`;
+  $('#scope').innerHTML=h;
+}
+$('#scope').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const d=b.dataset;
+  if(d.area){const a=AREAS.find(x=>x.id===d.area);if(a.fixed)return;A.scope[a.id]=A.scope[a.id]?0:1;if(A.scope[a.id])A.qa=a.id}
+  else if(d.qa)A.qa=d.qa;
+  else if(d.rm)A.rm[d.rm]=!A.rm[d.rm];
+  else if(d.mode)A.mode=d.mode;
+  else if(d.view)A.view=d.view;
+  else if(d.xl)A.xl=d.xl;
+  rScope()});
+
+/* ---------- 2 answers ---------- */
+const TOP=[['hours','Shifts','A list you build','clock'],['late','Late arrivals','Rules you write','alert'],['payday','Pay day','One tap, or your own','cash'],['appr','Who approves','Approval paths','shield'],['words','In your own words','Type, paste or speak','chat']];
+function lanDay(){
+  const s=A.shifts[0];if(!s)return null;
+  let st=tm(s.s),en=tm(s.e);if(en<=st)en+=1440;
+  const hit=A.late.filter(r=>12>=(+r.f||0)&&(r.t===''||r.t==null||12<=+r.t)&&(r.who==='Everyone'||r.who==='Workers'));
+  const lost=Math.max(0,...hit.map(r=>LOST[r.w]));
+  return{name:s.n,in:clk(st+12),out:clk(en),normal:fmt(en-st-(+s.b||0)-lost),notes:hit.length?hit.map(r=>WHAT[r.w]):['no rule covers 12 minutes late, so nothing happens']};
+}
+function rAns(){
+  const t=A.t,i=TOP.findIndex(x=>x[0]===t);
+  let h=`<div class="ftop"><span class="crumb">${I('building')}<b>Lotus Garments</b> · Getting set up</span><span class="pill def">Client screen, no menus</span><span class="prog">Step 2 of 5</span></div><div class="studio"><nav class="rail" aria-label="Topics"><div class="rg">Five examples</div>
+  ${TOP.map(x=>`<button class="step ${x[0]===t?'cur':''}" data-t="${x[0]}"><i>${I(x[3])}</i><span><b>${x[1]}</b><small>${A.skip[x[0]]?'Not relevant, skipped':x[2]}</small></span></button>`).join('')}</nav><div class="mid">`;
+  let side='';
+  if(A.skip[t]){h+=`<span class="eyebrow">${TOP[i][1]}</span><h3>Marked as not relevant</h3><div class="flag soft">${I('help')}No settings are made for this topic. Your Payobook contact can see it was skipped.</div><div class="prow"><button class="btn ghost sm" data-skip="1">Put it back</button></div>`}
+  else if(t==='hours'){
+    h+=`<span class="eyebrow">Shifts and attendance</span><h3>Which shifts do you run?</h3><p class="lead">Change the times, rename, add as many as you have.</p>
+    <div class="card panel">${A.shifts.map((s,j)=>`<div class="rowed"><input class="nm" id="sh-n-${j}" data-sh="${j}" data-f="n" value="${esc(s.n)}" aria-label="Shift name"><input type="time" id="sh-s-${j}" data-sh="${j}" data-f="s" value="${s.s}" aria-label="Starts"><span class="arrow">to</span><input type="time" id="sh-e-${j}" data-sh="${j}" data-f="e" value="${s.e}" aria-label="Ends"><span>break</span><input class="n2" type="number" min="0" id="sh-b-${j}" data-sh="${j}" data-f="b" value="${s.b}" aria-label="Unpaid break in minutes"><span>min</span><button class="x" data-delsh="${j}" aria-label="Remove shift">×</button></div>`).join('')||'<div class="rowed"><small>No shifts yet.</small></div>'}</div>
+    <div class="prow"><button class="btn ghost sm" data-addsh="1">${I('plus')}Add a shift</button><button class="link">${I('upload')}Or send your shift table</button></div>`;
+  }else if(t==='late'){
+    h+=`<span class="eyebrow">Shifts and attendance</span><h3>What happens when someone is late?</h3><p class="lead">One line per rule. Leave "to" empty for "or more".</p>
+    <div class="card panel">${A.late.map((r,j)=>`<div class="rowed"><span>From</span><input class="n2" type="number" min="0" id="lt-f-${j}" data-lt="${j}" data-f="f" value="${r.f}" aria-label="From minutes"><span>to</span><input class="n2" type="number" min="0" id="lt-t-${j}" data-lt="${j}" data-f="t" value="${r.t??''}" aria-label="To minutes" placeholder="more"><span>min late,</span><select id="lt-w-${j}" data-lt="${j}" data-f="w" aria-label="What happens">${Object.entries(WHAT).map(([k,v])=>`<option value="${k}" ${r.w===k?'selected':''}>${v}</option>`).join('')}</select><span>for</span><select id="lt-o-${j}" data-lt="${j}" data-f="who" aria-label="For whom">${WHO.map(w=>`<option ${r.who===w?'selected':''}>${w}</option>`).join('')}</select><button class="x" data-dellt="${j}" aria-label="Remove rule">×</button></div>`).join('')||'<div class="rowed"><small>No rules. Lateness has no effect.</small></div>'}</div>
+    <div class="prow"><button class="btn ghost sm" data-addlt="1">${I('plus')}Add a rule</button><button class="link" data-t="words">${I('chat')}Easier to explain in words?</button></div>`;
+  }else if(t==='payday'){
+    h+=`<span class="eyebrow">Payroll</span><h3>When do people get paid?</h3>
+    <div class="tiles">${PAYDAY.map((o,j)=>`<button class="tile ${A.payday===j?'on':''}" data-pd="${j}"><span>${o}</span>${j===1?'<em>Usual</em>':''}</button>`).join('')}<button class="tile ${A.payday===9?'on':''}" data-pd="9"><span>Something else</span></button></div>
+    ${A.payday===9?`<div class="prow"><input class="wide" id="pd-own" value="${esc(A.payown)}" placeholder="For example: workers on the 15th and the last day, office staff on the 5th" aria-label="Your own pay day"></div><div class="flag soft">${I('spark')}Written in your own words. We turn it into a pay schedule and show you.</div>`:''}`;
+  }else if(t==='appr'){
+    h+=`<span class="eyebrow">Across everything you use</span><h3>Who says yes to what?</h3><p class="lead">One line per kind of request, steps in order. The list follows the areas you ticked.</p>
+    <div class="card panel">${kinds().map(k=>`<div class="rowed"><b class="k">${k[1]}</b>${A.appr[k[0]].map((s,j)=>`${j?'<span class="arrow">then</span>':''}<span class="chipstep">${s}<button data-delst="${k[0]}" data-j="${j}" aria-label="Remove step">×</button></span>`).join('')||'<small>No approval needed</small>'}<select id="ap-${k[0]}" data-addst="${k[0]}" aria-label="Add a step to ${k[1]}"><option value="">Add a step</option>${STEPS.map(s=>`<option>${s}</option>`).join('')}<option>A named person</option><option>Only above an amount</option></select></div>`).join('')}</div>
+    <div class="prow"><button class="link" data-same="1">${I('list')}Make all the same as Time off</button></div>`;
+    const first=kinds()[0];
+    if(first)side=`<div class="tryit"><span class="eyebrow">How it will run</span><h4>${first[1]} from Lan</h4><div class="out">${A.appr[first[0]].map((s,j)=>`<div><span>Step ${j+1}</span><b>${s}</b></div>`).join('')||'<div><span>Approved at once</span><b>No step</b></div>'}</div><p>Each person gets it in their Approvals inbox. A stand-in covers anyone on leave.</p></div>`;
+  }else{
+    const W=A.words;
+    h+=`<span class="eyebrow">Any topic</span><h3>Tell us in your own words</h3><p class="lead">Write as you would in an email. Paste a message, or attach a notice or handbook page.</p>`;
+    if(W.stage!=='done'){
+      h+=`<textarea id="words-box" aria-label="Your rules in your own words">Workers who come 10 minutes late or more lose 4 hours. Managers only lose 1 hour.
+Leave of more than 5 days also needs the director.
+Drivers get 50,000 a day for meals when they drive outside the city.
+Overtime after 8:30 pm is checked against the workshop book and paid in cash, not through payroll.</textarea>
+      ${W.stage==='reading'?'<div class="reading"><i></i></div><small>Working out the rules…</small>':`<div class="prow"><button class="btn solid" data-read="1">${I('spark')}Work out my rules</button><button class="link">${I('upload')}Attach a file</button><small>Sample text. The result below is an example.</small></div>`}`;
+    }else{
+      h+=FOUND.map(f=>{const r=W.res[f.id];
+        if(r)return`<div class="card settled">${I(r==='no'?'chat':'check')}<span>${r==='no'?'We will talk this one through: ':''}${esc(fsay(f))}</span><button class="link" data-undo="${f.id}">Change</button></div>`;
+        return`<div class="card proof"><div class="prow"><span class="pill ${f.pill}">${f.to}</span>${W.txt[f.id]?'<small>Edited by you</small>':''}</div>
+         ${W.edit===f.id?`<div class="prow"><input class="wide" id="fx-${f.id}" value="${esc(fsay(f))}" aria-label="What we understood"><button class="btn solid sm" data-saveedit="${f.id}">Save</button></div>`:`<h4>${esc(fsay(f))}</h4>`}
+         <div class="quote">${f.q}</div><div class="prow"><button class="btn solid sm" data-res="${f.id}" data-val="yes">${I('check')}Right</button>${W.edit===f.id?'':`<button class="btn ghost sm" data-edit="${f.id}">${I('pen')}Edit</button>`}<button class="btn ghost sm" data-res="${f.id}" data-val="no">Not quite</button></div></div>`}).join('')
+      +`<div class="prow"><button class="link" data-again="1">${I('pen')}Write more</button></div>`;
+    }
+    side=`<div class="tryit"><span class="eyebrow">What happens to your words</span><h4>Sorted into three piles</h4><p>Fits a topic: added there for you. We can do it but did not ask: a draft is made and checked. We can\u2019t do it yet: kept on the to-do list with your exact words.</p></div>`;
+  }
+  h+=`<div class="navrow"><span class="sp"><button class="link">${I('chat')}Let's talk about this one</button><button class="link">${I('users')}Someone else knows</button>${A.skip[t]?'':`<button class="link" data-skip="1">Not relevant to us</button>`}</span>${i>0?`<button class="btn ghost" data-t="${TOP[i-1][0]}">Back</button>`:''}${i<TOP.length-1?`<button class="btn solid" data-t="${TOP[i+1][0]}">Next ${I('arrow')}</button>`:`<button class="btn solid" data-go="sys">See what you receive ${I('arrow')}</button>`}</div></div>`;
+  // right column
+  const d=lanDay();
+  const pd=A.payday===9?(A.payown||'your own rule'):PAYDAY[A.payday];
+  if(!side)side=t==='payday'?`<div class="tryit"><span class="eyebrow">What it means</span><h4>October's pay</h4><div class="out"><div><span>Paid</span><b>${esc(pd)}</b></div></div></div>`
+   :d?`<div class="tryit"><span class="eyebrow">A day under your rules</span><h4>Lan, worker, ${esc(d.name)} shift</h4><div class="punch"><span class="num">In ${d.in}, 12 min late</span><span class="num">Out ${d.out}</span></div><div class="out"><div><span>Paid time</span><b class="num">${d.normal}</b></div>${d.notes.map(n=>`<p>${n.charAt(0).toUpperCase()+n.slice(1)}.</p>`).join('')}</div></div>`
+   :`<div class="tryit"><span class="eyebrow">A day under your rules</span><h4>Add a shift to see an example</h4></div>`;
+  h+=`<aside class="side"><div class="card sofar"><span class="eyebrow">What we understood</span><ul class="und">
+   <li>${I('check')}<span>${A.shifts.length} shift${A.shifts.length===1?'':'s'}${A.shifts.length?': '+A.shifts.map(s=>esc(s.n)+' '+s.s+' to '+s.e).join(', '):''}</span></li>
+   <li>${I('check')}<span>${A.late.length} late rule${A.late.length===1?'':'s'}</span></li>
+   <li>${I('check')}<span>Pay day: ${esc(pd)}</span></li>
+   <li>${I('check')}<span>${kinds().length} approval paths</span></li>
+   ${Object.values(A.words.res).some(v=>v==='no')?`<li class="w">${I('chat')}<span>1 or more to talk through</span></li>`:''}</ul></div>${side}</aside></div>`;
+  $('#ans').innerHTML=h;
+}
+const FOUND=[
+ {id:'late',pill:'ok',to:'Fits: Late arrivals',say:'From 10 minutes late, workers lose 4 hours and managers lose 1 hour.',q:'<mark>Workers</mark> who come <mark>10 minutes late or more lose 4 hours</mark>. <mark>Managers only lose 1 hour</mark>.'},
+ {id:'dir',pill:'ok',to:'Fits: Who approves',say:'Time off longer than 5 days also goes to the Director.',q:'Leave of <mark>more than 5 days</mark> also <mark>needs the director</mark>.'},
+ {id:'meal',pill:'pp',to:'We can do this: draft ready for checking',say:'Drivers get a meal allowance of 50,000 ₫ for each day driven outside the city.',q:'<mark>Drivers get 50,000 a day for meals</mark> when they drive <mark>outside the city</mark>.'},
+ {id:'cash',pill:'def',to:'We can\u2019t do this yet: on the to-do list',say:'Overtime after 20:30 is checked against the workshop book and paid in cash outside payroll.',q:'Overtime <mark>after 8:30 pm</mark> is checked against the workshop book and <mark>paid in cash, not through payroll</mark>.'}];
+const fsay=f=>A.words.txt[f.id]||f.say;
+function applyFound(){ // confirmed plain-word rules join their topics
+  const R=A.words.res;
+  A.late=A.late.filter(r=>!r.auto);
+  if(R.late==='yes')A.late.push({f:10,t:'',w:'h4',who:'Workers',auto:1},{f:10,t:'',w:'h1',who:'Managers',auto:1});
+  A.appr.leave=A.appr.leave.filter(s=>s!=='Director · more than 5 days');
+  if(R.dir==='yes')A.appr.leave.push('Director · more than 5 days');
+}
+$('#ans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const d=b.dataset;A.applied=false;
+  if(d.t)A.t=d.t;
+  else if(d.skip)A.skip[A.t]=!A.skip[A.t];
+  else if(d.edit)A.words.edit=d.edit;
+  else if(d.saveedit){A.words.txt[d.saveedit]=$('#fx-'+d.saveedit).value;A.words.edit=null}
+  else if(d.addsh)A.shifts.push({n:'New shift',s:'06:00',e:'14:00',b:30});
+  else if(d.delsh)A.shifts.splice(+d.delsh,1);
+  else if(d.addlt)A.late.push({f:30,t:'',w:'h1',who:'Everyone'});
+  else if(d.dellt)A.late.splice(+d.dellt,1);
+  else if(d.pd)A.payday=+d.pd;
+  else if(d.delst)A.appr[d.delst].splice(+d.j,1);
+  else if(d.same)kinds().forEach(k=>{A.appr[k[0]]=[...A.appr.leave]});
+  else if(d.read){A.words.stage='reading';rAns();setTimeout(()=>{A.words.stage='done';rAns()},1500);return}
+  else if(d.res){A.words.res[d.res]=d.val;applyFound()}
+  else if(d.undo){delete A.words.res[d.undo];applyFound()}
+  else if(d.again){A.words={stage:'write',res:{},txt:{},edit:null};applyFound()}
+  else return;
+  rAns()});
+$('#ans').addEventListener('change',e=>{const el=e.target,d=el.dataset;A.applied=false;
+  if(d.sh!==undefined)A.shifts[+d.sh][d.f]=el.value;
+  else if(d.lt!==undefined){A.late[+d.lt][d.f]=el.value;delete A.late[+d.lt].auto}
+  else if(d.addst){if(el.value)A.appr[d.addst].push(el.value==='Only above an amount'?'Finance · above 5,000,000 ₫':el.value==='A named person'?'Ms Hoa':el.value)}
+  else if(el.id==='pd-own')A.payown=el.value;
+  else return;
+  rAns()});
+
+/* ---------- 3 requirements ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},3400)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open],[data-toast]');if(b)toast(b.dataset.open?'In the product this opens: '+b.dataset.open:b.dataset.toast)});
+const REQS=[
+ {id:'R-01',k:'set',area:'Workforce',say:'Overtime is counted in 30-minute blocks.',src:'Employee handbook 2026.pdf, page 14',q:'Overtime of <mark>less than 30 minutes</mark> is not recorded.',link:'Workforce › Settings › Late and overtime rules'},
+ {id:'R-02',k:'set',area:'Workforce',say:'Line B runs three shifts: 06:00 to 14:00, 14:00 to 22:00 and 22:00 to 06:00.',src:'Shift table.xlsx, sheet "Line B"',q:'<mark>Ca 1 06:00-14:00</mark> · <mark>Ca 2 14:00-22:00</mark> · <mark>Ca 3 22:00-06:00</mark>',link:'Workforce › Settings › Shifts'},
+ {id:'R-03',k:'set',area:'Claims',say:'Claims above 2,000,000 ₫ need a photo of the receipt.',src:'Call notes, page "Kick-off call", 10 Dec',q:'<mark>Claims above 2,000,000 need a receipt photo.</mark>',link:'Payroll › Settings › Claims'},
+ {id:'R-04',k:'set',area:'Payroll',say:'The payslip shows year-to-date totals and the leave balance.',src:'Payslip October.pdf',q:'Columns <mark>"Luỹ kế năm"</mark> and <mark>"Phép còn lại"</mark> on the sample payslip.',link:'Payroll › Settings › Payslip'},
+ {id:'R-05',k:'draft',area:'Payroll',say:'Tet bonus is one month of basic pay for people with 12 months or more, and a share of it for the rest.',src:'Zalo, Mr Binh, 9 Dec',q:'<mark>Tet bonus is one month basic</mark> for people with <mark>12 months or more, pro-rata for the rest</mark>.',link:'Payroll › Pay scheme › Pay items'},
+ {id:'R-06',k:'ask',area:'Time off',say:'Annual leave: the handbook says 12 days, a chat message says 14. Which is right?',src:'Employee handbook, page 21, and WhatsApp, Ms Hoa, 8 Dec',q:'Handbook: <mark>12 days</mark> of annual leave. Chat: "Everyone gets <mark>14 days</mark> annual leave now".',note:'Until answered, 12 days is used.'},
+ {id:'R-07',k:'ask',area:'Payroll',say:'A peak season allowance is paid from October to December. How much, and who gets it?',src:'Zalo, Mr Binh, 9 Dec',q:'<mark>Peak season allowance Oct to Dec</mark> as usual.',note:'No setting is made until answered.'},
+ {id:'R-08',k:'todo',area:'Payroll',say:'Sewing lines are paid by the number of pieces finished.',src:'Call notes, page "Kick-off call", 10 Dec',q:'<mark>Sewing lines want pay by pieces finished.</mark>',fix:'Suggested: new add-on for piece-rate pay'},
+ {id:'R-09',k:'todo',area:'Payroll',say:'Canteen meals are deducted from pay by the number of swipes on the canteen machine.',src:'Call notes, page "Kick-off call", 10 Dec',q:'<mark>Canteen meals deducted by swipe count.</mark>',fix:'Suggested: read the canteen machine, add a new deduction'}];
+const KP={set:['ok','Updates the setting'],draft:['pp','We can do this: draft ready for checking'],ask:['warn','Question for the client'],todo:['def','We can’t do this yet: on the to-do list']};
+const SRC=[['files','Files','file'],['zalo','Zalo','chat'],['wa','WhatsApp','chat'],['mail','Email','send'],['call','Call notes','users'],['note','Notepad','pen']];
+const RQ={stage:'collect',view:'collect',src:'zalo',area:'all',dirty:0,txt:{},edit:null,sent:{},drop:{},pi:{call:0,note:0},
+ files:[['Employee handbook 2026.pdf','38 pages'],['Shift table.xlsx','3 sheets'],['Payslip October.pdf','1 page'],['Notice board photo.jpg','Photo']],
+ th:{zalo:[{d:'9 Dec',who:'Mr Binh',t:'Tet bonus is one month basic for people with 12 months or more, pro-rata for the rest.'},{d:'9 Dec',who:'Mr Binh',t:'Peak season allowance Oct to Dec as usual.'}],
+     wa:[{d:'8 Dec',who:'Ms Hoa',t:'Everyone gets 14 days annual leave now, please update.'}],mail:[]},
+ pg:{call:[{title:'Kick-off call',d:'10 Dec',html:'<h4>Kick-off call</h4><p>With Ms Hoa and Mr Quan.</p><ul><li>Claims above <b>2,000,000</b> need a receipt photo.</li><li>Sewing lines want pay by pieces finished.</li><li>Canteen meals deducted by swipe count.</li></ul><div class="imgph" contenteditable="false">Picture: whiteboard from the call</div><p><br></p>'}],
+     note:[{title:'Factory visit',d:'11 Dec',html:'<h4>Factory visit</h4><p>Line B runs three shifts. The night shift has its own canteen break.</p><p><br></p>'},{title:'Open points',d:'11 Dec',html:'<ul><li>Ask finance about the bank file.</li></ul><p><br></p>'}]}};
+const rsay=r=>RQ.txt[r.id]||r.say;
+function docEntries(){
+  const E=[],R=A.words.res,F=id=>FOUND.find(f=>f.id===id),pd=A.payday===9?(A.payown||'own rule, not written yet'):PAYDAY[A.payday];
+  E.push({id:'F-01',name:'Web address and sign-in',area:'Workspace',k:'set',say:'People sign in at lotus.payobook.com with their work email.',src:'Set-up form, Ms Hoa',link:'Platform settings › Web address and sign-in',form:1});
+  E.push({id:'F-02',name:'Job structure',area:'People',k:'set',say:'75 jobs in 9 departments, taken from the employee list.',src:'Employee list.xlsx, sent by Ms Hoa',link:'People › Settings › Job structure',form:1});
+  if(!A.skip.hours)E.push({id:'F-03',name:'Shifts',area:'Workforce',k:'set',say:A.shifts.length+' shifts. '+A.shifts.map(s=>s.n+' '+s.s+' to '+s.e+', '+s.b+' min break').join('; '),src:'Set-up form, Mr Binh',link:'Workforce › Settings › Shifts',form:1});
+  if(!A.skip.late)E.push({id:'F-04',name:'Late rules',area:'Workforce',k:'set',say:A.late.map(r=>`From ${r.f}${r.t?' to '+r.t:''} minutes late, ${WHAT[r.w]}, for ${r.who.toLowerCase()}`).join('; ')||'No late rules.',src:'Set-up form, Mr Binh',link:'Workforce › Settings › Late and overtime rules',form:1});
+  if(!A.skip.payday)E.push({id:'F-05',name:'Pay day',area:'Payroll',k:A.payday===9?'draft':'set',say:'People are paid: '+pd+'.',src:'Set-up form, Mr Quan',link:'Payroll › Settings › Pay schedule',form:1});
+  if(!A.skip.appr)kinds().forEach((k,j)=>E.push({id:'F-'+String(6+j).padStart(2,'0'),name:k[1],area:'Approvals',k:'set',say:k[1]+': '+(A.appr[k[0]].join(', then ')||'no approval needed')+'.',src:'Set-up form, Ms Hoa',link:'Approval matrix › '+k[1],form:1}));
+  if(R.meal==='yes')E.push({id:'W-01',name:'Driver meal allowance',area:'Payroll',k:'draft',say:fsay(F('meal')),src:'Own words, Mr Binh',link:'Payroll › Pay scheme › Allowances',form:1});
+  if(R.cash==='yes')E.push({id:'W-02',name:'Cash overtime',area:'Workforce',k:'todo',say:fsay(F('cash')),src:'Own words, Mr Binh',fix:'Suggested: improvement for overtime paid outside payroll',form:1});
+  Object.entries(R).filter(([k,v])=>v==='no').forEach(([k],j)=>E.push({id:'W-1'+j,name:'To talk through',area:'Workforce',k:'ask',say:fsay(F(k)),src:'Own words, Mr Binh',note:'The client said "not quite".',form:1}));
+  if(RQ.stage==='done')REQS.filter(r=>!RQ.drop[r.id]).forEach(r=>E.push({...r,name:r.id,say:rsay(r)}));
+  return E;
+}
+const srcCount=id=>id==='files'?RQ.files.length+' files':RQ.th[id]?RQ.th[id].length+' message'+(RQ.th[id].length===1?'':'s'):RQ.pg[id].length+' page'+(RQ.pg[id].length===1?'':'s');
+function collect(){
+  const id=RQ.src,done=RQ.stage==='done';
+  let h=`<div class="studio"><nav class="rail" aria-label="Sources"><div class="rg">Where it came from</div>${SRC.map(x=>`<button class="step ${x[0]===id?'cur':''}" data-src="${x[0]}"><i>${I(x[2])}</i><span><b>${x[1]}</b><small>${srcCount(x[0])}</small></span></button>`).join('')}</nav><div class="mid">`;
+  if(id==='files'){
+    h+=`<h3>Files</h3><p class="lead">PDF, Excel, Word, photos and scans.</p><div class="card panel">${RQ.files.map(f=>`<div class="rowed">${I('file')}<b>${f[0]}</b><small style="margin-left:auto">${f[1]}</small></div>`).join('')}</div>
+    <div class="prow"><button class="btn ghost" data-addfile="1">${I('upload')}Add files</button><small>Or drop them anywhere on this page.</small></div>`;
+  }else if(RQ.th[id]){
+    const nm=SRC.find(x=>x[0]===id)[1];let day='';
+    h+=`<h3>${nm}</h3><p class="lead">Paste as much as you like. New messages are added under the old ones, with date and sender.</p><div class="thread">`;
+    RQ.th[id].forEach(m=>{if(m.d!==day){day=m.d;h+=`<span class="day">${esc(day)}</span>`}h+=m.img?`<div class="msg"><small>${esc(m.who)}</small><div class="imgph">Screenshot</div></div>`:`<div class="msg"><small>${esc(m.who)}</small>${esc(m.t)}</div>`});
+    if(!RQ.th[id].length)h+=`<div class="flag soft">${I('help')}Nothing from ${nm} yet. Paste the first one below.</div>`;
+    h+=`</div><div class="card panel pad"><div class="prow"><input id="ch-who" class="nm" value="${id==='wa'?'Ms Hoa':'Mr Binh'}" aria-label="Who said it"><input id="ch-date" class="nm" value="Today" aria-label="Date"></div>
+     <textarea class="paste" id="ch-text" placeholder="Paste the ${nm} chat here. Several messages at once is fine." aria-label="Paste chat"></textarea>
+     <div class="prow"><button class="btn solid sm" data-addmsg="1">${I('plus')}Add to the thread</button><button class="btn ghost sm" data-addshot="1">${I('upload')}Add a screenshot</button></div></div>`;
+  }else{
+    const pages=RQ.pg[id],p=pages[RQ.pi[id]];
+    h+=`<h3>${id==='call'?'Call notes':'Notepad'}</h3><p class="lead">Write freely, one page per call or topic. Headings, lists and pictures are kept.</p>
+    <div class="chips">${pages.map((x,j)=>`<button class="chip ${j===RQ.pi[id]?'on':''}" data-pgsel="${j}">${esc(x.title)} · ${x.d}</button>`).join('')}<button class="chip" data-pgnew="1">+ New page</button></div>
+    <input id="ed-title" value="${esc(p.title)}" aria-label="Page title" style="font-weight:600">
+    <div><div class="tool" role="toolbar" aria-label="Formatting"><button data-cmd="bold"><b>B</b> Bold</button><button data-cmd="h">Heading</button><button data-cmd="ul">${I('list')}List</button><button data-cmd="img">${I('upload')}Picture</button></div>
+    <div class="editor" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Page text">${p.html}</div></div><small>Saved as you type.</small>`;
+  }
+  h+=`</div><aside class="side"><div class="card sofar"><span class="eyebrow">Ready to read</span><small>${RQ.files.length} files, ${RQ.th.zalo.length+RQ.th.wa.length+RQ.th.mail.length} chat messages and emails, ${RQ.pg.call.length+RQ.pg.note.length} pages of notes.</small>
+   ${RQ.stage==='reading'?'<div class="reading"><i></i></div><small>Reading everything…</small>':`<button class="btn solid" data-read="1">${I('spark')}${done?(RQ.dirty?'Read again: '+RQ.dirty+' new':'Read everything again'):'Read everything'}</button><small>${done?'Only what changed is updated. Your edits are kept.':'Creates the requirements document and updates the set-up. The result is an example.'}</small>`}</div>
+   <div class="tryit"><span class="eyebrow">What PayAI does with it</span><h4>Four outcomes</h4><p>Matches a setting: the setting is updated. We can do it but did not ask: a draft is made. Unclear, or two sources disagree: a question for the client. We can’t do it yet: the to-do list.</p></div></aside></div>`;
+  return h;
+}
+const DAREAS=['Workspace','People','Workforce','Time off','Payroll','Claims','Approvals'];
+const KS={set:'Setting',draft:'Draft',ask:'Question',todo:'To-do'};
+const stype=x=>/^Set-up form/.test(x)?'Form':/^Own words/.test(x)?'Own words':/^Zalo/.test(x)?'Zalo':/^WhatsApp/.test(x)?'WhatsApp':/^Call notes/.test(x)?'Call notes':'Files';
+function docv(E0){
+  RQ.open=RQ.open||{};RQ.fs=RQ.fs||'all';RQ.fk=RQ.fk||'all';
+  const done=RQ.stage==='done',asks=E0.filter(e=>e.k==='ask');
+  const types=[...new Set(E0.map(e=>stype(e.src)))];if(RQ.fs!=='all'&&!types.includes(RQ.fs))RQ.fs='all';
+  const E=E0.filter(e=>(RQ.fs==='all'||stype(e.src)===RQ.fs)&&(RQ.fk==='all'||e.k===RQ.fk));
+  const inA=a=>E.filter(e=>e.area===a),show=(RQ.area==='all'?DAREAS:[RQ.area]).filter(a=>inA(a).length);
+  const ib=(icon,label,attr)=>`<button class="icb" ${attr} title="${label}" aria-label="${label}">${I(icon)}</button>`;
+  const row=r=>{const ed=RQ.edit===r.id,op=RQ.open[r.id];return`<div class="drow"><span class="num rid">${r.id}</span>
+    ${ed?`<div class="prow"><input class="wide" id="rx-${r.id}" value="${esc(r.say)}" aria-label="Requirement"><button class="btn solid sm" data-rsave="${r.id}">Save</button></div>`:`<span>${esc(r.say)}${RQ.txt[r.id]?' <small>(edited)</small>':''}</span>`}
+    <span class="meta"><button class="srcchip ${op?'on':''}" data-q="${r.id}" title="${esc(r.src)}">${stype(r.src)}</button><span class="kd ${KP[r.k][0]}" title="${KP[r.k][1]}">${RQ.sent[r.id]?'Sent':KS[r.k]}</span>
+     <span class="acts">${r.link?ib('ext','Open '+r.link,`data-open="${r.link}"`):''}${r.form?ib('pen','Change in the form','data-go="ans"'):ib('pen','Edit',`data-redit="${r.id}"`)}${r.k==='ask'&&!RQ.sent[r.id]?ib('send','Ask the client',`data-rsend="${r.id}"`):''}${r.form?'':ib('x','Not a requirement',`data-rdrop="${r.id}"`)}</span></span>
+    ${op?`<div class="more"><b>${r.src}</b>${r.q?'<br>'+r.q:''}${r.link?'<br>'+(r.k==='draft'?'Draft in: ':'Setting: ')+r.link:'<br>'+(r.note||r.fix)}</div>`:''}</div>`};
+  return`<div class="studio"><nav class="rail" aria-label="Areas"><div class="rg">Contents</div><button class="step ${RQ.area==='all'?'cur':''}" data-area="all"><i>${I('list')}</i><span><b>Whole document</b><small>${E0.length} requirements</small></span></button>
+   ${DAREAS.map((a,j)=>{const n=E0.filter(e=>e.area===a),w=n.some(e=>e.k==='ask');return`<button class="step ${RQ.area===a?'cur':''} ${w?'warn':''}" data-area="${a}"><i>${w?I('help'):j+1}</i><span><b>${a}</b><small>${n.length?n.length+' requirement'+(n.length===1?'':'s')+(w?', question open':''):'Nothing yet'}</small></span></button>`}).join('')}</nav>
+   <div class="mid"><div class="card"><div class="dochead"><span class="eyebrow">Requirements document</span><h3>Lotus Garments</h3><small>${E0.length} requirements · ${E0.filter(e=>e.link).length} linked to a setting · updated today</small></div>
+   <div class="dfilter"><div class="chips"><span>From</span>${['all',...types].map(t=>`<button class="chip ${RQ.fs===t?'on':''}" data-fs="${t}">${t==='all'?'Everything':t} ${t==='all'?E0.length:E0.filter(e=>stype(e.src)===t).length}</button>`).join('')}</div>
+    <div class="chips"><span>Show</span>${['all','set','draft','ask','todo'].map(k=>`<button class="chip ${RQ.fk===k?'on':''}" data-fk="${k}">${k==='all'?'All':KP[k][1].split(':')[0]} ${k==='all'?'':E0.filter(e=>e.k===k).length}</button>`).join('')}</div></div>
+   ${done?'':`<div class="dreq"><div class="flag soft">${I('help')}Files, chats and notes have not been read yet. Only answers from the form are shown.<button class="link" data-view="collect">Go to Collect</button></div></div>`}
+   ${show.map(a=>`<div class="dsec">${DAREAS.indexOf(a)+1}. ${a}</div>${inA(a).map(row).join('')}`).join('')||'<div class="dreq"><small>Nothing matches these filters.</small></div>'}</div>
+   <small>Press a source tag to see the original words. The icons at the end of a line open the setting, edit the line, or drop it.</small></div>
+   <aside class="side"><div class="card sofar"><span class="eyebrow">At a glance</span><div class="facts">${Object.entries(KP).map(([k,v])=>`<div class="fact"><span>${v[1].split(':')[0]}</span><b class="num">${E0.filter(e=>e.k===k).length}</b></div>`).join('')}</div>
+    <button class="btn ghost sm" data-go="sys">See them as settings ${I('arrow')}</button></div>
+    <div class="card sofar"><span class="eyebrow">Questions for the client</span>${asks.length?`<ul class="und">${asks.map(a=>`<li class="w">${I('help')}<span>${esc(a.say)}</span></li>`).join('')}</ul><button class="btn solid sm" data-sendall="1">${I('send')}Send all ${asks.length} to the client</button>`:'<small>None open.</small>'}</div>
+    <div class="card sofar"><span class="eyebrow">Share</span><div class="prow"><button class="btn ghost sm" data-toast="A Word copy of the requirements document. No file is made in this mock-up.">${I('file')}Download as Word</button><button class="btn ghost sm" data-toast="The client gets the document to read and confirm, without menus.">${I('send')}Send to confirm</button></div></div></aside></div>`;
+}
+function rReq(){
+  $('#req').innerHTML=`<div class="ftop"><span class="crumb">${I('building')}<b>Lotus Garments</b> · Requirements</span><div class="seg" role="group" aria-label="View"><button data-view="collect" class="${RQ.view==='collect'?'on':''}">Collect</button><button data-view="doc" class="${RQ.view==='doc'?'on':''}">Requirements document</button></div><span class="prog">Step 3 of 5</span></div>`+(RQ.view==='collect'?collect():docv(docEntries()));
+}
+const savePage=()=>{const ed=$('#ed');if(ed){const p=RQ.pg[RQ.src][RQ.pi[RQ.src]];if(p.html!==ed.innerHTML){p.html=ed.innerHTML;RQ.dirty=RQ.dirty||1}}};
+$('#req').addEventListener('mousedown',e=>{if(e.target.closest('.tool'))e.preventDefault()});
+$('#req').addEventListener('input',e=>{if(e.target.id==='ed')savePage();if(e.target.id==='ed-title')RQ.pg[RQ.src][RQ.pi[RQ.src]].title=e.target.value||'Untitled'});
+$('#req').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go||b.dataset.open||b.dataset.toast)return;const d=b.dataset;
+  if(d.cmd){const ed=$('#ed');ed.focus();
+    if(d.cmd==='bold')document.execCommand('bold');else if(d.cmd==='h')document.execCommand('formatBlock',false,'h4');else if(d.cmd==='ul')document.execCommand('insertUnorderedList');
+    else document.execCommand('insertHTML',false,'<div class="imgph" contenteditable="false">Picture added</div><p><br></p>');
+    savePage();return}
+  savePage();
+  if(d.view)RQ.view=d.view;
+  else if(d.src)RQ.src=d.src;
+  else if(d.area)RQ.area=d.area;
+  else if(d.addfile){RQ.files.push(['Overtime policy.docx','Just added']);RQ.dirty++}
+  else if(d.addmsg){const t=$('#ch-text').value.trim();if(!t){toast('Paste or type a message first.');return}RQ.th[RQ.src].push({d:$('#ch-date').value||'Today',who:$('#ch-who').value||'Client',t});RQ.dirty++}
+  else if(d.addshot){RQ.th[RQ.src].push({d:$('#ch-date').value||'Today',who:$('#ch-who').value||'Client',img:1});RQ.dirty++}
+  else if(d.pgsel)RQ.pi[RQ.src]=+d.pgsel;
+  else if(d.pgnew){RQ.pg[RQ.src].push({title:'New page',d:'Today',html:'<p><br></p>'});RQ.pi[RQ.src]=RQ.pg[RQ.src].length-1;RQ.dirty++}
+  else if(d.read){RQ.stage='reading';rReq();setTimeout(()=>{RQ.stage='done';RQ.dirty=0;RQ.view='doc';RQ.area='all';rReq()},1500);return}
+  else if(d.q)RQ.open[d.q]=!RQ.open[d.q];
+  else if(d.fs)RQ.fs=d.fs;
+  else if(d.fk)RQ.fk=d.fk;
+  else if(d.redit)RQ.edit=d.redit;
+  else if(d.rsave){RQ.txt[d.rsave]=$('#rx-'+d.rsave).value;RQ.edit=null}
+  else if(d.rsend)RQ.sent[d.rsend]=1;
+  else if(d.sendall)docEntries().filter(x=>x.k==='ask').forEach(x=>{RQ.sent[x.id]=1});
+  else if(d.rdrop)RQ.drop[d.rdrop]=1;
+  else return;
+  rReq()});
+
+/* ---------- 4 into the system ---------- */
+function rSys(){
+  const E=docEntries(),rows=E.filter(e=>e.k==='set'||e.k==='draft'),upd=rows.filter(e=>e.k==='set').length,asks=E.filter(e=>e.k==='ask').length,todo=E.filter(e=>e.k==='todo');
+  const skipped=TOP.filter(x=>A.skip[x[0]]).map(x=>x[1]);
+  $('#sys').innerHTML=`<div class="ftop"><span class="crumb"><b>Lotus Garments</b> · Settings from the set-up</span><span class="prog">Step 4 of 5</span></div><div class="own"><div class="stats">
+    <div class="stat"><b class="num">${upd}</b><small>Settings to update</small></div>
+    <div class="stat"><b class="num">${rows.length-upd}</b><small>Drafts to check</small></div>
+    <div class="stat"><b class="num">${asks}</b><small>Waiting on the client</small></div>
+    <div class="stat"><b class="num">${todo.length}</b><small>We can’t do yet</small></div>
+    ${A.applied?`<button class="btn solid" data-go="trial">Start the checks ${I('arrow')}</button>`:`<button class="btn solid" data-apply="1">${I('check')}Update ${upd} settings</button>`}</div>
+   <div class="card tblwrap"><table><thead><tr><th>Setting</th><th>What we understood</th><th>Open it</th><th>Status</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><b>${r.form?r.name:r.id}</b><small>${r.area}</small></td><td>${esc(r.say)}<small>From: ${r.src}</small></td><td><button class="link" data-open="${r.link}">${r.link} ${I('arrow')}</button></td><td>${r.k==='draft'?'<span class="pill pp">Draft ready for checking</span>':`<span class="pill ok">${A.applied?'Setting updated':'Updates the setting'}</span>`}</td></tr>`).join('')}</tbody></table></div>
+   ${skipped.length?`<small>Marked not relevant by the client, so no setting is made: ${skipped.join(', ')}.</small>`:''}
+   ${RQ.stage!=='done'?`<div class="flag soft">${I('help')}Stage 3 has not been read yet. Requirements from files and notes will appear here.<button class="link" data-go="req">Open Requirements</button></div>`:''}
+   <h3 style="font-size:18px;margin-top:8px">To-do list: asked for, but we can’t do it yet</h3>
+   <div class="card tblwrap"><table><thead><tr><th>No.</th><th>Requirement</th><th>Suggested way</th><th>Status</th></tr></thead><tbody>
+   ${todo.map(t=>`<tr><td class="num">${t.id}</td><td>${esc(t.say)}<small>From: ${t.src}</small></td><td>${t.fix.replace('Suggested: ','')}</td><td><span class="pill def">Not started</span></td></tr>`).join('')||'<tr><td colspan="4"><small>Nothing yet. Requirements with no matching setting are listed here.</small></td></tr>'}</tbody></table></div>
+   <small>Settings are updated in a practice copy first. They reach the live system after the checks are signed.</small></div>`;
+}
+$('#sys').addEventListener('click',e=>{if(e.target.closest('[data-apply]')){A.applied=true;rSys()}});
+
+/* ---------- 5 check ---------- */
+const CHK={
+ att:{n:'Attendance',lead:'November clock times against the hours they paid.',stats:[['9,064','Days checked'],['9,031','Same as they paid'],['33','Different, 2 reasons']],rows:[
+  {id:'a1',ex:'Hung, cutting',sub:'14 Nov, 07:41 to 16:30',old:'8 h',neu:'4 h',why:'From 10 minutes late, workers lose 4 hours. Their sheet paid the full day. 21 days.'},
+  {id:'a2',ex:'Mai, packing',sub:'22 Nov, 07:30 to 19:10',old:'2 h overtime',neu:'2 h 30 min overtime',why:'Overtime in 30-minute blocks. Their sheet rounded down to the hour. 12 days.'},
+  {ex:'Lan, sewing',sub:'3 Nov, 07:30 to 16:30',old:'8 h',neu:'8 h',why:'Same'}],
+  gen:[['Worker clocks in 9 minutes late','Day shift','Paid 8 h. Attendance bonus lost for the day.','Late rule, 1 to 9 minutes'],['Worker clocks in 10 minutes late','Day shift','Paid 4 h.','From 10 minutes late, workers lose 4 hours'],['Stays 25 minutes after the shift','Day shift','No overtime.','Overtime in 30-minute blocks'],['Night shift across midnight','19:30 to 04:30','8 h, all counted on the day the shift started.','Night shift, 60-minute break']]},
+ ros:{n:'Roster',lead:'Next week\'s roster built from their shifts and roster rules.',stats:[['412','People placed'],['19','Shifts covered'],['2','Problems found']],rows:[
+  {id:'r1',ex:'Line B, night shift',sub:'Thursday',old:'14 people needed',neu:'12 available',why:'Two people are on approved leave. Nobody else has the night-shift skill.'},
+  {id:'r2',ex:'Trang, line B',sub:'Whole week',old:'7 days in a row',neu:'Day 7 blocked',why:'Their rule: at most 6 days in a row.'},
+  {ex:'Line A, day shift',sub:'Whole week',old:'22 needed',neu:'22 placed',why:'Same'}],
+  gen:[['Someone is given a 7th day in a row','Any line','Blocked. The manager is told.','At most 6 days in a row'],['Night shift, then day shift next morning','3 hours between','Allowed.','No rest rule was given. Do you want one?'],['Two people on leave on a 14-person line','Line B','Roster shows 2 short and lists 3 people with the skill.','People needed per line']]},
+ pay:{n:'Payroll',lead:'November pay worked out again and compared with what they paid.',stats:[['412','Payslips checked'],['398','Same to the đồng'],['14','Different, 2 reasons']],rows:[
+  {id:'p1',ex:'Hung, cutting',sub:'Net pay',old:'8,420,000 ₫',neu:'8,150,000 ₫',why:'The late rule took off hours their sheet paid. 8 people.'},
+  {id:'p2',ex:'Six drivers',sub:'Meal allowance',old:'Not on the payslip',neu:'50,000 ₫ a day added',why:'New allowance from Mr Binh\'s words. Was it paid in cash before?'},
+  {ex:'Lan, sewing',sub:'Net pay',old:'7,912,000 ₫',neu:'7,912,000 ₫',why:'Same'}],
+  gen:[['Worker joins on the 16th','Basic 7,800,000 ₫','Paid for 12 of 26 working days: 3,600,000 ₫.','Part-month pay by working days'],['Driver, 8 days outside the city','Meal allowance','400,000 ₫ added.','Driver meal allowance, 50,000 ₫ a day'],['Two days of unpaid leave','Basic 7,800,000 ₫','600,000 ₫ taken off.','Unpaid leave, 1/26 a day']]},
+ lv:{n:'Time off',lead:'Leave balances at 30 November against their records.',stats:[['412','Balances checked'],['405','Same as their records'],['7','Different, 1 reason']],rows:[
+  {id:'l1',ex:'Mrs Thu, 11 years',sub:'Annual leave left',old:'5 days',neu:'7 days',why:'Extra day for every 5 years worked. Their sheet did not add it. 7 people.'},
+  {ex:'Lan, sewing',sub:'Annual leave left',old:'4 days',neu:'4 days',why:'Same'}],
+  gen:[['Asks for annual leave with 0 days left','Worker','Request refused. Unpaid leave is offered.','No negative balance'],['11 years of service','Annual leave','14 days a year.','12 days, plus 1 for every 5 years'],['Half day off on a Saturday','Worker','Counts as half a day.','Half days allowed']]},
+ exp:{n:'Expenses',lead:'Ten of last month\'s claims run through their limits and approval path.',stats:[['10','Claims tested'],['8','Would pass as before'],['2','Handled differently']],rows:[
+  {id:'e1',ex:'Taxi, Mr Dung',sub:'2,400,000 ₫, no receipt',old:'Paid',neu:'Sent back',why:'Claims above 2,000,000 ₫ need a receipt photo (R-03).'},
+  {id:'e2',ex:'Hotel, Ms Hoa',sub:'6,200,000 ₫',old:'Manager only',neu:'Manager, then Finance',why:'Above 5,000,000 ₫ Finance must also approve.'},
+  {ex:'Lunch, Mr Binh',sub:'180,000 ₫',old:'Paid',neu:'Paid',why:'Same'}],
+  gen:[['Taxi claim with no receipt','2,400,000 ₫','Sent back for a receipt photo.','Receipt needed above 2,000,000 ₫'],['Hotel claim','6,200,000 ₫','Goes to the manager, then Finance.','Finance approves above 5,000,000 ₫'],['Claim sent in three months late','300,000 ₫','Accepted.','No time limit was given. Do you want one?']]},
+ apr:{n:'Approvals',lead:'A sample request walked through each approval path.',stats:[['6','Paths walked'],['5','End with the right person'],['1','Needs a look']],rows:[
+  {id:'x1',ex:'Pay run',sub:'November',old:'Two people expected',neu:'Mr Quan twice',why:'Mr Quan is both Payroll lead and Finance, so he would approve his own work.'},
+  {ex:'Time off, 6 days',sub:'From Lan',old:'Manager, Director',neu:'Mr Binh, then Mrs Lien',why:'Same'}],
+  gen:[['Time off for 6 days','From a worker','Their manager, then the Director.','Director for more than 5 days'],['The manager is on leave','Any request','Goes to the manager\'s stand-in.','Stand-ins in the approval matrix'],['Overtime request','From a worker','Their manager, then HR.','Overtime path']]}};
+const C={a:'att',mode:'own',res:{},signed:{}};
+function rChk(){
+  const k=CHK[C.a],g=C.mode==='gen',ids=g?k.gen.map((_,j)=>'g'+C.a+j):k.rows.filter(r=>r.id).map(r=>r.id),left=ids.filter(i=>!C.res[i]).length,all=Object.keys(CHK).filter(x=>C.signed[x]).length;
+  const call=(id,a,b)=>C.res[id]?`<span class="pill ${C.res[id]==='ok'?'ok':'warn'}">${C.res[id]==='ok'?a:b}</span>`:`<div class="prow"><button class="btn ghost sm" data-tr="${id}" data-val="ok">${a}</button><button class="btn ghost sm" data-tr="${id}" data-val="chg">${b}</button></div>`;
+  $('#trial').innerHTML=`<div class="ftop"><span class="crumb">${I('building')}<b>Lotus Garments</b> · Checks</span><span class="pill def">Client screen, no menus</span><span class="prog num">${all} of 6 signed<span class="pbar"><i style="width:${all/6*100}%"></i></span></span></div><div class="own">
+   <div class="prow"><span style="font-size:12.5px;color:var(--muted)">Check with:</span><div class="seg" role="group" aria-label="Data to check with"><button data-cm="own" class="${g?'':'on'}">Their past data</button><button data-cm="gen" class="${g?'on':''}">Test cases made for them</button></div>
+    ${g?`<button class="link" data-toast="In the product this makes five more cases around the edges of their rules.">${I('spark')}Make more cases</button>`:`<button class="link" data-toast="The client uploads last month's file. Any layout: PayAI matches the columns.">${I('upload')}Upload last month's file</button>`}</div>
+   <div class="chips">${Object.entries(CHK).map(([id,x])=>`<button class="chip ${id===C.a?'on':''}" data-ca="${id}">${C.signed[id]?'✓ ':''}${x.n}</button>`).join('')}</div>
+   <p class="lead" style="color:var(--muted)">${g?'No data needed. Cases are made from the rules, including the edges and the gaps.':k.lead}</p>
+   <div class="stats">${(g?[[k.gen.length,'Cases made'],[k.gen.length-left,'Decided'],[left,'Still to decide']]:k.stats).map(s=>`<div class="stat"><b class="num">${s[0]}</b><small>${s[1]}</small></div>`).join('')}
+   ${C.signed[C.a]?`<span class="pill ok">${k.n} signed by Ms Hoa today</span>`:`<button class="btn solid" data-sign="1" ${left?'disabled style="opacity:.45;cursor:not-allowed"':''}>${I('check')}Sign off ${k.n}</button>`}</div>
+   <div class="card tblwrap"><table>${g?`<thead><tr><th>Case</th><th>What happens with this set-up</th><th>Rule used</th><th>Your call</th></tr></thead><tbody>
+    ${k.gen.map((r,j)=>`<tr class="${C.res['g'+C.a+j]?'':'diff'}"><td><b>${r[0]}</b><small>${r[1]}</small></td><td><b>${r[2]}</b></td><td>${r[3]}</td><td>${call('g'+C.a+j,'That is right','Not right')}</td></tr>`).join('')}`
+    :`<thead><tr><th>Example</th><th>Before</th><th>With the new set-up</th><th>Why</th><th>Your call</th></tr></thead><tbody>
+    ${k.rows.map(r=>`<tr class="${r.id&&!C.res[r.id]?'diff':''}"><td><b>${r.ex}</b><small>${r.sub}</small></td><td class="num">${r.old}</td><td class="num"><b>${r.neu}</b></td><td>${r.why}</td><td>${r.id?call(r.id,'New result is right','Change the set-up'):'<span class="pill def">No action</span>'}</td></tr>`).join('')}`}</tbody></table></div>
+   <small>${left?left+' to decide before this area can be signed. ':''}"${g?'Not right':'Change the set-up'}" opens that topic again, then the check re-runs. Figures are made up for the mock-up.</small></div>`;
+}
+$('#trial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.toast)return;const d=b.dataset;
+  if(d.ca)C.a=d.ca;
+  if(d.cm)C.mode=d.cm;
+  if(d.tr)C.res[d.tr]=d.val;
+  if(d.sign&&!b.disabled)C.signed[C.a]=1;
+  rChk()});
+
+/* ---------- Settings, one page ---------- */
+const SET=[
+ {g:'Jobs and pay',id:'jobs',n:'Job structure',icon:'case',s:'Jobs: 75',st:'ok',h:'Which jobs and levels exist?',from:'Loaded from the employee list Ms Hoa sent · 9 Dec',rows:[['Admin Operation','1 person'],['Agronomist','1 person'],['Area Operation Manager','1 person']]},
+ {g:'Jobs and pay',id:'scales',n:'Pay scales',icon:'list',s:'Not used',st:'def',h:'Do you pay by grade and step?',from:'Standard choice. Nobody has changed it.',rows:[['Pay scales','Not used']]},
+ {g:'Jobs and pay',id:'bands',n:'Pay bands',icon:'cash',s:'Not used',st:'def',h:'Do jobs have a pay range?',from:'Standard choice. Nobody has changed it.',rows:[['Pay bands','Not used']]},
+ {g:'Employee lifecycle',id:'docs',n:'Documents',icon:'file',s:'No offer letter yet',st:'warn',live:'Letters: 16',h:'Which letters do you send?',from:'Not answered in the set-up flow.',fromLive:'Set by you · 14 Dec',rows:[['Offer letter','Missing'],['Contract','Standard'],['Warning letter','Standard']],rowsLive:[['Offer letter','Yours'],['Contract','Standard'],['Warning letter','Standard']]},
+ {g:'Employee lifecycle',id:'chk',n:'Journey checklists',icon:'list',s:'Checklists: 6',st:'def',h:'What happens when someone joins or leaves?',from:'Standard choice. Nobody has changed it.',rows:[['Joining','8 steps'],['Leaving','6 steps']]},
+ {g:'Employee lifecycle',id:'jrn',n:'Journeys',icon:'users',s:'Running now: 3',st:'ok',h:'Who is on a journey now?',from:'Started by you · 11 Dec',rows:[['Joining','2 people'],['Leaving','1 person']]}];
+const S4={live:false,sel:'docs',f:'all'};
+function r4(){
+  const st=x=>x.st==='warn'&&S4.live?'ok':x.st;
+  const cnt=k=>SET.filter(x=>k==='all'||st(x)===k).length,need=cnt('warn');
+  if(S4.f==='warn'&&!need)S4.f='all';
+  const list=SET.filter(x=>S4.f==='all'||st(x)===S4.f),cur=SET.find(x=>x.id===S4.sel);
+  let h=`<div class="ftop"><span class="crumb">People › <b>Settings</b></span><span style="font-size:12.5px;color:var(--muted)">Mock-up switch:</span><div class="seg" role="group" aria-label="Company stage"><button data-live="0" class="${S4.live?'':'on'}">Still setting up</button><button data-live="1" class="${S4.live?'on':''}">Already live</button></div></div>`;
+  if(!S4.live)h+=`<div class="strip">${I('spark')}Getting ready · People has ${need} thing still needed<span class="pbar"><i style="width:${(SET.length-need)/SET.length*100}%"></i></span><button class="link" data-sel="docs">Next: Documents ${I('arrow')}</button></div>`;
+  h+=`<div class="studio" style="grid-template-columns:240px minmax(0,1fr)"><nav class="rail" aria-label="Settings"><div class="chips">
+    ${[['all','All'],['warn','Needs an answer'],['def','Standard'],['ok','Set']].filter(c=>c[0]!=='warn'||need).map(c=>`<button class="chip ${S4.f===c[0]?'on':''}" data-f="${c[0]}">${c[1]} ${cnt(c[0])}</button>`).join('')}</div>`;
+  let g='';list.forEach(x=>{if(x.g!==g){g=x.g;h+=`<div class="rg">${g}</div>`}
+    const s=st(x);h+=`<button class="step ${x.id===S4.sel?'cur':''} ${s==='warn'?'warn':''}" data-sel="${x.id}"><i>${I(x.icon)}</i><span><b>${x.n}</b><small>${S4.live&&x.live?x.live:x.s}</small></span><span class="dot ${s}"></span></button>`});
+  const cs=st(cur);
+  h+=`</nav><div class="mid"><span class="eyebrow">${cur.g} · People</span><h3>${cur.h}</h3>
+   <div class="from">${I(cs==='warn'?'alert':cs==='ok'?'check':'help')}${S4.live&&cur.fromLive?cur.fromLive:cur.from}</div>
+   <div class="card panel"><div class="facts">${(S4.live&&cur.rowsLive?cur.rowsLive:cur.rows).map(r=>`<div class="fact"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>
+   <small>Each setting is edited right here, as it is today.</small></div></div>`;
+  $('#o4').innerHTML=h;
+}
+$('#o4').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.live!==undefined)S4.live=d.live==='1';
+  if(d.sel)S4.sel=d.sel;
+  if(d.f)S4.f=d.f;
+  r4()});
+
+rScope();rAns();rReq();rSys();rChk();r4();show(location.hash.slice(1)||'how');
+</script>
