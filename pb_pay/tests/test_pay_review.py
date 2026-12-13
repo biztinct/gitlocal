@@ -24,11 +24,14 @@ T12 the words on the screen
 
 import os
 import re
+from types import SimpleNamespace
 from datetime import date, timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
+
+from ..controllers.portal import PbPayPortal
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(HERE)
@@ -816,7 +819,11 @@ class TestPayReview(TransactionCase):
                                   ('id_ID', 'Promosi', 'Sedang ditulis')]:
             with self.subTest(lang=lang):
                 self.env['res.lang']._activate_lang(lang)
-                row = change.with_context(lang=lang).payload()
+                translated_change = change.with_context(lang=lang)
+                row = translated_change.payload()
+                applied = SimpleNamespace(review_id=False, change_id=translated_change)
+                self.assertEqual(PbPayPortal()._reason(applied), kind)
+                self.assertEqual(self.Apply._letter_reason(translated_change), kind)
                 self.assertEqual(row['kind_label'], kind)
                 self.assertEqual(row['state_label'], state)
                 self.assertTrue(row['name'].startswith(kind))
@@ -833,8 +840,10 @@ class TestPayReview(TransactionCase):
     def test_pay_label_builders_read_translated_selections(self):
         import inspect
         from ..models.pb_pay_apply import PbPayApply
-        for method in (type(self.Change).payload, type(self.Reviews)._card,
-                       PbPayApply.apply_review):
+        from ..models.pb_pay_change import PbPayChange
+        from ..models.pb_pay_reviews import PbPayReviews
+        for method in (PbPayChange.payload, PbPayReviews._card, PbPayApply.apply_review,
+                       PbPayApply._letter_reason, PbPayPortal._reason):
             self.assertNotRegex(inspect.getsource(method),
                                 r'dict\([^)]*(?:\.selection\b|KINDS|STATES)')
         if hasattr(self.Apply, '_pbs_schedule'):

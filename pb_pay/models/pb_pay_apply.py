@@ -355,11 +355,15 @@ class PbPayApply(models.Model):
             self.sudo().write({'letter_state': 'none'})
             return 0
         Letter = self.env['pb.hr.letter'].sudo()
-        money = self.env['pb.pay.bands']
         made = 0
         todo = self if limit is None else self[:limit]
         for row in todo:
             try:
+                employee = row.employee_id
+                lang = employee.user_id.lang or employee.work_contact_id.lang or self.env.lang
+                reader = row.with_context(lang=lang)
+                money = reader.env['pb.pay.bands']
+                reader_template = template.with_context(lang=lang)
                 currency = row.currency_id or row.company_id.currency_id
                 extra = {
                     'old_pay': money._money(row.old_wage, currency),
@@ -369,12 +373,12 @@ class PbPayApply(models.Model):
                         if row.old_wage else 0.0),
                     'effective_date': fields.Date.to_string(
                         row.effective_date) or '',
-                    'reason': self._letter_reason(source),
+                    'reason': reader._letter_reason(source.with_context(lang=lang) if source else None),
                 }
-                letter = Letter.create({
+                letter = Letter.with_context(lang=lang).create({
                     'employee_id': row.employee_id.id,
                     'template_id': template.id,
-                    'subject': template.subject or template.name,
+                    'subject': reader_template.subject or reader_template.name,
                     'context_json': json.dumps(extra, default=str),
                     'company_id': (row.company_id or self.env.company).id,
                 })
@@ -413,7 +417,8 @@ class PbPayApply(models.Model):
             return ''
         if source._name == 'pb.pay.change':
             return source.reason or dict(
-                source._fields['kind'].selection).get(source.kind, '')
+                source._fields['kind']._description_selection(source.env)
+            ).get(source.kind, '')
         return source.name or ''
 
     @api.model
