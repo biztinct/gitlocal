@@ -22,7 +22,7 @@ The isolated module suite ran with 22 tests, 0 failures and 0 errors on 14 Decem
 sudo systemd-run --quiet --collect --wait --unit=cs-zr-p2-suite -p PrivateNetwork=yes -p User=odoo -p MemoryMax=1250M -p CPUQuota=75% /usr/bin/python3 /odoo/odoo-server/odoo-bin -c /etc/odoo-server.conf -d cs_onboard_zr '--db-filter=^cs_onboard_zr$' --addons-path=/tmp/cs-zr-onboard/addons,/odoo/odoo-server/addons --data-dir=/tmp/cs-zr-onboard/data --workers=0 --max-cron-threads=0 --no-database-list --http-interface=127.0.0.1 --http-port=8491 --gevent-port=8492 --smtp-port=1 -u pb_client_setup --test-enable --test-tags /pb_client_setup --stop-after-init --logfile=/tmp/cs-zr-onboard/p3review.log
 ```
 
-The referral tests cover creating a restricted colleague sign-in, queuing a single-question invitation, welcoming the colleague with one question, and preventing the colleague from opening an unrelated question. Existing files and previous answers stay private in this draft. The owner decision about what a colleague can inherit is pending. Chrome also invited a new invented colleague, opened the real queued invitation, set a password and signed in. Both the main question rail and the complete question list contained exactly the single assigned question. The private test service blocks outgoing email.
+The referral tests cover creating a restricted colleague sign-in, queuing a single-question invitation, welcoming the colleague with one question, and preventing the colleague from opening an unrelated question. The first draft permitted only a blank question to be passed on. The owner subsequently chose to keep earlier answers and files private, recorded in ledger entry CS20. Chrome also invited a new invented colleague, opened the real queued invitation, set a password and signed in. Both the main question rail and the complete question list contained exactly the single assigned question. The private test service blocks outgoing email.
 
 ## Prototype comparison on the private copy
 
@@ -44,6 +44,42 @@ All 188 phase questions have English, Vietnamese and Indonesian text for the que
 
 A repeat run on the populated private copy exposed a test that expected the sample payday to have no previous answer. The HTTP test now creates a new training question of its own and checks its first save. Another repeat identified obsolete field descriptions left by an earlier private draft. The catalogue now clears unused field descriptions explicitly on upgrade.
 
-## Remaining before release
+## Numbered checks and Guided Studio review
 
-The remaining product decision is which prior answers and files a colleague should see when a question is passed to them. The draft currently allows a blank question to be passed on. Complete and test the chosen behaviour before release. Repeat the final browser walk on the approved version. The P3 production release and its five-database verification are pending.
+| Cases | Result in Answers |
+|---|---|
+| T1, T2 | Omission and restoration retain earlier data. Restricted sign-in, scoped URLs and single-question invitations are covered. Excel omission is checked in P7. |
+| T3–T6 | The editor saves three shifts including an overnight shift, a custom pay day, a skipped answer and ordered approval steps. Applying settings, reconciling skipped rows and publishing approval routes belong to P4. |
+| T17, T19 | All 188 questions have both kinds of help in three languages. Chrome exercised both global switches independently, local overrides, a mixed state, navigating questions and the complete question list. |
+| T18 | The Answers service rejects changes on a live tenant. The Update settings button is checked in P4. |
+
+| Guided Studio §10 | Result for this phase |
+|---|---|
+| 1, 7 | Outside this screen. Answers is stage two in the approved five-stage journey. The final review belongs to Check. |
+| 2, 3, 4 | Pass. Topic counts and question status come from saved data. Each heading is a question. Choice tiles identify the usual answer where one is supplied. |
+| 5 | Partial. The rail shows progress, the side card summarises answers and its worked attendance example uses the real calculation. The prototype places the readiness checklist elsewhere. |
+| 6 | Pass. Autosave, reload, navigation and restoring a skipped answer were exercised. |
+| 8 | Partial. Live answers are read-only on the same screen. The final handover belongs to the Check phase. |
+| 9, 10 | The desktop and phone walks covered blank and populated states, saving, validation, shared tokens, icons and keyboard focus. The retry control remains available when a save fails. |
+| 11, 12 | The six editor shapes and translated question help were checked in the isolated browser. The full programme journey and production check remain open. |
+
+## Sharing an answered question (CS20 and T20)
+
+The colleague receives the question, example and explanation. Their editor starts empty. The sender can expand “Your earlier answer and files” to see the earlier summary and filenames. Earlier files stay on their original private record, with their own authorship and stored content. Later answers, totals, calculations and lists read the current response. The single-question invitation includes the question and its link.
+
+The version for this release is `pb_client_setup` 19.0.2.0.1. The privacy suite uses the same exact server command recorded above, changing the final log argument to `--logfile=/tmp/cs-zr-onboard/p3privacy.log`. The database and private addons and storage paths are unchanged.
+
+
+The first 22-test upgrade run caught one new error. The database still saw its old answer as current while inserting the blank one. The corrected change flushes the archive flag in the same locked transaction before creating the new answer. The privacy check also confirms a recipient cannot read the old attachment, an old save cannot overwrite the new answer, and the invitation contains no earlier text or files.
+
+An isolated Chrome session entered a sample answer, uploaded an invented payslip, and sent the question. The sender expanded the earlier answer and saw both its text and filename. A separate sign-in accepted the real single-question invitation. The recipient’s question list had one entry, the editor and file list were empty, and the page contained neither the old text nor the filename, including hidden content. The recipient saved an independent answer and reopened it. These checks passed at 1440 and 390 pixels. The final comparison repeated all six editors against the five prototype topics, including all four help combinations, individual controls, all three languages and keyboard focus. All 12 layouts passed with minimum measured contrast 4.76:1. The duplicate payday label shown on the private copy belonged to an earlier training fixture. It is absent from the shipped question list for that topic. The dedicated Chrome processes closed and the 17 screenshots from this final walk were removed.
+
+The final full-module rerun used the upgraded private database and commit `6b06beec3`. It finished at 08:42 Sydney on 14 December with 22 tests, 0 failures and 0 errors. There were no pre-existing failures in the module suite.
+
+```sh
+sudo systemd-run --quiet --collect --wait --unit=cs-zr-p2-suite -p PrivateNetwork=yes -p User=odoo -p MemoryMax=1250M -p CPUQuota=75% /usr/bin/python3 /odoo/odoo-server/odoo-bin -c /etc/odoo-server.conf -d cs_onboard_zr '--db-filter=^cs_onboard_zr$' --addons-path=/tmp/cs-zr-onboard/addons,/odoo/odoo-server/addons --data-dir=/tmp/cs-zr-onboard/data --workers=0 --max-cron-threads=0 --no-database-list --http-interface=127.0.0.1 --http-port=8491 --gevent-port=8492 --smtp-port=1 --test-enable --test-tags /pb_client_setup --stop-after-init --logfile=/tmp/cs-zr-onboard/p3privacy-final.log
+```
+
+## Release state
+
+Ready in the shared release queue. The 14 December combined release ran at 01:04 Sydney before this change passed its checks. The next ordinary release window opens at 01:00 on Tuesday 15 December. Production deployment, version and content verification on the five active databases, and the deployed read-only browser check remain pending.
