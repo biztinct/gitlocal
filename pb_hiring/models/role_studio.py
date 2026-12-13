@@ -2998,10 +2998,15 @@ class PbHiringRoleStudio(models.AbstractModel):
         rows = Tpl.search([('company_id', '=', company.id)])
         if rows:
             titles = rows.mapped('title')
-        elif not Tpl.with_context(active_test=False).search_count(
-                [('company_id', '=', company.id)]):
+        elif (not self.env['ir.config_parameter'].sudo().get_param(
+                'pb_hiring.prejoin_laid.%s' % company.id)
+              and not Tpl.with_context(active_test=False).search_count([('company_id', '=', company.id)])):
             # no list yet: the offer lays the starting list out (`_lay_out_prejoin`)
-            titles = [row[2] for row in DEFAULT_PREJOIN]
+            from .seed_translations import WORDS
+            lang = self.env.lang
+            titles = [WORDS[title][0 if lang == 'vi_VN' else 1]
+                      if lang in ('vi_VN', 'id_ID') else title
+                      for _, _, title, _, _ in DEFAULT_PREJOIN]
         else:
             titles = []
         manager = probe.reporting_manager_id

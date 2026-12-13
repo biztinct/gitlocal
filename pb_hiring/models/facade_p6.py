@@ -167,7 +167,7 @@ class PbHiringP6(models.AbstractModel):
             'offer_name': offer.name or '',
             'state': offer.state,
             'join_status': offer.join_status or '',
-            'join_status_label': lection_labels(self.env, 'pb.hiring.offer', 'join_status').get(offer.join_status, ''),
+            'join_status_label': selection_labels(self.env, 'pb.hiring.offer', 'join_status').get(offer.join_status, ''),
             'expected': str(expected or ''),
             'expected_words': _words(self.env, expected, 'EEE d MMM'),
             'expected_long': _words(self.env, expected, 'EEEE d MMMM y'),
@@ -176,7 +176,7 @@ class PbHiringP6(models.AbstractModel):
             'joined_on': str(offer.joined_on or ''),
             'joined_words': _words(self.env, offer.joined_on, 'EEE d MMM y'),
             'dropped_words': ' — '.join(x for x in (
-                lection_labels(self.env, 'pb.hiring.offer', 'drop_reason').get(offer.drop_reason, ''), ffer.drop_note or '') if x),
+                selection_labels(self.env, 'pb.hiring.offer', 'drop_reason').get(offer.drop_reason, ''), offer.drop_note or '') if x),
             'dropped_on': str(offer.dropped_on or ''),
             'items': rows, 'done': done, 'total': len(rows), 'late': late,
             'next_item': nxt,
@@ -334,8 +334,8 @@ class PbHiringP6(models.AbstractModel):
                                      'EEE d MMM y'),
             'joined_on': str(offer.joined_on or ''),
             'join_status': offer.join_status or '',
-            'join_status_label': _(selection_labels(self.env, 'pb.hiring.offer', 'join_status').get(offer.join_status, '')),
-            'drop_words': _(selection_labels(self.env, 'pb.hiring.offer', 'drop_reason').get(offer.drop_reason, '')),
+            'join_status_label': selection_labels(self.env, 'pb.hiring.offer', 'join_status').get(offer.join_status, ''),
+            'drop_words': selection_labels(self.env, 'pb.hiring.offer', 'drop_reason').get(offer.drop_reason, ''),
             'doc_count': len(offer.document_ids),
         })
         return row

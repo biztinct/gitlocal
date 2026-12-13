@@ -351,7 +351,7 @@ class PbHiringP5(models.AbstractModel):
         return {
             'scorecard_id': card.id if card else False,
             'scorecards': [{'id': c.id, 'name': c.name or '',
-                            'family': lection_labels(self.env, 'pb.hiring.scorecard', 'family').get(c.family, '')} or c in cards],
+                            'family': selection_labels(self.env, 'pb.hiring.scorecard', 'family').get(c.family, '')} for c in cards],
             'google': {'connected': bool(connected), 'organiser': organiser.name or '',
                        'mine': organiser.id == self.env.uid},
         }
@@ -375,7 +375,7 @@ class PbHiringP5(models.AbstractModel):
             row['role_families'] = selection_options(self.env, 'pb.hiring.requisition', 'scorecard_family')
             row['scorecard_choices'] = self._safe(lambda: [
                 {'id': c.id, 'name': c.name or '',
-                 'family': _(selection_labels(self.env, 'pb.hiring.scorecard', 'family').get(c.family, '')),
+                 'family': selection_labels(self.env, 'pb.hiring.scorecard', 'family').get(c.family, ''),
                  'applies': selection_labels(self.env, 'pb.hiring.scorecard', 'applies_to').get(c.applies_to, '')}
                 for c in self.env['pb.hiring.scorecard'].sudo().search(
                     [('company_id', '=', req.company_id.id)])], default=[])

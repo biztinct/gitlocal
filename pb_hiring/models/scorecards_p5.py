@@ -228,12 +228,19 @@ class PbHiringScorecard(models.Model):
 
     def _payload(self, with_parts=True):
         self.ensure_one()
+        name = self.name or ''
+        intro = self.intro or ''
+        if self.seed_key == LEGACY_KEY:
+            if name == 'Earlier scorecard':
+                name = _('Earlier scorecard')
+            if intro == 'The five scored lines every interviewer used before scorecards.':
+                intro = _('The five scored lines every interviewer used before scorecards.')
         out = {
-            'id': self.id, 'name': (self.name or ''), 'family': self.family,
+            'id': self.id, 'name': name, 'family': self.family,
             'family_label': selection_labels(self.env, 'pb.hiring.scorecard', 'family').get(self.family, ''),
             'applies_to': self.applies_to,
             'applies_label': selection_labels(self.env, 'pb.hiring.scorecard', 'applies_to').get(self.applies_to, ''),
-            'intro': (self.intro or ''), 'is_default': bool(self.is_default),
+            'intro': intro, 'is_default': bool(self.is_default),
             'active': bool(self.active), 'seeded': bool(self.seed_key),
             'n_parts': len(self.part_ids),
         }
