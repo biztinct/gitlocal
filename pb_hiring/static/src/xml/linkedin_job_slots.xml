@@ -44,8 +44,8 @@
         </t>
       </section>
       <t t-set-slot="primary"><button class="pbgs-btn pbgs-btn--pri" t-on-click="() => studio.primary()" t-att-disabled="state.busy or studio.state.moving"><t t-if="studio.current.key === 'roles'">Choose vacancies</t><t t-else="">Continue →</t></button></t>
-      <t t-set-slot="facts"><section class="pbgs-card pbgs-pv-b"><div class="pbgs-lab">Feed readiness</div><h3 t-esc="guide.company || 'LinkedIn Job Slots'"/>
-        <div class="pbgs-facts"><span>Contract capacity</span><b t-esc="guide.slots || 'Not set'"/><span>Careers feed</span><b t-esc="status('feed').text"/><span>LinkedIn source</span><b t-esc="status('activation').text"/><span>Applications go to</span><b>Your careers page</b></div>
+      <t t-set-slot="facts"><section class="pbgs-card pbgs-pv-b"><div class="pbgs-lab">Feed readiness</div><h3 t-esc="guide.company || labels.linkedinJobSlots"/>
+        <div class="pbgs-facts"><span>Contract capacity</span><b t-esc="guide.slots || labels.notSet"/><span>Careers feed</span><b t-esc="status('feed').text"/><span>LinkedIn source</span><b t-esc="status('activation').text"/><span>Applications go to</span><b>Your careers page</b></div>
       </section></t>
       <t t-set-slot="example"><GsExample title="'Preview slot capacity'"><t t-set-slot="inputs"><label>Example vacancies<input type="number" min="0" step="1" t-model="state.sample"/></label></t>
         <p><strong t-esc="example"/> could occupy a slot if all contracted slots are available.</p></GsExample></t>

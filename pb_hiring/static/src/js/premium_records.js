@@ -59,6 +59,22 @@ class HiringSections extends Notebook {
     static template = "pb_hiring.PremiumSections";
     static components = { GuidedStudio };
     icon = gsIcon;
+    get labels() {
+        return {
+            criterion: _t("Criterion"),
+            untitledItem: _t("Untitled item"),
+            chooseAnAudience: _t("Choose an audience"),
+            chooseAPayrollCalculation: _t("Choose a payroll calculation"),
+            jobTitle: _t("Job title"),
+            summaryHint: _t("Add a one-line summary."),
+            signingHasNotStarted: _t("Signing has not started"),
+            awaitingBudget: _t("Awaiting budget"),
+            chooseACoveringRecruiter: _t("Choose a covering recruiter"),
+            startDate: _t("Start date"),
+            endDate: _t("End date"),
+            candidate: _t("Candidate"),
+        };
+    }
     setup() {
         super.setup();
         this.feedback = useState({saved: false, comment: "", posting: false});

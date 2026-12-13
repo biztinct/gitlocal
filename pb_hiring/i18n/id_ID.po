@@ -2778,6 +2778,7 @@ msgstr "Hanya posisi baru"
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 #: code:addons/pb_hiring/static/src/js/hiring_p5.js:0
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
 msgid "Not set"
 msgstr "Belum diatur"
 
@@ -2793,6 +2794,7 @@ msgstr "Email wawancara kandidat memakainya"
 #. odoo-python
 #: code:addons/pb_hiring/models/connections.py:0
 #: model:ir.actions.client,name:pb_hiring.action_hiring_connections
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
 msgid "Hiring connections"
 msgstr "Koneksi rekrutmen"
 
@@ -4272,6 +4274,7 @@ msgstr "Keuangan, SDM, dan peran kantor lainnya"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
 msgid "Finish"
 msgstr "Selesai"
 
@@ -10429,6 +10432,7 @@ msgstr "Diubah oleh"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__note
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
 msgid "Check"
 msgstr "Periksa"
 
@@ -11636,6 +11640,7 @@ msgstr "Pekerjaan"
 #: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__title
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__title
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
 msgid "Job title"
 msgstr "Jabatan"
 
@@ -12077,6 +12082,7 @@ msgstr "Terbaru dulu"
 #: code:addons/pb_hiring/static/src/xml/hiring_privacy_p4.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
 #: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
 msgid "Next"
 msgstr "Berikutnya"
 
@@ -12463,6 +12469,7 @@ msgstr "Kecocokan secara keseluruhan"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
 msgid "Overview"
 msgstr "Ringkasan"
 
@@ -14600,6 +14607,8 @@ msgstr "Hanya dapat masuk ke portal. Papan perekrutan tidak dapat diakses."
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/cv_extraction.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 msgid "Present"
 msgstr "Sekarang"
 
@@ -17927,6 +17936,7 @@ msgstr "Masukkan URN organisasi yang disetujui penyedia."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
 msgid "Feed distribution"
 msgstr "Distribusi melalui umpan lowongan"
 
@@ -18303,6 +18313,7 @@ msgstr "Pasang iklan beserta tautan lamaran yang dapat dilacak."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
 msgid "Posted manually"
 msgstr "Dipasang secara manual"
 
@@ -18935,6 +18946,7 @@ msgstr "Posisi ini rahasia atau sudah ditutup sehingga tidak dapat diiklankan ke
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/job_boards.js:0
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
 msgid "This step could not be completed."
 msgstr "Langkah ini belum dapat diselesaikan."
 
@@ -22901,6 +22913,7 @@ msgstr "Teks"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
 msgid "Your company"
 msgstr "Perusahaan Anda"
 
@@ -23561,12 +23574,6 @@ msgstr "Beri izin akun melalui pengaturan Kalender atau Email yang ada, lalu per
 #: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
 msgid "Use your employer account ID"
 msgstr "Gunakan ID akun pemberi kerja Anda"
-
-#. module: pb_hiring
-#. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
-msgid "Use your tenant’s employer account. For example, Rize connects its own LinkedIn company page."
-msgstr "Gunakan akun pemberi kerja milik perusahaan Anda, misalnya halaman LinkedIn perusahaan Anda sendiri."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -24508,6 +24515,8 @@ msgstr "Tanggal pembatalan"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__enabled
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
 msgid "Enabled"
 msgstr "Aktif"
 
@@ -26520,6 +26529,8 @@ msgstr "Pemeriksaan ditandai"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__location
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
 msgid "City, country"
 msgstr "Kota, negara"
 
@@ -40699,3 +40710,704 @@ msgstr "Anda akan melapor kepada ${manager}. Hubungan kerja diatur dalam kontrak
 #: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "Your pay would be made up as follows:"
 msgstr "Penghasilan Anda terdiri dari komponen berikut:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Access checked"
+msgstr "Akses sudah diperiksa"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Add a one-line summary."
+msgstr "Tambahkan ringkasan satu kalimat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Already stored — leave blank to keep"
+msgstr "Sudah tersimpan. Kosongkan agar tetap digunakan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Apply:"
+msgstr "Lamar:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Automatic publishing is not available for this board yet."
+msgstr "Penerbitan otomatis belum tersedia untuk situs ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Awaiting budget"
+msgstr "Menunggu anggaran"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Check before switching on"
+msgstr "Periksa sebelum mengaktifkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Choose a covering recruiter"
+msgstr "Pilih perekrut pengganti"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Choose a payroll calculation"
+msgstr "Pilih perhitungan penggajian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Choose an audience"
+msgstr "Pilih kelompok penerima"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Choose an environment and enter your company’s board account first."
+msgstr "Pilih lingkungan dan masukkan akun situs lowongan perusahaan terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Configure"
+msgstr "Atur"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Connect your job boards"
+msgstr "Hubungkan situs lowongan Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Connected publishing"
+msgstr "Penerbitan melalui koneksi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Connection check passed"
+msgstr "Koneksi lolos pemeriksaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Connection enabled"
+msgstr "Koneksi aktif"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Connection paused"
+msgstr "Koneksi dijeda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Could not load hiring connections."
+msgstr "Gagal memuat koneksi rekrutmen."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Criterion"
+msgstr "Kriteria"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Employer not supplied"
+msgstr "Perusahaan belum dicantumkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Enabled in catalogue"
+msgstr "Aktif di katalog"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "End date"
+msgstr "Tanggal selesai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Extract a CV to find skills, education and employment history."
+msgstr "Ekstrak CV untuk melihat keterampilan, pendidikan, dan riwayat pekerjaan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Hidden from roles"
+msgstr "Disembunyikan dari posisi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Hide technical settings"
+msgstr "Sembunyikan pengaturan teknis"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "I have published this job on the board using the tracked application link."
+msgstr "Saya sudah memasang iklan di situs lowongan menggunakan tautan pelacakan lamaran."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "I have reviewed the advert, destination and any provider charges."
+msgstr "Saya sudah memeriksa iklan, tujuan penerbitan, dan biaya dari penyedia."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Interview calendar"
+msgstr "Kalender wawancara"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "LIVE environment"
+msgstr "Lingkungan produksi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "LinkedIn Job Slots"
+msgstr "LinkedIn Job Slots"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "LinkedIn company ID or company admin page URL"
+msgstr "ID perusahaan LinkedIn atau URL halaman admin perusahaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Manage in Hiring"
+msgstr "Kelola di Rekrutmen"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Next action"
+msgstr "Tindakan berikutnya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Next steps"
+msgstr "Langkah berikutnya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Open / edit meeting"
+msgstr "Buka atau edit pertemuan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Open payroll source"
+msgstr "Buka sumber di Penggajian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Paste the PEM private key, including BEGIN and END lines"
+msgstr "Tempel kunci privat PEM beserta baris BEGIN dan END"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Payroll calendar"
+msgstr "Kalender penggajian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Posting contact email"
+msgstr "Email kontak pemasangan iklan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Posting contact name"
+msgstr "Nama kontak pemasangan iklan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Posting recorded"
+msgstr "Pemasangan iklan sudah dicatat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Provider test environment"
+msgstr "Lingkungan uji penyedia"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Readiness"
+msgstr "Kesiapan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Role not supplied"
+msgstr "Jabatan belum dicantumkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Run the check to see what is ready and what still needs attention."
+msgstr "Jalankan pemeriksaan untuk melihat bagian yang sudah siap dan yang masih perlu ditangani."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Signing has not started"
+msgstr "Penandatanganan belum dimulai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Start date"
+msgstr "Tanggal mulai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Technical settings · for your implementation team"
+msgstr "Pengaturan teknis untuk tim implementasi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "The check did not finish. Try again."
+msgstr "Pemeriksaan belum selesai. Silakan coba lagi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Untitled item"
+msgstr "Item tanpa judul"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Use your company’s employer account and its own LinkedIn company page."
+msgstr "Gunakan akun pemberi kerja dan halaman LinkedIn milik perusahaan Anda."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "View leave request"
+msgstr "Lihat permintaan cuti"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "View meeting"
+msgstr "Lihat pertemuan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Your SEEK / JobStreet hiring account ID"
+msgstr "ID akun perekrutan SEEK / JobStreet Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Your advert is on its way"
+msgstr "Iklan sedang dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Your advert will appear here as you write."
+msgstr "Pratinjau iklan muncul di sini saat Anda mengetik."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Your calendar"
+msgstr "Kalender Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Your connection"
+msgstr "Koneksi Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_connections.js:0
+msgid "Your connection readiness"
+msgstr "Kesiapan koneksi Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Your job title"
+msgstr "Jabatan yang dibutuhkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "this role"
+msgstr "posisi ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "API account ID (GUID)"
+msgstr "ID akun API (GUID)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Account owner: request SEEK partner access, an unsearchable test hirer and approved ad products. Playground supports reads only. SEEK: provision credentials and certify the integration. Use one configured intake connection per hirer; complete live test-hirer acceptance before production."
+msgstr "Pemilik akun meminta akses mitra SEEK, akun perekrut uji yang tidak muncul di pencarian, dan produk iklan yang disetujui. Playground hanya mendukung pembacaan data. SEEK menyediakan kredensial dan mengesahkan integrasi. Gunakan satu koneksi penerimaan lamaran per perekrut dan selesaikan uji penerimaan dengan akun uji sebelum penggunaan produksi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "An administrator configures the Google OAuth app in Calendar settings. Each organiser connects their calendar. Panel calendars must be shared with that organiser."
+msgstr "Administrator mengatur aplikasi Google OAuth di pengaturan kalender. Setiap penyelenggara menghubungkan kalender sendiri. Anggota panel perlu membagikan kalender kepada penyelenggara tersebut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "An administrator configures the Microsoft OAuth app in Calendar settings. Each organiser connects their account; tenant consent and calendar access are required."
+msgstr "Administrator mengatur aplikasi Microsoft OAuth di pengaturan kalender. Setiap penyelenggara menghubungkan akun sendiri. Diperlukan persetujuan organisasi dan akses ke kalender."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "An administrator verifies the outgoing mail server, sender domain and reply-to. A connection test does not prove inbox delivery. Enable candidate emails only after a controlled delivery test."
+msgstr "Administrator memeriksa server email keluar, domain pengirim, dan alamat balasan. Setelah menguji koneksi, pastikan email uji sampai ke kotak masuk yang Anda kendalikan sebelum mengaktifkan email kandidat."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Approved template name"
+msgstr "Nama templat yang disetujui"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Arrange the supported API contract and staging access with VietnamWorks."
+msgstr "Sepakati spesifikasi API yang didukung dan akses ke lingkungan uji dengan VietnamWorks."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "CV service URL"
+msgstr "URL layanan CV"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Check Outlook availability and synchronise interview calendar entries."
+msgstr "Periksa waktu luang di Outlook dan sinkronkan jadwal wawancara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Checked"
+msgstr "Sudah diperiksa"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Connect HMAC key"
+msgstr "Kunci HMAC Connect"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Customer application ID"
+msgstr "ID aplikasi perusahaan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Customer client ID"
+msgstr "ID klien aplikasi perusahaan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Customer client secret"
+msgstr "Kunci rahasia klien aplikasi perusahaan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Environment"
+msgstr "Lingkungan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Find a time when the whole panel is available. Keep interviews in Google Calendar."
+msgstr "Cari waktu luang seluruh panel dan simpan jadwal wawancara di Google Kalender."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Graph API version"
+msgstr "Versi Graph API"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Hiring organization identifier"
+msgstr "Kode organisasi perekrut"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Integration key (client ID)"
+msgstr "Kunci integrasi (ID klien)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "LinkedIn organization URN"
+msgstr "URN organisasi LinkedIn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Meta app secret"
+msgstr "Rahasia aplikasi Meta"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Partner client ID"
+msgstr "ID klien mitra"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Partner client secret"
+msgstr "Kunci rahasia klien mitra"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Payobook engineering: connector contract tests. Account owner: request Apply Connect partner access and provider test organization; a normal demo login is insufficient. LinkedIn: approve the application and test resources. Enter the customer application credentials. Complete provider certification before production use."
+msgstr "Tim teknik Payobook menguji kesesuaian konektor. Pemilik akun meminta akses mitra Apply Connect dan organisasi uji dari penyedia. Akun demo biasa belum cukup. LinkedIn harus menyetujui aplikasi dan sumber daya uji. Masukkan kredensial aplikasi perusahaan dan selesaikan sertifikasi sebelum penggunaan produksi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Phone number ID"
+msgstr "ID nomor telepon"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Provider approval / test-hirer reference"
+msgstr "Referensi persetujuan penyedia atau perekrut uji"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Provider approval / test-resource reference"
+msgstr "Referensi persetujuan penyedia atau sumber daya uji"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Publish JobStreet ads through SEEK and import provider-hosted applications."
+msgstr "Terbitkan iklan JobStreet melalui SEEK dan impor lamaran yang diterima penyedia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "RSA private key (PEM)"
+msgstr "Kunci privat RSA (PEM)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Read PDF, Word and scanned CVs, then review extracted skills and experience."
+msgstr "Baca CV dalam format PDF, Word, atau hasil pindai, lalu tinjau keterampilan dan pengalaman yang diekstrak."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Review and submit jobs, verify listing status and receive signed applications."
+msgstr "Tinjau dan kirim lowongan, periksa status iklan, dan terima lamaran dengan tanda tangan terverifikasi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Run Documenso on a separate HTTPS service. Create a team API key and a webhook secret. Prepare an offer draft before sending it."
+msgstr "Jalankan Documenso melalui layanan HTTPS terpisah. Buat kunci API tim dan rahasia webhook. Siapkan draf penawaran sebelum mengirimnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Save setup to generate the callback address."
+msgstr "Simpan pengaturan untuk membuat alamat callback."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Send approved interview reminder templates to candidates who opt in."
+msgstr "Kirim templat pengingat wawancara yang disetujui kepada kandidat yang bersedia menerimanya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Send offers for signature and file the completed copy automatically."
+msgstr "Kirim penawaran untuk ditandatangani dan simpan salinan lengkapnya secara otomatis."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Send offers through DocuSign and automatically file the signed PDF and completion certificate."
+msgstr "Kirim penawaran melalui DocuSign dan simpan otomatis PDF bertanda tangan beserta sertifikat penyelesaian."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Sender user ID (GUID)"
+msgstr "ID pengguna pengirim (GUID)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Service URL"
+msgstr "URL layanan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Service key"
+msgstr "Kunci layanan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Setup needed"
+msgstr "Perlu disiapkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "System user access token"
+msgstr "Token akses pengguna sistem"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Team API key"
+msgstr "Kunci API tim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Template language code"
+msgstr "Kode bahasa templat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Use a DocuSign account with eSignature API access. Start in demo. Register an integration key and RSA key, grant signature/impersonation consent for the sender, and copy the account Connect HMAC key. No signing server is required. After preparing a draft, sign in to that DocuSign sender account to place signature fields; send from Payobook."
+msgstr "Gunakan akun DocuSign dengan akses eSignature API. Mulai di lingkungan demo. Daftarkan kunci integrasi dan kunci RSA, berikan izin signature dan impersonation untuk pengirim, lalu salin kunci Connect HMAC akun tersebut. Tidak diperlukan server tanda tangan tersendiri. Setelah draf siap, masuk ke akun DocuSign pengirim untuk menempatkan kolom tanda tangan, lalu kirim dari Payobook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Use a verified Meta WhatsApp Business number and approved utility template. The template body takes candidate name, role, interview time and joining/location details, in that order. Provider charges apply."
+msgstr "Gunakan nomor Meta WhatsApp Business terverifikasi dan templat utilitas yang sudah disetujui. Isi templat secara berurutan dengan nama kandidat, posisi, waktu wawancara, lalu petunjuk bergabung atau lokasi. Biaya penyedia berlaku."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Use the existing outgoing email connection and recruitment templates."
+msgstr "Gunakan koneksi email keluar dan templat rekrutmen yang sudah ada."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Use the private Payobook CV service with Docling and spaCy on a host with tested capacity. Enter its HTTPS address and service key."
+msgstr "Gunakan layanan CV privat Payobook dengan Docling dan spaCy pada server yang kapasitasnya sudah diuji. Masukkan alamat HTTPS dan kunci layanan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "VietnamWorks must confirm its current posting and application-export contract, staging host, credentials and test employer. Public legacy examples are insufficient to enable a live integration. Account owner supplies the employer details; Payobook engineering implements and tests the confirmed contract."
+msgstr "VietnamWorks perlu mengonfirmasi spesifikasi penerbitan dan ekspor lamaran, server uji, kredensial, dan akun perekrut uji. Contoh lama yang tersedia untuk umum belum cukup untuk mengaktifkan integrasi produksi. Pemilik akun memberikan rincian perekrut. Tim teknik Payobook menerapkan dan menguji spesifikasi yang sudah dikonfirmasi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Webhook secret"
+msgstr "Rahasia webhook"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Webhook signing secret"
+msgstr "Rahasia penandatanganan webhook"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Webhook verification token"
+msgstr "Token verifikasi webhook"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "WhatsApp business account ID"
+msgstr "ID akun WhatsApp Business"

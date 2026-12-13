@@ -10,6 +10,27 @@ export class HiringJobBoards extends Component {
     static template = 'pb_hiring.JobBoards';
     static props = ['*'];
     boardLogo(key) { return boardLogo(key); }
+    get labels() {
+        return {
+            thisRole: _t("this role"),
+            connectedPublishing: _t("Connected publishing"),
+            feedDistribution: _t("Feed distribution"),
+            searchDiscovery: _t("Search discovery"),
+            manualPosting: _t("Manual posting"),
+            yourJobTitle: _t("Your job title"),
+            cityCountry: _t("City, country"),
+            previewHint: _t("Your advert will appear here as you write."),
+            liveEnvironment: _t("LIVE environment"),
+            providerTestEnvironment: _t("Provider test environment"),
+            confirmAutomatic: _t("I have reviewed the advert, destination and any provider charges."),
+            confirmManual: _t("I have published this job on the board using the tracked application link."),
+            advertQueued: _t("Your advert is on its way"),
+            postingRecorded: _t("Posting recorded"),
+            postedManually: _t("Posted manually"),
+            enabledInCatalogue: _t("Enabled in catalogue"),
+            hiddenFromRoles: _t("Hidden from roles"),
+        };
+    }
     setup() {
         this.orm = useService('orm'); this.action = useService('action'); this.notification = useService('notification');
         this.state = useState({roles: [], company: '', can_setup: false, capped: false, query: '', roleId: '',
@@ -74,7 +95,7 @@ export class HiringJobBoards extends Component {
     get automatic() { return !!this.state.channel?.connection.ready && !this.state.manual; }
     get pending() { return ['queued','pending'].includes(this.state.channel?.delivery_state); }
     get complete() { const v=this.state.values; return !!(v.title?.trim() && v.location?.trim() && v.description?.trim()); }
-    get packedAdvert() { const v=this.state.values; return `${v.title}\n${v.location}\n\n${v.description}\n\nApply: ${this.state.channel?.link || ''}`; }
+    get packedAdvert() { const v=this.state.values; return `${v.title}\n${v.location}\n\n${v.description}\n\n${_t("Apply:")} ${this.state.channel?.link || ''}`; }
     get submitLabel() {
         if (!this.automatic) return _t('Record live posting');
         return this.state.channel.api_managed ? _t('Send update to board') : _t('Send job to board');

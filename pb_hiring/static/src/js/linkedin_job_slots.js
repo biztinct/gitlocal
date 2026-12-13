@@ -12,6 +12,12 @@ class LinkedInJobSlots extends Component {
     static components = { GuidedStudio, GsBigNumber, GsExample };
     static props = ['*'];
 
+    get labels() {
+        return {
+            linkedinJobSlots: _t("LinkedIn Job Slots"),
+            notSet: _t("Not set"),
+        };
+    }
     setup() {
         this.orm = useService('orm');
         this.action = useService('action');

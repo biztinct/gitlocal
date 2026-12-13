@@ -43,6 +43,19 @@ export class SharedCalendar extends Component {
     static template = "pb_hiring.SharedCalendar";
     static components = { CalendarGrid };
     static props = { "*": true };
+    get labels() {
+        return {
+            leaveCalendar: _t("Leave calendar"),
+            interviewCalendar: _t("Interview calendar"),
+            payrollCalendar: _t("Payroll calendar"),
+            yourCalendar: _t("Your calendar"),
+            viewLeaveRequest: _t("View leave request"),
+            manageInHiring: _t("Manage in Hiring"),
+            openPayrollSource: _t("Open payroll source"),
+            openMeeting: _t("Open / edit meeting"),
+            viewMeeting: _t("View meeting"),
+        };
+    }
     setup() {
         this.orm = useService("orm"); this.actions = useService("action");
         this.notification = useService("notification"); this.dialog = useService("dialog");

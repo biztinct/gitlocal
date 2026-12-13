@@ -461,6 +461,10 @@ class PbHiringOffer(models.Model):
             '<table style="border-collapse:collapse; margin:10px 0;">'
             '%s</table>') % Markup('').join(rows)
 
+    def _letter_reader_lang(self):
+        self.ensure_one()
+        return self.env['pb.hiring']._pb_candidate_lang(self.applicant_id)
+
     def action_prepare_letter(self):
         """Fill the holes and render the PDF. Safe to press twice."""
         self.ensure_one()
@@ -472,7 +476,7 @@ class PbHiringOffer(models.Model):
         # secret. (A recruiter is also given read on the library in this
         # module's access list, so the native form can draw the picker; this
         # is the belt to that pair of braces.)
-        reader = self.with_context(lang=self.env['pb.hiring']._pb_candidate_lang(self.applicant_id))
+        reader = self.with_context(lang=self._letter_reader_lang())
         template = reader.letter_template_id.sudo()
         if not template:
             raise UserError(_(
