@@ -38,4 +38,4 @@ CS19 records the owner’s approval for p0clone test accounts and independent Ch
 
 ## Release
 
-`pb_client_setup` 19.0.1.0.0 is installed on the private server clone. Commit `06f3dc911` is on 19.1. The five active databases have not received this phase. Their existing Settings, Guided Studio and signup dependencies were verified. The change is queued for the next combined release, from 1 am Sydney on Monday 14 December.
+`pb_client_setup` 19.0.1.0.0 is installed on the private server clone. Commit `06f3dc911` is on 19.1. On Sunday 13 December the owner authorised a combined release with the leave approval changes. Release `pbrel-20261213-073602-12039` at `271d6f6ef` returned OK at 6:43 pm Sydney. A separate read-back confirmed version 19.0.1.0.0 installed on payobook, payobook_template, p0clone, rize and sudima. All 20 shipped module files matched the repository by SHA-256. The signed-in Chrome checks above were run on the private server clone.
