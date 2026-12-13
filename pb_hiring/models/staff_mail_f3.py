@@ -34,7 +34,7 @@ one).
 import logging
 import re
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError
 
 from .comms_i18n_p8 import TOKEN_WORDS
@@ -128,6 +128,25 @@ class MailTemplateStaff(models.Model):
                     self.env['mail.mail'].sudo().browse(mail_id).send(
                         raise_exception=raise_exception)
                 return mail_id
+            addresses = tools.mail.email_split_and_format_normalize((email_values or {}).get('email_to') or '')
+            if addresses:
+                hiring = self.env['pb.hiring'].sudo()
+                record = self.env[self.model].browse(res_id)
+                by_language = {}
+                for address in addresses:
+                    lang = hiring._pb_reader(address, record)['lang']
+                    by_language.setdefault(lang, []).append(address)
+                first_id = False
+                for lang, recipients in by_language.items():
+                    values = dict(email_values, email_to=', '.join(recipients))
+                    if first_id:
+                        values.update(email_cc=False, recipient_ids=[(5, 0, 0)])
+                    localized = self.with_context(lang=lang, template_preview_lang=lang)
+                    mail_id = super(MailTemplateStaff, localized).send_mail(
+                        res_id, force_send=force_send, raise_exception=raise_exception,
+                        email_values=values, email_layout_xmlid=email_layout_xmlid)
+                    first_id = first_id or mail_id
+                return first_id
         return super().send_mail(res_id, force_send=force_send,
                                  raise_exception=raise_exception, email_values=email_values,
                                  email_layout_xmlid=email_layout_xmlid)
