@@ -182,5 +182,6 @@ class PbPayPortal(CustomerPortal):
         if apply_row.change_id:
             change = apply_row.change_id
             return change.reason or dict(
-                change._fields['kind'].selection).get(change.kind, '')
+                change._fields['kind']._description_selection(change.env)
+            ).get(change.kind, '')
         return ''
