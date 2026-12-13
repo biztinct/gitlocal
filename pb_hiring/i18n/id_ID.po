@@ -19533,3 +19533,1265 @@ msgstr "Zoho mendokumentasikan integrasi berbasis akun. Akses mitra Payobook saa
 #: code:addons/pb_hiring/models/board_catalogue.py:0
 msgid "Zoho documents client credentials, job management and applicant capture."
 msgstr "Zoho mendokumentasikan kredensial aplikasi, pengelolaan lowongan, dan penerimaan lamaran."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid ". Change anything and send it again — it counts until the recruiter decides."
+msgstr ". Anda dapat mengubah dan mengirim ulang jawaban sampai perekrut mengambil keputusan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid ". If that is not right, write to"
+msgstr ". Jika informasi ini keliru, hubungi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid ". It is\n                still worth sending them."
+msgstr ". Anda tetap dapat mengirimkannya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid ". One answer from anybody who got the email is enough."
+msgstr ". Cukup satu penerima email yang menjawab."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid ". Read it and say what should change — nothing needs your signature."
+msgstr ". Silakan baca dan beri tahu kami bagian yang perlu diubah. Anda tidak perlu menandatanganinya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid ". Read it, take your time, and tell\n              us either way."
+msgstr ". Silakan baca dengan tenang dan beri tahu kami keputusan Anda."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid ". Send us these and we can put\n              the offer in front of you. You can do the whole thing from your\n              phone."
+msgstr ". Kirimkan dokumen berikut agar kami dapat menyampaikan penawaran kepada Anda. Semuanya dapat dilakukan melalui ponsel."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid ". The recruiter has been told, and it will be on their welcome checklist from day one."
+msgstr ". Perekrut sudah diberi tahu. Informasi ini akan tercantum di daftar penyambutan sejak hari pertama."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid ". To change it, write to"
+msgstr ". Untuk mengubahnya, hubungi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "1 candidate"
+msgstr "1 kandidat"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "1 person put forward"
+msgstr "1 orang diajukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "1 to find"
+msgstr "Perlu mencari 1 orang"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<b>Still on</b><small>Nothing has changed.</small>"
+msgstr "<b>Tetap sesuai rencana</b><small>Belum ada perubahan.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "<b>The 6-month rule.</b> We cannot accept somebody who is already a candidate with us, or who applied to us in the last six months. If that happens you are told the date, and nothing is sent."
+msgstr "<b>Aturan 6 bulan.</b> Kami tidak dapat menerima rujukan untuk kandidat yang sedang dalam proses atau pernah melamar dalam enam bulan terakhir. Jika ini terjadi, Anda akan melihat tanggal lamarannya dan rujukan tidak dikirim."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<b>The date changed</b><small>Say the new date.</small>"
+msgstr "<b>Tanggal berubah</b><small>Masukkan tanggal baru.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<b>They will not join</b><small>Say why, if you know.</small>"
+msgstr "<b>Batal bergabung</b><small>Sampaikan alasannya jika Anda tahu.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<option value=\"\">Choose a person…</option>"
+msgstr "<option value=\"\">Pilih seseorang…</option>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<option value=\"\">Choose…</option>"
+msgstr "<option value=\"\">Pilih…</option>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<option value=\"\">Pick a role…</option>"
+msgstr "<option value=\"\">Pilih posisi…</option>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<small>Off the careers page and off referrals, and seen only by the hiring team, you and who they will report to. Use it when somebody is being replaced quietly.</small>"
+msgstr "<small>Posisi ini tidak muncul di halaman karier atau daftar rujukan. Hanya tim rekrutmen, Anda, dan calon atasan langsung yang dapat melihatnya. Gunakan jika pencarian pengganti perlu dirahasiakan.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<small>PDF or Word, up to 5 MB.</small>"
+msgstr "<small>PDF atau Word, maksimal 5 MB.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<small>With the country code.</small>"
+msgstr "<small>Sertakan kode negara.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbhr-hint\">PDF or Word, up to 5 MB. Optional.</span>"
+msgstr "<span class=\"pbhr-hint\">PDF atau Word, maksimal 5 MB. Opsional.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span class=\"pbiv-q-label\">Your decision <span class=\"pbiv-req\">Required</span></span>"
+msgstr "<span class=\"pbiv-q-label\">Keputusan Anda <span class=\"pbiv-req\">Wajib</span></span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their CV</span>"
+msgstr "<span class=\"pbme-flabel\">CV kandidat</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their email</span>"
+msgstr "<span class=\"pbme-flabel\">Email kandidat</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their name</span>"
+msgstr "<span class=\"pbme-flabel\">Nama kandidat</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their phone</span>"
+msgstr "<span class=\"pbme-flabel\">Nomor telepon kandidat</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Which role</span>"
+msgstr "<span class=\"pbme-flabel\">Posisi yang dituju</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Why they would be good</span>"
+msgstr "<span class=\"pbme-flabel\">Alasan kandidat cocok</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-l\">Country</span>"
+msgstr "<span class=\"pbrq-l\">Negara</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-l\">Department</span>"
+msgstr "<span class=\"pbrq-l\">Departemen</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-l\">Role name</span>"
+msgstr "<span class=\"pbrq-l\">Nama posisi</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-saved\" id=\"pbrq-saved\">Saves as you type</span>"
+msgstr "<span class=\"pbrq-saved\" id=\"pbrq-saved\">Tersimpan saat Anda mengetik</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span id=\"pbiv-count\" class=\"pbiv-progress-tx\">Answer the questions, then choose</span>"
+msgstr "<span id=\"pbiv-count\" class=\"pbiv-progress-tx\">Jawab pertanyaannya, lalu pilih</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span id=\"pbiv-draft\">Your answers are kept on this device until you send them.</span>\n                  This link is yours alone. Only the hiring team reads what you write."
+msgstr "<span id=\"pbiv-draft\">Jawaban tersimpan di perangkat ini sampai Anda mengirimkannya.</span> Tautan ini khusus untuk Anda. Hanya tim rekrutmen yang dapat membaca jawaban Anda."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "<span id=\"pbjn-send-tx\">Name the buddy</span>"
+msgstr "<span id=\"pbjn-send-tx\">Tentukan pendamping</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+msgid "<span><b>In review</b> the recruiter is reading their CV</span>\n          <span><b>Interviewing</b> they are talking to us</span>\n          <span><b>Offer</b> an offer is being made or was made</span>\n          <span><b>Joined</b> they started</span>\n          <span><b>Not selected</b> not taken forward this time</span>"
+msgstr "<span><b>Sedang ditinjau</b> perekrut sedang membaca CV</span> <span><b>Wawancara</b> kandidat sedang berbicara dengan kami</span> <span><b>Penawaran</b> penawaran sedang disiapkan atau sudah diberikan</span> <span><b>Sudah bergabung</b> kandidat sudah mulai bekerja</span> <span><b>Tidak terpilih</b> kandidat belum lanjut kali ini</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "<span>A buddy is the colleague they can ask the small questions. Pick one person, or a couple — the first you pick is their buddy on day one.</span>"
+msgstr "<span>Pendamping adalah rekan kerja yang bisa ditanya tentang hal sehari-hari. Pilih satu atau dua orang. Orang pertama yang dipilih akan mendampingi pada hari pertama.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "<span>Based at</span>"
+msgstr "<span>Lokasi kerja</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Candidate LinkedIn profile URL</span>"
+msgstr "<span>Tautan profil LinkedIn kandidat</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Candidate current location</span>"
+msgstr "<span>Lokasi kandidat saat ini</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Candidate nationality</span>"
+msgstr "<span>Kewarganegaraan kandidat</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Full name</span>"
+msgstr "<span>Nama lengkap</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Has the candidate consented to this referral?</span><select name=\"consent\" required=\"required\" class=\"pbhr-in\"><option value=\"\">Choose one</option><option value=\"yes\">Yes</option><option value=\"no\">No — obtain consent before submitting</option></select>"
+msgstr "<span>Apakah kandidat menyetujui rujukan ini?</span><select name=\"consent\" required=\"required\" class=\"pbhr-in\"><option value=\"\">Pilih satu</option><option value=\"yes\">Ya</option><option value=\"no\">Belum — minta persetujuannya sebelum mengirim</option></select>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span>No</span>"
+msgstr "<span>Tidak</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Phone</span>"
+msgstr "<span>Telepon</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Relationship with candidate</span>"
+msgstr "<span>Hubungan dengan kandidat</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<span>Send my answer</span>"
+msgstr "<span>Kirim jawaban saya</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "<span>Starting on</span>"
+msgstr "<span>Mulai pada</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "<span>Team</span>"
+msgstr "<span>Tim</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>The candidate agreed to be put forward for this role.</span>"
+msgstr "<span>Kandidat setuju untuk diajukan ke posisi ini.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Where they are <em>optional</em></span>"
+msgstr "<span>Lokasi saat ini <em>opsional</em></span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Why they fit <em>optional</em></span>"
+msgstr "<span>Alasan kandidat cocok <em>opsional</em></span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span>Yes</span>"
+msgstr "<span>Ya</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span>Your answers stay hidden from the other panellists until everyone is in.</span>"
+msgstr "<span>Anggota panel lain baru dapat melihat jawaban Anda setelah semua anggota mengirimkan jawaban.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "<span>not accepted (6-month rule)</span>"
+msgstr "<span>tidak diterima (aturan 6 bulan)</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "A few things we need from you"
+msgstr "Beberapa hal yang kami perlukan dari Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "A question, a date that would suit you better, or nothing at all."
+msgstr "Anda boleh mengajukan pertanyaan, menyarankan tanggal yang lebih cocok, atau mengosongkannya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_agency
+msgid "A role"
+msgstr "Sebuah posisi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "A role appears here once it has been agreed and opened to\n            referrals. Come back in a week — or, if you know somebody who\n            would be right for us whatever we are hiring for, tell your HR\n            team and they can open one."
+msgstr "Posisi muncul di sini setelah disetujui dan dibuka untuk rujukan. Silakan periksa lagi minggu depan. Jika Anda mengenal orang yang cocok meski belum ada lowongan, hubungi tim SDM agar mereka dapat membuka posisi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "A sentence or two is plenty."
+msgstr "Satu atau dua kalimat sudah cukup."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "A week before they join"
+msgstr "Seminggu sebelum mulai bekerja"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Accepting here is not a signature — your recruiter will send you\n              a copy to sign. If you would rather talk first, reply to the\n              email that brought you here."
+msgstr "Setelah Anda menerima penawaran di sini, perekrut akan mengirim salinan untuk ditandatangani. Jika ingin berbicara lebih dahulu, balas email yang memuat tautan ini."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Add to my calendar"
+msgstr "Tambahkan ke kalender saya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_agency
+msgid "Agency portal"
+msgstr "Portal agensi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Anything else <span class=\"pbiv-opt\">optional</span>"
+msgstr "Hal lain <span class=\"pbiv-opt\">opsional</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Anything else, in your own words <span class=\"pbiv-opt\">optional</span>"
+msgstr "Hal lain yang ingin Anda sampaikan <span class=\"pbiv-opt\">opsional</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Anything you want to say"
+msgstr "Hal yang ingin Anda sampaikan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "As on their CV"
+msgstr "Sesuai CV"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Ask"
+msgstr "Tanyakan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_none
+msgid "Ask the recruiter who invited you to send the invitation again, to the address you signed in with."
+msgstr "Minta perekrut yang mengundang Anda mengirim kembali undangan ke alamat email yang Anda gunakan untuk masuk."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Attach"
+msgstr "Lampirkan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Attached:"
+msgstr "Terlampir:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Book this time"
+msgstr "Pesan jadwal ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Change my answers"
+msgstr "Ubah jawaban saya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/panel_feedback.py:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Choose Yes, Maybe, No or Hold."
+msgstr "Pilih Ya, Mungkin, Tidak, atau Tunda."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Choose your interview time"
+msgstr "Pilih waktu wawancara Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Close by"
+msgstr "Selesaikan paling lambat"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Comments so far"
+msgstr "Komentar yang sudah masuk"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Discussion"
+msgstr "Diskusi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Everyone else"
+msgstr "Orang lain"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+msgid "Everyone, newest first, with where they are now."
+msgstr "Semua orang dan status mereka saat ini, mulai dari yang terbaru."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Expected cost a year"
+msgstr "Perkiraan biaya per tahun"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Filled by"
+msgstr "Diisi oleh"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
+msgid "First and last name"
+msgstr "Nama lengkap"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Hello"
+msgstr "Halo"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Ho Chi Minh City, the Jakarta office, working from home…"
+msgstr "Kota Ho Chi Minh, kantor Jakarta, bekerja dari rumah…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "I accept"
+msgstr "Saya menerima"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "I confirm that I have declared any personal or familial relationship with the candidate above. I understand that I must not be part of the interview panel if I have referred this candidate."
+msgstr "Saya mengonfirmasi bahwa saya telah menyatakan semua hubungan pribadi atau keluarga dengan kandidat tersebut. Saya memahami bahwa saya tidak boleh menjadi anggota panel wawancara jika saya merujuk kandidat ini."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "If that is not right, write to"
+msgstr "Jika informasi ini keliru, hubungi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Interviews you are on, the next two weeks"
+msgstr "Wawancara yang Anda ikuti dalam dua minggu ke depan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Is"
+msgstr "Apakah"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "It has been replaced, or the role has moved on. Reply to the\n              email that brought you here and your recruiter will sort it out."
+msgstr "Tautan sudah diganti atau posisi sudah memasuki tahap berikutnya. Balas email yang memuat tautan ini agar perekrut dapat membantu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "It takes a minute"
+msgstr "Hanya perlu satu menit"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Junior, experienced, team lead, head of…"
+msgstr "Pemula, berpengalaman, ketua tim, kepala bagian…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Keep this role confidential"
+msgstr "Rahasiakan posisi ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring
+msgid "Know somebody good? Put their name forward for a role we are hiring for"
+msgstr "Mengenal orang yang cocok? Ajukan mereka untuk posisi yang sedang dibuka."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring_mine
+msgid "My hiring"
+msgstr "Rekrutmen saya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "No future slots remain. Please ask your recruiter for a new link."
+msgstr "Tidak ada jadwal tersisa. Minta tautan baru kepada perekrut Anda."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "No roles are open for you right now"
+msgstr "Saat ini belum ada posisi yang terbuka untuk Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "No roles are open to referrals just now"
+msgstr "Saat ini belum ada posisi yang menerima rujukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Nobody is listed for this company yet. Tell the recruiter who you have in mind."
+msgstr "Belum ada orang terdaftar untuk perusahaan ini. Beri tahu perekrut siapa yang Anda usulkan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Nobody matches. Try part of a name."
+msgstr "Tidak ada yang cocok. Coba masukkan sebagian nama."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "Nobody put forward yet"
+msgstr "Belum ada orang yang diajukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "Nobody yet. Open a role above and put someone forward — you will see how far they get here."
+msgstr "Belum ada kandidat. Buka posisi di atas dan ajukan seseorang. Anda dapat mengikuti perkembangannya di sini."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+msgid "Nobody yet. Open a role and put someone forward."
+msgstr "Belum ada kandidat. Buka posisi dan ajukan seseorang."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Noted —"
+msgstr "Sudah dicatat —"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Nothing here for you just now"
+msgstr "Saat ini belum ada tugas untuk Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Nothing to answer"
+msgstr "Tidak ada yang perlu dijawab"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Nothing was sent. You can put forward somebody else."
+msgstr "Belum ada yang dikirim. Anda dapat mengajukan orang lain."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "One fewer"
+msgstr "Kurangi satu orang"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "One real example beats three adjectives. What have you seen them do?"
+msgstr "Berikan satu contoh nyata tentang hal yang pernah Anda lihat mereka kerjakan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Optional if you gave an email"
+msgstr "Opsional jika Anda sudah memberikan email"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Or attach a job description (PDF or Word, up to 10 MB)"
+msgstr "Atau lampirkan deskripsi pekerjaan (PDF atau Word, maksimal 10 MB)"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "People you have put forward"
+msgstr "Orang yang sudah Anda ajukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_agency
+msgid "People you put forward"
+msgstr "Orang yang Anda ajukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Please keep the interview invitation for the time and joining details."
+msgstr "Simpan undangan wawancara untuk melihat waktu dan cara bergabung."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Put someone forward"
+msgstr "Ajukan seseorang"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Put them forward"
+msgstr "Ajukan kandidat ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Read the full letter"
+msgstr "Baca surat selengkapnya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Recorded. The hiring manager, the talent lead and HR have been told; the role stays open."
+msgstr "Sudah dicatat. Manajer perekrutan, ketua tim rekrutmen, dan tim SDM telah diberi tahu. Posisi tetap terbuka."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Refer for this role"
+msgstr "Rujuk kandidat untuk posisi ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Refer someone"
+msgstr "Rujuk seseorang"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Refer someone instead"
+msgstr "Rujuk orang lain"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Replace"
+msgstr "Ganti"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "Replace it"
+msgstr "Ganti berkas ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Reply to the email that brought you here and the hiring team will sort it out."
+msgstr "Balas email yang memuat tautan ini agar tim rekrutmen dapat membantu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "Roles you are working on"
+msgstr "Posisi yang sedang Anda tangani"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Roles you asked for"
+msgstr "Posisi yang Anda minta"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Roles you can put somebody forward for"
+msgstr "Posisi yang menerima rujukan Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Search by name, job or team"
+msgstr "Cari berdasarkan nama, pekerjaan, atau tim"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Search people"
+msgstr "Cari orang"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "See all"
+msgstr "Lihat semua"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Send in"
+msgstr "Kirim"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Send my changes"
+msgstr "Kirim perubahan saya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Send my comment"
+msgstr "Kirim komentar saya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Send my scorecard"
+msgstr "Kirim kartu penilaian saya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Sending it in is your agreement to the role. HR agrees it next; the recruiter can start meeting people meanwhile."
+msgstr "Dengan mengirim formulir ini, Anda menyetujui posisi tersebut. Tim SDM akan memeriksanya untuk persetujuan berikutnya. Sementara itu, perekrut dapat mulai bertemu kandidat."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Sent in. Thank you."
+msgstr "Sudah dikirim. Terima kasih."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Show times in"
+msgstr "Tampilkan waktu dalam"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Sits next to them, knows the territory, was new here last year."
+msgstr "Duduk di dekatnya, mengenal lingkungan kerja, dan tahun lalu juga merupakan pegawai baru."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Somebody is waiting on you"
+msgstr "Ada yang menunggu jawaban Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Still to answer:"
+msgstr "Masih perlu dijawab:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Thank you for telling us"
+msgstr "Terima kasih sudah memberi tahu kami"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Thank you —"
+msgstr "Terima kasih —"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Thank you — your comment is with"
+msgstr "Terima kasih. Komentar Anda sudah disampaikan kepada"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "That is everything"
+msgstr "Semua sudah lengkap"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "The advert for this role is being written. The recruiter will send it to you."
+msgstr "Iklan untuk posisi ini sedang disusun. Perekrut akan mengirimkannya kepada Anda."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "The best people we hire usually come from somebody who already works here. If you know one, this takes a minute."
+msgstr "Banyak rekan terbaik kami bergabung lewat rujukan pegawai. Jika Anda mengenal orang yang cocok, hanya perlu satu menit untuk merujuknya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "The hiring manager, the talent lead and HR are told, and the role stays open."
+msgstr "Manajer perekrutan, ketua tim rekrutmen, dan tim SDM akan diberi tahu. Posisi tetap terbuka."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "The interview it was about did not go ahead, or the link has been replaced. Reply to the email that brought you here and the recruiter will sort it out."
+msgstr "Wawancara batal atau tautannya sudah diganti. Balas email yang memuat tautan ini agar perekrut dapat membantu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "The interviews you are sitting in, the views somebody is waiting on you for, and the roles you asked for."
+msgstr "Wawancara yang Anda ikuti, masukan yang ditunggu dari Anda, dan posisi yang Anda minta."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring_mine
+msgid "The interviews you are sitting in, the views you owe somebody, and the roles you asked for"
+msgstr "Wawancara yang Anda ikuti, masukan yang perlu Anda kirim, dan posisi yang Anda minta"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "The new date is on their record. The hiring manager and HR have been told, and the plans for their first day moved with it."
+msgstr "Tanggal mulai yang baru sudah dicatat. Manajer perekrutan dan tim SDM sudah diberi tahu. Rencana hari pertama juga sudah disesuaikan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "The new joining date"
+msgstr "Tanggal mulai kerja yang baru"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "The offer it was about has been replaced or withdrawn. Reply to\n              the email that brought you here and your recruiter will sort it\n              out."
+msgstr "Penawaran sudah diganti atau ditarik. Balas email yang memuat tautan ini agar perekrut dapat membantu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "The recruiter for that role gets this straight away, and the\n                person you named goes into the pipeline tagged as your\n                referral. You will see how it is going on this page."
+msgstr "Perekrut yang menangani posisi ini akan langsung menerima rujukan. Kandidat masuk ke proses rekrutmen sebagai rujukan Anda. Anda dapat memantau perkembangannya di halaman ini."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "The recruiter sees them at once. Under the 6-month rule we cannot accept somebody who is already a candidate with us or applied in the last six months; you are told the date if so."
+msgstr "Perekrut langsung melihat kandidat. Sesuai aturan 6 bulan, kami tidak dapat menerima rujukan untuk kandidat yang sedang dalam proses atau pernah melamar dalam enam bulan terakhir. Jika ini terjadi, Anda akan melihat tanggal lamarannya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "The role it was about has been closed, or the link was\n                replaced by a newer one."
+msgstr "Posisi sudah ditutup atau tautannya sudah diganti dengan yang baru."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "The role it was about has been filled or closed, or the link was replaced."
+msgstr "Posisi sudah terisi atau ditutup, atau tautannya sudah diganti."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Their CV"
+msgstr "CV kandidat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Their notice period was extended by two weeks."
+msgstr "Masa pemberitahuan kandidat diperpanjang dua minggu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Their team"
+msgstr "Tim kandidat"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "There is nothing to answer here any more — they may have started already, or the question was taken back. Reply to the email that brought you here if that looks wrong."
+msgstr "Tidak ada lagi yang perlu dijawab. Orang tersebut mungkin sudah mulai bekerja atau pertanyaannya sudah ditarik. Jika ini keliru, balas email yang memuat tautan ini."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "There is nothing to answer here. Reply to the email that brought you here if that looks wrong."
+msgstr "Tidak ada yang perlu dijawab di sini. Jika ini keliru, balas email yang memuat tautan ini."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "These times work for the interview panel. Availability is checked again when you book."
+msgstr "Panel wawancara tersedia pada waktu berikut. Ketersediaannya diperiksa kembali saat Anda memesan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "This link is yours alone, and there is no sign-in. The recruiter is told the moment you send it."
+msgstr "Tautan ini khusus untuk Anda dan dapat dibuka tanpa masuk. Perekrut langsung diberi tahu saat Anda mengirim jawaban."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "This link is yours alone. Only the hiring team can see what you\n              send, and nothing here is shared with anybody else."
+msgstr "Tautan ini khusus untuk Anda. Hanya tim rekrutmen yang dapat melihat informasi yang Anda kirim."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "This link is yours. Nothing changes until you press here."
+msgstr "Tautan ini khusus untuk Anda. Perubahan berlaku setelah Anda menekan tombol ini."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "This link is yours; there is nothing to sign in to. Questions? Ask"
+msgstr "Tautan ini khusus untuk Anda, tanpa perlu masuk. Jika ada pertanyaan, hubungi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "This one needs an answer."
+msgstr "Pertanyaan ini wajib dijawab."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "This page fills in on its own. It shows an interview the moment\n            you are put on a panel, a short scoring form once you have sat in\n            one, and any role you have asked for while it is being agreed.\n            Nothing here means nothing is waiting on you."
+msgstr "Halaman ini diperbarui otomatis. Wawancara muncul saat Anda masuk panel, formulir penilaian singkat muncul setelah wawancara, dan posisi yang Anda minta tampil selama menunggu persetujuan. Jika halaman kosong, belum ada tugas untuk Anda."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "This request was sent in. Here is where it has got to."
+msgstr "Permintaan sudah dikirim. Berikut perkembangannya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_none
+msgid "This sign-in is not linked to an agency"
+msgstr "Akun ini belum terhubung ke agensi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "To change something now, ask"
+msgstr "Untuk mengubahnya sekarang, hubungi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Two lines the recruiter will read first."
+msgstr "Tulis dua kalimat yang akan dibaca perekrut terlebih dahulu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Update timezone"
+msgstr "Perbarui zona waktu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__videocall_url
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Video link"
+msgstr "Tautan panggilan video"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Visit forty farms a month, keep the records honest, and train the new field officers…"
+msgstr "Kunjungi empat puluh usaha tani setiap bulan, jaga keakuratan catatan, dan latih petugas lapangan baru…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "We asked for these by"
+msgstr "Kami meminta dokumen ini paling lambat"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "We have all of it, thank you. Your recruiter will be in touch\n              with what happens next — there is nothing left for you to do\n              here."
+msgstr "Kami sudah menerima semuanya, terima kasih. Perekrut akan menghubungi Anda tentang langkah berikutnya. Semua yang perlu Anda lakukan di sini sudah selesai."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "We have this. Send another and it replaces the first."
+msgstr "Sudah kami terima. Jika Anda mengirim berkas baru, berkas sebelumnya akan diganti."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "We would like you to join us"
+msgstr "Kami ingin mengundang Anda bergabung"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "What did you think of"
+msgstr "Apa pendapat Anda tentang"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "What is wrong, missing or worth saying differently…"
+msgstr "Apa yang keliru, kurang, atau perlu disampaikan dengan cara lain…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "What this round should find out"
+msgstr "Hal yang perlu diketahui dalam putaran ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "What you said:"
+msgstr "Yang Anda sampaikan:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "When the hiring team asks your agency to help with a role, it appears here and you get an email. Nothing to do until then."
+msgstr "Saat tim rekrutmen meminta bantuan agensi Anda untuk suatu posisi, posisi itu akan muncul di sini dan Anda akan menerima email. Belum ada yang perlu dilakukan sebelum itu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Who do you have in mind?"
+msgstr "Siapa yang ingin Anda ajukan?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Who will look after"
+msgstr "Siapa yang akan mendampingi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Why it moved <span class=\"pbiv-opt\">optional</span>"
+msgstr "Alasan perubahan tanggal <span class=\"pbiv-opt\">opsional</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Why them? <span class=\"pbiv-opt\">optional</span>"
+msgstr "Mengapa memilih orang ini? <span class=\"pbiv-opt\">opsional</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Why they will not join"
+msgstr "Alasan batal bergabung"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "With"
+msgstr "Bersama"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Would you take them forward?"
+msgstr "Apakah Anda ingin kandidat lanjut ke tahap berikutnya?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "You accepted this offer, and your recruiter has been told.\n                They will send you a copy to sign and tell you what happens\n                before your first day."
+msgstr "Anda sudah menerima penawaran dan perekrut sudah diberi tahu. Mereka akan mengirim salinan untuk ditandatangani dan menjelaskan langkah sebelum hari pertama Anda."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "You can still change it until the recruiter decides."
+msgstr "Anda masih dapat mengubahnya sampai perekrut mengambil keputusan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "You have said what you thought, and the recruiter has decided on this round, so the link has closed. If something has changed, tell the recruiter."
+msgstr "Anda sudah memberikan masukan dan perekrut sudah mengambil keputusan untuk putaran ini, sehingga tautan ditutup. Beri tahu perekrut jika ada perubahan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "You put forward for this role"
+msgstr "Orang yang Anda ajukan untuk posisi ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "You sent this on"
+msgstr "Anda mengirim ini pada"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "You turned this offer down. That is entirely your call and we\n                are glad you said so rather than leaving us wondering — it\n                means we can move on, and it means we can come back to you if\n                something better suited comes up."
+msgstr "Anda sudah menolak penawaran ini. Terima kasih sudah memberi tahu kami. Kami dapat melanjutkan proses rekrutmen dan menghubungi Anda kembali jika ada posisi yang lebih cocok."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "You will see how far they get under People you put forward."
+msgstr "Anda dapat memantau perkembangannya di bagian Orang yang Anda ajukan."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Your agreement is recorded and the request is agreed. There is\n                nothing else for you to do."
+msgstr "Persetujuan Anda sudah dicatat dan permintaan sudah disetujui. Tugas Anda selesai."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Your agreement is recorded. HR is asked to agree it next — you do\n                not need to do anything else, and the recruiter carries on\n                meanwhile."
+msgstr "Persetujuan Anda sudah dicatat dan diteruskan ke tim SDM untuk persetujuan berikutnya. Tugas Anda selesai dan perekrut tetap dapat melanjutkan prosesnya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Your answer"
+msgstr "Jawaban Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Your answers are kept below; files are not, so choose the CV again."
+msgstr "Jawaban Anda tetap tersimpan di bawah. Berkas tidak disimpan, jadi pilih kembali CV."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Your comment"
+msgstr "Komentar Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Your details"
+msgstr "Data Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Your interview is booked"
+msgstr "Wawancara Anda sudah terjadwal"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Your name"
+msgstr "Nama Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Your scorecard is with the hiring team. The other panellists cannot see it until everyone is in — and the candidate hears back sooner because you were quick."
+msgstr "Tim rekrutmen sudah menerima kartu penilaian Anda. Anggota panel lain baru dapat melihatnya setelah semua anggota mengirim penilaian. Jawaban cepat Anda membantu kandidat mendapat kabar lebih awal."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "a year"
+msgstr "per tahun"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "answered"
+msgstr "sudah menjawab"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "answered:"
+msgstr "menjawab:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "as"
+msgstr "sebagai"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "asked you"
+msgstr "bertanya kepada Anda"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "at"
+msgstr "di"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "candidates"
+msgstr "kandidat"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "if you still need it."
+msgstr "jika Anda masih membutuhkannya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "is with the recruiter."
+msgstr "sudah diterima perekrut."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "joins"
+msgstr "mulai bekerja"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "joins on"
+msgstr "mulai bekerja pada"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "named"
+msgstr "menunjuk"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "out of 5"
+msgstr "dari 5"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "people put forward"
+msgstr "orang diajukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "person put forward"
+msgstr "orang diajukan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "role open for you"
+msgstr "posisi terbuka untuk Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "roles open for you"
+msgstr "posisi terbuka untuk Anda"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "still joining on"
+msgstr "tetap mulai bekerja pada"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "this was wanted by"
+msgstr "batas waktunya"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "to complete this."
+msgstr "untuk menyelesaikannya."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "will look after"
+msgstr "akan mendampingi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "· Agency portal"
+msgstr "· Portal agensi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "· Before they join"
+msgstr "· Sebelum mulai bekerja"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "· Hiring request"
+msgstr "· Permintaan rekrutmen"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "· Interview scorecard"
+msgstr "· Kartu penilaian wawancara"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "· The advert, for your input"
+msgstr "· Masukan untuk iklan lowongan"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "· asked of"
+msgstr "· ditanyakan kepada"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "· draft"
+msgstr "· draf"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "· in use"
+msgstr "· sedang digunakan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "· round"
+msgstr "· putaran"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "· starts"
+msgstr "· mulai"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "— here is our offer\n              for"
+msgstr "— berikut penawaran kami untuk posisi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "— only if you have it"
+msgstr "— jika tersedia"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "— still worth sending"
+msgstr "— tetap bisa dikirim"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "— things are moving\n              on"
+msgstr "— prosesnya sedang berlanjut"
