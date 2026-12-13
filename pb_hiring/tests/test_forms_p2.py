@@ -138,6 +138,22 @@ class TestRecruitForms(InterviewCase):
         self.assertEqual(self._raw(back, 'label').get('vi_VN'), vi)
 
     # ------------------------------------------------------------- test 4
+    def test_form_names_follow_viewer_when_editing_a_different_language(self):
+        template = self.tpl['standard']
+        english = template.with_context(lang='en_US').name
+        for lang in ('vi_VN', 'id_ID'):
+            facade = self.facade.with_context(lang=lang)
+            localized = template.with_context(lang=lang).name
+            self.assertNotEqual(localized, english)
+            templates = {row['id']: row['name'] for row in facade.get_forms()['templates']}
+            self.assertEqual(templates[template.id], localized)
+            data = facade.get_form(template.id, 'en_US')
+            self.assertEqual(data['form']['reader_name'], localized)
+            self.assertEqual(data['form']['name_en'], english)
+            choices = {row['key']: row['label'] for row in data['kinds']}
+            self.assertNotEqual(choices['short_text'], 'Short answer')
+            self.assertIn(localized, facade._forms_status())
+
     def test_04_get_form_by_language_and_saving_one_language_only(self):
         form = self.req.pb_form_id
         data = self.facade.get_form(form.id, 'vi_VN')
