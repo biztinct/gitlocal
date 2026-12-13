@@ -17195,8 +17195,8 @@ const SCENARIOS = [
         say: {
           /* source: pb_leave_setup/static/src/xml/leave_set_up.xml:270 (For which part of the business) + :275 */
           title: B("For one part of the business", "Cho một bộ phận"),
-          look: B("For which part of the business: The whole company, or one part such as a division.",
-                  "Cho bộ phận nào: Toàn công ty, hoặc một bộ phận chẳng hạn một khối."),
+          look: B("For which part of the business: The whole company, or one unit of any grouping in Settings › Group, such as a department or a country of work.",
+                  "Cho bộ phận nào: Toàn công ty, hoặc một nhóm của bất kỳ cách chia nào trong Cài đặt › Tập đoàn, ví dụ một phòng ban hoặc một quốc gia làm việc."),
           means: B("A path for one part sits on top of the kind's main path, for those people only.",
                    "Luồng cho một bộ phận nằm chồng lên luồng chính của loại nghỉ, chỉ cho những người đó."),
           affects: B("Everyone else keeps the kind's main path. Move a kind into that lane to use it.",

@@ -139,7 +139,7 @@
           <li class="is-ask"><i t-out="icon('user', 13)"/><span><b t-esc="asksLabel"/><small t-esc="daysLabel"/></span></li>
           <t t-set="nth" t-value="0"/>
           <li t-foreach="asked" t-as="row" t-key="row_index" t-att-class="'is-' + row.state">
-            <i><t t-if="row.state === 'dropped'" t-out="icon('minus', 13)"/><t t-else="" t-esc="asked.slice(0, row_index + 1).filter((x) => x.state !== 'dropped').length"/></i>
+            <i><t t-if="row.state === 'dropped'" t-out="icon('minus', 13)"/><t t-elif="row.state === 'told'" t-out="icon('bell', 13)"/><t t-else="" t-esc="asked.slice(0, row_index + 1).filter((x) => x.state !== 'dropped' and x.state !== 'told').length"/></i>
             <span><b t-esc="names(row)"/><small t-if="row.names.length and row.who !== names(row)" t-esc="row.who"/><small t-if="row.why" class="pblsu-why" t-esc="row.why"/></span>
           </li>
           <li class="is-end"><i t-out="icon('check', 13)"/><span><b t-esc="verdict"/></span></li>
@@ -219,7 +219,7 @@
             <div class="pblsu-chain">
               <span class="pblsu-who-c is-sent"><t t-out="icon('user', 13)"/>Person asks</span>
               <t t-if="!pa.steps.length"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c is-none"><t t-out="icon('zap', 13)"/>Approved at once</span></t>
-              <t t-foreach="pa.steps" t-as="ps" t-key="ps.id"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c"><t t-out="icon(ps.kind === 'hr' or ps.kind === 'payroll' ? 'users' : 'user', 13)"/><t t-esc="stepWords(ps)"/></span></t>
+              <t t-foreach="pa.steps" t-as="ps" t-key="ps.id"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c" t-att-class="{ 'is-told': ps.tell_only }"><t t-out="icon(stepIcon(ps), 13)"/><t t-esc="stepWords(ps)"/></span></t>
             </div>
             <small t-if="teamWarn(pa)" class="pblsu-lane-warn"><t t-out="icon('triangleAlert', 13)"/> <t t-esc="teamWarn(pa)"/></small>
             <small t-if="pa.own and !d.adopted" class="pblsu-quiet">Starts working when you switch to approval paths.</small>
@@ -258,7 +258,7 @@
             <div class="pblsu-chain">
               <span class="pblsu-who-c is-sent"><t t-out="icon('user', 13)"/>Person asks</span>
               <t t-if="!E.steps.length"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c is-none">Approved at once</span></t>
-              <t t-foreach="E.steps" t-as="es" t-key="es_index"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c" t-esc="es.kind === 'person' and es.user ? es.user.name : (stepLabels[es.kind] or '')"/></t>
+              <t t-foreach="E.steps" t-as="es" t-key="es_index"><t t-out="icon('arrowRight', 13)"/><span class="pblsu-who-c" t-att-class="{ 'is-told': es.tell_only }" t-esc="stepWords(es)"/></t>
             </div>
             <p t-if="E.readonly" class="pblsu-quiet">Ready-made paths cannot be changed. Copy it to make your own.</p>
           </t>
@@ -267,24 +267,54 @@
               <input type="text" maxlength="80" t-att-value="E.name" placeholder="For example: Manager, then department head" t-on-input="setName"/>
               <small t-if="E.errors.name" role="alert" t-esc="E.errors.name"/>
             </label>
-            <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.division_id }" data-coach="ls-path-part"><span>For which part of the business <i t-esc="d.division_word"/></span>
-              <select t-on-change="setDivision" t-att-aria-label="d.division_word">
-                <option value="0" t-att-selected="!E.division_id">The whole company</option>
-                <option t-foreach="d.divisions" t-as="dv" t-key="dv.id" t-att-value="dv.id" t-att-selected="dv.id === E.division_id" t-esc="dv.name"/>
+            <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.unit_key }" data-coach="ls-path-part"><span>For which part of the business</span>
+              <select t-on-change="setUnit" aria-label="For which part of the business">
+                <option value="" t-att-selected="!E.unit_key">The whole company</option>
+                <optgroup t-foreach="pathGroupings" t-as="pg" t-key="pg.id" t-att-label="pg.name">
+                  <option t-foreach="pg.units" t-as="pu" t-key="pu.key" t-att-value="pu.key" t-att-selected="pu.key === E.unit_key" t-esc="unitWords(pg, pu)"/>
+                </optgroup>
               </select>
-              <small t-if="E.division_id">Only these people follow this path. Everyone else keeps the kind's main path.</small>
-              <small t-if="E.errors.division_id" role="alert" t-esc="E.errors.division_id"/>
+              <small t-if="E.unit_key">Only these people follow this path. Everyone else keeps the kind's main path.</small>
+              <small t-else="">Groupings come from Settings › Group, for example Departments or Country of work.</small>
+              <small t-if="E.errors.unit_key" role="alert" t-esc="E.errors.unit_key"/>
             </div>
-            <div class="pbgs-f" t-att-class="{ 'is-bad': E.errors.steps }"><span>Who is asked, in order</span>
+            <div class="pbgs-f pblsu-stepsf" t-att-class="{ 'is-bad': E.errors.steps }"><span>Who is asked, in order</span>
               <ol class="pblsu-steps">
                 <li t-foreach="E.steps" t-as="es" t-key="es_index">
                   <span class="pblsu-steps-n" t-esc="es_index + 1"/>
                   <span class="pblsu-steps-t">
-                    <t t-if="es.kind !== 'person'" t-esc="stepLabels[es.kind]"/>
-                    <t t-else="">
+                    <t t-if="es.kind === 'person'">
                       <LsPersonSearch method="'search_people'" value="es.user" onPick="(row) => this.pickPerson(es_index, 'user', row)" label="w.person" error="stepError(es_index, 'user_id')"/>
                       <LsPersonSearch method="'search_people'" value="es.standin" onPick="(row) => this.pickPerson(es_index, 'standin', row)" label="w.standin" error="stepError(es_index, 'standin_user_id')"/>
                     </t>
+                    <t t-elif="es.kind === 'people'">
+                      <b class="pblsu-steps-h">Several named people</b>
+                      <span class="pblsu-members">
+                        <span t-foreach="es.users" t-as="mu" t-key="mu.id" class="pbgs-chip"><t t-esc="mu.name"/><button type="button" class="pblsu-kind-x" t-att-aria-label="removeWords(mu)" t-on-click="() => this.dropMember(es, mu_index)" t-out="icon('x', 12)"/></span>
+                      </span>
+                      <LsPersonSearch method="'search_people'" value="false" onPick="(row) => this.addMember(es, row)" label="w.addPerson" error="stepError(es_index, 'user_ids')"/>
+                      <select t-if="!es.tell_only" class="pblsu-say" aria-label="How they decide" t-on-change="(ev) => this.setAllMust(es, ev)">
+                        <option value="any" t-att-selected="!es.all_must">Any one of them decides</option>
+                        <option value="all" t-att-selected="es.all_must">Everyone must approve</option>
+                      </select>
+                      <small t-if="es.all_must and !es.tell_only" class="pblsu-quiet">If one of them is the person asking, the request waits.</small>
+                    </t>
+                    <t t-elif="isRoleStep(es)">
+                      <span class="pblsu-say-row">
+                        <select t-if="es.kind === 'role'" class="pblsu-say" aria-label="Responsibility" t-on-change="(ev) => this.setRole(es, ev)">
+                          <option t-foreach="roles" t-as="rl" t-key="rl.id" t-att-value="rl.id" t-att-selected="rl.id === es.role_id" t-esc="rl.name"/>
+                        </select>
+                        <b t-else="" t-esc="stepLabels[es.kind]"/>
+                        <select t-if="stepGroupings.length" class="pblsu-say" aria-label="Which people" t-on-change="(ev) => this.setGrouping(es, ev)">
+                          <option value="0" t-att-selected="!es.grouping_id">for the whole company</option>
+                          <option t-foreach="stepGroupings" t-as="sg" t-key="sg.id" t-att-value="sg.id" t-att-selected="sg.id === es.grouping_id" t-esc="forWords(sg)"/>
+                        </select>
+                      </span>
+                      <small t-if="es.grouping_id" class="pblsu-quiet">The person named for their unit in People &amp; backups. If nobody is named there, the whole-company person.</small>
+                      <small t-if="stepError(es_index, 'role_id') or stepError(es_index, 'grouping_id')" class="pblsu-err" role="alert" t-esc="stepError(es_index, 'role_id') or stepError(es_index, 'grouping_id')"/>
+                    </t>
+                    <t t-else="" t-esc="stepLabels[es.kind]"/>
+                    <label class="pblsu-tell"><input type="checkbox" t-att-checked="es.tell_only" t-on-change="(ev) => this.setTell(es, ev)"/> Only tell them, do not ask them to approve</label>
                   </span>
                   <span class="pblsu-steps-b">
                     <button type="button" class="pbgs-rp-x" t-att-disabled="!es_index" aria-label="Move earlier" title="Move earlier" t-on-click="() => this.shiftStep(es_index, -1)" t-out="icon('arrowUp', 14)"/>
@@ -298,7 +328,9 @@
             <div t-if="canAdd" class="pbgs-f"><span>Add a step</span>
               <div class="pblsu-picks">
                 <button t-foreach="freeKinds" t-as="fk" t-key="fk.key" type="button" class="pblsu-pick" t-on-click="() => this.addStep(fk.key)"><t t-out="icon('plus', 13)"/><t t-esc="fk.label"/></button>
+                <button t-if="roles.length" type="button" class="pblsu-pick" data-coach="ls-role" t-on-click="addRole"><t t-out="icon('briefcase', 13)"/>Somebody's responsibility</button>
                 <button type="button" class="pblsu-pick" t-att-class="{ 'is-on': E.named }" data-coach="ls-named" t-on-click="openNamed"><t t-out="icon('user', 13)"/>A named person</button>
+                <button type="button" class="pblsu-pick" data-coach="ls-people" t-on-click="addPeople"><t t-out="icon('userCheck', 13)"/>Several named people</button>
               </div>
               <div t-if="E.named" class="pblsu-named">
                 <LsPersonSearch method="'search_people'" value="E.named.user" onPick="(row) => E.named.user = row" label="w.person"/>
@@ -308,7 +340,7 @@
                 <small t-if="E.errors.named" class="pblsu-err" role="alert" t-esc="E.errors.named"/>
               </div>
             </div>
-            <small t-else="" class="pblsu-quiet">Four steps is the most a path can have.</small>
+            <small t-else="" class="pblsu-quiet">Six steps is the most a path can have.</small>
           </t>
           <t t-set-slot="footer">
             <button t-if="E.readonly and canWrite" type="button" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="copyPath"><t t-out="icon('copy', 14)"/>Copy</button>

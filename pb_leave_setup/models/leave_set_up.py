@@ -31,7 +31,8 @@ from odoo.tools.misc import format_date
 from odoo.addons.biz_approval_workflow.models import definition as D
 
 from .leave_path import (
-    MAX_STEPS, READY_KEYS, READY_NAMES, RELATIVE_KINDS, VALIDATION_TO_READY,
+    MAX_STEPS, READY_KEYS, READY_NAMES, RELATIVE_KINDS, ROLE_KINDS,
+    VALIDATION_TO_READY, unit_live, unit_name,
 )
 
 _logger = logging.getLogger(__name__)
@@ -46,7 +47,8 @@ EXTRAS = {
     'unpaid_on': 'pb_lp_unpaid_on',
     'payrun_on': 'pb_lp_payrun_on',
 }
-STEP_KINDS = ('manager', 'manager2', 'head', 'hr', 'payroll', 'person')
+STEP_KINDS = ('manager', 'manager2', 'head', 'hr', 'payroll', 'person',
+              'role', 'people')
 #: The two teams a path may ask, as People & backups names them.
 TEAM_ROLES = {'hr': 'hr_lead', 'payroll': 'payroll_mgr'}
 READY_ORDER = {key: index for index, (key, _label) in enumerate(READY_KEYS)}
@@ -119,7 +121,7 @@ class PbLeaveSetUp(models.AbstractModel):
     def _ls_main(self, kind, company):
         return self.env['pb.leave.path.use'].sudo().search([
             ('company_id', '=', company.id), ('leave_type_id', '=', kind.id),
-            ('division_id', '=', False)], limit=1)
+            ('unit_key', '=', False)], limit=1)
 
     @staticmethod
     def _ls_words(exc):
@@ -148,27 +150,96 @@ class PbLeaveSetUp(models.AbstractModel):
         return {'id': user.id, 'name': user.name or ''} if user else False
 
     @api.model
+    def _ls_unit(self, key, grouping):
+        """LEAVEPICK — a unit of any grouping, as the screen shows it. `id`
+        is the division's id for the built-in grouping (older readers)."""
+        if not key:
+            return False
+        kind, _sep, ident = key.partition(':')
+        return {'key': key, 'name': unit_name(self.env, key),
+                'id': int(ident) if kind == 'division' and ident.isdigit()
+                else 0,
+                'grouping_id': grouping.id or 0,
+                'grouping': grouping._display_name_for_screen()
+                if grouping else '',
+                'live': unit_live(self.env, key)}
+
+    @api.model
+    def _ls_step_dict(self, step, labels):
+        lang = self.env.lang or 'en_US'
+        if step.kind == 'person' and step.user_id:
+            label = step.user_id.name
+        elif step.kind in ROLE_KINDS or step.kind == 'people':
+            label = step._lp_title(lang=lang)
+        else:
+            label = labels.get(step.kind, '')
+        return {
+            'id': step.id,
+            'kind': step.kind,
+            'label': label,
+            'user': self._ls_user(step.user_id),
+            'standin': self._ls_user(step.standin_user_id),
+            'role_id': step.role_id.id or 0,
+            'grouping_id': step.grouping_id.id or 0,
+            'users': [self._ls_user(u) for u in step.user_ids.sorted('name')],
+            'all_must': bool(step.all_must),
+            'tell_only': bool(step.tell_only),
+        }
+
+    @api.model
     def _ls_path_dict(self, path, labels):
-        steps = []
-        for step in path.step_ids.sorted(lambda s: (s.sequence, s.id)):
-            steps.append({
-                'id': step.id,
-                'kind': step.kind,
-                'label': (step.user_id.name if step.kind == 'person'
-                          and step.user_id else labels.get(step.kind, '')),
-                'user': self._ls_user(step.user_id),
-                'standin': self._ls_user(step.standin_user_id),
-            })
+        steps = [self._ls_step_dict(step, labels) for step in
+                 path.step_ids.sorted(lambda s: (s.sequence, s.id))]
         return {
             'id': path.id,
             'name': path.name or '',
             'ready_key': path.ready_key or False,
             'own': not path.ready_key,
-            'division': ({'id': path.division_id.id,
-                          'name': path.division_id.name or ''}
-                         if path.division_id else False),
+            'division': self._ls_unit(path.unit_key, path.grouping_id),
             'steps': steps,
         }
+
+    @api.model
+    def _ls_groupings(self):
+        """LEAVEPICK — every grouping in use (Settings › Group), with its
+        units, for "For which part of the business" and for "for the
+        person's …" on a team or responsibility step. While groupings are
+        switched off only the built-in one is offered for a path, and none for
+        a step (the Approvals picker's own rule)."""
+        Grouping = self.env.get('pb.grouping')
+        if Grouping is None:
+            return []
+        from odoo.addons.pb_group.models.pb_grouping import groupings_on
+        on = groupings_on(self.env)
+        out = []
+        for grouping in Grouping.sudo().search(
+                [('state', '=', 'live')], order='sequence, id'):
+            if not on and grouping.kind != 'division':
+                continue
+            out.append({
+                'id': grouping.id,
+                'name': grouping._display_name_for_screen(),
+                'phrase': grouping._route_phrase() or '',
+                'builtin': grouping.kind == 'division',
+                'for_steps': on,
+                'units': [{'key': u['key'], 'name': u['label'],
+                           'people': u.get('people', 0)}
+                          for u in grouping.scope_options()],
+            })
+        return out
+
+    @api.model
+    def _ls_roles(self):
+        """The responsibilities "Somebody's responsibility" may name — every
+        one People & backups lists, except the two teams that have their own
+        step."""
+        Role = self.env.get('biz.approval.role')
+        if Role is None:
+            return []
+        return [{'id': role.id, 'key': role.key, 'name': role.name or '',
+                 'pool': bool(role.is_pool)}
+                for role in Role.sudo().search([], order='sequence, id')
+                if role.key not in ('hr_lead', 'payroll_mgr')]
 
     # ================================================================ seats
     @api.model
@@ -212,7 +283,10 @@ class PbLeaveSetUp(models.AbstractModel):
                 'pb_approval_config.action_pb_approval_matrix')
         except ValueError:
             return False
-        if role_key not in TEAM_ROLES.values():
+        Role = self.env.get('biz.approval.role')
+        if role_key not in TEAM_ROLES.values() and not (
+                Role is not None and Role.sudo().search_count(
+                    [('key', '=', role_key or '')], limit=1)):
             role_key = 'hr_lead'
         action['params'] = {'tab': 'people', 'role_key': role_key}
         return action
@@ -297,7 +371,7 @@ class PbLeaveSetUp(models.AbstractModel):
         paths = Path.search([('company_id', '=', company.id)])
         uses = self._ls_uses(company)
         if len(paths.filtered('ready_key')) < len(READY_KEYS) or kind_ids - set(
-                uses.filtered(lambda u: not u.division_id).leave_type_id.ids):
+                uses.filtered(lambda u: not u.unit_key).leave_type_id.ids):
             # a new company or kind with no path yet (P1 seeds it; idempotent)
             company._lp_ensure_company()
             paths = Path.search([('company_id', '=', company.id)])
@@ -308,7 +382,7 @@ class PbLeaveSetUp(models.AbstractModel):
         uses = uses.filtered(lambda u: u.leave_type_id.id in kind_ids)
         main, exceptions = {}, {}
         for use in uses:
-            if use.division_id:
+            if use.unit_key:
                 exceptions.setdefault(use.leave_type_id.id, []).append(use)
             else:
                 main[use.leave_type_id.id] = use.path_id.id
@@ -332,8 +406,8 @@ class PbLeaveSetUp(models.AbstractModel):
             'country': TO._type_country(kind),
             'main_path_id': main.get(kind.id, False),
             'exceptions': [{'use_id': u.id,
-                            'division': {'id': u.division_id.id,
-                                         'name': u.division_id.name or ''},
+                            'division': self._ls_unit(u.unit_key,
+                                                      u.grouping_id),
                             'path_id': u.path_id.id}
                            for u in exceptions.get(kind.id, [])],
             'shared': bool(shared and not kind.company_id),
@@ -353,6 +427,9 @@ class PbLeaveSetUp(models.AbstractModel):
             'divisions': [{'id': d.id, 'name': d.name or ''}
                           for d in divisions],
             'division_word': self._ls_division_word(),
+            # LEAVEPICK: every grouping and every responsibility
+            'groupings': self._ls_groupings(),
+            'roles': self._ls_roles(),
             'step_kinds': [{'key': key, 'label': labels.get(key, '')}
                            for key in STEP_KINDS],
             'extras': {'long_on': bool(company.pb_lp_long_on),
@@ -396,18 +473,67 @@ class PbLeaveSetUp(models.AbstractModel):
         """Sentences a lane shows: a team nobody holds, a named person or a
         stand-in who can no longer approve."""
         out = []
-        kinds = set(path.step_ids.mapped('kind'))
-        if 'hr' in kinds and not seats['hr']:
-            out.append(_("Nobody is in the HR team yet."))
-        if 'payroll' in kinds and not seats['payroll']:
-            out.append(_("Nobody is in the payroll team yet."))
-        for step in path.step_ids.filtered(lambda s: s.kind == 'person'):
-            for user in step.user_id | step.standin_user_id:
+        for step in path.step_ids.filtered(lambda s: s.kind in ('hr',
+                                                                'payroll')):
+            if not seats[step.kind] and not step.grouping_id:
+                out.append(self._ls_empty_team_line(step.kind))
+        for step in path.step_ids.filtered(
+                lambda s: s.kind in ('person', 'people')):
+            for user in step.user_id | step.standin_user_id | step.user_ids:
                 if not (user.active and not user.share
                         and company in user.company_ids):
                     out.append(_("%s has left or cannot sign in.",
                                  user.name or ''))
+        for step in path.step_ids.filtered(
+                lambda s: s.kind in ROLE_KINDS and not s.tell_only):
+            gap = self._ls_role_gap(step, company)
+            if gap:
+                out.append(gap)
         return out
+
+    @api.model
+    def _ls_empty_team_line(self, team):
+        return (_("Nobody is in the HR team yet.") if team == 'hr'
+                else _("Nobody is in the payroll team yet."))
+
+    @api.model
+    def _ls_role_gap(self, step, company):
+        """LEAVEPICK — a responsibility step that would stop for somebody:
+        nobody holds it for the whole company, or (for a step by grouping)
+        some unit with people has nobody and there is no whole-company cover.
+        The same answer the Approvals picker's per-unit table gives."""
+        if step.kind in ('hr', 'payroll') and not step.grouping_id:
+            return ''      # said by the team line above
+        role_key = step._lp_role_key()
+        Engine = self.env.get('biz.approval.engine')
+        if Engine is None or not role_key:
+            return ''
+        who = {'mode': 'role', 'role': role_key, 'scope': 'company'}
+        if step.grouping_id:
+            who.update(scope='grouping', grouping=step.grouping_id.id)
+            try:
+                rows = Engine.sudo()._grouping_step_rows(
+                    {'who': who}, company)
+            except Exception:       # noqa: BLE001 — a warning, never a crash
+                _logger.exception('pb_leave_setup: unit rows for step %s',
+                                  step.id)
+                return ''
+            gaps = [r.get('unit') or '' for r in rows
+                    if r.get('via') == 'gap']
+            if gaps:
+                shown = ', '.join(gaps[:3])
+                if len(gaps) > 3:
+                    shown = _('%(names)s and %(more)s more', names=shown,
+                              more=len(gaps) - 3)
+                return _('Nobody is named as %(role)s for %(units)s.',
+                         role=step._lp_title(lang=self.env.lang or 'en_US'),
+                         units=shown)
+            return ''
+        row, _via = self.env['biz.approval.responsibility'].sudo().resolve(
+            company, step.role_id.sudo(), [''], fields.Date.context_today(self))
+        if not row:
+            return _('Nobody holds "%s" yet.', step.role_id.name or '')
+        return ''
 
     @api.model
     def _ls_allowance(self, company, kind_rows):
@@ -531,13 +657,14 @@ class PbLeaveSetUp(models.AbstractModel):
                         'fix': None, 'go': {'step': 'approve',
                                             'focus': 'adopt'}})
         door = data.get('people_door')
-        heads = {}
-        if divisions:
-            heads = self.env['pb.division'].sudo()._heads_by_division(
-                divisions) or {}
+        # LEAVEPICK: how many people each unit of each grouping has
+        people_in = {unit['key']: unit['people']
+                     for grouping in data.get('groupings') or []
+                     for unit in grouping['units']}
         for path in paths:
             in_use = bool(used.get(path.id))
-            kinds = set(path.step_ids.mapped('kind'))
+            kinds = set(path.step_ids.filtered(
+                lambda s: not s.grouping_id).mapped('kind'))
             for team, words in (
                     ('hr', _('"%s" asks the HR team, and nobody is in it.')),
                     ('payroll', _('"%s" asks the payroll team, and nobody '
@@ -551,8 +678,10 @@ class PbLeaveSetUp(models.AbstractModel):
                                 'people': TEAM_ROLES[team] if door else False,
                                 'go': {'step': 'approve',
                                        'focus': 'path:%d' % path.id}})
-            for step in path.step_ids.filtered(lambda s: s.kind == 'person'):
-                for user in step.user_id | step.standin_user_id:
+            for step in path.step_ids.filtered(
+                    lambda s: s.kind in ('person', 'people')):
+                for user in step.user_id | step.standin_user_id \
+                        | step.user_ids:
                     if not (user.active and not user.share
                             and company in user.company_ids):
                         out.append({
@@ -564,13 +693,35 @@ class PbLeaveSetUp(models.AbstractModel):
                             'fix': None,
                             'go': {'step': 'approve',
                                    'focus': 'path:%d' % path.id}})
-            if path.division_id and in_use \
-                    and not heads.get(path.division_id.id):
+            if in_use:
+                for step in path.step_ids.filtered(
+                        lambda s: s.kind in ROLE_KINDS and not s.tell_only):
+                    gap = self._ls_role_gap(step, company)
+                    if gap:
+                        out.append({
+                            'key': 'role:%d' % step.id, 'level': 'fix',
+                            'line': _('"%(path)s": %(gap)s', path=path.name,
+                                      gap=gap),
+                            'fix': None,
+                            'people': step._lp_role_key() if door else False,
+                            'go': {'step': 'approve',
+                                   'focus': 'path:%d' % path.id}})
+            if path.unit_key and in_use \
+                    and not unit_live(self.env, path.unit_key):
+                out.append({
+                    'key': 'gone:%d' % path.id, 'level': 'fix',
+                    'line': _('"%s" is for a part of the business that no '
+                              'longer exists, so nobody follows it.',
+                              path.name),
+                    'fix': None,
+                    'go': {'step': 'approve', 'focus': 'path:%d' % path.id}})
+            elif path.unit_key and in_use \
+                    and not people_in.get(path.unit_key):
                 out.append({
                     'key': 'empty:%d' % path.id, 'level': 'look',
                     'line': _('"%(path)s" is for %(part)s, which has nobody '
                               'in it yet.', path=path.name,
-                              part=path.division_id.name or ''),
+                              part=unit_name(self.env, path.unit_key)),
                     'fix': None,
                     'go': {'step': 'approve', 'focus': 'path:%d' % path.id}})
             if not path.ready_key and not path.use_ids:
@@ -664,7 +815,7 @@ class PbLeaveSetUp(models.AbstractModel):
         if not main:
             company._lp_ensure_company()
             main = self._ls_main(kind, company)
-        if path.division_id:
+        if path.unit_key:
             if main.path_id.ready_key == 'none':
                 raise UserError(_(
                     "This kind of leave is approved at once for everyone, so "
@@ -672,7 +823,7 @@ class PbLeaveSetUp(models.AbstractModel):
                     "Choose its main path first."))
             row = Use.search([('company_id', '=', company.id),
                               ('leave_type_id', '=', kind.id),
-                              ('division_id', '=', path.division_id.id)],
+                              ('unit_key', '=', path.unit_key)],
                              limit=1)
             if row:
                 if row.path_id != path:
@@ -680,13 +831,13 @@ class PbLeaveSetUp(models.AbstractModel):
             else:
                 Use.create({'company_id': company.id,
                             'leave_type_id': kind.id,
-                            'division_id': path.division_id.id,
+                            'unit_key': path.unit_key,
                             'path_id': path.id})
             return True
         others = Use.browse()
         if not kind.company_id and main.path_id != path:
             others = Use.search([('leave_type_id', '=', kind.id),
-                                 ('division_id', '=', False),
+                                 ('unit_key', '=', False),
                                  ('company_id', '!=', company.id)])
         if path.ready_key == 'none' and main.path_id != path:
             moving = others.filtered(lambda u: u.path_id.ready_key != 'none')
@@ -698,7 +849,7 @@ class PbLeaveSetUp(models.AbstractModel):
             if Use.search_count([('company_id', 'in',
                                   (company | moving.company_id).ids),
                                  ('leave_type_id', '=', kind.id),
-                                 ('division_id', '!=', False)]):
+                                 ('unit_key', '!=', False)]):
                 raise UserError(_(
                     "Remove this kind's paths for parts of the business "
                     "first: leave that is approved at once never follows "
@@ -724,7 +875,8 @@ class PbLeaveSetUp(models.AbstractModel):
         company = self._ls_company()
         kind = self._ls_kind(kind_id, company)
         path = self._ls_path(path_id, company)
-        if division_id and int(division_id) != path.division_id.id:
+        if division_id and str(division_id) not in (
+                path.unit_key or '', str(path.division_id.id or '')):
             raise UserError(_("Choose a path made for this part of the "
                               "business."))
         try:
@@ -740,7 +892,7 @@ class PbLeaveSetUp(models.AbstractModel):
                 'exceptions': self.env['pb.leave.path.use'].sudo().search_count([
                     ('company_id', '=', company.id),
                     ('leave_type_id', '=', kind.id),
-                    ('division_id', '!=', False)])}
+                    ('unit_key', '!=', False)])}
 
     @api.model
     def remove_exception(self, use_id):
@@ -749,7 +901,7 @@ class PbLeaveSetUp(models.AbstractModel):
         company = self._ls_company()
         use = self.env['pb.leave.path.use'].sudo().search([
             ('id', '=', int(use_id or 0)), ('company_id', '=', company.id),
-            ('division_id', '!=', False)], limit=1)
+            ('unit_key', '!=', False)], limit=1)
         if not use:
             raise UserError(_("That path is no longer in use."))
         use.unlink()
@@ -765,8 +917,11 @@ class PbLeaveSetUp(models.AbstractModel):
         at that field."""
         if message == _("Another path already has this name."):
             return 'name'
-        if message == _("Kinds are using this path. Move them off it first."):
-            return 'division_id'
+        if message in (_("Kinds are using this path. Move them off it first."),
+                       _("Choose a part of the business."),
+                       _("That part of the business is no longer in use. "
+                         "Choose another.")):
+            return 'unit_key'
         if message == _("The same person cannot be asked twice."):
             seen = set()
             for index, step in enumerate(steps):
@@ -779,6 +934,19 @@ class PbLeaveSetUp(models.AbstractModel):
                 if step['kind'] == 'person':
                     return 'step:%d:standin_user_id' % index
         return 'steps'
+
+    @staticmethod
+    def _ls_int(value):
+        try:
+            return int(value or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    @api.model
+    def _ls_unit_ok(self, key):
+        """Is this a unit of a grouping in use that a path may be for?"""
+        return any(unit['key'] == key for grouping in self._ls_groupings()
+                   for unit in grouping['units'])
 
     @api.model
     def _ls_usable(self, user, company):
@@ -801,22 +969,29 @@ class PbLeaveSetUp(models.AbstractModel):
         name = (vals.get('name') or '').strip()
         if not name:
             return self._ls_bad('name', _("Give the path a name."))
-        division = self.env['pb.division']
-        if vals.get('division_id'):
-            division = self.env['pb.division'].sudo().browse(
-                int(vals['division_id'])).exists()
-            if not division:
-                return self._ls_bad('division_id', _(
-                    "Choose a part of the business."))
+        # LEAVEPICK: a unit of any grouping (`unit_key`); `division_id` is
+        # still understood (a unit of the built-in grouping)
+        unit_key = (vals.get('unit_key') or '').strip() or False
+        if not unit_key and vals.get('division_id'):
+            try:
+                unit_key = 'division:%d' % int(vals['division_id'])
+            except (TypeError, ValueError):
+                unit_key = 'bad'
+        if unit_key and not self._ls_unit_ok(unit_key):
+            return self._ls_bad('unit_key', _(
+                "Choose a part of the business."))
         given = vals.get('steps') if isinstance(vals.get('steps'), list) else []
         if not given:
             return self._ls_bad('steps', _(
                 "Add at least one step. For leave nobody approves, use the "
                 "ready-made \"No approval\" path."))
         if len(given) > MAX_STEPS:
-            return self._ls_bad('steps', _("A path can have at most four "
+            return self._ls_bad('steps', _("A path can have at most six "
                                            "steps."))
         Users = self.env['res.users'].sudo()
+        groupings = {g['id']: g for g in self._ls_groupings()
+                     if g['for_steps']}
+        roles = {r['id'] for r in self._ls_roles()}
         steps = []
         for index, raw in enumerate(given):
             raw = raw if isinstance(raw, dict) else {}
@@ -825,7 +1000,40 @@ class PbLeaveSetUp(models.AbstractModel):
                 return self._ls_bad('steps', _("Choose who is asked at each "
                                                "step."))
             row = {'kind': kind, 'sequence': index, 'user_id': False,
-                   'standin_user_id': False}
+                   'standin_user_id': False, 'role_id': False,
+                   'grouping_id': False, 'user_ids': [(6, 0, [])],
+                   'all_must': False, 'tell_only': bool(raw.get('tell_only'))}
+            if kind in ROLE_KINDS:
+                gid = self._ls_int(raw.get('grouping_id'))
+                if gid and gid not in groupings:
+                    return self._ls_bad('step:%d:grouping_id' % index, _(
+                        "That grouping is no longer in use. Choose "
+                        "another."))
+                row['grouping_id'] = gid or False
+            if kind == 'role':
+                rid = self._ls_int(raw.get('role_id'))
+                if rid not in roles:
+                    return self._ls_bad('step:%d:role_id' % index, _(
+                        "Choose the responsibility."))
+                row['role_id'] = rid
+            if kind == 'people':
+                uids = []
+                for value in raw.get('user_ids') or []:
+                    uid = self._ls_int(value)
+                    if uid and uid not in uids:
+                        uids.append(uid)
+                if len(uids) < 2:
+                    return self._ls_bad('step:%d:user_ids' % index, _(
+                        "Choose at least two people. For one person, use "
+                        "\"A named person\"."))
+                for uid in uids:
+                    if not self._ls_usable(Users.browse(uid).exists(),
+                                           company):
+                        return self._ls_bad('step:%d:user_ids' % index, _(
+                            "Choose people who work in this company and can "
+                            "sign in."))
+                row.update(user_ids=[(6, 0, uids)],
+                           all_must=bool(raw.get('all_must')))
             if kind == 'person':
                 uid = int(raw.get('user_id') or 0)
                 sid = int(raw.get('standin_user_id') or 0)
@@ -861,12 +1069,12 @@ class PbLeaveSetUp(models.AbstractModel):
                                     if step['id'] in keep else (0, 0, values))
                 if path:
                     path.write({'name': name,
-                                'division_id': division.id or False,
+                                'unit_key': unit_key,
                                 'step_ids': commands})
                 else:
                     path = Path.create({'name': name,
                                         'company_id': company.id,
-                                        'division_id': division.id or False,
+                                        'unit_key': unit_key,
                                         'step_ids': commands})
         except (ValidationError, UserError) as exc:
             message = self._ls_words(exc)
@@ -914,13 +1122,13 @@ class PbLeaveSetUp(models.AbstractModel):
                         raise UserError(_("Kinds are using this path. Move "
                                           "them off it first."))
                     if move_to == 'main':
-                        if not path.division_id:
+                        if not path.unit_key:
                             raise UserError(_("Choose where its kinds go."))
                         uses.unlink()
                     else:
                         target = self._ls_path(move_to, company)
-                        if target == path \
-                                or target.division_id != path.division_id:
+                        if target == path or (target.unit_key or False) \
+                                != (path.unit_key or False):
                             raise UserError(_(
                                 "Choose a path for the same part of the "
                                 "business."))
@@ -1038,18 +1246,16 @@ class PbLeaveSetUp(models.AbstractModel):
             'request_date_to': start + timedelta(days=max(0, math.ceil(days) - 1)),
         })
         leave.number_of_days = days
-        division = self.env['pb.division'].sudo().division_for(
-            employee.department_id, start) or None
-        path = leave._lp_effective_path(company, division)
+        path = leave._lp_effective_path(company)
         month = format_date(self.env, start, date_format='MMMM y')
         over = bool(leave._leave_over_cutoff())
         notes = []
-        if path.division_id:
+        if path.unit_key:
+            part = unit_name(self.env, path.unit_key)
             notes.append(_('Works in %(part)s, so the %(part)s path "%(path)s" '
-                           'is used.', part=path.division_id.name or '',
-                           path=path.name or ''))
+                           'is used.', part=part, path=path.name or ''))
         out = {'path': {'id': path.id, 'name': path.name or '',
-                        'exception': bool(path.division_id)},
+                        'exception': bool(path.unit_key)},
                'who': employee.name or '', 'employee_id': employee.id,
                'kind': kind.name or '',
                'asked': [], 'notes': notes, 'at_once': False,
@@ -1073,10 +1279,20 @@ class PbLeaveSetUp(models.AbstractModel):
         blocked = leave._lp_conflict_uids()
         asked = out['asked']
         missing_reason = ''
-        kinds = set()
+        lang = self.env.lang or 'en_US'
         for step in path.step_ids.sorted(lambda s: (s.sequence, s.id)):
-            kinds.add(step.kind)
             label = labels.get(step.kind, '')
+            if step.tell_only:
+                # LEAVEPICK: told, never asked
+                asked.append(self._ls_told(leave, step, labels, company))
+                continue
+            if step.kind in ROLE_KINDS and (step.kind == 'role'
+                                            or step.grouping_id):
+                asked.append(self._ls_role_asked(leave, step, company, lang))
+                continue
+            if step.kind == 'people':
+                asked.append(self._ls_people_asked(leave, step, lang))
+                continue
             if step.kind in RELATIVE_KINDS:
                 user = leave._lp_relative_user(step.kind)
                 state = status.get(step.id)
@@ -1123,7 +1339,7 @@ class PbLeaveSetUp(models.AbstractModel):
                                 standin=standin.name or '')
                 asked.append({'who': person.name or label, 'names': names,
                               'why': why, 'state': 'asked'})
-        if 'hr' not in kinds and facts['lp_extra_hr']['value']:
+        if not path._lp_asks('hr_lead') and facts['lp_extra_hr']['value']:
             if missing_reason:
                 why = _("Added because a step above has nobody to ask.")
             elif company.pb_lp_long_on \
@@ -1135,13 +1351,83 @@ class PbLeaveSetUp(models.AbstractModel):
             asked.append({'who': labels.get('hr', ''),
                           'names': seats['hr'].mapped('name'),
                           'why': why, 'state': 'added'})
-        if 'payroll' not in kinds and facts['lp_extra_payroll']['value']:
+        if not path._lp_asks('payroll_mgr') \
+                and facts['lp_extra_payroll']['value']:
             asked.append({'who': labels.get('payroll', ''),
                           'names': seats['payroll'].mapped('name'),
                           'why': _("%s pay is being worked out, so payroll "
                                    "is also asked.", month),
                           'state': 'added'})
         return out
+
+    @api.model
+    def _ls_role_asked(self, leave, step, company, lang):
+        """LEAVEPICK — who a responsibility step reaches for this person,
+        the way the route will (the unit's own holder, else the whole
+        company's)."""
+        title = step._lp_title(lang=lang)
+        Engine = self.env['biz.approval.engine'].sudo()
+        who = {'mode': 'role', 'role': step._lp_role_key(),
+               'scope': 'company'}
+        ctx = {'facts': {}}
+        if step.grouping_id:
+            who.update(scope='grouping', grouping=step.grouping_id.id)
+            ctx['facts'] = Engine._grouping_unit_facts(
+                {'steps': [{'key': 'x', 'who': who}]},
+                leave.employee_id.sudo(), leave.request_date_from)
+        people, issue = Engine._resolve_step_people(
+            {'key': 'x', 'kind': 'approve', 'who': who}, ctx, company,
+            fields.Date.context_today(self))
+        blocked = leave._lp_conflict_uids()
+        names = [p['name'] for p in people if p['user_id'] not in blocked]
+        why = ''
+        if issue and issue.get('level') == 'block':
+            why = _('%s The request would wait.', issue.get('msg') or '')
+        elif people and not names:
+            why = _("The only person who holds it is the one asking: the "
+                    "request would wait.")
+        elif people:
+            why = people[0].get('via') or ''
+        return {'who': title, 'names': names, 'why': why, 'state': 'asked'}
+
+    @api.model
+    def _ls_people_asked(self, leave, step, lang):
+        title = step._lp_title(lang=lang)
+        if step.all_must:
+            names = step.user_ids.sorted('name').mapped('name')
+            blocked = leave._lp_conflict_uids()
+            mine = step.user_ids.filtered(lambda u: u.id in blocked)
+            why = (_("%s is the one asking, and everyone must approve: the "
+                     "request would wait.", mine[0].name) if mine
+                   else _("Everyone must approve."))
+            return {'who': title, 'names': names, 'why': why,
+                    'state': 'asked'}
+        uids = leave._approval_slot_uids('people:%d' % step.id)
+        names = self.env['res.users'].sudo().browse(uids).mapped('name')
+        why = _("Any one of them decides.") if uids else \
+            leave._approval_slot_missing_reason('people:%d' % step.id)
+        return {'who': title, 'names': names, 'why': why, 'state': 'asked'}
+
+    @api.model
+    def _ls_told(self, leave, step, labels, company):
+        """A "just tell them" step: who would be told."""
+        lang = self.env.lang or 'en_US'
+        if step.kind in RELATIVE_KINDS:
+            user = leave._lp_relative_user(step.kind)
+            names = [user.name] if user else []
+            title = labels.get(step.kind, '')
+        elif step.kind == 'person':
+            names = [step.user_id.name]
+            title = step.user_id.name or labels.get('person', '')
+        elif step.kind == 'people':
+            names = step.user_ids.sorted('name').mapped('name')
+            title = labels.get('people', '')
+        else:
+            row = self._ls_role_asked(leave, step, company, lang)
+            names, title = row['names'], row['who']
+        return {'who': title, 'names': names,
+                'why': _("Told about it. Not asked to approve."),
+                'state': 'told'}
 
     @api.model
     def _ls_empty_team(self, team):
@@ -1250,7 +1536,7 @@ class PbLeaveSetUp(models.AbstractModel):
     def _ls_path_options(self, company):
         labels = self._ls_step_labels()
         paths = self.env['pb.leave.path'].sudo().search([
-            ('company_id', '=', company.id), ('division_id', '=', False)])
+            ('company_id', '=', company.id), ('unit_key', '=', False)])
         paths = paths.sorted(lambda p: (0 if p.ready_key else 1,
                                         READY_ORDER.get(p.ready_key, 0),
                                         p.sequence, p.id))
@@ -1282,7 +1568,7 @@ class PbLeaveSetUp(models.AbstractModel):
                 ('leave_type_id', 'in', [r['id'] for r in rows])])
             main, extra = {}, {}
             for use in uses:
-                if use.division_id:
+                if use.unit_key:
                     extra[use.leave_type_id.id] = \
                         extra.get(use.leave_type_id.id, 0) + 1
                 else:
@@ -1301,7 +1587,7 @@ class PbLeaveSetUp(models.AbstractModel):
         out['path_id'] = main.path_id.id or False
         out['exceptions'] = self.env['pb.leave.path.use'].sudo().search_count([
             ('company_id', '=', company.id), ('leave_type_id', '=', kind.id),
-            ('division_id', '!=', False)])
+            ('unit_key', '!=', False)])
         return out
 
     @api.model
@@ -1317,7 +1603,7 @@ class PbLeaveSetUp(models.AbstractModel):
             company = self._ls_company()
             kind = self._ls_kind(out['id'], company)
             path = self._ls_path(path_id, company)
-            if path.division_id:
+            if path.unit_key:
                 raise UserError(_("A path for one part of the business cannot "
                                   "be a kind's main path."))
             try:

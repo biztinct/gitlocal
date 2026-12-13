@@ -6239,3 +6239,326 @@ msgstr "hari libur untuk %s negara"
 #: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
 msgid "holidays for 1 country"
 msgstr "hari libur untuk 1 negara"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%(path)s\": %(gap)s"
+msgstr "\"%(path)s\": %(gap)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" is for a part of the business that no longer exists, so nobody follows it."
+msgstr "\"%s\" untuk bagian usaha yang sudah tidak ada, jadi tidak ada yang mengikutinya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%(unit)s (%(n)s people)"
+msgstr "%(unit)s (%(n)s orang)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "%(who)s for the person's %(grouping)s"
+msgstr "%(who)s menurut %(grouping)s orang tersebut"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s (1 person)"
+msgstr "%s (1 orang)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "%s (everyone)"
+msgstr "%s (semua)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s (told only)"
+msgstr "%s (hanya diberi tahu)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s The request would wait."
+msgstr "%s Permintaan akan menunggu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s is the one asking, and everyone must approve: the request would wait."
+msgstr "%s adalah yang mengajukan, dan semua harus menyetujui: permintaan akan menunggu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "A path can have at most six steps."
+msgstr "Satu alur paling banyak enam langkah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Add a person"
+msgstr "Tambah orang"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Any one of %s"
+msgstr "Salah satu dari %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Any one of them decides"
+msgstr "Salah satu dari mereka memutuskan"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Any one of them decides."
+msgstr "Salah satu dari mereka memutuskan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "At least one step must approve. For leave nobody approves, use the ready-made \"No approval\" path."
+msgstr "Minimal satu langkah harus menyetujui. Untuk cuti yang tidak perlu disetujui siapa pun, pakai alur siap pakai \"Tanpa persetujuan\"."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose at least two people. For one person, use \"A named person\"."
+msgstr "Pilih minimal dua orang. Untuk satu orang, pakai \"Orang yang ditunjuk\"."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose the responsibility."
+msgstr "Pilih tanggung jawabnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__all_must
+msgid "Everyone must approve"
+msgstr "Semua harus menyetujui"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Everyone must approve."
+msgstr "Semua harus menyetujui."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__user_ids
+msgid "For \"Several named people\"."
+msgstr "Untuk \"Beberapa orang yang ditunjuk\"."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__all_must
+msgid "For \"Several named people\": everyone approves, instead of any one of them."
+msgstr "Untuk \"Beberapa orang yang ditunjuk\": semua menyetujui, bukan hanya salah satu."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__role_id
+msgid "For \"Somebody's responsibility\": which one."
+msgstr "Untuk \"Tanggung jawab seseorang\": yang mana."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__grouping_id
+msgid "For a responsibility or a team: the holder for the person's unit of this grouping. Empty = the whole company."
+msgstr "Untuk tanggung jawab atau tim: pemegang untuk unit orang itu dalam pengelompokan ini. Kosong = seluruh perusahaan."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__grouping_id
+msgid "For the person's"
+msgstr "Menurut milik orang itu"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__grouping_id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__grouping_id
+msgid "Grouping"
+msgstr "Pengelompokan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Groupings come from Settings › Group, for example Departments or Country of work."
+msgstr "Pengelompokan berasal dari Pengaturan › Grup, misalnya Departemen atau Negara kerja."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "How they decide"
+msgstr "Cara mereka memutuskan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "If one of them is the person asking, the request waits."
+msgstr "Jika salah satu dari mereka yang mengajukan, permintaan akan menunggu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody holds \"%s\" yet."
+msgstr "Belum ada yang memegang \"%s\"."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is named as %(role)s for %(units)s."
+msgstr "Belum ada yang ditunjuk sebagai %(role)s untuk %(units)s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "None of %(people)s can approve this right now."
+msgstr "Saat ini tidak ada dari %(people)s yang dapat menyetujui ini."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Only a responsibility or a team can be for the person's part of the business."
+msgstr "Hanya tanggung jawab atau tim yang bisa menurut bagian usaha orang itu."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__tell_only
+msgid "Only tell them"
+msgstr "Hanya beri tahu"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only tell them, do not ask them to approve"
+msgstr "Hanya beri tahu, jangan minta mereka menyetujui"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__user_ids
+msgid "People"
+msgstr "Orang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Remove %s"
+msgstr "Hapus %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__role_id
+msgid "Responsibility"
+msgstr "Tanggung jawab"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__people
+msgid "Several named people"
+msgstr "Beberapa orang yang ditunjuk"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Six steps is the most a path can have."
+msgstr "Satu alur paling banyak enam langkah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__role
+msgid "Somebody's responsibility"
+msgstr "Tanggung jawab seseorang"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "That grouping is no longer in use. Choose another."
+msgstr "Pengelompokan ini sudah tidak dipakai. Pilih yang lain."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "That part of the business is no longer in use. Choose another."
+msgstr "Bagian usaha ini sudah tidak dipakai. Pilih yang lain."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "The only person who holds it is the one asking: the request would wait."
+msgstr "Satu-satunya pemegangnya adalah yang mengajukan: permintaan akan menunggu."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The person named for their unit in People & backups. If nobody is named there, the whole-company person."
+msgstr "Orang yang ditunjuk untuk unit mereka di Orang & cadangan. Jika belum ada, orang untuk seluruh perusahaan."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__tell_only
+msgid "They are told about the request and are not asked to approve."
+msgstr "Mereka diberi tahu tentang permintaan dan tidak diminta menyetujui."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "This kind of leave already has paths for another grouping. One kind follows one grouping at a time."
+msgstr "Jenis cuti ini sudah punya alur untuk pengelompokan lain. Satu jenis hanya mengikuti satu pengelompokan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Told about it. Not asked to approve."
+msgstr "Diberi tahu. Tidak diminta menyetujui."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__unit_key
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__unit_key
+msgid "Unit"
+msgstr "Unit"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Use \"The HR team\" or \"The payroll team\" for this one."
+msgstr "Untuk yang ini, pakai \"Tim HR\" atau \"Tim penggajian\"."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Which people"
+msgstr "Orang yang mana"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path__unit_key
+msgid "`division:<id>` or `unit:<id>`; empty = the whole company."
+msgstr "`division:<id>` atau `unit:<id>`; kosong = seluruh perusahaan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "for the person's %s"
+msgstr "menurut %s orang tersebut"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "for the whole company"
+msgstr "untuk seluruh perusahaan"

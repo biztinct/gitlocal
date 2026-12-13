@@ -6216,3 +6216,326 @@ msgstr "ngày lễ cho %s quốc gia"
 #: code:addons/pb_leave_setup/static/src/js/leave_set_up.js:0
 msgid "holidays for 1 country"
 msgstr "ngày lễ cho 1 quốc gia"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%(path)s\": %(gap)s"
+msgstr "\"%(path)s\": %(gap)s"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "\"%s\" is for a part of the business that no longer exists, so nobody follows it."
+msgstr "\"%s\" dành cho một bộ phận không còn nữa, nên không ai theo luồng này."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%(unit)s (%(n)s people)"
+msgstr "%(unit)s (%(n)s người)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "%(who)s for the person's %(grouping)s"
+msgstr "%(who)s theo %(grouping)s của người đó"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s (1 person)"
+msgstr "%s (1 người)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "%s (everyone)"
+msgstr "%s (tất cả)"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "%s (told only)"
+msgstr "%s (chỉ báo tin)"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s The request would wait."
+msgstr "%s Yêu cầu sẽ phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "%s is the one asking, and everyone must approve: the request would wait."
+msgstr "%s là người xin nghỉ, mà tất cả phải duyệt: yêu cầu sẽ phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "A path can have at most six steps."
+msgstr "Một luồng duyệt có tối đa sáu bước."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Add a person"
+msgstr "Thêm một người"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Any one of %s"
+msgstr "Bất kỳ ai trong %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Any one of them decides"
+msgstr "Bất kỳ ai trong số họ quyết định"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Any one of them decides."
+msgstr "Bất kỳ ai trong số họ quyết định."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "At least one step must approve. For leave nobody approves, use the ready-made \"No approval\" path."
+msgstr "Phải có ít nhất một bước duyệt. Với loại nghỉ không cần ai duyệt, hãy dùng luồng có sẵn \"Không cần duyệt\"."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose at least two people. For one person, use \"A named person\"."
+msgstr "Hãy chọn ít nhất hai người. Nếu chỉ một người, hãy dùng \"Một người được chỉ định\"."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Choose the responsibility."
+msgstr "Hãy chọn trách nhiệm."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__all_must
+msgid "Everyone must approve"
+msgstr "Tất cả phải duyệt"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Everyone must approve."
+msgstr "Tất cả phải duyệt."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__user_ids
+msgid "For \"Several named people\"."
+msgstr "Cho \"Nhiều người được chỉ định\"."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__all_must
+msgid "For \"Several named people\": everyone approves, instead of any one of them."
+msgstr "Cho \"Nhiều người được chỉ định\": tất cả cùng duyệt, thay vì chỉ một người."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__role_id
+msgid "For \"Somebody's responsibility\": which one."
+msgstr "Cho \"Trách nhiệm của một người\": trách nhiệm nào."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__grouping_id
+msgid "For a responsibility or a team: the holder for the person's unit of this grouping. Empty = the whole company."
+msgstr "Cho một trách nhiệm hoặc một bộ phận: người phụ trách nhóm của người đó trong cách chia này. Để trống = toàn công ty."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__grouping_id
+msgid "For the person's"
+msgstr "Theo của người đó"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__grouping_id
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__grouping_id
+msgid "Grouping"
+msgstr "Cách chia"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Groupings come from Settings › Group, for example Departments or Country of work."
+msgstr "Các cách chia nhân sự lấy từ Cài đặt › Tập đoàn, ví dụ Phòng ban hoặc Quốc gia làm việc."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "How they decide"
+msgstr "Cách họ quyết định"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "If one of them is the person asking, the request waits."
+msgstr "Nếu một trong số họ là người xin nghỉ, yêu cầu sẽ phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody holds \"%s\" yet."
+msgstr "Chưa ai giữ \"%s\"."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Nobody is named as %(role)s for %(units)s."
+msgstr "Chưa ai được chỉ định làm %(role)s cho %(units)s."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+msgid "None of %(people)s can approve this right now."
+msgstr "Hiện không ai trong %(people)s có thể duyệt yêu cầu này."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Only a responsibility or a team can be for the person's part of the business."
+msgstr "Chỉ một trách nhiệm hoặc một bộ phận mới có thể theo bộ phận của người đó."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__tell_only
+msgid "Only tell them"
+msgstr "Chỉ báo tin"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Only tell them, do not ask them to approve"
+msgstr "Chỉ báo tin, không yêu cầu họ duyệt"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__user_ids
+msgid "People"
+msgstr "Mọi người"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "Remove %s"
+msgstr "Bỏ %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_step__role_id
+msgid "Responsibility"
+msgstr "Trách nhiệm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_path_adapter.py:0
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__people
+msgid "Several named people"
+msgstr "Nhiều người được chỉ định"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Six steps is the most a path can have."
+msgstr "Một luồng có tối đa sáu bước."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+#: model:ir.model.fields.selection,name:pb_leave_setup.selection__pb_leave_path_step__kind__role
+msgid "Somebody's responsibility"
+msgstr "Trách nhiệm của một người"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "That grouping is no longer in use. Choose another."
+msgstr "Cách chia này không còn được dùng. Hãy chọn cách khác."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "That part of the business is no longer in use. Choose another."
+msgstr "Bộ phận này không còn được dùng. Hãy chọn bộ phận khác."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "The only person who holds it is the one asking: the request would wait."
+msgstr "Người duy nhất giữ trách nhiệm này lại là người xin nghỉ: yêu cầu sẽ phải chờ."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "The person named for their unit in People & backups. If nobody is named there, the whole-company person."
+msgstr "Người được chỉ định cho nhóm của họ trong Con người & người thay thế. Nếu chưa ai được chỉ định, sẽ là người của toàn công ty."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path_step__tell_only
+msgid "They are told about the request and are not asked to approve."
+msgstr "Họ được báo về yêu cầu và không cần duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "This kind of leave already has paths for another grouping. One kind follows one grouping at a time."
+msgstr "Loại nghỉ này đã có luồng theo một cách chia khác. Mỗi loại nghỉ chỉ theo một cách chia."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_set_up.py:0
+msgid "Told about it. Not asked to approve."
+msgstr "Được báo tin. Không cần duyệt."
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path__unit_key
+#: model:ir.model.fields,field_description:pb_leave_setup.field_pb_leave_path_use__unit_key
+msgid "Unit"
+msgstr "Nhóm"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_path.py:0
+msgid "Use \"The HR team\" or \"The payroll team\" for this one."
+msgstr "Với trách nhiệm này, hãy dùng \"Bộ phận nhân sự\" hoặc \"Bộ phận tính lương\"."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Which people"
+msgstr "Những người nào"
+
+#. module: pb_leave_setup
+#: model:ir.model.fields,help:pb_leave_setup.field_pb_leave_path__unit_key
+msgid "`division:<id>` or `unit:<id>`; empty = the whole company."
+msgstr "`division:<id>` hoặc `unit:<id>`; để trống = toàn công ty."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_board.js:0
+msgid "for the person's %s"
+msgstr "theo %s của người đó"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "for the whole company"
+msgstr "cho toàn công ty"

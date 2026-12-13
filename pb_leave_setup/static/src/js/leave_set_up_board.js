@@ -22,7 +22,11 @@ import { GsField, GsRowPanel, GsSwitchRow } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 
 export const MODEL = "pb.leave.setup";
-const MAX_STEPS = 4;
+const MAX_STEPS = 6;
+/** LEAVEPICK — the steps that ask whoever holds a responsibility. */
+const ROLE_KINDS = ["hr", "payroll", "role"];
+/** The steps with their own "Add" button (not in the plain list). */
+const OWN_BUTTONS = ["person", "people", "role"];
 
 /** The server's sentence from a refused call, else the fallback. */
 export function refusal(error, fallback) {
@@ -103,6 +107,7 @@ export class LsPersonSearch extends Component {
         this.props.onPick(row);
         this.state.editing = false;
         this.state.open = false;
+        this.state.term = "";   // a picker that stays open (several people) starts empty again
     }
 }
 
@@ -137,6 +142,7 @@ export class LsWhoApproves extends Component {
             unpaidLine: _t("Uses the kind of leave's own pay answer."),
             payrun: _t("Ask payroll when that month's pay is already being worked out"),
             payrunLine: _t("So a finished payslip is never changed quietly."),
+            addPerson: _t("Add a person"),
         };
     }
     get pickLine() { return this.selected ? _t("%s: pick a path below", this.selected.name) : ""; }
@@ -182,10 +188,15 @@ export class LsWhoApproves extends Component {
         return _t("except %s", kind.exceptions.map((e) => e.division.name).join(", "));
     }
     stepWords(step) {
+        let words = step.label;
         if (step.kind === "person" && step.user) {
-            return step.standin ? _t("%(person)s or %(standin)s", { person: step.user.name, standin: step.standin.name }) : step.user.name;
+            words = step.standin ? _t("%(person)s or %(standin)s", { person: step.user.name, standin: step.standin.name }) : step.user.name;
         }
-        return step.label;
+        return step.tell_only ? _t("%s (told only)", words) : words;
+    }
+    stepIcon(step) {
+        if (step.tell_only) { return "bell"; }
+        return ["hr", "payroll", "role", "people"].includes(step.kind) ? "users" : "user";
     }
     countWords(path) {
         const n = path.division ? path.exceptions.length : path.kinds.length;
@@ -256,10 +267,18 @@ export class LsWhoApproves extends Component {
             id: path ? path.id : 0,
             readonly: Boolean(path && !path.own),
             name: path ? path.name : "",
-            division_id: path && path.division ? path.division.id : 0,
-            steps: path ? path.steps.map((s) => ({ id: s.id, kind: s.kind, user: s.user, standin: s.standin })) : [{ id: 0, kind: "manager", user: false, standin: false }],
+            unit_key: path && path.division ? path.division.key : "",
+            steps: path ? path.steps.map((s) => this.stepCopy(s)) : [this.stepCopy({ kind: "manager" })],
             uses: path ? (path.division ? path.exceptions.length : path.kinds.length) : 0,
             named: null, errors: {}, saving: false, moveTo: "",
+        };
+    }
+    /** One step as the editor holds it (every field, so nothing is lost on save). */
+    stepCopy(s) {
+        return {
+            id: s.id || 0, kind: s.kind, label: s.label || "", user: s.user || false, standin: s.standin || false,
+            role_id: s.role_id || 0, grouping_id: s.grouping_id || 0, users: (s.users || []).slice(),
+            all_must: Boolean(s.all_must), tell_only: Boolean(s.tell_only),
         };
     }
     openPath(path) { this.state.editor = this.blankEditor(path); }
@@ -273,15 +292,49 @@ export class LsWhoApproves extends Component {
     }
     get freeKinds() {
         const used = new Set(this.E.steps.map((s) => s.kind));
-        return (this.d.step_kinds || []).filter((s) => s.key !== "person" && !used.has(s.key));
+        return (this.d.step_kinds || []).filter((s) => !OWN_BUTTONS.includes(s.key) && !used.has(s.key));
+    }
+    // ------------------------------------------------- LEAVEPICK: the pickers
+    /** Groupings a team or a responsibility can be "for the person's …" (Settings › Group). */
+    get stepGroupings() { return (this.d.groupings || []).filter((g) => g.for_steps); }
+    /** Groupings a path can be for one unit of. */
+    get pathGroupings() { return (this.d.groupings || []).filter((g) => g.units.length); }
+    get roles() { return this.d.roles || []; }
+    isRoleStep(es) { return ROLE_KINDS.includes(es.kind); }
+    forWords(g) { return _t("for the person's %s", g.phrase); }
+    unitWords(g, u) { return u.people === 1 ? _t("%s (1 person)", u.name) : _t("%(unit)s (%(n)s people)", { unit: u.name, n: u.people }); }
+    setGrouping(es, ev) { es.grouping_id = parseInt(ev.target.value, 10) || 0; this.touch(); }
+    setRole(es, ev) { es.role_id = parseInt(ev.target.value, 10) || 0; this.touch(); }
+    setAllMust(es, ev) { es.all_must = ev.target.value === "all"; this.touch(); }
+    setTell(es, ev) { es.tell_only = Boolean(ev.target.checked); this.touch(); }
+    addRole() {
+        if (!this.canAdd || !this.roles.length) { return; }
+        this.E.steps.push(this.stepCopy({ kind: "role", role_id: this.roles[0].id }));
+        this.touch();
+    }
+    addPeople() {
+        if (!this.canAdd) { return; }
+        this.E.steps.push(this.stepCopy({ kind: "people" }));
+        this.touch();
+    }
+    addMember(es, row) {
+        if (!es.users.some((u) => u.id === row.id)) { es.users.push({ id: row.id, name: row.name }); }
+        this.touch();
+    }
+    dropMember(es, index) { es.users.splice(index, 1); this.touch(); }
+    removeWords(u) { return _t("Remove %s", u.name); }
+    /** What a step says in the read-only view and in "Who is asked". */
+    stepTitle(es) {
+        if (es.kind === "person" && es.user) { return es.user.name; }
+        return es.label || this.stepLabels[es.kind] || "";
     }
     get canAdd() { return this.E.steps.length < MAX_STEPS; }
     touch() { this.E.errors = {}; }
     setName(ev) { this.E.name = ev.target.value; this.touch(); }
-    setDivision(ev) { this.E.division_id = parseInt(ev.target.value, 10) || 0; this.touch(); }
+    setUnit(ev) { this.E.unit_key = ev.target.value || ""; this.touch(); }
     addStep(kind) {
         if (!this.canAdd) { return; }
-        this.E.steps.push({ id: 0, kind, user: false, standin: false });
+        this.E.steps.push(this.stepCopy({ kind }));
         this.touch();
     }
     openNamed() { this.E.named = { user: false, standin: false }; this.touch(); }
@@ -295,7 +348,7 @@ export class LsWhoApproves extends Component {
             this.E.errors = { named: _t("The stand-in must be someone else.") };
             return;
         }
-        this.E.steps.push({ id: 0, kind: "person", user: n.user, standin: n.standin });
+        this.E.steps.push(this.stepCopy({ kind: "person", user: n.user, standin: n.standin }));
         this.E.named = null;
         this.touch();
     }
@@ -315,8 +368,12 @@ export class LsWhoApproves extends Component {
         const e = this.E;
         e.saving = true;
         const vals = {
-            name: e.name, division_id: e.division_id || false,
-            steps: e.steps.map((s) => ({ id: s.id || 0, kind: s.kind, user_id: s.user ? s.user.id : false, standin_user_id: s.standin ? s.standin.id : false })),
+            name: e.name, unit_key: e.unit_key || false,
+            steps: e.steps.map((s) => ({
+                id: s.id || 0, kind: s.kind, user_id: s.user ? s.user.id : false, standin_user_id: s.standin ? s.standin.id : false,
+                role_id: s.role_id || false, grouping_id: s.grouping_id || false, user_ids: s.users.map((u) => u.id),
+                all_must: Boolean(s.all_must), tell_only: Boolean(s.tell_only),
+            })),
         };
         let answer = null;
         const ok = await this.props.run(async () => {
@@ -346,10 +403,10 @@ export class LsWhoApproves extends Component {
     }
     get moveChoices() {
         const e = this.E;
-        const division = e.division_id || 0;
-        const out = this.d.paths.filter((p) => p.id !== e.id && (p.division ? p.division.id : 0) === division)
+        const unit = e.unit_key || "";
+        const out = this.d.paths.filter((p) => p.id !== e.id && (p.division ? p.division.key : "") === unit)
             .map((p) => ({ value: String(p.id), label: p.name }));
-        if (division) { out.unshift({ value: "main", label: _t("Their main path") }); }
+        if (unit) { out.unshift({ value: "main", label: _t("Their main path") }); }
         return out;
     }
     get usesWords() {

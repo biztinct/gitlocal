@@ -26,26 +26,16 @@ class HrLeaveApprovalPaths(models.Model):
         return self.company_id or self.employee_id.sudo().company_id \
             or self.env.company
 
-    def _lp_division_from(self, scope_keys):
-        """The part of the business the request was scoped to (the adapter
-        already worked it out: `division:<id>`)."""
-        Division = self.env.get('pb.division')
-        if Division is None:
-            return None
-        for key in scope_keys or []:
-            if isinstance(key, str) and key.startswith('division:'):
-                try:
-                    return Division.sudo().browse(
-                        int(key.split(':', 1)[1])).exists() or None
-                except ValueError:
-                    return None
-        return None
-
-    def _lp_effective_path(self, company=None, division=None):
+    def _lp_effective_path(self, company=None):
+        """LEAVEPICK: the exception for the unit the PERSON is in (any
+        grouping, read from their employee record as the request starts),
+        else the kind's main path."""
         self.ensure_one()
         company = company or self._lp_company()
         return self.env['pb.leave.path.use'].effective_path(
-            self.holiday_status_id.sudo(), company, division)
+            self.holiday_status_id.sudo(), company,
+            employee=self.employee_id.sudo(),
+            on_date=self.request_date_from or fields.Date.context_today(self))
 
     def _lp_conflict_uids(self):
         """The people who may not decide this leave: who entered it and the
@@ -88,31 +78,38 @@ class HrLeaveApprovalPaths(models.Model):
                 if (not user or not user.active or user.id in blocked
                         or not user._can_hold_approval_seat(company)):
                     out[step.id] = 'missing'
-                elif user.id in seen:
+                elif user.id in seen and not step.tell_only:
                     out[step.id] = 'duplicate'
                 else:
                     out[step.id] = 'ok'
-                    seen.add(user.id)
-            elif step.kind == 'person':
-                seen.update(self._approval_slot_uids('person:%d' % step.id))
+                    # somebody only told has not decided anything: a later
+                    # step may still ask them
+                    if not step.tell_only:
+                        seen.add(user.id)
+            elif step.kind in ('person', 'people') and not step.tell_only:
+                seen.update(self._approval_slot_uids(
+                    '%s:%d' % (step.kind, step.id)))
         return out
 
     def _lp_facts(self, path, company=None):
         """The five facts a path's route is conditioned on (DESIGN §3)."""
         self.ensure_one()
         company = company or self._lp_company()
-        steps = path.sudo().step_ids
-        kinds = set(steps.mapped('kind'))
+        path = path.sudo()
+        steps = path.step_ids
         status = self._lp_step_status(path, company)
         by_kind = {step.kind: status.get(step.id) for step in steps
                    if step.kind in RELATIVE_KINDS}
-        missing = any(state == 'missing' for state in status.values())
-        extra_hr = 'hr' not in kinds and bool(
+        # a step that only tells has nobody to stand in for: HR is added for
+        # a missing APPROVER only
+        missing = any(status.get(step.id) == 'missing' for step in steps
+                      if not step.tell_only)
+        extra_hr = not path._lp_asks('hr_lead') and bool(
             missing
             or (company.pb_lp_long_on
                 and self._leave_days() > company.pb_lp_long_days)
             or (company.pb_lp_unpaid_on and self._leave_unpaid()))
-        extra_payroll = 'payroll' not in kinds and bool(
+        extra_payroll = not path._lp_asks('payroll_mgr') and bool(
             company.pb_lp_payrun_on and self._leave_over_cutoff())
 
         def fact(value):
@@ -134,8 +131,7 @@ class HrLeaveApprovalPaths(models.Model):
         if not company.pb_lp_adopted:
             # not adopted: exactly what the legacy route has always been sent
             return ctx
-        division = self._lp_division_from(ctx.get('scope_keys'))
-        path = self._lp_effective_path(company, division)
+        path = self._lp_effective_path(company)
         if not path or path.ready_key == 'none':
             return ctx
         ctx['kind_key'] = '%s%d' % (KIND_PREFIX, path.id)
@@ -166,19 +162,20 @@ class HrLeaveApprovalPaths(models.Model):
         caps['slots'] = dict(caps.get('slots') or {}, **{
             'head': _('Department head'),
             'person': _('A named person'),
+            'people': _('Several named people'),
         })
         return caps
 
     # ------------------------------------------------------------- slots
-    def _lp_person_step(self, slot):
-        if not (slot or '').startswith('person:'):
+    def _lp_person_step(self, slot, kind='person'):
+        if not (slot or '').startswith(kind + ':'):
             return self.env['pb.leave.path.step']
         try:
             step_id = int(slot.split(':', 1)[1])
         except ValueError:
             return self.env['pb.leave.path.step']
         return self.env['pb.leave.path.step'].sudo().browse(step_id).exists() \
-            .filtered(lambda s: s.kind == 'person')
+            .filtered(lambda s: s.kind == kind)
 
     def _lp_away_today(self, user):
         """Is this person on approved leave right now?"""
@@ -192,6 +189,15 @@ class HrLeaveApprovalPaths(models.Model):
         if slot == 'head':
             user = self._lp_relative_user('head')
             return user.ids
+        group = self._lp_person_step(slot, 'people')
+        if group:
+            # LEAVEPICK — any one of several named people: everyone who can
+            # approve, without the person asking (so the others decide)
+            company = self._lp_company()
+            blocked = self._lp_conflict_uids()
+            return group.user_ids.sudo().filtered(
+                lambda u: u.active and u.id not in blocked
+                and u._can_hold_approval_seat(company)).sorted('id').ids
         step = self._lp_person_step(slot)
         if not step:
             return super()._approval_slot_uids(slot, *args, **kwargs)
@@ -222,6 +228,12 @@ class HrLeaveApprovalPaths(models.Model):
                          person=self.employee_id.sudo().name or '')
             return _("Nobody who can approve is recorded as the head of "
                      "%(department)s.", department=department.name or '')
+        if (slot or '').startswith('people:'):
+            group = self._lp_person_step(slot, 'people')
+            if not group:
+                return _("This step was removed from the approval path.")
+            return _("None of %(people)s can approve this right now.",
+                     people=', '.join(group.user_ids.sudo().mapped('name')))
         if (slot or '').startswith('person:'):
             step = self._lp_person_step(slot)
             if not step:

@@ -90,6 +90,18 @@
         background: var(--pbgs-p, #5A4BB0); color: #fff; font-size: 11px; }
     .pblsu-steps-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
     .pblsu-steps-b { display: flex; gap: 2px; flex: none; }
+    // LEAVEPICK — "[responsibility] [for the person's …]", several people, "only tell them"
+    .pblsu-say-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pblsu-say { min-width: 0; max-width: 100%; padding: 6px 8px; border: 1px solid var(--pbgs-line, #E2E8F0);
+        border-radius: 9px; background: var(--pbgs-card, #fff); color: var(--pbgs-ink, #1E1B2E); font-size: 13px; font-weight: 600; }
+    .pblsu-steps-h { font-weight: 600; }
+    .pblsu-members { display: flex; gap: 6px; flex-wrap: wrap; &:empty { display: none; }
+        .pbgs-chip { display: inline-flex; align-items: center; gap: 4px; } }
+    .pblsu-tell { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500;
+        color: var(--pbgs-quiet, #64748B); cursor: pointer; }
+    // the shared "label + switch" row rule (`.pbgs-f:has(checkbox)`) must not split the step list in two
+    .pbgs-f.pblsu-stepsf:has(input[type="checkbox"]) { display: flex; align-items: stretch; }
+    .pblsu-who-c.is-told { background: var(--pbgs-line2, #EEF0F6); color: var(--pbgs-quiet, #64748B); font-weight: 500; }
     .pblsu-picks { display: flex; gap: 6px; flex-wrap: wrap; }
     .pblsu-pick {
         display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px;

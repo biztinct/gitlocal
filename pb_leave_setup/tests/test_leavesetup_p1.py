@@ -342,12 +342,13 @@ class TestLeaveSetupP1(LeaveSetupCase):
                 self.Path.with_context(pb_lp_internal=True).create({
                     'name': 'DEMO third', 'ready_key': 'hr',
                     'company_id': self.company.id})
-        with self.subTest('C2 one to four steps'):
+        with self.subTest('C2 one to six steps (LEAVEPICK: was four)'):
             with self.assertRaisesRegex(ValidationError, 'at least one step'):
                 self.Path.create({'name': 'DEMO empty',
                                   'company_id': self.company.id})
-            with self.assertRaisesRegex(ValidationError, 'at most four'):
-                self.own(['manager', 'manager2', 'head', 'hr', 'payroll'])
+            with self.assertRaisesRegex(ValidationError, 'at most six'):
+                self.own(['manager', 'manager2', 'head', 'hr', 'payroll',
+                          'person', 'person'])
         with self.subTest('C3 nothing twice'):
             with self.assertRaisesRegex(ValidationError, 'same step'):
                 self.own(['manager', 'manager'])

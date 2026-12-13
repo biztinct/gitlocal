@@ -223,11 +223,12 @@ class TestLeaveSetupP2(LeaveSetupCase):
         self.assertEqual(no_standin['field'], 'step:1:standin_user_id')
         self.assertEqual(no_standin['message'],
                          'Choose the person and a stand-in.')
-        five = self.save('DEMO P2 five', [
+        # LEAVEPICK: six steps at most (was four)
+        five = self.save('DEMO P2 seven', [
             {'kind': k} for k in ('manager', 'manager2', 'head', 'hr',
-                                  'payroll')])
+                                  'payroll', 'role', 'people')])
         self.assertEqual((five['ok'], five['field']), (False, 'steps'))
-        self.assertEqual(five['message'], 'A path can have at most four steps.')
+        self.assertEqual(five['message'], 'A path can have at most six steps.')
         twin = self.save('DEMO P2 twin', [{'kind': 'manager'},
                                           {'kind': 'hr'}])
         self.assertEqual((twin['ok'], twin['field']), (False, 'steps'))

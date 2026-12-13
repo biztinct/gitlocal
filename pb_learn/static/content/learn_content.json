@@ -21604,8 +21604,8 @@
           "key": "part",
           "kicker": "",
           "look": {
-            "en": "For which part of the business: The whole company, or one part such as a division.",
-            "vi": "Cho bộ phận nào: Toàn công ty, hoặc một bộ phận chẳng hạn một khối."
+            "en": "For which part of the business: The whole company, or one unit of any grouping in Settings › Group, such as a department or a country of work.",
+            "vi": "Cho bộ phận nào: Toàn công ty, hoặc một nhóm của bất kỳ cách chia nào trong Cài đặt › Tập đoàn, ví dụ một phòng ban hoặc một quốc gia làm việc."
           },
           "means": {
             "en": "A path for one part sits on top of the kind's main path, for those people only.",
