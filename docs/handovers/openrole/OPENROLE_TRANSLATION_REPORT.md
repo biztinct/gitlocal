@@ -6,7 +6,7 @@ Work in progress. P8 was released on all five databases on 13 December 2026 (run
 
 The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. Both time points use the same set of reviewed keys, including the newly extracted conditional screen labels. The Pay menu, pay scales and embedded pay builder are included. The tenant careers website was reviewed from source. Its row covers 80 job-search controls, recruitment-process descriptions, vacancy-alert messages and navigation labels. Company marketing copy is outside this count.
 
-| Module | Vietnamese before | Indonesian before | Vietnamese in draft | Indonesian in draft |
+| Module | Vietnamese before | Indonesian before | Vietnamese after | Indonesian after |
 |---|---:|---:|---:|---:|
 | `pb_doc_studio_hiring` | 1 | 1 | 1 | 1 |
 | `pb_hiring` | 2458 | 5318 | 98 | 115 |
@@ -24,6 +24,8 @@ The table counts unique source strings whose translation is absent, empty or ide
 | `rize_website` | 80 | 80 | 0 | 0 |
 
 The [before-change inventory](OPENROLE_TRANSLATION_INVENTORY.md) lists source strings by module and language. It excludes record values that could only be traced to the database.
+
+Validation covered 9,094 changed translations. The placeholder and white-label checks passed, and all 26 Vietnamese and Indonesian catalogues for the 13 release modules compiled.
 
 ## Shared terminology
 
