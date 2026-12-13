@@ -334,9 +334,9 @@ class TestSelectionPayloadLanguages(SelectionAssertions, OfferCase):
             with self.subTest(lang=lang):
                 local = offer.with_context(lang=lang)
                 with MockRequest(local.env, path=f'/hiring/w/{ask.token}', context={'lang': lang}) as request:
-                    request.render.return_value = Response()
-                    page.hiring_week_view(ask.token)
-                    template, values = request.render.call_args.args
+                    with patch.object(request, 'render', return_value=Response()) as render:
+                        page.hiring_week_view(ask.token)
+                    template, values = render.call_args.args
                 self.assertEqual(template, 'pb_hiring.hiring_week_page')
                 reasons = self.labels(local, local._name, 'drop_reason')
                 self.assertEqual(values['facts']['answer'], self.labels(local, local._name, 'week_answer')['still_on'])
