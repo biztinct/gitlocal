@@ -5,7 +5,7 @@ import logging
 from odoo import SUPERUSER_ID, api
 from odoo.addons.pb_hiring.models.joining_p6 import DEFAULT_PREJOIN
 from odoo.addons.pb_hiring.models.scorecards_p5 import SEEDS
-from odoo.addons.pb_hiring.models.seed_translations import fill_fields, fill_shared_templates
+from odoo.addons.pb_hiring.models.seed_translations import fill_fields, fill_mail_templates, fill_shared_templates
 
 _logger = logging.getLogger(__name__)
 
@@ -21,6 +21,7 @@ def migrate(cr, version):
         for row in rows:
             changed += fill_fields(row, {'title': title})
     changed += fill_shared_templates(env)
+    fill_mail_templates(env)
     params = env['ir.config_parameter']
     key = 'pb_hiring.seed_translation_rows_2_41_0'
     if params.get_param(key) is False:

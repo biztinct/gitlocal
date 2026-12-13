@@ -13224,8 +13224,10 @@ msgstr "Tetap sesuai jadwal"
 
 #. module: pb_hiring
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__docreq_remind
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "Still waiting on a document or two"
-msgstr "Masih menunggu satu atau dua dokumen"
+msgstr "Beberapa dokumen masih diperlukan"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking_slot__stop
@@ -30526,3 +30528,759 @@ msgstr "menunggu persetujuan"
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "· this role's own copy"
 msgstr "· salinan khusus untuk posisi ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> has signed the\n                    offer for <t t-out=\"object.job_title or ''\"/> and is expected to join on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Until they start they are still a candidate: nothing is set up on the\n                    employee side yet. The recruiter is running the \"Before they join\"\n                    list — a buddy, their laptop and a first chat with the team — and you\n                    may get a short question about the buddy.\n                </p>\n                <p style=\"color:#64748B;\">Nothing is needed from you today. This is the heads-up.</p>\n                <p><a t-att-href=\"object.pb_board_url\" style=\"color:#4F46E5; font-weight:600;\">Open the hiring board</a></p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> telah menandatangani penawaran untuk posisi <t t-out=\"object.job_title or ''\"/> dan dijadwalkan mulai pada\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Sebelum mulai bekerja, statusnya masih kandidat. Data pegawai belum disiapkan. Perekrut sedang mengatur pendamping, laptop, dan perkenalan pertama dengan tim. Anda mungkin akan diminta mengusulkan pendamping.\n                </p>\n                <p style=\"color:#64748B;\">Hari ini belum ada yang perlu Anda lakukan. Pesan ini sebagai pemberitahuan awal.</p>\n                <p><a t-att-href=\"object.pb_board_url\" style=\"color:#4F46E5; font-weight:600;\">Buka papan rekrutmen</a></p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> signed the offer\n                    for <t t-out=\"object.job_title or ''\"/> but will not join.\n                </p>\n                <p t-if=\"object.pb_drop_words\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.pb_drop_words\"/>\n                </p>\n                <p>\n                    The role stays open and counts this as an offer drop. The recruiter\n                    will look at the other finalists.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> telah menandatangani penawaran untuk posisi <t t-out=\"object.job_title or ''\"/> tetapi batal bergabung.\n                </p>\n                <p t-if=\"object.pb_drop_words\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.pb_drop_words\"/>\n                </p>\n                <p>\n                    Posisi tetap terbuka. Penawaran ini tercatat batal setelah ditandatangani. Perekrut akan meninjau kembali finalis lainnya.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>'s joining date has\n                    moved<t t-if=\"object.pb_old_join_words\"> from <t t-out=\"object.pb_old_join_words\"/></t>\n                    to <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.join_date_reason\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.join_date_reason\"/>\n                </p>\n                <p style=\"color:#64748B;\">Plans for their first day move with it.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>telah mengubah tanggal mulai kerja<t t-if=\"object.pb_old_join_words\"> dari <t t-out=\"object.pb_old_join_words\"/></t>\n                    menjadi <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.join_date_reason\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.join_date_reason\"/>\n                </p>\n                <p style=\"color:#64748B;\">Rencana hari pertama kerja ikut disesuaikan.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> joins\n                    your team as <t t-out=\"object.offer_id.job_title or ''\"/> on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    A buddy is the colleague they can ask the small questions — where things\n                    are, who to talk to, how things are really done. Name one person, or a\n                    couple if you like; the first one you choose is their buddy on day one.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Name a buddy</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    It takes a minute and there is no sign-in. Please answer by\n                    <t t-out=\"object.pb_due_words or ''\"/>.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> akan bergabung dengan tim Anda sebagai <t t-out=\"object.offer_id.job_title or ''\"/> pada\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Pendamping adalah rekan yang membantu pegawai baru mengenal tempat kerja, orang yang bisa dihubungi, dan cara kerja tim. Anda boleh memilih beberapa orang. Pilihan pertama akan mendampingi pada hari pertama.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Pilih pendamping</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    Hanya perlu sebentar tanpa masuk ke akun. Mohon jawab paling lambat\n                    <t t-out=\"object.pb_due_words or ''\"/>.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> joins as\n                    <t t-out=\"object.offer_id.job_title or ''\"/> on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>. Is that still right?\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url + '?a=still_on'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#15803D; color:#ffffff; text-decoration:none; font-weight:700;\">Still on</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=changed'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#EEF2FF; color:#3730A3; text-decoration:none; font-weight:700;\">The date changed</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=dropped'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#FFF1F2; color:#BE123C; text-decoration:none; font-weight:700;\">They will not join</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    One answer from any of you is enough; the others will see it. Each button\n                    opens a short page to confirm — nothing changes until you press there.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> akan mulai sebagai\n                    <t t-out=\"object.offer_id.job_title or ''\"/> pada\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>. Apakah tanggalnya masih sesuai?\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url + '?a=still_on'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#15803D; color:#ffffff; text-decoration:none; font-weight:700;\">Tetap sesuai jadwal</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=changed'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#EEF2FF; color:#3730A3; text-decoration:none; font-weight:700;\">Tanggal mulai berubah</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=dropped'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#FFF1F2; color:#BE123C; text-decoration:none; font-weight:700;\">Batal bergabung</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    Cukup satu orang yang menjawab. Yang lain dapat melihat jawabannya. Setiap tombol membuka halaman konfirmasi. Perubahan baru berlaku setelah Anda mengonfirmasi di sana.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is ticked on\n                    <t t-out=\"object.offer_id.candidate_name or ''\"/>'s Before they join list.\n                </p>\n                <p style=\"white-space:pre-line; padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\"><t t-out=\"object.pb_answer_words or ''\"/></p>\n                <p style=\"color:#64748B;\">They join on <t t-out=\"object.pb_join_words or ''\"/>.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> sudah dicentang untuk\n                    <t t-out=\"object.offer_id.candidate_name or ''\"/>pada daftar persiapan sebelum mulai bekerja.\n                </p>\n                <p style=\"white-space:pre-line; padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\"><t t-out=\"object.pb_answer_words or ''\"/></p>\n                <p style=\"color:#64748B;\">Tanggal mulai kerjanya <t t-out=\"object.pb_join_words or ''\"/>.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    would like <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> to help find\n                    a <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> in <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">We would like to close it by <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Open the role and put someone forward</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Put candidates forward on the portal, with their CV and their\n                    agreement. We cannot accept somebody who is already a candidate\n                    with us or who applied in the last six months; the portal tells\n                    you the date if so.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    meminta <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> untuk membantu mencari <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> di <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">Kami berharap posisi ini terisi paling lambat <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Buka posisi dan ajukan kandidat</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Ajukan kandidat melalui portal dengan menyertakan CV dan persetujuannya. Kami belum bisa menerima orang yang sudah menjadi kandidat atau pernah melamar dalam enam bulan terakhir. Jika demikian, portal akan menampilkan tanggalnya.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    A first hello before <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong>\n                    starts as <t t-out=\"object.offer_id.job_title or ''\"/> on\n                    <t t-out=\"object.pb_join_words or ''\"/>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:14px 0; font-size:14px;\">\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:4px 0; font-weight:600;\"><t t-out=\"object.pb_when_words or ''\"/> · <t t-out=\"object.chat_minutes or 30\"/> minutes</td></tr>\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">With</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"', '.join(object.chat_people_ids.mapped('name'))\"/></td></tr>\n                    <tr t-if=\"object.videocall_url or object.chat_where\"><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"object.videocall_url or object.chat_where or ''\"/></td></tr>\n                </table>\n                <p>Nothing to prepare. The calendar file is attached — open it to put the chat in your diary.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    Perkenalan sebelum <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong>\n                    mulai bekerja sebagai <t t-out=\"object.offer_id.job_title or ''\"/> pada\n                    <t t-out=\"object.pb_join_words or ''\"/>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:14px 0; font-size:14px;\">\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Waktu</td>\n                        <td style=\"padding:4px 0; font-weight:600;\"><t t-out=\"object.pb_when_words or ''\"/> · <t t-out=\"object.chat_minutes or 30\"/> menit</td></tr>\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Bersama</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"', '.join(object.chat_people_ids.mapped('name'))\"/></td></tr>\n                    <tr t-if=\"object.videocall_url or object.chat_where\"><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Lokasi</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"object.videocall_url or object.chat_where or ''\"/></td></tr>\n                </table>\n                <p>Anda tidak perlu menyiapkan apa pun. Buka lampiran kalender untuk menambahkan pertemuan ke jadwal Anda.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Hello <t t-out=\"ctx.get('pb_person') or ''\"/>,</p>\n                <p>\n                    <t t-out=\"(object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name or ''\"/>\n                    has given <strong><t t-out=\"object.name or ''\"/></strong> its own agency portal.\n                    There you see the roles we ask you to help with, put candidates\n                    forward with their CV, and follow how far each one gets.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"ctx.get('pb_signup_url') or ctx.get('pb_portal_url')\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Set your password and open the portal</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    The link works for a few days. After that, open\n                    <a t-att-href=\"ctx.get('pb_portal_url')\" style=\"color:#4F46E5;\"><t t-out=\"ctx.get('pb_portal_url') or ''\"/></a>\n                    and choose \"Reset password\" with this email address.\n                </p>\n                <p style=\"color:#64748B;\">\n                    One rule to know: we cannot accept somebody who is already a\n                    candidate with us or who applied to us in the last six months.\n                    If that happens, the portal tells you the date and nothing is sent.\n                </p>\n                <t t-out=\"(object.company_id or user.company_id).name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Halo <t t-out=\"ctx.get('pb_person') or ''\"/>,</p>\n                <p>\n                    <t t-out=\"(object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name or ''\"/>\n                    telah memberikan kepada <strong><t t-out=\"object.name or ''\"/></strong> portal agensi tersendiri. Di sana Anda dapat melihat posisi yang perlu dibantu, mengajukan kandidat beserta CV, dan memantau perkembangan mereka.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"ctx.get('pb_signup_url') or ctx.get('pb_portal_url')\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Buat kata sandi dan buka portal</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    Tautan ini berlaku beberapa hari. Setelah itu, buka\n                    <a t-att-href=\"ctx.get('pb_portal_url')\" style=\"color:#4F46E5;\"><t t-out=\"ctx.get('pb_portal_url') or ''\"/></a>\n                    lalu pilih “Atur ulang kata sandi” dengan alamat email ini.\n                </p>\n                <p style=\"color:#64748B;\">\n                    Kami belum bisa menerima orang yang sudah menjadi kandidat atau pernah melamar dalam enam bulan terakhir. Jika demikian, portal akan menampilkan tanggalnya dan tidak mengirimkan pengajuan.\n                </p>\n                <t t-out=\"(object.company_id or user.company_id).name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Hello <t t-out=\"object.user_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.granted_by_id.name or 'The hiring team'\"/></strong>\n                    gave you access to <strong><t t-out=\"object.applicant_id.partner_name or ''\"/></strong>,\n                    a candidate for <t t-out=\"object.pb_role_title or ''\"/>.\n                </p>\n                <p t-if=\"object.pb_parts_words\">You can see: <t t-out=\"object.pb_parts_words\"/>.</p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\"><t t-out=\"object.note\"/></p>\n                <p style=\"color:#64748B;\">Only what was shared with you is open to you; everything else stays with the hiring team.</p>\n                <p style=\"margin:20px 0;\">\n                    <a t-att-href=\"object.pb_board_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Open the hiring board</a>\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Halo <t t-out=\"object.user_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.granted_by_id.name or 'The hiring team'\"/></strong>\n                    telah memberi Anda akses ke data <strong><t t-out=\"object.applicant_id.partner_name or ''\"/></strong>, kandidat untuk posisi <t t-out=\"object.pb_role_title or ''\"/>.\n                </p>\n                <p t-if=\"object.pb_parts_words\">Anda dapat melihat: <t t-out=\"object.pb_parts_words\"/>.</p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\"><t t-out=\"object.note\"/></p>\n                <p style=\"color:#64748B;\">Anda dapat melihat bagian yang dibagikan kepada Anda. Bagian lain tetap hanya dapat dilihat tim rekrutmen.</p>\n                <p style=\"margin:20px 0;\">\n                    <a t-att-href=\"object.pb_board_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Buka papan rekrutmen</a>\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    has answered the offer for\n                    <t t-out=\"object.job_title or ''\"/>.\n                </p>\n                <p style=\"font-size:16px;\">\n                    <t t-if=\"object.candidate_decision == 'accepted'\">They have accepted.</t>\n                    <t t-else=\"\">They have turned it down.</t>\n                </p>\n                <p t-if=\"object.candidate_comment\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.candidate_comment or ''\"/>\n                </p>\n                <p t-if=\"object.candidate_decision == 'accepted'\">\n                    Get the signed copy back and record it on the offer — that\n                    is what turns them into a joiner.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    Nothing has changed on the board: the role is still open\n                    and they are still a candidate. It is worth asking why —\n                    it is usually the money or the notice period.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    telah menjawab penawaran untuk posisi\n                    <t t-out=\"object.job_title or ''\"/>.\n                </p>\n                <p style=\"font-size:16px;\">\n                    <t t-if=\"object.candidate_decision == 'accepted'\">Kandidat menerimanya.</t>\n                    <t t-else=\"\">Kandidat menolaknya.</t>\n                </p>\n                <p t-if=\"object.candidate_comment\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.candidate_comment or ''\"/>\n                </p>\n                <p t-if=\"object.candidate_decision == 'accepted'\">\n                    Minta kembali salinan yang sudah ditandatangani, lalu simpan pada penawaran agar kandidat tercatat sebagai calon pegawai baru.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    Posisi tetap terbuka di papan dan orang tersebut masih berstatus kandidat. Coba tanyakan alasannya. Biasanya terkait gaji atau masa pemberitahuan pengunduran diri.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    has started as\n                    <t t-out=\"object.job_title or ''\"/> on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Their record, their contract and their pay package are all\n                    ready, and their welcome checklist has started. You will be\n                    asked for the few things only you can do — a desk, an\n                    introduction, their first week.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Nothing is needed from you today. This is the heads-up.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    sudah mulai bekerja sebagai\n                    <t t-out=\"object.job_title or ''\"/> pada\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Data pegawai, kontrak, dan paket gajinya sudah siap. Daftar persiapan menyambut pegawai baru sudah berjalan. Anda akan diminta membantu menyiapkan meja, memperkenalkan mereka, dan mengatur minggu pertama.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Hari ini belum ada yang perlu Anda lakukan. Pesan ini sebagai pemberitahuan awal.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.pb_agency_name or ''\"/></strong>\n                    is now working on\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>).\n                </p>\n                <p style=\"color:#4A5568;\">\n                    They see the role on their own agency portal. Candidates\n                    they put forward arrive on the same board as everybody\n                    else's, tagged Agency, and what they deliver is counted on\n                    their own card — so in a year you will be able to say\n                    whether it was worth it.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.pb_agency_name or ''\"/></strong>\n                    kini membantu merekrut untuk posisi\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>).\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Agensi dapat melihat posisi ini di portalnya. Kandidat yang diajukan masuk ke papan yang sama dengan label Agensi. Hasilnya tercatat di kartu agensi sehingga Anda dapat menilai manfaat kerja sama ini setelah satu tahun.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>) is filled.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">People asked for</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.headcount or 1\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">People who joined</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_count or 0\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Opened</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.opened_on or ''\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Filled</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_on or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"color:#4A5568;\">\n                    The advert has come off the careers page and the role is no\n                    longer open to referrals.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>) sudah terisi.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Jumlah orang yang dibutuhkan</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.headcount or 1\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Jumlah orang yang sudah bergabung</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_count or 0\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Tanggal dibuka</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.opened_on or ''\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Tanggal terisi</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_on or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"color:#4A5568;\">\n                    Iklan sudah ditarik dari halaman karier. Posisi ini juga sudah ditutup untuk rujukan.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.asked_employee_id.name or ''\"/>,</p>\n                <p t-if=\"ctx.get('pb_reminder')\" style=\"color:#92400E;\">\n                    A friendly reminder — this is reminder\n                    <t t-out=\"ctx.get('pb_reminder')\"/>.\n                </p>\n                <p>\n                    <strong><t t-out=\"object.asked_by_id.name or 'The hiring team'\"/></strong>\n                    asked you to complete the hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/>).\n                </p>\n                <p t-if=\"object.ask_message\" style=\"border-left:3px solid #4F46E5; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.ask_message\"/>\n                </p>\n                <p>\n                    It is one page. It saves as you type, so you can stop and\n                    come back. Pressing <strong>Send in</strong> at the end is\n                    your agreement to the role.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_request_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Open the request\n                    </a>\n                </p>\n                <p style=\"color:#4A5568; font-size:13px;\">\n                    The link is yours; there is nothing to sign in to. The\n                    role can already be advertised and candidates met — the\n                    request only has to be agreed before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.asked_employee_id.name or ''\"/>,</p>\n                <p t-if=\"ctx.get('pb_reminder')\" style=\"color:#92400E;\">\n                    Ini pengingat ke-\n                    <t t-out=\"ctx.get('pb_reminder')\"/>.\n                </p>\n                <p>\n                    <strong><t t-out=\"object.asked_by_id.name or 'The hiring team'\"/></strong>\n                    meminta Anda melengkapi permintaan rekrutmen untuk posisi\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/>).\n                </p>\n                <p t-if=\"object.ask_message\" style=\"border-left:3px solid #4F46E5; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.ask_message\"/>\n                </p>\n                <p>\n                    Formulirnya satu halaman dan tersimpan saat diisi. Anda dapat kembali kapan saja. Dengan memilih <strong>Kirim permintaan</strong> di akhir halaman, Anda menyetujui pembukaan posisi ini.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_request_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Buka permintaan\n                    </a>\n                </p>\n                <p style=\"color:#4A5568; font-size:13px;\">\n                    Tautan ini khusus untuk Anda dan dapat dibuka tanpa masuk ke akun. Iklan sudah bisa diterbitkan dan wawancara dapat berjalan. Permintaan harus disetujui sebelum penawaran dikirim.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Good news — things are moving on\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                    Before we can put the offer in front of you we need a few\n                    documents. There is a page below with the list on it: you\n                    can do the whole thing from your phone and you do not need\n                    an account or a password.\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Send my documents</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Or paste this into your browser:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p>\n                    We would like these by\n                    <strong><t t-out=\"object.deadline or ''\"/></strong>. If\n                    something is going to be difficult to find, reply to this\n                    email and say so — it is almost never a problem, and it is\n                    much better than going quiet.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Ada kabar baik tentang lamaran Anda untuk posisi\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>. Sebelum mengirim penawaran, kami memerlukan beberapa dokumen. Buka halaman di bawah untuk melihat daftar dan mengunggahnya dari ponsel. Anda tidak memerlukan akun atau kata sandi.\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Kirim dokumen saya</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Atau tempelkan tautan ini di peramban:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p>\n                    Mohon kirim paling lambat\n                    <strong><t t-out=\"object.deadline or ''\"/></strong>. Jika ada dokumen yang sulit didapat, beri tahu kami dengan membalas email ini. Biasanya kami bisa membantu mencari jalan keluarnya.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Thank you for your interest in\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                    We would like to meet you.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">How long</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.duration_minutes or 45\"/> minutes</td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.pb_join_url\" t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Join the video call</a>\n                            <t t-else=\"\" t-out=\"object.location or 'We will confirm this separately'\"/>\n                        </td>\n                    </tr>\n                </table>\n                <p t-if=\"object.pb_join_url\" style=\"color:#4A5568;\">\n                    The video link: <t t-out=\"object.pb_join_url\"/>\n                </p>\n                <p>\n                    A calendar file is attached — open it and the time\n                    will be in your own diary.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    If that time does not work, reply to this email and say so.\n                    Moving it is easy and it is far better than not coming.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Terima kasih atas minat Anda pada\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>. Kami ingin mengundang Anda untuk bertemu.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Waktu</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Durasi</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.duration_minutes or 45\"/> menit</td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Lokasi</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.pb_join_url\" t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Ikuti panggilan video</a>\n                            <t t-else=\"\" t-out=\"object.location or 'We will confirm this separately'\"/>\n                        </td>\n                    </tr>\n                </table>\n                <p t-if=\"object.pb_join_url\" style=\"color:#4A5568;\">\n                    Tautan panggilan video: <t t-out=\"object.pb_join_url\"/>\n                </p>\n                <p>\n                    Buka lampiran kalender untuk menyimpan jadwal ini di kalender Anda.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Jika waktunya kurang sesuai, balas email ini agar kami dapat menjadwalkan ulang. Kami akan senang mendengar kabar Anda.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    We have <strong><t t-out=\"object.in_count or 0\"/></strong>\n                    of the <t t-out=\"object.wanted_count or 0\"/> things we\n                    asked you for. Your page is still open and it takes a\n                    minute:\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Finish sending my documents</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Or paste this into your browser:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    If something is holding you up, just reply to this email.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Kami sudah menerima <strong><t t-out=\"object.in_count or 0\"/></strong>\n                    dari <t t-out=\"object.wanted_count or 0\"/> dokumen yang kami minta. Halaman Anda masih terbuka dan hanya perlu sebentar untuk menyelesaikannya:\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Selesaikan pengiriman dokumen saya</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Atau tempelkan tautan ini di peramban:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Jika ada kendala, cukup balas email ini.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    We would like you to join us as\n                    <strong><t t-out=\"object.job_title or ''\"/></strong>,\n                    starting on\n                    <strong><t t-out=\"object.start_date or ''\"/></strong>.\n                    The full letter is attached to this email.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">A month</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.monthly_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">A year</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.annual_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Starting</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.start_date or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Read it and answer</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Or paste this into your browser:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Take your time, and ask us anything. If something here is\n                    not what you were expecting we would far rather talk about\n                    it than lose you over it.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Kami ingin mengundang Anda bergabung sebagai\n                    <strong><t t-out=\"object.job_title or ''\"/></strong>, mulai\n                    <strong><t t-out=\"object.start_date or ''\"/></strong>. Surat lengkap terlampir pada email ini.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Per bulan</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.monthly_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Per tahun</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.annual_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Mulai</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.start_date or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Baca dan jawab</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Atau tempelkan tautan ini di peramban:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Silakan pertimbangkan dan tanyakan apa saja. Jika ada yang berbeda dari harapan Anda, kami ingin membicarakannya bersama.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.interview_id.requisition_id.title or ''\"/>,\n                    <t t-out=\"object.pb_round_label or ''\"/>) is waiting to hear\n                    from us, and we are waiting on your scorecard.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Fill in your scorecard\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    You will get one reminder a day until it is in. If you did\n                    not end up interviewing them, tell the recruiter and they\n                    will take you off.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.interview_id.requisition_id.title or ''\"/>,\n                    <t t-out=\"object.pb_round_label or ''\"/>) menunggu kabar dari kami dan kami masih menunggu kartu penilaian Anda.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Isi kartu penilaian\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Anda akan menerima satu pengingat setiap hari sampai penilaian dikirim. Jika Anda tidak ikut mewawancarai, beri tahu perekrut agar nama Anda dihapus dari daftar.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    How did it go? You have just interviewed\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    for\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>.\n                    Fill in your scorecard while it is fresh.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Fill in your scorecard\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    It is wanted by\n                    <strong><t t-out=\"object.pb_due_local or ''\"/></strong>\n                    — a day of working hours. No sign-in is needed, and your\n                    answers stay hidden from the other panellists until everyone\n                    is in.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    Bagaimana wawancaranya? Anda baru saja mewawancarai\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    untuk posisi\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>. Mohon isi kartu penilaian selagi masih segar dalam ingatan.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Isi kartu penilaian\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Mohon selesaikan paling lambat\n                    <strong><t t-out=\"object.pb_due_local or ''\"/></strong>\n                    — setara satu hari kerja. Anda tidak perlu masuk ke akun. Jawaban hanya terlihat oleh anggota panel lainnya setelah semua mengirim penilaian.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    You are on the panel for\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>,\n                    <t t-out=\"object.pb_round_label or ''\"/>, for\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.interview_id.pb_when_local or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.interview_id.pb_join_url\" t-att-href=\"object.interview_id.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.interview_id.pb_join_url\"/></a>\n                            <t t-else=\"\" t-out=\"object.interview_id.location or '—'\"/>\n                        </td>\n                    </tr>\n                    <tr t-if=\"object.pb_due_local\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Your view, by</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_due_local\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.interview_id.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.interview_id.pb_agenda\"/>\n                </div>\n                <p style=\"margin:22px 0 8px;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Your scorecard\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Open it after the interview — or keep it open during it. It\n                    takes a few minutes, needs no sign-in, and your answers stay\n                    hidden from the other panellists until everyone is in. The\n                    calendar file is attached.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    Anda menjadi anggota panel wawancara untuk\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>,\n                    <t t-out=\"object.pb_round_label or ''\"/>, untuk posisi\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Waktu</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.interview_id.pb_when_local or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Lokasi</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.interview_id.pb_join_url\" t-att-href=\"object.interview_id.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.interview_id.pb_join_url\"/></a>\n                            <t t-else=\"\" t-out=\"object.interview_id.location or '—'\"/>\n                        </td>\n                    </tr>\n                    <tr t-if=\"object.pb_due_local\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Batas waktu penilaian Anda</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_due_local\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.interview_id.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.interview_id.pb_agenda\"/>\n                </div>\n                <p style=\"margin:22px 0 8px;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Kartu penilaian Anda\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Anda dapat membuka kartu setelah atau selama wawancara. Pengisiannya hanya beberapa menit tanpa perlu masuk ke akun. Anggota panel lainnya baru dapat melihat jawaban setelah semua mengirim penilaian. File kalender terlampir.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Thank you for applying for\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>,\n                    and for the time you gave us.\n                </p>\n                <p>\n                    We are not taking your application further this time. That\n                    is a decision about one role on one day and nothing more —\n                    we would be glad to hear from you again.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    We wish you well with what comes next.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Terima kasih sudah melamar untuk posisi\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>dan telah meluangkan waktu untuk kami.\n                </p>\n                <p>\n                    Kali ini kami belum dapat melanjutkan lamaran Anda. Keputusan ini hanya untuk posisi dan kesempatan kali ini. Kami akan senang menerima lamaran Anda lagi di lain waktu.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Semoga langkah Anda selanjutnya berjalan lancar.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Thank you for the time you have given us so far. We would\n                    like to take your application for\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>\n                    to the next stage.\n                </p>\n                <p>\n                    Somebody will be in touch shortly to arrange it. If there\n                    are days or times that are difficult for you, reply and say\n                    so — it is much easier to work around than to undo.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Terima kasih atas waktu yang telah Anda luangkan. Kami ingin melanjutkan lamaran Anda untuk posisi\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>\n                    ke tahapan berikutnya.\n                </p>\n                <p>\n                    Kami akan segera menghubungi Anda untuk mengatur jadwal. Jika ada hari atau waktu yang sulit bagi Anda, balas email ini agar kami bisa menyesuaikannya sejak awal.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.shared_with_id.name or ''\"/>,</p>\n                <p>\n                    Here is version <t t-out=\"object.version or 1\"/> of the\n                    advert for <strong><t t-out=\"object.title or ''\"/></strong>.\n                    Read it and leave a comment if anything should change —\n                    nothing needs your signature.\n                </p>\n                <div style=\"border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin:16px 0;\">\n                    <t t-out=\"object.body or ''\"/>\n                </div>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_share_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Leave a comment\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo <t t-out=\"object.shared_with_id.name or ''\"/>,</p>\n                <p>\n                    Ini versi <t t-out=\"object.version or 1\"/> iklan lowongan untuk posisi <strong><t t-out=\"object.title or ''\"/></strong>. Silakan baca dan beri komentar jika ada yang perlu diubah. Anda tidak perlu menandatanganinya.\n                </p>\n                <div style=\"border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin:16px 0;\">\n                    <t t-out=\"object.body or ''\"/>\n                </div>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_share_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Beri komentar\n                    </a>\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.asked_employee_id.name or ''\"/></strong>\n                    was asked on <t t-out=\"object.asked_on and object.asked_on.strftime('%d %b') or ''\"/>\n                    to complete the hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    and has not sent it in.\n                    <t t-if=\"object.remind_count == 1\">They have been reminded once.</t>\n                    <t t-elif=\"object.remind_count\">They have been reminded\n                    <t t-out=\"object.remind_count\"/> times.</t>\n                </p>\n                <p>\n                    A short call usually settles it. The role carries on\n                    meanwhile; only the offer waits for an agreed request.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.asked_employee_id.name or ''\"/></strong>\n                    telah diminta pada <t t-out=\"object.asked_on and object.asked_on.strftime('%d %b') or ''\"/>\n                    untuk melengkapi permintaan rekrutmen untuk posisi\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    dan belum mengirimkannya.\n                    <t t-if=\"object.remind_count == 1\">Sudah diingatkan satu kali.</t>\n                    <t t-elif=\"object.remind_count\">Sudah diingatkan\n                    <t t-out=\"object.remind_count\"/> kali.</t>\n                </p>\n                <p>\n                    Biasanya cukup menghubungi orang tersebut sebentar. Rekrutmen tetap berjalan. Persetujuan baru diperlukan sebelum penawaran dikirim.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    was asked for their papers and the deadline\n                    (<t t-out=\"object.deadline or ''\"/>) has passed with\n                    some still missing. The recruiter has a to-do; this is so\n                    it does not sit unnoticed. Nothing is blocked.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    telah diminta menyerahkan dokumen. Tenggatnya (<t t-out=\"object.deadline or ''\"/>) telah lewat dan beberapa dokumen belum diterima. Perekrut sudah mendapat tugas untuk menindaklanjutinya. Pesan ini sebagai pengingat dan proses tetap berjalan.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.employee_id.name or ''\"/></strong>\n                    has put\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    forward for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.note or ''\"/>\n                </p>\n                <p>\n                    They are already in the pipeline for that role, tagged as\n                    a referral, with whatever was attached. A referral that is\n                    answered in a week is worth ten that are answered in a\n                    month — the person who sent it is watching.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.employee_id.name or ''\"/></strong>\n                    telah mengajukan\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    untuk posisi\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.note or ''\"/>\n                </p>\n                <p>\n                    Kandidat sudah masuk ke proses rekrutmen untuk posisi ini dengan label Rujukan dan lampirannya. Usahakan menanggapi dalam seminggu. Orang yang mengajukan rujukan juga menunggu kabar.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.panel_employee_id.name or ''\"/></strong>\n                    interviewed\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    for <t t-out=\"object.interview_id.requisition_id.title or ''\"/>\n                    (<t t-out=\"object.pb_round_label or ''\"/>) and has not said what\n                    they thought. It was wanted by <t t-out=\"object.pb_due_local or ''\"/>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    They are reminded every day. The candidate is not held up —\n                    the recruiter can move them on, and can enter the opinion for\n                    them if it arrived another way.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.panel_employee_id.name or ''\"/></strong>\n                    telah mewawancarai\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    untuk posisi <t t-out=\"object.interview_id.requisition_id.title or ''\"/>\n                    (<t t-out=\"object.pb_round_label or ''\"/>) tetapi belum mengirim penilaian. Batas waktunya <t t-out=\"object.pb_due_local or ''\"/>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Pengingat dikirim setiap hari. Kandidat tetap dapat melanjutkan proses. Perekrut dapat memindahkan kandidat atau mencatat penilaian jika sudah menerimanya lewat cara lain.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> to find, in\n                    <t t-out=\"object.department_id.name or ''\"/>) is being\n                    recruited by\n                    <strong><t t-out=\"object.recruiter_id.name or ''\"/></strong>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    You are told at the same time so that the role is not\n                    invisible if they are away.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> orang dibutuhkan di\n                    <t t-out=\"object.department_id.name or ''\"/>) sedang ditangani oleh\n                    <strong><t t-out=\"object.recruiter_id.name or ''\"/></strong>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Anda mendapat kabar pada saat yang sama agar posisi ini tetap terpantau ketika perekrut berhalangan.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is on your\n                    desk: the hiring rule for its country names you as the\n                    recruiter.\n                </p>\n                <ul>\n                    <li>Part of the business:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>How many:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Where:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Wanted by:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">For:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Open <strong>Hiring</strong> in Payobook; the role is on\n                    the home page. You can publish it and meet candidates\n                    straight away — the hiring request only has to be agreed\n                    before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> menjadi tanggung jawab Anda sesuai aturan rekrutmen negara tersebut.\n                </p>\n                <ul>\n                    <li>Bagian perusahaan:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>Jumlah orang:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Lokasi:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Dibutuhkan paling lambat:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">Untuk:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Buka <strong>Rekrutmen</strong> di Payobook. Posisi ini ada di halaman utama. Anda sudah dapat menerbitkan iklan dan menemui kandidat. Permintaan harus disetujui sebelum penawaran dikirim.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    A reminder that the interview for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    is tomorrow, at\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Video link: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p t-elif=\"object.location\">\n                    Where: <strong><t t-out=\"object.location or ''\"/></strong>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    If something has changed, say so today rather than\n                    tomorrow — somebody on the other side is rearranging their\n                    day for this.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Kami mengingatkan bahwa wawancara untuk posisi\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    dijadwalkan besok pukul\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Tautan video: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p t-elif=\"object.location\">\n                    Lokasi: <strong><t t-out=\"object.location or ''\"/></strong>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Jika ada perubahan, mohon beri tahu hari ini agar peserta lain sempat menyesuaikan jadwal.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    Here is the link for the interview on\n                    <strong><t t-out=\"object.pb_when_local or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>).\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Join the video call\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    <t t-out=\"object.pb_join_url or ''\"/><br/>\n                    An updated calendar file is attached.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Berikut tautan untuk wawancara pada\n                    <strong><t t-out=\"object.pb_when_local or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>).\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Ikuti panggilan video\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    <t t-out=\"object.pb_join_url or ''\"/><br/>\n                    File kalender yang diperbarui terlampir.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    Round <t t-out=\"object.round_no or 1\"/> with\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    is arranged for\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                    Everybody on the panel has been invited, each with their own\n                    scorecard link.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Video link: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Their views are wanted a working day after it ends. Anybody\n                    who is late is reminded every day, and the talent lead is\n                    told at two days late.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Putaran <t t-out=\"object.round_no or 1\"/> bersama\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    dijadwalkan pada\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>. Setiap anggota panel telah diundang dan mendapat tautan pribadi ke kartu penilaiannya.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Tautan video: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Penilaian perlu dikirim dalam satu hari kerja setelah wawancara. Pengingat dikirim setiap hari jika terlambat. Ketua tim rekrutmen akan diberi tahu setelah dua hari keterlambatan.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The background check for\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>) came back\n                    with something on\n                    <strong><t t-out=\"ctx.get('pb_item') or ''\"/></strong>.\n                </p>\n                <p>\n                    Nothing is blocked: the check runs alongside the offer.\n                    Read the line on the role's Offer &amp; joining tab and\n                    decide with the recruiter.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Hasil pemeriksaan latar belakang untuk\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>) memerlukan perhatian pada bagian\n                    <strong><t t-out=\"ctx.get('pb_item') or ''\"/></strong>.\n                </p>\n                <p>\n                    Pemeriksaan berjalan bersamaan dengan proses penawaran. Baca rinciannya pada tab Penawaran dan mulai kerja untuk posisi tersebut, lalu tentukan langkah bersama perekrut.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> ×,\n                    <t t-out=\"object.department_id.name or ''\"/>) asks for\n                    more than the budget.\n                </p>\n                <p style=\"border-left:3px solid #E11D48; padding-left:12px;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <p>\n                    You are told because you watch the budget. Nothing is\n                    waiting for you and nothing is blocked; if the figure\n                    needs a conversation, reply to the recruiter\n                    (<t t-out=\"object.recruiter_id.name or 'the hiring team'\"/>).\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Permintaan rekrutmen untuk posisi\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> ×,\n                    <t t-out=\"object.department_id.name or ''\"/>) melebihi anggaran.\n                </p>\n                <p style=\"border-left:3px solid #E11D48; padding-left:12px;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <p>\n                    Anda mendapat kabar ini karena memantau anggaran. Proses tetap berjalan tanpa menunggu jawaban Anda. Jika jumlahnya perlu dibahas, balas ke perekrut (<t t-out=\"object.recruiter_id.name or 'the hiring team'\"/>).\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong> has been\n                    sent in<t t-if=\"object.manager_agreed_by_id\"> by\n                    <strong><t t-out=\"object.manager_agreed_by_id.name\"/></strong>,\n                    which is their agreement</t>. The Head of HR is asked to\n                    agree it now.\n                </p>\n                <p t-if=\"object.budget_status == 'over'\" style=\"color:#9F1239;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Permintaan rekrutmen untuk posisi\n                    <strong><t t-out=\"object.title or ''\"/></strong> telah diajukan<t t-if=\"object.manager_agreed_by_id\"> oleh\n                    <strong><t t-out=\"object.manager_agreed_by_id.name\"/></strong>, yang juga menyatakan persetujuannya</t>. Kini kepala SDM diminta memberikan persetujuan.\n                </p>\n                <p t-if=\"object.budget_status == 'over'\" style=\"color:#9F1239;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong> is\n                    agreed. When you have the person you want, the offer can\n                    be sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Permintaan rekrutmen untuk posisi\n                    <strong><t t-out=\"object.title or ''\"/></strong> sudah disetujui. Setelah menemukan kandidat yang sesuai, Anda dapat mengirim penawaran.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The interview at\n                    <strong><t t-out=\"object.start or ''\"/></strong>\n                    for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    is not going ahead. Please take it out of your diary.\n                </p>\n                <p t-if=\"object.cancel_note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.cancel_note or ''\"/>\n                </p>\n                <p t-if=\"object.rescheduled_to_id\">\n                    It has moved to\n                    <strong><t t-out=\"object.rescheduled_to_id.start or ''\"/></strong>.\n                    A fresh invitation is on its way, with a calendar file.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    We will be in touch about a new time.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Wawancara pada\n                    <strong><t t-out=\"object.start or ''\"/></strong>\n                    untuk posisi\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    batal dilaksanakan. Mohon hapus jadwal tersebut dari kalender Anda.\n                </p>\n                <p t-if=\"object.cancel_note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.cancel_note or ''\"/>\n                </p>\n                <p t-if=\"object.rescheduled_to_id\">\n                    Jadwal barunya\n                    <strong><t t-out=\"object.rescheduled_to_id.start or ''\"/></strong>. Undangan baru beserta file kalender akan segera dikirim.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    Kami akan menghubungi Anda untuk mengatur waktu baru.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The interview with\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    starts at\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Join the video call</a>\n                </p>\n                <p t-elif=\"object.location\">\n                    <t t-out=\"object.location or ''\"/>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Wawancara bersama\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    dimulai pukul\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Ikuti panggilan video</a>\n                </p>\n                <p t-elif=\"object.location\">\n                    <t t-out=\"object.location or ''\"/>\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    We are hiring\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>).\n                    If you know somebody good, put them forward — it takes a\n                    minute and you can follow how far they get.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Refer someone\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Kami sedang mencari\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>). Jika Anda mengenal orang yang cocok, silakan ajukan rujukan. Hanya perlu sebentar dan Anda dapat mengikuti perkembangannya.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Ajukan rujukan\n                    </a>\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    You are on the panel for\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>,\n                    round <t t-out=\"object.round_no or 1\"/> for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_join_url or object.location or '—'\"/></td>\n                    </tr>\n                    <tr t-if=\"object.feedback_due_at\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Your view, by</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.feedback_due_at or ''\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.pb_agenda\"/>\n                </div>\n                <p>\n                    The calendar file is attached. You will get your own link\n                    to the scorecard — it takes a few minutes, and the candidate\n                    is waiting on the slowest of us.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Anda menjadi anggota panel wawancara untuk\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>, putaran <t t-out=\"object.round_no or 1\"/> untuk posisi\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Waktu</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Lokasi</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_join_url or object.location or '—'\"/></td>\n                    </tr>\n                    <tr t-if=\"object.feedback_due_at\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Batas waktu penilaian Anda</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.feedback_due_at or ''\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.pb_agenda\"/>\n                </div>\n                <p>\n                    File kalender terlampir. Anda akan mendapat tautan pribadi ke kartu penilaian. Pengisian hanya beberapa menit. Kandidat bisa mendapat kabar lebih cepat jika semua anggota panel segera mengirimkan penilaian.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "A few documents for {{ object.requisition_id.title }}"
+msgstr "Dokumen yang diperlukan untuk posisi {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "A new role for your team to fill: {{ object.title }}"
+msgstr "Posisi baru untuk tim Anda: {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "A role for {{ object.pb_agency_name }}: {{ object.title }}"
+msgstr "Posisi untuk {{ object.pb_agency_name }}: {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "About your application for {{ object.job_id.name }}"
+msgstr "Tentang lamaran Anda untuk posisi {{ object.job_id.name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "An agency is now working on {{ object.title }}"
+msgstr "Agensi kini membantu merekrut untuk {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Background check: something came back for {{ object.candidate_name or '' }}"
+msgstr "Hasil pemeriksaan latar belakang {{ object.candidate_name or '' }} perlu ditinjau"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Called off: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Wawancara dibatalkan: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Feedback overdue: {{ object.panel_employee_id.name }} on {{ object.interview_id.candidate_name }}"
+msgstr "Penilaian terlambat dari {{ object.panel_employee_id.name }} untuk {{ object.interview_id.candidate_name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Good news about {{ object.job_id.name }}"
+msgstr "Kabar baik tentang posisi {{ object.job_id.name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a background check came back with something"
+msgstr "Rekrutmen: hasil pemeriksaan latar belakang perlu ditinjau"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a candidate goes through"
+msgstr "Rekrutmen: kandidat maju ke tahapan berikutnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a hiring request has not been completed"
+msgstr "Rekrutmen: permintaan rekrutmen belum lengkap"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a hiring request is agreed"
+msgstr "Rekrutmen: permintaan rekrutmen disetujui"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a hiring request was sent in"
+msgstr "Rekrutmen: permintaan rekrutmen diajukan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a joining date changed"
+msgstr "Rekrutmen: tanggal mulai kerja berubah"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a meet-the-team chat before somebody joins"
+msgstr "Rekrutmen: perkenalan dengan tim sebelum mulai bekerja"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a request is over budget"
+msgstr "Rekrutmen: permintaan melebihi anggaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role for an agency"
+msgstr "Rekrutmen: posisi untuk agensi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role is open to referrals"
+msgstr "Rekrutmen: rujukan dibuka untuk posisi ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role is yours to recruit"
+msgstr "Rekrutmen: posisi yang ditugaskan kepada Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role is yours to recruit (manager's copy)"
+msgstr "Rekrutmen: penugasan posisi kepada perekrut (salinan untuk manajer)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a week before somebody joins"
+msgstr "Rekrutmen: satu minggu sebelum mulai bekerja"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an advert for a job board"
+msgstr "Rekrutmen: iklan untuk situs lowongan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an advert shared for input"
+msgstr "Rekrutmen: iklan dibagikan untuk mendapat masukan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an agency is invited to its portal"
+msgstr "Rekrutmen: undangan ke portal agensi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an agency is working on this role"
+msgstr "Rekrutmen: agensi sedang membantu mengisi posisi ini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an answer arrived for Before they join"
+msgstr "Rekrutmen: jawaban persiapan sebelum mulai bekerja telah diterima"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview has been called off"
+msgstr "Rekrutmen: wawancara dibatalkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview in half an hour"
+msgstr "Rekrutmen: wawancara dimulai setengah jam lagi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview is in the diary (recruiter's copy)"
+msgstr "Rekrutmen: wawancara terjadwal (salinan untuk perekrut)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview tomorrow"
+msgstr "Rekrutmen: wawancara besok"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interviewer's opinion is overdue (to the talent lead)"
+msgstr "Rekrutmen: penilaian wawancara terlambat (untuk ketua tim rekrutmen)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an offer is signed"
+msgstr "Rekrutmen: penawaran telah ditandatangani"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an opinion is late"
+msgstr "Rekrutmen: penilaian sudah lewat tenggat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: name a buddy for a new joiner"
+msgstr "Rekrutmen: pilih pendamping pegawai baru"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: not this time"
+msgstr "Rekrutmen: lamaran belum dapat dilanjutkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: our offer to you"
+msgstr "Rekrutmen: penawaran untuk Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: papers still missing after the deadline"
+msgstr "Rekrutmen: dokumen belum lengkap setelah tenggat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: please complete the hiring request"
+msgstr "Rekrutmen: mohon lengkapi permintaan rekrutmen"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: please send us a few documents"
+msgstr "Rekrutmen: mohon kirim beberapa dokumen"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: somebody is joining"
+msgstr "Rekrutmen: pegawai baru akan bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: somebody put a name forward"
+msgstr "Rekrutmen: ada rujukan kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: somebody who signed will not join"
+msgstr "Rekrutmen: kandidat batal bergabung setelah menandatangani penawaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: still waiting on a document or two"
+msgstr "Rekrutmen: beberapa dokumen masih diperlukan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: the candidate has answered the offer"
+msgstr "Rekrutmen: kandidat sudah menjawab penawaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: the role is filled"
+msgstr "Rekrutmen: posisi sudah terisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: what did you think"
+msgstr "Rekrutmen: minta penilaian setelah wawancara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: you are on an interview panel"
+msgstr "Rekrutmen: Anda menjadi anggota panel wawancara"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: you are on an interview panel (with your scorecard link)"
+msgstr "Rekrutmen: undangan menjadi anggota panel wawancara beserta tautan kartu penilaian"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: you were given access to a candidate"
+msgstr "Rekrutmen: Anda mendapat akses ke data kandidat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: your interview is arranged"
+msgstr "Rekrutmen: wawancara Anda sudah terjadwal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: your video link"
+msgstr "Rekrutmen: tautan video Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "How did it go with {{ object.interview_id.candidate_name }}?"
+msgstr "Bagaimana wawancara dengan {{ object.interview_id.candidate_name }}?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "In half an hour: {{ object.candidate_name }}"
+msgstr "Setengah jam lagi: {{ object.candidate_name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "In the diary: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Sudah terjadwal: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Know someone for {{ object.title }}?"
+msgstr "Anda kenal seseorang yang cocok untuk posisi {{ object.title }}?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Meet the team: {{ object.offer_id.candidate_name }} — {{ object.pb_when_words }}"
+msgstr "Perkenalan dengan tim: {{ object.offer_id.candidate_name }} — {{ object.pb_when_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Our offer: {{ object.job_title }}"
+msgstr "Penawaran kami: {{ object.job_title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Over budget: {{ object.title }}"
+msgstr "Melebihi anggaran: {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Papers still missing: {{ object.candidate_name or '' }}"
+msgstr "Dokumen masih belum lengkap: {{ object.candidate_name or '' }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Still waiting on you: {{ object.interview_id.candidate_name }} ({{ object.pb_round_label }})"
+msgstr "Menunggu penilaian Anda: {{ object.interview_id.candidate_name }} ({{ object.pb_round_label }})"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "The request for {{ object.title }} is agreed"
+msgstr "Permintaan untuk posisi {{ object.title }} disetujui"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "The request for {{ object.title }} is sent in"
+msgstr "Permintaan untuk posisi {{ object.title }} telah diajukan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Tomorrow: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Besok: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Who will look after {{ object.offer_id.candidate_name }} in their first weeks?"
+msgstr "Siapa yang akan mendampingi {{ object.offer_id.candidate_name }} pada minggu-minggu pertama?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You are interviewing {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Anda akan mewawancarai {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You are interviewing {{ object.interview_id.candidate_name }} — {{ object.interview_id.requisition_id.title }}"
+msgstr "Anda akan mewawancarai {{ object.interview_id.candidate_name }} — {{ object.interview_id.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You were given access to {{ object.applicant_id.partner_name }} on {{ object.pb_role_title }}"
+msgstr "Anda mendapat akses ke data {{ object.applicant_id.partner_name }} untuk posisi {{ object.pb_role_title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your input on the advert for {{ object.title }}"
+msgstr "Masukan Anda untuk iklan posisi {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your interview for {{ object.requisition_id.title }}"
+msgstr "Wawancara Anda untuk posisi {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your sign-in to the {{ (object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name }} agency portal"
+msgstr "Akses masuk Anda ke portal agensi {{ (object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your video link — {{ object.requisition_id.title }}"
+msgstr "Tautan video Anda — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ ctx.get('pb_reminder') and 'Reminder: ' or '' }}Please complete the hiring request for {{ object.title }}"
+msgstr "{{ ctx.get('pb_reminder') and 'Reminder: ' or '' }}Mohon lengkapi permintaan rekrutmen untuk posisi {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.asked_employee_id.name or 'The manager' }} has not completed the request for {{ object.title }}"
+msgstr "{{ object.asked_employee_id.name or 'The manager' }} belum melengkapi permintaan rekrutmen untuk posisi {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} has answered the offer"
+msgstr "{{ object.candidate_name }} telah menjawab penawaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} has started — {{ object.pb_join_words }}"
+msgstr "{{ object.candidate_name }} sudah mulai bekerja — {{ object.pb_join_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} now joins on {{ object.pb_join_words }}"
+msgstr "Tanggal mulai kerja {{ object.candidate_name }} berubah menjadi {{ object.pb_join_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} signed — joining {{ object.pb_join_words }}"
+msgstr "{{ object.candidate_name }} sudah menandatangani penawaran — mulai bekerja {{ object.pb_join_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} will not join"
+msgstr "{{ object.candidate_name }} batal bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.employee_id.name }} put someone forward for {{ object.requisition_id.title }}"
+msgstr "{{ object.employee_id.name }} mengajukan kandidat untuk posisi {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.offer_id.candidate_name }} joins on {{ object.pb_join_words }} — still on?"
+msgstr "{{ object.offer_id.candidate_name }} dijadwalkan mulai pada {{ object.pb_join_words }} — masih sesuai?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.offer_id.candidate_name }}: {{ object.title }} — done"
+msgstr "{{ object.offer_id.candidate_name }}: {{ object.title }} sudah selesai"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.title }} is filled"
+msgstr "Posisi {{ object.title }} sudah terisi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.title }} is yours to recruit"
+msgstr "Anda ditugaskan merekrut untuk posisi {{ object.title }}"
