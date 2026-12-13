@@ -136,6 +136,10 @@ class CatalogueRoleChannel(models.Model):
 class CatalogueWorkspace(models.AbstractModel):
     _inherit = 'pb.hiring'
 
+    def _board_words(self, spec):
+        return {**spec, **{key: self.env._(spec[key])
+                           for key in ('audience', 'evidence', 'customer', 'platform')}}
+
     def _catalogue_channel(self, key):
         if not self._can_recruit():
             raise AccessError(_('Job boards are available to the hiring team.'))
@@ -153,7 +157,8 @@ class CatalogueWorkspace(models.AbstractModel):
         Channel._ensure_for(self.env.company)
         channels = {ch.key: ch for ch in Channel.search([('company_id', '=', self.env.company.id)])}
         rows = []
-        for spec in BOARDS:
+        for source in BOARDS:
+            spec = self._board_words(source)
             ch = channels[spec['key']]
             ready = False
             if spec['route'] == 'api':
@@ -161,10 +166,11 @@ class CatalogueWorkspace(models.AbstractModel):
             status = ('Connected' if ready else 'Connection setup required') if spec['route'] == 'api' else (
                 ('Feed enabled' if ch.feed_enabled else 'Feed setup required') if spec['route'] == 'feed' else
                 'Careers-page discovery' if spec['route'] == 'discovery' else 'Payobook integration pending')
+            status = self.env._(status)
             if ch.key == 'linkedin' and ch.feed_enabled:
                 status = dict(ch._fields['linkedin_source_stage']._description_selection(ch.env))[ch.linkedin_source_stage or 'draft']
             rows.append(dict(spec, enabled=ch.active, status=status, ready=ready,
-                             country_label=', '.join(COUNTRIES[c] for c in spec['countries']) or 'All countries',
+                             country_label=', '.join(COUNTRIES[c] for c in spec['countries']) or _('All countries'),
                              onboarding_stage=ch.onboarding_stage or 'not_started',
                              onboarding_label=selection_labels(self.env, 'pb.hiring.channel', 'onboarding_stage')[ch.onboarding_stage or 'not_started']))
         # The catalogue's guidance talks about the platform by name; a
@@ -186,11 +192,11 @@ class CatalogueWorkspace(models.AbstractModel):
     @api.model
     def _job_board_guide_raw(self, key):
         ch = self._catalogue_channel(key)
-        spec = CATALOGUE[key]
+        spec = self._board_words(CATALOGUE[key])
         result = dict(spec, onboarding_stage=ch.onboarding_stage or 'not_started',
                       onboarding_note=ch.onboarding_note or '', enabled=ch.active,
                       feed_enabled=ch.feed_enabled, feeds=[], can_setup=self._can_write(),
-                      request_text=onboarding_request(spec, self.env.company.name))
+                      request_text=onboarding_request(spec, self.env.company.name, self.env._))
         if key == 'linkedin':
             result.update(slots=ch.linkedin_slots, source_stage=ch.linkedin_source_stage or 'draft',
                           company=ch.company_id.name)
@@ -288,7 +294,7 @@ class CatalogueWorkspace(models.AbstractModel):
             if not spec:
                 continue
             rc = self.env['pb.hiring.role.channel'].sudo().browse(row['id'])
-            row.update(route=spec['route'], audience=spec['audience'], feed_ready=bool(rc.channel_id.feed_enabled),
+            row.update(route=spec['route'], audience=self.env._(spec['audience']), feed_ready=bool(rc.channel_id.feed_enabled),
                        feed_selected=rc.feed_selected, feed_expires=str(rc.feed_expires or ''),
                        feed_current=bool(rc.feed_selected and rc.feed_expires and rc.feed_expires >= fields.Date.today()
                                          and rc.channel_id.feed_enabled and row['applies'] and panel['on_page']

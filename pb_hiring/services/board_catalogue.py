@@ -111,11 +111,11 @@ CATALOGUE = {b['key']: b for b in BOARDS}
 FEED_KEYS = frozenset(b['key'] for b in BOARDS if b['route'] == 'feed') | {'linkedin'}
 
 
-def onboarding_request(spec, company):
-    return (
-        'Subject: Payobook ATS integration with ' + spec['name'] + '\n\n'
+def onboarding_request(spec, company, translate=str):
+    return translate(
+        'Subject: Payobook ATS integration with %(board)s\n\n'
         'Hello,\n\nPayobook is an applicant tracking and hiring platform. We would like to '
-        'integrate ' + spec['name'] + ' for employer ' + company + '.\n\n'
+        'integrate %(board)s for employer %(company)s.\n\n'
         'Please confirm:\n'
         '1. Your ATS partner onboarding process and supported countries.\n'
         '2. The current technical documentation and authentication requirements.\n'
@@ -127,4 +127,4 @@ def onboarding_request(spec, company):
         'Payobook will build, host and maintain the connector. Employers will authorize their '
         'own accounts. Please advise the appropriate technical partner contact.\n\n'
         'Thank you.\nPayobook\nhttps://payobook.com\n'
-    )
+    ) % {'board': spec['name'], 'company': company}

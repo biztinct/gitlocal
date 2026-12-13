@@ -16032,7 +16032,6 @@ msgstr "Phiên bản %s của tin tuyển dụng đã chốt và đang được 
 #: code:addons/pb_hiring/models/jd.py:0
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/premium_records.js:0
-#: model:biz.approval.process,name:pb_hiring.process_hiring_jd
 #: model:ir.model,name:pb_hiring.model_pb_hiring_jd
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_form
 msgid "Job description"
@@ -16345,7 +16344,6 @@ msgstr "Lịch"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
-#: model:hr.applicant.refuse.reason,name:pb_hiring.refuse_reason_declined_offer
 msgid "Declined the offer"
 msgstr "Đã từ chối lời mời nhận việc"
 
@@ -17141,7 +17139,6 @@ msgstr "Lý lịch"
 #: code:addons/pb_hiring/models/pb_hiring_a3.py:0
 #: code:addons/pb_hiring/models/filters_w3.py:0
 #: code:addons/pb_hiring/static/src/js/premium_records.js:0
-#: model:biz.approval.process,name:pb_hiring.process_hiring_offer
 #: model:ir.model,name:pb_hiring.model_pb_hiring_offer
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__offer_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_join_ask__offer_id
@@ -17958,7 +17955,6 @@ msgstr "Ngân sách năm nay của %(dept)s còn %(left)s chưa dùng, và vị 
 #. odoo-javascript
 #: code:addons/pb_hiring/models/filters_w3.py:0
 #: code:addons/pb_hiring/static/src/js/premium_records.js:0
-#: model:biz.approval.process,name:pb_hiring.process_hiring_request
 #: model:ir.model,name:pb_hiring.model_pb_hiring_requisition
 #: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_requisition_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__requisition_id
@@ -20185,7 +20181,6 @@ msgstr "Giải quyết vấn đề"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/scorecards_p5.py:0
-#: model:pb.hiring.criterion,help_text:pb_hiring.criterion_problem_solving
 msgid "Five: given a problem they had never seen, they asked the right question first."
 msgstr "Năm sao: gặp một vấn đề chưa từng thấy, họ đặt đúng câu hỏi ngay từ đầu."
 
@@ -20222,7 +20217,6 @@ msgstr "Giao tiếp"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/scorecards_p5.py:0
-#: model:pb.hiring.criterion,help_text:pb_hiring.criterion_communication
 msgid "Five: a person outside their field would have followed every word."
 msgstr "Năm sao: một người ngoài ngành cũng hiểu được từng lời họ nói."
 
@@ -23862,6 +23856,8 @@ msgstr "Tiếp tục sang Microsoft"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
 msgid "Connected"
 msgstr "Đã kết nối"
 
@@ -26530,7 +26526,6 @@ msgstr "Thiết lập một lần cho công ty hoặc quốc gia. Giống nhau c
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 #: model:ir.actions.report,name:pb_hiring.action_report_hiring_offer
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_letter_template__letter_type__offer
-#: model:pb.letter.template,name:pb_hiring.letter_template_offer_generic
 msgid "Offer letter"
 msgstr "Thư mời nhận việc"
 
@@ -28132,7 +28127,6 @@ msgstr "Không qua vòng xét CV"
 #: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
 #: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
 #: model:ir.actions.client,name:pb_hiring.action_shared_calendar
-#: model:pb.sidebar.item,name:pb_hiring.item_shared_calendar
 msgid "Calendar"
 msgstr "Lịch"
 
@@ -29313,8 +29307,6 @@ msgstr "Thứ tự"
 
 #. module: pb_hiring
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__offer
-#: model:pb.letter.template,subject:pb_hiring.letter_template_offer_generic
-#: model:pb.letter.template,subject:pb_hiring.letter_template_offer_vietnam
 msgid "Our offer to you"
 msgstr "Thư mời làm việc dành cho bạn"
 
@@ -29665,7 +29657,6 @@ msgstr "Vẫn theo kế hoạch"
 
 #. module: pb_hiring
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__docreq_remind
-#: model:mail.template,subject:pb_hiring.mail_template_docreq_remind
 msgid "Still waiting on a document or two"
 msgstr "Còn thiếu một vài giấy tờ"
 
@@ -30308,3 +30299,2109 @@ msgstr "Lý do (theo luật hoặc chính sách)"
 #: model:ir.model.fields,help:pb_hiring.field_pb_hiring_form__consent_text
 msgid "{brand} and {months} are filled in on the page."
 msgstr "{brand} và {months} sẽ được điền trên trang."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Nothing is removed until the talent lead switches it on, or presses Run now. Read \"What will go\" first."
+msgstr "Dữ liệu chỉ được xóa khi trưởng nhóm tuyển dụng bật dọn hồ sơ hoặc chọn Chạy ngay. Hãy xem mục “Dữ liệu sẽ xóa” trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Running the clean-up is for the talent lead."
+msgstr "Chỉ trưởng nhóm tuyển dụng mới được chạy dọn hồ sơ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
+msgid "Joined candidates are attributed to the agency that submitted them.\n                     Days run from the role opening to the person's joining date."
+msgstr "Ứng viên nhận việc được tính cho đơn vị đã giới thiệu họ. Số ngày tính từ khi mở vị trí đến ngày ứng viên nhận việc."
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_analytics
+msgid "Payobook Hiring numbers"
+msgstr "Số liệu tuyển dụng Payobook"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/analytics.py:0
+msgid "Who sourced them"
+msgstr "Người tìm được ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
+msgid "candidates joined"
+msgstr "ứng viên đã nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "%(done)s imported · %(queued)s waiting · %(failed)s need attention"
+msgstr "Đã nhập %(done)s · đang chờ %(queued)s · cần kiểm tra %(failed)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "01 / Choose your audience"
+msgstr "01 / Chọn nhóm ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "01 · Choose a board"
+msgstr "01 · Chọn trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "02 · Prepare your advert"
+msgstr "02 · Soạn tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "03 · Review and publish"
+msgstr "03 · Kiểm tra và đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "1 · Payobook handles"
+msgstr "1 · Phần Payobook phụ trách"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "2 · Your company provides"
+msgstr "2 · Phần công ty bạn cung cấp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "3 · Test before activation"
+msgstr "3 · Kiểm tra trước khi bật"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "A confidential role cannot be sent to a public job board."
+msgstr "Không thể đăng vị trí tuyển kín lên trang việc làm công khai."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "A hiring administrator must enable this feed in the setup guide first."
+msgstr "Quản trị viên tuyển dụng cần bật nguồn tin này trong hướng dẫn thiết lập trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "A supported board is required."
+msgstr "Hãy chọn trang việc làm được hỗ trợ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "A tenant application already exists. Reuse it; do not create another."
+msgstr "Công ty đã có ứng dụng kết nối. Hãy dùng lại ứng dụng đó."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "API setup and provider acceptance required."
+msgstr "Cần thiết lập API và được nhà cung cấp chấp thuận."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "API setup guide →"
+msgstr "Hướng dẫn thiết lập API →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Account connection"
+msgstr "Kết nối tài khoản"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Ad product identifier"
+msgstr "Mã loại quảng cáo"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Advert draft saved. Nothing has been published."
+msgstr "Đã lưu bản nháp tin tuyển dụng. Tin chưa được đăng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Advert preview"
+msgstr "Xem trước tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "All methods"
+msgstr "Mọi cách kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "All three countries"
+msgstr "Cả ba quốc gia"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Application imported without a CV. Obtain the original if required."
+msgstr "Hồ sơ đã nhập chưa có CV. Nếu cần, hãy yêu cầu bản gốc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Application imported. Review the CV and collect any missing role-specific answers and consent before advancing the candidate."
+msgstr "Đã nhập hồ sơ. Hãy xem CV, bổ sung câu trả lời còn thiếu cho vị trí này và xác nhận sự đồng ý của ứng viên trước khi chuyển bước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Applications and supported CVs arrive in Hiring. Review any missing role-specific answers before progressing candidates. When off, candidates apply on your careers page."
+msgstr "Hồ sơ và CV có định dạng được hỗ trợ sẽ vào mục Tuyển dụng. Kiểm tra các câu trả lời còn thiếu trước khi chuyển ứng viên sang bước tiếp theo. Nếu tắt, ứng viên nộp đơn trên trang tuyển dụng của bạn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Applications follow the tracked link back to Hiring. Including a job in this feed does not confirm that the provider has published it."
+msgstr "Liên kết có theo dõi đưa ứng viên về mục Tuyển dụng. Thêm vị trí vào nguồn tin chưa có nghĩa là nhà cung cấp đã đăng vị trí đó."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Automatic publishing awaits Payobook partner onboarding. Tracked manual posting is available."
+msgstr "Đăng tự động sẽ mở sau khi Payobook hoàn tất đăng ký đối tác. Hiện bạn có thể đăng thủ công bằng liên kết có theo dõi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Available for"
+msgstr "Áp dụng cho"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Back to boards"
+msgstr "Quay lại danh sách trang việc làm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Board delivery evidence is maintained by the verified integration."
+msgstr "Kết nối đã xác minh lưu thông tin về việc gửi tin tới trang việc làm."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Board name or hiring audience"
+msgstr "Tên trang hoặc nhóm ứng viên cần tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Cancelled before provider submission because the role is no longer public."
+msgstr "Đã hủy trước khi gửi cho nhà cung cấp vì vị trí không còn công khai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Candidate was removed; this delivery was not imported."
+msgstr "Ứng viên đã bị xóa nên hồ sơ này không được nhập."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Careers page is live"
+msgstr "Trang tuyển dụng đã được đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Category identifier"
+msgstr "Mã danh mục"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Changes here are saved for this board. Your careers-page advert stays as it is."
+msgstr "Các thay đổi được lưu riêng cho trang việc làm này. Tin trên trang tuyển dụng của công ty vẫn giữ nguyên."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Check delivery, close listing or retry intake →"
+msgstr "Kiểm tra kết quả gửi, đóng tin hoặc thử nhận hồ sơ lại →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Check provider status"
+msgstr "Kiểm tra trạng thái từ nhà cung cấp"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Check provider status first. Use Update for an existing listing."
+msgstr "Hãy kiểm tra trạng thái từ nhà cung cấp trước. Với tin đã đăng, chọn Cập nhật."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Check the pending provider operation before sending another request."
+msgstr "Kiểm tra tác vụ đang chờ ở phía nhà cung cấp trước khi gửi yêu cầu khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Check the posted profile identifier before closing."
+msgstr "Kiểm tra mã hồ sơ đã đăng trước khi đóng tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Check the posted profile identifier before updating."
+msgstr "Kiểm tra mã hồ sơ đã đăng trước khi cập nhật."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Choose a date within 90 days. Closed, confidential, expired and unpublished roles are excluded automatically."
+msgstr "Chọn ngày trong vòng 90 ngày. Hệ thống tự loại vị trí đã đóng, tuyển kín, hết hạn hoặc chưa đăng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Choose a role above to prepare its advert, choose a job board and follow applications."
+msgstr "Chọn vị trí ở trên để soạn tin, chọn trang việc làm và theo dõi hồ sơ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Choose a role…"
+msgstr "Chọn vị trí…"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Choose a supported environment."
+msgstr "Chọn môi trường được hỗ trợ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose a supported feed action."
+msgstr "Chọn thao tác được hỗ trợ cho nguồn tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose a supported job board."
+msgstr "Chọn trang việc làm được hỗ trợ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose a valid Job Slots setting."
+msgstr "Chọn thiết lập Job Slots hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose a valid onboarding stage."
+msgstr "Chọn bước thiết lập hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Choose a valid publishing action."
+msgstr "Chọn thao tác đăng tin hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose an expiry date from today through the next 90 days."
+msgstr "Chọn ngày hết hạn từ hôm nay đến 90 ngày tới."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose the status shown in LinkedIn Recruiter."
+msgstr "Chọn trạng thái hiển thị trên LinkedIn Recruiter."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose valid setup fields."
+msgstr "Chọn các trường thiết lập hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Choose whether the board is enabled."
+msgstr "Chọn bật hoặc tắt trang việc làm này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "City and country"
+msgstr "Thành phố và quốc gia"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Clipboard access was blocked. Select and copy the text shown on this page."
+msgstr "Trình duyệt đã chặn quyền sao chép. Hãy chọn và sao chép văn bản trên trang này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Come back with the live posting"
+msgstr "Quay lại đây khi tin đã được đăng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Complete %s first."
+msgstr "Hoàn tất %s trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Complete the published careers advert, location and company website first."
+msgstr "Hoàn thiện tin trên trang tuyển dụng, địa điểm và trang web công ty trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Complete the title, advert and city/country."
+msgstr "Điền tiêu đề tin, nội dung, thành phố và quốc gia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Complete this board in Hiring connections first."
+msgstr "Hãy hoàn tất thiết lập trang việc làm này trong phần kết nối tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Connect & set up"
+msgstr "Kết nối và thiết lập"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Connected accounts"
+msgstr "Tài khoản đã kết nối"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Connected. Review the advert before sending."
+msgstr "Đã kết nối. Hãy xem lại tin tuyển dụng trước khi gửi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Connection method"
+msgstr "Cách kết nối"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Connection setup is incomplete. Use manual posting or ask your administrator."
+msgstr "Chưa thiết lập xong kết nối. Bạn có thể đăng thủ công hoặc liên hệ quản trị viên."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Contact, next step and document location. No passwords or API keys."
+msgstr "Thông tin liên hệ, bước tiếp theo và nơi lưu tài liệu. Không ghi mật khẩu hoặc khóa API."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Continue to review →"
+msgstr "Tiếp tục kiểm tra →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Copy advert and application link"
+msgstr "Sao chép tin tuyển dụng và liên kết ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Copy feed URL"
+msgstr "Sao chép đường dẫn nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Copy request"
+msgstr "Sao chép yêu cầu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Copy your advert"
+msgstr "Sao chép tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Destination:"
+msgstr "Nơi đăng:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Direct publishing is optional. Follow these three steps to post this advert yourself."
+msgstr "Bạn có thể tự đăng tin theo ba bước sau. Đăng trực tiếp là tùy chọn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Draft saved"
+msgstr "Đã lưu bản nháp"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Enable the LinkedIn channel and enter your Job Slots first."
+msgstr "Bật kênh LinkedIn và nhập số Job Slots trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Enable the feed and publish an open, nonconfidential role first."
+msgstr "Bật nguồn tin và đăng một vị trí đang mở, không tuyển kín trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Enable this company’s job feed"
+msgstr "Bật nguồn tin tuyển dụng của công ty"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Enter the full live job URL."
+msgstr "Nhập đầy đủ đường dẫn đến tin đang hiển thị."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Enter the number of Job Slots on your contract."
+msgstr "Nhập số Job Slots trong hợp đồng của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Enter the numeric LinkedIn company ID or its company admin page URL."
+msgstr "Nhập mã công ty LinkedIn dạng số hoặc đường dẫn trang quản trị công ty trên LinkedIn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Enter the provider-approved organization URN."
+msgstr "Nhập mã URN của tổ chức đã được nhà cung cấp phê duyệt."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Feed distribution"
+msgstr "Phân phối qua nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Find a board"
+msgstr "Tìm trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Find your next great hire."
+msgstr "Tìm ứng viên phù hợp tiếp theo."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "First, give candidates a place to apply"
+msgstr "Trước tiên, tạo nơi để ứng viên nộp hồ sơ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Google discovers your published careers pages. Search visibility is not guaranteed."
+msgstr "Google có thể tìm thấy trang tuyển dụng đã đăng. Việc trang có xuất hiện trong kết quả tìm kiếm hay không do Google quyết định."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "How connecting works"
+msgstr "Cách kết nối hoạt động"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "I removed this listing from the board — record closure"
+msgstr "Tôi đã gỡ tin trên trang việc làm — ghi nhận đã đóng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Include in feed"
+msgstr "Thêm vào nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Include until"
+msgstr "Đưa vào nguồn tin đến ngày"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Included in feed"
+msgstr "Đã thêm vào nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Included in the feed. The provider must accept and publish the job before it is live on the board."
+msgstr "Đã thêm vào nguồn tin. Nhà cung cấp cần chấp nhận và đăng vị trí thì tin mới hiển thị trên trang việc làm."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "It opens the careers application form and records"
+msgstr "Liên kết mở mẫu đơn trên trang tuyển dụng và ghi nhận"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Job advert"
+msgstr "Tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Job board workspace"
+msgstr "Quản lý trang việc làm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Job boards are available to the hiring team."
+msgstr "Trang việc làm dành cho nhóm tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Job feed"
+msgstr "Nguồn tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Job feed URL"
+msgstr "Đường dẫn nguồn tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Job-status API access was not confirmed."
+msgstr "Chưa xác nhận được quyền đọc trạng thái tin qua API."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "JobStreet posting details"
+msgstr "Thông tin đăng tin trên JobStreet"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Let candidates apply on the job board"
+msgstr "Cho phép ứng viên nộp hồ sơ ngay trên trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Location identifier"
+msgstr "Mã địa điểm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Make the first impression count"
+msgstr "Tạo ấn tượng tốt ngay từ đầu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Manage Job Slots feed"
+msgstr "Quản lý nguồn tin Job Slots"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Manage feed distribution"
+msgstr "Quản lý phân phối nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Manage posting"
+msgstr "Quản lý tin đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Manual posting"
+msgstr "Đăng thủ công"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Manual posting recorded. Applications through its tracked link will be attributed to this board."
+msgstr "Đã ghi nhận tin đăng thủ công. Hồ sơ qua liên kết theo dõi của tin này sẽ được tính cho trang việc làm này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Manual postings count applications through their tracked link. Connected listings are live only after the provider confirms them."
+msgstr "Tin đăng thủ công ghi nhận hồ sơ qua liên kết có theo dõi. Với tin gửi qua kết nối, nhà cung cấp phải xác nhận thì tin mới được tính là đã đăng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "No API submission exists yet."
+msgstr "Chưa gửi tin nào qua API."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "No active roles in this company yet. Open a role from Hiring Overview first."
+msgstr "Công ty chưa có vị trí đang tuyển. Hãy mở một vị trí từ trang Tổng quan tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "No claimed customer application request exists."
+msgstr "Chưa có yêu cầu đăng ký ứng dụng của khách hàng được tiếp nhận."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "No job boards enabled for this country"
+msgstr "Chưa bật trang việc làm nào cho quốc gia này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "No matching boards"
+msgstr "Không có trang việc làm phù hợp"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "No matching role for this provider and company. Reconcile the posting reference before retrying."
+msgstr "Không tìm thấy vị trí phù hợp cho nhà cung cấp và công ty này. Hãy đối chiếu mã tin trước khi thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Not posted"
+msgstr "Chưa đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Offer this destination for eligible roles"
+msgstr "Cho phép chọn trang này cho các vị trí đủ điều kiện"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Onboarding progress"
+msgstr "Tiến độ thiết lập"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "One final look"
+msgstr "Kiểm tra lần cuối"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Only active, public roles can be advertised."
+msgstr "Chỉ có thể đăng tin cho vị trí đang mở và công khai."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Only roles explicitly included under Publish jobs will appear. The feed contains public adverts and tracked apply links; no candidate data. Confirm provider acceptance separately."
+msgstr "Chỉ những vị trí được chọn trong mục Đăng tin tuyển dụng mới xuất hiện. Nguồn tin gồm tin công khai và liên kết ứng tuyển có theo dõi. Nguồn tin không chứa dữ liệu ứng viên. Hãy xác nhận riêng với nhà cung cấp."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Only the published careers-page title and description enter the feed. Later edits to that page are included automatically. Board-specific drafts are not used."
+msgstr "Nguồn tin dùng tiêu đề và mô tả đã đăng trên trang tuyển dụng. Các thay đổi sau này trên trang đó sẽ được cập nhật tự động. Bản nháp riêng cho từng trang việc làm không được đưa vào nguồn tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Open a new review to select another role."
+msgstr "Mở lượt kiểm tra mới để chọn vị trí khác."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Open connected accounts"
+msgstr "Mở danh sách tài khoản đã kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Open role →"
+msgstr "Mở vị trí →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Open setup guide →"
+msgstr "Mở hướng dẫn thiết lập →"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Partner authorization failed."
+msgstr "Không thể xác nhận quyền của đối tác."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Partner onboarding"
+msgstr "Đăng ký đối tác"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Paste it into a job posting in your company’s"
+msgstr "Dán vào tin tuyển dụng trên tài khoản của công ty tại"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Payobook customer recruitment integration"
+msgstr "Kết nối tuyển dụng dành cho khách hàng Payobook"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Payobook enables the integration"
+msgstr "Payobook bật kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Payobook must complete provider access and the connector. Automatic publishing becomes available after approval and testing. Your company will then authorize its employer account; you do not need to create a developer app."
+msgstr "Payobook cần hoàn tất thủ tục truy cập và kết nối với nhà cung cấp. Đăng tự động sẽ mở sau khi được phê duyệt và kiểm tra. Khi đó công ty bạn cấp quyền cho tài khoản nhà tuyển dụng, không cần tạo ứng dụng riêng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Payobook must configure the approved HTTPS tenant domain."
+msgstr "Payobook cần thiết lập tên miền HTTPS đã được duyệt cho công ty."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Payobook partner access is configured for this company and environment."
+msgstr "Đã thiết lập quyền truy cập đối tác của Payobook cho công ty và môi trường này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Payobook sets up the provider integration. Your company connects its employer account, then recruiters publish jobs and receive applications here."
+msgstr "Payobook thiết lập kết nối với nhà cung cấp. Công ty bạn kết nối tài khoản nhà tuyển dụng, sau đó chuyên viên có thể đăng tin và nhận hồ sơ ngay tại đây."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Payobook's shared integration must complete provider certification before production activation. Use approved test resources first."
+msgstr "Kết nối chung của Payobook cần được nhà cung cấp chứng nhận trước khi đưa vào sử dụng chính thức. Hãy dùng tài nguyên thử nghiệm đã được duyệt trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Per hour"
+msgstr "Mỗi giờ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Per month"
+msgstr "Mỗi tháng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Per year"
+msgstr "Mỗi năm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Post manually"
+msgstr "Đăng thủ công"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Post this advert on the board, then record its live link here."
+msgstr "Đăng tin trên trang việc làm rồi ghi lại liên kết đến tin đang hiển thị tại đây."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Post using the advert and tracked application link."
+msgstr "Đăng nội dung tin kèm liên kết ứng tuyển có theo dõi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Posted manually"
+msgstr "Đã đăng thủ công"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Prepare advert"
+msgstr "Soạn tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Prepare adverts, connect accounts and track applications."
+msgstr "Soạn tin, kết nối tài khoản và theo dõi hồ sơ ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Prepare your advert"
+msgstr "Soạn tin tuyển dụng của bạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Prepare your feed before recording a LinkedIn connection."
+msgstr "Chuẩn bị nguồn tin trước khi ghi nhận kết nối LinkedIn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Preview careers page ↗"
+msgstr "Xem trước trang tuyển dụng ↗"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Progress notes"
+msgstr "Ghi chú tiến độ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Provider authentication and read access passed. Publishing, update, close and native application acceptance must still pass on provider-approved test resources."
+msgstr "Đã xác thực với nhà cung cấp và kiểm tra quyền đọc. Cần thử đăng, cập nhật, đóng tin và nhận hồ sơ trực tiếp bằng tài nguyên thử nghiệm đã được nhà cung cấp duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Provider delivery could not be verified."
+msgstr "Chưa thể xác nhận nhà cung cấp đã nhận tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Provider information ↗"
+msgstr "Thông tin nhà cung cấp ↗"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Provider onboarding details · Payobook team"
+msgstr "Thông tin đăng ký với nhà cung cấp · Nhóm Payobook"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Provider onboarding request"
+msgstr "Yêu cầu đăng ký với nhà cung cấp"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Provider reference is missing; reconcile the submission with SEEK before retrying."
+msgstr "Thiếu mã tham chiếu của nhà cung cấp. Hãy đối chiếu tin đã gửi với SEEK trước khi thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Provider task failed or is unavailable. Review the provider console before retrying."
+msgstr "Tác vụ ở phía nhà cung cấp bị lỗi hoặc không còn khả dụng. Kiểm tra trang quản lý của nhà cung cấp trước khi thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Provisioning is pending or needs reconciliation. Ask the platform operator to check its unique tenant reference before retrying."
+msgstr "Việc cấp quyền đang chờ hoặc cần đối chiếu. Nhờ người vận hành kiểm tra mã riêng của công ty trước khi thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Provisioning response was incomplete. Ask the platform operator to reconcile the customer application before retrying."
+msgstr "Phản hồi cấp quyền chưa đầy đủ. Nhờ người vận hành đối chiếu ứng dụng của công ty trước khi thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Publish careers page"
+msgstr "Đăng trang tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Publish from Payobook"
+msgstr "Đăng từ Payobook"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Publish jobs"
+msgstr "Đăng tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Publish jobs and track applications"
+msgstr "Đăng tin tuyển dụng và theo dõi hồ sơ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Publish the approved role on the careers page first."
+msgstr "Đăng vị trí đã được duyệt lên trang tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Publish the careers page first to enable applications."
+msgstr "Đăng trang tuyển dụng trước để ứng viên có thể nộp hồ sơ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Publish the role on your careers page to activate its application links."
+msgstr "Đăng vị trí lên trang tuyển dụng để bật liên kết ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Published job URL"
+msgstr "Đường dẫn đến tin đã đăng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Queued for submission. The background worker will contact the provider."
+msgstr "Đã xếp hàng chờ gửi. Hệ thống sẽ liên hệ nhà cung cấp."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Record live posting"
+msgstr "Ghi nhận tin đã đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Refresh status"
+msgstr "Cập nhật trạng thái"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Remove from feed"
+msgstr "Gỡ khỏi nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Removed from the feed. A previously published listing may remain until the provider refreshes its feed."
+msgstr "Đã gỡ khỏi nguồn tin. Tin đã đăng có thể vẫn hiển thị cho đến khi nhà cung cấp cập nhật nguồn tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Review and publish"
+msgstr "Kiểm tra và đăng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_board_review
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Review board publishing"
+msgstr "Kiểm tra việc đăng trên trang việc làm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Review the advert and confirm the environment and provider charges first."
+msgstr "Kiểm tra tin tuyển dụng, xác nhận môi trường và chi phí của nhà cung cấp trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Role is no longer public. Board closure still needs provider access and confirmation."
+msgstr "Vị trí không còn công khai. Để đóng tin trên trang việc làm, vẫn cần quyền truy cập và xác nhận từ nhà cung cấp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "SEEK Playground is read-only. Ask SEEK for an unsearchable test hirer to test publishing."
+msgstr "SEEK Playground chỉ cho phép xem. Hãy xin SEEK tài khoản nhà tuyển dụng thử nghiệm không xuất hiện trong tìm kiếm để thử đăng tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "SEEK rejected the operation. Verify the hirer relationship, field identifiers and API permissions."
+msgstr "SEEK đã từ chối thao tác. Hãy kiểm tra liên kết với tài khoản nhà tuyển dụng, mã các trường và quyền API."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__salary_min
+msgid "Salary from"
+msgstr "Mức lương từ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__pay_interval
+msgid "Salary interval"
+msgstr "Kỳ trả lương"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__salary_max
+msgid "Salary to"
+msgstr "Mức lương đến"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Save draft"
+msgstr "Lưu bản nháp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Save setup progress"
+msgstr "Lưu tiến độ thiết lập"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Save the LinkedIn environment and organization first."
+msgstr "Lưu môi trường và tổ chức LinkedIn trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Save to generate feed links. Share a link only with the agreed provider. Disabling and re-enabling the feed replaces its link. Removing a job can take time to reach a board."
+msgstr "Lưu để tạo liên kết nguồn tin. Chỉ chia sẻ với nhà cung cấp đã thỏa thuận. Khi tắt rồi bật lại nguồn tin, liên kết sẽ thay đổi. Trang việc làm có thể mất một thời gian mới gỡ tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Save your company details first. Payobook then checks partner access for your tenant."
+msgstr "Lưu thông tin công ty trước. Payobook sẽ kiểm tra quyền truy cập đối tác cho công ty bạn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Search discovery"
+msgstr "Hiển thị qua tìm kiếm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Search job boards"
+msgstr "Tìm trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__summary
+msgid "Search summary"
+msgstr "Tóm tắt kết quả tìm kiếm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Search title, city or country"
+msgstr "Tìm theo chức danh, thành phố hoặc quốc gia"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Send job to board"
+msgstr "Gửi tin đến trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Send update to board"
+msgstr "Gửi cập nhật đến trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Sent to the publishing queue. The board must confirm the listing before it is shown as live."
+msgstr "Đã xếp hàng chờ đăng. Tin sẽ được đánh dấu đang hiển thị khi trang việc làm xác nhận."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Set a dedicated HTTPS address for your careers website first."
+msgstr "Thiết lập địa chỉ HTTPS riêng cho trang tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Set a dedicated HTTPS domain on this company’s website before sharing a feed."
+msgstr "Đặt tên miền HTTPS riêng cho trang web của công ty trước khi chia sẻ nguồn tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Set up Job Slots →"
+msgstr "Thiết lập Job Slots →"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Set up a careers website for this company first."
+msgstr "Thiết lập trang tuyển dụng cho công ty trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Setup guide →"
+msgstr "Hướng dẫn thiết lập →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/job_boards.js:0
+msgid "Setup saved. This does not send a provider request or activate an API connection."
+msgstr "Đã lưu thiết lập. Chưa gửi yêu cầu đến nhà cung cấp và chưa bật kết nối API."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Share selected public jobs through an approved feed. Publication is confirmed separately."
+msgstr "Chia sẻ vị trí công khai đã chọn qua nguồn tin được duyệt. Việc đăng tin được xác nhận riêng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Share this public careers advert"
+msgstr "Chia sẻ tin tuyển dụng công khai này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Showing the latest 500 active roles."
+msgstr "Đang hiển thị 500 vị trí đang tuyển gần đây nhất."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Start with a role"
+msgstr "Bắt đầu bằng một vị trí"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Submit the advert before updating or closing it."
+msgstr "Gửi tin đăng trước khi cập nhật hoặc đóng tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Submitting sends this advert to the provider. Any charges follow your company’s board agreement."
+msgstr "Thao tác này gửi tin tuyển dụng đến nhà cung cấp. Phí đăng tin áp dụng theo thỏa thuận của công ty với trang việc làm."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Switch to this role’s company before publishing."
+msgstr "Chuyển sang công ty phụ trách vị trí này trước khi đăng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Tell candidates about the role, responsibilities, experience and what you offer."
+msgstr "Giới thiệu cho ứng viên về vị trí, nhiệm vụ, kinh nghiệm cần có và quyền lợi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Tenant application created. Complete customer enablement and provider acceptance."
+msgstr "Đã tạo ứng dụng cho công ty. Hãy hoàn tất việc cấp quyền cho khách hàng và xác nhận với nhà cung cấp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "Tenant application creation queued. Check again after the background job runs."
+msgstr "Đã xếp hàng chờ tạo ứng dụng cho công ty. Hãy kiểm tra lại sau khi hệ thống xử lý."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "The advert is too long."
+msgstr "Nội dung tin tuyển dụng quá dài."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The application CV could not be downloaded. Retry intake after checking provider access."
+msgstr "Không tải được CV của ứng viên. Hãy kiểm tra quyền truy cập phía nhà cung cấp rồi thử nhận hồ sơ lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The application CV download failed. Retry intake after checking provider access."
+msgstr "Tải CV của ứng viên không thành công. Hãy kiểm tra quyền truy cập phía nhà cung cấp rồi thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The application CV exceeds 5 MB. Obtain a smaller original."
+msgstr "CV vượt quá 5 MB. Hãy yêu cầu tệp gốc nhỏ hơn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The application email is invalid."
+msgstr "Địa chỉ email trong hồ sơ không hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The board did not acknowledge this job operation. Check its status before retrying."
+msgstr "Trang việc làm chưa xác nhận thao tác với tin này. Hãy kiểm tra trạng thái trước khi thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The board response could not be verified. Check provider status before retrying; no automatic duplicate submission was made."
+msgstr "Chưa xác minh được phản hồi của trang việc làm. Hãy kiểm tra trạng thái trước khi thử lại. Hệ thống không tự gửi lại yêu cầu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The board response exceeded the permitted size."
+msgstr "Phản hồi từ trang việc làm vượt quá dung lượng cho phép."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The board returned HTTP %s. Verify API approval and credentials; check provider status before retrying a submission."
+msgstr "Trang việc làm trả về mã HTTP %s. Kiểm tra quyền dùng API, thông tin đăng nhập và trạng thái phía nhà cung cấp trước khi gửi lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The careers page must be published before board submission."
+msgstr "Đăng trang tuyển dụng trước khi gửi tin đến trang việc làm."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The configured hiring organization is not accessible."
+msgstr "Không truy cập được tổ chức tuyển dụng đã thiết lập."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "The connector is implemented. Connected accounts shows whether Payobook partner access is ready and what your company needs to authorize. Entering an employer ID alone does not activate publishing."
+msgstr "Kết nối đã sẵn sàng về kỹ thuật. Mục Tài khoản đã kết nối cho biết tình trạng quyền truy cập đối tác của Payobook và quyền công ty bạn cần cấp. Nhập mã nhà tuyển dụng chưa đủ để bật đăng tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The delivery has not been claimed."
+msgstr "Chưa có bên tiếp nhận hồ sơ này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The hiring organization does not match the selected environment."
+msgstr "Tổ chức tuyển dụng không khớp với môi trường đã chọn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The imported CV is not a supported PDF or DOCX. Obtain a supported original."
+msgstr "CV đã nhập không phải tệp PDF hoặc DOCX được hỗ trợ. Hãy yêu cầu bản gốc đúng định dạng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "The job board controls its final layout."
+msgstr "Trang việc làm quyết định cách hiển thị tin sau khi đăng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "The partner app did not receive a usable access token."
+msgstr "Ứng dụng đối tác chưa nhận được mã truy cập hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The provider application is not available."
+msgstr "Ứng dụng phía nhà cung cấp hiện không dùng được."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The provider did not issue a usable access token."
+msgstr "Nhà cung cấp chưa cấp mã truy cập hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The provider did not return a posting reference."
+msgstr "Nhà cung cấp chưa trả về mã tham chiếu của tin đăng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The provider returned an unexpected CV address."
+msgstr "Nhà cung cấp trả về địa chỉ CV khác với địa chỉ dự kiến."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "The right audience for every role"
+msgstr "Tiếp cận đúng ứng viên cho từng vị trí"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The role is no longer public; delivery was stopped."
+msgstr "Đã dừng gửi vì vị trí không còn công khai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "The submission has not left Payobook yet."
+msgstr "Payobook chưa gửi yêu cầu này đi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "This account already owns board submissions. Reconcile them before changing its identity or environment. Secret rotation is allowed."
+msgstr "Tài khoản này đã gửi tin đến trang việc làm. Đối chiếu các tin trước khi đổi tài khoản hoặc môi trường. Bạn vẫn có thể thay khóa bảo mật."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_platform.py:0
+msgid "This board account is not authorized for this tenant. Ask the Payobook platform operator to verify the binding."
+msgstr "Tài khoản trang việc làm này chưa được cấp quyền cho công ty. Nhờ người vận hành Payobook kiểm tra liên kết tài khoản."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "This board does not support feed setup."
+msgstr "Trang việc làm này không hỗ trợ nguồn tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "This board is not enabled for this role."
+msgstr "Chưa bật trang việc làm này cho vị trí đang chọn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "This channel is not enabled for this role and country."
+msgstr "Chưa bật kênh này cho vị trí và quốc gia đang chọn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "This listing is managed by a connection that needs attention. Ask your administrator to restore it; use the delivery controls above to check its status."
+msgstr "Kết nối quản lý tin này cần được kiểm tra. Hãy nhờ quản trị viên khôi phục kết nối và dùng các nút phía trên để xem trạng thái gửi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "This posting belongs to another connection."
+msgstr "Tin đăng này thuộc một kết nối khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "This posting does not belong to the configured hiring organization."
+msgstr "Tin này không thuộc tổ chức tuyển dụng đã thiết lập."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "This provider has no supported feed format."
+msgstr "Nhà cung cấp không có định dạng nguồn tin được hỗ trợ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "This records the posting you created. It does not publish to the board."
+msgstr "Thao tác này ghi nhận tin bạn đã đăng. Bạn cần tự đăng tin trên trang việc làm."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "This request helps Payobook arrange the integration. Customers only provide employer authorization and any required subscription. Nothing is sent from this screen."
+msgstr "Yêu cầu này giúp Payobook thu xếp việc kết nối. Công ty bạn chỉ cần cấp quyền nhà tuyển dụng và có gói dịch vụ cần thiết. Màn hình này không gửi yêu cầu đi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "This role belongs to another company."
+msgstr "Vị trí này thuộc công ty khác."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "This role is confidential or closed. Public advertising is unavailable."
+msgstr "Vị trí này tuyển kín hoặc đã đóng nên không thể đăng công khai."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Track results"
+msgstr "Theo dõi kết quả"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Tracked application link"
+msgstr "Liên kết ứng tuyển có theo dõi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Try another country, name or connection method."
+msgstr "Thử chọn quốc gia, tên hoặc cách kết nối khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Unsupported board operation."
+msgstr "Trang việc làm không hỗ trợ thao tác này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Use LinkedIn Job Slots to manage this feed."
+msgstr "Dùng LinkedIn Job Slots để quản lý nguồn tin này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Use Review API publishing to update or close this provider-managed listing."
+msgstr "Dùng mục Kiểm tra đăng tin qua API để cập nhật hoặc đóng tin do nhà cung cấp quản lý."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Use an HTTPS careers application address."
+msgstr "Dùng địa chỉ HTTPS của trang ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Use provider-approved test resources. Verify job creation, update and closure, the application route and correct source attribution. Provider approval and successful tests are required before enabling automatic publishing."
+msgstr "Dùng tài nguyên thử nghiệm được nhà cung cấp duyệt. Kiểm tra thao tác tạo, cập nhật, đóng tin, cách ứng viên nộp hồ sơ và nguồn hồ sơ được ghi nhận. Chỉ bật đăng tự động sau khi thử thành công và được nhà cung cấp duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Use the job-board feed controls."
+msgstr "Dùng phần quản lý nguồn tin của trang việc làm."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Use the location, category and ad product approved for your company by SEEK."
+msgstr "Dùng địa điểm, danh mục và loại quảng cáo SEEK đã duyệt cho công ty."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "Use the provider workflow for this API-managed listing."
+msgstr "Dùng quy trình của nhà cung cấp cho tin được quản lý qua API này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Use this as the application link"
+msgstr "Dùng làm liên kết ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_boards.py:0
+msgid "VietnamWorks must provide its current API contract and staging access before this connector can be completed."
+msgstr "VietnamWorks cần cung cấp tài liệu API hiện hành và quyền dùng môi trường thử nghiệm trước khi hoàn tất kết nối."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "View setup guide →"
+msgstr "Xem hướng dẫn thiết lập →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Where would you like to advertise?"
+msgstr "Bạn muốn đăng tin ở đâu?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Write at least 100 characters of public job responsibilities before including this role."
+msgstr "Viết ít nhất 100 ký tự mô tả nhiệm vụ công khai trước khi thêm vị trí này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "You authorize your employer account"
+msgstr "Công ty bạn cấp quyền cho tài khoản nhà tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "You cannot publish this role."
+msgstr "Bạn không có quyền đăng vị trí này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/job_board_workspace.py:0
+msgid "Your administrator can connect this board. Manual posting is available now."
+msgstr "Quản trị viên có thể kết nối trang việc làm này. Hiện bạn có thể đăng thủ công."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Your hiring administrator can enable the relevant boards in Hiring set-up → Channels."
+msgstr "Quản trị viên tuyển dụng có thể bật trang phù hợp trong Thiết lập tuyển dụng → Kênh."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Your hiring administrator can update onboarding and account setup. You can use this guide to prepare the next steps."
+msgstr "Quản trị viên tuyển dụng có thể cập nhật tiến độ và thiết lập tài khoản. Dùng hướng dẫn này để chuẩn bị các bước tiếp theo."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Your next hire starts here"
+msgstr "Bắt đầu tìm ứng viên mới"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "Your tracked links lead to this role’s application form."
+msgstr "Các liên kết có theo dõi dẫn đến mẫu đơn ứng tuyển của vị trí này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "applications"
+msgstr "hồ sơ ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "as the source. Select external applications on the board where supported."
+msgstr "là nguồn hồ sơ. Nếu trang việc làm hỗ trợ, hãy chọn nộp đơn qua trang ngoài."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "destinations"
+msgstr "nơi đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "destinations match. “Payobook integration pending” means our provider setup is still required. Your company does not need to create a developer app. Manual adverts can still use tracked application links where the board permits them."
+msgstr "nơi đăng phù hợp. “Đang chờ kết nối Payobook” nghĩa là Payobook cần hoàn tất thiết lập với nhà cung cấp. Công ty bạn không cần tạo ứng dụng riêng. Nếu trang việc làm cho phép, tin đăng thủ công vẫn có thể dùng liên kết ứng tuyển có theo dõi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "e.g. Hanoi, Vietnam"
+msgstr "Ví dụ: Hà Nội, Việt Nam"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "eligible jobs currently included"
+msgstr "vị trí đủ điều kiện đang có trong nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "employer account."
+msgstr "tài khoản nhà tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "· Confidential"
+msgstr "· Tuyển kín"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "← All boards"
+msgstr "← Tất cả trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "← Back to job boards"
+msgstr "← Quay lại các trang việc làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
+msgid "← Edit advert"
+msgstr "← Sửa tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "ATS partnerships and candidate export are documented. Ask the account manager to add Payobook."
+msgstr "Có tài liệu về đối tác ATS và xuất hồ sơ ứng viên. Hãy nhờ người quản lý tài khoản thêm Payobook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "All countries"
+msgstr "Tất cả quốc gia"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "An ATS integration is documented by Zoho; Payobook access must be agreed."
+msgstr "Zoho có tài liệu về tích hợp ATS. Cần thỏa thuận quyền truy cập cho Payobook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "An ATS integration is documented by Zoho; use a separate employer entitlement."
+msgstr "Zoho có tài liệu về tích hợp ATS. Mỗi nhà tuyển dụng cần có quyền truy cập riêng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Ask your Naukri account manager for Zwayam Amplify access for Payobook and confirm your subscription."
+msgstr "Hãy nhờ người quản lý tài khoản Naukri cấp quyền dùng Zwayam Amplify cho Payobook và xác nhận gói dịch vụ của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Career pages already carry JobPosting markup. Search visibility is decided by Google; no listing confirmation is implied."
+msgstr "Trang tuyển dụng đã có dữ liệu JobPosting. Google quyết định tin nào xuất hiện trong kết quả tìm kiếm. Chưa có xác nhận tin đã hiển thị."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Careers-page discovery"
+msgstr "Tìm thấy qua trang tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Confirm ATS entitlement on your subscription and authorize Payobook once available."
+msgstr "Kiểm tra xem gói dịch vụ có cho phép kết nối ATS không và cấp quyền cho Payobook khi có thể."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Confirm current CV delivery. MISA reported restrictions on its API retrieval in September 2026."
+msgstr "Kiểm tra cách nhận CV hiện tại. Tháng 9 năm 2026, MISA cho biết việc lấy CV qua API bị hạn chế."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Confirm employer API entitlement and the privacy information required for candidate delivery."
+msgstr "Xác nhận quyền dùng API của nhà tuyển dụng và thông tin về quyền riêng tư cần cung cấp để nhận hồ sơ ứng viên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Confirm feed acceptance, country coverage and any advertising charges with Careerjet."
+msgstr "Xác nhận với Careerjet về việc tiếp nhận nguồn tin, các quốc gia được hỗ trợ và phí quảng cáo nếu có."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Confirm feed acceptance, country coverage and any advertising charges with Jooble."
+msgstr "Xác nhận với Jooble về việc tiếp nhận nguồn tin, các quốc gia được hỗ trợ và phí quảng cáo nếu có."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Confirm posting and applicant delivery, including messaging-based applications."
+msgstr "Kiểm tra cách đăng tin và nhận hồ sơ, kể cả hồ sơ gửi qua tin nhắn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Confirm the API/CV-sync service and plan migration if another ATS is connected."
+msgstr "Xác nhận dịch vụ API hoặc đồng bộ CV. Nếu đã kết nối với ATS khác, hãy lên kế hoạch chuyển đổi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Connection setup required"
+msgstr "Cần thiết lập kết nối"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Distribution partner with integration documentation; target-board coverage and commercial access need confirmation."
+msgstr "Đối tác phân phối có tài liệu tích hợp. Cần xác nhận các trang đăng tin được hỗ trợ và điều kiện sử dụng dịch vụ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Distribution partner; confirm each target board and applicant return path before subscribing."
+msgstr "Trước khi đăng ký với đối tác phân phối, hãy xác nhận từng trang đăng tin và cách nhận lại hồ sơ từ trang đó."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Documented XML feed implemented. Applicants use your tracked careers-page link."
+msgstr "Đã triển khai nguồn tin XML theo tài liệu. Ứng viên dùng liên kết có theo dõi đến trang tuyển dụng của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Employer posting is available; an external ATS integration contract is unverified."
+msgstr "Nhà tuyển dụng có thể đăng tin. Chưa xác minh thỏa thuận tích hợp với ATS bên ngoài."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Employer posting is available; an external ATS posting/intake contract is unverified."
+msgstr "Nhà tuyển dụng có thể đăng tin. Chưa xác minh thỏa thuận đăng tin và nhận hồ sơ qua ATS bên ngoài."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Employer services are documented; an external integration specification is unverified."
+msgstr "Có tài liệu về dịch vụ cho nhà tuyển dụng. Chưa xác minh thông số kỹ thuật cho tích hợp bên ngoài."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Existing Payobook setup awaits a current API contract and staging access."
+msgstr "Cấu hình Payobook hiện có đang chờ thỏa thuận API hiện hành và quyền vào môi trường thử nghiệm."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Feed enabled"
+msgstr "Đã bật nguồn tin"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Feed setup required"
+msgstr "Cần thiết lập nguồn tin"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Formerly CareerBuilder Vietnam; confirm the local contract rather than a global CareerBuilder API."
+msgstr "Trước đây là CareerBuilder Vietnam. Hãy xác nhận thỏa thuận tại địa phương thay vì dựa vào API toàn cầu của CareerBuilder."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Frontline and volume hiring"
+msgstr "Tuyển nhân viên tuyến đầu và tuyển số lượng lớn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "General and volume hiring"
+msgstr "Tuyển dụng đa ngành và số lượng lớn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "General recruitment"
+msgstr "Tuyển dụng đa ngành"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Indonesia employer posting is available. API eligibility and market-specific partner terms must be confirmed with foundit."
+msgstr "Nhà tuyển dụng tại Indonesia có thể đăng tin. Hãy xác nhận với foundit về điều kiện dùng API và điều khoản đối tác cho thị trường này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Internships and graduates"
+msgstr "Thực tập sinh và người mới tốt nghiệp"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Job search distribution"
+msgstr "Phân phối tin lên công cụ tìm việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Listed in Zoho’s catalogue; the current technical route needs confirmation."
+msgstr "Có trong danh mục của Zoho. Cần xác nhận cách kết nối hiện tại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Local and volume hiring"
+msgstr "Tuyển dụng tại địa phương và số lượng lớn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Local employer coverage is available; current partner access needs confirmation."
+msgstr "Có dịch vụ cho nhà tuyển dụng tại địa phương. Cần xác nhận quyền truy cập hiện tại của đối tác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Local employer services are available; partner publishing and applicant delivery need confirmation."
+msgstr "Có dịch vụ cho nhà tuyển dụng tại địa phương. Cần xác nhận cách đối tác đăng tin và nhận hồ sơ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Management and specialist hiring"
+msgstr "Tuyển quản lý và chuyên gia"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Multiple job boards"
+msgstr "Nhiều trang đăng tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Officially supports ATS posting, editing, hiding/reopening jobs and CV delivery."
+msgstr "Chính thức hỗ trợ đăng, sửa, ẩn và mở lại tin qua ATS, cũng như nhận CV."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Partner APIs, sandbox access and CV webhooks are documented. One employer account connects to one ATS at a time."
+msgstr "Có tài liệu về API đối tác, môi trường thử nghiệm và webhook nhận CV. Mỗi tài khoản nhà tuyển dụng chỉ kết nối với một ATS tại một thời điểm."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Partner approval is required for Job Sync, Indeed Apply and disposition synchronization."
+msgstr "Cần đối tác phê duyệt để dùng Job Sync, Indeed Apply và đồng bộ kết quả xử lý hồ sơ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Payobook integration pending"
+msgstr "Đang chờ tích hợp với Payobook"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Payobook maintains public job-page markup. Indexing API activation needs a verified project and service account."
+msgstr "Payobook duy trì dữ liệu có cấu trúc trên trang việc làm công khai. Để bật Indexing API, cần có dự án đã xác minh và tài khoản dịch vụ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Payobook must obtain the current integration specification, partner permission, test resources and production approval, then build and test the connector."
+msgstr "Payobook cần lấy thông số tích hợp mới nhất, quyền của đối tác, tài nguyên thử nghiệm và phê duyệt vận hành, sau đó xây dựng và kiểm thử kết nối."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Payobook owns partner onboarding, customer-app provisioning and certification."
+msgstr "Payobook phụ trách đăng ký đối tác, cấp ứng dụng cho khách hàng và hoàn tất chứng nhận."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Payobook owns the shared SEEK partner app, tenant bindings and certification."
+msgstr "Payobook quản lý ứng dụng đối tác SEEK dùng chung, liên kết tài khoản của từng khách hàng và chứng nhận."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Payobook provides the feed and tracked application links. Arrange feed acceptance and market coverage with the provider; a feed fetch does not confirm publication."
+msgstr "Payobook cung cấp nguồn tin và liên kết ứng tuyển có theo dõi. Hãy thống nhất với nhà cung cấp về việc tiếp nhận nguồn tin và thị trường được hỗ trợ. Việc tải nguồn tin chưa xác nhận tin đã được đăng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Professional and early-career hiring"
+msgstr "Tuyển nhân sự chuyên môn và người mới đi làm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Professional hiring"
+msgstr "Tuyển nhân sự chuyên môn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Public documentation describes exporting Kalibrr jobs to a careers site, not full ATS publishing and intake."
+msgstr "Tài liệu công khai hướng dẫn xuất tin tuyển dụng từ Kalibrr sang trang tuyển dụng. Chưa có hướng dẫn đầy đủ về đăng tin và nhận hồ sơ qua ATS."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Publishing and native application connector implemented; partner approval and tenant activation required."
+msgstr "Đã có kết nối để đăng tin và nhận hồ sơ ngay trên trang đăng tin. Cần đối tác phê duyệt và kích hoạt cho từng khách hàng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Regional recruitment"
+msgstr "Tuyển dụng trong khu vực"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Request corporation/login identifiers and API entitlement from your foundit account manager."
+msgstr "Hãy nhờ người quản lý tài khoản foundit cung cấp mã doanh nghiệp, mã đăng nhập và quyền dùng API."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "SEEK publishing and application connector implemented; approved hirer binding required."
+msgstr "Đã có kết nối để đăng tin và nhận hồ sơ qua SEEK. Cần liên kết với tài khoản nhà tuyển dụng đã được phê duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Subject: Payobook ATS integration with %(board)s\n\nHello,\n\nPayobook is an applicant tracking and hiring platform. We would like to integrate %(board)s for employer %(company)s.\n\nPlease confirm:\n1. Your ATS partner onboarding process and supported countries.\n2. The current technical documentation and authentication requirements.\n3. Support for publishing, updating and closing jobs, receiving applications and CVs, screening answers and application-status feedback.\n4. Sandbox/test-employer access and certification requirements.\n5. Partner fees, employer subscriptions and advertising charges.\n6. Employer authorization, data-handling requirements and production activation steps.\n\nPayobook will build, host and maintain the connector. Employers will authorize their own accounts. Please advise the appropriate technical partner contact.\n\nThank you.\nPayobook\nhttps://payobook.com\n"
+msgstr "Chủ đề: Tích hợp ATS Payobook với %(board)s\n\nXin chào,\n\nPayobook là nền tảng quản lý hồ sơ ứng viên và tuyển dụng. Chúng tôi muốn tích hợp %(board)s cho nhà tuyển dụng %(company)s.\n\nVui lòng cho biết:\n1. Quy trình đăng ký đối tác ATS và các quốc gia được hỗ trợ.\n2. Tài liệu kỹ thuật hiện hành và yêu cầu xác thực.\n3. Khả năng đăng, cập nhật, đóng tin tuyển dụng, nhận đơn ứng tuyển, CV, câu trả lời sàng lọc và phản hồi về trạng thái hồ sơ.\n4. Quyền truy cập môi trường thử nghiệm hoặc tài khoản nhà tuyển dụng thử nghiệm và yêu cầu chứng nhận.\n5. Phí đối tác, gói dịch vụ cho nhà tuyển dụng và phí quảng cáo.\n6. Yêu cầu về ủy quyền của nhà tuyển dụng, xử lý dữ liệu và các bước đưa kết nối vào sử dụng.\n\nPayobook sẽ xây dựng, vận hành và bảo trì kết nối. Nhà tuyển dụng sẽ tự cấp quyền cho tài khoản của mình. Vui lòng giới thiệu người phụ trách kỹ thuật mà chúng tôi có thể liên hệ.\n\nXin cảm ơn.\nPayobook\nhttps://payobook.com\n"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Supply your LinkedIn company ID, eligible contract and employer authorization."
+msgstr "Cung cấp ID công ty trên LinkedIn, hợp đồng đủ điều kiện và giấy ủy quyền của nhà tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Supply your SEEK hirer identifier, posting contact and eligible advertising products."
+msgstr "Cung cấp mã nhà tuyển dụng SEEK, người liên hệ phụ trách đăng tin và các gói quảng cáo đủ điều kiện."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Technology hiring"
+msgstr "Tuyển nhân sự công nghệ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "The employer supplies a verified employer account, any required subscription and authorization to connect. Do not put passwords or API keys in setup notes."
+msgstr "Nhà tuyển dụng cung cấp tài khoản đã xác minh, gói dịch vụ cần thiết và quyền kết nối. Không ghi mật khẩu hoặc khóa API vào ghi chú thiết lập."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Use your Indonesia employer account and ask foundit Indonesia to confirm ATS integration access."
+msgstr "Dùng tài khoản nhà tuyển dụng tại Indonesia và nhờ foundit Indonesia xác nhận quyền tích hợp ATS."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Verify the careers domain in Search Console and review individual job URLs."
+msgstr "Xác minh tên miền trang tuyển dụng trong Search Console và kiểm tra URL của từng tin."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Zoho documents Naukri publishing through Zwayam Amplify. Payobook connector awaits the approved contract."
+msgstr "Zoho có tài liệu về đăng tin trên Naukri qua Zwayam Amplify. Kết nối của Payobook đang chờ thỏa thuận được phê duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Zoho documents account identifiers and an API key. Payobook requires its own approved integration."
+msgstr "Zoho có tài liệu về mã tài khoản và khóa API. Payobook cần được phê duyệt cho kết nối riêng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Zoho documents an account-based integration. Current Payobook partner access is unconfirmed."
+msgstr "Zoho có tài liệu về tích hợp qua tài khoản. Quyền truy cập đối tác của Payobook hiện chưa được xác nhận."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_catalogue.py:0
+msgid "Zoho documents client credentials, job management and applicant capture."
+msgstr "Zoho có tài liệu về thông tin xác thực ứng dụng, quản lý tin tuyển dụng và tiếp nhận hồ sơ."
