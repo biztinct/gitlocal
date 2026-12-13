@@ -116,6 +116,23 @@ class TestBoard(TransactionCase):
         self.assertTrue('Xin chào' in str(msg.body_html))
         self.assertTrue(self.j.token in str(msg.body_html))
 
+    def test_template_translation_fill_preserves_custom_and_archived_mail(self):
+        templates = self.env['pb.hiring.message.template']
+        self.env['res.lang']._activate_lang('id_ID')
+        templates._joining_seed(self.j.company_id)
+        link = templates.search([('key', '=', 'joining_link'), ('company_id', '=', self.j.company_id.id)])
+        code = templates.search([('key', '=', 'joining_code'), ('company_id', '=', self.j.company_id.id)])
+        link.with_context(lang='en_US').subject = 'DEMO custom subject'
+        link.update_field_translations('subject', {'id_ID': False})
+        link.update_field_translations('body', {'id_ID': 'DEMO personal message'})
+        code.active = False
+        code.update_field_translations('subject', {'id_ID': False})
+        templates._joining_seed(self.j.company_id)
+        self.assertFalse(link._pb_raw('subject').get('id_ID'))
+        self.assertEqual(link.with_context(lang='id_ID').body, 'DEMO personal message')
+        self.assertFalse(code._pb_raw('subject').get('id_ID'))
+        self.assertFalse(code.active)
+
     def test_t36_mail_off(self):
         self.j.email = False
         self.j._send_link()

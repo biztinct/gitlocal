@@ -73,7 +73,7 @@ class IndiaBuilder(models.AbstractModel):
         if annual <= 0:
             return None
         parts = [('INBASICANN', _('Basic salary')), ('INHRAANN', _('House rent allowance')),
-                 *[(code,label) for code,label,usual,paid in BENEFITS], ('INTRAVELPLAN', _('Leave travel allowance')),
+                 *[(code, self.env._(label)) for code, label, _usual, _paid in BENEFITS], ('INTRAVELPLAN', _('Leave travel allowance')),
                  ('INSPECIALANN', _('Special allowance')), ('INPFANN', _('Employer PF'))]
         rows = []
         for code, label in parts:
@@ -100,14 +100,33 @@ class IndiaBuilder(models.AbstractModel):
             return answer
         chosen, suggested = subject['india_package']
         rules = {r.code:r for r in subject['config']._pbpb_person_rules()}
-        asks = [dict(code=METHOD, name=rules[METHOD].name, value=chosen[METHOD], usual=REVISED,
-                     control='choice', options=[o for o in rules[METHOD].value_word_choices() if o['value'] in (REVISED,FBP)])]
+        method_rule = rules[METHOD]
+        method_name = method_rule.name
+        if method_name == 'Salary calculation method':
+            method_name = _('Salary calculation method')
+        options = []
+        for option in method_rule.value_word_choices():
+            value = option['value']
+            if value not in (REVISED, FBP):
+                continue
+            words = option['label']
+            if value == REVISED and words == 'Revised CTC':
+                words = _('Revised CTC')
+            elif value == FBP and words == 'Flexible Benefit Plan (FBP)':
+                words = _('Flexible Benefit Plan (FBP)')
+            options.append(dict(option, label=words))
+        asks = [dict(code=METHOD, name=method_name, value=chosen[METHOD], usual=REVISED,
+                     control='choice', options=options)]
         asks.append(dict(code='INANNVAR', name=_('Annual target bonus'), value=chosen['INANNVAR'],
                          usual=suggested, control='money', hint=_('Paid in the approved bonus month')))
         if chosen[METHOD] == FBP:
-            for code, label, usual, paid in BENEFITS:
-                asks.append(dict(code=code, name=rules[code].name, value=chosen[code],
-                                 usual=rules[code].default_value, control='money'))
+            for code, label, _usual, _paid in BENEFITS:
+                rule = rules[code]
+                name = rule.name
+                if name == label + ' (annual FBP allocation)':
+                    name = _('%s (annual FBP allocation)', self.env._(label))
+                asks.append(dict(code=code, name=name, value=chosen[code],
+                                 usual=rule.default_value, control='money'))
         answer['asks'] = asks + [row for row in answer['asks'] if row['code'] not in BUDGETS | {METHOD,'INANNVAR'}]
         if answer['state'] == 'ok':
             problem = allocation_problem(chosen, answer.get('fixed_split'))

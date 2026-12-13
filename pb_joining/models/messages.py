@@ -35,11 +35,18 @@ class Template(models.Model):
                     subject, body, button = words[key]
                     row = self.with_context(lang='en_US').create({'name': label, 'company_id': company.id,
                         'key': key, 'subject': subject, 'body': body, 'button': button, 'sequence': 95})
-                for lg in langs:
-                    for i, field in enumerate(('subject', 'body', 'button')):
-                        term = translations[lg][key][i]
-                        if term and term != words[key][i] and not row._pb_raw(field).get(lg):
-                            row.update_field_translations(field, {lg: term})
+                if not row.active:
+                    continue
+                for i, field in enumerate(('subject', 'body', 'button')):
+                    english = words[key][i]
+                    stored = row._pb_raw(field)
+                    if not english or stored.get('en_US') != english:
+                        continue
+                    values = {lg: translations[lg][key][i] for lg in langs
+                              if stored.get(lg) in (None, '', english)
+                              and translations[lg][key][i] not in ('', english)}
+                    if values:
+                        row.update_field_translations(field, values)
 
 
 class HiringMail(models.AbstractModel):

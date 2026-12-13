@@ -135,6 +135,10 @@ class PbHiringOfferDocStudio(models.Model):
                 return lang
         return MAIN_LANG if MAIN_LANG in active else (sorted(active) or [MAIN_LANG])[0]
 
+    def _letter_reader_lang(self):
+        """Apply the offer's language choice to original Hiring templates too."""
+        return self._pbds_offer_lang()
+
     @api.model
     def _pbds_source_for(self, tmpl, lang):
         """`(body, heading, lang it reads in)` — the studio's own reading order
@@ -297,7 +301,7 @@ class PbHiringOfferDocStudio(models.Model):
                 # Nothing chosen: Hiring's own code, byte for byte (rail R1).
                 return super().action_prepare_letter()
             # The recruiter chose a language: Hiring's own code, read in it.
-            res = super(PbHiringOfferDocStudio, self.with_context(lang=chosen)).action_prepare_letter()
+            res = super().action_prepare_letter()
             self.sudo().write({'pbds_lang': chosen})
             return res
         if not self.line_ids:

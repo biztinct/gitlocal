@@ -6945,3 +6945,69 @@ msgstr "Biasanya satu bulan gaji pokok"
 #: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__wp
 msgid "Work Permit"
 msgstr "Izin kerja"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "%s (annual FBP allocation)"
+msgstr "%s (alokasi FBP tahunan)"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Books and periodicals"
+msgstr "Buku dan terbitan berkala"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Car maintenance and fuel"
+msgstr "Perawatan kendaraan dan bahan bakar"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_scheme.py:0
+msgid "Choose an empty scheme for the India package template."
+msgstr "Pilih skema gaji kosong untuk menggunakan templat paket gaji India."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Driver allowance"
+msgstr "Tunjangan pengemudi"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Flexible Benefit Plan (FBP)"
+msgstr "Program tunjangan fleksibel (FBP)"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Food coupons"
+msgstr "Kupon makan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Professional development"
+msgstr "Pengembangan profesi"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Revised CTC"
+msgstr "CTC yang direvisi"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Salary calculation method"
+msgstr "Metode perhitungan gaji"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Telephone and internet"
+msgstr "Telepon dan internet"

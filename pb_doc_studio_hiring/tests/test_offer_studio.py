@@ -421,7 +421,10 @@ class TestOfferStudio(OfferStudioCase):
         offer = self.offer_for(self.generic)
         offer.action_prepare_letter()
         self.assertFalse(offer.pbds_lang)
+        self.app.sudo().pb_lang = 'id_ID'
+        self.assertEqual(offer._letter_reader_lang(), 'id_ID')
         offer.sudo().pbds_letter_lang = 'vi_VN'
+        self.assertEqual(offer._letter_reader_lang(), 'vi_VN')
         values = dict(offer.with_context(lang='vi_VN')._placeholder_values())
         values['lines'] = str(offer.with_context(lang='vi_VN')._lines_table())
         expected = Template(str(self.generic.with_context(lang='vi_VN').body_html)).safe_substitute(values)
