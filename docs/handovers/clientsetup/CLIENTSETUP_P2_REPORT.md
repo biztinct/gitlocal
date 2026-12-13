@@ -38,4 +38,4 @@ CS19 records the owner’s approval for p0clone test accounts and independent Ch
 
 ## Release
 
-`pb_client_setup` 19.0.1.0.0 is installed on the private server clone. The five active databases have not received this phase.
+`pb_client_setup` 19.0.1.0.0 is installed on the private server clone. Commit `06f3dc911` is on 19.1. The five active databases have not received this phase. Their existing Settings, Guided Studio and signup dependencies were verified. The change is queued for the next combined release, from 1 am Sydney on Monday 14 December.

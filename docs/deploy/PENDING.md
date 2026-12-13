@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Client set-up plan and restricted client welcome | Testing on the private server copy. Hold for the completed browser walk and module checks. | P2 report in progress | Install pb_client_setup on all five active databases | 13 December 2026 |
+| Client set-up plan and restricted client welcome | Ready. Ten module tests passed. First sign-in, direct links, topic assignment and phone layout passed in Chrome. The Sunday combined release has run. | 06f3dc911 | Install +pb_client_setup on all five active databases, risky tier for sign-in changes | 13 December 2026, 4:42 pm Sydney |
 | Hiring in Vietnamese and Indonesian | In progress. Translation inventory, seed upgrade rehearsal, regression tests and Chrome checks outstanding. | Based on OPENROLE P8 | Hiring and affected dependent modules, five active databases where installed | 13 December 2026 |
 
 ## Released
