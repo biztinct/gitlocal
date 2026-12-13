@@ -4,12 +4,12 @@ Work in progress. P8 was released on all five databases on 13 December 2026 (run
 
 ## Translation inventory
 
-The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. Both time points use the same set of reviewed keys, including the newly extracted conditional screen labels. The Pay menu, pay scales and embedded pay builder are included. The tenant careers website was reviewed from source. Its row covers 61 job-search controls and labels. Company marketing copy is outside this count.
+The table counts unique source strings whose translation is absent, empty or identical to English. It includes brand names, abbreviations and punctuation for review. It uses the union of the released catalogues, source scan and the Odoo export from an isolated copy of p0clone. Both time points use the same set of reviewed keys, including the newly extracted conditional screen labels. The Pay menu, pay scales and embedded pay builder are included. The tenant careers website was reviewed from source. Its row covers 66 job-search and navigation controls and labels. Company marketing copy is outside this count.
 
 | Module | Vietnamese before | Indonesian before | Vietnamese in draft | Indonesian in draft |
 |---|---:|---:|---:|---:|
 | `pb_doc_studio_hiring` | 1 | 1 | 1 | 1 |
-| `pb_hiring` | 2453 | 5313 | 99 | 115 |
+| `pb_hiring` | 2456 | 5316 | 98 | 114 |
 | `pb_hiring_ai` | 9 | 10 | 1 | 2 |
 | `pb_hiring_internal` | 1 | 1 | 1 | 1 |
 | `pb_joining` | 4 | 7 | 4 | 6 |
@@ -20,7 +20,7 @@ The table counts unique source strings whose translation is absent, empty or ide
 | `pb_pay_package` | 4 | 5 | 1 | 2 |
 | `pb_pay_scales` | 66 | 67 | 5 | 6 |
 | `pb_plan_hiring` | 5 | 5 | 1 | 1 |
-| `rize_website` | 61 | 61 | 0 | 0 |
+| `rize_website` | 66 | 66 | 0 | 0 |
 
 The [before-change inventory](OPENROLE_TRANSLATION_INVENTORY.md) lists source strings by module and language. It excludes record values that could only be traced to the database.
 
@@ -140,6 +140,8 @@ Locations below are from the P8 source. Key-only checks validate stored choices 
 | pb_org_structure/models/org_board.py:244 | translated field selection |
 | pb_plan_hiring/models/plan_hiring.py:149 | translated field selection |
 
+The multiline Pay audit also found display reads in `pb_pay/models/pb_pay_change.py`, `pb_pay/models/pb_pay_reviews.py`, `pb_pay/models/pb_pay_apply.py`, `pb_pay/controllers/portal.py` and `pb_pay_scales/models/review_dated.py`. Pay change cards, review cards, apply and schedule messages, employee portal and pay letter use the field description in the reader’s language. The letter uses its existing employee contact or login language. The remaining Pay letter-type lookup validates a technical key.
+
 ## Product seed text
 
 The draft covers 65 distinct texts across five scorecards, their prompts and help, four pre-joining tasks, six background checks and six document requests. The migration checks the English value and each existing translation. It skips archived rows. The XML IDs identify the product check and document lines. Company markers preserve deleted starter rows on upgrade.
@@ -151,6 +153,10 @@ Country and brand names, currency and file codes, addresses used as examples, nu
 The shared Pay review covered 955 visible keys in Pay, 157 in Pay Builder, 103 in Pay Packages and 532 in Pay Scales. The Indonesian Pay catalogue initially lacked translations for all 955 visible keys. Twelve now legitimately match English. In Vietnamese, nine of those 955 match English. The module table also includes technical keys.
 
 The browser registration audit checked 2,643 distinct frontend strings in Hiring. It found two Indonesian labels that previously appeared only as Python or model translations and corrected eight missing source references in each language.
+
+## Release targets
+
+The risky upgrade includes stored field conversions and fills product-owned rows. The normal release script upgrades a module on a database only when it is already installed. The tenant careers module follows that same rule.
 
 ## Verification and release
 
