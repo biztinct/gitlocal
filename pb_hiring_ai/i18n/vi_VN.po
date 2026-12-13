@@ -494,3 +494,8 @@ msgstr "Cập nhật lần cuối vào"
 #: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__state
 msgid "State"
 msgstr "Trạng thái"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,help:pb_hiring_ai.field_pb_hiring_debrief_draft__interview_id
+msgid "The last interview the draft covers; \"Use this\" writes its debrief notes."
+msgstr "Buổi phỏng vấn cuối cùng trong bản nháp. Chọn “Dùng bản này” để ghi nhận xét sau phỏng vấn."

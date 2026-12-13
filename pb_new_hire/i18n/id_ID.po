@@ -6549,3 +6549,399 @@ msgstr "Tunjangan sewa rumah"
 #: model:ir.model,name:pb_new_hire.model_hr_payslip
 msgid "Pay Slip"
 msgstr "Slip gaji"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual THR target"
+msgstr "Target THR tahunan"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual basic salary (SGD)"
+msgstr "Gaji pokok tahunan (SGD)"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual offer estimate"
+msgstr "Perkiraan nilai penawaran tahunan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual performance bonus target"
+msgstr "Target bonus kinerja tahunan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Annual target bonus"
+msgstr "Target bonus tahunan"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual target in USD"
+msgstr "Target tahunan dalam USD"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual taxable insurance premium"
+msgstr "Premi asuransi kena pajak tahunan"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__full
+msgid "Approved full employee and employer rates"
+msgstr "Tarif iuran penuh yang disetujui untuk pegawai dan pemberi kerja"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__full_er
+msgid "Approved full employer rate"
+msgstr "Tarif iuran penuh pemberi kerja yang disetujui"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Approved fund exception (SGD per month)"
+msgstr "Pengecualian iuran dana yang disetujui (SGD per bulan)"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_fund_override
+msgid "Approved monthly self-help fund exception"
+msgstr "Pengecualian iuran bulanan dana swadaya yang disetujui"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_zoho_pipeline
+msgid "Arrival Pipeline"
+msgstr "Proses penerimaan pegawai"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_asset_request
+msgid "Asset Request"
+msgstr "Permintaan aset"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Choose Revised CTC or Flexible Benefit Plan."
+msgstr "Pilih total biaya perusahaan (CTC) yang direvisi atau paket tunjangan fleksibel."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Choose an India package and enter a positive total target."
+msgstr "Pilih paket gaji India dan masukkan total target lebih dari nol."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose fund"
+msgstr "Pilih dana"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose status"
+msgstr "Pilih status"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose tax status"
+msgstr "Pilih status pajak"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Choose the employee’s PTKP tax status to see take-home pay."
+msgstr "Pilih status PTKP pegawai untuk melihat gaji bersihnya."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Citizenship or work pass"
+msgstr "Kewarganegaraan atau izin kerja"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Company cost only"
+msgstr "Biaya perusahaan saja"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Company-paid medical per month"
+msgstr "Biaya kesehatan bulanan yang ditanggung perusahaan"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_pay.js:0
+msgid "Could not split this target. Check the amount and try again."
+msgstr "Target ini tidak dapat dibagi. Periksa nominalnya dan coba lagi."
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_formula_config_template
+msgid "Country Payroll Starter Template"
+msgstr "Templat awal penggajian per negara"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Date of birth for CPF"
+msgstr "Tanggal lahir untuk perhitungan CPF"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Declared self-help fund"
+msgstr "Dana swadaya yang dilaporkan"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__ep
+msgid "Employment Pass"
+msgstr "Izin kerja Employment Pass"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "Enter a positive take-home target with pay editing access."
+msgstr "Anda memerlukan akses untuk mengubah gaji. Masukkan target gaji bersih lebih dari nol."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Enter the annual total in whole rupees."
+msgstr "Masukkan total tahunan dalam rupee tanpa desimal."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "Enter the approved monthly amount for %s. Enter zero when confirmed."
+msgstr "Masukkan jumlah bulanan yang disetujui untuk %s. Masukkan nol jika sudah dipastikan nilainya nol."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Enter zero or a positive annual amount for each benefit and bonus."
+msgstr "Masukkan jumlah tahunan nol atau lebih untuk setiap tunjangan dan bonus."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Enter zero or a positive offer amount."
+msgstr "Masukkan nilai penawaran nol atau lebih."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Exchange rate date"
+msgstr "Tanggal kurs"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Gross offer: employee pays income tax"
+msgstr "Penawaran bruto: pegawai menanggung pajak penghasilan"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Guaranteed cost including THR and medical"
+msgstr "Biaya yang dijamin, termasuk THR dan kesehatan"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Indonesia tax status (PTKP)"
+msgstr "Status pajak Indonesia (PTKP)"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_journey_template
+msgid "Journey Template"
+msgstr "Templat perjalanan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Leave travel allowance"
+msgstr "Tunjangan perjalanan saat cuti"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__ltvp
+msgid "Long-Term Visit Pass with permission to work"
+msgstr "Izin kunjungan jangka panjang dengan izin kerja"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Monthly contributions"
+msgstr "Iuran bulanan"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Monthly equivalent including target bonus"
+msgstr "Nilai setara bulanan termasuk target bonus"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "PR contribution rates"
+msgstr "Tarif iuran penduduk tetap"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Paid in the approved bonus month"
+msgstr "Dibayarkan pada bulan pemberian bonus yang disetujui"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_journeys
+msgid "Payobook Journeys cockpit data"
+msgstr "Data ringkasan perjalanan pegawai Payobook"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_hr_payroll_import_batch
+msgid "Payroll Import Batch"
+msgstr "Batch impor penggajian"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Payroll needs to review this PTKP category before it can calculate income tax."
+msgstr "Tim penggajian perlu meninjau kategori PTKP ini sebelum menghitung pajak penghasilan."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Payroll pays THR and bonus in the approved payment month."
+msgstr "THR dan bonus dibayarkan melalui penggajian pada bulan pembayaran yang disetujui."
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__pr
+msgid "Permanent resident"
+msgstr "Penduduk tetap"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Permanent resident since"
+msgstr "Menjadi penduduk tetap sejak"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Regular-month estimate. Final-period tax uses actual year-to-date payroll."
+msgstr "Perkiraan untuk bulan biasa. Pajak periode terakhir menggunakan jumlah gaji aktual sejak awal tahun."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "SGD for one US dollar"
+msgstr "Nilai satu dolar AS dalam SGD"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Show the target in US dollars"
+msgstr "Tampilkan target dalam dolar AS"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_cpf_status
+msgid "Singapore CPF status"
+msgstr "Status CPF Singapura"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_pr_plan
+msgid "Singapore PR contribution rates"
+msgstr "Tarif iuran penduduk tetap Singapura"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__citizen
+msgid "Singapore citizen"
+msgstr "Warga negara Singapura"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_pr_date
+msgid "Singapore permanent resident since"
+msgstr "Menjadi penduduk tetap Singapura sejak"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Special allowance"
+msgstr "Tunjangan khusus"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__graduated
+msgid "Standard graduated rates"
+msgstr "Tarif standar bertahap"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Start with a total annual CTC"
+msgstr "Mulai dengan total biaya perusahaan (CTC) tahunan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "The allocations exceed fixed pay. Review the annual salary or benefit amounts."
+msgstr "Jumlah alokasi melebihi gaji tetap. Periksa gaji tahunan atau jumlah tunjangan."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "The target could not be reached."
+msgstr "Target tidak dapat dicapai."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Total cost including target bonus"
+msgstr "Total biaya termasuk target bonus"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Total target including bonus (INR)"
+msgstr "Total target termasuk bonus (INR)"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Twelve full months at this salary and contribution rate, with target payments in one month. Payroll uses the amounts approved for each pay period."
+msgstr "Perhitungan mencakup dua belas bulan penuh dengan gaji dan tarif iuran ini. Pembayaran target dilakukan dalam satu bulan. Penggajian menggunakan jumlah yang disetujui untuk setiap periode."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Use standard fund rate"
+msgstr "Gunakan tarif dana standar"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Use this total"
+msgstr "Gunakan total ini"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Usually 10% of annual basic salary"
+msgstr "Biasanya 10% dari gaji pokok tahunan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Usually one month of basic salary"
+msgstr "Biasanya satu bulan gaji pokok"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__wp
+msgid "Work Permit"
+msgstr "Izin kerja"

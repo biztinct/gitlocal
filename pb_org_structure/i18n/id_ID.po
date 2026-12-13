@@ -1644,3 +1644,13 @@ msgstr "Karyawan"
 #: model:ir.model,name:pb_org_structure.model_hr_job
 msgid "Job Position"
 msgstr "Posisi Pekerjaan"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_exits
+msgid "Payobook Exits cockpit data"
+msgstr "Data ringkasan pegawai keluar Payobook"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_orgchart
+msgid "Payobook org chart data"
+msgstr "Data bagan organisasi Payobook"
