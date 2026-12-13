@@ -41,6 +41,7 @@ msgstr "{n} dari {m} terjawab"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_cards
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_cards
+#: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Required"
 msgstr "Wajib"
 
@@ -53,6 +54,7 @@ msgstr "Wajib"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_cards
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_cards
+#: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Optional"
 msgstr "Opsional"
 
@@ -5563,6 +5565,7 @@ msgstr "cadangan"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Click to rename"
 msgstr "Klik untuk mengganti nama"
 
@@ -16912,6 +16915,7 @@ msgstr "Belum ada penawaran yang sampai kepada kandidat untuk posisi ini."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
 msgid "No reason recorded"
 msgstr "Alasan belum dicatat"
 
@@ -19262,6 +19266,8 @@ msgstr "Pastikan layanan API atau sinkronisasi CV tersedia. Jika ATS lain sudah 
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/board_catalogue.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
 msgid "Connected"
 msgstr "Terhubung"
 
@@ -24922,6 +24928,8 @@ msgstr "Pemberi rujukan"
 #. odoo-python
 #: code:addons/pb_hiring/models/board_p1.py:0
 #: code:addons/pb_hiring/models/facade_p6.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Remind %s"
 msgstr "Ingatkan %s"
 
@@ -28477,6 +28485,7 @@ msgstr "Tidak ada penawaran yang cocok dengan “"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
 msgid "Nobody is here yet."
 msgstr "Belum ada kandidat di sini."
 
@@ -29284,6 +29293,7 @@ msgstr "Belum ada bukti terlampir"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
 msgid "Nobody here matches."
 msgstr "Tidak ada yang cocok di sini."
 
@@ -41498,3 +41508,21 @@ msgstr "setelah sekitar dua bulan"
 #: code:addons/pb_hiring/models/joining_p6.py:0
 msgid "now, in both languages"
 msgstr "sekarang, dalam kedua bahasa"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "All company stages are in use. Remove one you no longer need."
+msgstr "Semua tahap perusahaan sedang digunakan. Hapus satu tahap yang sudah tidak diperlukan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Remove %s?"
+msgstr "Hapus %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
+msgid "Where every offer is"
+msgstr "Status setiap penawaran"
