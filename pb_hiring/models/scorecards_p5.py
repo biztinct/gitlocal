@@ -19,7 +19,6 @@ WHAT THIS FILE ADDS
     editable until the first opinion lands.
 """
 
-from .seed_translations import fill_fields
 import logging
 
 from odoo import _, api, fields, models
@@ -30,6 +29,8 @@ from .hiring_common import (
     FINAL_KINDS, ROLE_FAMILIES, ROUND_KEYS, SCORECARD_FAMILIES,
     SCORECARD_PART_KINDS, SCORECARD_ROUNDS, as_id,
 )
+
+from .seed_translations import fill_fields
 
 _logger = logging.getLogger(__name__)
 
@@ -168,7 +169,7 @@ class PbHiringScorecard(models.Model):
         named after the old kind labels follow the new ones — only where the
         card still carries the seed's exact English name (a talent lead's own
         name is never touched). Idempotent. Returns how many were renamed."""
-        Card = self.sudo().with_context(active_test=False)
+        Card = self.sudo().with_context(active_test=False, lang='en_US')
         renamed = 0
         for key, old, new in RENAMED_SEEDS:
             cards = Card.search([('seed_key', '=', key), ('name', '=', old)])

@@ -210,7 +210,7 @@ class PbHiringStaffMail(models.AbstractModel):
         ctx = ctx or {}
         reader = reader or {}
         w = staff_words(lang)
-        rec = record.sudo()
+        rec = record.sudo().with_context(lang=lang)
         req = self._pb_staff_req(rec)
         company = (rec.company_id if 'company_id' in rec._fields else False) \
             or (req.company_id if req else False) or self.env.company

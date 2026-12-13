@@ -33619,3 +33619,790 @@ msgstr "— bạn vẫn nên gửi"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
 msgid "— things are moving\n              on"
 msgstr "— quy trình đang tiếp tục"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "A DocuSign envelope already exists for a different PDF. Reconcile it in DocuSign before continuing."
+msgstr "Đã có bộ hồ sơ DocuSign cho một tệp PDF khác. Hãy đối chiếu trên DocuSign trước khi tiếp tục."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "API access verified. Review a draft envelope and its signature fields before sending an offer."
+msgstr "Đã xác minh quyền truy cập API. Hãy kiểm tra bộ hồ sơ nháp và các ô ký trước khi gửi thư mời."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Accepted by Meta; delivery confirmation is pending."
+msgstr "Meta đã tiếp nhận. Đang chờ xác nhận đã giao."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Add a work email address for every panellist."
+msgstr "Thêm địa chỉ email công việc cho từng thành viên hội đồng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Another CV is being processed. Your CV remains queued for retry."
+msgstr "Hệ thống đang xử lý CV khác. CV của bạn vẫn đang chờ xử lý lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Ask an administrator to configure Google Calendar first."
+msgstr "Hãy nhờ quản trị viên thiết lập Google Calendar trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Calendar availability could not be read. Check organiser consent, panel sharing and SDK installation."
+msgstr "Không đọc được giờ trống. Hãy kiểm tra quyền của người tổ chức, việc chia sẻ lịch của hội đồng và cài đặt SDK."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Cancel the active signature request before changing this offer. Signed offers require a new revision."
+msgstr "Hãy hủy yêu cầu ký đang mở trước khi sửa thư mời này. Với thư mời đã ký, cần tạo phiên bản mới."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Cancel the existing request before preparing another. Declined offers need a new offer revision."
+msgstr "Hãy hủy yêu cầu hiện tại trước khi tạo yêu cầu khác. Nếu thư mời đã bị từ chối, hãy tạo phiên bản mới."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Cancel the interview from its record."
+msgstr "Hãy hủy buổi phỏng vấn từ hồ sơ phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Cancelled by the hiring team in Payobook."
+msgstr "Nhóm tuyển dụng đã hủy trong Payobook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Cancelled in the connected calendar."
+msgstr "Đã hủy trên lịch được kết nối."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Candidate phone needs an international country code."
+msgstr "Số điện thoại ứng viên cần có mã quốc gia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose Google or Microsoft."
+msgstr "Chọn Google hoặc Microsoft."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Choose a company signatory with an email address and access to this company."
+msgstr "Chọn người ký của công ty có email và quyền truy cập công ty này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose a duration of 15–180 minutes and valid working hours."
+msgstr "Chọn thời lượng từ 15 đến 180 phút và giờ làm việc hợp lệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Choose a meeting length between 15 and 180 minutes."
+msgstr "Chọn thời lượng buổi gặp từ 15 đến 180 phút."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose a panel from this company."
+msgstr "Chọn hội đồng phỏng vấn thuộc công ty này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Choose a supported connection."
+msgstr "Chọn một kết nối được hỗ trợ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Choose a time window of no more than one day."
+msgstr "Chọn khoảng thời gian không quá một ngày."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose a window of at most fourteen days."
+msgstr "Chọn khoảng thời gian không quá 14 ngày."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Choose an available future slot."
+msgstr "Chọn một khung giờ còn trống trong tương lai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "Choose the DocuSign demo or production environment."
+msgstr "Chọn môi trường thử nghiệm hoặc chính thức của DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Complete %s before checking."
+msgstr "Hoàn tất %s trước khi kiểm tra."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Complete and check this connection in Hiring connections first."
+msgstr "Trước tiên, hãy hoàn tất và kiểm tra kết nối này trong phần Kết nối tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Complete offer sign-off before preparing a signature request."
+msgstr "Duyệt xong thư mời trước khi tạo yêu cầu ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Configure the company public HTTPS address before preparing DocuSign envelopes."
+msgstr "Thiết lập địa chỉ HTTPS công khai của công ty trước khi tạo bộ hồ sơ DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Connect your Google calendar under Calendar → Connect first."
+msgstr "Trước tiên, vào Lịch → Kết nối để kết nối lịch Google của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Connect your calendar before checking availability."
+msgstr "Kết nối lịch của bạn trước khi kiểm tra giờ trống."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Contact your recruiter for joining details"
+msgstr "Liên hệ chuyên viên tuyển dụng để biết cách tham gia"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Create the booking as the organiser whose calendar is connected."
+msgstr "Hãy đặt lịch bằng tài khoản của người tổ chức đã kết nối lịch."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Docling and spaCy are ready. Test a representative CV from a candidate record."
+msgstr "Docling và spaCy đã sẵn sàng. Hãy thử với một CV điển hình trong hồ sơ ứng viên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign account and API access verified. Enable, then test a draft, signatures and signed-PDF filing with approved test recipients. Webhook delivery still needs that test."
+msgstr "Đã xác minh tài khoản và quyền dùng API DocuSign. Hãy bật kết nối rồi thử tạo bản nháp, ký và lưu PDF đã ký với người nhận thử nghiệm được duyệt. Cần dùng lần thử này để kiểm tra webhook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign authentication failed. Check the integration key, user ID, RSA key and signature/impersonation consent."
+msgstr "DocuSign không xác thực được. Kiểm tra khóa tích hợp, ID người dùng, khóa RSA và quyền ký hoặc đại diện người dùng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign could not be reached. Check status before retrying a send or cancellation."
+msgstr "Không kết nối được với DocuSign. Kiểm tra trạng thái trước khi thử gửi hoặc hủy lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign did not return an access token."
+msgstr "DocuSign không trả về mã truy cập."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign did not return an envelope identifier."
+msgstr "DocuSign không trả về mã bộ hồ sơ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign envelope prepared: %s. This action does not send invitations."
+msgstr "Đã chuẩn bị bộ hồ sơ DocuSign: %s. Chưa gửi lời mời ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign refused the request (HTTP %s). Check API access, consent and account permissions."
+msgstr "DocuSign từ chối yêu cầu (HTTP %s). Kiểm tra quyền dùng API, sự đồng ý và quyền của tài khoản."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "DocuSign returned an unexpected account API address."
+msgstr "DocuSign trả về địa chỉ API tài khoản không như dự kiến."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign signers or signing order do not match this offer."
+msgstr "Người ký hoặc thứ tự ký trên DocuSign không khớp với thư mời này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign status requires review in DocuSign before continuing."
+msgstr "Hãy kiểm tra trạng thái trên DocuSign trước khi tiếp tục."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "DocuSign update received; verification queued."
+msgstr "Đã nhận cập nhật từ DocuSign và đưa vào hàng chờ xác minh."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Documenso did not return an envelope identifier."
+msgstr "Documenso không trả về mã bộ hồ sơ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Documenso draft prepared: %s. No signature invitation sent."
+msgstr "Đã chuẩn bị bản nháp Documenso: %s. Chưa gửi lời mời ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Draft prepared in DocuSign. Find the offer reference, place signature fields and review it. Send from Payobook after review."
+msgstr "Đã có bản nháp trên DocuSign. Hãy tìm theo mã thư mời, đặt các ô ký và kiểm tra. Sau đó gửi từ Payobook."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Draft prepared. Place and review the signature fields in Documenso, then send from this offer."
+msgstr "Đã tạo bản nháp. Hãy đặt và kiểm tra các ô ký trong Documenso rồi gửi từ thư mời này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Enable this calendar in Hiring connections first."
+msgstr "Bật lịch này trong phần Kết nối tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Enter the Graph API version shown in your Meta application."
+msgstr "Nhập phiên bản Graph API hiển thị trong ứng dụng Meta của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Enter the service address first."
+msgstr "Nhập địa chỉ dịch vụ trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "Enter the unencrypted RSA private key registered to this DocuSign integration (at least 2048 bits)."
+msgstr "Nhập khóa riêng RSA chưa mã hóa đã đăng ký cho kết nối DocuSign này (ít nhất 2048 bit)."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Every panellist needs a work email address."
+msgstr "Mỗi thành viên hội đồng cần có địa chỉ email công việc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Every signer needs an email address."
+msgstr "Mỗi người ký cần có địa chỉ email."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Extraction failed. Check the connection and CV, then use Extract CV to retry."
+msgstr "Không trích xuất được CV. Kiểm tra kết nối và tệp CV, rồi chọn Trích xuất CV để thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Find a panel interview time"
+msgstr "Tìm giờ phỏng vấn phù hợp cho hội đồng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Finish or cancel active DocuSign envelopes before changing the account, sender or environment."
+msgstr "Hoàn tất hoặc hủy các bộ hồ sơ DocuSign đang mở trước khi đổi tài khoản, người gửi hoặc môi trường."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Guided setup for signing, CVs, calendars and reminders."
+msgstr "Hướng dẫn thiết lập ký thư mời, CV, lịch và nhắc hẹn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Interview entry removed from the calendar."
+msgstr "Đã xóa buổi phỏng vấn khỏi lịch."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Meta could not be reached. Delivery is not confirmed."
+msgstr "Không liên lạc được với Meta. Chưa xác nhận đã giao tin nhắn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Meta refused the request (HTTP %s). Check account approval, token permissions and template status."
+msgstr "Meta từ chối yêu cầu (HTTP %s). Hãy kiểm tra phê duyệt tài khoản, quyền của mã truy cập và trạng thái mẫu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "No outgoing email server is configured. Ask the administrator to connect it."
+msgstr "Chưa thiết lập máy chủ gửi email. Hãy nhờ quản trị viên kết nối."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "No shared slots were found. Change the date range or panel."
+msgstr "Không tìm thấy giờ trống chung. Hãy đổi khoảng ngày hoặc hội đồng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Only a draft or pending signature request can be cancelled here."
+msgstr "Tại đây chỉ có thể hủy yêu cầu ký còn ở bản nháp hoặc đang chờ ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Outgoing server connection passed. Sender verification and controlled inbox delivery still need checking."
+msgstr "Đã kết nối được máy chủ gửi email. Vẫn cần xác minh người gửi và thử gửi đến hộp thư kiểm tra."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Parser busy; this CV remains queued for the next attempt."
+msgstr "Hệ thống đang xử lý CV khác. CV này vẫn trong hàng chờ cho lần thử tiếp theo."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Pause one calendar connection before synchronising."
+msgstr "Tạm dừng một kết nối lịch trước khi đồng bộ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Pause your Microsoft connection before connecting Google Calendar."
+msgstr "Tạm dừng kết nối Microsoft trước khi kết nối Google Calendar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Phone number and business account IDs must be numeric."
+msgstr "Số điện thoại và ID tài khoản doanh nghiệp chỉ được chứa chữ số."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Place a required signature field for every signer with the signing provider."
+msgstr "Trên dịch vụ ký, đặt một ô chữ ký bắt buộc cho từng người ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare a PDF offer letter first."
+msgstr "Hãy chuẩn bị thư mời dạng PDF trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Prepare a PDF offer letter no larger than 10 MB first."
+msgstr "Hãy chuẩn bị thư mời dạng PDF không quá 10 MB."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare a signing draft first."
+msgstr "Hãy chuẩn bị bản nháp để ký trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare an agreed offer before sending."
+msgstr "Chuẩn bị thư mời đã được duyệt trước khi gửi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Prepare the signing draft first."
+msgstr "Chuẩn bị bản nháp để ký trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Provider response did not contain a message ID."
+msgstr "Dịch vụ không trả về mã tin nhắn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Provider status verified: %s"
+msgstr "Đã xác minh trạng thái với nhà cung cấp: %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Reconcile matching DocuSign envelopes before preparing another draft."
+msgstr "Đối chiếu các bộ hồ sơ DocuSign trùng khớp trước khi chuẩn bị bản nháp khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Reminder skipped: connection, interview or candidate consent is no longer active."
+msgstr "Đã bỏ qua lời nhắc vì kết nối, buổi phỏng vấn hoặc sự đồng ý của ứng viên không còn hiệu lực."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Remove unexpected recipient types from the DocuSign envelope."
+msgstr "Xóa các loại người nhận ngoài dự kiến khỏi bộ hồ sơ DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "Reschedule the interview from the interview record."
+msgstr "Đổi lịch từ hồ sơ phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Return to Calendar and try connecting again."
+msgstr "Quay lại Lịch rồi thử kết nối lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Review calendar reschedule reason"
+msgstr "Kiểm tra lý do dời lịch"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Review the PDF, signers and signature positions with the signing provider and tick the review box."
+msgstr "Kiểm tra PDF, người ký và vị trí ký trên dịch vụ ký rồi đánh dấu đã kiểm tra."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Run a successful connection check before enabling this feature."
+msgstr "Kiểm tra kết nối thành công trước khi bật tính năng này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Saved. Run the connection check next."
+msgstr "Đã lưu. Tiếp theo hãy kiểm tra kết nối."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Select demo or production for DocuSign."
+msgstr "Chọn môi trường thử nghiệm hoặc chính thức cho DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Send attempted; awaiting provider evidence."
+msgstr "Đã thử gửi. Đang chờ xác nhận từ nhà cung cấp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "Set up DocuSign in Hiring connections first."
+msgstr "Thiết lập DocuSign trong phần Kết nối tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Set up Offer signing in Hiring connections first."
+msgstr "Thiết lập Ký thư mời trong phần Kết nối tuyển dụng trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Several matching envelopes exist. Reconcile them in Documenso before continuing."
+msgstr "Có nhiều bộ hồ sơ trùng khớp. Hãy đối chiếu trên Documenso trước khi tiếp tục."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signature invitation sent by the signing provider."
+msgstr "Dịch vụ ký đã gửi lời mời ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signature invitation sent through the configured signing provider."
+msgstr "Đã gửi lời mời ký qua dịch vụ ký đã thiết lập."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signature request cancelled."
+msgstr "Đã hủy yêu cầu ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Signing envelope %s cancelled; its reference is retained in this history."
+msgstr "Đã hủy bộ hồ sơ ký %s. Mã hồ sơ vẫn được lưu trong danh sách này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Status check failed. Use Check signing status to retry."
+msgstr "Không kiểm tra được trạng thái. Chọn Kiểm tra trạng thái ký để thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "That time has just become busy. Please choose another slot."
+msgstr "Khung giờ này vừa có lịch khác. Vui lòng chọn giờ khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The CV service has not loaded Docling and spaCy yet."
+msgstr "Dịch vụ CV chưa tải xong Docling và spaCy."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "The DocuSign document reference does not match the prepared offer."
+msgstr "Mã tài liệu DocuSign không khớp với thư mời đã chuẩn bị."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/services/docusign.py:0
+msgid "The DocuSign response exceeds the 15 MB limit."
+msgstr "Dữ liệu trả về từ DocuSign vượt giới hạn 15 MB."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "The DocuSign user does not have access to the configured account."
+msgstr "Người dùng DocuSign không có quyền truy cập tài khoản đã thiết lập."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The completed envelope does not contain all required signatures."
+msgstr "Bộ hồ sơ đã hoàn tất còn thiếu chữ ký bắt buộc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The connection check could not complete. Ask the administrator to verify the service, credentials and required SDK installation."
+msgstr "Không kiểm tra được kết nối. Hãy nhờ quản trị viên kiểm tra dịch vụ, thông tin xác thực và việc cài đặt SDK cần thiết."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The envelope does not belong to this offer."
+msgstr "Bộ hồ sơ này không thuộc thư mời này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The offer PDF changed after the signing draft was created. Reconcile the draft before sending."
+msgstr "PDF của thư mời đã thay đổi sau khi tạo bản nháp để ký. Hãy đối chiếu bản nháp trước khi gửi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The provider signers do not match the offer. Correct the draft before sending."
+msgstr "Danh sách người ký trên dịch vụ không khớp với thư mời. Hãy sửa bản nháp trước khi gửi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "The selected template/language is not approved by Meta yet."
+msgstr "Meta chưa duyệt mẫu hoặc phiên bản ngôn ngữ đã chọn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "The send could not be confirmed. Check Meta before attempting another reminder."
+msgstr "Chưa xác nhận được đã gửi. Hãy kiểm tra trên Meta trước khi thử gửi lời nhắc khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The service could not be reached. Check its address and try again."
+msgstr "Không kết nối được với dịch vụ. Kiểm tra địa chỉ rồi thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The service refused the request (HTTP %s). Check the connection and account permissions."
+msgstr "Dịch vụ từ chối yêu cầu (HTTP %s). Kiểm tra kết nối và quyền của tài khoản."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The service response is too large."
+msgstr "Dữ liệu dịch vụ trả về quá lớn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The signature response does not match this offer."
+msgstr "Phản hồi về chữ ký không khớp với thư mời này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "The signing provider did not return a signed PDF."
+msgstr "Dịch vụ ký không trả về tệp PDF đã ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "The value for %s is too long."
+msgstr "Giá trị của %s quá dài."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "This booking link has expired or has already been used."
+msgstr "Liên kết đặt lịch đã hết hạn hoặc đã được sử dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "This connector supports four body parameters without dynamic header or button parameters."
+msgstr "Kết nối này hỗ trợ bốn tham số trong nội dung và không dùng tham số động trong tiêu đề hoặc nút."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/booking.py:0
+msgid "This invitation has already been booked."
+msgstr "Lời mời này đã được dùng để đặt lịch."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "This number is not verified under the selected WhatsApp business account."
+msgstr "Số này chưa được xác minh trong tài khoản WhatsApp Business đã chọn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/docusign.py:0
+msgid "This offer expects its single original document in DocuSign."
+msgstr "Thư mời này cần đúng một tài liệu gốc trên DocuSign."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "This offer expects one signed PDF. Review the envelope documents."
+msgstr "Thư mời này cần một tệp PDF đã ký. Hãy kiểm tra các tài liệu trong bộ hồ sơ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_sync.py:0
+msgid "Time changed in the calendar. Review the recorded reason and whose side requested the change."
+msgstr "Giờ phỏng vấn đã thay đổi trên lịch. Hãy kiểm tra lý do đã ghi và bên yêu cầu thay đổi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Unexpected response from Documenso."
+msgstr "Documenso trả về dữ liệu không như dự kiến."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Unknown calendar provider."
+msgstr "Không nhận diện được nhà cung cấp lịch."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/esign.py:0
+msgid "Unrecognised signing status."
+msgstr "Không nhận diện được trạng thái ký."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Use a reminder template with four body parameters: candidate, role, interview time and joining details."
+msgstr "Dùng mẫu nhắc hẹn có bốn tham số trong nội dung: ứng viên, vị trí, giờ phỏng vấn và cách tham gia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Use an HTTPS service address without credentials, query parameters or fragments."
+msgstr "Dùng địa chỉ dịch vụ HTTPS không chứa thông tin xác thực, tham số truy vấn hoặc phần sau dấu #."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/whatsapp.py:0
+msgid "Verified number and approved reminder template. Register the webhook and complete an opted-in test before candidate use."
+msgstr "Đã xác minh số điện thoại và mẫu nhắc hẹn đã duyệt. Hãy đăng ký webhook và thử với người nhận đã đồng ý trước khi dùng cho ứng viên."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Your administrator has paused Google Calendar access."
+msgstr "Quản trị viên đã tạm dừng quyền truy cập Google Calendar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/calendar_connection.py:0
+msgid "Your administrator has paused Google Calendar synchronisation."
+msgstr "Quản trị viên đã tạm dừng đồng bộ Google Calendar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "Your calendar availability was read successfully. Other organisers connect their own accounts."
+msgstr "Đã đọc được giờ trống của bạn. Mỗi người tổ chức cần kết nối tài khoản riêng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "description"
+msgstr "mô tả"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/connections.py:0
+msgid "help"
+msgstr "trợ giúp"
