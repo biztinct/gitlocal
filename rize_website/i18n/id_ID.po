@@ -357,3 +357,73 @@ msgstr "Akun saya"
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
 msgid "Rize home"
 msgstr "Beranda Rize"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "New roles appear here the moment they are agreed. Follow Rize on LinkedIn to hear about them first."
+msgstr "Posisi baru muncul di sini begitu disetujui. Ikuti Rize di LinkedIn agar Anda segera tahu saat ada lowongan baru."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Follow Rize on LinkedIn"
+msgstr "Ikuti Rize di LinkedIn"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>No surprises</span>"
+msgstr "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Kenali setiap langkahnya</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "How hiring works at Rize"
+msgstr "Proses rekrutmen di Rize"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Apply in minutes"
+msgstr "Lamar dalam beberapa menit"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Send your CV and answer a few short questions. No account needed."
+msgstr "Kirim CV dan jawab beberapa pertanyaan singkat. Anda tidak perlu membuat akun."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "A recruiter reads it"
+msgstr "Perekrut membaca lamaran Anda"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "A real person reviews every application and tells you what happens next."
+msgstr "Setiap lamaran ditinjau langsung oleh perekrut, yang akan memberi tahu Anda tentang langkah berikutnya."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Meet the team"
+msgstr "Berkenalan dengan tim"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "A few conversations with the people you'd work with — sometimes a short assignment."
+msgstr "Anda akan berbincang dengan calon rekan kerja dan terkadang mengerjakan tugas singkat."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Offer and welcome"
+msgstr "Penawaran kerja dan persiapan bergabung"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "A clear offer, then everything you need for your first day."
+msgstr "Anda akan menerima penawaran kerja yang jelas, lalu semua informasi yang Anda perlukan untuk hari pertama."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Don't see your role yet?"
+msgstr "Belum menemukan posisi yang cocok?"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Rize is growing across Southeast Asia and India. Follow us to hear about new roles first."
+msgstr "Rize berkembang di Asia Tenggara dan India. Ikuti kami untuk segera mendapat kabar tentang posisi baru."
