@@ -24,6 +24,7 @@ from urllib.parse import quote, urlencode
 from odoo import fields, http
 from odoo.http import request
 from odoo.tools import html2plaintext
+from odoo.tools.misc import format_date
 
 from odoo.addons.pb_hiring.controllers.application import HiringApplications
 
@@ -36,14 +37,14 @@ def _posted_label(d, today):
         return ''
     days = (today - d).days
     if days <= 0:
-        return 'Posted today'
+        return request.env._('Posted today')
     if days == 1:
-        return 'Posted yesterday'
+        return request.env._('Posted yesterday')
     if days < 14:
-        return 'Posted %d days ago' % days
+        return request.env._('Posted %d days ago', days)
     if days < 60:
-        return 'Posted %d weeks ago' % (days // 7)
-    return 'Posted %s' % d.strftime('%-d %b %Y')
+        return request.env._('Posted %d weeks ago', days // 7)
+    return request.env._('Posted %s', format_date(request.env, d, date_format='d MMM yyyy'))
 
 
 class RizeCareers(HiringApplications):
@@ -72,7 +73,7 @@ class RizeCareers(HiringApplications):
         city = job.address_id.city if job.address_id and job.address_id.country_id == country else ''
         return {
             'country': country,
-            'where': ', '.join(p for p in (city, country.name if country else '') if p) or 'Remote',
+            'where': ', '.join(p for p in (city, country.name if country else '') if p) or request.env._('Remote'),
             'summary': summary,
             'posted': posted,
             'posted_label': _posted_label(posted, today),
@@ -144,15 +145,15 @@ class RizeCareers(HiringApplications):
             opts.sort(key=lambda o: (-o['count'], o['label']))
             if 'none' in counts and opts:
                 opts.append({'value': 'none', 'label': {
-                    'team': 'Other teams', 'where': 'Anywhere', 'type': 'Not set'}[facet],
+                    'team': request.env._('Other teams'), 'where': request.env._('Anywhere'), 'type': request.env._('Not set')}[facet],
                     'count': counts['none']})
             return opts
 
         facets = []
         for facet, title, label_of in (
-            ('team', 'Team', lambda j: j.department_id.name),
-            ('where', 'Location', lambda j: cards[j.id]['country'].name if cards[j.id]['country'] else ''),
-            ('type', 'Job type', lambda j: j.contract_type_id.name),
+            ('team', request.env._('Team'), lambda j: j.department_id.name),
+            ('where', request.env._('Location'), lambda j: cards[j.id]['country'].name if cards[j.id]['country'] else ''),
+            ('type', request.env._('Job type'), lambda j: j.contract_type_id.name),
         ):
             opts = options(facet, label_of)
             if len(opts) >= 2 or picked[facet]:
@@ -162,9 +163,9 @@ class RizeCareers(HiringApplications):
         week = sum(1 for j in base if '7' in keys[j.id]['posted'])
         month = sum(1 for j in base if '30' in keys[j.id]['posted'])
         if picked['posted'] or (len(base) > 1 and 0 < month < len(base)):
-            facets.append({'key': 'posted', 'title': 'Posted', 'options': [
-                {'value': '7', 'label': 'Past 7 days', 'count': week},
-                {'value': '30', 'label': 'Past 30 days', 'count': month},
+            facets.append({'key': 'posted', 'title': request.env._('Posted'), 'options': [
+                {'value': '7', 'label': request.env._('Past 7 days'), 'count': week},
+                {'value': '30', 'label': request.env._('Past 30 days'), 'count': month},
             ]})
 
         shown = [j for j in found if self._rz_match(keys[j.id], picked)]
@@ -186,7 +187,7 @@ class RizeCareers(HiringApplications):
         chips = []
         for f in facets:
             if picked[f['key']]:
-                label = next((o['label'] for o in f['options'] if o['value'] == picked[f['key']]), 'This filter')
+                label = next((o['label'] for o in f['options'] if o['value'] == picked[f['key']]), request.env._('This filter'))
                 chips.append({'label': label, 'url': url(f['key'], '')})
         if search:
             chips.insert(0, {'label': '“%s”' % search, 'url': url(search='')})

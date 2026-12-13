@@ -36,7 +36,7 @@
             <h1 class="rz-cx-hero__title">Modernizing the world's most <span class="rz-gold-text">essential crop.</span></h1>
             <p class="rz-cx-hero__sub">We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil.</p>
             <ul t-if="rz_stats['roles']" class="rz-cx-stats">
-              <li><strong t-esc="rz_stats['roles']"/> open <t t-esc="'role' if rz_stats['roles'] == 1 else 'roles'"/></li>
+              <li><strong t-esc="rz_stats['roles']"/> open <t t-if="rz_stats['roles'] == 1">role</t><t t-else="">roles</t></li>
               <li t-if="rz_stats['teams'] &gt; 1"><strong t-esc="rz_stats['teams']"/> teams</li>
               <li t-if="rz_stats['markets'] &gt; 1"><strong t-esc="rz_stats['markets']"/> countries</li>
             </ul>
@@ -106,7 +106,7 @@
                     </ul>
                   </div>
                   <label for="rz-cx-filters" class="rz-btn rz-btn--gold rz-cx-rail__done">
-                    Show <t t-esc="rz_total"/> <t t-esc="'role' if rz_total == 1 else 'roles'"/>
+                    Show <t t-esc="rz_total"/> <t t-if="rz_total == 1">role</t><t t-else="">roles</t>
                   </label>
                 </div>
               </aside>
@@ -114,7 +114,7 @@
               <div class="rz-cx-results">
                 <div class="rz-cx-results__head">
                   <p class="rz-cx-count" aria-live="polite">
-                    <strong t-esc="rz_total"/> open <t t-esc="'role' if rz_total == 1 else 'roles'"/>
+                    <strong t-esc="rz_total"/> open <t t-if="rz_total == 1">role</t><t t-else="">roles</t>
                   </p>
                   <nav t-if="rz_total &gt; 1" class="rz-cx-sort" aria-label="Sort roles">
                     <span>Sort</span>
