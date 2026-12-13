@@ -34406,3 +34406,1159 @@ msgstr "mô tả"
 #: code:addons/pb_hiring/models/connections.py:0
 msgid "help"
 msgstr "trợ giúp"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_list
+msgid "A year"
+msgstr "mỗi năm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "All day"
+msgstr "Cả ngày"
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_posting__platform_email
+msgid "Applications received from this Email won't be linked to a contact.There will be no email address set on the Applicant either."
+msgstr "Các đơn ứng tuyển nhận được từ Email này sẽ không được liên kết với một liên hệ. Không có địa chỉ email nào được thiết lập cho Ứng viên."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+msgid "Attachments"
+msgstr "Tệp đính kèm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Awaiting confirmation"
+msgstr "Đang chờ xác nhận"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_calendar_event
+msgid "Calendar Event"
+msgstr "Sự kiện trên lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Campaign"
+msgstr "Chiến dịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Contact details"
+msgstr "Chi tiết liên hệ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_search
+msgid "Current"
+msgstr "Hiện tại"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_search
+msgid "Drafts"
+msgstr "Bản nháp"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__due_date
+msgid "Due Date"
+msgstr "Hạn nộp"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_mail_template
+msgid "Email Templates"
+msgstr "Mẫu email"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_event__external_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_delivery__external_id
+msgid "External"
+msgstr "Bên ngoài"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__feed_enabled
+msgid "Feed Enabled"
+msgstr "Đã bật nguồn tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_interview__late_notice
+msgid "It was moved with less than half an hour to go, so somebody may already have set off."
+msgstr "Lịch bị dời khi chỉ còn chưa đầy nửa giờ, nên có thể đã có người lên đường."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "Mark it done"
+msgstr "Đánh dấu là xong"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Meetings"
+msgstr "Cuộc họp"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_search
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_search
+msgid "Mine"
+msgstr "Của tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_form
+msgid "One sentence a candidate would read on a list of jobs…"
+msgstr "Một câu ứng viên sẽ đọc trong danh sách việc làm…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Open a role on the Roles tab, find the candidate you want to\n                   meet and press Arrange. Everybody gets an invitation with a\n                   calendar file in it, Payobook reminds them the day before and\n                   again half an hour before, and afterwards each person on the\n                   panel gets their own private link to say what they thought."
+msgstr "Mở một vị trí ở thẻ Vị trí, tìm ứng viên bạn muốn\ngặp và bấm Sắp xếp. Mọi người nhận thư mời kèm tệp\nlịch, Payobook nhắc họ trước một ngày và\nmột lần nữa trước nửa giờ, sau đó mỗi người trong\nhội đồng nhận đường dẫn riêng để cho ý kiến."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_mission
+msgid "Our mission"
+msgstr "Sứ mệnh của chúng tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_search
+msgid "Past"
+msgstr "Đã qua"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Pay rules"
+msgstr "Quy tắc lương"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Payroll inputs"
+msgstr "Dữ liệu đầu vào lương"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_hr_recruitment_stage
+msgid "Recruitment Stages"
+msgstr "Các giai đoạn tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__reminder_count
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__remind_count
+msgid "Reminders sent"
+msgstr "lời nhắc đã gửi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_calendar_google_channel__resource
+msgid "Resource"
+msgstr "Tài nguyên"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_review__revision
+msgid "Revision"
+msgstr "Phiên bản sửa đổi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cover__requisition_count
+msgid "Roles covered"
+msgstr "Các vị trí phụ trách"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_search
+msgid "Running now"
+msgstr "Đang chạy"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__pending_count
+msgid "Still to answer"
+msgstr "Còn cần trả lời"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_feedback_search
+msgid "Still waiting"
+msgstr "đang chờ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__external_url
+msgid "The live posting"
+msgstr "tin đang đăng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "The money"
+msgstr "Chi phí"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Timezone"
+msgstr "Múi giờ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_form
+msgid "Turn it down"
+msgstr "Từ chối"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_search
+msgid "Upcoming"
+msgstr "Sắp tới"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_res_users_settings
+msgid "User Settings"
+msgstr "Cài đặt người dùng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_jd
+msgid "Version history"
+msgstr "Lịch sử phiên bản"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_search
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_search
+msgid "Waiting to be agreed"
+msgstr "Đang chờ duyệt"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_docreq_form
+msgid "What was asked"
+msgstr "Nội dung đã hỏi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__letter_template_id
+msgid "Which letter"
+msgstr "Thư nào"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_criterion_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_editor
+msgid "Wording"
+msgstr "Nội dung mẫu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_work_authorization
+msgid "Work authorization"
+msgstr "Quyền làm việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "flagged for review"
+msgstr "Được gắn cờ để xem xét"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "publish"
+msgstr "Đăng tin"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "start"
+msgstr "Bắt đầu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/filters_w3.py:0
+msgid "state"
+msgstr "Trạng thái"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid ". Payobook authorizes this tenant centrally; other tenants cannot use its board account."
+msgstr ". Payobook cấp quyền riêng cho công ty này. Công ty khác không thể dùng tài khoản đăng tin của bạn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Automatic publishing needs VietnamWorks provider access and a completed connector. Use a tracked application link while Payobook arranges this."
+msgstr "Để đăng tự động, cần quyền truy cập VietnamWorks và kết nối hoàn chỉnh. Trong khi Payobook chuẩn bị, bạn có thể dùng liên kết ứng tuyển có theo dõi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Back to hiring setup"
+msgstr "Quay lại thiết lập tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Back to job boards"
+msgstr "Quay lại các trang đăng tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Before you start"
+msgstr "Trước khi bắt đầu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Careers applications, referrals and agency submissions already arrive in Payobook. LinkedIn and JobStreet have API publishing and signed application intake workflows. Provider approval and acceptance testing are required before live use. VietnamWorks needs its current API contract before its connector can be completed. Tracked links and posting packs remain available."
+msgstr "Payobook đã nhận hồ sơ từ trang tuyển dụng, nhân viên giới thiệu và đối tác tuyển dụng. LinkedIn và JobStreet hỗ trợ đăng tin qua API và nhận hồ sơ có chữ ký xác thực. Trước khi dùng chính thức, cần được nhà cung cấp duyệt và kiểm thử tiếp nhận. Kết nối VietnamWorks cần có thỏa thuận API hiện hành để hoàn tất. Bạn vẫn có thể dùng liên kết có theo dõi và bộ tài liệu đăng tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Choose an environment"
+msgstr "Chọn môi trường"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Choose who sees what, who approves cover and how an offer’s employer cost is calculated."
+msgstr "Chọn ai được xem thông tin nào, ai duyệt người thay thế và cách tính chi phí thư mời cho công ty."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Complete a controlled end-to-end test before using this with real candidates."
+msgstr "Thử toàn bộ quy trình trong môi trường có kiểm soát trước khi dùng cho ứng viên thật."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Connect once. Recruit from one place."
+msgstr "Kết nối một lần để tuyển dụng từ một nơi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Connect your company once. Your recruiters can then publish from Hiring."
+msgstr "Kết nối tài khoản công ty một lần. Sau đó chuyên viên tuyển dụng có thể đăng tin từ mục Tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Connection guide"
+msgstr "Hướng dẫn kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Customer authorization and test"
+msgstr "Cấp quyền và kiểm thử cho khách hàng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Demo (test signatures)"
+msgstr "Thử nghiệm (chữ ký thử)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Enable connection →"
+msgstr "Bật kết nối →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Find your LinkedIn company ID"
+msgstr "Tìm ID công ty trên LinkedIn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Get started →"
+msgstr "Bắt đầu →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Go to job boards →"
+msgstr "Đến các trang đăng tin →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Identify your employer account, complete the provider’s customer authorization and choose when recruiters can use it."
+msgstr "Xác định tài khoản nhà tuyển dụng, hoàn tất việc cấp quyền theo yêu cầu của nhà cung cấp rồi chọn khi nào chuyên viên tuyển dụng có thể sử dụng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Jobs belong to your company on the board. Applications come back to your company in Payobook."
+msgstr "Tin tuyển dụng thuộc tài khoản công ty bạn trên trang đăng tin. Hồ sơ sẽ được gửi về công ty bạn trong Payobook."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Keep the decisions in Payobook"
+msgstr "Quản lý quyết định trong Payobook"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Manage connection"
+msgstr "Quản lý kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Manual posting is available"
+msgstr "Có thể đăng tin thủ công"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Only use credentials approved for this tenant. Keep the shared Payobook partner secret on the server."
+msgstr "Chỉ dùng thông tin xác thực đã được duyệt cho công ty này. Giữ khóa bí mật đối tác dùng chung của Payobook trên máy chủ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Open your company’s admin page in LinkedIn. Copy the number after /company/, or paste that full admin page URL below."
+msgstr "Mở trang quản trị công ty trên LinkedIn. Sao chép số sau /company/ hoặc dán toàn bộ địa chỉ trang quản trị vào bên dưới."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Partner approval, the shared developer app, secure credentials and technical testing."
+msgstr "Phê duyệt đối tác, ứng dụng nhà phát triển dùng chung, thông tin xác thực bảo mật và kiểm thử kỹ thuật."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Pause connection"
+msgstr "Tạm dừng kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Payobook action"
+msgstr "Việc Payobook cần làm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Payobook handles"
+msgstr "Payobook phụ trách"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Payobook helps verify your board account, customer authorization and a test job with an incoming application before live use."
+msgstr "Payobook giúp kiểm tra tài khoản đăng tin, quyền của khách hàng và việc nhận hồ sơ cho một tin thử trước khi sử dụng chính thức."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Payobook partner access"
+msgstr "Quyền truy cập đối tác của Payobook"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Payobook shared partner app"
+msgstr "Ứng dụng đối tác dùng chung của Payobook"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Playground (read-only)"
+msgstr "Môi trường thử (chỉ xem)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Prepare my company connection"
+msgstr "Chuẩn bị kết nối cho công ty tôi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Production"
+msgstr "Môi trường chính thức"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Provider webhook address"
+msgstr "Địa chỉ webhook của nhà cung cấp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Provider-approved test resources"
+msgstr "Tài nguyên kiểm thử được nhà cung cấp phê duyệt"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Refresh readiness"
+msgstr "Kiểm tra lại mức độ sẵn sàng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Register this address with the provider using its matching signing secret. For DocuSign enable Connect HMAC; new envelopes include the callback. For SEEK subscribe to CandidateApplicationCreated for the configured hirer."
+msgstr "Đăng ký địa chỉ này với nhà cung cấp bằng khóa ký tương ứng. Với DocuSign, bật Connect HMAC. Các bộ hồ sơ mới sẽ có địa chỉ nhận phản hồi. Với SEEK, đăng ký sự kiện CandidateApplicationCreated cho tài khoản nhà tuyển dụng đã thiết lập."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Run connection check"
+msgstr "Kiểm tra kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Save and continue →"
+msgstr "Lưu và tiếp tục →"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Save and finish later"
+msgstr "Lưu và hoàn tất sau"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Saved for"
+msgstr "Đã lưu cho"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Set up LinkedIn Job Slots"
+msgstr "Thiết lập LinkedIn Job Slots"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Set up connection"
+msgstr "Thiết lập kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Stored securely. The saved value is never displayed."
+msgstr "Được lưu an toàn. Giá trị đã lưu sẽ được ẩn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Tenant reference:"
+msgstr "Mã tham chiếu công ty:"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "The check reads the connection. It does not send an offer or message to a candidate."
+msgstr "Bước này chỉ kiểm tra kết nối. Không gửi thư mời hay tin nhắn cho ứng viên."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "The integration"
+msgstr "Kết nối tích hợp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Use the existing Calendar or Email settings to authorise the account, then check the connection here. Your administrator supplies the application credentials; organisers connect their own calendars."
+msgstr "Cấp quyền cho tài khoản trong phần thiết lập Lịch hoặc Email hiện có, rồi kiểm tra kết nối ở đây. Quản trị viên cung cấp thông tin xác thực ứng dụng. Mỗi người tổ chức kết nối lịch riêng của mình."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Use your employer account ID"
+msgstr "Dùng ID tài khoản nhà tuyển dụng của bạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Use your tenant’s employer account. For example, Rize connects its own LinkedIn company page."
+msgstr "Dùng tài khoản nhà tuyển dụng của chính công ty bạn, chẳng hạn trang công ty của bạn trên LinkedIn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "What this makes possible"
+msgstr "Bạn có thể làm gì"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Which company are you connecting?"
+msgstr "Bạn muốn kết nối công ty nào?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "You can leave this guide now and post manually. Your details are saved; no job will be sent by completing setup."
+msgstr "Bạn có thể rời hướng dẫn và đăng tin thủ công. Thông tin đã được lưu. Việc hoàn tất thiết lập sẽ không tự gửi tin tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "You do not need to create a developer app"
+msgstr "Bạn không cần tạo ứng dụng nhà phát triển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "You handle"
+msgstr "Bạn phụ trách"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Your SEEK / JobStreet account contact can supply this. Payobook configures the partner credentials."
+msgstr "Người phụ trách tài khoản SEEK / JobStreet có thể cung cấp thông tin này. Payobook thiết lập thông tin xác thực đối tác."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Your account stays separate from every other Payobook customer. Your recruiters will use Job boards to prepare adverts and follow applications."
+msgstr "Tài khoản của bạn được tách riêng với các khách hàng Payobook khác. Chuyên viên tuyển dụng sẽ chuẩn bị tin và theo dõi hồ sơ trong mục Trang đăng tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Your company details"
+msgstr "Thông tin công ty của bạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+msgid "Your hiring rules"
+msgstr "Quy tắc tuyển dụng của bạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Ad content"
+msgstr "Nội dung quảng cáo"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Add check"
+msgstr "Thêm mục kiểm tra"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Add criterion"
+msgstr "Thêm tiêu chí"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Add document"
+msgstr "Thêm giấy tờ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Add visibility rule"
+msgstr "Thêm quy tắc hiển thị"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Agency ID"
+msgstr "Mã đối tác tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "At application"
+msgstr "Khi ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_editor
+msgid "Background checklist"
+msgstr "Danh sách kiểm tra lý lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Candidate upload preview"
+msgstr "Xem trước phần ứng viên tải tệp lên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Careers page preview"
+msgstr "Xem trước trang tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Check the highlighted field"
+msgstr "Kiểm tra ô được đánh dấu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+#: model:ir.actions.act_window,name:pb_hiring.action_offer_cost_profile
+#: model:ir.model,name:pb_hiring.model_pb_hiring_cost_profile
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Country offer setup"
+msgstr "Thiết lập thư mời theo quốc gia"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Cover period"
+msgstr "Thời gian phụ trách thay"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Evidence review"
+msgstr "Xem xét minh chứng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "First visit"
+msgstr "Lần truy cập đầu tiên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "First visit and application"
+msgstr "Lần truy cập đầu và lúc ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_editor
+msgid "Joining documents"
+msgstr "Giấy tờ nhận việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Landing page"
+msgstr "Trang đích"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Offer at a glance"
+msgstr "Tóm tắt thư mời"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Panel scorecard preview"
+msgstr "Xem trước phiếu đánh giá của hội đồng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Payroll calculation"
+msgstr "Tính lương"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Recorded at (UTC)"
+msgstr "Thời điểm ghi nhận (UTC)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Recruiter checklist preview"
+msgstr "Xem trước danh sách của chuyên viên tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+#: model:biz.approval.process,name:pb_hiring.process_hiring_cover
+#: model:ir.model,name:pb_hiring.model_pb_hiring_cover
+msgid "Recruiter cover"
+msgstr "Người thay chuyên viên tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Referring employee ID"
+msgstr "Mã nhân viên giới thiệu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Referring page"
+msgstr "Trang giới thiệu lượt truy cập"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Request cover"
+msgstr "Yêu cầu người phụ trách thay"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_criterion_editor
+msgid "Scorecard criteria"
+msgstr "Tiêu chí trên phiếu đánh giá"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Search term"
+msgstr "Từ khóa tìm kiếm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "Set up offer"
+msgstr "Thiết lập thư mời"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_editor
+msgid "Stage visibility"
+msgstr "Quyền xem theo giai đoạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Visible to this audience"
+msgstr "Nhóm này được xem"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "%s contracted"
+msgstr "%s chỗ theo hợp đồng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "A LinkedIn contract administrator completes this step once."
+msgstr "Quản trị viên hợp đồng LinkedIn chỉ cần thực hiện bước này một lần."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Careers feed"
+msgstr "Nguồn tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Choose in Job boards"
+msgstr "Chọn trong mục Trang đăng tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Choose vacancies"
+msgstr "Chọn vị trí đang tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Confirm activation"
+msgstr "Xác nhận kích hoạt"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Confirmed by your team"
+msgstr "Nhóm của bạn đã xác nhận"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Enter capacity"
+msgstr "Nhập số chỗ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Feed URL copied"
+msgstr "Đã sao chép địa chỉ nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Feed prepared"
+msgstr "Đã chuẩn bị nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Has LinkedIn activated the source?"
+msgstr "LinkedIn đã kích hoạt nguồn tin chưa?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Have you added the source in Recruiter?"
+msgstr "Bạn đã thêm nguồn tin vào Recruiter chưa?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "How many Job Slots are on your contract?"
+msgstr "Hợp đồng của bạn có bao nhiêu chỗ đăng tin?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Include published roles from the Job boards workspace."
+msgstr "Chọn các vị trí đã đăng trong mục Trang đăng tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Job Slots"
+msgstr "Chỗ đăng tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Pause feed"
+msgstr "Tạm dừng nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Pause the feed?"
+msgstr "Tạm dừng nguồn tin này?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Prepare a link"
+msgstr "Chuẩn bị liên kết"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Prepare one feed link for your company’s selected roles."
+msgstr "Chuẩn bị một liên kết nguồn tin cho các vị trí công ty đã chọn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Record the status you see in LinkedIn Recruiter."
+msgstr "Ghi lại trạng thái hiển thị trong LinkedIn Recruiter."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Register source"
+msgstr "Đăng ký nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Request recorded"
+msgstr "Đã ghi nhận yêu cầu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Select the feed URL and copy it using your keyboard."
+msgstr "Chọn địa chỉ nguồn tin rồi dùng bàn phím để sao chép."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "The current URL will stop working. Share the new URL with LinkedIn when you resume."
+msgstr "Địa chỉ hiện tại sẽ ngừng hoạt động. Khi bật lại, hãy gửi địa chỉ mới cho LinkedIn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Use the number on your LinkedIn Recruiter contract."
+msgstr "Dùng số chỗ ghi trong hợp đồng LinkedIn Recruiter của bạn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Where will LinkedIn find your vacancies?"
+msgstr "LinkedIn sẽ lấy tin tuyển dụng của bạn ở đâu?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/linkedin_job_slots.js:0
+msgid "Which roles should LinkedIn receive?"
+msgstr "Bạn muốn gửi những vị trí nào đến LinkedIn?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Add new job source → LinkedIn Jobs XML"
+msgstr "Thêm nguồn việc làm mới → LinkedIn Jobs XML"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Add your company’s job source"
+msgstr "Thêm nguồn tin tuyển dụng của công ty"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Applications go to"
+msgstr "Nơi nhận hồ sơ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Check configured sources in Recruiter"
+msgstr "Kiểm tra các nguồn đã thiết lập trong Recruiter"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Choose a role in Publish jobs, open LinkedIn’s feed controls and set an expiry date. Candidates apply on your careers page."
+msgstr "Chọn vị trí trong mục Đăng tin, mở phần nguồn tin LinkedIn và đặt ngày hết hạn. Ứng viên nộp hồ sơ trên trang tuyển dụng của bạn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Contract capacity"
+msgstr "Số chỗ theo hợp đồng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Example vacancies"
+msgstr "Ví dụ về vị trí đang tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Feed readiness"
+msgstr "Tình trạng sẵn sàng của nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "I confirmed activation in Recruiter"
+msgstr "Tôi đã xác nhận kích hoạt trong Recruiter"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "I requested the connection"
+msgstr "Tôi đã yêu cầu kết nối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "In Recruiter, open"
+msgstr "Trong Recruiter, mở"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "LinkedIn decides which vacancies occupy the slots."
+msgstr "LinkedIn quyết định vị trí nào được dùng chỗ đăng tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "LinkedIn feed URL"
+msgstr "Địa chỉ nguồn tin LinkedIn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "LinkedIn setup instructions ↗"
+msgstr "Hướng dẫn thiết lập LinkedIn ↗"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "LinkedIn source"
+msgstr "Nguồn tin LinkedIn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "LinkedIn usually reads an active source every six hours."
+msgstr "LinkedIn thường đọc nguồn tin đang hoạt động sáu giờ một lần."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Paste the feed URL, select your company Page and request the connection."
+msgstr "Dán địa chỉ nguồn tin, chọn trang công ty rồi yêu cầu kết nối."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Prepare feed link"
+msgstr "Chuẩn bị liên kết nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Preparing the link lets LinkedIn read the vacancies you include."
+msgstr "Liên kết này cho phép LinkedIn đọc những tin tuyển dụng bạn chọn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Product settings → Job posting"
+msgstr "Cài đặt sản phẩm → Đăng tin tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Under automated job sources, choose"
+msgstr "Trong phần nguồn tin tuyển dụng tự động, chọn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Vacancies in your feed"
+msgstr "Vị trí trong nguồn tin"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "When LinkedIn shows “ATS source added”, record the confirmation here."
+msgstr "Khi LinkedIn hiển thị “ATS source added”, hãy ghi nhận xác nhận tại đây."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Your careers page"
+msgstr "Trang tuyển dụng của bạn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Your feed has no vacancies yet."
+msgstr "Nguồn tin của bạn chưa có vị trí nào."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "Your hiring administrator manages the feed link."
+msgstr "Quản trị viên tuyển dụng quản lý liên kết nguồn tin."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
+msgid "could occupy a slot if all contracted slots are available."
+msgstr "có thể dùng một chỗ nếu còn đủ số chỗ theo hợp đồng."
