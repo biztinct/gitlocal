@@ -187,3 +187,8 @@ On the separately installed tenant careers fixture, 16 of 16 Chrome checks passe
 
 
 The final Forms and Hiring-setup check at `9032bc1f1` verified the reader’s localized form title while the editor switched between English and the local questions. All four language/width combinations displayed the seeded email names in the viewer’s language and preserved a company-edited name. The CV extractor returned the correct missing-file error before an external request. At 390 px, the Indonesian interviewer header had 24 px clearance and preserved the accessible name “Pewawancara”. The Vietnamese header had 33 px clearance.
+
+
+All 68 shared Pay checks passed on the private walkthrough. Seventeen screens or states were exercised at both widths in both languages, including Pay Bands, Fairness, Review, Changes, Pay Scales, offers, New Hire, the contract drawer, Formula Studio, the employee portal and the printable statement. Both document titles and the language declared by the printable page matched the reader. Primary-action contrast measured 6.84:1 at rest, 8.47:1 on hover and 6.95:1 at keyboard focus, with a visible outline.
+
+The interactive Pay pages fit at 390 px. The standalone print table required scrolling in all three languages, measuring 509 px in English, 506 px in Vietnamese and 603 px in Indonesian. The offer dialog title abbreviates on phone while the opening control and accessible title retain the full name. One mobile scale check initially encountered the PostgreSQL lock-table limit during a concurrent private database operation. It passed again after the upgrade, including a fresh session with a clean console. The dedicated browsers were closed and the nine temporary check images were removed.
