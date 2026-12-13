@@ -121,6 +121,7 @@ msgstr "Tutup"
 #: model:ir.model.fields,field_description:pb_pay_package.field_pb_pay_package__display_name
 #: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer_line__display_name
 #: model:ir.model.fields,field_description:pb_pay_package.field_pb_pay_builder__display_name
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring__display_name
 msgid "Display Name"
 msgstr "Nama tampilan"
 
@@ -162,8 +163,11 @@ msgstr "Gaji kotor ditambah iuran perusahaan, sebagaimana dihitung skema."
 
 #. module: pb_pay_package
 #: model:ir.model.fields,field_description:pb_pay_package.field_pb_pay_package__id
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring__id
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_hiring_offer_line__id
+#: model:ir.model.fields,field_description:pb_pay_package.field_pb_pay_builder__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: pb_pay_package
 #. odoo-javascript
@@ -701,3 +705,8 @@ msgstr "Gaji Anda setiap bulan"
 #: model:ir.model,name:pb_pay_package.model_pb_hiring_offer_line
 msgid "Offer line"
 msgstr "Komponen penawaran"
+
+#. module: pb_pay_package
+#: model:ir.model,name:pb_pay_package.model_pb_hiring
+msgid "Payobook Hiring cockpit data"
+msgstr "Data kokpit Rekrutmen Payobook"

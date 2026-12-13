@@ -198,7 +198,7 @@ class PbPayReviews(models.AbstractModel):
             'scope_kind': review.scope_kind,
             'year': review.year,
             'state': review.state,
-            'state_label': dict(review._fields['state'].selection).get(
+            'state_label': dict(review._fields['state']._description_selection(review.env)).get(
                 review.state, review.state),
             'people': review.people,
             'budget': budget,

@@ -648,8 +648,16 @@ msgstr "Berapa tingkat tiap golongan. Satu tingkat adalah tabel golongan biasa."
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_people_contract_wizard__id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_people_onboard_wizard__id
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_updates_desk__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_biz_approval_request_seat__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_letter_template__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_apply__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_review__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_reviews__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__id
+#: model:ir.model.fields,field_description:pb_pay_scales.field_res_company__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,help:pb_pay_scales.field_pb_pay_scale__message_needaction
@@ -1488,7 +1496,7 @@ msgstr "Keluarkan dari golongan ini"
 #. module: pb_pay_scales
 #: model:ir.model.fields.selection,name:pb_pay_scales.selection__pb_pay_scale__country_code__th
 msgid "Thailand"
-msgstr "Thailand"
+msgstr "Perluas"
 
 #. module: pb_pay_scales
 #. odoo-python
@@ -3352,3 +3360,8 @@ msgstr "Ditarik oleh"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__typed_json
 msgid "Typed table (JSON)"
 msgstr "Tabel yang dimasukkan (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_apply__state
+msgid "Status"
+msgstr "Status"
