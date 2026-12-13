@@ -107,6 +107,7 @@ Most likely to bite in P1:
 | OR54 | Hiring translations | For editable records with a product XML ID, a catalogue model reference can install words even after the company has changed the English. Compare the current English with the complete shipped field before filling each missing language via `update_field_translations`. Apply the same guard during installation and migration. |
 | OR55 | Hiring translations | When a staff or agency notice specifies the reader address, the mail renderer can still select a different language from the business record. Pass the resolved reader language to the template language classification as well as the record context. Exercise the queued message with an English sender. |
 | OR56 | Hiring translations | The standard release stop step also ends private Odoo test processes on this server. When a running clone suite disappears, check the deploy notes and system journal. Once the live release completes, restart the private suite and count only a run with its final Odoo test summary. |
+| OR57 | Hiring translations | When a module ships an `i18n/<module>.pot`, the translation reader merges it into each language PO before loading. A localized term absent from that template can become obsolete in memory, and a source flag present only in the PO can disappear. Extend matching POT entries as text and check the effective merge plus the returned browser or ORM value. |
 
 ## Phase log
 
