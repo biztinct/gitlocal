@@ -494,3 +494,8 @@ msgstr "Terakhir diperbarui pada"
 #: model:ir.model.fields,field_description:pb_hiring_ai.field_pb_hiring_debrief_draft__state
 msgid "State"
 msgstr "Status"
+
+#. module: pb_hiring_ai
+#: model:ir.model.fields,help:pb_hiring_ai.field_pb_hiring_debrief_draft__interview_id
+msgid "The last interview the draft covers; \"Use this\" writes its debrief notes."
+msgstr "Wawancara terakhir yang dicakup draf. Pilih “Gunakan ini” untuk menyimpan catatan hasil wawancara."

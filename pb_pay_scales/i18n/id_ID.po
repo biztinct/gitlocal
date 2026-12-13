@@ -396,7 +396,7 @@ msgstr "Kontrak"
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_hr_contract_advantage_change
 msgid "Contract Component Change"
-msgstr ""
+msgstr "Perubahan komponen kontrak"
 
 #. module: pb_pay_scales
 #. odoo-javascript
@@ -708,7 +708,7 @@ msgstr "Rumpun jabatan"
 #. module: pb_pay_scales
 #: model:ir.model,name:pb_pay_scales.model_pb_pay_band_job
 msgid "Job in a pay band"
-msgstr ""
+msgstr "Jabatan dalam rentang gaji"
 
 #. module: pb_pay_scales
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_grade__job_link_ids
@@ -1694,7 +1694,7 @@ msgstr "Orang ini belum bisa ditempatkan sekarang."
 #. odoo-python
 #: code:addons/pb_pay_scales/models/scale.py:0
 msgid "This scale"
-msgstr ""
+msgstr "Skala gaji ini"
 
 #. module: pb_pay_scales
 #. odoo-python
@@ -3257,3 +3257,98 @@ msgstr "Jenis surat"
 #: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__state
 msgid "State"
 msgstr "Status"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_pay_apply
+msgid "A pay change that was written"
+msgstr "Perubahan gaji yang sudah dicatat"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__cells_base_rate
+msgid "Cells Base Rate"
+msgstr "Tarif dasar sel"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__cost_json
+msgid "Cost (JSON)"
+msgstr "Biaya (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__facts_json
+msgid "Facts (JSON)"
+msgstr "Fakta (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__excluded_json
+msgid "Left out (JSON)"
+msgstr "Item yang dikecualikan (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__cells_json
+msgid "New table (JSON)"
+msgstr "Tabel baru (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__paid_months_json
+msgid "Paid Months Json"
+msgstr "Bulan pembayaran (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_pay_review
+msgid "Pay review"
+msgstr "Peninjauan gaji"
+
+#. module: pb_pay_scales
+#: model:ir.model,name:pb_pay_scales.model_pb_pay_reviews
+msgid "Pay review screen"
+msgstr "Halaman peninjauan gaji"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_review__pbs_paid_months_json
+msgid "Pbs Paid Months Json"
+msgstr "Bulan pembayaran skala gaji (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_review__pbs_rework_ids_json
+msgid "Pbs Rework Ids Json"
+msgstr "ID item skala gaji yang perlu diperbaiki (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise_line__raise_id
+msgid "Raise"
+msgstr "Kenaikan gaji"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__rework_ids_json
+msgid "Rework Ids Json"
+msgstr "ID item yang perlu diperbaiki (JSON)"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__start_fail_days
+msgid "Start Fail Days"
+msgstr "Jumlah hari gagal mulai"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__start_last_fail
+msgid "Start Last Fail"
+msgstr "Kegagalan mulai terakhir"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__started_by_job
+msgid "Started By Job"
+msgstr "Dimulai oleh tugas"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__taken_back_at
+msgid "Taken Back At"
+msgstr "Waktu penarikan"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__taken_back_by
+msgid "Taken Back By"
+msgstr "Ditarik oleh"
+
+#. module: pb_pay_scales
+#: model:ir.model.fields,field_description:pb_pay_scales.field_pb_pay_scale_raise__typed_json
+msgid "Typed table (JSON)"
+msgstr "Tabel yang dimasukkan (JSON)"

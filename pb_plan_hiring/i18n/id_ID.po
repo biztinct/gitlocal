@@ -259,3 +259,13 @@ msgstr "Permintaan rekrutmen"
 #: model:ir.model,name:pb_plan_hiring.model_pb_hiring
 msgid "Payobook Hiring cockpit data"
 msgstr "Data kokpit Rekrutmen Payobook"
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_decision_room
+msgid "Decision Room data"
+msgstr "Data ruang keputusan"
+
+#. module: pb_plan_hiring
+#: model:ir.model,name:pb_plan_hiring.model_pb_decision_plan
+msgid "Decision Room saved plan"
+msgstr "Rencana yang disimpan di ruang keputusan"

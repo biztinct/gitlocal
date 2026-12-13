@@ -6,6 +6,7 @@ from pathlib import Path
 from odoo.modules.module import get_module_path
 from odoo.tests import tagged
 
+from .test_interviews import InterviewCase
 from .test_offer import OfferCase
 
 
@@ -77,3 +78,19 @@ class TestHiringTranslations(OfferCase):
                         arg = node.args[0]
                         if isinstance(arg, ast.Attribute) and arg.attr == 'selection':
                             self.fail(f'{module}/{path.name}:{node.lineno} reads raw selection labels')
+
+
+@tagged('post_install', '-at_install', 'hiring_translations')
+class TestInterviewTranslations(InterviewCase):
+
+    def test_interview_kind_mode_and_state(self):
+        interview = self._schedule(kind='interview')
+        for lang, kind, mode, state in (
+            ('vi_VN', 'Phỏng vấn', 'Gặp trực tiếp', 'Đã sắp xếp'),
+            ('id_ID', 'Wawancara', 'Tatap muka', 'Terjadwal'),
+        ):
+            with self.subTest(lang=lang):
+                reader = interview.with_context(lang=lang)
+                row = reader.env['pb.hiring']._interview_row(reader)
+                self.assertEqual((row['kind_label'], row['mode_label'], row['state_label']),
+                                 (kind, mode, state))

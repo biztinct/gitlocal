@@ -696,3 +696,8 @@ msgstr "Kandidat dapat melihat setiap rincian beserta jumlah totalnya."
 #: code:addons/pb_pay_package/static/src/xml/offer_builder.xml:0
 msgid "Your pay each month"
 msgstr "Gaji Anda setiap bulan"
+
+#. module: pb_pay_package
+#: model:ir.model,name:pb_pay_package.model_pb_hiring_offer_line
+msgid "Offer line"
+msgstr "Komponen penawaran"

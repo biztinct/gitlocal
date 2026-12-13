@@ -6567,3 +6567,384 @@ msgstr "Đợt nhập liệu lương"
 #: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__wp
 msgid "Work Permit"
 msgstr "Giấy phép LĐ"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual THR target"
+msgstr "Mục tiêu THR hằng năm"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual basic salary (SGD)"
+msgstr "Lương cơ bản hằng năm (SGD)"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual offer estimate"
+msgstr "Ước tính thu nhập theo thư mời mỗi năm"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual performance bonus target"
+msgstr "Thưởng hiệu suất mục tiêu hằng năm"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Annual target bonus"
+msgstr "Thưởng mục tiêu hằng năm"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Annual target in USD"
+msgstr "Mục tiêu hằng năm bằng USD"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Annual taxable insurance premium"
+msgstr "Phí bảo hiểm chịu thuế hằng năm"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__full
+msgid "Approved full employee and employer rates"
+msgstr "Mức đóng đầy đủ đã duyệt cho người lao động và người sử dụng lao động"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__full_er
+msgid "Approved full employer rate"
+msgstr "Mức đóng đầy đủ đã duyệt cho người sử dụng lao động"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Approved fund exception (SGD per month)"
+msgstr "Mức đóng quỹ ngoại lệ đã duyệt (SGD mỗi tháng)"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_fund_override
+msgid "Approved monthly self-help fund exception"
+msgstr "Mức đóng quỹ tương trợ ngoại lệ đã duyệt mỗi tháng"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_zoho_pipeline
+msgid "Arrival Pipeline"
+msgstr "Tiến độ tiếp nhận nhân viên"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_asset_request
+msgid "Asset Request"
+msgstr "Yêu cầu cấp tài sản"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Choose Revised CTC or Flexible Benefit Plan."
+msgstr "Chọn tổng chi phí nhân sự đã điều chỉnh (CTC) hoặc gói phúc lợi linh hoạt."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Choose an India package and enter a positive total target."
+msgstr "Chọn một gói lương tại Ấn Độ và nhập tổng mục tiêu lớn hơn 0."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose fund"
+msgstr "Chọn quỹ"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose status"
+msgstr "Chọn trạng thái"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Choose tax status"
+msgstr "Chọn tình trạng thuế"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Choose the employee’s PTKP tax status to see take-home pay."
+msgstr "Chọn tình trạng thuế PTKP của nhân viên để xem lương thực nhận."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Citizenship or work pass"
+msgstr "Quốc tịch hoặc giấy phép làm việc"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Company cost only"
+msgstr "Chỉ chi phí công ty"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Company-paid medical per month"
+msgstr "Chi phí y tế công ty chi trả mỗi tháng"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_pay.js:0
+msgid "Could not split this target. Check the amount and try again."
+msgstr "Không thể phân bổ mục tiêu này. Hãy kiểm tra số tiền rồi thử lại."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Date of birth for CPF"
+msgstr "Ngày sinh để tính CPF"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Declared self-help fund"
+msgstr "Quỹ tương trợ đã khai báo"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__ep
+msgid "Employment Pass"
+msgstr "Giấy phép Employment Pass"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "Enter a positive take-home target with pay editing access."
+msgstr "Cần quyền sửa lương để nhập mức lương thực nhận mục tiêu lớn hơn 0."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Enter the annual total in whole rupees."
+msgstr "Nhập tổng số tiền hằng năm theo đơn vị rupee nguyên."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "Enter the approved monthly amount for %s. Enter zero when confirmed."
+msgstr "Nhập số tiền hằng tháng đã duyệt cho %s. Nhập 0 nếu đã xác nhận mức bằng 0."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Enter zero or a positive annual amount for each benefit and bonus."
+msgstr "Nhập số tiền hằng năm bằng hoặc lớn hơn 0 cho mỗi khoản phúc lợi và thưởng."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Enter zero or a positive offer amount."
+msgstr "Nhập giá trị thư mời bằng hoặc lớn hơn 0."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Exchange rate date"
+msgstr "Ngày áp dụng tỷ giá"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Gross offer: employee pays income tax"
+msgstr "Đề nghị lương gộp: nhân viên nộp thuế thu nhập"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Guaranteed cost including THR and medical"
+msgstr "Chi phí bảo đảm, gồm THR và y tế"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Indonesia tax status (PTKP)"
+msgstr "Tình trạng thuế tại Indonesia (PTKP)"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_journey_template
+msgid "Journey Template"
+msgstr "Mẫu hành trình"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Leave travel allowance"
+msgstr "Phụ cấp đi lại khi nghỉ phép"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__ltvp
+msgid "Long-Term Visit Pass with permission to work"
+msgstr "Thẻ thăm thân dài hạn có quyền làm việc"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Monthly contributions"
+msgstr "Các khoản đóng hằng tháng"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Monthly equivalent including target bonus"
+msgstr "Giá trị tương đương mỗi tháng, gồm thưởng mục tiêu"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "PR contribution rates"
+msgstr "Mức đóng cho thường trú nhân"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Paid in the approved bonus month"
+msgstr "Trả vào tháng thưởng đã duyệt"
+
+#. module: pb_new_hire
+#: model:ir.model,name:pb_new_hire.model_pb_journeys
+msgid "Payobook Journeys cockpit data"
+msgstr "Dữ liệu tổng quan hành trình Payobook"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Payroll needs to review this PTKP category before it can calculate income tax."
+msgstr "Bộ phận tiền lương cần kiểm tra nhóm PTKP này trước khi tính thuế thu nhập."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Payroll pays THR and bonus in the approved payment month."
+msgstr "Bảng lương sẽ chi trả THR và thưởng vào tháng thanh toán đã duyệt."
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__pr
+msgid "Permanent resident"
+msgstr "Thường trú nhân"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Permanent resident since"
+msgstr "Thường trú nhân từ ngày"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Regular-month estimate. Final-period tax uses actual year-to-date payroll."
+msgstr "Ước tính cho tháng thông thường. Thuế kỳ cuối được tính theo lương thực tế lũy kế trong năm."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "SGD for one US dollar"
+msgstr "Số SGD cho một đô la Mỹ"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Show the target in US dollars"
+msgstr "Hiển thị mục tiêu bằng đô la Mỹ"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_cpf_status
+msgid "Singapore CPF status"
+msgstr "Tình trạng CPF tại Singapore"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_pr_plan
+msgid "Singapore PR contribution rates"
+msgstr "Mức đóng cho thường trú nhân tại Singapore"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_cpf_status__citizen
+msgid "Singapore citizen"
+msgstr "Công dân Singapore"
+
+#. module: pb_new_hire
+#: model:ir.model.fields,field_description:pb_new_hire.field_hr_employee__pb_sg_pr_date
+msgid "Singapore permanent resident since"
+msgstr "Thường trú nhân Singapore từ ngày"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "Special allowance"
+msgstr "Phụ cấp đặc biệt"
+
+#. module: pb_new_hire
+#: model:ir.model.fields.selection,name:pb_new_hire.selection__hr_employee__pb_sg_pr_plan__graduated
+msgid "Standard graduated rates"
+msgstr "Mức đóng chuẩn tăng dần"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Start with a total annual CTC"
+msgstr "Bắt đầu với tổng chi phí nhân sự (CTC) hằng năm"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/india_offer.py:0
+msgid "The allocations exceed fixed pay. Review the annual salary or benefit amounts."
+msgstr "Tổng các khoản phân bổ vượt quá lương cố định. Hãy kiểm tra lương hằng năm hoặc số tiền phúc lợi."
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/singapore_offer.py:0
+msgid "The target could not be reached."
+msgstr "Không thể đạt mức mục tiêu."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Total cost including target bonus"
+msgstr "Tổng chi phí gồm thưởng mục tiêu"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Total target including bonus (INR)"
+msgstr "Tổng mục tiêu gồm thưởng (INR)"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Twelve full months at this salary and contribution rate, with target payments in one month. Payroll uses the amounts approved for each pay period."
+msgstr "Tính đủ 12 tháng theo mức lương và mức đóng này, với các khoản mục tiêu chi trả trong một tháng. Bảng lương dùng số tiền đã duyệt cho từng kỳ."
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Use standard fund rate"
+msgstr "Dùng mức đóng quỹ chuẩn"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
+msgid "Use this total"
+msgstr "Dùng tổng này"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Usually 10% of annual basic salary"
+msgstr "Thường bằng 10% lương cơ bản hằng năm"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/indonesia_offer.py:0
+msgid "Usually one month of basic salary"
+msgstr "Thường bằng một tháng lương cơ bản"

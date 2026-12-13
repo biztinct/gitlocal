@@ -1648,3 +1648,8 @@ msgstr "Vị trí công việc"
 #: model:ir.model,name:pb_org_structure.model_pb_orgchart
 msgid "Payobook org chart data"
 msgstr "Dữ liệu sơ đồ tổ chức Payobook"
+
+#. module: pb_org_structure
+#: model:ir.model,name:pb_org_structure.model_pb_exits
+msgid "Payobook Exits cockpit data"
+msgstr "Dữ liệu tổng quan nghỉ việc Payobook"

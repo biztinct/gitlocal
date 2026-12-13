@@ -103,6 +103,7 @@ Most likely to bite in P1:
 | OR50 | P8 | **Light-look pixel proof needs the web client's update notice closed or ignored:** its timer bar (y 151–154 at 1440) differs between two screenshots of the same page; every other pixel of the eleven guided screens was identical old vs new. |
 | OR51 | P8 | **A route's "your turn" notice is queued in `biz.approval.outbox`** (delivered by its cron as a message + to-do), not made as a `mail.activity` at send-in — count the outbox to prove "one notice". |
 | OR52 | P8 | **Module-level `_()` reads the REQUEST's language** (OR30): an RPC made right after `res.users.write({'lang': …})` in the same session still answers in the session's earlier language (seeded scorecard names came back in the previous run's language in the walk script). Reload / re-authenticate before judging; `_description_selection(env)` follows the call's context. |
+| OR53 | Hiring translations | On a private clone owned by postgres, HTTP tests need the explicit clone database with an empty database filter, a loopback bind and database listing disabled. A nonempty filter made new anonymous sessions look for databases owned by the application user. Valid public links then returned 404 before reaching the Hiring controller. |
 
 ## Phase log
 
