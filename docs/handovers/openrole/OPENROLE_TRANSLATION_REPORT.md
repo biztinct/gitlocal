@@ -194,6 +194,24 @@ The first combined run on that server fixture exposed a test harness issue in th
 
 On 13 December 2026 the owner approved the release criterion of identical old/new failure names on the same server copy, with any difference from the published handover documented. This approval concerns the test comparison. The combined release window still applies.
 
+### P8 failure names
+
+| Test | Published historical runtime | Current runtime, original fixture | Current runtime, p0clone copy |
+|---|---|---|---|
+| `TestA3SourceGates.test_t1_two_offer_letters_ship_and_both_have_a_body` | fail | fail | pass |
+| `TestClientReview.test_hiring_only_cannot_read_access_directory` | fail | fail | fail |
+| `TestRecruitInterviewsP5.test_07b_without_google_nothing_changes` | fail | pass | pass |
+| `TestRecruitJoining.test_11_the_numbers_filters_funnel_ageing_leadership_and_exports` | fail | pass | pass |
+| `TestRecruitPrivacy.test_02_the_manager_sees_the_card_and_a_sentence_until_shared` | fail | fail | fail |
+| `TestRecruitPrivacy.test_02b_unsharing_regenerates_the_file_tokens` | error | error | error |
+| `TestRecruitPrivacy.test_08_the_resume_bank` | error | pass | pass |
+| `TestRecruitPrivacyFiles.test_02_tokenised_cv_link` | fail | fail | fail |
+| `TestRegistersP9.test_06_the_overview_tiles_equal_the_register_counts` | fail | fail | pass |
+| `TestRegistersP9.test_08_the_hub_names_the_two_registers_between_overview_and_interviews` | fail | fail | fail |
+| `TestTheCover.test_t7_who_is_asked_to_agree_it_is_said_out_loud` | fail | fail | fail |
+| `TestTheOffer.test_t4_a_country_template_beats_the_generic_one` | fail | fail | pass |
+| `TestTheOffer.test_t4_the_letter_leaves_no_placeholder_behind` | fail | fail | pass |
+
 ## Owner questions
 
 The five stock scorecards and other product starter names now follow the reader’s language when the saved English still matches the seed (question 3). The Indonesian pass covers Hiring setup, forms, CV, privacy, job boards, numbers, candidate pages and mail (question 21). The board, Details, Offers and publishing payloads now read translated field choices (question 22).
