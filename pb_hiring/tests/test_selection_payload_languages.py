@@ -1,10 +1,13 @@
 """Compare translated payloads with the field metadata a client sees in the same language."""
 
 import ast
+import json
 from inspect import unwrap
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+
+from lxml import html
 
 from odoo import fields
 from odoo.exceptions import UserError
@@ -192,6 +195,55 @@ class TestSelectionPayloadLanguages(SelectionAssertions, OfferCase):
                         else:
                             action()
                     self.assertIn(state, str(caught.exception))
+
+    def test_cv_history_headers_and_reviewed_text(self):
+        applicant = self.applicant.sudo()
+        applicant.pb_cv_employment = [{
+            'employer': 'Demo & Co.', 'title': '<demo role>', 'start': '2019', 'current': True,
+        }]
+        for lang, headings, present in (
+            ('en_US', ['Employer', 'Role', 'From', 'To'], 'Present'),
+            ('vi_VN', ['Doanh nghiệp', 'Vị trí', 'Từ', 'Đến'], 'Hiện tại'),
+            ('id_ID', ['Pemberi kerja', 'Posisi', 'Dari', 'Sampai'], 'Sekarang'),
+        ):
+            with self.subTest(lang=lang):
+                table = html.fromstring(applicant.with_context(lang=lang).pb_cv_employment_html)
+                self.assertEqual(table.xpath('//th/text()'), headings)
+                self.assertEqual(table.xpath('//td/text()'), ['Demo & Co.', '<demo role>', '2019', present])
+
+    def test_joining_laptop_answers_and_country_specific_document_timing(self):
+        offer = self._offer()
+        answers = {'kind': 'any', 'keyboard': 'vi', 'screen': 'large',
+                   'extras': ['mouse', 'stand'], 'note': 'a mouse'}
+        offer.laptop_prefs_json = json.dumps(answers)
+        task = self.env['pb.hiring.prejoin'].sudo().create({
+            'offer_id': offer.id, 'kind': 'laptop', 'title': 'DEMO preferences',
+            'owner': 'candidate', 'answer_json': json.dumps(answers),
+        })
+        for lang, keyboard, keyboard_value, extras, timing_vn, timing_id in (
+            ('en_US', 'Keyboard', 'Vietnamese', 'a mouse, a laptop stand',
+             'after about two months', 'now, in both languages'),
+            ('vi_VN', 'Bàn phím', 'Tiếng Việt', 'chuột, giá đỡ máy tính',
+             'sau khoảng hai tháng', 'ngay bây giờ, bằng cả hai ngôn ngữ'),
+            ('id_ID', 'Papan ketik', 'Bahasa Vietnam', 'mouse, dudukan laptop',
+             'setelah sekitar dua bulan', 'sekarang, dalam kedua bahasa'),
+        ):
+            with self.subTest(lang=lang):
+                local = offer.with_context(lang=lang)
+                panel = local.env['pb.hiring'].sudo()._joining_payload(local, can_recruit=True)
+                self.assertEqual(panel['laptop'][1], {'label': keyboard, 'value': keyboard_value})
+                self.assertEqual(panel['laptop'][3]['value'], extras)
+                self.assertEqual(panel['laptop'][4]['value'], answers['note'])
+                rendered = task.with_context(lang=lang).pb_answer_words
+                self.assertIn(f'{keyboard}: {keyboard_value}', rendered)
+                self.assertIn(extras, rendered)
+                self.assertTrue(rendered.endswith(answers['note']))
+                for code, discriminator, timing in (('vn', 'after about two months', timing_vn),
+                                                     ('id', 'now, in both languages', timing_id)):
+                    local.requisition_id.country_id = self.env.ref('base.' + code)
+                    rows = local._doc_set()['rows']
+                    self.assertEqual(rows[0]['when'], 'now')
+                    self.assertEqual((rows[1]['when'], rows[1]['when_label']), (discriminator, timing))
 
     def test_selection_constants_are_only_converted_for_key_checks(self):
         root = Path(get_module_path('pb_hiring'))

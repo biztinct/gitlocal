@@ -161,7 +161,7 @@ class PbHiringP6(models.AbstractModel):
                     'new_words': _words(self.env, c.new_date, 'EEE d MMM'),
                     'reason': c.reason or '', 'by': c.by_name or '',
                     'source': c.source or 'drawer'} for c in offer.join_change_ids]
-        laptop = [{'label': k, 'value': v} for k, v in _laptop_lines(offer._laptop_prefs())]
+        laptop = [{'label': k, 'value': v} for k, v in _laptop_lines(self.env, offer._laptop_prefs())]
         return {
             'offer_id': offer.id,
             'offer_name': offer.name or '',

@@ -94,30 +94,30 @@ def _words(env, day, fmt='EEE d MMM'):
         return str(day)
 
 
-def _laptop_lines(prefs):
-    """The laptop answers as English lines for the people who prepare the
-    machine (IT and HR read English; the candidate answered in theirs)."""
+def _laptop_lines(env, prefs):
+    """Display the saved choices in the reader's language and preserve free text."""
     if not prefs:
         return []
-    kinds = {'mac': 'Mac', 'windows': 'Windows', 'any': 'No preference'}
-    boards = {'us': 'English (US)', 'uk': 'English (UK)',
-              'vi': 'Vietnamese', 'id': 'Indonesian', 'other': 'Other'}
-    screens = {'small': '13 to 14 inch', 'large': '15 to 16 inch',
-               'any': 'No preference'}
-    extras = {'mouse': 'a mouse', 'headset': 'a headset',
-              'monitor': 'a second screen', 'stand': 'a laptop stand'}
+    _t = env._
+    kinds = {'mac': 'Mac', 'windows': 'Windows', 'any': _t('No preference')}
+    boards = {'us': _t('English (US)'), 'uk': _t('English (UK)'),
+              'vi': _t('Vietnamese'), 'id': _t('Indonesian'), 'other': _t('Other')}
+    screens = {'small': _t('13 to 14 inch'), 'large': _t('15 to 16 inch'),
+               'any': _t('No preference')}
+    extras = {'mouse': _t('a mouse'), 'headset': _t('a headset'),
+              'monitor': _t('a second screen'), 'stand': _t('a laptop stand')}
     out = []
     if prefs.get('kind'):
-        out.append(('Laptop', kinds.get(prefs['kind'], prefs['kind'])))
+        out.append((_t('Laptop'), kinds.get(prefs['kind'], prefs['kind'])))
     if prefs.get('keyboard'):
-        out.append(('Keyboard', boards.get(prefs['keyboard'], prefs['keyboard'])))
+        out.append((_t('Keyboard'), boards.get(prefs['keyboard'], prefs['keyboard'])))
     if prefs.get('screen'):
-        out.append(('Screen', screens.get(prefs['screen'], prefs['screen'])))
+        out.append((_t('Screen'), screens.get(prefs['screen'], prefs['screen'])))
     picked = [extras[e] for e in prefs.get('extras') or [] if e in extras]
     if picked:
-        out.append(('Also', ', '.join(picked)))
+        out.append((_t('Also'), ', '.join(picked)))
     if (prefs.get('note') or '').strip():
-        out.append(('Anything else', prefs['note'].strip()))
+        out.append((_t('Anything else'), prefs['note'].strip()))
     return out
 
 
@@ -278,6 +278,7 @@ class PbHiringPrejoin(models.Model):
             rec.due_date = (anchor + timedelta(days=rec.due_offset_days or 0)) \
                 if anchor else False
 
+    @api.depends_context('lang')
     def _compute_mail_words(self):
         base = self.env['ir.config_parameter'].sudo().get_param(
             'web.base.url', '').rstrip('/')
@@ -308,7 +309,7 @@ class PbHiringPrejoin(models.Model):
             return {}
 
     def _answer_text(self):
-        """What was answered, in one or two plain English lines."""
+        """What was answered, in the reader's language."""
         self.ensure_one()
         ans = self._answer()
         if self.kind == 'buddy':
@@ -322,7 +323,7 @@ class PbHiringPrejoin(models.Model):
                 text += ' ' + _('Why: %s', ans['why'])
             return text
         if self.kind == 'laptop':
-            lines = _laptop_lines(ans)
+            lines = _laptop_lines(self.env, ans)
             return '\n'.join('%s: %s' % (k, v) for k, v in lines)
         if self.kind == 'chat' and self.chat_start:
             return self._chat_when_words()
@@ -994,8 +995,12 @@ class HiringOfferJoining(models.Model):
         rows = COUNTRY_DOC_SETS.get(code, DEFAULT_DOC_SET)
         have = set(self.document_ids.mapped('kind'))
         kinds = selection_labels(self.env, 'pb.hiring.offer.document', 'kind')
+        timing = {'now': _('now'),
+                  'after about two months': _('after about two months'),
+                  'now, in both languages': _('now, in both languages')}
         return {'country': country.name or '', 'code': code,
                 'rows': [{'kind': k, 'label': kinds.get(k, k), 'when': when,
+                          'when_label': timing[when],
                           'have': k in have} for k, when in rows]}
 
     # --------------------------------------------------------- signed
@@ -1311,7 +1316,8 @@ class HiringOfferJoining(models.Model):
         laptop step's note and the equipment request's justification."""
         self.ensure_one()
         self = self.sudo()
-        lines = _laptop_lines(self._laptop_prefs())
+        # This is a stored handover note for equipment preparation.
+        lines = _laptop_lines(self.with_context(lang='en_US').env, self._laptop_prefs())
         if not lines or not self.case_id:
             return False
         text = _("Laptop preferences from %s:", self.candidate_name or '') + '\n' + \

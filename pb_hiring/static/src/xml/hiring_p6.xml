@@ -135,7 +135,7 @@
         <div class="l pbhr-p6-l"><span>Signed documents</span><span class="pbhr-p6-count" t-esc="jn.doc_count"/></div>
         <div t-if="jn.doc_set and jn.doc_set.rows and jn.doc_set.rows.length" class="pbhr-p6-docset">
           <span class="pbhr-p6-docset-l">Usually signed<t t-if="jn.doc_set.country"> in <t t-esc="jn.doc_set.country"/></t>:</span>
-          <span t-foreach="jn.doc_set.rows" t-as="dk6" t-key="dk6.kind" class="pbhr-p6-docset-i" t-att-class="{ 'is-have': dk6.have }"><t t-out="ic(dk6.have ? 'checkCircle' : 'circle',12)"/> <t t-esc="dk6.label"/><small t-if="!dk6.have and dk6.when !== 'now'"> — <t t-esc="dk6.when"/></small></span>
+          <span t-foreach="jn.doc_set.rows" t-as="dk6" t-key="dk6.kind" class="pbhr-p6-docset-i" t-att-class="{ 'is-have': dk6.have }"><t t-out="ic(dk6.have ? 'checkCircle' : 'circle',12)"/> <t t-esc="dk6.label"/><small t-if="!dk6.have and dk6.when !== 'now'"> — <t t-esc="dk6.when_label"/></small></span>
         </div>
         <div class="pbhr-p6-docs">
           <div t-foreach="jn.documents" t-as="dc6" t-key="dc6.id" class="pbhr-p6-doc">
