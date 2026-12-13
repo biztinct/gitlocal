@@ -196,6 +196,38 @@ The first combined run on that server fixture exposed a test harness issue in th
 
 On 13 December 2026 the owner approved the release criterion of identical old/new failure names on the same server copy, with any difference from the published handover documented. This approval concerns the test comparison. The combined release window still applies.
 
+### Final private p0clone test results
+
+The candidate passed 829 of 835 tests across the combined selection. The whole Hiring suite passed 806 of 812. The same five failures and one error occurred by name on released P8. All 28 new core tests passed, as did every selected dependent-module case.
+
+| Test tag | Released P8, core suite | Candidate, installed shared modules |
+|---|---:|---:|
+| `/pb_hiring` | 778 of 784 | 806 of 812 |
+| `hiring_translations` | — | 29 of 29 |
+| `openrole_p1` | 29 of 29 | 29 of 29 |
+| `openrole_p2` | 23 of 23 | 23 of 23 |
+| `openrole_p3` | 22 of 22 | 22 of 22 |
+| `openrole_p4` | 22 of 22 | 22 of 22 |
+| `openrole_p5` | 23 of 23 | 23 of 23 |
+| `openrole_p6` | 17 of 17 | 17 of 17 |
+| `openrole_p6b` | 18 of 18 | 18 of 18 |
+| `openrole_p7` | 11 of 11 | 11 of 11 |
+| `openrole_p8` | 11 of 11 | 11 of 11 |
+| `recruit_p1` | 19 of 19 | 19 of 19 |
+| `recruit_p2` | 23 of 23 | 24 of 24 |
+| `recruit_p3` | 35 of 35 | 35 of 35 |
+| `recruit_p4` | 12 of 15 | 12 of 15 |
+| `recruit_p5` | 12 of 12 | 12 of 12 |
+| `recruit_p6` | 19 of 19 | 19 of 19 |
+| `recruit_p7` | 13 of 13 | 13 of 13 |
+| `recruit_p8` | 16 of 16 | 17 of 17 |
+| `rfit_f1` | 30 of 30 | 30 of 30 |
+| `rfit_f2` | 18 of 18 | 18 of 18 |
+| `rfit_f3` | 14 of 14 | 24 of 24 |
+| `rfit_f4` | 5 of 5 | 5 of 5 |
+
+Tags overlap. The baseline column covers the released core Hiring suite. The candidate also includes installed dependent addons and their tests. The repository defines no `recruit_p9` tag. Its Register P9 tests ran in the whole Hiring suite under `nav_p3a`.
+
 ### P8 failure names
 
 | Test | Published historical runtime | Current runtime, original fixture | Current runtime, p0clone copy |
