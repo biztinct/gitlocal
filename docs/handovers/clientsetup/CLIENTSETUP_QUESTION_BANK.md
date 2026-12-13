@@ -14,7 +14,7 @@ Start with Workspace, Company and People. Ask the administrator which further se
 |---|---|---|---|---|
 | WS-01 | What short web address would you like your people to use? | Words · preferred name | Needs you · platform `pb.tenant.slug` | Main contact |
 | WS-02 | Do you want people to use an address your company already owns? | List · host name, priority, person who manages it | Needs you · platform `pb.tenant.domain` | IT lead |
-| WS-03 | Who will look after the workspace after launch? | List · full name, work email, deputy | Needs you · platform `pb.tenant` administrator details and tenant access handover | Main contact |
+| WS-03 | Who will look after the workspace after launch? | List · full name, work email, deputy | Needs you · platform `pb.tenant` administrator details. Invite with restricted client access during set-up. An administrator handles staff access separately at launch. | Main contact |
 | WS-04 | Which parts of Payobook will your company use? | List · areas and plan, country, number of people, trial end date if agreed | Needs you · platform `pb.tenant`, `pb.tenant.feature`, `pb.plan` | Main contact |
 | WS-05 | Who should receive the bills? | Words · billing email, company and currency | Needs you · platform `pb.tenant.billing_email` and agreed plan | Finance |
 | WS-06 | When do you want people to start using Payobook? | Words · target date and sign-off contact | No setting for a scheduled launch · administrator completes the existing go-live check | Main contact |
@@ -98,7 +98,7 @@ Start with Workspace, Company and People. Ask the administrator which further se
 | WF-12 | How much overtime is allowed in each period? | Rules · company, day, week, fortnight, month, ordinary and special year caps | Workforce · `pb.settings.ot_ceiling_save` | Workforce manager |
 | WF-13 | When does overtime start for each group? | Rules · group name, after shift, daily or weekly threshold, minimum normal hours | Overtime rules · `pb.work.rules.save_settings` | Workforce manager |
 | WF-14 | Must someone work a minimum extra time, and does the whole time count once they reach it? | Rules · minimum minutes, all time or excess, can a late starter qualify | Overtime rules · `pb.work.rules.save_settings` | Workforce manager |
-| WF-15 | Do you count exact minutes or complete blocks of overtime? | Rules · block length and early-leaving allowance by group | Onboarding to-do under A6 and T7 until owner review. Workforce already supports full blocks in `pb.work.rules.save_settings`. | Workforce manager |
+| WF-15 | Do you count exact minutes or complete blocks of overtime? | Rules · block length and early-leaving allowance by group | Propose the existing Workforce rule through `pb.work.rules.save_settings`. An administrator reviews the rule before applying it. | Workforce manager |
 | WF-16 | Which finishing times earn a set amount of overtime? | Rules · shift, from, before, credit until, grace | Overtime rules · `pb.work.rules.save_settings` | Workforce manager |
 | WF-17 | When are breaks taken during extra time or early work? | Rules · start, duration, shift or group, whether those hours count | Overtime rules · `pb.work.rules`, extra-time and break rules | Workforce manager |
 | WF-18 | Which people have shorter working days or special arrangements? | List · person, start and end, group, required and paid hours, early work limit | Overtime rules · `pb.work.arrangement.save_employee` | Workforce manager |

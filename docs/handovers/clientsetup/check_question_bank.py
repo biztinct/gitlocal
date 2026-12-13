@@ -48,7 +48,10 @@ class QuestionBankCoverage(unittest.TestCase):
         self.assertCountEqual(sorted(keys), rows)
 
     def test_known_limits(self):
-        for key in ("WF-15", "CO-06", "EX-04", "PE-01"):
+        overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-15")
+        self.assertIn("pb.work.rules.save_settings", overtime[3])
+        self.assertIn("administrator reviews", overtime[3])
+        for key in ("CO-06", "EX-04", "PE-01"):
             row = next(row for row in QUESTIONS if row[0].strip() == key)
             self.assertRegex(row[3], "(?i)no setting|no department creation|to-do")
 

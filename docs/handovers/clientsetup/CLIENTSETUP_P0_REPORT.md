@@ -20,7 +20,7 @@ Walked the local prototype in Chrome, including both Plan views, all five Answer
 
 ## Deviations and ledger
 
-The existing overtime rules screen supports complete blocks. The design still assigns the onboarding request to the to-do list. WF-15 records both facts pending the owner's decision. CS12 and CS13 record that finding and the difference between a menu redirect and a permissions boundary.
+The owner approved proposing the existing full-block overtime setting for administrator review and restricted client accounts with a separate handover at launch. WF-15 and WS-03 reflect those decisions. See CS12–CS15. Review of the full question bank remains open.
 
 ## Release and design checklist
 

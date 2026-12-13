@@ -295,7 +295,7 @@ Prototype: `r4()`.
 - RPC to any other model's write methods fails for the fenced group (access rights, not UI).
 - The sidebar component does not render for the action (no flash on load).
 - Invitation: email with a set-password link (existing sign-up flow). No password in any file.
-- Lifting the fence is a platform-administrator action, logged.
+- Invitations grant restricted client access. At launch a platform administrator handles the separate staff-access handover and the system records who performed it.
 
 ## 10. Where the product must differ from the prototype
 
@@ -325,7 +325,7 @@ correct break and overnight flag; pressing Update again creates nothing new.
 T4 "Something else" on pay day with free text → a `draft` row, no setting changed.
 T5 "Not relevant to us" on a topic → no row in table 1, listed under the table.
 T6 An approval path with an amount step → published route matches; sample request walks it.
-T7 Requirement whose adapter does not exist (overtime in 30-minute blocks) → `todo`.
+T7 A receipt requirement above a specified amount has no setting → `todo`. Full-block overtime produces a proposal for administrator review. Before application the rule is unchanged. After approval, with 30-minute blocks and zero grace, 44 eligible minutes count as 30.
 T8 PayAI line whose quote is not in the source → discarded.
 T9 Edit a line, read again → the edit stays, the number stays.
 T10 Two sources disagree → one `ask` line with both quotes; "Send all" marks it sent and the

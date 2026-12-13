@@ -73,12 +73,10 @@ writes real settings there, stage 5 checks them, and go-live happens after sign-
 that is already live the flow is read-only for stage 4 (button disabled with a plain reason),
 per R1. On screen, do not say "practice copy": say "Update N settings" and, under the table,
 "Nothing reaches your people until you go live."
-A3. **Client access.** Client people are internal users in a new group (`group_cs_client`) with a
-server-side fence cloned from the employee-portal fence (FACTS §3): every backend route and `/`
-bounce to the client set-up action, which renders with the sidebar off. At go-live the fence
-group is removed from the main administrator (they become the tenant administrator) and the other
-client users are archived or converted, by choice of the platform administrator. A public
-token link (like the joining portal) is NOT in scope for the first phases.
+A3. **Client access (owner decision, 13 December).** Invite clients to restricted accounts with
+normal sign-in and a menu-free welcome page. Use server-side access control for engagement data
+and redirect backend links to that page. At launch a platform administrator completes a separate,
+logged handover for staff access. Public token access is outside this programme.
 A4. **One record per answer and per requirement, both carrying their target.** The question bank
 ships as data (XML), keyed by area. Each question names an answer shape and an adapter key.
 A requirement (from PayAI, a note, or a form answer) has: number, area, statement, kind
@@ -89,9 +87,9 @@ existing facade method listed in FACTS §4 (for example `pb.workforce.setup.save
 a readable path for "Open it". `preview(payload)` returns the plain sentence shown in stage 4.
 Where a facade refuses or routes to approval, the adapter reports that state; it never bypasses.
 A6. **Where the product has no setting, the adapter does not exist** and the requirement is
-`todo`. Known today (FACTS §5): overtime rounding/block size, company languages, receipt rules
+`todo`. Known today (FACTS §5): company languages, receipt rules
 by amount, creating departments. Do not add fields for these inside this programme without the
-owner's go-ahead; they are the first rows of the to-do list.
+owner's go-ahead. Existing full-block overtime uses the dated Workforce rules, with administrator review before application (CS14).
 A7. **Source of a setting.** New small model in `pb_settings` (so Settings does not depend on the
 new module): which Settings step, one plain sentence, who, when, link back to the requirement.
 `pb.settings.step_facts` returns it; Settings shows it as the source line.
