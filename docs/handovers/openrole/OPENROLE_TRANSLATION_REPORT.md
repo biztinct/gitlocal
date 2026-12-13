@@ -176,3 +176,8 @@ On the clone at `b9e291377`, Chrome opened the board, five role tabs, two recrui
 The actual webclient responses contained 2,761 Vietnamese and 2,746 Indonesian Hiring messages. All 2,744 Vietnamese and 2,737 Indonesian browser-flagged entries with a distinct translation matched the corresponding returned string. Both languages also returned the expected 327 Pay, 74 Pay Builder, 50 Pay Package and 193 Pay Scales messages.
 
 A read-only pre-release inventory found twelve shared addons installed on each of the five databases. The tenant careers addon was installed only on `rize`.
+
+
+The expanded Hiring walkthrough exercised 26 checks for each language and width, then repeated them in English. All 156 completed, including the question editor, consent settings, CV review, job-board adverts and connections, counts and mail setup. These checks used 1,440 × 950 and 390 × 844 viewports. There were no runtime page exceptions or page-level overflow. Forms requested two Google Fonts stylesheets that the isolated environment blocked in all three languages. Feature assets loaded.
+
+Eight existing text/background pairs fell below the 4.5:1 normal-text target in all three languages. The lowest was the amber setup badge (2.86:1). The unnamed approver warning measured 3.19:1 and the selected CV tab measured 3.15:1. Secondary copy and badges on retention, mail, scorecards and job boards measured 4.02:1–4.41:1. Stage, board and CV grids scrolled within their containers at phone width in English and both translations.
