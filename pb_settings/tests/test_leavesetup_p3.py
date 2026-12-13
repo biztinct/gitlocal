@@ -64,21 +64,13 @@ class TestLeaveSetUpInSettings(TransactionCase):
         # the step is still "done" the way it was (setup_progress unchanged)
         self.assertIn('def _done_leave_kinds', _pb_js('pb_settings', 'models/setup_progress.py'))
 
-    def test_09_the_is_set_up_card_links_reach_their_step(self):
+    def test_09_ready_strip_links_reach_the_step_through_the_guard(self):
         code = _js('static/src/js/settings_studio.js')
-        # the card is drawn only while it has not been left for a step ...
-        self.assertIn('get doneCard() { return this.firstTime && this.live && !this.state.doneSeen; }', code)
-        # ... a link leaves it first, then goes to the step (the same jump the side card's links use) ...
-        jump = code[code.index('    jump(step) {'):]
-        jump = jump[:jump.index('\n    }\n') + 6]
-        self.assertLess(jump.index('this.state.doneSeen = true'), jump.index('return this.studio.go(step.key)'))
-        # ... and it comes back on Check and finish, or when First time is chosen again
-        self.assertIn('if (key === "finish") this.state.doneSeen = false;', code)
-        apply = code[code.index('    applyMode(mode, initial = false) {'):]
-        self.assertIn('this.state.doneSeen = false;', apply[:apply.index('\n    }\n')])
-        # every link under THIS AREA and on the card goes through `jump`
         xml = _pb_js('pb_settings', 'static/src/xml/settings_studio.xml')
-        side = xml[xml.index('<t t-set-slot="facts">'):xml.index('<t t-set-slot="example">')]
-        self.assertEqual(len(re.findall(r't-on-click="\(\) => this\.jump\(', side)), 2)
-        # First time's footer (Back / Next) is there once the card is left
-        self.assertIn('footer="firstTime and !doneCard"', xml)
+        jump = code.split('    jump(step) {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('this.state.query = "";', jump)
+        self.assertIn('this.state.category = "all";', jump)
+        self.assertIn('return this.studio.go(step.key);', jump)
+        self.assertIn('this.jump(this.nextNeeded)', xml)
+        self.assertIn('this.jump(row.step)', xml)
+        self.assertIn('pageProgress and !live', xml)

@@ -310,14 +310,14 @@ class TestFirstTimeStatic(TransactionCase):
                 self.assertIn(name, known, name)
         code = _code(js)
         words = re.findall(r'\b_t\(\s*"((?:\\.|[^"\\])*)"', code)
-        for word in words + ["First time", "Later on", "This is right", "Change", "See every setting",
-                             "Only an administrator can do this.", "How this page is shown"]:
+        for word in words + ["Filter settings", "This is right", "Change",
+                             "Only an administrator can do this."]:
             self.assertNotRegex(word, r'(?i)\bodoo\b')
             self.assertIn('msgid "%s"' % word, pot, word)
             self.assertIn('msgid "%s"' % word, po, word)
-        for word in ("Check and go live", "Check and finish", "Go live now?", "Needed first · %(done)s of %(total)s",
+        for word in ("Check and go live", "Check and finish", "Go live now?", "Needs an answer",
                      # P6 (SF-R18): the sender is added on the step itself, so the lead says so
-                     "Show %s more", "Fold away", "Email is off here. Add a sender below.", "%s is live"):
+                     "Standard", "Set", "Email is off here. Add a sender below.", "No source recorded yet."):
             self.assertIn(word, words)
         # the server's new words, and no vendor name in any of them
         server = _src('models/setup_progress.py') + _src('models/step_facts.py')
@@ -325,15 +325,15 @@ class TestFirstTimeStatic(TransactionCase):
             self.assertNotRegex(word, r'(?i)\bodoo\b')
             self.assertIn('msgid "%s"' % word.replace('"', '\\"'), pot, word)
 
-    def test_t8b_the_mode_switch_is_per_page_and_the_shell_parts_are_used(self):
+    def test_t8b_single_index_and_existing_go_live_actions(self):
         js = _code(_src('static/src/js/settings_studio.js'))
-        self.assertIn('`pbst.mode.${this.page}`', js)
-        self.assertIn('window.sessionStorage.setItem(this.storageKey, mode)', js)
+        self.assertNotIn('pbst.mode.', js)
+        self.assertNotIn('sessionStorage', js)
         self.assertIn('"pb.settings", "setup_progress"', js)
         self.assertIn('"pb.settings", "go_live"', js)
         self.assertIn('"pb.settings", "confirm_step"', js)
         xml = _src('static/src/xml/settings_studio.xml')
-        for part in ('<GsDone ', '<GsRing ', 'fold="fold"', 'meter="meter"', 't-set-slot="primary"'):
+        for part in ('<GuidedStudio ', '<GsRing ', 't-set-slot="readiness"', 't-set-slot="primary"'):
             self.assertIn(part, xml)
         self.assertIn('page="\'main\'"', _src('static/src/xml/settings_hub.xml'))
         self.assertIn('page="props.workspace"', _src('static/src/xml/workspace_settings.xml'))

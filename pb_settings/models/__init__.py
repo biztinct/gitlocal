@@ -10,3 +10,4 @@ from . import step_facts
 from . import inline_settings
 from . import setup_progress
 from . import inplace_settings
+from . import setting_source

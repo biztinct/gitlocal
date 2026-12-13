@@ -5432,3 +5432,123 @@ msgstr "Nghỉ phép được thiết lập thế nào?"
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Kinds, who approves, allowance and holidays — one page."
 msgstr "Loại nghỉ, ai duyệt, số ngày và ngày lễ — trên một trang."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "All"
+msgstr "Tất cả"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needs an answer"
+msgstr "Cần trả lời"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Standard"
+msgstr "Mặc định"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Set"
+msgstr "Đã thiết lập"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Source unknown"
+msgstr "Chưa rõ nguồn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Getting ready · %(page)s has %(count)s thing still needed"
+msgstr "Đang chuẩn bị · %(page)s còn %(count)s mục cần hoàn tất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Getting ready · %(page)s has %(count)s things still needed"
+msgstr "Đang chuẩn bị · %(page)s còn %(count)s mục cần hoàn tất"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Not answered in the set-up flow."
+msgstr "Chưa có câu trả lời khi thiết lập."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Uses the standard choice."
+msgstr "Đang dùng lựa chọn mặc định."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "No source recorded yet."
+msgstr "Chưa ghi nhận nguồn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Nothing matches these filters."
+msgstr "Không có mục nào phù hợp với các bộ lọc này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Filter settings"
+msgstr "Lọc cài đặt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Some settings could not be loaded."
+msgstr "Không thể tải một số cài đặt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Answered by %(name)s in the set-up form · %(date)s"
+msgstr "%(name)s đã trả lời trong biểu mẫu thiết lập · %(date)s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Set by %(name)s · %(date)s"
+msgstr "%(name)s đã thiết lập · %(date)s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Standard choice. Nobody has changed it."
+msgstr "Lựa chọn mặc định. Chưa có ai thay đổi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Setting source"
+msgstr "Nguồn cài đặt"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Set-up form"
+msgstr "Biểu mẫu thiết lập"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Manual change"
+msgstr "Thay đổi thủ công"

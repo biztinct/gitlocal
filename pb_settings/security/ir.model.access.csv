@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_company_mail_settings,Own outgoing email settings,model_pb_company_mail_settings,base.group_user,1,1,1,1
+access_setting_source_reader,Read setting sources,model_pb_settings_source,base.group_user,1,0,0,0

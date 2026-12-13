@@ -139,11 +139,9 @@ class TestP8cStatic(TransactionCase):
         studio = _code(_src(_STUDIO_JS))
         self.assertIn('useSubEnv({ pbSettingsGuard: (fn) => {', studio)
         self.assertIn('onLeaveStep: () => (this.leaveGuards.size ? this.runLeaveGuards() : true),', studio)
-        mode = _block_after(studio, '    async setMode(mode) ')
-        self.assertIn('if (this.leaveGuards.size && !(await this.runLeaveGuards())) return;', mode)
-        self.assertLess(mode.index('runLeaveGuards'), mode.index('this.applyMode(mode);'))
-        # every other Settings step change goes through the shell's `go` (which runs onLeaveStep)
-        self.assertEqual(studio.count('this.studio.select('), 1)   # applyMode, behind setMode's guard
+        # The readiness strip and side-card links use the same guarded movement.
+        self.assertIn('return this.studio.go(step.key)', studio)
+        self.assertNotIn('this.studio.select(', studio)
         try:
             wfs = _code(_other('pb_workforce_setup', _WFS_JS))
         except SkipTest:

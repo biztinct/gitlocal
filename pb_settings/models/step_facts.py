@@ -91,7 +91,10 @@ class PbSettingsStepFacts(models.AbstractModel):
         if menus:
             with_steps = self._menus_with_steps(menus)
             open_hubs = {xmlid: ok and with_steps.get(xmlid, True) for xmlid, ok in open_hubs.items()}
-        return {'facts': facts, 'hubs': open_hubs, 'values': self._section_values(sections)}
+        source_refs = [ref for ref in (refs or [])[:_MAX_REFS] if isinstance(ref, str)]
+        sources = self.env['pb.settings.source']._for_steps(source_refs)
+        return {'facts': facts, 'hubs': open_hubs, 'values': self._section_values(sections),
+                'sources': sources}
 
     def _section_values(self, sections):
         values = {}
@@ -283,7 +286,8 @@ class PbSettingsStepFacts(models.AbstractModel):
         """One counted row. The label comes LAST on purpose: the translation
         extractor reads a tuple that follows a `_()` call inside the same call
         as another message (it filled the catalogue with "state", "share" …)."""
-        return self._row(label, self._count(model, domain))
+        count = self.env[model].search_count(domain or [])
+        return dict(self._row(label, self._num(count)), count=count)
 
     def _on_off(self, value):
         return self.env._('On') if value else self.env._('Off')

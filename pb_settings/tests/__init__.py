@@ -18,3 +18,4 @@ from . import test_review_fixes
 from . import test_settings_p8c
 from . import test_tidy3_vietnamese
 from . import test_leavesetup_p3
+from . import test_clientsetup_p1

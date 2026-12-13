@@ -56,4 +56,9 @@
         <field name="comment">Correct this company's own name, address, contact details, tax and registration numbers and logo — the details that print on payslips, filings and letters. It cannot add or remove a company, change the currency, or reach anything belonging to the platform this runs on.</field>
     </record>
 
+    <record id="rule_setting_source_scope" model="ir.rule">
+        <field name="name">Setting sources for your company and role</field>
+        <field name="model_id" ref="model_pb_settings_source"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('reader_group_id', 'in', user.all_group_ids.ids)]</field>
+    </record>
 </odoo>

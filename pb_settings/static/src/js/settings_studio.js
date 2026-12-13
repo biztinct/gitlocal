@@ -27,20 +27,13 @@
  *     over the page; "Keep list open" pins it, remembered per browser) and the
  *     side column goes; under 1040 px the list sits above, as a strip.
  *
- * P4 — two modes on every Settings page (ledger SF-R14): **First time** (the
- * needed-first steps, then the rest folded away as "Ready with defaults", then
- * "Check and go live" / "Check and finish") and **Later on** (the P2/P3 index).
- * A page opens in First time until it is live, and the reader's choice is
- * remembered per page (`sessionStorage`). Which steps are needed, which of them
- * are done and whether the page is live come from ONE server call,
- * `pb.settings.setup_progress`. The shell's step list is the same array in both
- * modes, refilled in place when the mode changes (`applyMode`).
+ * CLIENTSETUP: the index stays available throughout setup and after go-live.
  */
 import { Component, onMounted, onWillStart, useEffect, useState, useSubEnv } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { GuidedStudio, useGuidedStudio } from "@pb_guided_studio/js/guided_studio";
-import { GsDone, GsRing } from "@pb_guided_studio/js/parts";
+import { GsRing } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { INLINE, SettingsInline, factsHidden, inlineSummary } from "./settings_inline";
 import { BUILDER_KINDS, INPLACE, SettingsInPlace, WIDE_KINDS } from "./settings_inplace";
@@ -49,12 +42,6 @@ import { BUILDER_KINDS, INPLACE, SettingsInPlace, WIDE_KINDS } from "./settings_
 const PIN_KEY = "pbst.rail.pinned";
 function pinnedAtStart() {
     try { return window.localStorage.getItem(PIN_KEY) === "1"; } catch { return false; }
-}
-
-/** P4: a step as First time shows it — the same step (words, facts, cards and
- *  its later changes, e.g. the email lead) under a First time group. */
-function inGroup(step, group) {
-    return Object.assign(Object.create(step), { group });
 }
 
 /** A saved value as `pb_save_section` takes it back (a person -> their id). */
@@ -295,9 +282,13 @@ export function makeStep(raw) {
     };
 }
 
+class SettingsShell extends GuidedStudio {
+    static template = "pb_settings.IndexShell";
+}
+
 export class SettingsStudio extends Component {
     static template = "pb_settings.SettingsStudio";
-    static components = { GuidedStudio, SettingsInline, SettingsInPlace, GsDone, GsRing };
+    static components = { GuidedStudio: SettingsShell, SettingsInline, SettingsInPlace, GsRing };
     static props = {
         mode: String,                          // "main" | "menu"
         page: { type: String, optional: true },  // P4: "main" or the menu's key ("people", "pay"…)
@@ -322,20 +313,13 @@ export class SettingsStudio extends Component {
         this.icon = gsIcon;
         // P3: `values` = {section: {field: value}} of the inline steps (pb_read_section),
         // `saved` = the control that just saved, `errors` = {ref: the server's message}.
-        // P4: `mode` "first" | "later"; `progress` = setup_progress's answer (null:
-        // not known, the page is Later on only); `fold` = the defaults are shown.
-        // LEAVESETUP P3 (B2): `doneSeen` = the "is set up" card was left for a step (one of its links, Next / Back);
-        // it comes back on Check and finish, or when First time is chosen again.
-        this.state = useState({ query: "", facts: null, hubs: null, values: {}, saved: null, errors: {},
-            mode: "later", progress: null, fold: false, busy: false, inplaceOff: {}, pinned: pinnedAtStart(),
-            doneSeen: false });
+        this.state = useState({ query: "", category: "all", facts: null, sources: {}, hubs: null,
+            values: {}, saved: null, errors: {}, progress: null, busy: false, inplaceOff: {},
+            pinned: pinnedAtStart(), progressFailed: false, factsFailed: false });
         this.action = useService("action");
-        // The Later on list is the host's; the shell's list is refilled in place by `applyMode`.
-        this.later = this.props.steps;
-        this.rail = [...this.later];
+        this.rail = [...this.props.steps];
         // P8c: a screen shown inside a step that keeps unsaved work of its own (the Workforce set-up studio's step
-        // guards) registers how to keep it; every Settings move runs these first (rail, Next / Back, First time /
-        // Later on, Learn's switchTo). None registered = a move is exactly as before.
+        // guards) registers how to keep it; every Settings move runs these first. None registered = a move is exactly as before.
         this.leaveGuards = new Set();
         useSubEnv({ pbSettingsGuard: (fn) => { this.leaveGuards.add(fn); return () => this.leaveGuards.delete(fn); } });
         this.studio = useGuidedStudio({
@@ -343,8 +327,6 @@ export class SettingsStudio extends Component {
             status: (key) => this.status(key),
             initialStep: this.props.initialStep,
             onSelect: (key, from) => {
-                // B2: Check and finish on a live page is the "is set up" card again
-                if (key === "finish") this.state.doneSeen = false;
                 if (key === from) return;
                 this.props.onStep?.(key);
                 // P7b: an embedded screen saves on its own; leaving its step reads the step's facts and First time's
@@ -356,8 +338,8 @@ export class SettingsStudio extends Component {
                 }
             },
             arrowsMove: true,
-            // Later on: nothing to "save", Ctrl+Enter does nothing. First time: Next.
-            primary: () => (this.firstTime && !this.doneCard && this.current.key !== "finish" ? this.studio.next() : null),
+            // Only the finish step has a primary action.
+            primary: () => this.current.key === "finish" ? this.goLive() : null,
             nextKey: () => this.neighbour(1),
             backKey: () => this.neighbour(-1),
             scroll: "smooth",
@@ -367,7 +349,7 @@ export class SettingsStudio extends Component {
             inactive: () => this.ownKeys,
         });
         this.props.registerStudio?.(this.studio);
-        onWillStart(() => this.loadProgress(true));
+        onWillStart(() => this.loadProgress());
         onMounted(() => this.loadFacts());
         // A long rail scrolls on its own (index mode): keep the current step in
         // view when the page opens on a remembered step and after a jump.
@@ -390,6 +372,9 @@ export class SettingsStudio extends Component {
     }
 
     // ------------------------------------------------------------ facts
+    async retryLoading() {
+        await Promise.all([this.loadFacts(), this.loadProgress()]);
+    }
     async loadFacts() {
         const refs = this.props.steps.map((s) => s.ref).filter(Boolean);
         const tiles = this.props.tiles || [];
@@ -401,12 +386,15 @@ export class SettingsStudio extends Component {
         try {
             const answer = await this.orm.call("pb.settings", "step_facts", [refs], { hubs, menus, sections });
             this.followEmailLead(answer.facts || {});
+            this.state.sources = answer.sources || {};
+            this.state.factsFailed = false;
             this.state.facts = answer.facts || {};
             this.state.hubs = answer.hubs || {};
             this.state.values = answer.values || {};
         } catch (error) {
             // A page without facts still works: question, lead and Open.
             console.warn("pb_settings: no live facts", error);
+            this.state.factsFailed = true;
             this.state.facts = {};
             this.state.hubs = {};
             this.state.values = {};
@@ -418,7 +406,7 @@ export class SettingsStudio extends Component {
     followEmailLead(facts) {
         const sender = (facts.email || []).find((r) => r.key === "sender");
         if (!sender) return;
-        for (const step of this.later) {
+        for (const step of this.props.steps) {
             if (step.ref === "email") {
                 step.lead = sender.on === false ? _t("Email is off here. Add a sender below.") : stepWords().email.lead;
             }
@@ -427,26 +415,26 @@ export class SettingsStudio extends Component {
 
     // ------------------------------------------------------------ P4: First time
     get page() { return this.props.page || (this.props.mode === "main" ? "main" : ""); }
-    get storageKey() { return `pbst.mode.${this.page}`; }
     /** This page's progress: {needed, done, live, confirmable}, or null. */
     get pageProgress() {
         const p = this.state.progress;
         return (p && p.pages && p.pages[this.page]) || null;
     }
     /** The refs this page draws for this reader (the server counts only these). */
-    get visibleRefs() { return this.later.filter((s) => s.cards && s.cards.length && s.ref).map((s) => s.ref); }
-    get firstTime() { return this.state.mode === "first"; }
-    get canSwitch() { return Boolean(this.pageProgress); }
+    get visibleRefs() { return this.props.steps.filter((s) => s.cards && s.cards.length && s.ref).map((s) => s.ref); }
     get canConfirm() { return Boolean(this.state.progress && this.state.progress.can_confirm); }
     get live() { return Boolean(this.pageProgress && this.pageProgress.live); }
-    /** First time on a page that is already live: the done card (until one of its links opens a step, B2). */
-    get doneCard() { return this.firstTime && this.live && !this.state.doneSeen; }
     isNeeded(step) { return Boolean(step && this.pageProgress && this.pageProgress.needed.includes(step.ref)); }
     isDone(step) { return Boolean(step && this.pageProgress && this.pageProgress.done.includes(step.ref)); }
-    get neededSteps() { return this.rail.filter((s) => s.group === "required"); }
-    get missing() { return this.firstTime ? this.neededSteps.filter((s) => !this.isDone(s)) : []; }
+    get neededSteps() {
+        const refs = this.pageProgress?.needed || [];
+        return refs.map(ref => this.settingSteps.find(step => step.ref === ref)).filter(Boolean);
+    }
+    get missing() { return this.neededSteps.filter(step => !this.isDone(step)); }
+    get nextNeeded() { return this.missing[0] || this.finishStep; }
+    get finishStep() { return this.rail.find(step => step.key === "finish"); }
 
-    async loadProgress(initial = false) {
+    async loadProgress() {
         const page = this.page;
         if (!page) return;
         const menus = {};
@@ -457,127 +445,45 @@ export class SettingsStudio extends Component {
             this.state.progress = await this.orm.call("pb.settings", "setup_progress", [],
                 { visible: { [page]: this.visibleRefs }, menus });
         } catch (error) {
-            // Without it the page is what it was: Later on, no switch.
+            // Keep the editors accessible and offer a retry.
             console.warn("pb_settings: no set-up progress", error);
-            if (initial) this.state.progress = null;
+            this.state.progressFailed = true;
             return;
         }
-        if (initial) {
-            let remembered = "";
-            try { remembered = window.sessionStorage.getItem(this.storageKey) || ""; } catch { /* private mode */ }
-            const p = this.pageProgress;
-            const setUp = !p || p.live || !p.needed.length;
-            this.applyMode(["first", "later"].includes(remembered) ? remembered : (setUp ? "later" : "first"), true);
+        this.state.progressFailed = false;
+        if (this.pageProgress && !this.live && !this.finishStep) {
+            const title = this.props.mode === "main" ? _t("Check and go live") : _t("Check and finish");
+            this.rail.push({ key: "finish", title, heading: title, lead: "", icon: "flag", group: "finish", cards: [] });
+        }
+        if (this.live && this.finishStep) {
+            if (this.current.key === "finish") await this.studio.go(this.rail[0].key);
+            this.rail.splice(this.rail.indexOf(this.finishStep), 1);
         }
     }
 
-    /** The First time list: needed first (in the server's order), the rest, then Finish. */
-    firstSteps() {
-        const needed = (this.pageProgress && this.pageProgress.needed) || [];
-        // A needed step this reader may not check (its data is not theirs to read)
-        // is neither "needed" nor "ready with a default" for them: left out here.
-        const skipped = (this.pageProgress && this.pageProgress.skipped) || [];
-        const byRef = new Map(this.later.filter((s) => s.cards && s.cards.length && !skipped.includes(s.ref))
-            .map((s) => [s.ref, s]));
-        const required = needed.map((ref) => byRef.get(ref)).filter(Boolean).map((s) => inGroup(s, "required"));
-        const optional = [...byRef.values()].filter((s) => !needed.includes(s.ref)).map((s) => inGroup(s, "optional"));
-        const self = this;
-        const title = this.props.mode === "main" ? _t("Check and go live") : _t("Check and finish");
-        const finish = {
-            key: "finish", ref: "", title, heading: title, question: title, icon: "flag", group: "finish",
-            cards: [], used: [], words: true,
-            get lead() { return self.finishLead; },
-        };
-        return [...required, ...optional, finish];
-    }
-
-    /** The first needed step not done yet, else Check and go live. */
-    get firstOpenKey() {
-        const open = this.rail.find((s) => s.group === "required" && !this.isDone(s));
-        return (open || this.rail[this.rail.length - 1]).key;
-    }
-
-    applyMode(mode, initial = false) {
-        if (mode === "first" && !this.canSwitch) return;
-        this.state.mode = mode;
-        this.state.doneSeen = false;
-        const list = mode === "first" ? this.firstSteps() : this.later;
-        this.rail.splice(0, this.rail.length, ...list);
-        const current = this.studio.state.step;
-        let target = current;
-        if (mode === "first") {
-            target = initial || !list.some((s) => s.key === current) ? this.firstOpenKey : current;
-        } else if (!list.some((s) => s.key === current)) {
-            target = list.some((s) => s.key === this.props.initialStep) ? this.props.initialStep : list[0].key;
-        }
-        if (initial) {
-            this.studio.state.step = target;
-        } else if (target !== current) {
-            this.studio.select(target);
-        }
-    }
-
-    async setMode(mode) {
-        if (mode === this.state.mode) return;
-        // P8c: First time / Later on may change the step: a screen inside the step keeps its unsaved work first
-        if (this.leaveGuards.size && !(await this.runLeaveGuards())) return;
-        try { window.sessionStorage.setItem(this.storageKey, mode); } catch { /* private mode */ }
-        this.state.query = "";
-        this.applyMode(mode);
-    }
-
-    /** Next / Back in First time: the neighbour among the steps the rail shows
-     *  (folded defaults are skipped). Later on: the neighbour in the list. */
     neighbour(dir) {
-        const keep = this.firstTime ? this.foldFilter : null;
-        const list = keep ? this.rail.filter(keep) : this.rail;
-        const at = list.findIndex((s) => s.key === this.studio.state.step);
-        return list[at + dir] ? list[at + dir].key : undefined;
+        const list = this.rail.filter(this.filter);
+        return list[list.findIndex(step => step.key === this.current.key) + dir]?.key;
     }
-    get foldFilter() {
-        return (step) => step.group !== "optional" || this.state.fold || step.key === this.studio.state.step;
+    get railGroups() { return { ...this.props.groups, finish: _t("Finish") }; }
+
+    get stripText() {
+        const n = this.missing.length;
+        const values = { page: this.props.area, count: n };
+        if (n === 1) return _t("Getting ready · %(page)s has %(count)s thing still needed", values);
+        return _t("Getting ready · %(page)s has %(count)s things still needed", values);
     }
-    get optionalCount() { return this.rail.filter((s) => s.group === "optional").length; }
-    get fold() {
-        if (!this.firstTime || !this.optionalCount) return undefined;
-        const hidden = this.rail.filter((s) => s.group === "optional" && s.key !== this.studio.state.step).length;
-        return { group: "optional", open: this.state.fold,
-            label: this.state.fold ? _t("Fold away") : _t("Show %s more", hidden),
-            toggle: () => { this.state.fold = !this.state.fold; } };
-    }
-    get railGroups() {
-        if (!this.firstTime) return this.props.groups;
-        const needed = this.neededSteps;
-        return {
-            required: _t("Needed first · %(done)s of %(total)s",
-                { done: needed.filter((s) => this.isDone(s)).length, total: needed.length }),
-            optional: _t("Ready with defaults · %s", this.optionalCount),
-            finish: _t("Finish"),
-        };
-    }
-    get meter() {
-        if (!this.firstTime || this.props.mode !== "main") return undefined;
-        const needed = this.neededSteps;
-        const done = this.live ? needed.length : needed.filter((s) => this.isDone(s)).length;
-        return { now: done, max: needed.length, label: _t("%(done)s of %(total)s needed done", { done, total: needed.length }) };
-    }
+    get nextLabel() { return _t("Next: %s", this.nextNeeded?.title || ""); }
     get finishLead() {
         if (this.live) return _t("Everything needed is in. The rest works on defaults.");
         const missing = this.missing;
         return missing.length ? _t("Still needed: %s.", missing.map((s) => s.title).join(", "))
             : _t("Everything needed is in. The rest works on defaults.");
     }
-    get nextLabel() {
-        const key = this.neighbour(1);
-        if (!key || key === "finish") {
-            return this.props.mode === "main" ? _t("Next: check and go live") : _t("Next: check and finish");
-        }
-        return _t("Next: %s", this.rail.find((s) => s.key === key).title);
-    }
     /** The Check-and-go-live rows: every step but Finish. */
     get checkRows() {
-        return this.rail.filter((s) => s.key !== "finish").map((s) => {
-            const needed = s.group === "required";
+        return this.settingSteps.map((s) => {
+            const needed = this.isNeeded(s);
             const done = this.live || (needed ? this.isDone(s) : false);
             // the step's value in a few words: its live status, never its lead line
             const text = this.laterStatus(s.key).text;
@@ -587,7 +493,7 @@ export class SettingsStudio extends Component {
         });
     }
     canMarkRight(step) {
-        return this.firstTime && this.canConfirm && this.isNeeded(step) && !this.isDone(step)
+        return !this.live && this.canConfirm && this.isNeeded(step) && !this.isDone(step)
             && this.pageProgress.confirmable.includes(step.ref);
     }
 
@@ -629,25 +535,6 @@ export class SettingsStudio extends Component {
         }
     }
     get goLabel() { return this.props.mode === "main" ? _t("Go live") : _t("Finish"); }
-    get homeLabel() { return _t("Go to Home"); }
-    get defaultsLine() { return _t("%s more ready with defaults", this.optionalCount); }
-    get doneTitle() {
-        return this.props.mode === "main" ? _t("%s is live", this.props.name) : _t("%s is set up", this.props.area);
-    }
-    get doneLine() {
-        return this.props.mode === "main" ? _t("Each area's own settings are next, whenever you are ready.")
-            : _t("You can change anything later from this page.");
-    }
-    async goHome() {
-        for (const xmlid of ["pb_home_hub.action_pb_home_hub", "pb_dashboard.action_pb_dashboard"]) {
-            try {
-                await this.action.doAction(xmlid, { clearBreadcrumbs: true });
-                return;
-            } catch {
-                /* not on this database: the next one */
-            }
-        }
-    }
     /** A menu tile's ring and words (At a glance and the done card). */
     tileProgress(tile) {
         const p = this.state.progress && this.state.progress.pages && this.state.progress.pages[tile.key];
@@ -657,13 +544,6 @@ export class SettingsStudio extends Component {
             : { value: p.done.length, max: p.needed.length,
                 text: _t("%(done)s of %(total)s needed done", { done: p.done.length, total: p.needed.length }) };
     }
-    get sideProgress() {
-        const needed = this.neededSteps;
-        const done = this.live ? needed.length : needed.filter((s) => this.isDone(s)).length;
-        return { value: done, max: needed.length,
-            text: _t("%(done)s of %(total)s needed done", { done, total: needed.length }) };
-    }
-
     // ------------------------------------------------------------ P3: inline steps
     inlineSections(steps) {
         return [...new Set(steps.map((s) => INLINE[s.ref]?.section || INPLACE[s.ref]?.section).filter(Boolean))];
@@ -694,13 +574,11 @@ export class SettingsStudio extends Component {
      *  P7b: so do the embeds, About, Calendar providers and the Learning fields (`WIDE_KINDS`). */
     get wideStep() {
         // LEAVESETUP P3 (B2): the "is set up" card keeps the side column beside it, whatever step is behind it
-        if (this.doneCard) return false;
         const spec = this.inplace(this.current);
         return Boolean(spec && WIDE_KINDS.includes(spec.kind));
     }
     /** P8a: the step shows a whole screen: the list shrinks to icons, the side column goes. */
     get builderStep() {
-        if (this.doneCard) return false;
         const spec = this.inplace(this.current);
         return Boolean(spec && BUILDER_KINDS.includes(spec.kind));
     }
@@ -799,7 +677,7 @@ export class SettingsStudio extends Component {
             this.studio.toast(_t("%s changed", step.title), { kind: "ok",
                 action: { label: _t("Undo"), icon: "undo", run: () => this.save(step, previous, field, shownBefore, true) } });
         }
-        await this.refreshStep(step);
+        await this.refreshInPlace(step);
         return true;
     }
 
@@ -810,6 +688,7 @@ export class SettingsStudio extends Component {
             await this.studio.ask("refresh:" + step.ref, (...a) => this.orm.call(...a),
                 ["pb.settings", "step_facts", [[step.ref]], { sections: spec && spec.section ? [spec.section] : [] }],
                 (answer) => {
+                    this.state.sources[step.ref] = answer.sources?.[step.ref];
                     const rows = (answer.facts || {})[step.ref];
                     if (rows) this.state.facts[step.ref] = rows; else delete this.state.facts[step.ref];
                     Object.assign(this.state.values, answer.values || {});
@@ -826,18 +705,50 @@ export class SettingsStudio extends Component {
     offRow(step) { return this.rows(step).find((r) => r.tone === "off") || null; }
     value(row) { return row.value || _t("Not set"); }
 
-    status(key) {
-        if (this.firstTime) return this.firstStatus(key);
-        return this.laterStatus(key);
+    category(step) {
+        if (!step?.cards?.length) return null;
+        if (!this.live && this.isNeeded(step) && !this.isDone(step)) return "need";
+        const origin = this.state.sources[step.ref]?.origin;
+        if (origin === "standard") return "standard";
+        if (origin || this.isDone(step)) return "set";
+        // These optional tables start empty. A row means this feature is configured.
+        if (["pb_pay_scales.action_pb_pay_scales", "pb_pay.action_pb_pay_band"].includes(step.ref)) {
+            const count = this.rows(step)[0]?.count;
+            if (Number.isInteger(count)) return count ? "set" : "standard";
+        }
+        return "unknown";
     }
-
-    /** First time: Done / Needed first / Default is ready (and Finish's own line). */
-    firstStatus(key) {
-        if (key === "finish") return this.live ? { state: "done", text: _t("Done") } : { state: "idle", text: _t("Last step") };
-        const step = this.rail.find((s) => s.key === key);
-        if (!step) return { state: "idle", text: "" };
-        if (this.live || (step.group === "required" && this.isDone(step))) return { state: "done", text: _t("Done") };
-        return { state: "idle", text: step.group === "required" ? _t("Needed first") : _t("Default is ready") };
+    get filterNames() {
+        return { all: _t("All"), need: _t("Needs an answer"), standard: _t("Standard"),
+            set: _t("Set"), unknown: _t("Source unknown") };
+    }
+    get filterCounts() {
+        const counts = { all: this.settingSteps.length, need: 0, standard: 0, set: 0, unknown: 0 };
+        for (const step of this.settingSteps) counts[this.category(step)]++;
+        return counts;
+    }
+    get chips() {
+        const counts = this.filterCounts;
+        return Object.entries(this.filterNames).filter(([key]) =>
+            !["need", "unknown"].includes(key) || counts[key]).map(([key, label]) => ({ key, label, count: counts[key] }));
+    }
+    get activeCategory() {
+        return ["need", "unknown"].includes(this.state.category) && !this.filterCounts[this.state.category]
+            ? "all" : this.state.category;
+    }
+    status(key) {
+        const step = this.rail.find(item => item.key === key);
+        const fact = this.laterStatus(key);
+        const category = this.category(step);
+        return { ...fact, category, label: this.filterNames[category],
+            state: category === "need" ? "warn" : category === "set" && fact.state !== "warn" ? "done" : fact.state };
+    }
+    get sourceText() {
+        const source = this.state.sources[this.current.ref];
+        if (source) return source.text;
+        if (this.category(this.current) === "need") return _t("Not answered in the set-up flow.");
+        if (this.category(this.current) === "standard") return _t("Uses the standard choice.");
+        return _t("No source recorded yet.");
     }
 
     laterStatus(key) {
@@ -860,13 +771,16 @@ export class SettingsStudio extends Component {
 
     // ------------------------------------------------------------ the rail
     get filter() {
-        if (this.firstTime) return this.foldFilter;
         const term = this.state.query.trim().toLocaleLowerCase();
-        if (!term) return undefined;
-        return (step) => [step.title, step.question, step.lead, ...(step.used || []),
-            ...(step.cards || []).map((c) => c.label)].join(" ").toLocaleLowerCase().includes(term);
+        const category = this.activeCategory;
+        return step => (category === "all" || this.category(step) === category)
+            && (!term || [step.title, step.question, step.lead, ...(step.used || []),
+                ...(step.cards || []).map(c => c.label)].join(" ").toLocaleLowerCase().includes(term));
     }
-    get noHit() { return _t("Nothing called \"%s\" here.", this.state.query.trim()); }
+    get noHit() {
+        return this.state.query.trim() ? _t("Nothing called \"%s\" here.", this.state.query.trim())
+            : _t("Nothing matches these filters.");
+    }
     onFindKey(ev) {
         if (ev.key === "Escape" && this.state.query) {
             ev.preventDefault();
@@ -881,12 +795,6 @@ export class SettingsStudio extends Component {
     get warnSteps() { return this.settingSteps.filter((s) => this.warnRow(s)); }
     get eyebrow() {
         const step = this.current;
-        if (this.firstTime) {
-            const area = this.props.area;
-            if (step.group === "required") return _t("Needed first · %s", area);
-            if (step.group === "optional") return _t("Ready with a default · %s", area);
-            return _t("Finish · %s", area);
-        }
         const group = step && step.group && this.props.groups[step.group];
         return group ? _t("%(group)s · %(area)s", { group, area: this.props.area }) : this.props.area;
     }
@@ -912,11 +820,10 @@ export class SettingsStudio extends Component {
         return spec && spec.card ? (step.cards || []).filter((c) => c.id === spec.card) : (step.cards || []);
     }
     open(card) { return this.props.openCard(card.card, this.current); }
-    /** LEAVESETUP P3 (B2): a link on the "is set up" card (or under THIS AREA beside it) first leaves the card,
-     *  then opens its step, so the step shows; First time's footer is back, so Back and Next work from there. */
+    /** A direct link always reveals its destination in the index. */
     jump(step) {
         this.state.query = "";
-        if (this.doneCard && step.key !== "finish") this.state.doneSeen = true;
+        this.state.category = "all";
         return this.studio.go(step.key);
     }
 
