@@ -22,7 +22,7 @@ from odoo import _, fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
-from odoo.addons.pb_hiring.models.hiring_common import DROP_REASONS
+from odoo.addons.pb_hiring.models.hiring_common import selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -229,7 +229,7 @@ class PbHiringJoiningPages(http.Controller):
         pick = kw.get('a') if kw.get('a') in ('still_on', 'changed', 'dropped') else ''
         return request.render('pb_hiring.hiring_week_page', {
             'status': status, 'token': token, 'facts': facts, 'problem': problem,
-            'pick': pick, 'reasons': DROP_REASONS,
+            'pick': pick, 'reasons': list(selection_labels(request.env, 'pb.hiring.offer', 'drop_reason').items()),
         })
 
     @http.route('/hiring/w/<string:token>/answer', type='http', auth='public',

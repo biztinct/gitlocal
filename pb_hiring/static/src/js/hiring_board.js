@@ -157,6 +157,14 @@ export class PbHiringBoard extends Component {
     static components = { PbFilterLayout };
     static props = ["*"];
 
+    get labels() {
+        return {
+            extractCvHint: _t("Extract a CV to find skills, education and employment history."),
+            roleNotSupplied: _t("Role not supplied"),
+            employerNotSupplied: _t("Employer not supplied"),
+            present: _t("Present"),
+        };
+    }
     setup() {
         this.orm = useService("orm");
         this.notif = useService("notification");

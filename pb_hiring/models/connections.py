@@ -140,11 +140,12 @@ class HiringConnection(models.Model):
         self.ensure_one()
         cfg = self._config()
         return dict(key=self.provider, title=selection_labels(self.env, 'pb.hiring.connection', 'provider')[self.provider],
-            **{k: v for k, v in SPECS[self.provider].items() if k != 'fields'},
-            fields=[dict(key=k, label=l, secret=s, value='' if s else cfg.get(k, ''),
+            description=self.env._(SPECS[self.provider]['description']),
+            help=self.env._(SPECS[self.provider]['help']),
+            fields=[dict(key=k, label=self.env._(l), secret=s, value='' if s else cfg.get(k, ''),
                          stored=bool(self._secret(k)) if s else False) for k, l, s in SPECS[self.provider]['fields']],
             enabled=self.enabled, checked_at=str(self.checked_at or ''),
-            status='Enabled' if self.enabled and self.check_ok else ('Checked' if self.check_ok else 'Setup needed'),
+            status=_('Enabled') if self.enabled and self.check_ok else (_('Checked') if self.check_ok else _('Setup needed')),
             note=self.check_note or '', check_ok=self.check_ok,
             callback=self.env['ir.config_parameter'].sudo().get_param('web.base.url', '').rstrip('/')
                      + '/hiring/connect/' + self.provider + '/' + self.sudo().webhook_key)
@@ -166,7 +167,9 @@ class HiringConnectionsFacade(models.AbstractModel):
         self._require_write()
         Conn = self.env['pb.hiring.connection'].sudo()
         cards = []
-        for key, title in PROVIDERS:
+        titles = selection_labels(self.env, 'pb.hiring.connection', 'provider')
+        for key, source_title in PROVIDERS:
+            title = titles.get(key, source_title)
             row = Conn._for_company(key, self.env.company)
             if key == 'documenso' and not row:
                 continue
@@ -174,8 +177,8 @@ class HiringConnectionsFacade(models.AbstractModel):
                 cards.append(row._card())
             else:
                 cards.append(dict(key=key, title=title, description=self.env._(SPECS[key]['description']), help=self.env._(SPECS[key]['help']),
-                    fields=[dict(key=k, label=l, secret=s, value='', stored=False) for k,l,s in SPECS[key]['fields']],
-                    enabled=False, status='Setup needed', note='', check_ok=False, checked_at='', callback='Save setup to generate the callback address.'))
+                    fields=[dict(key=k, label=self.env._(l), secret=s, value='', stored=False) for k,l,s in SPECS[key]['fields']],
+                    enabled=False, status=_('Setup needed'), note='', check_ok=False, checked_at='', callback=_('Save setup to generate the callback address.')))
         return dict(company=self.env.company.name, cards=cards)
 
     @api.model
@@ -194,7 +197,7 @@ class HiringConnectionsFacade(models.AbstractModel):
                 continue
             value = str(values[key] or '').strip()
             if len(value) > (8192 if key == 'private_key' else 4096):
-                raise ValidationError(_('The value for %s is too long.', label))
+                raise ValidationError(_('The value for %s is too long.', self.env._(label)))
             if secret:
                 if value:
                     secret_values[key] = value
