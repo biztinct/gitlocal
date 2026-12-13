@@ -157,6 +157,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/scheme_ext.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "Choose a per-person money amount from this pay scheme."
 msgstr ""
 
@@ -367,6 +368,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+#: code:addons/pb_pay_builder/static/src/js/pay_builder.js:0
 msgid "Take-home wanted each month"
 msgstr ""
 
@@ -681,6 +683,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/builder.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "the connected system"
 msgstr ""
 
@@ -699,6 +702,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/builder.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "the pay data file"
 msgstr ""
 
@@ -711,6 +715,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/builder.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "the timesheet"
 msgstr ""
 
@@ -842,6 +847,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_rule__pbpb_period
 msgid "Typed per"
 msgstr ""
 
@@ -849,6 +855,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields.selection,name:pb_pay_builder.selection__hr_formula_rule__pbpb_period__month
 msgid "Month"
 msgstr ""
 
@@ -856,6 +863,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields.selection,name:pb_pay_builder.selection__hr_formula_rule__pbpb_period__year
 msgid "Year"
 msgstr ""
 
@@ -863,6 +871,7 @@ msgstr ""
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_config__pbpb_main_rule_id
 msgid "Main pay amount"
 msgstr ""
 
@@ -962,4 +971,33 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
 msgid "Annual target CTC (fixed + variable)"
+msgstr ""
+
+#. module: pb_pay_builder
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_config__display_name
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_rule__display_name
+#: model:ir.model.fields,field_description:pb_pay_builder.field_pb_formula_studio__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_pay_builder
+#: model:ir.model,name:pb_pay_builder.model_hr_formula_config
+msgid "Excel Formula Configuration"
+msgstr ""
+
+#. module: pb_pay_builder
+#: model:ir.model,name:pb_pay_builder.model_hr_formula_rule
+msgid "Excel Formula Salary Rule"
+msgstr ""
+
+#. module: pb_pay_builder
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_config__id
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_rule__id
+#: model:ir.model.fields,field_description:pb_pay_builder.field_pb_formula_studio__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_pay_builder
+#: model:ir.model,name:pb_pay_builder.model_pb_formula_studio
+msgid "Payobook Formula Studio data layer (wraps the formula engine)"
 msgstr ""

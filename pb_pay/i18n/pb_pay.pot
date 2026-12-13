@@ -2017,6 +2017,7 @@ msgstr ""
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_approval.py:0
+#: code:addons/pb_pay/tests/test_pay_review.py:0
 msgid "HR lead"
 msgstr ""
 
@@ -4149,6 +4150,7 @@ msgstr ""
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/bands_approval.py:0
+#: code:addons/pb_pay/models/pb_pay_guidance.py:0
 msgid "Square"
 msgstr ""
 
@@ -5896,6 +5898,7 @@ msgstr ""
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_bands.py:0
+#: code:addons/pb_pay/tests/test_pay_review.py:0
 msgid "highest"
 msgstr ""
 
@@ -5952,6 +5955,7 @@ msgstr ""
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_bands.py:0
+#: code:addons/pb_pay/tests/test_pay.py:0
 msgid "lowest"
 msgstr ""
 
@@ -6413,4 +6417,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_pay/models/bands_approval.py:0
 msgid "People in those bands"
+msgstr ""
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_fairness.py:0
+msgid "Pay fairness statement"
 msgstr ""
