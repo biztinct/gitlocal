@@ -144,6 +144,7 @@ msgstr "Belum ditentukan"
 
 #. module: rize_website
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
 msgid "Open roles"
 msgstr "Posisi yang sedang dibuka"
 
@@ -330,3 +331,29 @@ msgstr "tim"
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "these filters"
 msgstr "filter ini"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
+msgid "Careers at Rize"
+msgstr "Karier di Rize"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Sign in"
+msgstr "Masuk"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Open the app"
+msgstr "Buka aplikasi"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "My account"
+msgstr "Akun saya"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Rize home"
+msgstr "Beranda Rize"

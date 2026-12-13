@@ -233,6 +233,7 @@ class RizeCareers(HiringApplications):
         job_s = job.sudo()
         reqs = self._rz_latest_requests(job_s)
         qctx['rz_card'] = self._rz_card(job_s, reqs.get(job_s.id), today)
+        qctx['rz_team_name'] = job_s.department_id.name or request.env._('Careers at Rize')
         # Up to three other open roles: same team first, then newest.
         others = request.env['hr.job'].sudo().search(
             [('id', '!=', job_s.id), ('is_published', '=', True),
