@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Hiring and shared Pay screens in Vietnamese and Indonesian | In progress. The populated clone passed 22 of 22 P8 and localization tests. The private p0clone copy filled 39 seed rows. Shared Pay is included and its clone upgrade passed. Full same-copy regression, final Chrome checks and site-specific careers verification are running or queued. | Draft `parked/hiring-translation-codex`, through `8b4f24011` | Risky. Hiring, Joining, New Hire, planning, document studio, shared Pay, Pay Builder, pay packages and scales, and tenant careers where installed on the five active databases | 13 December 2026, 6:36 pm Sydney |
+| Hiring and shared Pay screens in Vietnamese and Indonesian | In progress. The final private build passed 88 responsive Hiring checks and all targeted Forms, email and CV checks. Tenant careers passed 16 of 16. Both webclient catalogues matched. Shared Pay and the risky upgrade are clone-checked. Full regression comparison is running. On the original P8 fixture, released code gave 774 of 784 on the current server. A separate historical-runtime comparison is prepared for the three differences from the published baseline. | Draft `parked/hiring-translation-codex`. Product candidate `9032bc1f1` | Risky. Twelve shared modules installed on all five active databases, plus the tenant careers addon only on rize | 13 December 2026, 7:26 pm Sydney |
 
 ## Released
 
