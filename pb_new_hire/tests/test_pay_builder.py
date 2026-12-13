@@ -93,3 +93,18 @@ class TestBuilderHire(NewHireCommon):
         sample = self.env['hr.formula.sample.data'].new({'config_id': self.monthly.id})
         real = sample._evaluate_rules_with_dependencies(inputs, readonly=True)
         self.assertEqual(real['TAKEHOME'], answer['totals']['net'])
+
+    def test_india_flexible_benefit_split_uses_the_readers_language(self):
+        from odoo.addons.pb_new_hire.models.india_scheme import BENEFITS, FBP, METHOD
+
+        amounts = {code: 100 for code, _label, _usual, _paid in BENEFITS}
+        amounts.update(INBASICANN=100, INHRAANN=100, INTRAVELPLAN=100, INSPECIALANN=100, INPFANN=100)
+        amounts['INANNFIX'] = sum(amounts.values())
+        amounts[METHOD] = FBP
+        for lang, expected in (('vi_VN', 'Sách và ấn phẩm định kỳ'),
+                               ('id_ID', 'Buku dan terbitan berkala')):
+            self.env['res.lang']._activate_lang(lang)
+            data = self.env['pb.pay.builder'].with_context(lang=lang)._annual_fixed_split(
+                amounts, self.company.currency_id)
+            labels = {row['code']: row['label'] for row in data['rows']}
+            self.assertEqual(labels['INBOOKPLAN'], expected)

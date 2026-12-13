@@ -95,7 +95,7 @@ class IndiaPackageTemplate(models.Model):
         if self != self.env.ref('pb_new_hire.india_ctc_template', raise_if_not_found=False):
             return super().seed_config(config, pack_version)
         if config.rule_ids:
-            raise ValidationError('Choose an empty scheme for the India package template.')
+            raise ValidationError(self.env._('Choose an empty scheme for the India package template.'))
         config.country_code = 'IN'
         rules = json.loads(BASE.read_text())
         model = self.env['hr.formula.rule']
