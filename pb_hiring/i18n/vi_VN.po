@@ -2441,6 +2441,7 @@ msgstr "Tệp không được giữ lại khi gửi không thành công — vui 
 #: code:addons/pb_hiring/controllers/application.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__received
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Application received"
 msgstr "Đã nhận hồ sơ"
 
@@ -3095,6 +3096,7 @@ msgstr "Tiếng Anh (Anh)"
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Vietnamese"
 msgstr "Tiếng Việt"
 
@@ -4362,18 +4364,23 @@ msgstr "Trò chuyện nhé"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__hr_recruitment_stage__pb_key__assignment
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__assignment
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Assignment"
 msgstr "Bài tập"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "On hold / delay"
 msgstr "Tạm hoãn / chậm trễ"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Application not progressing"
 msgstr "Hồ sơ không được tiếp tục"
 
@@ -8545,8 +8552,10 @@ msgid "emails · English only · the administrator's"
 msgstr "email · chỉ tiếng Anh · do quản trị viên phụ trách"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "English"
 msgstr "Tiếng Anh"
 
@@ -23092,6 +23101,7 @@ msgstr "Trưởng nhóm tuyển dụng: %s"
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_feedback_lead
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "An opinion is late (talent lead)"
 msgstr "Nhận xét bị trễ (trưởng nhóm tuyển dụng)"
 
@@ -23099,6 +23109,7 @@ msgstr "Nhận xét bị trễ (trưởng nhóm tuyển dụng)"
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_feedback_no_email
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "A panellist cannot be reminded"
 msgstr "Không thể nhắc người phỏng vấn"
 
@@ -23524,6 +23535,7 @@ msgstr "Như đồng nghiệp sẽ nhận"
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_requisition_recruiter_manager
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "A new role for your team"
 msgstr "Vị trí mới cho nhóm của bạn"
 
@@ -23537,6 +23549,7 @@ msgstr "Khi một vị trí được giao cho chuyên viên tuyển dụng, gử
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_requisition_filled
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "A role is filled"
 msgstr "Một vị trí đã tuyển đủ"
 
@@ -28063,7 +28076,9 @@ msgid "Back"
 msgstr "Quay lại"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__laptop
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Before you join: your laptop"
 msgstr "Trước ngày nhận việc: máy tính xách tay của bạn"
 
@@ -29238,7 +29253,9 @@ msgid "Not selected"
 msgstr "Không được chọn"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_reject
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Not this time, after an interview"
 msgstr "Chưa được chọn sau phỏng vấn"
 
@@ -29340,7 +29357,9 @@ msgid "Order"
 msgstr "Thứ tự"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__offer
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Our offer to you"
 msgstr "Thư mời làm việc dành cho bạn"
 
@@ -29400,7 +29419,9 @@ msgid "Payroll team"
 msgstr "Nhóm tính lương"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__docreq_ask
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Please send us a few documents"
 msgstr "Vui lòng gửi cho chúng tôi một số giấy tờ"
 
@@ -29693,6 +29714,7 @@ msgstr "Vẫn theo kế hoạch"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__docreq_remind
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Still waiting on a document or two"
 msgstr "Vẫn còn một vài giấy tờ cần gửi"
 
@@ -29745,7 +29767,9 @@ msgid "This step could not be completed."
 msgstr "Bước này không thể hoàn thành."
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__next_round
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Through to the next round"
 msgstr "Vào vòng tiếp theo"
 
@@ -29982,22 +30006,30 @@ msgid "Your company"
 msgstr "Công ty của bạn"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_off
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview has changed"
 msgstr "Lịch phỏng vấn của bạn đã thay đổi"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_invite
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview is arranged"
 msgstr "Buổi phỏng vấn của bạn đã được lên lịch"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_soon
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview is in half an hour"
 msgstr "Còn nửa giờ đến buổi phỏng vấn của bạn"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_tomorrow
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview is tomorrow"
 msgstr "Ngày mai bạn có buổi phỏng vấn"
 
@@ -30062,7 +30094,9 @@ msgid "Your own stage 9"
 msgstr "Giai đoạn tùy chỉnh 9"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_video
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your video link"
 msgstr "Đường dẫn gọi video của bạn"
 
@@ -41657,3 +41691,15 @@ msgstr "Trạng thái của từng đề nghị"
 #: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "'Offer - %s' % (object.candidate_name or '')"
 msgstr "'Thư mời nhận việc - %s' % (object.candidate_name or '')"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Let's chat"
+msgstr "Cùng trao đổi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Bahasa Indonesia"
+msgstr "Tiếng Indonesia"

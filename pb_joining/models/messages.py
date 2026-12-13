@@ -10,6 +10,12 @@ class Template(models.Model):
 
     key = fields.Selection(selection_add=KEYS, ondelete={k: 'cascade' for k, label in KEYS})
 
+    def _pb_editor_name(self):
+        self.ensure_one()
+        if self.name and self.name == dict(KEYS).get(self.key):
+            return self.env._(self.name)
+        return super()._pb_editor_name()
+
     @api.model
     def _joining_copy(self):
         _ = self.env._

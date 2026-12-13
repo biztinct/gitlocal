@@ -240,7 +240,7 @@ class PbHiringAutomationRule(models.Model):
         if not self.template_key:
             return ''
         tpl = self.env['pb.hiring']._pb_template(self.template_key, self.company_id or self.env.company)
-        return (tpl.with_context(lang='en_US').name if tpl else '') or self.template_key
+        return (tpl._pb_editor_name() if tpl else '') or self.template_key
 
     def _who_words(self):
         return {'candidate': _('the candidate'), 'recruiter': _('the recruiter'),
@@ -859,7 +859,7 @@ class PbHiringAutomations(models.AbstractModel):
             'recipients': [{'key': k, 'label': _(v)} for k, v in RECIPIENTS],
             'stages': [{'id': s.id, 'key': s.pb_key, 'name': s.name or '',
                         'family': s.pb_family or 'open'} for s in stages],
-            'emails': [{'key': t.key, 'id': t.id, 'name': t.with_context(lang='en_US').name or ''}
+            'emails': [{'key': t.key, 'id': t.id, 'name': t._pb_editor_name()}
                        for t in emails.sorted(lambda t: (order.get(t.key, 99), t.id))],
             'tags': [{'id': t.id, 'name': t.name or ''} for t in
                      self.env['hr.applicant.category'].sudo().search([], limit=200)],

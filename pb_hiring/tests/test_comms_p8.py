@@ -192,6 +192,35 @@ class TestRecruitCommsP8(CommsCase):
         self.assertIn('travelling', mail.body_html)
 
     # ------------------------------------------------------------- test 4
+    def test_email_names_in_the_editor_rules_and_fallback_note(self):
+        lead = self.facade.with_user(self.lead)
+        phone = self._tpl('phone')
+        rule = self.Rule.new({'company_id': self.company.id, 'template_key': 'phone'})
+        for lang, received, chat in (
+            ('vi_VN', 'Đã nhận hồ sơ', 'Cùng trao đổi'),
+            ('id_ID', 'Lamaran diterima', 'Mari berbincang'),
+        ):
+            with self.subTest(lang=lang):
+                self.env['res.lang']._activate_lang(lang)
+                view = lead.with_context(lang=lang)
+                names = {row['key']: row['name'] for row in view.get_emails()['rows']}
+                self.assertEqual(names['received'], received)
+                self.assertEqual(names['phone'], chat)
+                choices = {row['key']: row['name'] for row in view.get_automations()['emails']}
+                self.assertEqual(choices['phone'], chat)
+                self.assertEqual(rule.with_context(lang=lang)._email_name(), chat)
+                with patch.object(type(self.applicant), 'message_post') as post:
+                    view._pb_note_sent(self.applicant, phone, 'Subject', 'en_US', lang)
+                    self.assertIn(chat, str(post.call_args.kwargs['body']))
+        phone.name = 'Company email title'
+        self.assertEqual(rule.with_context(lang='id_ID')._email_name(), phone.name)
+        from ..models.staff_mail_f3 import seed_staff
+        seed_staff(self.env, self.company, fill=False)
+        staff = self.Tpl.search([('company_id', '=', self.company.id), ('audience', '=', 'staff')], limit=1)
+        staff.name = 'Company staff title'
+        rows = lead.with_context(lang='vi_VN').get_emails()['staff']
+        self.assertEqual(next(row['name'] for row in rows if row['id'] == staff.id), staff.name)
+
     def test_04_the_emails_screen(self):
         lead = self.facade.with_user(self.lead)
         data = lead.get_emails()
